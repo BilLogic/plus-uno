@@ -1,6 +1,7 @@
 import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
 import { Meta } from '@storybook/addon-docs/blocks';
 import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
+import MotionSection from '@/storybook-docs/motion-section.jsx';
 
 import * as AiSuggestionsStories from './AiSuggestions.stories.jsx';
 import {
@@ -9,6 +10,7 @@ import {
     DismissedRecordedCase,
     SourceKeptCase,
     SourceLostCase,
+    WhoSuggestedFigure,
 } from './AiSuggestionsCases.jsx';
 import { ComponentExample, DocsTable, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
@@ -44,7 +46,21 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 
 One AI flag, with its source, its reason and its evidence. Each choice leaves the source in place and adds one note beside it.
 
-<ComponentExample of={AiSuggestionsStories.Decide} title="Accept, Edit or Dismiss" description="Accept the flag, then undo and edit its reason, then undo and dismiss it. After each choice the source still reads Suggested by AI." />
+<ComponentExample of={AiSuggestionsStories.Decide} title="Accept, Edit or Dismiss" description="An open flag with its source, confidence band and evidence. Choose one; nothing changes until a person does." />
+
+<ComponentExample of={AiSuggestionsStories.Accepted} title="Accepted" description="The source stays, and a note says a supervisor approved it." />
+
+<ComponentExample of={AiSuggestionsStories.Edited} title="Edited" description="The reason opens for changing. Once saved, the source stays and a note says a supervisor edited it." />
+
+<ComponentExample of={AiSuggestionsStories.Dismissed} title="Dismissed" description="The flag is recorded as Not a violation, with its source." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Motion
+
+<MotionSection component="AI suggestions" tier="pattern" />
 
 </div>
 
@@ -69,12 +85,16 @@ A suggestion answers four questions, in the same order every time.
 <tr><th>The supervisor asks</th><th>It shows</th><th>Built from</th></tr>
 </thead>
 <tbody>
-<tr><td>Who suggested it?</td><td>The source, as a mark that stays after the decision</td><td>Tag, agent type: "Suggested by AI"</td></tr>
+<tr><td>Who suggested it?</td><td>The source, as a mark that stays after the decision</td><td>Tag: agent for the AI, team for Research, person for a supervisor</td></tr>
 <tr><td>Why?</td><td>One line of reason</td><td>The Card's description</td></tr>
 <tr><td>What does it rest on?</td><td>The evidence, next to the claim</td><td>A sunken Card in the body, with a link to the recording</td></tr>
-<tr><td>What can I do?</td><td>Dismiss, Edit, Accept</td><td>Buttons in the Card's footer</td></tr>
+<tr><td>What can I do?</td><td>Accept, Edit, Dismiss, with Accept the Primary at the end</td><td>Buttons in the Card's footer</td></tr>
 </tbody>
 </DocsTable>
+
+Who suggested it is one of four marks: the AI, the Research team, a supervisor, or an AI item a supervisor decided, which keeps the AI source beside the note. The confidence band belongs to an AI flag only, so the other sources never carry it.
+
+<WhoSuggestedFigure />
 
 The provenance mark, the suggestion card and the evidence block are not components yet. The example composes each from the parts above, and the real components will replace them.
 
@@ -94,11 +114,11 @@ The provenance mark, the suggestion card and the evidence block are not componen
 
 ## Best practices
 
-### Offer the same three choices, in the same order, with the same words.
+### Offer the same three choices, always with the same words.
 
 <RuleTag kind="review" />
 
-Dismiss, Edit, Accept. Accept is the Primary button, Edit is the default and Dismiss is subtle, so the safest choice is never the loudest. Do not rename them per screen.
+Accept, Edit and Dismiss. Accept is the Primary button and sits at the end of the footer, as a primary does everywhere in PLUS; Edit is the default and Dismiss is subtle, so the safest choice is never the loudest. Do not rename them per screen.
 
 ### Keep the source after the decision.
 
@@ -146,7 +166,7 @@ A supervisor should not open another page to check. Excerpt lines come with a li
 
 <RuleTag kind="review" />
 
-High, Medium or Low in a neutral Status tag. The raw number stays in developer and Research views.
+On an AI flag only: High, Medium or Low in a neutral Status tag. The raw number stays in developer and Research views.
 
 </div>
 
@@ -172,7 +192,7 @@ High, Medium or Low in a neutral Status tag. The raw number stays in developer a
 
 ## Accessibility
 
-- The three choices sit in one group named "Decision", in reading order, so a keyboard moves through them left to right.
+- The three choices sit in one group named "Decision", so a keyboard moves through them left to right and reaches Accept last.
 - The source and the note are text, not color alone. A Tag and a Status tag are read as their words.
 - Editing replaces the reason with a labeled field; Save and Cancel are in the same footer, where the choices were.
 

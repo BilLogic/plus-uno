@@ -62,6 +62,15 @@ test('find answers how to show an AI suggestion a supervisor accepts with the AI
   assert.match(lookup.guide('ai-suggestions', { full: true }).text, /Not a violation/);
 });
 
+test('a bare accept or dismiss does not route to the AI suggestions pattern', () => {
+  for (const q of ['accept terms checkbox', 'dismiss a banner']) {
+    const names = lookup.find(q).results.map((r) => r.name);
+    assert.ok(!names.includes('AI suggestions'), `${q} -> ${names.join(', ')}`);
+  }
+  const hit = lookup.find('dismiss an AI suggestion').results.map((r) => r.name);
+  assert.ok(hit.includes('AI suggestions'));
+});
+
 test('find answers "card" with Card as a template from @/templates', () => {
   const { results, next } = lookup.find('card');
   const card = results.find((r) => r.name === 'Card');

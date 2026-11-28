@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Button, ButtonGroup, StatusTag, Tag, TextField } from '@/components';
 import { Card } from '@/templates';
+import { FigureRow, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
 
 /**
  * The AI suggestions pattern's example: one AI flag a supervisor decides.
@@ -21,26 +22,34 @@ const NOTES = {
     dismissed: { appearance: 'neutral', text: 'Not a violation' },
 };
 
-const marks = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--inline-md)' };
-const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' };
+/** The states in which a person has decided; every other state is still open. */
+const DECIDED = ['accepted', 'edited', 'dismissed'];
+
+/** Who suggested it: the source Tag each kind of suggestion carries. */
+const SOURCES = {
+    ai: { type: 'agent', text: 'Suggested by AI' },
+    research: { type: 'team', text: 'Suggested by the Research team' },
+    supervisor: { type: 'person', text: 'Suggested by your supervisor' },
+};
 
 /**
- * TODO(swap): the provenance mark. It becomes the provenance indicator when
- * that component ships; the source Tag and the note stay as they read here.
+ * TODO(swap): the provenance mark and its notes. They become the provenance
+ * indicator when that component ships; the source Tag, the confidence band
+ * (an AI flag's only) and the note stay as they read here.
  */
-const ProvenanceMark = ({ note }) => (
-    <div style={marks}>
-        <Tag type="agent" text="Suggested by AI" />
-        <StatusTag appearance="neutral">High confidence</StatusTag>
+export const SuggestionMarks = ({ source = 'ai', confidence, note }) => (
+    <FigureRow gap="sm" justify="start">
+        <Tag type={SOURCES[source].type} text={SOURCES[source].text} />
+        {confidence && <StatusTag appearance="neutral">{`${confidence} confidence`}</StatusTag>}
         {note && <StatusTag appearance={note.appearance}>{note.text}</StatusTag>}
-    </div>
+    </FigureRow>
 );
 
 /**
  * TODO(swap): the evidence block. It becomes the evidence block when that
  * component ships; the excerpt and the recording link stay as they read here.
  */
-const EvidenceStandIn = () => (
+export const EvidenceStandIn = () => (
     <Card surface="sunken" title="Evidence" description="Maya, 4:09: Sorry, my link was slow today.">
         <Button appearance="link" text="Open recording" />
     </Card>
@@ -55,9 +64,9 @@ export const AcceptEditDismiss = () => {
     const [reason, setReason] = useState('The session started at 4:00 and the tutor\'s first message is at 4:09.');
     const [draft, setDraft] = useState(reason);
     const editing = decision === 'editing';
-    const decided = decision in NOTES;
+    const decided = DECIDED.includes(decision);
 
-    let footer;
+    let footer; // a decided suggestion has no footer: nothing is left to choose
     if (editing) {
         footer = (
             <ButtonGroup label="Edit">
@@ -65,9 +74,7 @@ export const AcceptEditDismiss = () => {
                 <Button appearance="primary" text="Save" onClick={() => { setReason(draft); setDecision('edited'); }} />
             </ButtonGroup>
         );
-    } else if (decided) {
-        footer = <Button appearance="link" text="Undo" onClick={() => setDecision('open')} />;
-    } else {
+    } else if (!decided) {
         footer = (
             <ButtonGroup label="Decision">
                 <Button appearance="subtle" text="Dismiss" onClick={() => setDecision('dismissed')} />
@@ -84,11 +91,11 @@ export const AcceptEditDismiss = () => {
             description={editing ? undefined : reason}
             footer={footer}
         >
-            <div style={stack}>
-                <ProvenanceMark note={NOTES[decision]} />
+            <FigureStack gap="sm">
+                <SuggestionMarks source="ai" confidence="High" note={NOTES[decision]} />
                 {editing && <TextField label="Reason" value={draft} onChange={(e) => setDraft(e.target.value)} />}
                 <EvidenceStandIn />
-            </div>
+            </FigureStack>
         </Card>
     );
 };

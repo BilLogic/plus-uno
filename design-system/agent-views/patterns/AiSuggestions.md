@@ -20,10 +20,12 @@ A suggestion answers four questions, in the same order every time.
 
 | The supervisor asks | It shows | Built from |
 | --- | --- | --- |
-| Who suggested it? | The source, as a mark that stays after the decision | Tag, agent type: "Suggested by AI" |
+| Who suggested it? | The source, as a mark that stays after the decision | Tag: agent for the AI, team for Research, person for a supervisor |
 | Why? | One line of reason | The Card's description |
 | What does it rest on? | The evidence, next to the claim | A sunken Card in the body, with a link to the recording |
-| What can I do? | Dismiss, Edit, Accept | Buttons in the Card's footer |
+| What can I do? | Accept, Edit, Dismiss, with Accept the Primary at the end | Buttons in the Card's footer |
+
+Who suggested it is one of four marks: the AI, the Research team, a supervisor, or an AI item a supervisor decided, which keeps the AI source beside the note. The confidence band belongs to an AI flag only, so the other sources never carry it.
 
 The provenance mark, the suggestion card and the evidence block are not components yet. The example composes each from the parts above, and the real components will replace them.
 
@@ -44,7 +46,7 @@ The provenance mark, the suggestion card and the evidence block are not componen
 
 ## Accessibility
 
-- The three choices sit in one group named "Decision", in reading order, so a keyboard moves through them left to right.
+- The three choices sit in one group named "Decision", so a keyboard moves through them left to right and reaches Accept last.
 - The source and the note are text, not color alone. A Tag and a Status tag are read as their words.
 - Editing replaces the reason with a labeled field; Save and Cancel are in the same footer, where the choices were.
 
@@ -55,13 +57,21 @@ The provenance mark, the suggestion card and the evidence block are not componen
 - Indicators: use for the source and the notes.
 - Common actions: use for the order and look of the three buttons.
 
+## Motion
+
+AI suggestions reads these motion tokens and no literal duration or curve.
+
+| Event | Transition | Tokens | What it does |
+| --- | --- | --- | --- |
+| decide | Update a value or state | `--ds-motion-appearance-fast` | A decision fades its note in beside the source on appearance.fast; the source never moves. |
+
 ## Best practices
 
-### Offer the same three choices, in the same order, with the same words. {#offer-the-same-three-choices-in-the-same-order-with-the-same-words}
+### Offer the same three choices, always with the same words. {#offer-the-same-three-choices-always-with-the-same-words}
 
 **Checked:** Review
 
-Dismiss, Edit, Accept. Accept is the Primary button, Edit is the default and Dismiss is subtle, so the safest choice is never the loudest. Do not rename them per screen.
+Accept, Edit and Dismiss. Accept is the Primary button and sits at the end of the footer, as a primary does everywhere in PLUS; Edit is the default and Dismiss is subtle, so the safest choice is never the loudest. Do not rename them per screen.
 
 ### Keep the source after the decision. {#keep-the-source-after-the-decision}
 
@@ -97,4 +107,4 @@ A supervisor should not open another page to check. Excerpt lines come with a li
 
 **Checked:** Review
 
-High, Medium or Low in a neutral Status tag. The raw number stays in developer and Research views.
+On an AI flag only: High, Medium or Low in a neutral Status tag. The raw number stays in developer and Research views.

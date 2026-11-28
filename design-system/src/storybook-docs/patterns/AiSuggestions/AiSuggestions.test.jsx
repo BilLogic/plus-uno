@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { CODE } from './AiSuggestionsCases.jsx';
-import { AcceptEditDismiss } from './aiSuggestionsDemo.jsx';
+import { AcceptEditDismiss, SuggestionMarks } from './aiSuggestionsDemo.jsx';
 
 const SOURCE = 'Suggested by AI';
 
@@ -10,7 +10,7 @@ describe('AI suggestions: the Accept, Edit and Dismiss example', () => {
     it('offers the three choices in the same order, with the same words', () => {
         render(<AcceptEditDismiss />);
         const names = screen.getAllByRole('button').map((b) => b.textContent.trim()).filter((t) => ['Dismiss', 'Edit', 'Accept'].includes(t));
-        expect(names).toEqual(['Dismiss', 'Edit', 'Accept']);
+        expect(names).toEqual(['Dismiss', 'Edit', 'Accept']); // Accept, the Primary, sits last
         expect(screen.getByText(SOURCE)).toBeInTheDocument();
     });
 
@@ -55,13 +55,35 @@ describe('AI suggestions: the Accept, Edit and Dismiss example', () => {
         expect(screen.queryByText('Unexcused')).toBeNull();
     });
 
-    it('Undo returns an undecided proposal', async () => {
+    it('offers no way back: once decided, the choices are gone and nothing is reversible', async () => {
         const user = userEvent.setup();
         render(<AcceptEditDismiss />);
-        await user.click(screen.getByRole('button', { name: 'Accept' }));
-        await user.click(screen.getByRole('button', { name: 'Undo' }));
-        const choices = within(screen.getByRole('group', { name: 'Decision' }));
-        expect(choices.getByRole('button', { name: 'Accept' })).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Dismiss' }));
+        expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+        expect(screen.queryByRole('group', { name: 'Decision' })).toBeNull();
+    });
+
+    it('shows the confidence band on the flag, beside the source', () => {
+        render(<AcceptEditDismiss />);
+        expect(screen.getByText('High confidence')).toBeInTheDocument();
+    });
+});
+
+describe('AI suggestions: who suggested it', () => {
+    it.each([
+        ['ai', 'Suggested by AI'],
+        ['research', 'Suggested by the Research team'],
+        ['supervisor', 'Suggested by your supervisor'],
+    ])('the %s source reads %s and carries no confidence band of its own', (source, words) => {
+        render(<SuggestionMarks source={source} />);
+        expect(screen.getByText(words)).toBeInTheDocument();
+        expect(screen.queryByText(/confidence/)).toBeNull();
+    });
+
+    it('an AI item a supervisor decided keeps the AI source beside the note', () => {
+        render(<SuggestionMarks source="ai" note={{ appearance: 'success', text: 'Supervisor approved' }} />);
+        expect(screen.getByText('Suggested by AI')).toBeInTheDocument();
+        expect(screen.getByText('Supervisor approved')).toBeInTheDocument();
     });
 });
 
