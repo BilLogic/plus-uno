@@ -42,8 +42,10 @@ const docsThemes = {
 // Mirrors `unsafeTocbotOptions.headingsOffset` in preview.jsx: the heading's line.
 const LINE = 96;
 const HEADINGS = '.sbdocs-content h2, .sbdocs-content h3';
-// Tocbot's ignoreSelector: `.docs-story *, .skip-toc` — inside a canvas, or marked itself.
-const isSkipped = (h) => h.matches('.skip-toc') || !!h.closest('.docs-story');
+// Tocbot's ignoreSelector (preview.jsx): example content, never a section of the page. Inside a
+// canvas, inside a Do/Don't card or a figure helper (FigureRow, FigureStack, FigureBox), or marked itself.
+export const EXAMPLE_SELECTOR = '.docs-story, .sb-ds-dodont-card, .sb-ds-figure-row, .sb-ds-figure-stack, .sb-ds-figure-box';
+export const isSkipped = (h) => h.matches('.skip-toc') || !!h.closest(EXAMPLE_SELECTOR);
 
 const slug = (text) =>
   text

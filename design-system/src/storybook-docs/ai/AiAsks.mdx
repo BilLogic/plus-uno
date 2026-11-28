@@ -2,7 +2,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 import { AiIcon, EmptyState, Suggestion, TextArea } from '@/components';
 import { Card } from '@/templates';
 import GenerativeBorder from '@/components/ai/GenerativeBorder';
-import { DoDontPair, FigureRow } from '@/storybook-docs/ds-docs-layout.jsx';
+import { DoDontPair, FigureRow, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
 import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
 
 <Meta title="AI UI/Modes/AI asks" />
@@ -59,9 +59,11 @@ The chip uses the Suggestion's `prompt` type, because accepting it opens a quest
 Wrap the question's card in a Generative border while it generates, and match the border's radius to the card. The border says "working" and nothing else, so remove it the moment the question is ready or has failed.
 
 {/* A composition of existing parts. The AI question block will replace it. */}
+<FigureStack>
 <GenerativeBorder isActive radius="radius-xl">
     <Card surface="default" title="Writing a question about Leo" description="This can take a few seconds." />
 </GenerativeBorder>
+</FigureStack>
 
 </FoundationSection>
 
@@ -70,6 +72,7 @@ Wrap the question's card in a Generative border while it generates, and match th
 The AI icon in the card's title marks the question as AI-written, so the tutor can tell it from the form's fixed questions. The answer field is a Text area with the "optional" marker.
 
 {/* A composition of existing parts. The AI question block will replace it. */}
+<FigureStack>
 <Card
     surface="default"
     title={<FigureRow gap="sm" justify="start"><AiIcon name="ask" label="AI question" />Leo worked through two-step equations today</FigureRow>}
@@ -77,6 +80,7 @@ The AI icon in the card's title marks the question as AI-written, so the tutor c
 >
     <TextArea label="Your answer" labelMarker="optional" rows={3} />
 </Card>
+</FigureStack>
 
 </FoundationSection>
 
@@ -84,12 +88,14 @@ The AI icon in the card's title marks the question as AI-written, so the tutor c
 
 When the question fails or times out, end quietly. Say what the card is for and how it fills, with no apology and no action. Use the compact <DocsLink id="components-messaging-empty-state">Empty state</DocsLink> and follow the <DocsLink id="patterns-states-empty">Empty pattern</DocsLink>.
 
+<FigureStack>
 <EmptyState
     spacing="compact"
     icon="comment"
     header="No question for Leo"
     description="A question shows up here when there is something worth asking."
 />
+</FigureStack>
 
 </FoundationSection>
 

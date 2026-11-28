@@ -46,6 +46,7 @@ A proposal is a Card. Its parts always sit in the same order, so a supervisor ca
 4. **Decision.** Accept, Edit and Dismiss in the Card's footer.
 
 {/* A composition of existing parts. The suggestion card will replace it. */}
+<FigureStack>
 <Card
     surface="default"
     title="Maya joined Leo's session late"
@@ -66,6 +67,7 @@ A proposal is a Card. Its parts always sit in the same order, so a supervisor ca
         <Card surface="sunken" description="Maya, 4:09: Sorry, my link was slow today." />
     </FigureStack>
 </Card>
+</FigureStack>
 
 </FoundationSection>
 
@@ -100,9 +102,11 @@ Show the confidence as a band, not a number: High, Medium or Low. Use a Status t
 The evidence is the excerpt lines the AI read, with the claim in view, plus a link to the recording at that moment.
 
 {/* A composition of existing parts. The evidence block will replace it. */}
+<FigureStack>
 <Card surface="sunken" title="Evidence" description="Maya, 4:09: Sorry, my link was slow today.">
     <Button appearance="link" text="Open recording" />
 </Card>
+</FigureStack>
 
 ### Dismissing a flag
 
@@ -120,6 +124,7 @@ Dismissing an AI flag does not leave it unanswered. It is recorded as "Not a vio
 A Highlights candidate is a moment worth keeping. Candidates come from tutors, leads, supervisors or the AI, so the source Tag does real work here. Approve once, then pick where it goes.
 
 {/* A composition of existing parts. The suggestion card will replace it. */}
+<FigureStack>
 <Card
     surface="default"
     title="Leo explains two-step equations in his own words"
@@ -134,6 +139,7 @@ A Highlights candidate is a moment worth keeping. Candidates come from tutors, l
 >
     <Tag type="agent" text="Suggested by AI" />
 </Card>
+</FigureStack>
 
 </FoundationSection>
 
@@ -142,6 +148,7 @@ A Highlights candidate is a moment worth keeping. Candidates come from tutors, l
 A follow-up names who needs help and which lesson. The reason says why that tutor and that lesson, in one line.
 
 {/* A composition of existing parts. The suggestion card will replace it. */}
+<FigureStack>
 <Card
     surface="default"
     title="Follow up with Maya on fractions"
@@ -156,6 +163,7 @@ A follow-up names who needs help and which lesson. The reason says why that tuto
 >
     <Tag type="agent" text="Suggested by AI" />
 </Card>
+</FigureStack>
 
 </FoundationSection>
 
@@ -164,6 +172,7 @@ A follow-up names who needs help and which lesson. The reason says why that tuto
 A talking point carries its chart as evidence, a <DocsLink id="data-visualizations-comparison-bar-chart">Bar chart</DocsLink> when the point compares topics, sorted from most to least with the darkest bar the biggest, and an accepted point becomes an action for the lead. A chart always leads to a decision, so it never appears without the three choices beside it.
 
 {/* A composition of existing parts. The suggestion card and the evidence block will replace it. */}
+<FigureStack>
 <Card
     surface="default"
     title="Engagement is lowest on fractions"
@@ -191,6 +200,7 @@ A talking point carries its chart as evidence, a <DocsLink id="data-visualizatio
         />
     </FigureStack>
 </Card>
+</FigureStack>
 
 </FoundationSection>
 
@@ -199,6 +209,7 @@ A talking point carries its chart as evidence, a <DocsLink id="data-visualizatio
 A suggested action comes only from the fixed catalog. The AI picks from it and gives a one-line reason. It never invents an intervention, so the proposal's title is the catalog's own name.
 
 {/* A composition of existing parts. The suggestion card will replace it. */}
+<FigureStack>
 <Card
     surface="default"
     title="Send a lesson reminder"
@@ -213,6 +224,7 @@ A suggested action comes only from the fixed catalog. The AI picks from it and g
 >
     <Tag type="agent" text="Suggested by AI" />
 </Card>
+</FigureStack>
 
 </FoundationSection>
 
