@@ -1,0 +1,164 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { AiIcon, EmptyState, Suggestion, TextArea } from '@/components';
+import { Card } from '@/templates';
+import GenerativeBorder from '@/components/ai/GenerativeBorder';
+import { DoDontPair, FigureRow } from '@/storybook-docs/ds-docs-layout.jsx';
+import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
+
+<Meta title="AI UI/Modes/AI asks" />
+
+<FoundationHero
+    kind="AI UI"
+    title="AI asks"
+    summary="An AI-written question inside a form, offered to the tutor, never required."
+/>
+
+<FoundationContents />
+
+<FoundationSection title="What it is">
+
+In this mode the AI writes a question and the person answers it. The reflection form uses it three ways: a question about one student, about the session, and, every tenth session from the fifth, about the tutor's own practice.
+
+The question is an offer. The tutor can leave it, the answer is optional, and nothing about Submit depends on it. For the other three modes, see <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>.
+
+</FoundationSection>
+
+<FoundationSection title="Built from">
+
+- <DocsLink id="ai-ui-components-suggestion">Suggestion</DocsLink>: the offer, as a chip the tutor accepts.
+- <DocsLink id="ai-ui-components-generative-border">Generative border</DocsLink>: shown only while the question generates.
+- <DocsLink id="ai-ui-components-icon">AI icon</DocsLink>: marks the question as AI-written once it is ready.
+- <DocsLink id="components-forms-and-inputs-text-area">Text area</DocsLink>: the optional answer.
+- <DocsLink id="components-messaging-empty-state">Empty state</DocsLink>: where a question that never arrives ends.
+
+</FoundationSection>
+
+<FoundationSection title="The sequence">
+
+The question moves through four states. Only one shows at a time.
+
+1. **Offered.** A Suggestion chip sits in the form where the question will land. Nothing is generated until the tutor accepts it.
+2. **Generating.** The chip gives way to the question's card, wrapped in a Generative border. It runs for up to 20 seconds, and the border is the only motion.
+3. **Ready.** The border goes away. The card shows the AI icon, one short acknowledgment, one question and an answer field marked "(optional)".
+4. **Empty.** If generating fails or times out, the card ends in a quiet empty state. It shows no error and no retry, and Submit works as before.
+
+</FoundationSection>
+
+<FoundationSection title="Offered">
+
+The chip uses the Suggestion's `prompt` type, because accepting it opens a question rather than adding a value to a field. Word it as what the tutor will get: "Ask me about Leo".
+
+<FigureRow>
+    <Suggestion type="prompt" label="Ask me about Leo" />
+</FigureRow>
+
+</FoundationSection>
+
+<FoundationSection title="Generating">
+
+Wrap the question's card in a Generative border while it generates, and match the border's radius to the card. The border says "working" and nothing else, so remove it the moment the question is ready or has failed.
+
+{/* A composition of existing parts. The AI question block will replace it. */}
+<GenerativeBorder isActive radius="radius-xl">
+    <Card surface="default" title="Writing a question about Leo" description="This can take a few seconds." />
+</GenerativeBorder>
+
+</FoundationSection>
+
+<FoundationSection title="Ready">
+
+The AI icon in the card's title marks the question as AI-written, so the tutor can tell it from the form's fixed questions. The answer field is a Text area with the "optional" marker.
+
+{/* A composition of existing parts. The AI question block will replace it. */}
+<Card
+    surface="default"
+    title={<FigureRow gap="sm" justify="start"><AiIcon name="ask" label="AI question" />Leo worked through two-step equations today</FigureRow>}
+    description="What helped him get unstuck on the second problem?"
+>
+    <TextArea label="Your answer" labelMarker="optional" rows={3} />
+</Card>
+
+</FoundationSection>
+
+<FoundationSection title="Empty">
+
+When the question fails or times out, end quietly. Say what the card is for and how it fills, with no apology and no action. Use the compact <DocsLink id="components-messaging-empty-state">Empty state</DocsLink> and follow the <DocsLink id="patterns-states-empty">Empty pattern</DocsLink>.
+
+<EmptyState
+    spacing="compact"
+    icon="comment"
+    header="No question for Leo"
+    description="A question shows up here when there is something worth asking."
+/>
+
+</FoundationSection>
+
+<FoundationSection title="Rules">
+
+- **Offer, don't open.** The question arrives only when the tutor accepts the chip.
+- **Never block Submit.** An unanswered, unopened or failed question leaves the form submittable.
+- **Mark it as AI.** The AI icon stays on the question while it rests. See <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>.
+- **Motion means working.** The Generative border shows while generating and at no other time. See <DocsLink id="ai-ui-foundations-motion">Motion</DocsLink>.
+- **Words.** One acknowledgment, then one question about the work. See <DocsLink id="ai-ui-foundations-voice-and-tone">Voice and tone</DocsLink>.
+- **Visibility.** A written answer is visible to the tutor, their supervisor and the AI. Explain that in an info tooltip on the field if at all, never in a banner.
+
+</FoundationSection>
+
+<FoundationSection title="Do and Don't">
+
+<DoDontPair
+    doExample={
+        <Card
+            surface="default"
+            title={<FigureRow gap="sm" justify="start"><AiIcon name="ask" label="AI question" />Leo worked through two-step equations today</FigureRow>}
+            description="What helped him get unstuck on the second problem?"
+        >
+            <TextArea label="Your answer" labelMarker="optional" rows={3} />
+        </Card>
+    }
+    doCaption="The AI icon marks the question, and the answer is marked optional."
+    dontExample={
+        <Card
+            surface="default"
+            title="Leo worked through two-step equations today"
+            description="What helped him get unstuck on the second problem?"
+        >
+            <TextArea label="Your answer" isRequired isInvalid errorMessage="Answer the question to submit." rows={3} />
+        </Card>
+    }
+    dontCaption="A required answer with an error, so the AI now blocks Submit."
+/>
+
+<DoDontPair
+    doExample={
+        <EmptyState
+            spacing="compact"
+            icon="comment"
+            header="No question for Leo"
+            description="A question shows up here when there is something worth asking."
+        />
+    }
+    doCaption="A failed question ends in a quiet empty state."
+    dontExample={
+        <EmptyState
+            spacing="compact"
+            icon="triangle-exclamation"
+            header="Something went wrong"
+            description="We couldn't write a question. Please try again later."
+        />
+    }
+    dontCaption="An error for a question the tutor never had to answer."
+/>
+
+</FoundationSection>
+
+<FoundationSection title="Related">
+
+- <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>
+- <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>
+- <DocsLink id="ai-ui-components-suggestion">Suggestion</DocsLink>
+- <DocsLink id="ai-ui-components-generative-border">Generative border</DocsLink>
+- <DocsLink id="ai-ui-components-icon">AI icon</DocsLink>
+- <DocsLink id="patterns-states-empty">Empty</DocsLink>
+
+</FoundationSection>

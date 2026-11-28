@@ -1,0 +1,125 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { AiMessage, PromptInput, PromptStarters } from '@/components';
+import { Card } from '@/templates';
+import { DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
+import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
+
+<Meta title="AI UI/Modes/Ask the AI" />
+
+<FoundationHero
+    kind="AI UI"
+    title="Ask the AI"
+    summary="A conversation about the page a person is on, started by the person."
+/>
+
+<FoundationContents />
+
+<FoundationSection title="What it is">
+
+In this mode the person asks and the AI answers. It is a chat about the current page, so it knows which session, student or report the person is looking at. It is one of four modes, and the only one the person starts with their own words. For the other three, see <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>.
+
+The chat is shipped and stays as it is. This page says when to use it. The component pages say how it works.
+
+</FoundationSection>
+
+<FoundationSection title="Built from">
+
+- <DocsLink id="ai-ui-components-ai-chat">AI chat</DocsLink>: the whole surface, in a popup, the <DocsLink id="templates-panel">Panel</DocsLink> or full screen.
+- <DocsLink id="ai-ui-components-ai-message-ai-message">AI message</DocsLink>: one reply, with its streaming and typing states.
+- <DocsLink id="ai-ui-components-ai-message-ai-sources">AI sources</DocsLink>: the records a reply read.
+- <DocsLink id="ai-ui-components-ai-message-ai-feedback">AI feedback</DocsLink>: thumbs up and down on a reply.
+- <DocsLink id="ai-ui-components-prompt-input">Prompt input</DocsLink>: where the person writes.
+- <DocsLink id="ai-ui-components-prompt-starters">Prompt starters</DocsLink>: first prompts to pick from.
+
+</FoundationSection>
+
+<FoundationSection title="When to use it">
+
+Use Ask the AI when the person has a question and no screen answers it. Don't use it to deliver something the AI has already decided to say. Put that in the mode that fits:
+
+| The AI is doing this | Use |
+| --- | --- |
+| Waiting for the person's question | Ask the AI |
+| Writing a question for the person to answer | <DocsLink id="ai-ui-modes-ai-asks">AI asks</DocsLink> |
+| Offering a flag or follow-up for a supervisor to decide | AI proposes, a person decides |
+| Adding items to a list beside people's items | AI and people write side by side |
+
+</FoundationSection>
+
+<FoundationSection title="Where it lives">
+
+The chat docks in the <DocsLink id="templates-panel">Panel</DocsLink> on the Frame's right edge, so the page stays in view while the person asks about it. A popup suits a short question and full screen suits a long one. See <DocsLink id="ai-ui-components-ai-chat">AI chat</DocsLink> for the three modes and how the chat remembers its place.
+
+</FoundationSection>
+
+<FoundationSection title="An empty chat">
+
+A new chat shows a few Prompt starters under the Prompt input. They are prompts, not answers: picking one fills or sends the text, and the person can edit it first.
+
+<PromptStarters
+    label="Ways to start"
+    starters={[
+        { id: 'summary', label: 'Summarize this session' },
+        { id: 'next', label: 'What should I focus on next?' },
+    ]}
+/>
+
+</FoundationSection>
+
+<FoundationSection title="A reply">
+
+Every reply is an AI message marked with the AI icon. A reply that read records lists them as AI sources, and every reply offers AI feedback. The fallibility line sits once under the Prompt input, never on each message.
+
+<AiMessage
+    text="Leo got stuck on the second problem and moved on after a hint about inverse operations."
+    sources={[{ title: 'Session notes, Oct 24', href: '#session-1024', type: 'Session' }]}
+    onFeedback={() => {}}
+/>
+
+<PromptInput label="Ask about this session" placeholder="Ask about this session" onSubmit={() => {}} />
+
+</FoundationSection>
+
+<FoundationSection title="Rules">
+
+- **The person starts it.** The AI doesn't open the chat or send the first message.
+- **One identity.** A plain "I", no name and no face. See <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>.
+- **Show what it read.** A reply built on records lists them.
+- **Say it can be wrong once.** The line sits under the input.
+- **Keep its words plain.** See <DocsLink id="ai-ui-foundations-voice-and-tone">Voice and tone</DocsLink>.
+
+</FoundationSection>
+
+<FoundationSection title="Do and Don't">
+
+<DoDontPair
+    doExample={
+        <AiMessage
+            text="Leo got stuck on the second problem and moved on after a hint about inverse operations."
+            sources={[{ title: 'Session notes, Oct 24', href: '#session-1024', type: 'Session' }]}
+            onFeedback={() => {}}
+        />
+    }
+    doCaption="A plain reply that lists what it read and can be rated."
+    dontExample={
+        <Card
+            surface="default"
+            title="Hi, I am Sparky!"
+            description="I'm 100% sure Leo needs more help. AI can make mistakes."
+        />
+    }
+    dontCaption="A name, a raw certainty, no sources, and the fallibility line on the message."
+/>
+
+</FoundationSection>
+
+<FoundationSection title="Related">
+
+- <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>
+- <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>
+- <DocsLink id="ai-ui-components-ai-chat">AI chat</DocsLink>
+- <DocsLink id="ai-ui-components-prompt-input">Prompt input</DocsLink>
+- <DocsLink id="ai-ui-components-prompt-starters">Prompt starters</DocsLink>
+- <DocsLink id="templates-panel">Panel</DocsLink>
+
+</FoundationSection>

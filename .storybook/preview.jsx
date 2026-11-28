@@ -443,6 +443,11 @@ const preview = {
           [
             "About AI UI",
             "AI interaction guidelines",
+            "Modes",
+            [
+              "AI asks",
+              "Ask the AI"
+            ],
             "Foundations",
             [
               "Color",
