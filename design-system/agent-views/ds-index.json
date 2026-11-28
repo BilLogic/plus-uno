@@ -15499,7 +15499,7 @@
 					"| State | What changes |\n",
 					"| --- | --- |\n",
 					"| Rest | Idle: no ring. `aria-busy` is false. |\n",
-					"| Generating | The ring alternates clockwise and counterclockwise turns on the `--ds-motion-loop` spring. Each turn takes `--ds-motion-loop-duration` (600 ms). `aria-busy` is true. |\n",
+					"| Generating | The ring turns clockwise on the `--ds-motion-loop` spring, one way only. Each turn takes `--ds-motion-loop-duration` (600 ms). `aria-busy` is true. |\n",
 					"| Reduced motion | The ring holds still and keeps its colors, so the generating state remains visible. |\n",
 					"| Hovered | None. It is not a control. |\n",
 					"| Pressed | None. |\n",
