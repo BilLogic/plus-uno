@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import { AiIcon, Button, IconButton, ProgressBar, StatusTag, Tag } from '@/components';
+import { AiIcon, Button, IconButton, StatusTag, Tag } from '@/components';
+import { BarChart, chartPalette } from '@/dataviz';
 import { Card } from '@/templates';
 import { DoDontPair, FigureRow, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
 import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
@@ -160,13 +161,13 @@ A follow-up names who needs help and which lesson. The reason says why that tuto
 
 <FoundationSection title="Debrief talking points">
 
-A talking point carries its chart as evidence, and an accepted point becomes an action for the lead. A chart always leads to a decision, so it never appears without the three choices beside it.
+A talking point carries its chart as evidence, a <DocsLink id="data-visualizations-comparison-bar-chart">Bar chart</DocsLink> when the point compares topics, sorted from most to least with the darkest bar the biggest, and an accepted point becomes an action for the lead. A chart always leads to a decision, so it never appears without the three choices beside it.
 
 {/* A composition of existing parts. The suggestion card and the evidence block will replace it. */}
 <Card
     surface="default"
-    title="Engagement fell across the last four sessions"
-    description="Ask what changed after the third session."
+    title="Engagement is lowest on fractions"
+    description="Ask what makes fractions harder for Leo than the other topics."
     footer={
         <FigureRow gap="sm" justify="end">
             <Button appearance="subtle" text="Dismiss" />
@@ -177,10 +178,17 @@ A talking point carries its chart as evidence, and an accepted point becomes an 
 >
     <FigureStack gap="sm">
         <Tag type="agent" text="Suggested by AI" />
-        <ProgressBar value={80} ariaLabel="Session 1 engagement" />
-        <ProgressBar value={72} ariaLabel="Session 2 engagement" />
-        <ProgressBar value={55} ariaLabel="Session 3 engagement" />
-        <ProgressBar value={41} ariaLabel="Session 4 engagement" />
+        <BarChart
+            horizontal
+            sort={false}
+            showLegend={false}
+            height={180}
+            categories={['Ratios', 'Equations', 'Geometry', 'Fractions']}
+            series={[{
+                name: 'Engagement',
+                data: chartPalette.toneByRank([{ y: 82 }, { y: 74 }, { y: 61 }, { y: 38 }], 'blue'),
+            }]}
+        />
     </FigureStack>
 </Card>
 
