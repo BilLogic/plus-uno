@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import LinkButton from './LinkButton';
-import { BUTTON_APPEARANCES } from '@/components';
+import { BUTTON_APPEARANCES, Icon } from '@/components';
 import { expectFocusRing, expectHovered, expectPressed } from '@/storybook-docs/lib/button-states.js';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 
@@ -72,7 +72,7 @@ export const WithIcons = {
     render: () => (
         <div style={row}>
             <LinkButton href="#sessions" text="Open schedule" iconBefore="calendar-days" />
-            <LinkButton href="https://example.com" target="_blank" text="Read the guide" iconAfter="arrow-up-right-from-square" />
+            <LinkButton href="https://example.com" target="_blank" text="Read the guide" iconAfter={<Icon name="arrow-up-right-from-square" size={12} />} />
         </div>
     ),
     play: async ({ canvasElement }) => {

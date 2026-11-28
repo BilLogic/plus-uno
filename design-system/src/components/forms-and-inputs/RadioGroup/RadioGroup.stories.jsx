@@ -42,11 +42,6 @@ export default {
             options: ['plain', 'card', 'soft', 'tile'],
             table: { category: 'Design' },
         },
-        size: {
-            control: 'select',
-            options: [10, 12, 14],
-            table: { category: 'Design' },
-        },
         leadingText: { control: 'text', table: { category: 'Content' } },
         trailingText: { control: 'text', table: { category: 'Content' } },
         error: { control: 'text', table: { category: 'Behavior' } },
@@ -145,25 +140,6 @@ export const Orientation = () => (
         <RadioGroup name="rg-inline" legend="Inline" orientation="inline" options={subjects} />
     </div>
 );
-
-/** `size` sets the radio control width. Unset keeps today's rendering. */
-export const Size = () => (
-    <div style={stack}>
-        {[10, 12, 14].map((size) => (
-            <RadioGroup
-                key={size}
-                name={`rg-size-${size}`}
-                legend={String(size)}
-                size={size}
-                options={subjects}
-            />
-        ))}
-    </div>
-);
-Size.play = async ({ canvasElement }) => {
-    const groups = [...canvasElement.querySelectorAll('.plus-radio-group')];
-    await expect(groups.map((group) => group.getAttribute('data-size'))).toEqual(['10', '12', '14']);
-};
 
 /** An inline Radio group with end labels — the reflection form's five-point scale. */
 export const LinearScale = () => (

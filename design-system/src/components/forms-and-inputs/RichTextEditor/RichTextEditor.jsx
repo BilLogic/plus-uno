@@ -90,7 +90,8 @@ const RichTextEditor = ({
     const [blockFormat, setBlockFormat] = useState('p');
 
     const useFullToolbar = toolbarPreset === 'full' || toolbarButtons != null;
-    const toolbarBtnSpacing = useFullToolbar ? 'default' : 'compact';
+    // Both presets draw 32 buttons: a 16 icon needs the 32 control's room.
+    const toolbarBtnSpacing = 'default';
 
     const updateToolbarState = useCallback(() => {
         const fmt = normalizeBlockTag(document.queryCommandValue('formatBlock'));

@@ -1,6 +1,6 @@
 /**
  * Range Component Styles
- * Implements range input component with all states and sizes
+ * Implements range input component with all states
  * using Design System tokens to match Figma specifications exactly.
  */
 @use '../../../styles/state' as *;
@@ -10,22 +10,6 @@
     flex-direction: column;
     width: 100%;
 
-    // `size`: the dot and bar in px, the track between them a step behind.
-    // Unset keeps the pre-`size` rendering (20 dot, 4 track).
-    &[data-size="8"] {
-        --_range-dot-size: var(--range-dot-size-8);
-        --_range-track-height: var(--range-track-height-4);
-    }
-
-    &[data-size="12"] {
-        --_range-dot-size: var(--range-dot-size-12);
-        --_range-track-height: var(--range-track-height-6);
-    }
-
-    &[data-size="16"] {
-        --_range-dot-size: var(--range-dot-size-16);
-        --_range-track-height: var(--range-track-height-8);
-    }
 }
 
 .plus-form-range-row {
@@ -70,7 +54,7 @@
 .plus-form-range-track {
     position: relative;
     width: 100%;
-    height: var(--_range-track-height, var(--range-track-height-4));
+    height: var(--range-track-height-4);
     border-radius: var(--radius-full);
     background-color: var(--ds-background-neutral);
 
@@ -90,11 +74,11 @@
     }
 }
 
-// The thumb, 20 across by default (`size` scales dot and track together),
+// The thumb, 20 across,
 // centered on the track.
 .plus-form-range-thumb {
-    width: var(--_range-dot-size, var(--range-dot-size-default));
-    height: var(--_range-dot-size, var(--range-dot-size-default));
+    width: var(--range-dot-size-default);
+    height: var(--range-dot-size-default);
     border-radius: var(--radius-full);
     background-color: var(--ds-background-selected-bold);
     box-shadow: var(--ds-shadow-raised);
