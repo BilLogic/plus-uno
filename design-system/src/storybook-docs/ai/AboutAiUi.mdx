@@ -6,7 +6,7 @@ import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from 
 <FoundationHero
     kind="AI UI"
     title="About AI UI"
-    summary="Guidelines, foundations and components for AI features in PLUS."
+    summary="The four ways AI shows up in PLUS, and the guidelines, foundations and components behind them."
 />
 
 <FoundationContents />
@@ -17,9 +17,20 @@ AI UI marks AI-generated work, such as session summaries, drafts and suggested f
 
 </FoundationSection>
 
+<FoundationSection title="Four modes">
+
+AI appears in four ways. Pick the mode first, then build the screen from the components it lists. Don't draw new UI for a mode.
+
+- **AI asks.** The AI writes a question inside a form, such as the reflection question. The person can leave it, and the answer is optional. Built from <DocsLink id="ai-ui-components-suggestion">Suggestion</DocsLink>, <DocsLink id="ai-ui-components-icon">AI icon</DocsLink>, <DocsLink id="ai-ui-components-generative-border">Generative border</DocsLink> and Text area. Page to come.
+- **AI proposes, a person decides.** The AI offers a flag, a Highlights candidate, a follow-up or a suggested action, with its source and evidence. A supervisor accepts, edits or dismisses it. Built from Card, Section, Status tag and Button. Page to come.
+- **AI and people write side by side.** Items from the AI and from supervisors share one list, each marked with who suggested it, and the reader can rate or respond. This is tutor Feedback. Built from Card, Tag and the <DocsLink id="ai-ui-components-icon">AI icon</DocsLink>. Page to come.
+- **Ask the AI.** A conversation about the current page, docked in the <DocsLink id="templates-panel">Panel</DocsLink>. Built from <DocsLink id="ai-ui-components-ai-chat">AI chat</DocsLink>, <DocsLink id="ai-ui-components-ai-message-ai-message">AI message</DocsLink>, <DocsLink id="ai-ui-components-prompt-input">Prompt input</DocsLink> and <DocsLink id="ai-ui-components-prompt-starters">Prompt starters</DocsLink>.
+
+</FoundationSection>
+
 <FoundationSection title="Guidelines">
 
-- <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>: the rules every AI surface follows, for tutors and students alike.
+- <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>: the rules every AI surface follows, including the proposal rule and the rule that provenance stays visible.
 
 </FoundationSection>
 
