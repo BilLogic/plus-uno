@@ -1,8 +1,8 @@
 [
   {
-    "file": "design-system/src/storybook-docs/patterns/AiSuggestions/AiSuggestions.mdx",
-    "title": "Patterns/AI suggestions",
-    "categoryRoot": "Patterns",
+    "file": "design-system/src/storybook-docs/ai/AiSuggestions/AiSuggestions.mdx",
+    "title": "AI UI/AI suggestions",
+    "categoryRoot": "AI UI",
     "componentSource": null,
     "componentName": null
   },

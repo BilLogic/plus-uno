@@ -4,9 +4,9 @@
 
 How an AI suggestion a supervisor decides on is shown: who suggested it, what it rests on, the choice, and what is left behind.
 
-**Kind:** Pattern
+**Kind:** AI UI page
 
-**Storybook page:** `design-system/src/storybook-docs/patterns/AiSuggestions/AiSuggestions.mdx`
+**Storybook page:** `design-system/src/storybook-docs/ai/AiSuggestions/AiSuggestions.mdx`
 
 ## One flag, three choices
 
@@ -14,7 +14,7 @@ One AI flag, with its source, its reason and its evidence. Each choice leaves th
 
 ## Usage
 
-Use this pattern when the AI offers something and a person decides whether it becomes real: a flag, a Highlights candidate, a Feedback follow-up, a Debrief talking point or a suggested action. Nothing changes until the supervisor decides. The mode page, AI proposes, covers each of those cases; this page holds the behavior they share.
+Use this page when the AI offers something and a person decides whether it becomes real: a flag, a Highlights candidate, a Feedback follow-up, a Debrief talking point or a suggested action. Nothing changes until the supervisor decides. The mode page, AI proposes, covers each of those cases; this page holds the behavior they share.
 
 A suggestion answers four questions, in the same order every time.
 

@@ -35,7 +35,6 @@ import {
   NavigationHero,
   SearchHero,
   IndicatorsHero,
-  AiSuggestionsHero,
   NotificationsHero,
   DisabledHero,
   EmptyHero,
@@ -290,11 +289,6 @@ export const HEROES = {
     Hero: IndicatorsHero,
     description:
       'Three status tags, the new one ringed; counts and a change beneath them.',
-  },
-  'patterns-ai-suggestions': {
-    Hero: AiSuggestionsHero,
-    description:
-      'One AI suggestion: its source on top, the reason and the evidence, and three choices with the Primary ringed.',
   },
   'patterns-notifications': {
     Hero: NotificationsHero,

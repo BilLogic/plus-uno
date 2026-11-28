@@ -12,8 +12,9 @@
  * `showCode` (`storybook-docs/lib/show-code.js`), and the staging the docs add
  * (stage, window, Blanket) stays in `*Cases.jsx`, which Show code never reads.
  *
- * WHAT IT FAILS ON, under `design-system/src/templates` and
- * `design-system/src/storybook-docs/patterns` (a pattern page prints its examples the same way):
+ * WHAT IT FAILS ON, under `design-system/src/templates`,
+ * `design-system/src/storybook-docs/patterns` (a pattern page prints its examples the same way)
+ * and `design-system/src/storybook-docs/ai` (an AI UI page with a folder of its own, AI suggestions, does too):
  *   1. a module named `*CaseCode*`: a place to type snippets;
  *   2. a `doCode` or `dontCode` prop in an `.mdx` page that is anything
  *      but `{CODE.Name}`: a string or template literal is a typed snippet;
@@ -27,9 +28,10 @@
  *   5. a printed example that writes a color or percent literal (a hex or
  *      rgb color, a `35%`): style on tokens or a PLUS part, and stage anything
  *      with no DS part in the Cases module;
- *   6. under the patterns folder, a `DoDontPair` without both `doCode` and
- *      `dontCode`, unless its page is on `DEFERRED_PAGES` with the reason it
- *      waits. (Template pages still hold pairs that do not print; they are a
+ *   6. under the patterns folder or an AI UI page's own folder, a `DoDontPair`
+ *      without both `doCode` and `dontCode`, unless its page is on `DEFERRED_PAGES`
+ *      with the reason it waits. The flat AI UI pages carry live pairs that do not
+ *      print; they are not read by this rule. (Template pages still hold pairs that do not print; they are a
  *      separate follow-up and not read by this rule yet.)
  *
  * WHAT IT CANNOT SEE. Whether an example reads well or is the right one; that
@@ -40,7 +42,11 @@ import { main } from './lib/findings.mjs';
 import { trackedFiles, trackedSources } from './lib/tracked-sources.mjs';
 
 const PATTERNS_ROOT = 'design-system/src/storybook-docs/patterns';
-const ROOTS = ['design-system/src/templates', PATTERNS_ROOT];
+const AI_ROOT = 'design-system/src/storybook-docs/ai';
+const ROOTS = ['design-system/src/templates', PATTERNS_ROOT, AI_ROOT];
+
+/** A page whose pairs print: a pattern page, or an AI UI page in a folder of its own (`ai/<Page>/<Page>.mdx`). */
+const printsPairs = (file) => file.startsWith(`${PATTERNS_ROOT}/`) || new RegExp(`^${AI_ROOT}/[^/]+/[^/]+\\.mdx$`).test(file);
 
 /** The only modules an example may import: the public barrels and React. */
 const ALLOWED_IMPORTS = new Set(['react', '@/components', '@/templates']);
@@ -109,7 +115,7 @@ export function checkFile(file, text) {
       found.push({ line: lineOf(text, match.index), message: `writes the literal ${match[0].trim()}; style on a token or a PLUS part, and stage anything with no DS part in the Cases module` });
     }
   }
-  if (/\.mdx$/.test(file) && file.startsWith(PATTERNS_ROOT) && !DEFERRED_PAGES[file]) {
+  if (/\.mdx$/.test(file) && printsPairs(file) && !DEFERRED_PAGES[file]) {
     for (const match of text.matchAll(PAIR)) {
       const staged = (side) => STAGED_ONLY.has(new RegExp(`\\b${side}Example=\\{<(\\w+)`).exec(match[0])?.[1]);
       const missing = ['do', 'dont'].filter((side) => !staged(side) && !new RegExp(`\\b${side}Code=`).test(match[0])).map((side) => `${side}Code`);

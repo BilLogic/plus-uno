@@ -1,6 +1,4 @@
-import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
 import { Meta } from '@storybook/addon-docs/blocks';
-import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
 import * as AiSuggestionsStories from './AiSuggestions.stories.jsx';
@@ -13,36 +11,20 @@ import {
     WhoSuggestedFigure,
 } from './AiSuggestionsCases.jsx';
 import { ComponentExample, DocsTable, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
+import { FoundationHero, FoundationContents, FoundationSection } from '@/storybook-docs/foundation-page.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 
-<Meta title="Patterns/AI suggestions" tags={['manifest']} />
+<Meta title="AI UI/AI suggestions" tags={['manifest']} />
 
-<DocsLanding
-    page="patterns-ai-suggestions"
-    eyebrow="Pattern"
+<FoundationHero
+    kind="AI UI"
     title="AI suggestions"
-    purpose="How an AI suggestion a supervisor decides on is shown: who suggested it, what it rests on, the choice, and what is left behind."
-    links={{
-        label: 'Uses',
-        items: [
-            { title: 'Card', href: './?path=/docs/templates-card--docs' },
-            { title: 'Tag', href: './?path=/docs/components-labels-tag-tag--docs' },
-            { title: 'Status tag', href: './?path=/docs/components-labels-status-tag--docs' },
-            { title: 'Button', href: './?path=/docs/components-forms-and-inputs-button-button--docs' },
-            { title: 'AI proposes', href: './?path=/docs/ai-ui-modes-ai-proposes--docs' },
-        ],
-    }}
+    summary="How an AI suggestion a supervisor decides on is shown: who suggested it, what it rests on, the choice, and what is left behind."
 />
 
-<DocsTabs of={AiSuggestionsStories}>
+<FoundationContents />
 
-<DocsTab tab="examples">
-
-<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
-
-<div className="sb-ds-doc-section">
-
-## One flag, three choices
+<FoundationSection title="One flag, three choices">
 
 One AI flag, with its source, its reason and its evidence. Each choice leaves the source in place and adds one note beside it.
 
@@ -54,29 +36,11 @@ One AI flag, with its source, its reason and its evidence. Each choice leaves th
 
 <ComponentExample of={AiSuggestionsStories.Dismissed} title="Dismissed" description="The flag is recorded as Not a violation, with its source." />
 
-</div>
+</FoundationSection>
 
-<div className="sb-ds-doc-section">
+<FoundationSection title="Usage">
 
-## Motion
-
-<MotionSection component="AI suggestions" tier="pattern" />
-
-</div>
-
-</div>
-
-</DocsTab>
-
-<DocsTab tab="usage">
-
-<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
-
-<div className="sb-ds-doc-section">
-
-## Usage
-
-Use this pattern when the AI offers something and a person decides whether it becomes real: a flag, a Highlights candidate, a Feedback follow-up, a Debrief talking point or a suggested action. Nothing changes until the supervisor decides. The mode page, <a target="_top" href="./?path=/docs/ai-ui-modes-ai-proposes--docs">AI proposes</a>, covers each of those cases; this page holds the behavior they share.
+Use this page when the AI offers something and a person decides whether it becomes real: a flag, a Highlights candidate, a Feedback follow-up, a Debrief talking point or a suggested action. Nothing changes until the supervisor decides. The mode page, <a target="_top" href="./?path=/docs/ai-ui-modes-ai-proposes--docs">AI proposes</a>, covers each of those cases; this page holds the behavior they share.
 
 A suggestion answers four questions, in the same order every time.
 
@@ -98,21 +62,17 @@ Who suggested it is one of four marks: the AI, the Research team, a supervisor, 
 
 The provenance mark, the suggestion card and the evidence block are not components yet. The example composes each from the parts above, and the real components will replace them.
 
-</div>
+</FoundationSection>
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
+<FoundationSection title="Alternatives">
 
 - For a proposed value in a field, such as a reflection question the tutor can take, use `Suggestion`.
 - For items from the AI and from supervisors in one list, with no decision to make, see <a target="_top" href="./?path=/docs/ai-ui-modes-writing-alongside-people--docs">Writing alongside people</a>.
 - For a label that only says how something is, with no choice attached, use <a target="_top" href="./?path=/docs/patterns-indicators--docs">Indicators</a>.
 
-</div>
+</FoundationSection>
 
-<div className="sb-ds-doc-section">
-
-## Best practices
+<FoundationSection title="Best practices">
 
 ### Offer the same three choices, always with the same words.
 
@@ -168,11 +128,9 @@ A supervisor should not open another page to check. Excerpt lines come with a li
 
 On an AI flag only: High, Medium or Low in a neutral Status tag. The raw number stays in developer and Research views.
 
-</div>
+</FoundationSection>
 
-<div className="sb-ds-doc-section">
-
-## Content guidelines
+<FoundationSection title="Content guidelines">
 
 <DocsTable>
 <thead>
@@ -186,31 +144,27 @@ On an AI flag only: High, Medium or Low in a neutral Status tag. The raw number 
 </tbody>
 </DocsTable>
 
-</div>
+</FoundationSection>
 
-<div className="sb-ds-doc-section">
-
-## Accessibility
+<FoundationSection title="Accessibility">
 
 - The three choices sit in one group named "Decision", so a keyboard moves through them left to right and reaches Accept last.
 - The source and the note are text, not color alone. A Tag and a Status tag are read as their words.
 - Editing replaces the reason with a labeled field; Save and Cancel are in the same footer, where the choices were.
 
-</div>
+</FoundationSection>
 
-<div className="sb-ds-doc-section">
+<FoundationSection title="Motion">
 
-## Related
+<MotionSection component="AI suggestions" tier="pattern" />
+
+</FoundationSection>
+
+<FoundationSection title="Related">
 
 - <a target="_top" href="./?path=/docs/ai-ui-modes-ai-proposes--docs">AI proposes</a>: the mode page, with each kind of suggestion.
 - <a target="_top" href="./?path=/docs/ai-ui-ai-interaction-guidelines--docs">AI interaction guidelines</a>: the proposal and provenance rules.
 - <a target="_top" href="./?path=/docs/patterns-indicators--docs">Indicators</a>: use for the source and the notes.
 - <a target="_top" href="./?path=/docs/patterns-common-actions--docs">Common actions</a>: use for the order and look of the three buttons.
 
-</div>
-
-</div>
-
-</DocsTab>
-
-</DocsTabs>
+</FoundationSection>

@@ -88,6 +88,15 @@ test('a pattern page is held to the same rules as a template page', () => {
   assert.ok(messages('design-system/src/storybook-docs/patterns/X/XExamples.jsx', "import { Demo } from '@/storybook-docs/x';").some((m) => /staging/.test(m)));
 });
 
+test('an AI UI page in a folder of its own prints its pairs; a flat AI UI page is not read', () => {
+  const own = 'design-system/src/storybook-docs/ai/X/X.mdx';
+  const unprinted = '<DoDontPair\n    doExample={<A />}\n    dontExample={<B />}\n/>';
+  assert.ok(messages(own, unprinted).some((m) => /no doCode or dontCode/.test(m)));
+  assert.deepEqual(messages(own, '<DoDontPair doCode={CODE.A} dontCode={CODE.B} />'), []);
+  assert.deepEqual(messages('design-system/src/storybook-docs/ai/AiAsks.mdx', unprinted), []);
+  assert.ok(messages('design-system/src/storybook-docs/ai/X/XExamples.jsx', "import { Demo } from '@/storybook-docs/x';").some((m) => /staging/.test(m)));
+});
+
 test('the real tree has no hand-typed Show code', () => {
   assert.deepEqual(run(), []);
   assert.ok(summary().includes('page(s)'));

@@ -357,7 +357,7 @@ const mdIn = (root, dir) =>
  */
 function scanTopics(root) {
   const map = {};
-  for (const dir of ['patterns', 'templates', 'foundations']) {
+  for (const dir of ['patterns', 'templates', 'foundations', 'ai']) {
     for (const f of mdIn(root, `${AGENT_VIEWS}/${dir}`)) {
       const rel = `${AGENT_VIEWS}/${dir}/${f}`;
       const stem = f.replace(/(?:Overview)?\.md$/, '');

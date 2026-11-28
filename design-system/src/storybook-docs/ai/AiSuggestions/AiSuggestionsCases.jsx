@@ -7,7 +7,7 @@ import * as Example from './AiSuggestionsExamples.jsx';
 import examplesSource from './AiSuggestionsExamples.jsx?raw';
 
 /**
- * The live do and don't examples on the AI suggestions pattern page: each one
+ * The live do and don't examples on the AI suggestions page: each one
  * is an example from `AiSuggestionsExamples.jsx`, staged on a `CaseSurface`,
  * and Show code prints the example's own source.
  */

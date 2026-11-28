@@ -452,24 +452,3 @@ export const ReadOnlyHero = () => (
         <Rect x={84} y={28} w={132} h={102} fill="none" stroke={PAINT.accent} corner="card" />
     </HeroDrawing>
 );
-
-/** One AI suggestion: its source pill on top, the reason, the evidence beneath, and the three choices with Accept ringed. */
-export const AiSuggestionsHero = () => {
-    const card = { x: 60, y: 6, w: 180, h: 148 };
-    const buttonY = card.y + card.h - 34;
-    return (
-        <HeroDrawing>
-            <CardBox x={card.x} y={card.y} w={card.w} h={card.h} />
-            <StatusPill x={card.x + 14} y={card.y + 14} w={70} subject />
-            <SkeletonBar x={card.x + 14} y={card.y + 42} w={110} h={5} heading />
-            <SkeletonBar x={card.x + 14} y={card.y + 56} w={142} />
-            <Rect x={card.x + 14} y={card.y + 70} w={card.w - 28} h={34} fill={PAINT.countSurface} stroke={PAINT.illustrationEdge} corner="count" />
-            <SkeletonBar x={card.x + 22} y={card.y + 80} w={100} />
-            <SkeletonBar x={card.x + 22} y={card.y + 90} w={60} />
-            <BigButton x={card.x + 14} y={buttonY} w={44} h={20} />
-            <BigButton x={card.x + 64} y={buttonY} w={44} h={20} />
-            <BigButton x={card.x + 114} y={buttonY} w={52} h={20} primary />
-            <Ring x={card.x + 114} y={buttonY} w={52} h={20} />
-        </HeroDrawing>
-    );
-};

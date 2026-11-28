@@ -11,7 +11,6 @@ const PATTERN_IDS = [
     'patterns-navigation',
     'patterns-search',
     'patterns-indicators',
-    'patterns-ai-suggestions',
     'patterns-notifications',
     'patterns-states-disabled',
     'patterns-states-empty',

@@ -72,6 +72,10 @@ _Avoid_: "sub-sidebar", "second sidebar"
 **Commit action**:
 The footer button that commits the work (Submit, Save, Send, Approve); in multi-step forms, Back and Next may sit beside it, per the multi-step task on Frame.
 
+**AI skill**:
+A named, exact action the PLUS AI can run, picked by a person in a prompt composer, such as summarizing session notes. Not an **uno skill** or a **bot skill**; PLUS launches none until a surface needs one.
+_Avoid_: bare "skill" (see **uno skill**), "AI feature"
+
 ### Organization
 
 **Affiliation**:
@@ -326,7 +330,7 @@ _Avoid_: "mode", "environment"
 
 **uno skill**:
 An IDE workflow under `skills/`: `SKILL.md` over its method, invoked by a person.
-_Avoid_: bare "skill" where a **bot skill** could be meant
+_Avoid_: bare "skill" where a **bot skill** or an **AI skill** could be meant
 
 **bot skill**:
 What uno-bot does for one kind of ask, under `agents/uno-bot/skills/`, named for the action (`draft-a-prd`): its description is always loaded, its body is read by name, and it ends in one **exit**.

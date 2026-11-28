@@ -403,7 +403,6 @@ const preview = {
             "Navigation",
             "Search",
             "Indicators",
-            "AI suggestions",
             "Notifications",
             "States",
             [
@@ -451,6 +450,7 @@ const preview = {
               "Writing alongside people",
               "Ask the AI"
             ],
+            "AI suggestions",
             "Foundations",
             [
               "Color",

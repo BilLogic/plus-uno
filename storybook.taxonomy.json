@@ -400,7 +400,6 @@
       "Navigation",
       "Search",
       "Indicators",
-      "AI suggestions",
       "Notifications",
       "States",
       [
@@ -448,6 +447,7 @@
         "Writing alongside people",
         "Ask the AI"
       ],
+      "AI suggestions",
       "Foundations",
       [
         "Color",

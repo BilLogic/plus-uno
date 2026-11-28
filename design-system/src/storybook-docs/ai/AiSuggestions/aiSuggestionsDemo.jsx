@@ -4,7 +4,7 @@ import { Card } from '@/templates';
 import { FigureRow, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
 
 /**
- * The AI suggestions pattern's example: one AI flag a supervisor decides.
+ * The AI suggestions page's example: one AI flag a supervisor decides.
  * The suggestion card, the provenance mark and the evidence block are not
  * components yet, so each is composed here from Card, Tag, StatusTag, Button
  * and TextField.
