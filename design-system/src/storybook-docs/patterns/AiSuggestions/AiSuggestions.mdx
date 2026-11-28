@@ -1,0 +1,196 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta } from '@storybook/addon-docs/blocks';
+import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
+
+import * as AiSuggestionsStories from './AiSuggestions.stories.jsx';
+import {
+    CODE,
+    DismissedCountedCase,
+    DismissedRecordedCase,
+    SourceKeptCase,
+    SourceLostCase,
+} from './AiSuggestionsCases.jsx';
+import { ComponentExample, DocsTable, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
+import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
+
+<Meta title="Patterns/AI suggestions" tags={['manifest']} />
+
+<DocsLanding
+    page="patterns-ai-suggestions"
+    eyebrow="Pattern"
+    title="AI suggestions"
+    purpose="How an AI suggestion a supervisor decides on is shown: who suggested it, what it rests on, the choice, and what is left behind."
+    links={{
+        label: 'Uses',
+        items: [
+            { title: 'Card', href: './?path=/docs/templates-card--docs' },
+            { title: 'Tag', href: './?path=/docs/components-labels-tag-tag--docs' },
+            { title: 'Status tag', href: './?path=/docs/components-labels-status-tag--docs' },
+            { title: 'Button', href: './?path=/docs/components-forms-and-inputs-button-button--docs' },
+            { title: 'AI proposes', href: './?path=/docs/ai-ui-modes-ai-proposes--docs' },
+        ],
+    }}
+/>
+
+<DocsTabs of={AiSuggestionsStories}>
+
+<DocsTab tab="examples">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## One flag, three choices
+
+One AI flag, with its source, its reason and its evidence. Each choice leaves the source in place and adds one note beside it.
+
+<ComponentExample of={AiSuggestionsStories.Decide} title="Accept, Edit or Dismiss" description="Accept the flag, then undo and edit its reason, then undo and dismiss it. After each choice the source still reads Suggested by AI." />
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use this pattern when the AI offers something and a person decides whether it becomes real: a flag, a Highlights candidate, a Feedback follow-up, a Debrief talking point or a suggested action. Nothing changes until the supervisor decides. The mode page, <a target="_top" href="./?path=/docs/ai-ui-modes-ai-proposes--docs">AI proposes</a>, covers each of those cases; this page holds the behavior they share.
+
+A suggestion answers four questions, in the same order every time.
+
+<DocsTable>
+<thead>
+<tr><th>The supervisor asks</th><th>It shows</th><th>Built from</th></tr>
+</thead>
+<tbody>
+<tr><td>Who suggested it?</td><td>The source, as a mark that stays after the decision</td><td>Tag, agent type: "Suggested by AI"</td></tr>
+<tr><td>Why?</td><td>One line of reason</td><td>The Card's description</td></tr>
+<tr><td>What does it rest on?</td><td>The evidence, next to the claim</td><td>A sunken Card in the body, with a link to the recording</td></tr>
+<tr><td>What can I do?</td><td>Dismiss, Edit, Accept</td><td>Buttons in the Card's footer</td></tr>
+</tbody>
+</DocsTable>
+
+The provenance mark, the suggestion card and the evidence block are not components yet. The example composes each from the parts above, and the real components will replace them.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For a proposed value in a field, such as a reflection question the tutor can take, use `Suggestion`.
+- For items from the AI and from supervisors in one list, with no decision to make, see <a target="_top" href="./?path=/docs/ai-ui-modes-writing-alongside-people--docs">Writing alongside people</a>.
+- For a label that only says how something is, with no choice attached, use <a target="_top" href="./?path=/docs/patterns-indicators--docs">Indicators</a>.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Offer the same three choices, in the same order, with the same words.
+
+<RuleTag kind="review" />
+
+Dismiss, Edit, Accept. Accept is the Primary button, Edit is the default and Dismiss is subtle, so the safest choice is never the loudest. Do not rename them per screen.
+
+### Keep the source after the decision.
+
+<RuleTag kind="review" />
+
+An accepted item still says the AI suggested it, with a note that a supervisor approved it. The note adds to the source and never replaces it.
+
+<DoDontPair
+    doExample={<SourceKeptCase />}
+    doCode={CODE.SourceKept}
+    doCaption="Accepted: the source stays, and a note says a supervisor approved it."
+    dontExample={<SourceLostCase />}
+    dontCode={CODE.SourceLost}
+    dontCaption="Accepted: the source is gone, so the item reads as a person's own."
+/>
+
+### Add a note when a supervisor edits.
+
+<RuleTag kind="review" />
+
+An edit opens the suggestion for changing, then keeps its source and adds "Supervisor edited". Cancel leaves it as it was.
+
+### Record a dismissed AI flag as Not a violation.
+
+<RuleTag kind="review" />
+
+Dismissing a flag is an answer, not a deletion. "Not a violation" tells Research the AI was wrong and never counts against the tutor.
+
+<DoDontPair
+    doExample={<DismissedRecordedCase />}
+    doCode={CODE.DismissedRecorded}
+    doCaption="Dismissed: the source stays and the outcome is Not a violation."
+    dontExample={<DismissedCountedCase />}
+    dontCode={CODE.DismissedCounted}
+    dontCaption="A flag left as Unexcused, and the choices renamed Skip and Approve."
+/>
+
+### Put the evidence beside the claim.
+
+<RuleTag kind="review" />
+
+A supervisor should not open another page to check. Excerpt lines come with a link to the recording at that moment; a chart can be evidence when the suggestion compares things.
+
+### Show confidence as a band.
+
+<RuleTag kind="review" />
+
+High, Medium or Low in a neutral Status tag. The raw number stays in developer and Research views.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Source: "Suggested by AI".</td><td>"Auto-generated", "Smart pick".</td></tr>
+<tr><td>Notes: "Supervisor approved", "Supervisor edited".</td><td>"Approved", "Changed".</td></tr>
+<tr><td>Outcome of a dismissed flag: "Not a violation".</td><td>"Rejected", "Ignored".</td></tr>
+<tr><td>Reason in one plain line.</td><td>A paragraph, or a score.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- The three choices sit in one group named "Decision", in reading order, so a keyboard moves through them left to right.
+- The source and the note are text, not color alone. A Tag and a Status tag are read as their words.
+- Editing replaces the reason with a labeled field; Save and Cancel are in the same footer, where the choices were.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- <a target="_top" href="./?path=/docs/ai-ui-modes-ai-proposes--docs">AI proposes</a>: the mode page, with each kind of suggestion.
+- <a target="_top" href="./?path=/docs/ai-ui-ai-interaction-guidelines--docs">AI interaction guidelines</a>: the proposal and provenance rules.
+- <a target="_top" href="./?path=/docs/patterns-indicators--docs">Indicators</a>: use for the source and the notes.
+- <a target="_top" href="./?path=/docs/patterns-common-actions--docs">Common actions</a>: use for the order and look of the three buttons.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

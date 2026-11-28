@@ -8,7 +8,7 @@ Also asked as: ai chip.
 
 **Import:** `import { Suggestion } from '@/components';`
 
-**Governed by:** Indicators (`ds guide indicators`)
+**Governed by:** AI suggestions (`ds guide ai-suggestions`); Indicators (`ds guide indicators`)
 
 **Source:** `design-system/src/components/ai/Suggestion/Suggestion.jsx`
 

@@ -38,7 +38,7 @@ Use Indicators when something needs a small label that says how it is. Ask what 
 - For a message about the thing, use a Section message or a Flag; the Notifications pattern picks between them.
 - For a due or event date, use `DateTag`.
 - For a competency area, use `CompetencyTag`.
-- For something the AI proposes, use `Suggestion`.
+- For something the AI proposes for a person to decide, use AI suggestions; for a proposed value in a field, use `Suggestion`.
 - For setup or compliance steps left to finish, use the Checklist on the Page template.
 
 ## Content guidelines
@@ -71,6 +71,7 @@ Use Indicators when something needs a small label that says how it is. Ask what 
 - Notifications: use for the count on the bell and the Inbox.
 - Overflow: use for a tag that clips.
 - Navigation: use for counts on Sidebar items and tabs.
+- AI suggestions: use for the source and the note on something the AI proposed.
 
 ## Motion
 

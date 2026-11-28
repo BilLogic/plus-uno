@@ -403,6 +403,7 @@ const preview = {
             "Navigation",
             "Search",
             "Indicators",
+            "AI suggestions",
             "Notifications",
             "States",
             [

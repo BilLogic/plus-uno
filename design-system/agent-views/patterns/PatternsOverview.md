@@ -10,7 +10,7 @@ Choose an approach with code-free guidance and examples on templates you can use
 
 ## The patterns
 
-Seven patterns and six States pages cover situations, examples on templates and usage. Consult them when choosing or reconsidering an approach. Templates and patterns explains how the layers fit together.
+Eight patterns and six States pages cover situations, examples on templates and usage. Consult them when choosing or reconsidering an approach. Templates and patterns explains how the layers fit together.
 
 - **Navigation.** How a person moves between areas, views and records, with one control and one motion per move.
 - **Common actions.** Which button, in which look, in which place, with which word, and acting on many rows at once.
@@ -18,6 +18,7 @@ Seven patterns and six States pages cover situations, examples on templates and 
 - **Forms.** How a form takes and checks what someone types, and what happens on leaving with edits.
 - **Search.** How a person finds a record by typing, in one of three modes.
 - **Indicators.** The small labels that say how something is: its state, how many, how much it moved.
+- **AI suggestions.** How an AI suggestion a supervisor decides on shows its source and evidence, offers Accept, Edit and Dismiss, and keeps its source.
 - **Notifications.** What the product says back, and where: a Flag, a Banner, a SectionMessage, the Inbox.
 - **States · Empty.** What a view shows when it has nothing to show.
 - **States · Overflow.** What happens when text or a list is longer than its room: titles wrap, cells truncate, lists fold, tables page.
@@ -43,6 +44,7 @@ Start from what is happening on the page. Each row names the pattern that answer
 | A value this person may see but not change | Read-only | Disabled |
 | Telling someone what happened or what is wrong | Notifications | Errors |
 | Showing a state, a number or a change on something | Indicators | Notifications |
+| Showing an AI suggestion a supervisor accepts, edits or dismisses | AI suggestions | Indicators · Common actions |
 | Moving between areas, views and records | Navigation | Overflow |
 | Finding rows by what they are called | Search | Filtering · Empty |
 | Narrowing rows by their attributes | Filtering | Search · Empty |

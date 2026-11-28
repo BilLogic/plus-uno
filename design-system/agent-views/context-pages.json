@@ -1,5 +1,12 @@
 [
   {
+    "file": "design-system/src/storybook-docs/patterns/AiSuggestions/AiSuggestions.mdx",
+    "title": "Patterns/AI suggestions",
+    "categoryRoot": "Patterns",
+    "componentSource": null,
+    "componentName": null
+  },
+  {
     "file": "design-system/src/storybook-docs/patterns/CommonActions/CommonActions.mdx",
     "title": "Patterns/Common actions",
     "categoryRoot": "Patterns",

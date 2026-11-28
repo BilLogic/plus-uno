@@ -60,9 +60,9 @@ test('a hero with no description fails', () => {
   assert.ok(found.some((m) => /no description/.test(m)), found.join('\n'));
 });
 
-test('the real tree passes, and covers Color, the 21 other Foundations pages, the 6 Motion pages, the 5 Sound pages, all 14 Patterns pages and all 9 Templates pages', () => {
+test('the real tree passes, and covers Color, the 21 other Foundations pages, the 6 Motion pages, the 5 Sound pages, all 15 Patterns pages and all 9 Templates pages', () => {
   const ids = PAGES.map((p) => p.id);
-  assert.equal(ids.filter((id) => id.startsWith('patterns-')).length, 14);
+  assert.equal(ids.filter((id) => id.startsWith('patterns-')).length, 15);
   assert.equal(ids.filter((id) => id.startsWith("templates-")).length, 9);
   assert.equal(ids.filter((id) => id.startsWith('foundations-')).length, 39);
   assert.equal(ids.filter((id) => id.startsWith('foundations-expression-motion-')).length, 6);

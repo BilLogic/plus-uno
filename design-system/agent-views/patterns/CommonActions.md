@@ -113,6 +113,7 @@ Choose a button's appearance by importance, placement by what it acts on, and la
 - Filtering: use for Clear and Apply inside a filter menu.
 - Modal: use for the confirm a destructive action raises.
 - Disabled: use when an action cannot run yet.
+- AI suggestions: use for Accept, Edit and Dismiss on something the AI proposed.
 
 ## Motion
 
