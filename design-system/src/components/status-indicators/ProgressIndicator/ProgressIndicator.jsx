@@ -26,7 +26,7 @@ export const PROGRESS_INDICATOR_SPACINGS = ['default', 'compact', 'spacious'];
  * @param {number} props.selectedIndex - The current step, zero-based.
  * @param {'default'|'primary'|'help'|'inverted'} [props.appearance='default']
  * @param {8|12} [props.size=8] - The dot diameter, in pixels.
- * @param {'default'|'compact'|'spacious'} [props.spacing='spacious']
+ * @param {'default'|'compact'|'spacious'} [props.spacing='default'] - The gap between markers: `compact` 4, `default` 8, `spacious` 12.
  * @param {(selection: { index: number }) => void} [props.onSelect] - Present → dots become buttons.
  * @param {string} [props.ariaControls] - Id of the panel the dots control.
  * @param {string} [props.label='Progress'] - Accessible name for the dot group.
@@ -37,7 +37,7 @@ const ProgressIndicator = ({
     selectedIndex,
     appearance = 'default',
     size = 8,
-    spacing = 'spacious',
+    spacing = 'default',
     onSelect,
     ariaControls,
     label = 'Progress',

@@ -19,6 +19,7 @@
 
 .plus-progress-indicator {
     --progress-indicator-dot: var(--progress-indicator-dot-size-8);
+    // `default` spacing: 8. `compact` is 4 and `spacious` 12.
     --progress-indicator-spacing: var(--inline-md);
     --progress-indicator-gap: var(--progress-indicator-spacing);
     display: inline-flex;
@@ -26,12 +27,12 @@
     gap: var(--progress-indicator-gap);
 }
 
-.plus-progress-indicator--spacing-default {
-    --progress-indicator-spacing: var(--inline-sm);
+.plus-progress-indicator--spacing-spacious {
+    --progress-indicator-spacing: var(--inline-lg);
 }
 
 .plus-progress-indicator--spacing-compact {
-    --progress-indicator-spacing: var(--stack-sm);
+    --progress-indicator-spacing: var(--inline-sm);
 }
 
 .plus-progress-indicator--size-12 {

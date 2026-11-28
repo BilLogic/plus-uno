@@ -10524,7 +10524,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'spacious'",
+          "default": "'default'",
           "values": [
             "default",
             "compact",
@@ -10604,6 +10604,7 @@
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
         "--focus-ring-width",
+        "--inline-lg",
         "--inline-md",
         "--inline-sm",
         "--progress-indicator-dot",
@@ -10613,8 +10614,7 @@
         "--progress-indicator-gap",
         "--progress-indicator-progress",
         "--progress-indicator-spacing",
-        "--radius-full",
-        "--stack-sm"
+        "--radius-full"
       ]
     },
     {
