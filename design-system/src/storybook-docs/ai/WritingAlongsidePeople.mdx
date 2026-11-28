@@ -1,0 +1,226 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { AiFeedback, AiIcon, Button, IconButton, StatusTag, Tag } from '@/components';
+import { Card, Section } from '@/templates';
+import { DoDontPair, FigureRow, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
+import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
+
+<Meta title="AI UI/Modes/Writing alongside people" />
+
+<FoundationHero
+    kind="AI UI"
+    title="Writing alongside people"
+    summary="Items from the AI and from supervisors in one list, each marked with who suggested it."
+/>
+
+<FoundationContents />
+
+<FoundationSection title="What it is">
+
+In this mode the AI and people write into the same list. Tutor Feedback is the main case: a two-week wrap where some items come from the AI and some from a supervisor. The tutor reads one review, not two.
+
+Each item says who suggested it, so the tutor knows where the advice came from and can rate it or respond. For the other three modes, see <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>.
+
+</FoundationSection>
+
+<FoundationSection title="Built from">
+
+- <DocsLink id="templates-section">Section</DocsLink>: one topic and its items.
+- <DocsLink id="templates-card">Card</DocsLink>: one item.
+- <DocsLink id="components-labels-tag-tag">Tag</DocsLink>: who suggested it. An agent tag is the AI and a person tag is a supervisor.
+- <DocsLink id="components-labels-status-tag">Status tag</DocsLink>: whether a supervisor approved or edited it.
+- <DocsLink id="ai-ui-components-ai-message-ai-feedback">AI feedback</DocsLink>: the tutor's rating.
+- <DocsLink id="components-forms-and-inputs-button-button">Button</DocsLink>: respond.
+- <DocsLink id="ai-ui-components-icon">AI icon</DocsLink>: the Home coach line.
+
+The provenance mark is not a component yet. The examples on this page compose it from a Tag and a Status tag, and the real component will replace them.
+
+</FoundationSection>
+
+<FoundationSection title="One list, grouped by topic">
+
+Mix AI and supervisor items by topic. Don't split the page into an AI section and a supervisor section: the tutor cares about the subject, not the author. Under each topic, the marks tell the sources apart.
+
+Items from a supervisor use the same item structure as AI items, so the tutor reads one format.
+
+{/* A composition of existing parts. The provenance mark will replace the two tags. */}
+<Section title="Asking questions">
+    <FigureStack gap="sm">
+        <Card
+            surface="default"
+            title="Ask students to explain their steps"
+            description="Leo answered four questions with one word. Ask him how he got there."
+        >
+            <FigureRow gap="sm" justify="start">
+                <Tag type="agent" text="Suggested by AI" />
+                <StatusTag appearance="neutral">Supervisor approved</StatusTag>
+            </FigureRow>
+        </Card>
+        <Card
+            surface="default"
+            title="Wait longer after a question"
+            description="You moved on after two seconds. Count to five before you rephrase."
+        >
+            <Tag type="person" text="Suggested by your supervisor" />
+        </Card>
+    </FigureStack>
+</Section>
+
+</FoundationSection>
+
+<FoundationSection title="Who suggested it">
+
+Four marks cover every item. Pick the one that is true, and keep it after the item is read, rated or acted on.
+
+| Mark | When |
+| --- | --- |
+| **Suggested by AI** | The AI wrote it and no person has looked at it. |
+| **Suggested by your supervisor** | A supervisor wrote it. |
+| **Suggested by AI** with **Supervisor approved** | The AI wrote it and a supervisor checked it as written. |
+| **Suggested by AI** with **Supervisor edited** | The AI wrote it and a supervisor changed it. The AI origin stays. |
+
+A supervisor comment on an AI item shows as a note under the item. It never replaces the mark.
+
+<FigureRow gap="sm" justify="start">
+    <Tag type="agent" text="Suggested by AI" />
+    <StatusTag appearance="neutral">Supervisor edited</StatusTag>
+</FigureRow>
+
+</FoundationSection>
+
+<FoundationSection title="Rate and respond">
+
+The tutor can rate any item and respond to it, whoever suggested it. This is how bad advice gets corrected. Rating uses the thumbs of <DocsLink id="ai-ui-components-ai-message-ai-feedback">AI feedback</DocsLink>. A response is a Button that opens a place to write.
+
+{/* A composition of existing parts. The rating set for Feedback is still being designed. */}
+<Card
+    surface="default"
+    title="Ask students to explain their steps"
+    description="Leo answered four questions with one word. Ask him how he got there."
+    footer={
+        <FigureRow gap="sm" justify="between">
+            <AiFeedback />
+            <Button text="Respond" />
+        </FigureRow>
+    }
+>
+    <FigureRow gap="sm" justify="start">
+        <Tag type="agent" text="Suggested by AI" />
+        <StatusTag appearance="neutral">Supervisor approved</StatusTag>
+    </FigureRow>
+</Card>
+
+</FoundationSection>
+
+<FoundationSection title="The same mark elsewhere">
+
+The Home coach line and a lesson that Training suggests carry the same mark, so the tutor can trace each back to the review that produced it.
+
+The Home line is one sentence with the AI icon, linking to the current Feedback wrap.
+
+<FigureRow gap="sm" justify="start">
+    <AiIcon name="suggest" label="AI coach" />
+    <Button appearance="link" text="Your coach has 3 new items from this review" />
+</FigureRow>
+
+A Training lesson says where it came from.
+
+{/* A composition of existing parts. The provenance mark will replace the tag. */}
+<Card
+    surface="default"
+    title="Asking open questions"
+    description="From your November review."
+>
+    <Tag type="agent" text="Suggested by AI" />
+</Card>
+
+</FoundationSection>
+
+<FoundationSection title="Visibility">
+
+Who can see what is explained in an info tooltip, never in a banner on the list. A banner on every Feedback page tells the tutor the same thing each time and pushes the items down.
+
+<FigureRow gap="sm" justify="start">
+    <IconButton
+        icon="circle-info"
+        label="Who can see this"
+        appearance="subtle"
+        spacing="compact"
+        tooltip="Notes are visible to everyone. Written reflections are visible to the tutor, their supervisor and the AI."
+    />
+</FigureRow>
+
+</FoundationSection>
+
+<FoundationSection title="Rules">
+
+- **One list.** AI and supervisor items mix by topic, in one format.
+- **Always marked.** Every item says who suggested it, and keeps saying so after a supervisor approves or edits it.
+- **Approved or edited, never erased.** A supervisor's decision adds a note and doesn't hide that the AI wrote it.
+- **Any item can be rated and answered.** The tutor's rating and response work the same on both sources.
+- **Same mark everywhere.** The Home line and Training use the mark Feedback uses.
+- **Visibility in a tooltip.** No banners. See <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>.
+
+</FoundationSection>
+
+<FoundationSection title="Do and Don't">
+
+<DoDontPair
+    doExample={
+        <FigureStack gap="sm">
+            <Card
+                surface="default"
+                title="Ask students to explain their steps"
+                description="Leo answered four questions with one word."
+            >
+                <FigureRow gap="sm" justify="start">
+                    <Tag type="agent" text="Suggested by AI" />
+                    <StatusTag appearance="neutral">Supervisor approved</StatusTag>
+                </FigureRow>
+            </Card>
+            <Card
+                surface="default"
+                title="Wait longer after a question"
+                description="You moved on after two seconds."
+            >
+                <Tag type="person" text="Suggested by your supervisor" />
+            </Card>
+        </FigureStack>
+    }
+    doCaption="One topic, both sources, each item marked."
+    dontExample={
+        <FigureStack gap="sm">
+            <Card surface="default" title="From the AI" description="Ask students to explain their steps." />
+            <Card surface="default" title="From your supervisor" description="Wait longer after a question." />
+        </FigureStack>
+    }
+    dontCaption="Split by author, so the tutor reads two reviews."
+/>
+
+<DoDontPair
+    doExample={
+        <FigureRow gap="sm" justify="start">
+            <Tag type="agent" text="Suggested by AI" />
+            <StatusTag appearance="neutral">Supervisor edited</StatusTag>
+        </FigureRow>
+    }
+    doCaption="An edit adds a note and keeps the AI origin."
+    dontExample={
+        <FigureRow gap="sm" justify="start">
+            <Tag type="person" text="Suggested by your supervisor" />
+        </FigureRow>
+    }
+    dontCaption="An edited AI item relabeled as the supervisor's own."
+/>
+
+</FoundationSection>
+
+<FoundationSection title="Related">
+
+- <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>
+- <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>
+- <DocsLink id="ai-ui-modes-ai-proposes">AI proposes</DocsLink>
+- <DocsLink id="ai-ui-components-ai-message-ai-feedback">AI feedback</DocsLink>
+- <DocsLink id="templates-section">Section</DocsLink>
+- <DocsLink id="patterns-indicators">Indicators</DocsLink>
+
+</FoundationSection>

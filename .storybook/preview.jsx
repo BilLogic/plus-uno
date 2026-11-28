@@ -446,6 +446,8 @@ const preview = {
             "Modes",
             [
               "AI asks",
+              "AI proposes",
+              "Writing alongside people",
               "Ask the AI"
             ],
             "Foundations",

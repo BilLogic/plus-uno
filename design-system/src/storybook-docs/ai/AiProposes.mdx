@@ -1,0 +1,311 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { AiIcon, Button, IconButton, ProgressBar, StatusTag, Tag } from '@/components';
+import { Card } from '@/templates';
+import { DoDontPair, FigureRow, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
+import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
+
+<Meta title="AI UI/Modes/AI proposes" />
+
+<FoundationHero
+    kind="AI UI"
+    title="AI proposes"
+    summary="A suggestion with its source and evidence, which a person accepts, edits or dismisses."
+/>
+
+<FoundationContents />
+
+<FoundationSection title="What it is">
+
+In this mode the AI offers and a person decides. Supervisors see it in Admin › Coaching: flags, Highlights candidates, Feedback follow-ups, Debrief talking points and suggested actions. Nothing changes until a supervisor decides.
+
+Every proposal answers four questions on its face: who suggested it, why, what it rests on, and what the supervisor can do. For the other three modes, see <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>.
+
+</FoundationSection>
+
+<FoundationSection title="Built from">
+
+- <DocsLink id="templates-card">Card</DocsLink>: one proposal. The reason is its description, the evidence is its body and the decision is its footer.
+- <DocsLink id="templates-section">Section</DocsLink>: a queue of proposals under one heading.
+- <DocsLink id="components-labels-status-tag">Status tag</DocsLink>: the confidence band and the outcome of a decision.
+- <DocsLink id="components-labels-tag-tag">Tag</DocsLink>: who suggested it. An agent tag is the AI.
+- <DocsLink id="components-forms-and-inputs-button-button">Button</DocsLink>: Accept, Edit and Dismiss.
+- <DocsLink id="ai-ui-components-icon">AI icon</DocsLink>: marks the AI's own words while the proposal is open.
+
+The provenance mark, the suggestion card and the evidence block are not components yet. The examples on this page compose them from the parts above, and the real components will replace them.
+
+</FoundationSection>
+
+<FoundationSection title="Anatomy of a proposal">
+
+A proposal is a Card. Its parts always sit in the same order, so a supervisor can work down a queue without reading each one twice.
+
+1. **Source.** A Tag that says who suggested it. The AI is an agent tag.
+2. **Reason.** One line in the Card's description.
+3. **Evidence.** What the proposal rests on, in the Card's body, close enough to check without opening another page.
+4. **Decision.** Accept, Edit and Dismiss in the Card's footer.
+
+{/* A composition of existing parts. The suggestion card will replace it. */}
+<Card
+    surface="default"
+    title="Maya joined Leo's session late"
+    description="The session started at 4:00 and the tutor's first message is at 4:09."
+    footer={
+        <FigureRow gap="sm" justify="end">
+            <Button appearance="subtle" text="Dismiss" />
+            <Button text="Edit" />
+            <Button appearance="primary" text="Accept" />
+        </FigureRow>
+    }
+>
+    <FigureStack gap="sm">
+        <FigureRow gap="sm" justify="start">
+            <Tag type="agent" text="Suggested by AI" />
+            <StatusTag appearance="neutral">High confidence</StatusTag>
+        </FigureRow>
+        <Card surface="sunken" description="Maya, 4:09: Sorry, my link was slow today." />
+    </FigureStack>
+</Card>
+
+</FoundationSection>
+
+<FoundationSection title="Decisions">
+
+Every proposal offers the same three choices, in the same order and with the same words.
+
+| Choice | What it does |
+| --- | --- |
+| **Accept** | Takes the proposal as written. It becomes real: a flag, a Highlight, a follow-up or an action. |
+| **Edit** | Opens the proposal to change before it becomes real. It keeps its AI source and gains a "Supervisor edited" note. |
+| **Dismiss** | Declines the proposal. Nothing else changes. |
+
+Don't rename them per surface. "Approve", "Swap" and "Skip" read as three different controls to a supervisor who works across screens. Accept is the primary Button, Edit is the default and Dismiss is subtle, so the safest choice never looks like the loudest one after a first read.
+
+After a decision, the proposal keeps its source. An accepted or edited item still says the AI suggested it, with a "Supervisor approved" or "Supervisor edited" note beside it. See <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>.
+
+</FoundationSection>
+
+<FoundationSection title="Flags">
+
+A flag is the AI's reading that a session broke a rule, such as a late join. A supervisor decides it is Unexcused, Excused or Not a violation.
+
+Show the confidence as a band, not a number: High, Medium or Low. Use a Status tag next to the source, in its neutral appearance for all three, because the word carries the meaning and a color would read as severity. The raw number appears only in developer and Research views.
+
+<FigureRow gap="sm" justify="start">
+    <StatusTag appearance="neutral">High confidence</StatusTag>
+    <StatusTag appearance="neutral">Medium confidence</StatusTag>
+    <StatusTag appearance="neutral">Low confidence</StatusTag>
+</FigureRow>
+
+The evidence is the excerpt lines the AI read, with the claim in view, plus a link to the recording at that moment.
+
+{/* A composition of existing parts. The evidence block will replace it. */}
+<Card surface="sunken" title="Evidence" description="Maya, 4:09: Sorry, my link was slow today.">
+    <Button appearance="link" text="Open recording" />
+</Card>
+
+### Dismissing a flag
+
+Dismissing an AI flag does not leave it unanswered. It is recorded as "Not a violation". That outcome tells Research the AI was wrong, and it never counts against the tutor.
+
+<FigureRow gap="sm" justify="start">
+    <Tag type="agent" text="Suggested by AI" />
+    <StatusTag appearance="neutral">Not a violation</StatusTag>
+</FigureRow>
+
+</FoundationSection>
+
+<FoundationSection title="Highlights">
+
+A Highlights candidate is a moment worth keeping. Candidates come from tutors, leads, supervisors or the AI, so the source Tag does real work here. Approve once, then pick where it goes.
+
+{/* A composition of existing parts. The suggestion card will replace it. */}
+<Card
+    surface="default"
+    title="Leo explains two-step equations in his own words"
+    description="He restates the rule before the tutor does."
+    footer={
+        <FigureRow gap="sm" justify="end">
+            <Button appearance="subtle" text="Dismiss" />
+            <Button text="Edit" />
+            <Button appearance="primary" text="Accept" />
+        </FigureRow>
+    }
+>
+    <Tag type="agent" text="Suggested by AI" />
+</Card>
+
+</FoundationSection>
+
+<FoundationSection title="Feedback follow-ups">
+
+A follow-up names who needs help and which lesson. The reason says why that tutor and that lesson, in one line.
+
+{/* A composition of existing parts. The suggestion card will replace it. */}
+<Card
+    surface="default"
+    title="Follow up with Maya on fractions"
+    description="Three of her last four sessions ended with the same question unanswered."
+    footer={
+        <FigureRow gap="sm" justify="end">
+            <Button appearance="subtle" text="Dismiss" />
+            <Button text="Edit" />
+            <Button appearance="primary" text="Accept" />
+        </FigureRow>
+    }
+>
+    <Tag type="agent" text="Suggested by AI" />
+</Card>
+
+</FoundationSection>
+
+<FoundationSection title="Debrief talking points">
+
+A talking point carries its chart as evidence, and an accepted point becomes an action for the lead. A chart always leads to a decision, so it never appears without the three choices beside it.
+
+{/* A composition of existing parts. The suggestion card and the evidence block will replace it. */}
+<Card
+    surface="default"
+    title="Engagement fell across the last four sessions"
+    description="Ask what changed after the third session."
+    footer={
+        <FigureRow gap="sm" justify="end">
+            <Button appearance="subtle" text="Dismiss" />
+            <Button text="Edit" />
+            <Button appearance="primary" text="Accept" />
+        </FigureRow>
+    }
+>
+    <FigureStack gap="sm">
+        <Tag type="agent" text="Suggested by AI" />
+        <ProgressBar value={80} ariaLabel="Session 1 engagement" />
+        <ProgressBar value={72} ariaLabel="Session 2 engagement" />
+        <ProgressBar value={55} ariaLabel="Session 3 engagement" />
+        <ProgressBar value={41} ariaLabel="Session 4 engagement" />
+    </FigureStack>
+</Card>
+
+</FoundationSection>
+
+<FoundationSection title="Suggested actions">
+
+A suggested action comes only from the fixed catalog. The AI picks from it and gives a one-line reason. It never invents an intervention, so the proposal's title is the catalog's own name.
+
+{/* A composition of existing parts. The suggestion card will replace it. */}
+<Card
+    surface="default"
+    title="Send a lesson reminder"
+    description="Maya missed two of her last three lessons."
+    footer={
+        <FigureRow gap="sm" justify="end">
+            <Button appearance="subtle" text="Dismiss" />
+            <Button text="Edit" />
+            <Button appearance="primary" text="Accept" />
+        </FigureRow>
+    }
+>
+    <Tag type="agent" text="Suggested by AI" />
+</Card>
+
+</FoundationSection>
+
+<FoundationSection title="Visibility">
+
+Who can see a note or a reflection is explained in an info tooltip on the field or the heading, never in a banner. A banner repeats on every proposal and turns a queue into a wall of notices.
+
+<FigureRow gap="sm" justify="start">
+    <AiIcon name="suggest" label="AI suggestion" />
+    <IconButton
+        icon="circle-info"
+        label="Who can see this"
+        appearance="subtle"
+        spacing="compact"
+        tooltip="Notes are visible to everyone. Written reflections are visible to the tutor, their supervisor and the AI."
+    />
+</FigureRow>
+
+</FoundationSection>
+
+<FoundationSection title="Rules">
+
+- **A person decides.** Nothing changes until a supervisor accepts, edits or dismisses.
+- **Same three choices.** Accept, Edit, Dismiss, in that order and with those words.
+- **Show the source.** Every proposal says who suggested it, and keeps saying so after a decision.
+- **Evidence beside the claim.** The supervisor should not have to open another page to check it.
+- **A band, not a number.** Confidence reads High, Medium or Low. The raw number stays in developer and Research views.
+- **A dismissed flag is "Not a violation".** It is an AI error for Research, never a mark against the tutor.
+- **Only the catalog.** Suggested actions come from the fixed list.
+- **Words.** One line of reason, in plain terms. See <DocsLink id="ai-ui-foundations-voice-and-tone">Voice and tone</DocsLink>.
+
+</FoundationSection>
+
+<FoundationSection title="Do and Don't">
+
+<DoDontPair
+    doExample={
+        <Card
+            surface="default"
+            title="Maya joined Leo's session late"
+            description="The session started at 4:00 and the tutor's first message is at 4:09."
+            footer={
+                <FigureRow gap="sm" justify="end">
+                    <Button appearance="subtle" text="Dismiss" />
+                    <Button text="Edit" />
+                    <Button appearance="primary" text="Accept" />
+                </FigureRow>
+            }
+        >
+            <FigureStack gap="sm">
+                <FigureRow gap="sm" justify="start">
+                    <Tag type="agent" text="Suggested by AI" />
+                    <StatusTag appearance="neutral">High confidence</StatusTag>
+                </FigureRow>
+                <Card surface="sunken" description="Maya, 4:09: Sorry, my link was slow today." />
+            </FigureStack>
+        </Card>
+    }
+    doCaption="Source, band, evidence and the same three choices."
+    dontExample={
+        <Card
+            surface="default"
+            title="Maya joined Leo's session late"
+            description="Confidence 0.87"
+            footer={
+                <FigureRow gap="sm" justify="end">
+                    <Button appearance="subtle" text="Skip" />
+                    <Button appearance="primary" text="Approve" />
+                </FigureRow>
+            }
+        />
+    }
+    dontCaption="A raw number, no source, no evidence and new words for the choices."
+/>
+
+<DoDontPair
+    doExample={
+        <FigureRow gap="sm" justify="start">
+            <Tag type="agent" text="Suggested by AI" />
+            <StatusTag appearance="neutral">Not a violation</StatusTag>
+        </FigureRow>
+    }
+    doCaption="A dismissed AI flag keeps its source and is recorded as Not a violation."
+    dontExample={
+        <FigureRow gap="sm" justify="start">
+            <StatusTag appearance="danger">Unexcused</StatusTag>
+        </FigureRow>
+    }
+    dontCaption="Counting a dismissed AI flag against the tutor."
+/>
+
+</FoundationSection>
+
+<FoundationSection title="Related">
+
+- <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>
+- <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>
+- <DocsLink id="ai-ui-modes-writing-alongside-people">Writing alongside people</DocsLink>
+- <DocsLink id="components-labels-status-tag">Status tag</DocsLink>
+- <DocsLink id="components-labels-tag-tag">Tag</DocsLink>
+- <DocsLink id="templates-card">Card</DocsLink>
+- <DocsLink id="patterns-indicators">Indicators</DocsLink>
+
+</FoundationSection>
