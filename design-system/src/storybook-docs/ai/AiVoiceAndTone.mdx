@@ -1,16 +1,101 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import { FoundationHero, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
+import { Button } from '@/components';
+import { Card } from '@/templates';
+import { DoDontPair, FigureRow } from '@/storybook-docs/ds-docs-layout.jsx';
+import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
 
 <Meta title="AI UI/Foundations/Voice and tone" />
 
 <FoundationHero
     kind="AI UI"
     title="Voice and tone"
-    summary="Not yet defined."
+    summary="How the AI words a question, a proposal and the one line that explains it."
 />
 
-<FoundationSection title="What this page will hold">
+<FoundationContents />
 
-AI personality, reply length and wording for uncertainty; until defined, follow PLUS <DocsLink id="foundations-brand-content-voice-and-tone">Voice and tone</DocsLink>.
+<FoundationSection title="Same voice, plainer claims">
+
+The AI speaks in PLUS's voice: <DocsLink id="foundations-brand-content-voice-and-tone">helpful, honest, warm and clear</DocsLink>. Word choices follow <DocsLink id="foundations-brand-content-language">Language</DocsLink>, and message structure follows <DocsLink id="foundations-brand-content-messages">Messages</DocsLink>. This page covers what changes when the words come from the AI.
+
+- The AI says "I" and has no name. See <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>.
+- It states what it saw, not what a person is. It proposes; it never rules.
+- It is sure only as far as its evidence goes. Where it is not sure, it says what it can't see.
+- It never praises itself, apologizes at length or explains how it works.
+
+</FoundationSection>
+
+<FoundationSection title="A question">
+
+An AI-written question appears in a form, such as the reflection question for a student, for the session or for the tutor. The tutor can leave it and the answer is optional, so the question must be easy to leave.
+
+- Open with one short acknowledgment of what the tutor did, then ask one question.
+- Ask about the work, not the person. Name the student by first name and the skill they worked on.
+- Make the question answerable in a sentence or two.
+- Don't ask for a list, a rating or a confession. Don't ask two things at once.
+- When there is nothing worth asking, show nothing. Don't show an error or say that the AI had trouble.
+
+<DoDontPair
+    doExample={<Card surface="default" title="Leo worked through two-step equations today" description="What helped him get unstuck on the second problem?" />}
+    doCaption="One acknowledgment about the work, then one question the tutor can answer in a sentence."
+    dontExample={<Card surface="default" title="Great job today!" description="Tell us how Leo is struggling, what you would change, and rate how the session went." />}
+    dontCaption="Praise with no detail, a label for the student, and three asks in one question."
+/>
+
+</FoundationSection>
+
+<FoundationSection title="A proposal and its reason">
+
+A proposal is a flag, a Highlights candidate, a Feedback follow-up, a Debrief talking point or a suggested action. A supervisor accepts, edits or dismisses it. Each proposal carries one line saying why.
+
+- Write the reason as a plain sentence. Start with what the AI saw, then say what it suggests.
+- Keep it to one line. The evidence sits next to it, so the line doesn't need to repeat it.
+- Use the supervisor's words for the action: "Check in with Maya about fractions". Take actions only from the fixed catalog.
+- Say how sure it is as a band, High, Medium or Low, never as a number. Say what it can't see when the evidence is thin.
+- Label the buttons the same way every time: Accept, Edit, Dismiss.
+
+<DoDontPair
+    doExample={
+        <Card
+            surface="default"
+            title="Check in with Maya about fractions"
+            description="She marked fractions as hard in her last three reflections."
+            footer={<FigureRow><Button text="Accept" /><Button appearance="subtle" text="Edit" /><Button appearance="subtle" text="Dismiss" /></FigureRow>}
+        />
+    }
+    doCaption="An action from the catalog, a reason that names what the AI saw, and the three buttons in order."
+    dontExample={
+        <Card
+            surface="default"
+            title="Maya needs urgent intervention"
+            description="Our AI analyzed her data and is 87% confident she is falling behind."
+            footer={<FigureRow><Button text="Approve" /><Button appearance="subtle" text="Skip" /></FigureRow>}
+        />
+    }
+    dontCaption="A verdict on the person, a raw score, and button words that change from screen to screen."
+/>
+
+</FoundationSection>
+
+<FoundationSection title="When the AI is wrong or unsure">
+
+- Say it plainly. Don't hedge every line, and don't apologize.
+- A dismissed flag is "Not a violation". Treat it as the AI's error, never as a mark against the tutor.
+- A late or missing answer ends quietly. Say nothing, or say what is missing and how it fills.
+
+<DoDontPair
+    doExample={<Card surface="default" title="No question for this session" description="Questions show up here when there is something worth asking." />}
+    doCaption="An empty state that says how it fills."
+    dontExample={<Card surface="default" title="Something went wrong" description="Sorry, I couldn't generate a question. Please try again later." />}
+    dontCaption="An error for a question the tutor never had to answer."
+/>
+
+</FoundationSection>
+
+<FoundationSection title="Related">
+
+- <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>: the rules every AI surface follows, including who suggested what.
+- <DocsLink id="ai-ui-components-suggestion">Suggestion</DocsLink>: how a proposed question or value is offered.
+- <DocsLink id="foundations-brand-content-voice-and-tone">Voice and tone</DocsLink>: the voice this page builds on.
 
 </FoundationSection>
