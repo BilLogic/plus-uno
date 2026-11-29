@@ -1,29 +1,20 @@
-import React, { useState } from 'react';
-import { Button, ButtonGroup, StatusTag, Tag, TextField } from '@/components';
+import React from 'react';
+import { Button, StatusTag, Tag } from '@/components';
 import { Card } from '@/templates';
-import { FigureRow, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
+import { FigureRow } from '@/storybook-docs/ds-docs-layout.jsx';
+import SuggestionCard from '../SuggestionCard/SuggestionCard.jsx';
 
 /**
  * The AI suggestions page's example: one AI flag a supervisor decides.
- * The suggestion card, the provenance mark and the evidence block are not
- * components yet, so each is composed here from Card, Tag, StatusTag, Button
- * and TextField.
+ * The decision lives in `SuggestionCard`. The provenance mark and the evidence
+ * block are not swapped in here yet, so each is composed from Card, Tag,
+ * StatusTag and Button.
  *
- *   AcceptEditDismiss   source, reason, evidence, then Accept / Edit / Dismiss and what each leaves behind
+ *   AcceptEditDismiss   the suggestion card: source, reason, evidence, then Accept / Edit / Dismiss and what each leaves behind
  */
 
 /** The width the picture lays out at, in px: docs geometry. */
 export const STAGE = 560; // docs-literal
-
-/** What each decision leaves beside the source; the source itself never goes. */
-const NOTES = {
-    accepted: { appearance: 'success', text: 'Supervisor approved' },
-    edited: { appearance: 'info', text: 'Supervisor edited' },
-    dismissed: { appearance: 'neutral', text: 'Not a violation' },
-};
-
-/** The states in which a person has decided; every other state is still open. */
-const DECIDED = ['accepted', 'edited', 'dismissed'];
 
 /** Who suggested it: the source Tag each kind of suggestion carries. */
 const SOURCES = {
@@ -55,47 +46,14 @@ export const EvidenceStandIn = () => (
     </Card>
 );
 
-/**
- * TODO(swap): the suggestion card. It becomes the suggestion card when that
- * component ships; the order (source, reason, evidence, decision) stays.
- */
-export const AcceptEditDismiss = () => {
-    const [decision, setDecision] = useState('open');
-    const [reason, setReason] = useState('The session started at 4:00 and the tutor\'s first message is at 4:09.');
-    const [draft, setDraft] = useState(reason);
-    const editing = decision === 'editing';
-    const decided = DECIDED.includes(decision);
-
-    let footer; // a decided suggestion has no footer: nothing is left to choose
-    if (editing) {
-        footer = (
-            <ButtonGroup label="Edit">
-                <Button appearance="subtle" text="Cancel" onClick={() => setDecision('open')} />
-                <Button appearance="primary" text="Save" onClick={() => { setReason(draft); setDecision('edited'); }} />
-            </ButtonGroup>
-        );
-    } else if (!decided) {
-        footer = (
-            <ButtonGroup label="Decision">
-                <Button appearance="subtle" text="Dismiss" onClick={() => setDecision('dismissed')} />
-                <Button text="Edit" onClick={() => { setDraft(reason); setDecision('editing'); }} />
-                <Button appearance="primary" text="Accept" onClick={() => setDecision('accepted')} />
-            </ButtonGroup>
-        );
-    }
-
-    return (
-        <Card
-            surface="default"
-            title="Maya joined Leo's session late"
-            description={editing ? undefined : reason}
-            footer={footer}
-        >
-            <FigureStack gap="sm">
-                <SuggestionMarks source="ai" confidence="High" note={NOTES[decision]} />
-                {editing && <TextField label="Reason" value={draft} onChange={(e) => setDraft(e.target.value)} />}
-                <EvidenceStandIn />
-            </FigureStack>
-        </Card>
-    );
-};
+/** One AI flag a supervisor decides: the suggestion card, with the evidence stand-in in its slot. */
+export const AcceptEditDismiss = () => (
+    <SuggestionCard
+        item={{ id: 'flag-1' }}
+        kind="flag"
+        confidence="High"
+        title="Maya joined Leo's session late"
+        reason="The session started at 4:00 and the tutor's first message is at 4:09."
+        evidence={<EvidenceStandIn />}
+    />
+);

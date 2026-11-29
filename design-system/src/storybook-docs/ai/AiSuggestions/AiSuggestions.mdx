@@ -2,6 +2,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
 import * as AiSuggestionsStories from './AiSuggestions.stories.jsx';
+import * as SuggestionCardStories from '../SuggestionCard/SuggestionCard.stories.jsx';
 import {
     CODE,
     DismissedCountedCase,
@@ -60,7 +61,25 @@ Who suggested it is one of four marks: the AI, the Research team, a supervisor, 
 
 <WhoSuggestedFigure />
 
-The provenance mark, the suggestion card and the evidence block are not components yet. The example composes each from the parts above, and the real components will replace them.
+The provenance mark and the evidence block are not swapped into this example yet; it composes each from the parts above.
+
+</FoundationSection>
+
+<FoundationSection title="The suggestion card">
+
+The suggestion card is a composition of the Card template, not a component in the index. It holds one proposal: the title, a one-line reason as the Card's description, a row with the source and, for an AI flag, the confidence band, an evidence slot, and the footer. It moves through five states, and a decided card has no footer because nothing is left to choose.
+
+<ComponentExample of={SuggestionCardStories.Open} title="Open" description="Dismiss, Edit and Accept, with the source and the confidence band above the evidence." />
+
+<ComponentExample of={SuggestionCardStories.Editing} title="Editing" description="The reason leaves the description for a field named Reason, with Cancel and Save in the footer." />
+
+<ComponentExample of={SuggestionCardStories.Accepted} title="Accepted" description="The source stays and a note says a supervisor approved it." />
+
+<ComponentExample of={SuggestionCardStories.Edited} title="Edited" description="The new reason shows, with the note Supervisor edited." />
+
+<ComponentExample of={SuggestionCardStories.Dismissed} title="Dismissed" description="A flag is recorded as Not a violation, with its source." />
+
+Accept, Edit and Dismiss call back with the item they were given. Focus moves with the decision: Edit puts it in the Reason field, Cancel hands it back to Edit, and Accept, Save and Dismiss put it on the card, which is named by its title, because the button that held it has gone. A polite status says what happened.
 
 </FoundationSection>
 

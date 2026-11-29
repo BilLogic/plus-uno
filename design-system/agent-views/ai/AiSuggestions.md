@@ -27,7 +27,13 @@ A suggestion answers four questions, in the same order every time.
 
 Who suggested it is one of four marks: the AI, the Research team, a supervisor, or an AI item a supervisor decided, which keeps the AI source beside the note. The confidence band belongs to an AI flag only, so the other sources never carry it.
 
-The provenance mark, the suggestion card and the evidence block are not components yet. The example composes each from the parts above, and the real components will replace them.
+The provenance mark and the evidence block are not swapped into this example yet; it composes each from the parts above.
+
+## The suggestion card
+
+The suggestion card is a composition of the Card template, not a component in the index. It holds one proposal: the title, a one-line reason as the Card's description, a row with the source and, for an AI flag, the confidence band, an evidence slot, and the footer. It moves through five states, and a decided card has no footer because nothing is left to choose.
+
+Accept, Edit and Dismiss call back with the item they were given. Focus moves with the decision: Edit puts it in the Reason field, Cancel hands it back to Edit, and Accept, Save and Dismiss put it on the card, which is named by its title, because the button that held it has gone. A polite status says what happened.
 
 ## Alternatives
 

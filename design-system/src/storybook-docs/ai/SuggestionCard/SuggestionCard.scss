@@ -1,0 +1,33 @@
+/*
+ * The suggestion card's wrapper. The Card, the provenance indicator and the
+ * tags paint themselves; this only stacks the body, lays the marks in a row and
+ * draws the focus ring when focus lands on the card after a decision.
+ */
+
+.plus-suggestion-card {
+    min-width: 0;
+    border-radius: var(--card-radius);
+
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        outline: var(--focus-ring-width) solid var(--ds-border-focused);
+        outline-offset: var(--focus-ring-width);
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        gap: var(--stack-md);
+        min-width: 0;
+    }
+
+    &__marks {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--inline-sm);
+    }
+}
