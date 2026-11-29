@@ -326,11 +326,11 @@ Skills.play = async ({ canvasElement }) => {
     await expect(canvas.getByText('Tidy a note')).toBeVisible();
     await expect(field).toHaveValue('');
     await expect(field).toHaveFocus();
-    await expect(live).toHaveTextContent('Skill Tidy a note added');
+    await expect(live).toHaveTextContent('Skill added: Tidy a note');
 
     await userEvent.keyboard('{Backspace}');
     await expect(canvas.queryByText('Tidy a note')).toBeNull();
-    await expect(live).toHaveTextContent('Skill Tidy a note removed');
+    await expect(live).toHaveTextContent('Skill removed: Tidy a note');
 
     await userEvent.type(field, 'Help /');
     await userEvent.keyboard('{Escape}');

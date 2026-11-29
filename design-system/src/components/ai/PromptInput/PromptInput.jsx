@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { IconButton } from '../../forms-and-inputs/IconButton/IconButton';
 import useFieldId from '../../forms-and-inputs/useFieldId';
@@ -117,12 +117,17 @@ const PromptInput = ({
 
     const uploading = attachments.some((item) => item.status === 'uploading' || item.status === 'queued');
     const uploaded = attachments.filter((item) => item.status === 'done');
+    const failed = attachments.filter((item) => item.status === 'error').map((item) => item.name).join(', ');
+
+    useEffect(() => {
+        if (failed) setAnnouncement(`Upload failed: ${failed}`);
+    }, [failed]);
     const hasContent = text.trim() !== '' || skill !== null || uploaded.length > 0;
     const canSend = !isDisabled && !isLoading && !uploading && hasContent;
 
     const chooseSkill = (next) => {
         if (!isSkillControlled) setPickedSkill(next ? next.value : null);
-        setAnnouncement(next ? `Skill ${next.label} added` : `Skill ${skill?.label ?? ''} removed`);
+        setAnnouncement(next ? `Skill added: ${next.label}` : `Skill removed: ${skill?.label ?? ''}`);
         onSkillChange?.(next ? next.value : null);
     };
 
@@ -190,7 +195,8 @@ const PromptInput = ({
         if (next && dismissedRef.current === next.start) return;
         if (!next) dismissedRef.current = null;
         setSlash(next);
-        if (next) setFromButton(false);
+        // Typing closes a list the button opened, so Enter sends again.
+        setFromButton(false);
     };
 
     const handleKeyDown = (event) => {

@@ -30,7 +30,8 @@ export const AI_QUESTION_TIMEOUT_MS = 20000;
  *
  * It never blocks Submit: the answer is not required, and a failure ends in the
  * empty state, so the form carries on. Generating ends there after `timeoutMs`
- * (20 seconds) and calls `onTimeout`; so does a ready block with no question.
+ * (20 seconds) and calls `onTimeout`. A ready block with no question shows it
+ * too, without the call.
  *
  * Focus moves to the block when the offer is accepted, because the Suggestion
  * that held it has gone.

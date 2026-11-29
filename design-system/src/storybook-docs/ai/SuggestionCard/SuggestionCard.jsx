@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Button, ButtonGroup, ProvenanceIndicator, StatusTag, TextField, VisuallyHidden } from '@/components';
+import { Button, ButtonGroup, PROVENANCE_SOURCES, ProvenanceIndicator, StatusTag, TextField, VisuallyHidden } from '@/components';
 import { Card } from '@/templates';
 import './SuggestionCard.scss';
 
@@ -60,6 +60,18 @@ const SuggestionCard = ({
     const current = controlled ? state : ownState;
     const [savedReason, setSavedReason] = useState(reason);
     const [draft, setDraft] = useState(reason);
+    // Adjusted during render: a new `reason` replaces the saved one, and every
+    // way into editing (button or `state`) starts from the saved one.
+    const [given, setGiven] = useState(reason);
+    const [seen, setSeen] = useState(current);
+    if (given !== reason) {
+        setGiven(reason);
+        setSavedReason(reason);
+    }
+    if (seen !== current) {
+        setSeen(current);
+        if (current === 'editing') setDraft(savedReason ?? '');
+    }
     const rootRef = useRef(null);
     const inputRef = useRef(null);
     const before = useRef(current);
@@ -109,7 +121,7 @@ const SuggestionCard = ({
         footer = (
             <ButtonGroup label="Decision">
                 <Button appearance="subtle" text="Dismiss" onClick={() => { onDismiss?.(item); go('dismissed'); }} />
-                <Button text="Edit" onClick={() => { setDraft(savedReason ?? ''); onEdit?.(item); go('editing'); }} />
+                <Button text="Edit" onClick={() => { onEdit?.(item); go('editing'); }} />
                 <Button appearance="primary" text="Accept" onClick={() => { onAccept?.(item); go('accepted'); }} />
             </ButtonGroup>
         );
@@ -160,7 +172,7 @@ SuggestionCard.propTypes = {
     /** The one-line reason, in the Card's description. Hidden while editing. */
     reason: PropTypes.string,
     /** Who suggested it. */
-    source: PropTypes.oneOf(['ai', 'research-team', 'supervisor']),
+    source: PropTypes.oneOf(PROVENANCE_SOURCES),
     /** The team's or supervisor's own name, in place of the generic label. */
     sourceName: PropTypes.string,
     /** `flag` is an AI flag: it carries a confidence band, and a dismissed one is recorded as "Not a violation". */

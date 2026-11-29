@@ -1,6 +1,5 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import { Tag } from '@/components';
-import SkillIcon from '@/components/ai/PromptInput/SkillIcon';
+import { AiIcon, Tag } from '@/components';
 import { DoDontPair, FigureRow } from '@/storybook-docs/ds-docs-layout.jsx';
 import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
 
@@ -19,8 +18,8 @@ import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from 
 An AI skill is a named, exact action the AI can run, picked by a person in the composer. The skills tag is not a component of its own: it is a <DocsLink id="components-labels-tag-tag">Tag</DocsLink> used this way. PLUS ships no AI skill yet, so the names on this page are examples.
 
 <FigureRow gap="sm" justify="start">
-    <Tag elemBefore={<SkillIcon icon="summarize" />} text="Summarize session notes" isRemovable onRemove={() => {}} />
-    <Tag elemBefore={<SkillIcon icon="summarize" />} text="Summarize session notes" />
+    <Tag elemBefore={<AiIcon name="summarize" size={12} />} text="Tidy a note" isRemovable onRemove={() => {}} />
+    <Tag elemBefore={<AiIcon name="summarize" size={12} />} text="Tidy a note" />
 </FigureRow>
 
 </FoundationSection>
@@ -57,7 +56,7 @@ Adding and removing a skill are announced politely. Remove is named after its sk
 <FoundationSection title="Do and Don't">
 
 <DoDontPair
-    doExample={<Tag elemBefore={<SkillIcon icon="summarize" />} text="Summarize session notes" />}
+    doExample={<Tag elemBefore={<AiIcon name="summarize" size={12} />} text="Tidy a note" />}
     doCaption="One tag that names the action, with its icon."
     dontExample={<FigureRow gap="sm"><Tag color="purple" text="AI" /><Tag color="purple" text="Smart" /></FigureRow>}
     dontCaption="Purple tags that name no action."
