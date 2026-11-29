@@ -107,6 +107,8 @@ const AiQuestionBlock = ({
     if (run.status !== status || run.name !== name) {
         const startsOver = run.name !== name || status === 'generating';
         setRun({ status, name, count: startsOver ? run.count + 1 : run.count });
+        // An answer is about one person; it never follows the block to the next.
+        if (run.name !== name) setOwnAnswer(defaultAnswer);
         if (startsOver) {
             setTimedOut(false);
             setSawGenerating(status === 'generating');

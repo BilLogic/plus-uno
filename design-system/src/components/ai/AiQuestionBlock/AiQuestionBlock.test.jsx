@@ -125,6 +125,13 @@ describe('AiQuestionBlock', () => {
         expect(line()).toBe('Writing a question about Maya');
     });
 
+    it('never carries one person\'s answer over to another', () => {
+        const { rerender } = render(ready());
+        fireEvent.change(screen.getByRole('textbox'), { target: { value: 'She was quiet.' } });
+        rerender(<AiQuestionBlock name="Leo" status="ready" question="What helped Leo today?" />);
+        expect(screen.getByRole('textbox')).toHaveValue('');
+    });
+
     it('starts the trail over when it is asked to generate again', () => {
         const { rerender } = render(<AiQuestionBlock name="Maya" sources={SOURCES} read={2} />);
         tick();
