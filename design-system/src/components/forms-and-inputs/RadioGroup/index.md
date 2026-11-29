@@ -12,7 +12,7 @@ Also asked as: single choice, radio buttons, single select, multiple choice, rad
 
 **Source:** `design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.stories.jsx` — Overview, Keyboard, Orientation, Size, LinearScale, Descriptions, Reveal, States, Validation, TwoGroupsWithoutIds, Interactive, Soft, Tiles, TileRest, TileHovered, TileSelected, TileFocused, TileInvalid, TileReadOnly, TileDisabled, SoftRest, SoftHovered, SoftPressed, SoftSelected, SoftSelectedHovered, SoftFocused, SoftInvalid, SoftInvalidSelected, SoftReadOnly, SoftDisabled, SoftMixedFlow, Unanswered, Selected, Hovered, Focused, Required, Invalid, ReadOnly, Disabled, Overflow
+**Stories:** `design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.stories.jsx` — Overview, Keyboard, Orientation, LinearScale, Descriptions, Reveal, States, Validation, TwoGroupsWithoutIds, Interactive, Soft, Tiles, TileRest, TileHovered, TileSelected, TileFocused, TileInvalid, TileReadOnly, TileDisabled, SoftRest, SoftHovered, SoftPressed, SoftSelected, SoftSelectedHovered, SoftFocused, SoftInvalid, SoftInvalidSelected, SoftReadOnly, SoftDisabled, SoftMixedFlow, Unanswered, Selected, Hovered, Focused, Required, Invalid, ReadOnly, Disabled, Overflow
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.mdx`
 
@@ -146,7 +146,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | Options gap | Stacked `--stack-md`; inline column gap `--radio-group-inline-gap`; tile gap `--inline-lg`. |
 | Soft row | `--ds-background-neutral` fill at rest; selected `--ds-background-selected` fill, `--border-width-default` `--ds-border-selected` edge, and `--icon-md` trailing check in `--ds-icon-selected`. |
 | Choice tile width | `--choice-tile-width` (224px), inline and wrapping. |
-| Radio size | `--radio-control-size`, or `--radio-control-size-10` and `-14` through `size`. |
+| Radio size | `--radio-control-size`. |
 | Scale ends | `--ds-text`, body default; gap `--radio-group-inline-gap`. |
 | Reveal indent | The radio width plus `--stack-md`. |
 
@@ -175,7 +175,6 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `leadingText` | node | — | Scale end before the options, e.g. "Not at all". Describes the group. |
 | `trailingText` | node | — | Scale end after the options, e.g. "Very". Describes the group. |
 | `appearance` | enum | `'plain'` | Passed to every Radio. `card` draws each as a bordered row; `soft` draws each as a neutral row without a radio dot; `tile` draws centered pictured tiles. |
-| `size` | enum | — | Radio control (dot) width, in px; unset keeps today's rendering. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the legend: `required` or `optional`. |
 | `isRequired` | bool | `false` | Sets `aria-required` on the radiogroup. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `isDisabled` | bool | `false` | Overrides every Radio's own `isDisabled`. |
@@ -191,15 +190,13 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 
 **`appearance`** — `plain` · `card` · `soft` · `tile`
 
-**`size`** — `10` · `12` · `14`
-
 **`labelMarker`** — `required` · `optional`
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--ds-text` · `--inline-lg` · `--radio-control-size` · `--radio-control-size-10` · `--radio-control-size-14` · `--radio-group-inline-gap` · `--stack-md`
+`--body-default` · `--body-default-tracking` · `--ds-text` · `--inline-lg` · `--radio-control-size` · `--radio-group-inline-gap` · `--stack-md`
 
 From `design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.scss`. Override these through the token layer, never with a literal.
 

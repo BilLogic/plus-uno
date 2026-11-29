@@ -206,7 +206,7 @@ const RatingItem = ({
                 aria-label={`Rate ${value}`}
                 {...props}
             >
-                <Icon name={icon} iconStyle={selected ? 'solid' : undefined} />
+                <Icon name={icon} iconStyle={selected ? 'solid' : undefined} size={16} />
             </BaseRadio.Root>
         </div>
     );

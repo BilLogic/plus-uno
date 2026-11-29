@@ -84,7 +84,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `PromptInput` · `PromptStart
 | State | What changes |
 | --- | --- |
 | Rest | Idle: no ring. `aria-busy` is false. |
-| Generating | The ring alternates clockwise and counterclockwise turns on the `--ds-motion-loop` spring. Each turn takes `--ds-motion-loop-duration` (600 ms). `aria-busy` is true. |
+| Generating | The ring turns clockwise on the `--ds-motion-loop` spring, one way only. Each turn takes `--ds-motion-loop-duration` (600 ms). `aria-busy` is true. |
 | Reduced motion | The ring holds still and keeps its colors, so the generating state remains visible. |
 | Hovered | None. It is not a control. |
 | Pressed | None. |

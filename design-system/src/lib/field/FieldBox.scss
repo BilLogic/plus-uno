@@ -138,6 +138,35 @@
     margin-inline-end: calc(var(--pad-x-xs) - var(--pad-x-md));
 }
 
+// Trailing glyphs (the danger icon, the clear ×, the caret) sit one even step
+// apart: the clear button's own inner padding, (control − 12) ÷ 2, so 10 in
+// the 40 field and 6 in the 32 field. The clear button gives that padding back
+// on any side with a neighbor, so its × lands one step from each glyph and its
+// hover square meets the next glyph without covering it.
+.plus-field .plus-field__trailing {
+    gap: calc((var(--control-md) - var(--icon-sm)) / 2);
+
+    > .plus-field-clear:not(:first-child) {
+        margin-inline-start: calc((var(--icon-sm) - var(--control-md)) / 2);
+    }
+
+    > .plus-field-clear:not(:last-child) {
+        margin-inline-end: calc((var(--icon-sm) - var(--control-md)) / 2);
+    }
+}
+
+.plus-field--compact .plus-field__trailing {
+    gap: calc((var(--control-sm) - var(--icon-sm)) / 2);
+
+    > .plus-field-clear:not(:first-child) {
+        margin-inline-start: calc((var(--icon-sm) - var(--control-sm)) / 2);
+    }
+
+    > .plus-field-clear:not(:last-child) {
+        margin-inline-end: calc((var(--icon-sm) - var(--control-sm)) / 2);
+    }
+}
+
 // The danger icon of an invalid box keeps its square beside the caret, clear
 // button or steppers; its size and color come from the Icon's own tokens.
 .plus-field__invalid-icon {

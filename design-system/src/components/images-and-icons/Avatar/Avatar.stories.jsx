@@ -4,6 +4,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
+import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import Avatar, { AVATAR_SIZES, AVATAR_STATUSES, initialsOf } from './Avatar';
 
 /**
@@ -48,13 +49,21 @@ const PHOTO = 'data:image/svg+xml;utf8,'
 
 /* ------------------------------------------------------------- initials */
 
+/** One avatar over its caption, so a row of examples says what each one shows. */
+const Labeled = ({ caption, children }) => (
+    <figure style={{ margin: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--stack-sm)' }}>
+        <span style={{ display: 'grid', placeItems: 'center', blockSize: 'var(--image-lg)' }}>{children}</span>
+        <figcaption style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>{caption}</figcaption>
+    </figure>
+);
+
 export const Initials = () => (
-    <div style={{ display: 'grid', gap: 'var(--stack-sm)' }}>
-        <span data-testid="initials-two"><Avatar name="Jane Park" /></span>
-        <span data-testid="initials-three"><Avatar name="Mary Ann Smith" /></span>
-        <span data-testid="initials-one"><Avatar name="Plato" /></span>
-        <span data-testid="initials-small"><Avatar name="Jane Park" size={16} /></span>
-        <span data-testid="initials-override"><Avatar name="Jane Park" initials="AI" /></span>
+    <div style={{ ...row, alignItems: 'flex-start', gap: 'var(--inline-xl)' }}>
+        <Labeled caption="Two words"><span data-testid="initials-two"><Avatar name="Jane Park" /></span></Labeled>
+        <Labeled caption="Three words"><span data-testid="initials-three"><Avatar name="Mary Ann Smith" /></span></Labeled>
+        <Labeled caption="One word"><span data-testid="initials-one"><Avatar name="Plato" /></span></Labeled>
+        <Labeled caption="At 16, one letter"><span data-testid="initials-small"><Avatar name="Jane Park" size={16} /></span></Labeled>
+        <Labeled caption="Set by hand"><span data-testid="initials-override"><Avatar name="Jane Park" initials="AI" /></span></Labeled>
     </div>
 );
 
@@ -101,7 +110,7 @@ export const Shapes = () => (
     <div style={row}>
         <Avatar size={40} name="Jane Park" data-testid="circle" />
         <Avatar size={40} shape="square" icon="robot" label="Study bot" data-testid="square" />
-        <Avatar size={128} shape="square" icon="robot" label="Big bot" data-testid="square-128" />
+        <Avatar size={128} shape="square" name="Study team" data-testid="square-128" />
     </div>
 );
 

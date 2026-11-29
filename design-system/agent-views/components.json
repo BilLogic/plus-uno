@@ -11458,19 +11458,6 @@
           "deprecated": null
         },
         {
-          "name": "size",
-          "type": "enum",
-          "required": false,
-          "default": null,
-          "values": [
-            "10",
-            "12",
-            "14"
-          ],
-          "description": "Radio control (dot) width, in px; unset keeps today's rendering.",
-          "deprecated": null
-        },
-        {
           "name": "labelMarker",
           "type": "enum",
           "required": false,
@@ -11550,7 +11537,6 @@
         "Overview",
         "Keyboard",
         "Orientation",
-        "Size",
         "LinearScale",
         "Descriptions",
         "Reveal",
@@ -11594,8 +11580,6 @@
         "--ds-text",
         "--inline-lg",
         "--radio-control-size",
-        "--radio-control-size-10",
-        "--radio-control-size-14",
         "--radio-group-inline-gap",
         "--stack-md"
       ]
@@ -11699,25 +11683,12 @@
           "deprecated": null
         },
         {
-          "name": "size",
-          "type": "enum",
-          "required": false,
-          "default": null,
-          "values": [
-            "8",
-            "12",
-            "16"
-          ],
-          "description": "The dot and bar, in px; the track follows. Unset keeps the default rendering.",
-          "deprecated": null
-        },
-        {
           "name": "onChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the new value as a number, then the change event.",
+          "description": "The dot and bar, in px; the track follows. Unset keeps the default rendering.",
           "deprecated": null
         },
         {
@@ -11745,7 +11716,6 @@
         "Positions",
         "Disabled",
         "Interactive",
-        "Size",
         "ReportsNumber",
         "Aria",
         "Keyboard",
@@ -11768,13 +11738,8 @@
         "--ds-text",
         "--ds-text-disabled",
         "--radius-full",
-        "--range-dot-size-12",
-        "--range-dot-size-16",
-        "--range-dot-size-8",
         "--range-dot-size-default",
         "--range-track-height-4",
-        "--range-track-height-6",
-        "--range-track-height-8",
         "--stack-sm"
       ]
     },

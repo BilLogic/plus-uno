@@ -53,13 +53,6 @@ A range lets a person choose a value within a minimum and a maximum by moving a 
 
 </div>
 
-<div className="sb-ds-doc-section">
-
-## Size
-
-<ComponentExample of={RangeStories.Size} title="Sizes" description="The handle and bar in px (8, 12 or 16); the track between them follows a step behind." />
-
-</div>
 
 <div className="sb-ds-doc-section">
 
@@ -127,8 +120,8 @@ Use `Range` when an approximate value between a minimum and maximum is enough, s
 ## Parts
 
 1. **Label.** 14/20 text directly above the slider, aligned left. It names the slider.
-2. **Track.** A 4 line showing the span (6 or 8 with `size` 12 or 16). It fills with the selected bold fill from the start to the handle.
-3. **Handle.** A 20 circle, or 8, 12 or 16 when `size` is set, that the person moves along the track to change the value.
+2. **Track.** A 4 line showing the span. It fills with the selected bold fill from the start to the handle.
+3. **Handle.** A 20 circle that the person moves along the track to change the value.
 
 ### States
 
@@ -155,7 +148,6 @@ Use `Range` when an approximate value between a minimum and maximum is enough, s
 <tbody>
 <tr><td>Track</td><td><code>--ds-background-neutral</code>; fill <code>--ds-background-selected-bold</code>; height <code>--range-track-height-4</code>.</td></tr>
 <tr><td>Handle</td><td><code>--range-dot-size-default</code> (20), <code>--ds-background-selected-bold</code>, <code>--ds-shadow-raised</code>.</td></tr>
-<tr><td>Size</td><td><code>--range-dot-size-8</code>, <code>-12</code>, <code>-16</code>; track <code>--range-track-height-4</code>, <code>-6</code>, <code>-8</code>.</td></tr>
 <tr><td>Corner</td><td><code>--radius-full</code> on track, fill and handle.</td></tr>
 <tr><td>Hit area</td><td><code>--control-md</code> (32), the whole row.</td></tr>
 <tr><td>Label</td><td><code>--ds-text</code>, body default; gap <code>--stack-sm</code>.</td></tr>
@@ -167,39 +159,6 @@ Use `Range` when an approximate value between a minimum and maximum is enough, s
 <div className="sb-ds-doc-section">
 
 ## Best practices
-
-### Use the default `size={12}` in standard forms.
-
-The `size={12}` handle and track are easy to read and grab in a standard form.
-
-<DoDontPair
-    doExample={<div><Range label="Session length" defaultValue={40} size={12} /></div>}
-    doCaption="Standard `size={12}` in a form."
-    dontExample={<div><Range label="Session length" defaultValue={40} size={8} /></div>}
-    dontCaption="Compact `size={8}` used for a primary input."
-/>
-
-### Use one size per form.
-
-Matching sizes keep several ranges aligned.
-
-<DoDontPair
-    doExample={<FigureStack><Range label="Zoom" defaultValue={40} size={12} /><Range label="Volume" defaultValue={60} size={12} /></FigureStack>}
-    doCaption="Every range in the form uses `size={12}`."
-    dontExample={<FigureStack><Range label="Zoom" defaultValue={40} size={12} /><Range label="Volume" defaultValue={60} size={8} /></FigureStack>}
-    dontCaption="Mixing `size={12}` and `size={8}` in the same form."
-/>
-
-### Use `size={16}` for touch.
-
-A thicker track gives touch screens a larger target.
-
-<DoDontPair
-    doExample={<div><Range label="Session length" defaultValue={40} size={16} /></div>}
-    doCaption="Larger `size={16}` where touch is the main input."
-    dontExample={<div><Range label="Session length" defaultValue={40} size={8} /></div>}
-    dontCaption="Small `size={8}` on a touch screen."
-/>
 
 ### Put the label directly above the slider.
 

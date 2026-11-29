@@ -86,7 +86,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 1. **Container.** An anchor (`<a>`) drawn as a button: 32 high at default spacing and 24 at compact.
 2. **Icon before** (optional). A Font Awesome Free glyph at 16, before the label.
 3. **Label.** Body/default at the medium weight. It names the destination.
-4. **Icon after** (optional). A Font Awesome Free glyph at 16, after the label, such as `arrow-up-right-from-square` for an external link.
+4. **Icon after** (optional). A Font Awesome Free glyph after the label: 16 for a content icon, 12 (`<Icon size={12} />`) for a trailing affordance such as `arrow-up-right-from-square` for an external link.
 
 ### Appearance
 
