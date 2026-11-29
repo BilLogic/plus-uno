@@ -149,7 +149,7 @@
         cursor: pointer;
         transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
 
-        &:hover { background: var(--ds-background-discovery-subtler-hovered); }
+        @include plus-state((hovered: (background: var(--ds-background-discovery-subtler-hovered))), $ring: false);
 
         &:focus-visible { @include plus-ring; }
     }

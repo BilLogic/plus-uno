@@ -6,6 +6,8 @@ An icon for an AI action: generate, ask, rewrite, summarize, plan, suggest or st
 
 **Import:** `import { AiIcon } from '@/components';`
 
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`)
+
 **Source:** `design-system/src/components/ai/AiIcon/AiIcon.jsx`
 
 **Stories:** `design-system/src/components/ai/AiIcon/AiIcon.stories.jsx` — AllIcons, CloseUp, Labeled, Color, Interactive, Rest

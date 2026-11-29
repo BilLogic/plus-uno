@@ -34,7 +34,7 @@ Every template's, pattern's and component's enter, exit and change motion, one l
 | Section | template | body | Load content | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | Section | template | footer | Step to the next or previous | `--ds-motion-spatial-default` |  |
 | Table | template | selection | Update a value or state | `--ds-motion-appearance-fast` |  |
-| AI suggestions | pattern | decide | Update a value or state | `--ds-motion-appearance-fast` |  |
+| AI suggests, you decide | pattern | decide | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Common actions | pattern | selection | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Common actions | pattern | confirm | Open and close an overlay | `--ds-motion-appearance-fast` | `sound.done.sent` on land: only a call-off or lead request sent; other confirms stay silent |
 | Common actions | pattern | cancel | Open and close an overlay | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |

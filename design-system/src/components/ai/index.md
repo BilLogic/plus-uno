@@ -17,12 +17,18 @@ authored half, counted rather than assumed.
 - **[AiMessage](AiMessage/index.md)** — Use `AiMessage` for every AI reply, in chat, a panel or elsewhere. Choose its status from the table below.
   - For a whole conversation with its field, use `AiChat`.
   - For the field that sends the message, use `PromptInput`.
-- **[AiNoteCleanup](AiNoteCleanup/index.md)** — `AiNoteCleanup` — a note field the AI can tidy. It fixes wording only, and the person keeps or undoes each change. THREE STATES, set by `status`: - **idle**: a TextArea with "Tidy up" inside it. With nothing written there is no Tidy up. - **working**: the Generative border turns, light sweeps the field, and two steps are named in turn, "Reading your note" then "Fixing wording only". - **review**: each change is tinted in place. Hover or focus one to see what it was, then Keep or Undo it; the field counts what is left and offers "Undo all" and "Keep all". `segments` is the tidied note in order: plain strings, and changes as `{ id, from, to }`. When the last change is decided, `onResolve` gets the note as it now reads and the page goes back to `idle` with it.
-- **[AiQuestionBlock](AiQuestionBlock/index.md)** — Use `AiQuestionBlock` for an AI-written question inside a form, such as the reflection question for each student, for the session or for the tutor's own reflection. It opens when the person accepts the offer, so the AI never adds a step to the form. The answer is optional, and a question that fails to arrive ends in a quiet empty state, so the form can always be submitted.
+- **[AiNoteCleanup](AiNoteCleanup/index.md)** — Use `AiNoteCleanup` for a short note a person writes quickly and may want tidied, such as a session note about a student. The AI fixes wording only, and the person keeps or undoes each change.
+  - For a note with no AI help, use `TextArea`.
+  - For asking the AI to write from a request, use `PromptInput`.
+  - For a value the AI proposes for a field, use `Suggestion`.
+- **[AiQuestionBlock](AiQuestionBlock/index.md)** — Use `AiQuestionBlock` for an AI-written question inside a form, such as the reflection question for a student, for the session or for the tutor's own practice. The page adds it once there is enough to ask about, and nobody has to accept it. The answer is optional, and a question that fails to arrive ends in a quiet empty state, so the form can always be submitted.
   - For a plain field with no AI behavior, use `TextArea`.
   - For a chat with the AI, use `AiChat`.
   - For a proposed value in a field, use `Suggestion`.
-- **[AiSourceTrail](AiSourceTrail/index.md)** — `AiSourceTrail` — what the AI is reading, one source at a time: a trail of steps on the left, and a preview of the current source on the right with the line that mattered and what it showed. `read` is how many sources are finished. The next one is current, and once all are read the preview stays on the last. It is presentational: the owner moves `read` as the real work finishes, no faster than `stepMs`, which is also how long one preview takes to play. The trail and the previews are decoration for sighted people. Pair it with a live status line that names the current source, as AiQuestionBlock does.
+- **[AiSourceTrail](AiSourceTrail/index.md)** — Use `AiSourceTrail` while the AI reads records before it writes, so a person can see what it is reading. It only draws: the page that owns it moves `read` as the work finishes. `AiQuestionBlock` already includes it.
+  - For the records a finished reply read, use `AiSources`.
+  - For the lines a suggestion rests on, use `EvidenceBlock`.
+  - For a wait with nothing to show, use `Spinner`.
 - **[EvidenceBlock](EvidenceBlock/index.md)** — Use `EvidenceBlock` beside an AI proposal, so a supervisor can check the claim without opening another page: the lines the AI read, with the claim in view, and a link to the recording at that moment. When the proposal compares things, the evidence is a chart instead.
   - For a reply's sources in a chat, use `AiSources`.
   - For a quote that is not evidence for a proposal, use a plain `Card`.
@@ -54,9 +60,9 @@ authored half, counted rather than assumed.
 | [AiChat](AiChat/index.md) | 16 | ✅ | ✅ | ✅ |
 | [AiIcon](AiIcon/index.md) | 5 | ✅ | ✅ | ✅ |
 | [AiMessage](AiMessage/index.md) | 11 | ✅ | ✅ | ✅ |
-| [AiNoteCleanup](AiNoteCleanup/index.md) | 13 | ✕ | ✕ | ✕ |
+| [AiNoteCleanup](AiNoteCleanup/index.md) | 13 | ✅ | ✕ | ✅ |
 | [AiQuestionBlock](AiQuestionBlock/index.md) | 13 | ✅ | ✅ | ✅ |
-| [AiSourceTrail](AiSourceTrail/index.md) | 4 | ✕ | ✕ | ✕ |
+| [AiSourceTrail](AiSourceTrail/index.md) | 4 | ✅ | ✕ | ✅ |
 | [EvidenceBlock](EvidenceBlock/index.md) | 11 | ✅ | ✅ | ✅ |
 | [FeedbackRating](FeedbackRating/index.md) | 5 | ✅ | ✅ | ✅ |
 | [GenerativeBorder](GenerativeBorder/index.md) | 5 | ✅ | ✅ | ✅ |
@@ -65,7 +71,7 @@ authored half, counted rather than assumed.
 | [ProvenanceIndicator](ProvenanceIndicator/index.md) | 4 | ✅ | ✅ | ✅ |
 | [Suggestion](Suggestion/index.md) | 9 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 11/13 (85%) · Correct/incorrect 11/13 (85%) · Accessibility 11/13 (85%)
+**Authored coverage:** When to use 13/13 (100%) · Correct/incorrect 11/13 (85%) · Accessibility 13/13 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

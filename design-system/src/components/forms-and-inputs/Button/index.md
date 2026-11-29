@@ -10,7 +10,7 @@ Also asked as: cta, submit.
 
 **Used in:** Frame (`ds guide frame`); Modal (`ds guide modal`); Panel (`ds guide panel`); Section (`ds guide section`)
 
-**Governed by:** AI suggestions (`ds guide ai-suggestions`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`); +2 more
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); +3 more
 
 **Source:** `design-system/src/components/forms-and-inputs/Button/Button.jsx`
 

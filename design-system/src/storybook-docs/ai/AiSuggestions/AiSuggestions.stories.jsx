@@ -7,7 +7,7 @@ import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-examp
 import { AcceptEditDismiss, STAGE } from './aiSuggestionsDemo.jsx';
 
 /**
- * AI suggestions: the page's example, run in the Storybook tests. It
+ * AI suggests, you decide: the page's flag example, run in the Storybook tests. It
  * composes the real Card, Tag, Status tag, Button and Text field and asserts
  * the rulings it shows: the same three choices in the same order, a source
  * that stays after every decision, a note for an edit, and a dismissed AI flag
@@ -17,8 +17,8 @@ import { AcceptEditDismiss, STAGE } from './aiSuggestionsDemo.jsx';
  * Run: npx vitest run --project=storybook design-system/src/storybook-docs/ai/AiSuggestions/AiSuggestions.stories.jsx
  */
 export default {
-    // A test harness and the page's figures: `!dev` keeps it out of the sidebar. The page is AI UI/AI suggestions (AiSuggestions.mdx).
-    title: 'AI UI/AI suggestions/Examples',
+    // A test harness and the page's figures: `!dev` keeps it out of the sidebar. The page is AI UI/AI suggests, you decide (AiSuggestions.mdx).
+    title: 'AI UI/AI suggests, you decide/Examples',
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'padded' },
 };

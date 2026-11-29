@@ -456,6 +456,41 @@
 
 [[redirects]]
   from = "/storybook/"
+  query = { path = "/docs/ai-ui-modes-ai-asks--docs" }
+  to = "/storybook/?path=/docs/ai-ui-ai-asks-a-question--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/ai-ui-modes-ai-proposes--docs" }
+  to = "/storybook/?path=/docs/ai-ui-ai-suggests-you-decide--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/ai-ui-ai-suggestions--docs" }
+  to = "/storybook/?path=/docs/ai-ui-ai-suggests-you-decide--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/ai-ui-modes-writing-alongside-people--docs" }
+  to = "/storybook/?path=/docs/ai-ui-ai-and-people-write-together--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/ai-ui-modes-ask-the-ai--docs" }
+  to = "/storybook/?path=/docs/ai-ui-you-ask-the-ai--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
   query = { path = "/docs/components-navigation-navigation-system--docs" }
   to = "/storybook/?path=/docs/components-navigation-navigation-system-navigation-system--docs"
   status = 301

@@ -12,7 +12,7 @@
  * A page is a docs-only page when it has no component source and its `<Meta>`
  * sits under `Templates/`, `Patterns/` or `Foundations/`, or under `AI UI/` with
  * the `manifest` tag (an AI UI page that governs how components are used, as
- * AI suggestions does; the other AI UI pages carry no agent file). Its file is
+ * AI suggests, you decide does; the other AI UI pages carry no agent file). Its file is
  * `design-system/agent-views/<root>/<name>.md`, beside the other generated
  * agent views, so no MDX page carries agent text.
  *

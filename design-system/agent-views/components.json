@@ -500,7 +500,7 @@
       "import": "import { AiMessage } from '@/components';",
       "group": "ai",
       "source": "design-system/src/components/ai/AiMessage/AiMessage.jsx",
-      "summary": "An assistant reply, marked as AI by the small AI icon at its start (named \"AI\" for assistive technology), so no answer reads as a person's. Text is Markdown: paragraphs, lists, headings, code, bold, italic and links. The content is `text`, or `parts` when a reply mixes text with other content: a part is `{ type: 'text', text }` or any other `{ type, ... }`, which `renderPart` draws. - `status=\"complete\"` is a finished message. - `status=\"streaming\"` is text still arriving: a caret follows the last character and the message is marked busy for assistive technology. - `status=\"thinking\"` is the typing indicator, before any text exists. `sources` lists what a finished answer read, folded under the message behind one toggle: the answer links what it names in its own text, so the list is there to check, not to read. `onFeedback` puts thumbs up and down under a finished answer; `feedback` holds the rating when the page owns it.",
+      "summary": "An assistant reply, marked as AI by the small AI icon at its start (named \"AI\" for assistive technology), so no answer reads as a person's. Text is Markdown: paragraphs, lists, headings, code, bold, italic and links. The content is `text`, or `parts` when a reply mixes text with other content: a part is `{ type: 'text', text }` or any other `{ type, ... }`, which `renderPart` draws. - `status=\"complete\"` is a finished message. - `status=\"streaming\"` is text still arriving: a caret follows the last character and the message is marked busy for assistive technology. - `status=\"thinking\"` is before any text exists: the AI icon pulses beside the status line \"AI is writing\". `sources` lists what a finished answer read, folded under the message behind one toggle: the answer links what it names in its own text, so the list is there to check, not to read. `onFeedback` puts thumbs up and down under a finished answer; `feedback` holds the rating when the page owns it.",
       "props": [
         {
           "name": "text",
@@ -530,7 +530,7 @@
             "streaming",
             "thinking"
           ],
-          "description": "`complete` is finished, `streaming` is text still arriving, `thinking` is the typing indicator.",
+          "description": "`complete` is finished, `streaming` is text still arriving, `thinking` is before any text, with the icon pulsing.",
           "deprecated": null
         },
         {
@@ -622,7 +622,6 @@
       ],
       "tokens": [
         "--ai-message-caret-width",
-        "--ai-message-dot-size",
         "--body-default",
         "--body-default-tracking",
         "--body-sm",
@@ -630,9 +629,11 @@
         "--code-default",
         "--ds-background-neutral",
         "--ds-icon",
+        "--ds-icon-discovery",
         "--ds-motion-loop",
         "--ds-motion-loop-duration",
         "--ds-text",
+        "--ds-text-discovery",
         "--ds-text-subtle",
         "--heading-xs",
         "--heading-xs-tracking",
@@ -644,8 +645,6 @@
         "--pad-x-xs",
         "--pad-y-md",
         "--plus-ai-message-caret",
-        "--plus-ai-message-dot",
-        "--radius-full",
         "--radius-md",
         "--radius-sm",
         "--stack-md",

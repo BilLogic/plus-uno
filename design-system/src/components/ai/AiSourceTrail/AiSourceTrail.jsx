@@ -27,6 +27,16 @@ const sourceShape = PropTypes.shape({
     finding: PropTypes.string,
 });
 
+/** A share of the clip (0 to 1) as a CSS length. */
+const percent = (share) => `${share * 100}%`;
+
+/** Where the marked span sits on the recording: read from the data, so it is set inline. */
+const spanOf = ({ from, to }) => {
+    const start = percent(from);
+    const size = percent(to - from);
+    return { insetInlineStart: start, inlineSize: size };
+};
+
 const Preview = ({ source }) => (
     <div className="plus-ai-trail__preview">
         <div className="plus-ai-trail__frame">
@@ -38,10 +48,7 @@ const Preview = ({ source }) => (
                                 <rect key={index} x={index * WAVE_BAR} y={(40 - height) / 2} width={WAVE_BAR - 2} height={height} rx="1" />
                             ))}
                         </svg>
-                        <span
-                            className="plus-ai-trail__span"
-                            style={{ insetInlineStart: `${source.clip.from * 100}%`, inlineSize: `${(source.clip.to - source.clip.from) * 100}%` }}
-                        />
+                        <span className="plus-ai-trail__span" style={spanOf(source.clip)} />
                         <span className="plus-ai-trail__playhead" />
                     </div>
                     <div className="plus-ai-trail__times">
@@ -87,8 +94,9 @@ const AiSourceTrail = ({ sources, read = 0, stepMs = 1800, className = '' }) => 
     const current = Math.min(read, sources.length - 1);
     const source = sources[current];
     if (!source) return null;
+    const stepDuration = `${stepMs}ms`;
     return (
-        <div className={['plus-ai-trail', className].filter(Boolean).join(' ')} style={{ '--ai-trail-step': `${stepMs}ms` }}>
+        <div className={['plus-ai-trail', className].filter(Boolean).join(' ')} style={{ '--ai-trail-step': stepDuration }}>
             <ol className="plus-ai-trail__steps">
                 {sources.map((item, index) => {
                     let state = 'waiting';

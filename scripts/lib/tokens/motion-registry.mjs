@@ -199,7 +199,7 @@ export const MOTION_REGISTRY = [
     },
   },
   {
-    name: 'AI suggestions',
+    name: 'AI suggests, you decide',
     tier: 'pattern',
     events: {
       decide: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'A decision fades its note in beside the source on appearance.fast; the source never moves.' },

@@ -6,7 +6,7 @@
 
 **Import:** `import { ProvenanceIndicator } from '@/components';`
 
-**Governed by:** AI suggestions (`ds guide ai-suggestions`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`)
 
 **Source:** `design-system/src/components/ai/ProvenanceIndicator/ProvenanceIndicator.jsx`
 

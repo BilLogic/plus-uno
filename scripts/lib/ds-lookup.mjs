@@ -49,7 +49,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { REFERENCE_SCREENS } from './story-examples.mjs';
 
-import { componentContext, contextLines, contextList } from './component-context.mjs';
+import { componentContext, contextLines, contextList, guideSlug } from './component-context.mjs';
 
 import { contextOf, escapes, expandPaths } from '../check-ds-usage.mjs';
 import { BARRELS, loadFacts } from './ds-facts.mjs';
@@ -142,6 +142,8 @@ const CONSTANT = /^[A-Z0-9_]+$/;
  */
 const TOPIC_ALIASES = {
   __proto__: null,
+  // The file keeps its name; the page is titled "AI suggests, you decide".
+  aisuggestions: 'ai-suggests-you-decide',
   a11y: 'accessibility',
   'layout formulas': 'layout',
   formulas: 'layout',
@@ -939,14 +941,14 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const situation = /\b(narrow|nothing|confirm|delet\w*|filter\w*|search|empty|loading|error\w*|disabled|overflow|navigation|notification\w*|ai (?:suggest\w*|propos\w*)|(?:accept\w*|dismiss\w*) (?:\w+ ){0,3}(?:suggest\w*|proposal\w*))\b/.test(c.ql) && !exact.length && !speaksTokens(q) && !c.raw.some((w) => ICON_WORDS.has(w)) && c.raw.length >= 2;
     const pages = contexts().pages;
     const pageRank = (kind) => pageRankerOf(kind).score(q.replace(/\byet\b/gi, '')).filter((r) => r.score > 0).map((r) => pages.find((p) => p.name === r.id && p.kind === kind));
-    const pageRow = (p) => ({ kind: p.kind, name: p.name, doc: p.doc, use: p.components.map(brief), next: `ds_guide("${p.name.toLowerCase().replace(/ /g, '-')}")` });
+    const pageRow = (p) => ({ kind: p.kind, name: p.name, doc: p.doc, use: p.components.map(brief), next: `ds_guide("${guideSlug(p.name)}")` });
     const patternPages = situation || kitQuery ? pageRank('pattern') : [];
-    const explicitPattern = topicsOf(c).map((topic) => pages.find((p) => p.kind === 'pattern' && p.name.toLowerCase().replace(/ /g, '-') === topic)).find(Boolean);
+    const explicitPattern = topicsOf(c).map((topic) => pages.find((p) => p.kind === 'pattern' && guideSlug(p.name) === topic)).find(Boolean);
     if (explicitPattern && patternPages.includes(explicitPattern)) {
       patternPages.splice(patternPages.indexOf(explicitPattern), 1);
       patternPages.unshift(explicitPattern);
     }
-    const exactPattern = pages.find((p) => p.kind === 'pattern' && p.name.toLowerCase().replace(/ /g, '-') === c.ql.replace(/ /g, '-'));
+    const exactPattern = pages.find((p) => p.kind === 'pattern' && guideSlug(p.name) === guideSlug(c.ql));
     if (exactPattern && !exact.length) push(pageRow(exactPattern));
     const exactTemplate = pages.find((p) => p.kind === 'template' && p.name.toLowerCase() === c.ql);
     if (exactTemplate && !exact.some((r) => r.kind === 'not-here')) push({ ...(exactTemplate.component ? item(exactTemplate.component) : {}), ...pageRow(exactTemplate) });

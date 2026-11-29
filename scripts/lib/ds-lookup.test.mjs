@@ -52,23 +52,23 @@ test('a JSDoc that opens "<Name>: …" or "<Name> — …" keeps that line as it
   assert.match(summary('Checkbox'), /^Checkbox — single boolean control/);
 });
 
-test('find answers how to show an AI suggestion a supervisor accepts with the AI UI page AI suggestions, and guide opens it', () => {
+test('find answers how to show an AI suggestion a supervisor accepts with the AI UI page AI suggests, you decide, and guide opens it', () => {
   const first = lookup.find('how do I show an AI suggestion a supervisor accepts').results[0];
-  assert.deepEqual([first.kind, first.name, first.next], ['pattern', 'AI suggestions', 'ds_guide("ai-suggestions")']);
-  const g = lookup.guide('ai-suggestions');
+  assert.deepEqual([first.kind, first.name, first.next], ['pattern', 'AI suggests, you decide', 'ds_guide("ai-suggests-you-decide")']);
+  const g = lookup.guide('ai-suggests-you-decide');
   assert.equal(g.path, 'design-system/agent-views/ai/AiSuggestions.md');
-  assert.match(g.text, /^# AI suggestions\n/);
-  assert.match(g.text, /^## One flag, three choices$/m);
+  assert.match(g.text, /^# AI suggests, you decide\n/);
+  assert.match(g.text, /^## Kinds of suggestion$/m);
   assert.match(lookup.guide('ai-suggestions', { full: true }).text, /Not a violation/);
 });
 
-test('a bare accept or dismiss does not route to the AI suggestions page', () => {
+test('a bare accept or dismiss does not route to the AI suggests, you decide page', () => {
   for (const q of ['accept terms checkbox', 'dismiss a banner']) {
     const names = lookup.find(q).results.map((r) => r.name);
-    assert.ok(!names.includes('AI suggestions'), `${q} -> ${names.join(', ')}`);
+    assert.ok(!names.includes('AI suggests, you decide'), `${q} -> ${names.join(', ')}`);
   }
   const hit = lookup.find('dismiss an AI suggestion').results.map((r) => r.name);
-  assert.ok(hit.includes('AI suggestions'));
+  assert.ok(hit.includes('AI suggests, you decide'));
 });
 
 test('find answers "card" with Card as a template from @/templates', () => {
@@ -278,6 +278,7 @@ test('guide answers pattern, template and foundation topics and situation aliase
     ['tag', 'design-system/agent-views/patterns/Indicators.md'],
     ['status', 'design-system/agent-views/patterns/Indicators.md'],
     ['ai-suggestions', 'design-system/agent-views/ai/AiSuggestions.md'],
+    ['ai-suggests-you-decide', 'design-system/agent-views/ai/AiSuggestions.md'],
     ['patterns', 'design-system/agent-views/patterns/PatternsOverview.md'],
     ['pattern', 'design-system/agent-views/patterns/PatternsOverview.md'],
     ['frame', 'design-system/src/templates/Frame/index.md'],

@@ -90,7 +90,7 @@ describe('AI suggestions: who suggested it', () => {
 
 describe('AI suggestions do and don\'t examples', () => {
     it('print each example from its own source', () => {
-        expect(Object.keys(CODE)).toEqual(['SourceKept', 'SourceLost', 'DismissedRecorded', 'DismissedCounted']);
+        expect(Object.keys(CODE)).toEqual(['SourceKept', 'SourceLost', 'DismissedRecorded', 'DismissedCounted', 'BandShown', 'RawNumber']);
         expect(CODE.DismissedRecorded).toContain('Not a violation');
     });
 });

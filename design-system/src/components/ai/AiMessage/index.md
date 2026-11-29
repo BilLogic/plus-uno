@@ -2,7 +2,7 @@
 
 # AiMessage
 
-An assistant reply, marked as AI by the small AI icon at its start (named "AI" for assistive technology), so no answer reads as a person's. Text is Markdown: paragraphs, lists, headings, code, bold, italic and links. The content is `text`, or `parts` when a reply mixes text with other content: a part is `{ type: 'text', text }` or any other `{ type, ... }`, which `renderPart` draws. - `status="complete"` is a finished message. - `status="streaming"` is text still arriving: a caret follows the last character and the message is marked busy for assistive technology. - `status="thinking"` is the typing indicator, before any text exists. `sources` lists what a finished answer read, folded under the message behind one toggle: the answer links what it names in its own text, so the list is there to check, not to read. `onFeedback` puts thumbs up and down under a finished answer; `feedback` holds the rating when the page owns it.
+An assistant reply, marked as AI by the small AI icon at its start (named "AI" for assistive technology), so no answer reads as a person's. Text is Markdown: paragraphs, lists, headings, code, bold, italic and links. The content is `text`, or `parts` when a reply mixes text with other content: a part is `{ type: 'text', text }` or any other `{ type, ... }`, which `renderPart` draws. - `status="complete"` is a finished message. - `status="streaming"` is text still arriving: a caret follows the last character and the message is marked busy for assistive technology. - `status="thinking"` is before any text exists: the AI icon pulses beside the status line "AI is writing". `sources` lists what a finished answer read, folded under the message behind one toggle: the answer links what it names in its own text, so the list is there to check, not to read. `onFeedback` puts thumbs up and down under a finished answer; `feedback` holds the rating when the page owns it.
 
 **Import:** `import { AiMessage } from '@/components';`
 
@@ -23,7 +23,7 @@ status from the table below.
 
 | Status | When to use |
 | --- | --- |
-| Thinking | From the moment a message is sent until the first text arrives. The typing indicator, with no text. |
+| Thinking | From the moment a message is sent until the first text arrives. The AI icon pulses beside "AI is writing". |
 | Streaming | While text arrives. A caret follows the last character, and the message is busy for assistive technology. |
 | Complete | The default: a finished reply. Only a complete reply shows its sources and its thumbs. |
 
@@ -50,7 +50,7 @@ AiMessage reads these motion tokens and no literal duration or curve.
 Keep progress visible rather than leaving a blank; follow the status sequence
 in Usage.
 
-Do: The typing indicator, then the streaming state, shows the answer arriving.
+Do: The thinking line, then the streaming state, shows the answer arriving.
 Don't: Partial text shown as finished hides that it is still being written.
 
 ### List sources on an AiMessage whenever the answer draws on records. {#list-sources-on-an-aimessage-whenever-the-answer-draws-on-records}
@@ -82,7 +82,7 @@ Don't: A finished answer with no way to rate it.
 - **Busy while arriving.** A streaming message is marked `aria-busy`, so a
   screen reader waits for the finished text. A typed-out reply carries its full
   text for assistive technology and hides the character-by-character copy.
-- **Announced indicator.** The typing indicator is a status named "AI is writing";
+- **Announced thinking.** The line "AI is writing" is a status;
   its visual marks are hidden from assistive technology.
 - **Reduced motion.** The caret and progress indicator stop animating, and typed-out text
   shows at once.
@@ -110,7 +110,7 @@ Same group: `AiChat` · `AiIcon` · `AiNoteCleanup` · `AiQuestionBlock` · `AiS
 | --- | --- |
 | Complete | The text, then the sources and the thumbs when they are passed. With `typeOut`, the text types out character by character (`TypingText` takes `speed`, in milliseconds per character, and `onComplete`). `linkTarget` sets where links open, such as `_top` from inside a frame, and `resolveHref` rewrites a link's address. |
 | Streaming | A caret follows the last character, and the message carries `aria-busy`. No sources and no thumbs yet. |
-| Thinking | The typing indicator, a status named "AI is writing", in place of the text. |
+| Thinking | The pulsing AI icon and the status line "AI is writing", in place of the text. |
 | Reduced motion | The caret and progress indicator stop animating, and typed-out text shows at once. |
 
 ### Tokens
@@ -140,7 +140,7 @@ Same group: `AiChat` · `AiIcon` · `AiNoteCleanup` · `AiQuestionBlock` · `AiS
 |------|------|---------|-------------|
 | `text` | string | — | A single text reply; shorthand for one text part. |
 | `parts` | arrayOf | — | Parts of a reply, in order: `{ type: 'text', text }` or another `{ type }` that `renderPart` draws. |
-| `status` | enum | `'complete'` | `complete` is finished, `streaming` is text still arriving, `thinking` is the typing indicator. |
+| `status` | enum | `'complete'` | `complete` is finished, `streaming` is text still arriving, `thinking` is before any text, with the icon pulsing. |
 | `typeOut` | bool | `false` | Types a finished text out character by character, as a reply that has just arrived. |
 | `renderPart` | func | — | Draws a part that is not text: `(part, index) => node`. |
 | `sources` | arrayOf | — | What a finished answer read: one `{ title, href, type }` per source, listed under the message. |
@@ -160,7 +160,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--ai-message-caret-width` · `--ai-message-dot-size` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--code-default` · `--ds-background-neutral` · `--ds-icon` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--ds-text` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--icon-md` · `--inline-md` · `--inline-sm` · `--pad-x-lg` · `--pad-x-sm` · `--pad-x-xs` · `--pad-y-md` · `--plus-ai-message-caret` · `--plus-ai-message-dot` · `--radius-full` · `--radius-md` · `--radius-sm` · `--stack-md` · `--stack-sm`
+`--ai-message-caret-width` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--code-default` · `--ds-background-neutral` · `--ds-icon` · `--ds-icon-discovery` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--ds-text` · `--ds-text-discovery` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--icon-md` · `--inline-md` · `--inline-sm` · `--pad-x-lg` · `--pad-x-sm` · `--pad-x-xs` · `--pad-y-md` · `--plus-ai-message-caret` · `--radius-md` · `--radius-sm` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/ai/AiMessage/AiMessage.scss`. Override these through the token layer, never with a literal.
 

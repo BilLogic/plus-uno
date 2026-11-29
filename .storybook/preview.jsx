@@ -450,15 +450,11 @@ const preview = {
           "AI UI",
           [
             "About AI UI",
+            "AI asks a question",
+            "AI suggests, you decide",
+            "AI and people write together",
+            "You ask the AI",
             "AI interaction guidelines",
-            "Modes",
-            [
-              "AI asks",
-              "AI proposes",
-              "Writing alongside people",
-              "Ask the AI"
-            ],
-            "AI suggestions",
             "Foundations",
             [
               "Color",
@@ -482,7 +478,13 @@ const preview = {
                 "AI sources",
                 "AI feedback"
               ],
-              "AI chat"
+              "AI chat",
+              "AI question block",
+              "AI source trail",
+              "AI note cleanup",
+              "Evidence block",
+              "Feedback rating",
+              "Provenance indicator"
             ]
           ],
           "Data visualizations",

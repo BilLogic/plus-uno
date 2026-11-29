@@ -2,6 +2,8 @@
 export const MOTION_LIBRARY_LINKS = Object.freeze({
   "component:Accordion": "?path=/docs/components-layout-and-structure-accordion--docs#motion",
   "component:AiMessage": "?path=/docs/ai-ui-components-ai-message-ai-message--docs#motion",
+  "component:AiNoteCleanup": "?path=/docs/ai-ui-components-ai-note-cleanup--docs#motion",
+  "component:AiSourceTrail": "?path=/docs/ai-ui-components-ai-source-trail--docs#motion",
   "component:Banner": "?path=/docs/components-messaging-banner--docs#motion",
   "component:Breadcrumb": "?path=/docs/components-navigation-breadcrumbs--docs#motion",
   "component:Button": "?path=/docs/components-forms-and-inputs-button-button--docs#motion",
@@ -64,7 +66,7 @@ export const MOTION_LIBRARY_LINKS = Object.freeze({
   "component:Tooltip": "?path=/docs/components-overlays-and-layering-tooltip--docs#motion",
   "component:TreeSelect": "?path=/docs/components-forms-and-inputs-select-tree-select--docs#motion",
   "component:TreeTable": "?path=/docs/components-text-and-data-display-tree-table--docs#motion",
-  "pattern:AI suggestions": "?path=/docs/ai-ui-ai-suggestions--docs#foundation-motion",
+  "pattern:AI suggests, you decide": "?path=/docs/ai-ui-ai-suggests-you-decide--docs#foundation-motion",
   "pattern:Common actions": "?path=/docs/patterns-common-actions--docs#motion",
   "pattern:Disabled": "?path=/docs/patterns-states-disabled--docs#motion",
   "pattern:Empty": "?path=/docs/patterns-states-empty--docs#motion",

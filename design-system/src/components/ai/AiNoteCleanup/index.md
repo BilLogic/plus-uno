@@ -6,11 +6,27 @@
 
 **Import:** `import { AiNoteCleanup } from '@/components';`
 
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`)
+
 **Source:** `design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.jsx`
 
 **Stories:** `design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.stories.jsx` — Sequence, Working, Review, NoNote, Interactive
 
+**Storybook page:** `design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.mdx`
+
 **Motion:** change `linear`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
+
+## Usage
+
+Use `AiNoteCleanup` for a short note a person writes quickly and may want tidied, such as a session note about a student. The AI fixes wording only, and the person keeps or undoes each change.
+
+### Status guidance
+
+| Status | When to use |
+| --- | --- |
+| Idle | The person is writing. "Tidy up" shows once there is text, and calls `onTidy`. |
+| Working | The page set this after `onTidy`. Move `step` from 0 (reading) to 1 (fixing). |
+| Review | The changes arrived, as `segments`. When the last one is decided, `onResolve` gets the note and the page goes back to idle. |
 
 ## Motion
 
@@ -20,9 +36,63 @@ AiNoteCleanup reads these motion tokens and no literal duration or curve.
 | --- | --- | --- | --- |
 | change | Load content | `--ds-motion-linear` | Light sweeps the field while the AI works; the review fades in place. |
 
+## Alternatives
+
+- For a note with no AI help, use `TextArea`.
+- For asking the AI to write from a request, use `PromptInput`.
+- For a value the AI proposes for a field, use `Suggestion`.
+
+## Best practices
+
+### Change the wording only, never what the note says. {#change-the-wording-only-never-what-the-note-says}
+
+Fix spelling, capitals, shorthand and punctuation. Leave the person's meaning, doubts and open questions as they wrote them.
+
+### Pass a new `segments` list for each review. {#pass-a-new-segments-list-for-each-review}
+
+A new list starts with nothing decided. The same list keeps the last decisions.
+
+### Return to idle when there is nothing to fix. {#return-to-idle-when-there-is-nothing-to-fix}
+
+The component has no "no changes" state and no timeout. The page ends the work, and skips the review when it has no changes.
+
+## Accessibility
+
+- **The field is labeled.** While working it is read-only and `aria-busy`, and each step is announced.
+- **The review is a group** named "{label}, suggested changes". Each change is a button, and its popup is named for the original words.
+- **The count is announced** as changes are decided.
+- **Reduced motion** drops the sweep of light.
+
 ## Related
 
+- `TextArea`: use when the note needs no AI help.
+- `GenerativeBorder`: use when something else is being generated.
+- `Popup`: use when you need the floating surface a change opens.
+
 Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiQuestionBlock` · `AiSourceTrail` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
+
+## Parts
+
+1. **Label.** The field's name, with the time it was written or "(optional)" when empty.
+2. **Field.** A TextArea with "Tidy up" inside it.
+3. **Steps.** "Reading your note" and "Fixing wording only", while working.
+4. **Change.** A tinted word or phrase. Its popup shows what it was, with Keep and Undo.
+5. **Review actions.** The count of changes left, "Undo all" and "Keep all".
+
+### Tokens
+
+| Part | Token |
+| --- | --- |
+| Change | `--ds-background-discovery-subtler`, hovered `--ds-background-discovery-subtler-hovered`. |
+| Review box | `--ds-background-input` inside `--ds-border-input`, at `--radius-control-lg`. |
+| Words | `--ds-text` in `--body-default`, the count in `--ds-text-subtle`, `--body-sm`. |
+
+## Content guidelines
+
+| Do | Don't |
+| --- | --- |
+| "maya" to "Maya", "wrd probs." to "word problems." | Add praise, advice or a claim the person did not write. |
+| Make each change small enough to judge on its own. | Rewrite the whole note as one change. |
 
 ## Props
 
@@ -54,8 +124,6 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 From `design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.scss`. Override these through the token layer, never with a literal.
 
-<!-- authored coverage: whenToUse=no correctIncorrect=no accessibility=no -->
+<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 
-> No authored guidance yet: when to use, correct/incorrect, and accessibility
-> are unwritten for this component. Nothing above tells you whether
-> reaching for `AiNoteCleanup` is the right call, only what it accepts.
+> Authored guidance is partial: missing correct/incorrect.

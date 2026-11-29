@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { Button } from '@/components';
 import AiNoteCleanup, { AI_NOTE_STATUSES } from './AiNoteCleanup';
 
 export default {
@@ -10,7 +11,8 @@ export default {
     parameters: { docs: { description: { component: 'A note field the AI can tidy: wording only, kept or undone change by change.' } } },
     argTypes: {
         status: { control: 'inline-radio', options: AI_NOTE_STATUSES },
-        step: { control: 'inline-radio', options: [0, 1] },
+        // `step` is a number prop, so these two values (reading, fixing) have no propTypes list to match.
+        step: { control: 'inline-radio', options: [0, 1], optionsUnchecked: true },
         label: { control: 'text' },
         value: { control: false }, segments: { control: false }, className: { control: false },
     },
@@ -30,23 +32,29 @@ export const Sequence = () => {
     const [note, setNote] = useState(RAW);
     const [status, setStatus] = useState('idle');
     const [step, setStep] = useState(0);
+    // Each tidy hands the field a new list, which is what starts a fresh review.
+    const [segments, setSegments] = useState(SEGMENTS);
+    const replay = () => { setNote(RAW); setStatus('idle'); setStep(0); };
     useEffect(() => {
         if (status !== 'working') return undefined;
         const timer = setTimeout(() => (step === 0 ? setStep(1) : setStatus('review')), 1700);
         return () => clearTimeout(timer);
     }, [status, step]);
     return (
-        <div style={frame}>
-            <AiNoteCleanup
-                time="3:52 PM"
-                value={note}
-                onChange={setNote}
-                status={status}
-                step={step}
-                segments={SEGMENTS}
-                onTidy={() => { setStep(0); setStatus('working'); }}
-                onResolve={() => setStatus('idle')}
-            />
+        <div style={{ ...frame, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--stack-md)' }}>
+            <Button appearance="subtle" spacing="compact" iconBefore="rotate-right" text="Play again" onClick={replay} />
+            <div style={{ alignSelf: 'stretch' }}>
+                <AiNoteCleanup
+                    time="3:52 PM"
+                    value={note}
+                    onChange={setNote}
+                    status={status}
+                    step={step}
+                    segments={segments}
+                    onTidy={() => { setStep(0); setSegments([...SEGMENTS]); setStatus('working'); }}
+                    onResolve={() => setStatus('idle')}
+                />
+            </div>
         </div>
     );
 };

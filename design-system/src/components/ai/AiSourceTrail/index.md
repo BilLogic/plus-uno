@@ -10,7 +10,13 @@
 
 **Stories:** `design-system/src/components/ai/AiSourceTrail/AiSourceTrail.stories.jsx` — Reading, Recording, Interactive
 
+**Storybook page:** `design-system/src/components/ai/AiSourceTrail/AiSourceTrail.mdx`
+
 **Motion:** change `appearance.default`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
+
+## Usage
+
+Use `AiSourceTrail` while the AI reads records before it writes, so a person can see what it is reading. It only draws: the page that owns it moves `read` as the work finishes. `AiQuestionBlock` already includes it.
 
 ## Motion
 
@@ -20,9 +26,69 @@ AiSourceTrail reads these motion tokens and no literal duration or curve.
 | --- | --- | --- | --- |
 | change | Load content | `--ds-motion-appearance-default` | Each source's preview fades in, is swept and skimmed, then its line is marked; the rail fills as a source is finished. |
 
+## Alternatives
+
+- For the records a finished reply read, use `AiSources`.
+- For the lines a suggestion rests on, use `EvidenceBlock`.
+- For a wait with nothing to show, use `Spinner`.
+
+## Best practices
+
+### Move `read` only as real work finishes. {#move-read-only-as-real-work-finishes}
+
+`stepMs` is how long one preview takes to play, so move no faster than that.
+
+### Pair the trail with a live status line that names the current source. {#pair-the-trail-with-a-live-status-line-that-names-the-current-source}
+
+The previews are hidden from screen readers. Use each source's `status` for the line, as `AiQuestionBlock` does.
+
+### Mark one line in each preview. {#mark-one-line-in-each-preview}
+
+Set `hit` on the line that mattered, and say what it showed in `finding`.
+
+## Accessibility
+
+- **The steps are an ordered list.** The current one carries `aria-current="step"`, and a waiting one `aria-disabled`.
+- **Previews are hidden from screen readers.** Announce the current source in a status line beside the trail.
+- **Reduced motion** shows each preview settled, with the line marked and the finding in place.
+
 ## Related
 
+- `AiQuestionBlock`: use when the reading ends in a question inside a form.
+- `AiSources`: use when the reply is finished and the person should open what it read.
+
 Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
+
+## Parts
+
+1. **Trail.** One step per source, with its icon and name. A finished step shows a check.
+2. **Preview.** The current source's lines with one marked, or a recording's clip with its marked span and times.
+3. **Finding.** One line on what the source showed.
+
+### States
+
+| Step | What shows |
+| --- | --- |
+| Waiting | Faded, not yet read. |
+| Current | The source's icon on the discovery ground, with its preview beside the trail. |
+| Done | A check, and the line to the next step filled. When all are done, the preview stays on the last. |
+
+### Tokens
+
+| Part | Token |
+| --- | --- |
+| Current and done steps | `--ds-background-discovery` and `--ds-icon-discovery`. |
+| Preview | `--ds-surface-sunken` inside `--ds-border`. |
+| Marked line or span | `--ds-background-discovery-subtler`. |
+| Words | Names in `--heading-xs`, lines in `--body-sm`. |
+
+## Content guidelines
+
+| Do | Don't |
+| --- | --- |
+| Name the source: "Past session transcript". | "Data". |
+| Say what is happening in `status`: "Reading a past transcript". | "Processing". |
+| Keep a finding to one plain line, about what the source shows. | A verdict on the person. |
 
 ## Props
 
@@ -39,8 +105,6 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 
 From `design-system/src/components/ai/AiSourceTrail/AiSourceTrail.scss`. Override these through the token layer, never with a literal.
 
-<!-- authored coverage: whenToUse=no correctIncorrect=no accessibility=no -->
+<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 
-> No authored guidance yet: when to use, correct/incorrect, and accessibility
-> are unwritten for this component. Nothing above tells you whether
-> reaching for `AiSourceTrail` is the right call, only what it accepts.
+> Authored guidance is partial: missing correct/incorrect.

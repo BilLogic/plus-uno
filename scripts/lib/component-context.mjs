@@ -59,7 +59,10 @@ export function contextList(entries, limit = 360) {
   return text;
 }
 
-export const contextLabel = (p) => `${p.name} (\`ds guide ${p.name.toLowerCase().replace(/ /g, '-')}\`)`;
+/** The `ds guide` topic a page's name reads as: "AI suggests, you decide" is `ai-suggests-you-decide`. */
+export const guideSlug = (name) => name.toLowerCase().replace(/,/g, '').replace(/ /g, '-');
+
+export const contextLabel = (p) => `${p.name} (\`ds guide ${guideSlug(p.name)}\`)`;
 
 export function contextLines(edges = {}, limit = 360) {
   return {
@@ -82,7 +85,7 @@ export function slotContextSource(source, template, context) {
       const stem = w.replace(/(?:ing|s)$/, '');
       return stem.length >= 4 && new RegExp(`\\b${stem}\\w*`, 'i').test(`${prop} ${row.split('|').slice(2).join('|')}`);
     }));
-    const governed = contextList(patterns.map((p) => `${p.name} (ds guide ${p.name.toLowerCase().replace(/ /g, '-')})`), 340);
+    const governed = contextList(patterns.map((p) => `${p.name} (ds guide ${guideSlug(p.name)})`), 340);
     const tags = [`Used in: ${template.name}.${prop} (ds guide ${template.name.toLowerCase()})`, ...(governed ? [`Governed by: ${governed}`] : [])];
     return `${indent}/**${clean}\n${indent} * ${tags.map((t) => `@ds-context ${t}`).join(`\n${indent} * `)}\n${indent} */\n${indent}${prop}: PropTypes.node`;
   });

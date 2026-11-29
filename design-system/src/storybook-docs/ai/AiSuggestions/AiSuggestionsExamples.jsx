@@ -3,7 +3,7 @@ import { Button, ButtonGroup, ProvenanceIndicator, StatusTag } from '@/component
 import { Card } from '@/templates';
 
 /**
- * The AI suggestions page's do and don't examples, as PLUS parts only. Show
+ * The AI suggests, you decide page's do and don't examples, as PLUS parts only. Show
  * code prints each one from this file; the surface that holds them lives in
  * `AiSuggestionsCases.jsx`.
  */
@@ -46,3 +46,16 @@ export const DismissedCounted = () => (
     </Card>
 );
 
+
+/** Do: the source, and the confidence as a band. */
+export const BandShown = () => (
+    <Card title="Maya joined Leo's session late" description="The first message is at 4:09.">
+        <ProvenanceIndicator source="ai" />
+        <StatusTag appearance="neutral">High confidence</StatusTag>
+    </Card>
+);
+
+/** Don't: a raw number, with no source. */
+export const RawNumber = () => (
+    <Card title="Maya joined Leo's session late" description="Confidence 0.87" />
+);

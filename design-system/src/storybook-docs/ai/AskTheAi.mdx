@@ -1,18 +1,25 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { AiMessage, PromptInput, PromptStarters } from '@/components';
 import { Card } from '@/templates';
-import { DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
+import * as ModeStories from './AiModeDemos.stories.jsx';
+import { ComponentExample, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
 import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
 
-<Meta title="AI UI/Modes/Ask the AI" />
+<Meta title="AI UI/You ask the AI" />
 
 <FoundationHero
     kind="AI UI"
-    title="Ask the AI"
-    summary="A conversation about the page a person is on, started by the person."
+    title="You ask the AI"
+    summary="A conversation about the page you are on, which you start."
 />
 
 <FoundationContents />
+
+<FoundationSection title="Try it">
+
+<ComponentExample of={ModeStories.Asked} description="Pick a starter or type, then send. Clear chat starts over. The answers here are samples." />
+
+</FoundationSection>
 
 <FoundationSection title="What it is">
 
@@ -25,7 +32,7 @@ The chat is shipped and stays as it is. This page says when to use it. The compo
 <FoundationSection title="Built from">
 
 - <DocsLink id="ai-ui-components-ai-chat">AI chat</DocsLink>: the whole surface, in a popup, the <DocsLink id="templates-panel">Panel</DocsLink> or full screen.
-- <DocsLink id="ai-ui-components-ai-message-ai-message">AI message</DocsLink>: one reply, with its streaming and typing states.
+- <DocsLink id="ai-ui-components-ai-message-ai-message">AI message</DocsLink>: one reply, with its thinking and streaming states.
 - <DocsLink id="ai-ui-components-ai-message-ai-sources">AI sources</DocsLink>: the records a reply read.
 - <DocsLink id="ai-ui-components-ai-message-ai-feedback">AI feedback</DocsLink>: thumbs up and down on a reply.
 - <DocsLink id="ai-ui-components-prompt-input">Prompt input</DocsLink>: where the person writes.
@@ -35,26 +42,26 @@ The chat is shipped and stays as it is. This page says when to use it. The compo
 
 <FoundationSection title="When to use it">
 
-Use Ask the AI when the person has a question and no screen answers it. Don't use it to deliver something the AI has already decided to say. Put that in the mode that fits:
+Use this mode when the person has a question and no screen answers it. Don't use it to deliver something the AI has already decided to say. Put that in the mode that fits:
 
 | The AI is doing this | Use |
 | --- | --- |
-| Waiting for the person's question | Ask the AI |
-| Writing a question for the person to answer | <DocsLink id="ai-ui-modes-ai-asks">AI asks</DocsLink> |
-| Offering a flag or follow-up for a supervisor to decide | AI proposes, a person decides |
-| Adding items to a list beside people's items | AI and people write side by side |
+| Waiting for the person's question | You ask the AI |
+| Writing a question for the person to answer | <DocsLink id="ai-ui-ai-asks-a-question">AI asks a question</DocsLink> |
+| Offering a flag or follow-up for a supervisor to decide | <DocsLink id="ai-ui-ai-suggests-you-decide">AI suggests, you decide</DocsLink> |
+| Adding items to a list beside people's items | <DocsLink id="ai-ui-ai-and-people-write-together">AI and people write together</DocsLink> |
 
 </FoundationSection>
 
 <FoundationSection title="Where it lives">
 
-The chat docks in the <DocsLink id="templates-panel">Panel</DocsLink> on the Frame's right edge, so the page stays in view while the person asks about it. A popup suits a short question and full screen suits a long one. See <DocsLink id="ai-ui-components-ai-chat">AI chat</DocsLink> for the three modes and how the chat remembers its place.
+The chat opens as a popup from the floating button. It can move to the <DocsLink id="templates-panel">Panel</DocsLink> on the Frame's right edge, so the page stays in view, or to full screen. A popup suits a short question and full screen suits a long one. See <DocsLink id="ai-ui-components-ai-chat">AI chat</DocsLink> for the three modes and how the chat remembers its place.
 
 </FoundationSection>
 
 <FoundationSection title="An empty chat">
 
-A new chat shows a few Prompt starters under the Prompt input. They are prompts, not answers: picking one fills or sends the text, and the person can edit it first.
+A new chat shows a few Prompt starters under the Prompt input. They are prompts, not answers: picking one puts its text in the field, and the person can edit it first.
 
 <PromptStarters
     label="Ways to start"
