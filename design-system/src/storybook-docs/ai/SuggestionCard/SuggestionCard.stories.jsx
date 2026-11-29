@@ -1,6 +1,5 @@
 import React from 'react';
-import { Button } from '@/components';
-import { Card } from '@/templates';
+import { EvidenceBlock } from '@/components';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { FitStage } from '@/storybook-docs/lib/fit-stage.jsx';
@@ -26,11 +25,12 @@ export default {
 const ITEM = { id: 'flag-1' };
 const STAGE = 560; // docs-literal
 
-/** The evidence slot's stand-in until the evidence block is used here. */
+/** The evidence slot's content: the claim line and the recording at that moment. */
 const Excerpt = () => (
-    <Card surface="sunken" title="Evidence" description="Maya, 4:09: Sorry, my link was slow today.">
-        <Button appearance="link" text="Open recording" />
-    </Card>
+    <EvidenceBlock
+        lines={[{ speaker: 'Maya', time: '4:09', text: 'Sorry, my link was slow today.', isClaim: true }]}
+        recording={{ href: 'https://recordings.example/session-12', start: 549, end: 556, time: '4:09' }}
+    />
 );
 
 const FLAG = {
@@ -54,7 +54,7 @@ export const Open = {
         await expect(canvas.getByText('Suggested by AI')).toBeInTheDocument();
         await expect(canvas.getByText('High confidence'), 'a flag shows a band, never a number').toBeVisible();
         await expect(canvas.getByText(FLAG.reason), 'the reason is the description').toBeVisible();
-        await expect(canvas.getByText('Evidence'), 'the evidence sits in the body').toBeVisible();
+        await expect(canvas.getByRole('heading', { name: 'Evidence' }), 'the evidence sits in the body').toBeVisible();
         await fitsCanvas(canvasElement);
     },
 };

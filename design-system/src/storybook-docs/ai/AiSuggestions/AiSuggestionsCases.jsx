@@ -2,7 +2,7 @@ import React from 'react';
 import { CaseSurface } from '@/storybook-docs/lib/case-surface.jsx';
 import { showCode } from '@/storybook-docs/lib/show-code.js';
 import { FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
-import { SuggestionMarks } from './aiSuggestionsDemo.jsx';
+import { ProvenanceIndicator } from '@/components';
 import * as Example from './AiSuggestionsExamples.jsx';
 import examplesSource from './AiSuggestionsExamples.jsx?raw';
 
@@ -26,12 +26,12 @@ export const DismissedRecordedCase = () => <CaseSurface><Example.DismissedRecord
 /** Don't: a dismissed flag left as a mark against the tutor. */
 export const DismissedCountedCase = () => <CaseSurface><Example.DismissedCounted /></CaseSurface>;
 
-/** The four sources a suggestion can carry, each as its own mark. */
+/** The sources a suggestion can carry, and an AI item a supervisor decided, each as its own mark. */
 export const WhoSuggestedFigure = () => (
     <FigureStack gap="md">
-        <SuggestionMarks source="ai" />
-        <SuggestionMarks source="research" />
-        <SuggestionMarks source="supervisor" />
-        <SuggestionMarks source="ai" note={{ appearance: 'success', text: 'Supervisor approved' }} />
+        <ProvenanceIndicator source="ai" />
+        <ProvenanceIndicator source="research-team" />
+        <ProvenanceIndicator source="supervisor" />
+        <ProvenanceIndicator source="ai" decision="approved" />
     </FigureStack>
 );

@@ -6,6 +6,8 @@
 
 **Import:** `import { ProvenanceIndicator } from '@/components';`
 
+**Governed by:** AI suggestions (`ds guide ai-suggestions`)
+
 **Source:** `design-system/src/components/ai/ProvenanceIndicator/ProvenanceIndicator.jsx`
 
 **Stories:** `design-system/src/components/ai/ProvenanceIndicator/ProvenanceIndicator.stories.jsx` — Sources, Decisions, SupervisorNeverDecided, Named, Interactive, Rest

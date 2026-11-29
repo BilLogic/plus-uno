@@ -1,5 +1,5 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import { AiFeedback, AiIcon, Button, IconButton, StatusTag, Tag } from '@/components';
+import { AiIcon, Button, FeedbackRating, IconButton, ProvenanceIndicator } from '@/components';
 import { Card, Section } from '@/templates';
 import { DoDontPair, FigureRow, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
 import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
@@ -26,13 +26,10 @@ Each item says who suggested it, so the tutor knows where the advice came from a
 
 - <DocsLink id="templates-section">Section</DocsLink>: one topic and its items.
 - <DocsLink id="templates-card">Card</DocsLink>: one item.
-- <DocsLink id="components-labels-tag-tag">Tag</DocsLink>: who suggested it. An agent tag is the AI and a person tag is a supervisor.
-- <DocsLink id="components-labels-status-tag">Status tag</DocsLink>: whether a supervisor approved or edited it.
-- <DocsLink id="ai-ui-components-ai-message-ai-feedback">AI feedback</DocsLink>: the tutor's rating.
+- <DocsLink id="ai-ui-components-provenance-indicator">Provenance indicator</DocsLink>: who suggested it, and whether a supervisor approved or edited it.
+- <DocsLink id="ai-ui-components-feedback-rating">Feedback rating</DocsLink>: the tutor's rating.
 - <DocsLink id="components-forms-and-inputs-button-button">Button</DocsLink>: respond.
 - <DocsLink id="ai-ui-components-icon">AI icon</DocsLink>: the Home coach line.
-
-The provenance mark is not a component yet. The examples on this page compose it from a Tag and a Status tag, and the real component will replace them.
 
 </FoundationSection>
 
@@ -42,7 +39,6 @@ Mix AI and supervisor items by topic. Don't split the page into an AI section an
 
 Items from a supervisor use the same item structure as AI items, so the tutor reads one format.
 
-{/* A composition of existing parts. The provenance mark will replace the two tags. */}
 <Section title="Asking questions">
     <FigureStack gap="sm">
         <Card
@@ -50,17 +46,14 @@ Items from a supervisor use the same item structure as AI items, so the tutor re
             title="Ask students to explain their steps"
             description="Leo answered four questions with one word. Ask him how he got there."
         >
-            <FigureRow gap="sm" justify="start">
-                <Tag type="agent" text="Suggested by AI" />
-                <StatusTag appearance="neutral">Supervisor approved</StatusTag>
-            </FigureRow>
+            <ProvenanceIndicator source="ai" decision="approved" />
         </Card>
         <Card
             surface="default"
             title="Wait longer after a question"
             description="You moved on after two seconds. Count to five before you rephrase."
         >
-            <Tag type="person" text="Suggested by your supervisor" />
+            <ProvenanceIndicator source="supervisor" />
         </Card>
     </FigureStack>
 </Section>
@@ -73,40 +66,35 @@ Four marks cover every item. Pick the one that is true, and keep it after the it
 
 | Mark | When |
 | --- | --- |
-| **Suggested by AI** | The AI wrote it and no person has looked at it. |
-| **Suggested by your supervisor** | A supervisor wrote it. |
-| **Suggested by AI** with **Supervisor approved** | The AI wrote it and a supervisor checked it as written. |
-| **Suggested by AI** with **Supervisor edited** | The AI wrote it and a supervisor changed it. The AI origin stays. |
+| **AI** | The AI wrote it and no person has looked at it. A screen reader hears "Suggested by AI". |
+| **Supervisor** | A supervisor wrote it. A screen reader hears "Suggested by your supervisor". |
+| **AI** with **Supervisor approved** | The AI wrote it and a supervisor checked it as written. |
+| **AI** with **Supervisor edited** | The AI wrote it and a supervisor changed it. The AI origin stays. |
 
 A supervisor comment on an AI item shows as a note under the item. It never replaces the mark.
 
 <FigureRow gap="sm" justify="start">
-    <Tag type="agent" text="Suggested by AI" />
-    <StatusTag appearance="neutral">Supervisor edited</StatusTag>
+    <ProvenanceIndicator source="ai" decision="edited" />
 </FigureRow>
 
 </FoundationSection>
 
 <FoundationSection title="Rate and respond">
 
-The tutor can rate any item and respond to it, whoever suggested it. This is how bad advice gets corrected. Rating uses the thumbs of <DocsLink id="ai-ui-components-ai-message-ai-feedback">AI feedback</DocsLink>. A response is a Button that opens a place to write.
+The tutor can rate any item and respond to it, whoever suggested it. This is how bad advice gets corrected. Rating uses the <DocsLink id="ai-ui-components-feedback-rating">Feedback rating</DocsLink>: Helpful, Not helpful or Inaccurate, with an optional follow-up for the last two. A response is a Button that opens a place to write.
 
-{/* A composition of existing parts. The rating set for Feedback is still being designed. */}
 <Card
     surface="default"
     title="Ask students to explain their steps"
     description="Leo answered four questions with one word. Ask him how he got there."
     footer={
         <FigureRow gap="sm" justify="between">
-            <AiFeedback />
+            <FeedbackRating />
             <Button text="Respond" />
         </FigureRow>
     }
 >
-    <FigureRow gap="sm" justify="start">
-        <Tag type="agent" text="Suggested by AI" />
-        <StatusTag appearance="neutral">Supervisor approved</StatusTag>
-    </FigureRow>
+    <ProvenanceIndicator source="ai" decision="approved" />
 </Card>
 
 </FoundationSection>
@@ -124,13 +112,12 @@ The Home line is one sentence with the AI icon, linking to the current Feedback 
 
 A Training lesson says where it came from.
 
-{/* A composition of existing parts. The provenance mark will replace the tag. */}
 <Card
     surface="default"
     title="Asking open questions"
     description="From your November review."
 >
-    <Tag type="agent" text="Suggested by AI" />
+    <ProvenanceIndicator source="ai" />
 </Card>
 
 </FoundationSection>
@@ -172,17 +159,14 @@ Who can see what is explained in an info tooltip, never in a banner on the list.
                 title="Ask students to explain their steps"
                 description="Leo answered four questions with one word."
             >
-                <FigureRow gap="sm" justify="start">
-                    <Tag type="agent" text="Suggested by AI" />
-                    <StatusTag appearance="neutral">Supervisor approved</StatusTag>
-                </FigureRow>
+                <ProvenanceIndicator source="ai" decision="approved" />
             </Card>
             <Card
                 surface="default"
                 title="Wait longer after a question"
                 description="You moved on after two seconds."
             >
-                <Tag type="person" text="Suggested by your supervisor" />
+                <ProvenanceIndicator source="supervisor" />
             </Card>
         </FigureStack>
     }
@@ -197,18 +181,9 @@ Who can see what is explained in an info tooltip, never in a banner on the list.
 />
 
 <DoDontPair
-    doExample={
-        <FigureRow gap="sm" justify="start">
-            <Tag type="agent" text="Suggested by AI" />
-            <StatusTag appearance="neutral">Supervisor edited</StatusTag>
-        </FigureRow>
-    }
+    doExample={<ProvenanceIndicator source="ai" decision="edited" />}
     doCaption="An edit adds a note and keeps the AI origin."
-    dontExample={
-        <FigureRow gap="sm" justify="start">
-            <Tag type="person" text="Suggested by your supervisor" />
-        </FigureRow>
-    }
+    dontExample={<ProvenanceIndicator source="supervisor" />}
     dontCaption="An edited AI item relabeled as the supervisor's own."
 />
 
@@ -219,7 +194,8 @@ Who can see what is explained in an info tooltip, never in a banner on the list.
 - <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>
 - <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>
 - <DocsLink id="ai-ui-modes-ai-proposes">AI proposes</DocsLink>
-- <DocsLink id="ai-ui-components-ai-message-ai-feedback">AI feedback</DocsLink>
+- <DocsLink id="ai-ui-components-provenance-indicator">Provenance indicator</DocsLink>
+- <DocsLink id="ai-ui-components-feedback-rating">Feedback rating</DocsLink>
 - <DocsLink id="templates-section">Section</DocsLink>
 - <DocsLink id="patterns-indicators">Indicators</DocsLink>
 

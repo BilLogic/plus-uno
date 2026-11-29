@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, ButtonGroup, StatusTag, Tag } from '@/components';
+import { Button, ButtonGroup, ProvenanceIndicator, StatusTag } from '@/components';
 import { Card } from '@/templates';
 
 /**
@@ -11,8 +11,7 @@ import { Card } from '@/templates';
 /** Do: after Accept, the source stays and a note says a person approved it. */
 export const SourceKept = () => (
     <Card title="Maya joined Leo's session late" description="The first message is at 4:09.">
-        <Tag type="agent" text="Suggested by AI" />
-        <StatusTag appearance="success">Supervisor approved</StatusTag>
+        <ProvenanceIndicator source="ai" decision="approved" />
     </Card>
 );
 
@@ -26,7 +25,7 @@ export const SourceLost = () => (
 /** Do: a dismissed AI flag is recorded as Not a violation, with its source. */
 export const DismissedRecorded = () => (
     <Card title="Maya joined Leo's session late" description="The first message is at 4:09.">
-        <Tag type="agent" text="Suggested by AI" />
+        <ProvenanceIndicator source="ai" />
         <StatusTag appearance="neutral">Not a violation</StatusTag>
     </Card>
 );

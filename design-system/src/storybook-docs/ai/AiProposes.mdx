@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import { AiIcon, Button, IconButton, StatusTag, Tag } from '@/components';
+import { AiIcon, Button, IconButton, EvidenceBlock, StatusTag } from '@/components';
 import { BarChart, chartPalette } from '@/dataviz';
 import { Card } from '@/templates';
+import SuggestionCard from '@/storybook-docs/ai/SuggestionCard/SuggestionCard.jsx';
 import { DoDontPair, FigureRow, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
 import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
 
@@ -25,14 +26,13 @@ Every proposal answers four questions on its face: who suggested it, why, what i
 
 <FoundationSection title="Built from">
 
-- <DocsLink id="templates-card">Card</DocsLink>: one proposal. The reason is its description, the evidence is its body and the decision is its footer.
+- <DocsLink id="ai-ui-ai-suggestions">The suggestion card</DocsLink>: one proposal, a composition of the <DocsLink id="templates-card">Card</DocsLink>. The reason is its description, the evidence is its body and the decision is its footer.
 - <DocsLink id="templates-section">Section</DocsLink>: a queue of proposals under one heading.
-- <DocsLink id="components-labels-status-tag">Status tag</DocsLink>: the confidence band and the outcome of a decision.
-- <DocsLink id="components-labels-tag-tag">Tag</DocsLink>: who suggested it. An agent tag is the AI.
+- <DocsLink id="ai-ui-components-provenance-indicator">Provenance indicator</DocsLink>: who suggested it, and the note a decision leaves.
+- <DocsLink id="ai-ui-components-evidence-block">Evidence block</DocsLink>: what the proposal rests on.
+- <DocsLink id="components-labels-status-tag">Status tag</DocsLink>: the confidence band and the outcome of a dismissed flag.
 - <DocsLink id="components-forms-and-inputs-button-button">Button</DocsLink>: Accept, Edit and Dismiss.
 - <DocsLink id="ai-ui-components-icon">AI icon</DocsLink>: marks the AI's own words while the proposal is open.
-
-The provenance mark, the suggestion card and the evidence block are not components yet. The examples on this page compose them from the parts above, and the real components will replace them.
 
 </FoundationSection>
 
@@ -40,33 +40,24 @@ The provenance mark, the suggestion card and the evidence block are not componen
 
 A proposal is a Card. Its parts always sit in the same order, so a supervisor can work down a queue without reading each one twice.
 
-1. **Source.** A Tag that says who suggested it. The AI is an agent tag.
+1. **Source.** The provenance indicator, which says who suggested it.
 2. **Reason.** One line in the Card's description.
 3. **Evidence.** What the proposal rests on, in the Card's body, close enough to check without opening another page.
 4. **Decision.** Accept, Edit and Dismiss in the Card's footer.
 
-{/* A composition of existing parts. The suggestion card will replace it. */}
 <FigureStack>
-<Card
-    surface="default"
+<SuggestionCard
+    kind="flag"
+    confidence="High"
     title="Maya joined Leo's session late"
-    description="The session started at 4:00 and the tutor's first message is at 4:09."
-    footer={
-        <FigureRow gap="sm" justify="end">
-            <Button appearance="subtle" text="Dismiss" />
-            <Button text="Edit" />
-            <Button appearance="primary" text="Accept" />
-        </FigureRow>
+    reason="The session started at 4:00 and the tutor's first message is at 4:09."
+    evidence={
+        <EvidenceBlock
+        lines={[{ speaker: 'Maya', time: '4:09', text: 'Sorry, my link was slow today.', isClaim: true }]}
+        recording={{ href: 'https://recordings.example/session-12', start: 549, end: 556, time: '4:09' }}
+    />
     }
->
-    <FigureStack gap="sm">
-        <FigureRow gap="sm" justify="start">
-            <Tag type="agent" text="Suggested by AI" />
-            <StatusTag appearance="neutral">High confidence</StatusTag>
-        </FigureRow>
-        <Card surface="sunken" description="Maya, 4:09: Sorry, my link was slow today." />
-    </FigureStack>
-</Card>
+/>
 </FigureStack>
 
 </FoundationSection>
@@ -101,44 +92,38 @@ Show the confidence as a band, not a number: High, Medium or Low. Use a Status t
 
 The evidence is the excerpt lines the AI read, with the claim in view, plus a link to the recording at that moment.
 
-{/* A composition of existing parts. The evidence block will replace it. */}
 <FigureStack>
-<Card surface="sunken" title="Evidence" description="Maya, 4:09: Sorry, my link was slow today.">
-    <Button appearance="link" text="Open recording" />
-</Card>
+<EvidenceBlock
+    lines={[{ speaker: 'Maya', time: '4:09', text: 'Sorry, my link was slow today.', isClaim: true }]}
+    recording={{ href: 'https://recordings.example/session-12', start: 549, end: 556, time: '4:09' }}
+/>
 </FigureStack>
 
 ### Dismissing a flag
 
 Dismissing an AI flag does not leave it unanswered. It is recorded as "Not a violation". That outcome tells Research the AI was wrong, and it never counts against the tutor.
 
-<FigureRow gap="sm" justify="start">
-    <Tag type="agent" text="Suggested by AI" />
-    <StatusTag appearance="neutral">Not a violation</StatusTag>
-</FigureRow>
+<FigureStack>
+<SuggestionCard
+    kind="flag"
+    confidence="High"
+    defaultState="dismissed"
+    title="Maya joined Leo's session late"
+    reason="The session started at 4:00 and the tutor's first message is at 4:09."
+/>
+</FigureStack>
 
 </FoundationSection>
 
 <FoundationSection title="Highlights">
 
-A Highlights candidate is a moment worth keeping. Candidates come from tutors, leads, supervisors or the AI, so the source Tag does real work here. Approve once, then pick where it goes.
+A Highlights candidate is a moment worth keeping. Candidates come from tutors, leads, supervisors or the AI, so the provenance indicator does real work here. Approve once, then pick where it goes.
 
-{/* A composition of existing parts. The suggestion card will replace it. */}
 <FigureStack>
-<Card
-    surface="default"
+<SuggestionCard
     title="Leo explains two-step equations in his own words"
-    description="He restates the rule before the tutor does."
-    footer={
-        <FigureRow gap="sm" justify="end">
-            <Button appearance="subtle" text="Dismiss" />
-            <Button text="Edit" />
-            <Button appearance="primary" text="Accept" />
-        </FigureRow>
-    }
->
-    <Tag type="agent" text="Suggested by AI" />
-</Card>
+    reason="He restates the rule before the tutor does."
+/>
 </FigureStack>
 
 </FoundationSection>
@@ -147,22 +132,11 @@ A Highlights candidate is a moment worth keeping. Candidates come from tutors, l
 
 A follow-up names who needs help and which lesson. The reason says why that tutor and that lesson, in one line.
 
-{/* A composition of existing parts. The suggestion card will replace it. */}
 <FigureStack>
-<Card
-    surface="default"
+<SuggestionCard
     title="Follow up with Maya on fractions"
-    description="Three of her last four sessions ended with the same question unanswered."
-    footer={
-        <FigureRow gap="sm" justify="end">
-            <Button appearance="subtle" text="Dismiss" />
-            <Button text="Edit" />
-            <Button appearance="primary" text="Accept" />
-        </FigureRow>
-    }
->
-    <Tag type="agent" text="Suggested by AI" />
-</Card>
+    reason="Three of her last four sessions ended with the same question unanswered."
+/>
 </FigureStack>
 
 </FoundationSection>
@@ -171,35 +145,26 @@ A follow-up names who needs help and which lesson. The reason says why that tuto
 
 A talking point carries its chart as evidence, a <DocsLink id="data-visualizations-comparison-bar-chart">Bar chart</DocsLink> when the point compares topics, sorted from most to least with the darkest bar the biggest, and an accepted point becomes an action for the lead. A chart always leads to a decision, so it never appears without the three choices beside it.
 
-{/* A composition of existing parts. The suggestion card and the evidence block will replace it. */}
 <FigureStack>
-<Card
-    surface="default"
+<SuggestionCard
     title="Engagement is lowest on fractions"
-    description="Ask what makes fractions harder for Leo than the other topics."
-    footer={
-        <FigureRow gap="sm" justify="end">
-            <Button appearance="subtle" text="Dismiss" />
-            <Button text="Edit" />
-            <Button appearance="primary" text="Accept" />
-        </FigureRow>
+    reason="Ask what makes fractions harder for Leo than the other topics."
+    evidence={
+        <EvidenceBlock kind="chart">
+            <BarChart
+                horizontal
+                sort={false}
+                showLegend={false}
+                height={180}
+                categories={['Ratios', 'Equations', 'Geometry', 'Fractions']}
+                series={[{
+                    name: 'Engagement',
+                    data: chartPalette.toneByRank([{ y: 82 }, { y: 74 }, { y: 61 }, { y: 38 }], 'blue'),
+                }]}
+            />
+        </EvidenceBlock>
     }
->
-    <FigureStack gap="sm">
-        <Tag type="agent" text="Suggested by AI" />
-        <BarChart
-            horizontal
-            sort={false}
-            showLegend={false}
-            height={180}
-            categories={['Ratios', 'Equations', 'Geometry', 'Fractions']}
-            series={[{
-                name: 'Engagement',
-                data: chartPalette.toneByRank([{ y: 82 }, { y: 74 }, { y: 61 }, { y: 38 }], 'blue'),
-            }]}
-        />
-    </FigureStack>
-</Card>
+/>
 </FigureStack>
 
 </FoundationSection>
@@ -208,22 +173,11 @@ A talking point carries its chart as evidence, a <DocsLink id="data-visualizatio
 
 A suggested action comes only from the fixed catalog. The AI picks from it and gives a one-line reason. It never invents an intervention, so the proposal's title is the catalog's own name.
 
-{/* A composition of existing parts. The suggestion card will replace it. */}
 <FigureStack>
-<Card
-    surface="default"
+<SuggestionCard
     title="Send a lesson reminder"
-    description="Maya missed two of her last three lessons."
-    footer={
-        <FigureRow gap="sm" justify="end">
-            <Button appearance="subtle" text="Dismiss" />
-            <Button text="Edit" />
-            <Button appearance="primary" text="Accept" />
-        </FigureRow>
-    }
->
-    <Tag type="agent" text="Suggested by AI" />
-</Card>
+    reason="Maya missed two of her last three lessons."
+/>
 </FigureStack>
 
 </FoundationSection>
@@ -262,26 +216,18 @@ Who can see a note or a reflection is explained in an info tooltip on the field 
 
 <DoDontPair
     doExample={
-        <Card
-            surface="default"
+        <SuggestionCard
+            kind="flag"
+            confidence="High"
             title="Maya joined Leo's session late"
-            description="The session started at 4:00 and the tutor's first message is at 4:09."
-            footer={
-                <FigureRow gap="sm" justify="end">
-                    <Button appearance="subtle" text="Dismiss" />
-                    <Button text="Edit" />
-                    <Button appearance="primary" text="Accept" />
-                </FigureRow>
+            reason="The session started at 4:00 and the tutor's first message is at 4:09."
+            evidence={
+                <EvidenceBlock
+                    lines={[{ speaker: 'Maya', time: '4:09', text: 'Sorry, my link was slow today.', isClaim: true }]}
+                    recording={{ href: 'https://recordings.example/session-12', start: 549, end: 556, time: '4:09' }}
+                />
             }
-        >
-            <FigureStack gap="sm">
-                <FigureRow gap="sm" justify="start">
-                    <Tag type="agent" text="Suggested by AI" />
-                    <StatusTag appearance="neutral">High confidence</StatusTag>
-                </FigureRow>
-                <Card surface="sunken" description="Maya, 4:09: Sorry, my link was slow today." />
-            </FigureStack>
-        </Card>
+        />
     }
     doCaption="Source, band, evidence and the same three choices."
     dontExample={
@@ -302,10 +248,13 @@ Who can see a note or a reflection is explained in an info tooltip on the field 
 
 <DoDontPair
     doExample={
-        <FigureRow gap="sm" justify="start">
-            <Tag type="agent" text="Suggested by AI" />
-            <StatusTag appearance="neutral">Not a violation</StatusTag>
-        </FigureRow>
+        <SuggestionCard
+            kind="flag"
+            confidence="High"
+            defaultState="dismissed"
+            title="Maya joined Leo's session late"
+            reason="The session started at 4:00 and the tutor's first message is at 4:09."
+        />
     }
     doCaption="A dismissed AI flag keeps its source and is recorded as Not a violation."
     dontExample={
@@ -324,7 +273,8 @@ Who can see a note or a reflection is explained in an info tooltip on the field 
 - <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>
 - <DocsLink id="ai-ui-modes-writing-alongside-people">Writing alongside people</DocsLink>
 - <DocsLink id="components-labels-status-tag">Status tag</DocsLink>
-- <DocsLink id="components-labels-tag-tag">Tag</DocsLink>
+- <DocsLink id="ai-ui-components-provenance-indicator">Provenance indicator</DocsLink>
+- <DocsLink id="ai-ui-components-evidence-block">Evidence block</DocsLink>
 - <DocsLink id="templates-card">Card</DocsLink>
 - <DocsLink id="ai-ui-ai-suggestions">AI suggestions</DocsLink>: the behavior every proposal shares
 - <DocsLink id="patterns-indicators">Indicators</DocsLink>

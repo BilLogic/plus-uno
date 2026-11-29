@@ -20,14 +20,12 @@ A suggestion answers four questions, in the same order every time.
 
 | The supervisor asks | It shows | Built from |
 | --- | --- | --- |
-| Who suggested it? | The source, as a mark that stays after the decision | Tag: agent for the AI, team for Research, person for a supervisor |
+| Who suggested it? | The source, as a mark that stays after the decision | The provenance indicator: AI, Research team or Supervisor |
 | Why? | One line of reason | The Card's description |
-| What does it rest on? | The evidence, next to the claim | A sunken Card in the body, with a link to the recording |
+| What does it rest on? | The evidence, next to the claim | The evidence block in the body, with a link to the recording |
 | What can I do? | Accept, Edit, Dismiss, with Accept the Primary at the end | Buttons in the Card's footer |
 
-Who suggested it is one of four marks: the AI, the Research team, a supervisor, or an AI item a supervisor decided, which keeps the AI source beside the note. The confidence band belongs to an AI flag only, so the other sources never carry it.
-
-The provenance mark and the evidence block are not swapped into this example yet; it composes each from the parts above.
+Who suggested it is one of four marks, drawn by the provenance indicator: the AI, the Research team, a supervisor, or an AI item a supervisor decided, which keeps the AI source beside the note. The confidence band belongs to an AI flag only, so the other sources never carry it.
 
 ## The suggestion card
 

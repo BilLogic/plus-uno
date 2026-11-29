@@ -2,7 +2,8 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { CODE } from './AiSuggestionsCases.jsx';
-import { AcceptEditDismiss, SuggestionMarks } from './aiSuggestionsDemo.jsx';
+import { ProvenanceIndicator } from '@/components';
+import { AcceptEditDismiss } from './aiSuggestionsDemo.jsx';
 
 const SOURCE = 'Suggested by AI';
 
@@ -72,16 +73,16 @@ describe('AI suggestions: the Accept, Edit and Dismiss example', () => {
 describe('AI suggestions: who suggested it', () => {
     it.each([
         ['ai', 'Suggested by AI'],
-        ['research', 'Suggested by the Research team'],
+        ['research-team', 'Suggested by the Research team'],
         ['supervisor', 'Suggested by your supervisor'],
     ])('the %s source reads %s and carries no confidence band of its own', (source, words) => {
-        render(<SuggestionMarks source={source} />);
+        render(<ProvenanceIndicator source={source} />);
         expect(screen.getByText(words)).toBeInTheDocument();
         expect(screen.queryByText(/confidence/)).toBeNull();
     });
 
     it('an AI item a supervisor decided keeps the AI source beside the note', () => {
-        render(<SuggestionMarks source="ai" note={{ appearance: 'success', text: 'Supervisor approved' }} />);
+        render(<ProvenanceIndicator source="ai" decision="approved" />);
         expect(screen.getByText('Suggested by AI')).toBeInTheDocument();
         expect(screen.getByText('Supervisor approved')).toBeInTheDocument();
     });
