@@ -1,0 +1,208 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as FeedbackRatingStories from './FeedbackRating.stories.jsx';
+import { FeedbackRating } from '@/components';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    DoDontPair,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={FeedbackRatingStories} />
+
+<Title />
+Rate one item as Helpful, Not helpful or Inaccurate, with an optional follow-up in place.
+
+<DocsTabs of={FeedbackRatingStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/FeedbackRating"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Appearance
+
+<ComponentExample of={FeedbackRatingStories.Ratings} title="Ratings" description={<>Three compact subtle toggle buttons in a named group.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Behavior
+
+<ComponentExample of={FeedbackRatingStories.OneAtATime} title="One at a time" description={<>At most one is chosen, and a second press clears it. <code>aria-pressed</code> follows.</>} />
+
+<ComponentExample of={FeedbackRatingStories.NotHelpful} title="Not helpful" description={<>Opens "What would have helped?" in place, marked optional, with Send.</>} />
+
+<ComponentExample of={FeedbackRatingStories.Inaccurate} title="Inaccurate" description={<>Opens "What is inaccurate?". Send works with the field left empty.</>} />
+
+<ComponentExample of={FeedbackRatingStories.Controlled} title="Controlled" description={<>Pass <code>value</code> and the page owns the rating.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## State
+
+<ComponentExample of={FeedbackRatingStories.Rest} title="Rest" description={<>Three unchosen toggles. Hover, press and focus are the Button's own.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={FeedbackRatingStories.Interactive}
+    description={
+        <>
+            Use the table below to change props. The preview is rendered{' '}
+            <strong>inline</strong> while you scroll the docs page.
+        </>
+    }
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `FeedbackRating` on an item the reader may want to correct: a Feedback item from the AI or from a supervisor, a suggestion or a lesson recommendation. It separates "not useful" from "wrong", so Research can tell bad advice from an AI error. For a thumbs-up or thumbs-down on a chat answer, use `AiFeedback`.
+
+### Rating guidance
+
+<DocsTable>
+<thead>
+<tr><th>Rating</th><th>When to use</th></tr>
+</thead>
+<tbody>
+<tr><td>Helpful</td><td>The item was useful. Asks nothing.</td></tr>
+<tr><td>Not helpful</td><td>The item was right but did not help. Asks "What would have helped?".</td></tr>
+<tr><td>Inaccurate</td><td>The item was wrong. Asks "What is inaccurate?".</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For thumbs on an AI chat answer, use `AiFeedback`.
+- For a star rating of something, use `Rating`.
+- For a free-text reply with no rating, use `TextArea`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Ratings.** Three compact subtle toggle buttons.
+2. **Follow-up.** A TextArea marked optional, under the buttons, for Not helpful and Inaccurate.
+3. **Send.** A primary compact button, at the end of the follow-up.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Unrated</td><td>Three toggles, none pressed.</td></tr>
+<tr><td>Helpful</td><td>One toggle pressed. No follow-up.</td></tr>
+<tr><td>Not helpful, Inaccurate</td><td>One toggle pressed, and the follow-up open with focus in it.</td></tr>
+<tr><td>Sent</td><td>The follow-up closes and focus returns to the chosen toggle.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Buttons and field</td><td>The Button's and the TextArea's own.</td></tr>
+<tr><td>Gaps</td><td><code>--inline-sm</code> between the toggles, <code>--stack-md</code> before the follow-up and the Send button.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Keep the follow-up optional.
+
+A rating is complete without words. Send works with the field empty.
+
+<DoDontPair
+    doExample={<FeedbackRating defaultValue="not-helpful" />}
+    doCaption="The question is marked optional."
+    dontExample={<FeedbackRating defaultValue="helpful" />}
+    dontCaption="Asking for a reason after a positive rating."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Use the three words as written: Helpful, Not helpful, Inaccurate.</td><td>Rename them per screen: "Good", "Bad", "Wrong".</td></tr>
+<tr><td>Ask one question after a negative rating.</td><td>Ask for a reason on every rating.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **A named group of toggle buttons.** Each reports `aria-pressed`, true on the chosen one.
+- **Focus follows the follow-up.** It moves into the field when it opens and back to the chosen button after Send.
+- **The rating is announced.** A polite status says "Marked as helpful.", "Marked as not helpful." or "Marked as inaccurate."
+- **The follow-up is optional** and labeled by its question, so it needs no placeholder.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `AiFeedback`: thumbs on a chat answer.
+- `Button`: the toggles and Send.
+- `TextArea`: the follow-up field.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

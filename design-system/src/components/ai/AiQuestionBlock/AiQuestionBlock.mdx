@@ -1,0 +1,222 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as AiQuestionBlockStories from './AiQuestionBlock.stories.jsx';
+import { AiQuestionBlock } from '@/components';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    DoDontPair,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={AiQuestionBlockStories} />
+
+<Title />
+The AI's question inside a form: offered, written, then shown with an optional answer, or a quiet empty state.
+
+<DocsTabs of={AiQuestionBlockStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/AiQuestionBlock"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Appearance
+
+<ComponentExample of={AiQuestionBlockStories.Offered} title="Offered" description={<>A prompt Suggestion, "Ask me about Maya". Nothing is written until the person accepts it.</>} />
+
+<ComponentExample of={AiQuestionBlockStories.Generating} title="Generating" description={<>A Generative border around a Card that says what is being written. The ring shows only while it writes.</>} />
+
+<ComponentExample of={AiQuestionBlockStories.Ready} title="Ready" description={<>The AI icon and one line of acknowledgment, the question, and an answer field marked optional.</>} />
+
+<ComponentExample of={AiQuestionBlockStories.Empty} title="Empty" description={<>A compact Empty state. No error role and no retry.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Behavior
+
+<ComponentExample of={AiQuestionBlockStories.Sequence} title="Offer, wait, question" description={<>Accepting the offer starts the wait; focus stays on the block when the Suggestion goes, and the question arrives in place.</>} />
+
+<ComponentExample of={AiQuestionBlockStories.GivesUp} title="Gives up quietly" description={<>Generating ends in the empty state after <code>timeoutMs</code> (20 seconds by default) and calls <code>onTimeout</code>.</>} />
+
+<ComponentExample of={AiQuestionBlockStories.NeverBlocksSubmit} title="Never blocks Submit" description={<>The answer is not required, so a form around the block submits with it empty.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={AiQuestionBlockStories.Interactive}
+    description={
+        <>
+            Use the table below to change props. The preview is rendered{' '}
+            <strong>inline</strong> while you scroll the docs page.
+        </>
+    }
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `AiQuestionBlock` for an AI-written question inside a form, such as the reflection question for each student, for the session or for the tutor's own reflection. It opens when the person accepts the offer, so the AI never adds a step to the form. The answer is optional, and a question that fails to arrive ends in a quiet empty state, so the form can always be submitted.
+
+### Status guidance
+
+<DocsTable>
+<thead>
+<tr><th>Status</th><th>When to use</th></tr>
+</thead>
+<tbody>
+<tr><td>Offered</td><td>Before anything is written. A prompt Suggestion named "Ask me about {'{name}'}". <code>onAccept</code> is the page's cue to start.</td></tr>
+<tr><td>Generating</td><td>While the question is written, for up to 20 seconds. A Generative border around a Card: "Writing a question about {'{name}'}" and "This can take a few seconds."</td></tr>
+<tr><td>Ready</td><td>The question has arrived: an acknowledgment line led by the AI icon, the question, and a TextArea named "Your answer" marked optional.</td></tr>
+<tr><td>Empty</td><td>No question, a timeout or a null result. A compact Empty state: "No question for {'{name}'}".</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For a plain field with no AI behavior, use `TextArea`.
+- For a chat with the AI, use `AiChat`.
+- For a proposed value in a field, use `Suggestion`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Offer.** A prompt Suggestion, the only part before the person accepts.
+2. **Wait.** A Generative border and a Card with a polite status.
+3. **Question.** The AI icon with one line of acknowledgment, then the question.
+4. **Answer.** A TextArea named "Your answer", marked optional.
+5. **Empty.** A compact Empty state.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>Status</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Offered</td><td>The Suggestion alone.</td></tr>
+<tr><td>Generating</td><td>The ring turns and the block is <code>aria-busy</code>. Under reduced motion the ring holds still.</td></tr>
+<tr><td>Ready</td><td>The ring is gone. The AI icon marks the question as AI-written.</td></tr>
+<tr><td>Empty</td><td>No error role, no retry, nothing to fix.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Ring</td><td>The Generative border's own, at <code>--radius-xl</code>.</td></tr>
+<tr><td>Words</td><td><code>--ds-text</code>, with the acknowledgment and the wait's note in <code>--ds-text-subtle</code>, in <code>--body-default</code>.</td></tr>
+<tr><td>Gaps</td><td><code>--stack-md</code> between the lines and the field, <code>--inline-md</code> after the icon.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Show the border only while it writes.
+
+Motion means "working" and nothing else. The resting question is marked by the AI icon.
+
+<DoDontPair
+    doExample={<AiQuestionBlock name="Maya" status="ready" acknowledgment="Thanks for the notes on Maya." question="What helped Maya follow the fractions lesson today?" />}
+    doCaption="Ready: the AI icon marks the question."
+    dontExample={<AiQuestionBlock name="Maya" status="generating" />}
+    dontCaption="The ring left on after the question is written."
+/>
+
+### End in the empty state, never an error.
+
+A failed or empty question is not the person's problem. Say there is no question and move on.
+
+<DoDontPair
+    doExample={<AiQuestionBlock name="Maya" status="empty" />}
+    doCaption="A quiet empty state."
+    dontExample={<AiQuestionBlock name="Maya" status="offered" />}
+    dontCaption="An offer left standing after a failure, inviting a retry."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Name who it is about: "Ask me about Maya".</td><td>"Generate a question".</td></tr>
+<tr><td>One line of acknowledgment, then one question.</td><td>Several questions at once.</td></tr>
+<tr><td>Say it is optional with the label marker.</td><td>Make the answer required to submit.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **A named group.** The block is "AI question about {name}". When the offer is accepted, focus moves to it, because the Suggestion that held it has gone.
+- **The wait is announced.** "Writing a question about {name}" is a polite status inside a busy region.
+- **The answer is a labeled field**, "Your answer", marked optional and never required.
+- **Empty has no alert role.** Nothing interrupts the person.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `Suggestion`: the offer.
+- `GenerativeBorder`: the ring while it writes.
+- `AiIcon`: marks the question as AI-written.
+- `TextArea`: the answer field.
+- `EmptyState`: the quiet fallback.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

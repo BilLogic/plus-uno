@@ -58,7 +58,7 @@ Don't: A link to the start of the recording.
 - `Card`: the sunken surface the block is built on.
 - `ProvenanceIndicator`: says who suggested the proposal the evidence supports.
 
-Same group: `AiChat` · `AiIcon` · `AiMessage` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
+Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiQuestionBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
 
 ## Parts
 

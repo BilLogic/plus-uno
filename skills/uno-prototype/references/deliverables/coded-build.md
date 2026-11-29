@@ -9,7 +9,7 @@ summary: Hi-fi build on the design system — staged build, Template check-in, d
 
 **Execution mode: UNO builds directly** in `prototypes/`, against
 uno-storybook. Direction is settled; the work is execution on the system
-(method §2) — DS compliance by construction, not by review catching it later.
+(method §2).
 
 ## Plan first (Step 3)
 

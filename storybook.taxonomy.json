@@ -150,6 +150,8 @@
     "Suggestion",
     "Provenance indicator",
     "Evidence block",
+    "AI question block",
+    "Feedback rating",
     "AI chat"
   ],
   "specTypeOrder": [
