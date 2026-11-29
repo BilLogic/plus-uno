@@ -80,7 +80,7 @@ const transcriptOf = (messages) => messages
 const ChatSurface = ({ presentation }) => {
     const chat = useAiChat();
     const {
-        title, placeholder, emptyText, messages, loading, draft, setDraft, starters, dispatch, clear, send, stop, narrow, linkTarget, resolveHref, rate,
+        title, placeholder, emptyText, messages, loading, draft, setDraft, starters, skills, dispatch, clear, send, stop, narrow, linkTarget, resolveHref, rate,
     } = chat;
     const listRef = useRef(null);
 
@@ -366,8 +366,8 @@ const AiChat = ({
     }, [onFeedback]);
 
     const value = useMemo(() => ({
-        title, placeholder, emptyText, messages, loading, draft, setDraft, starters, state, dispatch, clear, send, stop, narrow, launcher, linkTarget, resolveHref, rate,
-    }), [launcher, linkTarget, resolveHref, title, placeholder, emptyText, messages, loading, draft, starters, state, clear, send, stop, narrow, rate]);
+        title, placeholder, emptyText, messages, loading, draft, setDraft, starters, skills, state, dispatch, clear, send, stop, narrow, launcher, linkTarget, resolveHref, rate,
+    }), [launcher, linkTarget, resolveHref, title, placeholder, emptyText, messages, loading, draft, starters, skills, state, clear, send, stop, narrow, rate]);
 
     return (
         <AiChatContext.Provider value={value}>

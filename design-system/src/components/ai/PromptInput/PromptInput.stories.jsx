@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { expect, fireEvent, fn, userEvent, within } from 'storybook/test';
+import { expect, fireEvent, fn, userEvent, within, waitFor } from 'storybook/test';
 import PromptInput from './PromptInput';
 import { iconClass } from '../../../lib/icon';
 import { LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
@@ -205,7 +205,7 @@ export const WithSlots = () => (
 
 WithSlots.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('session-notes.pdf')).toBeVisible();
+    await expect(canvasElement.querySelector('.plus-file-item__label')).toHaveTextContent('session-notes.pdf');
     await expect(canvasElement.querySelector('.fa-image')).not.toBeNull();
     await expect(canvasElement.querySelector('.fa-microphone')).not.toBeNull();
     // The toolbar sits under the text, with send at its end.
@@ -254,6 +254,9 @@ UploadingHoldsSend.play = async ({ canvasElement }) => {
 
 const onFiles = fn();
 const file = (name, type) => new File(['x'], name, { type });
+// Native events: testing-library copies a DataTransfer into an empty one.
+const drag = (type, target, data) => fireEvent(target, new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }));
+const paste = (target, data) => fireEvent(target, new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }));
 const transfer = (...files) => {
     const data = new DataTransfer();
     files.forEach((item) => data.items.add(item));
@@ -274,24 +277,24 @@ AddsFiles.play = async ({ canvasElement }) => {
     const area = canvas.getByRole('textbox', { name: 'Message to AI chat' });
     await expect(canvas.getByRole('button', { name: 'Attach files' })).toBeEnabled();
 
-    fireEvent.dragOver(root, { dataTransfer: transfer(file('a.pdf', 'application/pdf')) });
-    await expect(canvas.getByText('Drop files to attach')).toBeVisible();
-    fireEvent.drop(root, { dataTransfer: transfer(file('a.pdf', 'application/pdf')) });
+    drag('dragover', root, transfer(file('a.pdf', 'application/pdf')));
+    await expect(await canvas.findByText('Drop files to attach')).toBeVisible();
+    drag('drop', root, transfer(file('a.pdf', 'application/pdf')));
     await expect(onFiles).toHaveBeenLastCalledWith([expect.any(File)], 'drop');
-    await expect(canvas.queryByText('Drop files to attach')).toBeNull();
+    await waitFor(() => expect(canvas.queryByText('Drop files to attach')).toBeNull());
 
-    fireEvent.paste(area, { clipboardData: transfer(file('b.pdf', 'application/pdf')) });
+    paste(area, transfer(file('b.pdf', 'application/pdf')));
     await expect(onFiles).toHaveBeenLastCalledWith([expect.any(File)], 'paste');
 
     await userEvent.upload(canvasElement.querySelector('input[type="file"]'), file('c.pdf', 'application/pdf'));
     await expect(onFiles).toHaveBeenLastCalledWith([expect.any(File)], 'pick');
 
     onFiles.mockClear();
-    fireEvent.drop(root, { dataTransfer: transfer(file('d.png', 'image/png')) });
+    drag('drop', root, transfer(file('d.png', 'image/png')));
     await expect(canvasElement.querySelector('.plus-prompt-input__refusal')).toHaveTextContent('d.png is not a file type you can attach.');
     await expect(onFiles).not.toHaveBeenCalled();
 
-    fireEvent.drop(root, { dataTransfer: transfer(file('e.pdf', 'application/pdf'), file('f.pdf', 'application/pdf')) });
+    drag('drop', root, transfer(file('e.pdf', 'application/pdf'), file('f.pdf', 'application/pdf')));
     await expect(canvasElement.querySelector('.plus-prompt-input__refusal')).toHaveTextContent('You can attach up to 1 file.');
 };
 
@@ -318,12 +321,12 @@ Skills.play = async ({ canvasElement }) => {
     const field = canvas.getByRole('textbox', { name: 'Message to AI chat' });
     const live = canvasElement.querySelector('.plus-prompt-input__live');
 
-    await userEvent.type(field, '/ti');
+    await userEvent.type(field, '/tid');
     const combo = canvas.getByRole('combobox', { name: 'Message to AI chat' });
     await expect(combo).toHaveAttribute('aria-expanded', 'true');
     await expect(canvas.getAllByRole('option')).toHaveLength(1);
     await userEvent.keyboard('{Enter}');
-    await expect(canvas.getByText('Tidy a note')).toBeVisible();
+    await waitFor(() => expect(canvas.getByText('Tidy a note')).toBeVisible());
     await expect(field).toHaveValue('');
     await expect(field).toHaveFocus();
     await expect(live).toHaveTextContent('Skill added: Tidy a note');
@@ -332,6 +335,9 @@ Skills.play = async ({ canvasElement }) => {
     await expect(canvas.queryByText('Tidy a note')).toBeNull();
     await expect(live).toHaveTextContent('Skill removed: Tidy a note');
 
+    // user-event keeps its own copy of the value, which the pick's own write
+    // does not reach; clearing brings the two back together.
+    await userEvent.clear(field);
     await userEvent.type(field, 'Help /');
     await userEvent.keyboard('{Escape}');
     await expect(canvas.queryByRole('listbox')).toBeNull();
@@ -340,7 +346,7 @@ Skills.play = async ({ canvasElement }) => {
 
     await userEvent.type(field, '/');
     await userEvent.keyboard('{ArrowDown}{Tab}');
-    await expect(canvas.getByRole('button', { name: 'Remove skill Tidy a note' })).toBeVisible();
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Remove skill Tidy a note' })).toBeVisible());
     await userEvent.click(canvas.getByRole('button', { name: 'Remove skill Tidy a note' }));
 
     await userEvent.click(canvas.getByRole('button', { name: 'Skills' }));

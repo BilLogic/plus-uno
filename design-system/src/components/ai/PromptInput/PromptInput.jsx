@@ -407,7 +407,7 @@ const PromptInput = ({
             </GenerativeBorder>
             {dragOver && <div className="plus-prompt-input__drop" aria-hidden="true">Drop files to attach</div>}
             {refusal && <p className="plus-prompt-input__refusal">{refusal}</p>}
-            <VisuallyHidden className="plus-prompt-input__live" aria-live="polite">{announcement}</VisuallyHidden>
+            <div className="plus-prompt-input__live"><VisuallyHidden role="status">{announcement}</VisuallyHidden></div>
         </div>
     );
 };

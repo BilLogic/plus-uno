@@ -12,7 +12,7 @@ export default {
     parameters: {
         docs: {
             description: {
-                component: 'A centered stage of slides in a flat row, with a play button in a progress ring, a progress indicator whose current dot fills over the time each slide shows, and a caption that changes with the slide.',
+                component: 'A centered stage of slides, the neighbors turned toward the center, with a play button in a progress ring, a progress indicator whose current dot fills over the time each slide shows, and a caption that changes with the slide.',
             },
         },
     },
@@ -224,7 +224,7 @@ export const ReducedMotion = {
         await new Promise((resolve) => setTimeout(resolve, 1200));
         await expect(activeLabel(canvasElement)).toBe('1 of 5');
 
-        // The same flat row, with no movement between places.
+        // The same placement, with no movement between places.
         await expect(getComputedStyle(slideAt(canvasElement, 1)).transitionDuration).toBe('0s');
 
         await userEvent.click(canvas.getByRole('button', { name: 'Next slide' }));
@@ -400,7 +400,7 @@ export const RegionIsNamed = {
     },
 };
 
-/** One neighbor each side in a flat row; the rest wait off stage, and the ring wraps round. */
+/** One neighbor each side, turned toward the center; the rest wait off stage, and the ring wraps round. */
 export const NeighborsWrap = {
     render: () => <CarouselFrame autoplay={false} />,
     play: async ({ canvasElement }) => {
@@ -409,7 +409,7 @@ export const NeighborsWrap = {
         await expect(offsets).toEqual(['0', '1', '2', '-2', '-1']);
         await expect(slideAt(canvasElement, 4)).not.toHaveClass('plus-carousel-slide--away');
         await expect(slideAt(canvasElement, 2)).toHaveClass('plus-carousel-slide--away');
-        await expect(getComputedStyle(slideAt(canvasElement, 1)).transform).not.toContain('matrix3d');
+        await expect(getComputedStyle(slideAt(canvasElement, 1)).transform).toContain('matrix3d');
     },
 };
 
