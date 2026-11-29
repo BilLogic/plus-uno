@@ -9,6 +9,7 @@ export { default as AiMessage, AI_MESSAGE_STATUSES, AiFeedback, AiSources, Typin
 export { default as GenerativeBorder, GENERATIVE_BORDER_RADII } from '@/components/ai/GenerativeBorder';
 export { default as PromptInput } from '@/components/ai/PromptInput';
 export { default as PromptStarters } from '@/components/ai/PromptStarters';
+export { default as ProvenanceIndicator, PROVENANCE_DECISIONS, PROVENANCE_SOURCES } from '@/components/ai/ProvenanceIndicator';
 export { default as Suggestion, SUGGESTION_TYPES } from '@/components/ai/Suggestion';
 
 export { default as Button, BUTTON_APPEARANCES, BUTTON_SPACINGS } from '@/components/forms-and-inputs/Button';

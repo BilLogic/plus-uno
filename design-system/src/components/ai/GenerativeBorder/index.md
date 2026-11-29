@@ -71,7 +71,7 @@ Don't: Two rings nested around the same content.
 - `AiIcon`: use when an icon starts an AI action.
 - `Spinner`, `Skeleton` and `ProgressBar`: use when the wait is general, not the AI generating into content.
 
-Same group: `AiChat` · `AiIcon` · `AiMessage` · `PromptInput` · `PromptStarters` · `Suggestion`
+Same group: `AiChat` · `AiIcon` · `AiMessage` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
 
 ## Parts
 

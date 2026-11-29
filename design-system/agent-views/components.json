@@ -11062,6 +11062,71 @@
       ]
     },
     {
+      "name": "ProvenanceIndicator",
+      "kind": "component",
+      "import": "import { ProvenanceIndicator } from '@/components';",
+      "group": "ai",
+      "source": "design-system/src/components/ai/ProvenanceIndicator/ProvenanceIndicator.jsx",
+      "summary": "`ProvenanceIndicator` — who suggested an item, and what a supervisor did with it. - **source** is `ai`, `research-team` or `supervisor`. The AI is a plain Tag led by the generate icon, a Research-team suggestion is a team Tag and a supervisor's is a person Tag. - **decision** is `none`, `approved` or `edited`. An approved or edited item keeps its source and gains a note beside it. A supervisor's own suggestion never carries one: nobody approves their own words. - **name** replaces \"Research team\" or \"Supervisor\" with the team's or the person's own name, and is ignored for the AI. The visible label is short (\"AI\"); the words assistive technology hears are the full \"Suggested by AI\". The source stays after a decision, so an edit never erases where an item came from.",
+      "props": [
+        {
+          "name": "source",
+          "type": "enum",
+          "required": false,
+          "default": "'ai'",
+          "values": [
+            "ai",
+            "research-team",
+            "supervisor"
+          ],
+          "description": "Who suggested the item: the AI, the Research team or a supervisor.",
+          "deprecated": null
+        },
+        {
+          "name": "decision",
+          "type": "enum",
+          "required": false,
+          "default": "'none'",
+          "values": [
+            "none",
+            "approved",
+            "edited"
+          ],
+          "description": "What a supervisor did with it: nothing yet, approved it or edited it. A supervisor's own suggestion never shows one.",
+          "deprecated": null
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The team's or supervisor's own name, in place of \"Research team\" or \"Supervisor\". Ignored for the AI.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class names added to the indicator beside the component's own.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Sources",
+        "Decisions",
+        "SupervisorNeverDecided",
+        "Named",
+        "Interactive",
+        "Rest"
+      ],
+      "tokens": [
+        "--inline-sm"
+      ]
+    },
+    {
       "name": "Radio",
       "kind": "component",
       "import": "import { Radio } from '@/components';",

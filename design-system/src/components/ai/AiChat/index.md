@@ -102,7 +102,7 @@ Don't: An answer from records with nothing to check it against.
 - `PromptInput`: use when only the field is needed.
 - `PromptStarters`: use when people need suggested prompts before they type.
 
-Same group: `AiIcon` · `AiMessage` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `Suggestion`
+Same group: `AiIcon` · `AiMessage` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
 
 ## Parts
 
