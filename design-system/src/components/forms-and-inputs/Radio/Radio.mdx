@@ -148,7 +148,7 @@ Make one option the default: the safest and lowest-risk one. If a person may dec
 
 ## Parts
 
-1. **Radio.** A 12 circle in `plain` and `card` appearances; visually hidden in `soft` and `tile` while keeping native radio semantics, keyboard navigation, and form submission.
+1. **Radio.** A 16 circle in `plain` and `card` appearances; visually hidden in `soft` and `tile` while keeping native radio semantics, keyboard navigation, and form submission.
 2. **Label.** 14/20 text beside the radio in a 24 row. It names the option. An optional minority marker (`"(optional)"` or `"(required)"`) follows a standalone radio's label in plain text.
 3. **Description.** Optional 12/16 text under the label that describes the option. It does not name it.
 4. **Appearances.** `plain` draws the circle and label inline; `card` wraps them in a bordered surface row; `soft` draws a `--ds-background-neutral` row without a radio dot (selected row shows `--ds-background-selected`, a 1px `--ds-border-selected` edge, and a trailing `fa-solid fa-check` icon) for the majority selection type in a choice flow while the minority selection type keeps its visible control; `tile` draws a 224px pictured card.
@@ -178,7 +178,7 @@ Make one option the default: the safest and lowest-risk one. If a person may dec
 </thead>
 <tbody>
 <tr><td>Circle fill and edge</td><td><code>--ds-background-input</code> and <code>--ds-border-input</code>; selected <code>--ds-background-selected-bold</code> and <code>--ds-border-selected</code>.</td></tr>
-<tr><td>Circle size, edge width</td><td><code>--radio-control-size</code> (12); <code>--border-width-selected</code>.</td></tr>
+<tr><td>Circle size, edge width</td><td><code>--radio-control-size</code> (16, from <code>--choice-control-size</code>); <code>--border-width-selected</code>.</td></tr>
 <tr><td>Row</td><td><code>--control-sm</code> (24); gap <code>--inline-md</code>.</td></tr>
 <tr><td>Label</td><td><code>--ds-text</code>, body default.</td></tr>
 <tr><td>Card</td><td><code>--radius-control-md</code>, <code>--border-width-default</code> edge in <code>--ds-border</code>, <code>--ds-surface</code> fill.</td></tr>

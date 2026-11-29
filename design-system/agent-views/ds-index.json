@@ -5697,7 +5697,7 @@
 					"\n",
 					"## Parts\n",
 					"\n",
-					"1. **Box.** An 18 square with a 2px edge in `plain`, `card` and `tile`; visually hidden in `soft` while keeping native checkbox semantics, keyboard navigation, and form submission.\n",
+					"1. **Box.** A 16 square with a 2px edge in `plain`, `card` and `tile`; visually hidden in `soft` while keeping native checkbox semantics, keyboard navigation, and form submission.\n",
 					"2. **Label.** 14/20 text beside the box in a 24 row. It names the checkbox. An optional minority marker (`\"(optional)\"` or `\"(required)\"`) follows it in plain text.\n",
 					"3. **Description.** Optional 12/16 text under the label that describes the choice. It does not name it.\n",
 					"4. **Appearances.** `plain` draws the box and label inline; `card` wraps them in a bordered surface row; `soft` draws a `--ds-background-neutral` row without a checkbox box (selected row shows `--ds-background-selected`, a 1px `--ds-border-selected` edge, and a trailing `fa-solid fa-check` icon) for the majority selection type in a choice flow while the minority selection type keeps its visible control; `tile` draws a 224px pictured card with the checkbox at the top end.\n",
@@ -5722,7 +5722,7 @@
 					"| --- | --- |\n",
 					"| Box fill | `--ds-background-input`; selected `--ds-background-selected-bold`. |\n",
 					"| Box edge | `--ds-border-input`; selected `--ds-border-selected`; invalid `--ds-border-danger`. |\n",
-					"| Box size, radius | `--checkbox-control-size` (18); `--radius-md`; `--border-width-selected` edge. |\n",
+					"| Box size, radius | `--checkbox-control-size` (16, from `--choice-control-size`); `--radius-md`; `--border-width-selected` edge. |\n",
 					"| Row | `--control-sm` (24); gap `--inline-md`. |\n",
 					"| Label | `--ds-text`, body default. |\n",
 					"| Focus ring | `--ds-border-focused`, 2px, 2px offset. |\n",
@@ -25345,7 +25345,7 @@
 					"\n",
 					"## Parts\n",
 					"\n",
-					"1. **Radio.** A 12 circle in `plain` and `card` appearances; visually hidden in `soft` and `tile` while keeping native radio semantics, keyboard navigation, and form submission.\n",
+					"1. **Radio.** A 16 circle in `plain` and `card` appearances; visually hidden in `soft` and `tile` while keeping native radio semantics, keyboard navigation, and form submission.\n",
 					"2. **Label.** 14/20 text beside the radio in a 24 row. It names the option. An optional minority marker (`\"(optional)\"` or `\"(required)\"`) follows a standalone radio's label in plain text.\n",
 					"3. **Description.** Optional 12/16 text under the label that describes the option. It does not name it.\n",
 					"4. **Appearances.** `plain` draws the circle and label inline; `card` wraps them in a bordered surface row; `soft` draws a `--ds-background-neutral` row without a radio dot (selected row shows `--ds-background-selected`, a 1px `--ds-border-selected` edge, and a trailing `fa-solid fa-check` icon) for the majority selection type in a choice flow while the minority selection type keeps its visible control; `tile` draws a 224px pictured card.\n",
@@ -25367,7 +25367,7 @@
 					"| Part | Token |\n",
 					"| --- | --- |\n",
 					"| Circle fill and edge | `--ds-background-input` and `--ds-border-input`; selected `--ds-background-selected-bold` and `--ds-border-selected`. |\n",
-					"| Circle size, edge width | `--radio-control-size` (12); `--border-width-selected`. |\n",
+					"| Circle size, edge width | `--radio-control-size` (16, from `--choice-control-size`); `--border-width-selected`. |\n",
 					"| Row | `--control-sm` (24); gap `--inline-md`. |\n",
 					"| Label | `--ds-text`, body default. |\n",
 					"| Card | `--radius-control-md`, `--border-width-default` edge in `--ds-border`, `--ds-surface` fill. |\n",
@@ -48486,7 +48486,7 @@
 			"name": "--checkbox-control-size",
 			"tier": "component",
 			"group": "Ladder Components",
-			"value": "18px",
+			"value": "var(--choice-control-size)",
 			"intent": "Size of the Checkbox box."
 		},
 		{
@@ -48502,6 +48502,13 @@
 			"group": "Ladder Components",
 			"value": "calc(var(--space-400) * 2)",
 			"intent": "Width of the trailing action column in a checklist card, and of its header progress slot."
+		},
+		{
+			"name": "--choice-control-size",
+			"tier": "component",
+			"group": "Ladder Components",
+			"value": "16px",
+			"intent": "Size of a choice control: the Checkbox box and the Radio circle."
 		},
 		{
 			"name": "--choice-grid-control-size-10",
@@ -54609,7 +54616,7 @@
 			"name": "--radio-control-size",
 			"tier": "component",
 			"group": "Ladder Components",
-			"value": "12px",
+			"value": "var(--choice-control-size)",
 			"intent": "Size of the Radio circle."
 		},
 		{

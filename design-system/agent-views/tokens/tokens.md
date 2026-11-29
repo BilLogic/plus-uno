@@ -153,6 +153,7 @@ Tokens one component owns, named for it.
 --checkbox-control-size  /* Size of the Checkbox box. */
 --checklist-action-min-width  /* Narrowest a checklist card's trailing action column may shrink. */
 --checklist-action-width  /* Width of the trailing action column in a checklist card, and of its header progress slot. */
+--choice-control-size  /* Size of a choice control: the Checkbox box and the Radio circle. */
 --choice-grid-control-size-10  /* Size of the control in a ChoiceGrid with size 12. */
 --choice-grid-control-size-12  /* Size of the control in a ChoiceGrid with size 14 or 16. */
 --choice-tile-width  /* Width of a choice tile in a Radio, RadioGroup, Checkbox or CheckboxGroup with tile appearance. */
