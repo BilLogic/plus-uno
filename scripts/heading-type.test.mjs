@@ -68,9 +68,12 @@ for (const level of ['h1', 'h2', 'h3', 'h4', 'h5', 'h6']) {
 
 const docsCss = fs.readFileSync(path.join(ROOT, '.storybook/storybook-overrides.css'), 'utf8');
 const docsRoot = require('postcss').parse(docsCss);
+// Headings inside example content keep their component's own type.
+const EXAMPLES = ['.docs-story', '.sb-ds-dodont-card', '.sb-ds-figure-row', '.sb-ds-figure-stack', '.sb-ds-figure-box'];
+const FENCE = `:not(:where(${EXAMPLES.map((name) => `${name} *`).join(', ')}, aside *))`;
 for (const [level, size] of Object.entries(LEVEL_SIZES)) {
   test(`docs ${level} shares the product heading style`, () => {
-    const selector = `.sbdocs ${level}:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, aside *))`;
+    const selector = `.sbdocs ${level}:not([style])${FENCE}`;
     const rule = docsRoot.nodes.find((node) => node.type === 'rule' && node.selectors.includes(selector));
     assert.ok(rule, selector);
     const fontDecl = rule.nodes.find((node) => node.prop === 'font');
