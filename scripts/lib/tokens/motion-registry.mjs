@@ -722,6 +722,20 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'AiSourceTrail',
+    tier: 'component',
+    events: {
+      change: { transition: 'Load content', appearance: 'appearance.default', note: 'Each source\'s preview fades in, is swept and skimmed, then its line is marked; the rail fills as a source is finished.' },
+    },
+  },
+  {
+    name: 'AiNoteCleanup',
+    tier: 'component',
+    events: {
+      change: { transition: 'Load content', appearance: 'linear', note: 'Light sweeps the field while the AI works; the review fades in place.' },
+    },
+  },
+  {
     name: 'GenerativeBorder',
     tier: 'component',
     events: {

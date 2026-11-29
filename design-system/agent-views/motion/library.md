@@ -95,6 +95,8 @@ Every template's, pattern's and component's enter, exit and change motion, one l
 | AiMessage | component | ready | Load content | `--ds-motion-appearance-fast` | `sound.ai.ready` on land: the feedback took over 1 s, so a Spinner showed |
 | AiMessage | component | strong | Load content | `--ds-motion-appearance-fast` | `sound.ai.strong` on land: the feedback took over 1 s, so a Spinner showed |
 | AiMessage | component | refine | Load content | `--ds-motion-appearance-fast` | `sound.ai.refine` on land: the feedback took over 1 s, so a Spinner showed |
+| AiNoteCleanup | component | change | Load content | `--ds-motion-linear` |  |
+| AiSourceTrail | component | change | Load content | `--ds-motion-appearance-default` |  |
 | Banner | component | enter | Add or remove an item | `--ds-motion-spatial-default` · `--ds-motion-appearance-default` |  |
 | Banner | component | exit | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | Breadcrumb | component | enter | Drill into and climb back out | `--ds-motion-spatial-fast` |  |

@@ -1,0 +1,201 @@
+/*
+ * AiNoteCleanup: a TextArea with its AI action inside the bottom edge. While it
+ * works a light sweeps the field under the Generative border; in review each
+ * change is a tinted button in the running text. Reduced motion drops the sweep.
+ */
+
+@use '../../../styles/state' as *;
+
+.plus-ai-note {
+    min-width: 0;
+
+    &__legend {
+        display: flex;
+        align-items: baseline;
+        gap: var(--inline-md);
+        margin-block-end: var(--stack-md);
+    }
+
+    &__label {
+        font: var(--body-default);
+        letter-spacing: var(--body-default-tracking);
+        color: var(--ds-text);
+    }
+
+    &__time {
+        font: var(--body-sm);
+        letter-spacing: var(--body-sm-tracking);
+        color: var(--ds-text-subtle);
+    }
+
+    &__field {
+        position: relative;
+
+        // Room under the words for the action or the steps.
+        .plus-field--multiline {
+            padding-block-end: var(--control-md);
+        }
+
+        textarea {
+            resize: none;
+        }
+    }
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--inline-md);
+    }
+
+    &__field &__actions,
+    &__steps {
+        position: absolute;
+        inset-block-end: var(--pad-y-md);
+    }
+
+    &__field &__actions {
+        inset-inline-end: var(--pad-y-md);
+    }
+
+    &__ai {
+        color: var(--ds-icon-discovery);
+    }
+
+    &__steps {
+        display: flex;
+        gap: var(--inline-lg);
+        inset-inline-start: var(--pad-x-md);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font: var(--body-sm);
+        letter-spacing: var(--body-sm-tracking);
+
+        li {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--inline-sm);
+            color: var(--ds-text-subtle);
+            transition: color var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default);
+        }
+
+        li[data-state='current'] { color: var(--ds-text); }
+    }
+
+    &__mark {
+        display: inline-grid;
+        place-items: center;
+        width: var(--icon-md);
+        height: var(--icon-md);
+        color: var(--ds-icon-discovery);
+    }
+
+    &__dot {
+        width: var(--ai-note-cleanup-dot-size);
+        height: var(--ai-note-cleanup-dot-size);
+        border-radius: var(--radius-full);
+        background: var(--ds-background-neutral);
+    }
+
+    li[data-state='current'] &__dot {
+        background: var(--ds-background-discovery-bold);
+    }
+
+    &__sweep {
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-control-lg);
+        pointer-events: none;
+        background: linear-gradient(105deg, transparent 36%, var(--ds-background-discovery-subtler) 50%, transparent 64%);
+        background-size: 220% 100%;
+        background-repeat: no-repeat;
+        mix-blend-mode: multiply;
+        animation: plus-ai-note-sweep calc(var(--ds-motion-loop-duration) * 3) var(--ds-motion-linear) infinite;
+    }
+
+    // The review keeps the field's own box, so the note does not move.
+    &__review {
+        display: flex;
+        flex-direction: column;
+        gap: var(--stack-md);
+        min-height: var(--field-min-height-sm);
+        box-sizing: border-box;
+        padding: var(--pad-y-md) var(--pad-y-md) var(--pad-y-md) var(--pad-x-md);
+        border: var(--border-width-default) solid var(--ds-border-input);
+        border-radius: var(--radius-control-lg);
+        background: var(--ds-background-input);
+        animation: plus-ai-note-in var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) both;
+    }
+
+    &__text {
+        flex: 1;
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font: var(--body-default);
+        letter-spacing: var(--body-default-tracking);
+        color: var(--ds-text);
+    }
+
+    &__change {
+        display: inline;
+        padding: 0 var(--pad-y-sm);
+        border: 0;
+        border-radius: var(--radius-control-sm);
+        background: var(--ds-background-discovery-subtler);
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+
+        &:hover { background: var(--ds-background-discovery-subtler-hovered); }
+
+        &:focus-visible { @include plus-ring; }
+    }
+
+    &__was {
+        display: flex;
+        align-items: center;
+        gap: var(--inline-sm);
+        white-space: nowrap;
+        font: var(--body-sm);
+        letter-spacing: var(--body-sm-tracking);
+        color: var(--ds-text-subtle);
+    }
+
+    &__count,
+    &__separator {
+        font: var(--body-sm);
+        letter-spacing: var(--body-sm-tracking);
+        color: var(--ds-text-subtle);
+    }
+
+    &__count {
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+@keyframes plus-ai-note-sweep {
+    from { background-position: 130% 0; }
+    to { background-position: -30% 0; }
+}
+
+@keyframes plus-ai-note-in {
+    from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plus-ai-note__sweep { display: none; }
+
+    .plus-ai-note__review { animation: none; }
+}

@@ -102,7 +102,7 @@ Don't: A disabled idle field blocks the next question.
 - `Suggestion`: use when one short prompt is tappable.
 - `PromptStarters`: use when an empty chat needs suggested prompts.
 
-Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiQuestionBlock` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
+Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `AiSourceTrail` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
 
 ## Parts
 

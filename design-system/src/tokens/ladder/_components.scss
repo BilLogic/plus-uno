@@ -115,6 +115,16 @@
     --ai-message-caret-width: var(--space-0125);
     --ai-message-dot-size: var(--space-0375);
 
+    /* AI source trail */
+    --ai-source-trail-column-width: var(--width-1500);
+    --ai-source-trail-node-size: var(--size-150);
+    --ai-source-trail-line-height: var(--size-150);
+    --ai-source-trail-time-width: var(--size-300);
+    --ai-source-trail-wave-height: var(--size-250);
+
+    /* AI note cleanup */
+    --ai-note-cleanup-dot-size: var(--space-0375);
+
     /* Tag */
     --tag-dot-size: var(--space-0625);
     --tag-pad-x-end-compact: var(--space-0125);

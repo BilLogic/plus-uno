@@ -34,9 +34,9 @@ describe('AiMessage', () => {
         expect(texts[1].querySelector('.plus-ai-message__caret')).not.toBeNull();
     });
 
-    it('shows only the typing indicator while thinking', () => {
+    it('shows only the status line while thinking', () => {
         render(<AiMessage status="thinking" text="hidden" />);
-        expect(screen.getByRole('status', { name: 'AI is writing' })).toBeInTheDocument();
+        expect(screen.getByRole('status')).toHaveTextContent('AI is writing');
         expect(screen.queryByText('hidden')).toBeNull();
     });
 

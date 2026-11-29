@@ -1,0 +1,243 @@
+/*
+ * AiSourceTrail: a trail of the sources and a preview of the one being read.
+ * `--ai-trail-step` is how long one preview plays; the sweep, the skim, the
+ * highlight and the finding are timed as shares of it. Reduced motion shows
+ * each preview settled: the line marked and the finding in place.
+ */
+
+.plus-ai-trail {
+    display: grid;
+    grid-template-columns: minmax(0, var(--ai-source-trail-column-width)) minmax(0, 1fr);
+    column-gap: var(--inline-2xl);
+    min-width: 0;
+
+    &__steps {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__step {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: var(--inline-lg);
+        transition: opacity var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default);
+
+        &:not(:last-child) { padding-block-end: var(--pad-y-md); }
+
+        // The line to the next source; it fills once this one is read.
+        &:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            inset-block: var(--ai-source-trail-node-size) 0;
+            inset-inline-start: calc((var(--ai-source-trail-node-size) - var(--border-width-selected)) / 2);
+            width: var(--border-width-selected);
+            background: var(--ds-border);
+            transition: background-color var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default);
+        }
+
+        &[data-state='done']::after { background: var(--ds-icon-discovery); }
+
+        &[data-state='waiting'] { opacity: var(--ds-opacity-disabled); }
+    }
+
+    &__node {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: var(--ai-source-trail-node-size);
+        height: var(--ai-source-trail-node-size);
+        border-radius: var(--radius-full);
+        background: var(--ds-background-neutral);
+        color: var(--ds-icon-subtle);
+        transition: background-color var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default);
+    }
+
+    &__step[data-state='current'] &__node,
+    &__step[data-state='done'] &__node {
+        background: var(--ds-background-discovery);
+        color: var(--ds-icon-discovery);
+    }
+
+    &__label {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font: var(--heading-xs);
+        letter-spacing: var(--heading-xs-tracking);
+        color: var(--ds-text);
+    }
+
+    &__preview {
+        display: flex;
+        flex-direction: column;
+        gap: var(--stack-sm);
+        min-width: 0;
+        animation: plus-ai-trail-in var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) both;
+    }
+
+    &__frame {
+        padding: var(--pad-y-lg) var(--pad-y-md);
+        border: var(--border-width-default) solid var(--ds-border);
+        border-radius: var(--radius-control-md);
+        background: var(--ds-surface-sunken);
+    }
+
+    &__window {
+        position: relative;
+        height: calc(var(--ai-source-trail-line-height) * 3);
+        overflow: hidden;
+    }
+
+    // The band of light that passes over the middle line while it is read.
+    &__sweep {
+        position: absolute;
+        inset-inline: 0;
+        inset-block-start: var(--ai-source-trail-line-height);
+        height: var(--ai-source-trail-line-height);
+        border-radius: var(--radius-control-sm);
+        background: linear-gradient(100deg, transparent, var(--ds-background-discovery-subtler), transparent);
+        background-size: 60% 100%;
+        background-repeat: no-repeat;
+        background-position: -150% 0;
+        animation: plus-ai-trail-sweep calc(var(--ai-trail-step) * 0.26) var(--ds-motion-linear) calc(var(--ai-trail-step) * 0.08) 2;
+    }
+
+    // The lines skim up until the last one sits on the bottom row.
+    &__lines {
+        position: relative;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        transform: translateY(min(0px, calc(var(--ai-source-trail-line-height) * 3 - 100%)));
+        animation: plus-ai-trail-skim calc(var(--ai-trail-step) * 0.45) var(--ds-motion-appearance-default) calc(var(--ai-trail-step) * 0.15) backwards;
+    }
+
+    &__line {
+        display: flex;
+        align-items: center;
+        gap: var(--inline-lg);
+        height: var(--ai-source-trail-line-height);
+        padding-inline: var(--pad-x-sm);
+        border-radius: var(--radius-control-sm);
+        font: var(--body-sm);
+        letter-spacing: var(--body-sm-tracking);
+        white-space: nowrap;
+        color: var(--ds-text-subtle);
+
+        &--hit {
+            background: var(--ds-background-discovery-subtler);
+            color: var(--ds-text);
+            animation: plus-ai-trail-hit var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) calc(var(--ai-trail-step) * 0.6) backwards;
+        }
+    }
+
+    &__line--hit &__when { color: var(--ds-text); }
+
+    &__when {
+        flex: none;
+        width: var(--ai-source-trail-time-width);
+        color: var(--ds-text-subtle);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &__clip {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: var(--stack-sm);
+        height: calc(var(--ai-source-trail-line-height) * 3);
+        padding-inline: var(--pad-x-sm);
+    }
+
+    &__wave {
+        position: relative;
+        height: var(--ai-source-trail-wave-height);
+
+        svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            fill: var(--ds-border);
+        }
+    }
+
+    &__span {
+        position: absolute;
+        inset-block: 0;
+        border-radius: var(--radius-control-sm);
+        background: var(--ds-background-discovery-subtler);
+        mix-blend-mode: multiply;
+        animation: plus-ai-trail-in var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) calc(var(--ai-trail-step) * 0.6) backwards;
+    }
+
+    &__playhead {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 58%;
+        width: var(--border-width-selected);
+        background: var(--ds-icon-discovery);
+        animation: plus-ai-trail-play calc(var(--ai-trail-step) * 0.45) var(--ds-motion-linear) calc(var(--ai-trail-step) * 0.15) backwards;
+    }
+
+    &__times {
+        display: flex;
+        justify-content: space-between;
+        font: var(--body-sm);
+        letter-spacing: var(--body-sm-tracking);
+        color: var(--ds-text-subtle);
+        font-variant-numeric: tabular-nums;
+
+        span { white-space: nowrap; }
+    }
+
+    &__mark { color: var(--ds-text-discovery); }
+
+    &__finding {
+        margin: 0;
+        font: var(--body-sm);
+        letter-spacing: var(--body-sm-tracking);
+        color: var(--ds-text-discovery);
+        animation: plus-ai-trail-in var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) calc(var(--ai-trail-step) * 0.66) backwards;
+    }
+}
+
+@keyframes plus-ai-trail-in {
+    from { opacity: 0; }
+}
+
+@keyframes plus-ai-trail-sweep {
+    to { background-position: 250% 0; }
+}
+
+@keyframes plus-ai-trail-skim {
+    from { transform: translateY(0); }
+}
+
+@keyframes plus-ai-trail-hit {
+    from { background-color: transparent; color: var(--ds-text-subtle); }
+}
+
+@keyframes plus-ai-trail-play {
+    from { inset-inline-start: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plus-ai-trail__sweep { display: none; }
+
+    .plus-ai-trail__lines,
+    .plus-ai-trail__line--hit,
+    .plus-ai-trail__span,
+    .plus-ai-trail__playhead,
+    .plus-ai-trail__finding {
+        animation: none;
+    }
+}

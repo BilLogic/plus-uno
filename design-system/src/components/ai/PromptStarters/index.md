@@ -77,7 +77,7 @@ no conditional wrapper is needed.
 - `Suggestion`: use when a single follow-up prompt fits once a conversation is underway.
 - `PromptInput`: use when a selected starter's text needs somewhere to land.
 
-Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiQuestionBlock` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `ProvenanceIndicator` · `Suggestion`
+Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `AiSourceTrail` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `ProvenanceIndicator` · `Suggestion`
 
 ## Parts
 

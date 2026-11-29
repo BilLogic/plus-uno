@@ -2,13 +2,13 @@
 
 # AiQuestionBlock
 
-`AiQuestionBlock` — the AI's question inside a form, such as the reflection question for a student. It is the form-level unit for an AI-written prompt with an answer the person may leave blank. FOUR STATES, set by `status`: - **offered**: a prompt Suggestion, "Ask me about Maya". Nothing is written until the person accepts it, and `onAccept` is the page's cue to start. - **generating**: a Generative border around a Card, "Writing a question about Maya" and "This can take a few seconds." The ring shows only now. - **ready**: a Card with the AI icon (ask) and one line of acknowledgment, the question and a TextArea, "Your answer", marked optional. - **empty**: a compact Empty state, "No question for Maya". Never an error, never a retry. It never blocks Submit: the answer is not required, and a failure ends in the empty state, so the form carries on. Generating ends there after `timeoutMs` (20 seconds) and calls `onTimeout`. A ready block with no question shows it too, without the call. Focus moves to the block when the offer is accepted, because the Suggestion that held it has gone.
+`AiQuestionBlock` — the AI's follow-up question inside a form, such as the reflection question for a student. The page adds it once there is enough to ask about; nobody has to accept it, and the answer is optional. THREE STATES, set by `status`: - **generating**: a raised Card. The AI icon pulses, a status line names what is being read, and an AI source trail walks `sources` one at a time. - **ready**: the trail clears, the question fades in word by word, then the answer field. "Thought through 4 sources" opens the trail again. - **empty**: a compact Empty state, "No question for Maya". Never an error, never a retry. The trail follows real work: `read` says how many sources are finished, and the block never moves faster than one source per `stepMs`. A question that arrives early still waits for the trail to finish. Without `sources` the card shows only its pulsing header while it writes. It never blocks Submit and never takes focus. Generating ends in the empty state after `timeoutMs` (20 seconds) and calls `onTimeout`. A block that is ready when it mounts shows the question at once, with no trail and no reveal.
 
 **Import:** `import { AiQuestionBlock } from '@/components';`
 
 **Source:** `design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.jsx`
 
-**Stories:** `design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.stories.jsx` — Offered, Generating, Ready, Empty, GivesUp, Sequence, NeverBlocksSubmit, Interactive
+**Stories:** `design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.stories.jsx` — Sequence, Generating, Ready, Empty, GivesUp, NeverBlocksSubmit, Interactive
 
 **Storybook page:** `design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.mdx`
 
@@ -62,7 +62,7 @@ Don't: An offer left standing after a failure, inviting a retry.
 - `TextArea`: the answer field.
 - `EmptyState`: the quiet fallback.
 
-Same group: `AiChat` · `AiIcon` · `AiMessage` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
+Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiSourceTrail` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
 
 ## Parts
 
@@ -101,27 +101,29 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `EvidenceBlock` · `FeedbackR
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `name` | string (required) | — | Who the question is about: the student, "the session" or "yourself". It reads in the offer, in the wait and in the empty state. |
-| `status` | enum | `'offered'` | Where the block is: the offer, the wait, the question or the quiet empty state. |
+| `name` | string (required) | — | Who the question is about: the student, "the session" or "yourself". |
+| `status` | enum | `'generating'` | Where the block is: being written, ready or quietly empty. |
+| `sources` | arrayOf | `[]` | What the AI reads, in order. See AiSourceTrail. |
+| `read` | number | `0` | How many sources the AI has finished reading. |
+| `stepMs` | number | `AI_QUESTION_STEP_MS` | The least time one source stays on screen, in milliseconds. |
 | `question` | string | — | The AI's question, once ready. Ready with none shows the empty state. |
-| `acknowledgment` | string | — | One line of acknowledgment before the question. |
+| `acknowledgment` | string | — | One optional line of acknowledgment before the question. |
 | `answer` | string | — | The answer, when the page owns it. Pair it with `onAnswerChange`. |
 | `defaultAnswer` | string | `''` | The answer to start with, when the block holds its own. |
 | `onAnswerChange` | func | — | Called with the answer's text on each edit. |
-| `onAccept` | func | — | Called when the offer is accepted: the page's cue to start writing. |
 | `onTimeout` | func | — | Called when generating runs past `timeoutMs` and the block gives up. |
 | `timeoutMs` | number | `AI_QUESTION_TIMEOUT_MS` | How long generating may last, in milliseconds. |
 | `className` | string | `''` | Extra class names added to the block beside the component's own. |
 
 ## Variants
 
-**`status`** — `offered` · `generating` · `ready` · `empty`
+**`status`** — `generating` · `ready` · `empty`
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--card-radius` · `--ds-border-focused` · `--ds-icon` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-width` · `--icon-md` · `--inline-md` · `--stack-md` · `--stack-sm`
+`--ai-question-lead` · `--ai-question-word` · `--ai-question-word-step` · `--ai-question-words` · `--body-default` · `--body-default-tracking` · `--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--ds-icon-discovery` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-discovery` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--inline-md` · `--pad-x-sm` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.scss`. Override these through the token layer, never with a literal.
 

@@ -54,13 +54,9 @@ TypingText.propTypes = {
     onComplete: PropTypes.func,
 };
 
-/** Three pulsing dots: the assistant has the message and has not started writing. */
+/** The assistant has the message and has not started writing: a status line beside the pulsing AI icon. */
 const TypingIndicator = () => (
-    <span className="plus-ai-message__typing" role="status" aria-label="AI is writing">
-        <span className="plus-ai-message__dot" aria-hidden="true" />
-        <span className="plus-ai-message__dot" aria-hidden="true" />
-        <span className="plus-ai-message__dot" aria-hidden="true" />
-    </span>
+    <span className="plus-ai-message__typing" role="status">AI is writing</span>
 );
 
 /**
@@ -74,7 +70,8 @@ const TypingIndicator = () => (
  * - `status="complete"` is a finished message.
  * - `status="streaming"` is text still arriving: a caret follows the last
  *   character and the message is marked busy for assistive technology.
- * - `status="thinking"` is the typing indicator, before any text exists.
+ * - `status="thinking"` is before any text exists: the AI icon pulses beside
+ *   the status line "AI is writing".
  *
  * `sources` lists what a finished answer read, folded under the message
  * behind one toggle: the answer links what it names in its own text, so the
@@ -140,7 +137,7 @@ AiMessage.propTypes = {
     text: PropTypes.string,
     /** Parts of a reply, in order: `{ type: 'text', text }` or another `{ type }` that `renderPart` draws. */
     parts: PropTypes.arrayOf(PropTypes.shape({ type: PropTypes.string.isRequired })),
-    /** `complete` is finished, `streaming` is text still arriving, `thinking` is the typing indicator. */
+    /** `complete` is finished, `streaming` is text still arriving, `thinking` is before any text, with the icon pulsing. */
     status: PropTypes.oneOf(AI_MESSAGE_STATUSES),
     /** Types a finished text out character by character, as a reply that has just arrived. */
     typeOut: PropTypes.bool,

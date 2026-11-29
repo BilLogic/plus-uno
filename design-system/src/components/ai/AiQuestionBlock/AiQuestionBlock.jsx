@@ -1,65 +1,99 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
-import EmptyState from '../../messaging/EmptyState';
+import { Collapsible } from '@base-ui/react/collapsible';
+import Button from '../../forms-and-inputs/Button';
 import TextArea from '../../forms-and-inputs/TextArea';
+import Tag from '../../labels/Tag';
+import EmptyState from '../../messaging/EmptyState';
 import AiIcon from '../AiIcon';
-import GenerativeBorder from '../GenerativeBorder';
-import Suggestion from '../Suggestion';
+import AiSourceTrail, { AI_SOURCE_SHAPE } from '../AiSourceTrail';
 import Card from '@/templates/Card';
 import './AiQuestionBlock.scss';
 
-export const AI_QUESTION_STATUSES = ['offered', 'generating', 'ready', 'empty'];
+export const AI_QUESTION_STATUSES = ['generating', 'ready', 'empty'];
 
 /** How long the AI may spend writing before the block gives up quietly: 20 seconds. */
 export const AI_QUESTION_TIMEOUT_MS = 20000;
 
+/** The least time one source stays on screen, so a fast read never flashes past. */
+export const AI_QUESTION_STEP_MS = 1800;
+
+/** How long the finished trail takes to fade before the question takes its place. */
+const AI_QUESTION_CLEAR_MS = 140;
+
+/** "(optional)" sits at the end of the question; the answer has no visible label of its own. */
+const Optional = () => <span className="plus-ai-question__optional" aria-hidden="true"> (optional)</span>;
+
+/** Spreads the question into words that fade in one after another, with the sentence intact for a screen reader. */
+const Question = ({ text, reveal }) => {
+    if (!reveal) return <p className="plus-ai-question__question">{text}<Optional /></p>;
+    return (
+        <p className="plus-ai-question__question plus-ai-question__question--reveal" style={{ '--ai-question-words': text.split(' ').length }}>
+            <span className="plus-ai-question__sr">{text}</span>
+            <span aria-hidden="true">
+                {text.split(' ').map((word, index) => (
+                    <React.Fragment key={index}>
+                        {index > 0 && ' '}
+                        <span className="plus-ai-question__word" style={{ '--ai-question-word': index }}>{word}</span>
+                    </React.Fragment>
+                ))}
+                <Optional />
+            </span>
+        </p>
+    );
+};
+
+Question.propTypes = { text: PropTypes.string.isRequired, reveal: PropTypes.bool };
+
 /**
- * `AiQuestionBlock` — the AI's question inside a form, such as the reflection
- * question for a student. It is the form-level unit for an AI-written prompt
- * with an answer the person may leave blank.
+ * `AiQuestionBlock` — the AI's follow-up question inside a form, such as the
+ * reflection question for a student. The page adds it once there is enough to
+ * ask about; nobody has to accept it, and the answer is optional.
  *
- * FOUR STATES, set by `status`:
- * - **offered**: a prompt Suggestion, "Ask me about Maya". Nothing is written
- *   until the person accepts it, and `onAccept` is the page's cue to start.
- * - **generating**: a Generative border around a Card, "Writing a question about
- *   Maya" and "This can take a few seconds." The ring shows only now.
- * - **ready**: a Card with the AI icon (ask) and one line of acknowledgment, the
- *   question and a TextArea, "Your answer", marked optional.
+ * THREE STATES, set by `status`:
+ * - **generating**: a raised Card. The AI icon pulses, a status line names what
+ *   is being read, and an AI source trail walks `sources` one at a time.
+ * - **ready**: the trail clears, the question fades in word by word, then the
+ *   answer field. "Thought through 4 sources" opens the trail again.
  * - **empty**: a compact Empty state, "No question for Maya". Never an error,
  *   never a retry.
  *
- * It never blocks Submit: the answer is not required, and a failure ends in the
- * empty state, so the form carries on. Generating ends there after `timeoutMs`
- * (20 seconds) and calls `onTimeout`. A ready block with no question shows it
- * too, without the call.
+ * The trail follows real work: `read` says how many sources are finished, and
+ * the block never moves faster than one source per `stepMs`. A question that
+ * arrives early still waits for the trail to finish. Without `sources` the card
+ * shows only its pulsing header while it writes.
  *
- * Focus moves to the block when the offer is accepted, because the Suggestion
- * that held it has gone.
+ * It never blocks Submit and never takes focus. Generating ends in the empty
+ * state after `timeoutMs` (20 seconds) and calls `onTimeout`. A block that is
+ * ready when it mounts shows the question at once, with no trail and no reveal.
  */
 const AiQuestionBlock = ({
     name,
-    status = 'offered',
+    status = 'generating',
+    sources = [],
+    read = 0,
+    stepMs = AI_QUESTION_STEP_MS,
     question,
     acknowledgment,
     answer,
     defaultAnswer = '',
     onAnswerChange,
-    onAccept,
     onTimeout,
     timeoutMs = AI_QUESTION_TIMEOUT_MS,
     className = '',
 }) => {
     const [timedOut, setTimedOut] = useState(false);
     const [ownAnswer, setOwnAnswer] = useState(defaultAnswer);
-    const rootRef = useRef(null);
-    const before = useRef(status);
-    const onTimeoutRef = useRef(onTimeout);
+    const [waited, setWaited] = useState(status === 'generating');
+    const [shownRead, setShownRead] = useState(status === 'generating' ? 0 : sources.length);
+    const onTimeoutRef = React.useRef(onTimeout);
     onTimeoutRef.current = onTimeout;
 
     // Generating gives up after `timeoutMs`; a new status starts the clock again.
     useEffect(() => {
         setTimedOut(false);
         if (status !== 'generating') return undefined;
+        setWaited(true);
         const timer = setTimeout(() => {
             setTimedOut(true);
             onTimeoutRef.current?.();
@@ -67,88 +101,142 @@ const AiQuestionBlock = ({
         return () => clearTimeout(timer);
     }, [status, timeoutMs]);
 
-    // Accepting the offer unmounts the Suggestion that held focus: keep it on the block.
+    // The trail catches up with the work, one source per step at most.
+    const done = status === 'ready' ? sources.length : Math.min(read, sources.length);
     useEffect(() => {
-        const from = before.current;
-        before.current = status;
-        if (from === 'offered' && status !== 'offered') rootRef.current?.focus();
-    }, [status]);
+        if (!waited || shownRead >= done) return undefined;
+        const timer = setTimeout(() => setShownRead((count) => count + 1), stepMs);
+        return () => clearTimeout(timer);
+    }, [waited, shownRead, done, stepMs]);
+
+    // The card takes its body's height, so it grows and shrinks rather than jumps.
+    const [body, setBody] = useState(null);
+    const [height, setHeight] = useState(null);
+    useEffect(() => {
+        if (!waited || !body || typeof ResizeObserver === 'undefined') return undefined;
+        const observer = new ResizeObserver(() => setHeight(body.offsetHeight || null));
+        observer.observe(body);
+        return () => observer.disconnect();
+    }, [waited, body]);
+
+    // Every source read and the question in hand: the trail fades, then gives way.
+    const trailDone = waited && status === 'ready' && sources.length > 0 && shownRead >= sources.length;
+    const [cleared, setCleared] = useState(false);
+    useEffect(() => {
+        setCleared(false);
+        if (!trailDone) return undefined;
+        const timer = setTimeout(() => setCleared(true), AI_QUESTION_CLEAR_MS);
+        return () => clearTimeout(timer);
+    }, [trailDone]);
+    const clearing = trailDone && !cleared;
 
     let shown = status;
     if (status === 'generating' && timedOut) shown = 'empty';
     if (status === 'ready' && !question) shown = 'empty';
+    if (shown === 'ready' && waited && (shownRead < sources.length || clearing)) shown = 'generating';
 
     const controlled = answer !== undefined;
     const value = controlled ? answer : ownAnswer;
 
-    let body;
-    if (shown === 'offered') {
-        body = <Suggestion type="prompt" label={`Ask me about ${name}`} onAccept={onAccept} />;
-    } else if (shown === 'generating') {
-        body = (
-            <GenerativeBorder isActive radius="radius-xl">
-                <Card surface="default">
-                    <div role="status" className="plus-ai-question__writing">
-                        <span className="plus-ai-question__writing-title">{`Writing a question about ${name}`}</span>
-                        <span className="plus-ai-question__writing-note">This can take a few seconds.</span>
-                    </div>
-                </Card>
-            </GenerativeBorder>
-        );
-    } else if (shown === 'ready') {
-        body = (
-            <Card surface="default">
-                <div className="plus-ai-question__ready">
-                    <p className="plus-ai-question__ack">
-                        <AiIcon name="ask" size={16} className="plus-ai-question__icon" />
-                        <span>{acknowledgment}</span>
-                    </p>
-                    <p className="plus-ai-question__question">{question}</p>
-                    <TextArea
-                        label="Your answer"
-                        labelMarker="optional"
-                        rows={3}
-                        value={value}
-                        onChange={(event) => {
-                            if (!controlled) setOwnAnswer(event.target.value);
-                            onAnswerChange?.(event.target.value);
-                        }}
-                    />
-                </div>
-            </Card>
-        );
-    } else {
-        body = (
-            <EmptyState
-                spacing="compact"
-                header={`No question for ${name}`}
-                description="A question shows up here when there is something worth asking."
-            />
-        );
+    let line = '';
+    if (shown === 'generating') {
+        line = sources[shownRead]?.status ?? `Writing a question about ${name}`;
     }
 
     return (
         <div
-            ref={rootRef}
             role="group"
             aria-label={`AI question about ${name}`}
-            tabIndex={-1}
             data-status={shown}
             className={['plus-ai-question', className].filter(Boolean).join(' ')}
         >
-            {body}
+            {shown === 'empty' ? (
+                <EmptyState
+                    spacing="compact"
+                    header={`No question for ${name}`}
+                    description="A question shows up here when there is something worth asking."
+                />
+            ) : (
+                <Card surface="raised" className={waited ? 'plus-ai-question__card plus-ai-question__card--enter' : 'plus-ai-question__card'}>
+                    <div className="plus-ai-question__room" style={height ? { height } : undefined}>
+                        <div ref={setBody} className="plus-ai-question__body" aria-busy={shown === 'generating' || undefined}>
+                            <div className="plus-ai-question__header">
+                                <span className="plus-ai-question__icon" data-thinking={shown === 'generating' || undefined}>
+                                    <AiIcon name="generate" size={16} />
+                                </span>
+                                <span className="plus-ai-question__title">Follow-up question</span>
+                                <Tag text={`Written for ${name}`} color="purple" />
+                                <span className="plus-ai-question__status" role="status">
+                                    <span key={line} className="plus-ai-question__status-text">{line}</span>
+                                </span>
+                            </div>
+                            {shown === 'generating' ? (
+                                sources.length > 0 && <AiSourceTrail className={clearing ? 'plus-ai-question__trail--clearing' : undefined} sources={sources} read={shownRead} stepMs={stepMs} />
+                            ) : (
+                                <div className="plus-ai-question__ready">
+                                    {sources.length > 0 && (
+                                        <Collapsible.Root className="plus-ai-question__thought">
+                                            <Collapsible.Trigger
+                                                render={(
+                                                    <Button
+                                                        appearance="subtle"
+                                                        spacing="compact"
+                                                        iconBefore="chevron-down"
+                                                        text={`Thought through ${sources.length} ${sources.length === 1 ? 'source' : 'sources'}`}
+                                                    />
+                                                )}
+                                            />
+                                            <Collapsible.Panel className="plus-ai-question__panel">
+                                                <ul className="plus-ai-question__findings">
+                                                    {sources.map((source) => (
+                                                        <li key={source.key}>
+                                                            <span className="plus-ai-question__source">{source.label}</span>
+                                                            {source.finding && <span>{source.finding}</span>}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </Collapsible.Panel>
+                                        </Collapsible.Root>
+                                    )}
+                                    {acknowledgment && <p className="plus-ai-question__ack">{acknowledgment}</p>}
+                                    <Question text={question} reveal={waited} />
+                                    <div className={waited ? 'plus-ai-question__answer plus-ai-question__answer--reveal' : 'plus-ai-question__answer'} style={{ '--ai-question-words': question.split(' ').length }}>
+                                        <TextArea
+                                            label="Your answer (optional)"
+                                            isLabelHidden
+                                            placeholder="Write what you noticed"
+                                            rows={2}
+                                            value={value}
+                                            onChange={(event) => {
+                                                if (!controlled) setOwnAnswer(event.target.value);
+                                                onAnswerChange?.(event.target.value);
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </Card>
+            )}
         </div>
     );
 };
 
 AiQuestionBlock.propTypes = {
-    /** Who the question is about: the student, "the session" or "yourself". It reads in the offer, in the wait and in the empty state. */
+    /** Who the question is about: the student, "the session" or "yourself". */
     name: PropTypes.string.isRequired,
-    /** Where the block is: the offer, the wait, the question or the quiet empty state. */
+    /** Where the block is: being written, ready or quietly empty. */
     status: PropTypes.oneOf(AI_QUESTION_STATUSES),
+    /** What the AI reads, in order. See AiSourceTrail. */
+    sources: PropTypes.arrayOf(AI_SOURCE_SHAPE),
+    /** How many sources the AI has finished reading. */
+    read: PropTypes.number,
+    /** The least time one source stays on screen, in milliseconds. */
+    stepMs: PropTypes.number,
     /** The AI's question, once ready. Ready with none shows the empty state. */
     question: PropTypes.string,
-    /** One line of acknowledgment before the question. */
+    /** One optional line of acknowledgment before the question. */
     acknowledgment: PropTypes.string,
     /** The answer, when the page owns it. Pair it with `onAnswerChange`. */
     answer: PropTypes.string,
@@ -156,8 +244,6 @@ AiQuestionBlock.propTypes = {
     defaultAnswer: PropTypes.string,
     /** Called with the answer's text on each edit. */
     onAnswerChange: PropTypes.func,
-    /** Called when the offer is accepted: the page's cue to start writing. */
-    onAccept: PropTypes.func,
     /** Called when generating runs past `timeoutMs` and the block gives up. */
     onTimeout: PropTypes.func,
     /** How long generating may last, in milliseconds. */

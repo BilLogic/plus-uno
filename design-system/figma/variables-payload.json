@@ -1055,6 +1055,48 @@
           }
         },
         {
+          "name": "Ai/source-trail-column-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--ai-source-trail-column-width)"
+          }
+        },
+        {
+          "name": "Ai/source-trail-node-size",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--ai-source-trail-node-size)"
+          }
+        },
+        {
+          "name": "Ai/source-trail-line-height",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--ai-source-trail-line-height)"
+          }
+        },
+        {
+          "name": "Ai/source-trail-time-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--ai-source-trail-time-width)"
+          }
+        },
+        {
+          "name": "Ai/source-trail-wave-height",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--ai-source-trail-wave-height)"
+          }
+        },
+        {
+          "name": "Ai/note-cleanup-dot-size",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--ai-note-cleanup-dot-size)"
+          }
+        },
+        {
           "name": "Tag/dot-size",
           "resolvedType": "FLOAT",
           "codeSyntax": {

@@ -52,7 +52,7 @@ Don't: Asking for a reason after a positive rating.
 - `Button`: the toggles and Send.
 - `TextArea`: the follow-up field.
 
-Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiQuestionBlock` · `EvidenceBlock` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
+Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `AiSourceTrail` · `EvidenceBlock` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
 
 ## Parts
 

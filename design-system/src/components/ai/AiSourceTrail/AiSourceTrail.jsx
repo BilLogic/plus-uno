@@ -1,0 +1,133 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+import Icon from '../../images-and-icons/Icon';
+import './AiSourceTrail.scss';
+
+/** Bar heights for the recording preview, out of 40. Decorative: the marked span carries the meaning. */
+const WAVE = [
+    21, 24, 21, 21, 23, 25, 13, 12, 23, 22, 26, 12, 10, 21, 16, 11, 9, 24, 8, 26, 19, 21, 26, 12, 26, 2, 4, 2,
+    2, 2, 2, 2, 4, 2, 3, 3, 3, 4, 2, 23, 14, 16, 22, 7, 9, 21, 15, 20, 24, 9, 15, 17, 14, 23, 16, 7,
+];
+const WAVE_BAR = 10;
+
+const sourceShape = PropTypes.shape({
+    /** A stable id. */
+    key: PropTypes.string.isRequired,
+    /** A Font Awesome Free icon name for the kind of source. */
+    icon: PropTypes.string.isRequired,
+    /** The source's name in the trail, such as "Past session transcript". */
+    label: PropTypes.string.isRequired,
+    /** What is happening while it is read, such as "Reading a past transcript". */
+    status: PropTypes.string.isRequired,
+    /** Lines from the source. The one with `hit` is the one that mattered. */
+    lines: PropTypes.arrayOf(PropTypes.shape({ when: PropTypes.string, text: PropTypes.string.isRequired, hit: PropTypes.bool })),
+    /** A recording's span instead of lines: the clip's ends, the marked moment and where it sits (0 to 1). */
+    clip: PropTypes.shape({ start: PropTypes.string, end: PropTypes.string, mark: PropTypes.string, from: PropTypes.number, to: PropTypes.number }),
+    /** One line on what this source showed. */
+    finding: PropTypes.string,
+});
+
+const Preview = ({ source }) => (
+    <div className="plus-ai-trail__preview">
+        <div className="plus-ai-trail__frame">
+            {source.clip ? (
+                <div className="plus-ai-trail__clip">
+                    <div className="plus-ai-trail__wave">
+                        <svg viewBox={`0 0 ${WAVE.length * WAVE_BAR} 40`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                            {WAVE.map((height, index) => (
+                                <rect key={index} x={index * WAVE_BAR} y={(40 - height) / 2} width={WAVE_BAR - 2} height={height} rx="1" />
+                            ))}
+                        </svg>
+                        <span
+                            className="plus-ai-trail__span"
+                            style={{ insetInlineStart: `${source.clip.from * 100}%`, inlineSize: `${(source.clip.to - source.clip.from) * 100}%` }}
+                        />
+                        <span className="plus-ai-trail__playhead" />
+                    </div>
+                    <div className="plus-ai-trail__times">
+                        <span>{source.clip.start}</span>
+                        <span className="plus-ai-trail__mark">{source.clip.mark}</span>
+                        <span>{source.clip.end}</span>
+                    </div>
+                </div>
+            ) : (
+                <div className="plus-ai-trail__window">
+                    <span className="plus-ai-trail__sweep" />
+                    <ul className="plus-ai-trail__lines">
+                        {(source.lines ?? []).map((line, index) => (
+                            <li key={index} className={line.hit ? 'plus-ai-trail__line plus-ai-trail__line--hit' : 'plus-ai-trail__line'}>
+                                {line.when && <span className="plus-ai-trail__when">{line.when}</span>}
+                                <span className="plus-ai-trail__text">{line.text}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+        </div>
+        {source.finding && <p className="plus-ai-trail__finding">{source.finding}</p>}
+    </div>
+);
+
+Preview.propTypes = { source: sourceShape.isRequired };
+
+/**
+ * `AiSourceTrail` — what the AI is reading, one source at a time: a trail of
+ * steps on the left, and a preview of the current source on the right with the
+ * line that mattered and what it showed.
+ *
+ * `read` is how many sources are finished. The next one is current, and once all
+ * are read the preview stays on the last. It is presentational: the owner moves
+ * `read` as the real work finishes, no faster than `stepMs`, which is also how
+ * long one preview takes to play.
+ *
+ * The trail and the previews are decoration for sighted people. Pair it with a
+ * live status line that names the current source, as AiQuestionBlock does.
+ */
+const AiSourceTrail = ({ sources, read = 0, stepMs = 1800, className = '' }) => {
+    const current = Math.min(read, sources.length - 1);
+    const source = sources[current];
+    if (!source) return null;
+    return (
+        <div className={['plus-ai-trail', className].filter(Boolean).join(' ')} style={{ '--ai-trail-step': `${stepMs}ms` }}>
+            <ol className="plus-ai-trail__steps">
+                {sources.map((item, index) => {
+                    let state = 'waiting';
+                    if (index < read) state = 'done';
+                    else if (index === current) state = 'current';
+                    return (
+                        <li
+                            key={item.key}
+                            className="plus-ai-trail__step"
+                            data-state={state}
+                            aria-current={state === 'current' ? 'step' : undefined}
+                            // A source not yet reached is not yet anything to read.
+                            aria-disabled={state === 'waiting' || undefined}
+                        >
+                            <span className="plus-ai-trail__node" aria-hidden="true">
+                                <Icon name={state === 'done' ? 'check' : item.icon} size={12} />
+                            </span>
+                            <span className="plus-ai-trail__label">{item.label}</span>
+                        </li>
+                    );
+                })}
+            </ol>
+            <div aria-hidden="true">
+                <Preview key={source.key} source={source} />
+            </div>
+        </div>
+    );
+};
+
+AiSourceTrail.propTypes = {
+    /** The sources, in the order they are read. */
+    sources: PropTypes.arrayOf(sourceShape).isRequired,
+    /** How many sources are finished. */
+    read: PropTypes.number,
+    /** How long one source's preview plays, in milliseconds. */
+    stepMs: PropTypes.number,
+    /** Extra class names. */
+    className: PropTypes.string,
+};
+
+export const AI_SOURCE_SHAPE = sourceShape;
+export default AiSourceTrail;
