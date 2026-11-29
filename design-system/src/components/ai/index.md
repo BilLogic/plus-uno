@@ -2,7 +2,7 @@
 
 # AI
 
-8 components. Each row links to the generated facts; the three columns after it are the
+9 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -17,6 +17,9 @@ authored half, counted rather than assumed.
 - **[AiMessage](AiMessage/index.md)** — Use `AiMessage` for every AI reply, in chat, a panel or elsewhere. Choose its status from the table below.
   - For a whole conversation with its field, use `AiChat`.
   - For the field that sends the message, use `PromptInput`.
+- **[EvidenceBlock](EvidenceBlock/index.md)** — Use `EvidenceBlock` beside an AI proposal, so a supervisor can check the claim without opening another page: the lines the AI read, with the claim in view, and a link to the recording at that moment. When the proposal compares things, the evidence is a chart instead.
+  - For a reply's sources in a chat, use `AiSources`.
+  - For a quote that is not evidence for a proposal, use a plain `Card`.
 - **[GenerativeBorder](GenerativeBorder/index.md)** — Use `GenerativeBorder` only while the AI is generating into a piece of content, one ring per piece. It is never decoration, and two must not nest. For other waits, use `Spinner` or `Skeleton`.
   - For a general wait, use `Spinner`.
   - For a wait where the layout is known, use `Skeleton`.
@@ -41,13 +44,14 @@ authored half, counted rather than assumed.
 | [AiChat](AiChat/index.md) | 15 | ✅ | ✅ | ✅ |
 | [AiIcon](AiIcon/index.md) | 5 | ✅ | ✅ | ✅ |
 | [AiMessage](AiMessage/index.md) | 11 | ✅ | ✅ | ✅ |
+| [EvidenceBlock](EvidenceBlock/index.md) | 11 | ✅ | ✅ | ✅ |
 | [GenerativeBorder](GenerativeBorder/index.md) | 5 | ✅ | ✅ | ✅ |
 | [PromptInput](PromptInput/index.md) | 16 | ✅ | ✅ | ✅ |
 | [PromptStarters](PromptStarters/index.md) | 4 | ✅ | ✅ | ✅ |
 | [ProvenanceIndicator](ProvenanceIndicator/index.md) | 4 | ✅ | ✅ | ✅ |
 | [Suggestion](Suggestion/index.md) | 9 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 8/8 (100%) · Correct/incorrect 8/8 (100%) · Accessibility 8/8 (100%)
+**Authored coverage:** When to use 9/9 (100%) · Correct/incorrect 9/9 (100%) · Accessibility 9/9 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

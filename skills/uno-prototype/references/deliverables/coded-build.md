@@ -42,10 +42,8 @@ d. **One human check-in after the Template stage.** Once Stage 1 (Template) is
    `Panel`, `Popup`) and what fills each slot — pause for one check-in with the
    designer before building Blocks, Pieces, Polish and Motion. Headless runs
    continue through all five stages in one pass.
-e. **Reuse ladder (method §4):** take the lowest rung that fits — use a template
-   slot or component as is, arrange existing components in a slot, extract a
-   local component under `prototypes/<slug>/src/components/`, or mark a core
-   candidate and file a `uno-maintain` intake.
+e. **Reuse ladder (method §4):** take the lowest rung that fits; a local
+   component goes under `prototypes/<slug>/src/components/`.
 f. Playground or WIP pages in Figma → summon **writers/figma**
    (obeys `docs/connectors/figma/overview.md`).
 

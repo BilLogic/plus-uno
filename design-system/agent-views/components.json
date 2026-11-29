@@ -5439,6 +5439,137 @@
       ]
     },
     {
+      "name": "EvidenceBlock",
+      "kind": "component",
+      "import": "import { EvidenceBlock } from '@/components';",
+      "group": "ai",
+      "source": "design-system/src/components/ai/EvidenceBlock/EvidenceBlock.jsx",
+      "summary": "`EvidenceBlock` — what a proposal rests on, close enough to check without opening another page: a sunken Card titled \"Evidence\". - **excerpt** (the default) shows `lines`, the claim line highlighted, and a link button, \"Show conversation around it\", that opens the `before` and `after` lines around them (\"Hide conversation around it\" closes them again, and `aria-expanded` follows). Without surrounding lines there is no button. - **chart** holds a chart passed as `children`, for a point that compares things. - **recording** adds a link to the recording at the span: \"Open recording at 9:09\" for an excerpt, \"Open recording\" for a chart. The address carries the span as `#t=start,end`.",
+      "props": [
+        {
+          "name": "kind",
+          "type": "enum",
+          "required": false,
+          "default": "'excerpt'",
+          "values": [
+            "excerpt",
+            "chart"
+          ],
+          "description": "`excerpt` shows lines of what was said, with the claim highlighted. `chart` holds a chart passed as `children`.",
+          "deprecated": null
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "default": "'Evidence'",
+          "values": null,
+          "description": "The block's heading.",
+          "deprecated": null
+        },
+        {
+          "name": "lines",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "The excerpt: the lines the claim rests on. Mark the claim line with `isClaim`.",
+          "deprecated": null
+        },
+        {
+          "name": "before",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "The lines just before the excerpt, shown by \"Show conversation around it\".",
+          "deprecated": null
+        },
+        {
+          "name": "after",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "The lines just after the excerpt, shown by \"Show conversation around it\".",
+          "deprecated": null
+        },
+        {
+          "name": "recording",
+          "type": "shape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The recording the evidence comes from. `href` is its address, `start` and `end` the span in seconds, and `time` the words for the start when they differ from the clock (`4:09`).",
+          "deprecated": null
+        },
+        {
+          "name": "isExpanded",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controls whether the surrounding lines show. Pair it with `onToggle`.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultExpanded",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Whether the surrounding lines start shown, when the block holds its own state.",
+          "deprecated": null
+        },
+        {
+          "name": "onToggle",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the next expanded state when \"Show\" or \"Hide conversation around it\" is pressed.",
+          "deprecated": null
+        },
+        {
+          "name": "children",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`chart` only: the chart that is the evidence.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class names added to the block beside the component's own.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Excerpt",
+        "AroundIt",
+        "Controlled",
+        "RecordingLink",
+        "Chart",
+        "Interactive",
+        "Rest"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--ds-background-accent-yellow-subtlest",
+        "--ds-text",
+        "--ds-text-subtle",
+        "--inline-md",
+        "--stack-md",
+        "--stack-sm"
+      ]
+    },
+    {
       "name": "Facts",
       "kind": "component",
       "import": "import { Facts } from '@/components';",

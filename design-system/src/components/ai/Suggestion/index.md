@@ -101,7 +101,7 @@ Don't: A Tag styled as a suggestion is not a button, so nobody can accept it wit
 
 - `Tag`, inside a `TagGroup`: use when the value is already in the field.
 
-Same group: `AiChat` · `AiIcon` · `AiMessage` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator`
+Same group: `AiChat` · `AiIcon` · `AiMessage` · `EvidenceBlock` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator`
 
 ## Parts
 
