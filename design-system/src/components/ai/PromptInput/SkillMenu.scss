@@ -1,0 +1,50 @@
+// The composer's skill list: an overlay surface, as tall as its rows up to the
+// height a select list takes, then it scrolls.
+.plus-prompt-skills {
+    border-radius: var(--radius-control-lg);
+    background-color: var(--ds-surface-overlay);
+    box-shadow: var(--ds-shadow-overlay);
+    color: var(--ds-text);
+}
+
+.plus-prompt-skills__list {
+    position: relative;
+    max-height: calc(var(--control-md) * 8);
+    overflow-y: auto;
+}
+
+.plus-prompt-skills__list:not(:empty) {
+    padding-block: var(--pad-y-sm);
+}
+
+.plus-prompt-skills__option {
+    display: flex;
+    align-items: center;
+    gap: var(--inline-md);
+    min-height: var(--control-md);
+    padding: var(--pad-y-sm) var(--pad-x-md);
+    font: var(--body-default);
+    cursor: pointer;
+
+    &[aria-selected='true'] {
+        background-color: var(--ds-background-neutral-subtle-hovered);
+    }
+}
+
+.plus-prompt-skills__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.plus-prompt-skills__description {
+    font: var(--body-sm);
+    color: var(--ds-text-subtle);
+}
+
+.plus-prompt-skills__empty {
+    margin: 0;
+    padding: var(--pad-y-md) var(--pad-x-md);
+    font: var(--body-default);
+    color: var(--ds-text-subtle);
+}

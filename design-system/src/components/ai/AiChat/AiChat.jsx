@@ -36,6 +36,8 @@ import {
     writeAiChatMessages,
 } from './aiChatState';
 import './AiChat.scss';
+import Tag from '../../labels/Tag';
+import SkillIcon from '../PromptInput/SkillIcon';
 
 const NARROW_QUERY = `(max-width: ${AI_CHAT_FULLSCREEN_BELOW - 0.02}px)`;
 
@@ -147,7 +149,13 @@ const ChatSurface = ({ presentation }) => {
                                         onFeedback={(feedback) => rate(m, feedback)}
                                     />
                                 )
-                                : <p className="plus-ai-chat__text">{m.text}</p>}
+                                : (
+                                    <>
+                                        {/* The picked skill, read-only, above what was typed. */}
+                                        {m.skill ? <SentSkill skill={skills?.find((item) => item.value === m.skill)} /> : null}
+                                        {m.text ? <p className="plus-ai-chat__text">{m.text}</p> : null}
+                                    </>
+                                )}
                         </div>
                     ))}
                     {loading ? (
@@ -164,7 +172,8 @@ const ChatSurface = ({ presentation }) => {
                         placeholder={placeholder}
                         value={draft}
                         onChange={(event) => setDraft(event.target.value)}
-                        onSubmit={(text) => { setDraft(''); send(text); }}
+                        skills={skills}
+                        onSubmit={(text, extra) => { setDraft(''); send(text, extra?.skill); }}
                         isLoading={loading}
                         onStop={stop}
                     />
@@ -252,6 +261,15 @@ const Launcher = () => {
     );
 };
 
+/** The skill a sent message used: a read-only Tag. */
+const SentSkill = ({ skill }) => (skill ? (
+    <Tag elemBefore={<SkillIcon icon={skill.icon} />} text={skill.label} />
+) : null);
+
+SentSkill.propTypes = {
+    skill: PropTypes.shape({ label: PropTypes.string.isRequired, icon: PropTypes.string }),
+};
+
 /**
  * AI chat on a Frame: a floating action button at the bottom right of the
  * Page opens chat as a popup; from there it moves to the Frame's Panel or to
@@ -276,6 +294,7 @@ const AiChat = ({
     respond,
     onFeedback,
     starters,
+    skills,
     title = 'AI chat',
     placeholder = 'Ask anything',
     emptyText = 'Ask about what you are working on.',
@@ -317,17 +336,17 @@ const AiChat = ({
         setLoading(false);
     }, []);
 
-    const send = useCallback(async (text) => {
+    const send = useCallback(async (text, skillValue) => {
         const ticket = pending.current + 1;
         pending.current = ticket;
         const history = messagesRef.current.map((m) => ({ role: m.role === 'ai' ? 'assistant' : 'user', text: m.text }));
         const stamp = Date.now().toString(36);
-        setMessages((prev) => [...prev, { id: `u${prev.length}-${stamp}`, role: 'user', text }]);
+        setMessages((prev) => [...prev, { id: `u${prev.length}-${stamp}`, role: 'user', text, ...(skillValue ? { skill: skillValue } : {}) }]);
         if (!respond) return;
         setLoading(true);
         let reply;
         try {
-            reply = await respond(text, history);
+            reply = await respond(text, history, { skill: skillValue ?? null });
         } catch {
             reply = null;
         }
@@ -391,6 +410,13 @@ AiChat.propTypes = {
         id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
         label: PropTypes.string.isRequired,
         text: PropTypes.string,
+    })),
+    /** AI skills the composer offers, as `PromptInput`'s `skills`. A sent message shows the one it used. */
+    skills: PropTypes.arrayOf(PropTypes.shape({
+        value: PropTypes.string.isRequired,
+        label: PropTypes.string.isRequired,
+        description: PropTypes.string,
+        icon: PropTypes.string,
     })),
     /** The chat's name: the header title, the button's label and the Panel landmark. */
     title: PropTypes.string,

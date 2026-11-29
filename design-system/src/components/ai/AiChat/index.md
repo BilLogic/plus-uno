@@ -10,7 +10,7 @@ Also asked as: chat, assistant, chatbot, conversation.
 
 **Source:** `design-system/src/components/ai/AiChat/AiChat.jsx`
 
-**Stories:** `design-system/src/components/ai/AiChat/AiChat.stories.jsx` — Overview, Popup, PanelMode, Fullscreen, Interactive, SwitchingModes, ConversationFollowsTheMode, RemembersThePanel, RemembersFullscreenClosed, PopupIsFullScreenUnder768, PopupStaysAPopupAt768, HeaderControls, ModalLeavesThePopupOpen, FloatingChatKeyboard, TrustMarks, RepliesWithSources, DocsAgent, DocsAgentFallback
+**Stories:** `design-system/src/components/ai/AiChat/AiChat.stories.jsx` — Overview, Popup, PanelMode, Fullscreen, Interactive, SwitchingModes, ConversationFollowsTheMode, SentWithASkill, RemembersThePanel, RemembersFullscreenClosed, PopupIsFullScreenUnder768, PopupStaysAPopupAt768, HeaderControls, ModalLeavesThePopupOpen, FloatingChatKeyboard, TrustMarks, RepliesWithSources, DocsAgent, DocsAgentFallback
 
 **Storybook page:** `design-system/src/components/ai/AiChat/AiChat.mdx`
 
@@ -164,6 +164,7 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 | `respond` | func | — | Returns the reply (or a promise of it) to a sent message: a string, or `{ text, sources: [{ title, href, type }] }`. Without it nothing answers. |
 | `onFeedback` | func | — | Called with the answer and `{ rating }` (or `{ rating: 'down', comment }`) when a person rates it. Every answer offers thumbs. |
 | `starters` | arrayOf | — | `{ id, label, text }` prompts offered in the empty conversation, under its opening line. |
+| `skills` | arrayOf | — | AI skills the composer offers, as `PromptInput`'s `skills`. A sent message shows the one it used. |
 | `title` | string | `'AI chat'` | The chat's name: the header title, the button's label and the Panel landmark. |
 | `placeholder` | string | `'Ask anything'` | The prompt input's placeholder: what this chat can be asked about. Keep it to one line. |
 | `emptyText` | string | `'Ask about what you are working on.'` | The line an empty conversation opens with, above the starters. |

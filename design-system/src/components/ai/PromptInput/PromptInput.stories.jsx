@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fireEvent, fn, userEvent, within } from 'storybook/test';
 import PromptInput from './PromptInput';
 import { iconClass } from '../../../lib/icon';
 import { LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
@@ -24,7 +24,7 @@ export default {
             description: {
                 component:
                     'A text area that grows from one line to five, then scrolls, with one send '
-                    + 'action and slots for an attach control, staged attachments and extra actions.',
+                    + 'action, a toolbar, staged files and AI skills.',
             },
         },
     },
@@ -62,7 +62,7 @@ const insets = (button, box) => {
     return { top: b.top - f.top, bottom: f.bottom - b.bottom, end: f.right - b.right };
 };
 
-/** One line is 40 high; Send is a default (32, radius 6) button 4 from the edge on every side. */
+/** Send is a default (32, radius 6) button 4 from the box's end and bottom edges, under the text. */
 export const ButtonInside = () => (
     <div style={wrap}>
         <PromptInput label="Message to AI chat" placeholder="Ask anything" onSubmit={fn()} />
@@ -72,10 +72,10 @@ export const ButtonInside = () => (
 ButtonInside.play = async ({ canvasElement }) => {
     const box = canvasElement.querySelector('.plus-field');
     const send = within(canvasElement).getByRole('button', { name: 'Send' });
-    await expect(box.getBoundingClientRect().height).toBe(40);
     await expect(send.getBoundingClientRect().height).toBe(32);
     await expect(getComputedStyle(send).borderTopLeftRadius).toBe('6px');
-    await expect(insets(send, box)).toEqual({ top: 4, bottom: 4, end: 4 });
+    await expect(insets(send, box).bottom).toBe(4);
+    await expect(insets(send, box).end).toBe(4);
 };
 
 /** As the text grows Send stays on the last line, 4 above the bottom edge. */
@@ -88,7 +88,7 @@ export const ButtonStaysBottom = () => (
 ButtonStaysBottom.play = async ({ canvasElement }) => {
     const box = canvasElement.querySelector('.plus-field');
     const send = within(canvasElement).getByRole('button', { name: 'Send' });
-    await expect(box.getBoundingClientRect().height).toBeGreaterThan(40);
+    await expect(box.getBoundingClientRect().height).toBeGreaterThan(76);
     await expect(insets(send, box).bottom).toBe(4);
     await expect(insets(send, box).end).toBe(4);
 };
@@ -195,8 +195,8 @@ export const WithSlots = () => (
         <PromptInput
             label="Message to AI chat"
             placeholder="Ask anything"
-            startSlot={<i className={iconClass('paperclip')} aria-hidden="true" title="Attach a file" />}
-            attachments={<span style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>session-notes.pdf</span>}
+            startSlot={<i className={iconClass('image')} aria-hidden="true" title="Add a picture" />}
+            attachments={[{ name: 'session-notes.pdf', status: 'done' }]}
             actions={<i className={iconClass('microphone')} aria-hidden="true" title="Dictate" />}
             onSubmit={fn()}
         />
@@ -206,8 +206,160 @@ export const WithSlots = () => (
 WithSlots.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('session-notes.pdf')).toBeVisible();
-    await expect(canvasElement.querySelector('.fa-paperclip')).not.toBeNull();
+    await expect(canvasElement.querySelector('.fa-image')).not.toBeNull();
     await expect(canvasElement.querySelector('.fa-microphone')).not.toBeNull();
+    // The toolbar sits under the text, with send at its end.
+    const area = canvas.getByRole('textbox', { name: 'Message to AI chat' });
+    const send = canvas.getByRole('button', { name: 'Send' });
+    await expect(send.getBoundingClientRect().top).toBeGreaterThanOrEqual(area.getBoundingClientRect().bottom);
+};
+
+/* --------------------------------------------------------------- send rules */
+
+const onSend = fn();
+
+/** An uploaded file alone can send, and `onSubmit` hears it in its second argument. */
+export const SendsAttachment = () => (
+    <div style={wrap}>
+        <PromptInput
+            label="Message to AI chat"
+            attachments={[{ name: 'session-notes.pdf', status: 'done' }]}
+            onSubmit={onSend}
+        />
+    </div>
+);
+
+SendsAttachment.play = async ({ canvasElement }) => {
+    onSend.mockClear();
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Send' }));
+    await expect(onSend).toHaveBeenCalledWith('', { skill: null, attachments: [{ name: 'session-notes.pdf', status: 'done' }] });
+};
+
+export const UploadingHoldsSend = () => (
+    <div style={wrap}>
+        <PromptInput
+            label="Message to AI chat"
+            defaultValue="Read these notes"
+            attachments={[{ name: 'session-notes.pdf', status: 'uploading', progress: 40 }]}
+            onSubmit={fn()}
+        />
+    </div>
+);
+
+UploadingHoldsSend.play = async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('button', { name: 'Send' })).toBeDisabled();
+};
+
+/* ------------------------------------------------------------- attachments */
+
+const onFiles = fn();
+const file = (name, type) => new File(['x'], name, { type });
+const transfer = (...files) => {
+    const data = new DataTransfer();
+    files.forEach((item) => data.items.add(item));
+    return data;
+};
+
+export const AddsFiles = () => (
+    <div style={wrap}>
+        <PromptInput label="Message to AI chat" accept=".pdf" maxFiles={1} onAddFiles={onFiles} onSubmit={fn()} />
+    </div>
+);
+
+/** Drop, paste and the attach button all add files; a refusal says why in one line. */
+AddsFiles.play = async ({ canvasElement }) => {
+    onFiles.mockClear();
+    const canvas = within(canvasElement);
+    const root = canvasElement.querySelector('.plus-prompt-input');
+    const area = canvas.getByRole('textbox', { name: 'Message to AI chat' });
+    await expect(canvas.getByRole('button', { name: 'Attach files' })).toBeEnabled();
+
+    fireEvent.dragOver(root, { dataTransfer: transfer(file('a.pdf', 'application/pdf')) });
+    await expect(canvas.getByText('Drop files to attach')).toBeVisible();
+    fireEvent.drop(root, { dataTransfer: transfer(file('a.pdf', 'application/pdf')) });
+    await expect(onFiles).toHaveBeenLastCalledWith([expect.any(File)], 'drop');
+    await expect(canvas.queryByText('Drop files to attach')).toBeNull();
+
+    fireEvent.paste(area, { clipboardData: transfer(file('b.pdf', 'application/pdf')) });
+    await expect(onFiles).toHaveBeenLastCalledWith([expect.any(File)], 'paste');
+
+    await userEvent.upload(canvasElement.querySelector('input[type="file"]'), file('c.pdf', 'application/pdf'));
+    await expect(onFiles).toHaveBeenLastCalledWith([expect.any(File)], 'pick');
+
+    onFiles.mockClear();
+    fireEvent.drop(root, { dataTransfer: transfer(file('d.png', 'image/png')) });
+    await expect(canvasElement.querySelector('.plus-prompt-input__refusal')).toHaveTextContent('d.png is not a file type you can attach.');
+    await expect(onFiles).not.toHaveBeenCalled();
+
+    fireEvent.drop(root, { dataTransfer: transfer(file('e.pdf', 'application/pdf'), file('f.pdf', 'application/pdf')) });
+    await expect(canvasElement.querySelector('.plus-prompt-input__refusal')).toHaveTextContent('You can attach up to 1 file.');
+};
+
+/* ------------------------------------------------------------------ skills */
+
+// Examples only: PLUS ships no AI skill until a surface needs one.
+const SKILLS = [
+    { value: 'summarize', label: 'Summarize session notes', description: 'Example skill', icon: 'summarize' },
+    { value: 'tidy', label: 'Tidy a note', description: 'Example skill', icon: 'broom' },
+    { value: 'follow-up', label: 'Draft a follow-up question', description: 'Example skill', icon: 'ask' },
+];
+const onSkillSend = fn();
+
+export const Skills = () => (
+    <div style={{ ...wrap, paddingTop: '220px' /* demo frame: room for the menu */ }}>
+        <PromptInput label="Message to AI chat" skills={SKILLS} onSubmit={onSkillSend} />
+    </div>
+);
+
+/** `/` opens and filters the menu; Enter or Tab picks; Backspace at the start removes. */
+Skills.play = async ({ canvasElement }) => {
+    onSkillSend.mockClear();
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole('textbox', { name: 'Message to AI chat' });
+    const live = canvasElement.querySelector('.plus-prompt-input__live');
+
+    await userEvent.type(field, '/ti');
+    const combo = canvas.getByRole('combobox', { name: 'Message to AI chat' });
+    await expect(combo).toHaveAttribute('aria-expanded', 'true');
+    await expect(canvas.getAllByRole('option')).toHaveLength(1);
+    await userEvent.keyboard('{Enter}');
+    await expect(canvas.getByText('Tidy a note')).toBeVisible();
+    await expect(field).toHaveValue('');
+    await expect(field).toHaveFocus();
+    await expect(live).toHaveTextContent('Skill Tidy a note added');
+
+    await userEvent.keyboard('{Backspace}');
+    await expect(canvas.queryByText('Tidy a note')).toBeNull();
+    await expect(live).toHaveTextContent('Skill Tidy a note removed');
+
+    await userEvent.type(field, 'Help /');
+    await userEvent.keyboard('{Escape}');
+    await expect(canvas.queryByRole('listbox')).toBeNull();
+    await expect(field).toHaveValue('Help /');
+    await userEvent.clear(field);
+
+    await userEvent.type(field, '/');
+    await userEvent.keyboard('{ArrowDown}{Tab}');
+    await expect(canvas.getByRole('button', { name: 'Remove skill Tidy a note' })).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove skill Tidy a note' }));
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Skills' }));
+    await userEvent.click(canvas.getByRole('option', { name: /Summarize session notes/ }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Send' }));
+    await expect(onSkillSend).toHaveBeenCalledWith('', { skill: 'summarize', attachments: [] });
+};
+
+export const NoSkills = () => (
+    <div style={wrap}>
+        <PromptInput label="Message to AI chat" onSubmit={fn()} />
+    </div>
+);
+
+NoSkills.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Message to AI chat' }), '/');
+    await expect(canvas.queryByRole('listbox')).toBeNull();
+    await expect(canvas.queryByRole('button', { name: 'Skills' })).toBeNull();
 };
 
 /* -------------------------------------------------------------------- composition */

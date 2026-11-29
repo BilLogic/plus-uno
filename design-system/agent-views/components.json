@@ -313,6 +313,15 @@
           "deprecated": null
         },
         {
+          "name": "skills",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "AI skills the composer offers, as `PromptInput`'s `skills`. A sent message shows the one it used.",
+          "deprecated": null
+        },
+        {
           "name": "title",
           "type": "string",
           "required": false,
@@ -366,6 +375,7 @@
         "Interactive",
         "SwitchingModes",
         "ConversationFollowsTheMode",
+        "SentWithASkill",
         "RemembersThePanel",
         "RemembersFullscreenClosed",
         "PopupIsFullScreenUnder768",
@@ -10834,7 +10844,7 @@
       "import": "import { PromptInput } from '@/components';",
       "group": "ai",
       "source": "design-system/src/components/ai/PromptInput/PromptInput.jsx",
-      "summary": "Where a person writes to the AI: a text area that grows from one line up to five, then scrolls, with an optional control before the text and one send action after it. - **value / defaultValue / onChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(value)** runs on Enter or the send button, with the text as typed. Shift+Enter starts a new line. Nothing sends while the field is empty, disabled, loading, or an input method is mid-composition. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. - **startSlot** is one quiet control before the text, such as an attach button. **attachments** renders a row of staged files above the text. **actions** is a slot for extra controls beside the send button. A PLUS composition of `FieldBox`, `IconButton` and `GenerativeBorder`.",
+      "summary": "Where a person writes to the AI: a composer. The text area spans the top and grows from one line to five, then scrolls. Picked skill and staged files sit above it; a toolbar row sits beneath, with tools at the start and extra actions plus send at the end. - **value / defaultValue / onChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(text, { skill, attachments })** runs on Enter or the send button. A message sends on text, a picked skill or an uploaded file. Shift+Enter starts a new line. Nothing sends while a file uploads, while disabled or loading, or while an input method is mid-composition. - **skills** adds the Skills button and the `/` menu. One skill at most, held by `skill` / `defaultSkill` / `onSkillChange`. - **onAddFiles(files, source)** adds the attach button, drop and paste. The owner uploads the files and passes them back through `attachments`. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton` and `GenerativeBorder`.",
       "props": [
         {
           "name": "id",
@@ -10887,7 +10897,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the text on Enter or the send button.",
+          "description": "Called with the text and `{ skill, attachments }` on Enter or the send button.",
           "deprecated": null
         },
         {
@@ -10932,16 +10942,79 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "One quiet control before the text, such as an attach button.",
+          "description": "An extra control at the start of the toolbar.",
           "deprecated": null
         },
         {
           "name": "attachments",
-          "type": "node",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Staged files, as `FileItem` props, shown above the text. Only `status=\"done\"` files send.",
+          "deprecated": null
+        },
+        {
+          "name": "onAddFiles",
+          "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "A row of staged attachments, shown above the text.",
+          "description": "Called with the files and how they came in: `drop`, `paste` or `pick`. Adds the attach button.",
+          "deprecated": null
+        },
+        {
+          "name": "accept",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Accepted file types, as a file input's `accept`.",
+          "deprecated": null
+        },
+        {
+          "name": "maxFiles",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The most files a message takes.",
+          "deprecated": null
+        },
+        {
+          "name": "skills",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "AI skills a person can pick. With none there is no Skills button and no `/` menu.",
+          "deprecated": null
+        },
+        {
+          "name": "skill",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The picked skill's value, for a controlled field.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultSkill",
+          "type": "string",
+          "required": false,
+          "default": "null",
+          "values": null,
+          "description": "The starting skill of an uncontrolled field.",
+          "deprecated": null
+        },
+        {
+          "name": "onSkillChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the picked skill's value, or `null` when it is removed.",
           "deprecated": null
         },
         {
@@ -10994,6 +11067,11 @@
         "CannotSendWhenEmpty",
         "Loading",
         "WithSlots",
+        "SendsAttachment",
+        "UploadingHoldsSend",
+        "AddsFiles",
+        "Skills",
+        "NoSkills",
         "ComposingDoesNotSend",
         "Focused",
         "Disabled",
@@ -11001,15 +11079,25 @@
         "Overflow"
       ],
       "tokens": [
+        "--body-default",
+        "--body-sm",
         "--border-width-default",
         "--control-md",
-        "--pad-x-md",
+        "--ds-background-selected",
+        "--ds-border-selected",
+        "--ds-motion-appearance-fast",
+        "--ds-motion-appearance-fast-duration",
+        "--ds-motion-spatial-fast",
+        "--ds-motion-spatial-fast-duration",
+        "--ds-text",
+        "--ds-text-danger",
+        "--inline-sm",
         "--pad-x-xs",
         "--pad-y-md",
         "--plus-prompt-input-max-height",
         "--prompt-input-line",
         "--prompt-input-min-height",
-        "--stack-md",
+        "--radius-control-lg",
         "--stack-sm"
       ]
     },

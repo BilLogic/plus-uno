@@ -9,7 +9,7 @@ import MotionSection from '@/storybook-docs/motion-section.jsx';
 <Meta of={PromptInputStories} />
 
 <Title />
-A growing text area for AI prompts, with an optional leading control and a send action.
+The composer for AI prompts: a growing text area with staged files and a picked AI skill above it, and a toolbar with send below it.
 
 <DocsTabs of={PromptInputStories}>
 
@@ -26,7 +26,7 @@ A growing text area for AI prompts, with an optional leading control and a send 
 
 ## Size and layout
 
-<ComponentExample of={PromptInputStories.WithSlots} title="Slots" description="startSlot holds a quiet control before the text, attachments a row of staged files above it, and actions extra controls beside send." />
+<ComponentExample of={PromptInputStories.WithSlots} title="Layout" description="Staged files sit above the text and the toolbar below it: startSlot at its start, actions beside send at its end." />
 
 <ComponentExample of={PromptInputStories.Overflow} title="Overflow" description="Grow, then scroll: the field grows from one line to five, then scrolls inside itself. The send button stays at the bottom." />
 
@@ -40,7 +40,15 @@ A growing text area for AI prompts, with an optional leading control and a send 
 
 <ComponentExample of={PromptInputStories.ShiftEnterStartsALine} title="Shift and Enter" description="Shift and Enter start a new line instead of sending." />
 
-<ComponentExample of={PromptInputStories.CannotSendWhenEmpty} title="Empty" description="Nothing sends while the field is empty." />
+<ComponentExample of={PromptInputStories.CannotSendWhenEmpty} title="Empty" description="Nothing sends without text, a skill or an uploaded file." />
+
+<ComponentExample of={PromptInputStories.Skills} title="AI skills" description='With skills, "/" at the start of a word or the Skills button opens a list above the composer. Arrows move, Enter or Tab picks, Escape keeps the text. Backspace at the start removes the picked skill. The names here are examples.' />
+
+<ComponentExample of={PromptInputStories.AddsFiles} title="Attachments" description="With onAddFiles, files come in by drop, paste or the attach button. A refused file says why in one line. Pasted text stays text, however long." />
+
+<ComponentExample of={PromptInputStories.SendsAttachment} title="A file alone" description="An uploaded file can send without text." />
+
+<ComponentExample of={PromptInputStories.UploadingHoldsSend} title="Uploading" description="Send waits while a file uploads." />
 
 <ComponentExample of={PromptInputStories.ComposingDoesNotSend} title="Composing" description="Enter is ignored while an input method is mid-composition." />
 
@@ -118,11 +126,14 @@ For a plain multiline field without send-on-Enter or loading behavior, use `Text
 
 ## Parts
 
-1. **Attachments** (optional). A row of staged files above the text.
-2. **Start slot** (optional). One quiet control before the text, such as an attach button.
+1. **Attachments** (optional). Staged files as File item rows, inside the field above the text.
+2. **Skill tag** (optional). The one picked AI skill, as a removable <a href="?path=/docs/ai-ui-components-skills-tag--docs">skills tag</a>.
 3. **Text area.** Grows from one line to five, then scrolls. Named by `label`.
-4. **Actions** (optional). Extra controls beside the send button.
-5. **Send.** A default (32) primary icon button, 4 from the edge on every side and on the last line as the text grows; while loading it becomes Stop.
+4. **Tools** (optional). At the toolbar's start: the start slot, attach and Skills.
+5. **Actions** (optional). Extra controls beside the send button.
+6. **Send.** A default (32) primary icon button at the toolbar's end; while loading it becomes Stop.
+7. **Skill list** (while open). Icon, name and description, above the composer, or "No matching skills".
+8. **Drop target** (while files are dragged over). "Drop files to attach".
 
 ### States
 
@@ -131,7 +142,7 @@ For a plain multiline field without send-on-Enter or loading behavior, use `Text
 <tr><th>State</th><th>What changes</th></tr>
 </thead>
 <tbody>
-<tr><td>Rest</td><td>The input fill and <code>--border-width-default</code> input edge. Send is held back until there is text.</td></tr>
+<tr><td>Rest</td><td>The input fill and <code>--border-width-default</code> input edge. Send is held back until there is text, a skill or an uploaded file.</td></tr>
 <tr><td>Hovered</td><td>The edge turns <code>--ds-border-focused</code>.</td></tr>
 <tr><td>Pressed</td><td>No step of its own on the field; the send button takes its own pressed fill.</td></tr>
 <tr><td>Focused</td><td>A <code>--focus-ring-width</code> ring in <code>--ds-border-focused</code>, <code>--focus-ring-width</code> off the box.</td></tr>
@@ -148,10 +159,12 @@ For a plain multiline field without send-on-Enter or loading behavior, use `Text
 </thead>
 <tbody>
 <tr><td>Box</td><td><code>--ds-background-input</code> fill, <code>--border-width-default</code> edge in <code>--ds-border-input</code>, <code>--radius-control-lg</code>.</td></tr>
-<tr><td>Height</td><td>Starts at one line, <code>--height-250</code> (40, a single-line field), and grows to five lines: <code>--prompt-input-line</code> × 5 plus <code>--pad-y-md</code> top and bottom, then scrolls.</td></tr>
-<tr><td>Padding</td><td><code>--pad-y-md</code> top and bottom, <code>--pad-x-md</code> either side.</td></tr>
+<tr><td>Height</td><td>One line of text over the toolbar. The text grows to five lines: <code>--prompt-input-line</code> × 5 plus <code>--pad-y-md</code> top and bottom, then scrolls.</td></tr>
+<tr><td>Padding</td><td><code>--pad-x-xs</code> inside the box; <code>--stack-sm</code> between its rows.</td></tr>
 <tr><td>Text</td><td><code>--body-default</code> in <code>--ds-text</code>; placeholder <code>--ds-text-subtlest</code>.</td></tr>
-<tr><td>Attachments</td><td><code>--stack-md</code> between files and under the row.</td></tr>
+<tr><td>Attachments</td><td><code>--stack-sm</code> between files.</td></tr>
+<tr><td>Skill list</td><td><code>--ds-surface-overlay</code>, <code>--ds-shadow-overlay</code>, <code>--radius-control-lg</code>; the highlighted row <code>--ds-background-neutral-subtle-hovered</code>.</td></tr>
+<tr><td>Drop target</td><td><code>--ds-background-selected</code> with a dashed <code>--ds-border-selected</code> edge.</td></tr>
 <tr><td>Actions and send</td><td><code>--stack-sm</code> between them.</td></tr>
 <tr><td>Loading ring</td><td>GenerativeBorder at <code>radius-control-lg</code>, the field's own radius.</td></tr>
 </tbody>
@@ -204,7 +217,7 @@ A disabled field blocks follow-up questions.
 
 ### Send only real text from a PromptInput.
 
-`onSubmit` never fires for an empty, disabled or loading field, or on Enter during IME composition.
+`onSubmit(text, { skill, attachments })` never fires for an empty, disabled or loading field, while a file uploads, or on Enter during IME composition.
 
 ```jsx
 <PromptInput
@@ -240,6 +253,8 @@ A disabled field blocks follow-up questions.
 
 - **`label` is required** and is the field's only accessible name — there is
   no visible label by default.
+- **The skill list keeps focus in the text.** While open the text area is a combobox pointing at the highlighted row; adding and removing a skill, and a refused file, are announced politely.
+- **Drop is never the only way in.** The attach button opens the file picker from the keyboard.
 - **Send and Stop are both labeled buttons**, each with its own
   `aria-label`, not just an icon.
 - **Enter-to-send follows the platform convention for composed text**:
