@@ -1,15 +1,16 @@
 /**
- * PromptInput — a Field that grows with its text, wrapped in a
- * GenerativeBorder while loading.
- *
- * One line is as tall as a single-line field (40). The send button is a default
- * IconButton (32, radius 6): it sits 4 from the edge on every side, and stays
- * 4 above the bottom edge as the text grows to five lines
- * (`--plus-prompt-input-max-height`), then scrolls.
+ * PromptInput — the composer: a Field that holds the staged files, the picked
+ * skill, the text and a toolbar row, wrapped in a GenerativeBorder while
+ * loading. The text area grows to five lines
+ * (`--plus-prompt-input-max-height`), then scrolls. The toolbar's buttons are
+ * default IconButtons (32, radius 6), 4 from the box's edge.
  */
+@use '../../../styles/reduced-motion' as *;
+
 .plus-prompt-input {
     --plus-prompt-input-max-height: calc(var(--prompt-input-line) * 5 + var(--pad-y-md) * 2);
 
+    position: relative;
     display: block;
     min-width: 0;
 }
@@ -18,42 +19,101 @@
     display: block;
 }
 
+// Scoped under the root: Field's own rules are more specific than one class.
+.plus-prompt-input .plus-prompt-input__field.plus-field--multiline {
+    height: auto;
+    min-height: var(--prompt-input-min-height);
+    padding: calc(var(--pad-x-xs) - var(--border-width-default));
+}
+
+.plus-prompt-input__composer {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--stack-sm);
+    min-width: 0;
+}
+
 .plus-prompt-input__attachments {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--stack-md);
-    margin-block-end: var(--stack-md);
+    flex-direction: column;
+    gap: var(--stack-sm);
 }
 
-// Scoped under the root: Field's `textarea.plus-field__control` (resize: vertical) is more specific than one class.
-.plus-prompt-input .plus-prompt-input__control {
-    resize: none;
-    max-height: var(--plus-prompt-input-max-height);
-    overflow-y: auto;
+.plus-prompt-input__skill {
+    display: flex;
+    padding-inline: var(--pad-x-xs);
 }
 
-// A prompt starts as one line, not a Text area's 80: a chat question is usually one.
-// The box pads 4 around the 32 button; the text area pads itself 6 so a line of
-// text centers in that 32.
-.plus-prompt-input .plus-prompt-input__field.plus-field--multiline {
-    min-height: var(--prompt-input-min-height);
-    padding-block: calc(var(--pad-x-xs) - var(--border-width-default));
+.plus-prompt-input__attachments > *,
+.plus-prompt-input__skill > * {
+    transition:
+        transform var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast),
+        opacity var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+
+    @starting-style {
+        opacity: 0;
+        transform: translateY(var(--stack-sm));
+    }
 }
 
 .plus-prompt-input .plus-prompt-input__control {
     box-sizing: border-box;
+    width: 100%;
+    resize: none;
     min-height: var(--control-md);
+    max-height: var(--plus-prompt-input-max-height);
+    overflow-y: auto;
     padding-block: var(--pad-y-md);
+    padding-inline: var(--pad-x-xs);
 }
 
-// The buttons stay on the last line as the text grows, 4 from the edge.
-.plus-prompt-input .plus-field__trailing:has(> .plus-prompt-input__trailing-group) {
-    align-self: flex-end;
-    margin-inline-end: calc(var(--pad-x-xs) - var(--pad-x-md));
+.plus-prompt-input__toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--inline-sm);
 }
 
+.plus-prompt-input__tools,
 .plus-prompt-input__trailing-group {
     display: inline-flex;
     align-items: center;
     gap: var(--stack-sm);
+}
+
+.plus-prompt-input__trailing-group {
+    margin-inline-start: auto;
+}
+
+// The skill menu opens above the composer, on the composer's width.
+.plus-prompt-input__menu {
+    position: absolute;
+    inset-block-end: calc(100% + var(--stack-sm));
+    inset-inline: 0;
+    z-index: 1;
+}
+
+// While files are dragged over it.
+.plus-prompt-input__drop {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border: var(--border-width-default) dashed var(--ds-border-selected);
+    border-radius: var(--radius-control-lg);
+    background-color: var(--ds-background-selected);
+    color: var(--ds-text);
+    font: var(--body-default);
+    pointer-events: none;
+}
+
+.plus-prompt-input__refusal {
+    margin: var(--stack-sm) 0 0;
+    font: var(--body-sm);
+    color: var(--ds-text-danger);
+}
+
+.plus-prompt-input__attachments > *,
+.plus-prompt-input__skill > * {
+    @include no-travel;
 }

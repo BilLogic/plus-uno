@@ -1,6 +1,6 @@
 import React from 'react';
 import { expect } from 'storybook/test';
-import { BugIcon, IdeaIcon, OBJECT_SIZES, PageIcon, ProjectIcon, PullRequestIcon, TaskIcon } from '@/components';
+import { StudentIcon, ReflectionIcon, OBJECT_SIZES, NoteIcon, GoalIcon, LessonIcon, SessionIcon } from '@/components';
 export default {
     title: 'Components/Images and icons/Object',
     tags: ['!dev', '!autodocs'],
@@ -12,27 +12,27 @@ export default {
 
 export const Kinds = () => (
     <div style={{ display: 'flex', gap: 'var(--inline-xl)', alignItems: 'center' }}>
-        <TaskIcon testId="object-task" />
-        <BugIcon testId="object-bug" />
-        <IdeaIcon testId="object-idea" />
-        <PullRequestIcon testId="object-pr" />
-        <ProjectIcon testId="object-project" />
-        <PageIcon testId="object-page" />
+        <SessionIcon testId="object-session" />
+        <StudentIcon testId="object-student" />
+        <ReflectionIcon testId="object-reflection" />
+        <LessonIcon testId="object-lesson" />
+        <GoalIcon testId="object-lessonoject" />
+        <NoteIcon testId="object-note" />
     </div>
 );
 
 Kinds.play = async ({ canvasElement }) => {
-    const task = canvasElement.querySelector('[data-testid="object-task"]');
-    await expect(task).toHaveAttribute('aria-label', 'Task');
+    const session = canvasElement.querySelector('[data-testid="object-session"]');
+    await expect(session).toHaveAttribute('aria-label', 'Session');
 };
 
 export const Sizes = () => (
     <div style={{ display: 'flex', gap: 'var(--inline-xl)', alignItems: 'center' }}>
-        {OBJECT_SIZES.map((size) => <TaskIcon key={size} size={size} testId={`object-size-${size}`} />)}
+        {OBJECT_SIZES.map((size) => <SessionIcon key={size} size={size} testId={`object-size-${size}`} />)}
     </div>
 );
 
-export const Decorative = () => <TaskIcon label="" testId="object-decorative" />;
+export const Decorative = () => <SessionIcon label="" testId="object-decorative" />;
 
 Decorative.play = async ({ canvasElement }) => {
     const node = canvasElement.querySelector('[data-testid="object-decorative"]');
@@ -41,7 +41,7 @@ Decorative.play = async ({ canvasElement }) => {
 };
 
 /** An object glyph is a picture, not a control: its one state is at rest. */
-export const Rest = () => <TaskIcon testId="object-rest" />;
+export const Rest = () => <SessionIcon testId="object-rest" />;
 
 Rest.play = async ({ canvasElement }) => {
     const node = canvasElement.querySelector('[data-testid="object-rest"]');
@@ -50,6 +50,6 @@ Rest.play = async ({ canvasElement }) => {
 };
 
 export const Interactive = {
-    args: { size: 16, label: 'Task' },
-    render: (args) => <TaskIcon {...args} />,
+    args: { size: 16, label: 'Session' },
+    render: (args) => <SessionIcon {...args} />,
 };

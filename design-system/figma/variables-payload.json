@@ -754,6 +754,13 @@
           }
         },
         {
+          "name": "Choice/control-size",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--choice-control-size)"
+          }
+        },
+        {
           "name": "Checkbox/control-size",
           "resolvedType": "FLOAT",
           "codeSyntax": {

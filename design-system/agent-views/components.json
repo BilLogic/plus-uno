@@ -313,6 +313,15 @@
           "deprecated": null
         },
         {
+          "name": "skills",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "AI skills the composer offers, as `PromptInput`'s `skills`. A sent message shows the one it used.",
+          "deprecated": null
+        },
+        {
           "name": "title",
           "type": "string",
           "required": false,
@@ -366,6 +375,7 @@
         "Interactive",
         "SwitchingModes",
         "ConversationFollowsTheMode",
+        "SentWithASkill",
         "RemembersThePanel",
         "RemembersFullscreenClosed",
         "PopupIsFullScreenUnder768",
@@ -1975,7 +1985,7 @@
       "import": "import { Carousel } from '@/components';",
       "group": "layout-and-structure",
       "source": "design-system/src/components/layout-and-structure/Carousel/Carousel.jsx",
-      "summary": "A centered stage of slides: the active one full size and, with `peek`, one neighbor on each side in the same flat row, smaller and faded. Under it, a play button whose ring fills over the slide's time, a progress indicator whose current dot stretches into a bar that fills on the same clock, and a caption that changes with the slide. Autoplay holds while the pointer rests on the stage, keyboard focus is inside, the carousel is out of view or the tab is hidden. Under reduced motion it never moves on its own: arrows replace the play button, the current bar shows full and every move is instant.",
+      "summary": "A centered stage of slides: the active one full size and, with `peek`, one neighbor on each side, smaller, faded, drained of color and turned toward it. The slides follow a drag and settle. Under it, a play button whose ring fills over the slide's time, a progress indicator whose current dot stretches into a bar that fills on the same clock, and a caption that changes with the slide. Autoplay holds while the pointer rests on the stage, keyboard focus is inside, the carousel is out of view or the tab is hidden. Under reduced motion it never moves on its own: arrows replace the play button, the current bar shows full and every move is instant.",
       "props": [
         {
           "name": "slides",
@@ -2113,14 +2123,20 @@
         "--border-width-selected",
         "--card-radius",
         "--carousel-aspect",
+        "--carousel-depth",
+        "--carousel-distance",
+        "--carousel-drag",
         "--carousel-edge-fade",
         "--carousel-neighbor-dim",
-        "--carousel-neighbor-gap",
+        "--carousel-neighbor-saturation",
         "--carousel-neighbor-scale",
+        "--carousel-neighbor-turn",
         "--carousel-offset",
+        "--carousel-position",
         "--carousel-progress",
         "--carousel-ring-size",
         "--carousel-ring-stroke",
+        "--carousel-side",
         "--carousel-slide-max",
         "--carousel-slide-max-width",
         "--carousel-slide-share",
@@ -2128,6 +2144,7 @@
         "--carousel-slide-share-sm",
         "--carousel-slide-width",
         "--carousel-step",
+        "--carousel-step-share",
         "--content-max-width-reading",
         "--control-lg",
         "--ds-background-brand-bold",
@@ -2145,8 +2162,6 @@
         "--ds-surface-raised",
         "--ds-text",
         "--ds-text-subtle",
-        "--inline-2xl",
-        "--inline-lg",
         "--inline-md",
         "--stack-2xl",
         "--stack-sm",
@@ -9707,7 +9722,7 @@
       "import": "import { Object } from '@/components';",
       "group": "images-and-icons",
       "source": "design-system/src/components/images-and-icons/Object/Object.jsx",
-      "summary": "Object: a fixed Font Awesome glyph that marks the kind of thing a row or reference names, one component per kind (`TaskIcon`, `BugIcon`, …) built by `createObjectIcon`.",
+      "summary": "Object: a fixed Font Awesome glyph that marks the kind of thing a row or reference names, one component and one accent color per kind of PLUS record (`SessionIcon`, `StudentIcon`, …) built by `createObjectIcon`.",
       "props": [
         {
           "name": "size",
@@ -9758,6 +9773,7 @@
         "Interactive"
       ],
       "tokens": [
+        "--ds-icon-accent-",
         "--ds-icon-subtle",
         "--icon-md",
         "--icon-sm"
@@ -11171,7 +11187,7 @@
       "import": "import { PromptInput } from '@/components';",
       "group": "ai",
       "source": "design-system/src/components/ai/PromptInput/PromptInput.jsx",
-      "summary": "Where a person writes to the AI: a text area that grows from one line up to five, then scrolls, with an optional control before the text and one send action after it. - **value / defaultValue / onChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(value)** runs on Enter or the send button, with the text as typed. Shift+Enter starts a new line. Nothing sends while the field is empty, disabled, loading, or an input method is mid-composition. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. - **startSlot** is one quiet control before the text, such as an attach button. **attachments** renders a row of staged files above the text. **actions** is a slot for extra controls beside the send button. A PLUS composition of `FieldBox`, `IconButton` and `GenerativeBorder`.",
+      "summary": "Where a person writes to the AI: a composer. The text area spans the top and grows from one line to five, then scrolls. Picked skill and staged files sit above it; a toolbar row sits beneath, with tools at the start and extra actions plus send at the end. - **value / defaultValue / onChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(text, { skill, attachments })** runs on Enter or the send button. A message sends on text, a picked skill or an uploaded file. Shift+Enter starts a new line. Nothing sends while a file uploads, while disabled or loading, or while an input method is mid-composition. - **skills** adds the Skills button and the `/` menu. One skill at most, held by `skill` / `defaultSkill` / `onSkillChange`. - **onAddFiles(files, source)** adds the attach button, drop and paste. The owner uploads the files and passes them back through `attachments`. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton` and `GenerativeBorder`.",
       "props": [
         {
           "name": "id",
@@ -11224,7 +11240,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the text on Enter or the send button.",
+          "description": "Called with the text and `{ skill, attachments }` on Enter or the send button.",
           "deprecated": null
         },
         {
@@ -11269,16 +11285,79 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "One quiet control before the text, such as an attach button.",
+          "description": "An extra control at the start of the toolbar.",
           "deprecated": null
         },
         {
           "name": "attachments",
-          "type": "node",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Staged files, as `FileItem` props, shown above the text. Only `status=\"done\"` files send.",
+          "deprecated": null
+        },
+        {
+          "name": "onAddFiles",
+          "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "A row of staged attachments, shown above the text.",
+          "description": "Called with the files and how they came in: `drop`, `paste` or `pick`. Adds the attach button.",
+          "deprecated": null
+        },
+        {
+          "name": "accept",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Accepted file types, as a file input's `accept`.",
+          "deprecated": null
+        },
+        {
+          "name": "maxFiles",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The most files a message takes.",
+          "deprecated": null
+        },
+        {
+          "name": "skills",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "AI skills a person can pick. With none there is no Skills button and no `/` menu.",
+          "deprecated": null
+        },
+        {
+          "name": "skill",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The picked skill's value, for a controlled field.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultSkill",
+          "type": "string",
+          "required": false,
+          "default": "null",
+          "values": null,
+          "description": "The starting skill of an uncontrolled field.",
+          "deprecated": null
+        },
+        {
+          "name": "onSkillChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the picked skill's value, or `null` when it is removed.",
           "deprecated": null
         },
         {
@@ -11331,6 +11410,11 @@
         "CannotSendWhenEmpty",
         "Loading",
         "WithSlots",
+        "SendsAttachment",
+        "UploadingHoldsSend",
+        "AddsFiles",
+        "Skills",
+        "NoSkills",
         "ComposingDoesNotSend",
         "Focused",
         "Disabled",
@@ -11338,15 +11422,25 @@
         "Overflow"
       ],
       "tokens": [
+        "--body-default",
+        "--body-sm",
         "--border-width-default",
         "--control-md",
-        "--pad-x-md",
+        "--ds-background-selected",
+        "--ds-border-selected",
+        "--ds-motion-appearance-fast",
+        "--ds-motion-appearance-fast-duration",
+        "--ds-motion-spatial-fast",
+        "--ds-motion-spatial-fast-duration",
+        "--ds-text",
+        "--ds-text-danger",
+        "--inline-sm",
         "--pad-x-xs",
         "--pad-y-md",
         "--plus-prompt-input-max-height",
         "--prompt-input-line",
         "--prompt-input-min-height",
-        "--stack-md",
+        "--radius-control-lg",
         "--stack-sm"
       ]
     },

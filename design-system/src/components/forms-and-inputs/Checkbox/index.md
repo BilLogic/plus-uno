@@ -126,7 +126,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `CheckboxGr
 
 ## Parts
 
-1. **Box.** An 18 square with a 2px edge in `plain`, `card` and `tile`; visually hidden in `soft` while keeping native checkbox semantics, keyboard navigation, and form submission.
+1. **Box.** A 16 square with a 2px edge in `plain`, `card` and `tile`; visually hidden in `soft` while keeping native checkbox semantics, keyboard navigation, and form submission.
 2. **Label.** 14/20 text beside the box in a 24 row. It names the checkbox. An optional minority marker (`"(optional)"` or `"(required)"`) follows it in plain text.
 3. **Description.** Optional 12/16 text under the label that describes the choice. It does not name it.
 4. **Appearances.** `plain` draws the box and label inline; `card` wraps them in a bordered surface row; `soft` draws a `--ds-background-neutral` row without a checkbox box (selected row shows `--ds-background-selected`, a 1px `--ds-border-selected` edge, and a trailing `fa-solid fa-check` icon) for the majority selection type in a choice flow while the minority selection type keeps its visible control; `tile` draws a 224px pictured card with the checkbox at the top end.
@@ -151,7 +151,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `CheckboxGr
 | --- | --- |
 | Box fill | `--ds-background-input`; selected `--ds-background-selected-bold`. |
 | Box edge | `--ds-border-input`; selected `--ds-border-selected`; invalid `--ds-border-danger`. |
-| Box size, radius | `--checkbox-control-size` (18); `--radius-md`; `--border-width-selected` edge. |
+| Box size, radius | `--checkbox-control-size` (16, from `--choice-control-size`); `--radius-md`; `--border-width-selected` edge. |
 | Row | `--control-sm` (24); gap `--inline-md`. |
 | Label | `--ds-text`, body default. |
 | Focus ring | `--ds-border-focused`, 2px, 2px offset. |

@@ -210,6 +210,7 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Calendar | `--calendar-day-lg` |  |
 | Progress indicator | `--progress-indicator-dot-size-8` | ProgressIndicator size 8 |
 | Progress indicator | `--progress-indicator-dot-size-12` | ProgressIndicator size 12 |
+| Checkbox | `--choice-control-size` |  |
 | Checkbox | `--checkbox-control-size` |  |
 | Choice tile | `--choice-tile-width` |  |
 | File item | `--file-item-height` |  |

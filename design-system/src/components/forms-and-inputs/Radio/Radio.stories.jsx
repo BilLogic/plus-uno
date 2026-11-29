@@ -301,6 +301,8 @@ export const Unselected = {
         const box = el.getBoundingClientRect();
         const size = px(getComputedStyle(el).getPropertyValue('--radio-control-size'));
         await expect(box.width, 'a lone Radio keeps its control width').toBe(size);
+        // 16, the size every choice control shares.
+        await expect(size).toBe(16);
         await expect(box.width).toBe(box.height);
     },
 };

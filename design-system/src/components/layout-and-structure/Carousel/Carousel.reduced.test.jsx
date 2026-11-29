@@ -8,6 +8,48 @@ vi.mock('@/lib/motionPreference', () => ({ useMotionReduced: () => motion.reduce
 
 const SLIDES = [{ id: 1, title: 'One' }, { id: 2, title: 'Two' }, { id: 3, title: 'Three' }];
 
+const point = (element, type, clientX) => fireEvent(element, new MouseEvent(type, { bubbles: true, button: 0, clientX, clientY: 0 }));
+const activeLabel = (container) => container.querySelector('.plus-carousel-slide--active').getAttribute('aria-label');
+
+describe('Carousel drag', () => {
+    beforeEach(() => { motion.reduced = false; });
+
+    it('follows the pointer, then settles on the next slide', () => {
+        const { container } = render(<Carousel aria-label="Tour" slides={SLIDES} autoplay={false} loop />);
+        const stage = container.querySelector('.plus-carousel-stage');
+        const track = container.querySelector('.plus-carousel-track');
+        point(stage, 'pointerdown', 300);
+        point(stage, 'pointermove', 180);
+        expect(track.style.getPropertyValue('--carousel-drag')).toBe('-0.2500');
+        expect(track.dataset.dragging).toBe('true');
+        point(stage, 'pointerup', 180);
+        expect(track.style.getPropertyValue('--carousel-drag')).toBe('');
+        expect(track.dataset.dragging).toBeUndefined();
+        expect(activeLabel(container)).toBe('2 of 3');
+    });
+
+    it('settles back when the drag is short', () => {
+        const { container } = render(<Carousel aria-label="Tour" slides={SLIDES} autoplay={false} loop />);
+        const stage = container.querySelector('.plus-carousel-stage');
+        point(stage, 'pointerdown', 300);
+        point(stage, 'pointermove', 280);
+        point(stage, 'pointerup', 280);
+        expect(activeLabel(container)).toBe('1 of 3');
+    });
+
+    it('does not follow the pointer under reduced motion, and still moves on a swipe', () => {
+        motion.reduced = true;
+        const { container } = render(<Carousel aria-label="Tour" slides={SLIDES} loop />);
+        const stage = container.querySelector('.plus-carousel-stage');
+        const track = container.querySelector('.plus-carousel-track');
+        point(stage, 'pointerdown', 300);
+        point(stage, 'pointermove', 180);
+        expect(track.dataset.dragging).toBeUndefined();
+        point(stage, 'pointerup', 180);
+        expect(activeLabel(container)).toBe('2 of 3');
+    });
+});
+
 describe('Carousel under reduced motion', () => {
     beforeEach(() => { motion.reduced = true; });
 

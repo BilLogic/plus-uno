@@ -2,7 +2,7 @@
 
 # Object
 
-Object: a fixed Font Awesome glyph that marks the kind of thing a row or reference names, one component per kind (`TaskIcon`, `BugIcon`, …) built by `createObjectIcon`.
+Object: a fixed Font Awesome glyph that marks the kind of thing a row or reference names, one component and one accent color per kind of PLUS record (`SessionIcon`, `StudentIcon`, …) built by `createObjectIcon`.
 
 > Implemented as `createObjectIcon` in the source and exported as `Object`. Import the exported name; read the source under the implementation name.
 
@@ -20,9 +20,9 @@ Object: a fixed Font Awesome glyph that marks the kind of thing a row or referen
 
 ## Usage
 
-Use an `Object` icon (`TaskIcon`, `BugIcon`, `IdeaIcon`, `PullRequestIcon`,
-`ProjectIcon` or `PageIcon`) beside the name of the record it represents — a
-task in a list, a bug in a reference, a page in a breadcrumb. Each kind is its
+Use an `Object` icon (`SessionIcon`, `StudentIcon`, `ReflectionIcon`, `LessonIcon`,
+`GoalIcon` or `NoteIcon`) beside the name of the record it represents: a
+session in a list, a student in a reference, a note in a breadcrumb. Each kind is its
 own fixed Font Awesome Free glyph (`size` is `12` or `16`, and `label` defaults
 to the kind's name unless `label=""` marks it decorative) — there is no `icon`
 prop to swap it for another kind.
@@ -38,16 +38,16 @@ prop to swap it for another kind.
 
 ### Pick the component for the kind. {#pick-the-component-for-the-kind}
 
-`TaskIcon`, `BugIcon`, `IdeaIcon`, `PullRequestIcon`, `ProjectIcon` and
-`PageIcon` each draw a fixed glyph. Reach for the component that names the
+`SessionIcon`, `StudentIcon`, `ReflectionIcon`, `LessonIcon`, `GoalIcon` and
+`NoteIcon` each draw a fixed glyph. Reach for the component that names the
 record rather than passing a custom glyph name.
 
-Do: The Task glyph beside the task name.
-Don't: The Bug glyph on a task.
+Do: The Session glyph beside the session name.
+Don't: The Student glyph on a session.
 
 ### Override `label` only when the default name does not fit. {#override-label-only-when-the-default-name-does-not-fit}
 
-Each kind defaults its accessible name to its kind ("Task", "Bug"). Set
+Each kind defaults its accessible name to its kind ("Session", "Student"). Set
 `label=""` when the kind is already stated in visible text beside it, so
 assistive technology does not hear it twice.
 
@@ -56,9 +56,9 @@ Don't: Both the default name and the visible kind, so it reads twice.
 
 ### Keep the glyph at its kind and put status in `StatusTag`. {#keep-the-glyph-at-its-kind-and-put-status-in-statustag}
 
-Each kind has one glyph, all in the subtle icon color. Do not swap the glyph to indicate workflow state; pair it with `StatusTag`.
+Each kind has one glyph and one color. Do not swap the glyph to indicate workflow state; pair it with `StatusTag`.
 
-Do: The kind stays a Task; the status goes in a Status tag.
+Do: The kind stays a Session; the status goes in a Status tag.
 Don't: A second glyph to hint at a status.
 
 ## Accessibility
@@ -72,14 +72,14 @@ Don't: A second glyph to hint at a status.
 ## Related
 
 - `StatusTag`: use when pairing a record's kind with its workflow state.
-- `Breadcrumb`: use when showing a page or project icon in a hierarchy trail.
+- `Breadcrumb`: use when showing a record icon in a hierarchy trail.
 
 Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · `Tile`
 
 ## Parts
 
-1. **Glyph.** A fixed Font Awesome Free glyph for the kind: task, bug, idea, pull request, project or page.
-2. **Size.** `12` or `16`, in `--ds-icon-subtle`.
+1. **Glyph.** A fixed Font Awesome Free glyph for the kind: session, student, reflection, lesson, goal or note.
+2. **Size.** `12` or `16`, in the kind's accent color.
 
 ### States
 
@@ -93,13 +93,13 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 | Part | Token |
 | --- | --- |
 | Size | `--icon-sm` for 12; `--icon-md` for 16. |
-| Color | `--ds-icon-subtle`. |
+| Color | One accent per kind: Session `--ds-icon-accent-blue`, Student `--ds-icon-accent-teal`, Reflection `--ds-icon-accent-magenta`, Lesson `--ds-icon-accent-green`, Goal `--ds-icon-accent-orange`, Note `--ds-icon-accent-yellow`. |
 
 ## Content guidelines
 
 | Do | Don't |
 | --- | --- |
-| Keep the visible name beside the glyph: "Fix the broken sync". | A glyph alone where the kind is not obvious. |
+| Keep the visible name beside the glyph: "Fractions with Maya". | A glyph alone where the kind is not obvious. |
 | Set `label=""` when the kind is already written beside it. | Leave both the label and the visible kind, so it reads twice. |
 
 ## Props
@@ -119,7 +119,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--ds-icon-subtle` · `--icon-md` · `--icon-sm`
+`--ds-icon-accent-` · `--ds-icon-subtle` · `--icon-md` · `--icon-sm`
 
 From `design-system/src/components/images-and-icons/Object/Object.scss`. Override these through the token layer, never with a literal.
 

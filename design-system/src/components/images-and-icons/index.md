@@ -28,7 +28,7 @@ authored half, counted rather than assumed.
   - For a typed glyph standing in for a kind of record, use `Object`.
   - For a person or an agent's picture or initials, use `Avatar`.
   - For a vector PLUS character, use `Illustration`.
-- **[Object](Object/index.md)** — Use an `Object` icon (`TaskIcon`, `BugIcon`, `IdeaIcon`, `PullRequestIcon`, `ProjectIcon` or `PageIcon`) beside the name of the record it represents — a task in a list, a bug in a reference, a page in a breadcrumb. Each kind is its own fixed Font Awesome Free glyph (`size` is `12` or `16`, and `label` defaults to the kind's name unless `label=""` marks it decorative) — there is no `icon` prop to swap it for another kind.
+- **[Object](Object/index.md)** — Use an `Object` icon (`SessionIcon`, `StudentIcon`, `ReflectionIcon`, `LessonIcon`, `GoalIcon` or `NoteIcon`) beside the name of the record it represents: a session in a list, a student in a reference, a note in a breadcrumb. Each kind is its own fixed Font Awesome Free glyph (`size` is `12` or `16`, and `label` defaults to the kind's name unless `label=""` marks it decorative) — there is no `icon` prop to swap it for another kind.
   - For a larger square picture of a school or tool or lesson, use `Tile`.
   - For a general-purpose Font Awesome Free glyph, use `Icon`.
   - For a bitmap photo or screenshot, use `Image`.

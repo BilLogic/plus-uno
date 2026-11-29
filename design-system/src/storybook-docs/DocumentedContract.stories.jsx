@@ -74,7 +74,7 @@ const MODULES = import.meta.glob(
 /**
  * `<Name>.mdx` beside `<Name>.jsx` assumes one renderable default per file.
  * Object.jsx breaks that: its default export is `createObjectIcon`, a
- * factory that builds named icon components (`TaskIcon`, `BugIcon`, ...) —
+ * factory that builds named icon components (`SessionIcon`, `StudentIcon`, ...) —
  * there is no single `<Object />` to mount. `implSymbol` correctly resolves
  * the factory's own propTypes for documentedSurface to scan, but `load()`
  * would then try to render the factory itself as a component and crash on

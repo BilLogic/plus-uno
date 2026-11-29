@@ -61,7 +61,7 @@ export { default as Icon, ICON_COLORS, ICON_SIZES, ICON_STYLES } from '@/compone
 export { default as Illustration, ILLUSTRATION_CHARACTERS, ILLUSTRATION_SIZES, MATH_CHARACTERS, SMART_CHARACTERS } from '@/components/images-and-icons/Illustration';
 export { default as Image, IMAGE_FITS, IMAGE_SIZES } from '@/components/images-and-icons/Image';
 export { default as Logo } from '@/components/images-and-icons/Logo';
-export { default as Object, BugIcon, createObjectIcon, IdeaIcon, OBJECT_SIZES, PageIcon, ProjectIcon, PullRequestIcon, TaskIcon } from '@/components/images-and-icons/Object';
+export { default as Object, createObjectIcon, GoalIcon, LessonIcon, NoteIcon, OBJECT_SIZES, ReflectionIcon, SessionIcon, StudentIcon } from '@/components/images-and-icons/Object';
 export { default as Tile, TILE_APPEARANCES, TILE_COLORS, TILE_CONTENTS, TILE_SIZES } from '@/components/images-and-icons/Tile';
 
 export { default as ChangeTag, CHANGE_TAG_FORMATS, CHANGE_TAG_GOOD_DIRECTIONS, CHANGE_TAG_ICONS, changeTone, describeChange } from '@/components/labels/ChangeTag';
