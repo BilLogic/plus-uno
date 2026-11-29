@@ -54,7 +54,7 @@ export const figmaMeta = {
 <Meta of={CarouselStories} />
 
 <Title />
-A centered stage of slides in a flat row: the active one full size, a smaller, faded neighbor peeking on each side. A <a href="?path=/docs/components-status-indicators-progress-indicator--docs">Progress indicator</a> shows where you are: the current step is a pill that fills over the slide's time, on the same clock as the ring round the play button.
+A centered stage of slides: the active one full size, and on each side a smaller, faded neighbor turned toward it in depth. A drag moves the row and it settles on the nearest slide. A <a href="?path=/docs/components-status-indicators-progress-indicator--docs">Progress indicator</a> shows where you are: the current step is a pill that fills over the slide's time, on the same clock as the ring round the play button.
 
 <DocsTabs of={CarouselStories}>
 
@@ -141,7 +141,7 @@ progress indicator. Autoplay is on by default (`interval` `5000`), and loops.
 ## Parts
 
 1. **Stage.** Full width, with the edges fading out.
-2. **Slide.** A card, centered. A neighbor on each side sits in the same row, scaled down and faded; clicking one brings it to the front.
+2. **Slide.** A card, centered. A neighbor on each side sits in the same row, scaled down, faded, desaturated and turned toward the center; clicking one brings it to the front.
 3. **Play button.** A subtle circle `IconButton`, Pause while playing and Play while paused, inside a ring whose arc fills over the slide's time.
 4. **Progress indicator.** A selectable `ProgressIndicator`, one step per slide. The current step stretches into a bar (`--control-md`) whose fill grows from the start edge over the slide's time. Choosing a step moves to its slide and restarts the clock.
 5. **Arrows.** Circle `IconButton`s, shown when the carousel does not autoplay, in place of the play button.
@@ -171,7 +171,7 @@ progress indicator. Autoplay is on by default (`interval` `5000`), and loops.
 </thead>
 <tbody>
 <tr><td>Card</td><td><code>--ds-surface-raised</code> with <code>--ds-shadow-raised</code>, corners <code>--card-radius</code>.</td></tr>
-<tr><td>Neighbors</td><td>Scaled by <code>--carousel-neighbor-scale</code> and faded under <code>--ds-surface</code> at <code>--carousel-neighbor-dim</code>, <code>--inline-2xl</code> apart (<code>--inline-lg</code> on a narrow stage).</td></tr>
+<tr><td>Neighbors</td><td>Scaled by <code>--carousel-neighbor-scale</code> turned by <code>--carousel-neighbor-turn</code> at a depth of <code>--carousel-depth</code> slide widths, faded under <code>--ds-surface</code> at <code>--carousel-neighbor-dim</code>, saturated at <code>--carousel-neighbor-saturation</code>, <code>--inline-2xl</code> apart (<code>--inline-lg</code> on a narrow stage).</td></tr>
 <tr><td>Ring</td><td><code>--control-lg</code> across, <code>--border-width-selected</code> wide. Track <code>--ds-border</code>; progress <code>--ds-background-brand-bold</code>.</td></tr>
 <tr><td>Progress indicator</td><td>The default <code>ProgressIndicator</code>: steps <code>--progress-indicator-dot-size-8</code>, the bar <code>--control-md</code> long, each step a <code>--control-sm</code> target.</td></tr>
 <tr><td>Motion</td><td>A move takes <code>--ds-motion-spatial-default</code>, fading on <code>--ds-motion-appearance-slow</code>. The caption fades out over <code>--ds-motion-appearance-fast</code> and fades in over <code>--ds-motion-appearance-default</code>, with no vertical travel.</td></tr>

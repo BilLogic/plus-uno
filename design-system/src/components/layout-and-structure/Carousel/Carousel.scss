@@ -3,8 +3,8 @@
 
 /*
  * Carousel
- * A centered stage: the active slide full size, one neighbor on each side in
- * the same flat row, smaller and dimmed. Under it one row of controls (the
+ * A centered stage: the active slide full size, one neighbor on each side,
+ * smaller, dimmed, desaturated and turned toward it in depth. Under it one row of controls (the
  * play button in its ring and the dots, or arrows and the dots when it does
  * not autoplay), then the caption.
  *
@@ -15,9 +15,11 @@
  * progress indicator.
  *
  * Placement is CSS: the stage is a size container, the slide width is a share
- * of it, and each slide reads its `--carousel-offset` from the active one.
- * The shares, the neighbor scale and the dimming are geometry ratios with no
- * token, so they are named here.
+ * of it, and each slide reads its `--carousel-offset` from the active one plus
+ * `--carousel-drag`, the part of a step a drag has moved the row. Position,
+ * scale, turn, dimming and color all follow that one number, so they track a
+ * drag continuously. The shares, the neighbor scale, turn, depth, dimming and
+ * saturation are geometry ratios with no token, so they are named here.
  */
 
 .plus-carousel {
@@ -28,6 +30,10 @@
     --carousel-slide-max: var(--carousel-slide-max-width);
     --carousel-neighbor-scale: 0.65;
     --carousel-neighbor-dim: 0.45;
+    --carousel-neighbor-saturation: 0.35;
+    --carousel-neighbor-turn: 28deg;
+    // Viewing distance, in slide widths.
+    --carousel-depth: 2.2;
     --carousel-neighbor-gap: var(--inline-2xl);
     --carousel-edge-fade: 12%;
     --carousel-ring-size: var(--control-lg);
@@ -60,6 +66,8 @@
 }
 
 .plus-carousel-track {
+    // Written by the component while a drag holds the row.
+    --carousel-drag: 0;
     --carousel-slide-width: min(var(--carousel-slide-max), calc(var(--carousel-slide-share) * 100cqw));
     // From the active slide's center to a neighbor's: half of each, and the gap.
     --carousel-step: calc(var(--carousel-slide-width) * (1 + var(--carousel-neighbor-scale)) / 2 + var(--carousel-neighbor-gap));
@@ -85,13 +93,23 @@
 }
 
 .plus-carousel-slide {
+    // Where the slide sits, in steps from the center; `--carousel-side` holds
+    // it to one step and `--carousel-distance` drops its sign.
+    --carousel-position: calc(var(--carousel-offset, 0) + var(--carousel-drag));
+    --carousel-side: clamp(-1, var(--carousel-position), 1);
+    --carousel-distance: max(var(--carousel-side), -1 * var(--carousel-side));
+
     position: absolute;
     top: 0;
     left: 50%;
     width: var(--carousel-slide-width);
     height: 100%;
     margin-left: calc(var(--carousel-slide-width) / -2);
-    transform: translateX(calc(var(--carousel-offset, 0) * var(--carousel-step))) scale(var(--carousel-neighbor-scale));
+    transform:
+        translateX(calc(var(--carousel-position) * var(--carousel-step)))
+        perspective(calc(var(--carousel-slide-width) * var(--carousel-depth)))
+        rotateY(calc(-1 * var(--carousel-side) * var(--carousel-neighbor-turn)))
+        scale(calc(1 - (1 - var(--carousel-neighbor-scale)) * var(--carousel-distance)));
     transform-origin: 50% 50%;
     cursor: pointer;
     transition:
@@ -100,7 +118,6 @@
 
     &--active {
         z-index: 1;
-        transform: translateX(0) scale(1);
         cursor: auto;
     }
 
@@ -127,6 +144,8 @@
     background-color: var(--ds-surface-raised);
     box-shadow: var(--ds-shadow-raised);
     color: var(--ds-text);
+    filter: saturate(calc(1 - (1 - var(--carousel-neighbor-saturation)) * var(--carousel-distance)));
+    transition: filter var(--ds-motion-appearance-slow-duration) var(--ds-motion-appearance-slow);
 
     // A neighbor dims under a layer of the page color.
     &::after {
@@ -135,14 +154,21 @@
         inset: 0;
         border-radius: inherit;
         background-color: var(--ds-surface);
-        opacity: var(--carousel-neighbor-dim);
+        opacity: calc(var(--carousel-neighbor-dim) * var(--carousel-distance));
         pointer-events: none;
         transition: opacity var(--ds-motion-appearance-slow-duration) var(--ds-motion-appearance-slow);
     }
 }
 
-.plus-carousel-slide--active .plus-carousel-card::after {
-    opacity: 0;
+// While a drag holds the row, it moves with the pointer and nothing eases.
+.plus-carousel-track[data-dragging] {
+    cursor: grabbing;
+
+    .plus-carousel-slide,
+    .plus-carousel-card,
+    .plus-carousel-card::after {
+        transition: none;
+    }
 }
 
 .plus-carousel-content {
@@ -248,9 +274,11 @@
 }
 
 // --- REDUCED MOTION ---
-// The same flat row. Slides and caption take their new place at once and fade in.
+// The same row. Slides and caption take their new place at once and fade in.
 .plus-carousel--reduced {
     .plus-carousel-slide,
+    .plus-carousel-card,
+    .plus-carousel-card::after,
     .plus-carousel-caption-inner {
         transition: none;
     }

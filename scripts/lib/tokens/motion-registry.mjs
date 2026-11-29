@@ -677,7 +677,7 @@ export const MOTION_REGISTRY = [
     name: 'Carousel',
     tier: 'component',
     events: {
-      change: { transition: 'Step to the next or previous', spatial: 'spatial.default', note: 'No autoplay by default; if it plays, it has a visible pause.' },
+      change: { transition: 'Step to the next or previous', spatial: 'spatial.default', note: 'No autoplay by default; if it plays, it has a visible pause. Neighbors turn toward the active slide; the row follows a drag and settles on the nearest slide.' },
       enter: { transition: 'Update a value or state', appearance: 'appearance.default', note: 'The caption fades in place with no vertical travel.' },
       exit: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The caption fades out in place before the next words swap in.' },
     },
