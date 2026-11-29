@@ -17,6 +17,13 @@
         font-size: var(--icon-md);
     }
 
+    // One fixed accent per kind of record.
+    @each $hue in blue, teal, magenta, green, orange, yellow {
+        &--#{$hue} {
+            color: var(--ds-icon-accent-#{$hue});
+        }
+    }
+
     i {
         font-size: inherit;
     }

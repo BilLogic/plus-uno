@@ -9362,7 +9362,7 @@
       "import": "import { Object } from '@/components';",
       "group": "images-and-icons",
       "source": "design-system/src/components/images-and-icons/Object/Object.jsx",
-      "summary": "Object: a fixed Font Awesome glyph that marks the kind of thing a row or reference names, one component per kind (`TaskIcon`, `BugIcon`, …) built by `createObjectIcon`.",
+      "summary": "Object: a fixed Font Awesome glyph that marks the kind of thing a row or reference names, one component and one accent color per kind of PLUS record (`SessionIcon`, `StudentIcon`, …) built by `createObjectIcon`.",
       "props": [
         {
           "name": "size",
@@ -9413,6 +9413,7 @@
         "Interactive"
       ],
       "tokens": [
+        "--ds-icon-accent-",
         "--ds-icon-subtle",
         "--icon-md",
         "--icon-sm"
