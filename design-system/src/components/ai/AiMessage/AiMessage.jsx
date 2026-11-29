@@ -111,7 +111,7 @@ const AiMessage = ({
                         if (typeOut && status === 'complete') {
                             return (
                                 <p key={index} className="plus-ai-message__text">
-                                    <span className="plus-ai-message__sr">{part.text}</span>
+                                    <span className="visually-hidden">{part.text}</span>
                                     <span aria-hidden="true"><TypingText text={part.text} /></span>
                                 </p>
                             );

@@ -1,7 +1,8 @@
 /*
  * AiNoteCleanup: a TextArea with its AI action inside the bottom edge. While it
  * works a light sweeps the field under the Generative border; in review each
- * change is a tinted button in the running text. Reduced motion drops the sweep.
+ * change is a tinted button in the running text. Reduced motion drops the sweep
+ * and shortens the review's fade.
  */
 
 @use '../../../styles/state' as *;
@@ -174,15 +175,6 @@
     &__count {
         font-variant-numeric: tabular-nums;
     }
-
-    &__sr {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-    }
 }
 
 @keyframes plus-ai-note-sweep {
@@ -197,5 +189,8 @@
 @media (prefers-reduced-motion: reduce) {
     .plus-ai-note__sweep { display: none; }
 
-    .plus-ai-note__review { animation: none; }
+    .plus-ai-note__review {
+        animation-duration: var(--ds-motion-appearance-fast-duration);
+        animation-timing-function: var(--ds-motion-appearance-fast);
+    }
 }

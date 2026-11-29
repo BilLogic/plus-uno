@@ -8,7 +8,7 @@ export { default as AiIcon, AI_ICON_ALL_SIZES, AI_ICON_NAMES, AI_ICON_SIZES } fr
 export { default as AiMessage, AI_MESSAGE_STATUSES, AiFeedback, AiSources, TypingText } from '@/components/ai/AiMessage';
 export { default as AiNoteCleanup, AI_NOTE_STATUSES, AI_NOTE_STEPS } from '@/components/ai/AiNoteCleanup';
 export { default as AiQuestionBlock, AI_QUESTION_STATUSES, AI_QUESTION_STEP_MS, AI_QUESTION_TIMEOUT_MS } from '@/components/ai/AiQuestionBlock';
-export { default as AiSourceTrail, AI_SOURCE_SHAPE } from '@/components/ai/AiSourceTrail';
+export { default as AiSourceTrail, AI_SOURCE_SHAPE, AI_SOURCE_STEP_MS } from '@/components/ai/AiSourceTrail';
 export { default as EvidenceBlock, EVIDENCE_KINDS, recordingHref } from '@/components/ai/EvidenceBlock';
 export { default as FeedbackRating, FEEDBACK_RATINGS } from '@/components/ai/FeedbackRating';
 export { default as GenerativeBorder, GENERATIVE_BORDER_RADII } from '@/components/ai/GenerativeBorder';

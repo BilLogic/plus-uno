@@ -129,7 +129,6 @@ Tokens one component owns, named for it.
 --ai-chat-height  /* Height of the AI chat popup, before the window caps it. */
 --ai-chat-width  /* Width of the AI chat when it opens as a popup or floats beside the page. */
 --ai-message-caret-width  /* Width and leading gap of the streaming caret in an AiMessage. */
---ai-message-dot-size  /* Diameter of each typing-indicator dot in an AiMessage. */
 --ai-note-cleanup-dot-size  /* Diameter of a waiting step's dot in an AiNoteCleanup. */
 --ai-source-trail-column-width  /* Width of the list of sources in an AiSourceTrail. */
 --ai-source-trail-line-height  /* Height of one line in an AiSourceTrail preview. */

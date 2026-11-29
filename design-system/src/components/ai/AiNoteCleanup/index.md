@@ -2,7 +2,7 @@
 
 # AiNoteCleanup
 
-`AiNoteCleanup` — a note field the AI can tidy. It fixes wording only, and the person keeps or undoes each change. THREE STATES, set by `status`: - **idle**: a TextArea with "Tidy up" inside it. With nothing written there is no Tidy up. - **working**: the Generative border turns, light sweeps the field, and two steps are named in turn, "Reading your note" then "Fixing wording only". - **review**: each change is tinted in place. Hover or focus one to see what it was, then Keep or Undo it; the field counts what is left and offers "Undo all" and "Keep all". `segments` is the tidied note in order: plain strings, and changes as `{ id, from, to }`. When the last change is decided, `onResolve` gets the note as it now reads and the page goes back to `idle` with it.
+`AiNoteCleanup` — a note field the AI can tidy. It fixes wording only, and the person keeps or undoes each change. THREE STATES, set by `status`: - **idle**: a TextArea with "Tidy up" inside it. With nothing written there is no Tidy up. - **working**: the Generative border turns, light sweeps the field, and two steps are named in turn, "Reading your note" then "Fixing wording only". - **review**: each change is tinted in place. Hover one, or press Enter on it, to see what it was, then Keep or Undo it; the field counts what is left and offers "Undo all" and "Keep all". `segments` is the tidied note in order: plain strings, and changes as `{ id, from, to }`. When the last change is decided, `onResolve` gets the note as it now reads and the page goes back to `idle` with it. Focus that is inside the component stays inside: on the note while it works, on the first change when the review arrives, on the next change after Keep or Undo, and on the note once all are decided. Focus elsewhere is left alone. One status line announces the step, the changes left and the finish.
 
 **Import:** `import { AiNoteCleanup } from '@/components';`
 
@@ -58,10 +58,11 @@ The component has no "no changes" state and no timeout. The page ends the work, 
 
 ## Accessibility
 
-- **The field is labeled.** While working it is read-only and `aria-busy`, and each step is announced.
-- **The review is a group** named "{label}, suggested changes". Each change is a button, and its popup is named for the original words.
-- **The count is announced** as changes are decided.
-- **Reduced motion** drops the sweep of light.
+- **The field is labeled.** While working it is read-only and `aria-busy`.
+- **The review is a group** named "{label}, suggested changes". Each change is a button: hover it, or press Enter on it, to open its popup, which is named for the original words.
+- **One status line announces** each step, the changes left to review and "All changes decided".
+- **Focus stays in the component.** It is on the note while working, then moves to the first change, to the next undecided change after Keep or Undo, and back to the note at the end. Focus elsewhere on the page is left alone.
+- **Reduced motion** drops the sweep of light and shortens the review's fade.
 
 ## Related
 
@@ -106,7 +107,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiQuestionBlock` · `AiSourc
 | `onChange` | func | — | Called with the note on each edit and when a review ends. |
 | `status` | enum | `'idle'` | Writing, being tidied or reviewing the changes. |
 | `step` | number | `0` | While working, which step is under way: 0 reading, 1 fixing. |
-| `segments` | arrayOf | `NO_SEGMENTS` | In review, the tidied note: strings and `{ id, from, to }` changes, in order. |
+| `segments` | arrayOf | `NO_SEGMENTS` | In review, the tidied note: strings and `{ id, from, to }` changes, in order. A new array starts a new review. |
 | `onTidy` | func | — | Called by "Tidy up": the page's cue to start. |
 | `onResolve` | func | — | Called with the final note once every change is decided. |
 | `rows` | number | `2` | The field's height in rows. |

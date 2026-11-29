@@ -48,9 +48,9 @@ Set `hit` on the line that mattered, and say what it showed in `finding`.
 
 ## Accessibility
 
-- **The steps are an ordered list.** The current one carries `aria-current="step"`, and a waiting one `aria-disabled`.
+- **The steps are an ordered list.** The current one carries `aria-current="step"`, and a finished one says "read". A waiting one is quieter, at a contrast that still reads.
 - **Previews are hidden from screen readers.** Announce the current source in a status line beside the trail.
-- **Reduced motion** shows each preview settled, with the line marked and the finding in place.
+- **Reduced motion** stops the sweep and the travel. The marked line and the finding fade in at once.
 
 ## Related
 
@@ -69,7 +69,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 
 | Step | What shows |
 | --- | --- |
-| Waiting | Faded, not yet read. |
+| Waiting | Name and icon in the subtle colors, not yet read. |
 | Current | The source's icon on the discovery ground, with its preview beside the trail. |
 | Done | A check, and the line to the next step filled. When all are done, the preview stays on the last. |
 
@@ -96,12 +96,12 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 |------|------|---------|-------------|
 | `sources` | arrayOf (required) | — | The sources, in the order they are read. |
 | `read` | number | `0` | How many sources are finished. |
-| `stepMs` | number | `1800` | How long one source's preview plays, in milliseconds. |
+| `stepMs` | number | `AI_SOURCE_STEP_MS` | How long one source's preview plays, in milliseconds. |
 | `className` | string | `''` | Extra class names. |
 
 ## Tokens touched
 
-`--ai-source-trail-column-width` · `--ai-source-trail-line-height` · `--ai-source-trail-node-size` · `--ai-source-trail-time-width` · `--ai-source-trail-wave-height` · `--ai-trail-step` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--border-width-selected` · `--ds-background-discovery` · `--ds-background-discovery-subtler` · `--ds-background-neutral` · `--ds-border` · `--ds-icon-discovery` · `--ds-icon-subtle` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-linear` · `--ds-opacity-disabled` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-discovery` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--inline-2xl` · `--inline-lg` · `--pad-x-sm` · `--pad-y-lg` · `--pad-y-md` · `--radius-control-md` · `--radius-control-sm` · `--radius-full` · `--stack-sm`
+`--ai-source-trail-column-width` · `--ai-source-trail-line-height` · `--ai-source-trail-node-size` · `--ai-source-trail-time-width` · `--ai-source-trail-wave-height` · `--ai-trail-step` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--border-width-selected` · `--ds-background-discovery` · `--ds-background-discovery-subtler` · `--ds-background-neutral` · `--ds-border` · `--ds-icon-discovery` · `--ds-icon-subtle` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-linear` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-discovery` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--inline-2xl` · `--inline-lg` · `--pad-x-sm` · `--pad-y-lg` · `--pad-y-md` · `--radius-control-md` · `--radius-control-sm` · `--radius-full` · `--stack-sm`
 
 From `design-system/src/components/ai/AiSourceTrail/AiSourceTrail.scss`. Override these through the token layer, never with a literal.
 

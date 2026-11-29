@@ -81,7 +81,7 @@ export const Generating = () => (
 );
 Generating.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('Reading your notes')).toBeInTheDocument();
+    await expect(canvas.getByText('Reading your notes', { selector: '.plus-ai-question__status-text' })).toBeInTheDocument();
     await expect(canvas.queryByRole('textbox')).toBeNull();
 };
 
@@ -91,8 +91,8 @@ export const Ready = () => (
 );
 Ready.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await waitFor(() => expect(canvas.getByText(QUESTION)).toBeVisible());
-    const answer = canvas.getByRole('textbox', { name: /Your answer/ });
+    await waitFor(() => expect(canvas.getByText(QUESTION, { exact: false, selector: 'p' })).toBeVisible());
+    const answer = canvas.getByRole('textbox', { name: `${QUESTION} (optional)` });
     await expect(answer).not.toBeRequired();
     await userEvent.click(canvas.getByRole('button', { name: /Thought through 4 sources/ }));
     await waitFor(() => expect(canvas.getByText('Today she went quiet on word problems.')).toBeVisible());

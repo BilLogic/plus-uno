@@ -1048,13 +1048,6 @@
           }
         },
         {
-          "name": "Ai/message-dot-size",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--ai-message-dot-size)"
-          }
-        },
-        {
           "name": "Ai/source-trail-column-width",
           "resolvedType": "FLOAT",
           "codeSyntax": {

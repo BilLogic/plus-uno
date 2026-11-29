@@ -2,7 +2,8 @@
  * AiQuestionBlock: a raised Card with a header, then the source trail while the
  * AI reads, or the question and its answer once written. The icon pulses only
  * while it works; the question's words fade in one after another, then the
- * answer field. Reduced motion shows each state at once.
+ * answer field. Reduced motion stops the pulse and the card's scale, and fades
+ * each state in briefly, all words together.
  */
 
 .plus-ai-question {
@@ -141,15 +142,6 @@
         color: var(--ds-text-subtle);
     }
 
-    &__sr {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-    }
-
     // The words arrive after the room has opened, then "(optional)" and the field.
     &__word {
         animation: plus-ai-question-in var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) calc(var(--ai-question-lead) + var(--ai-question-word) * var(--ai-question-word-step)) both;
@@ -173,17 +165,24 @@
     50% { opacity: 0.45; }
 }
 
+// Reduced motion: the pulse and the scale stop; the fades stay, short and together.
+// The card's height keeps its transition, which the token layer turns into the short ease.
 @media (prefers-reduced-motion: reduce) {
-    .plus-ai-question__room {
-        transition: none;
+    .plus-ai-question__icon[data-thinking] {
+        animation: none;
+    }
+
+    .plus-ai-question__card--enter {
+        animation-name: plus-ai-question-in;
     }
 
     .plus-ai-question__card--enter,
-    .plus-ai-question__icon[data-thinking],
     .plus-ai-question__status-text,
     .plus-ai-question__word,
     .plus-ai-question__question--reveal .plus-ai-question__optional,
     .plus-ai-question__answer--reveal {
-        animation: none;
+        animation-duration: var(--ds-motion-appearance-fast-duration);
+        animation-timing-function: var(--ds-motion-appearance-fast);
+        animation-delay: initial;
     }
 }

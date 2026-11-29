@@ -100,7 +100,7 @@ Use `AiSourceTrail` while the AI reads records before it writes, so a person can
 <tr><th>Step</th><th>What shows</th></tr>
 </thead>
 <tbody>
-<tr><td>Waiting</td><td>Faded, not yet read.</td></tr>
+<tr><td>Waiting</td><td>Name and icon in the subtle colors, not yet read.</td></tr>
 <tr><td>Current</td><td>The source's icon on the discovery ground, with its preview beside the trail.</td></tr>
 <tr><td>Done</td><td>A check, and the line to the next step filled. When all are done, the preview stays on the last.</td></tr>
 </tbody>
@@ -161,9 +161,9 @@ Set `hit` on the line that mattered, and say what it showed in `finding`.
 
 ## Accessibility
 
-- **The steps are an ordered list.** The current one carries `aria-current="step"`, and a waiting one `aria-disabled`.
+- **The steps are an ordered list.** The current one carries `aria-current="step"`, and a finished one says "read". A waiting one is quieter, at a contrast that still reads.
 - **Previews are hidden from screen readers.** Announce the current source in a status line beside the trail.
-- **Reduced motion** shows each preview settled, with the line marked and the finding in place.
+- **Reduced motion** stops the sweep and the travel. The marked line and the finding fade in at once.
 
 </div>
 

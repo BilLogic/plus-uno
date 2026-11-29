@@ -41,7 +41,7 @@ A note field the AI can tidy: wording only, kept or undone change by change.
 
 ## Behavior
 
-<ComponentExample of={AiNoteCleanupStories.Sequence} title="Tidy, then decide" description={<>Press Tidy up, then hover or focus a change to Keep or Undo it. Play again starts over.</>} />
+<ComponentExample of={AiNoteCleanupStories.Sequence} title="Tidy, then decide" description={<>Press Tidy up, then hover a change, or press Enter on it, to Keep or Undo it. Play again starts over.</>} />
 
 </div>
 
@@ -171,10 +171,11 @@ The component has no "no changes" state and no timeout. The page ends the work, 
 
 ## Accessibility
 
-- **The field is labeled.** While working it is read-only and `aria-busy`, and each step is announced.
-- **The review is a group** named "{'{label}'}, suggested changes". Each change is a button, and its popup is named for the original words.
-- **The count is announced** as changes are decided.
-- **Reduced motion** drops the sweep of light.
+- **The field is labeled.** While working it is read-only and `aria-busy`.
+- **The review is a group** named "{'{label}'}, suggested changes". Each change is a button: hover it, or press Enter on it, to open its popup, which is named for the original words.
+- **One status line announces** each step, the changes left to review and "All changes decided".
+- **Focus stays in the component.** It is on the note while working, then moves to the first change, to the next undecided change after Keep or Undo, and back to the note at the end. Focus elsewhere on the page is left alone.
+- **Reduced motion** drops the sweep of light and shortens the review's fade.
 
 </div>
 

@@ -379,7 +379,6 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Rating', new: '--rating-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between rating items in a Rating.' },
   { tier: 'components', group: 'Rich text editor', new: '--rich-text-editor-max-width', old: null, ref: '56rem', use: 'Maximum width of a RichTextEditor unless fullWidth is set.' },
   { tier: 'components', group: 'AI message', new: '--ai-message-caret-width', old: null, ref: 'var(--space-0125)', use: 'Width and leading gap of the streaming caret in an AiMessage.' },
-  { tier: 'components', group: 'AI message', new: '--ai-message-dot-size', old: null, ref: 'var(--space-0375)', use: 'Diameter of each typing-indicator dot in an AiMessage.' },
   { tier: 'components', group: 'AI source trail', new: '--ai-source-trail-column-width', old: null, ref: 'var(--width-1500)', use: 'Width of the list of sources in an AiSourceTrail.' },
   { tier: 'components', group: 'AI source trail', new: '--ai-source-trail-node-size', old: null, ref: 'var(--size-150)', use: 'Diameter of a source\'s mark in an AiSourceTrail.' },
   { tier: 'components', group: 'AI source trail', new: '--ai-source-trail-line-height', old: null, ref: 'var(--size-150)', use: 'Height of one line in an AiSourceTrail preview.' },

@@ -1,8 +1,8 @@
 /*
  * AiSourceTrail: a trail of the sources and a preview of the one being read.
  * `--ai-trail-step` is how long one preview plays; the sweep, the skim, the
- * highlight and the finding are timed as shares of it. Reduced motion shows
- * each preview settled: the line marked and the finding in place.
+ * highlight and the finding are timed as shares of it. Reduced motion stops the
+ * sweep and the travel; the marked line and the finding fade in at once.
  */
 
 .plus-ai-trail {
@@ -22,7 +22,6 @@
         display: flex;
         align-items: center;
         gap: var(--inline-lg);
-        transition: opacity var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default);
 
         &:not(:last-child) { padding-block-end: var(--pad-y-md); }
 
@@ -38,8 +37,6 @@
         }
 
         &[data-state='done']::after { background: var(--ds-icon-discovery); }
-
-        &[data-state='waiting'] { opacity: var(--ds-opacity-disabled); }
     }
 
     &__node {
@@ -68,16 +65,11 @@
         font: var(--heading-xs);
         letter-spacing: var(--heading-xs-tracking);
         color: var(--ds-text);
+        transition: color var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default);
     }
 
-    &__sr {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-    }
+    // Not yet reached: quieter, and still readable. Its mark keeps the subtle icon color.
+    &__step[data-state='waiting'] &__label { color: var(--ds-text-subtle); }
 
     &__preview {
         display: flex;
@@ -239,14 +231,21 @@
     from { inset-inline-start: 0; }
 }
 
+// Reduced motion: the sweep and the travel stop; the fades stay, short and at once.
 @media (prefers-reduced-motion: reduce) {
     .plus-ai-trail__sweep { display: none; }
 
     .plus-ai-trail__lines,
+    .plus-ai-trail__playhead {
+        animation: none;
+    }
+
+    .plus-ai-trail__preview,
     .plus-ai-trail__line--hit,
     .plus-ai-trail__span,
-    .plus-ai-trail__playhead,
     .plus-ai-trail__finding {
-        animation: none;
+        animation-duration: var(--ds-motion-appearance-fast-duration);
+        animation-timing-function: var(--ds-motion-appearance-fast);
+        animation-delay: initial;
     }
 }

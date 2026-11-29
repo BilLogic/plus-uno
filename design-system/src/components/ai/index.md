@@ -21,7 +21,7 @@ authored half, counted rather than assumed.
   - For a note with no AI help, use `TextArea`.
   - For asking the AI to write from a request, use `PromptInput`.
   - For a value the AI proposes for a field, use `Suggestion`.
-- **[AiQuestionBlock](AiQuestionBlock/index.md)** — Use `AiQuestionBlock` for an AI-written question inside a form, such as the reflection question for a student, for the session or for the tutor's own practice. The page adds it once there is enough to ask about, and nobody has to accept it. The answer is optional, and a question that fails to arrive ends in a quiet empty state, so the form can always be submitted.
+- **[AiQuestionBlock](AiQuestionBlock/index.md)** — Use `AiQuestionBlock` for an AI-written question inside a form, such as the reflection question for a student, for the session or for the tutor's own practice. The page adds it once there is enough to ask about, and nobody has to accept it: in the reflection form, the page adds the card once Goal progress and Effort are answered. The answer is optional, and a question that fails to arrive ends in a quiet empty state, so the form can always be submitted.
   - For a plain field with no AI behavior, use `TextArea`.
   - For a chat with the AI, use `AiChat`.
   - For a proposed value in a field, use `Suggestion`.

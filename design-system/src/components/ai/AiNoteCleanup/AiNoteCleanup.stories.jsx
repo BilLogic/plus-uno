@@ -58,8 +58,34 @@ export const Sequence = () => {
         </div>
     );
 };
+/** By keyboard alone, start to finish: focus stays in the component at every step. */
 Sequence.play = async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole('button', { name: /Tidy up/ })).toBeVisible();
+    const canvas = within(canvasElement);
+    const field = () => canvas.getByRole('textbox', { name: 'Session note' });
+    const change = (name) => canvas.getByRole('button', { name });
+    const choice = (name) => within(document.body).getByRole('button', { name });
+    // Enter opens a change's popup; the choice is then made from inside it.
+    const decide = async (name) => {
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(choice(name)).toBeVisible());
+        choice(name).focus();
+        await userEvent.keyboard('{Enter}');
+    };
+    canvas.getByRole('button', { name: /Tidy up/ }).focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(field()).toHaveFocus());
+    await waitFor(() => expect(change('Maya')).toHaveFocus(), { timeout: 8000 });
+    await decide('Keep');
+    await waitFor(() => expect(change('word problems.')).toHaveFocus());
+    await decide('Undo');
+    await waitFor(() => expect(change('Got all 3 right, I think.')).toHaveFocus());
+    await decide('Keep');
+    await waitFor(() => expect(change('Needs more with 2-step.')).toHaveFocus());
+    await decide('Keep');
+    await waitFor(() => expect(field()).toHaveFocus());
+    // Focus stays there once the last popup has gone.
+    await new Promise((resolve) => { setTimeout(resolve, 300); }); // docs-literal
+    await expect(field()).toHaveFocus();
 };
 
 /** Working: the border turns, light sweeps the field and the current step is named. */

@@ -12,4 +12,9 @@ describe('AiSourceTrail', () => {
         expect(steps[1]).not.toHaveTextContent(', read');
         expect(steps[1]).toHaveAttribute('aria-current', 'step');
     });
+
+    it('keeps a waiting step readable, not disabled', () => {
+        render(<AiSourceTrail sources={SAMPLE_SOURCES} />);
+        screen.getAllByRole('listitem').forEach((step) => expect(step).not.toHaveAttribute('aria-disabled'));
+    });
 });

@@ -10,6 +10,9 @@ const WAVE = [
 ];
 const WAVE_BAR = 10;
 
+/** How long one source's preview plays, and the least time AiQuestionBlock keeps it on screen. */
+export const AI_SOURCE_STEP_MS = 1800;
+
 const sourceShape = PropTypes.shape({
     /** A stable id. */
     key: PropTypes.string.isRequired,
@@ -90,7 +93,7 @@ Preview.propTypes = { source: sourceShape.isRequired };
  * The trail and the previews are decoration for sighted people. Pair it with a
  * live status line that names the current source, as AiQuestionBlock does.
  */
-const AiSourceTrail = ({ sources, read = 0, stepMs = 1800, className = '' }) => {
+const AiSourceTrail = ({ sources, read = 0, stepMs = AI_SOURCE_STEP_MS, className = '' }) => {
     const current = Math.min(read, sources.length - 1);
     const source = sources[current];
     if (!source) return null;
@@ -108,15 +111,13 @@ const AiSourceTrail = ({ sources, read = 0, stepMs = 1800, className = '' }) => 
                             className="plus-ai-trail__step"
                             data-state={state}
                             aria-current={state === 'current' ? 'step' : undefined}
-                            // A source not yet reached is not yet anything to read.
-                            aria-disabled={state === 'waiting' || undefined}
                         >
                             <span className="plus-ai-trail__node" aria-hidden="true">
                                 <Icon name={state === 'done' ? 'check' : item.icon} size={12} />
                             </span>
                             <span className="plus-ai-trail__label">{item.label}</span>
                             {/* The check is decoration, so the words carry it too. */}
-                            {state === 'done' && <span className="plus-ai-trail__sr">, read</span>}
+                            {state === 'done' && <span className="visually-hidden">, read</span>}
                         </li>
                     );
                 })}

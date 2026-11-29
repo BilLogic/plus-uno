@@ -2,7 +2,7 @@ import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
 import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 import * as AiQuestionBlockStories from './AiQuestionBlock.stories.jsx';
-import { AiQuestionBlock, AI_QUESTION_TIMEOUT_MS } from '@/components';
+import { AiQuestionBlock } from '@/components';
 import {
     ComponentExample,
     DocsInteractivePlayground,
@@ -78,7 +78,7 @@ The AI's follow-up question inside a form: it shows what it reads, then the ques
 
 ## Usage
 
-Use `AiQuestionBlock` for an AI-written question inside a form, such as the reflection question for a student, for the session or for the tutor's own practice. The page adds it once there is enough to ask about, and nobody has to accept it. The answer is optional, and a question that fails to arrive ends in a quiet empty state, so the form can always be submitted.
+Use `AiQuestionBlock` for an AI-written question inside a form, such as the reflection question for a student, for the session or for the tutor's own practice. The page adds it once there is enough to ask about, and nobody has to accept it: in the reflection form, the page adds the card once Goal progress and Effort are answered. The answer is optional, and a question that fails to arrive ends in a quiet empty state, so the form can always be submitted.
 
 ### Status guidance
 
@@ -93,7 +93,7 @@ Use `AiQuestionBlock` for an AI-written question inside a form, such as the refl
 </tbody>
 </DocsTable>
 
-Generating lasts {AI_QUESTION_TIMEOUT_MS / 1000} seconds at most (<code>timeoutMs</code>). Each source stays on screen for at least <code>stepMs</code>, so a question that arrives early waits for the trail to finish.
+Generating lasts 20 seconds at most (<code>timeoutMs</code>), and a question that comes later is not shown. Each source stays on screen for at least <code>stepMs</code>, so a question that arrives early waits for the trail to finish. Setting <code>status</code> back to generating, or changing <code>name</code>, starts over.
 
 </div>
 
@@ -115,7 +115,7 @@ Generating lasts {AI_QUESTION_TIMEOUT_MS / 1000} seconds at most (<code>timeoutM
 2. **Source trail.** An `AiSourceTrail`, while generating, when there are sources.
 3. **Thought toggle.** "Thought through 4 sources" lists each source and what it showed.
 4. **Question.** One optional line of acknowledgment, then the question, ending "(optional)".
-5. **Answer.** A TextArea named "Your answer (optional)", with no visible label.
+5. **Answer.** A TextArea labeled by the question above it, "(optional)" included.
 6. **Empty.** A compact Empty state: "No question for {'{name}'}".
 
 ### States
@@ -131,7 +131,7 @@ Generating lasts {AI_QUESTION_TIMEOUT_MS / 1000} seconds at most (<code>timeoutM
 </tbody>
 </DocsTable>
 
-Under reduced motion the icon holds still and each state shows at once.
+Under reduced motion the icon holds still and each state fades in briefly.
 
 ### Tokens
 
@@ -196,9 +196,9 @@ A failed or empty question is not the person's problem. Say there is no question
 ## Accessibility
 
 - **A named group.** The block is "AI question about {'{name}'}". It never takes focus.
-- **The work is announced.** The status line is a polite status, and the block is `aria-busy` while generating.
+- **The work is announced.** A polite status line that stays mounted, outside the `aria-busy` card body, says what is being read, that the question is ready, or that there is none.
 - **The question reads as one sentence**, even while its words fade in.
-- **The answer is a labeled field**, "Your answer (optional)", never required.
+- **The question labels the answer field**, "(optional)" included. The answer is never required.
 - **Empty has no alert role.** Nothing interrupts the person.
 
 </div>
