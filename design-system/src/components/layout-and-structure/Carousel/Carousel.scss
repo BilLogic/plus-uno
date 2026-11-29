@@ -18,15 +18,15 @@
  * of it, and each slide reads its `--carousel-offset` from the active one plus
  * `--carousel-drag`, the part of a step a drag has moved the row. Position,
  * scale, turn, dimming and color all follow that one number, so they track a
- * drag continuously. The shares, the neighbor scale, turn, depth, dimming and
- * saturation are geometry ratios with no token, so they are named here.
+ * drag continuously. The shares, the step, the neighbor scale, turn, depth,
+ * dimming and saturation are geometry ratios with no token, so they are named here.
  */
 
 .plus-carousel {
     --carousel-progress: 0;
-    --carousel-slide-share: 0.74;
-    --carousel-slide-share-md: 0.8;
-    --carousel-slide-share-sm: 0.86;
+    --carousel-slide-share: 0.62;
+    --carousel-slide-share-md: 0.68;
+    --carousel-slide-share-sm: 0.74;
     --carousel-slide-max: var(--carousel-slide-max-width);
     --carousel-neighbor-scale: 0.65;
     --carousel-neighbor-dim: 0.45;
@@ -34,8 +34,9 @@
     --carousel-neighbor-turn: 28deg;
     // Viewing distance, in slide widths.
     --carousel-depth: 2.2;
-    --carousel-neighbor-gap: var(--inline-2xl);
-    --carousel-edge-fade: 12%;
+    // From the active slide's center to a neighbor's, in slide widths.
+    --carousel-step-share: 0.74;
+    --carousel-edge-fade: 6%;
     --carousel-ring-size: var(--control-lg);
     --carousel-ring-stroke: var(--border-width-selected);
 
@@ -69,8 +70,7 @@
     // Written by the component while a drag holds the row.
     --carousel-drag: 0;
     --carousel-slide-width: min(var(--carousel-slide-max), calc(var(--carousel-slide-share) * 100cqw));
-    // From the active slide's center to a neighbor's: half of each, and the gap.
-    --carousel-step: calc(var(--carousel-slide-width) * (1 + var(--carousel-neighbor-scale)) / 2 + var(--carousel-neighbor-gap));
+    --carousel-step: calc(var(--carousel-slide-width) * var(--carousel-step-share));
 
     position: relative;
     height: calc(var(--carousel-slide-width) / var(--carousel-aspect, 1.6));
@@ -84,11 +84,10 @@
     }
 }
 
-// Phones: a narrower gap, so a slice of each neighbor still shows.
+// Phones: a larger share again, with a slice of each neighbor still showing.
 @container (max-width: 519px) {
     .plus-carousel-track {
         --carousel-slide-share: var(--carousel-slide-share-sm);
-        --carousel-neighbor-gap: var(--inline-lg);
     }
 }
 
