@@ -10477,7 +10477,7 @@
       "import": "import { ProgressIndicator } from '@/components';",
       "group": "status-indicators",
       "source": "design-system/src/components/status-indicators/ProgressIndicator/ProgressIndicator.jsx",
-      "summary": "A row of dots showing where you are along the steps of a journey. Unlike `ProgressTracker`, the steps carry no label of their own — only a position. `onSelect` makes every dot a button and lets a person jump to any step; without it the dots are decorative and `aria-current` on the active one is the only state a screen reader gets. A dot that is a button keeps a 24px target, so the gap between buttons widens to fit it. `progress` times the current step: its dot stretches into a bar whose fill tracks `progress`, from 0 to 1, as in a carousel that moves on its own. A step with no clock passes `1`, and the bar shows full; under reduced motion the bar always shows full.",
+      "summary": "A row of dots showing where you are along the steps of a journey. Unlike `ProgressTracker`, the steps carry no label of their own — only a position. The current step is a pill, so it reads by shape as well as color. `onSelect` makes every dot a button and lets a person jump to any step; without it the dots are decorative and `aria-current` on the active one is the only state a screen reader gets. A dot that is a button keeps a 24px target, so the gap between buttons widens to fit it. `progress` times the current step: its pill draws a bar whose fill tracks `progress`, from 0 to 1, as in a carousel that moves on its own. A step with no clock passes `1`, and the bar shows full; under reduced motion the bar always shows full.",
       "props": [
         {
           "name": "values",
@@ -10527,7 +10527,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'spacious'",
+          "default": "'default'",
           "values": [
             "default",
             "compact",
@@ -10569,7 +10569,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Times the current step: its dot stretches into a bar filled to this fraction, 0 to 1. Pass `1` for a step with no clock.",
+          "description": "Times the current step: its pill draws a bar filled to this fraction, 0 to 1. Pass `1` for a step with no clock.",
           "deprecated": null
         }
       ],
@@ -10597,16 +10597,17 @@
         "--ds-background-inverse-subtle",
         "--ds-background-inverse-subtle-hovered",
         "--ds-background-inverse-subtle-pressed",
+        "--ds-border-bold",
         "--ds-border-focused",
         "--ds-icon",
         "--ds-icon-inverse",
         "--ds-icon-subtle",
-        "--ds-icon-subtlest",
         "--ds-motion-appearance-default",
         "--ds-motion-appearance-default-duration",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
         "--focus-ring-width",
+        "--inline-lg",
         "--inline-md",
         "--inline-sm",
         "--progress-indicator-dot",
@@ -10616,8 +10617,7 @@
         "--progress-indicator-gap",
         "--progress-indicator-progress",
         "--progress-indicator-spacing",
-        "--radius-full",
-        "--stack-sm"
+        "--radius-full"
       ]
     },
     {

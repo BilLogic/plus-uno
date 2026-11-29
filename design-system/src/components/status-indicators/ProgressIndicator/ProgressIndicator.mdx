@@ -47,7 +47,7 @@ position.
 
 <ComponentExample of={ProgressIndicatorStories.Sizes} title="Size" description={<><code>size</code> sets the marker diameter, 8 or 12.</>} />
 
-<ComponentExample of={ProgressIndicatorStories.Spacing} title="Spacing" description={<><code>spacing</code> sets the gap between markers: <code>spacious</code>, <code>default</code> or <code>compact</code>.</>} />
+<ComponentExample of={ProgressIndicatorStories.Spacing} title="Spacing" description={<><code>spacing</code> sets the gap between markers: <code>spacious</code> 12, <code>default</code> 8 (the default) or <code>compact</code> 4.</>} />
 
 </div>
 
@@ -55,9 +55,9 @@ position.
 
 ## Timed bar
 
-<ComponentExample of={ProgressIndicatorStories.Timed} title="Progress" description={<>With <code>progress</code>, the current marker stretches into a bar whose fill grows to that fraction, from 0 to 1. A step with no clock passes <code>1</code>, so the bar shows full.</>} />
+<ComponentExample of={ProgressIndicatorStories.Timed} title="Progress" description={<>With <code>progress</code>, the current pill draws a bar whose fill grows to that fraction, from 0 to 1. A step with no clock passes <code>1</code>, so the bar shows full.</>} />
 
-<ComponentExample of={ProgressIndicatorStories.Clock} title="On a clock" description={<>A clock drives <code>progress</code>: the bar fills over the step's time, then the next marker stretches and starts over. A carousel that moves on its own works this way.</>} />
+<ComponentExample of={ProgressIndicatorStories.Clock} title="On a clock" description={<>A clock drives <code>progress</code>: the bar fills over the step's time, then the next marker becomes the pill and starts over. A carousel that moves on its own works this way.</>} />
 
 <ComponentExample of={ProgressIndicatorStories.TimedInteractive} title="Timed and selectable" description={<>With <code>onSelect</code> as well, every marker is a button a person can press to jump there.</>} />
 
@@ -67,7 +67,7 @@ position.
 
 ## State
 
-<ComponentExample of={ProgressIndicatorStories.Rest} title="Rest" description="Markers on the subtlest icon ground; the current marker on the brand ground." />
+<ComponentExample of={ProgressIndicatorStories.Rest} title="Rest" description="Markers on the bold border ground; the current step is a brand pill." />
 
 <ComponentExample of={ProgressIndicatorStories.Hovered} title="Hovered" description="An unselected marker steps to the subtle icon ground; the current marker keeps its ground." />
 
@@ -131,10 +131,10 @@ current marker shows how much of its time is left.
 
 ## Parts
 
-1. **Step marker.** One circle per step (`8` or `12` across).
-2. **Current marker.** The brand ground (discovery for help, inverse icon for inverted), with `aria-current="step"`.
+1. **Step marker.** One circle per step (`8` or `12` across), on the bold border ground.
+2. **Current marker.** A pill `--control-md` long, on the brand ground (discovery for help, inverse icon for inverted), with `aria-current="step"`. Its shape marks the step, so it does not rely on color alone.
 3. **Group.** The row, named by `label`.
-4. **Bar.** With `progress`, the current marker stretches to `--control-md`: the subtlest icon ground is the track, and the fill grows from the start edge. Under reduced motion it shows full.
+4. **Bar.** With `progress`, the current pill draws a bar: the bold border ground is the track, and the fill grows from the start edge. Under reduced motion it shows full.
 5. **Target.** A marker that is a button keeps a `--control-sm` target, so the gap between buttons widens to fit it.
 
 ### States
@@ -159,11 +159,11 @@ current marker shows how much of its time is left.
 <tr><th>Part</th><th>Token</th></tr>
 </thead>
 <tbody>
-<tr><td>Marker ground</td><td><code>--ds-icon-subtlest</code>, <code>--ds-icon-subtle</code>, <code>--ds-icon</code></td></tr>
-<tr><td>Current marker</td><td><code>--ds-background-brand-bold</code>, <code>--ds-background-discovery-bold</code>, <code>--ds-icon-inverse</code></td></tr>
+<tr><td>Marker ground</td><td><code>--ds-border-bold</code>, <code>--ds-icon-subtle</code>, <code>--ds-icon</code></td></tr>
+<tr><td>Current marker</td><td><code>--control-md</code> long; <code>--ds-background-brand-bold</code>, <code>--ds-background-discovery-bold</code>, <code>--ds-icon-inverse</code></td></tr>
 <tr><td>Inverted marker</td><td><code>--ds-background-inverse-subtle</code> and its states</td></tr>
 <tr><td>Size</td><td><code>--progress-indicator-dot-size-8</code>, <code>--progress-indicator-dot-size-12</code></td></tr>
-<tr><td>Bar</td><td><code>--control-md</code> long; track <code>--ds-icon-subtlest</code>, fill the current marker's color</td></tr>
+<tr><td>Bar</td><td>The current pill; track <code>--ds-border-bold</code>, fill the current marker's color</td></tr>
 <tr><td>Gap</td><td><code>--inline-md</code>, <code>--inline-sm</code>, <code>--stack-sm</code>; between buttons at least <code>--control-sm</code> less the marker</td></tr>
 <tr><td>Ring</td><td><code>--ds-border-focused</code>, <code>--focus-ring-width</code></td></tr>
 </tbody>

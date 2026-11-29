@@ -38,13 +38,20 @@ describe('ProgressIndicator progress', () => {
         expect(current.querySelector('.plus-progress-indicator__bar')).toHaveAttribute('aria-hidden', 'true');
     });
 
-    it('uses PLUS spacing vocabulary (default, compact, spacious) with spacious as default', () => {
+    it('uses PLUS spacing vocabulary (default, compact, spacious) with default as the default', () => {
         expect(PROGRESS_INDICATOR_SPACINGS).toEqual(['default', 'compact', 'spacious']);
         const { container, rerender } = render(<ProgressIndicator values={VALUES} selectedIndex={1} />);
-        expect(container.querySelector('.plus-progress-indicator')).toHaveClass('plus-progress-indicator--spacious');
-        rerender(<ProgressIndicator values={VALUES} selectedIndex={1} spacing="default" />);
-        expect(container.querySelector('.plus-progress-indicator')).toHaveClass('plus-progress-indicator--default');
+        expect(container.querySelector('.plus-progress-indicator')).toHaveClass('plus-progress-indicator--spacing-default');
+        rerender(<ProgressIndicator values={VALUES} selectedIndex={1} spacing="spacious" />);
+        expect(container.querySelector('.plus-progress-indicator')).toHaveClass('plus-progress-indicator--spacing-spacious');
         rerender(<ProgressIndicator values={VALUES} selectedIndex={1} spacing="compact" />);
-        expect(container.querySelector('.plus-progress-indicator')).toHaveClass('plus-progress-indicator--compact');
+        expect(container.querySelector('.plus-progress-indicator')).toHaveClass('plus-progress-indicator--spacing-compact');
+    });
+
+    it('keeps the default appearance from setting the default spacing', () => {
+        const { container } = render(<ProgressIndicator values={VALUES} selectedIndex={1} appearance="default" spacing="spacious" />);
+        const root = container.querySelector('.plus-progress-indicator');
+        expect(root).toHaveClass('plus-progress-indicator--default');
+        expect(root).not.toHaveClass('plus-progress-indicator--spacing-default');
     });
 });

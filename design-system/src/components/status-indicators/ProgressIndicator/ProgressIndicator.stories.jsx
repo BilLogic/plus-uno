@@ -98,12 +98,14 @@ export const Spacing = () => (
 
 const dots = (canvasElement) => [...canvasElement.querySelectorAll('.plus-progress-indicator__dot')];
 
-/** Rest: a dot is the subtlest icon ground; the current dot is the brand ground. */
+/** Rest: a dot is the bold border ground; the current step is a brand pill. */
 export const Rest = () => <ProgressIndicator values={VALUES} selectedIndex={1} onSelect={() => {}} />;
 Rest.play = async ({ canvasElement }) => {
     const all = dots(canvasElement);
-    await expect(getComputedStyle(all[0]).backgroundColor).toBe(tokenColor(canvasElement, '--ds-icon-subtlest'));
+    const pill = tokenLength(canvasElement, '--control-md');
+    await expect(getComputedStyle(all[0]).backgroundColor).toBe(tokenColor(canvasElement, '--ds-border-bold'));
     await expect(getComputedStyle(all[1]).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-brand-bold'));
+    await waitFor(() => expect(all[1].getBoundingClientRect().width, 'current pill').toBe(pill));
 };
 
 /** Hovered: an unselected dot steps to the subtle icon ground; the current dot keeps its ground. */
@@ -161,7 +163,7 @@ const fillScale = (dot) => {
     return fill ? new DOMMatrixReadOnly(getComputedStyle(fill).transform).a : 0;
 };
 
-/** With `progress`, the current dot stretches into a bar filled to that fraction; the other dots stay dots. */
+/** With `progress`, the current pill draws a bar filled to that fraction; the other dots stay dots. */
 export const Timed = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
         <ProgressIndicator values={VALUES} selectedIndex={1} progress={0} label="Start" />
@@ -176,7 +178,7 @@ Timed.play = async ({ canvasElement }) => {
     const bar = tokenLength(canvasElement, '--control-md');
     await waitFor(() => expect(current('Half').getBoundingClientRect().width).toBe(bar));
     await expect(other.getBoundingClientRect().width).toBe(tokenLength(canvasElement, '--progress-indicator-dot-size-8'));
-    await expect(getComputedStyle(current('Half')).backgroundColor, 'track').toBe(tokenColor(canvasElement, '--ds-icon-subtlest'));
+    await expect(getComputedStyle(current('Half')).backgroundColor, 'track').toBe(tokenColor(canvasElement, '--ds-border-bold'));
     const fill = current('Half').querySelector('.plus-progress-indicator__fill');
     await expect(getComputedStyle(fill).backgroundColor, 'fill').toBe(tokenColor(canvasElement, '--ds-background-brand-bold'));
     await expect(fillScale(current('Start'))).toBe(0);

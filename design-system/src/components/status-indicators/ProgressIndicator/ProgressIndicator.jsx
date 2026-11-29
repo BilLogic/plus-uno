@@ -9,13 +9,14 @@ export const PROGRESS_INDICATOR_SPACINGS = ['default', 'compact', 'spacious'];
 /**
  * A row of dots showing where you are along the steps of a journey. Unlike
  * `ProgressTracker`, the steps carry no label of their own — only a position.
+ * The current step is a pill, so it reads by shape as well as color.
  *
  * `onSelect` makes every dot a button and lets a person jump to any step;
  * without it the dots are decorative and `aria-current` on the active one is
  * the only state a screen reader gets. A dot that is a button keeps a 24px
  * target, so the gap between buttons widens to fit it.
  *
- * `progress` times the current step: its dot stretches into a bar whose fill
+ * `progress` times the current step: its pill draws a bar whose fill
  * tracks `progress`, from 0 to 1, as in a carousel that moves on its own. A
  * step with no clock passes `1`, and the bar shows full; under reduced motion
  * the bar always shows full.
@@ -25,7 +26,7 @@ export const PROGRESS_INDICATOR_SPACINGS = ['default', 'compact', 'spacious'];
  * @param {number} props.selectedIndex - The current step, zero-based.
  * @param {'default'|'primary'|'help'|'inverted'} [props.appearance='default']
  * @param {8|12} [props.size=8] - The dot diameter, in pixels.
- * @param {'default'|'compact'|'spacious'} [props.spacing='spacious']
+ * @param {'default'|'compact'|'spacious'} [props.spacing='default'] - The gap between markers: `compact` 4, `default` 8, `spacious` 12.
  * @param {(selection: { index: number }) => void} [props.onSelect] - Present → dots become buttons.
  * @param {string} [props.ariaControls] - Id of the panel the dots control.
  * @param {string} [props.label='Progress'] - Accessible name for the dot group.
@@ -36,7 +37,7 @@ const ProgressIndicator = ({
     selectedIndex,
     appearance = 'default',
     size = 8,
-    spacing = 'spacious',
+    spacing = 'default',
     onSelect,
     ariaControls,
     label = 'Progress',
@@ -52,7 +53,8 @@ const ProgressIndicator = ({
             className={[
                 'plus-progress-indicator',
                 `plus-progress-indicator--${appearance}`,
-                `plus-progress-indicator--${spacing}`,
+                // Spacing has its own prefix: `default` is also an appearance name.
+                `plus-progress-indicator--spacing-${spacing}`,
                 `plus-progress-indicator--size-${size}`,
                 interactive && 'plus-progress-indicator--interactive',
                 timed && 'plus-progress-indicator--timed',
@@ -99,7 +101,7 @@ ProgressIndicator.propTypes = {
     onSelect: PropTypes.func,
     ariaControls: PropTypes.string,
     label: PropTypes.string,
-    /** Times the current step: its dot stretches into a bar filled to this fraction, 0 to 1. Pass `1` for a step with no clock. */
+    /** Times the current step: its pill draws a bar filled to this fraction, 0 to 1. Pass `1` for a step with no clock. */
     progress: PropTypes.number,
 };
 
