@@ -115,6 +115,8 @@ const AiSourceTrail = ({ sources, read = 0, stepMs = 1800, className = '' }) => 
                                 <Icon name={state === 'done' ? 'check' : item.icon} size={12} />
                             </span>
                             <span className="plus-ai-trail__label">{item.label}</span>
+                            {/* The check is decoration, so the words carry it too. */}
+                            {state === 'done' && <span className="plus-ai-trail__sr">, read</span>}
                         </li>
                     );
                 })}

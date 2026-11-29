@@ -37,6 +37,14 @@ describe('AiNoteCleanup', () => {
         expect(onResolve).toHaveBeenCalledWith('hermione went quit.');
     });
 
+    it('never empties the note when a review has nothing in it', () => {
+        const onChange = vi.fn();
+        render(<AiNoteCleanup status="review" value="hermione went quit." onChange={onChange} />);
+        expect(screen.queryByRole('button', { name: 'Keep all' })).toBeNull();
+        expect(screen.getByRole('textbox', { name: 'Session note' })).toHaveValue('hermione went quit.');
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
     it('keeps one change from its popup and leaves the rest to decide', () => {
         const onResolve = vi.fn();
         render(<AiNoteCleanup status="review" segments={SEGMENTS} onResolve={onResolve} />);

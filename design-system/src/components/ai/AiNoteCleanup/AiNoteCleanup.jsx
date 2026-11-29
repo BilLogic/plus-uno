@@ -97,7 +97,8 @@ const AiNoteCleanup = ({
         </div>
     );
 
-    if (status === 'review') {
+    // A review with nothing in it would resolve to an empty note: show the field instead.
+    if (status === 'review' && segments.length > 0) {
         return (
             <div className={classes}>
                 {legend()}
