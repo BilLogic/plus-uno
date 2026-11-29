@@ -356,7 +356,11 @@ const box = (canvasElement, name) => within(canvasElement).getByRole('checkbox',
 export const Unselected = {
     render: () => <Checkbox id="cb-ex-off" label="Email me a summary" />,
     play: async ({ canvasElement }) => {
-        await expect(box(canvasElement, 'Email me a summary')).toHaveAttribute('aria-checked', 'false');
+        const el = box(canvasElement, 'Email me a summary');
+        await expect(el).toHaveAttribute('aria-checked', 'false');
+        // The box is 16, the size every choice control shares.
+        await expect(el.getBoundingClientRect().width).toBe(16);
+        await expect(el.getBoundingClientRect().height).toBe(16);
     },
 };
 

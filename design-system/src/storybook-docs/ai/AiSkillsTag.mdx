@@ -1,16 +1,65 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import { FoundationHero, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
+import { AiIcon, Tag } from '@/components';
+import { DoDontPair, FigureRow } from '@/storybook-docs/ds-docs-layout.jsx';
+import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
 
 <Meta title="AI UI/Components/Skills tag" />
 
 <FoundationHero
     kind="AI UI"
     title="Skills tag"
-    summary="Not yet defined."
+    summary="The tag that names the AI skill a person picked, before and after sending."
 />
 
-<FoundationSection title="What this page will hold">
+<FoundationContents />
 
-A tag naming an AI skill, such as summarizing session notes; PLUS has no AI skills yet, so use a plain <DocsLink id="components-labels-tag-tag">Tag</DocsLink> for labels.
+<FoundationSection title="What it is">
+
+An AI skill is a named, exact action the AI can run, picked by a person in the composer. The skills tag is not a component of its own: it is a <DocsLink id="components-labels-tag-tag">Tag</DocsLink> used this way. PLUS ships no AI skill yet, so the names on this page are examples.
+
+<FigureRow gap="sm" justify="start">
+    <Tag elemBefore={<AiIcon name="summarize" size={12} />} text="Tidy a note" isRemovable onRemove={() => {}} />
+    <Tag elemBefore={<AiIcon name="summarize" size={12} />} text="Tidy a note" />
+</FigureRow>
+
+</FoundationSection>
+
+<FoundationSection title="Anatomy">
+
+1. **Icon.** The skill's own icon, at 12, in front of the name.
+2. **Name.** The action, worded as what it does.
+3. **Remove.** Only in the composer. A sent message's tag has none.
+
+</FoundationSection>
+
+<FoundationSection title="Color">
+
+The tag stays neutral. It takes a color only once PLUS groups its skills, and then the color names the group, never the status of a run.
+
+</FoundationSection>
+
+<FoundationSection title="Placement and behavior">
+
+- In the <DocsLink id="ai-ui-components-prompt-input">Prompt input</DocsLink> it sits above the text, one per message.
+- Typing "/" at the start of a word, or pressing Skills, opens the list. Picking a skill adds the tag and removes what was typed after "/".
+- Remove takes it off, and so does Backspace at the very start of the text.
+- On a sent message it shows above the text, read-only.
+
+</FoundationSection>
+
+<FoundationSection title="Accessibility">
+
+Adding and removing a skill are announced politely. Remove is named after its skill, and focus returns to the text.
+
+</FoundationSection>
+
+<FoundationSection title="Do and Don't">
+
+<DoDontPair
+    doExample={<Tag elemBefore={<AiIcon name="summarize" size={12} />} text="Tidy a note" />}
+    doCaption="One tag that names the action, with its icon."
+    dontExample={<FigureRow gap="sm"><Tag color="purple" text="AI" /><Tag color="purple" text="Smart" /></FigureRow>}
+    dontCaption="Purple tags that name no action."
+/>
 
 </FoundationSection>

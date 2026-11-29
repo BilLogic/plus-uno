@@ -2,7 +2,7 @@
 
 # ProgressIndicator
 
-A row of dots showing where you are along the steps of a journey. Unlike `ProgressTracker`, the steps carry no label of their own — only a position. `onSelect` makes every dot a button and lets a person jump to any step; without it the dots are decorative and `aria-current` on the active one is the only state a screen reader gets. A dot that is a button keeps a 24px target, so the gap between buttons widens to fit it. `progress` times the current step: its dot stretches into a bar whose fill tracks `progress`, from 0 to 1, as in a carousel that moves on its own. A step with no clock passes `1`, and the bar shows full; under reduced motion the bar always shows full.
+A row of dots showing where you are along the steps of a journey. Unlike `ProgressTracker`, the steps carry no label of their own — only a position. The current step is a pill, so it reads by shape as well as color. `onSelect` makes every dot a button and lets a person jump to any step; without it the dots are decorative and `aria-current` on the active one is the only state a screen reader gets. A dot that is a button keeps a 24px target, so the gap between buttons widens to fit it. `progress` times the current step: its pill draws a bar whose fill tracks `progress`, from 0 to 1, as in a carousel that moves on its own. A step with no clock passes `1`, and the bar shows full; under reduced motion the bar always shows full.
 
 Also asked as: dots, carousel dots, step dots, slide marker.
 
@@ -94,10 +94,10 @@ Same group: `ProgressTracker`
 
 ## Parts
 
-1. **Step marker.** One circle per step (`8` or `12` across).
-2. **Current marker.** The brand ground (discovery for help, inverse icon for inverted), with `aria-current="step"`.
+1. **Step marker.** One circle per step (`8` or `12` across), on the bold border ground.
+2. **Current marker.** A pill `--control-md` long, on the brand ground (discovery for help, inverse icon for inverted), with `aria-current="step"`. Its shape marks the step, so it does not rely on color alone.
 3. **Group.** The row, named by `label`.
-4. **Bar.** With `progress`, the current marker stretches to `--control-md`: the subtlest icon ground is the track, and the fill grows from the start edge. Under reduced motion it shows full.
+4. **Bar.** With `progress`, the current pill draws a bar: the bold border ground is the track, and the fill grows from the start edge. Under reduced motion it shows full.
 5. **Target.** A marker that is a button keeps a `--control-sm` target, so the gap between buttons widens to fit it.
 
 ### States
@@ -114,11 +114,11 @@ Same group: `ProgressTracker`
 
 | Part | Token |
 | --- | --- |
-| Marker ground | `--ds-icon-subtlest`, `--ds-icon-subtle`, `--ds-icon` |
-| Current marker | `--ds-background-brand-bold`, `--ds-background-discovery-bold`, `--ds-icon-inverse` |
+| Marker ground | `--ds-border-bold`, `--ds-icon-subtle`, `--ds-icon` |
+| Current marker | `--control-md` long; `--ds-background-brand-bold`, `--ds-background-discovery-bold`, `--ds-icon-inverse` |
 | Inverted marker | `--ds-background-inverse-subtle` and its states |
 | Size | `--progress-indicator-dot-size-8`, `--progress-indicator-dot-size-12` |
-| Bar | `--control-md` long; track `--ds-icon-subtlest`, fill the current marker's color |
+| Bar | The current pill; track `--ds-border-bold`, fill the current marker's color |
 | Gap | `--inline-md`, `--inline-sm`, `--stack-sm`; between buttons at least `--control-sm` less the marker |
 | Ring | `--ds-border-focused`, `--focus-ring-width` |
 
@@ -138,11 +138,11 @@ Same group: `ProgressTracker`
 | `selectedIndex` | number (required) | — | — |
 | `appearance` | enum | `'default'` | — |
 | `size` | enum | `8` | — |
-| `spacing` | enum | `'spacious'` | — |
+| `spacing` | enum | `'default'` | — |
 | `onSelect` | func | — | — |
 | `ariaControls` | string | — | — |
 | `label` | string | `'Progress'` | — |
-| `progress` | number | — | Times the current step: its dot stretches into a bar filled to this fraction, 0 to 1. Pass `1` for a step with no clock. |
+| `progress` | number | — | Times the current step: its pill draws a bar filled to this fraction, 0 to 1. Pass `1` for a step with no clock. |
 
 ## Variants
 
@@ -156,7 +156,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--control-md` · `--control-sm` · `--ds-background-brand-bold` · `--ds-background-discovery-bold` · `--ds-background-inverse-subtle` · `--ds-background-inverse-subtle-hovered` · `--ds-background-inverse-subtle-pressed` · `--ds-border-focused` · `--ds-icon` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-icon-subtlest` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--focus-ring-width` · `--inline-md` · `--inline-sm` · `--progress-indicator-dot` · `--progress-indicator-dot-size-12` · `--progress-indicator-dot-size-8` · `--progress-indicator-fill` · `--progress-indicator-gap` · `--progress-indicator-progress` · `--progress-indicator-spacing` · `--radius-full` · `--stack-sm`
+`--control-md` · `--control-sm` · `--ds-background-brand-bold` · `--ds-background-discovery-bold` · `--ds-background-inverse-subtle` · `--ds-background-inverse-subtle-hovered` · `--ds-background-inverse-subtle-pressed` · `--ds-border-bold` · `--ds-border-focused` · `--ds-icon` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--focus-ring-width` · `--inline-lg` · `--inline-md` · `--inline-sm` · `--progress-indicator-dot` · `--progress-indicator-dot-size-12` · `--progress-indicator-dot-size-8` · `--progress-indicator-fill` · `--progress-indicator-gap` · `--progress-indicator-progress` · `--progress-indicator-spacing` · `--radius-full`
 
 From `design-system/src/components/status-indicators/ProgressIndicator/ProgressIndicator.scss`. Override these through the token layer, never with a literal.
 

@@ -159,3 +159,10 @@
     color: var(--ds-text-subtle);
     text-align: center;
 }
+
+// A sent message's skill tag sits above its text, at the same end.
+.plus-ai-chat__message--user {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--stack-sm);
+}

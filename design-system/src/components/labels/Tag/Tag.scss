@@ -447,7 +447,7 @@ $tag-colors: (
     border-right-color: var(--plus-tag-hue);
     border-bottom-color: var(--plus-tag-hue);
     border-radius: var(--radius-full);
-    animation: plus-tag-spin var(--ds-motion-loop-duration) var(--ds-motion-loop) infinite alternate;
+    animation: plus-tag-spin var(--ds-motion-loop-duration) var(--ds-motion-loop) infinite;
 }
 
 /*
@@ -461,7 +461,7 @@ $tag-colors: (
     height: var(--icon-sm);
     color: var(--ds-icon-subtle);
     stroke: currentColor;
-    animation: plus-tag-spin var(--ds-motion-loop-duration) var(--ds-motion-loop) infinite alternate;
+    animation: plus-tag-spin var(--ds-motion-loop-duration) var(--ds-motion-loop) infinite;
 }
 
 @keyframes plus-tag-spin {

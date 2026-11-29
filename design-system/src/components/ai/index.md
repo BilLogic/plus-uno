@@ -2,7 +2,7 @@
 
 # AI
 
-7 components. Each row links to the generated facts; the three columns after it are the
+11 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -17,6 +17,17 @@ authored half, counted rather than assumed.
 - **[AiMessage](AiMessage/index.md)** — Use `AiMessage` for every AI reply, in chat, a panel or elsewhere. Choose its status from the table below.
   - For a whole conversation with its field, use `AiChat`.
   - For the field that sends the message, use `PromptInput`.
+- **[AiQuestionBlock](AiQuestionBlock/index.md)** — Use `AiQuestionBlock` for an AI-written question inside a form, such as the reflection question for each student, for the session or for the tutor's own reflection. It opens when the person accepts the offer, so the AI never adds a step to the form. The answer is optional, and a question that fails to arrive ends in a quiet empty state, so the form can always be submitted.
+  - For a plain field with no AI behavior, use `TextArea`.
+  - For a chat with the AI, use `AiChat`.
+  - For a proposed value in a field, use `Suggestion`.
+- **[EvidenceBlock](EvidenceBlock/index.md)** — Use `EvidenceBlock` beside an AI proposal, so a supervisor can check the claim without opening another page: the lines the AI read, with the claim in view, and a link to the recording at that moment. When the proposal compares things, the evidence is a chart instead.
+  - For a reply's sources in a chat, use `AiSources`.
+  - For a quote that is not evidence for a proposal, use a plain `Card`.
+- **[FeedbackRating](FeedbackRating/index.md)** — Use `FeedbackRating` on an item the reader may want to correct: a Feedback item from the AI or from a supervisor, a suggestion or a lesson recommendation. It separates "not useful" from "wrong", so Research can tell bad advice from an AI error. For a thumbs-up or thumbs-down on a chat answer, use `AiFeedback`.
+  - For thumbs on an AI chat answer, use `AiFeedback`.
+  - For a star rating of something, use `Rating`.
+  - For a free-text reply with no rating, use `TextArea`.
 - **[GenerativeBorder](GenerativeBorder/index.md)** — Use `GenerativeBorder` only while the AI is generating into a piece of content, one ring per piece. It is never decoration, and two must not nest. For other waits, use `Spinner` or `Skeleton`.
   - For a general wait, use `Spinner`.
   - For a wait where the layout is known, use `Skeleton`.
@@ -28,21 +39,29 @@ authored half, counted rather than assumed.
 - **[PromptStarters](PromptStarters/index.md)** — Use `PromptStarters` before a person types into an empty chat, new reflection or blank prompt field. For a single follow-up during a conversation, use `Suggestion`.
   - For a single follow-up during a conversation, use `Suggestion`.
   - For the field a selected starter fills, use `PromptInput`.
+- **[ProvenanceIndicator](ProvenanceIndicator/index.md)** — Use `ProvenanceIndicator` on any item a person did not write alone and may need to trust: an AI flag, a Highlights candidate, a Feedback item or a lesson suggested by a review. It says who suggested the item and, once a supervisor has decided, what they did with it. The mark stays after the decision, so an edit never erases where an item came from.
+  - For a category the item belongs to, use `Tag`.
+  - For the condition an item is in, such as a decision on its own, use `StatusTag`.
+  - For a value the system proposes into a field, use `Suggestion`.
 - **[Suggestion](Suggestion/index.md)** — Use `Suggestion` when the system proposes a value and a person decides whether to take it: an AI-suggested focus area beside the ones already chosen, or a suggested question beside a chat box. Put it in the row where the accepted value will land, after the tags already there.
   - For a value already in the field, use `Tag`.
   - For an action that is not a proposed value, use `Button`.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [AiChat](AiChat/index.md) | 15 | ✅ | ✅ | ✅ |
+| [AiChat](AiChat/index.md) | 16 | ✅ | ✅ | ✅ |
 | [AiIcon](AiIcon/index.md) | 5 | ✅ | ✅ | ✅ |
 | [AiMessage](AiMessage/index.md) | 11 | ✅ | ✅ | ✅ |
+| [AiQuestionBlock](AiQuestionBlock/index.md) | 11 | ✅ | ✅ | ✅ |
+| [EvidenceBlock](EvidenceBlock/index.md) | 11 | ✅ | ✅ | ✅ |
+| [FeedbackRating](FeedbackRating/index.md) | 5 | ✅ | ✅ | ✅ |
 | [GenerativeBorder](GenerativeBorder/index.md) | 5 | ✅ | ✅ | ✅ |
-| [PromptInput](PromptInput/index.md) | 16 | ✅ | ✅ | ✅ |
+| [PromptInput](PromptInput/index.md) | 23 | ✅ | ✅ | ✅ |
 | [PromptStarters](PromptStarters/index.md) | 4 | ✅ | ✅ | ✅ |
+| [ProvenanceIndicator](ProvenanceIndicator/index.md) | 4 | ✅ | ✅ | ✅ |
 | [Suggestion](Suggestion/index.md) | 9 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 7/7 (100%) · Correct/incorrect 7/7 (100%) · Accessibility 7/7 (100%)
+**Authored coverage:** When to use 11/11 (100%) · Correct/incorrect 11/11 (100%) · Accessibility 11/11 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

@@ -33,7 +33,8 @@
     --progress-indicator-dot-size-12: var(--size-075); /* ProgressIndicator size 12 */
 
     /* Checkbox */
-    --checkbox-control-size: 18px;
+    --choice-control-size: 16px;
+    --checkbox-control-size: var(--choice-control-size);
 
     /* Choice tile */
     --choice-tile-width: var(--size-1400);
@@ -42,7 +43,7 @@
     --file-item-height: calc(var(--space-300) + var(--space-050));
 
     /* Radio */
-    --radio-control-size: 12px;
+    --radio-control-size: var(--choice-control-size);
     --radio-control-size-10: 10px; /* RadioGroup size 10 */
     --radio-control-size-14: 14px; /* RadioGroup size 14 */
 

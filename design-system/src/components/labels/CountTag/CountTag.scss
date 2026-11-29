@@ -25,6 +25,10 @@
     min-width: var(--plus-count-min);
     margin: 0;
     padding: 0 var(--pad-x-xs);
+    // Inline in a line of text the tag would sit on the baseline, 1.5 low of
+    // the text's middle; an eighth of its own 12 type lifts it to center. A
+    // flex row centers it already and ignores this.
+    vertical-align: 0.125em;
     border-radius: var(--radius-md);
     @include ds-type(var(--body-sm));
     white-space: nowrap;

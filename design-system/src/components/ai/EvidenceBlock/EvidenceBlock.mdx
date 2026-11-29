@@ -1,0 +1,217 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as EvidenceBlockStories from './EvidenceBlock.stories.jsx';
+import { EvidenceBlock } from '@/components';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    DoDontPair,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={EvidenceBlockStories} />
+
+<Title />
+What an AI proposal rests on: excerpt lines with the claim highlighted, the conversation around it on request, and a link to the recording.
+
+<DocsTabs of={EvidenceBlockStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/EvidenceBlock"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Appearance
+
+<ComponentExample of={EvidenceBlockStories.Excerpt} title="Excerpt" description={<>Each line shows who said it and when. The claim line sits on the subtlest yellow accent ground.</>} />
+
+<ComponentExample of={EvidenceBlockStories.Chart} title="Chart" description={<>A chart can be the evidence. It is passed as <code>children</code>, with an optional Open recording link.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Behavior
+
+<ComponentExample of={EvidenceBlockStories.AroundIt} title="Around it" description={<>"Show conversation around it" opens the lines either side of the excerpt; "Hide conversation around it" closes them. <code>aria-expanded</code> follows.</>} />
+
+<ComponentExample of={EvidenceBlockStories.Controlled} title="Controlled" description={<>Pass <code>isExpanded</code> and <code>onToggle</code> and the page owns the toggle.</>} />
+
+<ComponentExample of={EvidenceBlockStories.RecordingLink} title="Recording link" description={<>"Open recording at 4:09" is a link whose address carries the span as <code>#t=start,end</code>.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## State
+
+<ComponentExample of={EvidenceBlockStories.Rest} title="Rest" description={<>The excerpt, with the conversation closed.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={EvidenceBlockStories.Interactive}
+    description={
+        <>
+            Use the table below to change props. The preview is rendered{' '}
+            <strong>inline</strong> while you scroll the docs page.
+        </>
+    }
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `EvidenceBlock` beside an AI proposal, so a supervisor can check the claim without opening another page: the lines the AI read, with the claim in view, and a link to the recording at that moment. When the proposal compares things, the evidence is a chart instead.
+
+### Kind guidance
+
+<DocsTable>
+<thead>
+<tr><th>Kind</th><th>When to use</th></tr>
+</thead>
+<tbody>
+<tr><td>Excerpt</td><td>The default. Lines of what was said, with the claim line highlighted and the conversation around it on request.</td></tr>
+<tr><td>Chart</td><td>A Debrief talking point that compares topics. Pass the chart as <code>children</code>; the link reads "Open recording".</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For a reply's sources in a chat, use `AiSources`.
+- For a quote that is not evidence for a proposal, use a plain `Card`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Title.** "Evidence", the Card's heading.
+2. **Lines.** Speaker and time, then the words. The claim line is a highlight.
+3. **Conversation toggle.** A link button that opens and closes the surrounding lines.
+4. **Recording link.** "Open recording at 4:09", or "Open recording" for a chart.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Closed</td><td>The excerpt alone. The toggle reads "Show conversation around it" and <code>aria-expanded</code> is false.</td></tr>
+<tr><td>Open</td><td>The lines before and after join the excerpt. The toggle reads "Hide conversation around it" and <code>aria-expanded</code> is true.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Surface</td><td>The sunken Card's own.</td></tr>
+<tr><td>Claim line</td><td><code>--ds-background-accent-yellow-subtlest</code>.</td></tr>
+<tr><td>Words</td><td><code>--ds-text</code>, with the speaker and time in <code>--ds-text-subtle</code>, in <code>--body-default</code>.</td></tr>
+<tr><td>Gaps</td><td><code>--stack-sm</code> between lines, <code>--stack-md</code> before the links and <code>--inline-md</code> between them.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Highlight the claim and nothing else.
+
+One line is the claim. The rest are context.
+
+<DoDontPair
+    doExample={<EvidenceBlock lines={[{ speaker: 'Leo', time: '4:08', text: 'Where is Maya?' }, { speaker: 'Maya', time: '4:09', text: 'Sorry, my link was slow today.', isClaim: true }]} />}
+    doCaption="The claim line highlighted."
+    dontExample={<EvidenceBlock lines={[{ speaker: 'Leo', time: '4:08', text: 'Where is Maya?', isClaim: true }, { speaker: 'Maya', time: '4:09', text: 'Sorry, my link was slow today.', isClaim: true }]} />}
+    dontCaption="Every line highlighted, so none is the claim."
+/>
+
+### Link to the moment, not the whole recording.
+
+Pass the span so the link opens the recording where the claim is.
+
+<DoDontPair
+    doExample={<EvidenceBlock lines={[{ speaker: 'Maya', time: '4:09', text: 'Sorry, my link was slow today.', isClaim: true }]} recording={{ href: 'https://recordings.example/session-12', start: 549, end: 556, time: '4:09' }} />}
+    doCaption="Open recording at 4:09."
+    dontExample={<EvidenceBlock lines={[{ speaker: 'Maya', time: '4:09', text: 'Sorry, my link was slow today.', isClaim: true }]} recording={{ href: 'https://recordings.example/session-12' }} />}
+    dontCaption="A link to the start of the recording."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Quote the words as they were said.</td><td>Paraphrase them.</td></tr>
+<tr><td>Keep the excerpt to the lines the claim rests on.</td><td>Paste the whole transcript.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **Lines are a list**, one item each, so a screen reader counts them.
+- **The claim is a highlight** and is announced as "Flagged:" before its words, so it is not marked by color alone.
+- **The toggle reports its state.** It is a button with `aria-expanded`, and `aria-controls` points at the lines.
+- **The recording link is a link**, named with the time it opens at.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `Card`: the sunken surface the block is built on.
+- `ProvenanceIndicator`: says who suggested the proposal the evidence supports.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

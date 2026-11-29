@@ -93,7 +93,7 @@ Don't: A finished answer with no way to rate it.
 - `PromptInput`: use when a person writes the message that starts a reply.
 - AI sources and AI feedback, use when a finished reply needs its sources or a rating.
 
-Same group: `AiChat` · `AiIcon` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `Suggestion`
+Same group: `AiChat` · `AiIcon` · `AiQuestionBlock` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
 
 ## Parts
 

@@ -1,16 +1,57 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import { FoundationHero, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
+import { Card } from '@/templates';
+import { DoDontPair, FigureRow } from '@/storybook-docs/ds-docs-layout.jsx';
+import { C } from '@/storybook-docs/foundation-blocks.jsx';
+import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
 
 <Meta title="AI UI/Foundations/Elevation" />
 
 <FoundationHero
     kind="AI UI"
     title="Elevation"
-    summary="Not yet defined."
+    summary="AI surfaces sit at the same elevation as any other card or overlay."
 />
 
-<FoundationSection title="What this page will hold">
+<FoundationContents />
 
-Elevation for the AI chat popup and its menus; until defined, use the system's <DocsLink id="foundations-visual-elevation-overview">Elevation</DocsLink>.
+<FoundationSection title="No separate AI elevation">
+
+An AI surface is not a special layer. A proposal, a question and a Feedback item are cards, so they take a card's surface. A chat is a Panel or a popup, so it takes that overlay's surface. Follow <DocsLink id="foundations-visual-elevation-overview">Elevation</DocsLink> and its <DocsLink id="foundations-visual-elevation-usage">Usage</DocsLink> page.
+
+The AI shows in its mark, not its surface: the <DocsLink id="ai-ui-components-icon">AI icon</DocsLink>, the <DocsLink id="ai-ui-components-generative-border">Generative border</DocsLink> while it generates, and a provenance label once a person decides. Don't tint a card purple or give it a shadow to say "AI". See <DocsLink id="ai-ui-foundations-color">Color</DocsLink> for the only AI fills.
+
+</FoundationSection>
+
+<FoundationSection title="Which surface">
+
+| AI surface | Surface |
+| --- | --- |
+| A proposal, a question or a Feedback item in a list | Card, <C>sunken</C> by default |
+| The one proposal a view is about | Card, <C>raised</C>: one per view |
+| A chat docked in the Panel | The Panel's own surface |
+| A chat in a popup | <C>--ds-surface-overlay</C> with <C>--ds-shadow-overlay</C> |
+| A Suggestion chip | No surface of its own; it sits in the row it fills |
+| While generating | The surface is unchanged; only the Generative border appears |
+
+</FoundationSection>
+
+<FoundationSection title="Do and Don't">
+
+<DoDontPair
+    doExample={
+        <FigureRow>
+            <Card surface="sunken" title="Check in with Maya about fractions" description="She marked fractions as hard in her last three reflections." />
+            <Card surface="sunken" title="Offer Leo extra practice on two-step equations" description="He needed a hint on four of six problems." />
+        </FigureRow>
+    }
+    doCaption="Proposals in a queue are ordinary sunken cards, with no shadow."
+    dontExample={
+        <FigureRow>
+            <Card surface="raised" title="Check in with Maya about fractions" description="She marked fractions as hard in her last three reflections." />
+            <Card surface="raised" title="Offer Leo extra practice on two-step equations" description="He needed a hint on four of six problems." />
+        </FigureRow>
+    }
+    dontCaption="Every proposal raised, when only the one thing a view is about gets lift."
+/>
 
 </FoundationSection>

@@ -52,6 +52,25 @@ test('a JSDoc that opens "<Name>: …" or "<Name> — …" keeps that line as it
   assert.match(summary('Checkbox'), /^Checkbox — single boolean control/);
 });
 
+test('find answers how to show an AI suggestion a supervisor accepts with the AI UI page AI suggestions, and guide opens it', () => {
+  const first = lookup.find('how do I show an AI suggestion a supervisor accepts').results[0];
+  assert.deepEqual([first.kind, first.name, first.next], ['pattern', 'AI suggestions', 'ds_guide("ai-suggestions")']);
+  const g = lookup.guide('ai-suggestions');
+  assert.equal(g.path, 'design-system/agent-views/ai/AiSuggestions.md');
+  assert.match(g.text, /^# AI suggestions\n/);
+  assert.match(g.text, /^## One flag, three choices$/m);
+  assert.match(lookup.guide('ai-suggestions', { full: true }).text, /Not a violation/);
+});
+
+test('a bare accept or dismiss does not route to the AI suggestions page', () => {
+  for (const q of ['accept terms checkbox', 'dismiss a banner']) {
+    const names = lookup.find(q).results.map((r) => r.name);
+    assert.ok(!names.includes('AI suggestions'), `${q} -> ${names.join(', ')}`);
+  }
+  const hit = lookup.find('dismiss an AI suggestion').results.map((r) => r.name);
+  assert.ok(hit.includes('AI suggestions'));
+});
+
 test('find answers "card" with Card as a template from @/templates', () => {
   const { results, next } = lookup.find('card');
   const card = results.find((r) => r.name === 'Card');
@@ -258,6 +277,7 @@ test('guide answers pattern, template and foundation topics and situation aliase
     ['badge', 'design-system/agent-views/patterns/Indicators.md'],
     ['tag', 'design-system/agent-views/patterns/Indicators.md'],
     ['status', 'design-system/agent-views/patterns/Indicators.md'],
+    ['ai-suggestions', 'design-system/agent-views/ai/AiSuggestions.md'],
     ['patterns', 'design-system/agent-views/patterns/PatternsOverview.md'],
     ['pattern', 'design-system/agent-views/patterns/PatternsOverview.md'],
     ['frame', 'design-system/src/templates/Frame/index.md'],

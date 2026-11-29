@@ -191,8 +191,8 @@ authored half, counted rather than assumed.
 | [LinkIconButton](LinkIconButton/index.md) | 11 | ✅ | ✅ | ✅ |
 | [PopupSelect](PopupSelect/index.md) | 18 | ✅ | ✕ | ✅ |
 | [Radio](Radio/index.md) | 22 | ✅ | ✅ | ✅ |
-| [RadioGroup](RadioGroup/index.md) | 20 | ✅ | ✅ | ✅ |
-| [Range](Range/index.md) | 14 | ✅ | ✅ | ✅ |
+| [RadioGroup](RadioGroup/index.md) | 19 | ✅ | ✅ | ✅ |
+| [Range](Range/index.md) | 13 | ✅ | ✅ | ✅ |
 | [Rating](Rating/index.md) | 14 | ✅ | ✅ | ✅ |
 | [RichTextEditor](RichTextEditor/index.md) | 17 | ✅ | ✅ | ✅ |
 | [SearchField](SearchField/index.md) | 34 | ✅ | ✅ | ✅ |

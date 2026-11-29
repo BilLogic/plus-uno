@@ -1,0 +1,46 @@
+/*
+ * EvidenceBlock: a sunken Card holding the excerpt, its claim line and the
+ * links. The Card paints the surface; this lays the lines out and highlights
+ * the claim in the subtlest yellow accent.
+ */
+
+.plus-evidence {
+    &__body {
+        display: flex;
+        flex-direction: column;
+        gap: var(--stack-md);
+        min-width: 0;
+    }
+
+    &__lines {
+        display: flex;
+        flex-direction: column;
+        gap: var(--stack-sm);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__line {
+        font: var(--body-default);
+        letter-spacing: var(--body-default-tracking);
+        color: var(--ds-text);
+        overflow-wrap: anywhere;
+    }
+
+    &__meta {
+        color: var(--ds-text-subtle);
+    }
+
+    &__claim {
+        background: var(--ds-background-accent-yellow-subtlest);
+        color: inherit;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--inline-md);
+    }
+}

@@ -7,14 +7,19 @@
  * to at least the target less the dot, and a hit area drawn round each button
  * fills its share of the gap, so the targets meet without overlapping.
  *
- * With `progress` the current dot stretches to `--control-md` and draws a bar:
- * the dot's own ground is the track, and the fill grows from the start edge to
- * `--progress-indicator-progress`, which the component writes on the fill.
+ * The current step is a pill `--control-md` long, so it reads by shape and
+ * not by color alone. The other dots sit on the bold border ground, a step
+ * lighter than an icon and still 3:1 against the surface.
+ *
+ * With `progress` the pill draws a bar: its ground turns to the track and the
+ * fill grows from the start edge to `--progress-indicator-progress`, which the
+ * component writes on the fill. Timed or not, the pill is the same length.
  */
 @use '../../../styles/state' as *;
 
 .plus-progress-indicator {
     --progress-indicator-dot: var(--progress-indicator-dot-size-8);
+    // `default` spacing: 8. `compact` is 4 and `spacious` 12.
     --progress-indicator-spacing: var(--inline-md);
     --progress-indicator-gap: var(--progress-indicator-spacing);
     display: inline-flex;
@@ -22,12 +27,12 @@
     gap: var(--progress-indicator-gap);
 }
 
-.plus-progress-indicator--default {
-    --progress-indicator-spacing: var(--inline-sm);
+.plus-progress-indicator--spacing-spacious {
+    --progress-indicator-spacing: var(--inline-lg);
 }
 
-.plus-progress-indicator--compact {
-    --progress-indicator-spacing: var(--stack-sm);
+.plus-progress-indicator--spacing-compact {
+    --progress-indicator-spacing: var(--inline-sm);
 }
 
 .plus-progress-indicator--size-12 {
@@ -46,7 +51,7 @@
     border-radius: var(--radius-full);
     border: none;
     padding: 0;
-    background-color: var(--ds-icon-subtlest);
+    background-color: var(--ds-border-bold);
     cursor: default;
     transition:
         background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast),
@@ -80,6 +85,7 @@ button.plus-progress-indicator__dot:focus-visible {
 
 .plus-progress-indicator__dot--selected,
 button.plus-progress-indicator__dot--selected {
+    width: var(--control-md);
     background-color: var(--ds-background-brand-bold);
 }
 
@@ -107,11 +113,10 @@ button.plus-progress-indicator__dot--selected {
 }
 
 // --- TIMED ---
-// The current dot stretches into a bar. Its ground turns to the track (the
-// color of the other dots) and the fill carries the selected color.
+// The current pill draws a bar. Its ground turns to the track (the color of
+// the other dots) and the fill carries the selected color.
 .plus-progress-indicator--timed .plus-progress-indicator__dot--selected {
-    width: var(--control-md);
-    background-color: var(--ds-icon-subtlest);
+    background-color: var(--ds-border-bold);
     --progress-indicator-fill: var(--ds-background-brand-bold);
 }
 

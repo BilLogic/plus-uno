@@ -108,7 +108,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 
 ## Parts
 
-1. **Radio.** A 12 circle in `plain` and `card` appearances; visually hidden in `soft` and `tile` while keeping native radio semantics, keyboard navigation, and form submission.
+1. **Radio.** A 16 circle in `plain` and `card` appearances; visually hidden in `soft` and `tile` while keeping native radio semantics, keyboard navigation, and form submission.
 2. **Label.** 14/20 text beside the radio in a 24 row. It names the option. An optional minority marker (`"(optional)"` or `"(required)"`) follows a standalone radio's label in plain text.
 3. **Description.** Optional 12/16 text under the label that describes the option. It does not name it.
 4. **Appearances.** `plain` draws the circle and label inline; `card` wraps them in a bordered surface row; `soft` draws a `--ds-background-neutral` row without a radio dot (selected row shows `--ds-background-selected`, a 1px `--ds-border-selected` edge, and a trailing `fa-solid fa-check` icon) for the majority selection type in a choice flow while the minority selection type keeps its visible control; `tile` draws a 224px pictured card.
@@ -130,7 +130,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | Part | Token |
 | --- | --- |
 | Circle fill and edge | `--ds-background-input` and `--ds-border-input`; selected `--ds-background-selected-bold` and `--ds-border-selected`. |
-| Circle size, edge width | `--radio-control-size` (12); `--border-width-selected`. |
+| Circle size, edge width | `--radio-control-size` (16, from `--choice-control-size`); `--border-width-selected`. |
 | Row | `--control-sm` (24); gap `--inline-md`. |
 | Label | `--ds-text`, body default. |
 | Card | `--radius-control-md`, `--border-width-default` edge in `--ds-border`, `--ds-surface` fill. |

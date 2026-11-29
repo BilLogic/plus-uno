@@ -12,6 +12,10 @@ import './Carousel.scss';
 
 const IMAGE_PATH = /\.(jpg|jpeg|png|gif|webp|svg)$/i;
 const SWIPE_DISTANCE = 48;
+// How far a drag travels before the slides start to follow it, and the slide
+// width assumed when the layout reports none.
+const DRAG_START = 4;
+const DRAG_FALLBACK_WIDTH = 480;
 
 // Whether the last input on the page was a pointer, so focus that follows a
 // click is told apart from focus a keyboard moved there.
@@ -120,7 +124,8 @@ const CarouselProgressIndicator = ({ slides, index, timed, clockRef, onSelect })
 /**
  * Carousel
  * A centered stage of slides: the active one full size and, with `peek`, one
- * neighbor on each side in the same flat row, smaller and faded. Under it, a
+ * neighbor on each side, smaller, faded, drained of color and turned toward
+ * it. The slides follow a drag and settle. Under it, a
  * play button whose ring fills over the slide's time, a progress indicator
  * whose current dot stretches into a bar that fills on the same clock, and a
  * caption that changes with the slide. Autoplay holds while the pointer rests
@@ -163,6 +168,7 @@ const Carousel = ({
 
     const [paused, setPaused] = useState(false);
     const [hovered, setHovered] = useState(false);
+    const [dragging, setDragging] = useState(false);
     const [focusHeld, setFocusHeld] = useState(false);
     const [inView, setInView] = useState(true);
     const [pageHidden, setPageHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
@@ -197,7 +203,7 @@ const Carousel = ({
 
     // The clock: one frame loop writing a single progress value the ring and
     // the current dot both read. It holds, and resumes where it held.
-    const running = autoplays && !paused && !hovered && !focusHeld && inView && !pageHidden;
+    const running = autoplays && !paused && !hovered && !dragging && !focusHeld && inView && !pageHidden;
     useEffect(() => {
         if (!running) return undefined;
         let frame = 0;
@@ -260,22 +266,62 @@ const Carousel = ({
         goTo(indexRef.current + (event.key === 'ArrowRight' ? 1 : -1));
     };
 
-    // Swipe: a sideways drag past a threshold moves one slide.
+    // Drag: the slides follow a sideways drag, then settle on the nearest one;
+    // past a threshold that is the next slide. Under reduced motion nothing
+    // follows the pointer and the move is instant.
     const swipeRef = useRef(null);
+    const trackRef = useRef(null);
+    // `steps` is how far the row has moved, in slides: positive is rightward.
+    const follow = (steps) => {
+        const track = trackRef.current;
+        if (!track) return;
+        if (steps === null) {
+            track.style.removeProperty('--carousel-drag');
+            delete track.dataset.dragging;
+        } else {
+            track.style.setProperty('--carousel-drag', steps.toFixed(4));
+            track.dataset.dragging = 'true';
+        }
+    };
     const onPointerDown = (event) => {
         if (event.button !== 0) return;
-        swipeRef.current = { x: event.clientX, y: event.clientY, moved: false };
+        swipeRef.current = { x: event.clientX, y: event.clientY, moved: false, down: true };
+    };
+    const onPointerMove = (event) => {
+        const swipe = swipeRef.current;
+        if (!swipe?.down || reduced || count < 2) return;
+        const dx = event.clientX - swipe.x;
+        if (!swipe.following) {
+            if (Math.abs(dx) < DRAG_START || Math.abs(dx) <= Math.abs(event.clientY - swipe.y)) return;
+            swipe.following = true;
+            swipe.moved = true;
+            swipe.width = trackRef.current?.querySelector('.plus-carousel-slide')?.offsetWidth || DRAG_FALLBACK_WIDTH;
+            event.currentTarget.setPointerCapture?.(event.pointerId);
+            setDragging(true);
+        }
+        // An end that does not wrap has nothing to bring in.
+        const atEnd = !wraps && ((dx > 0 && indexRef.current === 0) || (dx < 0 && indexRef.current === count - 1));
+        follow(atEnd ? 0 : Math.max(-1, Math.min(1, dx / swipe.width)));
+    };
+    const endDrag = () => {
+        follow(null);
+        setDragging(false);
+        if (swipeRef.current) swipeRef.current.down = false;
     };
     const onPointerUp = (event) => {
         const swipe = swipeRef.current;
-        if (!swipe) return;
+        if (!swipe?.down) return;
+        endDrag();
         const dx = event.clientX - swipe.x;
         if (Math.abs(dx) > SWIPE_DISTANCE && Math.abs(dx) > Math.abs(event.clientY - swipe.y)) {
             swipe.moved = true;
             goTo(indexRef.current + (dx < 0 ? 1 : -1));
         }
     };
-    const onPointerCancel = () => { swipeRef.current = null; };
+    const onPointerCancel = () => {
+        endDrag();
+        swipeRef.current = null;
+    };
 
     const [captionIndex, captionPhase] = useCaptionSwap(index, !reduced, rootRef);
     // Reduced motion has no fade-out to wait for, so the new text fades in from the first frame.
@@ -312,10 +358,11 @@ const Carousel = ({
                 onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHovered(true); }}
                 onPointerLeave={(event) => { if (event.pointerType === 'mouse') setHovered(false); }}
                 onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
                 onPointerCancel={onPointerCancel}
             >
-                <div className="plus-carousel-track" data-fade={reduced ? fade : undefined} style={{ '--carousel-aspect': aspectRatio }}>
+                <div ref={trackRef} className="plus-carousel-track" data-fade={reduced ? fade : undefined} style={{ '--carousel-aspect': aspectRatio }}>
                     {slides.map((item, k) => {
                         const active = k === index;
                         const offset = offsetOf(k, index, count, ringWraps);

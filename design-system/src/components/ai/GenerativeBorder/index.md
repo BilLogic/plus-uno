@@ -71,7 +71,7 @@ Don't: Two rings nested around the same content.
 - `AiIcon`: use when an icon starts an AI action.
 - `Spinner`, `Skeleton` and `ProgressBar`: use when the wait is general, not the AI generating into content.
 
-Same group: `AiChat` · `AiIcon` · `AiMessage` · `PromptInput` · `PromptStarters` · `Suggestion`
+Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiQuestionBlock` · `EvidenceBlock` · `FeedbackRating` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
 
 ## Parts
 
@@ -84,7 +84,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `PromptInput` · `PromptStart
 | State | What changes |
 | --- | --- |
 | Rest | Idle: no ring. `aria-busy` is false. |
-| Generating | The ring alternates clockwise and counterclockwise turns on the `--ds-motion-loop` spring. Each turn takes `--ds-motion-loop-duration` (600 ms). `aria-busy` is true. |
+| Generating | The ring turns clockwise on the `--ds-motion-loop` spring, one way only. Each turn takes `--ds-motion-loop-duration` (600 ms). `aria-busy` is true. |
 | Reduced motion | The ring holds still and keeps its colors, so the generating state remains visible. |
 | Hovered | None. It is not a control. |
 | Pressed | None. |

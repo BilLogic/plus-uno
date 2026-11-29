@@ -16,15 +16,15 @@ const objectPropTypes = {
     className: PropTypes.string,
 };
 
-/** Object: a fixed Font Awesome glyph that marks the kind of thing a row or reference names, one component per kind (`TaskIcon`, `BugIcon`, …) built by `createObjectIcon`. */
-export function createObjectIcon(faClass, defaultLabel) {
+/** Object: a fixed Font Awesome glyph that marks the kind of thing a row or reference names, one component and one accent color per kind of PLUS record (`SessionIcon`, `StudentIcon`, …) built by `createObjectIcon`. */
+export function createObjectIcon(faClass, defaultLabel, hue) {
     const ObjectIcon = ({ size = 16, label = defaultLabel, testId, className, ...props }) => (
         <span
             role={label ? 'img' : undefined}
             aria-label={label || undefined}
             aria-hidden={label ? undefined : true}
             data-testid={testId}
-            className={clsx('plus-object', `plus-object--${size}`, className)}
+            className={clsx('plus-object', `plus-object--${size}`, hue && `plus-object--${hue}`, className)}
             {...props}
         >
             <Icon name={faClass} />
@@ -35,12 +35,12 @@ export function createObjectIcon(faClass, defaultLabel) {
     return ObjectIcon;
 }
 
-export const TaskIcon = createObjectIcon(iconClass('list-check'), 'Task');
-export const BugIcon = createObjectIcon(iconClass('bug'), 'Bug');
-export const IdeaIcon = createObjectIcon(iconClass('lightbulb'), 'Idea');
-export const PullRequestIcon = createObjectIcon(iconClass('code-pull-request'), 'Pull request');
-export const ProjectIcon = createObjectIcon(iconClass('diagram-project'), 'Project');
-export const PageIcon = createObjectIcon(iconClass('file-lines'), 'Page');
+export const SessionIcon = createObjectIcon(iconClass('chalkboard-user'), 'Session', 'blue');
+export const StudentIcon = createObjectIcon(iconClass('user-graduate'), 'Student', 'teal');
+export const ReflectionIcon = createObjectIcon(iconClass('comment-dots'), 'Reflection', 'magenta');
+export const LessonIcon = createObjectIcon(iconClass('book-open'), 'Lesson', 'green');
+export const GoalIcon = createObjectIcon(iconClass('bullseye'), 'Goal', 'orange');
+export const NoteIcon = createObjectIcon(iconClass('note-sticky'), 'Note', 'yellow');
 
 createObjectIcon.propTypes = {
     /** `12` or `16` (the default), in pixels. */

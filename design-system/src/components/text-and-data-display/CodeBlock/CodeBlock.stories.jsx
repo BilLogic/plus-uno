@@ -161,14 +161,18 @@ WrapsLongLines.play = async ({ canvasElement }) => {
 
 /* ---------------------------------------------------------------- empty lines */
 
-export const BlankLines = () => <CodeBlock text={'first\n\nthird'} />;
+export const BlankLines = () => <CodeBlock text={'first\n\nthird\nfourth'} />;
 
-/** A blank line keeps its height and its number, so numbers stay true. */
+/**
+ * A blank line keeps its height and its number, so numbers stay true. It is
+ * measured against a line in the middle: the first and last lines also carry
+ * the block's top and bottom pad.
+ */
 BlankLines.play = async ({ canvasElement }) => {
     const lines = canvasElement.querySelectorAll('[data-line]');
-    await expect(lines.length).toBe(3);
+    await expect(lines.length).toBe(4);
     await expect(lines[1].getBoundingClientRect().height, 'blank line keeps its height')
-        .toBeCloseTo(lines[0].getBoundingClientRect().height, 0);
+        .toBeCloseTo(lines[2].getBoundingClientRect().height, 0);
     await expect(canvasElement.querySelectorAll('[data-line-number]')[2].textContent).toBe('3');
 };
 

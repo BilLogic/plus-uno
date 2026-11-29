@@ -32,8 +32,6 @@ const Range = ({
     defaultValue,
     step = 1,
     isDisabled = false,
-    /** The dot and bar, in px (`8` · `12` · `16`); the track between them follows at `4` · `6` · `8`. Unset keeps the default rendering. */
-    size,
     onChange,
     className = '',
     style,
@@ -53,7 +51,7 @@ const Range = ({
     ].filter(Boolean).join(' ');
 
     return (
-        <div className="plus-form-range-wrapper" data-size={size}>
+        <div className="plus-form-range-wrapper">
             <FieldFrame disabled={isDisabled}>
                 <div className="plus-form-range-row">
                     {label && (
@@ -113,7 +111,6 @@ Range.propTypes = {
     /** Prevents interaction and dims the slider. */
     isDisabled: PropTypes.bool,
     /** The dot and bar, in px; the track follows. Unset keeps the default rendering. */
-    size: PropTypes.oneOf([8, 12, 16]),
     /** Called with the new value as a number, then the change event. */
     onChange: PropTypes.func,
     className: PropTypes.string,

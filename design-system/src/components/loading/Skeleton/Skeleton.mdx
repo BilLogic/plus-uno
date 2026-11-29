@@ -8,6 +8,7 @@ import {
     DocsInteractivePlayground,
     DocsTable,
     DoDontPair,
+    FigureBox,
     FigureRow,
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
@@ -207,9 +208,9 @@ fill is already on screen and the layout does not jump when it arrives.
 A paragraph placeholder promises lines of text; a block promises an image.
 
 <DoDontPair
-    doExample={<Skeleton preset="paragraph" width={240} />}
+    doExample={<FigureBox tone="surface"><Skeleton preset="paragraph" width={240} /></FigureBox>}
     doCaption="Paragraph preset for a paragraph."
-    dontExample={<Skeleton width={160} />}
+    dontExample={<FigureBox tone="surface"><Skeleton width={160} /></FigureBox>}
     dontCaption="A rectangle standing in for text."
 />
 
@@ -218,9 +219,9 @@ A paragraph placeholder promises lines of text; a block promises an image.
 An avatar placeholder is round; a square one misleads about what will load.
 
 <DoDontPair
-    doExample={<FigureRow><Skeleton shape="circle" /><Skeleton shape="text" width={160} /></FigureRow>}
+    doExample={<FigureBox tone="surface"><FigureRow><Skeleton shape="circle" /><Skeleton shape="text" width={160} /></FigureRow></FigureBox>}
     doCaption="Circle beside a text line."
-    dontExample={<FigureRow><Skeleton width={32} height={32} /><Skeleton shape="text" width={160} /></FigureRow>}
+    dontExample={<FigureBox tone="surface"><FigureRow><Skeleton width={32} height={32} /><Skeleton shape="text" width={160} /></FigureRow></FigureBox>}
     dontCaption="Rectangle beside a text line."
 />
 
@@ -234,9 +235,9 @@ reads as a broken page. Leave `isShimmering` at its default.
 A preset has the label's height and corners, so nothing moves when the value arrives.
 
 <DoDontPair
-    doExample={<FigureRow><span>Unit 3 review</span><Skeleton preset="status" /></FigureRow>}
+    doExample={<FigureBox tone="surface"><FigureRow><span>Unit 3 review</span><Skeleton preset="status" /></FigureRow></FigureBox>}
     doCaption="The status preset, the size of the Status tag it stands in for."
-    dontExample={<FigureRow><span>Unit 3 review</span><Skeleton /></FigureRow>}
+    dontExample={<FigureBox tone="surface"><FigureRow><span>Unit 3 review</span><Skeleton /></FigureRow></FigureBox>}
     dontCaption="A free rectangle at its default size, so the row jumps when the status arrives."
 />
 
@@ -246,9 +247,9 @@ The container owns the skeleton. Labels become the same text bars as the rest,
 so a loading table does not fill with dozens of label shapes.
 
 <DoDontPair
-    doExample={<FigureRow><Skeleton shape="text" width={120} /><Skeleton shape="text" width={64} /><Skeleton shape="text" width={64} /></FigureRow>}
+    doExample={<FigureBox tone="surface"><FigureRow><Skeleton shape="text" width={120} /><Skeleton shape="text" width={64} /><Skeleton shape="text" width={64} /></FigureRow></FigureBox>}
     doCaption="Text bars throughout the row."
-    dontExample={<FigureRow><Skeleton shape="text" width={120} /><Skeleton preset="status" /><Skeleton preset="tag-group" /></FigureRow>}
+    dontExample={<FigureBox tone="surface"><FigureRow><Skeleton shape="text" width={120} /><Skeleton preset="status" /><Skeleton preset="tag-group" /></FigureRow></FigureBox>}
     dontCaption="Label shapes inside a loading container."
 />
 

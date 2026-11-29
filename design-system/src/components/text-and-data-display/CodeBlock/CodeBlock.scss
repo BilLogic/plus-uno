@@ -10,7 +10,7 @@
 
     display: block;
     margin: 0;
-    padding: var(--pad-y-lg) 0;
+    padding: 0;
     overflow-x: auto;
     font: var(--body-default);
     font-family: var(--type-family-code);
@@ -39,6 +39,16 @@
 
         &[data-highlighted] {
             background-color: var(--ds-background-code-highlight);
+        }
+
+        // The block's top and bottom pad sits in its first and last lines, so
+        // the gutter's fill runs to the block's edges instead of stopping short.
+        &:first-child > * {
+            padding-top: var(--pad-y-lg);
+        }
+
+        &:last-child > * {
+            padding-bottom: var(--pad-y-lg);
         }
     }
 

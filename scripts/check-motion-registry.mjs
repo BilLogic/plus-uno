@@ -52,7 +52,7 @@ export const INDEX = 'design-system/agent-views/components/index.md';
 /** Components in the index that neither respond nor move. */
 export const STATIC = new Set([
   'AiIcon', 'Code', 'CodeBlock', 'DateTag', 'Fieldset', 'Heading', 'Icon', 'Illustration', 'Image',
-  'Logo', 'Object', 'VisuallyHidden', 'Facts',
+  'Logo', 'Object', 'VisuallyHidden', 'Facts', 'ProvenanceIndicator', 'EvidenceBlock', 'FeedbackRating', 'AiQuestionBlock',
   // The motion docs' "No motion" list (05-components.md): they never move.
   'Avatar', 'AvatarGroup', 'ButtonGroup', 'Comment', 'CompetencyTag', 'CountTag', 'Dialog', 'EmptyState', 'FooterActions',
   'RichTextEditor', 'ScrollBar', 'StaticTable', 'StatusTag', 'Tag', 'TagGroup', 'Tile',
@@ -71,6 +71,7 @@ export function interactiveComponents(index) {
 }
 
 const PATTERNS_DIR = 'design-system/src/storybook-docs/patterns';
+const AI_DIR = 'design-system/src/storybook-docs/ai';
 const NOT_PAGES = new Set(['Overview']);
 
 /** The page a `Patterns/...` title belongs to: `<Page>[/...]`, or `States/<Page>[/...]` for the States group. */
@@ -100,13 +101,18 @@ const unregistered = (components, registry) => {
   return components.filter((c) => !rows.has(c));
 };
 
-/** Names of the pattern pages that render their own registry rows: `<MotionSection component="<Name>" tier="pattern" />` in the MDX titled for that page. */
+/**
+ * Names of the pages that render their own `tier="pattern"` registry rows:
+ * `<MotionSection component="<Name>" tier="pattern" />` in the MDX titled for that page.
+ * A Patterns page is titled `Patterns/<Page>`; an AI UI page served to agents (AI suggestions) is titled `AI UI/<Page>`.
+ */
 export function motionSectionPages(repoRoot = REPO_ROOT) {
   const names = new Set();
-  for (const { text } of trackedSources(repoRoot, [PATTERNS_DIR], /\.mdx$/)) {
-    const title = text.match(/<Meta\s+title=["']Patterns\/([^"']+)["']/)?.[1];
-    if (!title) continue;
-    const page = pageOfTitle(title);
+  for (const { text } of trackedSources(repoRoot, [PATTERNS_DIR, AI_DIR], /\.mdx$/)) {
+    const patternTitle = text.match(/<Meta\s+title=["']Patterns\/([^"']+)["']/)?.[1];
+    const aiTitle = text.match(/<Meta\s+title=["']AI UI\/([^"']+)["']/)?.[1];
+    const page = patternTitle ? pageOfTitle(patternTitle) : aiTitle;
+    if (!page) continue;
     for (const m of text.matchAll(/<MotionSection\s+component=["']([^"']+)["']\s+tier=["']pattern["']/g)) {
       if (m[1] === page) names.add(page);
     }
@@ -157,7 +163,7 @@ export function run({ repoRoot = REPO_ROOT, index, registry = MOTION_REGISTRY, p
   }
   for (const name of patternRows) {
     if (!motionSections.has(name)) {
-      findings.push({ message: `Patterns page "${name}" has motion registry rows but no <MotionSection component="${name}" tier="pattern" /> under ## Motion` });
+      findings.push({ message: `Patterns or AI UI page "${name}" has motion registry rows but no <MotionSection component="${name}" tier="pattern" /> under ## Motion` });
     }
   }
   const missing = unregistered(components, registry);

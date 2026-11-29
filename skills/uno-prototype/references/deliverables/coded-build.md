@@ -9,7 +9,7 @@ summary: Hi-fi build on the design system — staged build, Template check-in, d
 
 **Execution mode: UNO builds directly** in `prototypes/`, against
 uno-storybook. Direction is settled; the work is execution on the system
-(method §2) — DS compliance by construction, not by review catching it later.
+(method §2).
 
 ## Plan first (Step 3)
 
@@ -23,8 +23,7 @@ token roles · motion and prototype outputs.
 ## Build (Step 4)
 
 a. **Ask for a Figma file first — one question, before any build:** *"Do you
-   already have a Figma file you want to build upon?"* (one question this
-   message, Yes/No).
+   already have a Figma file you want to build upon?"*
    - **Yes** → get the link, then follow the full implement-design workflow in
      `design-system/guidelines/figma/mcp-guide.md` — no skipped steps; registries load
      first per `design-system/guidelines/figma/registry-load-gate.md` (MANDATORY);
@@ -43,10 +42,8 @@ d. **One human check-in after the Template stage.** Once Stage 1 (Template) is
    `Panel`, `Popup`) and what fills each slot — pause for one check-in with the
    designer before building Blocks, Pieces, Polish and Motion. Headless runs
    continue through all five stages in one pass.
-e. **Reuse ladder (method §4):** take the lowest rung that fits — use a template
-   slot or component as is, arrange existing components in a slot, extract a
-   local component under `prototypes/<slug>/src/components/`, or mark a core
-   candidate and file a `uno-maintain` intake.
+e. **Reuse ladder (method §4):** take the lowest rung that fits; a local
+   component goes under `prototypes/<slug>/src/components/`.
 f. Playground or WIP pages in Figma → summon **writers/figma**
    (obeys `docs/connectors/figma/overview.md`).
 
@@ -58,7 +55,7 @@ interactions just because the PRD lists more.
 
 When the working directory is not plus-uno (no `design-system/` here), there is no `prototypes/`, no barrel and no `agent-views/`: build with the registry and the package instead (ADR-047).
 
-- Lookup: the MCP `plus-ds` (`npx -y @plus-uno/cli mcp`) or `npx @plus-uno/cli find | get | tokens | guide`. Look names up with `ds find` / `ds get` / `ds tokens`.
+- Lookup: the MCP `plus-ds` (`npx -y @plus-uno/cli mcp`) or `npx @plus-uno/cli find | get | tokens | guide`.
 - Install: `npx @plus-uno/cli add <item>` for each component, pattern, template or chart the plan names (`find` names the item). Load `plus-ds/styles/main.scss` once at the entry and paste `plus-ds/head.html` into the HTML head.
 - Reuse ladder: follow `references/method.md` § 4 when `find` has no direct fit.
 - Exit gate: `npx @plus-uno/cli check <paths>` replaces `check:ds-usage`; fix every fail-level finding.

@@ -41,8 +41,6 @@ const RadioGroup = ({
     leadingText,
     trailingText,
     appearance = 'plain',
-    /** Radio control (dot) width, in px; unset keeps today's rendering. */
-    size,
     labelMarker,
     isRequired = false,
     isDisabled = false,
@@ -136,7 +134,6 @@ const RadioGroup = ({
             isRequired={isRequired}
             error={error}
             className={classes}
-            data-size={size}
             style={style}
             {...props}
         >
@@ -209,8 +206,6 @@ RadioGroup.propTypes = {
     trailingText: PropTypes.node,
     /** Passed to every Radio. `card` draws each as a bordered row; `soft` draws each as a neutral row without a radio dot; `tile` draws centered pictured tiles. */
     appearance: PropTypes.oneOf(['plain', 'card', 'soft', 'tile']),
-    /** Radio control (dot) width, in px; unset keeps today's rendering. */
-    size: PropTypes.oneOf([10, 12, 14]),
     /** Marks the form's minority case in plain text after the legend: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Sets `aria-required` on the radiogroup. Pair with `labelMarker="required"` only when required fields are the minority in the form. */

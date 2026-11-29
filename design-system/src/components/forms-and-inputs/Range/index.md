@@ -14,7 +14,7 @@ Also asked as: slider, range slider.
 
 **Source:** `design-system/src/components/forms-and-inputs/Range/Range.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/Range/Range.stories.jsx` — Overview, Labels, Positions, Disabled, Interactive, Size, ReportsNumber, Aria, Keyboard, Rest, Hovered, Pressed, Focused, DisabledState
+**Stories:** `design-system/src/components/forms-and-inputs/Range/Range.stories.jsx` — Overview, Labels, Positions, Disabled, Interactive, ReportsNumber, Aria, Keyboard, Rest, Hovered, Pressed, Focused, DisabledState
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/Range/Range.mdx`
 
@@ -39,27 +39,6 @@ Range reads these motion tokens and no literal duration or curve.
 - For a choice among a few discrete options, use `RadioGroup` or `Select`.
 
 ## Best practices
-
-### Use the default `size={12}` in standard forms. {#use-the-default-size-12-in-standard-forms}
-
-The `size={12}` handle and track are easy to read and grab in a standard form.
-
-Do: Standard `size={12}` in a form.
-Don't: Compact `size={8}` used for a primary input.
-
-### Use one size per form. {#use-one-size-per-form}
-
-Matching sizes keep several ranges aligned.
-
-Do: Every range in the form uses `size={12}`.
-Don't: Mixing `size={12}` and `size={8}` in the same form.
-
-### Use `size={16}` for touch. {#use-size-16-for-touch}
-
-A thicker track gives touch screens a larger target.
-
-Do: Larger `size={16}` where touch is the main input.
-Don't: Small `size={8}` on a touch screen.
 
 ### Put the label directly above the slider. {#put-the-label-directly-above-the-slider}
 
@@ -97,8 +76,8 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 ## Parts
 
 1. **Label.** 14/20 text directly above the slider, aligned left. It names the slider.
-2. **Track.** A 4 line showing the span (6 or 8 with `size` 12 or 16). It fills with the selected bold fill from the start to the handle.
-3. **Handle.** A 20 circle, or 8, 12 or 16 when `size` is set, that the person moves along the track to change the value.
+2. **Track.** A 4 line showing the span. It fills with the selected bold fill from the start to the handle.
+3. **Handle.** A 20 circle that the person moves along the track to change the value.
 
 ### States
 
@@ -117,7 +96,6 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | --- | --- |
 | Track | `--ds-background-neutral`; fill `--ds-background-selected-bold`; height `--range-track-height-4`. |
 | Handle | `--range-dot-size-default` (20), `--ds-background-selected-bold`, `--ds-shadow-raised`. |
-| Size | `--range-dot-size-8`, `-12`, `-16`; track `--range-track-height-4`, `-6`, `-8`. |
 | Corner | `--radius-full` on track, fill and handle. |
 | Hit area | `--control-md` (32), the whole row. |
 | Label | `--ds-text`, body default; gap `--stack-sm`. |
@@ -145,20 +123,13 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `defaultValue` | number | — | — |
 | `step` | number | `1` | How much the value moves per key press or drag step. Defaults to 1. |
 | `isDisabled` | bool | `false` | Prevents interaction and dims the slider. |
-| `size` | enum | — | The dot and bar, in px; the track follows. Unset keeps the default rendering. |
-| `onChange` | func | — | Called with the new value as a number, then the change event. |
+| `onChange` | func | — | The dot and bar, in px; the track follows. Unset keeps the default rendering. |
 | `className` | string | `''` | — |
 | `style` | object | — | — |
 
-## Variants
-
-**`size`** — `8` · `12` · `16`
-
-The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
-
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--control-md` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-selected-bold` · `--ds-background-selected-bold-hovered` · `--ds-icon-disabled` · `--ds-shadow-raised` · `--ds-text` · `--ds-text-disabled` · `--radius-full` · `--range-dot-size-12` · `--range-dot-size-16` · `--range-dot-size-8` · `--range-dot-size-default` · `--range-track-height-4` · `--range-track-height-6` · `--range-track-height-8` · `--stack-sm`
+`--body-default` · `--body-default-tracking` · `--control-md` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-selected-bold` · `--ds-background-selected-bold-hovered` · `--ds-icon-disabled` · `--ds-shadow-raised` · `--ds-text` · `--ds-text-disabled` · `--radius-full` · `--range-dot-size-default` · `--range-track-height-4` · `--stack-sm`
 
 From `design-system/src/components/forms-and-inputs/Range/Range.scss`. Override these through the token layer, never with a literal.
 

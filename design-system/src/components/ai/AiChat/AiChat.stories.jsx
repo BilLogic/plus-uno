@@ -202,6 +202,28 @@ export const ConversationFollowsTheMode = {
     }),
 };
 
+/** The composer's picked skill shows as a read-only tag above the sent message. */
+export const SentWithASkill = {
+    args: {
+        defaultMode: 'panel',
+        defaultOpen: true,
+        storageKey: null,
+        height: DOCS_HEIGHT,
+        // An example only: PLUS ships no AI skill until a surface needs one.
+        skills: [{ value: 'summarize', label: 'Summarize session notes', icon: 'summarize' }],
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('button', { name: 'Skills' }));
+        await userEvent.click(canvas.getByRole('option', { name: /Summarize session notes/ }));
+        await userEvent.type(canvas.getByRole('textbox', { name: 'Message to AI chat' }), 'For Maya{Enter}');
+        const log = within(canvas.getByRole('log', { name: 'Conversation' }));
+        await expect(log.getByText('Summarize session notes')).toBeVisible();
+        await expect(log.getByText('For Maya')).toBeVisible();
+        await expect(log.queryByRole('button', { name: /Remove/ })).toBeNull();
+    },
+};
+
 /** A tab that remembered the Panel opens in it: the mode survives a reload. */
 export const RemembersThePanel = {
     beforeEach: () => {

@@ -80,7 +80,7 @@ body,
  * that also beat the inline style, which is how a specimen title once took the
  * 28px size on its block's 20px line.
  */
-.sbdocs h1:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, aside *)),
+.sbdocs h1:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)),
 .sbdocs-title {
     font: var(--heading-xxl) !important;
     letter-spacing: var(--heading-xxl-tracking) !important;
@@ -93,46 +93,46 @@ body,
  * alone does not separate two groups, and a heading's own size and the space
  * above it already open the section.
  */
-.sbdocs h1:not(:where(.docs-story *, .sb-ds-dodont-card *, aside *)),
-.sbdocs h2:not(:where(.docs-story *, .sb-ds-dodont-card *, aside *)),
-.sbdocs h3:not(:where(.docs-story *, .sb-ds-dodont-card *, aside *)) {
+.sbdocs h1:not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)),
+.sbdocs h2:not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)),
+.sbdocs h3:not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)) {
     border-bottom: 0 !important;
     padding-bottom: 0 !important;
 }
 
-.sbdocs h2:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, aside *)) {
+.sbdocs h2:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)) {
     font: var(--heading-lg) !important;
     letter-spacing: var(--heading-lg-tracking) !important;
     color: var(--ds-text) !important;
 }
 
-.sbdocs h3:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, aside *)) {
+.sbdocs h3:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)) {
     font: var(--heading-md) !important;
     letter-spacing: var(--heading-md-tracking) !important;
     color: var(--ds-text) !important;
 }
 
-.sbdocs h4:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, aside *)) {
+.sbdocs h4:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)) {
     font: var(--heading-sm) !important;
     letter-spacing: var(--heading-sm-tracking) !important;
     color: var(--ds-text) !important;
 }
 
 /* FoundationSubsection h3 renders at --heading-md, so an h4 nested inside it steps down to --heading-sm. */
-.sbdocs .sb-docs-subsection h4:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, aside *)) {
+.sbdocs .sb-docs-subsection h4:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)) {
     font: var(--heading-sm) !important;
     letter-spacing: var(--heading-sm-tracking) !important;
     color: var(--ds-text) !important;
     margin: 0 !important;
 }
 
-.sbdocs h5:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, aside *)) {
+.sbdocs h5:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)) {
     font: var(--heading-xs) !important;
     letter-spacing: var(--heading-xs-tracking) !important;
     color: var(--ds-text) !important;
 }
 
-.sbdocs h6:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, aside *)) {
+.sbdocs h6:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)) {
     font: var(--heading-xxs) !important;
     letter-spacing: var(--heading-xxs-tracking) !important;
     color: var(--ds-text) !important;
@@ -510,6 +510,18 @@ a.sbdocs-a {
 .sbdocs .sb-ds-doc-table tbody tr:last-child th,
 .sbdocs .sb-ds-doc-table tbody tr:last-child td {
   border-bottom: none;
+}
+
+/*
+ * Token tables (`TokenTable`) share one fixed column grid, so the tables on a
+ * token page line up down the page. A long name or value wraps in its cell.
+ */
+.sbdocs .sb-ds-token-table .sb-ds-doc-table {
+  table-layout: fixed;
+}
+
+.sbdocs .sb-ds-token-table .sb-ds-doc-table td {
+  overflow-wrap: anywhere;
 }
 
 .sbdocs .sb-ds-doc-table a {

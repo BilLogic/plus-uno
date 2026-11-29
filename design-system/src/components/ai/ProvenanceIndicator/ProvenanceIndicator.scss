@@ -1,0 +1,17 @@
+/*
+ * ProvenanceIndicator: the source Tag, then the decision note. It paints
+ * nothing of its own; the Tag and the Status tag carry the color and type.
+ */
+
+.plus-provenance {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--inline-sm);
+    min-width: 0;
+
+    &__source {
+        display: inline-flex;
+        min-width: 0;
+    }
+}

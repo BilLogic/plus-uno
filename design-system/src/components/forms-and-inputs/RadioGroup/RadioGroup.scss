@@ -3,12 +3,6 @@
  * optional scale (leading/trailing text) either side of the options.
  */
 
-// `size`: the radio control (dot) width, in px. Unset keeps today's rendering.
-.plus-radio-group {
-    &[data-size="10"] { --radio-control-size: var(--radio-control-size-10); }
-    &[data-size="14"] { --radio-control-size: var(--radio-control-size-14); }
-}
-
 .plus-radio-group-options {
     display: flex;
     flex-direction: column;

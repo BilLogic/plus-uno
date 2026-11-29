@@ -1,9 +1,12 @@
-/** Reverse edges from authored Template slots and Pattern pages. Shared by generation and lookup. */
+/**
+ * Reverse edges from authored Template slots and Pattern pages. Shared by generation and lookup.
+ * An AI UI page served to agents (the `manifest` tag) governs components the way a pattern does, so it reads as one here.
+ */
 import fs from 'node:fs';
 import path from 'node:path';
 import { scanStorybookPages } from './storybook-pages.mjs';
 import { pageText, readDocsPage, sectionText } from './docs-page.mjs';
-import { agentFilePath } from './docs-agent-file.mjs';
+import { agentFilePath, servesAgentFile } from './docs-agent-file.mjs';
 
 export const CONTEXT_PAGES = 'design-system/agent-views/context-pages.json';
 
@@ -12,7 +15,7 @@ export function componentContext(root, records, { source = false } = {}) {
   const inventoryPath = path.join(root, CONTEXT_PAGES);
   const inventory = !source && fs.existsSync(inventoryPath)
     ? JSON.parse(fs.readFileSync(inventoryPath, 'utf8'))
-    : scanStorybookPages(root).filter((p) => p.file.endsWith('.mdx') && ['Templates', 'Patterns'].includes(p.categoryRoot))
+    : scanStorybookPages(root).filter((p) => p.file.endsWith('.mdx') && (['Templates', 'Patterns'].includes(p.categoryRoot) || (p.categoryRoot === 'AI UI' && servesAgentFile(p))))
       .map(({ file, title, categoryRoot, componentSource, componentName }) => ({ file, title, categoryRoot, componentSource, componentName }));
   const pages = inventory
     .map((p) => {

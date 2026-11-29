@@ -19,7 +19,7 @@ authored half, counted rather than assumed.
   - For an action shown as an icon alone, use `IconButton`.
   - For a mark bigger than 16, or a framed mark, logo or thumbnail, use `Tile`.
   - For a typed record glyph such as a task or bug, use `Object`.
-- **[Illustration](Illustration/index.md)** — Use `Illustration` in empty states, onboarding and feature moments where a PLUS character sets the tone. In an empty state, the header and action do the work; the illustration is decorative and hidden from assistive technology. Pass a `title` only when the character sits alone with no heading beside it. Which character pairs with which SMART area or math moment is on Illustrations.
+- **[Illustration](Illustration/index.md)** — Use `Illustration` in empty states, onboarding and feature moments where a PLUS character sets the tone. In an empty state, the header and action do the work; the illustration is decorative and hidden from assistive technology. Pass a `title` only when the character sits alone with no heading beside it. Which character pairs with which competency area or math moment is on Illustrations.
   - For a small square picture of a school or tool or lesson, use `Tile`.
   - For a person or an agent, use `Avatar`.
   - For a photo or raster screenshot, use `Image`.
@@ -28,7 +28,7 @@ authored half, counted rather than assumed.
   - For a typed glyph standing in for a kind of record, use `Object`.
   - For a person or an agent's picture or initials, use `Avatar`.
   - For a vector PLUS character, use `Illustration`.
-- **[Object](Object/index.md)** — Use an `Object` icon (`TaskIcon`, `BugIcon`, `IdeaIcon`, `PullRequestIcon`, `ProjectIcon` or `PageIcon`) beside the name of the record it represents — a task in a list, a bug in a reference, a page in a breadcrumb. Each kind is its own fixed Font Awesome Free glyph (`size` is `12` or `16`, and `label` defaults to the kind's name unless `label=""` marks it decorative) — there is no `icon` prop to swap it for another kind.
+- **[Object](Object/index.md)** — Use an `Object` icon (`SessionIcon`, `StudentIcon`, `ReflectionIcon`, `LessonIcon`, `GoalIcon` or `NoteIcon`) beside the name of the record it represents: a session in a list, a student in a reference, a note in a breadcrumb. Each kind is its own fixed Font Awesome Free glyph (`size` is `12` or `16`, and `label` defaults to the kind's name unless `label=""` marks it decorative) — there is no `icon` prop to swap it for another kind.
   - For a larger square picture of a school or tool or lesson, use `Tile`.
   - For a general-purpose Font Awesome Free glyph, use `Icon`.
   - For a bitmap photo or screenshot, use `Image`.

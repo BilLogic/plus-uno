@@ -145,7 +145,7 @@ test('a Patterns page with a pattern row passes', () => {
 test('a pattern row whose page renders no MotionSection fails', () => {
   const root = scratch(['Button', 'Popup']);
   const f = run({ repoRoot: root, index: INDEX, registry: [patternRow('Filtering')], patterns: ['Filtering'], motionSections: new Set() });
-  assert.ok(f.some((x) => /Patterns page "Filtering" has motion registry rows but no <MotionSection/.test(x.message)));
+  assert.ok(f.some((x) => /Patterns or AI UI page "Filtering" has motion registry rows but no <MotionSection/.test(x.message)));
 });
 
 test('motionSectionPages reads each pattern MotionSection by component name', () => {
@@ -154,6 +154,14 @@ test('motionSectionPages reads each pattern MotionSection by component name', ()
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'CommonActions.mdx'), '<Meta title="Patterns/Common actions" />\n<MotionSection component="Common actions" tier="pattern" />');
   assert.deepEqual([...motionSectionPages(root)], ['Common actions']);
+});
+
+test('motionSectionPages reads an AI UI page that renders its own pattern row', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'motion-sections-'));
+  const dir = path.join(root, 'design-system/src/storybook-docs/ai/AiSuggestions');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'AiSuggestions.mdx'), '<Meta title="AI UI/AI suggestions" />\n<MotionSection component="AI suggestions" tier="pattern" />');
+  assert.deepEqual([...motionSectionPages(root)], ['AI suggestions']);
 });
 
 test('a MotionSection on another page does not count for the page it names', () => {

@@ -143,6 +143,14 @@ const preview = {
          */
         unsafeTocbotOptions: {
           collapseDepth: 2,
+          /**
+           * Storybook's default is `.docs-story *, .skip-toc`. Live examples written straight into
+           * the page (a Card's title, an EmptyState's header) sit in a Do/Don't card or a figure
+           * helper rather than a story canvas; their headings are the example's, not the page's.
+           * Mirrors `EXAMPLE_SELECTOR` in docs-toc.jsx.
+           */
+          ignoreSelector:
+            '.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, .skip-toc',
           headingsOffset: 96,
           scrollSmoothOffset: -96,
         },
@@ -443,6 +451,14 @@ const preview = {
           [
             "About AI UI",
             "AI interaction guidelines",
+            "Modes",
+            [
+              "AI asks",
+              "AI proposes",
+              "Writing alongside people",
+              "Ask the AI"
+            ],
+            "AI suggestions",
             "Foundations",
             [
               "Color",

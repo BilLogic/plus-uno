@@ -313,6 +313,15 @@
           "deprecated": null
         },
         {
+          "name": "skills",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "AI skills the composer offers, as `PromptInput`'s `skills`. A sent message shows the one it used.",
+          "deprecated": null
+        },
+        {
           "name": "title",
           "type": "string",
           "required": false,
@@ -366,6 +375,7 @@
         "Interactive",
         "SwitchingModes",
         "ConversationFollowsTheMode",
+        "SentWithASkill",
         "RemembersThePanel",
         "RemembersFullscreenClosed",
         "PopupIsFullScreenUnder768",
@@ -638,6 +648,144 @@
         "--radius-full",
         "--radius-md",
         "--radius-sm",
+        "--stack-md",
+        "--stack-sm"
+      ]
+    },
+    {
+      "name": "AiQuestionBlock",
+      "kind": "component",
+      "import": "import { AiQuestionBlock } from '@/components';",
+      "group": "ai",
+      "source": "design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.jsx",
+      "summary": "`AiQuestionBlock` — the AI's question inside a form, such as the reflection question for a student. It is the form-level unit for an AI-written prompt with an answer the person may leave blank. FOUR STATES, set by `status`: - **offered**: a prompt Suggestion, \"Ask me about Maya\". Nothing is written until the person accepts it, and `onAccept` is the page's cue to start. - **generating**: a Generative border around a Card, \"Writing a question about Maya\" and \"This can take a few seconds.\" The ring shows only now. - **ready**: a Card with the AI icon (ask) and one line of acknowledgment, the question and a TextArea, \"Your answer\", marked optional. - **empty**: a compact Empty state, \"No question for Maya\". Never an error, never a retry. It never blocks Submit: the answer is not required, and a failure ends in the empty state, so the form carries on. Generating ends there after `timeoutMs` (20 seconds) and calls `onTimeout`. A ready block with no question shows it too, without the call. Focus moves to the block when the offer is accepted, because the Suggestion that held it has gone.",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Who the question is about: the student, \"the session\" or \"yourself\". It reads in the offer, in the wait and in the empty state.",
+          "deprecated": null
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "required": false,
+          "default": "'offered'",
+          "values": [
+            "offered",
+            "generating",
+            "ready",
+            "empty"
+          ],
+          "description": "Where the block is: the offer, the wait, the question or the quiet empty state.",
+          "deprecated": null
+        },
+        {
+          "name": "question",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The AI's question, once ready. Ready with none shows the empty state.",
+          "deprecated": null
+        },
+        {
+          "name": "acknowledgment",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "One line of acknowledgment before the question.",
+          "deprecated": null
+        },
+        {
+          "name": "answer",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The answer, when the page owns it. Pair it with `onAnswerChange`.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultAnswer",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "The answer to start with, when the block holds its own.",
+          "deprecated": null
+        },
+        {
+          "name": "onAnswerChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the answer's text on each edit.",
+          "deprecated": null
+        },
+        {
+          "name": "onAccept",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when the offer is accepted: the page's cue to start writing.",
+          "deprecated": null
+        },
+        {
+          "name": "onTimeout",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when generating runs past `timeoutMs` and the block gives up.",
+          "deprecated": null
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number",
+          "required": false,
+          "default": "AI_QUESTION_TIMEOUT_MS",
+          "values": null,
+          "description": "How long generating may last, in milliseconds.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class names added to the block beside the component's own.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Offered",
+        "Generating",
+        "Ready",
+        "Empty",
+        "GivesUp",
+        "Sequence",
+        "NeverBlocksSubmit",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--card-radius",
+        "--ds-border-focused",
+        "--ds-icon",
+        "--ds-text",
+        "--ds-text-subtle",
+        "--focus-ring-width",
+        "--icon-md",
+        "--inline-md",
         "--stack-md",
         "--stack-sm"
       ]
@@ -1837,7 +1985,7 @@
       "import": "import { Carousel } from '@/components';",
       "group": "layout-and-structure",
       "source": "design-system/src/components/layout-and-structure/Carousel/Carousel.jsx",
-      "summary": "A centered stage of slides: the active one full size and, with `peek`, one neighbor on each side in the same flat row, smaller and faded. Under it, a play button whose ring fills over the slide's time, a progress indicator whose current dot stretches into a bar that fills on the same clock, and a caption that changes with the slide. Autoplay holds while the pointer rests on the stage, keyboard focus is inside, the carousel is out of view or the tab is hidden. Under reduced motion it never moves on its own: arrows replace the play button, the current bar shows full and every move is instant.",
+      "summary": "A centered stage of slides: the active one full size and, with `peek`, one neighbor on each side, smaller, faded, drained of color and turned toward it. The slides follow a drag and settle. Under it, a play button whose ring fills over the slide's time, a progress indicator whose current dot stretches into a bar that fills on the same clock, and a caption that changes with the slide. Autoplay holds while the pointer rests on the stage, keyboard focus is inside, the carousel is out of view or the tab is hidden. Under reduced motion it never moves on its own: arrows replace the play button, the current bar shows full and every move is instant.",
       "props": [
         {
           "name": "slides",
@@ -1975,14 +2123,20 @@
         "--border-width-selected",
         "--card-radius",
         "--carousel-aspect",
+        "--carousel-depth",
+        "--carousel-distance",
+        "--carousel-drag",
         "--carousel-edge-fade",
         "--carousel-neighbor-dim",
-        "--carousel-neighbor-gap",
+        "--carousel-neighbor-saturation",
         "--carousel-neighbor-scale",
+        "--carousel-neighbor-turn",
         "--carousel-offset",
+        "--carousel-position",
         "--carousel-progress",
         "--carousel-ring-size",
         "--carousel-ring-stroke",
+        "--carousel-side",
         "--carousel-slide-max",
         "--carousel-slide-max-width",
         "--carousel-slide-share",
@@ -1990,6 +2144,7 @@
         "--carousel-slide-share-sm",
         "--carousel-slide-width",
         "--carousel-step",
+        "--carousel-step-share",
         "--content-max-width-reading",
         "--control-lg",
         "--ds-background-brand-bold",
@@ -2007,8 +2162,6 @@
         "--ds-surface-raised",
         "--ds-text",
         "--ds-text-subtle",
-        "--inline-2xl",
-        "--inline-lg",
         "--inline-md",
         "--stack-2xl",
         "--stack-sm",
@@ -5439,6 +5592,137 @@
       ]
     },
     {
+      "name": "EvidenceBlock",
+      "kind": "component",
+      "import": "import { EvidenceBlock } from '@/components';",
+      "group": "ai",
+      "source": "design-system/src/components/ai/EvidenceBlock/EvidenceBlock.jsx",
+      "summary": "`EvidenceBlock` — what a proposal rests on, close enough to check without opening another page: a sunken Card titled \"Evidence\". - **excerpt** (the default) shows `lines`, the claim line highlighted, and a link button, \"Show conversation around it\", that opens the `before` and `after` lines around them (\"Hide conversation around it\" closes them again, and `aria-expanded` follows). Without surrounding lines there is no button. - **chart** holds a chart passed as `children`, for a point that compares things. - **recording** adds a link to the recording at the span: \"Open recording at 9:09\" for an excerpt, \"Open recording\" for a chart. The address carries the span as `#t=start,end`.",
+      "props": [
+        {
+          "name": "kind",
+          "type": "enum",
+          "required": false,
+          "default": "'excerpt'",
+          "values": [
+            "excerpt",
+            "chart"
+          ],
+          "description": "`excerpt` shows lines of what was said, with the claim highlighted. `chart` holds a chart passed as `children`.",
+          "deprecated": null
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "default": "'Evidence'",
+          "values": null,
+          "description": "The block's heading.",
+          "deprecated": null
+        },
+        {
+          "name": "lines",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "The excerpt: the lines the claim rests on. Mark the claim line with `isClaim`.",
+          "deprecated": null
+        },
+        {
+          "name": "before",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "The lines just before the excerpt, shown by \"Show conversation around it\".",
+          "deprecated": null
+        },
+        {
+          "name": "after",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "The lines just after the excerpt, shown by \"Show conversation around it\".",
+          "deprecated": null
+        },
+        {
+          "name": "recording",
+          "type": "shape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The recording the evidence comes from. `href` is its address, `start` and `end` the span in seconds, and `time` the words for the start when they differ from the clock (`4:09`).",
+          "deprecated": null
+        },
+        {
+          "name": "isExpanded",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controls whether the surrounding lines show. Pair it with `onToggle`.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultExpanded",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Whether the surrounding lines start shown, when the block holds its own state.",
+          "deprecated": null
+        },
+        {
+          "name": "onToggle",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the next expanded state when \"Show\" or \"Hide conversation around it\" is pressed.",
+          "deprecated": null
+        },
+        {
+          "name": "children",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`chart` only: the chart that is the evidence.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class names added to the block beside the component's own.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Excerpt",
+        "AroundIt",
+        "Controlled",
+        "RecordingLink",
+        "Chart",
+        "Interactive",
+        "Rest"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--ds-background-accent-yellow-subtlest",
+        "--ds-text",
+        "--ds-text-subtle",
+        "--inline-md",
+        "--stack-md",
+        "--stack-sm"
+      ]
+    },
+    {
       "name": "Facts",
       "kind": "component",
       "import": "import { Facts } from '@/components';",
@@ -5479,6 +5763,82 @@
         "--ds-text-subtle",
         "--inline-lg",
         "--stack-sm"
+      ]
+    },
+    {
+      "name": "FeedbackRating",
+      "kind": "component",
+      "import": "import { FeedbackRating } from '@/components';",
+      "group": "ai",
+      "source": "design-system/src/components/ai/FeedbackRating/FeedbackRating.jsx",
+      "summary": "`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate. THREE TOGGLES, at most one chosen. Each is a compact subtle Button that reports `aria-pressed`; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer. A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: \"What would have helped?\" or \"What is inaccurate?\" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it.",
+      "props": [
+        {
+          "name": "value",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "helpful",
+            "not-helpful",
+            "inaccurate"
+          ],
+          "description": "The rating, when the page owns it: `helpful`, `not-helpful`, `inaccurate` or null.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "enum",
+          "required": false,
+          "default": "null",
+          "values": [
+            "helpful",
+            "not-helpful",
+            "inaccurate"
+          ],
+          "description": "The rating to start with, when the component holds its own.",
+          "deprecated": null
+        },
+        {
+          "name": "onFeedback",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `{ rating }` on every press (null when cleared), and with `{ rating, comment }` when Send is pressed.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "'Rate this item'",
+          "values": null,
+          "description": "The group's accessible name.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class names added to the component beside its own.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Ratings",
+        "OneAtATime",
+        "NotHelpful",
+        "Inaccurate",
+        "Controlled",
+        "Interactive",
+        "Rest"
+      ],
+      "tokens": [
+        "--inline-sm",
+        "--stack-md"
       ]
     },
     {
@@ -6195,7 +6555,7 @@
       "import": "import { FilterMenu } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/FilterMenu/FilterMenu.jsx",
-      "summary": "Filter menu: several filter categories in a Popup, held until Apply. - **Held until Apply.** Ticking a box changes the menu, not the content. Apply hands the values to `onApply`, closes the menu with a fade, and the content behind swaps in place once. Escape or a click away drops what was ticked; the next open starts from what is applied. - **Clear** clears every box in the menu without applying. Apply then applies the empty set. Both are compact (24) at the end of the menu: Clear is Subtle, Apply is Default, with no Primary. - **Layout follows the count.** Two or three categories sit side by side at `3-col`; four or more stack, at `3-col` or `4-col`. - **The trigger** is the Filter icon button, its count the number of values applied, on the selected fill once any is. It opens `bottom-end`, the end of the bar where filters sit.",
+      "summary": "Filter menu: several filter categories in a Popup, held until Apply. - **Held until Apply.** Ticking a box changes the menu, not the content. Apply hands the values to `onApply`, closes the menu with a fade, and the content behind swaps in place once. Escape or a click away drops what was ticked; the next open starts from what is applied. - **Clear** clears every box in the menu without applying. Apply then applies the empty set. Both are compact (24) at the end of the menu: Clear is Subtle, Apply is Default, with no Primary. - **Layout follows the count.** Two or three categories sit side by side from `3-col`, wider when labels need it; four or more stack, at `3-col` or `4-col`. - **The trigger** is the Filter icon button, its count the number of values applied, on the selected fill once any is. It opens `bottom-end`, the end of the bar where filters sit.",
       "props": [
         {
           "name": "container",
@@ -6293,7 +6653,7 @@
             "3-col",
             "4-col"
           ],
-          "description": "The column step of a stacked menu, `3-col` (default) or `4-col`. A side-by-side menu is always `3-col`.",
+          "description": "The column step of a stacked menu, `3-col` (default) or `4-col`. A side-by-side menu starts at `3-col` and grows to fit its labels.",
           "deprecated": null
         },
         {
@@ -6365,11 +6725,14 @@
       ],
       "tokens": [
         "--dropdown-menu-max-height",
+        "--grid-gutter",
         "--heading-xs",
         "--heading-xs-tracking",
         "--inline-lg",
         "--inline-md",
         "--plus-filter-menu-columns",
+        "--plus-overlay-column",
+        "--plus-overlay-span",
         "--popup-pad",
         "--stack-lg"
       ]
@@ -7613,7 +7976,7 @@
             "equal",
             "divider"
           ],
-          "description": "Which character. The first five are the SMART areas; the rest are math characters.",
+          "description": "Which character. The first five are the competency areas; the rest are math characters.",
           "deprecated": null
         },
         {
@@ -7655,7 +8018,7 @@
       ],
       "stories": [
         "Gallery",
-        "SmartCharacters",
+        "CompetencyAreaCharacters",
         "MathCharacters",
         "Sizes",
         "Size48",
@@ -9359,7 +9722,7 @@
       "import": "import { Object } from '@/components';",
       "group": "images-and-icons",
       "source": "design-system/src/components/images-and-icons/Object/Object.jsx",
-      "summary": "Object: a fixed Font Awesome glyph that marks the kind of thing a row or reference names, one component per kind (`TaskIcon`, `BugIcon`, …) built by `createObjectIcon`.",
+      "summary": "Object: a fixed Font Awesome glyph that marks the kind of thing a row or reference names, one component and one accent color per kind of PLUS record (`SessionIcon`, `StudentIcon`, …) built by `createObjectIcon`.",
       "props": [
         {
           "name": "size",
@@ -9410,6 +9773,7 @@
         "Interactive"
       ],
       "tokens": [
+        "--ds-icon-accent-",
         "--ds-icon-subtle",
         "--icon-md",
         "--icon-sm"
@@ -10474,7 +10838,7 @@
       "import": "import { ProgressIndicator } from '@/components';",
       "group": "status-indicators",
       "source": "design-system/src/components/status-indicators/ProgressIndicator/ProgressIndicator.jsx",
-      "summary": "A row of dots showing where you are along the steps of a journey. Unlike `ProgressTracker`, the steps carry no label of their own — only a position. `onSelect` makes every dot a button and lets a person jump to any step; without it the dots are decorative and `aria-current` on the active one is the only state a screen reader gets. A dot that is a button keeps a 24px target, so the gap between buttons widens to fit it. `progress` times the current step: its dot stretches into a bar whose fill tracks `progress`, from 0 to 1, as in a carousel that moves on its own. A step with no clock passes `1`, and the bar shows full; under reduced motion the bar always shows full.",
+      "summary": "A row of dots showing where you are along the steps of a journey. Unlike `ProgressTracker`, the steps carry no label of their own — only a position. The current step is a pill, so it reads by shape as well as color. `onSelect` makes every dot a button and lets a person jump to any step; without it the dots are decorative and `aria-current` on the active one is the only state a screen reader gets. A dot that is a button keeps a 24px target, so the gap between buttons widens to fit it. `progress` times the current step: its pill draws a bar whose fill tracks `progress`, from 0 to 1, as in a carousel that moves on its own. A step with no clock passes `1`, and the bar shows full; under reduced motion the bar always shows full.",
       "props": [
         {
           "name": "values",
@@ -10524,7 +10888,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'spacious'",
+          "default": "'default'",
           "values": [
             "default",
             "compact",
@@ -10566,7 +10930,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Times the current step: its dot stretches into a bar filled to this fraction, 0 to 1. Pass `1` for a step with no clock.",
+          "description": "Times the current step: its pill draws a bar filled to this fraction, 0 to 1. Pass `1` for a step with no clock.",
           "deprecated": null
         }
       ],
@@ -10594,16 +10958,17 @@
         "--ds-background-inverse-subtle",
         "--ds-background-inverse-subtle-hovered",
         "--ds-background-inverse-subtle-pressed",
+        "--ds-border-bold",
         "--ds-border-focused",
         "--ds-icon",
         "--ds-icon-inverse",
         "--ds-icon-subtle",
-        "--ds-icon-subtlest",
         "--ds-motion-appearance-default",
         "--ds-motion-appearance-default-duration",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
         "--focus-ring-width",
+        "--inline-lg",
         "--inline-md",
         "--inline-sm",
         "--progress-indicator-dot",
@@ -10613,8 +10978,7 @@
         "--progress-indicator-gap",
         "--progress-indicator-progress",
         "--progress-indicator-spacing",
-        "--radius-full",
-        "--stack-sm"
+        "--radius-full"
       ]
     },
     {
@@ -10823,7 +11187,7 @@
       "import": "import { PromptInput } from '@/components';",
       "group": "ai",
       "source": "design-system/src/components/ai/PromptInput/PromptInput.jsx",
-      "summary": "Where a person writes to the AI: a text area that grows from one line up to five, then scrolls, with an optional control before the text and one send action after it. - **value / defaultValue / onChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(value)** runs on Enter or the send button, with the text as typed. Shift+Enter starts a new line. Nothing sends while the field is empty, disabled, loading, or an input method is mid-composition. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. - **startSlot** is one quiet control before the text, such as an attach button. **attachments** renders a row of staged files above the text. **actions** is a slot for extra controls beside the send button. A PLUS composition of `FieldBox`, `IconButton` and `GenerativeBorder`.",
+      "summary": "Where a person writes to the AI: a composer. The text area spans the top and grows from one line to five, then scrolls. Picked skill and staged files sit above it; a toolbar row sits beneath, with tools at the start and extra actions plus send at the end. - **value / defaultValue / onChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(text, { skill, attachments })** runs on Enter or the send button. A message sends on text, a picked skill or an uploaded file. Shift+Enter starts a new line. Nothing sends while a file uploads, while disabled or loading, or while an input method is mid-composition. - **skills** adds the Skills button and the `/` menu. One skill at most, held by `skill` / `defaultSkill` / `onSkillChange`. - **onAddFiles(files, source)** adds the attach button, drop and paste. The owner uploads the files and passes them back through `attachments`. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton` and `GenerativeBorder`.",
       "props": [
         {
           "name": "id",
@@ -10876,7 +11240,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the text on Enter or the send button.",
+          "description": "Called with the text and `{ skill, attachments }` on Enter or the send button.",
           "deprecated": null
         },
         {
@@ -10921,16 +11285,79 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "One quiet control before the text, such as an attach button.",
+          "description": "An extra control at the start of the toolbar.",
           "deprecated": null
         },
         {
           "name": "attachments",
-          "type": "node",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Staged files, as `FileItem` props, shown above the text. Only `status=\"done\"` files send.",
+          "deprecated": null
+        },
+        {
+          "name": "onAddFiles",
+          "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "A row of staged attachments, shown above the text.",
+          "description": "Called with the files and how they came in: `drop`, `paste` or `pick`. Adds the attach button.",
+          "deprecated": null
+        },
+        {
+          "name": "accept",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Accepted file types, as a file input's `accept`.",
+          "deprecated": null
+        },
+        {
+          "name": "maxFiles",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The most files a message takes.",
+          "deprecated": null
+        },
+        {
+          "name": "skills",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "AI skills a person can pick. With none there is no Skills button and no `/` menu.",
+          "deprecated": null
+        },
+        {
+          "name": "skill",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The picked skill's value, for a controlled field.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultSkill",
+          "type": "string",
+          "required": false,
+          "default": "null",
+          "values": null,
+          "description": "The starting skill of an uncontrolled field.",
+          "deprecated": null
+        },
+        {
+          "name": "onSkillChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the picked skill's value, or `null` when it is removed.",
           "deprecated": null
         },
         {
@@ -10983,6 +11410,11 @@
         "CannotSendWhenEmpty",
         "Loading",
         "WithSlots",
+        "SendsAttachment",
+        "UploadingHoldsSend",
+        "AddsFiles",
+        "Skills",
+        "NoSkills",
         "ComposingDoesNotSend",
         "Focused",
         "Disabled",
@@ -10990,15 +11422,25 @@
         "Overflow"
       ],
       "tokens": [
+        "--body-default",
+        "--body-sm",
         "--border-width-default",
         "--control-md",
-        "--pad-x-md",
+        "--ds-background-selected",
+        "--ds-border-selected",
+        "--ds-motion-appearance-fast",
+        "--ds-motion-appearance-fast-duration",
+        "--ds-motion-spatial-fast",
+        "--ds-motion-spatial-fast-duration",
+        "--ds-text",
+        "--ds-text-danger",
+        "--inline-sm",
         "--pad-x-xs",
         "--pad-y-md",
         "--plus-prompt-input-max-height",
         "--prompt-input-line",
         "--prompt-input-min-height",
-        "--stack-md",
+        "--radius-control-lg",
         "--stack-sm"
       ]
     },
@@ -11056,6 +11498,71 @@
       ],
       "tokens": [
         "--stack-md"
+      ]
+    },
+    {
+      "name": "ProvenanceIndicator",
+      "kind": "component",
+      "import": "import { ProvenanceIndicator } from '@/components';",
+      "group": "ai",
+      "source": "design-system/src/components/ai/ProvenanceIndicator/ProvenanceIndicator.jsx",
+      "summary": "`ProvenanceIndicator` — who suggested an item, and what a supervisor did with it. - **source** is `ai`, `research-team` or `supervisor`. The AI is a plain Tag led by the generate icon, a Research-team suggestion is a team Tag and a supervisor's is a person Tag. - **decision** is `none`, `approved` or `edited`. An approved or edited item keeps its source and gains a note beside it. A supervisor's own suggestion never carries one: nobody approves their own words. - **name** replaces \"Research team\" or \"Supervisor\" with the team's or the person's own name, and is ignored for the AI. The visible label is short (\"AI\"); the words assistive technology hears are the full \"Suggested by AI\". The source stays after a decision, so an edit never erases where an item came from.",
+      "props": [
+        {
+          "name": "source",
+          "type": "enum",
+          "required": false,
+          "default": "'ai'",
+          "values": [
+            "ai",
+            "research-team",
+            "supervisor"
+          ],
+          "description": "Who suggested the item: the AI, the Research team or a supervisor.",
+          "deprecated": null
+        },
+        {
+          "name": "decision",
+          "type": "enum",
+          "required": false,
+          "default": "'none'",
+          "values": [
+            "none",
+            "approved",
+            "edited"
+          ],
+          "description": "What a supervisor did with it: nothing yet, approved it or edited it. A supervisor's own suggestion never shows one.",
+          "deprecated": null
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The team's or supervisor's own name, in place of \"Research team\" or \"Supervisor\". Ignored for the AI.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class names added to the indicator beside the component's own.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Sources",
+        "Decisions",
+        "SupervisorNeverDecided",
+        "Named",
+        "Interactive",
+        "Rest"
+      ],
+      "tokens": [
+        "--inline-sm"
       ]
     },
     {
@@ -11455,19 +11962,6 @@
           "deprecated": null
         },
         {
-          "name": "size",
-          "type": "enum",
-          "required": false,
-          "default": null,
-          "values": [
-            "10",
-            "12",
-            "14"
-          ],
-          "description": "Radio control (dot) width, in px; unset keeps today's rendering.",
-          "deprecated": null
-        },
-        {
           "name": "labelMarker",
           "type": "enum",
           "required": false,
@@ -11547,7 +12041,6 @@
         "Overview",
         "Keyboard",
         "Orientation",
-        "Size",
         "LinearScale",
         "Descriptions",
         "Reveal",
@@ -11591,8 +12084,6 @@
         "--ds-text",
         "--inline-lg",
         "--radio-control-size",
-        "--radio-control-size-10",
-        "--radio-control-size-14",
         "--radio-group-inline-gap",
         "--stack-md"
       ]
@@ -11696,25 +12187,12 @@
           "deprecated": null
         },
         {
-          "name": "size",
-          "type": "enum",
-          "required": false,
-          "default": null,
-          "values": [
-            "8",
-            "12",
-            "16"
-          ],
-          "description": "The dot and bar, in px; the track follows. Unset keeps the default rendering.",
-          "deprecated": null
-        },
-        {
           "name": "onChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the new value as a number, then the change event.",
+          "description": "The dot and bar, in px; the track follows. Unset keeps the default rendering.",
           "deprecated": null
         },
         {
@@ -11742,7 +12220,6 @@
         "Positions",
         "Disabled",
         "Interactive",
-        "Size",
         "ReportsNumber",
         "Aria",
         "Keyboard",
@@ -11765,13 +12242,8 @@
         "--ds-text",
         "--ds-text-disabled",
         "--radius-full",
-        "--range-dot-size-12",
-        "--range-dot-size-16",
-        "--range-dot-size-8",
         "--range-dot-size-default",
         "--range-track-height-4",
-        "--range-track-height-6",
-        "--range-track-height-8",
         "--stack-sm"
       ]
     },

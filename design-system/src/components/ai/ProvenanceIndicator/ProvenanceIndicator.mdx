@@ -1,0 +1,221 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as ProvenanceIndicatorStories from './ProvenanceIndicator.stories.jsx';
+import { ProvenanceIndicator } from '@/components';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    DoDontPair,
+    FigureRow,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={ProvenanceIndicatorStories} />
+
+<Title />
+A small mark saying who suggested an item, with a note when a supervisor approved or edited it.
+
+<DocsTabs of={ProvenanceIndicatorStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/ProvenanceIndicator"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Appearance
+
+<ComponentExample of={ProvenanceIndicatorStories.Sources} title="Sources" description={<>The AI is a Tag led by the generate icon, the Research team a team Tag and a supervisor a person Tag.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content
+
+<ComponentExample of={ProvenanceIndicatorStories.Named} title="Named" description={<><code>name</code> replaces "Research team" or "Supervisor" with the team's or the person's own name.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Behavior
+
+<ComponentExample of={ProvenanceIndicatorStories.Decisions} title="Decisions" description={<>An approved or edited item keeps its source and gains a note beside it.</>} />
+
+<ComponentExample of={ProvenanceIndicatorStories.SupervisorNeverDecided} title="A supervisor's own suggestion" description={<>It never shows a decision note, whatever <code>decision</code> says.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## State
+
+<ComponentExample of={ProvenanceIndicatorStories.Rest} title="Rest" description={<>A label, not a control, so rest is its one state.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={ProvenanceIndicatorStories.Interactive}
+    description={
+        <>
+            Use the table below to change props. The preview is rendered{' '}
+            <strong>inline</strong> while you scroll the docs page.
+        </>
+    }
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `ProvenanceIndicator` on any item a person did not write alone and may need to trust: an AI flag, a Highlights candidate, a Feedback item or a lesson suggested by a review. It says who suggested the item and, once a supervisor has decided, what they did with it. The mark stays after the decision, so an edit never erases where an item came from.
+
+### Source guidance
+
+<DocsTable>
+<thead>
+<tr><th>Source</th><th>When to use</th></tr>
+</thead>
+<tbody>
+<tr><td>AI</td><td>The default. The AI suggested it. Reads "AI", announced as "Suggested by AI".</td></tr>
+<tr><td>Research team</td><td>The Research team suggested it. Reads "Research team", announced as "Suggested by the Research team".</td></tr>
+<tr><td>Supervisor</td><td>A supervisor wrote it. Reads "Supervisor", announced as "Suggested by your supervisor". It never carries a decision note.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For a category the item belongs to, use `Tag`.
+- For the condition an item is in, such as a decision on its own, use `StatusTag`.
+- For a value the system proposes into a field, use `Suggestion`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Source.** A Tag: plain with the generate icon for the AI, a team Tag for the Research team, a person Tag for a supervisor.
+2. **Note.** A Status tag, only after a decision: "Supervisor approved" (success) or "Supervisor edited" (info).
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>Decision</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>None</td><td>The source alone.</td></tr>
+<tr><td>Approved</td><td>A success "Supervisor approved" note beside the source.</td></tr>
+<tr><td>Edited</td><td>An info "Supervisor edited" note beside the source.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Source and note</td><td>The Tag and the Status tag draw their own color, type and box.</td></tr>
+<tr><td>Gap</td><td><code>--inline-sm</code> between the source and the note.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Keep the source after a decision.
+
+An approved or edited item still says who suggested it.
+
+<DoDontPair
+    doExample={<ProvenanceIndicator source="ai" decision="approved" />}
+    doCaption="The source with the approval beside it."
+    dontExample={<FigureRow><ProvenanceIndicator source="supervisor" /></FigureRow>}
+    dontCaption="An AI item relabeled as a supervisor's own once approved."
+/>
+
+### Leave the note off a supervisor's own suggestion.
+
+Nobody approves their own words, so a supervisor source shows no note.
+
+<DoDontPair
+    doExample={<ProvenanceIndicator source="supervisor" />}
+    doCaption="The source alone."
+    dontExample={<ProvenanceIndicator source="research-team" decision="edited" name="Ms. Rivera" />}
+    dontCaption="A supervisor's name on a Research-team item that was edited."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Keep the label short: "AI", "Research team", "Supervisor".</td><td>Write the sentence on screen: "This was suggested by the AI".</td></tr>
+<tr><td>Pass a name when the person or team matters: "Ms. Rivera".</td><td>Pass a role or a title in <code>name</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **Announced in full.** The short visible label is hidden from assistive technology, and the whole phrase is read once: "Suggested by AI", "Suggested by the Research team", "Suggested by your supervisor" or "Suggested by {name}".
+- **The note is read.** "Supervisor approved" and "Supervisor edited" are plain text beside the source.
+- **Not a control.** It takes no focus.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `Tag`: the source is a Tag.
+- `StatusTag`: the note is a Status tag.
+- `AiIcon`: leads the AI source.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

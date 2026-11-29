@@ -148,6 +148,10 @@
     "Prompt input",
     "Prompt starters",
     "Suggestion",
+    "Provenance indicator",
+    "Evidence block",
+    "AI question block",
+    "Feedback rating",
     "AI chat"
   ],
   "specTypeOrder": [
@@ -440,6 +444,14 @@
     [
       "About AI UI",
       "AI interaction guidelines",
+      "Modes",
+      [
+        "AI asks",
+        "AI proposes",
+        "Writing alongside people",
+        "Ask the AI"
+      ],
+      "AI suggestions",
       "Foundations",
       [
         "Color",
