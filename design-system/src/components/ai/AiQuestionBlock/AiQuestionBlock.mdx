@@ -11,6 +11,32 @@ import {
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
 
+export const figmaMeta = {
+  "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+  "props": {
+    "status": {
+      "type": "enum",
+      "values": [
+        "generating",
+        "ready",
+        "empty"
+      ]
+    }
+  },
+  "sets": [
+    {
+      "id": "ai-question-block",
+      "name": "AI question block",
+      "componentSetNodeId": "23209:788",
+      "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=23209-788",
+      "source": "manual",
+      "status": "verified",
+      "isComponentSet": true,
+      "notes": "On the AI question block page. Figma names the axis state; code names it status, with the same three values."
+    }
+  ]
+};
+
 <Meta of={AiQuestionBlockStories} />
 
 <Title />

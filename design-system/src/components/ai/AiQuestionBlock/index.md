@@ -132,4 +132,8 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 From `design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "AI question block" node 23209:788 in file zAecJNRdvJzAUOcjV32tRX
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

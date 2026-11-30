@@ -33,6 +33,137 @@
         "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=13265-5813"
       }
     },
+    "AiMessage": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/ai/AiMessage/AiMessage.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/AiMessage",
+        "source": "design-system/src/components/ai/AiMessage/AiMessage.jsx",
+        "storybookId": "ai-ui-components-ai-message-ai-message--docs",
+        "props": {
+          "status": {
+            "type": "enum",
+            "values": [
+              "complete",
+              "streaming",
+              "thinking"
+            ]
+          }
+        }
+      },
+      "figma": {
+        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "sets": [
+          {
+            "id": "ai-message",
+            "name": "AI message",
+            "componentSetNodeId": "20344:2875",
+            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20344-2875",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true,
+            "notes": "On the AI message page. Figma's role axis (request, answer) has no code prop: AiMessage draws only the answer. Figma's status also holds stopped and error, which code does not have. The streaming caret is the private part _Typing indicator."
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=21740-1281"
+      }
+    },
+    "AiNoteCleanup": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/AiNoteCleanup",
+        "source": "design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.jsx",
+        "storybookId": "ai-ui-components-ai-note-cleanup--docs",
+        "props": {
+          "status": {
+            "type": "enum",
+            "values": [
+              "idle",
+              "working",
+              "review"
+            ]
+          }
+        }
+      },
+      "figma": {
+        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "sets": [
+          {
+            "id": "ai-note-cleanup",
+            "name": "AI note cleanup",
+            "componentSetNodeId": "23262:517",
+            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=23262-517",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true,
+            "notes": "On the AI note cleanup page. Figma's status axis is code's status prop. Each change in review is the private part _AI note change (23262:518), the Popup with Was, Keep and Undo."
+          }
+        ]
+      }
+    },
+    "AiQuestionBlock": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/AiQuestionBlock",
+        "source": "design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.jsx",
+        "storybookId": "ai-ui-components-ai-question-block--docs",
+        "props": {
+          "status": {
+            "type": "enum",
+            "values": [
+              "generating",
+              "ready",
+              "empty"
+            ]
+          }
+        }
+      },
+      "figma": {
+        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "sets": [
+          {
+            "id": "ai-question-block",
+            "name": "AI question block",
+            "componentSetNodeId": "23209:788",
+            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=23209-788",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true,
+            "notes": "On the AI question block page. Figma names the axis state; code names it status, with the same three values."
+          }
+        ]
+      }
+    },
+    "AiSourceTrail": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/ai/AiSourceTrail/AiSourceTrail.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/AiSourceTrail",
+        "source": "design-system/src/components/ai/AiSourceTrail/AiSourceTrail.jsx",
+        "storybookId": "ai-ui-components-ai-source-trail--docs"
+      },
+      "figma": {
+        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "sets": [
+          {
+            "id": "ai-source-trail",
+            "name": "AI source trail",
+            "componentSetNodeId": "23261:572",
+            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=23261-572",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true,
+            "notes": "On the AI source trail page. Its preview axis (lines, recording) has no code prop: code draws a recording when a source carries a clip and lines otherwise. Each step is the private part _AI source step (23260:457), whose state (waiting, current, done) code derives from read."
+          }
+        ]
+      }
+    },
     "Avatar": {
       "code": {
         "import": "@/components",

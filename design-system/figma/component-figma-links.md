@@ -5,7 +5,7 @@
 # Component Figma Links
 
 Consolidated reference of every component design system Figma node.
-58 docs-page links + 66 style/variant entries across 63 components.
+59 docs-page links + 70 style/variant entries across 67 components.
 Links may span multiple Figma files — see the Figma link column per row.
 
 ## Docs pages (Resources → Figma)
@@ -15,6 +15,7 @@ The Figma link used by each Storybook docs page **Resources** card (`ResourcesBl
 | Group | Component | Node ID | Figma link |
 | --- | --- | --- | --- |
 | Components | Accordion | `13265:5813` | [Open](https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=13265-5813) |
+| Components | AiMessage | `21740:1281` | [Open](https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=21740-1281) |
 | Components | Avatar | `19592:512` | [Open](https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=19592-512) |
 | Components | AvatarGroup | `20455:1947` | [Open](https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20455-1947) |
 | Components | Breadcrumb | `3497:19484` | [Open](https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=3497-19484) |
@@ -80,6 +81,10 @@ Individual Figma component sets mapped to each component style or variant (`figm
 | Group | Component | Style / variant | Node ID | Figma link | Status |
 | --- | --- | --- | --- | --- | --- |
 | Components | Accordion | accordion | `20095:6341` | [Open](https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20095-6341) | verified |
+| Components | AiMessage | AI message | `20344:2875` | [Open](https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20344-2875) | verified |
+| Components | AiNoteCleanup | AI note cleanup | `23262:517` | [Open](https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=23262-517) | verified |
+| Components | AiQuestionBlock | AI question block | `23209:788` | [Open](https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=23209-788) | verified |
+| Components | AiSourceTrail | AI source trail | `23261:572` | [Open](https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=23261-572) | verified |
 | Components | Avatar | Avatar | `20557:1424` | [Open](https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20557-1424) | verified |
 | Components | AvatarGroup | Avatar group | `20557:1716` | [Open](https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20557-1716) | verified |
 | Components | Breadcrumb | Breadcrumb | `20095:11156` | [Open](https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20095-11156) | verified |
