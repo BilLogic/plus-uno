@@ -125,6 +125,10 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 From `design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "AI note cleanup" node 23262:517 in file zAecJNRdvJzAUOcjV32tRX
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 
 > Authored guidance is partial: missing correct/incorrect.

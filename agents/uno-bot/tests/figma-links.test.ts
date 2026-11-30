@@ -369,7 +369,9 @@ describe("only registry components", () => {
     // component, and its registry row went with it (-1 net); Sidebar's row
     // now points at components/navigation.
     // 63: StatusTag and DateTag gained their Core component sets and figmaMeta (+2).
-    assert.equal(names.length, 63);
+    // 67: AiMessage, AiQuestionBlock, AiSourceTrail and AiNoteCleanup gained
+    // figmaMeta for their Core component sets (+4).
+    assert.equal(names.length, 67);
     for (const name of names) {
       const code = registry.components[name]!.code!;
       assert.ok(code.source && existsSync(join(root, code.source)), `${name}: ${code.source}`);

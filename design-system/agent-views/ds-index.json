@@ -1359,10 +1359,25 @@
 					"\n",
 					"From `design-system/src/components/ai/AiMessage/AiMessage.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"AI message\" node 20344:2875 in file zAecJNRdvJzAUOcjV32tRX\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "zAecJNRdvJzAUOcjV32tRX",
+				"sets": [
+					{
+						"name": "AI message",
+						"node": "20344:2875",
+						"url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20344-2875",
+						"variantProps": null
+					}
+				],
+				"docsPage": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=21740-1281"
+			},
 			"rankedText": {
 				"usage": {
 					"$lines": [
@@ -1681,12 +1696,27 @@
 					"\n",
 					"From `design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"AI note cleanup\" node 23262:517 in file zAecJNRdvJzAUOcjV32tRX\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
 					"\n",
 					"> Authored guidance is partial: missing correct/incorrect.\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "zAecJNRdvJzAUOcjV32tRX",
+				"sets": [
+					{
+						"name": "AI note cleanup",
+						"node": "23262:517",
+						"url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=23262-517",
+						"variantProps": null
+					}
+				],
+				"docsPage": null
+			},
 			"rankedText": {
 				"usage": {
 					"$lines": [
@@ -1997,10 +2027,25 @@
 					"\n",
 					"From `design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"AI question block\" node 23209:788 in file zAecJNRdvJzAUOcjV32tRX\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "zAecJNRdvJzAUOcjV32tRX",
+				"sets": [
+					{
+						"name": "AI question block",
+						"node": "23209:788",
+						"url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=23209-788",
+						"variantProps": null
+					}
+				],
+				"docsPage": null
+			},
 			"rankedText": {
 				"usage": {
 					"$lines": [
@@ -2205,12 +2250,27 @@
 					"\n",
 					"From `design-system/src/components/ai/AiSourceTrail/AiSourceTrail.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"AI source trail\" node 23261:572 in file zAecJNRdvJzAUOcjV32tRX\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
 					"\n",
 					"> Authored guidance is partial: missing correct/incorrect.\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "zAecJNRdvJzAUOcjV32tRX",
+				"sets": [
+					{
+						"name": "AI source trail",
+						"node": "23261:572",
+						"url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=23261-572",
+						"variantProps": null
+					}
+				],
+				"docsPage": null
+			},
 			"rankedText": {
 				"usage": "Use `AiSourceTrail` while the AI reads records before it writes, so a person can see what it is reading. It only draws: the page that owns it moves `read` as the work finishes. `AiQuestionBlock` already includes it.",
 				"best": {
@@ -42001,6 +42061,22 @@
 		{
 			"alias": "accordion",
 			"name": "Accordion"
+		},
+		{
+			"alias": "AI message",
+			"name": "AiMessage"
+		},
+		{
+			"alias": "AI note cleanup",
+			"name": "AiNoteCleanup"
+		},
+		{
+			"alias": "AI question block",
+			"name": "AiQuestionBlock"
+		},
+		{
+			"alias": "AI source trail",
+			"name": "AiSourceTrail"
 		},
 		{
 			"alias": "Avatar group",

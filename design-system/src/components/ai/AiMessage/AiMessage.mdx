@@ -13,6 +13,32 @@ import {
 } from '@/storybook-docs/ds-docs-layout.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
+export const figmaMeta = {
+  "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+  "props": {
+    "status": {
+      "type": "enum",
+      "values": [
+        "complete",
+        "streaming",
+        "thinking"
+      ]
+    }
+  },
+  "sets": [
+    {
+      "id": "ai-message",
+      "name": "AI message",
+      "componentSetNodeId": "20344:2875",
+      "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20344-2875",
+      "source": "manual",
+      "status": "verified",
+      "isComponentSet": true,
+      "notes": "On the AI message page. Figma's role axis (request, answer) has no code prop: AiMessage draws only the answer. The streaming caret is the private part _Typing indicator."
+    }
+  ]
+};
+
 <Meta of={AiMessageStories} />
 
 <Title />

@@ -8,6 +8,26 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-images-and-icons-logo--docs"
   ],
   [
+    "design-system/src/components/ai/AiMessage/",
+    "AiMessage",
+    "ai-ui-components-ai-message-ai-message--docs"
+  ],
+  [
+    "design-system/src/components/ai/AiNoteCleanup/",
+    "AiNoteCleanup",
+    "ai-ui-components-ai-note-cleanup--docs"
+  ],
+  [
+    "design-system/src/components/ai/AiQuestionBlock/",
+    "AiQuestionBlock",
+    "ai-ui-components-ai-question-block--docs"
+  ],
+  [
+    "design-system/src/components/ai/AiSourceTrail/",
+    "AiSourceTrail",
+    "ai-ui-components-ai-source-trail--docs"
+  ],
+  [
     "design-system/src/components/ai/Suggestion/",
     "Suggestion",
     "ai-ui-components-suggestion--docs"
