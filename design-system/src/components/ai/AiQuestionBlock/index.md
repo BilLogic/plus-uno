@@ -128,7 +128,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--ai-question-lead` · `--ai-question-word` · `--ai-question-word-step` · `--ai-question-words` · `--body-default` · `--body-default-tracking` · `--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--ds-icon-discovery` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-discovery` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--inline-md` · `--pad-x-sm` · `--stack-md` · `--stack-sm`
+`--ai-question-lead` · `--ai-question-word` · `--ai-question-word-step` · `--ai-question-words` · `--body-default` · `--body-default-tracking` · `--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-icon-discovery` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-discovery` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--icon-md` · `--inline-md` · `--pad-x-sm` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.scss`. Override these through the token layer, never with a literal.
 

@@ -83,9 +83,15 @@
         gap: var(--stack-sm);
     }
 
-    // The toggle's own padding is taken back, so its icon lines up with the card.
+    // The toggle's own padding is taken back, so its chevron sits under the AI
+    // icon, in the same width and gap, and its words start where the title does.
     &__thought > .plus-btn {
-        margin-inline-start: calc(var(--pad-x-sm) * -1);
+        margin-inline-start: calc((var(--pad-x-sm) + var(--border-width-default)) * -1);
+        gap: var(--inline-md);
+    }
+
+    &__thought > .plus-btn .plus-btn-visual {
+        width: var(--icon-md);
     }
 
     &__thought .plus-btn i {
