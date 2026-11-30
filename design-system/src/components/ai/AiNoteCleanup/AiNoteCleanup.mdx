@@ -1,0 +1,196 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as AiNoteCleanupStories from './AiNoteCleanup.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+import MotionSection from '@/storybook-docs/motion-section.jsx';
+
+<Meta of={AiNoteCleanupStories} />
+
+<Title />
+A note field the AI can tidy: wording only, kept or undone change by change.
+
+<DocsTabs of={AiNoteCleanupStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/AiNoteCleanup"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Appearance
+
+<ComponentExample of={AiNoteCleanupStories.NoNote} title="Empty note" description={<>Marked optional, with no Tidy up.</>} />
+
+<ComponentExample of={AiNoteCleanupStories.Working} title="Working" description={<>The field is locked under a Generative border while the current step is named.</>} />
+
+<ComponentExample of={AiNoteCleanupStories.Review} title="Review" description={<>Each change is tinted in place, with the count, Undo all and Keep all.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Behavior
+
+<ComponentExample of={AiNoteCleanupStories.Sequence} title="Tidy, then decide" description={<>Press Tidy up, then hover a change, or press Enter on it, to Keep or Undo it. Play again starts over.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Motion
+
+<MotionSection component="AiNoteCleanup" />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={AiNoteCleanupStories.Interactive}
+    description={
+        <>
+            Use the table below to change props. The preview is rendered{' '}
+            <strong>inline</strong> while you scroll the docs page.
+        </>
+    }
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `AiNoteCleanup` for a short note a person writes quickly and may want tidied, such as a session note about a student. The AI fixes wording only, and the person keeps or undoes each change.
+
+### Status guidance
+
+<DocsTable>
+<thead>
+<tr><th>Status</th><th>When to use</th></tr>
+</thead>
+<tbody>
+<tr><td>Idle</td><td>The person is writing. "Tidy up" shows once there is text, and calls <code>onTidy</code>.</td></tr>
+<tr><td>Working</td><td>The page set this after <code>onTidy</code>. Move <code>step</code> from 0 (reading) to 1 (fixing).</td></tr>
+<tr><td>Review</td><td>The changes arrived, as <code>segments</code>. When the last one is decided, <code>onResolve</code> gets the note and the page goes back to idle.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For a note with no AI help, use `TextArea`.
+- For asking the AI to write from a request, use `PromptInput`.
+- For a value the AI proposes for a field, use `Suggestion`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Label.** The field's name, with the time it was written or "(optional)" when empty.
+2. **Field.** A TextArea with "Tidy up" inside it.
+3. **Steps.** "Reading your note" and "Fixing wording only", while working.
+4. **Change.** A tinted word or phrase. Its popup shows what it was, with Keep and Undo.
+5. **Review actions.** The count of changes left, "Undo all" and "Keep all".
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Change</td><td><code>--ds-background-discovery-subtler</code>, hovered <code>--ds-background-discovery-subtler-hovered</code>.</td></tr>
+<tr><td>Review box</td><td><code>--ds-background-input</code> inside <code>--ds-border-input</code>, at <code>--radius-control-lg</code>.</td></tr>
+<tr><td>Words</td><td><code>--ds-text</code> in <code>--body-default</code>, the count in <code>--ds-text-subtle</code>, <code>--body-sm</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Change the wording only, never what the note says.
+
+Fix spelling, capitals, shorthand and punctuation. Leave the person's meaning, doubts and open questions as they wrote them.
+
+### Pass a new `segments` list for each review.
+
+A new list starts with nothing decided. The same list keeps the last decisions.
+
+### Return to idle when there is nothing to fix.
+
+The component has no "no changes" state and no timeout. The page ends the work, and skips the review when it has no changes.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>"maya" to "Maya", "wrd probs." to "word problems."</td><td>Add praise, advice or a claim the person did not write.</td></tr>
+<tr><td>Make each change small enough to judge on its own.</td><td>Rewrite the whole note as one change.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **The field is labeled.** While working it is read-only and `aria-busy`.
+- **The review is a group** named "{'{label}'}, suggested changes". Each change is a button: hover it, or press Enter on it, to open its popup, which is named for the original words.
+- **One status line announces** each step, the changes left to review and "All changes decided".
+- **Focus stays in the component.** It is on the note while working, then moves to the first change, to the next undecided change after Keep or Undo, and back to the note at the end. Focus elsewhere on the page is left alone.
+- **Reduced motion** drops the sweep of light and shortens the review's fade.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `TextArea`: use when the note needs no AI help.
+- `GenerativeBorder`: use when something else is being generated.
+- `Popup`: use when you need the floating surface a change opens.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

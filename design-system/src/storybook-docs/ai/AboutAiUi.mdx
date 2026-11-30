@@ -1,4 +1,7 @@
 import { Meta } from '@storybook/addon-docs/blocks';
+import * as QuestionStories from '../../components/ai/AiQuestionBlock/AiQuestionBlock.stories.jsx';
+import * as ModeStories from './AiModeDemos.stories.jsx';
+import { ComponentExample } from '@/storybook-docs/ds-docs-layout.jsx';
 import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
 
 <Meta title="AI UI/About AI UI" />
@@ -6,31 +9,48 @@ import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from 
 <FoundationHero
     kind="AI UI"
     title="About AI UI"
-    summary="The four ways AI shows up in PLUS, and the guidelines, foundations and components behind them."
+    summary="AI shows up in PLUS in four ways, and its work is always marked so you can tell it from a person's. Try each one below."
 />
 
 <FoundationContents />
 
-<FoundationSection title="What AI UI is">
+<FoundationSection title="AI asks a question">
 
-AI UI marks AI-generated work, such as session summaries, drafts and suggested focus areas, so people can distinguish it from human work. It extends PLUS tokens, type and components.
+The AI reads what it has, then writes one optional question inside a form. <DocsLink id="ai-ui-ai-asks-a-question">Open the page</DocsLink>.
+
+<ComponentExample of={QuestionStories.Sequence} description="Watch it read each source, then ask. Play again starts over." />
 
 </FoundationSection>
 
-<FoundationSection title="Four modes">
+<FoundationSection title="AI suggests, you decide">
 
-AI appears in four ways. Pick the mode first, then build the screen from the components it lists. Don't draw new UI for a mode.
+The AI offers something, and nothing changes until a person decides. <DocsLink id="ai-ui-ai-suggests-you-decide">Open the page</DocsLink>.
 
-- **AI asks.** The AI writes a question inside a form, such as the reflection question. The person can leave it, and the answer is optional. Built from the <DocsLink id="ai-ui-components-ai-question-block">AI question block</DocsLink>. See <DocsLink id="ai-ui-modes-ai-asks">AI asks</DocsLink>.
-- **AI proposes, a person decides.** The AI offers a flag, a Highlights candidate, a follow-up or a suggested action, with its source and evidence. A supervisor accepts, edits or dismisses it. Built from Card, the <DocsLink id="ai-ui-components-provenance-indicator">Provenance indicator</DocsLink>, the <DocsLink id="ai-ui-components-evidence-block">Evidence block</DocsLink> and Button. See <DocsLink id="ai-ui-modes-ai-proposes">AI proposes</DocsLink>.
-- **AI and people write side by side.** Items from the AI and from supervisors share one list, each marked with who suggested it, and the reader can rate or respond. This is tutor Feedback. Built from Card, the <DocsLink id="ai-ui-components-provenance-indicator">Provenance indicator</DocsLink> and the <DocsLink id="ai-ui-components-feedback-rating">Feedback rating</DocsLink>. See <DocsLink id="ai-ui-modes-writing-alongside-people">Writing alongside people</DocsLink>.
-- **Ask the AI.** A conversation about the current page, docked in the <DocsLink id="templates-panel">Panel</DocsLink>. Built from <DocsLink id="ai-ui-components-ai-chat">AI chat</DocsLink>, <DocsLink id="ai-ui-components-ai-message-ai-message">AI message</DocsLink>, <DocsLink id="ai-ui-components-prompt-input">Prompt input</DocsLink> and <DocsLink id="ai-ui-components-prompt-starters">Prompt starters</DocsLink>. See <DocsLink id="ai-ui-modes-ask-the-ai">Ask the AI</DocsLink>.
+<ComponentExample of={ModeStories.Suggests} description="Accept, edit or dismiss the flag. Play again brings it back." />
+
+</FoundationSection>
+
+<FoundationSection title="AI and people write together">
+
+Items from the AI and from supervisors share one list, each marked with who suggested it. <DocsLink id="ai-ui-ai-and-people-write-together">Open the page</DocsLink>.
+
+<ComponentExample of={ModeStories.WritesTogether} description="Rate either item. The mark says who wrote it." />
+
+</FoundationSection>
+
+<FoundationSection title="You ask the AI">
+
+You type a question about the page you are on, and the AI answers. <DocsLink id="ai-ui-you-ask-the-ai">Open the page</DocsLink>.
+
+<ComponentExample of={ModeStories.Asked} description="Pick a starter or type, then send. Clear chat starts over. The answers here are samples." />
 
 </FoundationSection>
 
 <FoundationSection title="Guidelines">
 
-- <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>: the rules every AI surface follows, including the proposal rule and the rule that provenance stays visible.
+Pick the mode first, then build from the components on its page. Don't draw new UI for a mode.
+
+- <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>: the rules every AI surface follows.
 
 </FoundationSection>
 
@@ -38,26 +58,27 @@ AI appears in four ways. Pick the mode first, then build the screen from the com
 
 - <DocsLink id="ai-ui-foundations-color">Color</DocsLink>: the AI action ground and the generative border's colors.
 - <DocsLink id="ai-ui-foundations-motion">Motion</DocsLink>: generating, streaming and reduced motion.
-- <DocsLink id="ai-ui-foundations-elevation">Elevation</DocsLink>: AI surfaces use the same elevation as any card or overlay.
-- <DocsLink id="ai-ui-foundations-voice-and-tone">Voice and tone</DocsLink>: how the AI words a question, a proposal and its reason.
+- <DocsLink id="ai-ui-foundations-elevation">Elevation</DocsLink>: the same as any card or overlay.
+- <DocsLink id="ai-ui-foundations-voice-and-tone">Voice and tone</DocsLink>: how the AI words a question, a suggestion and its reason.
 
 </FoundationSection>
 
 <FoundationSection title="Components">
 
-- <DocsLink id="ai-ui-components-button">Button</DocsLink>: the AI appearance, for the one primary AI action in a region.
-- <DocsLink id="ai-ui-components-ai-question-block">AI question block</DocsLink>: the AI's question in a form, with an optional answer.
-- <DocsLink id="ai-ui-components-evidence-block">Evidence block</DocsLink>: what an AI proposal rests on.
-- <DocsLink id="ai-ui-components-feedback-rating">Feedback rating</DocsLink>: Helpful, Not helpful or Inaccurate, with a follow-up.
-- <DocsLink id="ai-ui-components-generative-border">Generative border</DocsLink>: shows where the AI is generating.
+- <DocsLink id="ai-ui-components-button">Button</DocsLink>: the one primary AI action in a region.
 - <DocsLink id="ai-ui-components-icon">Icon</DocsLink>: the icons for AI actions.
-- <DocsLink id="ai-ui-components-ai-message-ai-message">AI message</DocsLink>: one message in a conversation, with streaming and the typing indicator.
-- <DocsLink id="ai-ui-components-prompt-input">Prompt input</DocsLink>: where a person writes to the AI.
-- <DocsLink id="ai-ui-components-prompt-starters">Prompt starters</DocsLink>: suggested first prompts.
-- <DocsLink id="ai-ui-components-provenance-indicator">Provenance indicator</DocsLink>: who suggested an item, and what a supervisor did with it.
+- <DocsLink id="ai-ui-components-generative-border">Generative border</DocsLink>: shows where the AI is generating.
+- <DocsLink id="ai-ui-components-prompt-input">Prompt input</DocsLink>: where you write to the AI.
+- <DocsLink id="ai-ui-components-prompt-starters">Prompt starters</DocsLink>: first prompts to pick from.
 - <DocsLink id="ai-ui-components-suggestion">Suggestion</DocsLink>: a value the AI proposes for a field.
+- <DocsLink id="ai-ui-components-skills-tag">Skills tag</DocsLink>: names the AI skill you picked.
+- <DocsLink id="ai-ui-components-ai-message-ai-message">AI message</DocsLink>: one reply, with its sources and feedback.
 - <DocsLink id="ai-ui-components-ai-chat">AI chat</DocsLink>: a conversation in a popup, <DocsLink id="templates-panel">Panel</DocsLink> or full screen.
-- <DocsLink id="ai-ui-components-skills-tag">Skills tag</DocsLink>: not yet defined.
+- <DocsLink id="ai-ui-components-ai-question-block">AI question block</DocsLink>: the AI's question in a form.
+- <DocsLink id="ai-ui-components-ai-source-trail">AI source trail</DocsLink>: what the AI is reading, one source at a time.
+- <DocsLink id="ai-ui-components-ai-note-cleanup">AI note cleanup</DocsLink>: tidies a note's wording, change by change.
+- <DocsLink id="ai-ui-components-evidence-block">Evidence block</DocsLink>: what a suggestion rests on.
+- <DocsLink id="ai-ui-components-feedback-rating">Feedback rating</DocsLink>: Helpful, Not helpful or Inaccurate.
+- <DocsLink id="ai-ui-components-provenance-indicator">Provenance indicator</DocsLink>: who suggested an item, and what a supervisor did with it.
 
 </FoundationSection>
-

@@ -7,12 +7,12 @@ import * as Example from './AiSuggestionsExamples.jsx';
 import examplesSource from './AiSuggestionsExamples.jsx?raw';
 
 /**
- * The live do and don't examples on the AI suggestions page: each one
+ * The live do and don't examples on the AI suggests, you decide page: each one
  * is an example from `AiSuggestionsExamples.jsx`, staged on a `CaseSurface`,
  * and Show code prints the example's own source.
  */
 
-export const CODE = showCode(examplesSource, ['SourceKept', 'SourceLost', 'DismissedRecorded', 'DismissedCounted']);
+export const CODE = showCode(examplesSource, ['SourceKept', 'SourceLost', 'DismissedRecorded', 'DismissedCounted', 'BandShown', 'RawNumber']);
 
 /** Do: the AI source stays after the decision, beside the note that a person approved. */
 export const SourceKeptCase = () => <CaseSurface><Example.SourceKept /></CaseSurface>;
@@ -25,6 +25,12 @@ export const DismissedRecordedCase = () => <CaseSurface><Example.DismissedRecord
 
 /** Don't: a dismissed flag left as a mark against the tutor. */
 export const DismissedCountedCase = () => <CaseSurface><Example.DismissedCounted /></CaseSurface>;
+
+/** Do: confidence as a band beside the source. */
+export const BandShownCase = () => <CaseSurface><Example.BandShown /></CaseSurface>;
+
+/** Don't: a raw confidence number. */
+export const RawNumberCase = () => <CaseSurface><Example.RawNumber /></CaseSurface>;
 
 /** The sources a suggestion can carry, and an AI item a supervisor decided, each as its own mark. */
 export const WhoSuggestedFigure = () => (

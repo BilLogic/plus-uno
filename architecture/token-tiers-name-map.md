@@ -252,7 +252,12 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Rating | `--rating-gap` |  |
 | Rich text editor | `--rich-text-editor-max-width` |  |
 | AI message | `--ai-message-caret-width` |  |
-| AI message | `--ai-message-dot-size` |  |
+| AI source trail | `--ai-source-trail-column-width` |  |
+| AI source trail | `--ai-source-trail-node-size` |  |
+| AI source trail | `--ai-source-trail-line-height` |  |
+| AI source trail | `--ai-source-trail-time-width` |  |
+| AI source trail | `--ai-source-trail-wave-height` |  |
+| AI note cleanup | `--ai-note-cleanup-dot-size` |  |
 | Tag | `--tag-dot-size` |  |
 | Tag | `--tag-pad-x-end-compact` |  |
 | Tag | `--tag-gap-compact` |  |

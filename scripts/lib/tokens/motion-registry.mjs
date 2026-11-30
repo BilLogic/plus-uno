@@ -199,7 +199,7 @@ export const MOTION_REGISTRY = [
     },
   },
   {
-    name: 'AI suggestions',
+    name: 'AI suggests, you decide',
     tier: 'pattern',
     events: {
       decide: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'A decision fades its note in beside the source on appearance.fast; the source never moves.' },
@@ -719,6 +719,20 @@ export const MOTION_REGISTRY = [
     tier: 'component',
     events: {
       change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'Send becomes Stop at once while the AI writes.' },
+    },
+  },
+  {
+    name: 'AiSourceTrail',
+    tier: 'component',
+    events: {
+      change: { transition: 'Load content', appearance: 'appearance.default', note: 'Each source\'s preview fades in, is swept and skimmed, then its line is marked; the rail fills as a source is finished.' },
+    },
+  },
+  {
+    name: 'AiNoteCleanup',
+    tier: 'component',
+    events: {
+      change: { transition: 'Load content', appearance: 'linear', note: 'Light sweeps the field while the AI works; the review fades in place.' },
     },
   },
   {

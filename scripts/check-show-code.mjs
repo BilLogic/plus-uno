@@ -14,7 +14,7 @@
  *
  * WHAT IT FAILS ON, under `design-system/src/templates`,
  * `design-system/src/storybook-docs/patterns` (a pattern page prints its examples the same way)
- * and `design-system/src/storybook-docs/ai` (an AI UI page with a folder of its own, AI suggestions, does too):
+ * and `design-system/src/storybook-docs/ai` (an AI UI page with a folder of its own, AI suggests, you decide, does too):
  *   1. a module named `*CaseCode*`: a place to type snippets;
  *   2. a `doCode` or `dontCode` prop in an `.mdx` page that is anything
  *      but `{CODE.Name}`: a string or template literal is a typed snippet;

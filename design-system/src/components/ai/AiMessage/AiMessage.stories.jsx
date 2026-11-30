@@ -8,7 +8,7 @@ import AiMessage, { AI_MESSAGE_STATUSES } from './AiMessage';
  *
  * THE TEST SEAM IS THIS FILE. Each story asserts what a person gets: a finished
  * message reads as text, a streaming one is busy and carries a caret, and the
- * typing indicator announces itself and shows no text.
+ * thinking one announces itself and shows only that line.
  */
 export default {
     title: 'AI UI/Components/AI message/AI message',
@@ -19,7 +19,7 @@ export default {
             description: {
                 component:
                     'An assistant reply. Complete is a finished message; streaming is text still arriving, '
-                    + 'with a caret; thinking is the typing indicator before any text exists.',
+                    + 'with a caret; thinking is a pulsing icon and a status line before any text exists.',
             },
         },
     },
@@ -49,12 +49,12 @@ Streaming.play = async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('.plus-ai-message__caret')).not.toBeNull();
 };
 
-/** The typing indicator: the assistant has the message and has not started writing. */
+/** Thinking: the assistant has the message and has not started writing. */
 export const TypingIndicator = () => <AiMessage status="thinking" />;
 
 TypingIndicator.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('status', { name: 'AI is writing' })).toBeInTheDocument();
+    await expect(canvas.getByRole('status')).toHaveTextContent('AI is writing');
     await expect(canvasElement.querySelector('.plus-ai-message__text')).toBeNull();
 };
 

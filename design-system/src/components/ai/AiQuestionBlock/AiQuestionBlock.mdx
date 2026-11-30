@@ -14,7 +14,7 @@ import {
 <Meta of={AiQuestionBlockStories} />
 
 <Title />
-The AI's question inside a form: offered, written, then shown with an optional answer, or a quiet empty state.
+The AI's follow-up question inside a form: it shows what it reads, then the question with an optional answer, or a quiet empty state.
 
 <DocsTabs of={AiQuestionBlockStories}>
 
@@ -30,11 +30,9 @@ The AI's question inside a form: offered, written, then shown with an optional a
 
 ## Appearance
 
-<ComponentExample of={AiQuestionBlockStories.Offered} title="Offered" description={<>A prompt Suggestion, "Ask me about Maya". Nothing is written until the person accepts it.</>} />
+<ComponentExample of={AiQuestionBlockStories.Generating} title="Generating" description={<>A raised Card. The AI icon pulses, a status line names what is being read and the source trail shows one source at a time.</>} />
 
-<ComponentExample of={AiQuestionBlockStories.Generating} title="Generating" description={<>A Generative border around a Card that says what is being written. The ring shows only while it writes.</>} />
-
-<ComponentExample of={AiQuestionBlockStories.Ready} title="Ready" description={<>The AI icon and one line of acknowledgment, the question, and an answer field marked optional.</>} />
+<ComponentExample of={AiQuestionBlockStories.Ready} title="Ready" description={<>The question, then an answer field. "Thought through 4 sources" opens what each source showed.</>} />
 
 <ComponentExample of={AiQuestionBlockStories.Empty} title="Empty" description={<>A compact Empty state. No error role and no retry.</>} />
 
@@ -44,9 +42,9 @@ The AI's question inside a form: offered, written, then shown with an optional a
 
 ## Behavior
 
-<ComponentExample of={AiQuestionBlockStories.Sequence} title="Offer, wait, question" description={<>Accepting the offer starts the wait; focus stays on the block when the Suggestion goes, and the question arrives in place.</>} />
+<ComponentExample of={AiQuestionBlockStories.Sequence} title="Read, then ask" description={<>Each source is read in turn, then the question appears word by word. Play again starts over.</>} />
 
-<ComponentExample of={AiQuestionBlockStories.GivesUp} title="Gives up quietly" description={<>Generating ends in the empty state after <code>timeoutMs</code> (20 seconds by default) and calls <code>onTimeout</code>.</>} />
+<ComponentExample of={AiQuestionBlockStories.GivesUp} title="Gives up quietly" description={<>Generating ends in the empty state after <code>timeoutMs</code> and calls <code>onTimeout</code>.</>} />
 
 <ComponentExample of={AiQuestionBlockStories.NeverBlocksSubmit} title="Never blocks Submit" description={<>The answer is not required, so a form around the block submits with it empty.</>} />
 
@@ -80,7 +78,7 @@ The AI's question inside a form: offered, written, then shown with an optional a
 
 ## Usage
 
-Use `AiQuestionBlock` for an AI-written question inside a form, such as the reflection question for each student, for the session or for the tutor's own reflection. It opens when the person accepts the offer, so the AI never adds a step to the form. The answer is optional, and a question that fails to arrive ends in a quiet empty state, so the form can always be submitted.
+Use `AiQuestionBlock` for an AI-written question inside a form, such as the reflection question for a student, for the session or for the tutor's own practice. The page adds it once there is enough to ask about, and nobody has to accept it: in the reflection form, the page adds the card once Goal progress and Effort are answered. The answer is optional, and a question that fails to arrive ends in a quiet empty state, so the form can always be submitted.
 
 ### Status guidance
 
@@ -89,12 +87,13 @@ Use `AiQuestionBlock` for an AI-written question inside a form, such as the refl
 <tr><th>Status</th><th>When to use</th></tr>
 </thead>
 <tbody>
-<tr><td>Offered</td><td>Before anything is written. A prompt Suggestion named "Ask me about {'{name}'}". <code>onAccept</code> is the page's cue to start.</td></tr>
-<tr><td>Generating</td><td>While the question is written, for up to 20 seconds. A Generative border around a Card: "Writing a question about {'{name}'}" and "This can take a few seconds."</td></tr>
-<tr><td>Ready</td><td>The question has arrived: an acknowledgment line led by the AI icon, the question, and a TextArea named "Your answer" marked optional.</td></tr>
-<tr><td>Empty</td><td>No question, a timeout or a null result. A compact Empty state: "No question for {'{name}'}".</td></tr>
+<tr><td>Generating</td><td>While the AI reads and writes. Pass <code>sources</code> and move <code>read</code> as each one is finished. Without sources the card shows only its pulsing header and "Writing a question about {'{name}'}".</td></tr>
+<tr><td>Ready</td><td>The question has arrived. Ready with no <code>question</code> shows the empty state.</td></tr>
+<tr><td>Empty</td><td>There is no question. The block also lands here when generating times out.</td></tr>
 </tbody>
 </DocsTable>
+
+Generating lasts 20 seconds at most (<code>timeoutMs</code>), and a question that comes later is not shown. Each source stays on screen for at least <code>stepMs</code>, so a question that arrives early waits for the trail to finish. Setting <code>status</code> back to generating, or changing <code>name</code>, starts over.
 
 </div>
 
@@ -112,11 +111,12 @@ Use `AiQuestionBlock` for an AI-written question inside a form, such as the refl
 
 ## Parts
 
-1. **Offer.** A prompt Suggestion, the only part before the person accepts.
-2. **Wait.** A Generative border and a Card with a polite status.
-3. **Question.** The AI icon with one line of acknowledgment, then the question.
-4. **Answer.** A TextArea named "Your answer", marked optional.
-5. **Empty.** A compact Empty state.
+1. **Header.** The AI icon, "Follow-up question", a Tag "Written for {'{name}'}" and, while generating, the status line.
+2. **Source trail.** An `AiSourceTrail`, while generating, when there are sources.
+3. **Thought toggle.** "Thought through 4 sources" lists each source and what it showed.
+4. **Question.** One optional line of acknowledgment, then the question, ending "(optional)".
+5. **Answer.** A TextArea labeled by the question above it, "(optional)" included.
+6. **Empty.** A compact Empty state: "No question for {'{name}'}".
 
 ### States
 
@@ -125,12 +125,13 @@ Use `AiQuestionBlock` for an AI-written question inside a form, such as the refl
 <tr><th>Status</th><th>What changes</th></tr>
 </thead>
 <tbody>
-<tr><td>Offered</td><td>The Suggestion alone.</td></tr>
-<tr><td>Generating</td><td>The ring turns and the block is <code>aria-busy</code>. Under reduced motion the ring holds still.</td></tr>
-<tr><td>Ready</td><td>The ring is gone. The AI icon marks the question as AI-written.</td></tr>
+<tr><td>Generating</td><td>The icon pulses and the block is <code>aria-busy</code>.</td></tr>
+<tr><td>Ready</td><td>The trail fades, the question fades in word by word, then the field. A block that is ready when it mounts shows the question at once.</td></tr>
 <tr><td>Empty</td><td>No error role, no retry, nothing to fix.</td></tr>
 </tbody>
 </DocsTable>
+
+Under reduced motion the icon holds still and each state fades in briefly.
 
 ### Tokens
 
@@ -139,9 +140,10 @@ Use `AiQuestionBlock` for an AI-written question inside a form, such as the refl
 <tr><th>Part</th><th>Token</th></tr>
 </thead>
 <tbody>
-<tr><td>Ring</td><td>The Generative border's own, at <code>--radius-xl</code>.</td></tr>
-<tr><td>Words</td><td><code>--ds-text</code>, with the acknowledgment and the wait's note in <code>--ds-text-subtle</code>, in <code>--body-default</code>.</td></tr>
-<tr><td>Gaps</td><td><code>--stack-md</code> between the lines and the field, <code>--inline-md</code> after the icon.</td></tr>
+<tr><td>Surface</td><td>The raised Card's own.</td></tr>
+<tr><td>Icon and status line</td><td><code>--ds-icon-discovery</code>, and <code>--ds-text-discovery</code> in <code>--body-sm</code>.</td></tr>
+<tr><td>Words</td><td>Title in <code>--heading-xs</code>, question in <code>--body-lg</code>, both <code>--ds-text</code>. Acknowledgment in <code>--ds-text-subtle</code>, <code>--body-default</code>.</td></tr>
+<tr><td>Gaps</td><td><code>--stack-md</code> between blocks, <code>--inline-md</code> in the header.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -151,16 +153,13 @@ Use `AiQuestionBlock` for an AI-written question inside a form, such as the refl
 
 ## Best practices
 
-### Show the border only while it writes.
+### Add the block only when there is something to ask about.
 
-Motion means "working" and nothing else. The resting question is marked by the AI icon.
+The page decides. Nothing in the form offers a question first.
 
-<DoDontPair
-    doExample={<AiQuestionBlock name="Maya" status="ready" acknowledgment="Thanks for the notes on Maya." question="What helped Maya follow the fractions lesson today?" />}
-    doCaption="Ready: the AI icon marks the question."
-    dontExample={<AiQuestionBlock name="Maya" status="generating" />}
-    dontCaption="The ring left on after the question is written."
-/>
+### Move `read` only as real work finishes.
+
+The trail tells the person what the AI has read, so it must not run ahead of the work.
 
 ### End in the empty state, never an error.
 
@@ -169,8 +168,8 @@ A failed or empty question is not the person's problem. Say there is no question
 <DoDontPair
     doExample={<AiQuestionBlock name="Maya" status="empty" />}
     doCaption="A quiet empty state."
-    dontExample={<AiQuestionBlock name="Maya" status="offered" />}
-    dontCaption="An offer left standing after a failure, inviting a retry."
+    dontExample={<AiQuestionBlock name="Maya" status="ready" acknowledgment="Something went wrong." question="Can you try asking again?" />}
+    dontCaption="A failure dressed up as a question."
 />
 
 </div>
@@ -184,9 +183,9 @@ A failed or empty question is not the person's problem. Say there is no question
 <tr><th>Do</th><th>Don't</th></tr>
 </thead>
 <tbody>
-<tr><td>Name who it is about: "Ask me about Maya".</td><td>"Generate a question".</td></tr>
-<tr><td>One line of acknowledgment, then one question.</td><td>Several questions at once.</td></tr>
-<tr><td>Say it is optional with the label marker.</td><td>Make the answer required to submit.</td></tr>
+<tr><td>At most one line of acknowledgment, then one question.</td><td>Several questions at once.</td></tr>
+<tr><td>Name the source being read: "Reading your notes".</td><td>"Thinking...", with nothing to show for it.</td></tr>
+<tr><td>Leave the answer optional.</td><td>Make the answer required to submit.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -196,9 +195,10 @@ A failed or empty question is not the person's problem. Say there is no question
 
 ## Accessibility
 
-- **A named group.** The block is "AI question about {name}". When the offer is accepted, focus moves to it, because the Suggestion that held it has gone.
-- **The wait is announced.** "Writing a question about {name}" is a polite status inside a busy region.
-- **The answer is a labeled field**, "Your answer", marked optional and never required.
+- **A named group.** The block is "AI question about {'{name}'}". It never takes focus.
+- **The work is announced.** A polite status line that stays mounted, outside the `aria-busy` card body, says what is being read, that the question is ready, or that there is none.
+- **The question reads as one sentence**, even while its words fade in.
+- **The question labels the answer field**, "(optional)" included. The answer is never required.
 - **Empty has no alert role.** Nothing interrupts the person.
 
 </div>
@@ -207,11 +207,10 @@ A failed or empty question is not the person's problem. Say there is no question
 
 ## Related
 
-- `Suggestion`: the offer.
-- `GenerativeBorder`: the ring while it writes.
-- `AiIcon`: marks the question as AI-written.
-- `TextArea`: the answer field.
-- `EmptyState`: the quiet fallback.
+- `AiSourceTrail`: use when you need the reading list on its own.
+- `AiIcon`: use when you need to mark something else as the AI's.
+- `TextArea`: use when the field has no AI question.
+- `EmptyState`: use when you need a quiet fallback elsewhere.
 
 </div>
 

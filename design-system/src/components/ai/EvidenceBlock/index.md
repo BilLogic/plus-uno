@@ -6,7 +6,7 @@
 
 **Import:** `import { EvidenceBlock } from '@/components';`
 
-**Governed by:** AI suggestions (`ds guide ai-suggestions`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`)
 
 **Source:** `design-system/src/components/ai/EvidenceBlock/EvidenceBlock.jsx`
 
@@ -58,7 +58,7 @@ Don't: A link to the start of the recording.
 - `Card`: the sunken surface the block is built on.
 - `ProvenanceIndicator`: says who suggested the proposal the evidence supports.
 
-Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiQuestionBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
+Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `AiSourceTrail` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
 
 ## Parts
 

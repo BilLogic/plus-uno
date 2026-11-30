@@ -2,28 +2,29 @@
 
 # AiQuestionBlock
 
-`AiQuestionBlock` — the AI's question inside a form, such as the reflection question for a student. It is the form-level unit for an AI-written prompt with an answer the person may leave blank. FOUR STATES, set by `status`: - **offered**: a prompt Suggestion, "Ask me about Maya". Nothing is written until the person accepts it, and `onAccept` is the page's cue to start. - **generating**: a Generative border around a Card, "Writing a question about Maya" and "This can take a few seconds." The ring shows only now. - **ready**: a Card with the AI icon (ask) and one line of acknowledgment, the question and a TextArea, "Your answer", marked optional. - **empty**: a compact Empty state, "No question for Maya". Never an error, never a retry. It never blocks Submit: the answer is not required, and a failure ends in the empty state, so the form carries on. Generating ends there after `timeoutMs` (20 seconds) and calls `onTimeout`. A ready block with no question shows it too, without the call. Focus moves to the block when the offer is accepted, because the Suggestion that held it has gone.
+`AiQuestionBlock` — the AI's follow-up question inside a form, such as the reflection question for a student. The page adds it once there is enough to ask about; nobody has to accept it, and the answer is optional. THREE STATES, set by `status`: - **generating**: a raised Card. The AI icon pulses, a status line names what is being read, and an AI source trail walks `sources` one at a time. - **ready**: the trail clears, the question fades in word by word, then the answer field. "Thought through 4 sources" opens the trail again. - **empty**: a compact Empty state, "No question for Maya". Never an error, never a retry. The trail follows real work: `read` says how many sources are finished, and the block never moves faster than one source per `stepMs`. A question that arrives early still waits for the trail to finish. Without `sources` the card shows only its pulsing header while it writes. It never blocks Submit and never takes focus. Generating ends in the empty state after `timeoutMs` (20 seconds) and calls `onTimeout`; a question that comes later is not shown. Setting `status` back to `generating`, or a new `name`, starts over. A block that is ready when it mounts shows the question at once, with no trail and no reveal. In the reflection form the page adds the card once Goal progress and Effort are answered. The visible question labels the answer field, and a status line that is always mounted announces the work, the question and the empty state.
 
 **Import:** `import { AiQuestionBlock } from '@/components';`
 
 **Source:** `design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.jsx`
 
-**Stories:** `design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.stories.jsx` — Offered, Generating, Ready, Empty, GivesUp, Sequence, NeverBlocksSubmit, Interactive
+**Stories:** `design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.stories.jsx` — Sequence, Generating, Ready, Empty, GivesUp, NeverBlocksSubmit, Interactive
 
 **Storybook page:** `design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.mdx`
 
 ## Usage
 
-Use `AiQuestionBlock` for an AI-written question inside a form, such as the reflection question for each student, for the session or for the tutor's own reflection. It opens when the person accepts the offer, so the AI never adds a step to the form. The answer is optional, and a question that fails to arrive ends in a quiet empty state, so the form can always be submitted.
+Use `AiQuestionBlock` for an AI-written question inside a form, such as the reflection question for a student, for the session or for the tutor's own practice. The page adds it once there is enough to ask about, and nobody has to accept it: in the reflection form, the page adds the card once Goal progress and Effort are answered. The answer is optional, and a question that fails to arrive ends in a quiet empty state, so the form can always be submitted.
 
 ### Status guidance
 
 | Status | When to use |
 | --- | --- |
-| Offered | Before anything is written. A prompt Suggestion named "Ask me about {name}". `onAccept` is the page's cue to start. |
-| Generating | While the question is written, for up to 20 seconds. A Generative border around a Card: "Writing a question about {name}" and "This can take a few seconds." |
-| Ready | The question has arrived: an acknowledgment line led by the AI icon, the question, and a TextArea named "Your answer" marked optional. |
-| Empty | No question, a timeout or a null result. A compact Empty state: "No question for {name}". |
+| Generating | While the AI reads and writes. Pass `sources` and move `read` as each one is finished. Without sources the card shows only its pulsing header and "Writing a question about {name}". |
+| Ready | The question has arrived. Ready with no `question` shows the empty state. |
+| Empty | There is no question. The block also lands here when generating times out. |
+
+Generating lasts 20 seconds at most (`timeoutMs`), and a question that comes later is not shown. Each source stays on screen for at least `stepMs`, so a question that arrives early waits for the trail to finish. Setting `status` back to generating, or changing `name`, starts over.
 
 ## Alternatives
 
@@ -33,95 +34,101 @@ Use `AiQuestionBlock` for an AI-written question inside a form, such as the refl
 
 ## Best practices
 
-### Show the border only while it writes. {#show-the-border-only-while-it-writes}
+### Add the block only when there is something to ask about. {#add-the-block-only-when-there-is-something-to-ask-about}
 
-Motion means "working" and nothing else. The resting question is marked by the AI icon.
+The page decides. Nothing in the form offers a question first.
 
-Do: Ready: the AI icon marks the question.
-Don't: The ring left on after the question is written.
+### Move `read` only as real work finishes. {#move-read-only-as-real-work-finishes}
+
+The trail tells the person what the AI has read, so it must not run ahead of the work.
 
 ### End in the empty state, never an error. {#end-in-the-empty-state-never-an-error}
 
 A failed or empty question is not the person's problem. Say there is no question and move on.
 
 Do: A quiet empty state.
-Don't: An offer left standing after a failure, inviting a retry.
+Don't: A failure dressed up as a question.
 
 ## Accessibility
 
-- **A named group.** The block is "AI question about ". When the offer is accepted, focus moves to it, because the Suggestion that held it has gone.
-- **The wait is announced.** "Writing a question about " is a polite status inside a busy region.
-- **The answer is a labeled field**, "Your answer", marked optional and never required.
+- **A named group.** The block is "AI question about {name}". It never takes focus.
+- **The work is announced.** A polite status line that stays mounted, outside the `aria-busy` card body, says what is being read, that the question is ready, or that there is none.
+- **The question reads as one sentence**, even while its words fade in.
+- **The question labels the answer field**, "(optional)" included. The answer is never required.
 - **Empty has no alert role.** Nothing interrupts the person.
 
 ## Related
 
-- `Suggestion`: the offer.
-- `GenerativeBorder`: the ring while it writes.
-- `AiIcon`: marks the question as AI-written.
-- `TextArea`: the answer field.
-- `EmptyState`: the quiet fallback.
+- `AiSourceTrail`: use when you need the reading list on its own.
+- `AiIcon`: use when you need to mark something else as the AI's.
+- `TextArea`: use when the field has no AI question.
+- `EmptyState`: use when you need a quiet fallback elsewhere.
 
-Same group: `AiChat` · `AiIcon` · `AiMessage` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
+Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiSourceTrail` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
 
 ## Parts
 
-1. **Offer.** A prompt Suggestion, the only part before the person accepts.
-2. **Wait.** A Generative border and a Card with a polite status.
-3. **Question.** The AI icon with one line of acknowledgment, then the question.
-4. **Answer.** A TextArea named "Your answer", marked optional.
-5. **Empty.** A compact Empty state.
+1. **Header.** The AI icon, "Follow-up question", a Tag "Written for {name}" and, while generating, the status line.
+2. **Source trail.** An `AiSourceTrail`, while generating, when there are sources.
+3. **Thought toggle.** "Thought through 4 sources" lists each source and what it showed.
+4. **Question.** One optional line of acknowledgment, then the question, ending "(optional)".
+5. **Answer.** A TextArea labeled by the question above it, "(optional)" included.
+6. **Empty.** A compact Empty state: "No question for {name}".
 
 ### States
 
 | Status | What changes |
 | --- | --- |
-| Offered | The Suggestion alone. |
-| Generating | The ring turns and the block is `aria-busy`. Under reduced motion the ring holds still. |
-| Ready | The ring is gone. The AI icon marks the question as AI-written. |
+| Generating | The icon pulses and the block is `aria-busy`. |
+| Ready | The trail fades, the question fades in word by word, then the field. A block that is ready when it mounts shows the question at once. |
 | Empty | No error role, no retry, nothing to fix. |
+
+Under reduced motion the icon holds still and each state fades in briefly.
 
 ### Tokens
 
 | Part | Token |
 | --- | --- |
-| Ring | The Generative border's own, at `--radius-xl`. |
-| Words | `--ds-text`, with the acknowledgment and the wait's note in `--ds-text-subtle`, in `--body-default`. |
-| Gaps | `--stack-md` between the lines and the field, `--inline-md` after the icon. |
+| Surface | The raised Card's own. |
+| Icon and status line | `--ds-icon-discovery`, and `--ds-text-discovery` in `--body-sm`. |
+| Words | Title in `--heading-xs`, question in `--body-lg`, both `--ds-text`. Acknowledgment in `--ds-text-subtle`, `--body-default`. |
+| Gaps | `--stack-md` between blocks, `--inline-md` in the header. |
 
 ## Content guidelines
 
 | Do | Don't |
 | --- | --- |
-| Name who it is about: "Ask me about Maya". | "Generate a question". |
-| One line of acknowledgment, then one question. | Several questions at once. |
-| Say it is optional with the label marker. | Make the answer required to submit. |
+| At most one line of acknowledgment, then one question. | Several questions at once. |
+| Name the source being read: "Reading your notes". | "Thinking...", with nothing to show for it. |
+| Leave the answer optional. | Make the answer required to submit. |
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `name` | string (required) | — | Who the question is about: the student, "the session" or "yourself". It reads in the offer, in the wait and in the empty state. |
-| `status` | enum | `'offered'` | Where the block is: the offer, the wait, the question or the quiet empty state. |
+| `name` | string (required) | — | Who the question is about: the student, "the session" or "yourself". |
+| `status` | enum | `'generating'` | Where the block is: being written, ready or quietly empty. |
+| `sources` | arrayOf | `[]` | What the AI reads, in order. See AiSourceTrail. |
+| `read` | number | `0` | How many sources the AI has finished reading. |
+| `stepMs` | number | `AI_QUESTION_STEP_MS` | The least time one source stays on screen, in milliseconds. |
 | `question` | string | — | The AI's question, once ready. Ready with none shows the empty state. |
-| `acknowledgment` | string | — | One line of acknowledgment before the question. |
+| `acknowledgment` | string | — | One optional line of acknowledgment before the question. |
 | `answer` | string | — | The answer, when the page owns it. Pair it with `onAnswerChange`. |
 | `defaultAnswer` | string | `''` | The answer to start with, when the block holds its own. |
 | `onAnswerChange` | func | — | Called with the answer's text on each edit. |
-| `onAccept` | func | — | Called when the offer is accepted: the page's cue to start writing. |
 | `onTimeout` | func | — | Called when generating runs past `timeoutMs` and the block gives up. |
 | `timeoutMs` | number | `AI_QUESTION_TIMEOUT_MS` | How long generating may last, in milliseconds. |
 | `className` | string | `''` | Extra class names added to the block beside the component's own. |
 
 ## Variants
 
-**`status`** — `offered` · `generating` · `ready` · `empty`
+**`status`** — `generating` · `ready` · `empty`
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--card-radius` · `--ds-border-focused` · `--ds-icon` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-width` · `--icon-md` · `--inline-md` · `--stack-md` · `--stack-sm`
+`--ai-question-lead` · `--ai-question-word` · `--ai-question-word-step` · `--ai-question-words` · `--body-default` · `--body-default-tracking` · `--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-icon-discovery` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-discovery` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--icon-md` · `--inline-md` · `--pad-x-sm` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.scss`. Override these through the token layer, never with a literal.
 

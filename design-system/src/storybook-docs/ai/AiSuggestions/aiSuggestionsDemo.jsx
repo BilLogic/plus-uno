@@ -3,7 +3,7 @@ import { EvidenceBlock } from '@/components';
 import SuggestionCard from '../SuggestionCard/SuggestionCard.jsx';
 
 /**
- * The AI suggestions page's example: one AI flag a supervisor decides, as the
+ * The AI suggests, you decide page's example: one AI flag a supervisor decides, as the
  * suggestion card with an evidence block in its slot.
  *
  *   AcceptEditDismiss   source, reason, evidence, then Accept / Edit / Dismiss and what each leaves behind

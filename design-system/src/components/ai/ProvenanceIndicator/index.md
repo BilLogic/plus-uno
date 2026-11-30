@@ -6,7 +6,7 @@
 
 **Import:** `import { ProvenanceIndicator } from '@/components';`
 
-**Governed by:** AI suggestions (`ds guide ai-suggestions`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`)
 
 **Source:** `design-system/src/components/ai/ProvenanceIndicator/ProvenanceIndicator.jsx`
 
@@ -60,7 +60,7 @@ Don't: A supervisor's name on a Research-team item that was edited.
 - `StatusTag`: the note is a Status tag.
 - `AiIcon`: leads the AI source.
 
-Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiQuestionBlock` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `Suggestion`
+Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `AiSourceTrail` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `Suggestion`
 
 ## Parts
 

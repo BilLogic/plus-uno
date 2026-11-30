@@ -32,6 +32,15 @@ const RENAMED_COMPONENTS = {
   'ai-ai-chat': 'AI UI/Components/AI chat',
 };
 
+/** AI UI pages that moved: standalone MDX pages, so each target is held to its page's `<Meta title>`. */
+const MOVED_AI = {
+  'ai-ui-modes-ai-asks': 'AI UI/AI asks a question',
+  'ai-ui-modes-ai-proposes': 'AI UI/AI suggests, you decide',
+  'ai-ui-ai-suggestions': 'AI UI/AI suggests, you decide',
+  'ai-ui-modes-writing-alongside-people': 'AI UI/AI and people write together',
+  'ai-ui-modes-ask-the-ai': 'AI UI/You ask the AI',
+};
+
 const storyRules = [
   ...toml.matchAll(
     /from = "\/storybook\/"\n\s+query = \{ path = "\/story\/([a-z0-9-]+--[a-z0-9-]+)" \}\n\s+to = "\/storybook\/\?path=\/story\/([a-z0-9-]+--[a-z0-9-]+)"/g,
@@ -39,11 +48,26 @@ const storyRules = [
 ].map((m) => ({ from: m[1], to: m[2] }));
 
 test('the renamed and folded docs ids each redirect to a live page', () => {
-  assert.equal(rules.length, 59);
+  assert.equal(rules.length, 64);
   for (const r of rules) {
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
-    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS) continue;
+    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI) continue;
     assert.ok(ids.has(r.to), `${r.from} redirects to ${r.to}, which is not a page`);
+  }
+});
+
+test('every moved AI UI id redirects to a page with that title', async () => {
+  const { storybookId } = await import('./lib/storybook-id.mjs');
+  const root = new URL('../design-system/src/storybook-docs/ai/', import.meta.url).pathname;
+  const sources = fs
+    .readdirSync(root, { recursive: true })
+    .filter((f) => f.endsWith('.mdx'))
+    .map((f) => fs.readFileSync(root + f, 'utf8'))
+    .join('\n');
+  for (const [from, title] of Object.entries(MOVED_AI)) {
+    const rule = rules.find((r) => r.from === from);
+    assert.equal(rule?.to + '--docs', storybookId(title, 'Docs'), `${from} target`);
+    assert.ok(sources.includes(`<Meta title="${title}"`), `no page is titled ${title}`);
   }
 });
 

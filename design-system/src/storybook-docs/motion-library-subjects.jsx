@@ -4,6 +4,8 @@ import { animate, motion, useReducedMotion } from 'motion/react';
 import {
     Accordion,
     AiMessage,
+    AiNoteCleanup,
+    AiSourceTrail,
     Banner,
     Breadcrumb,
     Button,
@@ -156,6 +158,42 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 status={step === 'landing' ? 'complete' : 'thinking'}
                 feedback={event?.event === 'strong' ? 'up' : event?.event === 'refine' ? 'down' : null}
                 onFeedback={NOOP}
+            />
+        </div>
+    ),
+
+    AiSourceTrail: ({ step }) => (
+        <div style={{ width: '100%' }}>
+            <AiSourceTrail
+                read={step === 'landing' ? 1 : 0}
+                sources={[
+                    {
+                        key: 'notes',
+                        icon: 'file-lines',
+                        label: 'Past session notes',
+                        status: 'Reading past notes',
+                        lines: [{ text: 'Maya compared fractions on a number line.', hit: true }],
+                    },
+                    {
+                        key: 'goals',
+                        icon: 'bullseye',
+                        label: 'Student goals',
+                        status: 'Reading goals',
+                        lines: [{ text: 'Compare fractions with unlike denominators.' }],
+                    },
+                ]}
+            />
+        </div>
+    ),
+
+    AiNoteCleanup: ({ step }) => (
+        <div style={{ width: '100%' }}>
+            <AiNoteCleanup
+                status={step === 'landing' ? 'review' : 'working'}
+                step={0}
+                value="maya did good on fractoins today"
+                onChange={NOOP}
+                segments={['Maya did well on ', { id: 'f', from: 'fractoins', to: 'fractions' }, ' today.']}
             />
         </div>
     ),

@@ -1,18 +1,25 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { AiIcon, Button, FeedbackRating, IconButton, ProvenanceIndicator } from '@/components';
 import { Card, Section } from '@/templates';
-import { DoDontPair, FigureRow, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
+import * as ModeStories from './AiModeDemos.stories.jsx';
+import { ComponentExample, DoDontPair, FigureRow, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
 import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
 
-<Meta title="AI UI/Modes/Writing alongside people" />
+<Meta title="AI UI/AI and people write together" />
 
 <FoundationHero
     kind="AI UI"
-    title="Writing alongside people"
+    title="AI and people write together"
     summary="Items from the AI and from supervisors in one list, each marked with who suggested it."
 />
 
 <FoundationContents />
+
+<FoundationSection title="Try it">
+
+<ComponentExample of={ModeStories.WritesTogether} description="One topic with an AI item and a supervisor item. Rate either one." />
+
+</FoundationSection>
 
 <FoundationSection title="What it is">
 
@@ -193,7 +200,7 @@ Who can see what is explained in an info tooltip, never in a banner on the list.
 
 - <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>
 - <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>
-- <DocsLink id="ai-ui-modes-ai-proposes">AI proposes</DocsLink>
+- <DocsLink id="ai-ui-ai-suggests-you-decide">AI suggests, you decide</DocsLink>
 - <DocsLink id="ai-ui-components-provenance-indicator">Provenance indicator</DocsLink>
 - <DocsLink id="ai-ui-components-feedback-rating">Feedback rating</DocsLink>
 - <DocsLink id="templates-section">Section</DocsLink>

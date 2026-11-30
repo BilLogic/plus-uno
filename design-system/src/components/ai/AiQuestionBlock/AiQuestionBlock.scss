@@ -1,36 +1,29 @@
 /*
- * AiQuestionBlock: the wrapper that holds one state at a time. The Card, the
- * Empty state, the Suggestion and the Generative border paint themselves; this
- * stacks the wait and the question, and draws the focus ring when focus lands
- * on the block after the offer is accepted.
+ * AiQuestionBlock: a raised Card with a header, then the source trail while the
+ * AI reads, or the question and its answer once written. The icon pulses only
+ * while it works; the question's words fade in one after another, then the
+ * answer field. Reduced motion stops the pulse and the card's scale, and fades
+ * each state in briefly, all words together.
  */
 
 .plus-ai-question {
+    --ai-question-word-step: 34ms;
+    --ai-question-lead: 240ms;
+
     min-width: 0;
-    border-radius: var(--card-radius);
 
-    &:focus {
-        outline: none;
+    &__card--enter {
+        animation: plus-ai-question-enter var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) both;
     }
 
-    &:focus-visible {
-        outline: var(--focus-ring-width) solid var(--ds-border-focused);
-        outline-offset: var(--focus-ring-width);
+    // Clips only past the margin, so focus rings at the edge stay whole.
+    &__room {
+        overflow: clip;
+        overflow-clip-margin: var(--stack-md);
+        transition: height var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
     }
 
-    &__writing {
-        display: flex;
-        flex-direction: column;
-        gap: var(--stack-sm);
-        font: var(--body-default);
-        letter-spacing: var(--body-default-tracking);
-        color: var(--ds-text);
-    }
-
-    &__writing-note {
-        color: var(--ds-text-subtle);
-    }
-
+    &__body,
     &__ready {
         display: flex;
         flex-direction: column;
@@ -38,27 +31,164 @@
         min-width: 0;
     }
 
-    &__ack {
+    &__header {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
+        flex-wrap: wrap;
         gap: var(--inline-md);
+    }
+
+    &__icon {
+        display: inline-flex;
+        flex: none;
+        color: var(--ds-icon-discovery);
+
+        &[data-thinking] {
+            animation: plus-ai-question-pulse calc(var(--ds-motion-loop-duration) * 2) var(--ds-motion-loop) infinite;
+        }
+    }
+
+    &__title {
+        font: var(--heading-xs);
+        letter-spacing: var(--heading-xs-tracking);
+        color: var(--ds-text);
+    }
+
+    &__status {
+        margin-inline-start: auto;
+        font: var(--body-sm);
+        letter-spacing: var(--body-sm-tracking);
+        color: var(--ds-text-discovery);
+    }
+
+    &__status-text {
+        display: inline-block;
+        animation: plus-ai-question-in var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) both;
+    }
+
+    // Header to trail.
+    &__body > .plus-ai-trail {
+        margin-block-start: var(--stack-sm);
+    }
+
+    &__trail--clearing {
+        opacity: 0;
+        transition: opacity var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+    }
+
+    &__thought {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--stack-sm);
+    }
+
+    // The toggle's own padding is taken back, so its chevron sits under the AI
+    // icon, in the same width and gap, and its words start where the title does.
+    &__thought > .plus-btn {
+        margin-inline-start: calc((var(--pad-x-sm) + var(--border-width-default)) * -1);
+        gap: var(--inline-md);
+    }
+
+    &__thought > .plus-btn .plus-btn-visual {
+        width: var(--icon-md);
+    }
+
+    &__thought .plus-btn i {
+        transition: transform var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
+    }
+
+    &__thought .plus-btn[data-panel-open] i {
+        transform: rotate(180deg);
+    }
+
+    &__findings {
+        display: flex;
+        flex-direction: column;
+        gap: var(--stack-sm);
         margin: 0;
+        padding: 0;
+        list-style: none;
+        font: var(--body-sm);
+        letter-spacing: var(--body-sm-tracking);
+        color: var(--ds-text-subtle);
+
+        li {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--inline-md);
+        }
+    }
+
+    &__source {
+        color: var(--ds-text);
+    }
+
+    &__ack,
+    &__question {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__ack {
         font: var(--body-default);
         letter-spacing: var(--body-default-tracking);
         color: var(--ds-text-subtle);
     }
 
-    &__icon {
-        flex: none;
-        color: var(--ds-icon);
-        margin-block-start: calc((1lh - var(--icon-md)) / 2);
+    &__question {
+        font: var(--body-lg);
+        letter-spacing: var(--body-lg-tracking);
+        color: var(--ds-text);
     }
 
-    &__question {
-        margin: 0;
+    &__optional {
         font: var(--body-default);
         letter-spacing: var(--body-default-tracking);
-        color: var(--ds-text);
-        overflow-wrap: anywhere;
+        color: var(--ds-text-subtle);
+    }
+
+    // The words arrive after the room has opened, then "(optional)" and the field.
+    &__word {
+        animation: plus-ai-question-in var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) calc(var(--ai-question-lead) + var(--ai-question-word) * var(--ai-question-word-step)) both;
+    }
+
+    &__question--reveal &__optional,
+    &__answer--reveal {
+        animation: plus-ai-question-in var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) calc(var(--ai-question-lead) + var(--ai-question-words) * var(--ai-question-word-step)) both;
+    }
+}
+
+@keyframes plus-ai-question-in {
+    from { opacity: 0; }
+}
+
+@keyframes plus-ai-question-enter {
+    from { opacity: 0; transform: scale(0.99); }
+}
+
+@keyframes plus-ai-question-pulse {
+    50% { opacity: 0.45; }
+}
+
+// Reduced motion: the pulse and the scale stop; the fades stay, short and together.
+// The card's height keeps its transition, which the token layer turns into the short ease.
+@media (prefers-reduced-motion: reduce) {
+    .plus-ai-question__icon[data-thinking] {
+        animation: none;
+    }
+
+    .plus-ai-question__card--enter {
+        animation-name: plus-ai-question-in;
+    }
+
+    .plus-ai-question__card--enter,
+    .plus-ai-question__status-text,
+    .plus-ai-question__word,
+    .plus-ai-question__question--reveal .plus-ai-question__optional,
+    .plus-ai-question__answer--reveal {
+        animation-duration: var(--ds-motion-appearance-fast-duration);
+        animation-timing-function: var(--ds-motion-appearance-fast);
+        animation-delay: initial;
     }
 }

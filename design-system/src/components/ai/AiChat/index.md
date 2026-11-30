@@ -102,7 +102,7 @@ Don't: An answer from records with nothing to check it against.
 - `PromptInput`: use when only the field is needed.
 - `PromptStarters`: use when people need suggested prompts before they type.
 
-Same group: `AiIcon` · `AiMessage` · `AiQuestionBlock` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
+Same group: `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `AiSourceTrail` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
 
 ## Parts
 
@@ -123,7 +123,7 @@ The same surface fills every mode; the mode only changes which header controls s
 | Popup | The popup opens anchored to the button, over the Page. The button stays. |
 | Panel | Chat docks in the Frame's Panel (only the AI panel docks), or floats over the Page. The button hides. |
 | Full screen | Chat covers the window, in a column capped at the reading width. The button hides. |
-| Replying | A typing indicator stands in for the reply, and the prompt input's send button becomes Stop. |
+| Replying | A thinking line stands in for the reply, and the prompt input's send button becomes Stop. |
 
 Hover, pressed, focus and disabled belong to the Icon buttons in the header and the button, and are described on the Icon button page. Clear chat is disabled while the conversation is empty.
 

@@ -104,7 +104,7 @@ const unregistered = (components, registry) => {
 /**
  * Names of the pages that render their own `tier="pattern"` registry rows:
  * `<MotionSection component="<Name>" tier="pattern" />` in the MDX titled for that page.
- * A Patterns page is titled `Patterns/<Page>`; an AI UI page served to agents (AI suggestions) is titled `AI UI/<Page>`.
+ * A Patterns page is titled `Patterns/<Page>`; an AI UI page served to agents (AI suggests, you decide) is titled `AI UI/<Page>`.
  */
 export function motionSectionPages(repoRoot = REPO_ROOT) {
   const names = new Set();

@@ -1,63 +1,65 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
-import * as AiSuggestionsStories from './AiSuggestions.stories.jsx';
+import * as ModeStories from '../AiModeDemos.stories.jsx';
+import * as NoteStories from '../../../components/ai/AiNoteCleanup/AiNoteCleanup.stories.jsx';
 import * as SuggestionCardStories from '../SuggestionCard/SuggestionCard.stories.jsx';
+import SuggestionCard from '../SuggestionCard/SuggestionCard.jsx';
 import {
+    BandShownCase,
     CODE,
     DismissedCountedCase,
     DismissedRecordedCase,
+    RawNumberCase,
     SourceKeptCase,
     SourceLostCase,
     WhoSuggestedFigure,
 } from './AiSuggestionsCases.jsx';
-import { ComponentExample, DocsTable, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
-import { FoundationHero, FoundationContents, FoundationSection } from '@/storybook-docs/foundation-page.jsx';
+import { AiIcon, EvidenceBlock, IconButton, StatusTag } from '@/components';
+import { BarChart, chartPalette } from '@/dataviz';
+import { ComponentExample, DocsTable, DoDontPair, FigureRow, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
+import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 
-<Meta title="AI UI/AI suggestions" tags={['manifest']} />
+<Meta title="AI UI/AI suggests, you decide" tags={['manifest']} />
 
 <FoundationHero
     kind="AI UI"
-    title="AI suggestions"
-    summary="How an AI suggestion a supervisor decides on is shown: who suggested it, what it rests on, the choice, and what is left behind."
+    title="AI suggests, you decide"
+    summary="The AI offers a suggestion, and a person decides whether to take it."
 />
 
 <FoundationContents />
 
-<FoundationSection title="One flag, three choices">
+<FoundationSection title="Try it">
 
-One AI flag, with its source, its reason and its evidence. Each choice leaves the source in place and adds one note beside it.
+<ComponentExample of={ModeStories.Suggests} title="A flag to decide" description="Accept, edit or dismiss it. The source stays, and one note says what happened. Play again brings it back." />
 
-<ComponentExample of={AiSuggestionsStories.Decide} title="Accept, Edit or Dismiss" description="An open flag with its source, confidence band and evidence. Choose one; nothing changes until a person does." />
-
-<ComponentExample of={AiSuggestionsStories.Accepted} title="Accepted" description="The source stays, and a note says a supervisor approved it." />
-
-<ComponentExample of={AiSuggestionsStories.Edited} title="Edited" description="The reason opens for changing. Once saved, the source stays and a note says a supervisor edited it." />
-
-<ComponentExample of={AiSuggestionsStories.Dismissed} title="Dismissed" description="The flag is recorded as Not a violation, with its source." />
+<ComponentExample of={NoteStories.Sequence} title="A note to tidy" description="Press Tidy up, then keep or undo each change. Play again starts over." />
 
 </FoundationSection>
 
 <FoundationSection title="Usage">
 
-Use this page when the AI offers something and a person decides whether it becomes real: a flag, a Highlights candidate, a Feedback follow-up, a Debrief talking point or a suggested action. Nothing changes until the supervisor decides. The mode page, <a target="_top" href="./?path=/docs/ai-ui-modes-ai-proposes--docs">AI proposes</a>, covers each of those cases; this page holds the behavior they share.
+Use this mode when the AI offers something and a person decides whether it becomes real. Supervisors meet it in Admin › Coaching: a flag, a Highlights candidate, a Feedback follow-up, a Debrief talking point or a suggested action. Anyone writing a note meets it as <a target="_top" href="./?path=/docs/ai-ui-ai-suggests-you-decide--docs#foundation-tidy-up-a-note">Tidy up</a>.
 
-A suggestion answers four questions, in the same order every time.
+A suggestion to a supervisor answers four questions, always in this order, so a supervisor can work down a queue.
 
 <DocsTable>
 <thead>
 <tr><th>The supervisor asks</th><th>It shows</th><th>Built from</th></tr>
 </thead>
 <tbody>
-<tr><td>Who suggested it?</td><td>The source, as a mark that stays after the decision</td><td>The provenance indicator: AI, Research team or Supervisor</td></tr>
+<tr><td>Who suggested it?</td><td>The source, as a mark that stays after the decision</td><td>The provenance indicator</td></tr>
 <tr><td>Why?</td><td>One line of reason</td><td>The Card's description</td></tr>
-<tr><td>What does it rest on?</td><td>The evidence, next to the claim</td><td>The evidence block in the body, with a link to the recording</td></tr>
+<tr><td>What does it rest on?</td><td>The evidence, next to the claim</td><td>The evidence block in the Card's body, with a link to the recording</td></tr>
 <tr><td>What can I do?</td><td>Accept, Edit, Dismiss, with Accept the Primary at the end</td><td>Buttons in the Card's footer</td></tr>
 </tbody>
 </DocsTable>
 
-Who suggested it is one of four marks, drawn by the <a target="_top" href="./?path=/docs/ai-ui-components-provenance-indicator--docs">provenance indicator</a>: the AI, the Research team, a supervisor, or an AI item a supervisor decided, which keeps the AI source beside the note. The confidence band belongs to an AI flag only, so the other sources never carry it.
+A queue of suggestions sits under one heading in a <a target="_top" href="./?path=/docs/templates-section--docs">Section</a>. The <a target="_top" href="./?path=/docs/ai-ui-components-icon--docs">AI icon</a> marks the AI's own words while a suggestion is open.
+
+There are four source marks, drawn by the <a target="_top" href="./?path=/docs/ai-ui-components-provenance-indicator--docs">provenance indicator</a>: the AI, the Research team, a supervisor, or an AI item a supervisor decided, which keeps the AI source beside the note. Only an AI flag carries a confidence band.
 
 <WhoSuggestedFigure />
 
@@ -65,7 +67,7 @@ Who suggested it is one of four marks, drawn by the <a target="_top" href="./?pa
 
 <FoundationSection title="The suggestion card">
 
-The suggestion card is a composition of the Card template, not a component in the index. It holds one proposal: the title, a one-line reason as the Card's description, a row with the source and, for an AI flag, the confidence band, an evidence slot, and the footer. It moves through five states, and a decided card has no footer because nothing is left to choose.
+The suggestion card is a composition of the Card template, not a component in the index. It holds one suggestion: the title, the reason, the source and band, an evidence slot and the footer. It has five states. A decided card has no footer, because nothing is left to choose.
 
 <ComponentExample of={SuggestionCardStories.Open} title="Open" description="Dismiss, Edit and Accept, with the source and the confidence band above the evidence." />
 
@@ -81,10 +83,95 @@ Accept, Edit and Dismiss call back with the item they were given. Focus moves wi
 
 </FoundationSection>
 
+<FoundationSection title="Kinds of suggestion">
+
+### Flags
+
+A flag is the AI's reading that a session broke a rule, such as a late join. A supervisor decides it is Unexcused, Excused or Not a violation. Its evidence is the excerpt lines the AI read, with the claim in view, plus a link to the recording at that moment. Confidence is a neutral Status tag next to the source, the same color for all three bands: the word carries the meaning, and a color would read as severity.
+
+<FigureRow gap="sm" justify="start">
+    <StatusTag appearance="neutral">High confidence</StatusTag>
+    <StatusTag appearance="neutral">Medium confidence</StatusTag>
+    <StatusTag appearance="neutral">Low confidence</StatusTag>
+</FigureRow>
+
+### Highlights, follow-ups and actions
+
+These use the same card with different words.
+
+<DocsTable>
+<thead>
+<tr><th>Kind</th><th>What to know</th><th>Example title and reason</th></tr>
+</thead>
+<tbody>
+<tr><td>Highlights candidate</td><td>A moment worth keeping. Candidates come from tutors, leads, supervisors or the AI, so the source mark matters. Approve once, then pick where it goes.</td><td>“Leo explains two-step equations in his own words.” He restates the rule before the tutor does.</td></tr>
+<tr><td>Feedback follow-up</td><td>Names who needs help and which lesson. The reason says why that tutor and that lesson.</td><td>“Follow up with Maya on fractions.” Three of her last four sessions ended with the same question unanswered.</td></tr>
+<tr><td>Suggested action</td><td>Picked only from the fixed catalog, so the title is the catalog's own name.</td><td>“Send a lesson reminder.” Maya missed two of her last three lessons.</td></tr>
+</tbody>
+</DocsTable>
+
+### Debrief talking points
+
+A talking point carries its chart as evidence: a <a target="_top" href="./?path=/docs/data-visualizations-comparison-bar-chart--docs">Bar chart</a> when the point compares topics, sorted from most to least, with the darkest bar the biggest. An accepted point becomes an action for the lead. A chart always leads to a decision, so it never appears without the three choices.
+
+<FigureStack>
+<SuggestionCard
+    title="Engagement is lowest on fractions"
+    reason="Ask what makes fractions harder for Leo than the other topics."
+    evidence={
+        <EvidenceBlock kind="chart">
+            <BarChart
+                horizontal
+                sort={false}
+                showLegend={false}
+                height={180}
+                categories={['Ratios', 'Equations', 'Geometry', 'Fractions']}
+                series={[{
+                    name: 'Engagement',
+                    data: chartPalette.toneByRank([{ y: 82 }, { y: 74 }, { y: 61 }, { y: 38 }], 'blue'),
+                }]}
+            />
+        </EvidenceBlock>
+    }
+/>
+</FigureStack>
+
+</FoundationSection>
+
+<FoundationSection title="Tidy up a note">
+
+<a target="_top" href="./?path=/docs/ai-ui-components-ai-note-cleanup--docs">AI note cleanup</a> is the same idea on your own words. It fixes wording only.
+
+- **Tidy up** shows once something is written.
+- **While it works**, the field is locked and two steps are named in turn: “Reading your note”, then “Fixing wording only”.
+- **Review** tints each change in place. Hover one, or press Enter on it, to see what it was, then **Keep** or **Undo** it. **Keep all** and **Undo all** decide the rest.
+- **When every change is decided**, the field holds the note as it now reads.
+
+The choices are Keep and Undo, not Accept, Edit and Dismiss, because the words are already yours.
+
+</FoundationSection>
+
+<FoundationSection title="Visibility">
+
+Who can see a note or a reflection is explained in an info tooltip on the field or the heading.
+
+<FigureRow gap="sm" justify="start">
+    <AiIcon name="suggest" label="AI suggestion" />
+    <IconButton
+        icon="circle-info"
+        label="Who can see this"
+        appearance="subtle"
+        spacing="compact"
+        tooltip="Notes are visible to everyone. Written reflections are visible to the tutor, their supervisor and the AI."
+    />
+</FigureRow>
+
+</FoundationSection>
+
 <FoundationSection title="Alternatives">
 
-- For a proposed value in a field, such as a reflection question the tutor can take, use `Suggestion`.
-- For items from the AI and from supervisors in one list, with no decision to make, see <a target="_top" href="./?path=/docs/ai-ui-modes-writing-alongside-people--docs">Writing alongside people</a>.
+- For a proposed value in a field, such as a focus area, use `Suggestion`.
+- For items from the AI and from supervisors in one list, with no decision to make, see <a target="_top" href="./?path=/docs/ai-ui-ai-and-people-write-together--docs">AI and people write together</a>.
 - For a label that only says how something is, with no choice attached, use <a target="_top" href="./?path=/docs/patterns-indicators--docs">Indicators</a>.
 
 </FoundationSection>
@@ -95,7 +182,7 @@ Accept, Edit and Dismiss call back with the item they were given. Focus moves wi
 
 <RuleTag kind="review" />
 
-Accept, Edit and Dismiss. Accept is the Primary button and sits at the end of the footer, as a primary does everywhere in PLUS; Edit is the default and Dismiss is subtle, so the safest choice is never the loudest. Do not rename them per screen.
+On every item a supervisor decides. Accept takes the suggestion as written, and it becomes real. Edit opens it to change first. Dismiss declines it, and nothing else changes. Accept is the Primary button at the end of the footer, Edit is the default and Dismiss is subtle, so the safest choice is never the loudest. Do not rename them per screen: “Approve”, “Swap” and “Skip” read as different controls.
 
 ### Keep the source after the decision.
 
@@ -145,6 +232,27 @@ A supervisor should not open another page to check. Excerpt lines come with a li
 
 On an AI flag only: High, Medium or Low in a neutral Status tag. The raw number stays in developer and Research views.
 
+<DoDontPair
+    doExample={<BandShownCase />}
+    doCode={CODE.BandShown}
+    doCaption="The source, and the confidence as a band."
+    dontExample={<RawNumberCase />}
+    dontCode={CODE.RawNumber}
+    dontCaption="A raw number, with no source to say whose it is."
+/>
+
+### Take suggested actions only from the fixed catalog.
+
+<RuleTag kind="review" />
+
+The AI picks from the catalog and gives a one-line reason. It never invents an intervention.
+
+### Explain who can see an item in an info tooltip, never in a banner.
+
+<RuleTag kind="review" />
+
+A banner repeats on every suggestion and turns a queue into a wall of notices.
+
 </FoundationSection>
 
 <FoundationSection title="Content guidelines">
@@ -158,8 +266,11 @@ On an AI flag only: High, Medium or Low in a neutral Status tag. The raw number 
 <tr><td>Notes: "Supervisor approved", "Supervisor edited".</td><td>"Approved", "Changed".</td></tr>
 <tr><td>Outcome of a dismissed flag: "Not a violation".</td><td>"Rejected", "Ignored".</td></tr>
 <tr><td>Reason in one plain line.</td><td>A paragraph, or a score.</td></tr>
+<tr><td>Choices: "Accept", "Edit", "Dismiss".</td><td>"Approve", "Swap", "Skip".</td></tr>
 </tbody>
 </DocsTable>
+
+For how the reason is worded, see <a target="_top" href="./?path=/docs/ai-ui-foundations-voice-and-tone--docs">Voice and tone</a>.
 
 </FoundationSection>
 
@@ -168,19 +279,25 @@ On an AI flag only: High, Medium or Low in a neutral Status tag. The raw number 
 - The three choices sit in one group named "Decision", so a keyboard moves through them left to right and reaches Accept last.
 - The source and the note are text, not color alone. A Tag and a Status tag are read as their words.
 - Editing replaces the reason with a labeled field; Save and Cancel are in the same footer, where the choices were.
+- In Tidy up, each change is a button, and the current step and the count of changes are announced.
 
 </FoundationSection>
 
 <FoundationSection title="Motion">
 
-<MotionSection component="AI suggestions" tier="pattern" />
+<MotionSection component="AI suggests, you decide" tier="pattern" />
 
 </FoundationSection>
 
 <FoundationSection title="Related">
 
-- <a target="_top" href="./?path=/docs/ai-ui-modes-ai-proposes--docs">AI proposes</a>: the mode page, with each kind of suggestion.
+- <a target="_top" href="./?path=/docs/ai-ui-about-ai-ui--docs">About AI UI</a>: the four modes side by side.
 - <a target="_top" href="./?path=/docs/ai-ui-ai-interaction-guidelines--docs">AI interaction guidelines</a>: the proposal and provenance rules.
+- <a target="_top" href="./?path=/docs/ai-ui-components-provenance-indicator--docs">Provenance indicator</a>: use for who suggested an item.
+- <a target="_top" href="./?path=/docs/ai-ui-components-evidence-block--docs">Evidence block</a>: use for what a suggestion rests on.
+- <a target="_top" href="./?path=/docs/ai-ui-components-ai-note-cleanup--docs">AI note cleanup</a>: use for tidying a note's wording.
+- <a target="_top" href="./?path=/docs/templates-card--docs">Card</a>: use for one suggestion.
+- <a target="_top" href="./?path=/docs/components-labels-status-tag--docs">Status tag</a>: use for the confidence band and a dismissed flag's outcome.
 - <a target="_top" href="./?path=/docs/patterns-indicators--docs">Indicators</a>: use for the source and the notes.
 - <a target="_top" href="./?path=/docs/patterns-common-actions--docs">Common actions</a>: use for the order and look of the three buttons.
 

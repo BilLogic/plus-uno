@@ -6,6 +6,8 @@ An icon for an AI action: generate, ask, rewrite, summarize, plan, suggest or st
 
 **Import:** `import { AiIcon } from '@/components';`
 
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`)
+
 **Source:** `design-system/src/components/ai/AiIcon/AiIcon.jsx`
 
 **Stories:** `design-system/src/components/ai/AiIcon/AiIcon.stories.jsx` — AllIcons, CloseUp, Labeled, Color, Interactive, Rest
@@ -54,7 +56,7 @@ Don't: The sparkle on an action that is not AI.
 - `Icon`: use when the action is not an AI action.
 - `GenerativeBorder`: use when the AI is generating into a piece of content.
 
-Same group: `AiChat` · `AiMessage` · `AiQuestionBlock` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
+Same group: `AiChat` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `AiSourceTrail` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
 
 ## Parts
 

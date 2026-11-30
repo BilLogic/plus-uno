@@ -34,7 +34,7 @@ Every template's, pattern's and component's enter, exit and change motion, one l
 | Section | template | body | Load content | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | Section | template | footer | Step to the next or previous | `--ds-motion-spatial-default` |  |
 | Table | template | selection | Update a value or state | `--ds-motion-appearance-fast` |  |
-| AI suggestions | pattern | decide | Update a value or state | `--ds-motion-appearance-fast` |  |
+| AI suggests, you decide | pattern | decide | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Common actions | pattern | selection | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Common actions | pattern | confirm | Open and close an overlay | `--ds-motion-appearance-fast` | `sound.done.sent` on land: only a call-off or lead request sent; other confirms stay silent |
 | Common actions | pattern | cancel | Open and close an overlay | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
@@ -95,6 +95,8 @@ Every template's, pattern's and component's enter, exit and change motion, one l
 | AiMessage | component | ready | Load content | `--ds-motion-appearance-fast` | `sound.ai.ready` on land: the feedback took over 1 s, so a Spinner showed |
 | AiMessage | component | strong | Load content | `--ds-motion-appearance-fast` | `sound.ai.strong` on land: the feedback took over 1 s, so a Spinner showed |
 | AiMessage | component | refine | Load content | `--ds-motion-appearance-fast` | `sound.ai.refine` on land: the feedback took over 1 s, so a Spinner showed |
+| AiNoteCleanup | component | change | Load content | `--ds-motion-linear` |  |
+| AiSourceTrail | component | change | Load content | `--ds-motion-appearance-default` |  |
 | Banner | component | enter | Add or remove an item | `--ds-motion-spatial-default` · `--ds-motion-appearance-default` |  |
 | Banner | component | exit | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | Breadcrumb | component | enter | Drill into and climb back out | `--ds-motion-spatial-fast` |  |

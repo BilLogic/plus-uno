@@ -8,7 +8,7 @@ Also asked as: ai chip.
 
 **Import:** `import { Suggestion } from '@/components';`
 
-**Governed by:** AI suggestions (`ds guide ai-suggestions`); Indicators (`ds guide indicators`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Indicators (`ds guide indicators`)
 
 **Source:** `design-system/src/components/ai/Suggestion/Suggestion.jsx`
 
@@ -101,7 +101,7 @@ Don't: A Tag styled as a suggestion is not a button, so nobody can accept it wit
 
 - `Tag`, inside a `TagGroup`: use when the value is already in the field.
 
-Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiQuestionBlock` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator`
+Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `AiSourceTrail` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator`
 
 ## Parts
 
