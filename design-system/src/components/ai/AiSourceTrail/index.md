@@ -105,6 +105,10 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 
 From `design-system/src/components/ai/AiSourceTrail/AiSourceTrail.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "AI source trail" node 23261:572 in file zAecJNRdvJzAUOcjV32tRX
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 
 > Authored guidance is partial: missing correct/incorrect.

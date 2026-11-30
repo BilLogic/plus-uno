@@ -10,6 +10,32 @@ import {
 } from '@/storybook-docs/ds-docs-layout.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
+export const figmaMeta = {
+  "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+  "props": {
+    "status": {
+      "type": "enum",
+      "values": [
+        "idle",
+        "working",
+        "review"
+      ]
+    }
+  },
+  "sets": [
+    {
+      "id": "ai-note-cleanup",
+      "name": "AI note cleanup",
+      "componentSetNodeId": "23262:517",
+      "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=23262-517",
+      "source": "manual",
+      "status": "verified",
+      "isComponentSet": true,
+      "notes": "On the AI note cleanup page. Figma's status axis is code's status prop. Each change in review is the private part _AI note change (23262:518), the Popup with Was, Keep and Undo."
+    }
+  ]
+};
+
 <Meta of={AiNoteCleanupStories} />
 
 <Title />
