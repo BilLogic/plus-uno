@@ -2,7 +2,7 @@
 
 # AiQuestionBlock
 
-`AiQuestionBlock` — the AI's follow-up question inside a form, such as the reflection question for a student. The page adds it once there is enough to ask about; nobody has to accept it, and the answer is optional. THREE STATES, set by `status`: - **generating**: a raised Card. The AI icon pulses, a status line names what is being read, and an AI source trail walks `sources` one at a time. - **ready**: the trail clears, the question fades in word by word, then the answer field. "Thought through 4 sources" opens the trail again. - **empty**: a compact Empty state, "No question for Maya". Never an error, never a retry. The trail follows real work: `read` says how many sources are finished, and the block never moves faster than one source per `stepMs`. A question that arrives early still waits for the trail to finish. Without `sources` the card shows only its pulsing header while it writes. It never blocks Submit and never takes focus. Generating ends in the empty state after `timeoutMs` (20 seconds) and calls `onTimeout`; a question that comes later is not shown. Setting `status` back to `generating`, or a new `name`, starts over. A block that is ready when it mounts shows the question at once, with no trail and no reveal. In the reflection form the page adds the card once Goal progress and Effort are answered. The visible question labels the answer field, and a status line that is always mounted announces the work, the question and the empty state.
+`AiQuestionBlock` — the AI's follow-up question inside a form, such as the reflection question for a student. The page adds it once there is enough to ask about; nobody has to accept it, and the answer is optional. THREE STATES, set by `status`: - **generating**: a sunken Card. The AI icon pulses, a status line names what is being read, and an AI source trail walks `sources` one at a time. - **ready**: the trail clears, the question fades in word by word, then the answer field. "Thought through 4 sources" opens the trail again. - **empty**: a compact Empty state, "No question for Maya". Never an error, never a retry. The trail follows real work: `read` says how many sources are finished, and the block never moves faster than one source per `stepMs`. A question that arrives early still waits for the trail to finish. Without `sources` the card shows only its pulsing header while it writes. It never blocks Submit and never takes focus. Generating ends in the empty state after `timeoutMs` (20 seconds) and calls `onTimeout`; a question that comes later is not shown. Setting `status` back to `generating`, or a new `name`, starts over. A block that is ready when it mounts shows the question at once, with no trail and no reveal. In the reflection form the page adds the card once Goal progress and Effort are answered. The visible question labels the answer field, and a status line that is always mounted announces the work, the question and the empty state.
 
 **Import:** `import { AiQuestionBlock } from '@/components';`
 
@@ -89,7 +89,7 @@ Under reduced motion the icon holds still and each state fades in briefly.
 
 | Part | Token |
 | --- | --- |
-| Surface | The raised Card's own. |
+| Surface | The sunken Card's own. |
 | Icon and status line | `--ds-icon-discovery`, and `--ds-text-discovery` in `--body-sm`. |
 | Words | Title in `--heading-xs`, question in `--body-lg`, both `--ds-text`. Acknowledgment in `--ds-text-subtle`, `--body-default`. |
 | Gaps | `--stack-md` between blocks, `--inline-md` in the header. |

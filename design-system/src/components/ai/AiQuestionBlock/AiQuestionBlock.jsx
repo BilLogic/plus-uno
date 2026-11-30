@@ -55,7 +55,7 @@ Question.propTypes = { id: PropTypes.string.isRequired, text: PropTypes.string.i
  * ask about; nobody has to accept it, and the answer is optional.
  *
  * THREE STATES, set by `status`:
- * - **generating**: a raised Card. The AI icon pulses, a status line names what
+ * - **generating**: a sunken Card. The AI icon pulses, a status line names what
  *   is being read, and an AI source trail walks `sources` one at a time.
  * - **ready**: the trail clears, the question fades in word by word, then the
  *   answer field. "Thought through 4 sources" opens the trail again.
@@ -196,7 +196,7 @@ const AiQuestionBlock = ({
                     description="A question shows up here when there is something worth asking."
                 />
             ) : (
-                <Card surface="raised" className={sawGenerating ? 'plus-ai-question__card plus-ai-question__card--enter' : 'plus-ai-question__card'}>
+                <Card surface="sunken" className={sawGenerating ? 'plus-ai-question__card plus-ai-question__card--enter' : 'plus-ai-question__card'}>
                     <div className="plus-ai-question__room" style={height ? { height } : undefined}>
                         <div ref={setBody} className="plus-ai-question__body" aria-busy={shown === 'generating' || undefined}>
                             <div className="plus-ai-question__header">
