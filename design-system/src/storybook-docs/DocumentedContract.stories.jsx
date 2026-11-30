@@ -177,6 +177,8 @@ const RENDERS_WITH = {
   },
   PromptStarters: { starters: [{ id: 'sample', label: 'Sample' }] },
   AiSources: { sources: [{ title: 'Sample', href: '#sample', type: 'Report' }] },
+  // With no sources the trail has nothing to show, by contract.
+  AiSourceTrail: { sources: [{ key: 'sample', icon: 'file-lines', label: 'Sample', status: 'Reading' }] },
 };
 
 function baseProps(props, componentName) {
