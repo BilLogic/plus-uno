@@ -187,7 +187,9 @@ function baseProps(props, componentName) {
   // clones each child and pushes `style` onto it — turned a fabricated `<span>`
   // into a React error that had nothing to do with the documented variant.
   for (const [name, meta] of props) {
-    if (!meta.required) continue;
+    // A RENDERS_WITH value stands: a required array probes as `[]`, which
+    // would empty a component that renders nothing without items.
+    if (!meta.required || name in base) continue;
     const v = probeValue(name, meta);
     if (v !== undefined) base[name] = v;
   }
