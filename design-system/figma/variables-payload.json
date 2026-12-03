@@ -574,13 +574,6 @@
           }
         },
         {
-          "name": "Modal/pad-x-spacious",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--modal-pad-x-spacious)"
-          }
-        },
-        {
           "name": "Modal/radius",
           "resolvedType": "FLOAT",
           "codeSyntax": {

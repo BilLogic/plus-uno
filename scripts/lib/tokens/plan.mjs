@@ -274,7 +274,6 @@ export const TOKEN_LADDER = [
 
   // ─── Templates / Modal ─────────────────────────────────────────────────
   { tier: 'templates', group: 'Modal', new: '--modal-pad', old: null, value: '--space-125', use: 'Padding on every side of a Modal.' },
-  { tier: 'templates', group: 'Modal', new: '--modal-pad-x-spacious', old: null, value: '--space-125', use: 'Horizontal padding of a spacious Modal.' },
   { tier: 'templates', group: 'Modal', new: '--modal-stack-sm', old: '--modal-stack-sm', use: 'Vertical gap between a Modal\'s title and its description.' },
   { tier: 'templates', group: 'Modal', new: '--modal-stack-md', old: '--modal-stack-md', use: 'Vertical gap between blocks in a Modal\'s body.' },
   { tier: 'templates', group: 'Modal', new: '--modal-stack-lg', old: '--modal-stack-lg', use: 'Vertical gap between a Modal\'s header, body and footer.' },

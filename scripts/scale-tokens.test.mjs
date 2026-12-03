@@ -220,6 +220,11 @@ test('the unused spacing tokens removed in #2719 are gone', () => {
   assert.ok(corpus.get('--type-size-0875'), '--type-size-0875 stays');
 });
 
+test('--modal-pad-x-spacious is gone: --modal-pad already holds every side', () => {
+  assert.equal(corpus.get('--modal-pad-x-spacious'), undefined);
+  assert.ok(corpus.get('--modal-pad'), '--modal-pad stays');
+});
+
 test("--table-stack is back: Core's Table/stack names it", () => {
   assert.ok(corpus.get('--table-stack'), '--table-stack is back');
 });

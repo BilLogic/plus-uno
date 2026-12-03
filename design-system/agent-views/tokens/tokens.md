@@ -95,7 +95,6 @@ Space owned by a template: page, section, card, table, modal, popup. Inside a te
 --frame-sidebar-width  /* Width of the Frame's Sidebar at the current breakpoint. */
 --modal-body-min-height  /* Minimum height of a Modal's body, so a short body does not collapse the dialog. */
 --modal-pad  /* Padding on every side of a Modal. */
---modal-pad-x-spacious  /* Horizontal padding of a spacious Modal. */
 --modal-radius  /* Corner rounding of a Modal. */
 --modal-shadow  /* Shadow of a Modal on its Blanket. */
 --modal-width-10-col  /* Width of a large Modal, such as a table or a long form. */
