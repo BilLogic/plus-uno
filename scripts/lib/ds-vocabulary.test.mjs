@@ -157,7 +157,7 @@ test('find: each glossary alias ranks its component first', () => {
   assert.ok(Object.keys(aliases).length >= 5, 'the glossary feeds almost nothing');
   const wrong = Object.entries(aliases).flatMap(([name, list]) => list.filter((a) => lookup.find(a).results[0]?.name !== name).map((a) => `${a} → ${name} (got ${lookup.find(a).results[0]?.name})`));
   assert.deepEqual(wrong, []);
-  assert.equal(lookup.find('modal dialog').results[0]?.name, 'Modal');
+  assert.equal(lookup.find('modal dialog').results[0]?.name, 'Dialog');
 });
 
 test('find: a product avoid-word does not route to a design-system term through the glossary', () => {

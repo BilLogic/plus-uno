@@ -171,4 +171,8 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 From `design-system/src/components/messaging/EmptyState/EmptyState.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Empty state" node 20685:5002 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

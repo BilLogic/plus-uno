@@ -121,4 +121,8 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 
 From `design-system/src/components/ai/PromptStarters/PromptStarters.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Prompt starters" node 20325:55793 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

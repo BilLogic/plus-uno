@@ -277,7 +277,7 @@ From `design-system/src/components/forms-and-inputs/TagInput/TagInput.scss`. Ove
 
 ## Figma
 
-- "TagInput" node 20009:58780 in file PHmUnivNcuL93FFbW41iQO
+- "Tag input" node 20009:58780 in file PHmUnivNcuL93FFbW41iQO
 - "_Option menu" node 20009:58762 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

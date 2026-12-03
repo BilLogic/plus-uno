@@ -371,7 +371,9 @@ describe("only registry components", () => {
     // 63: StatusTag and DateTag gained their Core component sets and figmaMeta (+2).
     // 67: AiMessage, AiQuestionBlock, AiSourceTrail and AiNoteCleanup gained
     // figmaMeta for their Core component sets (+4).
-    assert.equal(names.length, 67);
+    // 104: 37 components with a Core set and no entry gained figmaMeta, the
+    // button family, the pickers, the AI parts and the rest (+37).
+    assert.equal(names.length, 104);
     for (const name of names) {
       const code = registry.components[name]!.code!;
       assert.ok(code.source && existsSync(join(root, code.source)), `${name}: ${code.source}`);

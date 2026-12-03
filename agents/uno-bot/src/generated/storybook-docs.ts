@@ -8,9 +8,29 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-images-and-icons-logo--docs"
   ],
   [
+    "design-system/src/components/ai/AiChat/",
+    "AiChat",
+    "ai-ui-components-ai-chat--docs"
+  ],
+  [
+    "design-system/src/components/ai/AiIcon/",
+    "AiIcon",
+    "ai-ui-components-icon--docs"
+  ],
+  [
     "design-system/src/components/ai/AiMessage/",
     "AiMessage",
     "ai-ui-components-ai-message-ai-message--docs"
+  ],
+  [
+    "design-system/src/components/ai/AiMessage/AiFeedback.",
+    "AiFeedback",
+    "ai-ui-components-ai-message-ai-feedback--docs"
+  ],
+  [
+    "design-system/src/components/ai/AiMessage/AiSources.",
+    "AiSources",
+    "ai-ui-components-ai-message-ai-sources--docs"
   ],
   [
     "design-system/src/components/ai/AiNoteCleanup/",
@@ -28,6 +48,36 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "ai-ui-components-ai-source-trail--docs"
   ],
   [
+    "design-system/src/components/ai/EvidenceBlock/",
+    "EvidenceBlock",
+    "ai-ui-components-evidence-block--docs"
+  ],
+  [
+    "design-system/src/components/ai/FeedbackRating/",
+    "FeedbackRating",
+    "ai-ui-components-feedback-rating--docs"
+  ],
+  [
+    "design-system/src/components/ai/GenerativeBorder/",
+    "GenerativeBorder",
+    "ai-ui-components-generative-border--docs"
+  ],
+  [
+    "design-system/src/components/ai/PromptInput/",
+    "PromptInput",
+    "ai-ui-components-prompt-input--docs"
+  ],
+  [
+    "design-system/src/components/ai/PromptStarters/",
+    "PromptStarters",
+    "ai-ui-components-prompt-starters--docs"
+  ],
+  [
+    "design-system/src/components/ai/ProvenanceIndicator/",
+    "ProvenanceIndicator",
+    "ai-ui-components-provenance-indicator--docs"
+  ],
+  [
     "design-system/src/components/ai/Suggestion/",
     "Suggestion",
     "ai-ui-components-suggestion--docs"
@@ -38,9 +88,19 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-forms-and-inputs-button-button--docs"
   ],
   [
+    "design-system/src/components/forms-and-inputs/ButtonGroup/",
+    "ButtonGroup",
+    "components-forms-and-inputs-button-button-group--docs"
+  ],
+  [
     "design-system/src/components/forms-and-inputs/Calendar/",
     "Calendar",
     "components-forms-and-inputs-calendar--docs"
+  ],
+  [
+    "design-system/src/components/forms-and-inputs/Cascader/",
+    "Cascader",
+    "components-forms-and-inputs-select-cascader--docs"
   ],
   [
     "design-system/src/components/forms-and-inputs/Checkbox/",
@@ -58,6 +118,11 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-forms-and-inputs-radio-choice-grid--docs"
   ],
   [
+    "design-system/src/components/forms-and-inputs/CloseButton/",
+    "CloseButton",
+    "components-forms-and-inputs-button-close-button--docs"
+  ],
+  [
     "design-system/src/components/forms-and-inputs/Comment/",
     "Comment",
     "components-forms-and-inputs-comment--docs"
@@ -73,6 +138,16 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-forms-and-inputs-date-time-picker-date-time-picker--docs"
   ],
   [
+    "design-system/src/components/forms-and-inputs/DropdownMenu/",
+    "DropdownMenu",
+    "components-forms-and-inputs-dropdown-menu--docs"
+  ],
+  [
+    "design-system/src/components/forms-and-inputs/Fieldset.",
+    "Fieldset",
+    "components-forms-and-inputs-fieldset--docs"
+  ],
+  [
     "design-system/src/components/forms-and-inputs/FileItem/",
     "FileItem",
     "components-forms-and-inputs-file-upload-file-item--docs"
@@ -81,6 +156,21 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "design-system/src/components/forms-and-inputs/FileUpload/",
     "FileUpload",
     "components-forms-and-inputs-file-upload-file-upload--docs"
+  ],
+  [
+    "design-system/src/components/forms-and-inputs/FilterButton/",
+    "FilterButton",
+    "components-forms-and-inputs-button-filter-button--docs"
+  ],
+  [
+    "design-system/src/components/forms-and-inputs/FilterMenu/",
+    "FilterMenu",
+    "components-forms-and-inputs-filter-menu--docs"
+  ],
+  [
+    "design-system/src/components/forms-and-inputs/FooterActions/",
+    "FooterActions",
+    "components-forms-and-inputs-button-footer-actions--docs"
   ],
   [
     "design-system/src/components/forms-and-inputs/IconButton/",
@@ -101,6 +191,11 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "design-system/src/components/forms-and-inputs/LinkIconButton/",
     "LinkIconButton",
     "components-forms-and-inputs-button-link-icon-button--docs"
+  ],
+  [
+    "design-system/src/components/forms-and-inputs/PopupSelect/",
+    "PopupSelect",
+    "components-forms-and-inputs-popup-select--docs"
   ],
   [
     "design-system/src/components/forms-and-inputs/Radio/",
@@ -128,9 +223,29 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-forms-and-inputs-rich-text-editor--docs"
   ],
   [
+    "design-system/src/components/forms-and-inputs/SearchField/",
+    "SearchField",
+    "components-forms-and-inputs-search-field--docs"
+  ],
+  [
+    "design-system/src/components/forms-and-inputs/SegmentedControl/",
+    "SegmentedControl",
+    "components-forms-and-inputs-segmented-control--docs"
+  ],
+  [
+    "design-system/src/components/forms-and-inputs/Select/",
+    "Select",
+    "components-forms-and-inputs-select-select--docs"
+  ],
+  [
     "design-system/src/components/forms-and-inputs/SettingRow/",
     "SettingRow",
     "components-forms-and-inputs-setting-row--docs"
+  ],
+  [
+    "design-system/src/components/forms-and-inputs/SplitButton/",
+    "SplitButton",
+    "components-forms-and-inputs-button-split-button--docs"
   ],
   [
     "design-system/src/components/forms-and-inputs/TagInput/",
@@ -158,6 +273,11 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-forms-and-inputs-toggle--docs"
   ],
   [
+    "design-system/src/components/forms-and-inputs/TreeSelect/",
+    "TreeSelect",
+    "components-forms-and-inputs-select-tree-select--docs"
+  ],
+  [
     "design-system/src/components/images-and-icons/Avatar/",
     "Avatar",
     "components-images-and-icons-avatar--docs"
@@ -166,6 +286,11 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "design-system/src/components/images-and-icons/AvatarGroup/",
     "AvatarGroup",
     "components-images-and-icons-avatar-group--docs"
+  ],
+  [
+    "design-system/src/components/images-and-icons/Icon/",
+    "Icon",
+    "components-images-and-icons-icon--docs"
   ],
   [
     "design-system/src/components/images-and-icons/Illustration/",
@@ -186,6 +311,16 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "design-system/src/components/images-and-icons/Tile/",
     "Tile",
     "components-images-and-icons-tile--docs"
+  ],
+  [
+    "design-system/src/components/labels/ChangeTag/",
+    "ChangeTag",
+    "components-labels-change-tag--docs"
+  ],
+  [
+    "design-system/src/components/labels/CompetencyTag/",
+    "CompetencyTag",
+    "components-labels-tag-competency-tag--docs"
   ],
   [
     "design-system/src/components/labels/CountTag/",
@@ -253,14 +388,29 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-loading-spinner--docs"
   ],
   [
+    "design-system/src/components/messaging/Banner/",
+    "Banner",
+    "components-messaging-banner--docs"
+  ],
+  [
     "design-system/src/components/messaging/Dialog/",
     "Dialog",
     "components-messaging-dialog--docs"
   ],
   [
+    "design-system/src/components/messaging/EmptyState/",
+    "EmptyState",
+    "components-messaging-empty-state--docs"
+  ],
+  [
     "design-system/src/components/messaging/Flag/",
     "Flag",
     "components-messaging-flag--docs"
+  ],
+  [
+    "design-system/src/components/messaging/InlineMessage/",
+    "InlineMessage",
+    "components-messaging-inline-message--docs"
   ],
   [
     "design-system/src/components/messaging/NotificationItem/",
@@ -298,6 +448,11 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-navigation-navigation-system-navigation-system--docs"
   ],
   [
+    "design-system/src/components/navigation/Sidebar/SidebarTab.",
+    "SidebarTab",
+    "components-navigation-navigation-system-sidebar-tab--docs"
+  ],
+  [
     "design-system/src/components/navigation/Tabs/",
     "Tabs",
     "components-navigation-tabs--docs"
@@ -313,9 +468,34 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-overlays-and-layering-tooltip--docs"
   ],
   [
+    "design-system/src/components/status-indicators/ProgressIndicator/",
+    "ProgressIndicator",
+    "components-status-indicators-progress-indicator--docs"
+  ],
+  [
+    "design-system/src/components/status-indicators/ProgressTracker/",
+    "ProgressTracker",
+    "components-status-indicators-progress-tracker--docs"
+  ],
+  [
+    "design-system/src/components/text-and-data-display/Code/",
+    "Code",
+    "components-text-and-data-display-code-code--docs"
+  ],
+  [
+    "design-system/src/components/text-and-data-display/CodeBlock/",
+    "CodeBlock",
+    "components-text-and-data-display-code-code-block--docs"
+  ],
+  [
     "design-system/src/components/text-and-data-display/DynamicTable/",
     "DynamicTable",
     "components-text-and-data-display-dynamic-table--docs"
+  ],
+  [
+    "design-system/src/components/text-and-data-display/Facts/",
+    "Facts",
+    "components-text-and-data-display-facts--docs"
   ],
   [
     "design-system/src/components/text-and-data-display/Heading/",
@@ -336,5 +516,10 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "design-system/src/components/text-and-data-display/TreeTable/",
     "TreeTable",
     "components-text-and-data-display-tree-table--docs"
+  ],
+  [
+    "design-system/src/components/text-and-data-display/VisuallyHidden/",
+    "VisuallyHidden",
+    "components-text-and-data-display-visually-hidden--docs"
   ]
 ];

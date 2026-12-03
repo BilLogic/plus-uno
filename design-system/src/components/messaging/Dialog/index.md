@@ -197,6 +197,6 @@ From `design-system/src/components/messaging/Dialog/Dialog.scss`. Override these
 
 ## Figma
 
-- "Dialog" node 20701:48348 in file PHmUnivNcuL93FFbW41iQO
+- "Modal dialog" node 20701:48348 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

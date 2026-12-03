@@ -148,4 +148,8 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 From `design-system/src/components/forms-and-inputs/SegmentedControl/SegmentedControl.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Segmented control" node 22590:820 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

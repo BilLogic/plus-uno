@@ -23,7 +23,7 @@
         "sets": [
           {
             "id": "accordion",
-            "name": "accordion",
+            "name": "Accordion",
             "componentSetNodeId": "20095:6341",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-6341",
             "source": "node-chart",
@@ -31,6 +31,81 @@
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13265-5813"
+      }
+    },
+    "AiChat": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/ai/AiChat/AiChat.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/AiChat",
+        "source": "design-system/src/components/ai/AiChat/AiChat.jsx",
+        "storybookId": "ai-ui-components-ai-chat--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "ai-chat",
+            "name": "AI chat",
+            "componentSetNodeId": "20915:70218",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20915-70218",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21740-1284"
+      }
+    },
+    "AiFeedback": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/ai/AiMessage/AiFeedback.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/AiMessage/AiFeedback.jsx",
+        "source": "design-system/src/components/ai/AiMessage/AiFeedback.jsx",
+        "storybookId": "ai-ui-components-ai-message-ai-feedback--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "ai-feedback",
+            "name": "AI feedback",
+            "componentSetNodeId": "20398:3749",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20398-3749",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21740-1283"
+      }
+    },
+    "AiIcon": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/ai/AiIcon/AiIcon.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/AiIcon",
+        "source": "design-system/src/components/ai/AiIcon/AiIcon.jsx",
+        "storybookId": "ai-ui-components-icon--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "ai-icon",
+            "name": "AI icon",
+            "componentSetNodeId": "20276:112331",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20276-112331",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20980-620"
       }
     },
     "AiMessage": {
@@ -101,7 +176,8 @@
             "isComponentSet": true,
             "notes": "On the AI note cleanup page. Figma's status axis is code's status prop. Each change in review is the private part _AI note change (23262:518), the Popup with Was, Keep and Undo."
           }
-        ]
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23262-432"
       }
     },
     "AiQuestionBlock": {
@@ -134,9 +210,35 @@
             "source": "manual",
             "status": "verified",
             "isComponentSet": true,
-            "notes": "On the AI question block page. Figma names the axis state; code names it status, with the same three values."
+            "notes": "On the AI question block page. Figma's status axis is code's status prop, with the same three values."
           }
-        ]
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-644"
+      }
+    },
+    "AiSources": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/ai/AiMessage/AiSources.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/AiMessage/AiSources.jsx",
+        "source": "design-system/src/components/ai/AiMessage/AiSources.jsx",
+        "storybookId": "ai-ui-components-ai-message-ai-sources--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "ai-sources",
+            "name": "AI sources",
+            "componentSetNodeId": "20398:3405",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20398-3405",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21740-1282"
       }
     },
     "AiSourceTrail": {
@@ -161,7 +263,8 @@
             "isComponentSet": true,
             "notes": "On the AI source trail page. Its preview axis (lines, recording) has no code prop: code draws a recording when a source carries a clip and lines otherwise. Each step is the private part _AI source step (23260:457), whose state (waiting, current, done) code derives from read."
           }
-        ]
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23260-432"
       }
     },
     "Avatar": {
@@ -212,7 +315,8 @@
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20557-1424",
             "source": "manual",
             "status": "verified",
-            "isComponentSet": true
+            "isComponentSet": true,
+            "notes": "Figma draws status as the hasStatus boolean, which shows a nested _Avatar status instance whose variant picks the state; code takes status=online|away|busy|offline. Figma's content axis (photo, initials, icon) is whichever of src, initials or icon code receives; color is code's color prop."
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19592-512"
@@ -263,6 +367,31 @@
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-1947"
       }
     },
+    "Banner": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/messaging/Banner/Banner.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/messaging/Banner",
+        "source": "design-system/src/components/messaging/Banner/Banner.jsx",
+        "storybookId": "components-messaging-banner--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "banner",
+            "name": "Banner",
+            "componentSetNodeId": "21221:296",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21221-296",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-3267"
+      }
+    },
     "Breadcrumb": {
       "code": {
         "import": "@/components",
@@ -277,7 +406,7 @@
         "sets": [
           {
             "id": "breadcrumb",
-            "name": "Breadcrumb",
+            "name": "Breadcrumbs",
             "componentSetNodeId": "20095:11156",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-11156",
             "source": "node-chart",
@@ -355,6 +484,31 @@
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19482"
       }
     },
+    "ButtonGroup": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/forms-and-inputs/ButtonGroup/ButtonGroup.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/ButtonGroup",
+        "source": "design-system/src/components/forms-and-inputs/ButtonGroup/ButtonGroup.jsx",
+        "storybookId": "components-forms-and-inputs-button-button-group--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "button-group",
+            "name": "Button group",
+            "componentSetNodeId": "20308:59539",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20308-59539",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": false
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19489"
+      }
+    },
     "Calendar": {
       "code": {
         "import": "@/components",
@@ -404,6 +558,56 @@
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19498"
       }
     },
+    "Cascader": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/forms-and-inputs/Cascader/Cascader.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/Cascader",
+        "source": "design-system/src/components/forms-and-inputs/Cascader/Cascader.jsx",
+        "storybookId": "components-forms-and-inputs-select-cascader--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "cascader",
+            "name": "Cascader",
+            "componentSetNodeId": "20075:4669",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20075-4669",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13266-5947"
+      }
+    },
+    "ChangeTag": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/labels/ChangeTag/ChangeTag.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/labels/ChangeTag",
+        "source": "design-system/src/components/labels/ChangeTag/ChangeTag.jsx",
+        "storybookId": "components-labels-change-tag--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "change-tag",
+            "name": "Change tag",
+            "componentSetNodeId": "21919:161",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21919-161",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21919-28"
+      }
+    },
     "Checkbox": {
       "code": {
         "import": "@/components",
@@ -417,8 +621,8 @@
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
-            "id": "form-checkbox",
-            "name": "Form Checkbox",
+            "id": "checkbox",
+            "name": "Checkbox",
             "componentSetNodeId": "20328:63229",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20328-63229",
             "source": "node-chart",
@@ -442,13 +646,14 @@
         "sets": [
           {
             "id": "checkbox-group",
-            "name": "CheckboxGroup",
+            "name": "Checkbox group",
             "componentSetNodeId": "22266:381",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
-        ]
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22266-380"
       }
     },
     "ChoiceGrid": {
@@ -474,16 +679,91 @@
         "sets": [
           {
             "id": "choice-grid",
-            "name": "Choice Grid",
+            "name": "Choice grid",
             "componentSetNodeId": "20009:69129",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-69129",
             "source": "node-chart",
             "status": "verified",
             "verifiedAt": "2026-10-15",
-            "notes": "Rebuilt on Form Checkbox and Form Radio Button with a `type` axis and a `_Choice Grid Row` part. The separate CheckBox Grid set (13541:9240) was deleted."
+            "notes": "Rebuilt on Checkbox and Radio with a `type` axis and a `_Choice Grid Row` part. The separate CheckBox Grid set (13541:9240) was deleted."
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13317-2958"
+      }
+    },
+    "CloseButton": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/forms-and-inputs/CloseButton/CloseButton.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/CloseButton",
+        "source": "design-system/src/components/forms-and-inputs/CloseButton/CloseButton.jsx",
+        "storybookId": "components-forms-and-inputs-button-close-button--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "close-button",
+            "name": "Close button",
+            "componentSetNodeId": "20310:35541",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20310-35541",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20310-28260"
+      }
+    },
+    "Code": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/text-and-data-display/Code/Code.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/Code",
+        "source": "design-system/src/components/text-and-data-display/Code/Code.jsx",
+        "storybookId": "components-text-and-data-display-code-code--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "code",
+            "name": "Code",
+            "componentSetNodeId": "20684:92",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20684-92",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": false
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-6347"
+      }
+    },
+    "CodeBlock": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/text-and-data-display/CodeBlock/CodeBlock.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/CodeBlock",
+        "source": "design-system/src/components/text-and-data-display/CodeBlock/CodeBlock.jsx",
+        "storybookId": "components-text-and-data-display-code-code-block--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "code-block",
+            "name": "Code block",
+            "componentSetNodeId": "20684:156",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20684-156",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-6787"
       }
     },
     "Comment": {
@@ -509,6 +789,31 @@
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20627-28"
+      }
+    },
+    "CompetencyTag": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/labels/CompetencyTag/CompetencyTag.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/labels/CompetencyTag",
+        "source": "design-system/src/components/labels/CompetencyTag/CompetencyTag.jsx",
+        "storybookId": "components-labels-tag-competency-tag--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "competency-tag",
+            "name": "Competency tag",
+            "componentSetNodeId": "21203:532",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21203-532",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-8547"
       }
     },
     "CountTag": {
@@ -684,7 +989,7 @@
         "sets": [
           {
             "id": "dialog",
-            "name": "Dialog",
+            "name": "Modal dialog",
             "componentSetNodeId": "20701:48348",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20701-48348",
             "source": "manual",
@@ -693,6 +998,31 @@
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19502"
+      }
+    },
+    "DropdownMenu": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/forms-and-inputs/DropdownMenu/DropdownMenu.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/DropdownMenu",
+        "source": "design-system/src/components/forms-and-inputs/DropdownMenu/DropdownMenu.jsx",
+        "storybookId": "components-forms-and-inputs-dropdown-menu--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "dropdown-menu",
+            "name": "Dropdown menu",
+            "componentSetNodeId": "20065:12262",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20065-12262",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19488"
       }
     },
     "DynamicTable": {
@@ -720,6 +1050,131 @@
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19685-27042"
       }
     },
+    "EmptyState": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/messaging/EmptyState/EmptyState.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/messaging/EmptyState",
+        "source": "design-system/src/components/messaging/EmptyState/EmptyState.jsx",
+        "storybookId": "components-messaging-empty-state--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "empty-state",
+            "name": "Empty state",
+            "componentSetNodeId": "20685:5002",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20685-5002",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-3707"
+      }
+    },
+    "EvidenceBlock": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/ai/EvidenceBlock/EvidenceBlock.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/EvidenceBlock",
+        "source": "design-system/src/components/ai/EvidenceBlock/EvidenceBlock.jsx",
+        "storybookId": "ai-ui-components-evidence-block--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "evidence-block",
+            "name": "Evidence block",
+            "componentSetNodeId": "23209:634",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-634",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-432"
+      }
+    },
+    "Facts": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/text-and-data-display/Facts/Facts.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/Facts",
+        "source": "design-system/src/components/text-and-data-display/Facts/Facts.jsx",
+        "storybookId": "components-text-and-data-display-facts--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "facts",
+            "name": "Facts",
+            "componentSetNodeId": "22589:24881",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22589-24881",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22589-24848"
+      }
+    },
+    "FeedbackRating": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/ai/FeedbackRating/FeedbackRating.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/FeedbackRating",
+        "source": "design-system/src/components/ai/FeedbackRating/FeedbackRating.jsx",
+        "storybookId": "ai-ui-components-feedback-rating--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "feedback-rating",
+            "name": "Feedback rating",
+            "componentSetNodeId": "23209:906",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-906",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-906"
+      }
+    },
+    "Fieldset": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/forms-and-inputs/Fieldset.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/blob/main/design-system/src/components/forms-and-inputs/Fieldset.jsx",
+        "source": "design-system/src/components/forms-and-inputs/Fieldset.jsx",
+        "storybookId": "components-forms-and-inputs-fieldset--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "fieldset",
+            "name": "Fieldset",
+            "componentSetNodeId": "20981:791",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20981-791",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20981-620"
+      }
+    },
     "FileItem": {
       "code": {
         "import": "@/components",
@@ -740,7 +1195,8 @@
             "status": "verified",
             "isComponentSet": true
           }
-        ]
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22249-380"
       }
     },
     "FileUpload": {
@@ -768,6 +1224,56 @@
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13337-2288"
       }
     },
+    "FilterButton": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/forms-and-inputs/FilterButton/FilterButton.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/FilterButton",
+        "source": "design-system/src/components/forms-and-inputs/FilterButton/FilterButton.jsx",
+        "storybookId": "components-forms-and-inputs-button-filter-button--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "filter-button",
+            "name": "Filter button",
+            "componentSetNodeId": "20308:36103",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20308-36103",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20308-33691"
+      }
+    },
+    "FilterMenu": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/forms-and-inputs/FilterMenu/FilterMenu.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/FilterMenu",
+        "source": "design-system/src/components/forms-and-inputs/FilterMenu/FilterMenu.jsx",
+        "storybookId": "components-forms-and-inputs-filter-menu--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "filter-menu",
+            "name": "Filter menu",
+            "componentSetNodeId": "21932:299",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21932-299",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21927-33"
+      }
+    },
     "Flag": {
       "code": {
         "import": "@/components",
@@ -792,6 +1298,56 @@
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3548-245993"
       }
     },
+    "FooterActions": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/forms-and-inputs/FooterActions/FooterActions.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/FooterActions",
+        "source": "design-system/src/components/forms-and-inputs/FooterActions/FooterActions.jsx",
+        "storybookId": "components-forms-and-inputs-button-footer-actions--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "footer-actions",
+            "name": "Footer actions",
+            "componentSetNodeId": "22399:3360",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22399-3360",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22399-3262"
+      }
+    },
+    "GenerativeBorder": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/ai/GenerativeBorder/GenerativeBorder.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/GenerativeBorder",
+        "source": "design-system/src/components/ai/GenerativeBorder/GenerativeBorder.jsx",
+        "storybookId": "ai-ui-components-generative-border--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "generative-border",
+            "name": "Generative border",
+            "componentSetNodeId": "20279:45",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20279-45",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20977-620"
+      }
+    },
     "Heading": {
       "code": {
         "import": "@/components",
@@ -813,11 +1369,36 @@
             "status": "verified",
             "isComponentSet": true,
             "variantProps": {
-              "size": "Size"
+              "size": "size"
             }
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-7227"
+      }
+    },
+    "Icon": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/images-and-icons/Icon/Icon.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/images-and-icons/Icon",
+        "source": "design-system/src/components/images-and-icons/Icon/Icon.jsx",
+        "storybookId": "components-images-and-icons-icon--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "icon",
+            "name": "Icon",
+            "componentSetNodeId": "19595:49",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19595-49",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19592-513"
       }
     },
     "IconButton": {
@@ -979,6 +1560,31 @@
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-7667"
       }
     },
+    "InlineMessage": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/messaging/InlineMessage/InlineMessage.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/messaging/InlineMessage",
+        "source": "design-system/src/components/messaging/InlineMessage/InlineMessage.jsx",
+        "storybookId": "components-messaging-inline-message--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "inline-message",
+            "name": "Inline message",
+            "componentSetNodeId": "21221:781",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21221-781",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-4147"
+      }
+    },
     "LabelAndCaption": {
       "code": {
         "import": "@/components",
@@ -1096,7 +1702,8 @@
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20303-77826",
             "source": "manual",
             "status": "verified",
-            "isComponentSet": true
+            "isComponentSet": true,
+            "notes": "The set exposes its nested Button instance: iconBefore, iconAfter and the label are set on that Button, as code passes them through to Button."
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20303-76277"
@@ -1228,13 +1835,14 @@
         "sets": [
           {
             "id": "notification-item",
-            "name": "NotificationItem",
+            "name": "Notification item",
             "componentSetNodeId": "22315:138",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
-        ]
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22315-128"
       }
     },
     "Object": {
@@ -1335,6 +1943,31 @@
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19506"
       }
     },
+    "PopupSelect": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/PopupSelect",
+        "source": "design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.jsx",
+        "storybookId": "components-forms-and-inputs-popup-select--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "popup-select",
+            "name": "Popup select",
+            "componentSetNodeId": "21927:2047",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21927-2047",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21927-32"
+      }
+    },
     "ProgressBar": {
       "code": {
         "import": "@/components",
@@ -1369,6 +2002,31 @@
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19483"
       }
     },
+    "ProgressIndicator": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/status-indicators/ProgressIndicator/ProgressIndicator.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/status-indicators/ProgressIndicator",
+        "source": "design-system/src/components/status-indicators/ProgressIndicator/ProgressIndicator.jsx",
+        "storybookId": "components-status-indicators-progress-indicator--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "progress-indicator",
+            "name": "Progress indicator",
+            "componentSetNodeId": "21256:741",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21256-741",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-5467"
+      }
+    },
     "ProgressRing": {
       "code": {
         "import": "@/components",
@@ -1389,7 +2047,108 @@
             "status": "verified",
             "isComponentSet": true
           }
-        ]
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22240-380"
+      }
+    },
+    "ProgressTracker": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/status-indicators/ProgressTracker/ProgressTracker.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/status-indicators/ProgressTracker",
+        "source": "design-system/src/components/status-indicators/ProgressTracker/ProgressTracker.jsx",
+        "storybookId": "components-status-indicators-progress-tracker--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "progress-tracker",
+            "name": "Progress tracker",
+            "componentSetNodeId": "21257:1514",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21257-1514",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-5907"
+      }
+    },
+    "PromptInput": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/ai/PromptInput/PromptInput.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/PromptInput",
+        "source": "design-system/src/components/ai/PromptInput/PromptInput.jsx",
+        "storybookId": "ai-ui-components-prompt-input--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "prompt-input",
+            "name": "Prompt input",
+            "componentSetNodeId": "20325:18218",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20325-18218",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21740-1280"
+      }
+    },
+    "PromptStarters": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/ai/PromptStarters/PromptStarters.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/PromptStarters",
+        "source": "design-system/src/components/ai/PromptStarters/PromptStarters.jsx",
+        "storybookId": "ai-ui-components-prompt-starters--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "prompt-starters",
+            "name": "Prompt starters",
+            "componentSetNodeId": "20325:55793",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20325-55793",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": false
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20325-55793"
+      }
+    },
+    "ProvenanceIndicator": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/ai/ProvenanceIndicator/ProvenanceIndicator.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/ai/ProvenanceIndicator",
+        "source": "design-system/src/components/ai/ProvenanceIndicator/ProvenanceIndicator.jsx",
+        "storybookId": "ai-ui-components-provenance-indicator--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "provenance-indicator",
+            "name": "Provenance indicator",
+            "componentSetNodeId": "23205:4496",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23205-4496",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23205-4434"
       }
     },
     "Radio": {
@@ -1405,8 +2164,8 @@
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
-            "id": "form-radio-button",
-            "name": "Form Radio Button",
+            "id": "radio",
+            "name": "Radio",
             "componentSetNodeId": "20328:77556",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20328-77556",
             "source": "node-chart",
@@ -1430,7 +2189,7 @@
         "sets": [
           {
             "id": "radio-group",
-            "name": "RadioGroup",
+            "name": "Radio group",
             "componentSetNodeId": "20009:71532",
             "source": "manual",
             "status": "verified",
@@ -1453,8 +2212,8 @@
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
-            "id": "form-range-input",
-            "name": "Form Range Input",
+            "id": "range",
+            "name": "Range",
             "componentSetNodeId": "20003:1536",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20003-1536",
             "source": "node-chart",
@@ -1478,7 +2237,7 @@
         "sets": [
           {
             "id": "rating-system-disclosure",
-            "name": "Rating System (disclosure)",
+            "name": "Rating",
             "componentSetNodeId": "20003:2230",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20003-2230",
             "source": "node-chart",
@@ -1502,7 +2261,7 @@
         "sets": [
           {
             "id": "rich-text-editor",
-            "name": "Rich Text Editor",
+            "name": "Rich text editor",
             "componentSetNodeId": "20009:85516",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-85516",
             "source": "node-chart",
@@ -1527,15 +2286,40 @@
           {
             "id": "scrollbar",
             "name": "Scrollbar",
-            "componentSetNodeId": "20095:7615",
-            "isComponentSet": false,
-            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-7615",
+            "componentSetNodeId": "22756:27347",
+            "isComponentSet": true,
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22756-27347",
             "source": "designer-supplied",
             "status": "verified",
-            "notes": "Single component, not a variant set — no variant props to map."
+            "notes": "One state axis (rest, hover): the browser draws hover, so it is never a prop."
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13717-87300"
+      }
+    },
+    "SearchField": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/forms-and-inputs/SearchField/SearchField.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/SearchField",
+        "source": "design-system/src/components/forms-and-inputs/SearchField/SearchField.jsx",
+        "storybookId": "components-forms-and-inputs-search-field--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "searchfield",
+            "name": "SearchField",
+            "componentSetNodeId": "22038:22484",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22038-22484",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22038-1333"
       }
     },
     "SectionMessage": {
@@ -1563,6 +2347,56 @@
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3496-1444"
       }
     },
+    "SegmentedControl": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/forms-and-inputs/SegmentedControl/SegmentedControl.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/SegmentedControl",
+        "source": "design-system/src/components/forms-and-inputs/SegmentedControl/SegmentedControl.jsx",
+        "storybookId": "components-forms-and-inputs-segmented-control--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "segmented-control",
+            "name": "Segmented control",
+            "componentSetNodeId": "22590:820",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22590-820",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22590-380"
+      }
+    },
+    "Select": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/forms-and-inputs/Select/Select.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/Select",
+        "source": "design-system/src/components/forms-and-inputs/Select/Select.jsx",
+        "storybookId": "components-forms-and-inputs-select-select--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "select",
+            "name": "Select",
+            "componentSetNodeId": "20325:67189",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20325-67189",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=9094-10266"
+      }
+    },
     "SettingRow": {
       "code": {
         "import": "@/components",
@@ -1577,13 +2411,14 @@
         "sets": [
           {
             "id": "setting-row",
-            "name": "SettingRow",
+            "name": "Setting row",
             "componentSetNodeId": "22307:158",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
-        ]
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22307-128"
       }
     },
     "Sidebar": {
@@ -1609,6 +2444,31 @@
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19393-46573"
+      }
+    },
+    "SidebarTab": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/navigation/Sidebar/SidebarTab.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/navigation/Sidebar/SidebarTab.jsx",
+        "source": "design-system/src/components/navigation/Sidebar/SidebarTab.jsx",
+        "storybookId": "components-navigation-navigation-system-sidebar-tab--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "sidebar-tab",
+            "name": "Sidebar tab",
+            "componentSetNodeId": "21008:2420",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21008-2420",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17118-120"
       }
     },
     "Skeleton": {
@@ -1688,6 +2548,31 @@
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-56"
+      }
+    },
+    "SplitButton": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/forms-and-inputs/SplitButton/SplitButton.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/SplitButton",
+        "source": "design-system/src/components/forms-and-inputs/SplitButton/SplitButton.jsx",
+        "storybookId": "components-forms-and-inputs-button-split-button--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "split-button",
+            "name": "Split button",
+            "componentSetNodeId": "20308:10410",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20308-10410",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20307-5918"
       }
     },
     "Spotlight": {
@@ -1983,13 +2868,13 @@
         "sets": [
           {
             "id": "tag-group",
-            "name": "TagGroup",
+            "name": "Tag group",
             "componentSetNodeId": "20095:1896",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-1896",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true,
-            "notes": "On the Status, Count & Tag page (docs page: node 17884:2099). Figma values carry a (default) suffix on wrap, left and false; left and right are start and end in code, and disabled is isDisabled. The Tags slot (preferred values Tag and Suggestion) is children. The +n is a gray selectable Tag with no swatch (TagGroup hides it); code sizes the collapsed row by width, where Figma draws two tags and +n. Suggestions are never counted into +n and stay after it; menu items keep their tag's action (selectable toggles, link opens with a trailing arrow); remove stays on the row."
+            "notes": "On the Status, Count & Tag page (docs page: node 17884:2099). overflow, alignment (start, end) and isDisabled match code by name and value. The Tags slot (preferred values Tag and Suggestion) is children. The +n is a gray selectable Tag with no swatch (TagGroup hides it); code sizes the collapsed row by width, where Figma draws two tags and +n. Suggestions are never counted into +n and stay after it; menu items keep their tag's action (selectable toggles, link opens with a trailing arrow); remove stays on the row."
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20454-1779"
@@ -2024,13 +2909,13 @@
         "sets": [
           {
             "id": "tag-input",
-            "name": "TagInput",
+            "name": "Tag input",
             "componentSetNodeId": "20009:58780",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-58780",
             "source": "manual",
-            "status": "unpublished",
+            "status": "verified",
             "isComponentSet": true,
-            "notes": "2 spacings × 10 states: empty, filled, focus, typing, create, option menu, reordering, invalid, read-only and disabled. `spacing` is the code prop of the same name. `state` draws code's live states still: empty and filled are the tags, focus and typing are focus and the typed text (the hovered row shows its \"…\" when the field has a menu handler), create is a Create row in the list, option menu is the `_Option menu` open from a row's \"…\" (`onRename`, `onDelete`, `onColorChange`), reordering is a row lifted by its handle with the drop line and the keys in the hint (`onReorder`), and invalid, read-only and disabled are `isInvalid`, `isReadOnly` and `isDisabled`. The rows are Dropdown list Item, whose `state=dragging` and `drop indicator?` are OptionRow's `dragging` and `dropIndicator=\"before\"`. Signed off; the library publishes it once the Specs file's text migration is ready, and the status becomes `verified` then."
+            "notes": "2 spacings × 10 states: empty, filled, focus, typing, create, option menu, reordering, invalid, read-only and disabled. `spacing` is the code prop of the same name. `state` draws code's live states still: empty and filled are the tags, focus and typing are focus and the typed text (the hovered row shows its \"…\" when the field has a menu handler), create is a Create row in the list, option menu is the `_Option menu` open from a row's \"…\" (`onRename`, `onDelete`, `onColorChange`), reordering is a row lifted by its handle with the drop line and the keys in the hint (`onReorder`), and invalid, read-only and disabled are `isInvalid`, `isReadOnly` and `isDisabled`. The rows are OptionRow instances, as in code."
           },
           {
             "id": "option-menu",
@@ -2040,7 +2925,7 @@
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-58762",
             "source": "manual",
             "status": "unpublished",
-            "notes": "The menu a TagInput row's \"…\" opens: a `_Listbox` whose Header holds a small field for the name, the Figma Form (code: `TextField spacing=\"compact\"`, Enter renames, Esc cancels), and whose Body holds Dropdown list Item rows: Delete with a trash icon and a divider, then a Color heading and one row per Tag color showing the Tag, the current one `state=selected`. It opens 4px under the \"…\", right-aligned to it. Each part shows only when its handler is passed."
+            "notes": "The menu a TagInput row's \"…\" opens: a `_Listbox` whose Header holds a small field for the name, a Text field (code: `TextField spacing=\"compact\"`, Enter renames, Esc cancels), and whose Body holds OptionRow rows: Delete with a trash icon and a divider, then a Color heading and one row per Tag color showing the Tag, the current one `state=selected`. It opens 4px under the \"…\", right-aligned to it. Each part shows only when its handler is passed."
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=18233-47559"
@@ -2161,9 +3046,9 @@
             "status": "verified",
             "isComponentSet": true,
             "variantProps": {
-              "hasBorder": "border?"
+              "hasBorder": "hasBorder"
             },
-            "notes": "On the Iconography, Logos & Imagery page. Figma marks defaults in the value name (\"32 (default)\", \"subtle (default)\", \"gray (default)\"); code takes the bare value. Logo and image variants hold a media slot, which code fills with `children` or `src`. Image variants exist for gray only, since the picture covers the ground."
+            "notes": "On the Iconography, Logos & Imagery page. Figma and code share the property names and values. Logo and image variants hold a media slot, which code fills with `children` or `src`. Image variants exist for gray only, since the picture covers the ground."
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19592-516"
@@ -2207,8 +3092,8 @@
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
-            "id": "form-switch-button",
-            "name": "Form Switch Button",
+            "id": "toggle",
+            "name": "Toggle",
             "componentSetNodeId": "20328:89241",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20328-89241",
             "source": "node-chart",
@@ -2244,6 +3129,31 @@
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19486"
       }
     },
+    "TreeSelect": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/forms-and-inputs/TreeSelect/TreeSelect.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/TreeSelect",
+        "source": "design-system/src/components/forms-and-inputs/TreeSelect/TreeSelect.jsx",
+        "storybookId": "components-forms-and-inputs-select-tree-select--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "tree-select",
+            "name": "Tree select",
+            "componentSetNodeId": "20076:3599",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20076-3599",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13265-5904"
+      }
+    },
     "TreeTable": {
       "code": {
         "import": "@/components",
@@ -2268,6 +3178,31 @@
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19685-27043"
       }
+    },
+    "VisuallyHidden": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/text-and-data-display/VisuallyHidden/VisuallyHidden.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/VisuallyHidden",
+        "source": "design-system/src/components/text-and-data-display/VisuallyHidden/VisuallyHidden.jsx",
+        "storybookId": "components-text-and-data-display-visually-hidden--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "visually-hidden",
+            "name": "Visually hidden",
+            "componentSetNodeId": "20685:98",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20685-98",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": false
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-8107"
+      }
     }
   },
   "patterns": {
@@ -2276,10 +3211,33 @@
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-137",
       "isComponentSet": true,
       "variantProps": {
-        "size": [
-          "sm",
+        "surface": [
+          "default",
+          "sunken",
+          "raised"
+        ],
+        "text": [
+          "wrap",
+          "truncate"
+        ],
+        "imagePlacement": [
+          "top",
+          "start",
+          "end"
+        ],
+        "imageSplit": [
+          "1/3",
+          "1/2"
+        ],
+        "gap": [
           "md",
+          "sm",
           "lg"
+        ],
+        "imageRatio": [
+          "16:9",
+          "4:3",
+          "1:1"
         ]
       },
       "tokenFamily": "Card",
@@ -2292,10 +3250,19 @@
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-43292",
       "isComponentSet": true,
       "variantProps": {
-        "size": [
-          "sm",
-          "md",
-          "lg"
+        "layout": [
+          "single",
+          "split",
+          "subsections"
+        ],
+        "spacing": [
+          "default",
+          "compact",
+          "spacious"
+        ],
+        "detail": [
+          "false",
+          "true"
         ]
       },
       "tokenFamily": "Section",
@@ -2313,6 +3280,10 @@
           "6-col",
           "8-col",
           "10-col"
+        ],
+        "height": [
+          "hug",
+          "fill"
         ]
       },
       "tokenFamily": "Modal",
@@ -2320,33 +3291,154 @@
       "source": "designer-supplied",
       "status": "verified"
     },
-    "Template/Surface container": {
-      "componentSetNodeId": "21757:21085",
-      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21085",
-      "isComponentSet": false,
-      "slots": [
-        "Content"
-      ],
-      "tokenFamily": "Surface Container",
-      "tokenPrefix": "--section-",
-      "source": "designer-supplied",
-      "status": "verified",
-      "notes": "Content is a real native SLOT (verified via the Plugin API: type === 'SLOT'). The '◇ Content — convert this frame to a slot' line still sitting inside it is stale instructional copy, not an unconverted frame — cosmetic cleanup only, it does not block write-back."
-    },
     "Template/Table": {
-      "componentSetNodeId": "21757:21086",
-      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21086",
-      "isComponentSet": false,
+      "componentSetNodeId": "22593:6700",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22593-6700",
+      "isComponentSet": true,
       "slots": [
-        "Toolbar",
-        "Table",
-        "Pagination"
+        "search",
+        "filters",
+        "cells",
+        "rows"
       ],
       "tokenFamily": "Table",
       "tokenPrefix": "--table-",
       "source": "designer-supplied",
       "status": "verified",
-      "notes": "All three are real native SLOTs (verified via the Plugin API: type === 'SLOT'). The '◇ … — convert this frame to a slot' lines inside them are stale instructional copy, not unconverted frames — cosmetic cleanup only, they do not block write-back."
+      "notes": "The Table set on the Table page; kind is the code kind (TABLE_KINDS). search and filters make the toolbar, cells and rows the body.",
+      "variantProps": {
+        "kind": [
+          "dynamic",
+          "static",
+          "tree"
+        ]
+      }
+    },
+    "Template/Page": {
+      "componentSetNodeId": "19393:46582",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19393-46582",
+      "isComponentSet": true,
+      "variantProps": {
+        "level": [
+          "sunken",
+          "default",
+          "raised",
+          "overlay"
+        ],
+        "padding": [
+          "none",
+          "sm",
+          "md",
+          "lg"
+        ],
+        "radius": [
+          "none",
+          "sm",
+          "md",
+          "lg"
+        ]
+      },
+      "slots": [
+        "header",
+        "banner",
+        "children"
+      ],
+      "tokenFamily": "Page",
+      "tokenPrefix": "--page-",
+      "source": "designer-supplied",
+      "status": "verified",
+      "notes": "The Page set on the Page page. It replaces the Surface container entry, which pointed at the Card page: Core has no Surface container component."
+    },
+    "Template/Frame": {
+      "componentSetNodeId": "19393:46679",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19393-46679",
+      "isComponentSet": true,
+      "variantProps": {
+        "sidebarDocked": [
+          "unset",
+          "false",
+          "true"
+        ],
+        "defaultPanelOpen": [
+          "false",
+          "true"
+        ],
+        "sectionDetail": [
+          "false",
+          "true"
+        ]
+      },
+      "slots": [
+        "sidebar",
+        "header",
+        "panel"
+      ],
+      "tokenFamily": "Frame",
+      "tokenPrefix": "--frame-",
+      "source": "designer-supplied",
+      "status": "verified"
+    },
+    "Template/Panel": {
+      "componentSetNodeId": "22015:462",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22015-462",
+      "isComponentSet": true,
+      "variantProps": {
+        "type": [
+          "details",
+          "notifications"
+        ],
+        "width": [
+          "1440",
+          "1000"
+        ],
+        "editing": [
+          "false",
+          "true"
+        ]
+      },
+      "slots": [
+        "actions",
+        "subheader",
+        "body",
+        "footer"
+      ],
+      "tokenFamily": "Panel",
+      "tokenPrefix": "--panel-",
+      "source": "designer-supplied",
+      "status": "verified"
+    },
+    "Template/Popup": {
+      "componentSetNodeId": "22022:5053",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22022-5053",
+      "isComponentSet": true,
+      "variantProps": {
+        "placement": [
+          "top",
+          "bottom",
+          "left",
+          "right",
+          "top-start",
+          "top-end",
+          "bottom-start",
+          "bottom-end",
+          "left-start",
+          "left-end",
+          "right-start",
+          "right-end",
+          "auto"
+        ],
+        "triggerType": [
+          "click",
+          "hover",
+          "focus",
+          "hover+focus"
+        ]
+      },
+      "tokenFamily": "Popup",
+      "tokenPrefix": "--popup-",
+      "source": "designer-supplied",
+      "status": "verified",
+      "notes": "Popup / Anchored on the Popup template page: the placement and trigger axes of the Popup component (20871:3153)."
     }
   }
 }
