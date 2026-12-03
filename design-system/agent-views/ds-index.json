@@ -5492,7 +5492,7 @@
 					"\n",
 					"## Figma\n",
 					"\n",
-					"- \"Carousel\" node 20095:6756 in file PHmUnivNcuL93FFbW41iQO\n",
+					"- \"Carousel\" node 21732:21535 in file PHmUnivNcuL93FFbW41iQO\n",
 					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->\n"
 				]
@@ -5502,8 +5502,8 @@
 				"sets": [
 					{
 						"name": "Carousel",
-						"node": "20095:6756",
-						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-6756",
+						"node": "21732:21535",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21732-21535",
 						"variantProps": null
 					}
 				],
@@ -36007,8 +36007,8 @@
 				"sets": [
 					{
 						"name": "Template/Table",
-						"node": "17161:132",
-						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17161-132",
+						"node": "21757:21086",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21086",
 						"variantProps": null
 					}
 				],

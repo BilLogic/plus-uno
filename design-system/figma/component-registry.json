@@ -395,9 +395,8 @@
           {
             "id": "carousel",
             "name": "Carousel",
-            "componentSetNodeId": "20095:6756",
-            "isComponentSet": false,
-            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-6756",
+            "componentSetNodeId": "21732:21535",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21732-21535",
             "source": "node-chart",
             "status": "verified"
           }
@@ -1010,7 +1009,7 @@
             "notes": "The caption under a field is the Field message set on the Form page. Re-checked in Figma on 2026-11-07."
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=18265-52724"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13616-10876"
       }
     },
     "Link": {
@@ -2322,8 +2321,8 @@
       "status": "verified"
     },
     "Template/Surface container": {
-      "componentSetNodeId": "17160:127",
-      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17160-127",
+      "componentSetNodeId": "21757:21085",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21085",
       "isComponentSet": false,
       "slots": [
         "Content"
@@ -2335,8 +2334,8 @@
       "notes": "Content is a real native SLOT (verified via the Plugin API: type === 'SLOT'). The '◇ Content — convert this frame to a slot' line still sitting inside it is stale instructional copy, not an unconverted frame — cosmetic cleanup only, it does not block write-back."
     },
     "Template/Table": {
-      "componentSetNodeId": "17161:132",
-      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17161-132",
+      "componentSetNodeId": "21757:21086",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21086",
       "isComponentSet": false,
       "slots": [
         "Toolbar",

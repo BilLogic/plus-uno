@@ -33,8 +33,8 @@
       "status": "verified"
     },
     "Template/Surface container": {
-      "componentSetNodeId": "17160:127",
-      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17160-127",
+      "componentSetNodeId": "21757:21085",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21085",
       "isComponentSet": false,
       "slots": ["Content"],
       "tokenFamily": "Surface Container",
@@ -44,8 +44,8 @@
       "notes": "Content is a real native SLOT (verified via the Plugin API: type === 'SLOT'). The '◇ Content — convert this frame to a slot' line still sitting inside it is stale instructional copy, not an unconverted frame — cosmetic cleanup only, it does not block write-back."
     },
     "Template/Table": {
-      "componentSetNodeId": "17161:132",
-      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17161-132",
+      "componentSetNodeId": "21757:21086",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21086",
       "isComponentSet": false,
       "slots": ["Toolbar", "Table", "Pagination"],
       "tokenFamily": "Table",
