@@ -1,13 +1,13 @@
 ---
 embodiment: ide
-summary: The page standard for the BS4 Foundation Figma library — one Section per documented component, the variant matrix and reading order, the 80 px gap and reflow, annotations on the Docs frame's instances, the Docs frame and its seven sections, naming, what a page must not hold, tokens, and the done test.
+summary: The page standard for the Core Figma library — one Section per documented component, the variant matrix and reading order, the 80 px gap and reflow, annotations on the Docs frame's instances, the Docs frame and its seven sections, naming, what a page must not hold, tokens, and the done test.
 ---
 
-<!-- Tier: 2 · Load when: building, cleaning or reviewing a page in the BS4 Foundation library -->
+<!-- Tier: 2 · Load when: building, cleaning or reviewing a page in the Core library -->
 
 # Figma page documentation standard
 
-Every page in the BS4 Foundation library (`PHmUnivNcuL93FFbW41iQO`) documents
+Every page in the Core library (`PHmUnivNcuL93FFbW41iQO`) documents
 its component families. Each family lives in one **Section** that holds its
 parts, its sets and its **Docs frame**, laid out with an 80 px gap: the public
 sets and their parts in a column on the left, the Docs frame on the right.

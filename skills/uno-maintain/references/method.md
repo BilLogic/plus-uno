@@ -43,7 +43,7 @@ triaging each open `harness-intake` issue into a Roadmap card (or straight
 into §2–§4 when acted on immediately), then closing it as incorporated. An
 unwatched surrogate queue silently defeats every sweep that files into it.
 
-**Cross-estate inconsistencies are a known open area.** When two estates disagree, decide which side is believed wrong (DS precedence: uno-storybook > BS4 Foundation library > Figma spec pages), route there, and **flag the intake as cross-estate** — don't improvise a routing convention.
+**Cross-estate inconsistencies are a known open area.** When two estates disagree, decide which side is believed wrong (DS precedence: uno-storybook > Core library > Figma spec pages), route there, and **flag the intake as cross-estate** — don't improvise a routing convention.
 
 ## 2 · Draft first, judge second
 

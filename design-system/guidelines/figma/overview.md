@@ -12,9 +12,19 @@ Machine-readable contracts and human runbooks so Cursor prototypes, Storybook, a
 
 | Field | Value |
 |-------|--------|
-| Name | Design System - BS4 Foundation Component Library |
+| Name | PLUS Design System - Core |
 | `fileKey` | `PHmUnivNcuL93FFbW41iQO` |
 | URL | https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core |
+
+### Two files, one linked
+
+The design system lives in two Figma files, and plus-uno links only Core.
+
+- **Core** is the only design-system file plus-uno references: registries, `figmaMeta`, docs, scripts and agent prompts.
+- **The legacy BS4 Foundation library** stays the production web app's library, consumed by Web App Specs (`W0qzhXWxFsMwSJzkdV2yal`). Links to Specs stay allowed; plus-uno never links the legacy file.
+- Why: Core began as a duplicate of the legacy file, so an old link still opens a node, in the wrong file.
+
+`npm run check:legacy-figma-file` fails on the legacy key.
 
 ## What lives where
 
