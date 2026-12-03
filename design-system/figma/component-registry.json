@@ -51,8 +51,15 @@
             "componentSetNodeId": "20915:70218",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20915-70218",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "defaultMode": "popup"
+            },
+            "variantProps": {
+              "mode": "defaultMode"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21740-1284"
@@ -76,8 +83,18 @@
             "componentSetNodeId": "20398:3749",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20398-3749",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {},
+            "variantProps": {
+              "state": "value"
+            },
+            "variantValueMap": {
+              "state": {
+                "positive": "up",
+                "negative": "down"
+              }
+            }
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21740-1283"
@@ -101,8 +118,17 @@
             "componentSetNodeId": "20276:112331",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20276-112331",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "name": "generate",
+              "size": 16
+            },
+            "variantProps": {
+              "name": "name",
+              "size": "size"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20980-620"
@@ -234,8 +260,15 @@
             "componentSetNodeId": "20398:3405",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20398-3405",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "defaultOpen": false
+            },
+            "variantProps": {
+              "isExpanded": "defaultOpen"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21740-1282"
@@ -385,8 +418,15 @@
             "componentSetNodeId": "21221:296",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21221-296",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "appearance": "warning"
+            },
+            "variantProps": {
+              "appearance": "appearance"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-3267"
@@ -502,8 +542,11 @@
             "componentSetNodeId": "20308:59539",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20308-59539",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": false
+            "status": "mapped",
+            "isComponentSet": false,
+            "codeDefaults": {},
+            "variantProps": {},
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19489"
@@ -576,8 +619,15 @@
             "componentSetNodeId": "20075:4669",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20075-4669",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "spacing": "default"
+            },
+            "variantProps": {
+              "spacing": "spacing"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13266-5947"
@@ -601,8 +651,17 @@
             "componentSetNodeId": "21919:161",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21919-161",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "format": "number",
+              "goodDirection": "none"
+            },
+            "variantProps": {
+              "format": "format",
+              "goodDirection": "goodDirection"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21919-28"
@@ -709,8 +768,17 @@
             "componentSetNodeId": "20310:35541",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20310-35541",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "appearance": "default",
+              "spacing": "default"
+            },
+            "variantProps": {
+              "appearance": "appearance",
+              "spacing": "spacing"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20310-28260"
@@ -734,8 +802,11 @@
             "componentSetNodeId": "20684:92",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20684-92",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": false
+            "status": "mapped",
+            "isComponentSet": false,
+            "codeDefaults": {},
+            "variantProps": {},
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-6347"
@@ -759,8 +830,17 @@
             "componentSetNodeId": "20684:156",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20684-156",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "showLineNumbers": true,
+              "wrap": false
+            },
+            "variantProps": {
+              "showLineNumbers": "showLineNumbers",
+              "wrap": "wrap"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-6787"
@@ -809,8 +889,16 @@
             "componentSetNodeId": "21203:532",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21203-532",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "spacing": "default"
+            },
+            "variantProps": {
+              "subject": "subject",
+              "spacing": "spacing"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-8547"
@@ -989,7 +1077,7 @@
         "sets": [
           {
             "id": "dialog",
-            "name": "Modal dialog",
+            "name": "Dialog",
             "componentSetNodeId": "20701:48348",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20701-48348",
             "source": "manual",
@@ -1018,8 +1106,16 @@
             "componentSetNodeId": "20065:12262",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20065-12262",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "spacing": "default"
+            },
+            "variantProps": {
+              "spacing": "spacing",
+              "isOpen": "isOpen"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19488"
@@ -1068,8 +1164,15 @@
             "componentSetNodeId": "20685:5002",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20685-5002",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "spacing": "default"
+            },
+            "variantProps": {
+              "spacing": "spacing"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-3707"
@@ -1093,8 +1196,16 @@
             "componentSetNodeId": "23209:634",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-634",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "kind": "excerpt"
+            },
+            "variantProps": {
+              "kind": "kind",
+              "expanded": "isExpanded"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-432"
@@ -1118,8 +1229,11 @@
             "componentSetNodeId": "22589:24881",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22589-24881",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {},
+            "variantProps": {},
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22589-24848"
@@ -1143,11 +1257,16 @@
             "componentSetNodeId": "23209:906",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-906",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {},
+            "variantProps": {
+              "state": "value"
+            },
+            "variantValueMap": {}
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-906"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-915"
       }
     },
     "Fieldset": {
@@ -1168,8 +1287,22 @@
             "componentSetNodeId": "20981:791",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20981-791",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "isRequired": false,
+              "isDisabled": false
+            },
+            "variantProps": {
+              "required?": "isRequired",
+              "state": "isDisabled"
+            },
+            "variantValueMap": {
+              "state": {
+                "enabled": false,
+                "disabled": true
+              }
+            }
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20981-620"
@@ -1242,8 +1375,22 @@
             "componentSetNodeId": "20308:36103",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20308-36103",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "appearance": "default",
+              "spacing": "default",
+              "isDisabled": false,
+              "isLoading": false
+            },
+            "variantProps": {
+              "appearance": "appearance",
+              "spacing": "spacing",
+              "isSelected": "isSelected",
+              "isDisabled": "isDisabled",
+              "isLoading": "isLoading"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20308-33691"
@@ -1267,8 +1414,16 @@
             "componentSetNodeId": "21932:299",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21932-299",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "width": "3-col"
+            },
+            "variantProps": {
+              "layout": "layout",
+              "width": "width"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21927-33"
@@ -1316,8 +1471,11 @@
             "componentSetNodeId": "22399:3360",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22399-3360",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {},
+            "variantProps": {},
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22399-3262"
@@ -1341,8 +1499,17 @@
             "componentSetNodeId": "20279:45",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20279-45",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "isActive": false,
+              "radius": "radius-xxl"
+            },
+            "variantProps": {
+              "isActive": "isActive",
+              "radius": "radius"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20977-620"
@@ -1394,8 +1561,14 @@
             "componentSetNodeId": "19595:49",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19595-49",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {},
+            "variantProps": {
+              "size": "size",
+              "iconStyle": "iconStyle"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19592-513"
@@ -1578,8 +1751,16 @@
             "componentSetNodeId": "21221:781",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21221-781",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "appearance": "info"
+            },
+            "variantProps": {
+              "appearance": "appearance",
+              "open?": "isOpen"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-4147"
@@ -1961,8 +2142,19 @@
             "componentSetNodeId": "21927:2047",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21927-2047",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "spacing": "default",
+              "marker": "radio",
+              "isSearchable": true
+            },
+            "variantProps": {
+              "spacing": "spacing",
+              "marker": "marker",
+              "isSearchable": "isSearchable"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21927-32"
@@ -2020,8 +2212,19 @@
             "componentSetNodeId": "21256:741",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21256-741",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "appearance": "default",
+              "spacing": "default",
+              "size": 8
+            },
+            "variantProps": {
+              "appearance": "appearance",
+              "spacing": "spacing",
+              "size": "size"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-5467"
@@ -2069,8 +2272,17 @@
             "componentSetNodeId": "21257:1514",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21257-1514",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "spacing": "default",
+              "orientation": "horizontal"
+            },
+            "variantProps": {
+              "spacing": "spacing",
+              "orientation": "orientation"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-5907"
@@ -2094,8 +2306,18 @@
             "componentSetNodeId": "20325:18218",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20325-18218",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "isLoading": false,
+              "isDisabled": false
+            },
+            "variantProps": {
+              "state": "state",
+              "isLoading": "isLoading",
+              "isDisabled": "isDisabled"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21740-1280"
@@ -2119,11 +2341,14 @@
             "componentSetNodeId": "20325:55793",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20325-55793",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": false
+            "status": "mapped",
+            "isComponentSet": false,
+            "codeDefaults": {},
+            "variantProps": {},
+            "variantValueMap": {}
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20325-55793"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21393-11849"
       }
     },
     "ProvenanceIndicator": {
@@ -2144,8 +2369,17 @@
             "componentSetNodeId": "23205:4496",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23205-4496",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "source": "ai",
+              "decision": "none"
+            },
+            "variantProps": {
+              "source": "source",
+              "decision": "decision"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23205-4434"
@@ -2315,8 +2549,25 @@
             "componentSetNodeId": "22038:22484",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22038-22484",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "mode": "active",
+              "spacing": "default",
+              "isCollapsible": false,
+              "defaultOpen": false,
+              "isLoading": false,
+              "isDisabled": false
+            },
+            "variantProps": {
+              "mode": "mode",
+              "spacing": "spacing",
+              "isCollapsible": "isCollapsible",
+              "defaultOpen": "defaultOpen",
+              "isLoading": "isLoading",
+              "isDisabled": "isDisabled"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22038-1333"
@@ -2365,8 +2616,19 @@
             "componentSetNodeId": "22590:820",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22590-820",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "spacing": "default",
+              "shouldFitContainer": false,
+              "isDisabled": false
+            },
+            "variantProps": {
+              "spacing": "spacing",
+              "shouldFitContainer": "shouldFitContainer",
+              "isDisabled": "isDisabled"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22590-380"
@@ -2390,8 +2652,18 @@
             "componentSetNodeId": "20325:67189",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20325-67189",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "spacing": "default",
+              "isMulti": false
+            },
+            "variantProps": {
+              "spacing": "spacing",
+              "isMulti": "isMulti",
+              "clearable?": "clearable"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=9094-10266"
@@ -2464,8 +2736,19 @@
             "componentSetNodeId": "21008:2420",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21008-2420",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "state": "enabled"
+            },
+            "variantProps": {
+              "state": "state"
+            },
+            "variantValueMap": {
+              "state": {
+                "rest": "enabled"
+              }
+            }
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17118-120"
@@ -2568,8 +2851,11 @@
             "componentSetNodeId": "20308:10410",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20308-10410",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {},
+            "variantProps": {},
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20307-5918"
@@ -2913,9 +3199,9 @@
             "componentSetNodeId": "20009:58780",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-58780",
             "source": "manual",
-            "status": "verified",
+            "status": "unpublished",
             "isComponentSet": true,
-            "notes": "2 spacings × 10 states: empty, filled, focus, typing, create, option menu, reordering, invalid, read-only and disabled. `spacing` is the code prop of the same name. `state` draws code's live states still: empty and filled are the tags, focus and typing are focus and the typed text (the hovered row shows its \"…\" when the field has a menu handler), create is a Create row in the list, option menu is the `_Option menu` open from a row's \"…\" (`onRename`, `onDelete`, `onColorChange`), reordering is a row lifted by its handle with the drop line and the keys in the hint (`onReorder`), and invalid, read-only and disabled are `isInvalid`, `isReadOnly` and `isDisabled`. The rows are OptionRow instances, as in code."
+            "notes": "2 spacings × 10 states: empty, filled, focus, typing, create, option menu, reordering, invalid, read-only and disabled. `spacing` is the code prop of the same name. `state` draws code's live states still: empty and filled are the tags, focus and typing are focus and the typed text (the hovered row shows its \"…\" when the field has a menu handler), create is a Create row in the list, option menu is the `_Option menu` open from a row's \"…\" (`onRename`, `onDelete`, `onColorChange`), reordering is a row lifted by its handle with the drop line and the keys in the hint (`onReorder`), and invalid, read-only and disabled are `isInvalid`, `isReadOnly` and `isDisabled`. The rows are OptionRow instances, as in code. Signed off; the status stays `unpublished` until the library publishes it, then becomes `verified`."
           },
           {
             "id": "option-menu",
@@ -3147,8 +3433,17 @@
             "componentSetNodeId": "20076:3599",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20076-3599",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
+            "status": "mapped",
+            "isComponentSet": true,
+            "codeDefaults": {
+              "spacing": "default",
+              "isMulti": false
+            },
+            "variantProps": {
+              "spacing": "spacing",
+              "isMulti": "isMulti"
+            },
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13265-5904"
@@ -3197,8 +3492,11 @@
             "componentSetNodeId": "20685:98",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20685-98",
             "source": "manual",
-            "status": "verified",
-            "isComponentSet": false
+            "status": "mapped",
+            "isComponentSet": false,
+            "codeDefaults": {},
+            "variantProps": {},
+            "variantValueMap": {}
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-8107"

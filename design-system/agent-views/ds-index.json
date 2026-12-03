@@ -792,7 +792,9 @@
 						"name": "AI chat",
 						"node": "20915:70218",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20915-70218",
-						"variantProps": null
+						"variantProps": {
+							"mode": "defaultMode"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21740-1284"
@@ -1061,7 +1063,10 @@
 						"name": "AI icon",
 						"node": "20276:112331",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20276-112331",
-						"variantProps": null
+						"variantProps": {
+							"name": "name",
+							"size": "size"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20980-620"
@@ -3210,7 +3215,9 @@
 						"name": "Banner",
 						"node": "21221:296",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21221-296",
-						"variantProps": null
+						"variantProps": {
+							"appearance": "appearance"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-3267"
@@ -4339,7 +4346,7 @@
 						"name": "Button group",
 						"node": "20308:59539",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20308-59539",
-						"variantProps": null
+						"variantProps": {}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19489"
@@ -5991,7 +5998,9 @@
 						"name": "Cascader",
 						"node": "20075:4669",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20075-4669",
-						"variantProps": null
+						"variantProps": {
+							"spacing": "spacing"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13266-5947"
@@ -6294,7 +6303,10 @@
 						"name": "Change tag",
 						"node": "21919:161",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21919-161",
-						"variantProps": null
+						"variantProps": {
+							"format": "format",
+							"goodDirection": "goodDirection"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21919-28"
@@ -7924,7 +7936,10 @@
 						"name": "Close button",
 						"node": "20310:35541",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20310-35541",
-						"variantProps": null
+						"variantProps": {
+							"appearance": "appearance",
+							"spacing": "spacing"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20310-28260"
@@ -8137,7 +8152,7 @@
 						"name": "Code",
 						"node": "20684:92",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20684-92",
-						"variantProps": null
+						"variantProps": {}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-6347"
@@ -8391,7 +8406,10 @@
 						"name": "Code block",
 						"node": "20684:156",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20684-156",
-						"variantProps": null
+						"variantProps": {
+							"showLineNumbers": "showLineNumbers",
+							"wrap": "wrap"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-6787"
@@ -9042,7 +9060,10 @@
 						"name": "Competency tag",
 						"node": "21203:532",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21203-532",
-						"variantProps": null
+						"variantProps": {
+							"subject": "subject",
+							"spacing": "spacing"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-8547"
@@ -11435,7 +11456,7 @@
 					"\n",
 					"## Figma\n",
 					"\n",
-					"- \"Modal dialog\" node 20701:48348 in file PHmUnivNcuL93FFbW41iQO\n",
+					"- \"Dialog\" node 20701:48348 in file PHmUnivNcuL93FFbW41iQO\n",
 					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->\n"
 				]
@@ -11444,7 +11465,7 @@
 				"fileKey": "PHmUnivNcuL93FFbW41iQO",
 				"sets": [
 					{
-						"name": "Modal dialog",
+						"name": "Dialog",
 						"node": "20701:48348",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20701-48348",
 						"variantProps": null
@@ -11940,7 +11961,10 @@
 						"name": "Dropdown menu",
 						"node": "20065:12262",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20065-12262",
-						"variantProps": null
+						"variantProps": {
+							"spacing": "spacing",
+							"isOpen": "isOpen"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19488"
@@ -12920,7 +12944,9 @@
 						"name": "Empty state",
 						"node": "20685:5002",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20685-5002",
-						"variantProps": null
+						"variantProps": {
+							"spacing": "spacing"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-3707"
@@ -13255,7 +13281,10 @@
 						"name": "Evidence block",
 						"node": "23209:634",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-634",
-						"variantProps": null
+						"variantProps": {
+							"kind": "kind",
+							"expanded": "isExpanded"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-432"
@@ -13439,7 +13468,7 @@
 						"name": "Facts",
 						"node": "22589:24881",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22589-24881",
-						"variantProps": null
+						"variantProps": {}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22589-24848"
@@ -13663,10 +13692,12 @@
 						"name": "Feedback rating",
 						"node": "23209:906",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-906",
-						"variantProps": null
+						"variantProps": {
+							"state": "value"
+						}
 					}
 				],
-				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-906"
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-915"
 			},
 			"rankedText": {
 				"usage": {
@@ -13960,7 +13991,10 @@
 						"name": "Fieldset",
 						"node": "20981:791",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20981-791",
-						"variantProps": null
+						"variantProps": {
+							"required?": "isRequired",
+							"state": "isDisabled"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20981-620"
@@ -15192,7 +15226,13 @@
 						"name": "Filter button",
 						"node": "20308:36103",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20308-36103",
-						"variantProps": null
+						"variantProps": {
+							"appearance": "appearance",
+							"spacing": "spacing",
+							"isSelected": "isSelected",
+							"isDisabled": "isDisabled",
+							"isLoading": "isLoading"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20308-33691"
@@ -15609,7 +15649,10 @@
 						"name": "Filter menu",
 						"node": "21932:299",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21932-299",
-						"variantProps": null
+						"variantProps": {
+							"layout": "layout",
+							"width": "width"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21927-33"
@@ -16443,7 +16486,7 @@
 						"name": "Footer actions",
 						"node": "22399:3360",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22399-3360",
-						"variantProps": null
+						"variantProps": {}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22399-3262"
@@ -17280,7 +17323,10 @@
 						"name": "Generative border",
 						"node": "20279:45",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20279-45",
-						"variantProps": null
+						"variantProps": {
+							"isActive": "isActive",
+							"radius": "radius"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20977-620"
@@ -17843,7 +17889,10 @@
 						"name": "Icon",
 						"node": "19595:49",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19595-49",
-						"variantProps": null
+						"variantProps": {
+							"size": "size",
+							"iconStyle": "iconStyle"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19592-513"
@@ -19878,7 +19927,10 @@
 						"name": "Inline message",
 						"node": "21221:781",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21221-781",
-						"variantProps": null
+						"variantProps": {
+							"appearance": "appearance",
+							"open?": "isOpen"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-4147"
@@ -24919,7 +24971,11 @@
 						"name": "Popup select",
 						"node": "21927:2047",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21927-2047",
-						"variantProps": null
+						"variantProps": {
+							"spacing": "spacing",
+							"marker": "marker",
+							"isSearchable": "isSearchable"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21927-32"
@@ -25570,7 +25626,11 @@
 						"name": "Progress indicator",
 						"node": "21256:741",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21256-741",
-						"variantProps": null
+						"variantProps": {
+							"appearance": "appearance",
+							"spacing": "spacing",
+							"size": "size"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-5467"
@@ -26182,7 +26242,10 @@
 						"name": "Progress tracker",
 						"node": "21257:1514",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21257-1514",
-						"variantProps": null
+						"variantProps": {
+							"spacing": "spacing",
+							"orientation": "orientation"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-5907"
@@ -26679,7 +26742,11 @@
 						"name": "Prompt input",
 						"node": "20325:18218",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20325-18218",
-						"variantProps": null
+						"variantProps": {
+							"state": "state",
+							"isLoading": "isLoading",
+							"isDisabled": "isDisabled"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21740-1280"
@@ -26938,10 +27005,10 @@
 						"name": "Prompt starters",
 						"node": "20325:55793",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20325-55793",
-						"variantProps": null
+						"variantProps": {}
 					}
 				],
-				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20325-55793"
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21393-11849"
 			},
 			"rankedText": {
 				"usage": {
@@ -27181,7 +27248,10 @@
 						"name": "Provenance indicator",
 						"node": "23205:4496",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23205-4496",
-						"variantProps": null
+						"variantProps": {
+							"source": "source",
+							"decision": "decision"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23205-4434"
@@ -30261,7 +30331,14 @@
 						"name": "SearchField",
 						"node": "22038:22484",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22038-22484",
-						"variantProps": null
+						"variantProps": {
+							"mode": "mode",
+							"spacing": "spacing",
+							"isCollapsible": "isCollapsible",
+							"defaultOpen": "defaultOpen",
+							"isLoading": "isLoading",
+							"isDisabled": "isDisabled"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22038-1333"
@@ -31744,7 +31821,11 @@
 						"name": "Segmented control",
 						"node": "22590:820",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22590-820",
-						"variantProps": null
+						"variantProps": {
+							"spacing": "spacing",
+							"shouldFitContainer": "shouldFitContainer",
+							"isDisabled": "isDisabled"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22590-380"
@@ -32542,7 +32623,11 @@
 						"name": "Select",
 						"node": "20325:67189",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20325-67189",
-						"variantProps": null
+						"variantProps": {
+							"spacing": "spacing",
+							"isMulti": "isMulti",
+							"clearable?": "clearable"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=9094-10266"
@@ -34495,7 +34580,7 @@
 						"name": "Split button",
 						"node": "20308:10410",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20308-10410",
-						"variantProps": null
+						"variantProps": {}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20307-5918"
@@ -42014,7 +42099,10 @@
 						"name": "Tree select",
 						"node": "20076:3599",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20076-3599",
-						"variantProps": null
+						"variantProps": {
+							"spacing": "spacing",
+							"isMulti": "isMulti"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13265-5904"
@@ -42613,7 +42701,7 @@
 						"name": "Visually hidden",
 						"node": "20685:98",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20685-98",
-						"variantProps": null
+						"variantProps": {}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-8107"
@@ -42775,10 +42863,6 @@
 		{
 			"alias": "Date time picker",
 			"name": "DateTimePicker"
-		},
-		{
-			"alias": "Modal dialog",
-			"name": "Dialog"
 		},
 		{
 			"alias": "Dropdown menu",
