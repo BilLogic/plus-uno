@@ -86,9 +86,6 @@
       "Code/small": [
         "var(--code-sm)"
       ],
-      "Code/default": [
-        "var(--code-default)"
-      ],
       "Code/block 14-20": [
         "var(--type-family-code)",
         "var(--type-size-0875)",
@@ -1540,20 +1537,11 @@
     "scssTokenCount": 1269,
     "unknownTokens": [],
     "figmaVariableCoverage": {
-      "total": 1323,
+      "total": 1322,
       "resolved": 1322,
       "percent": 100,
       "skippedCollections": [],
-      "unresolved": [
-        {
-          "collection": "spacing / templates",
-          "figmaVariable": "Card/pad-compact",
-          "tried": [
-            "--card-pad-compact"
-          ],
-          "reason": "code syntax names a token the code does not have"
-        }
-      ]
+      "unresolved": []
     }
   },
   "notes": [

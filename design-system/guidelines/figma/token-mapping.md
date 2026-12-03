@@ -46,7 +46,6 @@ Use this reference when encoding PLUS token conventions into Figma via `create_d
 | Metric/small | `var(--metric-sm)` |
 | Label/eyebrow | `var(--label-eyebrow)` |
 | Code/small | `var(--code-sm)` |
-| Code/default | `var(--code-default)` |
 | Code/block 14-20 | `var(--type-family-code)` + `var(--type-size-0875)` + `var(--type-line-height-125)` |
 | Icon/sm/solid | `var(--icon-sm)` |
 | Icon/sm/regular | `var(--icon-sm)` |
@@ -80,7 +79,7 @@ The `Heading/*`, `Body/*`, `Metric/*`, `Label/eyebrow` and `Code/small` styles a
 
 ### Weighted labels and code samples
 
-A weighted label (a button or Tab group label) takes the `Body/<size>/medium` style, and a semibold run inside body text takes `Body/<size>/bold`; neither binds its weight by hand. A code sample in docs takes `Code/block 14-20` (Google Sans Code at `Type size/0875` and `Type line height/125`), and inline code takes `Code/default`.
+A weighted label (a button or Tab group label) takes the `Body/<size>/medium` style, and a semibold run inside body text takes `Body/<size>/bold`; neither binds its weight by hand. A code sample in docs takes `Code/block 14-20` (Google Sans Code at `Type size/0875` and `Type line height/125`), and inline code in Figma takes `Code/small`. `Code/default` is code-only: Figma has no such style, and in CSS `var(--code-default)` sets code at `0.875em` of the surrounding text.
 
 ## Spacing Tokens
 
