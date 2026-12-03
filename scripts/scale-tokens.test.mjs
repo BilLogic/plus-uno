@@ -212,11 +212,12 @@ test('the unused spacing tokens removed in #2719 are gone', () => {
     '--modal-pad-y-compact',
     '--modal-pad-y-default',
     '--modal-pad-y-spacious',
-    '--table-stack',
     '--menu-group-pad-x',
     '--menu-group-gap',
   ]) {
     assert.equal(corpus.get(name), undefined, `${name} was removed`);
   }
   assert.ok(corpus.get('--type-size-0875'), '--type-size-0875 stays');
+  // Core's Table/stack names it, so it came back with the Core sweep.
+  assert.ok(corpus.get('--table-stack'), '--table-stack is back');
 });

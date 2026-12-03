@@ -16,6 +16,11 @@
     --frame-sidebar-row-radius: var(--radius-control-md); /* the rounding of a Sidebar row (8) */
     --frame-footer-height: calc(var(--frame-sidebar-pad) + var(--stack-md) + var(--control-md)); /* 52: the multi-step footer under its hairline */
 
+    /* Page */
+    --page-pad-x-compact: var(--space-150);
+    --page-pad-y-default: var(--space-150);
+    --page-border-width: var(--stroke-2);
+
     /* Panel */
     --panel-min-width: var(--width-2000); /* the narrowest the splitter allows (320) */
     --panel-width-default: var(--width-2500); /* the width a Panel opens at (400) */
@@ -37,6 +42,7 @@
     /* Table */
     --table-radius: var(--radius-xl);
     --table-inline: var(--inline-md);
+    --table-stack: var(--space-050);
     --table-footer-height: var(--height-300);
     --table-empty-radius: var(--radius-xxl);
     --table-overflow-reach: var(--space-150);
@@ -48,15 +54,13 @@
 
     /* Modal */
     --modal-pad: var(--space-125);
+    --modal-pad-x-spacious: var(--space-125);
     --modal-radius: var(--radius-xxl);
     --modal-width-4-col: 269px; /* 4 screen-grid columns plus 2 × 20 modal pad at 768 · 1024 · 1440 */
     --modal-width-6-col: 392px; /* lifted out of spacing / layout, beside the template’s pad/stack tokens */
     --modal-width-8-col: 515px;
     --modal-width-10-col: 637px;
     --modal-body-min-height: var(--height-500);
-
-    /* Page */
-    --page-border-width: var(--stroke-2);
 
     /* Popup */
     --popup-radius: var(--radius-xl);
@@ -84,6 +88,9 @@
 
     /* Table */
     --table-empty-surface: var(--ds-surface-sunken);
+
+    /* Blanket */
+    --blanket-fill: var(--ds-blanket);
 
     /* Modal */
     --modal-shadow: var(--ds-shadow-blocking);

@@ -102,6 +102,8 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Frame | `--frame-sidebar-row-radius` | the rounding of a Sidebar row (8) |
 | Frame | `--frame-footer-height` | 52: the multi-step footer under its hairline |
 | Page | `--page-pad` (declared elsewhere) |  |
+| Page | `--page-pad-x-compact` |  |
+| Page | `--page-pad-y-default` |  |
 | Page | `--page-stack-sm` (declared elsewhere) |  |
 | Page | `--page-stack-md` (declared elsewhere) |  |
 | Page | `--page-stack-lg` (declared elsewhere) |  |
@@ -150,14 +152,17 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Table | `--table-radius` |  |
 | Table | `--table-pad-x-footer` (declared elsewhere) |  |
 | Table | `--table-inline` |  |
+| Table | `--table-stack` |  |
 | Table | `--table-footer-height` |  |
 | Table | `--table-min-width-title` (declared elsewhere) |  |
 | Table | `--table-empty-surface` |  |
 | Table | `--table-empty-radius` |  |
 | Blanket | `--blanket-pad-x` |  |
 | Blanket | `--blanket-pad-y` |  |
+| Blanket | `--blanket-fill` |  |
 | Blanket | `--blanket-max-height-modal` | a calc() of the pad above: code only, no Figma variable |
 | Modal | `--modal-pad` |  |
+| Modal | `--modal-pad-x-spacious` |  |
 | Modal | `--modal-stack-sm` (declared elsewhere) |  |
 | Modal | `--modal-stack-md` (declared elsewhere) |  |
 | Modal | `--modal-stack-lg` (declared elsewhere) |  |

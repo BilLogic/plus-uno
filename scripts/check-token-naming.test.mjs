@@ -163,6 +163,9 @@ test('naming rule: collection prefixes, no doubled prefixes, camelCase kebab-cas
   assert.equal(expectedToken('color / primitives', 'blue/100'), '--palette-blue-100');
   assert.equal(expectedToken('color / semantics', 'color/text/brand'), '--ds-text-brand');
   assert.equal(expectedToken('color / opacity', 'opacity/disabled'), '--ds-opacity-disabled');
+  // A template's own color in color / semantics takes the template's name, no --ds-
+  assert.equal(expectedToken('color / semantics', 'Card/surface-sunken'), '--card-surface-sunken');
+  assert.equal(expectedToken('color / semantics', 'Table/empty-surface'), '--table-empty-surface');
   assert.equal(expectedToken('typography', 'Family/brand-heading'), '--type-family-brand-heading');
   assert.equal(expectedToken('typography', 'Tracking/tight'), '--type-tracking-tight');
   assert.equal(expectedToken('spacing / semantics', 'Pad/x-md'), '--pad-x-md');
