@@ -1,7 +1,11 @@
 // The legacy-file ban, through its interface: given these files, it fails or passes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CORE_KEY, LEGACY_KEY, run } from './check-legacy-figma-file.mjs';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { CORE_KEY, LEGACY_KEY, run, sourcesOf } from './check-legacy-figma-file.mjs';
 
 const src = (path, text) => ({ path, text });
 const findings = (...sources) => run({ sources });
@@ -32,4 +36,21 @@ test('Core links and other Figma files pass', () => {
     'the BS4 Foundation library, named in prose',
   ].join('\n');
   assert.deepEqual(findings(src('docs/a.md', text)), []);
+});
+
+test('a nested checkout in the working copy is skipped, not read as a file', () => {
+  // CI checks plus-uno-blueprint out under .sibling-repos/; git lists an
+  // untracked nested repository as its directory, which is no file to read.
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'legacy-figma-'));
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: root });
+    fs.writeFileSync(path.join(root, 'a.md'), 'plain\n');
+    const nested = path.join(root, '.sibling-repos', 'other');
+    fs.mkdirSync(nested, { recursive: true });
+    execFileSync('git', ['init', '-q'], { cwd: nested });
+    fs.writeFileSync(path.join(nested, 'b.md'), 'plain\n');
+    assert.deepEqual(sourcesOf(root).map((s) => s.path), ['a.md']);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

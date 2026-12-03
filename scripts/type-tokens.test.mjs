@@ -3,7 +3,7 @@
  * Foundation library's `typography` collection.
  *
  * The library side is `design-system/src/tokens/source/typography.json`,
- * exported from Figma: the hidden `Font size/*` and `Line height/*` variables
+ * exported from Figma: the hidden `Type size/*` and `Type line height/*` variables
  * named by rem × 100, the `Family/*` and `Weight/*` variables, and the text styles with every property bound to one
  * of them. The code side is the token corpus. Each test reads both, so a style
  * that drifts in either place fails here.
@@ -143,12 +143,12 @@ test('every library text style binds all four properties to a type variable', ()
 });
 
 test('the font primitives are hidden in the library and every type variable is scoped', () => {
-  const scope = { 'Font size/': 'FONT_SIZE', 'Line height/': 'LINE_HEIGHT', 'Family/': 'FONT_FAMILY', 'Weight/': 'FONT_WEIGHT', 'Letter spacing/': 'LETTER_SPACING' };
+  const scope = { 'Type size/': 'FONT_SIZE', 'Type line height/': 'LINE_HEIGHT', 'Family/': 'FONT_FAMILY', 'Weight/': 'FONT_WEIGHT', 'Tracking/': 'LETTER_SPACING' };
   for (const v of EXPORT.variables) {
     const [start, expected] = Object.entries(scope).find(([s]) => v.name.startsWith(s)) ?? [];
     assert.ok(start, `${v.name} is none of ${Object.keys(scope).join(', ')}`);
     assert.deepEqual(v.scopes, [expected], `${v.name} scopes`);
-    assert.equal(v.hiddenFromPublishing, start === 'Font size/' || start === 'Line height/', `${v.name} hidden`);
+    assert.equal(v.hiddenFromPublishing, start === 'Type size/' || start === 'Type line height/', `${v.name} hidden`);
   }
 });
 

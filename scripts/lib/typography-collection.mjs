@@ -1,16 +1,16 @@
 /**
  * The `typography` collection, and the code name of each of its variables.
  *
- * One collection in five folders: `Font size/*` and `Line height/*` (hidden
+ * One collection in five folders: `Type size/*` and `Type line height/*` (hidden
  * from publishing, named by rem × 100), `Family/*`, `Weight/*` and
- * `Letter spacing/*` (percent of the font size, written in em). It is
+ * `Tracking/*` (percent of the font size, written in em). It is
  * exported to `design-system/src/tokens/source/typography.json`, beside the
  * text styles that bind every property to one of these variables.
  *
  * A variable's code name is its folder's prefix plus its leaf:
- * `Font size/075` is `--type-size-075`, `Line height/125` is
+ * `Type size/075` is `--type-size-075`, `Type line height/125` is
  * `--type-line-height-125`, `Family/heading` is `--type-family-heading` and
- * `Weight/medium` is `--type-weight-medium` and `Letter spacing/tight` is
+ * `Weight/medium` is `--type-weight-medium` and `Tracking/tight` is
  * `--type-tracking-tight`. Each variable's WEB code syntax
  * in Figma names the same token.
  *
@@ -24,11 +24,11 @@ export const TYPOGRAPHY_FILE = 'typography.json';
 
 /** Each folder: its Figma path prefix, its CSS prefix, and its kind of value. */
 export const TYPOGRAPHY_FOLDERS = [
-  { figma: 'Font size/', css: '--type-size-', kind: 'size' },
-  { figma: 'Line height/', css: '--type-line-height-', kind: 'size' },
+  { figma: 'Type size/', css: '--type-size-', kind: 'size' },
+  { figma: 'Type line height/', css: '--type-line-height-', kind: 'size' },
   { figma: 'Family/', css: '--type-family-', kind: 'family' },
   { figma: 'Weight/', css: '--type-weight-', kind: 'weight' },
-  { figma: 'Letter spacing/', css: '--type-tracking-', kind: 'tracking' },
+  { figma: 'Tracking/', css: '--type-tracking-', kind: 'tracking' },
 ];
 
 /** The folder a variable path is in, or `null`. */

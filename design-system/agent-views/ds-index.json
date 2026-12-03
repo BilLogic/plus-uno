@@ -55410,13 +55410,6 @@
 			"intent": "Padding on every side of a Modal."
 		},
 		{
-			"name": "--modal-pad-x-spacious",
-			"tier": "template",
-			"group": "Ladder Templates",
-			"value": "var(--space-125)",
-			"intent": "Horizontal padding of a spacious Modal."
-		},
-		{
 			"name": "--modal-radius",
 			"tier": "template",
 			"group": "Ladder Templates",

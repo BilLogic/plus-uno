@@ -39,8 +39,8 @@ export const BLOCK_ON_NAMING_MISMATCH = true;
 const DEPRECATED_ROW = /^Deprecated\//;
 const ELEVATION_SHADOW_PART = /^elevation\/shadow\/([^/]+)\/layer-\d+(?:\/(?:offsetX|offsetY|radius|spread))?$/;
 const MOTION_SPRING_ROW = /^(.+)\/(?:damping|mass|stiffness)$/;
-/** A template-owned color in `color / semantics`: a capitalized template folder, `Card/` or `Table/`. */
-const TEMPLATE_COLOR = /^[A-Z][^/]*\//;
+/** A template-owned color in `color / semantics`: the `Card/` and `Table/` folders, and only those. */
+const TEMPLATE_COLOR = /^(?:Card|Table)\//;
 const CODE_DEFAULT_COLOR = /^color\/(?:background|text)\/code\/default$/;
 
 /**

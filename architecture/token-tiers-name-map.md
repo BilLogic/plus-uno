@@ -162,7 +162,6 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Blanket | `--blanket-fill` |  |
 | Blanket | `--blanket-max-height-modal` | a calc() of the pad above: code only, no Figma variable |
 | Modal | `--modal-pad` |  |
-| Modal | `--modal-pad-x-spacious` |  |
 | Modal | `--modal-stack-sm` (declared elsewhere) |  |
 | Modal | `--modal-stack-md` (declared elsewhere) |  |
 | Modal | `--modal-stack-lg` (declared elsewhere) |  |

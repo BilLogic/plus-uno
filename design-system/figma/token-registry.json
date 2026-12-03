@@ -386,7 +386,6 @@
       "Modal/inline-md": "var(--modal-inline-md)",
       "Modal/inline-sm": "var(--modal-inline-sm)",
       "Modal/pad": "var(--modal-pad)",
-      "Modal/pad-x-spacious": "var(--modal-pad-x-spacious)",
       "Modal/radius": "var(--modal-radius)",
       "Modal/stack-lg": "var(--modal-stack-lg)",
       "Modal/stack-md": "var(--modal-stack-md)",
@@ -1534,11 +1533,11 @@
     }
   },
   "validation": {
-    "scssTokenCount": 1269,
+    "scssTokenCount": 1268,
     "unknownTokens": [],
     "figmaVariableCoverage": {
-      "total": 1322,
-      "resolved": 1322,
+      "total": 1321,
+      "resolved": 1321,
       "percent": 100,
       "skippedCollections": [],
       "unresolved": []

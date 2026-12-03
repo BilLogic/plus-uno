@@ -10,9 +10,27 @@ import {
   buildFigmaVariableMappings,
   COLOR_SPEC,
   deriveCandidates,
+  liveCollectionNames,
   parseWebCodeSyntax,
   specCodeSyntax,
 } from './generate-token-registry.mjs';
+
+test('the spec collections are read under their live names; the rest keep theirs', () => {
+  const semantics = new Map([['color/text/brand', '--ds-text-brand']]);
+  const opacity = new Map([['opacity/disabled', '--ds-opacity-disabled']]);
+  const primitives = new Map([['blue/100', '--palette-blue-100']]);
+  const live = liveCollectionNames(
+    new Map([
+      ['color / foundations', semantics],
+      ['opacity', opacity],
+      ['color / primitives', primitives],
+    ]),
+  );
+  assert.deepEqual([...live.keys()], ['color / semantics', 'color / opacity', 'color / primitives']);
+  assert.equal(live.get('color / semantics'), semantics);
+  assert.equal(live.get('color / opacity'), opacity);
+  assert.equal(live.get('color / primitives'), primitives);
+});
 
 test('collections prefixed with "archived / " are skipped, and active collections are not', () => {
   for (const collection of [
@@ -32,8 +50,8 @@ test('collections prefixed with "archived / " are skipped, and active collection
 });
 
 test('a typography variable maps by its folder: the same rule the type generator uses', () => {
-  assert.deepEqual(deriveCandidates('typography', 'Font size/0875'), ['--type-size-0875']);
-  assert.deepEqual(deriveCandidates('typography', 'Line height/125'), ['--type-line-height-125']);
+  assert.deepEqual(deriveCandidates('typography', 'Type size/0875'), ['--type-size-0875']);
+  assert.deepEqual(deriveCandidates('typography', 'Type line height/125'), ['--type-line-height-125']);
   assert.deepEqual(deriveCandidates('typography', 'Family/heading'), ['--type-family-heading']);
   assert.deepEqual(deriveCandidates('typography', 'Weight/medium'), ['--type-weight-medium']);
 });
@@ -119,11 +137,11 @@ const SAMPLE_SNAPSHOT = {
     },
     typography: {
       modes: ['Value'],
-      variables: ['Font size/0875', 'Line height/125'],
+      variables: ['Type size/0875', 'Type line height/125'],
       codeSyntax: {
-        // Even though Font size/0875 would match --type-size-0875 by name rule,
+        // Even though Type size/0875 would match --type-size-0875 by name rule,
         // an explicit code syntax naming a missing token must NOT fall back.
-        'Font size/0875': 'var(--type-size-missing)',
+        'Type size/0875': 'var(--type-size-missing)',
       },
     },
     'color / primitives': {
@@ -147,7 +165,7 @@ test('a variable with codeSyntax.WEB resolves to that CSS token when defined in 
 test('a code syntax naming a missing SCSS token is reported as unresolved and does not fall back to name rules', () => {
   const result = buildFigmaVariableMappings(DEFINED_TOKENS(), { snapshot: SAMPLE_SNAPSHOT, specSyntax: new Map() });
   assert.equal(result.resolved['color / semantics']['color/text/stale'], undefined);
-  assert.equal(result.resolved.typography['Font size/0875'], undefined);
+  assert.equal(result.resolved.typography['Type size/0875'], undefined);
 
   const stale = result.unresolved.find((u) => u.figmaVariable === 'color/text/stale');
   assert.deepEqual(stale, {
@@ -157,10 +175,10 @@ test('a code syntax naming a missing SCSS token is reported as unresolved and do
     reason: 'code syntax names a token the code does not have',
   });
 
-  const noFallback = result.unresolved.find((u) => u.figmaVariable === 'Font size/0875');
+  const noFallback = result.unresolved.find((u) => u.figmaVariable === 'Type size/0875');
   assert.deepEqual(noFallback, {
     collection: 'typography',
-    figmaVariable: 'Font size/0875',
+    figmaVariable: 'Type size/0875',
     tried: ['--type-size-missing'],
     reason: 'code syntax names a token the code does not have',
   });
@@ -168,7 +186,7 @@ test('a code syntax naming a missing SCSS token is reported as unresolved and do
 
 test('a variable with no code syntax falls back to the name rules, and reports "no code syntax" when unmapped', () => {
   const result = buildFigmaVariableMappings(DEFINED_TOKENS(), { snapshot: SAMPLE_SNAPSHOT, specSyntax: new Map() });
-  assert.equal(result.resolved.typography['Line height/125'], 'var(--type-line-height-125)');
+  assert.equal(result.resolved.typography['Type line height/125'], 'var(--type-line-height-125)');
   assert.equal(result.resolved['color / primitives']['teal/100'], undefined);
 
   const primitive = result.unresolved.find((u) => u.figmaVariable === 'teal/100');
@@ -204,7 +222,7 @@ test('build populates validation.figmaVariableCoverage from non-archived collect
     cov.unresolved.map((u) => [u.figmaVariable, u.reason]),
     [
       ['color/text/stale', 'code syntax names a token the code does not have'],
-      ['Font size/0875', 'code syntax names a token the code does not have'],
+      ['Type size/0875', 'code syntax names a token the code does not have'],
       ['teal/100', 'no code syntax'],
     ],
   );

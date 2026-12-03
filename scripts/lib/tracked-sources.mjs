@@ -71,13 +71,22 @@ function filesOnDisk(repoRoot, roots) {
 export function trackedFiles(repoRoot, roots = [], { untracked = false, skipHidden = false } = {}) {
   let files = list(repoRoot, roots, untracked);
   // A tracked file deleted on disk is still listed by git; a reader of the working copy wants what is there.
-  if (untracked) files = files.filter((file) => fs.existsSync(path.join(repoRoot, file)));
+  // `--others` also lists an untracked nested repository (CI's .sibling-repos checkout) as its directory: files only.
+  if (untracked) files = files.filter((file) => isFile(path.join(repoRoot, file)));
   if (!skipHidden) return files;
   return files.filter((file) => {
     const root = roots.map((r) => r.replace(/\/$/, '')).find((r) => r !== '' && file.startsWith(`${r}/`));
     const below = root === undefined ? file : file.slice(root.length + 1);
     return !below.split('/').some((segment) => segment === 'node_modules' || segment.startsWith('.'));
   });
+}
+
+function isFile(abs) {
+  try {
+    return fs.statSync(abs).isFile();
+  } catch {
+    return false;
+  }
 }
 
 function list(repoRoot, roots, untracked) {

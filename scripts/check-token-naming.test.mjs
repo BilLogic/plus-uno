@@ -166,6 +166,8 @@ test('naming rule: collection prefixes, no doubled prefixes, camelCase kebab-cas
   // A template's own color in color / semantics takes the template's name, no --ds-
   assert.equal(expectedToken('color / semantics', 'Card/surface-sunken'), '--card-surface-sunken');
   assert.equal(expectedToken('color / semantics', 'Table/empty-surface'), '--table-empty-surface');
+  // Only Card/ and Table/: another capitalized folder keeps the collection prefix.
+  assert.equal(expectedToken('color / semantics', 'Modal/surface'), '--ds-modal-surface');
   assert.equal(expectedToken('typography', 'Family/brand-heading'), '--type-family-brand-heading');
   assert.equal(expectedToken('typography', 'Tracking/tight'), '--type-tracking-tight');
   assert.equal(expectedToken('spacing / semantics', 'Pad/x-md'), '--pad-x-md');
