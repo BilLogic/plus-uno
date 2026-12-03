@@ -10,9 +10,27 @@ import {
   buildFigmaVariableMappings,
   COLOR_SPEC,
   deriveCandidates,
+  liveCollectionNames,
   parseWebCodeSyntax,
   specCodeSyntax,
 } from './generate-token-registry.mjs';
+
+test('the spec collections are read under their live names; the rest keep theirs', () => {
+  const semantics = new Map([['color/text/brand', '--ds-text-brand']]);
+  const opacity = new Map([['opacity/disabled', '--ds-opacity-disabled']]);
+  const primitives = new Map([['blue/100', '--palette-blue-100']]);
+  const live = liveCollectionNames(
+    new Map([
+      ['color / foundations', semantics],
+      ['opacity', opacity],
+      ['color / primitives', primitives],
+    ]),
+  );
+  assert.deepEqual([...live.keys()], ['color / semantics', 'color / opacity', 'color / primitives']);
+  assert.equal(live.get('color / semantics'), semantics);
+  assert.equal(live.get('color / opacity'), opacity);
+  assert.equal(live.get('color / primitives'), primitives);
+});
 
 test('collections prefixed with "archived / " are skipped, and active collections are not', () => {
   for (const collection of [
