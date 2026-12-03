@@ -38,7 +38,7 @@ The Figma link used by each Storybook docs page **Resources** card (`ResourcesBl
 | Components | Illustration | `21788:11925` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21788-11925) |
 | Components | Image | `19592:514` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19592-514) |
 | Components | InlineEdit | `20455:7667` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-7667) |
-| Components | LabelAndCaption | `18265:52724` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=18265-52724) |
+| Components | LabelAndCaption | `13616:10876` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13616-10876) |
 | Components | Link | `20455:4587` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-4587) |
 | Components | LinkButton | `20303:76277` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20303-76277) |
 | Components | LinkIconButton | `20304:2513` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20304-2513) |
@@ -90,7 +90,7 @@ Individual Figma component sets mapped to each component style or variant (`figm
 | Components | Breadcrumb | Breadcrumb | `20095:11156` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-11156) | verified |
 | Components | Button | Button | `19946:4335` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19946-4335) | verified |
 | Components | Calendar | Calendar | `20009:73360` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-73360) | verified |
-| Components | Carousel | Carousel | `20095:6756` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-6756) | verified |
+| Components | Carousel | Carousel | `21732:21535` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21732-21535) | verified |
 | Components | Checkbox | Form Checkbox | `20328:63229` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20328-63229) | verified |
 | Components | CheckboxGroup | CheckboxGroup | `22266:381` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/?node-id=22266-381) | verified |
 | Components | ChoiceGrid | Choice Grid | `20009:69129` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-69129) | verified |
