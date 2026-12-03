@@ -157,7 +157,10 @@ test('find: each glossary alias ranks its component first', () => {
   assert.ok(Object.keys(aliases).length >= 5, 'the glossary feeds almost nothing');
   const wrong = Object.entries(aliases).flatMap(([name, list]) => list.filter((a) => lookup.find(a).results[0]?.name !== name).map((a) => `${a} → ${name} (got ${lookup.find(a).results[0]?.name})`));
   assert.deepEqual(wrong, []);
-  assert.equal(lookup.find('modal dialog').results[0]?.name, 'Dialog');
+  // "modal dialog" is the not-here ModalDialog spelled as words, and it routes
+  // to Dialog first; Dialog's Core set is named Dialog, so no Figma name carries it.
+  const modalDialog = lookup.find('modal dialog').results[0];
+  assert.deepEqual([modalDialog?.kind, modalDialog?.name, modalDialog?.use?.[0]?.name], ['not-here', 'ModalDialog', 'Dialog']);
 });
 
 test('find: a product avoid-word does not route to a design-system term through the glossary', () => {
