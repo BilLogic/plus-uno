@@ -115,6 +115,6 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Figma
 
-- "Image" node 20094:220 in file zAecJNRdvJzAUOcjV32tRX
+- "Image" node 20094:220 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

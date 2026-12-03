@@ -135,6 +135,6 @@ From `design-system/src/components/text-and-data-display/TreeTable/TreeTable.scs
 
 ## Figma
 
-- "Tree table" node 20095:15470 in file zAecJNRdvJzAUOcjV32tRX
+- "Tree table" node 20095:15470 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

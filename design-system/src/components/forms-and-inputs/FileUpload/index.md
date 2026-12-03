@@ -183,6 +183,6 @@ From `design-system/src/components/forms-and-inputs/FileUpload/FileUpload.scss`.
 
 ## Figma
 
-- "File upload" node 20007:4455 in file zAecJNRdvJzAUOcjV32tRX
+- "File upload" node 20007:4455 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

@@ -194,6 +194,6 @@ From `design-system/src/components/forms-and-inputs/IconButton/IconButton.scss`.
 
 ## Figma
 
-- "Icon button" node 20299:9069 in file zAecJNRdvJzAUOcjV32tRX
+- "Icon button" node 20299:9069 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

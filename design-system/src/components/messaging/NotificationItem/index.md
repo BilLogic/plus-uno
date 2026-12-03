@@ -125,6 +125,6 @@ From `design-system/src/components/messaging/NotificationItem/NotificationItem.s
 
 ## Figma
 
-- "NotificationItem" node 22315:138 in file zAecJNRdvJzAUOcjV32tRX
+- "NotificationItem" node 22315:138 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

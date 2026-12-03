@@ -202,6 +202,6 @@ From `design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.scss`.
 
 ## Figma
 
-- "RadioGroup" node 20009:71532 in file zAecJNRdvJzAUOcjV32tRX
+- "RadioGroup" node 20009:71532 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

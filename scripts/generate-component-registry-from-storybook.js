@@ -36,9 +36,9 @@ const OUT_REGISTRY = path.join(REPO_ROOT, 'design-system', 'figma', 'component-r
 const PATTERNS_SOURCE = path.join(REPO_ROOT, 'design-system', 'figma', 'patterns.json');
 
 const CANONICAL_FILE = {
-  fileKey: 'zAecJNRdvJzAUOcjV32tRX',
-  name: 'Design System - BS4 Foundation Component Library',
-  url: 'https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-',
+  fileKey: 'PHmUnivNcuL93FFbW41iQO',
+  name: 'PLUS Design System - Core',
+  url: 'https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core',
 };
 
 const GITHUB_URL_RE = /githubLink\s*=\s*["']([^"']+)["']/;

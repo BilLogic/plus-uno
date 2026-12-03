@@ -107,7 +107,7 @@ From `design-system/src/components/ai/AiSourceTrail/AiSourceTrail.scss`. Overrid
 
 ## Figma
 
-- "AI source trail" node 23261:572 in file zAecJNRdvJzAUOcjV32tRX
+- "AI source trail" node 23261:572 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 

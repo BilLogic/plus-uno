@@ -22,7 +22,7 @@ wrong. `figmaMeta.fileKey` is per-component:
 
 | file | key | nodes |
 |---|---|---|
-| Design System - BS4 Foundation (Component Library) | `zAecJNRdvJzAUOcjV32tRX` | 87 |
+| Design System - BS4 Foundation (Component Library) | `PHmUnivNcuL93FFbW41iQO` | 87 |
 | Design System - Web App Specs | `W0qzhXWxFsMwSJzkdV2yal` | 10 |
 
 The first pass of this audit checked all 97 against the BS4 file and reported
@@ -118,7 +118,7 @@ Walked the file instead of the registry: every `COMPONENT_SET` on every page
 except the dividers and the Cover.
 
 ```js
-// use_figma, fileKey zAecJNRdvJzAUOcjV32tRX
+// use_figma, fileKey PHmUnivNcuL93FFbW41iQO
 for (const page of figma.root.children) {
   if (page.name.startsWith('───') || page.name === 'Cover') continue;
   for (const node of page.findAllWithCriteria({ types: ['COMPONENT_SET'] })) { /* … */ }

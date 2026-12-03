@@ -173,6 +173,6 @@ From `design-system/src/components/forms-and-inputs/RichTextEditor/RichTextEdito
 
 ## Figma
 
-- "Rich Text Editor" node 20009:85516 in file zAecJNRdvJzAUOcjV32tRX
+- "Rich Text Editor" node 20009:85516 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

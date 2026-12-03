@@ -212,7 +212,7 @@ BLUEPRINT_INDEX = "off"
 # end-of-day poll compares this file's versions with the ones it saw last
 # (HARNESS_KV, key "figma-poll:snapshot"), and the weekly DS precedence check
 # reads its components. Leave blank to disable both.
-FIGMA_FILE_KEY = "zAecJNRdvJzAUOcjV32tRX"
+FIGMA_FILE_KEY = "PHmUnivNcuL93FFbW41iQO"
 # The six PLUS Figma teams, as name=id pairs. Non-secret, and no API call lists
 # them: each id is read off the team's URL (the #881 probe used these). The
 # notification route (POST /figma/events, src/figma-notify/) is subscribed per

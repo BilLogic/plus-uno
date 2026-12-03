@@ -49,7 +49,7 @@ describe("a drafted GitHub issue in the Review pop-up", () => {
     assert.equal(rows.length, 12);
     assert.equal(
       rows[0],
-      "• *<https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX?node-id=13125-6192|Input Group Button>* · no code mapping · deleted: 18 variants",
+      "• *<https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO?node-id=13125-6192|Input Group Button>* · no code mapping · deleted: 18 variants",
     );
     for (const row of rows) {
       const name = row.match(/\|([^>]+)>\*/)![1]!;
@@ -84,7 +84,7 @@ describe("a drafted GitHub issue in the Review pop-up", () => {
     assert.match(text, /^1\. \*Input Group Button\* — no code mapping: `component-registry\.json` maps/m);
     assert.match(text, /^12\. \*PLUS \/ student list item\* —/m);
     assert.match(text, /^☐ Each mapped component's code matches the published Figma variants$/m);
-    assert.match(text, /<https:\/\/www\.figma\.com\/design\/zAecJNRdvJzAUOcjV32tRX\?version-id=2409546897267215479\|Components published>/);
+    assert.match(text, /<https:\/\/www\.figma\.com\/design\/PHmUnivNcuL93FFbW41iQO\?version-id=2409546897267215479\|Components published>/);
     assert.doesNotMatch(text, /^#+ |\*\*|\[ \]|\]\(https?:|^---$/m);
     assert.equal(rendered("- [x] Done\n- [ ] Open"), "☑ Done\n☐ Open");
   });

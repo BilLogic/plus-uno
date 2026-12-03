@@ -152,6 +152,6 @@ From `design-system/src/components/forms-and-inputs/Comment/Comment.scss`. Overr
 
 ## Figma
 
-- "Comment" node 20627:36 in file zAecJNRdvJzAUOcjV32tRX
+- "Comment" node 20627:36 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

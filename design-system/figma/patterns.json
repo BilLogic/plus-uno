@@ -1,10 +1,10 @@
 {
   "note": "HAND-AUTHORED source for the `patterns` section of component-registry.json. Templates are the layout/composition layer: Figma component sets that govern how a container is laid out, each bound to one `size / semantics` token family. Card, Section, Modal, and Table are exported from `@/templates`, while `Template/Surface container` has no standalone code export; they are kept here separately from `components` because their MDX files do not carry `figmaMeta`. Edit here, then run `npm run generate:component-registry`.",
-  "figmaFileKey": "zAecJNRdvJzAUOcjV32tRX",
+  "figmaFileKey": "PHmUnivNcuL93FFbW41iQO",
   "patterns": {
     "Template/Card": {
       "componentSetNodeId": "17169:137",
-      "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=17169-137",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-137",
       "isComponentSet": true,
       "variantProps": { "size": ["sm", "md", "lg"] },
       "tokenFamily": "Card",
@@ -14,7 +14,7 @@
     },
     "Template/Section": {
       "componentSetNodeId": "17169:43292",
-      "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=17169-43292",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-43292",
       "isComponentSet": true,
       "variantProps": { "size": ["sm", "md", "lg"] },
       "tokenFamily": "Section",
@@ -24,7 +24,7 @@
     },
     "Template/Modal": {
       "componentSetNodeId": "17169:43279",
-      "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=17169-43279",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-43279",
       "isComponentSet": true,
       "variantProps": { "width": ["4-col", "6-col", "8-col", "10-col"] },
       "tokenFamily": "Modal",
@@ -34,7 +34,7 @@
     },
     "Template/Surface container": {
       "componentSetNodeId": "17160:127",
-      "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=17160-127",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17160-127",
       "isComponentSet": false,
       "slots": ["Content"],
       "tokenFamily": "Surface Container",
@@ -45,7 +45,7 @@
     },
     "Template/Table": {
       "componentSetNodeId": "17161:132",
-      "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=17161-132",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17161-132",
       "isComponentSet": false,
       "slots": ["Toolbar", "Table", "Pagination"],
       "tokenFamily": "Table",

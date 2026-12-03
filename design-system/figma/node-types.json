@@ -3,308 +3,308 @@
   "measuredAt": "2026-11-29",
   "method": "figma.getNodeByIdAsync(id).type, one call per file, via the Figma Plugin API; the rows added 2026-09-15 and 2026-09-29 came from the Figma MCP get_metadata tool, which reports the same node type; 19786:47743 came from the Figma REST nodes endpoint, which reports the same node type.",
   "files": {
-    "zAecJNRdvJzAUOcjV32tRX": "Design System - BS4 Foundation (Component Library)",
+    "PHmUnivNcuL93FFbW41iQO": "Design System - BS4 Foundation (Component Library)",
     "W0qzhXWxFsMwSJzkdV2yal": "Design System - Web App Specs"
   },
   "nodes": {
     "17160:127": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT"
     },
     "17161:132": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT"
     },
     "17169:137": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "17169:43279": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "17169:43292": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "17878:1928": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "19393:46573": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "19946:4335": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20003:1536": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20003:2230": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20007:4455": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20009:58762": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT"
     },
     "20009:58780": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20009:69129": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20009:71532": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20009:73360": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20009:77903": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20009:85516": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20067:8922": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20074:16843": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20094:220": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20094:1242": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20095:99": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20095:199": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20095:1896": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20095:2033": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20095:6341": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20095:6756": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT"
     },
     "20095:7615": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT"
     },
     "20095:7780": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20095:8179": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20095:8275": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20095:11156": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20095:11283": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20095:11829": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20095:12263": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20095:14282": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20095:15470": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20117:1260": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20117:5127": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20117:5249": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20299:9069": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20303:77826": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20304:2570": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20316:150478": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20319:246": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20319:262": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20324:924": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20328:63229": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20328:77556": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20328:89241": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20344:2875": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20557:1424": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20557:1716": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20622:81": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT"
     },
     "20624:87": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20626:95": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20627:36": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT"
     },
     "20630:40": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20630:74": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT"
     },
     "20682:1687": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20701:48348": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20871:3142": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT"
     },
     "20871:3153": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "20967:3641": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "21004:1217": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "21259:523": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "22240:478": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "22249:594": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "22266:381": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "22307:158": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "22315:138": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "23209:788": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "23261:572": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     },
     "23262:517": {
-      "file": "zAecJNRdvJzAUOcjV32tRX",
+      "file": "PHmUnivNcuL93FFbW41iQO",
       "type": "COMPONENT_SET"
     }
   }

@@ -191,6 +191,6 @@ From `design-system/src/components/forms-and-inputs/Rating/Rating.scss`. Overrid
 
 ## Figma
 
-- "Rating System (disclosure)" node 20003:2230 in file zAecJNRdvJzAUOcjV32tRX
+- "Rating System (disclosure)" node 20003:2230 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

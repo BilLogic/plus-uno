@@ -22,7 +22,7 @@ import { REFRESHERS, ageInDays, ages, failures } from './figma-snapshots.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
-const KEY = 'zAecJNRdvJzAUOcjV32tRX';
+const KEY = 'PHmUnivNcuL93FFbW41iQO';
 const NOW = new Date('2026-08-29T12:00:00Z');
 const OPTS = { now: NOW, fileKey: KEY, maxAgeDays: 180, minVariables: 2, minComponents: 2 };
 

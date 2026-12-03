@@ -7,7 +7,7 @@ summary: The page standard for the BS4 Foundation Figma library — one Section 
 
 # Figma page documentation standard
 
-Every page in the BS4 Foundation library (`zAecJNRdvJzAUOcjV32tRX`) documents
+Every page in the BS4 Foundation library (`PHmUnivNcuL93FFbW41iQO`) documents
 its component families. Each family lives in one **Section** that holds its
 parts, its sets and its **Docs frame**, laid out with an 80 px gap: the public
 sets and their parts in a column on the left, the Docs frame on the right.

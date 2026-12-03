@@ -159,6 +159,6 @@ From `design-system/src/components/loading/ProgressRing/ProgressRing.scss`. Over
 
 ## Figma
 
-- "ProgressRing" node 22240:478 in file zAecJNRdvJzAUOcjV32tRX
+- "ProgressRing" node 22240:478 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

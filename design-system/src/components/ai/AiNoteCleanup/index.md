@@ -127,7 +127,7 @@ From `design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.scss`. Overrid
 
 ## Figma
 
-- "AI note cleanup" node 23262:517 in file zAecJNRdvJzAUOcjV32tRX
+- "AI note cleanup" node 23262:517 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 

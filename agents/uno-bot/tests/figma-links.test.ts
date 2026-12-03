@@ -46,7 +46,7 @@ import { createInMemoryThreadState, type PendingProposal, type ReportItemState }
 
 const CHANNEL = "D0APTB20SK0";
 const BILL = "U03FYQJRQHX";
-const LIB = "zAecJNRdvJzAUOcjV32tRX";
+const LIB = "PHmUnivNcuL93FFbW41iQO";
 const SPECS = "W0qzhXWxFsMwSJzkdV2yal";
 const REPO = "BilLogic/plus-uno";
 const FIRST_TS = "1760360400.000001";

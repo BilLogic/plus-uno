@@ -6,7 +6,7 @@ export const TERMINATE_PHRASES = [
   /退出写回/,
 ];
 
-export const DS_LIBRARY_FILE_KEY = 'zAecJNRdvJzAUOcjV32tRX';
+export const DS_LIBRARY_FILE_KEY = 'PHmUnivNcuL93FFbW41iQO';
 
 export const GATE_BRIEFING_RELATIVE = '.cursor/hooks/briefings/active-writeback-gate.json';
 export const AUDIT_PASS_RELATIVE = '.cursor/hooks/briefings/writeback-audit-pass.json';

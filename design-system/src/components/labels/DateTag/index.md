@@ -177,6 +177,6 @@ From `design-system/src/components/labels/DateTag/DateTag.scss`. Override these 
 
 ## Figma
 
-- "Date tag" node 20682:1687 in file zAecJNRdvJzAUOcjV32tRX
+- "Date tag" node 20682:1687 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

@@ -4,9 +4,9 @@
   "generatedBy": "scripts/generate-component-registry-from-storybook.js",
   "note": "DO NOT EDIT BY HAND. Components come from each component MDX `export const figmaMeta`; templates come from design-system/figma/patterns.json. Run `npm run generate:component-registry` to regenerate.",
   "figmaFile": {
-    "fileKey": "zAecJNRdvJzAUOcjV32tRX",
-    "name": "Design System - BS4 Foundation Component Library",
-    "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-"
+    "fileKey": "PHmUnivNcuL93FFbW41iQO",
+    "name": "PLUS Design System - Core",
+    "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core"
   },
   "components": {
     "Accordion": {
@@ -19,18 +19,18 @@
         "storybookId": "components-layout-and-structure-accordion--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "accordion",
             "name": "accordion",
             "componentSetNodeId": "20095:6341",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20095-6341",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-6341",
             "source": "node-chart",
             "status": "verified"
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=13265-5813"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13265-5813"
       }
     },
     "AiMessage": {
@@ -53,20 +53,20 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "ai-message",
             "name": "AI message",
             "componentSetNodeId": "20344:2875",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20344-2875",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20344-2875",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true,
             "notes": "On the AI message page. Figma's role axis (request, answer) has no code prop: AiMessage draws only the answer. The streaming caret is the private part _Typing indicator."
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=21740-1281"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21740-1281"
       }
     },
     "AiNoteCleanup": {
@@ -89,13 +89,13 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "ai-note-cleanup",
             "name": "AI note cleanup",
             "componentSetNodeId": "23262:517",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=23262-517",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23262-517",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true,
@@ -124,13 +124,13 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "ai-question-block",
             "name": "AI question block",
             "componentSetNodeId": "23209:788",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=23209-788",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-788",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true,
@@ -149,13 +149,13 @@
         "storybookId": "ai-ui-components-ai-source-trail--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "ai-source-trail",
             "name": "AI source trail",
             "componentSetNodeId": "23261:572",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=23261-572",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23261-572",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true,
@@ -203,19 +203,19 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "avatar",
             "name": "Avatar",
             "componentSetNodeId": "20557:1424",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20557-1424",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20557-1424",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=19592-512"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19592-512"
       }
     },
     "AvatarGroup": {
@@ -248,19 +248,19 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "avatar-group",
             "name": "Avatar group",
             "componentSetNodeId": "20557:1716",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20557-1716",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20557-1716",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20455-1947"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-1947"
       }
     },
     "Breadcrumb": {
@@ -273,18 +273,18 @@
         "storybookId": "components-navigation-breadcrumbs--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "breadcrumb",
             "name": "Breadcrumb",
             "componentSetNodeId": "20095:11156",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20095-11156",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-11156",
             "source": "node-chart",
             "status": "verified"
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=3497-19484"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19484"
       }
     },
     "Button": {
@@ -340,19 +340,19 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "button",
             "name": "Button",
             "componentSetNodeId": "19946:4335",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=19946-4335",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19946-4335",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=3497-19482"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19482"
       }
     },
     "Calendar": {
@@ -365,19 +365,19 @@
         "storybookId": "components-forms-and-inputs-calendar--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "calendar",
             "name": "Calendar",
             "componentSetNodeId": "20009:73360",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20009-73360",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-73360",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20455-1507"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-1507"
       }
     },
     "Carousel": {
@@ -390,19 +390,19 @@
         "storybookId": "components-layout-and-structure-carousel--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "carousel",
             "name": "Carousel",
             "componentSetNodeId": "20095:6756",
             "isComponentSet": false,
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20095-6756",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-6756",
             "source": "node-chart",
             "status": "verified"
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=3497-19498"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19498"
       }
     },
     "Checkbox": {
@@ -415,18 +415,18 @@
         "storybookId": "components-forms-and-inputs-checkbox-checkbox--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "form-checkbox",
             "name": "Form Checkbox",
             "componentSetNodeId": "20328:63229",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20328-63229",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20328-63229",
             "source": "node-chart",
             "status": "verified"
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=3497-19493"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19493"
       }
     },
     "CheckboxGroup": {
@@ -439,7 +439,7 @@
         "storybookId": "components-forms-and-inputs-checkbox-checkbox-group--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "checkbox-group",
@@ -471,20 +471,20 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "choice-grid",
             "name": "Choice Grid",
             "componentSetNodeId": "20009:69129",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20009-69129",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-69129",
             "source": "node-chart",
             "status": "verified",
             "verifiedAt": "2026-10-15",
             "notes": "Rebuilt on Form Checkbox and Form Radio Button with a `type` axis and a `_Choice Grid Row` part. The separate CheckBox Grid set (13541:9240) was deleted."
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=13317-2958"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13317-2958"
       }
     },
     "Comment": {
@@ -497,19 +497,19 @@
         "storybookId": "components-forms-and-inputs-comment--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "comment",
             "name": "Comment",
             "componentSetNodeId": "20627:36",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20627-36",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20627-36",
             "source": "node-chart",
             "status": "verified",
             "isComponentSet": false
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20627-28"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20627-28"
       }
     },
     "CountTag": {
@@ -547,20 +547,20 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "count-tag",
             "name": "Count tag",
             "componentSetNodeId": "20095:199",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20095-199",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-199",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true,
             "notes": "On the Labels page, Status, count & tag. Figma values carry a (default) suffix on subtle and neutral; hasRing is the ring in Figma. Inverse exists in neutral only. Docs page: node 17883:1895."
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20454-869"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20454-869"
       }
     },
     "DatePicker": {
@@ -573,19 +573,19 @@
         "storybookId": "components-forms-and-inputs-date-time-picker-date-picker--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "date-picker",
             "name": "Date picker",
             "componentSetNodeId": "20074:16843",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20074-16843",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20074-16843",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=9279-4480"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=9279-4480"
       }
     },
     "DateTag": {
@@ -630,20 +630,20 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "date-tag",
             "name": "Date tag",
             "componentSetNodeId": "20682:1687",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20682-1687",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20682-1687",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true,
             "notes": "menu=true is the tag with a calendar; the selected state is the open popup. menu=false keeps only the rest state."
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20455-2387"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-2387"
       }
     },
     "DateTimePicker": {
@@ -656,19 +656,19 @@
         "storybookId": "components-forms-and-inputs-date-time-picker-date-time-picker--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "date-time-picker",
             "name": "Date time picker",
             "componentSetNodeId": "20067:8922",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20067-8922",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20067-8922",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=13549-6703"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13549-6703"
       }
     },
     "Dialog": {
@@ -681,19 +681,19 @@
         "storybookId": "components-messaging-dialog--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "dialog",
             "name": "Dialog",
             "componentSetNodeId": "20701:48348",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20701-48348",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20701-48348",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=3497-19502"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19502"
       }
     },
     "DynamicTable": {
@@ -706,19 +706,19 @@
         "storybookId": "components-text-and-data-display-dynamic-table--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "dynamic-table",
             "name": "Dynamic table",
             "componentSetNodeId": "20095:14282",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20095-14282",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-14282",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=19685-27042"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19685-27042"
       }
     },
     "FileItem": {
@@ -731,7 +731,7 @@
         "storybookId": "components-forms-and-inputs-file-upload-file-item--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "file-item",
@@ -754,19 +754,19 @@
         "storybookId": "components-forms-and-inputs-file-upload-file-upload--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "file-upload",
             "name": "File upload",
             "componentSetNodeId": "20007:4455",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20007-4455",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20007-4455",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=13337-2288"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13337-2288"
       }
     },
     "Flag": {
@@ -779,18 +779,18 @@
         "storybookId": "components-messaging-flag--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "flag",
             "name": "Flag",
             "componentSetNodeId": "20095:8275",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20095-8275",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-8275",
             "source": "node-chart",
             "status": "verified"
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=3548-245993"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3548-245993"
       }
     },
     "Heading": {
@@ -803,13 +803,13 @@
         "storybookId": "components-text-and-data-display-heading--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "heading",
             "name": "Heading",
             "componentSetNodeId": "20626:95",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20626-95",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20626-95",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true,
@@ -818,7 +818,7 @@
             }
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20455-7227"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-7227"
       }
     },
     "IconButton": {
@@ -871,19 +871,19 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "icon-button",
             "name": "Icon button",
             "componentSetNodeId": "20299:9069",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20299-9069",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20299-9069",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20299-5105"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20299-5105"
       }
     },
     "Illustration": {
@@ -915,19 +915,19 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "illustration",
             "name": "Character",
             "componentSetNodeId": "20095:2033",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20095-2033",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-2033",
             "source": "node-chart",
             "status": "verified",
             "notes": "On the Illustrations page. Figma names each character in words; code takes the same name in kebab-case. Re-checked in Figma on 2026-11-07."
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=21788-11925"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21788-11925"
       }
     },
     "Image": {
@@ -940,18 +940,18 @@
         "storybookId": "components-images-and-icons-image--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "image",
             "name": "Image",
             "componentSetNodeId": "20094:220",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20094-220",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20094-220",
             "source": "node-chart",
             "status": "verified"
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=19592-514"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19592-514"
       }
     },
     "InlineEdit": {
@@ -965,19 +965,19 @@
         "props": {}
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "inline-edit",
             "name": "Inline edit",
             "componentSetNodeId": "21259:523",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=21259-523",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21259-523",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20455-7667"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-7667"
       }
     },
     "LabelAndCaption": {
@@ -990,13 +990,13 @@
         "storybookId": "components-forms-and-inputs-form--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "label",
             "name": "Label",
             "componentSetNodeId": "20319:246",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20319-246",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20319-246",
             "source": "node-chart",
             "status": "verified"
           },
@@ -1004,13 +1004,13 @@
             "id": "caption",
             "name": "Field message",
             "componentSetNodeId": "20319:262",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20319-262",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20319-262",
             "source": "node-chart",
             "status": "verified",
             "notes": "The caption under a field is the Field message set on the Form page. Re-checked in Figma on 2026-11-07."
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=18265-52724"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=18265-52724"
       }
     },
     "Link": {
@@ -1023,18 +1023,18 @@
         "storybookId": "components-navigation-link--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "link",
             "name": "Link",
             "componentSetNodeId": "20624:87",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20624-87",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20624-87",
             "source": "node-chart",
             "status": "verified"
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20455-4587"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-4587"
       }
     },
     "LinkButton": {
@@ -1088,19 +1088,19 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "link-button",
             "name": "Link button",
             "componentSetNodeId": "20303:77826",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20303-77826",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20303-77826",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20303-76277"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20303-76277"
       }
     },
     "LinkIconButton": {
@@ -1147,19 +1147,19 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "link-icon-button",
             "name": "Link icon button",
             "componentSetNodeId": "20304:2570",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20304-2570",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20304-2570",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20304-2513"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20304-2513"
       }
     },
     "Logo": {
@@ -1200,19 +1200,19 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "logo",
             "name": "Logo",
             "componentSetNodeId": "21004:1217",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=21004-1217",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21004-1217",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=19592-515"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19592-515"
       }
     },
     "NotificationItem": {
@@ -1225,7 +1225,7 @@
         "storybookId": "components-messaging-notification-item--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "notification-item",
@@ -1248,18 +1248,18 @@
         "storybookId": "components-images-and-icons-object--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "object",
             "name": "Object",
             "componentSetNodeId": "20630:40",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20630-40",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20630-40",
             "source": "node-chart",
             "status": "verified"
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20630-28"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20630-28"
       }
     },
     "PageHeader": {
@@ -1272,19 +1272,19 @@
         "storybookId": "components-layout-and-structure-page-header--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "page-header",
             "name": "Page header",
             "componentSetNodeId": "20622:81",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20622-81",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20622-81",
             "source": "node-chart",
             "status": "verified",
             "isComponentSet": false
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20455-2827"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-2827"
       }
     },
     "Pagination": {
@@ -1297,18 +1297,18 @@
         "storybookId": "components-navigation-pagination--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "pagination",
             "name": "Pagination",
             "componentSetNodeId": "20095:11283",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20095-11283",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-11283",
             "source": "node-chart",
             "status": "verified"
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=3497-19505"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19505"
       }
     },
     "Popup": {
@@ -1321,19 +1321,19 @@
         "storybookId": "components-overlays-and-layering-popup--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "popup",
             "name": "Popup",
             "componentSetNodeId": "20871:3153",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20871-3153",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20871-3153",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=3497-19506"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19506"
       }
     },
     "ProgressBar": {
@@ -1346,13 +1346,13 @@
         "storybookId": "components-loading-progress-bar--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "progress-bar",
             "name": "Progress bar",
             "componentSetNodeId": "20117:5127",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20117-5127",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20117-5127",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
@@ -1361,13 +1361,13 @@
             "id": "progress-bar",
             "name": "_Progress Bar",
             "componentSetNodeId": "20095:7780",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20095-7780",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-7780",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=3497-19483"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19483"
       }
     },
     "ProgressRing": {
@@ -1380,7 +1380,7 @@
         "storybookId": "components-loading-progress-ring--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "progress-ring",
@@ -1403,18 +1403,18 @@
         "storybookId": "components-forms-and-inputs-radio-radio--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "form-radio-button",
             "name": "Form Radio Button",
             "componentSetNodeId": "20328:77556",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20328-77556",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20328-77556",
             "source": "node-chart",
             "status": "verified"
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=14876-12005"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=14876-12005"
       }
     },
     "RadioGroup": {
@@ -1427,7 +1427,7 @@
         "storybookId": "components-forms-and-inputs-radio-radio-group--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "radio-group",
@@ -1438,7 +1438,7 @@
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=13332-2508"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13332-2508"
       }
     },
     "Range": {
@@ -1451,18 +1451,18 @@
         "storybookId": "components-forms-and-inputs-range--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "form-range-input",
             "name": "Form Range Input",
             "componentSetNodeId": "20003:1536",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20003-1536",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20003-1536",
             "source": "node-chart",
             "status": "verified"
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=13611-6622"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13611-6622"
       }
     },
     "Rating": {
@@ -1475,18 +1475,18 @@
         "storybookId": "components-forms-and-inputs-rating--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "rating-system-disclosure",
             "name": "Rating System (disclosure)",
             "componentSetNodeId": "20003:2230",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20003-2230",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20003-2230",
             "source": "node-chart",
             "status": "verified"
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=13266-7763"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13266-7763"
       }
     },
     "RichTextEditor": {
@@ -1499,18 +1499,18 @@
         "storybookId": "components-forms-and-inputs-rich-text-editor--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "rich-text-editor",
             "name": "Rich Text Editor",
             "componentSetNodeId": "20009:85516",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20009-85516",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-85516",
             "source": "node-chart",
             "status": "verified"
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=9662-17308"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=9662-17308"
       }
     },
     "ScrollBar": {
@@ -1523,20 +1523,20 @@
         "storybookId": "components-layout-and-structure-scrollbar--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "scrollbar",
             "name": "Scrollbar",
             "componentSetNodeId": "20095:7615",
             "isComponentSet": false,
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20095-7615",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-7615",
             "source": "designer-supplied",
             "status": "verified",
             "notes": "Single component, not a variant set — no variant props to map."
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=13717-87300"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13717-87300"
       }
     },
     "SectionMessage": {
@@ -1549,19 +1549,19 @@
         "storybookId": "components-messaging-section-message--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "section-message",
             "name": "Section message",
             "componentSetNodeId": "20967:3641",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20967-3641",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20967-3641",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=3496-1444"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3496-1444"
       }
     },
     "SettingRow": {
@@ -1574,7 +1574,7 @@
         "storybookId": "components-forms-and-inputs-setting-row--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "setting-row",
@@ -1597,19 +1597,19 @@
         "storybookId": "components-navigation-navigation-system-navigation-system--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "sidebar",
             "name": "Sidebar",
             "componentSetNodeId": "19393:46573",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=19393-46573",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19393-46573",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=19393-46573"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19393-46573"
       }
     },
     "Skeleton": {
@@ -1650,20 +1650,20 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "skeleton",
             "name": "Skeleton",
             "componentSetNodeId": "20095:8179",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20095-8179",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-8179",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true,
             "notes": "On the Loading page. Figma has one preset property for shapes and presets alike (rect (default), circle, text, paragraph and the label presets); code takes all ten values as preset, and rect, circle and text are also shape, which resize freely either way. shimmer? is isShimmering, off by default in Figma so static designs read clearly and on by default in code. Docs page: node 17885:47731."
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20455-854"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-854"
       }
     },
     "Spinner": {
@@ -1676,19 +1676,19 @@
         "storybookId": "components-loading-spinner--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "spinner",
             "name": "Spinner",
             "componentSetNodeId": "20117:5249",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20117-5249",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20117-5249",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20455-56"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-56"
       }
     },
     "Spotlight": {
@@ -1701,19 +1701,19 @@
         "storybookId": "components-messaging-spotlight--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "spotlight",
             "name": "Spotlight",
             "componentSetNodeId": "20630:74",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20630-74",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20630-74",
             "source": "node-chart",
             "status": "verified",
             "isComponentSet": false
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20630-66"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20630-66"
       }
     },
     "StaticTable": {
@@ -1755,19 +1755,19 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "static-table",
             "name": "Static table",
             "componentSetNodeId": "20095:12263",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20095-12263",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-12263",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=17156-122"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17156-122"
       }
     },
     "StatusTag": {
@@ -1815,20 +1815,20 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "status-tag",
             "name": "Status tag",
             "componentSetNodeId": "20095:99",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20095-99",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-99",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true,
             "notes": "menu=true is the tag with a menu; the selected state is the open menu. menu=false keeps only the rest state."
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20454-85"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20454-85"
       }
     },
     "Suggestion": {
@@ -1850,20 +1850,20 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "suggestion",
             "name": "Suggestion",
             "componentSetNodeId": "20094:1242",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20094-1242",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20094-1242",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true,
             "notes": "On the AI Label page (docs page: node 17885:57). Figma marks defaults in the value name (\"insert (default)\", \"rest (default)\"); code takes the bare value. The state axis (rest, hover, pressed, focus) is the browser's own :hover, :active and :focus-visible, never a prop; state=disabled is the native disabled button, from isDisabled or from a disabled field's or TagGroup's TagContext."
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=21749-1113"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21749-1113"
       }
     },
     "Tabs": {
@@ -1876,19 +1876,19 @@
         "storybookId": "components-navigation-tabs--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "tabs",
             "name": "Tabs",
             "componentSetNodeId": "20095:11829",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20095-11829",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-11829",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=3497-19503"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19503"
       }
     },
     "Tag": {
@@ -1936,19 +1936,19 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "tag",
             "name": "Tag",
             "componentSetNodeId": "20117:1260",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20117-1260",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20117-1260",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20454-1324"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20454-1324"
       }
     },
     "TagGroup": {
@@ -1980,20 +1980,20 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "tag-group",
             "name": "TagGroup",
             "componentSetNodeId": "20095:1896",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20095-1896",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-1896",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true,
             "notes": "On the Status, Count & Tag page (docs page: node 17884:2099). Figma values carry a (default) suffix on wrap, left and false; left and right are start and end in code, and disabled is isDisabled. The Tags slot (preferred values Tag and Suggestion) is children. The +n is a gray selectable Tag with no swatch (TagGroup hides it); code sizes the collapsed row by width, where Figma draws two tags and +n. Suggestions are never counted into +n and stay after it; menu items keep their tag's action (selectable toggles, link opens with a trailing arrow); remove stays on the row."
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20454-1779"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20454-1779"
       }
     },
     "TagInput": {
@@ -2021,13 +2021,13 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "tag-input",
             "name": "TagInput",
             "componentSetNodeId": "20009:58780",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20009-58780",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-58780",
             "source": "manual",
             "status": "unpublished",
             "isComponentSet": true,
@@ -2038,13 +2038,13 @@
             "name": "_Option menu",
             "componentSetNodeId": "20009:58762",
             "isComponentSet": false,
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20009-58762",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-58762",
             "source": "manual",
             "status": "unpublished",
             "notes": "The menu a TagInput row's \"…\" opens: a `_Listbox` whose Header holds a small field for the name, the Figma Form (code: `TextField spacing=\"compact\"`, Enter renames, Esc cancels), and whose Body holds Dropdown list Item rows: Delete with a trash icon and a divider, then a Color heading and one row per Tag color showing the Tag, the current one `state=selected`. It opens 4px under the \"…\", right-aligned to it. Each part shows only when its handler is passed."
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=18233-47559"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=18233-47559"
       }
     },
     "TextArea": {
@@ -2057,19 +2057,19 @@
         "storybookId": "components-forms-and-inputs-text-area--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "text-area",
             "name": "Text area",
             "componentSetNodeId": "20324:924",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20324-924",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20324-924",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=13338-2290"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13338-2290"
       }
     },
     "TextField": {
@@ -2082,19 +2082,19 @@
         "storybookId": "components-forms-and-inputs-text-field--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "text-field",
             "name": "Text field",
             "componentSetNodeId": "20316:150478",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20316-150478",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20316-150478",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=13611-6957"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13611-6957"
       }
     },
     "Tile": {
@@ -2151,13 +2151,13 @@
         }
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "tile",
             "name": "Tile",
             "componentSetNodeId": "17878:1928",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=17878-1928",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17878-1928",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true,
@@ -2167,7 +2167,7 @@
             "notes": "On the Iconography, Logos & Imagery page. Figma marks defaults in the value name (\"32 (default)\", \"subtle (default)\", \"gray (default)\"); code takes the bare value. Logo and image variants hold a media slot, which code fills with `children` or `src`. Image variants exist for gray only, since the picture covers the ground."
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=19592-516"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19592-516"
       }
     },
     "TimePicker": {
@@ -2180,19 +2180,19 @@
         "storybookId": "components-forms-and-inputs-date-time-picker-time-picker--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "time-picker",
             "name": "Time picker / Variant matrix",
             "componentSetNodeId": "20009:77903",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20009-77903",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-77903",
             "source": "node-chart",
             "status": "verified",
             "notes": "The Time picker set on the Time picker page. Re-checked in Figma on 2026-11-07."
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20593-28"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20593-28"
       }
     },
     "Toggle": {
@@ -2205,18 +2205,18 @@
         "storybookId": "components-forms-and-inputs-toggle--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "form-switch-button",
             "name": "Form Switch Button",
             "componentSetNodeId": "20328:89241",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20328-89241",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20328-89241",
             "source": "node-chart",
             "status": "verified"
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=14876-12006"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=14876-12006"
       }
     },
     "Tooltip": {
@@ -2229,20 +2229,20 @@
         "storybookId": "components-overlays-and-layering-tooltip--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "tooltip",
             "name": "Tooltip",
             "componentSetNodeId": "20871:3142",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20871-3142",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20871-3142",
             "source": "node-chart",
             "status": "verified",
             "isComponentSet": false,
             "notes": "Main component on the Tooltip page, Updated section. Re-checked in Figma on 2026-11-07."
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=3497-19486"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19486"
       }
     },
     "TreeTable": {
@@ -2255,26 +2255,26 @@
         "storybookId": "components-text-and-data-display-tree-table--docs"
       },
       "figma": {
-        "fileKey": "zAecJNRdvJzAUOcjV32tRX",
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
             "id": "tree-table",
             "name": "Tree table",
             "componentSetNodeId": "20095:15470",
-            "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=20095-15470",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-15470",
             "source": "manual",
             "status": "verified",
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=19685-27043"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19685-27043"
       }
     }
   },
   "patterns": {
     "Template/Card": {
       "componentSetNodeId": "17169:137",
-      "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=17169-137",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-137",
       "isComponentSet": true,
       "variantProps": {
         "size": [
@@ -2290,7 +2290,7 @@
     },
     "Template/Section": {
       "componentSetNodeId": "17169:43292",
-      "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=17169-43292",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-43292",
       "isComponentSet": true,
       "variantProps": {
         "size": [
@@ -2306,7 +2306,7 @@
     },
     "Template/Modal": {
       "componentSetNodeId": "17169:43279",
-      "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=17169-43279",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-43279",
       "isComponentSet": true,
       "variantProps": {
         "width": [
@@ -2323,7 +2323,7 @@
     },
     "Template/Surface container": {
       "componentSetNodeId": "17160:127",
-      "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=17160-127",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17160-127",
       "isComponentSet": false,
       "slots": [
         "Content"
@@ -2336,7 +2336,7 @@
     },
     "Template/Table": {
       "componentSetNodeId": "17161:132",
-      "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=17161-132",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17161-132",
       "isComponentSet": false,
       "slots": [
         "Toolbar",

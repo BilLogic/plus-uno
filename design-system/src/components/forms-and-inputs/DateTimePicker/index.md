@@ -199,6 +199,6 @@ From `design-system/src/components/forms-and-inputs/DateTimePicker/DateTimePicke
 
 ## Figma
 
-- "Date time picker" node 20067:8922 in file zAecJNRdvJzAUOcjV32tRX
+- "Date time picker" node 20067:8922 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

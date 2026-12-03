@@ -160,6 +160,6 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Figma
 
-- "Link button" node 20303:77826 in file zAecJNRdvJzAUOcjV32tRX
+- "Link button" node 20303:77826 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

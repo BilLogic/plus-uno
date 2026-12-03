@@ -136,6 +136,6 @@ From `design-system/src/components/forms-and-inputs/SettingRow/SettingRow.scss`.
 
 ## Figma
 
-- "SettingRow" node 22307:158 in file zAecJNRdvJzAUOcjV32tRX
+- "SettingRow" node 22307:158 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

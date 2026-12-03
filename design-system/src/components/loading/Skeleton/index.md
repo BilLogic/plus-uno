@@ -197,6 +197,6 @@ From `design-system/src/components/loading/Skeleton/Skeleton.scss`. Override the
 
 ## Figma
 
-- "Skeleton" node 20095:8179 in file zAecJNRdvJzAUOcjV32tRX
+- "Skeleton" node 20095:8179 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

@@ -13,8 +13,8 @@ Machine-readable contracts and human runbooks so Cursor prototypes, Storybook, a
 | Field | Value |
 |-------|--------|
 | Name | Design System - BS4 Foundation Component Library |
-| `fileKey` | `zAecJNRdvJzAUOcjV32tRX` |
-| URL | https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary- |
+| `fileKey` | `PHmUnivNcuL93FFbW41iQO` |
+| URL | https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core |
 
 ## What lives where
 
@@ -41,7 +41,7 @@ The Figma mapping for each component lives in that component's MDX file as a non
 
 ```jsx
 export const figmaMeta = {
-  fileKey: "zAecJNRdvJzAUOcjV32tRX",
+  fileKey: "PHmUnivNcuL93FFbW41iQO",
   props: { /* optional code-side enum/boolean props */ },
   sets: [
     {

@@ -249,6 +249,6 @@ From `design-system/src/components/navigation/Tabs/Tabs.scss`. Override these th
 
 ## Figma
 
-- "Tabs" node 20095:11829 in file zAecJNRdvJzAUOcjV32tRX
+- "Tabs" node 20095:11829 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

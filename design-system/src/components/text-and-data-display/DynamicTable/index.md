@@ -184,6 +184,6 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Figma
 
-- "Dynamic table" node 20095:14282 in file zAecJNRdvJzAUOcjV32tRX
+- "Dynamic table" node 20095:14282 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

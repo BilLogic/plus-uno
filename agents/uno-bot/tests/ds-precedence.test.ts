@@ -58,7 +58,7 @@ import { createInMemoryThreadState, type PendingProposal, type ThreadState } fro
 import { NOBODY_ACTIVE, type ActivePeople } from "../src/usage/roles";
 import { activeFrom } from "./helpers/team";
 
-const FILE_KEY = "zAecJNRdvJzAUOcjV32tRX";
+const FILE_KEY = "PHmUnivNcuL93FFbW41iQO";
 const REPO = "BilLogic/plus-uno";
 const CHANNEL = "C072E8SFLKV";
 const MEMBERS = ["U0MEMBER1", "U0MEMBER2"];

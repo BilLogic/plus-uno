@@ -206,6 +206,6 @@ From `design-system/src/components/overlays-and-layering/Popup/Popup.scss`. Over
 
 ## Figma
 
-- "Popup" node 20871:3153 in file zAecJNRdvJzAUOcjV32tRX
+- "Popup" node 20871:3153 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

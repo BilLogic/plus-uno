@@ -153,7 +153,7 @@ From `design-system/src/components/loading/ProgressBar/ProgressBar.scss`. Overri
 
 ## Figma
 
-- "Progress bar" node 20117:5127 in file zAecJNRdvJzAUOcjV32tRX
-- "_Progress Bar" node 20095:7780 in file zAecJNRdvJzAUOcjV32tRX
+- "Progress bar" node 20117:5127 in file PHmUnivNcuL93FFbW41iQO
+- "_Progress Bar" node 20095:7780 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

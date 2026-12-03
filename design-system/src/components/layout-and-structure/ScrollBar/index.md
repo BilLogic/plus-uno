@@ -148,6 +148,6 @@ From `design-system/src/components/layout-and-structure/ScrollBar/ScrollBar.scss
 
 ## Figma
 
-- "Scrollbar" node 20095:7615 in file zAecJNRdvJzAUOcjV32tRX
+- "Scrollbar" node 20095:7615 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

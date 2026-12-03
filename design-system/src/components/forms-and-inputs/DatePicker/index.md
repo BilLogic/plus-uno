@@ -199,6 +199,6 @@ From `design-system/src/components/forms-and-inputs/DatePicker/DatePicker.scss`.
 
 ## Figma
 
-- "Date picker" node 20074:16843 in file zAecJNRdvJzAUOcjV32tRX
+- "Date picker" node 20074:16843 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

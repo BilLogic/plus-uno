@@ -155,6 +155,6 @@ From `design-system/src/components/layout-and-structure/Carousel/Carousel.scss`.
 
 ## Figma
 
-- "Carousel" node 20095:6756 in file zAecJNRdvJzAUOcjV32tRX
+- "Carousel" node 20095:6756 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

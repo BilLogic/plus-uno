@@ -137,6 +137,6 @@ From `design-system/src/components/images-and-icons/Tile/Tile.scss`. Override th
 
 ## Figma
 
-- "Tile" node 17878:1928 in file zAecJNRdvJzAUOcjV32tRX
+- "Tile" node 17878:1928 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

@@ -75,7 +75,7 @@ export function specCodeSyntax(spec) {
 }
 
 const STATIC = {
-  figmaFileKey: 'zAecJNRdvJzAUOcjV32tRX',
+  figmaFileKey: 'PHmUnivNcuL93FFbW41iQO',
   syncCommand: 'npm run generate:tokens',
   codeTokenRoot: `${TOKEN_DIR}/`,
   humanReference: 'design-system/guidelines/figma/token-mapping.md',
