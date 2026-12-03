@@ -98,7 +98,7 @@ export const TOOL_ORDER = ['ds_find', 'ds_get', 'ds_tokens', 'ds_guide', 'ds_che
 export const ORIENTATION = `PLUS design system: the React components, templates, patterns and tokens every PLUS prototype is built from. A name the lookup does not know does not exist here: propose it rather than write it.
 
 Barrels (import only from these):
-- ${BARRELS[2]}: the templates (Frame, which every full page starts from, Page, Section, Card, Table, overlays)
+- ${BARRELS[1]}: the templates (Frame, which every full page starts from, Page, Section, Card, Table, overlays)
 - ${BARRELS[0]}: the components (Button, TextField, SectionMessage...)
 
 Build in five stages:
