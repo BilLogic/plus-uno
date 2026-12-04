@@ -17,6 +17,8 @@ const LineChart = ({
     yDomain,
     yTicks,
     sort = false,
+    showLegend = true,
+    xAxisLabelsAtEnds = false,
 }) => {
     const rawCategories = categories ?? data[0]?.categories;
     const { categories: orderedCategories, series: orderedData } = useMemo(
@@ -50,7 +52,14 @@ const LineChart = ({
                 ...chartTheme.xAxis.title,
                 text: xAxisLabel
             },
-            categories: orderedCategories
+            categories: orderedCategories,
+            // Only the first and last points carry a label, level, so a small chart's dates neither crowd nor tilt.
+            ...(xAxisLabelsAtEnds && orderedCategories?.length > 1
+                ? {
+                      tickPositions: [0, orderedCategories.length - 1],
+                      labels: { ...chartTheme.xAxis.labels, rotation: 0, autoRotation: false }
+                  }
+                : {})
         },
         yAxis: {
             ...chartTheme.yAxis,
@@ -70,7 +79,7 @@ const LineChart = ({
                 }
             }
         },
-        legend: { enabled: true },
+        legend: { enabled: showLegend },
         series: seriesWithTheme
     };
 
@@ -99,6 +108,10 @@ LineChart.propTypes = {
     yTicks: PropTypes.arrayOf(PropTypes.number),
     /** Sort categories from most to least by the first series; false by default on temporal axes. */
     sort: PropTypes.bool,
+    /** Show the legend; set false when one line is already named by the card or Section title. */
+    showLegend: PropTypes.bool,
+    /** Label only the first and last points on the X axis, level; the rest stay unlabeled. */
+    xAxisLabelsAtEnds: PropTypes.bool,
 };
 
 export default LineChart;
