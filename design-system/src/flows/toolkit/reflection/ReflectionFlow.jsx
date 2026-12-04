@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, FooterActions, Heading, Link, PageHeader, ProgressTracker, SectionMessage, Sidebar } from '@/components';
-import { Frame, Page, StepStage } from '@/templates';
+import { Frame, FrameToggle, Page, StepStage } from '@/templates';
 
 import { REFLECTION_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import SaveAndExit from '../SaveAndExit.jsx';
@@ -121,9 +121,13 @@ const ReflectionFlow = ({
                 background: 'var(--ds-surface)',
             }}
         >
-            <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                Reflect
-                {submitted ? null : ` · due ${session.due}`}
+            {/* Under 1024 the Sidebar's toggle leads the band, on the line with its text. */}
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-md)', minInlineSize: 0 }}>
+                <FrameToggle />
+                <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                    Reflect
+                    {submitted ? null : ` · due ${session.due}`}
+                </span>
             </span>
             <ProgressTracker items={stepItems} spacing="compact" label="Reflection steps" />
         </div>
@@ -167,7 +171,7 @@ const ReflectionFlow = ({
     return (
         <div ref={root} data-reflection-flow style={{ position: 'relative', blockSize: '100%' }}>
             <div inert={submitted ? true : undefined} aria-hidden={submitted ? true : undefined} style={{ blockSize: '100%' }}>
-                <Frame surfaceDirect sidebarDocked sidebar={sidebar}>
+                <Frame surfaceDirect toggleInPage sidebarDocked sidebar={sidebar}>
                     {/* The step band and the footer run to the Frame's edges; the page scrolls between them. */}
                     <div
                         style={{

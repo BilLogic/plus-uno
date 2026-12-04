@@ -116,4 +116,18 @@ describe('ReflectionFlow, the shell', () => {
         expect(heading.parentElement).toHaveTextContent('Who sees what');
         expect(screen.getByRole('button', { name: 'Reflections' })).toBeInTheDocument();
     });
+    it('under 1024 puts the Sidebar toggle in the step band, on the line with Reflect', async () => {
+        const wide = window.innerWidth;
+        Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 800 });
+        try {
+            render(<ReflectionFlow />);
+            await title('Session information');
+            const toggles = screen.getAllByRole('button', { name: 'Open sidebar' });
+            expect(toggles).toHaveLength(1);
+            expect(toggles[0].parentElement).toHaveTextContent(/^Reflect/);
+            expect(document.querySelector('.plus-frame__head')).toBeNull();
+        } finally {
+            Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: wide });
+        }
+    });
 });

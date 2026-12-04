@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ComponentExample, exampleSlug } from '@/storybook-docs/ds-docs-layout.jsx';
 import { TypeCard } from '@/storybook-docs/lib/template-page.jsx';
 import { BarInOrder, BarScrambled, BareColumn, BareWithSidebar, CODE, MultiStepInnerSidebar, MultiStepStepsInPage } from './FrameCases.jsx';
-import Frame from './Frame.jsx';
+import Frame, { FrameToggle } from './Frame.jsx';
 import { usePanelControl } from './PanelControl.js';
 import { FRAME_LAYOUT } from './frameLayout.js';
 import { readFileSync as readSource } from 'node:fs';
@@ -233,6 +233,73 @@ describe('Frame panelKind', () => {
             const panel = screen.getByRole('dialog', { name: 'Session details' });
             expect(panel).toHaveAttribute('aria-modal', 'true');
             expect(document.querySelector('.plus-frame__surface')).toHaveAttribute('inert');
+        });
+    });
+});
+
+describe('Frame toggleInPage', () => {
+    const narrow = (ui) => withWindowWidth(800, () => render(ui));
+
+    it('draws the closed-Sidebar toggle on its own row by default', () => {
+        narrow(<Frame sidebar={<div>Nav</div>}><div>Band</div></Frame>);
+        const toggle = screen.getByRole('button', { name: 'Open sidebar' });
+        expect(toggle.closest('.plus-frame__head')).not.toBeNull();
+    });
+
+    it('hands the toggle to the page: no head row, one toggle, inside the page\'s band', () => {
+        narrow(
+            <Frame toggleInPage sidebar={<div>Nav</div>}>
+                <div data-testid="band"><FrameToggle />Band</div>
+            </Frame>,
+        );
+        expect(document.querySelector('.plus-frame__head')).toBeNull();
+        const toggles = screen.getAllByRole('button', { name: 'Open sidebar' });
+        expect(toggles).toHaveLength(1);
+        expect(screen.getByTestId('band')).toContainElement(toggles[0]);
+    });
+
+    it('opens the Sidebar from the page\'s toggle, and draws none while it is docked', async () => {
+        narrow(
+            <Frame toggleInPage sidebar={<div>Nav</div>}>
+                <div><FrameToggle />Band</div>
+            </Frame>,
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Open sidebar' }));
+        await waitFor(() => expect(screen.getByText('Nav')).toBeVisible());
+        expect(screen.queryByRole('button', { name: 'Open sidebar' })).toBeNull();
+    });
+
+    it('returns focus to the page\'s toggle when Escape closes the floating Sidebar', async () => {
+        narrow(
+            <Frame toggleInPage sidebar={<button type="button">Nav row</button>}>
+                <div><FrameToggle />Band</div>
+            </Frame>,
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Open sidebar' }));
+        const row = await screen.findByRole('button', { name: 'Nav row' });
+        row.focus();
+        fireEvent.keyDown(row, { key: 'Escape' });
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Open sidebar' })).toHaveFocus());
+    });
+
+    it('warns when toggleInPage is set and no FrameToggle is mounted', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        try {
+            narrow(<Frame toggleInPage sidebar={<div>Nav</div>}><div>Band</div></Frame>);
+            expect(warn).toHaveBeenCalledWith(expect.stringContaining('no `FrameToggle` is mounted'));
+        } finally {
+            warn.mockRestore();
+        }
+    });
+
+    it('draws no page toggle beside a docked Sidebar', () => {
+        withWindowWidth(1440, () => {
+            render(
+                <Frame toggleInPage sidebar={<div>Nav</div>}>
+                    <div><FrameToggle />Band</div>
+                </Frame>,
+            );
+            expect(screen.queryByRole('button', { name: 'Open sidebar' })).toBeNull();
         });
     });
 });

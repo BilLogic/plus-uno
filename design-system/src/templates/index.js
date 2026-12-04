@@ -3,7 +3,7 @@
 // spacing); consumers fill the slots. ListPage is a CLI registry starter, not a
 // template, so it has no export here.
 
-export { default as Frame, PANEL_STORAGE_KEY } from './Frame';
+export { default as Frame, FrameToggle, PANEL_STORAGE_KEY } from './Frame';
 export { usePanelControl } from './Frame/PanelControl';
 export { FRAME_LAYOUT } from './Frame/frameLayout';
 export { useOwnWidth } from './Frame/useOwnWidth';
