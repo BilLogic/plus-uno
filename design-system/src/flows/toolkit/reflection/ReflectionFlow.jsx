@@ -107,10 +107,12 @@ const ReflectionFlow = ({
 
     const stepItems = REFLECTION_STEPS.map((s, i) => {
         const done = submitted || viewing || i < at;
+        // A submitted reflection in view: its step is done and the one being read.
+        const doneHere = viewing && i === at;
         return {
             id: s.id,
             label: s.label,
-            status: done ? 'visited' : i === at ? 'current' : 'unvisited',
+            status: doneHere ? 'visited-current' : done ? 'visited' : i === at ? 'current' : 'unvisited',
             ...(done && !submitted && !viewing ? { onClick: () => setAt(i) } : {}),
         };
     });
