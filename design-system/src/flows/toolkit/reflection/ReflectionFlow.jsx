@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, FooterActions, Heading, Link, LinkButton, PageHeader, ProgressTracker, SectionMessage, Sidebar } from '@/components';
+import { Button, FooterActions, Heading, Link, PageHeader, ProgressTracker, SectionMessage, Sidebar } from '@/components';
 import { Frame, FrameToggle, Page, StepStage } from '@/templates';
 
 import { REFLECTION_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
+import SaveAndExit from '../SaveAndExit.jsx';
 import SubmittedConfirmation from './SubmittedConfirmation.jsx';
 import { REFLECTION_SCREENS, REFLECTION_STEPS, SUBMITTED } from './steps.js';
 
@@ -22,29 +23,6 @@ const startAnswers = (session, given = {}) => Object.fromEntries(
 );
 
 const indexOfStep = (id) => REFLECTION_STEPS.findIndex((step) => step.id === id);
-
-/**
- * Save and exit at the footer's leading edge, with the Saved status beside it
- * once the tutor has answered something. FooterActions styles its leading
- * action through `appearance`, `spacing` and `className`, which pass on here.
- */
-const SaveAndExit = ({ saved, onExit, className, ...linkProps }) => (
-    <span className={className} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-        <LinkButton
-            {...linkProps}
-            text="Save and exit"
-            href="#save-and-exit"
-            onClick={(event) => { event.preventDefault(); onExit(); }}
-        />
-        {saved ? <span role="status" className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>Saved</span> : null}
-    </span>
-);
-
-SaveAndExit.propTypes = {
-    saved: PropTypes.bool,
-    onExit: PropTypes.func.isRequired,
-    className: PropTypes.string,
-};
 
 /**
  * The Reflection flow's shell: one session's Reflect form in the Frame. The
