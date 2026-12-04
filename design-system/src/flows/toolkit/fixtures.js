@@ -128,6 +128,16 @@ export const SESSION_STAGES = [
 /** The tutor signed in on the Toolkit pages, as the Sidebar's account row shows them. */
 export const TUTOR = { id: 'jordan-diaz', name: 'Jordan Diaz', role: 'Tutor' };
 
+/**
+ * The tutor's Westview K-8 class as the Reflections table lists it: its
+ * teacher and its one student. No student sits in two schools.
+ */
+export const WESTVIEW_CLASS = {
+    school: 'Westview K-8',
+    teacher: 'Mr. Okafor',
+    students: [{ id: 'omar-aziz', name: 'Omar Aziz', firstName: 'Omar', initials: 'OA' }],
+};
+
 /** The tutor's two weekly sessions as a Reflections row lists them: where, who teaches, and who attends. */
 const LINCOLN_ROW = {
     school: 'Lincoln Middle',
@@ -136,9 +146,9 @@ const LINCOLN_ROW = {
     time: '3:30 to 4:30',
 };
 const WESTVIEW_ROW = {
-    school: 'Westview K-8',
-    period: 'Ms. Adeyemi',
-    students: 'Mateo Brandt',
+    school: WESTVIEW_CLASS.school,
+    period: WESTVIEW_CLASS.teacher,
+    students: WESTVIEW_CLASS.students[0].firstName,
     time: '2:15 to 3:15',
 };
 
@@ -176,7 +186,7 @@ const OWED_REFLECTIONS = [
     reflection(WESTVIEW_ROW, 'Mon, Nov 9', '2026-11-09', { owed: 'report', due: 'Overdue' }),
 ];
 
-/** Reflections already submitted, newest first. */
+/** Reflections already submitted by Thu, Nov 19, newest first. */
 const SUBMITTED_REFLECTIONS = [
     reflection(LINCOLN_ROW, 'Tue, Nov 17', '2026-11-17'),
     reflection(WESTVIEW_ROW, 'Mon, Nov 16', '2026-11-16'),
@@ -187,9 +197,18 @@ const SUBMITTED_REFLECTIONS = [
     reflection(LINCOLN_ROW, 'Tue, Nov 10', '2026-11-10'),
 ];
 
+/** Caught up: the four owed reflections are submitted too, so all nine are listed, newest first. */
+const CAUGHT_UP_REFLECTIONS = [
+    reflection(LINCOLN_ROW, 'Wed, Nov 18', '2026-11-18'),
+    ...SUBMITTED_REFLECTIONS,
+    reflection(WESTVIEW_ROW, 'Mon, Nov 9', '2026-11-09'),
+    reflection(LINCOLN_ROW, 'Thu, Nov 5', '2026-11-05'),
+    reflection(LINCOLN_ROW, 'Tue, Nov 3', '2026-11-03'),
+];
+
 /**
  * The tutor's Toolkit › Reflections page in its two drawn states, `owed`
- * (four reflections to write) and `caughtUp` (none). Each holds:
+ * (four reflections to write) and `caughtUp` (none, all nine submitted). Each holds:
  *
  * - `onTime`: reflections written within 24 hours of the session ending, of all.
  * - `oldestOwed`: the oldest owed session and its school, or null.
@@ -241,6 +260,6 @@ export const REFLECTIONS_PAGE = {
                 { name: 'Wren Haddad', sessions: 1, of: 3 },
             ],
         },
-        reflections: SUBMITTED_REFLECTIONS,
+        reflections: CAUGHT_UP_REFLECTIONS,
     },
 };

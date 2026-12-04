@@ -1,22 +1,20 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
-    BarChart,
     Button,
     DynamicTable,
     EmptyState,
-    Heading,
     LineChart,
-    ProgressBar,
     Sidebar,
     StatusTag,
     Tabs,
     Tooltip,
 } from '@/components';
+import { chartPalette } from '@/dataviz';
 import { Card, Frame, Page, Section, Table } from '@/templates';
 
-import { REFLECTIONS_PAGE, TUTOR } from '../fixtures.js';
+import { OWED_KINDS, REFLECTIONS_PAGE, TUTOR } from '../fixtures.js';
 
 /** The pills over the table, and which rows each keeps. */
 const VIEWS = [
@@ -31,33 +29,38 @@ const OWED_ACTIONS = {
     'explain-absence': { text: 'Explain absence', name: (date) => `Explain absence for ${date}` },
     report: { text: 'Report what happened', name: (date) => `Report what happened for ${date}` },
 };
-const VIEW_ACTION = { text: 'View', name: (date) => `View the reflection for ${date}` };
+const VIEW_ACTION = { text: 'View', name: (date) => `Open the reflection for ${date}` };
 
 /** Status sorts owed first: due soon, then overdue, then submitted. */
 const statusRank = (row) => (row.owed ? (row.due === 'Overdue' ? 1 : 0) : 2);
 
 const subtle = { color: 'var(--ds-text-subtle)' };
+const column = (gap) => ({ display: 'flex', flexDirection: 'column', gap: `var(${gap})` });
+const plainList = { listStyle: 'none', margin: 0, padding: 0 };
+const tabular = { fontVariantNumeric: 'tabular-nums' };
 
 /**
  * The Sidebar as the boards draw it for a tutor on Reflections: the role's
  * rows plus Clips under Training and Reflections and Feedback under the
- * Toolkit, the open session tab under Sessions, and the account row with no
- * Inbox bell.
+ * Toolkit, the open session tab under Sessions, and the account row with its
+ * notifications bell. There is no Inbox row.
  */
-const ReflectionsSidebar = () => (
+const ReflectionsSidebar = ({ onInbox }) => (
     <Sidebar
         user="tutor"
         storageKey={null}
         activeId="toolkit-reflections"
         lessonsLeft={2}
         account={TUTOR}
+        inboxCount={3}
+        onInbox={onInbox}
         groups={[
             { id: 'training', items: [{ id: 'clips', text: 'Clips', icon: 'circle-play' }] },
             {
                 id: 'toolkit',
                 items: [
                     { id: 'toolkit-reflections', text: 'Reflections', icon: 'file-lines' },
-                    { id: 'feedback', text: 'Feedback', icon: 'message', count: 2, countLabel: '2 new' },
+                    { id: 'feedback', text: 'Feedback', icon: 'message', count: 2, countLabel: '2 unseen feedback items' },
                 ],
             },
         ]}
@@ -67,39 +70,72 @@ const ReflectionsSidebar = () => (
     />
 );
 
+ReflectionsSidebar.propTypes = {
+    onInbox: PropTypes.func.isRequired,
+};
+
 /**
- * The Due banner: the owed count and the oldest owed date, the 24-hour
- * on-time meter and Write reflection; caught up, the heading says so, the
- * meter stays and the action goes.
+ * The on-time meter: reflections written within 24 hours of the session
+ * ending, of all. A meter, not progress: it measures a share, nothing is
+ * loading toward it.
  */
-const DueBanner = ({ owedCount, oldestOwed, onTime, onWriteReflection }) => {
-    const percent = Math.round((onTime.written / onTime.of) * 1000) / 10;
+const OnTimeMeter = ({ written, of }) => {
+    const labelId = useId();
+    const percent = of ? (written / of) * 100 : 0;
     return (
-        <Card surface="raised">
-            <section
-                aria-label="Reflections to write"
-                style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--inline-xl)' }}
+        <div style={{ ...column('--stack-sm'), inlineSize: 'var(--width-1500)', maxInlineSize: '100%' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--inline-md)' }}>
+                <span id={labelId} className="body-sm" style={subtle}>Written within 24 hours</span>
+                <span className="body-sm" style={tabular}>{`${written} of ${of}`}</span>
+            </div>
+            <div
+                role="meter"
+                aria-labelledby={labelId}
+                aria-valuemin={0}
+                aria-valuemax={of}
+                aria-valuenow={written}
+                aria-valuetext={`${written} of ${of}`}
+                style={{
+                    blockSize: 'var(--progress-bar-height)',
+                    borderRadius: 'var(--radius-full)',
+                    background: 'var(--ds-background-neutral)',
+                    overflow: 'hidden',
+                }}
             >
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: '1 1 auto', minInlineSize: 0 }}>
-                    <Heading as="h2" size="md">
-                        {owedCount ? `${owedCount} reflection${owedCount === 1 ? '' : 's'} to write` : "You're caught up"}
-                    </Heading>
-                    <span className="body-sm" style={subtle}>
-                        {oldestOwed ? `The oldest is from ${oldestOwed.date} at ${oldestOwed.school}.` : 'No reflections to write.'}
-                    </span>
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', inlineSize: 'var(--width-1500)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--inline-md)' }}>
-                        <span className="body-sm" style={subtle}>Written within 24 hours</span>
-                        <span className="body-sm" style={{ fontVariantNumeric: 'tabular-nums' }}>{`${onTime.written} of ${onTime.of}`}</span>
-                    </div>
-                    <ProgressBar value={percent} ariaLabel="Reflections written within 24 hours" />
-                </div>
-                {owedCount ? <Button text="Write reflection" appearance="primary" onClick={() => onWriteReflection?.()} /> : null}
-            </section>
-        </Card>
+                <div
+                    style={{
+                        blockSize: '100%',
+                        inlineSize: `${percent}%`,
+                        borderRadius: 'var(--radius-full)',
+                        background: 'var(--ds-background-brand-bold)',
+                    }}
+                />
+            </div>
+        </div>
     );
 };
+
+OnTimeMeter.propTypes = {
+    written: PropTypes.number.isRequired,
+    of: PropTypes.number.isRequired,
+};
+
+/**
+ * The Due banner: the owed count and the oldest owed date as the card's title
+ * and description, Write reflection as its action, and the 24-hour on-time
+ * meter as its body. Caught up, the title says so, the meter stays and the
+ * action goes.
+ */
+const DueBanner = ({ owedCount, oldestOwed, onTime, onWriteReflection }) => (
+    <Card
+        surface="raised"
+        title={owedCount ? `${owedCount} reflection${owedCount === 1 ? '' : 's'} to write` : "You're caught up"}
+        description={oldestOwed ? `The oldest is from ${oldestOwed.date} at ${oldestOwed.school}.` : 'No reflections to write.'}
+        actions={owedCount ? <Button text="Write reflection" appearance="primary" onClick={() => onWriteReflection?.()} /> : null}
+    >
+        <OnTimeMeter written={onTime.written} of={onTime.of} />
+    </Card>
+);
 
 DueBanner.propTypes = {
     owedCount: PropTypes.number.isRequired,
@@ -108,13 +144,21 @@ DueBanner.propTypes = {
     onWriteReflection: PropTypes.func,
 };
 
-/** One chart card: its title, the question it answers, the chart, and a closing count or note. */
-const ChartCard = ({ title, caption, footnote, children }) => (
-    <Card title={title} description={caption} minWidth={304} style={{ flex: '1 1 0' }}>
-        {children}
-        {footnote ? <p className="body-sm" style={{ margin: 0, ...subtle }}>{footnote}</p> : null}
-    </Card>
-);
+/**
+ * One chart card: its title, the question it answers, the chart, and a
+ * closing count or note. The chart sits in a group named by the card title.
+ */
+const ChartCard = ({ title, caption, footnote, children }) => {
+    const titleId = useId();
+    return (
+        <Card title={<span id={titleId}>{title}</span>} description={caption}>
+            <div style={column('--card-stack-md')}>
+                <div role="group" aria-labelledby={titleId}>{children}</div>
+                {footnote ? <p className="body-sm" style={{ margin: 0, ...subtle }}>{footnote}</p> : null}
+            </div>
+        </Card>
+    );
+};
 
 ChartCard.propTypes = {
     title: PropTypes.string.isRequired,
@@ -123,20 +167,7 @@ ChartCard.propTypes = {
     children: PropTypes.node.isRequired,
 };
 
-/**
- * The teal ramp from the chart color foundation, strongest first: magnitude
- * in one hue, so the biggest value draws darkest.
- */
-const TEAL_RAMP = ['--chart-teal-boldest', '--chart-teal-bolder', '--chart-teal-bold', '--ds-background-accent-teal-subtler'];
-
-/** The ramp step for rank `rank` of `count` (0 is the biggest), spread over the whole ramp. */
-const tealTone = (rank, count) => {
-    const last = TEAL_RAMP.length - 1;
-    const step = count <= 1 ? 0 : Math.round((rank / (count - 1)) * last);
-    return `var(${TEAL_RAMP[step]})`;
-};
-
-/** The goal answers in their order on the form, darkest for Ahead of goal. */
+/** The goal answers in their order on the form. */
 const GOAL_LEVELS = [
     { key: 'ahead', label: 'Ahead of goal' },
     { key: 'onTrack', label: 'On track' },
@@ -144,18 +175,121 @@ const GOAL_LEVELS = [
 ];
 
 /**
+ * Goal progress: one stacked bar of the answers in form order, and a legend
+ * that carries the counts. The bar's text alternative reads the same counts.
+ */
+const GoalProgressBar = ({ goals }) => {
+    // Toned by size, darkest for the most answers; equal counts keep form order.
+    const levels = chartPalette.toneByRank(
+        GOAL_LEVELS.map((level) => ({ ...level, count: goals[level.key] })),
+        'teal',
+        (level) => level.count,
+    );
+    const total = levels.reduce((sum, level) => sum + level.count, 0);
+    return (
+        <div style={column('--card-stack-md')}>
+            <div
+                role="img"
+                aria-label={`${levels.map((level) => `${level.count} ${level.label.toLowerCase()}`).join(', ')}, of ${total} answers`}
+                style={{
+                    display: 'flex',
+                    gap: 'var(--inline-sm)',
+                    blockSize: 'var(--height-150)',
+                    borderRadius: 'var(--radius-sm)',
+                    overflow: 'hidden',
+                }}
+            >
+                {levels.map((level) => (
+                    <span key={level.key} style={{ flex: `${level.count} 1 0`, background: level.color }} />
+                ))}
+            </div>
+            <ul style={{ ...plainList, ...column('--stack-sm') }}>
+                {levels.map((level) => (
+                    <li key={level.key} style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                        <span
+                            aria-hidden="true"
+                            style={{
+                                flex: 'none',
+                                inlineSize: 'var(--icon-sm)',
+                                blockSize: 'var(--icon-sm)',
+                                borderRadius: 'var(--radius-sm)',
+                                background: level.color,
+                            }}
+                        />
+                        <span style={{ flex: '1 1 auto' }}>{level.label}</span>
+                        <span style={tabular}>{level.count}</span>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+};
+
+GoalProgressBar.propTypes = {
+    goals: PropTypes.shape({ ahead: PropTypes.number, onTrack: PropTypes.number, needsSupport: PropTypes.number }).isRequired,
+};
+
+/**
+ * Students who need support: one row per student, most sessions first, with
+ * a bar on the track of their sessions and the count as text ("3 of 3").
+ */
+const NeedsSupportBars = ({ students }) => {
+    // Most sessions first, darkest for the most.
+    const order = chartPalette.toneByRank(chartPalette.mostToLeast(students, (s) => s.sessions), 'teal', (s) => s.sessions);
+    return (
+        <ul style={{ ...plainList, ...column('--card-stack-md') }}>
+            {order.map((s) => (
+                <li
+                    key={s.name}
+                    style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'var(--width-1000) minmax(0, 1fr) auto',
+                        alignItems: 'center',
+                        gap: 'var(--inline-md)',
+                    }}
+                >
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.name}</span>
+                    <span aria-hidden="true" style={{ display: 'block', blockSize: 'var(--progress-bar-height)' }}>
+                        <span
+                            style={{
+                                display: 'block',
+                                blockSize: '100%',
+                                inlineSize: `${(s.sessions / s.of) * 100}%`,
+                                borderStartEndRadius: 'var(--radius-sm)',
+                                borderEndEndRadius: 'var(--radius-sm)',
+                                background: s.color,
+                            }}
+                        />
+                    </span>
+                    <span className="body-sm" style={{ ...subtle, ...tabular, textAlign: 'end' }}>{`${s.sessions} of ${s.of}`}</span>
+                </li>
+            ))}
+        </ul>
+    );
+};
+
+NeedsSupportBars.propTypes = {
+    students: PropTypes.arrayOf(PropTypes.shape({ name: PropTypes.string, sessions: PropTypes.number, of: PropTypes.number })).isRequired,
+};
+
+/** Cards in a row: as many as keep each card at its minimum width, with the grid gutter between. */
+const cardRow = {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(var(--card-min-width-md), 1fr))',
+    gap: 'var(--grid-gutter)',
+};
+
+/**
  * Past week: three charts from the tutor's own submitted answers. Session
- * ratings by session, Goal progress per answer, and the students answered
- * "Needs support", most sessions first and darker for more.
+ * ratings by session on the Core line chart; Goal progress and Students who
+ * need support are drawn here, as the Charts part draws them.
  */
 const PastWeek = ({ pastWeek }) => {
     const { range, reflectionCount, ratings, goals, needsSupport } = pastWeek;
     const goalTotal = GOAL_LEVELS.reduce((sum, level) => sum + goals[level.key], 0);
-    const supportOrder = [...needsSupport].sort((a, b) => b.sessions - a.sessions);
-    const supportBars = supportOrder.map((s, rank) => ({ y: s.sessions, color: tealTone(rank, supportOrder.length) }));
     return (
         <Section title="Past week" description={range}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-lg)' }}>
+            <div style={cardRow}>
                 <ChartCard title="Session ratings" caption='Your answer to "How did it go?" 1 is Rough, 5 is Great.'>
                     <LineChart
                         height={200}
@@ -170,35 +304,14 @@ const PastWeek = ({ pastWeek }) => {
                     caption='"Goal progress this week", one answer per student'
                     footnote={`${goalTotal} answers across ${reflectionCount} reflections`}
                 >
-                    <BarChart
-                        horizontal
-                        sort={false}
-                        showLegend={false}
-                        height={128}
-                        categories={GOAL_LEVELS.map((level) => level.label)}
-                        series={[{
-                            name: 'Answers',
-                            data: GOAL_LEVELS.map((level, i) => ({
-                                y: goals[level.key],
-                                color: tealTone(i, GOAL_LEVELS.length),
-                            })),
-                        }]}
-                    />
+                    <GoalProgressBar goals={goals} />
                 </ChartCard>
                 <ChartCard
                     title="Students who need support"
                     caption="Same goal question, by student"
                     footnote="Everyone else: on track or ahead"
                 >
-                    <BarChart
-                        horizontal
-                        sort={false}
-                        showLegend={false}
-                        height={128}
-                        xAxisMax={Math.max(...needsSupport.map((s) => s.of))}
-                        categories={supportOrder.map((s) => `${s.name}, ${s.sessions} of ${s.of}`)}
-                        series={[{ name: 'Sessions with Needs support', data: supportBars }]}
-                    />
+                    <NeedsSupportBars students={needsSupport} />
                 </ChartCard>
             </div>
         </Section>
@@ -261,9 +374,14 @@ const tableRow = (row, onOpen) => {
                             <StatusTag appearance="success">Submitted</StatusTag>
                         )}
                         {row.escalation ? (
-                            <Tooltip text={row.escalation}>
-                                <span tabIndex={0}><StatusTag>Escalation · Closed</StatusTag></span>
-                            </Tooltip>
+                            <>
+                                <Tooltip text={row.escalation}>
+                                    <span tabIndex={0} aria-describedby={`${row.id}-escalation`}>
+                                        <StatusTag>Escalation · Closed</StatusTag>
+                                    </span>
+                                </Tooltip>
+                                <span id={`${row.id}-escalation`} className="visually-hidden">{row.escalation}</span>
+                            </>
                         ) : null}
                     </span>
                 ),
@@ -314,7 +432,13 @@ const AllReflections = ({ reflections, onOpen }) => {
 };
 
 AllReflections.propTypes = {
-    reflections: PropTypes.arrayOf(PropTypes.object).isRequired,
+    reflections: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        date: PropTypes.string.isRequired,
+        owed: PropTypes.oneOf(OWED_KINDS),
+        due: PropTypes.string,
+        escalation: PropTypes.string,
+    })).isRequired,
     onOpen: PropTypes.func,
 };
 
@@ -325,11 +449,11 @@ AllReflections.propTypes = {
  * reports which row and action through `onOpen`, and wiring it to the
  * Reflect, No-show and Report forms is the journey's job.
  */
-const ReflectionsPage = ({ state = 'owed', onOpen, onWriteReflection }) => {
+const ReflectionsPage = ({ state = 'owed', onOpen, onWriteReflection, onInbox = () => {} }) => {
     const data = REFLECTIONS_PAGE[state];
     const owedCount = data.reflections.filter((row) => row.owed).length;
     return (
-        <Frame sidebarDocked sidebar={<ReflectionsSidebar />}>
+        <Frame sidebarDocked sidebar={<ReflectionsSidebar onInbox={onInbox} />}>
             <Page title="Reflections">
                 <DueBanner
                     owedCount={owedCount}
@@ -351,6 +475,8 @@ ReflectionsPage.propTypes = {
     onOpen: PropTypes.func,
     /** The Due banner's Write reflection. */
     onWriteReflection: PropTypes.func,
+    /** The account row's notifications bell. */
+    onInbox: PropTypes.func,
 };
 
 export default ReflectionsPage;
