@@ -12,7 +12,7 @@
  * hero registry, at 1440, 1280, 1024 and 768, and compares each hero's drawn
  * boxes to the box that holds them (`scripts/docs-hero-fit.mjs`). Needs
  * `npm ci`, a Playwright chromium and a Storybook server, so it runs in the
- * storybook-gate job beside `check:docs-chrome`.
+ * storybook-gate workflow, in the `docs-fit-links` job.
  *
  * Usage:
  *   npm run check:docs-hero-fit                    start a Storybook, measure, assert
