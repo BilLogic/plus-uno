@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { expect, fireEvent, within } from 'storybook/test';
+import { expect, fireEvent, waitFor, within } from 'storybook/test';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
 
@@ -106,6 +106,28 @@ export const Completed = () => (
         ]}
     />
 );
+
+/** Done and current: a finished step in view, as when a submitted task is reviewed. */
+export const DoneAndCurrent = () => (
+    <ProgressTracker
+        label="Reflection steps"
+        items={[
+            { id: 'one', label: 'Session information', status: 'visited' },
+            { id: 'two', label: 'Students', status: 'visited-current' },
+            { id: 'three', label: 'Wrap-up', status: 'visited' },
+        ]}
+    />
+);
+DoneAndCurrent.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const step = canvas.getByText('Students').closest('[aria-current]');
+    await expect(step, 'Students is the current step').toHaveAttribute('aria-current', 'step');
+    await waitFor(() => expect(within(step).getByRole('img', { name: 'Completed' })).toBeVisible());
+    await expect(canvas.getAllByRole('img', { name: 'Completed' }), 'every done step is announced completed').toHaveLength(3);
+    await expect(canvasElement.querySelectorAll('[aria-current]'), 'one current step').toHaveLength(1);
+    await expect(canvas.queryAllByRole('button'), 'no step navigates').toHaveLength(0);
+    await expect(getComputedStyle(step).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-selected'));
+};
 
 const itemOf = (canvasElement, name) => within(canvasElement).getByText(name).closest('.plus-progress-tracker__item');
 

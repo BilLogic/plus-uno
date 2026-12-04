@@ -62,6 +62,19 @@ const expectActionHeaderHidden = async (canvas) => {
     await expect(box.width * box.height, 'the Action header is not drawn').toBeLessThanOrEqual(1);
 };
 
+/**
+ * From 1280 wide (Sidebar open) the School and period header reads on one
+ * line: its label as tall as Date's, never wrapped a letter at a time. Rects
+ * are only real in a browser, and below that width the columns are still a
+ * design question, so jsdom and narrower frames skip it.
+ */
+const expectSchoolHeaderOneLine = async (canvas) => {
+    if (window.innerWidth < 1280) return;
+    const label = (name) => within(within(table(canvas)).getByRole('columnheader', { name: new RegExp(`^${name}`) }))
+        .getByText(name).getBoundingClientRect();
+    await expect(label('School and period').height, 'the School and period header is one line').toBe(label('Date').height);
+};
+
 const pill = (canvas, name) => canvas.getByRole('tab', { name });
 
 /** Walks beyond a drawn board: run as tests, left out of the Storybook sidebar. */
@@ -156,6 +169,7 @@ export const Owed = {
         await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Omar');
         await expect(canvas.getByText('1–9 of 9')).toBeInTheDocument();
         await expectActionHeaderHidden(canvas);
+        await expectSchoolHeaderOneLine(canvas);
     },
 };
 

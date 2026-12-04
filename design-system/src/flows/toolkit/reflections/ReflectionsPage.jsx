@@ -344,16 +344,18 @@ PastWeek.propTypes = {
 };
 
 /**
- * The columns. Widths come from the width scale so the school column takes
- * what is left. The Action column draws no heading, as the boards draw it,
- * and is still announced as "Action".
+ * The columns. Only Status and Action set a width: their tags and buttons
+ * must show whole. Date, Time and Students size to their text, so the school
+ * column, which clips its text, gets the room they do not use instead of
+ * being squeezed to a few letters. The Action column draws no heading, as
+ * the boards draw it, and is still announced as "Action".
  */
 const HEAD = {
     cells: [
-        { key: 'date', content: 'Date', isSortable: true, width: 'var(--width-1000)' },
-        { key: 'time', content: 'Time', isSortable: true, width: 'var(--width-1000)' },
+        { key: 'date', content: 'Date', isSortable: true },
+        { key: 'time', content: 'Time', isSortable: true },
         { key: 'school', content: 'School and period', isSortable: true },
-        { key: 'students', content: 'Students', isSortable: true, width: 'var(--width-1000)' },
+        { key: 'students', content: 'Students', isSortable: true },
         { key: 'status', content: 'Status', isSortable: true, width: 'var(--width-1400)' },
         { key: 'action', content: 'Action', isLabelHidden: true, width: 'var(--width-1400)' },
     ],

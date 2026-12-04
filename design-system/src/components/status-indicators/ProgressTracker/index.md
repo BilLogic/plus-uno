@@ -2,7 +2,7 @@
 
 # ProgressTracker
 
-The steps of a journey, each done, current or upcoming. Every item renders as a link (`href`), a button (`onClick`) or plain text, in that order of precedence; `disabled` items take neither. `status` alone drives how a step looks — a `visited` item still needs `onClick`/`href` to be reachable again.
+The steps of a journey, each done, current or upcoming. Every item renders as a link (`href`), a button (`onClick`) or plain text, in that order of precedence; `disabled` items take neither. `status` alone drives how a step looks — a `visited` item still needs `onClick`/`href` to be reachable again. Every done step's check is named "Completed". A `visited-current` step is done and the one in view, as when a finished task is reviewed: the check on the selected ground, announced as completed and as the current step.
 
 Also asked as: steps, stepper, wizard, multi-step, checkout steps.
 
@@ -10,7 +10,7 @@ Also asked as: steps, stepper, wizard, multi-step, checkout steps.
 
 **Source:** `design-system/src/components/status-indicators/ProgressTracker/ProgressTracker.jsx`
 
-**Stories:** `design-system/src/components/status-indicators/ProgressTracker/ProgressTracker.stories.jsx` — Default, Interactive, Vertical, Spacing, Clickable, Completed, Rest, Hovered, Pressed, Focused, Disabled
+**Stories:** `design-system/src/components/status-indicators/ProgressTracker/ProgressTracker.stories.jsx` — Default, Interactive, Vertical, Spacing, Clickable, Completed, DoneAndCurrent, Rest, Hovered, Pressed, Focused, Disabled
 
 **Storybook page:** `design-system/src/components/status-indicators/ProgressTracker/ProgressTracker.mdx`
 
@@ -59,6 +59,13 @@ Give a `visited` step an action so it can be reopened. Leave a step that cannot 
 Do: A finished step opens again; a step not yet reachable is disabled.
 Don't: A finished step is plain text, while a step not yet ready can be opened.
 
+### Show a finished task under review as done and current. {#show-a-finished-task-under-review-as-done-and-current}
+
+When a submitted task opens again to be read, mark the step in view `visited-current` and the others `visited`. Leave every step without an action while it is read-only.
+
+Do: Every step done, and the one in view on the selected ground.
+Don't: The step in view loses its check, so a finished task reads as unfinished.
+
 ### Keep labels short. {#keep-labels-short}
 
 One line per step, a few words. A long label truncates with an ellipsis.
@@ -83,6 +90,9 @@ A `disabled` item renders neither a link nor a button regardless of what `href` 
   name ("Progress tracker" by default), and its steps are an ordered list.
 - **The current step is `aria-current="step"`.** Screen readers announce it
   as the one in progress.
+- **A done step says so.** The check on every `visited` and `visited-current`
+  step is named "Completed"; a `visited-current` step is current too, so it
+  is announced as completed and current.
 - **Reachable steps are real links or buttons.** Tab reaches any non-`disabled`
   step that carries `href` or `onClick`; `disabled` steps are marked
   `aria-disabled` and are not in the tab order.
@@ -96,7 +106,7 @@ Same group: `ProgressIndicator`
 
 ## Parts
 
-1. **Marker.** A circle for unvisited, current and disabled steps; a success check for a visited step.
+1. **Marker.** A circle for unvisited, current and disabled steps; a success check for a visited or visited-current step.
 2. **Label.** One line, truncating with an ellipsis.
 3. **Step.** A link, a button or plain text, with `aria-current="step"` on the current one.
 4. **Rule.** A hairline joining horizontal steps.
