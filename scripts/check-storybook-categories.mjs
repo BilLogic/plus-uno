@@ -27,7 +27,7 @@
  *   5. No tracked file names a retired folder path.
  *   6. The sidebar's roots lead with the benchmark site's sections plus our
  *      Patterns and Templates, in order: Get started, Foundations, Components,
- *      Patterns, Templates, AI UI. Our own extras (Data visualizations,
+ *      Patterns, Templates, AI UI. Our own extras (Flows, Data visualizations,
  *      Tech stack) follow.
  *   7. Every docs page and story file under `design-system/src/` is titled
  *      under a root the sidebar sort lists, so a page left under a retired
@@ -35,7 +35,7 @@
  *      stray top-level entry of its own.
  *   8. A page lives under the root its source folder belongs to. The taxonomy's
  *      `rootSources` lists the source folders (or file prefixes) of each of
- *      Templates and Patterns: a page titled under one of those roots sits in
+ *      Templates, Patterns and Flows: a page titled under one of those roots sits in
  *      one of that root's sources, and a page in one of a root's sources is
  *      titled under that root.
  *   9. Foundations › Expression › Motion is exactly the pages the sidebar sort lists under

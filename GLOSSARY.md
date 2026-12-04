@@ -108,16 +108,16 @@ A GitHub issue under a **Build spec**: one slice, one PR.
 _Avoid_: "ticket" for a Roadmap card, "task"
 
 **Flow spec**:
-One task's page in **Figma Flows**: lanes per user type and annotated screens built from current components. The source of truth for how that flow looks.
+One task's page in **Figma Flows**, and only that: lanes per user type and annotated screens built from current components. The Figma face of a **Flow**.
 _Avoid_: bare "spec", "wireframe"
 
 **Ticket draft**:
 Work-in-progress Figma screens for one **Build ticket**, folded into its **Flow spec** when the ticket lands.
 _Avoid_: "spec" for a draft
 
-**Product screen**:
-A coded copy of one PLUS screen, built from design-system components. The Specs set is out of `main` until its rebuild (`prototypes/README.md`).
-_Avoid_: bare "spec", "page" for the coded screen
+**Flow**:
+One user story as a series of screens built from Core, with a code face (Storybook Flows, clickable on fictional data) and a Figma face (its **Flow spec**). It replaces the retired Specs set: one Flow is a series of screens where a Spec was one.
+_Avoid_: "Specs", "Product screen", "Coded flow", bare "flow" for this (that is the blueprint's service flow)
 
 **Prompt-spec**:
 The engineered prompt handed to an external generative tool (Stitch, Figma Make, v0), the low/mid-fi lane's deliverable rather than what the tool returns. Not a **Flow spec** or the **PRD** it comes from.
@@ -172,7 +172,7 @@ The Figma component library; it follows **uno-storybook** on conflict.
 _Avoid_: "the library file"
 
 **Figma Flows**:
-The Figma file of **Flow spec**s and **Ticket draft**s, the source of truth for product flows.
+The Figma file of **Flow spec**s and **Ticket draft**s, the source of truth for how today's product flows look. For a redesign, the canvas boards plus the logged rulings are the source, and a **Flow** implements them as drawn.
 _Avoid_: "Spec file"
 
 **Vibe app**:
@@ -385,7 +385,7 @@ Two estates describe the product in **different languages**, and the words are N
 **Topic words overlap; frame words don't.** "Goal Setting" is both a blueprint *scenario* and a Roadmap *card topic* — the topic never tells you which estate to read. The **frame words in the question** do:
 
 - card / status / pillar / owner / RM-ID / "where are we on X" / "what's WIP or under review" → **Roadmap** (Notion), full stop.
-- who-does-what / flow / scenario / actor / step / "what happens when" → **blueprint** (Supabase), full stop.
+- who-does-what / service flow / scenario / actor / step / "what happens when" → **blueprint** (Supabase), full stop. A capitalized **Flow** is the coded redesign journey in Storybook, not a blueprint row.
 
 **Attribution rule:** when reporting findings, name the estate you actually read, in its own words — "on the Roadmap board" ONLY for Notion Roadmap cards; "in the service blueprint" ONLY for blueprint rows.
 

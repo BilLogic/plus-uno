@@ -487,6 +487,7 @@ const preview = {
               "Provenance indicator"
             ]
           ],
+          "Flows",
           "Data visualizations",
           [
             "Color",
