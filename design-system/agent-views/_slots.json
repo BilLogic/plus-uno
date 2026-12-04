@@ -24,6 +24,26 @@
         "task": "session-review-queue",
         "item": "bare-select-in-toolbar"
       }
+    },
+    {
+      "owner": "Card",
+      "containers": [
+        "Card"
+      ],
+      "accepts": [
+        "Section"
+      ],
+      "rejects": [
+        "Table",
+        "DynamicTable",
+        "StaticTable",
+        "TreeTable"
+      ],
+      "id": "card-table",
+      "guide": "table",
+      "message": "inside a Card: a table never sits inside a card",
+      "fix": "put the table in a Section, as the Table template does (Section header over the table, then its footer); Card is for a few objects people scan; run `ds guide table`",
+      "level": "warn"
     }
   ]
 }

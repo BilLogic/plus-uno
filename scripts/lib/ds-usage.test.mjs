@@ -358,6 +358,29 @@ test('ds/placement: a bare Select or PopupSelect in Section filters fails, a Fil
   assert.equal(found('<Section title="Q"><Select options={[]} /></Section>').length, 0);
 });
 
+test('ds/placement: a table kind inside a Card warns and names the Section, a table in a Section passes', () => {
+  const facts = loadFacts(REPO_ROOT);
+  const placementCtx = contextFrom({
+    components: facts.manifests.components,
+    tokens: facts.manifests.tokens,
+    exported: facts.importable,
+    barrels: facts.barrels,
+    placements: facts.placements,
+  });
+  const head = "import { StaticTable, DynamicTable, TreeTable } from '@/components';\nimport { Card, Section, Table } from '@/templates';\n";
+  const found = (code) => escapesIn({ path: 'p/src/Queue.jsx', text: head + code, page: false }, placementCtx).filter((f) => f.rule === 'ds/placement');
+  for (const table of ['Table', 'StaticTable', 'DynamicTable', 'TreeTable']) {
+    const nested = found(`<Card><${table} /></Card>`);
+    assert.deepEqual(nested.map((f) => [f.rule, f.level]), [['ds/placement', 'warn']], table);
+    assert.match(nested[0].message, new RegExp(table));
+    assert.match(nested[0].fix, /Section/);
+  }
+  assert.equal(found('<Card><div><Table /></div></Card>').length, 1);
+  assert.equal(found('<Section title="Queue"><Table /></Section>').length, 0);
+  assert.equal(found('<Section title="Queue"><DynamicTable /></Section>').length, 0);
+  assert.equal(found('<><Card>Few objects</Card><Table /></>').length, 0);
+});
+
 test('ds/placement: a Banner before a sibling PageHeader warns; the Page slots pass', () => {
   const facts = loadFacts(REPO_ROOT);
   const placementCtx = contextFrom({
