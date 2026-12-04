@@ -8,7 +8,7 @@ name: check:storybook
 # WHY A SECOND WORKFLOW INSTEAD OF A SUB-CHECK OF `check-harness.yml`. That
 # gate's composite runs in ~14s, ~40s for its job once the one `npm ci` it needs
 # is counted, and its own header says that number is what keeps it switched on.
-# This job needs `npm ci` plus a Playwright chromium download before it can run a
+# This job needs `npm ci` inside a browser container before it can run a
 # ~130s browser suite. Folding it in would turn the number people wait on from
 # seconds into minutes, and a gate people wait on is a gate people route around.
 # THREE workflows now share the `pull_request` trigger and run concurrently —
@@ -29,9 +29,12 @@ name: check:storybook
 # through aliases, tokens, SCSS load paths and `.storybook/preview.jsx` — a filter
 # narrow enough to save time is a filter that misses the break.
 #
-# THE PLAYWRIGHT BROWSER IS CACHED BY VERSION. `playwright install --with-deps`
-# on a cold cache is ~40s of download; keyed on the resolved playwright version so
-# a dependency bump busts it rather than silently running the old browser.
+# THE BROWSER COMES WITH THE CONTAINER. The `storybook` job runs inside
+# Microsoft's Playwright image, which ships chromium and every system library it
+# needs, so there is no install step and no browser cache. The download that step
+# made could stall for the length of the job. The image tag must name the
+# Playwright version in package-lock.json; `npm run check:playwright-image` holds
+# the two together, so a dependency bump fails there until the tag follows.
 #
 # A SECOND JOB, `design-system`, runs the design system's unit suite; why it
 # lives in this workflow is its row's `reason` in `scripts/checks.registry.mjs`.
@@ -54,6 +57,11 @@ concurrency:
 jobs:
   storybook:
     runs-on: ubuntu-latest
+    # User 1001 is the runner's own user, so the checkout and the npm cache stay
+    # writable; --ipc=host gives chromium the shared memory it needs.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001 --ipc=host
     # ~130s of suite plus install; 30 lets a cold cache and a slow runner through
     # without letting a hang burn an hour.
     timeout-minutes: 30
@@ -71,22 +79,6 @@ jobs:
 
       - name: npm ci
         run: npm ci
-
-      # Read the resolved version from the installed package rather than from
-      # package.json's range, so the cache key names the browser actually used.
-      - name: Resolve Playwright version
-        id: pw
-        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Playwright browsers
-        id: pw-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
-
-      - name: Install chromium
-        run: npx playwright install --with-deps chromium
 
       # >>> GENERATED (storybook-checks) by scripts/generate-check-scripts.mjs from scripts/checks.registry.mjs — do not edit between the markers; run `npm run generate:check-registry`.
       # One command, one exit code. A `play` failure or a render error fails the
