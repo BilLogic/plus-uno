@@ -212,7 +212,7 @@ export const View = {
         await expect(students, 'Students is the current step').toHaveAttribute('aria-current', 'step');
         await waitFor(() => expect(within(students).getByRole('img', { name: 'Completed' }), 'and announced completed').toBeVisible());
         await expect(trackerNav.querySelectorAll('[aria-current]'), 'no other step is current').toHaveLength(1);
-        await expect(trackerNav.querySelectorAll('.plus-progress-tracker__icon--visited'), 'all three steps are done').toHaveLength(3);
+        await expect(tracker.getAllByRole('img', { name: 'Completed' }), 'all three steps are done').toHaveLength(3);
         const footer = within(canvas.getByRole('group', { name: 'Reflection actions' }));
         await expect(footer.getAllByRole('button').map((button) => button.textContent)).toEqual(['Edit reflection']);
         await expect(footer.queryByRole('link', { name: 'Save and exit' })).toBeNull();

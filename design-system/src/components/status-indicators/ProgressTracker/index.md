@@ -2,7 +2,7 @@
 
 # ProgressTracker
 
-The steps of a journey, each done, current or upcoming. Every item renders as a link (`href`), a button (`onClick`) or plain text, in that order of precedence; `disabled` items take neither. `status` alone drives how a step looks — a `visited` item still needs `onClick`/`href` to be reachable again. A `visited-current` step is done and the one in view, as when a finished task is reviewed: the check on the selected ground, announced as completed and as the current step.
+The steps of a journey, each done, current or upcoming. Every item renders as a link (`href`), a button (`onClick`) or plain text, in that order of precedence; `disabled` items take neither. `status` alone drives how a step looks — a `visited` item still needs `onClick`/`href` to be reachable again. Every done step's check is named "Completed". A `visited-current` step is done and the one in view, as when a finished task is reviewed: the check on the selected ground, announced as completed and as the current step.
 
 Also asked as: steps, stepper, wizard, multi-step, checkout steps.
 
@@ -89,8 +89,10 @@ A `disabled` item renders neither a link nor a button regardless of what `href` 
 - **A named landmark.** The tracker is a `nav` with `label` as its accessible
   name ("Progress tracker" by default), and its steps are an ordered list.
 - **The current step is `aria-current="step"`.** Screen readers announce it
-  as the one in progress. A `visited-current` step is current too, and its
-  check is named "Completed", so it is announced as completed and current.
+  as the one in progress.
+- **A done step says so.** The check on every `visited` and `visited-current`
+  step is named "Completed"; a `visited-current` step is current too, so it
+  is announced as completed and current.
 - **Reachable steps are real links or buttons.** Tab reaches any non-`disabled`
   step that carries `href` or `onClick`; `disabled` steps are marked
   `aria-disabled` and are not in the tab order.

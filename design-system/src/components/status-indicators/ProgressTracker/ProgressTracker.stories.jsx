@@ -123,7 +123,7 @@ DoneAndCurrent.play = async ({ canvasElement }) => {
     const step = canvas.getByText('Students').closest('[aria-current]');
     await expect(step, 'Students is the current step').toHaveAttribute('aria-current', 'step');
     await waitFor(() => expect(within(step).getByRole('img', { name: 'Completed' })).toBeVisible());
-    await expect(canvas.getAllByRole('img', { name: 'Completed' }), 'only the current step is announced completed').toHaveLength(1);
+    await expect(canvas.getAllByRole('img', { name: 'Completed' }), 'every done step is announced completed').toHaveLength(3);
     await expect(canvasElement.querySelectorAll('[aria-current]'), 'one current step').toHaveLength(1);
     await expect(canvas.queryAllByRole('button'), 'no step navigates').toHaveLength(0);
     await expect(getComputedStyle(step).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-selected'));

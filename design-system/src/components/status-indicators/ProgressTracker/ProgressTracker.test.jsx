@@ -32,9 +32,14 @@ describe('ProgressTracker done and current', () => {
                 ]}
             />,
         );
-        const step = screen.getByText('Students').parentElement;
+        const step = screen.getByText('Students').closest('[aria-current]');
         expect(step).toHaveAttribute('aria-current', 'step');
         expect(within(step).getByRole('img', { name: 'Completed' })).toBeInTheDocument();
-        expect(screen.getAllByRole('img', { name: 'Completed' }), 'only that step says so').toHaveLength(1);
+        expect(screen.getAllByRole('img', { name: 'Completed' }), 'every done step says so').toHaveLength(3);
+    });
+
+    it('names a visited step that can be opened again "Completed" then its label, once', () => {
+        render(<ProgressTracker items={[{ id: 'one', label: 'Session information', status: 'visited', onClick: () => {} }]} />);
+        expect(screen.getByRole('button')).toHaveAccessibleName('Completed Session information');
     });
 });

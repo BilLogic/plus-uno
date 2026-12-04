@@ -310,8 +310,10 @@ A `disabled` item renders neither a link nor a button regardless of what `href` 
 - **A named landmark.** The tracker is a `nav` with `label` as its accessible
   name ("Progress tracker" by default), and its steps are an ordered list.
 - **The current step is `aria-current="step"`.** Screen readers announce it
-  as the one in progress. A `visited-current` step is current too, and its
-  check is named "Completed", so it is announced as completed and current.
+  as the one in progress.
+- **A done step says so.** The check on every `visited` and `visited-current`
+  step is named "Completed"; a `visited-current` step is current too, so it
+  is announced as completed and current.
 - **Reachable steps are real links or buttons.** Tab reaches any non-`disabled`
   step that carries `href` or `onClick`; `disabled` steps are marked
   `aria-disabled` and are not in the tab order.
