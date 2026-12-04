@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { animate, motion, useReducedMotion } from 'motion/react';
 import {
@@ -73,6 +73,7 @@ import {
 } from '@/components';
 import { OverlayContainer } from '@/lib/overlay';
 import { BEAT, springFor } from '@/storybook-docs/illustrations/motion.jsx';
+import { linearEasing, measureSpring, sampleLinear, springStep } from '@/tokens/spring.js';
 import { typeStyle } from './lib/type-style.js';
 
 const NOOP = () => {};
@@ -946,19 +947,31 @@ const POPUP_LIKE_COMPONENTS = new Set([
  * Resolves a registry token name into a `motion/react` spring or linear config,
  * scaled by `fastForward` for headless test runs.
  */
-export const motionSpecForToken = (token, mode = 'productive', fastForward = 1) => {
+export const motionSpecForToken = (token, mode = 'productive', fastForward = 1, springOverride = null) => {
     const speed = Math.max(0.25, fastForward || 1);
     if (!token || token === 'linear') {
         return { ease: 'linear', duration: BEAT / speed };
     }
     const resolved = token === 'loop' ? 'appearance.default' : token;
-    const base = springFor(resolved, mode);
+    const base = springOverride ?? springFor(resolved, mode);
     if (speed === 1) return base;
     return {
         ...base,
         stiffness: base.stiffness * speed * speed,
         damping: base.damping * speed,
     };
+};
+
+/** Scope a candidate spring to one real component stage, including its CSS token reads. */
+export const candidateMotionVars = (token, springOverride) => {
+    if (!springOverride || (!token?.startsWith?.('spatial.') && !token?.startsWith?.('appearance.'))) return {};
+    const ratio = springOverride.damping / (2 * Math.sqrt(springOverride.stiffness * (springOverride.mass ?? 1)));
+    const config = { stiffness: springOverride.stiffness, ratio, mass: springOverride.mass ?? 1 };
+    const settle = measureSpring(config).settle;
+    const step = springStep(config);
+    const easing = linearEasing(sampleLinear((x) => step(x * settle)));
+    const varName = `--ds-motion-${token.replace('.', '-')}`;
+    return { [varName]: easing, [`${varName}-duration`]: `${Math.round(settle * 1000)}ms` };
 };
 
 const SETTLED_STYLE = Object.freeze({
@@ -1123,6 +1136,7 @@ export const MotionComponentStage = ({
     replayKey = 0,
     fastForward = 1,
     playOnInView = true,
+    springOverride = null,
 }) => {
     const osReduced = useReducedMotion();
     const isReduced = reduced ?? Boolean(osReduced);
@@ -1182,7 +1196,7 @@ export const MotionComponentStage = ({
             tokens.find((t) => t.startsWith('appearance.')) ??
             tokens[0] ??
             'appearance.fast';
-        const spec = motionSpecForToken(primaryToken, mode, fastForward);
+        const spec = motionSpecForToken(primaryToken, mode, fastForward, springOverride);
         const speed = Math.max(0.25, fastForward || 1);
 
         // Hold initial state for a short lead beat so the start-to-landing
@@ -1211,7 +1225,7 @@ export const MotionComponentStage = ({
             preControls?.stop();
             controls?.stop();
         };
-    }, [inView, isReduced, replayKey, event?.event, mode, fastForward]);
+    }, [inView, isReduced, replayKey, event?.event, mode, fastForward, springOverride]);
 
     const tokens = event?.tokens ?? [];
     const primaryToken =
@@ -1219,7 +1233,8 @@ export const MotionComponentStage = ({
         tokens.find((t) => t.startsWith('appearance.')) ??
         tokens[0] ??
         'appearance.fast';
-    const motionTransition = motionSpecForToken(primaryToken, mode, fastForward);
+    const motionTransition = motionSpecForToken(primaryToken, mode, fastForward, springOverride);
+    const candidateVars = useMemo(() => candidateMotionVars(primaryToken, springOverride), [primaryToken, springOverride]);
     const isExit =
         event?.event === 'exit' || event?.event === 'dismiss' || event?.event === 'floating-exit';
     const showSkeletonLead =
@@ -1258,6 +1273,7 @@ export const MotionComponentStage = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 overflow: 'hidden',
+                ...candidateVars,
             }}
         >
             <div
@@ -1322,6 +1338,7 @@ MotionComponentStage.propTypes = {
     replayKey: PropTypes.number,
     fastForward: PropTypes.number,
     playOnInView: PropTypes.bool,
+    springOverride: PropTypes.object,
 };
 
 /**
