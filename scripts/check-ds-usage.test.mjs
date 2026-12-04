@@ -64,6 +64,10 @@ test('scope: consumer code only, tests and stories skipped', () => {
   assert.ok(inScope('prototypes/x/src/main.jsx'));
   assert.ok(inScope('prototypes/x/src/App.scss'));
   assert.ok(!inScope('src/App.jsx'));
+  // A Flow is product UI built from the system, so the gate reads it as it reads a prototype.
+  assert.ok(inScope('design-system/src/flows/toolkit/reflection/WrapUpStep.jsx'));
+  assert.ok(inScope('design-system/src/flows/toolkit/fixtures.js'));
+  assert.ok(!inScope('design-system/src/flows/toolkit/reflection/WrapUp.test.jsx'));
   assert.ok(!inScope('design-system/src/components/x/X.jsx'));
   assert.ok(!inScope('prototypes/x/src/App.test.jsx'));
   assert.ok(!inScope('prototypes/x/node_modules/y/index.js'));

@@ -52,6 +52,9 @@ export const SHARED_UI_ROOTS = ['design-system/src/lib/field', 'design-system/sr
 
 export const CONSUMER_ROOTS = ['prototypes'];
 
+/** The coded Flows: product screens built from the system, so they are held to the usage rules as consumer code is. */
+export const FLOWS_ROOT = 'design-system/src/flows';
+
 /*
  * A check that reads more or less than consumer code says so by composing
  * these, never by a list of its own.

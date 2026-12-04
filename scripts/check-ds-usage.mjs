@@ -11,7 +11,8 @@
  * `check:harness`, the uno-prototype exit, ds-lens and the usage eval. AI
  * review advises; this blocks.
  *
- * WHAT IT READS. Consumer code under `prototypes/`, plus CSS/SCSS under
+ * WHAT IT READS. Consumer code under `prototypes/` and the coded Flows under
+ * `design-system/src/flows/`, plus CSS/SCSS under
  * design-system/src/{components,patterns,templates} for the motion rule only.
  * MDX examples and stories tagged `reference-screen` are checked too; other
  * stories and tests are skipped. The
@@ -44,7 +45,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { REPO_ROOT } from './lib/corpus.mjs';
-import { CONSUMER_ROOTS, SHARED_UI_ROOTS, SOURCE_ROOTS, loadFacts } from './lib/ds-facts.mjs';
+import { CONSUMER_ROOTS, FLOWS_ROOT, SHARED_UI_ROOTS, SOURCE_ROOTS, loadFacts } from './lib/ds-facts.mjs';
 import { contextFrom, docLink, escapesIn, isDsStyle, pagesOf } from './lib/ds-usage.mjs';
 import { readIconLists } from './lib/icon-lists.mjs';
 import { byRoot, isEntry } from './lib/findings.mjs';
@@ -58,7 +59,7 @@ import { importsOf, jsxElementsOf } from './lib/jsx-scan.mjs';
 export { REPO_ROOT };
 
 export const BASELINE = 'scripts/baselines/ds-usage.json';
-export const SCOPE = [...CONSUMER_ROOTS, 'design-system/src/components', 'design-system/src/templates', ...SHARED_UI_ROOTS, 'design-system/src/storybook-docs', 'design-system/src/styles'];
+export const SCOPE = [...CONSUMER_ROOTS, FLOWS_ROOT, 'design-system/src/components', 'design-system/src/templates', ...SHARED_UI_ROOTS, 'design-system/src/storybook-docs', 'design-system/src/styles'];
 export const SEARCHED = /\.(jsx|js|mjs|tsx|ts|scss|css|html|mdx)$/;
 const SKIPPED = /(?:^|\/)(?:node_modules|dist|build)\/|\.(?:test|spec|stories)\.[cm]?[jt]sx?$|\.d\.ts$/;
 const DEFINITION_ROOTS = SOURCE_ROOTS;
@@ -72,7 +73,7 @@ const lines = (out) => out.split('\n').map((l) => l.trim()).filter(Boolean);
 const docsPage = (rel) => /^design-system\/src\/.+\.mdx$/.test(rel);
 const docsStory = (rel) => /^design-system\/src\/.+\.stories\.[jt]sx$/.test(rel);
 export const inScope = (rel) => docsPage(rel) || docsStory(rel) ||
-  (isDsStyle(rel) || CONSUMER_ROOTS.some((root) => rel.startsWith(`${root}/`))) && SEARCHED.test(rel) && !SKIPPED.test(rel);
+  (isDsStyle(rel) || [...CONSUMER_ROOTS, FLOWS_ROOT].some((root) => rel.startsWith(`${root}/`))) && SEARCHED.test(rel) && !SKIPPED.test(rel);
 
 const read = (repoRoot, rel) => ({ path: rel, text: fs.readFileSync(path.join(repoRoot, rel), 'utf8') });
 
