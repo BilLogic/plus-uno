@@ -343,8 +343,8 @@ PastWeek.propTypes = {
 
 /**
  * The columns. Widths come from the width scale so the school column takes
- * what is left. The Action column's header is a visible "Action": DynamicTable
- * names a column only with plain text, so it cannot be hidden as drawn.
+ * what is left. The Action column draws no heading, as the boards draw it,
+ * and is still announced as "Action".
  */
 const HEAD = {
     cells: [
@@ -353,7 +353,7 @@ const HEAD = {
         { key: 'school', content: 'School and period', isSortable: true },
         { key: 'students', content: 'Students', isSortable: true, width: 'var(--width-1000)' },
         { key: 'status', content: 'Status', isSortable: true, width: 'var(--width-1400)' },
-        { key: 'action', content: 'Action', width: 'var(--width-1400)' },
+        { key: 'action', content: 'Action', isLabelHidden: true, width: 'var(--width-1400)' },
     ],
 };
 
