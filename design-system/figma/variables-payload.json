@@ -413,6 +413,20 @@
           }
         },
         {
+          "name": "Page/pad-x-compact",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--page-pad-x-compact)"
+          }
+        },
+        {
+          "name": "Page/pad-y-default",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--page-pad-y-default)"
+          }
+        },
+        {
           "name": "Panel/min-width",
           "resolvedType": "FLOAT",
           "codeSyntax": {
@@ -504,6 +518,13 @@
           }
         },
         {
+          "name": "Table/stack",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-stack)"
+          }
+        },
+        {
           "name": "Table/footer-height",
           "resolvedType": "FLOAT",
           "codeSyntax": {
@@ -536,6 +557,13 @@
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--blanket-pad-y)"
+          }
+        },
+        {
+          "name": "Blanket/fill",
+          "resolvedType": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--blanket-fill)"
           }
         },
         {

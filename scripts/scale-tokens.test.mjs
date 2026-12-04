@@ -212,11 +212,19 @@ test('the unused spacing tokens removed in #2719 are gone', () => {
     '--modal-pad-y-compact',
     '--modal-pad-y-default',
     '--modal-pad-y-spacious',
-    '--table-stack',
     '--menu-group-pad-x',
     '--menu-group-gap',
   ]) {
     assert.equal(corpus.get(name), undefined, `${name} was removed`);
   }
   assert.ok(corpus.get('--type-size-0875'), '--type-size-0875 stays');
+});
+
+test('--modal-pad-x-spacious is gone: --modal-pad already holds every side', () => {
+  assert.equal(corpus.get('--modal-pad-x-spacious'), undefined);
+  assert.ok(corpus.get('--modal-pad'), '--modal-pad stays');
+});
+
+test("--table-stack is back: Core's Table/stack names it", () => {
+  assert.ok(corpus.get('--table-stack'), '--table-stack is back');
 });

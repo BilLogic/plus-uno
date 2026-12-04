@@ -26,6 +26,7 @@ import { fileURLToPath } from 'url';
 import { TOKEN_NAME, tokenDeclarationPattern, varReferencePattern } from '../design-system/src/lib/tokens.mjs';
 import { COLOR_TOKEN_DIR, TOKEN_DIR, tokenSources } from '../design-system/src/lib/tokens-node.mjs';
 import { isEntry } from './lib/findings.mjs';
+import { COLLECTION_RENAMES } from './lib/tokens/build.mjs';
 import { frameLayerToken, isFrameLayerCollection } from './lib/frame-layer-collections.mjs';
 import { TYPOGRAPHY_COLLECTION, typographyToken } from './lib/typography-collection.mjs';
 
@@ -38,6 +39,20 @@ const OUT = path.join(REPO_ROOT, 'design-system/figma/token-registry.json');
 /** The generated color set's Figma spec: the variables Figma will hold, with their code syntax. */
 export const COLOR_SPEC_PATH = `${COLOR_TOKEN_DIR}/figma-spec.json`;
 export const COLOR_SPEC = path.join(REPO_ROOT, COLOR_SPEC_PATH);
+
+/**
+ * The spec's collection names as the Figma file now spells them. The spec still
+ * writes `color / foundations` and `opacity`; the library renamed them
+ * `color / semantics` and `color / opacity`, so the spec's code syntax is
+ * looked up under the live name, and no collection the file no longer has
+ * appears in the registry.
+ */
+const LIVE_COLLECTION = new Map(COLLECTION_RENAMES.map(({ from, to }) => [from, to]));
+
+/** @param {Map<string, Map<string, string>>} syntax @returns {Map<string, Map<string, string>>} */
+export function liveCollectionNames(syntax) {
+  return new Map([...syntax].map(([name, names]) => [LIVE_COLLECTION.get(name) ?? name, names]));
+}
 
 /** The archived Figma collections (`archived / *`), skipped rather than mapped. */
 export const ARCHIVED_COLLECTION = /^archived \/ /;
@@ -248,11 +263,12 @@ export function buildFigmaVariableMappings(scssTokens, { snapshot: givenSnapshot
     return { resolved: {}, unresolved: [], skippedCollections: [], total: 0, snapshotMissing: true };
   }
   const snapshot = givenSnapshot ?? JSON.parse(fs.readFileSync(VARIABLES_SNAPSHOT, 'utf8'));
-  const syntax =
+  const syntax = liveCollectionNames(
     givenSpecSyntax ??
-    (fs.existsSync(COLOR_SPEC)
-      ? specCodeSyntax(JSON.parse(fs.readFileSync(COLOR_SPEC, 'utf8')))
-      : new Map());
+      (fs.existsSync(COLOR_SPEC)
+        ? specCodeSyntax(JSON.parse(fs.readFileSync(COLOR_SPEC, 'utf8')))
+        : new Map()),
+  );
   /** @type {Record<string, Record<string, string>>} */
   const resolved = {};
   /** @type {Array<{ collection: string; figmaVariable: string; tried: string[]; reason: string }>} */
@@ -388,7 +404,7 @@ export function build(figmaOptions = {}) {
     generatedBy: 'scripts/generate-token-registry.mjs',
     note:
       'DO NOT EDIT BY HAND. Three inputs: design-system/guidelines/figma/token-mapping.md (curated semantics, authoritative), scripts/figma-variables-snapshot.json (resolved by codeSyntax.WEB first, falling back to name rules when absent; archived/* collections skipped) and ' +
-      `${COLOR_SPEC_PATH} (the generated --ds- color variables, read by their code syntax; the "color / foundations" paths come from this spec until the Figma push lands and the snapshot holds them). ` +
+      `${COLOR_SPEC_PATH} (the generated --ds- color variables, read by their code syntax; its "color / foundations" and "opacity" collections are read under their live names, "color / semantics" and "color / opacity", and fill in code syntax a snapshot variable lacks). ` +
       `Every token in all three is validated against ${TOKEN_DIR}/*.scss and ${COLOR_TOKEN_DIR}/*.scss. Run \`npm run generate:token-registry\`.`,
     ...STATIC,
     variablesSnapshot: 'scripts/figma-variables-snapshot.json',

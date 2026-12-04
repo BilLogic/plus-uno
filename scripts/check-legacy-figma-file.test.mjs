@@ -38,16 +38,17 @@ test('Core links and other Figma files pass', () => {
   assert.deepEqual(findings(src('docs/a.md', text)), []);
 });
 
-test('a nested repository in the working copy is skipped, not read as a file', () => {
-  // git lists an untracked folder holding its own .git as one entry, the folder itself.
+test('a nested checkout in the working copy is skipped, not read as a file', () => {
+  // CI checks plus-uno-blueprint out under .sibling-repos/; git lists an
+  // untracked nested repository as its directory, which is no file to read.
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'legacy-figma-'));
-  const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { stdio: 'ignore' });
-  git(root, 'init', '-q');
-  fs.writeFileSync(path.join(root, 'a.md'), 'plain text');
-  fs.mkdirSync(path.join(root, 'nested'));
-  git(path.join(root, 'nested'), 'init', '-q');
-  fs.writeFileSync(path.join(root, 'nested', 'b.md'), 'inside the nested repository');
   try {
+    execFileSync('git', ['init', '-q'], { cwd: root });
+    fs.writeFileSync(path.join(root, 'a.md'), 'plain\n');
+    const nested = path.join(root, '.sibling-repos', 'other');
+    fs.mkdirSync(nested, { recursive: true });
+    execFileSync('git', ['init', '-q'], { cwd: nested });
+    fs.writeFileSync(path.join(nested, 'b.md'), 'plain\n');
     assert.deepEqual(sourcesOf(root).map((s) => s.path), ['a.md']);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

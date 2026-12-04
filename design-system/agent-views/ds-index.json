@@ -49151,6 +49151,13 @@
 			"intent": "Size of an extra-large UserAvatar, such as in a profile header."
 		},
 		{
+			"name": "--blanket-fill",
+			"tier": "template",
+			"group": "Ladder Templates",
+			"value": "var(--ds-blanket)",
+			"intent": "Fill of the Blanket behind a Modal; follows the blanket color in light and dark."
+		},
+		{
 			"name": "--blanket-max-height-modal",
 			"tier": "template",
 			"group": "Ladder Templates",
@@ -54929,6 +54936,20 @@
 			"intent": "Padding around a Page's content at the current breakpoint."
 		},
 		{
+			"name": "--page-pad-x-compact",
+			"tier": "template",
+			"group": "Ladder Templates",
+			"value": "var(--space-150)",
+			"intent": "Horizontal padding around a compact Page's content."
+		},
+		{
+			"name": "--page-pad-y-default",
+			"tier": "template",
+			"group": "Ladder Templates",
+			"value": "var(--space-150)",
+			"intent": "Vertical padding around a default Page's content."
+		},
+		{
 			"name": "--page-stack-lg",
 			"tier": "template",
 			"group": "Frame and Layer Tokens",
@@ -57243,6 +57264,13 @@
 			"group": "Ladder Templates",
 			"value": "var(--radius-xl)",
 			"intent": "Corner rounding of a table."
+		},
+		{
+			"name": "--table-stack",
+			"tier": "template",
+			"group": "Ladder Templates",
+			"value": "var(--space-050)",
+			"intent": "Vertical gap between the stacked parts of a table."
 		},
 		{
 			"name": "--tag-dot-size",

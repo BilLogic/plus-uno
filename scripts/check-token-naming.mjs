@@ -39,6 +39,8 @@ export const BLOCK_ON_NAMING_MISMATCH = true;
 const DEPRECATED_ROW = /^Deprecated\//;
 const ELEVATION_SHADOW_PART = /^elevation\/shadow\/([^/]+)\/layer-\d+(?:\/(?:offsetX|offsetY|radius|spread))?$/;
 const MOTION_SPRING_ROW = /^(.+)\/(?:damping|mass|stiffness)$/;
+/** A template-owned color in `color / semantics`: the `Card/` and `Table/` folders, and only those. */
+const TEMPLATE_COLOR = /^(?:Card|Table)\//;
 const CODE_DEFAULT_COLOR = /^color\/(?:background|text)\/code\/default$/;
 
 /**
@@ -109,6 +111,10 @@ export function expectedToken(collection, variable) {
   }
 
   if (collection === 'color / semantics' || collection === 'color / opacity') {
+    // A template's own color (`Card/surface-sunken`) is named like its spacing siblings.
+    if (TEMPLATE_COLOR.test(variable)) {
+      return `--${slugifyPath(variable)}`;
+    }
     const shadowMatch = ELEVATION_SHADOW_PART.exec(variable);
     if (shadowMatch) {
       return `--ds-shadow-${slugifyPath(shadowMatch[1])}`;
