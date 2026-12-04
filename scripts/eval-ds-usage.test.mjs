@@ -744,6 +744,32 @@ test('structuralFit: a bare Select in Section filters counts against, and the fi
   }
 });
 
+test('structuralFit: a table inside a Card counts against, a table straight in its Section does not, and an unknown check kind is refused', () => {
+  const expected = expectedFor('table-states');
+  const build = (body) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-table-in-card-'));
+    fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'src/App.jsx'), [
+      "import { Card, Page, Section, Table } from '@/templates';",
+      'export default function App() {',
+      `  return <Page><Section title="Students">${body}</Section></Page>;`,
+      '}',
+    ].join('\n'));
+    return dir;
+  };
+  const inCard = build('<Card title="Roster"><Table columns={[]} rows={[]} /></Card>');
+  const inSection = build('<Table columns={[]} rows={[]} />');
+  try {
+    assert.equal(structuralFit({ folder: inCard, expected })['table-in-card']?.verdict, 'ignored');
+    assert.equal(structuralFit({ folder: inSection, expected })['table-in-card']?.verdict, 'followed');
+    const unknown = { ...expected, against_placements: [{ id: 'x', page: 'p', section: 's', scoring: 'checker', check: { kind: 'no-such-kind' } }] };
+    assert.throws(() => structuralFit({ folder: inSection, expected: unknown }), /no-such-kind/);
+  } finally {
+    fs.rmSync(inCard, { recursive: true, force: true });
+    fs.rmSync(inSection, { recursive: true, force: true });
+  }
+});
+
 test('structuralFit + fitJudge: structural items are scored by the checker while the AI judge scores semantic items from source only', () => {
   const expected = expectedFor('session-review-queue');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-structural-fit-'));

@@ -11,7 +11,7 @@
       "template": "Page + Form",
       "variant": "Page · Default / Form · On a Page",
       "page": "design-system/agent-views/patterns/Forms.md",
-      "section": "Anatomy",
+      "section": "The kinds of form",
       "pages": [
         "design-system/src/templates/Page/index.md",
         "design-system/agent-views/patterns/Forms.md"

@@ -55,6 +55,19 @@ export function stem(word) {
   return folded.replace(/(ing|ed|ly|ment|ness|tion|er)$/, (m) => (folded.length - m.length >= 3 ? '' : m)).replace(/e$/, '');
 }
 
+/**
+ * The stem with every stacked suffix off, so each form of a word lands on one root ("filters", "filtering" and
+ * "filtered" all on "filt"). `stem` takes one suffix and leaves those forms apart; the ranker's scores are tuned
+ * on it, so this is for asking whether two words are the same word, not for scoring.
+ */
+export function rootOf(word) {
+  for (let current = stem(word); ; ) {
+    const next = stem(current);
+    if (next === current) return current;
+    current = next;
+  }
+}
+
 const splitCamel = (s) => s.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2');
 
 /** The words of a text as the ranker reads them. */
