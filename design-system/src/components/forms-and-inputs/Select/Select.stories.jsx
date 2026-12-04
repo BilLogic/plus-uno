@@ -1,5 +1,5 @@
 import { withReducedMotion, selectMotionPlay } from '@/storybook-docs/lib/overlay-motion-plays';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
@@ -9,6 +9,7 @@ import Select from './Select';
 import { Button, Skeleton } from '@/components';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell, expectTrailingKept, expectFullTextReachable, expectReachableByFocus } from '../../_internal/overflowPlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { readPopupOffset } from '@/lib/popupPlacement';
 
 /**
  * Select — pick one value, or several, from a list. The field is `_Field`
@@ -750,14 +751,28 @@ export const OpenListEdge = {
     },
 };
 
-/** Content above an open Select grows a moment after it mounts, as a page settling does. */
+/** The event a story's play sends to grow the content above a field. */
+const GROW = 'plus-story-grow';
+
+/** Content above an open Select that grows when the play sends `GROW`, as a page settling does. */
 const GrowsAbove = () => {
+    const ref = useRef(null);
     const [grown, setGrown] = useState(false);
     useEffect(() => {
-        const timer = setTimeout(() => setGrown(true), 300);
-        return () => clearTimeout(timer);
+        const node = ref.current;
+        const grow = () => setGrown(true);
+        node.addEventListener(GROW, grow);
+        return () => node.removeEventListener(GROW, grow);
     }, []);
-    return <div data-grown={grown ? 'true' : undefined}><Skeleton preset="text" lines={grown ? 6 : 1} /></div>;
+    return <div ref={ref} data-testid="grows-above"><Skeleton preset="text" lines={grown ? 6 : 1} /></div>;
+};
+
+/** The list sits under its field, at the popup offset, and lines up with it. */
+const expectListUnder = (list, box) => {
+    const fieldRect = box.getBoundingClientRect();
+    const listRect = list.getBoundingClientRect();
+    expect(Math.abs(listRect.top - (fieldRect.bottom + readPopupOffset())), 'the list opens the popup offset under its field').toBeLessThanOrEqual(1);
+    expect(Math.abs(listRect.left - fieldRect.left), 'the list lines up with its field').toBeLessThanOrEqual(1);
 };
 
 /** The page shifts after the list opens: the list moves with its field and stays under it. */
@@ -772,21 +787,18 @@ export const MenuFollowsMovedField = {
         </div>
     ),
     play: async ({ canvasElement }) => {
-        const box = within(canvasElement).getByRole('combobox', { name: 'Student' }).closest('.plus-select-field').firstElementChild;
+        const canvas = within(canvasElement);
+        const box = canvas.getByRole('combobox', { name: 'Student' }).closest('.plus-select-field').firstElementChild;
         const list = await waitFor(() => {
             const element = canvasElement.ownerDocument.querySelector('.plus-listbox');
             expect(element).not.toBeNull();
             return element;
         });
+        await waitFor(() => expectListUnder(list, box));
         const before = box.getBoundingClientRect().top;
-        await waitFor(() => expect(canvasElement.querySelector('[data-grown]')).not.toBeNull());
+        canvas.getByTestId('grows-above').dispatchEvent(new Event(GROW));
         await waitFor(() => expect(box.getBoundingClientRect().top, 'the field has moved down').toBeGreaterThan(before + 20));
-        await waitFor(() => {
-            const fieldRect = box.getBoundingClientRect();
-            const listRect = list.getBoundingClientRect();
-            expect(Math.abs(listRect.top - (fieldRect.bottom + 4)), 'the list opens 4px under its field').toBeLessThanOrEqual(1);
-            expect(Math.abs(listRect.left - fieldRect.left), 'the list lines up with its field').toBeLessThanOrEqual(1);
-        });
+        await waitFor(() => expectListUnder(list, box));
         await userEvent.keyboard('{Escape}');
     },
 };

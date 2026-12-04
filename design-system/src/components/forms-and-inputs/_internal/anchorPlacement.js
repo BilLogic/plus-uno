@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { POPUP_OFFSET, SCREEN_GAP, readPopupOffset, readScreenGap } from '@/lib/popupPlacement';
 import { overlayMountOf } from '@/lib/overlay';
 
@@ -77,7 +77,13 @@ const samePlace = (a, b) => Boolean(a && b)
  * field moves (checked once a frame, only while open). A press outside
  * both calls `onClose('outside')`. Every field-anchored popup in the group
  * places itself through this: the date pickers, `_Listbox` (Select,
- * TagInput), TreeSelect, Cascader and the Dropdown menu.
+ * TagInput), TreeSelect and Cascader. The Dropdown menu does not: it places
+ * itself with Base UI's positioner.
+ *
+ * Placement here stays hand-written until these popups move to a Base UI
+ * positioner. The per-frame read exists because the field can move with no
+ * scroll, resize or size change (the Frame docking its Sidebar, content
+ * above the field growing), and nothing else would tell the popup.
  *
  * A popup in a portal positions itself from `top` and `left`. A popup inside
  * its field's wrapper reads `placement` and `side` and lets CSS place it
@@ -97,6 +103,9 @@ const samePlace = (a, b) => Boolean(a && b)
  */
 export function useAnchoredPopup({ open, anchorRef, popupRef, align = 'left', onClose, bounded }) {
     const [place, setPlace] = useState(null);
+    // The field's box at the last placing, so the per-frame check skips a
+    // field that a scroll or resize has already placed.
+    const lastBox = useRef(null);
     const container = bounded?.container;
     const boundary = bounded?.collisionBoundary;
 
@@ -105,6 +114,7 @@ export function useAnchoredPopup({ open, anchorRef, popupRef, align = 'left', on
         const popup = popupRef.current;
         if (!anchor || !popup) return;
         const box = anchor.getBoundingClientRect();
+        lastBox.current = box;
         // The exact size, not `offsetWidth`: a width rounded down would let the
         // popup's edge sit a fraction inside the screen gap.
         const size = popup.getBoundingClientRect();
@@ -145,16 +155,18 @@ export function useAnchoredPopup({ open, anchorRef, popupRef, align = 'left', on
         if (popupRef.current) observer?.observe(popupRef.current);
         if (anchorRef.current) observer?.observe(anchorRef.current);
         if (boundary) observer?.observe(boundary);
-        // The field can move without resizing or scrolling: the Frame docks
-        // its Sidebar, or content above it grows. No event says so, so while
-        // the popup is open each frame compares the field's box with the last
-        // one and places again only when it has moved.
+        // While open, each frame compares the field's box with the one it was
+        // last placed against and places again only when it has moved. A field
+        // no longer on the page is skipped: its empty box would send the
+        // popup to the top-left corner.
         let frame = null;
-        let last = null;
         const follow = () => {
-            const box = anchorRef.current?.getBoundingClientRect();
-            if (box && last && (box.top !== last.top || box.left !== last.left)) reposition();
-            last = box ?? last;
+            const anchor = anchorRef.current;
+            const last = lastBox.current;
+            if (anchor?.isConnected && last) {
+                const box = anchor.getBoundingClientRect();
+                if (box.top !== last.top || box.left !== last.left) reposition();
+            }
             frame = requestAnimationFrame(follow);
         };
         if (typeof requestAnimationFrame === 'function') follow();
