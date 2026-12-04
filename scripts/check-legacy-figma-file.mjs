@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { main } from './lib/findings.mjs';
+import { byRoot, main } from './lib/findings.mjs';
 import { trackedFiles } from './lib/tracked-sources.mjs';
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -56,18 +56,16 @@ export function measure(sources) {
 }
 
 /**
- * Every text file in the working copy, read. git lists an untracked folder
- * holding its own repository (a checkout CI clones in) as one entry, the
- * folder; only regular files are read.
+ * Every text file in the working copy, read once per root: `run` and `summary`
+ * share the read. `trackedFiles` already drops folders (an untracked nested
+ * checkout CI clones in), so every entry is a regular file.
  */
-export function sourcesOf(repoRoot) {
-  return trackedFiles(repoRoot, [], { untracked: true }).flatMap((rel) => {
-    const file = path.join(repoRoot, rel);
-    if (!fs.statSync(file).isFile()) return [];
-    const bytes = fs.readFileSync(file);
+export const sourcesOf = byRoot((repoRoot) =>
+  trackedFiles(repoRoot, [], { untracked: true }).flatMap((rel) => {
+    const bytes = fs.readFileSync(path.join(repoRoot, rel));
     return bytes.includes(0) ? [] : [{ path: rel, text: bytes.toString('utf8') }];
-  });
-}
+  }),
+);
 
 /** @returns {import('./lib/findings.mjs').Finding[]} */
 export function run({ repoRoot = REPO_ROOT, sources } = {}) {

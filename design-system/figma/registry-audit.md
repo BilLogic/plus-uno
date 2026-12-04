@@ -22,7 +22,7 @@ wrong. `figmaMeta.fileKey` is per-component:
 
 | file | key | nodes |
 |---|---|---|
-| Design System - BS4 Foundation (Component Library) | `PHmUnivNcuL93FFbW41iQO` | 87 |
+| PLUS Design System - Core | `PHmUnivNcuL93FFbW41iQO` | 87 |
 | Design System - Web App Specs | `W0qzhXWxFsMwSJzkdV2yal` | 10 |
 
 The first pass of this audit checked all 97 against the BS4 file and reported
