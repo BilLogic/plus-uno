@@ -80,6 +80,10 @@ const useNarrow = () => {
  * - **Data.** `head.cells` is one `{ key, content, isSortable, width, align }`
  *   per column; `rows` is `{ key, cells, onClick }` with one `{ key, content }`
  *   per column. A column sorts by its cells' `key`.
+ * - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as
+ *   the column's header for assistive technology and draws nothing, for a
+ *   column of row buttons. The cell keeps its width. A sortable column stays
+ *   operable: its sort arrow shows and the button is named by the hidden text.
  * - **Stateful or stateless.** Left alone it holds its own sort and page,
  *   seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. Pass
  *   `sortKey` and `sortOrder`, or `page`, and the page owns that state: the
@@ -362,6 +366,8 @@ const DynamicTable = ({
                                 align={cell.align}
                                 width={cell.width}
                                 shouldTruncate={cell.shouldTruncate ?? false}
+                                // A hidden label is read, not drawn; a type icon or a sort arrow still shows.
+                                isIconOnlyHeader={Boolean(cell.isLabelHidden)}
                                 className={classes(
                                     !isFixedSize && !anyWidth && index > 0 && 'plus-dynamic-table-col--fit'
                                 )}
@@ -440,7 +446,7 @@ const DynamicTable = ({
 const cellAlign = PropTypes.oneOf(['text', 'number', 'icon']);
 
 DynamicTable.propTypes = {
-    /** The head row: one cell per column. `key` names the column for sorting. */
+    /** The head row: one cell per column. `key` names the column for sorting; `isLabelHidden` keeps `content` as the column's header for assistive technology without drawing it. */
     head: PropTypes.shape({
         cells: PropTypes.arrayOf(PropTypes.shape({
             key: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
@@ -450,6 +456,7 @@ DynamicTable.propTypes = {
             align: cellAlign,
             icon: PropTypes.string,
             shouldTruncate: PropTypes.bool,
+            isLabelHidden: PropTypes.bool,
         })).isRequired,
     }).isRequired,
     /** One `{ key, cells, onClick }` per row; each cell `{ key, content }` plus any `TableCell` prop. A column sorts by its cells' `key`. */

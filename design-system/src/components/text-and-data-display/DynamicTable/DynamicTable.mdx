@@ -125,6 +125,14 @@ A table people sort, page or act on. `DynamicTable` sits on the table shell, wit
 
 <div className="sb-ds-doc-section">
 
+## Hidden column header
+
+<ComponentExample of={DynamicTableStories.HiddenColumnHeader} description={<>A column of row buttons can leave its heading undrawn: <code>isLabelHidden: true</code> on the head cell keeps <code>content</code> as the column's header for assistive technology, so the column is still announced as "Action". The cell keeps its <code>width</code>. Hide a header only where the cells say what the column holds; a sortable column stays operable, with its arrow showing and the button named by the hidden text.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## State
 
 <ComponentExample of={DynamicTableStories.Rest} title="Rest" description={<>A sortable head cell is clear; its arrow shows on hover or focus.</>} />

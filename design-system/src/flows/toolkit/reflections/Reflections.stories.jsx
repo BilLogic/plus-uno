@@ -42,6 +42,16 @@ const rowFor = (canvas, date) => {
     return row;
 };
 
+/**
+ * The buttons' column is announced as "Action" and draws no heading, as the
+ * boards draw it. Rects are only real in a browser; jsdom checks the name.
+ */
+const expectActionHeaderHidden = async (canvas) => {
+    const header = within(table(canvas)).getByRole('columnheader', { name: 'Action' });
+    const box = within(header).getByText('Action').getBoundingClientRect();
+    await expect(box.width * box.height, 'the Action header is not drawn').toBeLessThanOrEqual(1);
+};
+
 const pill = (canvas, name) => canvas.getByRole('tab', { name });
 
 /** Walks beyond a drawn board: run as tests, left out of the Storybook sidebar. */
@@ -135,6 +145,7 @@ export const Owed = {
         await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Westview K-8 · Mr. Okafor');
         await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Omar');
         await expect(canvas.getByText('1–9 of 9')).toBeInTheDocument();
+        await expectActionHeaderHidden(canvas);
     },
 };
 
@@ -167,6 +178,7 @@ export const Submitted = {
             await expect(within(row).getByRole('button', { name: /^View the reflection for / })).toBeInTheDocument();
         }
         await expect(canvas.getByText('1–9 of 9')).toBeInTheDocument();
+        await expectActionHeaderHidden(canvas);
     },
 };
 
