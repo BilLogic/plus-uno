@@ -27,7 +27,7 @@ It scores each component and pattern on its name first, then its aliases, the fi
 
 A brief-shaped query (or three or more named components) returns the screen kit before the result rows:
 - **Template:** the starting template and its guide call, with its slots by name directly under it (`Slots: ...`).
-- **Patterns:** the governing patterns and their guide calls; under each of the first three patterns, its Best practices headings are printed inline. Remaining patterns keep the pointer alone, and any pattern page without a Best practices section degrades to the pointer alone.
+- **Patterns:** the governing patterns and their guide calls; under each of the first three patterns, its Best practices headings are printed inline. A pattern the brief names leads, in any form of the word (filters finds Filtering), ahead of one that only shares words with it. Remaining patterns keep the pointer alone, and any pattern page without a Best practices section degrades to the pointer alone.
 - **Components:** the components to fill the template.
 - **Token roles:** the styling token roles and their `ds_tokens` calls.
 
