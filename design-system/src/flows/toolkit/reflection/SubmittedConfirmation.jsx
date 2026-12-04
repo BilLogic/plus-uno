@@ -7,10 +7,29 @@ import { Modal } from '@/templates';
 import { escalationsOf } from './escalations.js';
 
 /**
+ * The body's sentences, as board 6.1 writes them: an escalated support
+ * request, then the sentences `escalationsOf` returns (student concerns
+ * only), then the reminder.
+ */
+const bodyOf = ({ session, flowAnswers }) => {
+    const supervisor = session.supervisor?.name ?? 'your supervisor';
+    // "Sam R." ends its own sentence: no second period.
+    const toSupervisor = supervisor.endsWith('.') ? supervisor : `${supervisor}.`;
+    const wrapUp = flowAnswers?.['wrap-up'] ?? {};
+    const supportSent = Boolean(wrapUp.escalateSupport && (wrapUp.support ?? '').trim());
+    return [
+        supportSent ? `Your support request went to ${toSupervisor}` : null,
+        ...escalationsOf(flowAnswers, session),
+        'You can still change any answer from Reflections.',
+    ].filter(Boolean).join(' ');
+};
+
+/**
  * The confirmation after Submit: a Modal over the submitted form that has to
- * be answered. It names what went on to the supervisor (`escalationsOf`),
- * then offers Edit reflection (back to the form, answers kept) and the way
- * back to where Reflect was opened, which takes focus.
+ * be answered. It names what went on to the supervisor (an escalated support
+ * request from Wrap-up, then `escalationsOf`), then offers Edit reflection
+ * (back to the form, answers kept) and the way back to where Reflect was
+ * opened, which takes focus.
  *
  * It draws in place over the flow (`inline`), so the flow stays inside its
  * story canvas; the shell makes the form behind it inert and hidden from
@@ -24,7 +43,7 @@ const SubmittedConfirmation = ({ session, flowAnswers, leaveLabel, onEdit, onLea
         leaveButton.current?.focus();
     }, []);
 
-    const body = [...escalationsOf(flowAnswers, session), 'You can still change any answer from Reflections.'].join(' ');
+    const body = bodyOf({ session, flowAnswers });
 
     return (
         <div style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}>
