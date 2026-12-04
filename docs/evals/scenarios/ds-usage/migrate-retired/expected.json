@@ -11,7 +11,7 @@
       "template": "Page + Card",
       "variant": "Page · Default / Card · Default",
       "page": "design-system/src/templates/Card/index.md",
-      "section": "Anatomy",
+      "section": "Parts",
       "pages": [
         "design-system/src/templates/Page/index.md",
         "design-system/src/templates/Card/index.md"

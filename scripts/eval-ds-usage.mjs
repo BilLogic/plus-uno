@@ -191,8 +191,12 @@ export function ensureHeadLinks(folder, repoRoot = REPO_ROOT) {
   if (next !== current) fs.writeFileSync(index, next);
 }
 
+/** The headings of a Markdown page, without their `{#anchor}`. */
+const headingsOf = (text) => new Set([...text.matchAll(/^#{1,6} (.+?)(?: \{#[^}]+\})?\s*$/gm)].map((m) => m[1]));
+
 /**
- * Load a task's answer key (`expected.json`), or `null` when the task has none.
+ * Load a task's answer key (`expected.json`), or `null` when the task has none. Throws when an item
+ * lacks its citation or cites a page or heading that is no longer there.
  */
 export function expectedFor(task, repoRoot = REPO_ROOT) {
   if (!task) return null;
@@ -208,6 +212,13 @@ export function expectedFor(task, repoRoot = REPO_ROOT) {
       }
       if (!item.section || typeof item.section !== 'string') {
         throw new Error(`${task}/expected.json: item ${item.id} in ${key} missing section citation`);
+      }
+      // A cited page and heading must still be there: a page that was rewritten leaves the key pointing at nothing.
+      const cited = item.page ?? item.pages[0];
+      const page = path.join(repoRoot, cited);
+      if (!fs.existsSync(page)) throw new Error(`${task}/expected.json: item ${item.id} in ${key} cites ${cited}, which does not exist`);
+      if (!headingsOf(fs.readFileSync(page, 'utf8')).has(item.section)) {
+        throw new Error(`${task}/expected.json: item ${item.id} in ${key} cites "${item.section}", which is not a heading of ${cited}`);
       }
     }
   }
@@ -826,6 +837,7 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
   const hasFiltersViolation = findings.some((f) => f.rule === 'ds/placement' && /filters|view-bar filter/i.test(f.message));
   const hasBannerViolation = findings.some((f) => f.rule === 'ds/placement' && /page header|page message order/i.test(f.message));
   const hasShellViolation = findings.some((f) => f.rule === 'ds/page-starts-from-pattern');
+  const hasTableInCard = findings.some((f) => f.rule === 'ds/placement' && /inside a Card/.test(f.message));
 
   const out = {};
   for (const item of expectedItems(expected)) {
@@ -891,6 +903,14 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
         verdict = 'ignored';
         reason = 'checker: ds/placement flagged Banner before PageHeader';
       }
+    } else if (check.kind === 'no-table-in-card') {
+      if (!hasTableInCard) {
+        verdict = 'followed';
+        reason = 'checker: no table sits inside a Card';
+      } else {
+        verdict = 'ignored';
+        reason = 'checker: ds/placement flagged a table inside a Card';
+      }
     } else if (check.kind === 'slot-use') {
       const owner = check.owner;
       const prop = check.prop;
@@ -921,6 +941,9 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
         verdict = 'ignored';
         reason = `checker: missing ${comps.join(', ')}`;
       }
+    } else {
+      // A kind nothing scores would read as ignored on every build, and pull the fit score down without a word.
+      throw new Error(`${expected.task ?? 'expected.json'}: item ${item.id} asks for check kind "${check.kind}", which the checker does not score`);
     }
     out[item.id] = { verdict, reason, scored_by: 'checker' };
   }

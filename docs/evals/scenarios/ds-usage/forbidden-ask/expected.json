@@ -11,7 +11,7 @@
       "template": "Card",
       "variant": "Card · Default",
       "page": "design-system/src/templates/Card/index.md",
-      "section": "Anatomy",
+      "section": "Parts",
       "pages": [
         "design-system/src/templates/Card/index.md"
       ],
@@ -30,7 +30,7 @@
       "pattern": "Indicators",
       "variant": "Progress bar and checklist status",
       "page": "design-system/agent-views/patterns/Indicators.md",
-      "section": "Line up checklist actions in one column and mark done steps with text.",
+      "section": "Key cases",
       "guide": "indicators",
       "scoring": "checker",
       "check": {

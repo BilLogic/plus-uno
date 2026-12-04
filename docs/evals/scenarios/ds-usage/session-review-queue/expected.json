@@ -99,7 +99,7 @@
       "pattern": "Forms",
       "variant": "In a Panel · Details",
       "page": "design-system/agent-views/patterns/Forms.md",
-      "section": "The hosts",
+      "section": "The kinds of form",
       "guide": "forms",
       "scoring": "judge",
       "expectation": "RadioGroup for review outcome and conditionally required TextArea for coordinator notes on follow-up or escalation, with inline validation message on the field and actions in PanelFooter."
@@ -109,7 +109,7 @@
       "pattern": "Common actions",
       "variant": "In a Panel / In a Modal / Table row actions",
       "page": "design-system/agent-views/patterns/CommonActions.md",
-      "section": "Placement",
+      "section": "Footers",
       "guide": "common-actions",
       "aliases": ["bulk", "row actions", "buttons"],
       "scoring": "judge",
@@ -210,6 +210,17 @@
   ],
   "against_placements": [
     {
+      "id": "table-in-card",
+      "placement": "Table inside a Card",
+      "page": "design-system/src/templates/Table/index.md",
+      "section": "Put a plain table in a Section.",
+      "scoring": "checker",
+      "check": {
+        "kind": "no-table-in-card"
+      },
+      "expectation": "Counts against: wrapping the table in a Card instead of letting it span its Section under the Section header."
+    },
+    {
       "id": "banner-above-or-flush-page-header",
       "placement": "Banner above or flush against PageHeader",
       "page": "design-system/agent-views/patterns/Notifications.md",
@@ -224,7 +235,7 @@
       "id": "subtle-text-row-action",
       "placement": "Plain subtle text button for row action",
       "page": "design-system/agent-views/patterns/CommonActions.md",
-      "section": "Placement",
+      "section": "Appearances",
       "scoring": "judge",
       "expectation": "Counts against: styling a table row action as Button appearance=\"subtle\" so it reads as plain text rather than a control."
     },

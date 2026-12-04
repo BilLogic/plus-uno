@@ -11,7 +11,7 @@
       "template": "Page + Card",
       "variant": "Card · Default",
       "page": "design-system/src/templates/Card/index.md",
-      "section": "Anatomy",
+      "section": "Parts",
       "pages": [
         "design-system/src/templates/Page/index.md",
         "design-system/src/templates/Card/index.md"
@@ -49,7 +49,7 @@
       "pattern": "Forms",
       "variant": "In a Modal · Reason selection + conditional field",
       "page": "design-system/agent-views/patterns/Forms.md",
-      "section": "The hosts",
+      "section": "The kinds of form",
       "guide": "forms",
       "scoring": "judge",
       "expectation": "Reason selection (Student unavailable, Tutor unavailable, Scheduling conflict, Other) reveals a text field when Other is picked."
@@ -59,7 +59,7 @@
       "pattern": "Common actions",
       "variant": "In a Modal",
       "page": "design-system/agent-views/patterns/CommonActions.md",
-      "section": "Placement",
+      "section": "Footers",
       "guide": "common-actions",
       "scoring": "judge",
       "expectation": "Modal footer pairs dismiss/cancel on the left with the confirm cancellation action on the right."
