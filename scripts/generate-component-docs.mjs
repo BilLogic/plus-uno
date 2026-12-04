@@ -47,7 +47,7 @@ const CHECK = process.argv.includes('--check');
 const UPDATE = process.argv.includes('--update');
 const BASELINE = 'scripts/baselines/component-docs.json';
 /** Every folder a generated doc is written under: the components, the pattern barrels' folders, the assets. */
-const DOC_ROOTS = ['components', 'templates', 'specs/Universal/Pages', 'assets'].map((d) => path.join(REPO_ROOT, 'design-system/src', d));
+const DOC_ROOTS = ['components', 'templates', 'assets'].map((d) => path.join(REPO_ROOT, 'design-system/src', d));
 /** The record's own explanation, written once when `--update` creates it; the file is its home after that. */
 const RECORD_WHY =
   'Prop rows and components the generated component docs leave undescribed, as `<Component> <prop>` or `<Component> (summary)`. ' +
