@@ -474,6 +474,26 @@ StudentsScreen.propTypes = {
 };
 
 /**
+ * The view's answers as the boards draw them: each question's label over its
+ * answer, in one description list. The session record above stays on Facts,
+ * which sets label and value side by side.
+ */
+const Answers = ({ items }) => (
+    <dl style={{ ...stack('--stack-2xl'), margin: 0 }}>
+        {items.map(({ label, value }) => (
+            <div key={label} style={stack('--stack-sm')}>
+                <dt className="body-default" style={{ color: 'var(--ds-text)' }}>{label}</dt>
+                <dd className="body-default" style={{ margin: 0, color: 'var(--ds-text)', fontWeight: 'var(--type-weight-medium)' }}>{value}</dd>
+            </div>
+        ))}
+    </dl>
+);
+
+Answers.propTypes = {
+    items: PropTypes.arrayOf(PropTypes.shape({ label: PropTypes.string.isRequired, value: PropTypes.node })).isRequired,
+};
+
+/**
  * A submitted reflection's Students step, read-only: every student's section
  * open, what the session recorded with the session note and its time, then
  * Goal progress, Effort and the supervisor question, each answer as text (an
@@ -522,7 +542,7 @@ const StudentsView = ({ session, answers, flowAnswers }) => {
                                     }] : []),
                                 ]}
                             />
-                            <Facts
+                            <Answers
                                 items={[
                                     { label: 'Goal progress this week', value: progress },
                                     { label: 'Effort', value: effort },
