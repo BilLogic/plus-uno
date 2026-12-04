@@ -1,0 +1,184 @@
+import { expect, fn, userEvent, within } from 'storybook/test';
+
+import ReflectionsPage from './ReflectionsPage.jsx';
+
+/**
+ * Toolkit › Reflections: the tutor's own reflections on one page. The Due
+ * banner says how many are owed (or that the tutor is caught up), the Past
+ * week charts read the tutor's submitted answers, and All reflections lists
+ * every session, owed first, with one Button per row named for what it
+ * opens. A row's Button reports the row and its action through `onOpen`; the
+ * banner's Write reflection calls `onWriteReflection`. Data lives in memory
+ * and resets on reload.
+ *
+ * One story per drawn board (1.1 owed, 1.2 submitted), then one per drawn
+ * interaction. A story with a play is a test: `Reflections.test.jsx` runs
+ * each one on jsdom, and the Storybook run in the browser.
+ *
+ * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/reflections/Reflections.stories.jsx
+ */
+export default {
+    title: 'Flows/Toolkit/Reflections',
+    component: ReflectionsPage,
+    tags: ['!autodocs'],
+    parameters: { layout: 'fullscreen', fullPage: true },
+    args: { state: 'owed', onOpen: fn(), onWriteReflection: fn() },
+    render: (args) => (
+        <div style={{ blockSize: '100vh' }}>
+            <ReflectionsPage {...args} />
+        </div>
+    ),
+};
+
+const table = (canvas) => canvas.getByRole('table', { name: 'Reflections, owed first' });
+
+/** The body rows of the All reflections table, top to bottom. */
+const bodyRows = (canvas) => within(table(canvas)).getAllByRole('row').filter((row) => !within(row).queryAllByRole('columnheader').length);
+
+const rowFor = (canvas, date) => {
+    const row = bodyRows(canvas).find((r) => within(r).queryByText(date));
+    if (!row) throw new Error(`No row for ${date}`);
+    return row;
+};
+
+const pill = (canvas, name) => canvas.getByRole('tab', { name });
+
+/**
+ * Board 1.1, Reflections: owed. Four reflections to write, the oldest from
+ * Tue, Nov 3; the on-time meter at 4 of 8; the charts count submitted
+ * answers only; owed rows lead the table, each Button named for what it
+ * opens, and the missed-session rows keep Overdue.
+ */
+export const Owed = {
+    name: 'Reflections: owed',
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
+
+        const banner = canvas.getByRole('region', { name: 'Reflections to write' });
+        await expect(within(banner).getByRole('heading', { name: '4 reflections to write' })).toBeInTheDocument();
+        await expect(banner).toHaveTextContent('The oldest is from Tue, Nov 3 at Lincoln Middle.');
+        await expect(banner).toHaveTextContent('Written within 24 hours');
+        await expect(banner).toHaveTextContent('4 of 8');
+        await expect(within(banner).getByRole('progressbar', { name: 'Reflections written within 24 hours' })).toHaveAttribute('aria-valuenow', '50');
+        await expect(within(banner).getByRole('button', { name: 'Write reflection' })).toBeInTheDocument();
+
+        await expect(canvas.getByRole('heading', { name: 'Past week' })).toBeInTheDocument();
+        await expect(canvas.getByText('Nov 10 to Nov 17')).toBeInTheDocument();
+        for (const title of ['Session ratings', 'Goal progress', 'Students who need support']) {
+            await expect(canvas.getByRole('heading', { name: title })).toBeInTheDocument();
+        }
+        await expect(canvas.getByText('11 answers across 5 reflections')).toBeInTheDocument();
+        await expect(canvas.getByText('Everyone else: on track or ahead')).toBeInTheDocument();
+
+        await expect(canvas.getByRole('heading', { name: 'All reflections' })).toBeInTheDocument();
+        await expect(pill(canvas, 'All')).toHaveAttribute('aria-selected', 'true');
+        const dates = bodyRows(canvas).map((row) => row.textContent);
+        await expect(dates).toHaveLength(9);
+        await expect(dates[0]).toContain('Wed, Nov 18');
+        await expect(dates[0]).toContain('Due in 5 h');
+        await expect(dates[4]).toContain('Tue, Nov 17');
+
+        const missed = rowFor(canvas, 'Thu, Nov 5');
+        await expect(missed).toHaveTextContent('Overdue');
+        await expect(within(missed).getByRole('button', { name: 'Explain absence for Thu, Nov 5' })).toBeInTheDocument();
+        const unrecorded = rowFor(canvas, 'Mon, Nov 9');
+        await expect(unrecorded).toHaveTextContent('Overdue');
+        await expect(within(unrecorded).getByRole('button', { name: 'Report what happened for Mon, Nov 9' })).toBeInTheDocument();
+        await expect(within(rowFor(canvas, 'Tue, Nov 3')).getByRole('button', { name: 'Write the reflection for Tue, Nov 3' })).toBeInTheDocument();
+        const escalated = rowFor(canvas, 'Thu, Nov 12');
+        await expect(escalated).toHaveTextContent('Submitted');
+        await expect(escalated).toHaveTextContent('Escalation · Closed');
+        await expect(within(escalated).getByRole('button', { name: 'View the reflection for Thu, Nov 12' })).toBeInTheDocument();
+    },
+};
+
+/**
+ * Board 1.2, Reflections: submitted. Caught up: the banner says so with no
+ * action and the meter stays; the charts count the longer period; the table
+ * lists submitted rows only.
+ */
+export const Submitted = {
+    name: 'Reflections: submitted',
+    args: { state: 'caughtUp' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const banner = await canvas.findByRole('region', { name: 'Reflections to write' });
+        await expect(within(banner).getByRole('heading', { name: "You're caught up" })).toBeInTheDocument();
+        await expect(banner).toHaveTextContent('No reflections to write.');
+        await expect(banner).toHaveTextContent('5 of 9');
+        await expect(within(banner).queryByRole('button')).toBeNull();
+
+        await expect(canvas.getByText('Nov 9 to Nov 17')).toBeInTheDocument();
+        await expect(canvas.getByText('12 answers across 6 reflections')).toBeInTheDocument();
+
+        const rows = bodyRows(canvas);
+        await expect(rows).toHaveLength(5);
+        for (const row of rows) {
+            await expect(row).toHaveTextContent('Submitted');
+            await expect(within(row).getByRole('button', { name: /^View the reflection for / })).toBeInTheDocument();
+        }
+    },
+};
+
+/** The pills filter the table: To write keeps the owed rows, Submitted the rest, All brings every row back. */
+export const FilterByPills = {
+    name: 'Filter with the pills',
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        await expect(bodyRows(canvas)).toHaveLength(9);
+
+        await userEvent.click(pill(canvas, 'To write'));
+        await expect(pill(canvas, 'To write')).toHaveAttribute('aria-selected', 'true');
+        const owed = bodyRows(canvas);
+        await expect(owed).toHaveLength(4);
+        for (const row of owed) await expect(row).not.toHaveTextContent('Submitted');
+
+        await userEvent.click(pill(canvas, 'Submitted'));
+        const submitted = bodyRows(canvas);
+        await expect(submitted).toHaveLength(5);
+        for (const row of submitted) await expect(row).toHaveTextContent('Submitted');
+
+        await userEvent.click(pill(canvas, 'All'));
+        await expect(bodyRows(canvas)).toHaveLength(9);
+    },
+};
+
+/** Caught up, To write has nothing left: the empty state stands in for the table. */
+export const CaughtUpToWrite = {
+    name: 'Caught up: To write',
+    args: { state: 'caughtUp' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        await userEvent.click(pill(canvas, 'To write'));
+        await expect(await canvas.findByText('All done')).toBeInTheDocument();
+        await expect(canvas.getByText('No reflections to write right now.')).toBeInTheDocument();
+        await expect(canvas.queryByRole('columnheader', { name: /Date/ })).toBeNull();
+    },
+};
+
+/** Each row's Button reports its row and the action it names; the banner's Write reflection has its own handler. */
+export const RowActions = {
+    name: 'Row actions',
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+
+        const cases = [
+            ['Write the reflection for Wed, Nov 18', 'Wed, Nov 18', 'write'],
+            ['Explain absence for Thu, Nov 5', 'Thu, Nov 5', 'explain-absence'],
+            ['Report what happened for Mon, Nov 9', 'Mon, Nov 9', 'report'],
+            ['View the reflection for Tue, Nov 17', 'Tue, Nov 17', 'view'],
+        ];
+        for (const [name, date, action] of cases) {
+            await userEvent.click(canvas.getByRole('button', { name }));
+            await expect(args.onOpen).toHaveBeenLastCalledWith(expect.objectContaining({ date }), action);
+        }
+        await expect(args.onOpen).toHaveBeenCalledTimes(cases.length);
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Write reflection' }));
+        await expect(args.onWriteReflection).toHaveBeenCalledTimes(1);
+    },
+};
