@@ -1,10 +1,7 @@
-import React from 'react';
-import { expect, fn, within } from 'storybook/test';
+import { expect, within } from 'storybook/test';
 
-import { REFLECTION_SESSION } from '../fixtures.js';
 import ReflectionFlow from './ReflectionFlow.jsx';
 import { renderReflection } from './renderReflection.jsx';
-import SubmittedConfirmation from './SubmittedConfirmation.jsx';
 
 /**
  * Toolkit › Reflection › Submitted: this screen on its own, one story per state
@@ -13,8 +10,9 @@ import SubmittedConfirmation from './SubmittedConfirmation.jsx';
  * marked (`initialTried`). A story with a play is a test: `Submitted.test.jsx`
  * runs each one on jsdom, and the Storybook run in the browser.
  *
- * The escalation stories hand the confirmation its escalation list directly,
- * so they show the board's wording whatever the Students step sends.
+ * The escalation stories start from the concerns the Students step writes
+ * (`students.concerns`), so the confirmation shows what `escalationsOf` makes
+ * of them.
  *
  * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/reflection/Submitted.stories.jsx
  */
@@ -51,36 +49,23 @@ export const FromReflections = {
     },
 };
 
-/** The confirmation alone over its Blanket, handed the escalations to name. */
-const renderConfirmation = ({ escalations, flowAnswers = {} }) => (
-    <div style={{ position: 'relative', blockSize: '100vh' }}>
-        <SubmittedConfirmation
-            session={REFLECTION_SESSION}
-            flowAnswers={flowAnswers}
-            escalations={escalations}
-            leaveLabel="Back to sessions"
-            onEdit={fn()}
-            onLeave={fn()}
-        />
-    </div>
-);
+/** A concern raised about a student on Students, with what happened: the answer the Students step writes. */
+const CONCERN = { choices: ['School staff behavior'], description: 'Was sent out of the room twice by a substitute.' };
 
 /** Board 6.1 with an escalation: who it was about and who received it, before the reminder. */
 export const WithEscalation = {
     name: 'With an escalation',
-    render: renderConfirmation,
-    args: { escalations: [{ id: 'iris-calloway', label: 'Iris' }] },
+    args: { initialAnswers: { students: { concerns: { 'iris-calloway': CONCERN } } } },
     play: async ({ canvasElement }) => {
         const dialog = await confirmation(canvasElement);
         await expect(dialog).toHaveTextContent(`Your escalation about Iris went to Sam R. ${REMINDER}`);
     },
 };
 
-/** Escalations about two students name both in one sentence. */
+/** Concerns about two students name both in one sentence, in roster order. */
 export const WithTwoEscalations = {
     name: 'With two escalations',
-    render: renderConfirmation,
-    args: { escalations: [{ id: 'iris-calloway', label: 'Iris' }, { id: 'tobias-kerr', label: 'Tobias', extra: true }] },
+    args: { initialAnswers: { students: { concerns: { 'tobias-kerr': CONCERN, 'iris-calloway': CONCERN } } } },
     play: async ({ canvasElement }) => {
         const dialog = await confirmation(canvasElement);
         await expect(dialog).toHaveTextContent(`Your escalation about Iris and Tobias went to Sam R. ${REMINDER}`);

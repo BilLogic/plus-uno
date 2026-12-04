@@ -8,22 +8,18 @@ import { escalationsOf } from './escalations.js';
 
 /**
  * The body's sentences, as board 6.1 writes them: an escalated support
- * request, then the escalation and whom it was about, then the reminder.
- * An escalation is `{ id, label }` (label: the student's first name, extra
- * fields ignored); a plain string is taken as a whole sentence.
+ * request, then the sentences `escalationsOf` returns (student concerns
+ * only), then the reminder.
  */
-const bodyOf = ({ session, flowAnswers, escalations }) => {
+const bodyOf = ({ session, flowAnswers }) => {
     const supervisor = session.supervisor?.name ?? 'your supervisor';
     // "Sam R." ends its own sentence: no second period.
     const toSupervisor = supervisor.endsWith('.') ? supervisor : `${supervisor}.`;
     const wrapUp = flowAnswers?.['wrap-up'] ?? {};
     const supportSent = Boolean(wrapUp.escalateSupport && (wrapUp.support ?? '').trim());
-    const sentences = (escalations ?? []).filter((item) => typeof item === 'string');
-    const names = (escalations ?? []).filter((item) => item && typeof item === 'object').map((item) => item.label).filter(Boolean);
     return [
         supportSent ? `Your support request went to ${toSupervisor}` : null,
-        names.length ? `Your escalation about ${names.join(' and ')} went to ${toSupervisor}` : null,
-        ...sentences,
+        ...escalationsOf(flowAnswers, session),
         'You can still change any answer from Reflections.',
     ].filter(Boolean).join(' ');
 };
@@ -40,14 +36,14 @@ const bodyOf = ({ session, flowAnswers, escalations }) => {
  * assistive tech, which keeps focus and reading in the dialog as a portaled
  * Modal would.
  */
-const SubmittedConfirmation = ({ session, flowAnswers, escalations, leaveLabel, onEdit, onLeave }) => {
+const SubmittedConfirmation = ({ session, flowAnswers, leaveLabel, onEdit, onLeave }) => {
     const leaveButton = useRef(null);
 
     useEffect(() => {
         leaveButton.current?.focus();
     }, []);
 
-    const body = bodyOf({ session, flowAnswers, escalations: escalations ?? escalationsOf(flowAnswers, session) });
+    const body = bodyOf({ session, flowAnswers });
 
     return (
         <div style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}>
@@ -78,11 +74,6 @@ SubmittedConfirmation.propTypes = {
     session: PropTypes.object.isRequired,
     /** Every step's answers, by step id: what the escalation sentences are read from. */
     flowAnswers: PropTypes.object.isRequired,
-    /** What was escalated, in place of `escalationsOf(flowAnswers, session)`: `{ id, label }` items, label the student's first name. */
-    escalations: PropTypes.arrayOf(PropTypes.oneOfType([
-        PropTypes.string,
-        PropTypes.shape({ id: PropTypes.string.isRequired, label: PropTypes.string.isRequired }),
-    ])),
     /** The way back's label: "Back to sessions" or "Back to reflections". */
     leaveLabel: PropTypes.string.isRequired,
     /** Edit reflection: back to the form with every answer kept. */
