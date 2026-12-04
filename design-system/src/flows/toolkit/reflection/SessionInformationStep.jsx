@@ -203,7 +203,7 @@ const RecordingSection = ({ session, recording, onChange, showErrors }) => {
     const { state, percent } = recording;
 
     useEffect(() => {
-        if (state !== 'uploading') return undefined;
+        if (state !== 'uploading' || UPLOAD.paused) return undefined;
         const timer = setTimeout(() => {
             const index = UPLOAD.percents.findIndex((p) => p.overall === percent);
             const next = UPLOAD.percents[index + 1];

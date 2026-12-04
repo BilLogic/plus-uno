@@ -11,6 +11,8 @@
  * - `failedFile` — the file the upload-failed board draws as failed, at 46.
  *   Only that state's story starts there; Retry finishes the whole upload.
  * - `tickMs` — the time between two upload values.
+ * - `paused` — holds an upload where it is. Off in the flow; a story that
+ *   rests on the uploading board turns it on while it shows.
  */
 export const SESSION_INFORMATION_FIXTURES = {
     upload: {
@@ -20,6 +22,7 @@ export const SESSION_INFORMATION_FIXTURES = {
         ],
         failedFile: 2,
         tickMs: 1200,
+        paused: false,
     },
     /** Each student's avatar color, following the boards' roster tints in roster order. */
     avatarColors: {
