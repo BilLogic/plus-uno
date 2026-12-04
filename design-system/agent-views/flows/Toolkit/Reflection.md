@@ -18,7 +18,7 @@ Toolkit › Reflection: the tutor's three-step Reflect form for one past session
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/toolkit/reflection/ReflectionFlow.jsx`), so what it draws belongs to every Screen below.
 
-- **Template:** `Frame`, `Page`, `StepStage`
+- **Template:** `Frame`, `FrameToggle`, `Page`, `StepStage`
 - **Components:** `Button`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `SectionMessage`, `Sidebar`
 
 ## Screens
@@ -28,39 +28,39 @@ A Screen's template list includes the Flow frame's. Its components are the ones 
 ### 1. Session information
 
 - **Screen id:** `session-information`
-- **Story:** `Flows/Toolkit/Reflection/Session information` — Default
+- **Story:** `Flows/Toolkit/Reflection/Session information` — Default, Uploading, UploadFailed, Uploaded, DidNotRecord, NextWithoutRecording, MissingValues, HappyPath, UploadFailedThenRetry, NextWithoutRecordingThenDidNotRecord, MissingValuesThenMarked, MissingValuesInFlow, RemoveRecording, UploadResumes
 - **Source:** `design-system/src/flows/toolkit/reflection/SessionInformationStep.jsx`
-- **Template:** `Frame`, `Page`, `StepStage`
+- **Template:** `Card`, `Frame`, `FrameToggle`, `Page`, `StepStage`
 - **Patterns:** not declared
-- **Components:** Body not built yet
+- **Components:** `Avatar`, `Fieldset`, `FileItem`, `FileUpload`, `Heading`, `Icon`, `Select`, `Tile`, `Toggle`
 - **Plus the Flow frame:** `Button`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `SectionMessage`, `Sidebar` (see Flow frame above)
 
 ### 2. Students
 
 - **Screen id:** `students`
-- **Story:** `Flows/Toolkit/Reflection/Students` — Default
+- **Story:** `Flows/Toolkit/Reflection/Students` — Default, Middle, Errors, ErrorsOtherNote, ErrorsConcernDescription, FromReflection, View, Tidy, TidyKeepAndUndo, TidyUndoAll, AiThinking, AiQuestion, EveryStudentAnswered, OptionTipFollowsFocus
 - **Source:** `design-system/src/flows/toolkit/reflection/StudentsStep.jsx`
-- **Template:** `Frame`, `Page`, `StepStage`
+- **Template:** `Frame`, `FrameToggle`, `Page`, `StepStage`
 - **Patterns:** not declared
-- **Components:** Body not built yet
+- **Components:** `Accordion`, `AiNoteCleanup`, `AiQuestionBlock`, `Avatar`, `CheckboxGroup`, `Facts`, `Icon`, `IconButton`, `RadioGroup`, `TextArea`, `Tooltip`
 - **Plus the Flow frame:** `Button`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `SectionMessage`, `Sidebar` (see Flow frame above)
 
 ### 3. Wrap-up
 
 - **Screen id:** `wrap-up`
-- **Story:** `Flows/Toolkit/Reflection/Wrap-up` — Default
+- **Story:** `Flows/Toolkit/Reflection/Wrap-up` — Default, AnsweredWithAiQuestion, WithFormFeedback, RosterChangesYouSent, AiFollowUpOnTechFriction, AiFollowUpLeavesAboveThree, SummaryFollowsTheRating, UnansweredOnSubmit, FollowUpUnansweredOnSubmit, ConcernNeedsWhatHappened, OtherNeedsANote, GapLinkOpensItsSection, FormFeedbackUnansweredOnSubmit, SubmitReachesConfirmation
 - **Source:** `design-system/src/flows/toolkit/reflection/WrapUpStep.jsx`
-- **Template:** `Frame`, `Page`, `StepStage`
+- **Template:** `Card`, `Frame`, `FrameToggle`, `Page`, `StepStage`
 - **Patterns:** not declared
-- **Components:** Body not built yet
+- **Components:** `Accordion`, `AiQuestionBlock`, `Avatar`, `Button`, `CheckboxGroup`, `Fieldset`, `FileItem`, `FileUpload`, `Heading`, `Icon`, `RadioGroup`, `Rating`, `Select`, `StatusTag`, `TextArea`, `Tile`, `Toggle`, `Tooltip`
 - **Plus the Flow frame:** `Button`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `SectionMessage`, `Sidebar` (see Flow frame above)
 
 ### 4. Submitted
 
 - **Screen id:** `submitted`
-- **Story:** `Flows/Toolkit/Reflection/Submitted` — Default
+- **Story:** `Flows/Toolkit/Reflection/Submitted` — Default, FromReflections, WithEscalation, WithTwoEscalations, WithSupportRequest
 - **Source:** `design-system/src/flows/toolkit/reflection/SubmittedConfirmation.jsx`
-- **Template:** `Frame`, `Modal`, `Page`, `StepStage`
+- **Template:** `Frame`, `FrameToggle`, `Modal`, `Page`, `StepStage`
 - **Patterns:** not declared
 - **Components:** `Button`, `FooterActions`
 - **Plus the Flow frame:** `Button`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `SectionMessage`, `Sidebar` (see Flow frame above)

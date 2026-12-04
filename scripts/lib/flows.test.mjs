@@ -149,6 +149,51 @@ test('a Screen story with several matching source files is a problem naming the 
   assert.equal(screenNamed(flow, 'Another').source, null);
 });
 
+test('a Screen the Flow component draws itself has the Flow file as its source, when the Flow names its id', (t) => {
+  const files = { ...FILES };
+  delete files[`${DIR}/AnotherConfirmation.jsx`];
+  files[`${DIR}/DemoFlow.jsx`] = files[`${DIR}/DemoFlow.jsx`].replace('const DemoFlow', "export const SCREENS = ['one', 'another'];\nconst DemoFlow");
+  const [flow] = build(t, files);
+  assert.deepEqual(flow.problems, []);
+  const another = screenNamed(flow, 'Another');
+  assert.equal(another.source, `${DIR}/DemoFlow.jsx`);
+  assert.equal(another.inFlowFile, true);
+  assert.deepEqual(another.components, []);
+  assert.deepEqual(another.templates, ['Frame', 'Page']);
+  assert.match(renderFlowView(flow), /### 2\. Another[\s\S]*?- \*\*Source:\*\* `design-system\/src\/flows\/area\/demo\/DemoFlow\.jsx` \(the Flow component draws this Screen\)[\s\S]*?- \*\*Components:\*\* the Flow frame's, above/);
+});
+
+test('a Screen story that names no screen id is the Flow\'s opening Screen, drawn by the Flow component', (t) => {
+  const files = { ...FILES };
+  delete files[`${DIR}/AnotherConfirmation.jsx`];
+  files[`${DIR}/Another.stories.jsx`] = files[`${DIR}/Another.stories.jsx`].replace(", args: { initialScreen: 'another' }", '');
+  const [flow] = build(t, files);
+  assert.deepEqual(flow.problems, []);
+  assert.equal(screenNamed(flow, 'Another').source, `${DIR}/DemoFlow.jsx`);
+});
+
+test('what a Flow draws through a file shared by its area counts as the Flow frame\'s; another flow\'s files do not', (t) => {
+  const [flow] = build(t, {
+    ...FILES,
+    [`${DIR}/DemoFlow.jsx`]: `import { Button } from '@/components';
+import Shell from '../Shell.jsx';
+import Other from '../other/OtherFlow.jsx';
+const DemoFlow = () => <Shell><Button text="Next" /><Other /></Shell>;
+export default DemoFlow;
+`,
+    'design-system/src/flows/area/Shell.jsx': `import { FooterActions } from '@/components';
+import { Frame, Page } from '@/templates';
+export default ({ children }) => <Frame><Page>{children}<FooterActions /></Page></Frame>;
+`,
+    'design-system/src/flows/area/other/OtherFlow.jsx': `import { Table } from '@/templates';
+export default () => <Table />;
+`,
+  });
+  assert.deepEqual(flow.frame.templates, ['Frame', 'Page']);
+  assert.deepEqual(flow.frame.components, ['Button', 'FooterActions']);
+  assert.match(renderFlowView(flow), /main template `Frame`/);
+});
+
 test('a Screen that draws nothing yet reads as not built', (t) => {
   const [flow] = build(t);
   assert.equal(screenNamed(flow, 'Stub').built, false);
@@ -191,6 +236,7 @@ test('the index entry carries the purpose and each Screen\'s templates and decla
   const entries = flowIndexEntries(build(t));
   assert.equal(entries[0].purpose, 'Area › Demo: a two-Screen walk for the tests. Answers live in memory.');
   assert.deepEqual(entries[0].patterns, ['Errors']);
+  assert.deepEqual(entries[0].templates, ['Frame', 'Page']);
   assert.deepEqual(entries[0].screens[0], { name: 'One', id: 'one', templates: ['Frame', 'Page', 'Table'], patterns: ['Forms', 'AI suggests, you decide'] });
   assert.equal(entries[0].view, 'design-system/agent-views/flows/Area/Demo.md');
 });

@@ -48563,19 +48563,64 @@
 	],
 	"flows": [
 		{
+			"name": "No-show",
+			"area": "Toolkit",
+			"title": "Flows/Toolkit/No-show",
+			"purpose": "Toolkit › No-show: the short form a tutor who was not marked present sends Sam R. in place of a reflection, then the sent confirmation. The whole flow clicks through from the empty form to the confirmation; each screen also opens on its own, in its own stories file under this title. Answers live in memory and reset on reload.",
+			"view": "design-system/agent-views/flows/Toolkit/No-show.md",
+			"source": "design-system/src/flows/toolkit/no-show",
+			"templates": [
+				"Frame",
+				"FrameToggle",
+				"Page"
+			],
+			"patterns": null,
+			"screens": [
+				{
+					"name": "Form",
+					"id": null,
+					"templates": [
+						"Frame",
+						"FrameToggle",
+						"Page"
+					],
+					"patterns": null
+				},
+				{
+					"name": "Sent",
+					"id": "sent",
+					"templates": [
+						"Frame",
+						"FrameToggle",
+						"Modal",
+						"Page"
+					],
+					"patterns": null
+				}
+			]
+		},
+		{
 			"name": "Reflection",
 			"area": "Toolkit",
 			"title": "Flows/Toolkit/Reflection",
 			"purpose": "Toolkit › Reflection: the tutor's three-step Reflect form for one past session (Session information, Students, Wrap-up), then the submitted confirmation. The whole flow clicks through from the first screen to the last; each screen also opens on its own, in its own stories file under this title. Answers live in memory and reset on reload.",
 			"view": "design-system/agent-views/flows/Toolkit/Reflection.md",
 			"source": "design-system/src/flows/toolkit/reflection",
+			"templates": [
+				"Frame",
+				"FrameToggle",
+				"Page",
+				"StepStage"
+			],
 			"patterns": null,
 			"screens": [
 				{
 					"name": "Session information",
 					"id": "session-information",
 					"templates": [
+						"Card",
 						"Frame",
+						"FrameToggle",
 						"Page",
 						"StepStage"
 					],
@@ -48586,6 +48631,7 @@
 					"id": "students",
 					"templates": [
 						"Frame",
+						"FrameToggle",
 						"Page",
 						"StepStage"
 					],
@@ -48595,7 +48641,9 @@
 					"name": "Wrap-up",
 					"id": "wrap-up",
 					"templates": [
+						"Card",
 						"Frame",
+						"FrameToggle",
 						"Page",
 						"StepStage"
 					],
@@ -48606,6 +48654,7 @@
 					"id": "submitted",
 					"templates": [
 						"Frame",
+						"FrameToggle",
 						"Modal",
 						"Page",
 						"StepStage"
@@ -48613,6 +48662,40 @@
 					"patterns": null
 				}
 			]
+		},
+		{
+			"name": "Reflections",
+			"area": "Toolkit",
+			"title": "Flows/Toolkit/Reflections",
+			"purpose": "Toolkit › Reflections: the tutor's own reflections on one page. The Due banner says how many are owed (or that the tutor is caught up), the Past week charts read the tutor's submitted answers, and All reflections lists every session, owed first, with one Button per row named for what it opens. A row's Button reports the row and its action through `onOpen`; the banner's Write reflection calls `onWriteReflection`. Data lives in memory and resets on reload.",
+			"view": "design-system/agent-views/flows/Toolkit/Reflections.md",
+			"source": "design-system/src/flows/toolkit/reflections",
+			"templates": [
+				"Card",
+				"Frame",
+				"Page",
+				"Section",
+				"Table"
+			],
+			"patterns": null,
+			"screens": []
+		},
+		{
+			"name": "Report what happened",
+			"area": "Toolkit",
+			"title": "Flows/Toolkit/Report what happened",
+			"purpose": "Toolkit › Report what happened: the form a tutor sends instead of a reflection when the session did not happen and no attendance was recorded. It opens from Reflections, has its own page title and no step tracker, and Submit opens the Report sent Modal. The whole flow clicks through from the empty form to the Modal; each board also opens on its own. Answers live in memory and reset on reload.",
+			"view": "design-system/agent-views/flows/Toolkit/Report what happened.md",
+			"source": "design-system/src/flows/toolkit/report",
+			"templates": [
+				"Card",
+				"Frame",
+				"FrameToggle",
+				"Modal",
+				"Page"
+			],
+			"patterns": null,
+			"screens": []
 		}
 	],
 	"barrels": {

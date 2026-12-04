@@ -10,14 +10,19 @@
  * story file titled `Flows/<Area>/<Flow>/<Screen>`, which opens the flow on the
  * Screen with `args.initialScreen`. A Screen's body is the one sibling `.jsx`
  * file whose name starts with its story file's name (`Students.stories.jsx` →
- * `StudentsStep.jsx`); no match, or several, is a problem naming the story file.
+ * `StudentsStep.jsx`); several is a problem naming the story file. With no such
+ * file the Flow component draws the Screen itself, which holds when the story
+ * opens the Flow's component on its opening Screen (no `initialScreen`) or on
+ * an id the Flow's file names; otherwise it is a problem naming the story file.
+ * A flow with no Screen stories is one page: its whole-flow story is all of it.
  * The Flow's Frame is the component the whole-flow story names. Screens run in
  * the order `steps.js` imports them, then any others by title.
  *
  * WHAT "BUILT FROM" MEANS. The names a Screen's own files import from
  * `@/templates` and `@/components` and draw as JSX (named and namespace
  * imports, `<C.Button>`, both), following relative imports and relative
- * `export … from` re-exports inside the flow folder, and never its stories,
+ * `export … from` re-exports inside the flow folder and into files its area
+ * shares (`<area>/FlowShell.jsx`), never another flow's folder, and never stories,
  * tests, play or fixtures files. A Screen's templates include the Flow frame's,
  * because every Screen sits in the Flow's Frame; its components are its own,
  * and the Flow frame's are listed once on the flow.
@@ -94,11 +99,14 @@ function resolveLocal(root, fromFile, specifier) {
  * Screen's body, which is that Screen's, not the Frame's.
  */
 function builtFrom(root, file, dir, skip = new Set()) {
+  const area = posix.dirname(dir);
+  /** Inside the flow's own folder, or a file its area shares (`<area>/FlowShell.jsx`); never another flow's folder. */
+  const inReach = (rel) => rel.startsWith(`${dir}/`) || posix.dirname(rel) === area;
   const templates = new Set();
   const components = new Set();
   const seen = new Set();
   const visit = (rel) => {
-    if (seen.has(rel) || skip.has(rel) || NOT_SCREEN_SOURCE.test(rel) || !rel.startsWith(`${dir}/`)) return;
+    if (seen.has(rel) || skip.has(rel) || NOT_SCREEN_SOURCE.test(rel) || !inReach(rel)) return;
     seen.add(rel);
     const src = blankComments(text(rel, { root }));
     const tags = jsxElementsOf(src).map((el) => el.name.split('.'));
@@ -164,15 +172,25 @@ export function buildFlows(root, { patternNames = null } = {}) {
       .filter((f) => posix.dirname(f) === dir && !NOT_SCREEN_SOURCE.test(f) && f !== frameFile);
     const screenStories = stories.filter((s) => s.title.startsWith(`${whole.title}/`) && s.title.split('/').length === 4);
     const sourceOf = new Map();
+    // A Screen with no file of its own is one the Flow component draws itself: its story
+    // opens the Flow's component, on the opening Screen (no id) or on an id the Flow names.
+    const inFlowFile = new Set();
+    const frameText = frameFile ? blankComments(text(frameFile, { root })) : '';
+    const drawnByFlow = (story) => {
+      if (!frameFile || frameOf(root, story.file, story.src) !== frameFile) return false;
+      const id = initialScreenOf(story.src);
+      return id === null || new RegExp(`(['"\`])${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\1`).test(frameText);
+    };
     for (const story of screenStories) {
       const stem = posix.basename(story.file).replace(/\.stories\.jsx$/, '');
       const found = sources.filter((f) => posix.basename(f).startsWith(stem));
       if (found.length === 1) sourceOf.set(story.file, found[0]);
+      else if (found.length === 0 && drawnByFlow(story)) inFlowFile.add(story.file);
       else {
         problems.push({
           file: story.file,
           message: found.length === 0
-            ? `${story.title}: no .jsx file beside it starts with "${stem}", so the Screen's source cannot be found.`
+            ? `${story.title}: no .jsx file beside it starts with "${stem}", and the Flow component does not name the screen "${initialScreenOf(story.src)}", so the Screen's source cannot be found.`
             : `${story.title}: ${found.length} files start with "${stem}" (${found.join(', ')}), so the Screen's source is ambiguous.`,
         });
       }
@@ -188,9 +206,10 @@ export function buildFlows(root, { patternNames = null } = {}) {
     checkNames(flowPatterns, frameFile, whole.title);
 
     const screens = screenStories.map((story) => {
-      const source = sourceOf.get(story.file) ?? null;
-      const own = builtFrom(root, source, dir);
-      const patterns = source ? declared(text(source, { root }), STEP_PATTERNS) : null;
+      const drawnHere = inFlowFile.has(story.file);
+      const source = drawnHere ? frameFile : sourceOf.get(story.file) ?? null;
+      const own = drawnHere ? { templates: new Set(), components: new Set() } : builtFrom(root, source, dir);
+      const patterns = source && !drawnHere ? declared(text(source, { root }), STEP_PATTERNS) : null;
       checkNames(patterns, source, story.title);
       return {
         name: story.title.split('/')[3],
@@ -198,8 +217,9 @@ export function buildFlows(root, { patternNames = null } = {}) {
         story: story.title,
         storyFile: story.file,
         source,
+        inFlowFile: drawnHere,
         states: storyExportsOf(story.src),
-        built: own.components.size + own.templates.size > 0,
+        built: drawnHere || own.components.size + own.templates.size > 0,
         templates: [...new Set([...frame.templates, ...own.templates])].sort(),
         patterns,
         components: [...own.components].sort(),
@@ -251,14 +271,18 @@ export function renderFlowView(flow) {
     d += `- **Template:** ${code(flow.frame.templates) || 'none'}\n- **Components:** ${frameLine}\n\n`;
   }
   d += `## Screens\n\nA Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Patterns are the ones its step declares.\n\n`;
-  if (!flow.screens.length) d += 'No Screens yet.\n';
+  if (!flow.screens.length) d += 'No Screen stories: the flow is one page, and its states are the whole-flow stories above.\n';
   flow.screens.forEach((screen, i) => {
     d += `### ${i + 1}. ${screen.name}\n\n`;
     d += `- **Screen id:** ${screen.id ? `\`${screen.id}\`` : 'none'}\n`;
     d += `- **Story:** \`${screen.story}\` — ${screen.states.join(', ') || 'none exported'}\n`;
-    d += `- **Source:** ${screen.source ? `\`${screen.source}\`` : 'not found'}\n`;
+    d += `- **Source:** ${screen.source ? `\`${screen.source}\`${screen.inFlowFile ? ' (the Flow component draws this Screen)' : ''}` : 'not found'}\n`;
     d += `- **Template:** ${code(screen.templates) || 'none'}\n`;
     d += `- **Patterns:** ${patternList(screen.patterns)}\n`;
+    if (screen.inFlowFile) {
+      d += `- **Components:** the Flow frame's, above\n\n`;
+      return;
+    }
     d += `- **Components:** ${screen.built ? code(screen.components) : 'Body not built yet'}\n`;
     d += `- **Plus the Flow frame:** ${frameLine} (see Flow frame above)\n\n`;
   });
@@ -273,7 +297,7 @@ export function renderFlowsIndex(flows) {
   let d = `${FLOW_VIEWS_HEADER}\n\n# Flows\n\n`;
   d += 'A Flow is one user story as a series of Screens built from Core, with a Storybook face (`Flows/<Area>/<Flow>`). This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow\'s Screens and what each is built from.\n\n';
   d += flows.length
-    ? flows.map((f) => `- [${f.name}](${f.area}/${f.name}.md) — ${f.area}; ${f.screens.length} Screen${f.screens.length === 1 ? '' : 's'}: ${f.screens.map((s) => s.name).join(', ') || 'none yet'}`).join('\n') + '\n'
+    ? flows.map((f) => `- [${f.name}](${f.area}/${f.name}.md) — ${f.area}; ${f.screens.length ? `${f.screens.length} Screen${f.screens.length === 1 ? '' : 's'}: ${f.screens.map((s) => s.name).join(', ')}` : 'one page'}`).join('\n') + '\n'
     : 'No flows yet.\n';
   return d;
 }
@@ -287,6 +311,7 @@ export const flowIndexEntries = (flows) =>
     purpose: f.purpose,
     view: viewPathOf(f),
     source: f.source,
+    templates: f.frame.templates,
     patterns: f.patterns,
     screens: f.screens.map((s) => ({ name: s.name, id: s.id, templates: s.templates, patterns: s.patterns })),
   }));
