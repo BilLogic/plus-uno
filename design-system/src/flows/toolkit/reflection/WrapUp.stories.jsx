@@ -1,12 +1,13 @@
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { pickOption } from '../choices.play.js';
 import { REFLECTION_SESSION } from '../fixtures.js';
 import ReflectionFlow from './ReflectionFlow.jsx';
 import { renderReflection } from './renderReflection.jsx';
 import { answerSessionInformation } from './SessionInformationStep.play.js';
 import { answerStudents } from './StudentsStep.play.js';
 import { ROSTER_CHANGES } from './WrapUpStep.fixtures.js';
-import { answerWrapUp, pickOption } from './WrapUpStep.play.js';
+import { answerWrapUp } from './WrapUpStep.play.js';
 
 /**
  * Toolkit › Reflection › Wrap-up: this screen on its own, one story per state

@@ -11,7 +11,9 @@ import WrapUpStep from './WrapUpStep.jsx';
  * Files a step's work may touch (and no others):
  *
  * - Session information: `SessionInformationStep.jsx`, `.play.js`,
- *   `.fixtures.js`; `SessionInformation.stories.jsx`, `.test.jsx`.
+ *   `.fixtures.js`; `SessionInformation.stories.jsx`, `.test.jsx`;
+ *   `RecordingUpload.jsx`, which Report what happened (`../report/`) also
+ *   draws.
  * - Students: `StudentsStep.jsx`, `.play.js`, `.fixtures.js`;
  *   `Students.stories.jsx`, `.test.jsx`; `escalations.js`.
  * - Wrap-up and the confirmation: `WrapUpStep.jsx`, `.play.js`,
@@ -20,7 +22,11 @@ import WrapUpStep from './WrapUpStep.jsx';
  *
  * The shell, this file, `Reflection.stories.jsx` (the whole flow),
  * `renderReflection.jsx` and `../fixtures.js` (session data the area shares)
- * belong to the flow; a step that needs one changed asks for it.
+ * belong to the flow; a step that needs one changed asks for it. So do the
+ * two files Report what happened (`../report/`) shares with this flow:
+ * `../SaveAndExit.jsx` (the footer's Save and exit, with its Saved status)
+ * and `../choices.play.js` (`pickOption`, which the Wrap-up tests and the
+ * report's play helpers pick soft options with).
  *
  * A step is a plain object:
  *
