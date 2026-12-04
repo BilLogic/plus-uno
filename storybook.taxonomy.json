@@ -9,6 +9,7 @@
     "Patterns/",
     "Templates/",
     "AI UI/",
+    "Flows/",
     "Data visualizations/",
     "Tech stack/"
   ],
@@ -139,6 +140,9 @@
     ],
     "Patterns": [
       "design-system/src/storybook-docs/patterns/"
+    ],
+    "Flows": [
+      "design-system/src/flows/"
     ]
   },
   "aiComponents": [
@@ -155,15 +159,6 @@
     "AI note cleanup",
     "Feedback rating",
     "AI chat"
-  ],
-  "specTypeOrder": [
-    "Overview",
-    "Elements",
-    "Cards",
-    "Tables",
-    "Modals",
-    "Sections",
-    "Pages"
   ],
   "flatTitleGroups": [],
   "docsFirstGroups": [
@@ -482,6 +477,7 @@
         "Provenance indicator"
       ]
     ],
+    "Flows",
     "Data visualizations",
     [
       "Color",

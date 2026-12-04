@@ -108,16 +108,12 @@ A GitHub issue under a **Build spec**: one slice, one PR.
 _Avoid_: "ticket" for a Roadmap card, "task"
 
 **Flow spec**:
-One task's page in **Figma Flows**: lanes per user type and annotated screens built from current components. The source of truth for how that flow looks.
+One user story's page in **Figma Flows**, and only that: lanes per user type and annotated screens built from current components. The Figma face of a **Flow**.
 _Avoid_: bare "spec", "wireframe"
 
 **Ticket draft**:
 Work-in-progress Figma screens for one **Build ticket**, folded into its **Flow spec** when the ticket lands.
 _Avoid_: "spec" for a draft
-
-**Product screen**:
-A coded copy of one PLUS screen, built from design-system components. The Specs set is out of `main` until its rebuild (`prototypes/README.md`).
-_Avoid_: bare "spec", "page" for the coded screen
 
 **Prompt-spec**:
 The engineered prompt handed to an external generative tool (Stitch, Figma Make, v0), the low/mid-fi lane's deliverable rather than what the tool returns. Not a **Flow spec** or the **PRD** it comes from.
@@ -164,7 +160,7 @@ The product source of truth for the current service (Supabase), retrieved live. 
 _Avoid_: "the database"
 
 **uno-storybook**:
-The design-system source of truth: documentation for the coded components and the **Product screen**s built from them (stories + MDX → /storybook). Not production code.
+The design-system source of truth: documentation for the coded components and the **Flow**s built from them (stories + MDX → /storybook). Not production code.
 _Avoid_: "the docs site"
 
 **Figma Core**:
@@ -172,11 +168,11 @@ The Figma component library; it follows **uno-storybook** on conflict.
 _Avoid_: "the library file"
 
 **Figma Flows**:
-The Figma file of **Flow spec**s and **Ticket draft**s, the source of truth for product flows.
+The Figma file of **Flow spec**s and **Ticket draft**s, the source of truth for how the shipped product looks, **Flow** by **Flow**. For a redesign, the canvas boards plus the logged rulings are the source until its **Flow spec**s catch up.
 _Avoid_: "Spec file"
 
 **Vibe app**:
-The coded prototype of PLUS built from **Product screen**s, retired from `main` (`prototypes/README.md`).
+The coded prototype of PLUS built from the retired Specs screens, retired from `main` (`prototypes/README.md`).
 _Avoid_: "live app", "the app"
 
 **Production app / QA app**:
@@ -385,7 +381,7 @@ Two estates describe the product in **different languages**, and the words are N
 **Topic words overlap; frame words don't.** "Goal Setting" is both a blueprint *scenario* and a Roadmap *card topic* — the topic never tells you which estate to read. The **frame words in the question** do:
 
 - card / status / pillar / owner / RM-ID / "where are we on X" / "what's WIP or under review" → **Roadmap** (Notion), full stop.
-- who-does-what / flow / scenario / actor / step / "what happens when" → **blueprint** (Supabase), full stop.
+- who-does-what / service flow / scenario / actor / step / "what happens when" → **blueprint** (Supabase), full stop. A capitalized **Flow** is the coded redesign Flow in Storybook, not a blueprint row.
 
 **Attribution rule:** when reporting findings, name the estate you actually read, in its own words — "on the Roadmap board" ONLY for Notion Roadmap cards; "in the service blueprint" ONLY for blueprint rows.
 

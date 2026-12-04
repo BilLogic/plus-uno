@@ -38,6 +38,7 @@ function fixture(files) {
     rootSources: {
       Templates: ['design-system/src/templates/Frame', 'design-system/src/storybook-docs/templates/'],
       Patterns: ['design-system/src/storybook-docs/patterns/'],
+      Flows: ['design-system/src/flows/'],
     },
     storySortOrder: [
       'Get started',
@@ -47,7 +48,7 @@ function fixture(files) {
       'Patterns',
       'Templates',
       'AI UI',
-      'Specs',
+      'Flows',
       '*',
     ],
   };
@@ -395,4 +396,45 @@ test('a fixture root reads the same beside a second copy of the tree', () => {
   assert.match(tracked, /outside every component category/);
   fs.cpSync(path.join(root, 'design-system'), path.join(root, '.claude/worktrees/other/design-system'), { recursive: true });
   assert.equal(key(run({ repoRoot: root })), tracked);
+});
+
+/** The fixture's taxonomy, rewritten by `edit`. */
+function editTaxonomy(root, edit) {
+  const file = path.join(root, 'storybook.taxonomy.json');
+  const taxonomy = JSON.parse(fs.readFileSync(file, 'utf8'));
+  edit(taxonomy);
+  fs.writeFileSync(file, JSON.stringify(taxonomy));
+}
+const flowPage = '<Meta title="Flows/Toolkit/Reflection" />\n';
+
+test('a page under Flows, from the flows source folder, is green', () => {
+  const root = fixture({ 'design-system/src/flows/toolkit/reflection/Reflection.mdx': flowPage });
+  assert.deepEqual(messages(root), []);
+});
+
+test('a page under a root the sidebar sort does not list goes red', () => {
+  const root = fixture({ 'design-system/src/flows/toolkit/reflection/Reflection.mdx': flowPage });
+  editTaxonomy(root, (t) => {
+    t.storySortOrder = t.storySortOrder.filter((e) => e !== 'Flows');
+  });
+  assert.ok(messages(root).some((m) => m.includes('Reflection.mdx') && m.includes('which the sidebar sort does not list')));
+});
+
+test('a Flows page outside the flows source folder, and a flows-folder page outside Flows, go red', () => {
+  const root = fixture({
+    'design-system/src/somewhere/Loose.mdx': flowPage,
+    'design-system/src/flows/Stray.mdx': '<Meta title="Templates/Stray" />\n',
+  });
+  const found = messages(root);
+  assert.ok(found.some((m) => m.includes('Loose.mdx') && m.includes('not under a source folder listed for "Flows"')));
+  assert.ok(found.some((m) => m.includes('Stray.mdx') && m.includes('belongs under "Flows"')));
+});
+
+test('the real taxonomy lists the Flows root, its source folder, and no Specs root', () => {
+  const tax = JSON.parse(fs.readFileSync(new URL('../storybook.taxonomy.json', import.meta.url), 'utf8'));
+  assert.ok(tax.storySortOrder.includes('Flows'));
+  assert.deepEqual(tax.rootSources.Flows, ['design-system/src/flows/']);
+  assert.ok(tax.titlePrefixes.includes('Flows/'));
+  assert.ok(!tax.storySortOrder.includes('Specs'));
+  assert.ok(!('specTypeOrder' in tax));
 });

@@ -31,12 +31,12 @@ The **Frame** type with no **Sidebar** and one centered column, such as sign-in.
 _Avoid_: "blank frame"
 
 **Screen**:
-A **Frame** with its **Slot**s filled for one page. The empty Frame is the **Template**; a filled Frame is a Screen. Screens are documented under Flows in Figma, and stay apart from the templates.
+A **Frame** with its **Slot**s filled for one page. The empty Frame is the **Template**; a filled Frame is a Screen. Screens are shown in a **Flow**, in Storybook and in Figma, and stay apart from the templates.
 _Avoid_: "page" for the whole filled Frame, "mockup"
 
 **Flow**:
-A sequence of **Screen**s that fulfills one user story. Flows are documented under Flows in Figma, and stay apart from the templates.
-_Avoid_: "journey" for a Flow (the blueprint's journey is a different thing), "wizard"
+A sequence of **Screen**s that fulfills one user story, built from Core. It has a code face (Storybook Flows, clickable on fictional data) and a Figma face (its **Flow spec** in Figma Flows), and replaces the retired Specs set. Flows stay apart from the templates.
+_Avoid_: "journey" for a Flow (the blueprint's journey is a different thing), "wizard", "Specs", "Product screen", "Coded flow"
 
 **Sidebar**:
 The full-height area at the left of the **Frame**, holding navigation. From 1024 it is **docked**; below it is collapsed, where a hover **peek**s it and the toggle opens it as an **overlay**. A peek and an overlay look the same; they differ in how they open and close.
