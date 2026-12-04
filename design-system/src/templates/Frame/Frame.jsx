@@ -113,27 +113,6 @@ const DISMISS_REASONS = new Set(['outside-press', 'escape-key']);
  *   `--content-max-width` (1232), centered (`width="full"` lifts the cap, `width="reading"` caps it at 864), on a 12-column grid with a
  *   16 gutter. Children span all 12 columns unless they set `grid-column`.
  */
-/**
- * The closed-Sidebar toggle, for a page that draws it in its own top band
- * (the Frame's `toggleInPage`). It shows whenever the Frame's own would: while
- * the Sidebar is neither docked nor open over the Page.
- */
-export const FrameToggle = () => {
-    const control = useSidebarControl();
-    if (!control?.pageToggle) return null;
-    return (
-        <IconButton
-            className="plus-frame__toggle"
-            appearance="subtle"
-            icon="bars"
-            label="Open sidebar"
-            tooltip="Open sidebar · Ctrl ["
-            aria-expanded={false}
-            {...control.toggleProps}
-        />
-    );
-};
-
 const Frame = ({
     id,
     areaKey,
@@ -670,10 +649,18 @@ const Frame = ({
 
     // The Page's toggle shows whenever the Sidebar is not docked or open over the Page.
     // With `toggleInPage` the page draws it in its own band, so the Frame leaves it out.
-    const pageToggle = hasSidebar && !docked && !overlay && !toggleInPage ? <FrameToggle /> : null;
-    const pageHead = pageToggle || header ? (
-        <div className={['plus-frame__head', width === 'reading' ? 'plus-frame__head--reading' : '', pageToggle ? 'plus-frame__head--toggle' : ''].filter(Boolean).join(' ')}>
-            {pageToggle}
+    const ownToggle = hasSidebar && !docked && !overlay && !toggleInPage ? <FrameToggle /> : null;
+
+    // `toggleInPage` without a `FrameToggle` leaves a closed Sidebar with no button to open it.
+    const toggleDue = hasSidebar && !docked && !overlay && toggleInPage;
+    useEffect(() => {
+        if (process.env.NODE_ENV !== 'production' && toggleDue && !toggleRef.current) {
+            console.warn('Frame: `toggleInPage` is set but no `FrameToggle` is mounted, so nothing opens the Sidebar.');
+        }
+    }, [toggleDue]);
+    const pageHead = ownToggle || header ? (
+        <div className={['plus-frame__head', width === 'reading' ? 'plus-frame__head--reading' : '', ownToggle ? 'plus-frame__head--toggle' : ''].filter(Boolean).join(' ')}>
+            {ownToggle}
             {header}
         </div>
     ) : null;
@@ -720,7 +707,7 @@ const Frame = ({
                                 </Content>
                             );
                             if (areaKey === undefined) return <>{pageHead}{body}</>;
-                            if (pageToggle) return <>{pageHead}<AreaStage areaKey={areaKey}>{body}</AreaStage></>;
+                            if (ownToggle) return <>{pageHead}<AreaStage areaKey={areaKey}>{body}</AreaStage></>;
                             return <AreaStage areaKey={areaKey}>{pageHead}{body}</AreaStage>;
                         })()}
                     </SurfaceTag>
@@ -741,6 +728,29 @@ const Frame = ({
             </PanelControlContext.Provider>
             </PageWidthContext.Provider>
         </div>
+    );
+};
+
+/**
+ * The closed-Sidebar toggle, for a page that draws it in its own top band
+ * (the Frame's `toggleInPage`). It shows whenever the Frame's own would: while
+ * the Sidebar is neither docked nor open over the Page. It centers on the icon
+ * column (x 32) when its band pads `--page-pad` at the inline start. Inside an
+ * `areaKey` page it moves with the page's transition, since it is page content.
+ */
+export const FrameToggle = () => {
+    const control = useSidebarControl();
+    if (!control?.pageToggle) return null;
+    return (
+        <IconButton
+            className="plus-frame__toggle"
+            appearance="subtle"
+            icon="bars"
+            label="Open sidebar"
+            tooltip="Open sidebar · Ctrl ["
+            aria-expanded={false}
+            {...control.toggleProps}
+        />
     );
 };
 
@@ -785,7 +795,7 @@ Frame.propTypes = {
     contentClassName: PropTypes.string,
     /** Render children straight into the page, with no content box or grid (full-bleed views). The Page itself is then the `main`. */
     surfaceDirect: PropTypes.bool,
-    /** The page draws the closed-Sidebar toggle in its own top band, with `FrameToggle`, so the Frame adds no row for it. For a full-bleed page (`surfaceDirect`) whose band runs to the Frame's edges. */
+    /** The page draws the closed-Sidebar toggle in its own top band, so the Frame adds no row for it: the page must mount `FrameToggle` there. For a full-bleed page (`surfaceDirect`) whose band runs to the Frame's edges. */
     toggleInPage: PropTypes.bool,
     className: PropTypes.string,
     style: PropTypes.object,

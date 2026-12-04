@@ -15,5 +15,5 @@ import { createContext, useContext } from 'react';
  */
 export const SidebarControlContext = createContext(null);
 
-/** @returns {{ sidebar: 'open' | 'closed', docked: boolean, pageToggle: boolean, toggleProps: object } | null} */
+/** @returns {{ sidebar: 'open' | 'closed', docked: boolean, floating: boolean, pageToggle: boolean, toggleProps: object, closeProps: object } | null} */
 export const useSidebarControl = () => useContext(SidebarControlContext);

@@ -269,6 +269,29 @@ describe('Frame toggleInPage', () => {
         expect(screen.queryByRole('button', { name: 'Open sidebar' })).toBeNull();
     });
 
+    it('returns focus to the page\'s toggle when Escape closes the floating Sidebar', async () => {
+        narrow(
+            <Frame toggleInPage sidebar={<button type="button">Nav row</button>}>
+                <div><FrameToggle />Band</div>
+            </Frame>,
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Open sidebar' }));
+        const row = await screen.findByRole('button', { name: 'Nav row' });
+        row.focus();
+        fireEvent.keyDown(row, { key: 'Escape' });
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Open sidebar' })).toHaveFocus());
+    });
+
+    it('warns when toggleInPage is set and no FrameToggle is mounted', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        try {
+            narrow(<Frame toggleInPage sidebar={<div>Nav</div>}><div>Band</div></Frame>);
+            expect(warn).toHaveBeenCalledWith(expect.stringContaining('no `FrameToggle` is mounted'));
+        } finally {
+            warn.mockRestore();
+        }
+    });
+
     it('draws no page toggle beside a docked Sidebar', () => {
         withWindowWidth(1440, () => {
             render(
