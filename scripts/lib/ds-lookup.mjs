@@ -61,6 +61,7 @@ import { tokenMatchers } from './inventions.mjs';
 import { RULES, RULES_DOC, docLink, escapesIn } from './ds-usage.mjs';
 import { SECTION_ALIASES, SECTION_TITLES, componentFacts, docPathOf, governedByOf, governedNamesOf, renderComponent, sectionsOf } from './component-render.mjs';
 import { retiredRenames } from './tokens/plan.mjs';
+import { buildFlows, flowIndexEntries } from './flows.mjs';
 
 export const DS_INDEX = 'design-system/agent-views/ds-index.json';
 
@@ -546,6 +547,8 @@ export function buildDsIndex(root) {
     contextPages: context.pages,
     backEdges,
     referenceScreens: JSON.parse(readIf(path.join(root, REFERENCE_SCREENS)) ?? '[]'),
+    // Flows exist as components do: a flow the index does not list is not one. Each record points at its generated agent view.
+    flows: flowIndexEntries(buildFlows(root)),
     barrels: Object.fromEntries(BARRELS.map((spec) => [spec, [...facts.barrels[spec]].sort()])),
     inventions,
     // The lookup answers what a token is for; the dark value is the docs' and stays out of the index.
