@@ -234,11 +234,11 @@ export const ShowHandedBack = {
     render: () => <HandedBackTooltip />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const doc = canvasElement.ownerDocument;
+        const tip = () => within(canvasElement.ownerDocument.body).queryByRole('tooltip', { name: 'Opens the session notes' });
         await userEvent.click(canvas.getByRole('button', { name: 'Show' }));
-        await openTooltip(canvasElement);
+        await waitFor(() => expect(tip()).toBeVisible());
         await userEvent.click(canvas.getByRole('button', { name: 'Hand back' }));
-        await waitFor(() => expect(doc.querySelector('[role="tooltip"]'), 'the tooltip closes').toBeNull());
+        await waitFor(() => expect(tip(), 'the tooltip closes').toBeNull());
     },
 };
 

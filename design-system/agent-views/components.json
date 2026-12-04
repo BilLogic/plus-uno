@@ -18838,7 +18838,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, the tooltip follows hover and focus again.",
+          "description": "Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, it stays open only while keyboard focus is on its trigger.",
           "deprecated": null
         },
         {

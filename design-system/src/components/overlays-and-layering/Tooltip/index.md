@@ -28,8 +28,9 @@ It wraps a single trigger element and shows on hover and focus by default,
 after `250` ms, hiding `400` ms after you leave.
 
 `show` opens or closes it from outside. Set `show` back to undefined to hand
-the tooltip back to hover and focus: it closes then, unless the pointer or
-focus is on its trigger.
+the tooltip back to hover and focus: it stays open while keyboard focus is on
+its trigger and closes otherwise. A pointer resting on the trigger does not
+keep it open.
 
 ## Motion
 
@@ -190,7 +191,7 @@ Same group: `Popup`
 | `children` | node (required) | — | The single element that triggers the tooltip. Anything that is not an element is wrapped in a span. |
 | `id` | string | — | Id set on the tooltip popup. |
 | `className` | string | `''` | Extra class on the tooltip popup. |
-| `show` | bool | — | Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, the tooltip follows hover and focus again. |
+| `show` | bool | — | Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, it stays open only while keyboard focus is on its trigger. |
 | `delayShow` | number | `250` | Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 250. |
 | `delayHide` | number | `400` | Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 400. |
 

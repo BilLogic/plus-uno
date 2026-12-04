@@ -41410,7 +41410,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, the tooltip follows hover and focus again.",
+					"description": "Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, it stays open only while keyboard focus is on its trigger.",
 					"deprecated": null
 				},
 				{
@@ -41468,8 +41468,9 @@
 					"after `250` ms, hiding `400` ms after you leave.\n",
 					"\n",
 					"`show` opens or closes it from outside. Set `show` back to undefined to hand\n",
-					"the tooltip back to hover and focus: it closes then, unless the pointer or\n",
-					"focus is on its trigger.\n",
+					"the tooltip back to hover and focus: it stays open while keyboard focus is on\n",
+					"its trigger and closes otherwise. A pointer resting on the trigger does not\n",
+					"keep it open.\n",
 					"\n",
 					"## Motion\n",
 					"\n",
@@ -41630,7 +41631,7 @@
 					"| `children` | node (required) | — | The single element that triggers the tooltip. Anything that is not an element is wrapped in a span. |\n",
 					"| `id` | string | — | Id set on the tooltip popup. |\n",
 					"| `className` | string | `''` | Extra class on the tooltip popup. |\n",
-					"| `show` | bool | — | Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, the tooltip follows hover and focus again. |\n",
+					"| `show` | bool | — | Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, it stays open only while keyboard focus is on its trigger. |\n",
 					"| `delayShow` | number | `250` | Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 250. |\n",
 					"| `delayHide` | number | `400` | Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 400. |\n",
 					"\n",
@@ -41674,8 +41675,9 @@
 						"after `250` ms, hiding `400` ms after you leave.\n",
 						"\n",
 						"`show` opens or closes it from outside. Set `show` back to undefined to hand\n",
-						"the tooltip back to hover and focus: it closes then, unless the pointer or\n",
-						"focus is on its trigger."
+						"the tooltip back to hover and focus: it stays open while keyboard focus is on\n",
+						"its trigger and closes otherwise. A pointer resting on the trigger does not\n",
+						"keep it open."
 					]
 				},
 				"best": {

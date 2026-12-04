@@ -36,12 +36,13 @@ const Tooltip = ({
 
     const floating = useFloatingOverlay({ trigger: baseTriggerElement, placement });
     // Hover and focus are tracked here and Base UI is always given `open`, so
-    // when `show` goes back to undefined the tooltip follows hover and focus
-    // again rather than keeping the last value `show` set.
+    // when `show` goes back to undefined the tooltip takes that state rather
+    // than keeping the last value `show` set.
     const [hoverOpen, setHoverOpen] = useState(false);
+    // The overlay layer may cancel a close (Escape meant for a raised Modal), so it decides first.
     const onOpenChange = (next, details) => {
-        setHoverOpen(next);
         floating.onOpenChange(next, details);
+        if (!details?.isCanceled) setHoverOpen(next);
     };
 
     return (
@@ -85,7 +86,7 @@ Tooltip.propTypes = {
     id: PropTypes.string,
     /** Extra class on the tooltip popup. */
     className: PropTypes.string,
-    /** Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, the tooltip follows hover and focus again. */
+    /** Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, it stays open only while keyboard focus is on its trigger. */
     show: PropTypes.bool,
     /** Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 250. */
     delayShow: PropTypes.number,

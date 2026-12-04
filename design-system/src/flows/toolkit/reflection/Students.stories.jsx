@@ -304,17 +304,20 @@ export const OptionTipFollowsFocus = {
         const body = within(canvasElement.ownerDocument.body);
         const iris = within(await canvas.findByRole('region', { name: /^Iris Calloway/ }));
         const focused = () => canvasElement.ownerDocument.activeElement;
+        const example = (name) => body.queryByRole('tooltip', { name });
+        const AHEAD = 'Finished the weekly goal early or exceeded it.';
+        const ABOVE = 'Worked hard and pushed through challenges.';
 
         // From the session note, Tab reaches Goal progress's first option by keyboard.
         await userEvent.click(iris.getByRole('textbox', { name: /^Session note/ }));
         const ahead = iris.getByRole('radio', { name: 'Ahead of goal' });
         for (let step = 0; step < 5 && focused() !== ahead; step += 1) await userEvent.tab();
         await expect(ahead).toHaveFocus();
-        await expect(await body.findByText('Finished the weekly goal early or exceeded it.')).toBeVisible();
+        await waitFor(() => expect(example(AHEAD)).toBeVisible());
 
         await userEvent.tab();
         await expect(iris.getByRole('radio', { name: 'Went above and beyond' })).toHaveFocus();
-        await expect(await body.findByText('Worked hard and pushed through challenges.')).toBeVisible();
-        await waitFor(() => expect(body.queryByText('Finished the weekly goal early or exceeded it.'), 'the first example closes').toBeNull());
+        await waitFor(() => expect(example(ABOVE)).toBeVisible());
+        await waitFor(() => expect(example(AHEAD), 'the first example closes').toBeNull());
     },
 };
