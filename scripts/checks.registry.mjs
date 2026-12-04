@@ -204,7 +204,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/check-figma-snapshots.mjs',
-    floors: { MAX_AGE_DAYS: 180, MIN_VARIABLES: 361, MIN_COMPONENTS: 1347 },
+    floors: { MAX_AGE_DAYS: 180, MIN_VARIABLES: 361, MIN_COMPONENTS: 4030 },
     guards: 'the two Figma snapshots in scripts/: capture date under a 180-day ceiling, declared totals against contents, file key, and a floor under each.',
   },
   {

@@ -33,13 +33,13 @@ export const MAX_AGE_DAYS = 180;
 
 /**
  * Floors — the count each snapshot held at its last real capture (variables
- * 2026-09-06, components 2026-09-15). A snapshot that shrank without anyone
+ * 2026-09-06, components 2026-12-04 from PLUS Design System - Core). A snapshot that shrank without anyone
  * deciding to shrink it is the failure this pairs with the date: an old
  * snapshot agrees with everything, and so does an empty one. Each floor moves
  * up only when a refresh has been run and its delta written down.
  */
 export const MIN_VARIABLES = 361;
-export const MIN_COMPONENTS = 1347;
+export const MIN_COMPONENTS = 4030;
 
 /** The library both snapshots are of. */
 const FILE_KEY = 'PHmUnivNcuL93FFbW41iQO';
