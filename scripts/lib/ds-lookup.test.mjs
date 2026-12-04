@@ -522,3 +522,41 @@ test('"form" is a weak guide word: a bare "form" guide resolves to Forms, but "f
   assert.equal(lookup.find('fill out a form').results.some((r) => r.kind === 'guide'), false);
   assert.equal(lookup.find('form guidelines').results.some((r) => r.kind === 'guide' && /forms/.test(r.name)), true);
 });
+
+test('a brief for a multi-step form returns the Reflection flow as the worked example, pointing at its agent view', () => {
+  const result = lookup.find('build a multi-step form where a tutor answers questions about a session');
+  assert.equal(result.kit.flow.name, 'Reflection');
+  assert.equal(result.kit.flow.view, 'design-system/agent-views/flows/Toolkit/Reflection.md');
+  assert.equal(result.kit.flow.next, 'ds_guide("flow reflection")');
+  assert.ok(result.kit.flow.shares.includes('ProgressTracker'));
+  assert.match(render('find', result), /^Worked example: the Reflection flow \(Toolkit\) is built from .*ProgressTracker/m);
+});
+
+test('a brief no flow is built like returns the kit as before and names no flow', () => {
+  for (const query of ['build a settings page with toggles for notifications', 'build a dashboard with charts of weekly attendance']) {
+    const result = lookup.find(query);
+    assert.ok(result.kit, query);
+    assert.equal(result.kit.flow, undefined, query);
+    assert.doesNotMatch(render('find', result), /Worked example|\bflow\b/, query);
+  }
+});
+
+test('guide returns a flow by name, lists the flows, and says an unknown flow does not exist', () => {
+  const view = lookup.guide('flow reflection');
+  assert.equal(view.path, 'design-system/agent-views/flows/Toolkit/Reflection.md');
+  assert.equal(view.text, fs.readFileSync(path.join(REPO_ROOT, view.path), 'utf8'));
+  assert.equal(lookup.guide('flow Report what happened').topic, 'flow report-what-happened');
+  assert.match(lookup.guide('flows').text, /Reflection → ds_guide\("flow reflection"\)/);
+  const unknown = lookup.guide('flow checkout');
+  assert.equal(unknown.status, 'unknown');
+  assert.equal(unknown.text, null);
+  assert.match(unknown.next, /^"checkout" is not a PLUS flow\. The flows that exist: /);
+  assert.match(render('guide', unknown), /is not a PLUS flow/);
+  assert.equal(lookup.guide('flow layout').topic, lookup.guide('layout').topic, 'a guideline asked for in words is still reached');
+});
+
+test('the hosted lookup, which opens no files, answers flows from the index', () => {
+  const hosted = createLookup(REPO_ROOT, { readPaths: false });
+  assert.match(hosted.guide('flow reflection').text, /^# Reflection$/m);
+  assert.equal(hosted.find('build a multi-step form where a tutor answers questions about a session').kit.flow.name, 'Reflection');
+});

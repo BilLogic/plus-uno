@@ -10,6 +10,7 @@ Nothing here is authored, and nothing here explains a component.
 | `templates/<Name>.md` | `src/templates/<Name>/<Name>.mdx` and `src/storybook-docs/templates/TemplatesOverview.mdx` | Docs-only template agent copies |
 | `patterns/<Name>.md` | `src/storybook-docs/patterns/**/*.mdx` | Pattern agent copies |
 | `foundations/<Name>.md` | `src/styles/*.mdx` | Foundation agent copies |
+| `flows/<Area>/<Flow>.md` | the flow's source under `src/flows/` (its stories, Flow frame and Screen files) | What each Screen of a Flow is built from: template, declared patterns, components. `flows/index.md` is the existence list of flows; `npm run generate:flow-views` writes both |
 | `components.json` | the barrels (`@/components`, `@/templates`), each component's and template's propTypes, defaults and JSDoc | For a program: which components and templates exist (each record's `kind`), which props each takes, which values an enum prop accepts |
 | `tokens.json` | the same token files as `tokens.md` | For a program: each token's tier, group and first declared value |
 | `_inventions.json` | hand-kept, reviewed in PRs | The names agents reach for that do not exist here; rendered into the header of `components/index.md` |

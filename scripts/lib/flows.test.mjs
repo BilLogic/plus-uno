@@ -1,0 +1,273 @@
+/**
+ * The flow model and its agent views, on a fixture tree: the Screens a flow
+ * has and in what order, what each is built from, the patterns a step
+ * declares, and what is reported when the source is not the shape expected.
+ */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+import { buildFlows, flowArtifacts, flowIndexEntries, flowProblems, nearestFlow, renderFlowView } from './flows.mjs';
+
+const DIR = 'design-system/src/flows/area/demo';
+const PATTERNS = ['Forms', 'Errors', 'AI suggests, you decide'];
+
+const FILES = {
+  [`${DIR}/Demo.stories.jsx`]: `import DemoFlow from './DemoFlow.jsx';
+
+/**
+ * Area › Demo: a two-Screen walk for the tests. Answers live in memory.
+ *
+ * Run: npx vitest run something
+ */
+export default { title: 'Flows/Area/Demo', component: DemoFlow };
+
+export const WholeFlow = {};
+`,
+  [`${DIR}/DemoFlow.jsx`]: `import { Button } from '@/components';
+import { Frame, Page } from '@/templates';
+import { STEPS } from './steps.js';
+
+export const FLOW_PATTERNS = ['Errors'];
+const DemoFlow = () => <Frame><Page><Button text="Next" /></Page></Frame>;
+export default DemoFlow;
+`,
+  [`${DIR}/steps.js`]: `import OneStep from './OneStep.jsx';
+export const STEPS = [OneStep];
+`,
+  [`${DIR}/OneStep.jsx`]: `import { TextField } from '@/components';
+import { helper } from './helper.js';
+import Row from './Row.jsx';
+const OneStep = { id: 'one', patterns: ['Forms', 'AI suggests, you decide'], Screen: () => <TextField label="x" /> };
+export default OneStep;
+`,
+  [`${DIR}/Row.jsx`]: `import { Table } from '@/templates';
+export default () => <Table />;
+`,
+  [`${DIR}/helper.js`]: `export const helper = 1;\n`,
+  [`${DIR}/OneStep.fixtures.js`]: `import { Avatar } from '@/components';\nexport const f = Avatar;\n`,
+  [`${DIR}/One.stories.jsx`]: `import DemoFlow from './DemoFlow.jsx';
+export default { title: 'Flows/Area/Demo/One', component: DemoFlow, args: { initialScreen: 'one' } };
+export const Default = {};
+export const Invalid = {};
+`,
+  // Not a step, so it follows the steps whatever its name sorts as; it declares nothing.
+  [`${DIR}/Another.stories.jsx`]: `import DemoFlow from './DemoFlow.jsx';
+export default { title: 'Flows/Area/Demo/Another', component: DemoFlow, args: { initialScreen: 'another' } };
+export const Default = {};
+`,
+  [`${DIR}/AnotherConfirmation.jsx`]: `import { Modal } from '@/templates';
+import { Button } from '@/components';
+export default () => <Modal><Button text="ok" /></Modal>;
+`,
+  // A stub: draws nothing yet.
+  [`${DIR}/Stub.stories.jsx`]: `import DemoFlow from './DemoFlow.jsx';
+export default { title: 'Flows/Area/Demo/Stub', component: DemoFlow, args: { initialScreen: 'stub' } };
+export const Default = {};
+`,
+  [`${DIR}/StubStep.jsx`]: `const StubScreen = () => null;
+export default { id: 'stub', patterns: [], Screen: StubScreen };
+`,
+};
+
+function fixture(t, files = FILES) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'flows-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const [rel, src] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    fs.writeFileSync(path.join(root, rel), src);
+  }
+  return root;
+}
+
+const build = (t, files) => buildFlows(fixture(t, files), { patternNames: PATTERNS });
+const screenNamed = (flow, name) => flow.screens.find((s) => s.name === name);
+
+test('a flow is found by its whole-flow story, with its area, name and purpose', (t) => {
+  const [flow] = build(t);
+  assert.equal(flow.name, 'Demo');
+  assert.equal(flow.area, 'Area');
+  assert.equal(flow.title, 'Flows/Area/Demo');
+  assert.equal(flow.source, DIR);
+  assert.equal(flow.purpose, 'Area › Demo: a two-Screen walk for the tests. Answers live in memory.');
+  assert.deepEqual(flow.problems, []);
+});
+
+test('Screens run in steps order, then the rest', (t) => {
+  const [flow] = build(t);
+  assert.deepEqual(flow.screens.map((s) => s.name), ['One', 'Another', 'Stub']);
+  assert.deepEqual(screenNamed(flow, 'One').states, ['Default', 'Invalid']);
+  assert.equal(screenNamed(flow, 'One').id, 'one');
+});
+
+test('a Screen lists its own components and the templates with the Flow frame\'s', (t) => {
+  const [flow] = build(t);
+  const one = screenNamed(flow, 'One');
+  const another = screenNamed(flow, 'Another');
+  // Own file and a local import of it; never a fixtures or play file, nor the Flow frame's components.
+  assert.deepEqual(one.templates, ['Frame', 'Page', 'Table']);
+  assert.deepEqual(one.components, ['TextField']);
+  assert.deepEqual(another.templates, ['Frame', 'Modal', 'Page']);
+  assert.deepEqual(another.components, ['Button']);
+  assert.equal(one.source, `${DIR}/OneStep.jsx`);
+  assert.deepEqual(flow.frame, { file: `${DIR}/DemoFlow.jsx`, templates: ['Frame', 'Page'], components: ['Button'] });
+});
+
+test('patterns are what a step declares, never inferred', (t) => {
+  const [flow] = build(t);
+  assert.deepEqual(screenNamed(flow, 'One').patterns, ['Forms', 'AI suggests, you decide']);
+  assert.equal(screenNamed(flow, 'Another').patterns, null, 'nothing declared is null, not an empty list');
+  assert.deepEqual(screenNamed(flow, 'Stub').patterns, [], 'a declared empty list is kept');
+  assert.deepEqual(flow.patterns, ['Errors']);
+});
+
+test('a pattern that is not a pattern here is a problem naming the file that declares it', (t) => {
+  const files = { ...FILES, [`${DIR}/OneStep.jsx`]: FILES[`${DIR}/OneStep.jsx`].replace("'Forms'", "'Formz'") };
+  const [flow] = build(t, files);
+  assert.deepEqual(flow.problems.map((p) => p.file), [`${DIR}/OneStep.jsx`]);
+  assert.match(flow.problems[0].message, /"Formz"/);
+  const flowLevel = build(t, { ...FILES, [`${DIR}/DemoFlow.jsx`]: FILES[`${DIR}/DemoFlow.jsx`].replace("'Errors'", "'Oops'") })[0];
+  assert.deepEqual(flowLevel.problems.map((p) => p.file), [`${DIR}/DemoFlow.jsx`]);
+});
+
+test('a Screen story with no matching source file is a problem naming the story file', (t) => {
+  const files = { ...FILES };
+  delete files[`${DIR}/AnotherConfirmation.jsx`];
+  const [flow] = build(t, files);
+  assert.deepEqual(flow.problems.map((p) => p.file), [`${DIR}/Another.stories.jsx`]);
+  assert.match(flow.problems[0].message, /no \.jsx file/);
+  assert.equal(screenNamed(flow, 'Another').source, null);
+});
+
+test('a Screen story with several matching source files is a problem naming the story file, not a first match', (t) => {
+  const [flow] = build(t, { ...FILES, [`${DIR}/AnotherHelper.jsx`]: 'export default () => null;\n' });
+  assert.deepEqual(flow.problems.map((p) => p.file), [`${DIR}/Another.stories.jsx`]);
+  assert.match(flow.problems[0].message, /2 files start with "Another"/);
+  assert.equal(screenNamed(flow, 'Another').source, null);
+});
+
+test('a Screen the Flow component draws itself has the Flow file as its source, when the Flow names its id', (t) => {
+  const files = { ...FILES };
+  delete files[`${DIR}/AnotherConfirmation.jsx`];
+  files[`${DIR}/DemoFlow.jsx`] = files[`${DIR}/DemoFlow.jsx`].replace('const DemoFlow', "export const SCREENS = ['one', 'another'];\nconst DemoFlow");
+  const [flow] = build(t, files);
+  assert.deepEqual(flow.problems, []);
+  const another = screenNamed(flow, 'Another');
+  assert.equal(another.source, `${DIR}/DemoFlow.jsx`);
+  assert.equal(another.inFlowFile, true);
+  assert.deepEqual(another.components, []);
+  assert.deepEqual(another.templates, ['Frame', 'Page']);
+  assert.match(renderFlowView(flow), /### 2\. Another[\s\S]*?- \*\*Source:\*\* `design-system\/src\/flows\/area\/demo\/DemoFlow\.jsx` \(the Flow component draws this Screen\)[\s\S]*?- \*\*Components:\*\* the Flow frame's, above/);
+});
+
+test('a Screen story that names no screen id is the Flow\'s opening Screen, drawn by the Flow component', (t) => {
+  const files = { ...FILES };
+  delete files[`${DIR}/AnotherConfirmation.jsx`];
+  files[`${DIR}/Another.stories.jsx`] = files[`${DIR}/Another.stories.jsx`].replace(", args: { initialScreen: 'another' }", '');
+  const [flow] = build(t, files);
+  assert.deepEqual(flow.problems, []);
+  assert.equal(screenNamed(flow, 'Another').source, `${DIR}/DemoFlow.jsx`);
+});
+
+test('what a Flow draws through a file shared by its area counts as the Flow frame\'s; another flow\'s files do not', (t) => {
+  const [flow] = build(t, {
+    ...FILES,
+    [`${DIR}/DemoFlow.jsx`]: `import { Button } from '@/components';
+import Shell from '../Shell.jsx';
+import Other from '../other/OtherFlow.jsx';
+const DemoFlow = () => <Shell><Button text="Next" /><Other /></Shell>;
+export default DemoFlow;
+`,
+    'design-system/src/flows/area/Shell.jsx': `import { FooterActions } from '@/components';
+import { Frame, Page } from '@/templates';
+export default ({ children }) => <Frame><Page>{children}<FooterActions /></Page></Frame>;
+`,
+    'design-system/src/flows/area/other/OtherFlow.jsx': `import { Table } from '@/templates';
+export default () => <Table />;
+`,
+  });
+  assert.deepEqual(flow.frame.templates, ['Frame', 'Page']);
+  assert.deepEqual(flow.frame.components, ['Button', 'FooterActions']);
+  assert.match(renderFlowView(flow), /main template `Frame`/);
+});
+
+test('a Screen that draws nothing yet reads as not built', (t) => {
+  const [flow] = build(t);
+  assert.equal(screenNamed(flow, 'Stub').built, false);
+  assert.equal(screenNamed(flow, 'One').built, true);
+  assert.match(renderFlowView(flow), /### 2\. Another[\s\S]*### 3\. Stub[\s\S]*- \*\*Components:\*\* Body not built yet/);
+});
+
+test('namespace imports and re-exports are read', (t) => {
+  const [flow] = build(t, {
+    ...FILES,
+    [`${DIR}/OneStep.jsx`]: `import * as C from '@/components';
+import { Row } from './index.js';
+export default { id: 'one', Screen: () => <C.Select><Row /></C.Select> };
+`,
+    [`${DIR}/index.js`]: `export { default as Row } from './Row.jsx';\n`,
+  });
+  const one = screenNamed(flow, 'One');
+  assert.deepEqual(one.components, ['Select']);
+  assert.deepEqual(one.templates, ['Frame', 'Page', 'Table']);
+});
+
+test('no flows folder means no flows', (t) => {
+  assert.deepEqual(buildFlows(fixture(t, {}), { patternNames: PATTERNS }), []);
+});
+
+test('the view leads with a summary, shows patterns with their guide pointer, and points each Screen at the Flow frame', (t) => {
+  const [flow] = build(t);
+  const view = renderFlowView(flow);
+  assert.match(view, /^<!-- DO NOT EDIT BY HAND\. Generated by npm run generate:flow-views -->/);
+  assert.match(view, /^# Demo$/m);
+  assert.match(view, /\*\*Summary:\*\* main template `Frame`; patterns the Flow declares: Errors \(`ds guide errors`\); 3 Screens\./);
+  assert.match(view, /\*\*Patterns:\*\* Forms \(`ds guide forms`\), AI suggests, you decide \(`ds guide ai-suggests-you-decide`\)/);
+  assert.match(view, /\*\*Patterns:\*\* not declared/);
+  assert.match(view, /\*\*Patterns:\*\* none \(declared\)/);
+  assert.match(view, /\*\*Plus the Flow frame:\*\* `Button` \(see Flow frame above\)/);
+  assert.doesNotMatch(view, /\bshell\b/i);
+});
+
+test('the index entry carries the purpose and each Screen\'s templates and declared patterns', (t) => {
+  const entries = flowIndexEntries(build(t));
+  assert.equal(entries[0].purpose, 'Area › Demo: a two-Screen walk for the tests. Answers live in memory.');
+  assert.deepEqual(entries[0].patterns, ['Errors']);
+  assert.deepEqual(entries[0].templates, ['Frame', 'Page']);
+  assert.deepEqual(entries[0].screens[0], { name: 'One', id: 'one', templates: ['Frame', 'Page', 'Table'], patterns: ['Forms', 'AI suggests, you decide'] });
+  assert.equal(entries[0].view, 'design-system/agent-views/flows/Area/Demo.md');
+});
+
+test('artifacts are one view per flow and an index of them', (t) => {
+  const artifacts = flowArtifacts(fixture(t), { patternNames: PATTERNS });
+  assert.deepEqual(artifacts.map((a) => a.file), [
+    'design-system/agent-views/flows/Area/Demo.md',
+    'design-system/agent-views/flows/index.md',
+  ]);
+  assert.match(artifacts[1].content, /\[Demo\]\(Area\/Demo\.md\)/);
+  assert.deepEqual(flowProblems(build(t)), []);
+});
+
+const entry = (name, parts, patterns = null) => ({ name, parts, patterns, screens: [] });
+const SHELL = ['Frame', 'Page', 'Button'];
+const FLOWS = [
+  entry('Steps', [...SHELL, 'ProgressTracker', 'RadioGroup', 'TextArea', 'Fieldset'], ['Forms']),
+  entry('List', [...SHELL, 'Table', 'DynamicTable', 'EmptyState', 'Tabs']),
+  entry('Everything', [...SHELL, 'ProgressTracker', 'Table', 'Tabs', 'Avatar', 'Icon', 'Link', 'Modal', 'Tooltip', 'Toggle', 'Select', 'Card', 'Heading', 'StatusTag', 'FileUpload']),
+];
+
+test('the nearest flow is the one built from what the kit names', () => {
+  const steps = nearestFlow({ parts: ['Frame', 'ProgressTracker', 'RadioGroup', 'TextArea', 'Fieldset'], patterns: ['Forms'] }, FLOWS);
+  assert.equal(steps.flow.name, 'Steps');
+  assert.deepEqual(steps.shares, ['Frame', 'ProgressTracker', 'RadioGroup', 'TextArea', 'Fieldset', 'Forms']);
+  assert.equal(nearestFlow({ parts: ['Page', 'Table', 'DynamicTable', 'EmptyState'], patterns: [] }, FLOWS).flow.name, 'List');
+});
+
+test('a kit that shares only what every flow draws, or a little of a large flow, gets no flow', () => {
+  assert.equal(nearestFlow({ parts: ['Frame', 'Page', 'Button', 'LineChart', 'Banner'], patterns: ['Loading'] }, FLOWS), null);
+  assert.equal(nearestFlow({ parts: ['Toggle', 'SettingRow', 'NotificationItem', 'Checkbox', 'Switch'], patterns: [] }, FLOWS), null);
+  assert.equal(nearestFlow({ parts: ['Table'], patterns: [] }, []), null);
+});

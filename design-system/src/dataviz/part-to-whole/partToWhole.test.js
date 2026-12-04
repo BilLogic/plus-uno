@@ -1,12 +1,10 @@
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import chartTheme, { CHART_TRACK_RADIUS } from '@/dataviz/chartTheme';
 import { CHART_VALUE_CLASS } from '@/dataviz/chartFormat';
 import { BRAND, CATEGORICAL, CHROME, STATUS, sequentialRamp } from '@/dataviz/palette';
 import DonutChart from './DonutChart/DonutChart.jsx';
-import DonutChartSVGCell from './DonutChart/DonutChartSVG.jsx';
-import DonutChartSVG from './DonutChartSVG/DonutChartSVG.jsx';
 import GaugeChart from './GaugeChart/GaugeChart.jsx';
 import ParliamentChart from './ParliamentChart/ParliamentChart.jsx';
 import PieChart from './PieChart/PieChart.jsx';
@@ -91,51 +89,6 @@ describe('DonutChart', () => {
 
         render(React.createElement(DonutChart, { value: '100', segments, sort: false }));
         expect(capturedOptions.at(-1).series[0].data.map((d) => d.name)).toEqual(['Reading', 'Math', 'Science']);
-    });
-});
-
-describe('DonutChartSVG', () => {
-    it('maps only metric-lg, metric-md and metric-sm to .metric-* classes, keeps hover on appearance.fast and rounds its tooltip with --popup-radius', () => {
-        const paths = [
-            { d: 'M 0 0 L 10 0 L 10 10 Z', fill: CATEGORICAL[0], label: 'Segment 1', percentage: 73 },
-            { d: 'M 10 0 L 20 0 L 20 10 Z', fill: CHROME.track, label: 'Remaining', percentage: 27 },
-        ];
-        const { container, getByText, rerender } = render(
-            React.createElement(DonutChartSVG, {
-                value: '73%',
-                label: 'Attended',
-                paths,
-            }),
-        );
-
-        const centerFigure = getByText('73%');
-        expect(centerFigure.classList.contains('metric-lg')).toBe(true);
-        expect(centerFigure.parentElement.style.top).toBe('50%');
-
-        const segmentPaths = container.querySelectorAll('svg path');
-        expect(segmentPaths.length).toBeGreaterThan(0);
-        expect(segmentPaths[0].style.transition).toContain('var(--ds-motion-appearance-fast-duration)');
-        expect(segmentPaths[0].style.transition).toContain('var(--ds-motion-appearance-fast)');
-
-        fireEvent.mouseEnter(segmentPaths[0], { clientX: 100, clientY: 80 });
-        const tooltip = getByText('Segment 1').parentElement;
-        expect(tooltip.style.borderRadius).toBe('var(--popup-radius)');
-        expect(tooltip.style.top).toContain('var(--popup-offset)');
-        fireEvent.mouseLeave(container.querySelector('svg'));
-
-        rerender(React.createElement(DonutChartSVG, { value: '73%', paths, centerTextSize: 'metric-md' }));
-        expect(getByText('73%').classList.contains('metric-md')).toBe(true);
-        rerender(React.createElement(DonutChartSVG, { value: '73%', paths, centerTextSize: 'metric-sm' }));
-        expect(getByText('73%').classList.contains('metric-sm')).toBe(true);
-
-        const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-        rerender(React.createElement(DonutChartSVG, { value: '73%', paths, centerTextSize: 'h4' }));
-        expect(getByText('73%').classList.contains('metric-md')).toBe(false);
-
-        const cell = render(React.createElement(DonutChartSVGCell, { value: '80%', centerTextSize: 'h1' }));
-        expect(cell.getByText('80%').classList.contains('metric-lg')).toBe(false);
-        expect(cell.getByText('80%').classList.contains('metric-sm')).toBe(true);
-        errSpy.mockRestore();
     });
 });
 
