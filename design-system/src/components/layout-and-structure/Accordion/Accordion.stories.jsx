@@ -316,6 +316,24 @@ const Sections = ({ defaultActiveKey, disabled = false, appearance }) => (
 );
 const trigger = (canvasElement, name = 'Session notes') => within(canvasElement).getByRole('button', { name });
 
+// An open item's body is square-cornered by default and paints over the
+// item's rounded bottom border; its bottom corners must follow the border's
+// inner curve so the side borders run unbroken into the bottom line.
+const expectBodyClosesBorder = async (el) => {
+    const item = el.closest('.plus-accordion-item');
+    const body = await waitFor(() => {
+        const found = item.querySelector('.plus-accordion-body');
+        if (!found) throw new Error('the open item has no body');
+        return found;
+    });
+    const itemStyle = getComputedStyle(item);
+    const inner = Math.max(0, px(itemStyle.borderBottomLeftRadius) - px(itemStyle.borderBottomWidth));
+    await expect(inner).toBeGreaterThan(0);
+    const bodyStyle = getComputedStyle(body);
+    await expect(px(bodyStyle.borderBottomLeftRadius)).toBe(inner);
+    await expect(px(bodyStyle.borderBottomRightRadius)).toBe(inner);
+};
+
 /** Rest: a closed trigger sits on the surface. */
 export const Rest = {
     render: () => <Sections />,
@@ -350,19 +368,20 @@ export const Focused = {
     },
 };
 
-/** Expanded: the header stays plain on the surface, and a press closes it again. */
+/** Expanded: the header stays plain on the surface, the border closes around the open body, and a press closes it again. */
 export const Expanded = {
     render: () => <Sections defaultActiveKey="0" />,
     play: async ({ canvasElement }) => {
         const el = trigger(canvasElement);
         await expect(el).toHaveAttribute('aria-expanded', 'true');
         await expect(getComputedStyle(el).backgroundColor).toBe(tokenColor(canvasElement, '--ds-surface'));
+        await expectBodyClosesBorder(el);
         await userEvent.click(el);
         await expect(el).toHaveAttribute('aria-expanded', 'false');
     },
 };
 
-/** Expanded, grouped: the selected ground, and a press closes it again. */
+/** Expanded, grouped: the selected ground, a press closes it again, and the last item open closes the box's border. */
 export const ExpandedGrouped = {
     render: () => <Sections defaultActiveKey="0" appearance="grouped" />,
     play: async ({ canvasElement }) => {
@@ -371,6 +390,10 @@ export const ExpandedGrouped = {
         await expect(getComputedStyle(el).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-selected'));
         await userEvent.click(el);
         await expect(el).toHaveAttribute('aria-expanded', 'false');
+        const last = trigger(canvasElement, 'Goals');
+        await userEvent.click(last);
+        await expect(last).toHaveAttribute('aria-expanded', 'true');
+        await expectBodyClosesBorder(last);
     },
 };
 
