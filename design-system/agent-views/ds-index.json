@@ -48561,6 +48561,60 @@
 			"url": "https://plus-uno.netlify.app/storybook/?path=/story/templates-page-reference-screens--detail-with-panel"
 		}
 	],
+	"flows": [
+		{
+			"name": "Reflection",
+			"area": "Toolkit",
+			"title": "Flows/Toolkit/Reflection",
+			"purpose": "Toolkit › Reflection: the tutor's three-step Reflect form for one past session (Session information, Students, Wrap-up), then the submitted confirmation. The whole flow clicks through from the first screen to the last; each screen also opens on its own, in its own stories file under this title. Answers live in memory and reset on reload.",
+			"view": "design-system/agent-views/flows/Toolkit/Reflection.md",
+			"source": "design-system/src/flows/toolkit/reflection",
+			"patterns": null,
+			"screens": [
+				{
+					"name": "Session information",
+					"id": "session-information",
+					"templates": [
+						"Frame",
+						"Page",
+						"StepStage"
+					],
+					"patterns": null
+				},
+				{
+					"name": "Students",
+					"id": "students",
+					"templates": [
+						"Frame",
+						"Page",
+						"StepStage"
+					],
+					"patterns": null
+				},
+				{
+					"name": "Wrap-up",
+					"id": "wrap-up",
+					"templates": [
+						"Frame",
+						"Page",
+						"StepStage"
+					],
+					"patterns": null
+				},
+				{
+					"name": "Submitted",
+					"id": "submitted",
+					"templates": [
+						"Frame",
+						"Modal",
+						"Page",
+						"StepStage"
+					],
+					"patterns": null
+				}
+			]
+		}
+	],
 	"barrels": {
 		"@/components": [
 			"ACCOUNT_ROLES",
