@@ -296,6 +296,21 @@ describe('DatePicker, with presets', () => {
         expect(within(popup).getByRole('button', { name: 'Clear' })).toHaveClass('plus-btn--subtle');
     });
 
+    it('a pointer open leaves focus on the trigger; a keyboard open moves it into the popup', async () => {
+        const user = userEvent.setup();
+        render(<Filter onChange={vi.fn()} />);
+        const trigger = screen.getByRole('button', { name: 'Created: All time' });
+        await user.click(trigger);
+        const popup = await screen.findByRole('dialog', { name: 'Created' });
+        expect(popup.contains(document.activeElement)).toBe(false);
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Created' })).toBeNull());
+        trigger.focus();
+        await user.keyboard('{Enter}');
+        const reopened = await screen.findByRole('dialog', { name: 'Created' });
+        await waitFor(() => expect(reopened.contains(document.activeElement)).toBe(true));
+    });
+
     it('applies a preset: reports the range and names the trigger after it', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();

@@ -485,6 +485,9 @@ const DatePicker = ({
                 container={container}
                 id={popupId}
                 className={['plus-date-range-popup', className].filter(Boolean).join(' ')}
+                // A pointer open leaves focus on the trigger, so no focus ring is drawn on a
+                // preset; a keyboard open moves focus in, where the ring is the cue.
+                initialFocus={(openType) => openType === 'keyboard'}
             >
                 {presetRangePopupContent}
             </Popup>
