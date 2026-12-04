@@ -124,3 +124,27 @@ export const SESSION_STAGES = [
     { id: 'work-with-students', text: 'Work with students' },
     { id: 'reflect', text: 'Reflect' },
 ];
+
+/**
+ * A session with no attendance recorded, which the tutor reports on instead
+ * of reflecting: Report what happened. It owes a report, not a reflection,
+ * so it has no roster to reflect on; the recording, when there is one, is
+ * the same Zoom folder upload.
+ */
+export const REPORT_SESSION = {
+    id: 'lincoln-middle-nov-19',
+    school: 'Lincoln Middle',
+    teacher: 'Ms. Whitaker',
+    date: 'Thu, Nov 19',
+    time: '3:30 to 4:30',
+    startLabel: 'Thu 3:30',
+    due: 'Fri, Nov 20 at 4:30 PM',
+    supervisor: SUPERVISOR,
+    recording: {
+        state: 'none',
+        folderName: 'Zoom 2026-11-19 15.30',
+        totalSize: '671 MB',
+        files: RECORDING_FILES,
+    },
+    students: [],
+};

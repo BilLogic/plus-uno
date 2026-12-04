@@ -11,7 +11,9 @@ import WrapUpStep from './WrapUpStep.jsx';
  * Files a step's work may touch (and no others):
  *
  * - Session information: `SessionInformationStep.jsx`, `.play.js`,
- *   `.fixtures.js`; `SessionInformation.stories.jsx`, `.test.jsx`.
+ *   `.fixtures.js`; `SessionInformation.stories.jsx`, `.test.jsx`;
+ *   `RecordingUpload.jsx`, which Report what happened (`../report/`) also
+ *   draws.
  * - Students: `StudentsStep.jsx`, `.play.js`, `.fixtures.js`;
  *   `Students.stories.jsx`, `.test.jsx`; `escalations.js`.
  * - Wrap-up and the confirmation: `WrapUpStep.jsx`, `.play.js`,

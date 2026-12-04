@@ -1,0 +1,138 @@
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+
+import ReportFlow from './ReportFlow.jsx';
+import { renderReport } from './renderReport.jsx';
+import { answerReport, pickRecording } from './ReportFlow.play.js';
+
+/**
+ * Toolkit › Report what happened: the form a tutor sends instead of a
+ * reflection when the session did not happen and no attendance was
+ * recorded. It opens from Reflections, has its own page title and no step
+ * tracker, and Submit opens the Report sent Modal. The whole flow clicks
+ * through from the empty form to the Modal; each board also opens on its
+ * own. Answers live in memory and reset on reload.
+ *
+ * A story with a play is a test: `Report.test.jsx` runs each one on jsdom,
+ * and the Storybook run in the browser.
+ *
+ * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/report/Report.stories.jsx
+ */
+export default {
+    title: 'Flows/Toolkit/Report what happened',
+    component: ReportFlow,
+    tags: ['!autodocs'],
+    parameters: { layout: 'fullscreen', fullPage: true },
+    render: renderReport,
+    args: { onLeave: fn() },
+};
+
+const WHAT_HAPPENED = 'Zoom failed to connect; could not start the session.';
+
+const sent = (canvas) => canvas.findByRole('dialog', { name: 'Report sent' });
+
+/**
+ * The whole flow: from the empty form, pick a reason, say what happened,
+ * answer Yes to the recording and add the Zoom folder, then Submit. The
+ * Report sent Modal names the supervisor and offers one way back, which
+ * takes focus and returns to Reflections.
+ */
+export const WholeFlow = {
+    name: 'Whole flow',
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Report what happened' });
+        await expect(canvas.queryByRole('navigation', { name: 'Reflection steps' }), 'the report has no step tracker').toBeNull();
+        await expect(canvas.getByRole('button', { name: 'Reflections' })).toBeInTheDocument();
+        await expect(canvas.queryByLabelText('Zoom recording', { selector: 'input[type="file"]' }), 'the upload waits for Yes').toBeNull();
+
+        await answerReport(canvas, { reason: 'Technical difficulties', whatHappened: WHAT_HAPPENED, recording: 'Yes' });
+        await pickRecording(canvas);
+        await canvas.findByText('Uploading · 18%');
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+
+        const dialog = await sent(canvas);
+        await expect(dialog).toHaveTextContent('Your report went to Sam R.');
+        await expect(within(dialog).getAllByRole('button')).toHaveLength(1);
+        await expect(within(dialog).queryByRole('button', { name: /Edit/ })).toBeNull();
+        const back = within(dialog).getByRole('button', { name: 'Back to reflections' });
+        await waitFor(() => expect(back).toHaveFocus());
+        await expect(canvas.queryByRole('button', { name: 'Submit' }), 'the form is out of reach behind the Modal').toBeNull();
+
+        await userEvent.click(back);
+        await expect(args.onLeave).toHaveBeenCalledTimes(1);
+    },
+};
+
+/** Board 7.1: the form as it opens, one reason picked. */
+export const ReportWhatHappened = {
+    name: 'Report what happened',
+    args: { initialAnswers: { reasons: ['Technical difficulties'] } },
+};
+
+/** Board 7.2: Yes to "Is there a recording?" opens the Zoom folder upload under it. */
+export const RecordingYes = {
+    name: 'Recording yes',
+    args: { initialAnswers: { reasons: ['Technical difficulties'], whatHappened: WHAT_HAPPENED, hasRecording: 'yes' } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByLabelText('Zoom recording', { selector: 'input[type="file"]' })).toBeInTheDocument();
+        await expect(canvas.getByText('Upload the whole Zoom folder so video, audio and chat come in together.')).toBeInTheDocument();
+    },
+};
+
+/**
+ * Board 7.3: Submit with nothing answered. The summary counts the questions
+ * left and each one is marked in place; the Modal does not open.
+ */
+export const SubmitWithGaps = {
+    name: 'Submit with gaps',
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Report what happened' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+
+        const summary = await canvas.findByText('Fix 1 thing to continue');
+        await expect(within(summary.closest('[id="report-gaps"]')).getByRole('link', { name: 'Report what happened: 3 questions left' })).toBeInTheDocument();
+        await expect(canvas.getByText('Select at least one option.')).toBeInTheDocument();
+        await expect(canvas.getByText('Say what happened', { selector: ':not(textarea)' })).toBeInTheDocument();
+        await expect(canvas.getByLabelText('What happened?')).toHaveAttribute('aria-invalid', 'true');
+        await expect(canvas.getByText('Choose one')).toBeInTheDocument();
+        await expect(canvas.queryByRole('dialog', { name: 'Report sent' })).toBeNull();
+
+        // The summary's link moves focus to the first question left.
+        await userEvent.click(canvas.getByRole('link', { name: 'Report what happened: 3 questions left' }));
+        await waitFor(() => expect(canvas.getByRole('checkbox', { name: 'Unforeseen circumstances' })).toHaveFocus());
+
+        // Each answer clears its own mark, and the count follows.
+        await userEvent.click(canvas.getByRole('checkbox', { name: 'Technical difficulties' }));
+        await expect(canvas.queryByText('Select at least one option.')).toBeNull();
+        await canvas.findByRole('link', { name: 'Report what happened: 2 questions left' });
+    },
+};
+
+/** Yes to the recording with no folder added: Submit holds at the upload and says so. */
+export const RecordingMissingOnSubmit = {
+    name: 'Recording missing on submit',
+    args: { initialAnswers: { reasons: ['Technical difficulties'], whatHappened: WHAT_HAPPENED, hasRecording: 'yes' } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Submit' }));
+        await expect(await canvas.findByText('Attach the Zoom recording to submit.')).toBeInTheDocument();
+        await waitFor(() => expect(canvas.getByLabelText('Zoom recording', { selector: 'input[type="file"]' })).toHaveFocus());
+        await expect(canvas.queryByRole('dialog', { name: 'Report sent' })).toBeNull();
+    },
+};
+
+/** Board 7.4: after Submit, the Report sent Modal over the form, with one way back. */
+export const ReportSent = {
+    name: 'Report sent',
+    args: {
+        initialScreen: 'sent',
+        initialAnswers: { reasons: ['Technical difficulties'], whatHappened: WHAT_HAPPENED, hasRecording: 'no' },
+    },
+    play: async ({ canvasElement }) => {
+        const dialog = await sent(within(canvasElement));
+        await expect(dialog).toHaveTextContent('Your report went to Sam R.');
+        await expect(within(dialog).getByRole('button', { name: 'Back to reflections' })).toBeInTheDocument();
+    },
+};

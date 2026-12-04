@@ -1,0 +1,29 @@
+import { composeStories } from '@storybook/react';
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import * as stories from './Report.stories.jsx';
+
+/**
+ * Flows › Toolkit › Report what happened on jsdom, beside the Storybook
+ * browser run: the form opens on its own, the Whole flow story walks from
+ * the empty form to the Report sent Modal, and every other story with a play
+ * (submit with gaps among them) runs as its own test.
+ */
+const composed = composeStories(stories);
+
+afterEach(() => {
+    cleanup();
+    document.body.innerHTML = '';
+});
+
+describe('Flows › Toolkit › Report what happened', () => {
+    it('opens on its own', async () => {
+        render(<composed.ReportWhatHappened />);
+        expect(await screen.findByRole('heading', { level: 1, name: 'Report what happened' })).toBeInTheDocument();
+    });
+
+    for (const [key, Story] of Object.entries(composed)) {
+        if (Story.play) it(Story.storyName ?? key, async () => { await Story.run(); }, 20000);
+    }
+});
