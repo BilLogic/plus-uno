@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import DatePicker from './DatePicker';
@@ -337,6 +337,47 @@ describe('DatePicker, with presets', () => {
         expect(within(popup).getByRole('button', { name: 'Apply' })).toBeDisabled();
         await user.click(within(popup).getByRole('button', { name: /October 13, 2026/ }));
         expect(within(popup).getByRole('button', { name: 'Apply' })).toBeEnabled();
+    });
+});
+
+describe('DatePicker, one popup at either field spacing', () => {
+    const popupAt = async (spacing, props) => {
+        const user = userEvent.setup();
+        render(<DatePicker aria-label="Session date" spacing={spacing} today="2026-10-21" {...props} />);
+        await user.click(field());
+        const popup = await screen.findByRole('dialog');
+        const buttons = within(popup).getAllByRole('button').filter((b) => /^(Clear|Apply)$/.test(b.textContent));
+        return {
+            popup,
+            calendarSize: popup.querySelector('.plus-calendar').getAttribute('data-size'),
+            buttons: buttons.map((b) => [b.textContent, b.className.includes('plus-btn--compact'), b.className.includes('plus-btn--primary')]),
+            minWidth: popup.style.minWidth,
+            rangeCalendar: Boolean(popup.querySelector('.plus-date-range-popup__calendar')),
+        };
+    };
+
+    it('draws the calendar popup the same at default and compact', async () => {
+        const normal = await popupAt('default', { defaultValue: '2026-10-14' });
+        cleanup();
+        const compact = await popupAt('compact', { defaultValue: '2026-10-14' });
+        expect(compact.calendarSize).toBe('24');
+        const { popup: _a, ...a } = normal;
+        const { popup: _b, ...b } = compact;
+        expect(b).toEqual(a);
+        expect(b.buttons).toEqual([['Clear', true, false]]);
+    });
+
+    it('draws the presets popup the same at default and compact: 24 calendar, compact Clear and primary Apply', async () => {
+        const normal = await popupAt('default', { presets: true });
+        cleanup();
+        const compact = await popupAt('compact', { presets: true });
+        const { popup: _a, ...a } = normal;
+        const { popup: _b, ...b } = compact;
+        expect(b).toEqual(a);
+        expect(b.calendarSize).toBe('24');
+        expect(b.rangeCalendar).toBe(true);
+        expect(b.buttons).toEqual([['Clear', true, false], ['Apply', true, true]]);
+        expect(compact.popup.style.width).toBe('');
     });
 });
 

@@ -6,6 +6,7 @@ import Popup from '@/components/overlays-and-layering/Popup/Popup';
 import { FieldBox } from '@/lib/field';
 import Calendar from '../_internal/Calendar';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
+import OptionRow from '../_internal/OptionRow';
 import clearLabel from '../_internal/clearLabel';
 import { formatDisplay, formatIso, outOfBounds, parseDate, parseTyped, sameDay } from '../_internal/dates';
 import { Button } from '../Button/Button';
@@ -411,11 +412,7 @@ const DatePicker = ({
                             <span className="plus-option-row-content">
                                 <span className="plus-option-row-label">{preset.label}</span>
                             </span>
-                            {isSelected && (
-                                <span className="plus-option-row-elem-after">
-                                    <Icon name="check" size={12} className="plus-option-row-selected-mark" />
-                                </span>
-                            )}
+                            <OptionRow.Trailing selected={isSelected} />
                         </BaseRadio.Root>
                     );
                 })}
