@@ -98,6 +98,25 @@ describe('ReflectionFlow, the shell', () => {
         expect(screen.queryByRole('dialog')).toBeNull();
     });
 
+    it('calls onSubmitted once a complete Submit opens the confirmation, and not on a Submit with gaps', async () => {
+        const user = userEvent.setup();
+        const onSubmitted = vi.fn();
+        render(<ReflectionFlow initialScreen="wrap-up" onSubmitted={onSubmitted} />);
+        await title('Wrap-up');
+        await user.click(screen.getByRole('button', { name: 'Submit' }));
+        expect(await screen.findByRole('alert')).toBeInTheDocument();
+        expect(onSubmitted).not.toHaveBeenCalled();
+
+        stand.noteDone = true;
+        await user.click(screen.getByRole('button', { name: 'Submit' }));
+        await user.click(await screen.findByRole('button', { name: 'Attach the recording' }));
+        await user.click(screen.getByRole('button', { name: 'Next: Students' }));
+        await user.click(await screen.findByRole('button', { name: 'Next: Wrap-up' }));
+        await user.click(await screen.findByRole('button', { name: 'Submit' }));
+        expect(await screen.findByRole('dialog')).toBeInTheDocument();
+        expect(onSubmitted).toHaveBeenCalledTimes(1);
+    });
+
     it('opens with gaps marked when a story asks', async () => {
         render(<ReflectionFlow initialTried={['session-information']} />);
         expect(await screen.findByRole('alert')).toHaveTextContent('Fix 1 thing to continue');

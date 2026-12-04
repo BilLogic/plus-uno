@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -361,8 +361,8 @@ const HEAD = {
     ],
 };
 
-/** One table row: date, time, school and period, students, status, and the one Button. */
-const tableRow = (row, onOpen) => {
+/** One table row: date, time, school and period, students, status, and the one Button; `actionRef` goes on that Button. */
+const tableRow = (row, onOpen, actionRef) => {
     const action = row.owed ? OWED_ACTIONS[row.owed] : VIEW_ACTION;
     const actionId = row.owed ?? 'view';
     return {
@@ -411,6 +411,7 @@ const tableRow = (row, onOpen) => {
                         text={action.text}
                         spacing="compact"
                         aria-label={action.name(row.date)}
+                        ref={actionRef}
                         onClick={() => onOpen?.(row, actionId)}
                     />
                 ),
@@ -423,8 +424,13 @@ const tableRow = (row, onOpen) => {
  * All reflections: the All, To write and Submitted pills over one table,
  * owed first. Caught up, To write shows the All done empty state.
  */
-const AllReflections = ({ reflections, onOpen }) => {
+const AllReflections = ({ reflections, onOpen, returnFocusTo }) => {
     const [view, setView] = useState('all');
+    const returnButton = useRef(null);
+    // Back from a form, focus lands on the Button of the row it was opened from.
+    useEffect(() => {
+        if (returnFocusTo) returnButton.current?.focus();
+    }, [returnFocusTo]);
     const shown = reflections.filter(VIEWS.find((v) => v.key === view).keep);
     return (
         <Table
@@ -438,7 +444,7 @@ const AllReflections = ({ reflections, onOpen }) => {
             <DynamicTable
                 label="Reflections, owed first"
                 head={HEAD}
-                rows={shown.map((row) => tableRow(row, onOpen))}
+                rows={shown.map((row) => tableRow(row, onOpen, row.id === returnFocusTo ? returnButton : undefined))}
                 defaultSortKey="status"
                 defaultSortOrder="ascending"
                 rowsPerPage={25}
@@ -457,6 +463,7 @@ AllReflections.propTypes = {
         escalation: PropTypes.string,
     })).isRequired,
     onOpen: PropTypes.func,
+    returnFocusTo: PropTypes.string,
 };
 
 /**
@@ -466,9 +473,10 @@ AllReflections.propTypes = {
  * reports which row and action through `onOpen`, and wiring it to the
  * Reflect, No-show and Report forms is the journey's job.
  */
-const ReflectionsPage = ({ state = 'owed', onOpen, onWriteReflection, onInbox = () => {} }) => {
+const ReflectionsPage = ({ state = 'owed', reflections, returnFocusTo, onOpen, onWriteReflection, onInbox = () => {} }) => {
     const data = REFLECTIONS_PAGE[state];
-    const owedCount = data.reflections.filter((row) => row.owed).length;
+    const rows = reflections ?? data.reflections;
+    const owedCount = rows.filter((row) => row.owed).length;
     return (
         <Frame sidebarDocked sidebar={<ReflectionsSidebar onInbox={onInbox} />}>
             <Page title="Reflections">
@@ -479,7 +487,7 @@ const ReflectionsPage = ({ state = 'owed', onOpen, onWriteReflection, onInbox = 
                     onWriteReflection={onWriteReflection}
                 />
                 <PastWeek pastWeek={data.pastWeek} />
-                <AllReflections key={state} reflections={data.reflections} onOpen={onOpen} />
+                <AllReflections key={state} reflections={rows} onOpen={onOpen} returnFocusTo={returnFocusTo} />
             </Page>
         </Frame>
     );
@@ -488,6 +496,14 @@ const ReflectionsPage = ({ state = 'owed', onOpen, onWriteReflection, onInbox = 
 ReflectionsPage.propTypes = {
     /** Which drawn state the page opens in: `owed` (board 1.1) or `caughtUp` (board 1.2). */
     state: PropTypes.oneOf(Object.keys(REFLECTIONS_PAGE)),
+    /**
+     * The table's rows, in the fixtures' row shape; defaults to the state's
+     * own. The banner's count follows them; its oldest line, the meter and
+     * the charts stay the state's.
+     */
+    reflections: PropTypes.arrayOf(PropTypes.object),
+    /** A row's id: its Button takes focus when the page opens, as it does back from the form that row opened. */
+    returnFocusTo: PropTypes.string,
     /** A row's Button: called with the row (from the fixtures) and its action, `write`, `explain-absence`, `report` or `view`. */
     onOpen: PropTypes.func,
     /** The Due banner's Write reflection. */

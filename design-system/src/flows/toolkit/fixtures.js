@@ -178,7 +178,9 @@ export const OWED_KINDS = ['write', 'explain-absence', 'report'];
  * columns; `owed` is an OWED_KINDS value until the reflection is submitted,
  * then null. `due` is the owed row's status ("Due in 5 h" for the nearest,
  * "Overdue" past 24 hours). `escalation` is the supervisor's note on a closed
- * escalation the reflection raised, or null.
+ * escalation the reflection raised, or null. `session` is the session the
+ * row's form opens, where these fixtures hold one; a row without it has no
+ * session record here.
  */
 const reflection = (base, date, sortDate, extra = {}) => ({
     ...base,
@@ -192,12 +194,29 @@ const reflection = (base, date, sortDate, extra = {}) => ({
     ...extra,
 });
 
+/**
+ * The Westview session on Mon, Nov 9 with no attendance recorded, which the
+ * tutor reports on: its place and time from its row, its deadline 24 hours
+ * after it ended. Like the report sample, it has no roster to reflect on.
+ */
+const WESTVIEW_NOV_9_REPORT = {
+    id: 'westview-k-8-2026-11-09',
+    school: WESTVIEW_CLASS.school,
+    teacher: WESTVIEW_CLASS.teacher,
+    date: 'Mon, Nov 9',
+    time: WESTVIEW_ROW.time,
+    due: 'Tue, Nov 10 at 3:15 PM',
+    supervisor: SUPERVISOR,
+    recording: { state: 'none', files: RECORDING_FILES },
+    students: [],
+};
+
 /** Reflections owed on Thu, Nov 19 at 11:30 am, nearest first. Each is due 24 hours after its session ends. */
 const OWED_REFLECTIONS = [
-    reflection(LINCOLN_ROW, 'Wed, Nov 18', '2026-11-18', { owed: 'write', due: 'Due in 5 h' }),
+    reflection(LINCOLN_ROW, 'Wed, Nov 18', '2026-11-18', { owed: 'write', due: 'Due in 5 h', session: REFLECTION_SESSION }),
     reflection(LINCOLN_ROW, 'Tue, Nov 3', '2026-11-03', { owed: 'write', due: 'Overdue' }),
-    reflection(LINCOLN_ROW, 'Thu, Nov 5', '2026-11-05', { owed: 'explain-absence', due: 'Overdue' }),
-    reflection(WESTVIEW_ROW, 'Mon, Nov 9', '2026-11-09', { owed: 'report', due: 'Overdue' }),
+    reflection(LINCOLN_ROW, 'Thu, Nov 5', '2026-11-05', { owed: 'explain-absence', due: 'Overdue', session: MISSED_SESSION }),
+    reflection(WESTVIEW_ROW, 'Mon, Nov 9', '2026-11-09', { owed: 'report', due: 'Overdue', session: WESTVIEW_NOV_9_REPORT }),
 ];
 
 /** Reflections already submitted by Thu, Nov 19, newest first. */

@@ -38,7 +38,7 @@ const startAnswers = (given = {}) => ({
  * Every answer lives in memory: nothing changes the URL and nothing is kept,
  * so a reload starts over.
  */
-const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initialAnswers, onLeave }) => {
+const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initialAnswers, onLeave, onSubmitted }) => {
     const [answers, setAnswers] = useState(() => startAnswers(initialAnswers));
     const [sent, setSent] = useState(initialScreen === 'sent');
     const [tried, setTried] = useState(false);
@@ -71,6 +71,7 @@ const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initia
             return;
         }
         setSent(true);
+        onSubmitted?.();
     };
 
     // The switcher lists today's sessions, as the board does; the one at this session's school and class is selected.
@@ -156,6 +157,8 @@ ReportFlow.propTypes = {
     initialAnswers: PropTypes.object,
     /** Called by every way out: the Sidebar's Back to Reflections, Save and exit, and the Modal's Back to reflections. */
     onLeave: PropTypes.func,
+    /** Called once a complete Submit opens the confirmation: the report is sent. */
+    onSubmitted: PropTypes.func,
 };
 
 export default ReportFlow;

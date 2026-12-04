@@ -5,6 +5,7 @@ import { answerReport } from '../report/ReportFlow.play.js';
 import { answerSessionInformation } from '../reflection/SessionInformationStep.play.js';
 import { answerStudents } from '../reflection/StudentsStep.play.js';
 import { answerWrapUp } from '../reflection/WrapUpStep.play.js';
+import { REFLECTIONS_PAGE } from '../fixtures.js';
 import ReflectionsJourney from './ReflectionsJourney.jsx';
 import ReflectionsPage from './ReflectionsPage.jsx';
 
@@ -276,6 +277,29 @@ export const RowActions = {
     },
 };
 
+/** The owed list as the journey holds it once Wed, Nov 18 is sent: that row reads as a submitted one. */
+const sentNov18 = REFLECTIONS_PAGE.owed.reflections.map((row) => (row.date === 'Wed, Nov 18' ? { ...row, owed: null, due: null } : row));
+
+/**
+ * The list draws the rows it is given (`reflections`), and the Due banner's
+ * count follows them; `returnFocusTo` puts focus on that row's Button, as a
+ * form left for the list does.
+ */
+export const GivenRows = {
+    name: 'Test: given rows, focus returned',
+    tags: TEST,
+    args: { reflections: sentNov18, returnFocusTo: sentNov18.find((row) => row.date === 'Wed, Nov 18').id },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        await expect(canvas.getByRole('heading', { name: '3 reflections to write' })).toBeInTheDocument();
+        const row = rowFor(canvas, 'Wed, Nov 18');
+        await expect(row).toHaveTextContent('Submitted');
+        const view = within(row).getByRole('button', { name: 'View the reflection for Wed, Nov 18' });
+        await waitFor(() => expect(view).toHaveFocus());
+    },
+};
+
 /* The journey: the list opens each row's form and every way out comes back. */
 
 /** The journey's render: the list and the form it opens fill the story's window, as a page fills the app. */
@@ -302,11 +326,28 @@ const expectOnList = async (canvas) => {
     await expect(canvas.queryByRole('group', { name: /actions$/ }), 'no form footer is left').toBeNull();
 };
 
+/** Back on the list with focus on the row's Button named `name`, the one that opened the form or the View that replaced it. */
+const expectBackOnRow = async (canvas, name) => {
+    await expectOnList(canvas);
+    await waitFor(() => expect(canvas.getByRole('button', { name })).toHaveFocus());
+};
+
+/** A row the tutor sent from the journey reads as the submitted rows do: Submitted, and View. */
+const expectSubmittedRow = async (canvas, date) => {
+    const row = rowFor(canvas, date);
+    await expect(row).toHaveTextContent('Submitted');
+    await expect(row).not.toHaveTextContent('Overdue');
+    await expect(within(row).getAllByRole('button').map((b) => b.textContent)).toEqual(['View']);
+};
+
 /**
- * Write on an owed row opens Reflect at Session information, entered from
- * Reflections: the Sidebar's back arrow names Reflections and returns there.
- * The Due banner's Write reflection opens it again; the three steps answered
- * and submitted, the confirmation's Back to reflections returns to the list.
+ * Write on the Wed, Nov 18 row opens Reflect for that session at Session
+ * information, entered from Reflections: Lincoln Middle in the session
+ * switcher, its roster in the rows. The Sidebar's back arrow names
+ * Reflections and returns to the list with focus on the row's Write. The Due
+ * banner's Write reflection opens the nearest one due, the same session; the
+ * three steps answered and submitted, Back to reflections returns to the list
+ * with that row Submitted, focus on its View, and one fewer to write.
  */
 export const JourneyWrite = {
     name: 'Test: write a reflection and come back',
@@ -319,8 +360,10 @@ export const JourneyWrite = {
         await userEvent.click(canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' }));
         await canvas.findByRole('heading', { level: 1, name: 'Session information' });
         await expect(canvas.getByRole('navigation', { name: 'Reflection steps' })).toBeInTheDocument();
+        await expect(canvas.getAllByText(/^Lincoln Middle · Ms\. Whitaker/).length).toBeGreaterThan(0);
+        await expect(canvas.getByText('Iris Calloway')).toBeInTheDocument();
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
-        await expectOnList(canvas);
+        await expectBackOnRow(canvas, 'Write the reflection for Wed, Nov 18');
 
         await userEvent.click(canvas.getByRole('button', { name: 'Write reflection' }));
         await canvas.findByRole('heading', { level: 1, name: 'Session information' });
@@ -337,15 +380,17 @@ export const JourneyWrite = {
         const back = within(confirmation).getByRole('button', { name: 'Back to reflections' });
         await waitFor(() => expect(back).toHaveFocus());
         await userEvent.click(back);
-        await expectOnList(canvas);
+        await expectBackOnRow(canvas, 'View the reflection for Wed, Nov 18');
         await expect(canvas.queryByRole('dialog')).toBeNull();
+        await expectSubmittedRow(canvas, 'Wed, Nov 18');
+        await expect(canvas.getByRole('heading', { name: '3 reflections to write' })).toBeInTheDocument();
     },
 };
 
 /**
- * Explain absence on a missed session's row opens the No-show form. A reason
- * chosen and sent, its confirmation Modal goes back to the list with Back to
- * reflections.
+ * Explain absence on the Thu, Nov 5 row opens the No-show form for that
+ * session. A reason chosen and sent, Back to reflections returns to the list
+ * with the row Submitted, focus on its View, and one fewer to write.
  */
 export const JourneyExplainAbsence = {
     name: 'Test: explain an absence and come back',
@@ -357,6 +402,7 @@ export const JourneyExplainAbsence = {
 
         await userEvent.click(canvas.getByRole('button', { name: 'Explain absence for Thu, Nov 5' }));
         await canvas.findByRole('heading', { level: 1, name: 'Missed session' });
+        await expect(canvas.getByText(/^Lincoln Middle · Ms\. Whitaker · Thu,? Nov 5, 3:30 to 4:30$/)).toBeInTheDocument();
         await chooseReason(canvasElement, 'Illness');
         await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
 
@@ -364,16 +410,20 @@ export const JourneyExplainAbsence = {
         const back = within(sent).getByRole('button', { name: 'Back to reflections' });
         await waitFor(() => expect(back).toHaveFocus());
         await userEvent.click(back);
-        await expectOnList(canvas);
+        await expectBackOnRow(canvas, 'View the reflection for Thu, Nov 5');
         await expect(canvas.queryByRole('dialog')).toBeNull();
+        await expectSubmittedRow(canvas, 'Thu, Nov 5');
+        await expect(canvas.getByRole('heading', { name: '3 reflections to write' })).toBeInTheDocument();
     },
 };
 
 /**
- * Report what happened on a row with no attendance recorded opens the report.
- * Its footer has no Back: the Sidebar's back arrow returns to the list. Opened
- * again, answered and sent, the Report sent Modal goes back with Back to
- * reflections.
+ * Report what happened on the Mon, Nov 9 row opens the report for that
+ * session: its date on the form, Westview K-8 in the session switcher, and
+ * the due line 24 hours after it ended. The footer has no Back: the Sidebar's
+ * back arrow returns to the list with focus on the row's Button. Opened
+ * again, answered and sent, Back to reflections returns with the row
+ * Submitted, focus on its View, and one fewer to write.
  */
 export const JourneyReport = {
     name: 'Test: report what happened and come back',
@@ -388,10 +438,14 @@ export const JourneyReport = {
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
 
         await openReport();
+        await expect(canvas.getByText('Mon, Nov 9')).toBeInTheDocument();
+        await expect(canvas.getAllByText(/^Westview K-8 · Mr\. Okafor/).length).toBeGreaterThan(0);
+        await expect(canvas.queryByText(/Lincoln Middle/), 'nothing of the Lincoln sample is left').toBeNull();
+        await expect(canvas.getByText('Reflect · due Tue, Nov 10 at 3:15 PM')).toBeInTheDocument();
         const footer = within(canvas.getByRole('group', { name: 'Report actions' }));
         await expect(footer.queryByRole('button', { name: 'Back' }), 'the report has no Back').toBeNull();
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
-        await expectOnList(canvas);
+        await expectBackOnRow(canvas, 'Report what happened for Mon, Nov 9');
 
         await openReport();
         await answerReport(canvas, { reason: 'Technical difficulties', whatHappened: 'Zoom failed to connect.', recording: 'No' });
@@ -401,15 +455,18 @@ export const JourneyReport = {
         const back = within(sent).getByRole('button', { name: 'Back to reflections' });
         await waitFor(() => expect(back).toHaveFocus());
         await userEvent.click(back);
-        await expectOnList(canvas);
+        await expectBackOnRow(canvas, 'View the reflection for Mon, Nov 9');
         await expect(canvas.queryByRole('dialog')).toBeNull();
+        await expectSubmittedRow(canvas, 'Mon, Nov 9');
+        await expect(canvas.getByRole('heading', { name: '3 reflections to write' })).toBeInTheDocument();
     },
 };
 
 /**
  * View on a submitted row opens the reflection read-only on Students: answers
  * as text, nothing to edit, and one footer Button, Edit reflection. The
- * Sidebar's back arrow names Reflections and returns to the list.
+ * Sidebar's back arrow names Reflections and returns to the list with focus
+ * on the row's View.
  */
 export const JourneyView = {
     name: 'Test: view a submitted reflection and come back',
@@ -430,6 +487,7 @@ export const JourneyView = {
         await expect(footer.getAllByRole('button').map((button) => button.textContent)).toEqual(['Edit reflection']);
 
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
-        await expectOnList(canvas);
+        await expectBackOnRow(canvas, 'View the reflection for Tue, Nov 17');
+        await expect(canvas.getByRole('heading', { name: '4 reflections to write' })).toBeInTheDocument();
     },
 };
