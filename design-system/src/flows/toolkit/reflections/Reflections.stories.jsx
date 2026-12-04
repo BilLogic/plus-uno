@@ -1,5 +1,11 @@
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { chooseReason } from '../no-show/NoShowFlow.play.js';
+import { answerReport } from '../report/ReportFlow.play.js';
+import { answerSessionInformation } from '../reflection/SessionInformationStep.play.js';
+import { answerStudents } from '../reflection/StudentsStep.play.js';
+import { answerWrapUp } from '../reflection/WrapUpStep.play.js';
+import ReflectionsJourney from './ReflectionsJourney.jsx';
 import ReflectionsPage from './ReflectionsPage.jsx';
 
 /**
@@ -13,6 +19,10 @@ import ReflectionsPage from './ReflectionsPage.jsx';
  *
  * One story per drawn board (1.1 owed, 1.2 submitted), each ending on its
  * board; walks beyond a board are `Test: …` stories, kept out of the sidebar.
+ * Whole flow is the journey: the list opens each row's form (Write, Explain
+ * absence, Report what happened, View) and every way out comes back to it,
+ * all in memory (`ReflectionsJourney.jsx`). A `Test: …` journey story walks
+ * to each of the four forms and back.
  * A story with a play is a test: `Reflections.test.jsx` runs each one on
  * jsdom, and the Storybook run in the browser.
  *
@@ -249,5 +259,163 @@ export const RowActions = {
 
         await userEvent.click(canvas.getByRole('button', { name: 'Write reflection' }));
         await expect(args.onWriteReflection).toHaveBeenCalledTimes(1);
+    },
+};
+
+/* The journey: the list opens each row's form and every way out comes back. */
+
+/** The journey's render: the list and the form it opens fill the story's window, as a page fills the app. */
+const renderJourney = ({ state }) => (
+    <div style={{ blockSize: '100vh' }}>
+        <ReflectionsJourney state={state} />
+    </div>
+);
+
+/**
+ * The whole flow, clickable from the list: each row's Button opens its form,
+ * and every way out of a form (its Sidebar back arrow, Save and exit, or its
+ * confirmation) returns to the list.
+ */
+export const WholeFlow = {
+    name: 'Whole flow',
+    render: renderJourney,
+};
+
+/** Back on the list: its title shows again and the form is gone. */
+const expectOnList = async (canvas) => {
+    await waitFor(() => expect(canvas.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument());
+    await expect(canvas.getByRole('table', { name: 'Reflections, owed first' })).toBeInTheDocument();
+    await expect(canvas.queryByRole('group', { name: /actions$/ }), 'no form footer is left').toBeNull();
+};
+
+/**
+ * Write on an owed row opens Reflect at Session information, entered from
+ * Reflections: the Sidebar's back arrow names Reflections and returns there.
+ * The Due banner's Write reflection opens it again; the three steps answered
+ * and submitted, the confirmation's Back to reflections returns to the list.
+ */
+export const JourneyWrite = {
+    name: 'Test: write a reflection and come back',
+    tags: TEST,
+    render: renderJourney,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Session information' });
+        await expect(canvas.getByRole('navigation', { name: 'Reflection steps' })).toBeInTheDocument();
+        await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
+        await expectOnList(canvas);
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Write reflection' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Session information' });
+        await answerSessionInformation(canvas);
+        await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
+        await canvas.findByRole('heading', { level: 1, name: 'How did each student do?' });
+        await answerStudents(canvas);
+        await userEvent.click(canvas.getByRole('button', { name: 'Next: Wrap-up' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Wrap-up' });
+        await answerWrapUp(canvas);
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+
+        const confirmation = await canvas.findByRole('dialog', { name: 'Reflection submitted' });
+        const back = within(confirmation).getByRole('button', { name: 'Back to reflections' });
+        await waitFor(() => expect(back).toHaveFocus());
+        await userEvent.click(back);
+        await expectOnList(canvas);
+        await expect(canvas.queryByRole('dialog')).toBeNull();
+    },
+};
+
+/**
+ * Explain absence on a missed session's row opens the No-show form. A reason
+ * chosen and sent, its confirmation Modal goes back to the list with Back to
+ * reflections.
+ */
+export const JourneyExplainAbsence = {
+    name: 'Test: explain an absence and come back',
+    tags: TEST,
+    render: renderJourney,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Explain absence for Thu, Nov 5' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Missed session' });
+        await chooseReason(canvasElement, 'Illness');
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+
+        const sent = await canvas.findByRole('dialog', { name: 'Sent to Sam R.' });
+        const back = within(sent).getByRole('button', { name: 'Back to reflections' });
+        await waitFor(() => expect(back).toHaveFocus());
+        await userEvent.click(back);
+        await expectOnList(canvas);
+        await expect(canvas.queryByRole('dialog')).toBeNull();
+    },
+};
+
+/**
+ * Report what happened on a row with no attendance recorded opens the report.
+ * Its footer has no Back: the Sidebar's back arrow returns to the list. Opened
+ * again, answered and sent, the Report sent Modal goes back with Back to
+ * reflections.
+ */
+export const JourneyReport = {
+    name: 'Test: report what happened and come back',
+    tags: TEST,
+    render: renderJourney,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const openReport = async () => {
+            await userEvent.click(canvas.getByRole('button', { name: 'Report what happened for Mon, Nov 9' }));
+            await canvas.findByRole('heading', { level: 1, name: 'Report what happened' });
+        };
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+
+        await openReport();
+        const footer = within(canvas.getByRole('group', { name: 'Report actions' }));
+        await expect(footer.queryByRole('button', { name: 'Back' }), 'the report has no Back').toBeNull();
+        await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
+        await expectOnList(canvas);
+
+        await openReport();
+        await answerReport(canvas, { reason: 'Technical difficulties', whatHappened: 'Zoom failed to connect.', recording: 'No' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+
+        const sent = await canvas.findByRole('dialog', { name: 'Report sent' });
+        const back = within(sent).getByRole('button', { name: 'Back to reflections' });
+        await waitFor(() => expect(back).toHaveFocus());
+        await userEvent.click(back);
+        await expectOnList(canvas);
+        await expect(canvas.queryByRole('dialog')).toBeNull();
+    },
+};
+
+/**
+ * View on a submitted row opens the reflection read-only on Students: answers
+ * as text, nothing to edit, and one footer Button, Edit reflection. The
+ * Sidebar's back arrow names Reflections and returns to the list.
+ */
+export const JourneyView = {
+    name: 'Test: view a submitted reflection and come back',
+    tags: TEST,
+    render: renderJourney,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+
+        await userEvent.click(canvas.getByRole('button', { name: 'View the reflection for Tue, Nov 17' }));
+        await canvas.findByRole('heading', { level: 1, name: 'How did each student do?' });
+        const iris = within(await canvas.findByRole('region', { name: /^Iris Calloway/ }));
+        await expect(iris.getByText('Needs support')).toBeInTheDocument();
+        for (const role of ['radio', 'checkbox', 'textbox']) {
+            await expect(canvas.queryAllByRole(role), `no ${role} in the view`).toHaveLength(0);
+        }
+        const footer = within(canvas.getByRole('group', { name: 'Reflection actions' }));
+        await expect(footer.getAllByRole('button').map((button) => button.textContent)).toEqual(['Edit reflection']);
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
+        await expectOnList(canvas);
     },
 };
