@@ -56,6 +56,7 @@ vi.mock('./WrapUpStep.jsx', () => ({
 }));
 
 const { default: ReflectionFlow } = await import('./ReflectionFlow.jsx');
+const { REFLECTION_SESSION } = await import('../fixtures.js');
 
 afterEach(() => {
     cleanup();
@@ -96,6 +97,14 @@ describe('ReflectionFlow, the shell', () => {
         await title('Session information');
         expect(await screen.findByRole('alert')).toHaveTextContent('Recording: attach the Zoom recording');
         expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('adds a session that is not among today\'s to the switcher, and selects it', async () => {
+        const session = { ...REFLECTION_SESSION, id: 'lincoln-middle-wed-nov-18', startLabel: 'Wed Nov 18 3:30' };
+        render(<ReflectionFlow session={session} />);
+        await title('Session information');
+        expect(screen.getByRole('button', { name: /^Switch session: / }))
+            .toHaveAccessibleName('Switch session: Lincoln Middle · Ms. Whitaker · Wed Nov 18 3:30');
     });
 
     it('opens with gaps marked when a story asks', async () => {

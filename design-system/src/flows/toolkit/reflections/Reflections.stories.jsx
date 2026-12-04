@@ -352,8 +352,8 @@ export const WholeFlow = {
 
 /**
  * Write on the Wed, Nov 18 row opens Reflect for that session at Session
- * information, entered from Reflections: due Thu, Nov 19, Lincoln Middle in
- * the session switcher, its roster in the rows. The Sidebar's back arrow
+ * information, entered from Reflections: due Thu, Nov 19, Lincoln Middle on
+ * Wed, Nov 18 in the session switcher, its roster in the rows. The Sidebar's back arrow
  * returns to the list with focus on the row's Write. The Due banner's Write
  * reflection opens the first owed row with its own action, the same form:
  * Save and exit returns focus to the banner's Button, and so does Back to
@@ -372,7 +372,8 @@ export const JourneyWrite = {
         await expectFormOpen(canvas, 'Session information');
         await expect(canvas.getByRole('navigation', { name: 'Reflection steps' })).toBeInTheDocument();
         await expect(canvas.getByText('Reflect · due Thu, Nov 19 at 4:30 PM')).toBeInTheDocument();
-        await expect(canvas.getAllByText(/^Lincoln Middle · Ms\. Whitaker/).length).toBeGreaterThan(0);
+        await expect(canvas.getByRole('button', { name: /^Switch session: / }))
+            .toHaveAccessibleName('Switch session: Lincoln Middle · Ms. Whitaker · Wed Nov 18 3:30');
         await expect(canvas.getByText('Iris Calloway')).toBeInTheDocument();
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
         await expectBackOn(canvas, 'Write the reflection for Wed, Nov 18');

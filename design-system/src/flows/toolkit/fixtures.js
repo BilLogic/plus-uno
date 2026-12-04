@@ -214,11 +214,13 @@ const WESTVIEW_NOV_9_REPORT = {
 
 /**
  * The Lincoln session on Wed, Nov 18 as the list sees it on Thu, Nov 19: the
- * reflection sample, dated, and due 24 hours after it ended. The sample
- * itself stays as the Reflection flow's own stories draw it.
+ * reflection sample, dated, and due 24 hours after it ended. Its own id
+ * keeps it apart from the sample, which the switcher lists as today's; the
+ * sample itself stays as the Reflection flow's own stories draw it.
  */
 const LINCOLN_NOV_18 = {
     ...REFLECTION_SESSION,
+    id: 'lincoln-middle-wed-nov-18',
     date: 'Wed, Nov 18',
     startLabel: 'Wed Nov 18 3:30',
     due: 'Thu, Nov 19 at 4:30 PM',
