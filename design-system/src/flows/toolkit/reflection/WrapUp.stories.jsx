@@ -6,7 +6,7 @@ import { renderReflection } from './renderReflection.jsx';
 import { answerSessionInformation } from './SessionInformationStep.play.js';
 import { answerStudents } from './StudentsStep.play.js';
 import { ROSTER_CHANGES } from './WrapUpStep.fixtures.js';
-import { answerWrapUp } from './WrapUpStep.play.js';
+import { answerWrapUp, pickOption } from './WrapUpStep.play.js';
 
 /**
  * Toolkit › Reflection › Wrap-up: this screen on its own, one story per state
@@ -77,7 +77,7 @@ export const AiFollowUpOnTechFriction = {
         await userEvent.click(await canvas.findByRole('radio', { name: 'Rate 2' }));
         await expect(canvas.queryByRole('group', { name: 'AI question about this session' }), 'no question before Tech friction').toBeNull();
         const better = await group(canvas, /^What could be better\?/);
-        await userEvent.click(within(better).getByRole('checkbox', { name: 'Tech friction' }));
+        await pickOption(better, 'Tech friction');
         const ai = await group(canvas, 'AI question about this session');
         await expect(ai).toHaveTextContent('Tech friction has come up in your last 2 sessions. What do you think keeps getting in the way?');
         await expect(ai).toHaveTextContent('Written for this session');
@@ -102,10 +102,10 @@ export const SummaryFollowsTheRating = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('radio', { name: 'Rate 2' }));
-        await userEvent.click(within(await group(canvas, /^What could be better\?/)).getByRole('checkbox', { name: 'Tech friction' }));
+        await pickOption(await group(canvas, /^What could be better\?/), 'Tech friction');
         await userEvent.click(canvas.getByRole('radio', { name: 'Rate 4' }));
-        await userEvent.click(within(await group(canvas, /^What worked\?/)).getByRole('checkbox', { name: 'Clear structure' }));
-        await userEvent.click(within(await group(canvas, /^Anything your supervisor should know about this session\?/)).getByRole('checkbox', { name: 'No' }));
+        await pickOption(await group(canvas, /^What worked\?/), 'Clear structure');
+        await pickOption(await group(canvas, /^Anything your supervisor should know about this session\?/), 'No');
         const header = canvas.getByRole('button', { name: /Whole session/ });
         await waitFor(() => expect(header).toHaveTextContent('4 of 5 · Clear structure'));
         await expect(header, 'a pick under a question the rating no longer asks is not shown').not.toHaveTextContent('Tech friction');
