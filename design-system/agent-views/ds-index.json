@@ -46304,7 +46304,8 @@
 			"slotNames": [
 				"title",
 				"body",
-				"footer"
+				"footer",
+				"tabs"
 			],
 			"rules": [
 				"Open a Modal only from a person's action.",
@@ -47065,8 +47066,6 @@
 			},
 			"slotNames": [
 				"trigger",
-				"placement",
-				"width",
 				"children"
 			],
 			"rules": [

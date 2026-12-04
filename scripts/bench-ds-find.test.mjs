@@ -161,8 +161,8 @@ test('the kit Token roles line names each role and its ds_tokens call, with no a
 });
 
 const KIT_SITUATION_BRIEFS = [
-  'a queue with search and filters',
-  'a form with validation',
+  'build a queue page with search and filters',
+  'create a form page with validation and errors',
 ];
 
 const KIT_SIZE_BUDGET = 3200;
@@ -205,7 +205,7 @@ test('the rendered kit stays inside the stated size budget', () => {
 
 test('a pattern page with no Best practices section degrades to the pointer alone', () => {
   const lookup = createLookup(REPO_ROOT);
-  const res = lookup.find('a queue with search and filters');
+  const res = lookup.find('build a queue page with search and filters');
   assert.ok(res.kit);
   // Simulate a pattern in top 3 with no Best practices rules
   const degradedRes = {
@@ -225,4 +225,21 @@ test('a pattern page with no Best practices section degrades to the pointer alon
   const nextLine = lines[overviewIdx + 1];
   // Next line should not be an indented rule for Overview; it should be another pattern or component line
   assert.ok(!nextLine || !nextLine.startsWith('    '), `Overview with no rules did not degrade to pointer alone; followed by: ${nextLine}`);
+});
+
+test("a template's slot names are its content slots: settings and Planned rows are left out", async () => {
+  const { extractTemplateSlots } = await import('./lib/component-context.mjs');
+  const table = [
+    '| Slot or prop | Holds |',
+    '| --- | --- |',
+    '| `trigger` | The control it hangs off. |',
+    '| `width` | `auto` (default) or `3-col`. |',
+    '| `panel` · `panelKind` | The Panel area. |',
+    '| `rows` | The list. |',
+    '| `docsOnly` | A slot the record does not list. |',
+    '| `status` | Planned. Not built yet. |',
+  ].join('\n');
+  const record = { props: [{ name: 'trigger', type: 'node' }, { name: 'width', type: 'enum' }, { name: 'panel', type: 'node' }, { name: 'panelKind', type: 'enum' }, { name: 'rows', type: 'arrayOf' }] };
+  assert.deepEqual(extractTemplateSlots(table, record), ['trigger', 'panel', 'rows', 'docsOnly']);
+  assert.deepEqual(extractTemplateSlots(undefined, record), []);
 });

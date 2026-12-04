@@ -10,28 +10,22 @@ import { agentFilePath, servesAgentFile } from './docs-agent-file.mjs';
 
 export const CONTEXT_PAGES = 'design-system/agent-views/context-pages.json';
 
-/** Extract slot names by name from a template's Slots table, omitting Planned rows and non-slot props. */
+/**
+ * The names a template's Slots table lists as places to put content: the
+ * backticked names in its first column, in order. A Planned row is skipped, and
+ * so is a name the template's record types as a setting (an enum, a string, a
+ * boolean) rather than as content (a node, or a list of them).
+ */
+const HOLDS_CONTENT = /\b(node|element|arrayOf)\b/;
 export function extractTemplateSlots(slotsText, record) {
-  if (!slotsText) return [];
-  const lines = slotsText.split('\n');
+  const typeOf = new Map((record?.props ?? []).map((prop) => [prop.name, prop.type ?? '']));
   const slots = [];
-  const knownProps = new Set((record?.props || []).map((p) => p.name));
-  for (const line of lines) {
+  for (const line of (slotsText ?? '').split('\n')) {
     if (!line.startsWith('|') || line.includes('---')) continue;
-    const parts = line.split('|').map((s) => s.trim());
-    const col1 = parts[1];
-    const col2 = parts[2];
-    if (!col1 || /^(slot|prop)/i.test(col1)) continue;
-    if (col2 && /\bPlanned\b/i.test(col2)) continue;
-    const cleanCol1 = col1.replace(/\([^)]*\)/g, '');
-    const names = [...cleanCol1.matchAll(/`([^`=() ]+)`/g)].map((m) => m[1]);
-    for (const name of names) {
-      if (record && knownProps.has(name)) {
-        const prop = record.props.find((p) => p.name === name);
-        if (prop.type && !['node'].includes(prop.type) && !prop.type.includes('node') && name !== 'filters') {
-          continue;
-        }
-      }
+    const [, first = '', second = ''] = line.split('|').map((cell) => cell.trim());
+    if (/^slot\b/i.test(first) || /\bPlanned\b/.test(second)) continue;
+    for (const [, name] of first.replace(/\([^)]*\)/g, '').matchAll(/`([A-Za-z][\w]*)`/g)) {
+      if (typeOf.has(name) && !HOLDS_CONTENT.test(typeOf.get(name))) continue;
       if (!slots.includes(name)) slots.push(name);
     }
   }
@@ -65,7 +59,7 @@ export function componentContext(root, records, { source = false } = {}) {
       return {
         kind: p.categoryRoot === 'Templates' ? 'template' : 'pattern', intro: page.intro,
         name: p.title.split('/').at(-1), doc, text, slots, component: record?.name,
-        slotNames: p.categoryRoot === 'Templates' ? extractTemplateSlots(slots, record) : [],
+        slotNames: p.categoryRoot === 'Templates' ? extractTemplateSlots(slots, record ?? records.find((r) => r.name === p.title.split('/').at(-1))) : [],
         rules: (page.rules ?? []).map((r) => r.sentence),
         slotComponent: record?.name ?? records.find((r) => r.name === p.title.split('/').at(-1))?.name,
         components: references(p.categoryRoot === 'Templates' ? [slots, sectionText(page, 'Parts'), sectionText(page, 'Best practices')].filter(Boolean).join('\n') : text),
