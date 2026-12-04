@@ -118,6 +118,20 @@ export const TUTOR_SESSIONS = [
     { id: REFLECTION_SESSION.id, school: REFLECTION_SESSION.school, teacher: REFLECTION_SESSION.teacher, startLabel: REFLECTION_SESSION.startLabel },
 ];
 
+/**
+ * A past session the tutor was not marked present for, at the same school.
+ * Reflect opens the No-show form for it in place of the reflection.
+ */
+export const MISSED_SESSION = {
+    id: 'lincoln-middle-nov-5',
+    school: 'Lincoln Middle',
+    teacher: 'Ms. Whitaker',
+    date: 'Thu Nov 5',
+    time: '3:30 to 4:30',
+    startLabel: 'Thu Nov 5 3:30',
+    supervisor: SUPERVISOR,
+};
+
 /** The stages of a session the Sidebar's inner mode lists; Reflect is the last. */
 export const SESSION_STAGES = [
     { id: 'get-ready', text: 'Get ready' },
