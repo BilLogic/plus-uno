@@ -32,14 +32,30 @@ Use this reference when encoding PLUS token conventions into Figma via `create_d
 | Heading/small | `var(--heading-sm)` |
 | Heading/xsmall | `var(--heading-xs)` |
 | Heading/xxsmall | `var(--heading-xxs)` |
-| Body/large | `var(--body-lg)` |
-| Body/default | `var(--body-default)` |
-| Body/small | `var(--body-sm)` |
+| Body/large/regular | `var(--body-lg)` |
+| Body/large/medium | `var(--body-lg)` + `var(--type-weight-medium)` |
+| Body/large/bold | `var(--body-lg)` + `var(--type-weight-semibold)` |
+| Body/default/regular | `var(--body-default)` |
+| Body/default/medium | `var(--body-default)` + `var(--type-weight-medium)` |
+| Body/default/bold | `var(--body-default)` + `var(--type-weight-semibold)` |
+| Body/small/regular | `var(--body-sm)` |
+| Body/small/medium | `var(--body-sm)` + `var(--type-weight-medium)` |
+| Body/small/bold | `var(--body-sm)` + `var(--type-weight-semibold)` |
 | Metric/large | `var(--metric-lg)` |
 | Metric/medium | `var(--metric-md)` |
 | Metric/small | `var(--metric-sm)` |
 | Label/eyebrow | `var(--label-eyebrow)` |
 | Code/small | `var(--code-sm)` |
+| Code/block 14-20 | `var(--type-family-code)` + `var(--type-size-0875)` + `var(--type-line-height-125)` |
+| Icon/sm/solid | `var(--icon-sm)` |
+| Icon/sm/regular | `var(--icon-sm)` |
+| Icon/sm/brands | `var(--icon-sm)` |
+| Icon/md/solid | `var(--icon-md)` |
+| Icon/md/regular | `var(--icon-md)` |
+| Icon/md/brands | `var(--icon-md)` |
+| Icon/lg/solid | `var(--icon-lg)` |
+| Icon/lg/regular | `var(--icon-lg)` |
+| Icon/lg/brands | `var(--icon-lg)` |
 | Family/heading | `var(--type-family-heading)` |
 | Family/body | `var(--type-family-body)` |
 | Family/code | `var(--type-family-code)` |
@@ -48,25 +64,22 @@ Use this reference when encoding PLUS token conventions into Figma via `create_d
 | Weight/regular | `var(--type-weight-regular)` |
 | Weight/medium | `var(--type-weight-medium)` |
 | Weight/semibold | `var(--type-weight-semibold)` |
-| Letter spacing/tighter | `var(--type-tracking-tighter)` |
-| Letter spacing/close | `var(--type-tracking-close)` |
-| Letter spacing/tight | `var(--type-tracking-tight)` |
-| Letter spacing/snug | `var(--type-tracking-snug)` |
-| Letter spacing/none | `var(--type-tracking-none)` |
-| Letter spacing/open | `var(--type-tracking-open)` |
-| Letter spacing/loose | `var(--type-tracking-loose)` |
-| Letter spacing/wide | `var(--type-tracking-wide)` |
+| Tracking/tighter | `var(--type-tracking-tighter)` |
+| Tracking/close | `var(--type-tracking-close)` |
+| Tracking/tight | `var(--type-tracking-tight)` |
+| Tracking/snug | `var(--type-tracking-snug)` |
+| Tracking/none | `var(--type-tracking-none)` |
+| Tracking/open | `var(--type-tracking-open)` |
+| Tracking/loose | `var(--type-tracking-loose)` |
+| Tracking/wide | `var(--type-tracking-wide)` |
 
-A variable bound to letter spacing renders in pixels in Figma, so every text style holds its tracking as an explicit percent on the style (−2% from `Heading/xxlarge` to `Heading/medium` and on `Metric/large` and `Metric/medium`, −0.5% on `Heading/small` and `Metric/small`, +4% on `Label/eyebrow`), and the `Letter spacing/*` variables read as percent of font size. The token generator matches a style's percent to the variable of the same value, and each CSS text style gets a `-tracking` companion (`letter-spacing: var(--heading-lg-tracking)`).
+A variable bound to letter spacing renders in pixels in Figma, so every text style holds its tracking as an explicit percent on the style (−2% from `Heading/xxlarge` to `Heading/medium` and on `Metric/large` and `Metric/medium`, −0.5% on `Heading/small` and `Metric/small`, +4% on `Label/eyebrow`), and the `Tracking/*` variables read as percent of font size. The token generator matches a style's percent to the variable of the same value, and each CSS text style gets a `-tracking` companion (`letter-spacing: var(--heading-lg-tracking)`).
 
-The `Heading/*`, `Body/*`, `Metric/*`, `Label/eyebrow` and `Code/small` styles are the type scale: each binds its family, size, line height and weight to the `typography` collection, and each CSS token is the matching `font` shorthand (`font: var(--heading-lg)`). A button or tab label is `Body/default` with `Weight/medium`.
+The `Heading/*`, `Body/*`, `Metric/*`, `Label/eyebrow` and `Code/small` styles are the type scale: each binds its family, size, line height and weight to the `typography` collection, and each CSS token is the matching `font` shorthand (`font: var(--heading-lg)`). Each `Body/<size>` comes in three weights, named by a last segment: `/regular` is the shorthand as it stands, `/medium` sets `--type-weight-medium` over it and `/bold` sets `--type-weight-semibold`. A button or tab label is `Body/default/medium`. The `Icon/<size>/<style>` styles set a Font Awesome glyph at `--icon-sm`, `--icon-md` or `--icon-lg`; the style segment (`solid`, `regular`, `brands`) picks the Font Awesome family, which is the icon's class, not a token.
 
-### Text that carries no style
+### Weighted labels and code samples
 
-Two kinds of text node carry no text style, and each binds its type variables directly so a token change still reaches it:
-
-- **A weighted label or run** (a button or Tab group label at `Weight/medium`, a semibold run inside body text): a weight change drops a node's text style, so the node binds `Font size/0875`, `Line height/125`, `Family/body` and the `Weight/*` it needs. Create no medium or semibold style for it.
-- **A code sample in docs**: `Code/default` has no Figma style, so the sample is Google Sans Code (`Family/code`) bound to `Font size/0875` and `Line height/125`.
+A weighted label (a button or Tab group label) takes the `Body/<size>/medium` style, and a semibold run inside body text takes `Body/<size>/bold`; neither binds its weight by hand. A code sample in docs takes `Code/block 14-20` (Google Sans Code at `Type size/0875` and `Type line height/125`), and inline code in Figma takes `Code/small`. `Code/default` is code-only: Figma has no such style, and in CSS `var(--code-default)` sets code at `0.875em` of the surrounding text.
 
 ## Spacing Tokens
 

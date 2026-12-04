@@ -166,6 +166,6 @@ From `design-system/src/components/ai/Suggestion/Suggestion.scss`. Override thes
 
 ## Figma
 
-- "Suggestion" node 20094:1242 in file zAecJNRdvJzAUOcjV32tRX
+- "Suggestion" node 20094:1242 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

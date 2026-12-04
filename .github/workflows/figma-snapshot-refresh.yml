@@ -107,8 +107,8 @@ jobs:
           node-version-file: ".nvmrc"
 
       - name: Fetch the published library
-        # FIGMA_FILE_KEY is left to the script's own default, the BS4 Foundation
-        # library the snapshot records. A different key would re-record a
+        # FIGMA_FILE_KEY is left to the script's own default, PLUS Design System -
+        # Core, the library the snapshot records. A different key would re-record a
         # different library over it. --silent keeps npm's banner out of the log
         # the PR body quotes.
         env:

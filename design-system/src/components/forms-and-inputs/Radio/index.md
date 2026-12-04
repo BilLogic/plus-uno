@@ -190,6 +190,6 @@ From `design-system/src/components/forms-and-inputs/Radio/Radio.scss`. Override 
 
 ## Figma
 
-- "Form Radio Button" node 20328:77556 in file zAecJNRdvJzAUOcjV32tRX
+- "Radio" node 20328:77556 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

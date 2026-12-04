@@ -14,7 +14,7 @@ import { SubrequestBudgetError } from "../src/net";
 import type { Env } from "../src/types";
 
 const TOKEN = "figd_test-token";
-const KEY = "zAecJNRdvJzAUOcjV32tRX";
+const KEY = "PHmUnivNcuL93FFbW41iQO";
 const A = "158:21725";
 const B = "200:1";
 const API = "https://api.figma.com";

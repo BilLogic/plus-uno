@@ -230,6 +230,6 @@ From `design-system/src/components/navigation/Pagination/Pagination.scss`. Overr
 
 ## Figma
 
-- "Pagination" node 20095:11283 in file zAecJNRdvJzAUOcjV32tRX
+- "Pagination" node 20095:11283 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

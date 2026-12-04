@@ -175,7 +175,7 @@ export function specRecord(collection, v) {
 /* ----------------------------------------------------------------- guard -- */
 
 export const SPECS_FILE = 'W0qzhXWxFsMwSJzkdV2yal';
-export const BS4_LIBRARY = 'zAecJNRdvJzAUOcjV32tRX';
+export const BS4_LIBRARY = 'PHmUnivNcuL93FFbW41iQO';
 
 /** The first lines of every printed script: which file this is, and whether it may run here. */
 function guard({ writes, allowBs4 }) {

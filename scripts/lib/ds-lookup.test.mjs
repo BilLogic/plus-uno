@@ -81,8 +81,8 @@ test('find answers "card" with Card as a template from @/templates', () => {
 
 test('find ranks a task in words, resolves a Figma name, and flags a Pro icon', () => {
   assert.equal(lookup.find('a table of students').results[0].name, 'Table');
-  const figma = lookup.find('Form Switch Button').results[0];
-  assert.deepEqual([figma.name, figma.figma], ['Toggle', 'Form Switch Button']);
+  const figma = lookup.find('Character').results[0];
+  assert.deepEqual([figma.name, figma.figma], ['Illustration', 'Character']);
   const pro = lookup.find('fa-light fa-house').results[0];
   assert.deepEqual([pro.kind, pro.status], ['icon', 'pro']);
   assert.ok(lookup.find('house icon').results.some((r) => r.name === 'fa-regular fa-house'));

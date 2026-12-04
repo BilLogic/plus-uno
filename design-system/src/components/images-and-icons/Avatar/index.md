@@ -155,6 +155,6 @@ From `design-system/src/components/images-and-icons/Avatar/Avatar.scss`. Overrid
 
 ## Figma
 
-- "Avatar" node 20557:1424 in file zAecJNRdvJzAUOcjV32tRX
+- "Avatar" node 20557:1424 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

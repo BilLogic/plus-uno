@@ -123,6 +123,6 @@ From `design-system/src/components/images-and-icons/Illustration/Illustration.sc
 
 ## Figma
 
-- "Character" node 20095:2033 in file zAecJNRdvJzAUOcjV32tRX
+- "Character" node 20095:2033 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

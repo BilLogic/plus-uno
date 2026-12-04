@@ -265,6 +265,6 @@ From `design-system/src/components/labels/Tag/Tag.scss`. Override these through 
 
 ## Figma
 
-- "Tag" node 20117:1260 in file zAecJNRdvJzAUOcjV32tRX
+- "Tag" node 20117:1260 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

@@ -176,6 +176,6 @@ From `design-system/src/components/messaging/Spotlight/Spotlight.scss`. Override
 
 ## Figma
 
-- "Spotlight" node 20630:74 in file zAecJNRdvJzAUOcjV32tRX
+- "Spotlight" node 20630:74 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

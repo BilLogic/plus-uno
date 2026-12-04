@@ -88,6 +88,10 @@ Same group: `Code` · `CodeBlock` · `DynamicTable` · `Heading` · `InlineEdit`
 
 From `design-system/src/components/text-and-data-display/Facts/Facts.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Facts" node 22589:24881 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 
 > Authored guidance is partial: missing correct/incorrect.

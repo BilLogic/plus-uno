@@ -166,6 +166,6 @@ From `design-system/src/components/ai/AiMessage/AiMessage.scss`. Override these 
 
 ## Figma
 
-- "AI message" node 20344:2875 in file zAecJNRdvJzAUOcjV32tRX
+- "AI message" node 20344:2875 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

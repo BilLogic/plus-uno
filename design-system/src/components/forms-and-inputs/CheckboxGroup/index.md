@@ -164,6 +164,6 @@ From `design-system/src/components/forms-and-inputs/CheckboxGroup/CheckboxGroup.
 
 ## Figma
 
-- "CheckboxGroup" node 22266:381 in file zAecJNRdvJzAUOcjV32tRX
+- "Checkbox group" node 22266:381 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

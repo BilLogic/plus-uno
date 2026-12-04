@@ -130,6 +130,6 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Figma
 
-- "Static table" node 20095:12263 in file zAecJNRdvJzAUOcjV32tRX
+- "Static table" node 20095:12263 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

@@ -1,12 +1,41 @@
 {
-  "note": "HAND-AUTHORED source for the `patterns` section of component-registry.json. Templates are the layout/composition layer: Figma component sets that govern how a container is laid out, each bound to one `size / semantics` token family. Card, Section, Modal, and Table are exported from `@/templates`, while `Template/Surface container` has no standalone code export; they are kept here separately from `components` because their MDX files do not carry `figmaMeta`. Edit here, then run `npm run generate:component-registry`.",
-  "figmaFileKey": "zAecJNRdvJzAUOcjV32tRX",
+  "note": "HAND-AUTHORED source for the `patterns` section of component-registry.json. Templates are the layout/composition layer: Figma component sets that govern how a container is laid out, each bound to one `size / semantics` token family. Frame, Page, Section, Card, Table, Modal and Panel are exported from `@/templates`, and Popup is re-exported there from `@/components`; they are kept here separately from `components` because their MDX files do not carry `figmaMeta`. Compositions (`Composition/…`) are Figma sets that code builds from a template and components instead of exporting one component; each names the code that renders it. Edit here, then run `npm run generate:component-registry`.",
+  "figmaFileKey": "PHmUnivNcuL93FFbW41iQO",
   "patterns": {
     "Template/Card": {
       "componentSetNodeId": "17169:137",
-      "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=17169-137",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-137",
       "isComponentSet": true,
-      "variantProps": { "size": ["sm", "md", "lg"] },
+      "variantProps": {
+        "surface": [
+          "default",
+          "sunken",
+          "raised"
+        ],
+        "text": [
+          "wrap",
+          "truncate"
+        ],
+        "imagePlacement": [
+          "top",
+          "start",
+          "end"
+        ],
+        "imageSplit": [
+          "1/3",
+          "1/2"
+        ],
+        "gap": [
+          "md",
+          "sm",
+          "lg"
+        ],
+        "imageRatio": [
+          "16:9",
+          "4:3",
+          "1:1"
+        ]
+      },
       "tokenFamily": "Card",
       "tokenPrefix": "--card-",
       "source": "designer-supplied",
@@ -14,9 +43,24 @@
     },
     "Template/Section": {
       "componentSetNodeId": "17169:43292",
-      "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=17169-43292",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-43292",
       "isComponentSet": true,
-      "variantProps": { "size": ["sm", "md", "lg"] },
+      "variantProps": {
+        "layout": [
+          "single",
+          "split",
+          "subsections"
+        ],
+        "spacing": [
+          "default",
+          "compact",
+          "spacious"
+        ],
+        "detail": [
+          "false",
+          "true"
+        ]
+      },
       "tokenFamily": "Section",
       "tokenPrefix": "--section-",
       "source": "designer-supplied",
@@ -24,35 +68,193 @@
     },
     "Template/Modal": {
       "componentSetNodeId": "17169:43279",
-      "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=17169-43279",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-43279",
       "isComponentSet": true,
-      "variantProps": { "width": ["4-col", "6-col", "8-col", "10-col"] },
+      "variantProps": {
+        "width": [
+          "4-col",
+          "6-col",
+          "8-col",
+          "10-col"
+        ],
+        "height": [
+          "hug",
+          "fill"
+        ]
+      },
       "tokenFamily": "Modal",
       "tokenPrefix": "--modal-",
       "source": "designer-supplied",
       "status": "verified"
     },
-    "Template/Surface container": {
-      "componentSetNodeId": "17160:127",
-      "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=17160-127",
-      "isComponentSet": false,
-      "slots": ["Content"],
-      "tokenFamily": "Surface Container",
-      "tokenPrefix": "--section-",
-      "source": "designer-supplied",
-      "status": "verified",
-      "notes": "Content is a real native SLOT (verified via the Plugin API: type === 'SLOT'). The '◇ Content — convert this frame to a slot' line still sitting inside it is stale instructional copy, not an unconverted frame — cosmetic cleanup only, it does not block write-back."
-    },
     "Template/Table": {
-      "componentSetNodeId": "17161:132",
-      "url": "https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-?node-id=17161-132",
-      "isComponentSet": false,
-      "slots": ["Toolbar", "Table", "Pagination"],
+      "componentSetNodeId": "22593:6700",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22593-6700",
+      "isComponentSet": true,
+      "slots": [
+        "search",
+        "filters",
+        "cells",
+        "rows"
+      ],
       "tokenFamily": "Table",
       "tokenPrefix": "--table-",
       "source": "designer-supplied",
       "status": "verified",
-      "notes": "All three are real native SLOTs (verified via the Plugin API: type === 'SLOT'). The '◇ … — convert this frame to a slot' lines inside them are stale instructional copy, not unconverted frames — cosmetic cleanup only, they do not block write-back."
+      "notes": "The Table set on the Table page; kind is the code kind (TABLE_KINDS). search and filters make the toolbar, cells and rows the body.",
+      "variantProps": {
+        "kind": [
+          "dynamic",
+          "static",
+          "tree"
+        ]
+      }
+    },
+    "Template/Page": {
+      "componentSetNodeId": "19393:46582",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19393-46582",
+      "isComponentSet": true,
+      "variantProps": {
+        "level": [
+          "sunken",
+          "default",
+          "raised",
+          "overlay"
+        ],
+        "padding": [
+          "none",
+          "sm",
+          "md",
+          "lg"
+        ],
+        "radius": [
+          "none",
+          "sm",
+          "md",
+          "lg"
+        ]
+      },
+      "slots": [
+        "header",
+        "banner",
+        "children"
+      ],
+      "tokenFamily": "Page",
+      "tokenPrefix": "--page-",
+      "source": "designer-supplied",
+      "status": "verified",
+      "notes": "The Page set on the Page page. It replaces the Surface container entry, which pointed at the Card page: Core has no Surface container component."
+    },
+    "Template/Frame": {
+      "componentSetNodeId": "19393:46679",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19393-46679",
+      "isComponentSet": true,
+      "variantProps": {
+        "sidebarDocked": [
+          "unset",
+          "false",
+          "true"
+        ],
+        "defaultPanelOpen": [
+          "false",
+          "true"
+        ],
+        "sectionDetail": [
+          "false",
+          "true"
+        ]
+      },
+      "slots": [
+        "sidebar",
+        "header",
+        "panel"
+      ],
+      "tokenFamily": "Frame",
+      "tokenPrefix": "--frame-",
+      "source": "designer-supplied",
+      "status": "verified"
+    },
+    "Template/Panel": {
+      "componentSetNodeId": "22015:462",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22015-462",
+      "isComponentSet": true,
+      "variantProps": {
+        "type": [
+          "details",
+          "notifications"
+        ],
+        "width": [
+          "1440",
+          "1000"
+        ],
+        "editing": [
+          "false",
+          "true"
+        ]
+      },
+      "slots": [
+        "actions",
+        "subheader",
+        "body",
+        "footer"
+      ],
+      "tokenFamily": "Panel",
+      "tokenPrefix": "--panel-",
+      "source": "designer-supplied",
+      "status": "verified"
+    },
+    "Template/Popup": {
+      "componentSetNodeId": "22022:5053",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22022-5053",
+      "isComponentSet": true,
+      "variantProps": {
+        "placement": [
+          "top",
+          "bottom",
+          "left",
+          "right",
+          "top-start",
+          "top-end",
+          "bottom-start",
+          "bottom-end",
+          "left-start",
+          "left-end",
+          "right-start",
+          "right-end",
+          "auto"
+        ],
+        "triggerType": [
+          "click",
+          "hover",
+          "focus",
+          "hover+focus"
+        ]
+      },
+      "tokenFamily": "Popup",
+      "tokenPrefix": "--popup-",
+      "source": "designer-supplied",
+      "status": "verified",
+      "notes": "Popup / Anchored on the Popup template page: the placement and trigger axes of the Popup component (20871:3153)."
+    },
+    "Composition/Suggestion card": {
+      "componentSetNodeId": "23208:4889",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23208-4889",
+      "isComponentSet": true,
+      "variantProps": {
+        "state": [
+          "open",
+          "editing",
+          "accepted",
+          "edited",
+          "dismissed"
+        ]
+      },
+      "tokenFamily": "Card",
+      "tokenPrefix": "--card-",
+      "code": "design-system/src/storybook-docs/ai/SuggestionCard/SuggestionCard.jsx",
+      "source": "designer-supplied",
+      "status": "verified",
+      "notes": "A Card composition, not a component in the index. The state axis is SUGGESTION_CARD_STATES; code's kind and confidence are content, not Figma variants. Shown on AI UI/AI suggests, you decide."
     }
   }
 }

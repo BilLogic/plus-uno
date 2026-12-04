@@ -7,9 +7,9 @@
  *
  * Source of truth (patterns): design-system/figma/patterns.json. Templates are
  * the layout/composition layer — Figma component sets bound to a `size /
- * semantics` token family. Card, Section, and Table are exported from `@/templates` (`design-system/src/templates/index.js`),
- * while `Template/Surface container` has no standalone export; they live in their
- * own registry section because their MDX files do not carry `figmaMeta`.
+ * semantics` token family. Each is exported from `@/templates`
+ * (`design-system/src/templates/index.js`); they live in their own registry
+ * section because their MDX files do not carry `figmaMeta`.
  *
  * This script scans both and emits a single generated artifact:
  *   design-system/figma/component-registry.json   (DO NOT EDIT BY HAND)
@@ -36,9 +36,9 @@ const OUT_REGISTRY = path.join(REPO_ROOT, 'design-system', 'figma', 'component-r
 const PATTERNS_SOURCE = path.join(REPO_ROOT, 'design-system', 'figma', 'patterns.json');
 
 const CANONICAL_FILE = {
-  fileKey: 'zAecJNRdvJzAUOcjV32tRX',
-  name: 'Design System - BS4 Foundation Component Library',
-  url: 'https://www.figma.com/design/zAecJNRdvJzAUOcjV32tRX/Design-System---BS4-Foundation--Component-LIbrary-',
+  fileKey: 'PHmUnivNcuL93FFbW41iQO',
+  name: 'PLUS Design System - Core',
+  url: 'https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core',
 };
 
 const GITHUB_URL_RE = /githubLink\s*=\s*["']([^"']+)["']/;
@@ -169,9 +169,8 @@ function buildRegistry(entries, patterns) {
     note: 'DO NOT EDIT BY HAND. Components come from each component MDX `export const figmaMeta`; templates come from design-system/figma/patterns.json. Run `npm run generate:component-registry` to regenerate.',
     figmaFile: CANONICAL_FILE,
     components,
-    // Layout/composition layer. Card, Section, and Table are exported from `@/templates`, while Template/Surface container
-    // has no standalone component; kept separate from `components` because their
-    // MDX files do not carry `figmaMeta`.
+    // Layout/composition layer: the templates exported from `@/templates`, kept
+    // separate from `components` because their MDX files do not carry `figmaMeta`.
     patterns,
   };
 }

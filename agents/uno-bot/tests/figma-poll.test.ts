@@ -10,7 +10,7 @@ import type { FigmaVersionsResponse } from "../src/figma/client";
 import { createInMemoryFigma } from "../src/figma/in-memory";
 import type { RefreshOwed } from "../src/figma-library/snapshot-refresh";
 
-const FILE_KEY = "zAecJNRdvJzAUOcjV32tRX";
+const FILE_KEY = "PHmUnivNcuL93FFbW41iQO";
 
 const VERSIONS: FigmaVersionsResponse = {
   versions: [

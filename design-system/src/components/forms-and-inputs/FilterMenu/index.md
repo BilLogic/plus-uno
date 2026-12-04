@@ -155,6 +155,10 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 From `design-system/src/components/forms-and-inputs/FilterMenu/FilterMenu.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Filter menu" node 21932:299 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 
 > Authored guidance is partial: missing correct/incorrect.

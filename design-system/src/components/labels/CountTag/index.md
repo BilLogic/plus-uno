@@ -150,6 +150,6 @@ From `design-system/src/components/labels/CountTag/CountTag.scss`. Override thes
 
 ## Figma
 
-- "Count tag" node 20095:199 in file zAecJNRdvJzAUOcjV32tRX
+- "Count tag" node 20095:199 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

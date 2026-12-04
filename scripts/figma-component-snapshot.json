@@ -1,6 +1,6 @@
 {
   "lastChecked": "2026-11-28T04:26:34.886Z",
-  "figmaFileKey": "zAecJNRdvJzAUOcjV32tRX",
+  "note": "Recorded from the legacy BS4 Foundation library before the design system split into two Figma files, so these component keys are that file's, not PLUS Design System - Core's. No figmaFileKey until it is re-recorded: run `gh workflow run figma-snapshot-refresh.yml` once the Core cleanup is published, then reset MIN_COMPONENTS in scripts/check-figma-snapshots.mjs to the count it records.",
   "components": [
     {
       "key": "000ccd7990fc3e7b62e1c4a6106cfd47ef62ff3b",

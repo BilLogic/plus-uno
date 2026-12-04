@@ -208,6 +208,6 @@ From `design-system/src/components/layout-and-structure/Accordion/Accordion.scss
 
 ## Figma
 
-- "accordion" node 20095:6341 in file zAecJNRdvJzAUOcjV32tRX
+- "Accordion" node 20095:6341 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

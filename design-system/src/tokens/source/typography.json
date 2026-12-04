@@ -6,7 +6,7 @@
   "variables": [
     {
       "id": "VariableID:19364:99",
-      "name": "Font size/075",
+      "name": "Type size/075",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -25,7 +25,7 @@
     },
     {
       "id": "VariableID:19364:100",
-      "name": "Font size/0875",
+      "name": "Type size/0875",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -44,7 +44,7 @@
     },
     {
       "id": "VariableID:19364:101",
-      "name": "Font size/100",
+      "name": "Type size/100",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -63,7 +63,7 @@
     },
     {
       "id": "VariableID:19364:102",
-      "name": "Font size/125",
+      "name": "Type size/125",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -82,7 +82,7 @@
     },
     {
       "id": "VariableID:19364:103",
-      "name": "Font size/150",
+      "name": "Type size/150",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -101,7 +101,7 @@
     },
     {
       "id": "VariableID:19364:104",
-      "name": "Font size/175",
+      "name": "Type size/175",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -120,7 +120,7 @@
     },
     {
       "id": "VariableID:19364:105",
-      "name": "Font size/200",
+      "name": "Type size/200",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -139,7 +139,7 @@
     },
     {
       "id": "VariableID:19364:106",
-      "name": "Line height/100",
+      "name": "Type line height/100",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -158,7 +158,7 @@
     },
     {
       "id": "VariableID:19364:107",
-      "name": "Line height/125",
+      "name": "Type line height/125",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -177,7 +177,7 @@
     },
     {
       "id": "VariableID:19364:108",
-      "name": "Line height/150",
+      "name": "Type line height/150",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -196,7 +196,7 @@
     },
     {
       "id": "VariableID:19364:109",
-      "name": "Line height/175",
+      "name": "Type line height/175",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -215,7 +215,7 @@
     },
     {
       "id": "VariableID:19364:110",
-      "name": "Line height/200",
+      "name": "Type line height/200",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -234,7 +234,7 @@
     },
     {
       "id": "VariableID:19364:111",
-      "name": "Line height/225",
+      "name": "Type line height/225",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -405,7 +405,7 @@
     },
     {
       "id": "VariableID:20219:33",
-      "name": "Letter spacing/none",
+      "name": "Tracking/none",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -424,7 +424,7 @@
     },
     {
       "id": "VariableID:20219:34",
-      "name": "Letter spacing/tight",
+      "name": "Tracking/tight",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -443,7 +443,7 @@
     },
     {
       "id": "VariableID:20219:35",
-      "name": "Letter spacing/tighter",
+      "name": "Tracking/tighter",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -462,7 +462,7 @@
     },
     {
       "id": "VariableID:20219:36",
-      "name": "Letter spacing/close",
+      "name": "Tracking/close",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -481,7 +481,7 @@
     },
     {
       "id": "VariableID:20219:37",
-      "name": "Letter spacing/snug",
+      "name": "Tracking/snug",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -500,7 +500,7 @@
     },
     {
       "id": "VariableID:20219:38",
-      "name": "Letter spacing/open",
+      "name": "Tracking/open",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -519,7 +519,7 @@
     },
     {
       "id": "VariableID:20219:39",
-      "name": "Letter spacing/loose",
+      "name": "Tracking/loose",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [
@@ -538,7 +538,7 @@
     },
     {
       "id": "VariableID:20219:40",
-      "name": "Letter spacing/wide",
+      "name": "Tracking/wide",
       "variableCollectionId": "VariableCollectionId:19364:98",
       "resolvedType": "FLOAT",
       "scopes": [

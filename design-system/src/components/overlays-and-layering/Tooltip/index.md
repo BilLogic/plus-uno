@@ -204,6 +204,6 @@ From `design-system/src/components/overlays-and-layering/Tooltip/Tooltip.scss`. 
 
 ## Figma
 
-- "Tooltip" node 20871:3142 in file zAecJNRdvJzAUOcjV32tRX
+- "Tooltip" node 20871:3142 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

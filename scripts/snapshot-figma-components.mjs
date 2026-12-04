@@ -51,7 +51,7 @@
  *
  * Environment:
  *   FIGMA_ACCESS_TOKEN  a Figma REST personal token (required)
- *   FIGMA_FILE_KEY      defaults to the BS4 Foundation library key below
+ *   FIGMA_FILE_KEY      defaults to the PLUS Design System - Core key below
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -65,8 +65,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const SNAPSHOT = 'scripts/figma-component-snapshot.json';
 
-/** Design System - BS4 Foundation (Component Library). */
-export const DEFAULT_FILE_KEY = 'zAecJNRdvJzAUOcjV32tRX';
+/** PLUS Design System - Core. */
+export const DEFAULT_FILE_KEY = 'PHmUnivNcuL93FFbW41iQO';
 
 /**
  * Non-DS component patterns to ignore: a snapshot that includes rows the
