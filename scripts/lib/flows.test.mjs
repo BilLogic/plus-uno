@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { buildFlows, flowArtifacts, flowIndexEntries, flowProblems, renderFlowView } from './flows.mjs';
+import { buildFlows, flowArtifacts, flowIndexEntries, flowProblems, nearestFlow, renderFlowView } from './flows.mjs';
 
 const DIR = 'design-system/src/flows/area/demo';
 const PATTERNS = ['Forms', 'Errors', 'AI suggests, you decide'];
@@ -249,4 +249,25 @@ test('artifacts are one view per flow and an index of them', (t) => {
   ]);
   assert.match(artifacts[1].content, /\[Demo\]\(Area\/Demo\.md\)/);
   assert.deepEqual(flowProblems(build(t)), []);
+});
+
+const entry = (name, parts, patterns = null) => ({ name, parts, patterns, screens: [] });
+const SHELL = ['Frame', 'Page', 'Button'];
+const FLOWS = [
+  entry('Steps', [...SHELL, 'ProgressTracker', 'RadioGroup', 'TextArea', 'Fieldset'], ['Forms']),
+  entry('List', [...SHELL, 'Table', 'DynamicTable', 'EmptyState', 'Tabs']),
+  entry('Everything', [...SHELL, 'ProgressTracker', 'Table', 'Tabs', 'Avatar', 'Icon', 'Link', 'Modal', 'Tooltip', 'Toggle', 'Select', 'Card', 'Heading', 'StatusTag', 'FileUpload']),
+];
+
+test('the nearest flow is the one built from what the kit names', () => {
+  const steps = nearestFlow({ parts: ['Frame', 'ProgressTracker', 'RadioGroup', 'TextArea', 'Fieldset'], patterns: ['Forms'] }, FLOWS);
+  assert.equal(steps.flow.name, 'Steps');
+  assert.deepEqual(steps.shares, ['Frame', 'ProgressTracker', 'RadioGroup', 'TextArea', 'Fieldset', 'Forms']);
+  assert.equal(nearestFlow({ parts: ['Page', 'Table', 'DynamicTable', 'EmptyState'], patterns: [] }, FLOWS).flow.name, 'List');
+});
+
+test('a kit that shares only what every flow draws, or a little of a large flow, gets no flow', () => {
+  assert.equal(nearestFlow({ parts: ['Frame', 'Page', 'Button', 'LineChart', 'Banner'], patterns: ['Loading'] }, FLOWS), null);
+  assert.equal(nearestFlow({ parts: ['Toggle', 'SettingRow', 'NotificationItem', 'Checkbox', 'Switch'], patterns: [] }, FLOWS), null);
+  assert.equal(nearestFlow({ parts: ['Table'], patterns: [] }, []), null);
 });

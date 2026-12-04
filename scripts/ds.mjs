@@ -7,7 +7,7 @@
  *   ds find <query…>                 what exists for a task, name or alias
  *   ds get <Name…> [--section s]     props · usage · examples · a11y · figma
  *   ds tokens <role>                 the steps for a role, with intent
- *   ds guide [topic | rule id]       a guideline, a rule, or the orientation
+ *   ds guide [topic | rule id | flow <name>]   a guideline, a rule, a Flow, or the orientation
  *   ds add <item…> [--dir d] [--overwrite] [--no-install]   copy registry items into your project (the packaged one)
  *   ds check [paths…]                check:ds-usage on those paths (the packaged one: your project, `.` by default)
  *   ds check --code-default '<jsx>' [--path f.jsx]
@@ -24,7 +24,8 @@ const USAGE = `usage: ds <find|get|tokens|guide|add|check> …
   find <query…>               start here: what exists for a task, name or alias
   get <Name…> [--section s]   props | usage | examples | a11y | figma
   tokens <role>               the steps for a role, with intent
-  guide [topic | rule id]     no argument: the orientation
+  guide [topic | rule id | flow <name>]
+                              no argument: the orientation; "flows" lists the Flows
   add <item…> [--dir d] [--overwrite] [--no-install]
                               copy registry items into your project; find names the item
   check [paths…] | --code-default '<jsx>' [--path f.jsx]

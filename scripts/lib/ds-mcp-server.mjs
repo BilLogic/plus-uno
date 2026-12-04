@@ -58,11 +58,11 @@ export const TOOLS = [
     name: 'ds_guide',
     op: 'guide',
     description:
-      'A screen starts from a template. Step 4 of 5: a guideline (layout formulas, grid, content, accessibility, color…) or why a ds_check rule fired, with what to write instead. Pattern and template guides return the brief chooser and section list by default; pass full: true for the whole page. With no argument, the orientation: what the system is, the barrels, the tool order and the hard rules. Next: write the code, then ds_check.',
+      'A screen starts from a template. Step 4 of 5: a guideline (layout formulas, grid, content, accessibility, color…) or why a ds_check rule fired, with what to write instead. Pattern and template guides return the brief chooser and section list by default; pass full: true for the whole page. "flow <name>" returns a coded Flow as a worked example (what each Screen is built from); "flows" lists them. With no argument, the orientation: what the system is, the barrels, the tool order and the hard rules. Next: write the code, then ds_check.',
     inputSchema: {
       type: 'object',
       properties: {
-        topic: str('A guideline topic ("layout", "filter", "toolbar") or a rule id ("ds/no-raw-literal"); leave out for the orientation.'),
+        topic: str('A guideline topic ("layout", "filter", "toolbar"), a rule id ("ds/no-raw-literal") or a flow ("flow reflection"); leave out for the orientation.'),
         section: str('One section of the page ("Best practices", "Slots"), or "full" for the whole page.'),
         full: { type: 'boolean', description: 'Return the full page instead of the brief chooser and section list.' },
       },
