@@ -29,7 +29,7 @@ const OWED_ACTIONS = {
     'explain-absence': { text: 'Explain absence', name: (date) => `Explain absence for ${date}` },
     report: { text: 'Report what happened', name: (date) => `Report what happened for ${date}` },
 };
-const VIEW_ACTION = { text: 'View', name: (date) => `Open the reflection for ${date}` };
+const VIEW_ACTION = { text: 'View', name: (date) => `View the reflection for ${date}` };
 
 /** Status sorts owed first: due soon, then overdue, then submitted. */
 const statusRank = (row) => (row.owed ? (row.due === 'Overdue' ? 1 : 0) : 2);
@@ -122,8 +122,8 @@ OnTimeMeter.propTypes = {
 
 /**
  * The Due banner: the owed count and the oldest owed date as the card's title
- * and description, Write reflection as its action, and the 24-hour on-time
- * meter as its body. Caught up, the title says so, the meter stays and the
+ * and description; at the end of the row, the 24-hour on-time meter and Write
+ * reflection. Caught up, the title says so, the meter keeps its place and the
  * action goes.
  */
 const DueBanner = ({ owedCount, oldestOwed, onTime, onWriteReflection }) => (
@@ -131,10 +131,13 @@ const DueBanner = ({ owedCount, oldestOwed, onTime, onWriteReflection }) => (
         surface="raised"
         title={owedCount ? `${owedCount} reflection${owedCount === 1 ? '' : 's'} to write` : "You're caught up"}
         description={oldestOwed ? `The oldest is from ${oldestOwed.date} at ${oldestOwed.school}.` : 'No reflections to write.'}
-        actions={owedCount ? <Button text="Write reflection" appearance="primary" onClick={() => onWriteReflection?.()} /> : null}
-    >
-        <OnTimeMeter written={onTime.written} of={onTime.of} />
-    </Card>
+        actions={(
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-xl)' }}>
+                <OnTimeMeter written={onTime.written} of={onTime.of} />
+                {owedCount ? <Button text="Write reflection" appearance="primary" onClick={() => onWriteReflection?.()} /> : null}
+            </div>
+        )}
+    />
 );
 
 DueBanner.propTypes = {
@@ -175,14 +178,24 @@ const GOAL_LEVELS = [
 ];
 
 /**
+ * Teal tones by size: the biggest count draws darkest and equal counts share
+ * one tone, so a tone always means a size.
+ */
+const toneBySize = (items, value) => {
+    const sizes = [...new Set(items.map(value))].sort((a, b) => b - a);
+    return items.map((item) => ({
+        ...item,
+        color: chartPalette.sequentialTone(sizes.indexOf(value(item)), sizes.length, 'teal'),
+    }));
+};
+
+/**
  * Goal progress: one stacked bar of the answers in form order, and a legend
  * that carries the counts. The bar's text alternative reads the same counts.
  */
 const GoalProgressBar = ({ goals }) => {
-    // Toned by size, darkest for the most answers; equal counts keep form order.
-    const levels = chartPalette.toneByRank(
+    const levels = toneBySize(
         GOAL_LEVELS.map((level) => ({ ...level, count: goals[level.key] })),
-        'teal',
         (level) => level.count,
     );
     const total = levels.reduce((sum, level) => sum + level.count, 0);

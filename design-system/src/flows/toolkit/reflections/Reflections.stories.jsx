@@ -81,9 +81,14 @@ export const Owed = {
             await expect(canvas.getByRole('heading', { name: title })).toBeInTheDocument();
             await expect(chart(canvas, title)).toBeInTheDocument();
         }
-        await expect(within(chart(canvas, 'Goal progress')).getByRole('img', {
+        const goalBar = within(chart(canvas, 'Goal progress')).getByRole('img', {
             name: '3 ahead of goal, 4 on track, 4 needs support, of 11 answers',
-        })).toBeInTheDocument();
+        });
+        const [ahead, onTrack, needsSupport] = [...goalBar.children].map((seg) => seg.style.background);
+        await expect(onTrack).toBe(needsSupport);
+        await expect(ahead).not.toBe(onTrack);
+        const swatches = within(chart(canvas, 'Goal progress')).getAllByRole('listitem').map((li) => li.firstElementChild.style.background);
+        await expect(swatches).toEqual([ahead, onTrack, needsSupport]);
         await expect(canvas.getByText('11 answers across 5 reflections')).toBeInTheDocument();
         const support = within(chart(canvas, 'Students who need support')).getAllByRole('listitem');
         await expect(support.map((li) => li.textContent)).toEqual(['Iris Calloway3 of 3', 'Wren Haddad1 of 3']);
@@ -108,7 +113,7 @@ export const Owed = {
         await expect(escalated).toHaveTextContent('Submitted');
         const escalation = within(escalated).getByText('Escalation · Closed').closest('[tabindex="0"]');
         await expect(escalation).toHaveAccessibleDescription("Sam R.: Called the school counselor; she checked in with Iris's family that week.");
-        await expect(within(escalated).getByRole('button', { name: 'Open the reflection for Thu, Nov 12' })).toBeInTheDocument();
+        await expect(within(escalated).getByRole('button', { name: 'View the reflection for Thu, Nov 12' })).toBeInTheDocument();
         await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Westview K-8 · Mr. Okafor');
         await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Omar');
         await expect(canvas.getByText('1–9 of 9')).toBeInTheDocument();
@@ -140,7 +145,7 @@ export const Submitted = {
         ]);
         for (const row of rows) {
             await expect(row).toHaveTextContent('Submitted');
-            await expect(within(row).getByRole('button', { name: /^Open the reflection for / })).toBeInTheDocument();
+            await expect(within(row).getByRole('button', { name: /^View the reflection for / })).toBeInTheDocument();
         }
         await expect(canvas.getByText('1–9 of 9')).toBeInTheDocument();
     },
@@ -203,7 +208,7 @@ export const RowActions = {
             ['Write the reflection for Wed, Nov 18', 'Wed, Nov 18', 'write'],
             ['Explain absence for Thu, Nov 5', 'Thu, Nov 5', 'explain-absence'],
             ['Report what happened for Mon, Nov 9', 'Mon, Nov 9', 'report'],
-            ['Open the reflection for Tue, Nov 17', 'Tue, Nov 17', 'view'],
+            ['View the reflection for Tue, Nov 17', 'Tue, Nov 17', 'view'],
         ];
         for (const [name, date, action] of cases) {
             await userEvent.click(canvas.getByRole('button', { name }));
