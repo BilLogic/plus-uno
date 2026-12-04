@@ -91,7 +91,7 @@ Start the page from a template (`Frame` with the PLUS `Sidebar`; `import { Frame
 
 ## ds/placement
 
-**fail.** A component placed inside a slot or container where a template specifies a different control. Rows derive from slot acceptance metadata (`design-system/agent-views/_slots.json`): a row names the components a slot rejects and the ones it takes instead. No template registers such a row today, so `_slots.json` is empty and the only rows are the hand-kept ones below.
+**fail.** A component placed inside a slot or container where a template specifies a different control. Rows derive from slot acceptance metadata (`design-system/agent-views/_slots.json`): a row names the components a slot rejects and the ones it takes instead. That file lists the rows a template registers today.
 
 Hand-kept rows with `before` (`_placements.json`) check direct JSX siblings: a `Banner` before a `PageHeader` belongs in Page's `banner` slot, below its `header` (Notifications). This row remains **warn**.
 
