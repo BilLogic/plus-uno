@@ -34,7 +34,7 @@ Use `StackedBarChart` when both the category total and its makeup matter, such
 as daily sessions split into 1-on-1 and group or weekly tutoring hours by
 activity. Place the most important part at the bottom so it shares the zero
 baseline; keep to a few segments since upper segments sit on moving baselines
-and there is no legend.
+and the legend is off by default.
 
 For separate values without a total, use `BarChart`. For a single total split
 into parts, use `PieChart` or `DonutChart`. For continuous composition over
@@ -49,11 +49,12 @@ time, use `AreaChart`.
 <RefTable
     head={['Part', 'What it does']}
     rows={[
-        ['Columns', <>One per entry in <C>data</C>, labeled from <C>dates</C> and rounded at the outer value end by <C>--chart-bar-radius</C>.</>],
+        ['Columns', <>One per entry in <C>data</C>, labeled from <C>dates</C> and rounded at the outer value end by <C>--chart-bar-radius</C>. <C>horizontal</C> lays them on their side as bars.</>],
         ['Segments', <>Stacked from the bottom in <C>segments</C> array order, sized by <C>height</C> and separated by <C>--ds-border-inverse</C>.</>],
-        ['Segment labels', <>Prints each segment's <C>value</C> inside it; segments with <C>height</C> under 1 are unlabeled.</>],
-        ['Value axis', <>Starts at zero up to <C>yAxisMax</C> (or the tallest column rounded up to the next 10), with six evenly spaced ticks.</>],
-        ['Tooltip', <>Shows the hovered segment, named <C>Segment 1</C>, <C>Segment 2</C> and so on in stacking order.</>],
+        ['Segment labels', <>Prints each segment's <C>value</C> inside it; segments with <C>height</C> under 1 are unlabeled. With the legend on, the legend carries the counts and the segments print none.</>],
+        ['Axes', <>The value axis starts at zero up to <C>yAxisMax</C> (or the tallest column rounded up to the next 10), with six evenly spaced ticks. <C>showAxes={'{false}'}</C> drops both axes, their labels, ticks and grid lines, and the chart's inset; the scale then ends at the longest bar.</>],
+        ['Legend', <>Off by default. <C>showLegend</C> lists each segment under the bars, one per line in stacking order, its name followed by its total.</>],
+        ['Tooltip', <>Shows the hovered segment, named by its segment <C>name</C>, or <C>Segment 1</C>, <C>Segment 2</C> and so on in stacking order.</>],
     ]}
 />
 
@@ -64,9 +65,11 @@ time, use `AreaChart`.
 ## Data shape
 
 `dates` is an array of category labels. `data` is an array of `{ segments }`,
-one per date. Each segment is `{ value, height, color, textColor }`: `height`
-(numeric string) sets the size, `value` sets the printed label, and `color` and
-`textColor` are optional. Columns keep their input order by default
+one per date. Each segment is `{ name, value, height, color, textColor }`:
+`height` (numeric string) sets the size, `value` sets the printed label, and
+`name`, `color` and `textColor` are optional. The first bar's segment `name` and
+`color` name and color that segment's series in the legend, tooltip and
+screen-reader labels. Columns keep their input order by default
 (`sort={false}`) because `dates` is a temporal axis; pass `sort={true}` to rank
 categorical columns from most to least by total height. Matching segment
 indexes across columns form a series.
@@ -93,11 +96,36 @@ but unused.
 
 <div className="sb-ds-doc-section">
 
+## Small charts in cards
+
+A chart in a card stays quiet. One total split into its parts reads as a
+single bar: set `horizontal`, drop the axes with `showAxes={false}` so the bar
+spans the card, and turn on `showLegend` so a legend under the bar names each
+segment with its count. Give each segment a `name`. Every segment keeps its
+tooltip, its keyboard stop and its screen-reader label, which names the bar by
+its date.
+
+<DocsCanvasShell attachSourceBelow description={<>The stack on its side: the date at the start of the bar.</>}>
+    <Canvas of={StackedBarChartStories.Horizontal} story={{ inline: true }} layout="padded" sourceState="hidden" />
+</DocsCanvasShell>
+
+<DocsCanvasShell attachSourceBelow description={<>No axes: one bar spans the card.</>}>
+    <Canvas of={StackedBarChartStories.WithoutAxes} story={{ inline: true }} layout="padded" sourceState="hidden" />
+</DocsCanvasShell>
+
+<DocsCanvasShell attachSourceBelow description={<>A legend that carries the counts, one segment per line.</>}>
+    <Canvas of={StackedBarChartStories.WithLegend} story={{ inline: true }} layout="padded" sourceState="hidden" />
+</DocsCanvasShell>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Color and accessibility
 
 - **Color by stack position.** Segments without `color` take the [categorical order](?path=/docs/data-visualizations-color--docs) by index (bottom segment slot 1, next slot 2). Keep segment colors consistent across columns.
 - **Automatic label ink.** Segment labels automatically pick the contrasting text token for their fill in the active color mode unless overridden by `textColor`.
-- **No legend.** Because color alone distinguishes segments and series announce as `"Segment 1"`, `"Segment 2"`, name each segment in the surrounding header or caption.
+- **Name the segments.** Without a segment `name`, series announce as `"Segment 1"`, `"Segment 2"`. Name them, and either turn on `showLegend` or name each segment in the surrounding header or caption, since color alone distinguishes them.
 - **Upper segments are hard to compare.** When comparing parts matters more than the total, use a grouped `BarChart`.
 - **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type and axes, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
 - **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup template's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).

@@ -1,5 +1,5 @@
 import React from 'react';
-import { expect, waitFor } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import { Heading } from '@/components';
 import { CATEGORICAL } from '@/dataviz/palette';
 import StackedBarChart from './StackedBarChart';
@@ -13,6 +13,9 @@ export default {
         dates: { control: 'object', description: 'Category labels' },
         data: { control: 'object', description: 'Array of { segments: [...] }' },
         sort: { control: 'boolean', description: 'Sort columns from most to least by total height; false by default because dates is a temporal axis' },
+        horizontal: { control: 'boolean', description: 'Lay the bars on their side; false by default' },
+        showAxes: { control: 'boolean', description: 'Draw the axes, their labels and grid lines; true by default' },
+        showLegend: { control: 'boolean', description: 'Name each segment with its count in a legend; false by default' },
     },
 };
 
@@ -93,6 +96,84 @@ export const Overview = {
             expect(style.fontVariantNumeric).toBe('tabular-nums');
             expect(style.fontWeight).toBe('500');
         }
+    },
+};
+
+/** One total in a card: a week's goal answers, one segment per answer, named. */
+const goalAnswers = {
+    height: 120,
+    dates: ['This week'],
+    data: [
+        {
+            segments: [
+                { name: 'Ahead of goal', value: 3, height: '3', color: CATEGORICAL[0] },
+                { name: 'On track', value: 5, height: '5', color: CATEGORICAL[1] },
+                { name: 'Needs support', value: 4, height: '4', color: CATEGORICAL[2] },
+            ],
+        },
+    ],
+};
+
+/** The lines a chart draws for a selector: those with a stroke, so a zero-width grid line does not count. */
+const drawnLines = (root, selector) => [...root.querySelectorAll(selector)].filter((line) => Number(line.getAttribute('stroke-width') ?? 1) > 0);
+
+/** Waits for the chart to draw, then returns its accessible group. */
+const drawnChart = async (canvasElement) => {
+    await waitFor(() => {
+        expect(canvasElement.querySelector('.highcharts-container')).not.toBeNull();
+    });
+    return within(canvasElement).getByRole('group', { name: /^Chart\b/ });
+};
+
+/**
+ * `horizontal` lays the stack on its side: the category label sits at the
+ * start of its bar, set against it, rather than centered under a column.
+ */
+export const Horizontal = {
+    render: () => <StackedBarChart {...goalAnswers} horizontal />,
+    play: async ({ canvasElement }) => {
+        const chart = await drawnChart(canvasElement);
+        await expect(within(chart).getByText('Bar chart with 3 data series.')).toBeInTheDocument();
+        const label = within(canvasElement).getByText('This week').closest('text');
+        await expect(label).toHaveAttribute('text-anchor', 'end');
+    },
+};
+
+/**
+ * `showAxes={false}` drops both axes, their labels, ticks and grid lines,
+ * and the chart's own inset, so one bar spans its card. Each segment keeps
+ * its tooltip and its screen-reader label.
+ */
+export const WithoutAxes = {
+    name: 'Without axes',
+    render: () => <StackedBarChart {...goalAnswers} horizontal showAxes={false} />,
+    play: async ({ canvasElement }) => {
+        const chart = await drawnChart(canvasElement);
+        await expect(canvasElement.querySelector('.highcharts-axis-labels')).toBeNull();
+        await expect(drawnLines(canvasElement, '.highcharts-grid path')).toEqual([]);
+        await expect(drawnLines(canvasElement, '.highcharts-axis-line')).toEqual([]);
+        await expect(within(chart).getByText('Bar chart with 3 data series.')).toBeInTheDocument();
+    },
+};
+
+/**
+ * `showLegend` names each segment with its count, in stacking order, and
+ * the counts leave the segments: the legend is their one home.
+ */
+export const WithLegend = {
+    name: 'With legend',
+    render: () => <StackedBarChart {...goalAnswers} horizontal showAxes={false} showLegend />,
+    play: async ({ canvasElement }) => {
+        const chart = await drawnChart(canvasElement);
+        const items = within(within(chart).getByRole('list', { name: /^Toggle series visibility/ })).getAllByRole('button');
+        await expect(items.map((item) => item.getAttribute('aria-label'))).toEqual([
+            'Show Ahead of goal', 'Show On track', 'Show Needs support',
+        ]);
+        const labels = [...canvasElement.querySelectorAll('.highcharts-legend-item text')].map((label) => label.textContent);
+        await expect(labels).toEqual(['Ahead of goal 3', 'On track 5', 'Needs support 4']);
+        await expect(canvasElement.querySelector('.highcharts-data-label')).toBeNull();
+        const swatches = [...canvasElement.querySelectorAll('.highcharts-legend-item .highcharts-point')].map((swatch) => swatch.getAttribute('fill'));
+        await expect(swatches).toEqual([CATEGORICAL[0], CATEGORICAL[1], CATEGORICAL[2]]);
     },
 };
 

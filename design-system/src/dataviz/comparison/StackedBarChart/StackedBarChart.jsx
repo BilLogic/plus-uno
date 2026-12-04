@@ -10,7 +10,17 @@ import { inkFor, resolveColor, textInks, useColorModeKey } from '@/dataviz/color
  * StackedBarChart Component
  * Displays a stacked bar chart using Highcharts.
  */
-const StackedBarChart = ({ data = [], dates = [], yLabels, height = 207, yAxisMax, sort = false }) => {
+const StackedBarChart = ({
+    data = [],
+    dates = [],
+    yLabels,
+    height = 207,
+    yAxisMax,
+    sort = false,
+    horizontal = false,
+    showAxes = true,
+    showLegend = false,
+}) => {
     // Labels sit on their segment, so their ink is resolved per mode: re-render when it changes.
     useColorModeKey();
     const inks = textInks();
@@ -45,8 +55,11 @@ const StackedBarChart = ({ data = [], dates = [], yLabels, height = 207, yAxisMa
             };
         });
 
+        const first = orderedData.find((bar) => bar.segments[i])?.segments[i];
         series.push({
-            name: `Segment ${i + 1}`,
+            // The first bar's segment names the series and gives its legend swatch its color.
+            name: first?.name ?? `Segment ${i + 1}`,
+            color: first?.color || defaultColor,
             data: seriesData,
             stack: 'total'
         });
@@ -59,8 +72,8 @@ const StackedBarChart = ({ data = [], dates = [], yLabels, height = 207, yAxisMa
             return bar.segments.reduce((sum, seg) => sum + parseFloat(seg.height), 0);
         });
         const maxValue = Math.max(...barTotals, 0);
-        calculatedMax = Math.ceil(maxValue / 10) * 10;
-        if (calculatedMax < 10) calculatedMax = 10;
+        // With no axis ticks to round to, the scale ends at the longest bar, so it spans the chart.
+        calculatedMax = showAxes ? Math.max(Math.ceil(maxValue / 10) * 10, 10) : maxValue;
     }
 
     const tickCount = 6;
@@ -69,18 +82,23 @@ const StackedBarChart = ({ data = [], dates = [], yLabels, height = 207, yAxisMa
         Math.round(i * tickStep)
     );
 
+    const type = horizontal ? 'bar' : 'column';
     const options = {
         ...chartTheme,
         chart: {
             ...chartTheme.chart,
-            type: 'column',
-            height: height
+            type,
+            height: height,
+            // With no axes there is nothing to make room for: the bars span the container.
+            ...(!showAxes && { spacing: [0, 0, 0, 0] })
         },
         title: { text: null },
         xAxis: {
             ...chartTheme.xAxis,
             categories: orderedDates,
-            tickWidth: 0
+            tickWidth: 0,
+            // Hidden axes still name each point for screen readers by its date.
+            ...(!showAxes && { visible: false })
         },
         yAxis: {
             ...chartTheme.yAxis,
@@ -91,12 +109,16 @@ const StackedBarChart = ({ data = [], dates = [], yLabels, height = 207, yAxisMa
             tickPositions: tickPositions,
             title: { ...chartTheme.yAxis.title, text: null },
             gridLineDashStyle: 'Dot',
+            ...(!showAxes && { visible: false })
         },
         plotOptions: {
-            column: {
+            [type]: {
                 stacking: 'normal',
+                // With no axes, each bar fills its row.
+                ...(!showAxes && { pointPadding: 0, groupPadding: 0 }),
                 dataLabels: {
-                    enabled: true,
+                    // With the legend on, it carries the counts: the segments print none.
+                    enabled: !showLegend,
                     formatter: function () {
                         if (this.point.y < 1) return null;
                         const ink = this.point.textColor || inkFor(resolveColor(this.point.color), inks);
@@ -113,7 +135,22 @@ const StackedBarChart = ({ data = [], dates = [], yLabels, height = 207, yAxisMa
             ...chartTheme.tooltip,
             enabled: true
         },
-        legend: { enabled: false },
+        legend: {
+            ...chartTheme.legend,
+            enabled: showLegend,
+            // One segment per line under the bars, in stacking order, its total height after its name.
+            // A full-width box keeps the lines at the start without taking a side of the plot.
+            layout: 'vertical',
+            align: 'center',
+            verticalAlign: 'bottom',
+            width: '100%',
+            padding: 0,
+            symbolRadius: CHART_BAR_RADIUS.radius,
+            labelFormatter: function () {
+                const total = this.options.data.reduce((sum, point) => sum + (point?.y ?? 0), 0);
+                return `${this.name} ${total}`;
+            }
+        },
         credits: { enabled: false },
         series: series
     };
@@ -128,6 +165,8 @@ const StackedBarChart = ({ data = [], dates = [], yLabels, height = 207, yAxisMa
 StackedBarChart.propTypes = {
     data: PropTypes.arrayOf(PropTypes.shape({
         segments: PropTypes.arrayOf(PropTypes.shape({
+            /** Names the segment's series in the legend, tooltip and screen-reader labels; unnamed, it is "Segment 1", "Segment 2" by position. */
+            name: PropTypes.string,
             value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
             color: PropTypes.string,
             height: PropTypes.string.isRequired, // '25%'
@@ -140,6 +179,12 @@ StackedBarChart.propTypes = {
     yAxisMax: PropTypes.number, // Optional override for y-axis max (auto-calculated if not provided)
     /** Sort columns from most to least by total height; false by default because dates is a temporal axis. */
     sort: PropTypes.bool,
+    /** Lay the bars on their side, the category at the start of each bar. */
+    horizontal: PropTypes.bool,
+    /** Draw the axes, their labels, ticks and grid lines; false also drops the chart's inset so a bar spans its card. */
+    showAxes: PropTypes.bool,
+    /** Name each segment with its count in a legend; the segments then print no labels. */
+    showLegend: PropTypes.bool,
 };
 
 export default StackedBarChart;

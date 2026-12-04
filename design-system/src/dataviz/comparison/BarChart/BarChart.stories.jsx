@@ -1,5 +1,5 @@
 import React from 'react';
-import { expect, waitFor } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import { Heading } from '@/components';
 import BarChart from './BarChart';
 
@@ -14,6 +14,8 @@ export default {
         categories: { control: 'object', description: 'Array of category labels' },
         series: { control: 'object', description: 'Array of data series { name, data }' },
         height: { control: 'number', description: 'Chart height in pixels' },
+        showValueAxis: { control: 'boolean', description: 'Draw the value axis: its labels, grid lines and baseline; true by default' },
+        endLabels: { control: 'object', description: 'Text at the end of each bar\'s row, one per category, horizontal only' },
     },
 };
 
@@ -99,6 +101,64 @@ export const Overview = {
             expect(style.fontFamily).toContain('Google Sans Flex');
             expect(style.fontVariantNumeric).toBe('tabular-nums');
         }
+    },
+};
+
+/** Sessions answered "Needs support", of each student's three, most first. */
+const supportRows = {
+    horizontal: true,
+    sort: false,
+    height: 96,
+    xAxisMax: 3,
+    categories: ['Rowan Petrakis', 'Juno Achterberg', 'Ellis Tamura'],
+    series: [{ name: 'Needs support', data: [3, 2, 1] }],
+};
+
+/** The lines a chart draws for a selector: those with a stroke, so a zero-width grid line does not count. */
+const drawnLines = (root, selector) => [...root.querySelectorAll(selector)].filter((line) => Number(line.getAttribute('stroke-width') ?? 1) > 0);
+
+/** Waits for the chart to draw, then returns its accessible group. */
+const drawnChart = async (canvasElement) => {
+    await waitFor(() => {
+        expect(canvasElement.querySelector('.highcharts-container')).not.toBeNull();
+    });
+    return within(canvasElement).getByRole('group', { name: /^Chart\b/ });
+};
+
+/** The labels each category axis draws, start side first. */
+const categoryLabels = (canvasElement) => [...canvasElement.querySelectorAll('.highcharts-xaxis-labels')]
+    .map((axis) => [...axis.querySelectorAll('text')].map((label) => label.textContent));
+
+/**
+ * `showValueAxis={false}` drops the value axis: no value labels, grid lines
+ * or baseline. The category labels stay to name the bars, and every bar
+ * keeps its tooltip and its screen-reader label.
+ */
+export const WithoutValueAxis = {
+    name: 'Without value axis',
+    render: () => <BarChart {...supportRows} showLegend={false} showValueAxis={false} />,
+    play: async ({ canvasElement }) => {
+        const chart = await drawnChart(canvasElement);
+        await expect(canvasElement.querySelector('.highcharts-yaxis-labels')).toBeNull();
+        await expect(drawnLines(canvasElement, '.highcharts-grid path')).toEqual([]);
+        await expect(drawnLines(canvasElement, '.highcharts-axis-line')).toEqual([]);
+        await expect(categoryLabels(canvasElement)).toEqual([supportRows.categories]);
+        await expect(within(chart).getByText('Bar chart with 3 bars.')).toBeInTheDocument();
+    },
+};
+
+/**
+ * `endLabels` sets text at the end of each bar's row, across from its
+ * category, such as a count against its whole.
+ */
+export const EndLabels = {
+    name: 'End labels',
+    render: () => (
+        <BarChart {...supportRows} showLegend={false} showValueAxis={false} endLabels={['3 of 3', '2 of 3', '1 of 3']} />
+    ),
+    play: async ({ canvasElement }) => {
+        await drawnChart(canvasElement);
+        await expect(categoryLabels(canvasElement)).toEqual([supportRows.categories, ['3 of 3', '2 of 3', '1 of 3']]);
     },
 };
 

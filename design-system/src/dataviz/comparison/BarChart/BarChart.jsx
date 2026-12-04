@@ -9,24 +9,41 @@ import { seriesColor, sortCategories } from '@/dataviz/palette';
  * `yAxis`, whichever way the bars point; `horizontal` only decides which switches and limits apply.
  */
 export const buildBarAxes = ({
-    horizontal, categories, yAxisLabel, yAxisMax, xAxisMax, yAxisTickPositions, hideXAxisLabels, hideYAxisLabels
+    horizontal, categories, yAxisLabel, yAxisMax, xAxisMax, yAxisTickPositions, hideXAxisLabels, hideYAxisLabels,
+    showValueAxis = true, endLabels
 }) => {
     const valueMax = horizontal ? xAxisMax : yAxisMax;
     const hideCategoryLabels = horizontal ? hideYAxisLabels : hideXAxisLabels;
     const hideValueLabels = horizontal ? hideXAxisLabels : hideYAxisLabels;
+    // Without a value axis there is no baseline, and horizontal rows read as a list:
+    // category labels flush to the start, end labels flush to the end.
+    const asList = horizontal && !showValueAxis;
+    const categoryAxis = (side) => ({
+        ...chartTheme.xAxis,
+        ...(!showValueAxis && { lineWidth: 0 }),
+        labels: {
+            ...chartTheme.xAxis.labels,
+            enabled: !hideCategoryLabels,
+            ...(asList && { align: side, reserveSpace: true })
+        }
+    });
     return {
-        xAxis: {
-            ...chartTheme.xAxis,
-            categories,
-            labels: { ...chartTheme.xAxis.labels, enabled: !hideCategoryLabels }
-        },
+        // End labels are a second category axis across from the first, one label per bar's row.
+        xAxis: horizontal && endLabels
+            ? [
+                { ...categoryAxis('left'), categories },
+                { ...categoryAxis('right'), categories: endLabels, linkedTo: 0, opposite: true }
+            ]
+            : { ...categoryAxis('left'), categories },
         yAxis: {
             ...chartTheme.yAxis,
             ...(horizontal && { min: 0 }),
             title: { ...chartTheme.yAxis.title, text: horizontal ? undefined : yAxisLabel },
             ...(valueMax !== undefined && { max: valueMax }),
             ...(yAxisTickPositions && { tickPositions: yAxisTickPositions }),
-            labels: { ...chartTheme.yAxis.labels, enabled: !hideValueLabels }
+            labels: { ...chartTheme.yAxis.labels, enabled: !hideValueLabels },
+            // Hidden, the value axis still sets the scale and names each value for screen readers.
+            ...(!showValueAxis && { visible: false })
         }
     };
 };
@@ -52,6 +69,8 @@ const BarChart = ({
     yAxisTickPositions,
     columnPointPadding = 0.2,
     fillOpacity,
+    showValueAxis = true,
+    endLabels,
 }) => {
     const { categories: orderedCategories, series: orderedSeries } = useMemo(
         () => (sort ? sortCategories({ categories, series, value: (d) => d }) : { categories, series }),
@@ -74,7 +93,9 @@ const BarChart = ({
         yAxisTickPositions,
         hideXAxisLabels,
         hideYAxisLabels,
-    }), [horizontal, orderedCategories, yAxisLabel, yAxisMax, xAxisMax, yAxisTickPositions, hideXAxisLabels, hideYAxisLabels]);
+        showValueAxis,
+        endLabels,
+    }), [horizontal, orderedCategories, yAxisLabel, yAxisMax, xAxisMax, yAxisTickPositions, hideXAxisLabels, hideYAxisLabels, showValueAxis, endLabels]);
 
     const options = useMemo(() => ({
         ...chartTheme,
@@ -146,6 +167,10 @@ BarChart.propTypes = {
     yAxisTickPositions: PropTypes.arrayOf(PropTypes.number),
     columnPointPadding: PropTypes.number,
     fillOpacity: PropTypes.number,
+    /** Draw the value axis: its labels, grid lines and baseline. False keeps the scale and the bars' screen-reader values. */
+    showValueAxis: PropTypes.bool,
+    /** Horizontal only: text at the end of each bar's row, across from its category, one per category in display order. */
+    endLabels: PropTypes.arrayOf(PropTypes.string),
 };
 
 export default BarChart;

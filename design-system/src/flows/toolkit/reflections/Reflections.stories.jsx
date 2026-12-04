@@ -80,6 +80,59 @@ const expectQuietRatings = async (canvas, first, last, points) => {
     await expect(within(ratings).getByText(`Line chart with ${points} data points.`)).toBeInTheDocument();
 };
 
+/** The lines a chart draws for a selector: those with a stroke, so a zero-width grid line does not count. */
+const drawnLines = (root, selector) => [...root.querySelectorAll(selector)].filter((line) => Number(line.getAttribute('stroke-width') ?? 1) > 0);
+
+/** Waits for the chart in a card to draw, and returns the card's chart group. */
+const drawnChart = async (canvas, title) => {
+    const group = chart(canvas, title);
+    await waitFor(() => expect(group.querySelector('.highcharts-container')).not.toBeNull());
+    return group;
+};
+
+/**
+ * The fills of a chart's bars or segments, in data order. Bars are drawn
+ * only in a browser: jsdom has no layout to size the plot, so there it is
+ * empty and the checks on it hold vacuously.
+ */
+const pointFills = (group) => [...group.querySelectorAll('.highcharts-series .highcharts-point')].map((point) => point.getAttribute('fill'));
+
+/**
+ * Goal progress as the Charts part draws it: one bar of the answers in form
+ * order, no axes, and a legend that carries the counts, its swatches in the
+ * segments' tones. Returns the tones, in form order.
+ */
+const expectGoalProgress = async (canvas, legend) => {
+    const goals = await drawnChart(canvas, 'Goal progress');
+    await expect(within(goals).getByText('Bar chart with 3 data series.')).toBeInTheDocument();
+    const items = within(within(goals).getByRole('list', { name: /^Toggle series visibility/ })).getAllByRole('button');
+    await expect(items.map((item) => item.getAttribute('aria-label'))).toEqual(['Show Ahead of goal', 'Show On track', 'Show Needs support']);
+    const labels = [...goals.querySelectorAll('.highcharts-legend-item text')].map((label) => label.textContent);
+    await expect(labels).toEqual(legend);
+    await expect(goals.querySelector('.highcharts-axis-labels')).toBeNull();
+    await expect(drawnLines(goals, '.highcharts-grid path, .highcharts-axis-line')).toEqual([]);
+    const swatches = [...goals.querySelectorAll('.highcharts-legend-item .highcharts-point')].map((swatch) => swatch.getAttribute('fill'));
+    const segments = pointFills(goals);
+    if (segments.length) await expect(segments).toEqual(swatches);
+    return swatches;
+};
+
+/**
+ * Students who need support as the Charts part draws it: one bar per student,
+ * most sessions first, the student's name at the row's start and the count
+ * at its end, no value axis or grid. Returns the bars' tones, top to bottom.
+ */
+const expectStudentsWhoNeedSupport = async (canvas, names, counts) => {
+    const support = await drawnChart(canvas, 'Students who need support');
+    await expect(within(support).getByText(`Bar chart with ${names.length} bars.`)).toBeInTheDocument();
+    const labelRows = [...support.querySelectorAll('.highcharts-xaxis-labels')]
+        .map((axis) => [...axis.querySelectorAll('text')].map((label) => label.textContent));
+    await expect(labelRows).toEqual([names, counts]);
+    await expect(support.querySelector('.highcharts-yaxis-labels')).toBeNull();
+    await expect(drawnLines(support, '.highcharts-grid path, .highcharts-axis-line')).toEqual([]);
+    return pointFills(support);
+};
+
 /**
  * Board 1.1, Reflections: owed. Four reflections to write, the oldest from
  * Tue, Nov 3; the on-time meter at 4 of 8; the charts count submitted
@@ -109,17 +162,12 @@ export const Owed = {
             await expect(chart(canvas, title)).toBeInTheDocument();
         }
         await expectQuietRatings(canvas, 'Tue, Nov 10', 'Tue, Nov 17', 5);
-        const goalBar = within(chart(canvas, 'Goal progress')).getByRole('img', {
-            name: '3 ahead of goal, 4 on track, 4 needs support, of 11 answers',
-        });
-        const [ahead, onTrack, needsSupport] = [...goalBar.children].map((seg) => seg.style.background);
+        const [ahead, onTrack, needsSupport] = await expectGoalProgress(canvas, ['Ahead of goal 3', 'On track 4', 'Needs support 4']);
         await expect(onTrack).toBe(needsSupport);
         await expect(ahead).not.toBe(onTrack);
-        const swatches = within(chart(canvas, 'Goal progress')).getAllByRole('listitem').map((li) => li.firstElementChild.style.background);
-        await expect(swatches).toEqual([ahead, onTrack, needsSupport]);
         await expect(canvas.getByText('11 answers across 5 reflections')).toBeInTheDocument();
-        const support = within(chart(canvas, 'Students who need support')).getAllByRole('listitem');
-        await expect(support.map((li) => li.textContent)).toEqual(['Iris Calloway3 of 3', 'Wren Haddad1 of 3']);
+        const [iris, wren] = await expectStudentsWhoNeedSupport(canvas, ['Iris Calloway', 'Wren Haddad'], ['3 of 3', '1 of 3']);
+        if (iris) await expect(iris).not.toBe(wren);
         await expect(canvas.getByText('Everyone else: on track or ahead')).toBeInTheDocument();
 
         await expect(canvas.getByRole('heading', { name: 'All reflections' })).toBeInTheDocument();
@@ -167,6 +215,9 @@ export const Submitted = {
         await expect(canvas.getByText('Nov 9 to Nov 17')).toBeInTheDocument();
         await expect(canvas.getByText('12 answers across 6 reflections')).toBeInTheDocument();
         await expectQuietRatings(canvas, 'Mon, Nov 9', 'Tue, Nov 17', 6);
+        const [ahead, onTrack, needsSupport] = await expectGoalProgress(canvas, ['Ahead of goal 3', 'On track 5', 'Needs support 4']);
+        await expect(new Set([ahead, onTrack, needsSupport]).size).toBe(3);
+        await expectStudentsWhoNeedSupport(canvas, ['Iris Calloway', 'Wren Haddad'], ['3 of 3', '1 of 3']);
 
         const rows = bodyRows(canvas);
         await expect(rows.map((row) => within(row).getAllByRole('cell')[0].textContent)).toEqual([
