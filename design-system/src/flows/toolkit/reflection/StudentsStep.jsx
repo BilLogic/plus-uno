@@ -464,6 +464,110 @@ StudentsScreen.propTypes = {
     showErrors: PropTypes.bool,
 };
 
+/** A choice answer as text; an Other answer carries its note. */
+const choiceText = (answer) => {
+    if (!answer?.choice) return '';
+    return answer.choice === 'Other' && !blank(answer.other) ? `Other: ${answer.other.trim()}` : answer.choice;
+};
+
+/** One answered question in the view: its label, then the answer as text. */
+const Answer = ({ label, value }) => (
+    <div style={stack('--stack-sm')}>
+        <p className="body-default" style={{ margin: 0, color: 'var(--ds-text)' }}>{label}</p>
+        <p className="body-default" style={{ margin: 0, color: 'var(--ds-text)', fontWeight: 'var(--type-weight-medium)' }}>{value}</p>
+    </div>
+);
+
+Answer.propTypes = {
+    label: PropTypes.string.isRequired,
+    value: PropTypes.node,
+};
+
+/**
+ * A submitted reflection's Students step, read-only: every student's section
+ * open, what the session recorded with the session note and its time, then
+ * Goal progress, Effort and the supervisor question with each answer as text.
+ * Nothing here takes an answer; Edit reflection in the footer makes the step
+ * editable with the same answers.
+ */
+const StudentsView = ({ session, answers, flowAnswers }) => {
+    const students = reflectedStudents(flowAnswers, session);
+    const [open, setOpen] = useState(() => students.map((student) => student.id));
+    const attendance = flowAnswers['session-information']?.attendance ?? {};
+
+    return (
+        <Accordion alwaysOpen activeKey={open} onSelect={setOpen}>
+            {students.map((student, index) => {
+                const id = student.id;
+                const recorded = attendance[id] ?? student;
+                const engagement = recorded.engagement === student.engagement
+                    ? [student.engagement, student.attendanceReason].filter(Boolean).join(' · ')
+                    : recorded.engagement;
+                const note = answers.notes?.[id] ?? student.note?.text ?? '';
+                const noteAsRecorded = Boolean(student.note) && note === student.note.text;
+                const goals = GOALS[id];
+                const progress = answers.progress?.[id];
+                const effort = answers.effort?.[id];
+                const left = questionsLeft(answers, id);
+                const summary = open.includes(id) && goals
+                    ? `Goals: ${goals.minutes} min of practice and ${goals.skills} skills a week`
+                    : [progress?.choice, effort?.choice, recorded.engagement].filter(Boolean).join(' · ');
+                return (
+                    <Accordion.Item
+                        key={id}
+                        eventKey={id}
+                        elemBefore={<Avatar initials={student.initials} size={32} color={AVATAR_COLORS[index % AVATAR_COLORS.length]} />}
+                        header={(
+                            <span data-student={id} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
+                                {student.name}
+                                {left === 0 ? <Icon name="circle-check" size={12} color="success" label="Done" /> : null}
+                            </span>
+                        )}
+                        summary={summary}
+                    >
+                        <div style={stack('--stack-2xl')}>
+                            <Facts
+                                items={[
+                                    { label: 'Attendance', value: recorded.attendance },
+                                    { label: 'Engagement', value: engagement },
+                                    ...(note ? [{
+                                        label: 'Session note',
+                                        value: (
+                                            <>
+                                                {note}
+                                                {noteAsRecorded ? <span style={{ color: 'var(--ds-text-subtle)' }}>{` · ${noteTime(student.note.time)}`}</span> : null}
+                                            </>
+                                        ),
+                                    }] : []),
+                                ]}
+                            />
+                            <Answer label="Goal progress this week" value={choiceText(progress)} />
+                            <Answer label="Effort" value={choiceText(effort)} />
+                            <Answer
+                                label={`Anything your supervisor should know about ${student.firstName}?`}
+                                value={(answers.concerns?.[id]?.choices ?? []).join(', ')}
+                            />
+                        </div>
+                    </Accordion.Item>
+                );
+            })}
+        </Accordion>
+    );
+};
+
+StudentsView.propTypes = {
+    session: PropTypes.object.isRequired,
+    answers: PropTypes.object.isRequired,
+    flowAnswers: PropTypes.object.isRequired,
+};
+
+/** The step's page body: the form, or the read-only view of a submitted reflection. */
+const StudentsBody = ({ readOnly = false, ...props }) => (readOnly ? <StudentsView {...props} /> : <StudentsScreen {...props} />);
+
+StudentsBody.propTypes = {
+    readOnly: PropTypes.bool,
+};
+
 /** Who sees what, beside the title: a tooltip only, never a help line. */
 const VisibilityTip = () => (
     <IconButton icon="circle-info" label="Who sees this" tooltip={VISIBILITY_TIP} appearance="subtle" spacing="compact" />
@@ -475,7 +579,7 @@ const StudentsStep = {
     title: 'How did each student do?',
     titleAside: <VisibilityTip />,
     help: '',
-    Screen: StudentsScreen,
+    Screen: StudentsBody,
     /** One gap per student with questions left, naming how many. */
     validate: (answers, { session, flowAnswers }) => reflectedStudents(flowAnswers, session)
         .map((student) => ({ student, left: questionsLeft(answers, student.id) }))

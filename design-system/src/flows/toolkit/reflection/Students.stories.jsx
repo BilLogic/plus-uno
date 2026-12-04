@@ -144,6 +144,46 @@ export const FromReflection = {
     args: { from: 'reflections' },
 };
 
+/**
+ * 3.6 Students, view a submitted reflection: opened from View in Reflections,
+ * the step read-only. Every section is open with the session record and each
+ * answer as text; the footer holds the Saved status and Edit reflection alone.
+ * `Students.test.jsx` presses Edit reflection from here.
+ */
+export const View = {
+    name: 'View a submitted reflection',
+    args: {
+        from: 'reflections',
+        readOnly: true,
+        initialAnswers: { students: answered({ ...IRIS_DONE, ...OTHERS_DONE }) },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'How did each student do?');
+        await expect(canvas.getByRole('button', { name: 'Reflections' })).toBeInTheDocument();
+        for (const name of ['Iris Calloway', 'Mateo Brandt', 'Wren Haddad', 'Tobias Kerr']) {
+            await expect(trigger(canvas, name), `${name}'s section is open`).toHaveAttribute('aria-expanded', 'true');
+        }
+        const iris = within(await canvas.findByRole('region', { name: /^Iris Calloway/ }));
+        for (const text of [
+            'Attendance', 'Engagement', 'Session note',
+            'Goal progress this week', 'Needs support', 'Effort', 'Gave up quickly',
+            'Anything your supervisor should know about Iris?', 'No',
+        ]) {
+            await expect(iris.getByText(text)).toBeInTheDocument();
+        }
+        for (const role of ['radio', 'checkbox', 'textbox']) {
+            await expect(canvas.queryAllByRole(role), `no ${role} in the view`).toHaveLength(0);
+        }
+        const tracker = within(canvas.getByRole('navigation', { name: 'Reflection steps' }));
+        await expect(tracker.queryAllByRole('button'), 'the steps do not navigate').toHaveLength(0);
+        const footer = within(canvas.getByRole('group', { name: 'Reflection actions' }));
+        await expect(footer.getAllByRole('button').map((button) => button.textContent)).toEqual(['Edit reflection']);
+        await expect(footer.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(footer.getByRole('status')).toHaveTextContent('Saved');
+    },
+};
+
 /** Asks Tidy up to fix Iris's note, through its two named steps to the review. */
 const tidyIrisNote = async (canvas) => {
     const iris = within(await canvas.findByRole('region', { name: /^Iris Calloway/ }));

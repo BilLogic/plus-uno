@@ -47,6 +47,18 @@ SaveAndExit.propTypes = {
 };
 
 /**
+ * A submitted reflection's footer lead: the Saved status alone. FooterActions
+ * hands its lead button props too; only the placement class is drawn.
+ */
+const SavedStatus = ({ className }) => (
+    <span role="status" className={['body-sm', className].filter(Boolean).join(' ')} style={{ color: 'var(--ds-text-subtle)' }}>Saved</span>
+);
+
+SavedStatus.propTypes = {
+    className: PropTypes.string,
+};
+
+/**
  * The Reflection flow's shell: one session's Reflect form in the Frame. The
  * Sidebar's inner mode lists the session's stages; the page header holds the
  * step's title with the due line and the ProgressTracker under it; the step's
@@ -64,6 +76,7 @@ const ReflectionFlow = ({
     initialAnswers,
     initialTried = [],
     from = 'sessions',
+    readOnly = false,
     onLeave,
 }) => {
     const lastStep = REFLECTION_STEPS.length - 1;
@@ -73,13 +86,15 @@ const ReflectionFlow = ({
     const [answers, setAnswers] = useState(start);
     const [tried, setTried] = useState(() => Object.fromEntries(initialTried.map((id) => [id, true])));
     const [focusTarget, setFocusTarget] = useState(null);
+    // A submitted reflection opens read-only; Edit reflection makes the same step editable.
+    const [viewing, setViewing] = useState(readOnly);
     const root = useRef(null);
     const submitButton = useRef(null);
 
     const entry = ENTRIES[from] ?? ENTRIES.sessions;
     const step = REFLECTION_STEPS[at];
     const isLast = at === lastStep;
-    const saved = !submitted && JSON.stringify(answers) !== JSON.stringify(start);
+    const saved = !submitted && (readOnly || JSON.stringify(answers) !== JSON.stringify(start));
     const leave = () => onLeave?.();
 
     const gapsOf = (s) => s.validate(answers[s.id], { session, flowAnswers: answers });
@@ -109,18 +124,23 @@ const ReflectionFlow = ({
         setFocusTarget({ kind: 'id', id: GAPS_ID });
     };
 
+    const editSubmitted = () => {
+        setViewing(false);
+        setFocusTarget({ kind: 'submit' });
+    };
+
     const editReflection = () => {
         setSubmitted(false);
         setFocusTarget({ kind: 'submit' });
     };
 
     const stepItems = REFLECTION_STEPS.map((s, i) => {
-        const done = submitted || i < at;
+        const done = submitted || (viewing && i !== at) || i < at;
         return {
             id: s.id,
             label: s.label,
             status: done ? 'visited' : i === at ? 'current' : 'unvisited',
-            ...(done && !submitted ? { onClick: () => setAt(i) } : {}),
+            ...(done && !submitted && !viewing ? { onClick: () => setAt(i) } : {}),
         };
     });
 
@@ -145,7 +165,7 @@ const ReflectionFlow = ({
         >
             <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
                 Reflect
-                {submitted ? null : ` · due ${session.due}`}
+                {submitted || viewing ? null : ` · due ${session.due}`}
             </span>
             <ProgressTracker items={stepItems} spacing="compact" label="Reflection steps" />
         </div>
@@ -173,7 +193,7 @@ const ReflectionFlow = ({
             inner={{
                 areaLabel: entry.backLabel,
                 label: 'Session stages',
-                rows: SESSION_STAGES.map((stage) => ({ ...stage, done: stage.id !== 'reflect' || submitted })),
+                rows: SESSION_STAGES.map((stage) => ({ ...stage, done: stage.id !== 'reflect' || submitted || readOnly })),
                 switcher: {
                     label: 'Switch session',
                     value: session.id,
@@ -250,6 +270,7 @@ const ReflectionFlow = ({
                                             onAnswersChange={(next) => setAnswers((all) => ({ ...all, [step.id]: next }))}
                                             flowAnswers={answers}
                                             showErrors={Boolean(tried[step.id])}
+                                            readOnly={viewing}
                                         />
                                     </StepStage>
                                 </Page>
@@ -268,6 +289,14 @@ const ReflectionFlow = ({
                                 background: 'var(--ds-surface)',
                             }}
                         >
+                            {viewing ? (
+                                <FooterActions
+                                    style={{ inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}
+                                    leadingAction={<SavedStatus />}
+                                >
+                                    <Button text="Edit reflection" appearance="primary" spacing="default" onClick={editSubmitted} />
+                                </FooterActions>
+                            ) : (
                             <FooterActions
                                 style={{ inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}
                                 leadingAction={<SaveAndExit appearance="link" spacing="default" saved={saved} onExit={leave} />}
@@ -276,13 +305,14 @@ const ReflectionFlow = ({
                                     <Button text="Back" spacing="default" isDisabled={submitted} onClick={() => setAt(at - 1)} />
                                 ) : null}
                                 <Button
-                                    ref={isLast ? submitButton : undefined}
+                                    ref={submitButton}
                                     text={isLast ? 'Submit' : `Next: ${REFLECTION_STEPS[at + 1].label}`}
                                     appearance="primary"
                                     spacing="default"
                                     onClick={goOn}
                                 />
                             </FooterActions>
+                            )}
                         </div>
                     </div>
                 </Frame>
@@ -311,6 +341,8 @@ ReflectionFlow.propTypes = {
     initialTried: PropTypes.arrayOf(PropTypes.oneOf(REFLECTION_STEPS.map((step) => step.id))),
     /** Where Reflect was opened from: the area the Sidebar's Back names, and the confirmation's way back. */
     from: PropTypes.oneOf(Object.keys(ENTRIES)),
+    /** Opens a submitted reflection read-only on `initialScreen`, with Edit reflection to change it. */
+    readOnly: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's way back. */
     onLeave: PropTypes.func,
 };
