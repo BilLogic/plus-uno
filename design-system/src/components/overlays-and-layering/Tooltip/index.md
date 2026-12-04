@@ -14,7 +14,7 @@ Also asked as: hover hint, hover text.
 
 **Source:** `design-system/src/components/overlays-and-layering/Tooltip/Tooltip.jsx`
 
-**Stories:** `design-system/src/components/overlays-and-layering/Tooltip/Tooltip.stories.jsx` — Placements, Interactive, Overview, Rest, Hovered, Pressed, Focused, Disabled, PlacementTop, PlacementBottom, PlacementLeft, PlacementRight, Overflow, MotionOpenClose, MotionReduced, SayWhatControlDoes, KeepToOneLine, InteractiveContentInPopup
+**Stories:** `design-system/src/components/overlays-and-layering/Tooltip/Tooltip.stories.jsx` — Placements, Interactive, Overview, Rest, Hovered, Pressed, Focused, Disabled, ShowHandedBack, PlacementTop, PlacementBottom, PlacementLeft, PlacementRight, Overflow, MotionOpenClose, MotionReduced, SayWhatControlDoes, KeepToOneLine, InteractiveContentInPopup
 
 **Storybook page:** `design-system/src/components/overlays-and-layering/Tooltip/Tooltip.mdx`
 
@@ -26,6 +26,10 @@ Use `Tooltip` for a short label on a control whose purpose is not obvious from
 what you can see — an icon-only `IconButton`, a truncated cell, an abbreviation.
 It wraps a single trigger element and shows on hover and focus by default,
 after `250` ms, hiding `400` ms after you leave.
+
+`show` opens or closes it from outside. Set `show` back to undefined to hand
+the tooltip back to hover and focus: it closes then, unless the pointer or
+focus is on its trigger.
 
 ## Motion
 
@@ -186,7 +190,7 @@ Same group: `Popup`
 | `children` | node (required) | — | The single element that triggers the tooltip. Anything that is not an element is wrapped in a span. |
 | `id` | string | — | Id set on the tooltip popup. |
 | `className` | string | `''` | Extra class on the tooltip popup. |
-| `show` | bool | — | Opens or closes the tooltip from outside. Leave it out to open on hover and focus. |
+| `show` | bool | — | Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, the tooltip follows hover and focus again. |
 | `delayShow` | number | `250` | Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 250. |
 | `delayHide` | number | `400` | Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 400. |
 

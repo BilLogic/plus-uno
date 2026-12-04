@@ -90,8 +90,7 @@ const useReasonTips = () => {
         return {
             value: label,
             label: tip
-                // Keyed on focus, so the tooltip starts closed again once focus leaves: handing an open tooltip back to hover would leave it open.
-                ? <Tooltip key={focused === label ? 'focused' : 'hover'} text={tip} show={focused === label ? true : undefined}><span data-option={label}>{label}</span></Tooltip>
+                ? <Tooltip text={tip} show={focused === label ? true : undefined}><span data-option={label}>{label}</span></Tooltip>
                 : <span data-option={label}>{label}</span>,
         };
     };
