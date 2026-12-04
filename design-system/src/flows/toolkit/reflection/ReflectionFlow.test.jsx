@@ -6,7 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
  * The shell's side of the step contract (`steps.js`), with stand-in steps: a
  * step's gaps hold Next and show the summary, a gap on another step sends
  * Submit there, a story can open with gaps marked, Saved shows once an answer
- * changes, and `titleAside` sits beside the title. The real steps' own states
+ * changes, `titleAside` sits beside the title, and a submitted reflection
+ * opens read-only only on a step with a `View`. The real steps' own states
  * are tested in their stories.
  */
 const stand = vi.hoisted(() => ({ noteDone: false }));
@@ -34,7 +35,8 @@ vi.mock('./StudentsStep.jsx', () => ({
         title: 'How did each student do?',
         titleAside: <span>Who sees what</span>,
         help: '',
-        Screen: () => null,
+        Screen: () => <input aria-label="A student's answer" />,
+        View: () => <p>The submitted answers</p>,
         validate: () => [],
     },
 }));
@@ -115,5 +117,35 @@ describe('ReflectionFlow, the shell', () => {
         const heading = await title('How did each student do?');
         expect(heading.parentElement).toHaveTextContent('Who sees what');
         expect(screen.getByRole('button', { name: 'Reflections' })).toBeInTheDocument();
+    });
+
+    it('opens a submitted reflection on a step with a View read-only, and keeps it submitted after Edit reflection', async () => {
+        const user = userEvent.setup();
+        render(<ReflectionFlow initialScreen="students" from="reflections" readOnly />);
+        await title('How did each student do?');
+        expect(screen.getByText('The submitted answers')).toBeInTheDocument();
+        expect(screen.queryByRole('textbox')).toBeNull();
+        const tracker = screen.getByRole('navigation', { name: 'Reflection steps' });
+        expect(tracker.querySelectorAll('.plus-progress-tracker__item--visited'), 'every step is done').toHaveLength(3);
+        expect(tracker.querySelector('[aria-current]'), 'no step is current').toBeNull();
+        expect(within(tracker).queryAllByRole('button'), 'no step navigates').toHaveLength(0);
+        expect(screen.queryByText(/· due /)).toBeNull();
+
+        await user.click(screen.getByRole('button', { name: 'Edit reflection' }));
+        expect(await screen.findByRole('textbox', { name: "A student's answer" })).toBeInTheDocument();
+        expect(screen.queryByText(/· due /), 'still a submitted reflection: no due line').toBeNull();
+        expect(screen.getByRole('status')).toHaveTextContent('Saved');
+        const reflect = within(screen.getByRole('list', { name: 'Session stages' })).getByText('Reflect').closest('li');
+        expect(reflect, 'the Sidebar keeps Reflect done').toHaveTextContent('Done');
+    });
+
+    it('ignores readOnly on a step without a View: its form keeps the usual footer', async () => {
+        render(<ReflectionFlow initialScreen="session-information" readOnly />);
+        await title('Session information');
+        expect(screen.getByRole('button', { name: 'Attach the recording' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Edit reflection' })).toBeNull();
+        expect(screen.getByRole('button', { name: 'Next: Students' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+        expect(screen.getByText(/· due /)).toBeInTheDocument();
     });
 });
