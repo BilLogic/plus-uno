@@ -1,0 +1,222 @@
+import { expect, fn, userEvent, within } from 'storybook/test';
+
+import ReflectionsPage from './ReflectionsPage.jsx';
+
+/**
+ * Toolkit › Reflections: the tutor's own reflections on one page. The Due
+ * banner says how many are owed (or that the tutor is caught up), the Past
+ * week charts read the tutor's submitted answers, and All reflections lists
+ * every session, owed first, with one Button per row named for what it
+ * opens. A row's Button reports the row and its action through `onOpen`; the
+ * banner's Write reflection calls `onWriteReflection`. Data lives in memory
+ * and resets on reload.
+ *
+ * One story per drawn board (1.1 owed, 1.2 submitted), each ending on its
+ * board; walks beyond a board are `Test: …` stories, kept out of the sidebar.
+ * A story with a play is a test: `Reflections.test.jsx` runs each one on
+ * jsdom, and the Storybook run in the browser.
+ *
+ * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/reflections/Reflections.stories.jsx
+ */
+export default {
+    title: 'Flows/Toolkit/Reflections',
+    component: ReflectionsPage,
+    tags: ['!autodocs'],
+    parameters: { layout: 'fullscreen', fullPage: true },
+    args: { state: 'owed', onOpen: fn(), onWriteReflection: fn(), onInbox: fn() },
+    render: (args) => (
+        <div style={{ blockSize: '100vh' }}>
+            <ReflectionsPage {...args} />
+        </div>
+    ),
+};
+
+const table = (canvas) => canvas.getByRole('table', { name: 'Reflections, owed first' });
+
+/** The body rows of the All reflections table, top to bottom. */
+const bodyRows = (canvas) => within(table(canvas)).getAllByRole('row').filter((row) => !within(row).queryAllByRole('columnheader').length);
+
+const rowFor = (canvas, date) => {
+    const row = bodyRows(canvas).find((r) => within(r).queryByText(date));
+    if (!row) throw new Error(`No row for ${date}`);
+    return row;
+};
+
+const pill = (canvas, name) => canvas.getByRole('tab', { name });
+
+/** Walks beyond a drawn board: run as tests, left out of the Storybook sidebar. */
+const TEST = ['!dev'];
+
+/** The Due banner's on-time meter. */
+const meter = (canvas) => canvas.getByRole('meter', { name: 'Written within 24 hours' });
+
+/** A chart, named by its card title. */
+const chart = (canvas, title) => canvas.getByRole('group', { name: title });
+
+/**
+ * Board 1.1, Reflections: owed. Four reflections to write, the oldest from
+ * Tue, Nov 3; the on-time meter at 4 of 8; the charts count submitted
+ * answers only; owed rows lead the table, each Button named for what it
+ * opens, and the missed-session rows keep Overdue.
+ */
+export const Owed = {
+    name: 'Reflections: owed',
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
+
+        await expect(canvas.getByRole('button', { name: /^Inbox, 3 unread notifications/ })).toBeInTheDocument();
+        await expect(canvas.queryByRole('link', { name: /^Inbox/ })).toBeNull();
+
+        await expect(canvas.getByRole('heading', { name: '4 reflections to write' })).toBeInTheDocument();
+        await expect(canvas.getByText('The oldest is from Tue, Nov 3 at Lincoln Middle.')).toBeInTheDocument();
+        await expect(meter(canvas)).toHaveAttribute('aria-valuenow', '4');
+        await expect(meter(canvas)).toHaveAttribute('aria-valuemax', '8');
+        await expect(meter(canvas)).toHaveAttribute('aria-valuetext', '4 of 8');
+        await expect(canvas.getByRole('button', { name: 'Write reflection' })).toBeInTheDocument();
+
+        await expect(canvas.getByRole('heading', { name: 'Past week' })).toBeInTheDocument();
+        await expect(canvas.getByText('Nov 10 to Nov 17')).toBeInTheDocument();
+        for (const title of ['Session ratings', 'Goal progress', 'Students who need support']) {
+            await expect(canvas.getByRole('heading', { name: title })).toBeInTheDocument();
+            await expect(chart(canvas, title)).toBeInTheDocument();
+        }
+        const goalBar = within(chart(canvas, 'Goal progress')).getByRole('img', {
+            name: '3 ahead of goal, 4 on track, 4 needs support, of 11 answers',
+        });
+        const [ahead, onTrack, needsSupport] = [...goalBar.children].map((seg) => seg.style.background);
+        await expect(onTrack).toBe(needsSupport);
+        await expect(ahead).not.toBe(onTrack);
+        const swatches = within(chart(canvas, 'Goal progress')).getAllByRole('listitem').map((li) => li.firstElementChild.style.background);
+        await expect(swatches).toEqual([ahead, onTrack, needsSupport]);
+        await expect(canvas.getByText('11 answers across 5 reflections')).toBeInTheDocument();
+        const support = within(chart(canvas, 'Students who need support')).getAllByRole('listitem');
+        await expect(support.map((li) => li.textContent)).toEqual(['Iris Calloway3 of 3', 'Wren Haddad1 of 3']);
+        await expect(canvas.getByText('Everyone else: on track or ahead')).toBeInTheDocument();
+
+        await expect(canvas.getByRole('heading', { name: 'All reflections' })).toBeInTheDocument();
+        await expect(pill(canvas, 'All')).toHaveAttribute('aria-selected', 'true');
+        const dates = bodyRows(canvas).map((row) => row.textContent);
+        await expect(dates).toHaveLength(9);
+        await expect(dates[0]).toContain('Wed, Nov 18');
+        await expect(dates[0]).toContain('Due in 5 h');
+        await expect(dates[4]).toContain('Tue, Nov 17');
+
+        const missed = rowFor(canvas, 'Thu, Nov 5');
+        await expect(missed).toHaveTextContent('Overdue');
+        await expect(within(missed).getByRole('button', { name: 'Explain absence for Thu, Nov 5' })).toBeInTheDocument();
+        const unrecorded = rowFor(canvas, 'Mon, Nov 9');
+        await expect(unrecorded).toHaveTextContent('Overdue');
+        await expect(within(unrecorded).getByRole('button', { name: 'Report what happened for Mon, Nov 9' })).toBeInTheDocument();
+        await expect(within(rowFor(canvas, 'Tue, Nov 3')).getByRole('button', { name: 'Write the reflection for Tue, Nov 3' })).toBeInTheDocument();
+        const escalated = rowFor(canvas, 'Thu, Nov 12');
+        await expect(escalated).toHaveTextContent('Submitted');
+        const escalation = within(escalated).getByText('Escalation · Closed').closest('[tabindex="0"]');
+        await expect(escalation).toHaveAccessibleDescription("Sam R.: Called the school counselor; she checked in with Iris's family that week.");
+        await expect(within(escalated).getByRole('button', { name: 'View the reflection for Thu, Nov 12' })).toBeInTheDocument();
+        await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Westview K-8 · Mr. Okafor');
+        await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Omar');
+        await expect(canvas.getByText('1–9 of 9')).toBeInTheDocument();
+    },
+};
+
+/**
+ * Board 1.2, Reflections: submitted. Caught up: the banner says so with no
+ * action and the meter stays; the charts count the longer period; the table
+ * lists the nine sessions, all submitted, newest first.
+ */
+export const Submitted = {
+    name: 'Reflections: submitted',
+    args: { state: 'caughtUp' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { name: "You're caught up" })).toBeInTheDocument();
+        await expect(canvas.getByText('No reflections to write.')).toBeInTheDocument();
+        await expect(meter(canvas)).toHaveAttribute('aria-valuetext', '5 of 9');
+        await expect(canvas.queryByRole('button', { name: 'Write reflection' })).toBeNull();
+
+        await expect(canvas.getByText('Nov 9 to Nov 17')).toBeInTheDocument();
+        await expect(canvas.getByText('12 answers across 6 reflections')).toBeInTheDocument();
+
+        const rows = bodyRows(canvas);
+        await expect(rows.map((row) => within(row).getAllByRole('cell')[0].textContent)).toEqual([
+            'Wed, Nov 18', 'Tue, Nov 17', 'Mon, Nov 16', 'Fri, Nov 13', 'Thu, Nov 12',
+            'Tue, Nov 10', 'Mon, Nov 9', 'Thu, Nov 5', 'Tue, Nov 3',
+        ]);
+        for (const row of rows) {
+            await expect(row).toHaveTextContent('Submitted');
+            await expect(within(row).getByRole('button', { name: /^View the reflection for / })).toBeInTheDocument();
+        }
+        await expect(canvas.getByText('1–9 of 9')).toBeInTheDocument();
+    },
+};
+
+/** The pills filter the table: To write keeps the owed rows, Submitted the rest, All brings every row back. */
+export const FilterByPills = {
+    name: 'Test: filter with the pills',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        await expect(bodyRows(canvas)).toHaveLength(9);
+
+        await userEvent.click(pill(canvas, 'To write'));
+        await expect(pill(canvas, 'To write')).toHaveAttribute('aria-selected', 'true');
+        const owed = bodyRows(canvas);
+        await expect(owed).toHaveLength(4);
+        for (const row of owed) await expect(row).not.toHaveTextContent('Submitted');
+
+        await userEvent.click(pill(canvas, 'Submitted'));
+        const submitted = bodyRows(canvas);
+        await expect(submitted).toHaveLength(5);
+        for (const row of submitted) await expect(row).toHaveTextContent('Submitted');
+
+        await userEvent.click(pill(canvas, 'All'));
+        await expect(bodyRows(canvas)).toHaveLength(9);
+    },
+};
+
+/** Caught up, To write has nothing left: the empty state stands in for the table. */
+export const CaughtUpToWrite = {
+    name: 'Test: caught up, To write',
+    tags: TEST,
+    args: { state: 'caughtUp' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        await userEvent.click(pill(canvas, 'To write'));
+        await expect(await canvas.findByText('All done')).toBeInTheDocument();
+        await expect(canvas.getByText('No reflections to write right now.')).toBeInTheDocument();
+        await expect(canvas.queryByRole('columnheader', { name: /Date/ })).toBeNull();
+    },
+};
+
+/**
+ * The seam test: each row's Button reports its row and the action it names
+ * through `onOpen`, and the banner's Write reflection calls its own handler.
+ * Wiring those to the Reflect, No-show and Report forms is the journey's job;
+ * this story holds the contract it builds on.
+ */
+export const RowActions = {
+    name: 'Test: row actions',
+    tags: TEST,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+
+        const cases = [
+            ['Write the reflection for Wed, Nov 18', 'Wed, Nov 18', 'write'],
+            ['Explain absence for Thu, Nov 5', 'Thu, Nov 5', 'explain-absence'],
+            ['Report what happened for Mon, Nov 9', 'Mon, Nov 9', 'report'],
+            ['View the reflection for Tue, Nov 17', 'Tue, Nov 17', 'view'],
+        ];
+        for (const [name, date, action] of cases) {
+            await userEvent.click(canvas.getByRole('button', { name }));
+            await expect(args.onOpen).toHaveBeenLastCalledWith(expect.objectContaining({ date }), action);
+        }
+        await expect(args.onOpen).toHaveBeenCalledTimes(cases.length);
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Write reflection' }));
+        await expect(args.onWriteReflection).toHaveBeenCalledTimes(1);
+    },
+};

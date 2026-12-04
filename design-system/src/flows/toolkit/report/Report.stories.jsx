@@ -174,6 +174,8 @@ export const ReasonTipOnFocus = {
         await userEvent.click(await canvas.findByLabelText('What happened?'));
         await userEvent.tab({ shift: true });
         await expect(canvas.getByRole('checkbox', { name: 'Other' })).toHaveFocus();
-        await expect(await within(canvasElement.ownerDocument.body).findByText('Anything not listed. Add a short note.')).toBeVisible();
+        // The tooltip fades in, so it is in the page a moment before it is visible.
+        const tip = await within(canvasElement.ownerDocument.body).findByText('Anything not listed. Add a short note.');
+        await waitFor(() => expect(tip).toBeVisible());
     },
 };
