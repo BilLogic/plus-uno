@@ -6,6 +6,8 @@ import { createContext, useContext } from 'react';
  *
  * - `sidebar`: 'open' while docked or floating, 'closed' otherwise.
  * - `docked`: true while the sidebar is in flow beside the surface.
+ * - `pageToggle`: true while the Page shows the toggle that opens the
+ *   sidebar: it is neither docked nor open over the Page.
  * - `toggleProps`: the toggle's ref, click and peek handlers, and
  *   `aria-controls`, spread onto the toggle button.
  *
@@ -13,5 +15,5 @@ import { createContext, useContext } from 'react';
  */
 export const SidebarControlContext = createContext(null);
 
-/** @returns {{ sidebar: 'open' | 'closed', docked: boolean, toggleProps: object } | null} */
+/** @returns {{ sidebar: 'open' | 'closed', docked: boolean, pageToggle: boolean, toggleProps: object } | null} */
 export const useSidebarControl = () => useContext(SidebarControlContext);
