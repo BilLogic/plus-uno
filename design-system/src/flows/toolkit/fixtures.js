@@ -88,15 +88,16 @@ export const RECORDING_FILES = [
 /**
  * The session a reflection is written for. `recording.state` is where the
  * upload starts: `none` (nothing picked yet). `due` is when the reflection
- * counts as on time.
+ * counts as on time, as the boards write it. The session ran today; the
+ * recording's file names keep the date Zoom gave them.
  */
 export const REFLECTION_SESSION = {
     id: 'lincoln-middle-nov-18',
     school: 'Lincoln Middle',
     teacher: 'Ms. Whitaker',
-    date: 'Wed, Nov 18',
+    date: 'Today',
     time: '3:30 to 4:30',
-    startLabel: 'Nov 18, 3:30',
+    startLabel: 'today 3:30',
     due: 'Fri, Nov 20 at 4:30 PM',
     supervisor: SUPERVISOR,
     recording: {
@@ -113,7 +114,7 @@ export const REFLECTION_SESSION = {
  * included. `id` matches a session's `id`.
  */
 export const TUTOR_SESSIONS = [
-    { id: 'westview-today', school: 'Westview K-8', teacher: 'Ms. Adeyemi', startLabel: 'Today 2:15' },
+    { id: 'westview-today', school: 'Westview K-8', teacher: 'Ms. Adeyemi', startLabel: 'today 2:15' },
     { id: REFLECTION_SESSION.id, school: REFLECTION_SESSION.school, teacher: REFLECTION_SESSION.teacher, startLabel: REFLECTION_SESSION.startLabel },
 ];
 

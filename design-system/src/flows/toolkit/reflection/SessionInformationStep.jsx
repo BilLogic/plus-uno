@@ -12,6 +12,14 @@ const SessionInformationStep = {
     label: 'Session information',
     title: 'Session information',
     help: 'Double-check attendance and engagement, then add the Zoom recording. Follow-up questions use its transcript.',
+    /** Attendance and engagement carried over from the session, by student id, and where the recording upload starts. */
+    initialAnswers: (session) => ({
+        attendance: Object.fromEntries(session.students.map((student) => [
+            student.id,
+            { attendance: student.attendance, engagement: student.engagement },
+        ])),
+        recording: { state: session.recording.state },
+    }),
     Screen: SessionInformationScreen,
     validate: () => [],
 };

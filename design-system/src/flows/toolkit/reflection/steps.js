@@ -4,34 +4,69 @@ import WrapUpStep from './WrapUpStep.jsx';
 
 /**
  * The Reflection flow's three steps, in order. The shell (`ReflectionFlow.jsx`)
- * reads only this list; each step lives in its own file and owns everything
- * inside its page body, so a step changes without touching the shell.
+ * reads only this list; each step lives in its own files and owns everything
+ * inside its page body, so the steps change in parallel without touching the
+ * shell or each other.
+ *
+ * Files a step's work may touch (and no others):
+ *
+ * - Session information: `SessionInformationStep.jsx`, `.play.js`,
+ *   `.fixtures.js`; `SessionInformation.stories.jsx`, `.test.jsx`.
+ * - Students: `StudentsStep.jsx`, `.play.js`, `.fixtures.js`;
+ *   `Students.stories.jsx`, `.test.jsx`; `escalations.js`.
+ * - Wrap-up and the confirmation: `WrapUpStep.jsx`, `.play.js`,
+ *   `.fixtures.js`; `WrapUp.stories.jsx`, `.test.jsx`;
+ *   `SubmittedConfirmation.jsx`; `Submitted.stories.jsx`, `.test.jsx`.
+ *
+ * The shell, this file, `Reflection.stories.jsx` (the whole flow),
+ * `renderReflection.jsx` and `../fixtures.js` (session data the area shares)
+ * belong to the flow; a step that needs one changed asks for it.
  *
  * A step is a plain object:
  *
  * - `id` — the step's key: its slot in the flow's answers, and its screen id.
- * - `label` — its name in the stepper ("Students"); the button that leads to
- *   it reads "Next: <label>".
+ * - `label` — its name in the ProgressTracker ("Students"); the button that
+ *   leads to it reads "Next: <label>".
  * - `title` — the page's one h1 while the step shows.
+ * - `titleAside` — optional: a node the shell draws right after the title,
+ *   such as a tooltip trigger.
  * - `help` — the line under the title, or an empty string for none.
  * - `initialAnswers(session)` — optional: the step's answers before the tutor
- *   touches anything, such as attendance carried over from the session.
- *   Without it the step starts from `{}`.
- * - `Screen` — the step's page body. It receives:
+ *   touches anything. Without it the step starts from `{}`.
+ * - `Screen` — the step's page body, under the title, help and gap summary. It
+ *   receives:
  *     - `session`: the session fixture (`../fixtures.js`), read-only;
  *     - `answers`: this step's answers;
  *     - `onAnswersChange(next)`: replaces this step's answers with `next`;
- *     - `flowAnswers`: every step's answers by step id, read-only, for a step
- *       that depends on an earlier one (Students reads who attended);
- *     - `showErrors`: true once Next or Submit was pressed with gaps, so the
- *       Screen marks each gap in place.
- * - `validate(answers, { session, flowAnswers })` — the gaps that keep the
- *   tutor on this step, as a list of keys the Screen understands; an empty
- *   list lets Next (or Submit, on the last step) go on.
+ *     - `flowAnswers`: every step's answers by step id, read-only;
+ *     - `showErrors`: true once Next or Submit found gaps on this step, so
+ *       the Screen marks each one in place.
+ * - `validate(answers, { session, flowAnswers })` — the gaps that hold the
+ *   tutor here, as `{ id, label, step? }[]`; an empty list lets Next (or
+ *   Submit, on the last step) go on. `id` is the DOM id of the control or
+ *   section to fix, which the summary's link moves focus to; `label` is the
+ *   summary's line ("Recording: attach the Zoom recording"). A gap on another
+ *   step names it in `step`: Submit then goes to that step and shows its
+ *   gaps there, as the boards return to Session information while the
+ *   recording is unresolved. The shell draws the summary ("Fix N things to
+ *   continue") from the shown step's own gaps.
+ *
+ * Answers other steps may read (keep these shapes):
+ *
+ * - `session-information`.`attendance`: `{ [studentId]: { attendance, engagement } }`,
+ *   seeded from the session; Students shows the present and late students.
+ * - `session-information`.`recording`: `{ state }`, starting at the session's
+ *   `recording.state`.
+ * - `students`.`concerns`: `{ [studentId]: … }`, the supervisor concern answer
+ *   per student, which `escalationsOf` reads.
+ * - `wrap-up`.`concern`: the whole-session supervisor answer, which
+ *   `escalationsOf` reads.
  *
  * The whole-flow test (`Reflection.stories.jsx`, Whole flow) answers each step
  * through its `<Step>.play.js` helper, so a step that adds required answers
- * fills them there, by acting on its own visible controls.
+ * fills them there, by acting on its own visible controls. A step's error and
+ * validation states are stories with a play in its own stories file;
+ * `<Screen>.test.jsx` runs each one on jsdom.
  */
 export const REFLECTION_STEPS = [SessionInformationStep, StudentsStep, WrapUpStep];
 
