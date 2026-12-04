@@ -55,10 +55,16 @@ export function measure(sources) {
   return found;
 }
 
-/** Every text file in the working copy, read. */
+/**
+ * Every text file in the working copy, read. git lists an untracked folder
+ * holding its own repository (a checkout CI clones in) as one entry, the
+ * folder; only regular files are read.
+ */
 export function sourcesOf(repoRoot) {
   return trackedFiles(repoRoot, [], { untracked: true }).flatMap((rel) => {
-    const bytes = fs.readFileSync(path.join(repoRoot, rel));
+    const file = path.join(repoRoot, rel);
+    if (!fs.statSync(file).isFile()) return [];
+    const bytes = fs.readFileSync(file);
     return bytes.includes(0) ? [] : [{ path: rel, text: bytes.toString('utf8') }];
   });
 }
