@@ -25,6 +25,12 @@ Start with `ds_find`, finish with `ds_check`. Each answer ends with the tool to 
 
 It scores each component and pattern on its name first, then its aliases, the first sentence of its summary and the Usage text of its page, so a task in words lands on the part whose docs say it. An exact name or alias comes first. Other kinds appear when the query asks for them: a token when it speaks token vocabulary (`--ds-text`, a property such as color or border, or a hue; an everyday word such as fill or brand alone does not), a Font Awesome Free icon when it names an icon (a Pro family arrives with its Free neighbor), a constant on its exact name, and a guideline pointer last when a word names a topic (`layout`, `color`, `typography`; an everyday word such as copy or grid only beside guideline, rule or another topic word). Rows carry a summary cut to 90 characters.
 
+A brief-shaped query (or three or more named components) returns the screen kit before the result rows:
+- **Template:** the starting template and its guide call, with its slots by name directly under it (`Slots: ...`).
+- **Patterns:** the governing patterns and their guide calls; under each of the first three patterns, its Best practices headings are printed inline. Remaining patterns keep the pointer alone, and any pattern page without a Best practices section degrades to the pointer alone.
+- **Components:** the components to fill the template.
+- **Token roles:** the styling token roles and their `ds_tokens` calls.
+
 A word people use that the docs leave unsaid belongs in `design-system/agent-views/_aliases.json`, reviewed like code. `node scripts/bench-ds-find.mjs` is the gate: it scores real queries against labeled targets, and `test:scripts` fails when a count falls below `scripts/bench/ds-find/ratchet.json`.
 
 ## Keeping it

@@ -10,6 +10,28 @@ import { agentFilePath, servesAgentFile } from './docs-agent-file.mjs';
 
 export const CONTEXT_PAGES = 'design-system/agent-views/context-pages.json';
 
+/**
+ * The names a template's Slots table lists as places to put content: the
+ * backticked names in its first column, in order. A Planned row is skipped, and
+ * so is a name the template's record types as a setting (an enum, a string, a
+ * boolean) rather than as content (a node, or a list of them).
+ */
+const HOLDS_CONTENT = /\b(node|element|arrayOf)\b/;
+export function extractTemplateSlots(slotsText, record) {
+  const typeOf = new Map((record?.props ?? []).map((prop) => [prop.name, prop.type ?? '']));
+  const slots = [];
+  for (const line of (slotsText ?? '').split('\n')) {
+    if (!line.startsWith('|') || line.includes('---')) continue;
+    const [, first = '', second = ''] = line.split('|').map((cell) => cell.trim());
+    if (/^slot\b/i.test(first) || /\bPlanned\b/.test(second)) continue;
+    for (const [, name] of first.replace(/\([^)]*\)/g, '').matchAll(/`([A-Za-z][\w]*)`/g)) {
+      if (typeOf.has(name) && !HOLDS_CONTENT.test(typeOf.get(name))) continue;
+      if (!slots.includes(name)) slots.push(name);
+    }
+  }
+  return slots;
+}
+
 export function componentContext(root, records, { source = false } = {}) {
   const names = records.map((r) => r.name);
   const inventoryPath = path.join(root, CONTEXT_PAGES);
@@ -37,6 +59,8 @@ export function componentContext(root, records, { source = false } = {}) {
       return {
         kind: p.categoryRoot === 'Templates' ? 'template' : 'pattern', intro: page.intro,
         name: p.title.split('/').at(-1), doc, text, slots, component: record?.name,
+        slotNames: p.categoryRoot === 'Templates' ? extractTemplateSlots(slots, record ?? records.find((r) => r.name === p.title.split('/').at(-1))) : [],
+        rules: (page.rules ?? []).map((r) => r.sentence),
         slotComponent: record?.name ?? records.find((r) => r.name === p.title.split('/').at(-1))?.name,
         components: references(p.categoryRoot === 'Templates' ? [slots, sectionText(page, 'Parts'), sectionText(page, 'Best practices')].filter(Boolean).join('\n') : text),
       };

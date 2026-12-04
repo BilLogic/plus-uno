@@ -43234,6 +43234,17 @@
 				]
 			},
 			"slots": "",
+			"slotNames": [],
+			"rules": [
+				"Offer the same three choices, always with the same words.",
+				"Keep the source after the decision.",
+				"Add a note when a supervisor edits.",
+				"Record a dismissed AI flag as Not a violation.",
+				"Put the evidence beside the claim.",
+				"Show confidence as a band.",
+				"Take suggested actions only from the fixed catalog.",
+				"Explain who can see an item in an info tooltip, never in a banner."
+			],
 			"components": [
 				"AiIcon",
 				"AiNoteCleanup",
@@ -43435,6 +43446,21 @@
 				]
 			},
 			"slots": "",
+			"slotNames": [],
+			"rules": [
+				"Give an area one Primary button.",
+				"Left-align buttons under a page form and right-align them in a Modal or a multi-step task.",
+				"Fill the four tracks in a Modal footer and keep it 48 high.",
+				"Keep the footer where it is.",
+				"Keep Close an icon button, and use Cancel only where there is no Close.",
+				"Make Cancel Subtle on page forms.",
+				"Say Clear in a menu and Reset filters everywhere else.",
+				"Confirm a copy with a Copied tooltip, not a Flag.",
+				"Edit one value inline and the whole record from More.",
+				"Name a destructive action by its tier.",
+				"Turn the head row into the bulk bar when rows are selected.",
+				"Link one action in a card, and pair two."
+			],
 			"components": [
 				"Button",
 				"Card",
@@ -43578,6 +43604,16 @@
 				]
 			},
 			"slots": "",
+			"slotNames": [],
+			"rules": [
+				"Keep actions enabled and explain what is missing when pressed.",
+				"Disable a field or option only for a prerequisite the person can fix on the same screen.",
+				"Put the reason in visible text where the cause is.",
+				"Keep the reason in text on the page, never in a tooltip on a disabled control.",
+				"Hide what a role can never use.",
+				"Lock the Toolkit during onboarding and keep it visible.",
+				"Make content people must read read-only, not disabled."
+			],
 			"components": [
 				"Breadcrumb",
 				"Button",
@@ -43724,6 +43760,18 @@
 				]
 			},
 			"slots": "",
+			"slotNames": [],
+			"rules": [
+				"Show an `EmptyState` in any view that has no records.",
+				"Lay the text out as a left-aligned block.",
+				"Replace the whole table with the empty state.",
+				"Give at most one Primary action.",
+				"Offer only an action this person can take.",
+				"Write the heading as what belongs here.",
+				"Mark the picture as decorative.",
+				"Name the active search or filters in a No matches state.",
+				"Use an illustration once and an icon where it repeats."
+			],
 			"components": [
 				"Button",
 				"Card",
@@ -43861,6 +43909,18 @@
 				]
 			},
 			"slots": "",
+			"slotNames": [],
+			"rules": [
+				"Validate a field when it loses focus and clear the error once the rule is met.",
+				"Say what to fix on the field, in words.",
+				"Keep a blocked submit in the same Modal.",
+				"Show a rejected submit as a danger SectionMessage at the top of the form.",
+				"Put a load failure in the empty-state slot with Try again.",
+				"Make a failed background job a danger Flag that stays.",
+				"Use a Banner only for a condition on the whole page.",
+				"Say what happened and what to do, with no codes.",
+				"Keep every error in visible text where the cause is."
+			],
 			"components": [
 				"Banner",
 				"Code",
@@ -44009,6 +44069,15 @@
 				]
 			},
 			"slots": "",
+			"slotNames": [],
+			"rules": [
+				"Use one tier per bar.",
+				"Keep the filters in the third row.",
+				"Show what is on through the control that holds it.",
+				"Apply one list as you pick and several categories on Apply.",
+				"Say Clear in a menu and Reset filters everywhere else.",
+				"Hide the filter side below 960 and fold quick filters below 768."
+			],
 			"components": [
 				"Button",
 				"CountTag",
@@ -44180,6 +44249,20 @@
 				]
 			},
 			"slots": "",
+			"slotNames": [],
+			"rules": [
+				"Validate a field when it loses focus and clear the error once the rule is met.",
+				"Keep the submit button enabled and let it show what is missing.",
+				"Keep a blocked submit in the same Modal.",
+				"Mark only the minority case in the label, in plain text.",
+				"Put help in the caption, never in a tooltip.",
+				"Ask before leaving with unsaved edits.",
+				"Prefer a bound input to a free one.",
+				"Give the form a title from its host and a legend for each group.",
+				"Keep a form to one column.",
+				"Keep a short edit beside the page.",
+				"Set autofill on every field the browser can fill."
+			],
 			"components": [
 				"Button",
 				"Card",
@@ -44333,6 +44416,17 @@
 				]
 			},
 			"slots": "",
+			"slotNames": [],
+			"rules": [
+				"Never let color carry the meaning alone.",
+				"Give each appearance one meaning.",
+				"Show one status per object.",
+				"Keep a status to one or two words.",
+				"Keep most counts quiet and show nothing at zero.",
+				"Set the Change tag's good direction so up can be bad.",
+				"Edit a status in the field, not on the label.",
+				"Nest a count in a status instead of placing one beside it."
+			],
 			"components": [
 				"ChangeTag",
 				"CompetencyTag",
@@ -44469,6 +44563,16 @@
 				]
 			},
 			"slots": "",
+			"slotNames": [],
+			"rules": [
+				"Show nothing new under 1 s.",
+				"Draw a skeleton in the real shape from 1 s.",
+				"Put the spinner inside the button that started the action.",
+				"Draw the Frame and page header first.",
+				"Say so after 10 s.",
+				"Keep a menu, Popup, Flag or Modal free of skeletons.",
+				"Mark the loading region busy and announce it."
+			],
 			"components": [
 				"Button",
 				"DropdownMenu",
@@ -44613,6 +44717,17 @@
 				]
 			},
 			"slots": "",
+			"slotNames": [],
+			"rules": [
+				"Show the breadcrumb only after drilling into a record.",
+				"Keep one tab system per page.",
+				"Make views a fixed set the product defines.",
+				"Swap content in place between views and tabs.",
+				"Open a record at the lowest step that fits.",
+				"Give a long task its steps in the inner sidebar.",
+				"Name an open item by when and who.",
+				"Put the collection's add action in its Section's title row, not the page header."
+			],
 			"components": [
 				"Breadcrumb",
 				"Button",
@@ -44763,6 +44878,18 @@
 				]
 			},
 			"slots": "",
+			"slotNames": [],
+			"rules": [
+				"Place Flags at the top right, two lines at most.",
+				"Offer Undo on a Flag with a timer, and commit when it ends.",
+				"Put nothing important only in a Flag.",
+				"Let routine Flags leave and keep warning and error until acted on.",
+				"Show one Banner at a time, one line, at the tier it concerns, for as long as the condition holds.",
+				"Keep a SectionMessage in the page until it is resolved or dismissed.",
+				"Match the appearance to the meaning and say it in the words.",
+				"Keep routine news on the default Flag.",
+				"Send what arrived over time to the Inbox."
+			],
 			"components": [
 				"Banner",
 				"Button",
@@ -44941,6 +45068,16 @@
 				]
 			},
 			"slots": "",
+			"slotNames": [],
+			"rules": [
+				"Wrap titles, headers, labels, errors and notifications.",
+				"Truncate cells, tags and names at the end, on one line.",
+				"Open the full text in a Tooltip only when it is clipped.",
+				"Grow a field by whole rows and stop it at a maximum height.",
+				"Reach the full value of a clipped field through focus or a Tooltip.",
+				"Make a bare ellipsis open a menu.",
+				"Fold a list behind Show n more and page a table."
+			],
 			"components": [
 				"Avatar",
 				"AvatarGroup",
@@ -45066,6 +45203,8 @@
 				]
 			},
 			"slots": "",
+			"slotNames": [],
+			"rules": [],
 			"components": [
 				"Banner",
 				"Button",
@@ -45178,6 +45317,15 @@
 				]
 			},
 			"slots": "",
+			"slotNames": [],
+			"rules": [
+				"Keep a read-only field in the tab order at full contrast.",
+				"Drop the interactive cues.",
+				"Say why in the caption.",
+				"Show a read-only value whole.",
+				"Show never-editable content as plain text.",
+				"Keep read-only and disabled apart."
+			],
 			"components": [
 				"Button",
 				"Calendar",
@@ -45339,6 +45487,18 @@
 				]
 			},
 			"slots": "",
+			"slotNames": [],
+			"rules": [
+				"Narrow inside a Section with Active search.",
+				"Name the scope in the placeholder.",
+				"Add a scope filter when the search covers more than one kind of record.",
+				"End the Search row with the count, zero included.",
+				"Answer no matches in the results body.",
+				"Let loading mirror empty.",
+				"Keep the bar still.",
+				"Clear in two steps.",
+				"Place by context: compact in a bar, default in a page body."
+			],
 			"components": [
 				"Button",
 				"DynamicTable",
@@ -45440,6 +45600,8 @@
 				]
 			},
 			"slots": "",
+			"slotNames": [],
+			"rules": [],
 			"components": []
 		},
 		{
@@ -45633,6 +45795,14 @@
 			},
 			"slots": "",
 			"component": "Card",
+			"slotNames": [],
+			"rules": [
+				"Fit the width to what the card holds.",
+				"Let a title longer than the card wrap.",
+				"Never put a card inside a card.",
+				"Keep the card in place while it loads.",
+				"Let the footer's job pick its buttons."
+			],
 			"slotComponent": "Card",
 			"components": [
 				"Card",
@@ -45818,6 +45988,19 @@
 				]
 			},
 			"component": "Frame",
+			"slotNames": [
+				"sidebar",
+				"header",
+				"children",
+				"panel"
+			],
+			"rules": [
+				"Give a multi-step task its steps in the inner sidebar.",
+				"Put Save and exit, Back and Next in the footer, with no Cancel.",
+				"Dock the AI panel where there is room, and float it beside narrow layouts.",
+				"Keep a bare Frame to one column.",
+				"Put the place in the header as a breadcrumb."
+			],
 			"slotComponent": "Frame",
 			"components": [
 				"Banner",
@@ -46118,6 +46301,20 @@
 				]
 			},
 			"component": "Modal",
+			"slotNames": [
+				"title",
+				"body",
+				"footer",
+				"tabs"
+			],
+			"rules": [
+				"Open a Modal only from a person's action.",
+				"Size a confirm at the smallest step and step up with a detail line or a field.",
+				"Let a title longer than the Modal wrap.",
+				"Confirm inside the Modal, and never open a Modal on another Modal.",
+				"Scroll the body between a fixed header and footer.",
+				"Use tabs for views, not steps."
+			],
 			"slotComponent": "Modal",
 			"components": [
 				"Button",
@@ -46322,6 +46519,21 @@
 				]
 			},
 			"component": "Page",
+			"slotNames": [
+				"title",
+				"children",
+				"header",
+				"banner"
+			],
+			"rules": [
+				"Make the page header the page's one h1.",
+				"Show the breadcrumb by the Navigation pattern.",
+				"Place page actions and the add action by the Navigation pattern.",
+				"Keep the description to one line.",
+				"Keep one tab system per page.",
+				"Shrink the scrolled header to one sticky row.",
+				"Show one banner at a time, scrolling with the content."
+			],
 			"slotComponent": "Page",
 			"components": [
 				"Banner",
@@ -46610,6 +46822,29 @@
 				]
 			},
 			"component": "Panel",
+			"slotNames": [
+				"title",
+				"actions",
+				"backAction",
+				"titleIcon",
+				"subheader",
+				"body"
+			],
+			"rules": [
+				"Float a Panel with no Blanket.",
+				"Open one floating Panel at a time.",
+				"Keep the picked row highlighted while Details is open.",
+				"Show a footer only while editing.",
+				"Leave the AI panel uncovered.",
+				"Move a Panel that needs full attention into a Modal.",
+				"Open the Inbox beside the Sidebar.",
+				"Give the Panel room to read.",
+				"Keep the header to one cue.",
+				"Share one width across a page's Panels with `PanelProvider`.",
+				"Reach for the fixed action components before building your own.",
+				"Title the Panel with the object.",
+				"Offer \"Open as page\" in More."
+			],
 			"slotComponent": "Panel",
 			"components": [
 				"Button",
@@ -46829,6 +47064,19 @@
 					"| Tooltip on a clipped row | Planned. The full text of a row that ends in an ellipsis. |"
 				]
 			},
+			"slotNames": [
+				"trigger",
+				"children"
+			],
+			"rules": [
+				"Hang a Popup 4 below its trigger, aligned to the trigger's edge on the side where it sits.",
+				"Make a menu at least as wide as its trigger, from 160 up to 320.",
+				"Cap a Popup at 4-col, and keep it a short aside.",
+				"Put fields the person must finish in a Modal.",
+				"Open one Popup at a time, each off its own trigger.",
+				"Leave the Blanket to the Modal.",
+				"Keep a menu's label short and move the detail to its description."
+			],
 			"slotComponent": "Popup",
 			"components": [
 				"DropdownMenu",
@@ -47082,6 +47330,38 @@
 				]
 			},
 			"component": "Section",
+			"slotNames": [
+				"title",
+				"description",
+				"actions",
+				"views",
+				"format",
+				"search",
+				"filters",
+				"filterMenu",
+				"count",
+				"header",
+				"children",
+				"side",
+				"detail",
+				"detailTitle",
+				"detailDescription",
+				"detailFooter",
+				"footer"
+			],
+			"rules": [
+				"Make a Section only when it earns one.",
+				"Put the title row first and the header rows under it.",
+				"Give each action one home: the title row.",
+				"Keep views at the start as pills that hug their labels.",
+				"Order the header: actions, then views and format, then Search and filters.",
+				"Turn the head row into the bulk bar when rows are selected.",
+				"Drop the Filter icon while a filter side shows.",
+				"Use a Section detail as an inline expand, never on a queue page.",
+				"Keep the footer for paging and \"View all\".",
+				"Give a part a fill with a Card, not a Section.",
+				"Nest a Section once at most."
+			],
 			"slotComponent": "Section",
 			"components": [
 				"Button",
@@ -47258,6 +47538,14 @@
 			},
 			"slots": "",
 			"component": "Table",
+			"slotNames": [],
+			"rules": [
+				"Put a plain table in a Section.",
+				"Put nothing between the header and the head row.",
+				"Put one table in each Section.",
+				"Use a Dynamic table for rows people act on.",
+				"Use a Tree table for a hierarchy."
+			],
 			"slotComponent": "Table",
 			"components": [
 				"Card",
