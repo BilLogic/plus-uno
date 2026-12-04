@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, FooterActions, Link, PageHeader, SectionMessage, Sidebar } from '@/components';
-import { Frame, FrameToggle, Page } from '@/templates';
+import { Button, Link, PageHeader, SectionMessage, Sidebar } from '@/components';
 
 import { REPORT_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
+import FlowShell from '../FlowShell.jsx';
 import SaveAndExit from '../SaveAndExit.jsx';
 import ReportForm, { EMPTY_ANSWERS, FIELD_IDS, questionsLeft, recordingMissing } from './ReportForm.jsx';
 import ReportSent from './ReportSent.jsx';
@@ -73,31 +73,6 @@ const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initia
         setSent(true);
     };
 
-    // The band over the page: where the tutor is and when it is due, under one hairline. No step tracker.
-    const band = (
-        <div
-            style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 'var(--inline-md)',
-                flex: '0 0 auto',
-                minBlockSize: 'var(--frame-head-band)',
-                paddingInline: 'var(--page-pad)',
-                paddingBlock: 'var(--pad-y-md)',
-                borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)',
-                boxSizing: 'border-box',
-                background: 'var(--ds-surface)',
-            }}
-        >
-            {/* Under 1024 the Sidebar's toggle leads the band, on the line with its text. */}
-            <FrameToggle />
-            <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                Reflect
-                {sent ? null : ` · due ${session.due}`}
-            </span>
-        </div>
-    );
-
     // The switcher lists today's sessions, as the board does; the one at this session's school and class is selected.
     const current = TUTOR_SESSIONS.find((s) => s.id === session.id)
         ?? TUTOR_SESSIONS.find((s) => s.school === session.school && s.teacher === session.teacher);
@@ -125,93 +100,50 @@ const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initia
     );
 
     return (
-        <div ref={root} data-report-flow style={{ position: 'relative', blockSize: '100%' }}>
-            <div inert={sent ? true : undefined} aria-hidden={sent ? true : undefined} style={{ blockSize: '100%' }}>
-                <Frame surfaceDirect toggleInPage sidebarDocked sidebar={sidebar}>
-                    {/* The band and the footer run to the Frame's edges; the page scrolls between them. */}
-                    <div
-                        style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            flex: '1 1 auto',
-                            minBlockSize: 0,
-                            marginInline: 'calc(-1 * var(--page-pad))',
-                            marginBlock: 'calc(-1 * var(--page-pad))',
+        <FlowShell
+            ref={root}
+            data-report-flow
+            sidebar={sidebar}
+            context={`Reflect${sent ? '' : ` · due ${session.due}`}`}
+            header={<PageHeader title="Report what happened" />}
+            actionsLabel="Report actions"
+            leadingAction={<SaveAndExit appearance="link" spacing="default" saved={saved} onExit={leave} />}
+            actions={<Button text="Submit" appearance="primary" spacing="default" onClick={submit} />}
+            overlay={sent ? <ReportSent session={session} onLeave={leave} /> : null}
+        >
+            {shownLeft.length ? (
+                <SectionMessage
+                    id={GAPS_ID}
+                    tabIndex={-1}
+                    appearance="danger"
+                    dismissible={false}
+                    title="Fix 1 thing to continue"
+                >
+                    {/* The link moves focus to the first question left, so the click is caught on the list. */}
+                    <ul
+                        style={{ margin: 0, paddingInlineStart: 'var(--pad-x-md)' }}
+                        onClick={(event) => {
+                            if (!event.target.closest?.('a[href^="#"]')) return;
+                            event.preventDefault();
+                            setFocusId(shownLeft[0]);
                         }}
                     >
-                        {band}
-                        <div
-                            style={{
-                                flex: '1 1 auto',
-                                minBlockSize: 0,
-                                overflowY: 'auto',
-                                padding: 'var(--page-pad)',
-                                borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)',
-                                boxSizing: 'border-box',
-                            }}
-                        >
-                            <div style={{ maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}>
-                                <Page header={<PageHeader title="Report what happened" />}>
-                                    {shownLeft.length ? (
-                                        <SectionMessage
-                                            id={GAPS_ID}
-                                            tabIndex={-1}
-                                            appearance="danger"
-                                            dismissible={false}
-                                            title="Fix 1 thing to continue"
-                                        >
-                                            {/* The link moves focus to the first question left, so the click is caught on the list. */}
-                                            <ul
-                                                style={{ margin: 0, paddingInlineStart: 'var(--pad-x-md)' }}
-                                                onClick={(event) => {
-                                                    if (!event.target.closest?.('a[href^="#"]')) return;
-                                                    event.preventDefault();
-                                                    setFocusId(shownLeft[0]);
-                                                }}
-                                            >
-                                                <li>
-                                                    <Link href={`#${shownLeft[0]}`}>
-                                                        {`Report what happened: ${shownLeft.length} question${shownLeft.length === 1 ? '' : 's'} left`}
-                                                    </Link>
-                                                </li>
-                                            </ul>
-                                        </SectionMessage>
-                                    ) : null}
-                                    <ReportForm
-                                        session={session}
-                                        answers={answers}
-                                        onAnswersChange={setAnswers}
-                                        showErrors={tried}
-                                        showRecordingError={recordingTried}
-                                    />
-                                </Page>
-                            </div>
-                        </div>
-                        <div
-                            role="group"
-                            aria-label="Report actions"
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                flex: '0 0 auto',
-                                blockSize: 'var(--frame-footer-height)',
-                                paddingInline: 'var(--page-pad)',
-                                boxSizing: 'border-box',
-                                background: 'var(--ds-surface)',
-                            }}
-                        >
-                            <FooterActions
-                                style={{ inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}
-                                leadingAction={<SaveAndExit appearance="link" spacing="default" saved={saved} onExit={leave} />}
-                            >
-                                <Button text="Submit" appearance="primary" spacing="default" onClick={submit} />
-                            </FooterActions>
-                        </div>
-                    </div>
-                </Frame>
-            </div>
-            {sent ? <ReportSent session={session} onLeave={leave} /> : null}
-        </div>
+                        <li>
+                            <Link href={`#${shownLeft[0]}`}>
+                                {`Report what happened: ${shownLeft.length} question${shownLeft.length === 1 ? '' : 's'} left`}
+                            </Link>
+                        </li>
+                    </ul>
+                </SectionMessage>
+            ) : null}
+            <ReportForm
+                session={session}
+                answers={answers}
+                onAnswersChange={setAnswers}
+                showErrors={tried}
+                showRecordingError={recordingTried}
+            />
+        </FlowShell>
     );
 };
 

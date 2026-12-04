@@ -3,8 +3,8 @@ import StudentsStep from './StudentsStep.jsx';
 import WrapUpStep from './WrapUpStep.jsx';
 
 /**
- * The Reflection flow's three steps, in order. The shell (`ReflectionFlow.jsx`)
- * reads only this list; each step lives in its own files and owns everything
+ * The Reflection flow's three steps, in order. The shell (`ReflectionFlow.jsx`,
+ * drawn in the shared `../FlowShell.jsx`) reads only this list; each step lives in its own files and owns everything
  * inside its page body, so the steps change in parallel without touching the
  * shell or each other.
  *
@@ -23,10 +23,11 @@ import WrapUpStep from './WrapUpStep.jsx';
  * The shell, this file, `Reflection.stories.jsx` (the whole flow),
  * `renderReflection.jsx` and `../fixtures.js` (session data the area shares)
  * belong to the flow; a step that needs one changed asks for it. So do the
- * two files Report what happened (`../report/`) shares with this flow:
- * `../SaveAndExit.jsx` (the footer's Save and exit, with its Saved status)
- * and `../choices.play.js` (`pickOption`, which the Wrap-up tests and the
- * report's play helpers pick soft options with).
+ * files the flow shares with Report what happened (`../report/`) and No-show
+ * (`../no-show/`): `../FlowShell.jsx` (the band, the scrolling page and the
+ * footer group all three draw), `../SaveAndExit.jsx` (the footer's Save and
+ * exit, with its Saved status) and `../choices.play.js` (`pickOption`, which
+ * the Wrap-up tests and the report's play helpers pick soft options with).
  *
  * A step is a plain object:
  *
