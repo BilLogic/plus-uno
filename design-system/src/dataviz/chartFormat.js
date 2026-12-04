@@ -19,6 +19,23 @@ export const CHART_VALUE_CLASS = 'plus-chart-value';
  */
 export const CHART_LEGEND_ROW_CLASS = 'plus-chart-legend-row';
 
+const HTML_ENTITIES = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&apos;',
+};
+
+/**
+ * Escapes text for an HTML label, tooltip or format string, so a name that
+ * carries markup prints as text.
+ *
+ * @param {string | number} text
+ * @returns {string}
+ */
+export const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (ch) => HTML_ENTITIES[ch]);
+
 /**
  * Wraps a Highcharts template expression (or literal value) in the medium,
  * tabular value span. Works in both SVG `<text>` (`useHTML: false`) and HTML

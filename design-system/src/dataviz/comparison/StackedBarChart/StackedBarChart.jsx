@@ -1,8 +1,17 @@
 import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
-import chartTheme, { CHART_GRID_WIDTH_NUMBER, CHART_LINE_WIDTH_NUMBER, CHART_BAR_RADIUS, CHART_LEGEND_SWATCH_SIZE as LEGEND_SWATCH, CHART_LEGEND_SWATCH_GAP as LEGEND_SWATCH_GAP } from '@/dataviz/chartTheme';
-import { CHART_LEGEND_ROW_CLASS, CHART_VALUE_CLASS } from '@/dataviz/chartFormat';
+import chartTheme, {
+    CHART_GRID_WIDTH_NUMBER,
+    CHART_LINE_WIDTH_NUMBER,
+    CHART_BAR_RADIUS,
+    CHART_LEGEND_SWATCH_SIZE as LEGEND_SWATCH,
+    CHART_LEGEND_SWATCH_GAP as LEGEND_SWATCH_GAP,
+    CHART_LIST_LINE_HEIGHT,
+    CHART_LEGEND_LINE_GAP,
+    CHART_LIST_GAP,
+} from '@/dataviz/chartTheme';
+import { CHART_LEGEND_ROW_CLASS, CHART_VALUE_CLASS, escapeHtml } from '@/dataviz/chartFormat';
 import { BRAND, CATEGORICAL, CHROME, sortCategories } from '@/dataviz/palette';
 import { inkFor, resolveColor, textInks, useColorModeKey } from '@/dataviz/colorMode';
 
@@ -51,7 +60,11 @@ const StackedBarChart = ({
                 y: parseFloat(segment.height),
                 color: segment.color || defaultColor,
                 customValue: segment.value,
-                textColor: segment.textColor
+                textColor: segment.textColor,
+                // The hairline between touching segments sits on each point, not the series, so a
+                // legend swatch (drawn from the series) carries no outline.
+                borderWidth: CHART_LINE_WIDTH_NUMBER,
+                borderColor: CHROME.separator,
             };
         });
 
@@ -83,14 +96,24 @@ const StackedBarChart = ({
     );
 
     const type = horizontal ? 'bar' : 'column';
+    // With the legend on, the chart grows to hold it: `height` stays the bars' area (the legend's
+    // share is a bottom margin) and the legend floats under the bars. Each segment adds a line of
+    // a body line and one gap: a small legend line, its text with a gap above and below, fits in
+    // that, so the legend never clips and needs no hand-tuned height.
+    const legendTop = CHART_LIST_GAP - CHART_LEGEND_LINE_GAP;
+    const legendHeight = showLegend
+        ? legendTop + maxSegments * (CHART_LIST_LINE_HEIGHT + CHART_LEGEND_LINE_GAP)
+        : 0;
+    const chartHeight = height + legendHeight;
     const options = {
         ...chartTheme,
         chart: {
             ...chartTheme.chart,
             type,
-            height: height,
+            height: chartHeight,
             // With no axes there is nothing to make room for: the bars span the container.
-            ...(!showAxes && { spacing: [0, 0, 0, 0] })
+            ...(!showAxes && { spacing: [0, 0, 0, 0] }),
+            ...(showLegend && { marginBottom: legendHeight })
         },
         title: { text: null },
         xAxis: {
@@ -125,10 +148,11 @@ const StackedBarChart = ({
                         return `<span class="${CHART_VALUE_CLASS}" style="color: ${ink}">${this.point.customValue}</span>`;
                     },
                 },
-                // A line-width inverse-border gap separates adjacent stacked segments so touching fills stay distinct.
-                borderWidth: CHART_LINE_WIDTH_NUMBER,
-                borderColor: CHROME.separator,
-                borderRadius: CHART_BAR_RADIUS,
+                // A line-width inverse-border gap separates adjacent stacked segments so touching
+                // fills stay distinct; it is set on each point, and the series draws none.
+                borderWidth: 0,
+                // With no axes there is no baseline to sit on: the bar rounds at both ends.
+                borderRadius: showAxes ? CHART_BAR_RADIUS : { ...CHART_BAR_RADIUS, where: 'all', scope: 'stack' },
             }
         },
         tooltip: {
@@ -144,19 +168,31 @@ const StackedBarChart = ({
             // chart on every legend render, so it follows a resize.
             layout: 'vertical',
             align: 'center',
-            verticalAlign: 'bottom',
+            verticalAlign: 'top',
+            // Under the bars, whatever the legend's own measure: the first line's gap tops this up
+            // to the list gap.
+            floating: true,
+            y: height + legendTop,
             width: '100%',
             padding: 0,
+            itemMarginTop: CHART_LEGEND_LINE_GAP,
+            itemMarginBottom: CHART_LEGEND_LINE_GAP,
+            // Static: a click hides nothing, no pointer cursor, and assistive tech gets no show/hide
+            // buttons. The points still name each segment and its count.
+            events: { itemClick: () => false },
+            itemStyle: { ...chartTheme.legend.itemStyle, cursor: 'default' },
+            accessibility: { enabled: false },
             useHTML: true,
             symbolWidth: LEGEND_SWATCH,
             symbolHeight: LEGEND_SWATCH,
             symbolPadding: LEGEND_SWATCH_GAP,
             symbolRadius: CHART_BAR_RADIUS.radius,
             labelFormatter: function () {
-                const total = this.options.data.reduce((sum, point) => sum + (point?.y ?? 0), 0);
+                // The count is the segments' values, not their heights, which may be shares.
+                const total = this.options.data.reduce((sum, point) => sum + (parseFloat(point?.customValue) || 0), 0);
                 const [, spacingRight, , spacingLeft] = this.chart.options.chart.spacing;
                 const width = this.chart.chartWidth - spacingLeft - spacingRight - LEGEND_SWATCH - LEGEND_SWATCH_GAP;
-                return `<span class="${CHART_LEGEND_ROW_CLASS}" style="inline-size: ${width}px"><span>${this.name}</span><span>${total}</span></span>`;
+                return `<span class="${CHART_LEGEND_ROW_CLASS}" style="inline-size: ${width}px"><span>${escapeHtml(this.name)}</span><span>${total}</span></span>`;
             }
         },
         credits: { enabled: false },
@@ -164,7 +200,7 @@ const StackedBarChart = ({
     };
 
     return (
-        <div style={{ width: '100%', height: height }}>
+        <div style={{ width: '100%', height: chartHeight }}>
             <PlusChart options={options} />
         </div>
     );
@@ -191,7 +227,7 @@ StackedBarChart.propTypes = {
     horizontal: PropTypes.bool,
     /** Draw the axes, their labels, ticks and grid lines; false also drops the chart's inset so a bar spans its card. */
     showAxes: PropTypes.bool,
-    /** Name each segment with its count in a legend; the segments then print no labels. */
+    /** Name each segment with its count in a static legend, one line each; the segments then print no labels, and the chart grows by the legend, so `height` is the bars' area. */
     showLegend: PropTypes.bool,
 };
 

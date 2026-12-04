@@ -13,7 +13,7 @@ import {
     Tabs,
     Tooltip,
 } from '@/components';
-import { chartPalette, CHART_TRACK_THICKNESS } from '@/dataviz';
+import { chartPalette, CHART_BAR_HEIGHT, CHART_LIST_GAP, CHART_LIST_LINE_HEIGHT, CHART_TRACK_THICKNESS } from '@/dataviz';
 import { Card, Frame, Page, Section, Table } from '@/templates';
 
 import { OWED_KINDS, REFLECTIONS_PAGE, TUTOR } from '../fixtures.js';
@@ -201,7 +201,7 @@ const GoalProgressBar = ({ goals, range }) => {
     );
     return (
         <StackedBarChart
-            height={90}
+            height={CHART_BAR_HEIGHT}
             horizontal
             showAxes={false}
             showLegend
@@ -228,13 +228,14 @@ GoalProgressBar.propTypes = {
  * sessions first and darkest for the most, the name at the row's start and
  * the count as text at its end ("3 of 3"). Each bar is the share of the
  * student's own sessions, so a row's full length is that student's total;
- * the bars are as thick as a progress bar.
+ * the bars are as thick as a progress bar. Screen readers and the tooltip
+ * read the count, "1 of 3 sessions", not the share.
  */
 export const NeedsSupportBars = ({ students }) => {
     const order = chartPalette.toneByRank(chartPalette.mostToLeast(students, (s) => s.sessions), 'teal', (s) => s.sessions);
     return (
         <BarChart
-            height={order.length * 28}
+            height={order.length * (CHART_LIST_LINE_HEIGHT + CHART_LIST_GAP)}
             horizontal
             chartSpacing={[0, 0, 0, 0]}
             sort={false}
@@ -244,9 +245,9 @@ export const NeedsSupportBars = ({ students }) => {
             xAxisMax={100}
             categories={order.map((s) => s.name)}
             endLabels={order.map((s) => `${s.sessions} of ${s.of}`)}
+            pointDescriptions={order.map((s) => `${s.sessions} of ${s.of} sessions`)}
             series={[{
                 name: 'Sessions answered Needs support',
-                tooltip: { valueSuffix: '%', valueDecimals: 0 },
                 data: order.map((s) => ({ y: (s.sessions / s.of) * 100, color: s.color })),
             }]}
         />

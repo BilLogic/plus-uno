@@ -142,12 +142,18 @@ const expectTrackThickBars = async (group) => {
 const expectGoalProgress = async (canvas, legend) => {
     const goals = await drawnChart(canvas, 'Goal progress');
     await expect(within(goals).getByText('Bar chart with 3 data series.')).toBeInTheDocument();
-    const items = within(within(goals).getByRole('list', { name: /^Toggle series visibility/ })).getAllByRole('button');
-    await expect(items.map((item) => item.getAttribute('aria-label'))).toEqual(['Show Ahead of goal', 'Show On track', 'Show Needs support']);
+    // The legend only names the segments: no show/hide buttons, and a click hides nothing.
+    await expect(within(goals).queryByRole('list', { name: /^Toggle series visibility/ })).toBeNull();
     // Each legend line holds the name and, apart from it, the count.
-    const lines = [...goals.querySelectorAll('.highcharts-legend-item')]
-        .map((item) => `${within(item).getByText(/\D/).textContent} ${within(item).getByText(/^\d+$/).textContent}`);
+    const items = [...goals.querySelectorAll('.highcharts-legend-item')];
+    const lines = items.map((item) => `${within(item).getByText(/\D/).textContent} ${within(item).getByText(/^\d+$/).textContent}`);
     await expect(lines).toEqual(legend);
+    await userEvent.click(within(items[0]).getByText(/\D/));
+    await expect(goals.querySelector('.highcharts-legend-item-hidden')).toBeNull();
+    await userEvent.unhover(within(items[0]).getByText(/\D/));
+    // The legend fits under the bar; boxes are only real in a browser.
+    const last = items.at(-1).getBoundingClientRect();
+    if (last.height) await expect(last.bottom, 'the legend fits the chart').toBeLessThanOrEqual(goals.querySelector('.highcharts-container').getBoundingClientRect().bottom);
     await expect(goals.querySelector('.highcharts-axis-labels')).toBeNull();
     await expect(drawnLines(goals, '.highcharts-grid path, .highcharts-axis-line')).toEqual([]);
     const swatches = [...goals.querySelectorAll('.highcharts-legend-item .highcharts-point')].map((swatch) => swatch.getAttribute('fill'));
@@ -165,9 +171,20 @@ const expectGoalProgress = async (canvas, legend) => {
 const expectStudentsWhoNeedSupport = async (canvas, names, counts) => {
     const support = await drawnChart(canvas, 'Students who need support');
     await expect(within(support).getByText(`Bar chart with ${names.length} bars.`)).toBeInTheDocument();
+    // The summary names one category axis and reads no plotted range: the bars are shares.
+    await expect(within(support).getByText('The chart has 1 X axis displaying categories.', { exact: false })).toBeInTheDocument();
+    await expect(within(support).queryByText(/X axes|Data ranges/)).toBeNull();
     const labelRows = [...support.querySelectorAll('.highcharts-xaxis-labels')]
         .map((axis) => [...axis.querySelectorAll('text')].map((label) => label.textContent));
     await expect(labelRows).toEqual([names, counts]);
+    // Names in body text, counts subtle.
+    const [nameLabel] = support.querySelectorAll('.highcharts-xaxis-labels text');
+    await expect(nameLabel.style.fill).toBe('var(--ds-text)');
+    // Each bar reads its count and total, not the plotted share; points exist only in a browser.
+    const pointLabels = [...support.querySelectorAll('.highcharts-series .highcharts-point[aria-label]')].map((point) => point.getAttribute('aria-label'));
+    if (pointLabels.length) {
+        await expect(pointLabels).toEqual(names.map((name, i) => `${name}, ${counts[i]} sessions. Sessions answered Needs support.`));
+    }
     await expect(support.querySelector('.highcharts-yaxis-labels')).toBeNull();
     await expect(drawnLines(support, '.highcharts-grid path, .highcharts-axis-line')).toEqual([]);
     await expectTrackThickBars(support);
@@ -348,19 +365,21 @@ export const RowActions = {
 /**
  * Students who need support with different totals: each bar measures the
  * student's own sessions against their own total, so 2 of 2 runs the full
- * row and 1 of 4 a quarter of it, and the row's end reads the count.
+ * row and 1 of 4 a quarter of it, and the row's end reads the count. A name
+ * wider than a third of the card still prints whole.
  */
 export const NeedsSupportOwnTotals = {
     name: 'Test: Students measured against their own totals',
     tags: TEST,
     render: () => (
         <div role="group" aria-label="Students who need support" style={{ inlineSize: 'var(--card-min-width-md)' }}>
-            <NeedsSupportBars students={[{ name: 'Tamsin Oduya', sessions: 1, of: 4 }, { name: 'Bram Lindqvist', sessions: 2, of: 2 }]} />
+            <NeedsSupportBars students={[{ name: 'Tamsin Oduya-Achterberg', sessions: 1, of: 4 }, { name: 'Bram Lindqvist', sessions: 2, of: 2 }]} />
         </div>
     ),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expectStudentsWhoNeedSupport(canvas, ['Bram Lindqvist', 'Tamsin Oduya'], ['2 of 2', '1 of 4']);
+        // A name wider than a third of the card still prints whole.
+        await expectStudentsWhoNeedSupport(canvas, ['Bram Lindqvist', 'Tamsin Oduya-Achterberg'], ['2 of 2', '1 of 4']);
         const [whole, quarter] = barBoxes(chart(canvas, 'Students who need support'));
         if (whole) await expect(quarter.width / whole.width).toBeCloseTo(0.25, 1);
     },

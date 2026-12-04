@@ -17,6 +17,7 @@ export default {
         height: { control: 'number', description: 'Chart height in pixels' },
         showValueAxis: { control: 'boolean', description: 'Draw the value axis: its labels, grid lines and baseline; true by default' },
         pointWidth: { control: 'number', description: 'Each bar\'s thickness in pixels, from a chart size role such as CHART_TRACK_THICKNESS; unset, bars size to their rows' },
+        pointDescriptions: { control: 'object', description: 'Each bar\'s value in words, one per category in display order, read by screen readers and shown in the tooltip in place of the plotted number' },
         endLabels: { control: 'object', description: 'Text at the end of each bar\'s row, one per category, horizontal only' },
     },
 };

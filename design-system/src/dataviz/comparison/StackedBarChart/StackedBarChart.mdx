@@ -53,7 +53,7 @@ time, use `AreaChart`.
         ['Segments', <>Stacked from the bottom in <C>segments</C> array order, sized by <C>height</C> and separated by <C>--ds-border-inverse</C>.</>],
         ['Segment labels', <>Prints each segment's <C>value</C> inside it; segments with <C>height</C> under 1 are unlabeled. With the legend on, the legend carries the counts and the segments print none.</>],
         ['Axes', <>The value axis starts at zero up to <C>yAxisMax</C> (or the tallest column rounded up to the next 10), with six evenly spaced ticks. <C>showAxes={'{false}'}</C> drops both axes, their labels, ticks and grid lines, and the chart's inset; the scale then ends at the longest bar.</>],
-        ['Legend', <>Off by default. <C>showLegend</C> lists each segment under the bars, one per line in stacking order, its name followed by its total.</>],
+        ['Legend', <>Off by default. <C>showLegend</C> lists each segment under the bars, one per line in stacking order: its name at the start, the total of its <C>value</C>s at the end. The legend is static, a key rather than a filter, and the chart grows to hold it, so <C>height</C> is the bars' area.</>],
         ['Tooltip', <>Shows the hovered segment, named by its segment <C>name</C>, or <C>Segment 1</C>, <C>Segment 2</C> and so on in stacking order.</>],
     ]}
 />
@@ -100,8 +100,10 @@ but unused.
 
 A chart in a card stays quiet. One total split into its parts reads as a
 single bar: set `horizontal`, drop the axes with `showAxes={false}` so the bar
-spans the card, and turn on `showLegend` so a legend under the bar names each
-segment with its count. Give each segment a `name`. Every segment keeps its
+spans the card and rounds at both ends, and turn on `showLegend` so a legend
+under the bar names each segment with its count. Set `height` to the bar's
+thickness, such as `CHART_BAR_HEIGHT`: the chart adds a line for each segment
+under it. Give each segment a `name`. Every segment keeps its
 tooltip, its keyboard stop and its screen-reader label, which names the bar by
 its date.
 

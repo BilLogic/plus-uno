@@ -96,8 +96,12 @@ row's end, such as a count against its whole. Fix the scale with `xAxisMax`
 when every row counts against the same whole. With no value axis, the
 category labels sit flush to the start and the end labels flush to the end.
 To match a progress bar beside it, set the bar's thickness with `pointWidth`,
-in pixels from `CHART_TRACK_THICKNESS` (`--progress-bar-height`).
-Every bar keeps its tooltip, its keyboard stop and its screen-reader value.
+in pixels from `CHART_TRACK_THICKNESS` (`--progress-bar-height`). When the
+bars plot a share but the row reads a count, pass `pointDescriptions`, such as
+"1 of 3 sessions", one per row: screen readers and the tooltip read those
+words instead of the plotted number. Category labels print whole; a long name
+narrows the bar, never the name. Every bar keeps its tooltip, its keyboard
+stop and its screen-reader value.
 
 <DocsCanvasShell attachSourceBelow description={<>No value axis: the bars read as rows.</>}>
     <Canvas of={BarChartStories.WithoutValueAxis} story={{ inline: true }} layout="padded" sourceState="hidden" />

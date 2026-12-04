@@ -1,6 +1,7 @@
 import React from 'react';
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Heading } from '@/components';
+import { CHART_BAR_HEIGHT } from '@/dataviz/chartTheme';
 import { CATEGORICAL } from '@/dataviz/palette';
 import StackedBarChart from './StackedBarChart';
 
@@ -163,24 +164,33 @@ export const WithoutAxes = {
  */
 export const WithLegend = {
     name: 'With legend',
-    render: () => <StackedBarChart {...goalAnswers} horizontal showAxes={false} showLegend />,
+    render: () => <StackedBarChart {...goalAnswers} height={CHART_BAR_HEIGHT} horizontal showAxes={false} showLegend />,
     play: async ({ canvasElement }) => {
         const chart = await drawnChart(canvasElement);
-        const items = within(within(chart).getByRole('list', { name: /^Toggle series visibility/ })).getAllByRole('button');
-        await expect(items.map((item) => item.getAttribute('aria-label'))).toEqual([
-            'Show Ahead of goal', 'Show On track', 'Show Needs support',
-        ]);
-        const items2 = [...canvasElement.querySelectorAll('.highcharts-legend-item')];
-        await expect(items2.map((item) => item.textContent)).toEqual(['Ahead of goal3', 'On track5', 'Needs support4']);
-        // Names at the start, counts flush to the chart's end edge; boxes are only real in a browser.
-        const edge = canvasElement.querySelector('.highcharts-container').getBoundingClientRect().right;
-        for (const item of items2) {
+        // A static legend: no show/hide buttons for assistive tech, no pointer.
+        await expect(within(chart).queryByRole('list', { name: /^Toggle series visibility/ })).toBeNull();
+        await expect(within(chart).queryAllByRole('button', { name: /^Show / })).toEqual([]);
+        const items = [...canvasElement.querySelectorAll('.highcharts-legend-item')];
+        await expect(items.map((item) => item.textContent)).toEqual(['Ahead of goal3', 'On track5', 'Needs support4']);
+        await expect(getComputedStyle(within(items[0]).getByText('Ahead of goal')).cursor).toBe('default');
+        // Clicking a line hides nothing.
+        await userEvent.click(within(items[0]).getByText('Ahead of goal'));
+        await expect(canvasElement.querySelector('.highcharts-legend-item-hidden')).toBeNull();
+        await userEvent.unhover(within(items[0]).getByText('Ahead of goal'));
+        // Names at the start, counts flush to the chart's end edge, and the last line inside the
+        // chart; boxes are only real in a browser.
+        const box = canvasElement.querySelector('.highcharts-container').getBoundingClientRect();
+        for (const item of items) {
             const count = within(item).getByText(/^\d+$/).getBoundingClientRect();
-            if (count.width) await expect(Math.abs(edge - count.right)).toBeLessThanOrEqual(1);
+            if (count.width) await expect(Math.abs(box.right - count.right)).toBeLessThanOrEqual(1);
         }
+        const last = items.at(-1).getBoundingClientRect();
+        if (last.height) await expect(last.bottom, 'the legend fits the chart').toBeLessThanOrEqual(box.bottom);
         await expect(canvasElement.querySelector('.highcharts-data-label')).toBeNull();
-        const swatches = [...canvasElement.querySelectorAll('.highcharts-legend-item .highcharts-point')].map((swatch) => swatch.getAttribute('fill'));
-        await expect(swatches).toEqual([CATEGORICAL[0], CATEGORICAL[1], CATEGORICAL[2]]);
+        const swatches = [...canvasElement.querySelectorAll('.highcharts-legend-item .highcharts-point')];
+        await expect(swatches.map((swatch) => swatch.getAttribute('fill'))).toEqual([CATEGORICAL[0], CATEGORICAL[1], CATEGORICAL[2]]);
+        // Swatches carry no outline: the segments' hairline is theirs alone.
+        for (const swatch of swatches) await expect(Number(swatch.getAttribute('stroke-width') ?? 0)).toBe(0);
     },
 };
 
