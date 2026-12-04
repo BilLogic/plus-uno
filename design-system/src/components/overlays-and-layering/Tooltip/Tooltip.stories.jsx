@@ -1,6 +1,6 @@
 import { withReducedMotion } from '@/storybook-docs/lib/overlay-motion-plays';
 import { FigureRow } from '@/storybook-docs/ds-docs-layout.jsx';
-import React from 'react';
+import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import { expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
@@ -209,6 +209,36 @@ export const Disabled = {
         button.focus();
         await new Promise((resolve) => setTimeout(resolve, 500));
         await expect(canvasElement.ownerDocument.querySelector('[role="tooltip"]')).toBeNull();
+    },
+};
+
+/** A `show` that opens the tooltip, then goes back to undefined. */
+const HandedBackTooltip = () => {
+    const [shown, setShown] = useState(false);
+    return (
+        <div style={{ ...tooltipPlaygroundPadding, gap: 'var(--inline-lg)' }}>
+            <Tooltip text="Opens the session notes" show={shown ? true : undefined}>
+                <Button appearance="default" text="Notes" />
+            </Tooltip>
+            <Button appearance="subtle" text={shown ? 'Hand back' : 'Show'} onClick={() => setShown(!shown)} />
+        </div>
+    );
+};
+
+/**
+ * `show` handed back: once `show` goes back to undefined, the tooltip follows
+ * hover and focus again, so it closes when neither is on its trigger.
+ */
+export const ShowHandedBack = {
+    name: 'Test: show handed back closes the tooltip',
+    render: () => <HandedBackTooltip />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const tip = () => within(canvasElement.ownerDocument.body).queryByRole('tooltip', { name: 'Opens the session notes' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Show' }));
+        await waitFor(() => expect(tip()).toBeVisible());
+        await userEvent.click(canvas.getByRole('button', { name: 'Hand back' }));
+        await waitFor(() => expect(tip(), 'the tooltip closes').toBeNull());
     },
 };
 

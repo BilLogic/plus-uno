@@ -25,6 +25,9 @@ export default {
     args: { initialScreen: 'students' },
 };
 
+/** A test story: runs in the test suites, hidden from the sidebar. */
+const TEST = ['!dev'];
+
 const IRIS = 'iris-calloway';
 const MATEO = 'mateo-brandt';
 const WREN = 'wren-haddad';
@@ -351,5 +354,36 @@ export const EveryStudentAnswered = {
         // Iris's follow-up may still be written, and none is answered: they never hold Next.
         await userEvent.click(canvas.getByRole('button', { name: 'Next: Wrap-up' }));
         await pageTitle(canvas, 'Wrap-up');
+    },
+};
+
+/**
+ * An option's example follows keyboard focus: tabbing from Goal progress to
+ * Effort shows the Effort option's example and closes the Goal progress one,
+ * so one example at most is open.
+ */
+export const OptionTipFollowsFocus = {
+    name: 'Test: an option example closes when focus moves on',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        const iris = within(await canvas.findByRole('region', { name: /^Iris Calloway/ }));
+        const focused = () => canvasElement.ownerDocument.activeElement;
+        const example = (name) => body.queryByRole('tooltip', { name });
+        const AHEAD = 'Finished the weekly goal early or exceeded it.';
+        const ABOVE = 'Worked hard and pushed through challenges.';
+
+        // From the session note, Tab reaches Goal progress's first option by keyboard.
+        await userEvent.click(iris.getByRole('textbox', { name: /^Session note/ }));
+        const ahead = iris.getByRole('radio', { name: 'Ahead of goal' });
+        for (let step = 0; step < 5 && focused() !== ahead; step += 1) await userEvent.tab();
+        await expect(ahead).toHaveFocus();
+        await waitFor(() => expect(example(AHEAD)).toBeVisible());
+
+        await userEvent.tab();
+        await expect(iris.getByRole('radio', { name: 'Went above and beyond' })).toHaveFocus();
+        await waitFor(() => expect(example(ABOVE)).toBeVisible());
+        await waitFor(() => expect(example(AHEAD), 'the first example closes').toBeNull());
     },
 };
