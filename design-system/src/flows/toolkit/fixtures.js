@@ -200,20 +200,33 @@ const reflection = (base, date, sortDate, extra = {}) => ({
  * after it ended. Like the report sample, it has no roster to reflect on.
  */
 const WESTVIEW_NOV_9_REPORT = {
-    id: 'westview-k-8-2026-11-09',
+    id: 'westview-k-8-nov-9',
     school: WESTVIEW_CLASS.school,
     teacher: WESTVIEW_CLASS.teacher,
     date: 'Mon, Nov 9',
     time: WESTVIEW_ROW.time,
+    startLabel: 'Mon Nov 9 2:15',
     due: 'Tue, Nov 10 at 3:15 PM',
     supervisor: SUPERVISOR,
     recording: { state: 'none', files: RECORDING_FILES },
     students: [],
 };
 
+/**
+ * The Lincoln session on Wed, Nov 18 as the list sees it on Thu, Nov 19: the
+ * reflection sample, dated, and due 24 hours after it ended. The sample
+ * itself stays as the Reflection flow's own stories draw it.
+ */
+const LINCOLN_NOV_18 = {
+    ...REFLECTION_SESSION,
+    date: 'Wed, Nov 18',
+    startLabel: 'Wed Nov 18 3:30',
+    due: 'Thu, Nov 19 at 4:30 PM',
+};
+
 /** Reflections owed on Thu, Nov 19 at 11:30 am, nearest first. Each is due 24 hours after its session ends. */
 const OWED_REFLECTIONS = [
-    reflection(LINCOLN_ROW, 'Wed, Nov 18', '2026-11-18', { owed: 'write', due: 'Due in 5 h', session: REFLECTION_SESSION }),
+    reflection(LINCOLN_ROW, 'Wed, Nov 18', '2026-11-18', { owed: 'write', due: 'Due in 5 h', session: LINCOLN_NOV_18 }),
     reflection(LINCOLN_ROW, 'Tue, Nov 3', '2026-11-03', { owed: 'write', due: 'Overdue' }),
     reflection(LINCOLN_ROW, 'Thu, Nov 5', '2026-11-05', { owed: 'explain-absence', due: 'Overdue', session: MISSED_SESSION }),
     reflection(WESTVIEW_ROW, 'Mon, Nov 9', '2026-11-09', { owed: 'report', due: 'Overdue', session: WESTVIEW_NOV_9_REPORT }),

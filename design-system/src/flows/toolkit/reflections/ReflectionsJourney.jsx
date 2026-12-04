@@ -1,77 +1,78 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { REFLECTIONS_PAGE } from '../fixtures.js';
 import NoShowFlow from '../no-show/NoShowFlow.jsx';
 import ReflectionFlow from '../reflection/ReflectionFlow.jsx';
+import { SUBMITTED_REFLECTION_ANSWERS } from '../reflection/ReflectionFlow.fixtures.js';
 import ReportFlow from '../report/ReportFlow.jsx';
-import ReflectionsPage from './ReflectionsPage.jsx';
-import { SUBMITTED_REFLECTION_ANSWERS } from './ReflectionsJourney.fixtures.js';
-
-/** Owed rows first, as the list orders them, then submitted ones newest first. */
-const inListOrder = (rows) => [
-    ...rows.filter((row) => row.owed),
-    ...rows.filter((row) => !row.owed).sort((a, b) => b.sortDate.localeCompare(a.sortDate)),
-];
-
-/** A row once its form is sent: it reads as the submitted rows do, Submitted with View. */
-const asSubmitted = (row) => ({ ...row, owed: null, due: null });
+import ReflectionsPage, { BANNER } from './ReflectionsPage.jsx';
 
 /**
  * Toolkit › Reflections as one journey: the list, and the form each row's
  * Button opens for that row's session (`row.session`; a row without one
- * opens its form's own sample session). Which screen shows, and the rows
- * themselves, are in-memory state here: nothing changes the URL, and a
- * reload starts on the list as the fixtures draw it.
+ * opens its form's own sample session). Which screen shows is in-memory
+ * state here: nothing changes the URL, and a reload starts on the list.
  *
- * Every way out of a form (its Sidebar back arrow, Save and exit, or its
- * confirmation's Back to reflections) returns to the list, with focus on the
- * Button of the row it was opened from. A form sent turns its row Submitted,
- * with View, and the Due banner's count follows. The banner's Write
- * reflection opens the nearest owed reflection to write.
+ * A form opens with focus on its page title. Every way out of it (its
+ * Sidebar back arrow, Save and exit, or its confirmation's Back to
+ * reflections) returns to the list as drawn, with focus on the Button that
+ * opened it. The Due banner's Write reflection opens the first owed row, in
+ * list order, with that row's own action. What the list shows after a form is
+ * sent is not drawn, so the list does not change.
  */
 const ReflectionsJourney = ({ state = 'owed' }) => {
-    const [rows, setRows] = useState(() => REFLECTIONS_PAGE[state].reflections);
+    const rows = REFLECTIONS_PAGE[state].reflections;
     // The open form: the row and the action its Button named, or null for the list.
     const [open, setOpen] = useState(null);
-    // The row whose Button takes focus back on the list.
+    // The Button that takes focus back on the list: a row's id, or the banner's.
     const [returnTo, setReturnTo] = useState(null);
+    const formRoot = useRef(null);
 
-    const openRow = (row, action) => {
-        setReturnTo(row.id);
+    // A form opens with focus on its page title, so a screen reader starts there.
+    useEffect(() => {
+        if (!open) return;
+        const title = formRoot.current?.querySelector('h1');
+        if (!title) return;
+        title.tabIndex = -1;
+        title.focus();
+    }, [open]);
+
+    const openRow = (row, action, from = row.id) => {
+        setReturnTo(from);
         setOpen({ row, action });
     };
     const backToList = () => setOpen(null);
-    const submitted = () => {
-        const { id } = open.row;
-        setRows((all) => inListOrder(all.map((row) => (row.id === id ? asSubmitted(row) : row))));
-    };
 
-    const shared = { onLeave: backToList, onSubmitted: submitted, ...(open?.row.session ? { session: open.row.session } : {}) };
-
-    if (open?.action === 'write') return <ReflectionFlow from="reflections" {...shared} />;
-    if (open?.action === 'explain-absence') return <NoShowFlow {...shared} />;
-    if (open?.action === 'report') return <ReportFlow {...shared} />;
-    if (open?.action === 'view') {
+    if (open) {
+        const { row, action } = open;
+        const shared = { session: row.session, onLeave: backToList };
         return (
-            <ReflectionFlow
-                from="reflections"
-                readOnly
-                initialScreen="students"
-                initialAnswers={SUBMITTED_REFLECTION_ANSWERS}
-                {...shared}
-            />
+            <div ref={formRoot} style={{ display: 'contents' }}>
+                {action === 'write' ? <ReflectionFlow from="reflections" {...shared} /> : null}
+                {action === 'explain-absence' ? <NoShowFlow {...shared} /> : null}
+                {action === 'report' ? <ReportFlow {...shared} /> : null}
+                {action === 'view' ? (
+                    <ReflectionFlow
+                        from="reflections"
+                        readOnly
+                        initialScreen="students"
+                        initialAnswers={SUBMITTED_REFLECTION_ANSWERS}
+                        {...shared}
+                    />
+                ) : null}
+            </div>
         );
     }
 
-    const nextToWrite = rows.find((row) => row.owed === 'write');
+    // The fixtures list rows in the table's own order, owed first.
+    const firstOwed = rows.find((row) => row.owed);
     return (
         <ReflectionsPage
             state={state}
-            reflections={rows}
             returnFocusTo={returnTo}
             onOpen={openRow}
-            onWriteReflection={() => nextToWrite && openRow(nextToWrite, 'write')}
+            onWriteReflection={() => openRow(firstOwed, firstOwed.owed, BANNER)}
         />
     );
 };

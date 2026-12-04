@@ -61,7 +61,6 @@ const NoShowFlow = ({
     initialAnswers,
     initialTried = false,
     onLeave,
-    onSubmitted,
 }) => {
     const [answers, setAnswers] = useState(() => ({ ...EMPTY, ...initialAnswers }));
     // After the first Submit with gaps, every blank required field stays marked as it is now:
@@ -93,7 +92,6 @@ const NoShowFlow = ({
             return;
         }
         setSent(true);
-        onSubmitted?.();
     };
 
     const pageHeader = (
@@ -199,8 +197,6 @@ NoShowFlow.propTypes = {
     initialTried: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's Back to reflections. */
     onLeave: PropTypes.func,
-    /** Called once a complete Submit opens the confirmation: the explanation is sent. */
-    onSubmitted: PropTypes.func,
 };
 
 export default NoShowFlow;

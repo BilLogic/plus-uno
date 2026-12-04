@@ -45,7 +45,6 @@ const ReflectionFlow = ({
     from = 'sessions',
     readOnly = false,
     onLeave,
-    onSubmitted,
 }) => {
     const lastStep = REFLECTION_STEPS.length - 1;
     const startAt = Math.min(REFLECTION_SCREENS.indexOf(initialScreen), lastStep);
@@ -85,12 +84,8 @@ const ReflectionFlow = ({
     const goOn = () => {
         const gaps = gapsOf(step);
         if (!gaps.length) {
-            if (isLast) {
-                setSubmitted(true);
-                onSubmitted?.();
-            } else {
-                setAt(at + 1);
-            }
+            if (isLast) setSubmitted(true);
+            else setAt(at + 1);
             return;
         }
         // Gaps here come first; otherwise go to the step the first gap names.
@@ -255,8 +250,6 @@ ReflectionFlow.propTypes = {
     readOnly: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's way back. */
     onLeave: PropTypes.func,
-    /** Called once a complete Submit opens the confirmation: the reflection is sent. */
-    onSubmitted: PropTypes.func,
 };
 
 export default ReflectionFlow;

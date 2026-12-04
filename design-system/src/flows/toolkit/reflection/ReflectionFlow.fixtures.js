@@ -1,6 +1,11 @@
+/**
+ * Canned answers that span the Reflection flow's steps, so no one step owns
+ * them (see the ownership contract in `steps.js`). Session data is in
+ * `../fixtures.js`.
+ */
 import { REFLECTION_SESSION } from '../fixtures.js';
-import SessionInformationStep from '../reflection/SessionInformationStep.jsx';
-import { followUpFor } from '../reflection/StudentsStep.fixtures.js';
+import SessionInformationStep from './SessionInformationStep.jsx';
+import { followUpFor } from './StudentsStep.fixtures.js';
 
 const IRIS = 'iris-calloway';
 
@@ -15,8 +20,9 @@ const STUDENT_PICKS = {
 const byStudent = (at) => Object.fromEntries(Object.entries(STUDENT_PICKS).map(([id, picks]) => [id, picks[at]]));
 
 /**
- * The submitted reflection View opens, by step id: all three steps complete,
- * as board 3.6 holds them. The recording uploaded, every student answered
+ * A submitted reflection's answers, by step id: all three steps complete,
+ * as board 3.6 holds them. Students' View story and the Reflections
+ * journey's View both open it. The recording uploaded, every student answered
  * with Iris's follow-up written, and Wrap-up rated 2 with Tech friction and
  * nothing for the supervisor.
  */

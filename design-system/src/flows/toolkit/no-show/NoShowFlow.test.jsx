@@ -1,13 +1,11 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import NoShowFlow from './NoShowFlow.jsx';
 
 /**
  * The No-show flow's shell: under 1024 the Sidebar's toggle sits in the band,
- * on the line with Reflect, as it does in the Reflection and Report flows;
- * and `onSubmitted` tells the caller when a complete Submit sends it.
+ * on the line with Reflect, as it does in the Reflection and Report flows.
  */
 afterEach(() => {
     cleanup();
@@ -27,19 +25,5 @@ describe('NoShowFlow, the shell', () => {
         } finally {
             Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: wide });
         }
-    });
-
-    it('calls onSubmitted once a complete Submit opens the confirmation, and not on a Submit with gaps', async () => {
-        const user = userEvent.setup();
-        const onSubmitted = vi.fn();
-        const { unmount } = render(<NoShowFlow onSubmitted={onSubmitted} />);
-        await user.click(await screen.findByRole('button', { name: 'Submit' }));
-        expect(onSubmitted).not.toHaveBeenCalled();
-        unmount();
-
-        render(<NoShowFlow initialAnswers={{ reason: 'Illness' }} onSubmitted={onSubmitted} />);
-        await user.click(await screen.findByRole('button', { name: 'Submit' }));
-        expect(await screen.findByRole('dialog')).toBeInTheDocument();
-        expect(onSubmitted).toHaveBeenCalledTimes(1);
     });
 });
