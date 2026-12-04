@@ -552,6 +552,7 @@ test('guide returns a flow by name, lists the flows, and says an unknown flow do
   assert.equal(unknown.text, null);
   assert.match(unknown.next, /^"checkout" is not a PLUS flow\. The flows that exist: /);
   assert.match(render('guide', unknown), /is not a PLUS flow/);
+  assert.equal(lookup.guide('flow layout').topic, lookup.guide('layout').topic, 'a guideline asked for in words is still reached');
 });
 
 test('the hosted lookup, which opens no files, answers flows from the index', () => {

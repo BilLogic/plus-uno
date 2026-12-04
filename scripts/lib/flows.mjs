@@ -351,7 +351,7 @@ export const FLOW_FIT = 0.35;
 export function nearestFlow(kit, flows) {
   if (!flows?.length) return null;
   const declaredBy = (flow) => [...new Set([...(flow.patterns ?? []), ...flow.screens.flatMap((s) => s.patterns ?? [])])];
-  const sides = flows.map((flow) => ({ flow, names: new Set([...flow.parts, ...declaredBy(flow).map((p) => `pattern:${p}`)]) }));
+  const sides = flows.map((flow) => ({ flow, names: new Set([...(flow.parts ?? []), ...declaredBy(flow).map((p) => `pattern:${p}`)]) }));
   const drawnBy = (name) => sides.filter((s) => s.names.has(name)).length;
   const weight = (name) => {
     const k = drawnBy(name);

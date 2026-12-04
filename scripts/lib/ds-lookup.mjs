@@ -1150,7 +1150,13 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const t = rawArg.toLowerCase();
     if (!t) return { topic: null, path: null, text: ORIENTATION, next: 'Start with ds_find.' };
     if (t === 'flows' || t === 'flow') return flowGuide(null);
-    if (/^flows?[\s:/]+/.test(t)) return flowGuide(t.replace(/^flows?[\s:/]+/, '').trim());
+    // "flow <name>" asks for a Flow; a name no flow has may still be a guideline in words ("flow layout"), so those go on to the topics.
+    const flowAsk = t.match(/^flows?[\s:/]+(.+)$/)?.[1].trim();
+    if (flowAsk) {
+      const flow = flowGuide(flowAsk);
+      const map = topics();
+      if (flow.status !== 'unknown' || !flowAsk.split(/[\s/-]+/).some((w) => map[w] || TOPIC_ALIASES[w])) return flow;
+    }
     const rule = Object.keys(RULES).find((id) => id === t || id === `ds/${t}`);
     if (rule) {
       return { topic: rule, path: docLink(rule), text: index.rules[rule], next: 'Fix the code as the section says, then ds_check again.' };
