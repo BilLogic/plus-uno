@@ -289,11 +289,12 @@ CalendarColors.play = async ({ canvasElement }) => {
     const plain = canvas.getByRole('button', { name: /March 20, 2020/ });
     const month = canvasElement.querySelector('.plus-calendar-month');
     await expect(picked).toHaveClass('plus-calendar-day--selected');
-    await expect(between).toHaveClass('plus-calendar-day--in-range');
+    const betweenCell = between.closest('[role="gridcell"]');
+    await expect(betweenCell).toHaveClass('plus-calendar-cell--in-range');
     await inEveryColorModeOf(canvasElement, async (mode, token) => {
         await expect(getComputedStyle(picked).backgroundColor, `${mode}: picked day`).toBe(token('--ds-background-selected-bold'));
         await expect(getComputedStyle(picked).color, `${mode}: picked day text`).toBe(token('--ds-text-inverse'));
-        await expect(getComputedStyle(between).backgroundColor, `${mode}: in-range day`).toBe(token('--ds-background-selected'));
+        await expect(getComputedStyle(betweenCell).backgroundColor, `${mode}: in-range day`).toBe(token('--ds-background-selected'));
         await expect(getComputedStyle(plain).color, `${mode}: day text`).toBe(token('--ds-text'));
         await expect(getComputedStyle(month).color, `${mode}: month`).toBe(token('--ds-text'));
     });
@@ -746,7 +747,8 @@ export const RangePopup = {
         const popup = await page.findByRole('dialog', { name: 'Created' });
         await settleAnimations(popup);
 
-        await expect(Math.round(popup.getBoundingClientRect().width), 'popup width').toBe(373);
+        // The content is 373 wide (Figma draws the stroke inside); the CSS border sits outside it.
+        await expect(popup.clientWidth, 'popup content width').toBe(373);
         const presetColumn = popup.querySelector('.plus-date-range-popup__presets');
         await expect(Math.round(presetColumn.getBoundingClientRect().width), 'preset column width').toBe(160);
         const calendarColumn = popup.querySelector('.plus-date-range-popup__calendar');
