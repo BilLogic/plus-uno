@@ -184,12 +184,11 @@ export const Queue = { render: () => <Page><Banner>Heads up</Banner><PageHeader 
   }
 });
 
-test('promoted placements cite repeated misses in the ledger or the template page that states the rule, within five rows', () => {
+test('promoted placements have repeated misses in the ledger and stay within five rows', () => {
   const rows = contextOf(ROOT).placements.filter((r) => r.level !== 'warn');
   assert.ok(rows.length > 0 && rows.length <= 5);
   const ledger = fs.readFileSync(path.join(ROOT, 'docs/evals/ds-usage-ledger.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
   for (const row of rows) {
-    if (row.documentedIn) continue;
     const misses = ledger.filter((r) => r.task === row.evidence.task && r.fit?.[row.evidence.item]?.verdict === 'ignored');
     assert.ok(misses.length >= 2, row.id);
   }

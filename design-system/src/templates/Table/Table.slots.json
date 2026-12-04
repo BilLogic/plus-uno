@@ -15,10 +15,10 @@
         "TreeTable"
       ],
       "id": "card-table",
-      "documentedIn": "Table template page, Related",
       "guide": "table",
       "message": "inside a Card: a table never sits inside a card",
-      "fix": "put the table in a Section, as the Table template does (Section header over the table, then its footer); Card is for a few objects people scan; run `ds guide table`"
+      "fix": "put the table in a Section, as the Table template does (Section header over the table, then its footer); Card is for a few objects people scan; run `ds guide table`",
+      "level": "warn"
     }
   ]
 }

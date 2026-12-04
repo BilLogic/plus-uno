@@ -358,7 +358,7 @@ test('ds/placement: a bare Select or PopupSelect in Section filters fails, a Fil
   assert.equal(found('<Section title="Q"><Select options={[]} /></Section>').length, 0);
 });
 
-test('ds/placement: a table kind inside a Card fails and names the Section, a table in a Section passes', () => {
+test('ds/placement: a table kind inside a Card warns and names the Section, a table in a Section passes', () => {
   const facts = loadFacts(REPO_ROOT);
   const placementCtx = contextFrom({
     components: facts.manifests.components,
@@ -371,7 +371,7 @@ test('ds/placement: a table kind inside a Card fails and names the Section, a ta
   const found = (code) => escapesIn({ path: 'p/src/Queue.jsx', text: head + code, page: false }, placementCtx).filter((f) => f.rule === 'ds/placement');
   for (const table of ['Table', 'StaticTable', 'DynamicTable', 'TreeTable']) {
     const nested = found(`<Card><${table} /></Card>`);
-    assert.deepEqual(nested.map((f) => [f.rule, f.level]), [['ds/placement', 'fail']], table);
+    assert.deepEqual(nested.map((f) => [f.rule, f.level]), [['ds/placement', 'warn']], table);
     assert.match(nested[0].message, new RegExp(table));
     assert.match(nested[0].fix, /Section/);
   }
