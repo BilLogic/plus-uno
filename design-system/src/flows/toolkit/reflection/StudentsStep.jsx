@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -7,14 +7,21 @@ import {
 
 import { reflectedStudents } from './escalations.js';
 import {
-    CONCERN_OPTIONS, EFFORT_OPTIONS, GOAL_PROGRESS_OPTIONS, GOALS, TIDY, TIMING, VISIBILITY_TIP, followUpFor,
+    CONCERN_OPTIONS, EFFORT_OPTIONS, GOAL_PROGRESS_OPTIONS, GOALS, TIDY, TIMING, VISIBILITY_TIP, followUpFor, noteTime,
 } from './StudentsStep.fixtures.js';
 
 /** Avatar grounds, in roster order. */
 const AVATAR_COLORS = ['purple', 'blue', 'yellow', 'teal', 'green', 'magenta'];
 
-/** The DOM id of a student's section: the gap summary's link moves focus there, which opens it. */
-const sectionId = (studentId) => `students-${studentId}`;
+/** A gap's id: the gap summary links to `#students-<studentId>`, and following the link opens that section. */
+const SECTION_PREFIX = 'students-';
+const sectionId = (studentId) => `${SECTION_PREFIX}${studentId}`;
+
+/** The longest a timer can wait: a follow-up held in its thinking state never gives up. */
+const NEVER = 2 ** 31 - 1;
+
+/** Keys that move a radio group's choice without choosing to move on. */
+const ARROW_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
 const blank = (text) => !(text ?? '').trim();
 
@@ -37,45 +44,82 @@ const questionsLeft = (answers, studentId) => {
     return left;
 };
 
+/** One answer set for one student, the rest kept. */
+const withAnswer = (answers, key, studentId, value) => ({ ...answers, [key]: { ...answers[key], [studentId]: value } });
+
 /** "No" stands alone: picking it clears the concerns, and picking a concern clears "No". */
 const nextConcernChoices = (before, after) => {
     if (after.includes('No') && !before.includes('No')) return ['No'];
     return after.filter((choice) => choice !== 'No' || after.length === 1);
 };
 
-/** An option whose label shows its tooltip on hover. */
-const withTip = ({ value, tip }) => ({
-    value,
-    label: tip ? <Tooltip text={tip}><span>{value}</span></Tooltip> : value,
-});
+/** Whether the focused control was reached by keyboard. */
+const focusVisible = (node) => {
+    try {
+        return node.matches(':focus-visible');
+    } catch {
+        return true;
+    }
+};
+
+/**
+ * Option labels with their definition in a tooltip. Hover drives it, and so
+ * does keyboard focus on the option's own radio or checkbox: the label is not
+ * a focus stop, so the group around it opens the tooltip of the option that
+ * has focus. Spread `handlers` on an element around the group.
+ */
+const useOptionTips = () => {
+    const [focused, setFocused] = useState(null);
+    const handlers = {
+        onFocus: (event) => {
+            const role = event.target.getAttribute?.('role');
+            if ((role !== 'radio' && role !== 'checkbox') || !focusVisible(event.target)) {
+                setFocused(null);
+                return;
+            }
+            let node = event.target;
+            while (node && node !== event.currentTarget && !node.querySelector('[data-tip]')) node = node.parentElement;
+            setFocused(node && node !== event.currentTarget ? node.querySelector('[data-tip]').dataset.tip : null);
+        },
+        onBlur: () => setFocused(null),
+    };
+    const option = ({ value, tip }) => ({
+        value,
+        label: tip ? <Tooltip text={tip} show={focused === value ? true : undefined}><span data-tip={value}>{value}</span></Tooltip> : value,
+    });
+    return [option, handlers];
+};
 
 const stack = (gap) => ({ display: 'flex', flexDirection: 'column', gap: `var(${gap})` });
 
 /** A required choice question with an "Other" note revealed under Other. */
-const ChoiceQuestion = ({ legend, options, answer, onChange, showErrors }) => {
+const ChoiceQuestion = ({ legend, options, answer, onChoose, onOther, showErrors }) => {
+    const [tipped, tipHandlers] = useOptionTips();
     const choice = answer?.choice ?? null;
     const otherMissing = showErrors && choice === 'Other' && blank(answer?.other);
     return (
-        <RadioGroup
-            legend={legend}
-            orientation="inline"
-            value={choice}
-            onChange={(next) => onChange({ ...answer, choice: next })}
-            error={showErrors && !choice ? 'Choose one' : undefined}
-            options={options.map((option) => ({
-                ...withTip(option),
-                reveal: option.value === 'Other' ? (
-                    <TextArea
-                        label="Other, please specify"
-                        rows={1}
-                        value={answer?.other ?? ''}
-                        onChange={(event) => onChange({ ...answer, other: event.target.value })}
-                        isInvalid={otherMissing}
-                        errorMessage={otherMissing ? 'Add a short note' : undefined}
-                    />
-                ) : undefined,
-            }))}
-        />
+        <div {...tipHandlers}>
+            <RadioGroup
+                legend={legend}
+                orientation="inline"
+                value={choice}
+                onChange={onChoose}
+                error={showErrors && !choice ? 'Choose one' : undefined}
+                options={options.map((option) => ({
+                    ...tipped(option),
+                    reveal: option.value === 'Other' ? (
+                        <TextArea
+                            label="Other, please specify"
+                            rows={1}
+                            value={answer?.other ?? ''}
+                            onChange={(event) => onOther(event.target.value)}
+                            isInvalid={otherMissing}
+                            errorMessage={otherMissing ? 'Add a short note' : undefined}
+                        />
+                    ) : undefined,
+                }))}
+            />
+        </div>
     );
 };
 
@@ -83,7 +127,54 @@ ChoiceQuestion.propTypes = {
     legend: PropTypes.string.isRequired,
     options: PropTypes.arrayOf(PropTypes.object).isRequired,
     answer: PropTypes.object,
-    onChange: PropTypes.func.isRequired,
+    onChoose: PropTypes.func.isRequired,
+    onOther: PropTypes.func.isRequired,
+    showErrors: PropTypes.bool,
+};
+
+/** The supervisor concern question, with what happened asked for once a concern is raised. */
+const ConcernQuestion = ({ student, concern, supervisor, onChoose, onDescribe, showErrors }) => {
+    const [tipped, tipHandlers] = useOptionTips();
+    const needsDescription = concern.choices.length > 0 && !concern.choices.includes('No');
+    const descriptionMissing = showErrors && needsDescription && blank(concern.description);
+    return (
+        <div style={stack('--stack-md')}>
+            <div {...tipHandlers}>
+                <CheckboxGroup
+                    legend={(
+                        <span style={stack('--stack-sm')}>
+                            <span>{`Anything your supervisor should know about ${student.firstName}?`}</span>
+                            <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>Select all that apply.</span>
+                        </span>
+                    )}
+                    orientation="inline"
+                    options={CONCERN_OPTIONS.map(tipped)}
+                    value={concern.choices}
+                    onChange={(choices) => onChoose(nextConcernChoices(concern.choices, choices))}
+                    error={showErrors && !concern.choices.length ? 'Select at least one option.' : undefined}
+                />
+            </div>
+            {needsDescription ? (
+                <TextArea
+                    label="What happened?"
+                    rows={3}
+                    value={concern.description ?? ''}
+                    onChange={(event) => onDescribe(event.target.value)}
+                    caption={`Goes to ${supervisor} when you submit.`}
+                    isInvalid={descriptionMissing}
+                    errorMessage={descriptionMissing ? `Say what happened so ${supervisor} can follow up.` : undefined}
+                />
+            ) : null}
+        </div>
+    );
+};
+
+ConcernQuestion.propTypes = {
+    student: PropTypes.object.isRequired,
+    concern: PropTypes.object.isRequired,
+    supervisor: PropTypes.string.isRequired,
+    onChoose: PropTypes.func.isRequired,
+    onDescribe: PropTypes.func.isRequired,
     showErrors: PropTypes.bool,
 };
 
@@ -92,18 +183,19 @@ ChoiceQuestion.propTypes = {
  * open at a time, the first unfinished one to start. Each holds what the
  * session recorded (read-only), the session note with Tidy up, Goal progress,
  * Effort, the AI follow-up question once both are answered, and the
- * supervisor concern question. Finishing a section by its last pick opens the
- * next. The step contract is in `steps.js`.
+ * supervisor concern question. Finishing a section by its last pick (a click,
+ * Space or Enter, not an arrow key moving through a radio group) opens the
+ * next and moves focus to its header. The step contract is in `steps.js`.
  *
  * The AI's work is canned (`StudentsStep.fixtures.js`): Tidy up offers its
- * wording fixes for a note that still reads as written, and the follow-up
- * question reads its sources one at a time before it asks. Both are optional
- * and neither blocks Next.
+ * wording fixes for a note that still reads as written, and the first
+ * student's follow-up question reads its sources one at a time before it
+ * asks; every other student's arrives written. Both are optional and neither
+ * blocks Next. A follow-up answer belongs to its question: a new Goal progress
+ * that changes the question clears the answer.
  */
 const StudentsScreen = ({ session, answers: given, onAnswersChange, flowAnswers, showErrors }) => {
-    // The answers as this screen last set them. While the step slides in, the
-    // stage holds the screen's first props, so the screen keeps its own copy and
-    // takes the given answers again only when they change.
+    // The stage holds the screen's arrival props while the step slides in, so the screen keeps its own copy of the answers.
     const [own, setOwn] = useState({ given, answers: given });
     let answers = own.answers;
     if (own.given !== given) {
@@ -112,58 +204,112 @@ const StudentsScreen = ({ session, answers: given, onAnswersChange, flowAnswers,
     }
     // Timers and async updates write to the answers as they are now, not as they were.
     const latest = useRef(answers);
-    latest.current = answers;
-    const update = (key, studentId, value) => {
-        const now = latest.current;
-        const next = { ...now, [key]: { ...now[key], [studentId]: value } };
+    useLayoutEffect(() => { latest.current = answers; });
+    const commit = (next) => {
         latest.current = next;
         setOwn((o) => ({ ...o, answers: next }));
         onAnswersChange(next);
         return next;
     };
+    const update = (key, studentId, value) => commit(withAnswer(latest.current, key, studentId, value));
 
-    const students = reflectedStudents(session, flowAnswers);
+    const students = reflectedStudents(flowAnswers, session);
     const firstOpen = () => students.find((student) => questionsLeft(answers, student.id) > 0)?.id ?? students[0]?.id ?? null;
     const [open, setOpen] = useState(firstOpen);
     // Per student: Tidy up's status and step, and how many sources the follow-up has read.
     const [tidy, setTidy] = useState({});
     const [read, setRead] = useState({});
 
+    // Focus follows a section that opens on its own, to its header.
+    const listRef = useRef(null);
+    const [focusOn, setFocusOn] = useState(null);
+    useEffect(() => {
+        if (!focusOn) return;
+        listRef.current?.querySelector(`[data-student="${focusOn}"]`)?.closest('button')?.focus();
+        setFocusOn(null);
+    }, [focusOn]);
+
+    // The key that made the latest change: an arrow key only moves through a radio group.
+    const lastKey = useRef(null);
+
     // A pick that finishes a section opens the next one, or closes the last.
     const pick = (key, studentId, value) => {
-        const wasLeft = questionsLeft(latest.current, studentId);
-        const next = update(key, studentId, value);
-        if (wasLeft > 0 && questionsLeft(next, studentId) === 0) {
-            const at = students.findIndex((student) => student.id === studentId);
-            setOpen(students[at + 1]?.id ?? null);
+        const now = latest.current;
+        let next = withAnswer(now, key, studentId, value);
+        if (key === 'progress') {
+            const kept = now.followUps?.[studentId];
+            const student = students.find((s) => s.id === studentId);
+            if (kept?.question && kept.question !== followUpFor(student, value.choice).question) {
+                next = withAnswer(next, 'followUps', studentId, undefined);
+            }
+        }
+        commit(next);
+        if (ARROW_KEYS.includes(lastKey.current)) return;
+        if (questionsLeft(now, studentId) > 0 && questionsLeft(next, studentId) === 0) {
+            const following = students[students.findIndex((student) => student.id === studentId) + 1]?.id;
+            setOpen(following ?? null);
+            setFocusOn(following ?? studentId);
         }
     };
 
-    // Tidy up: two named steps, then the review, on the fixture's clock.
+    // The gap summary's link to a student opens their section and moves focus to its header.
+    const studentIds = students.map((student) => student.id).join(' ');
+    useEffect(() => {
+        const doc = listRef.current?.ownerDocument;
+        if (!doc) return undefined;
+        const follow = (event) => {
+            const link = event.target.closest?.(`a[href^="#${SECTION_PREFIX}"]`);
+            if (!link) return;
+            const id = link.getAttribute('href').slice(SECTION_PREFIX.length + 1);
+            if (!studentIds.split(' ').includes(id)) return;
+            setOpen(id);
+            setFocusOn(id);
+        };
+        doc.addEventListener('click', follow);
+        return () => doc.removeEventListener('click', follow);
+    }, [studentIds]);
+
+    // Tidy up: two named steps, then the review on the fixture's clock, or back to the note when there is nothing to fix.
     const timers = useRef([]);
     useEffect(() => () => timers.current.forEach(clearTimeout), []);
     const later = (ms, fn) => { timers.current.push(setTimeout(fn, ms)); };
-    const startTidy = (studentId) => {
-        setTidy((all) => ({ ...all, [studentId]: { status: 'working', step: 0 } }));
-        later(TIMING.tidyFixing, () => setTidy((all) => ({ ...all, [studentId]: { status: 'working', step: 1 } })));
-        later(TIMING.tidyReview, () => setTidy((all) => ({ ...all, [studentId]: { status: 'review', step: 1 } })));
+    const startTidy = (student) => {
+        const id = student.id;
+        setTidy((all) => ({ ...all, [id]: { status: 'working', step: 0 } }));
+        later(TIMING.tidyFixing, () => setTidy((all) => ({ ...all, [id]: { status: 'working', step: 1 } })));
+        later(TIMING.tidyReview, () => {
+            const note = latest.current.notes?.[id] ?? student.note?.text ?? '';
+            const fixable = Boolean(TIDY[id]) && note === TIDY[id].original;
+            setTidy((all) => ({ ...all, [id]: fixable ? { status: 'review', step: 1 } : { status: 'idle', step: 0 } }));
+        });
     };
 
-    // The follow-up question is written once Goal progress and Effort are answered, one source at a time.
+    // A follow-up is asked once it has been written for the question it holds.
+    const askedFor = (student, followUp) => {
+        const kept = answers.followUps?.[student.id];
+        return !followUp.thinks || Boolean(kept?.asked && kept.question === followUp.question);
+    };
+
+    // The first student's follow-up is written once Goal progress and Effort are answered, one source at a time.
     const writing = students
-        .filter((student) => answers.progress?.[student.id]?.choice && answers.effort?.[student.id]?.choice && !answers.followUps?.[student.id]?.asked)
+        .filter((student) => {
+            const progress = answers.progress?.[student.id]?.choice;
+            return progress && answers.effort?.[student.id]?.choice && !askedFor(student, followUpFor(student, progress));
+        })
         .map((student) => student.id);
     const writingKey = writing.join(' ');
     useEffect(() => {
-        if (!writing.length) return undefined;
+        if (!writing.length || TIMING.followUpHeld) return undefined;
         const timer = setTimeout(() => {
             const nextRead = { ...read };
             writing.forEach((studentId) => {
                 const student = students.find((s) => s.id === studentId);
                 const count = (read[studentId] ?? 0) + 1;
-                const { sources } = followUpFor(student, latest.current.progress?.[studentId]?.choice);
-                if (count > sources.length) update('followUps', studentId, { ...latest.current.followUps?.[studentId], asked: true });
-                else nextRead[studentId] = count;
+                const { sources, question } = followUpFor(student, latest.current.progress?.[studentId]?.choice);
+                if (count > sources.length) {
+                    update('followUps', studentId, { asked: true, question, answer: '' });
+                    nextRead[studentId] = 0;
+                } else nextRead[studentId] = count;
             });
             setRead(nextRead);
         }, TIMING.followUpRead);
@@ -172,138 +318,126 @@ const StudentsScreen = ({ session, answers: given, onAnswersChange, flowAnswers,
     }, [writingKey, read]);
 
     const attendance = flowAnswers['session-information']?.attendance ?? {};
+    const supervisor = session.supervisor.name;
 
     return (
-        <Accordion activeKey={open ?? []} onSelect={(key) => setOpen(key)}>
-            {students.map((student, index) => {
-                const id = student.id;
-                const left = questionsLeft(answers, id);
-                const progress = answers.progress?.[id];
-                const effort = answers.effort?.[id];
-                const concern = answers.concerns?.[id] ?? { choices: [] };
-                const recorded = attendance[id] ?? student;
-                // The session's own engagement keeps its reason; one changed in Session information stands alone.
-                const engagement = recorded.engagement === student.engagement
-                    ? [student.engagement, student.attendanceReason].filter(Boolean).join(' · ')
-                    : recorded.engagement;
-                const goals = GOALS[id];
-                const isOpen = open === id;
-                const marked = showErrors && left > 0;
+        <div
+            ref={listRef}
+            onKeyDownCapture={(event) => { lastKey.current = event.key; }}
+            onPointerDownCapture={() => { lastKey.current = null; }}
+        >
+            <Accordion activeKey={open ?? []} onSelect={(key) => setOpen(key)}>
+                {students.map((student, index) => {
+                    const id = student.id;
+                    const left = questionsLeft(answers, id);
+                    const progress = answers.progress?.[id];
+                    const effort = answers.effort?.[id];
+                    const concern = answers.concerns?.[id] ?? { choices: [] };
+                    const recorded = attendance[id] ?? student;
+                    // The session's own engagement keeps its reason; one changed in Session information stands alone.
+                    const engagement = recorded.engagement === student.engagement
+                        ? [student.engagement, student.attendanceReason].filter(Boolean).join(' · ')
+                        : recorded.engagement;
+                    const goals = GOALS[id];
+                    const isOpen = open === id;
+                    const marked = showErrors && left > 0;
 
-                let summary = left === 3 ? '3 questions' : `${left} left`;
-                if (left === 0) summary = [progress.choice, effort.choice, recorded.engagement].filter(Boolean).join(' · ');
-                if (marked) {
-                    summary = (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', color: 'var(--ds-text-danger)' }}>
-                            <Icon name="circle-exclamation" size={12} color="danger" />
-                            {`${left} left`}
-                        </span>
-                    );
-                }
-                if (isOpen && goals) summary = `Goals: ${goals.minutes} min of practice and ${goals.skills} skills a week`;
-
-                const note = answers.notes?.[id] ?? student.note?.text ?? '';
-                const tidyFix = TIDY[id];
-                const tidyState = tidy[id] ?? { status: 'idle', step: 0 };
-                const canFix = Boolean(tidyFix) && note === tidyFix.original;
-
-                const followUp = followUpFor(student, progress?.choice);
-                const asked = answers.followUps?.[id];
-                const needsDescription = concern.choices.length > 0 && !concern.choices.includes('No');
-                const descriptionMissing = showErrors && needsDescription && blank(concern.description);
-
-                return (
-                    <Accordion.Item
-                        key={id}
-                        id={sectionId(id)}
-                        tabIndex={-1}
-                        onFocus={(event) => { if (event.target === event.currentTarget) setOpen(id); }}
-                        eventKey={id}
-                        elemBefore={<Avatar initials={student.initials} size={32} color={AVATAR_COLORS[index % AVATAR_COLORS.length]} />}
-                        header={(
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
-                                {student.name}
-                                {left === 0 ? <Icon name="circle-check" size={12} color="success" label="Done" /> : null}
+                    let summary = left === 3 ? '3 questions' : `${left} left`;
+                    if (left === 0) summary = [progress.choice, effort.choice, recorded.engagement].filter(Boolean).join(' · ');
+                    if (marked) {
+                        summary = (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', color: 'var(--ds-text-danger)' }}>
+                                <Icon name="circle-exclamation" size={12} color="danger" />
+                                {`${left} left`}
                             </span>
-                        )}
-                        summary={summary}
-                    >
-                        <div style={stack('--stack-2xl')}>
-                            <Facts
-                                items={[
-                                    { label: 'Attendance', value: recorded.attendance },
-                                    { label: 'Engagement', value: engagement },
-                                ]}
-                            />
-                            <AiNoteCleanup
-                                label="Session note"
-                                time={student.note && note === student.note.text ? `${student.note.time} PM` : undefined}
-                                placeholder={`Add a note about ${student.firstName}`}
-                                value={note}
-                                onChange={(text) => update('notes', id, text)}
-                                status={tidyState.status}
-                                step={tidyState.step}
-                                segments={tidyState.status === 'review' && canFix ? tidyFix.segments : undefined}
-                                onTidy={() => startTidy(id)}
-                                onResolve={() => setTidy((all) => ({ ...all, [id]: { status: 'idle', step: 0 } }))}
-                            />
-                            <ChoiceQuestion
-                                legend="Goal progress this week"
-                                options={GOAL_PROGRESS_OPTIONS}
-                                answer={progress}
-                                onChange={(next) => pick('progress', id, next)}
-                                showErrors={showErrors}
-                            />
-                            <ChoiceQuestion
-                                legend="Effort"
-                                options={EFFORT_OPTIONS}
-                                answer={effort}
-                                onChange={(next) => pick('effort', id, next)}
-                                showErrors={showErrors}
-                            />
-                            {progress?.choice && effort?.choice ? (
-                                <AiQuestionBlock
-                                    name={student.firstName}
-                                    status={asked?.asked ? 'ready' : 'generating'}
-                                    sources={followUp.sources}
-                                    read={asked?.asked ? followUp.sources.length : read[id] ?? 0}
-                                    stepMs={TIMING.followUpRead}
-                                    question={followUp.question}
-                                    answer={asked?.answer ?? ''}
-                                    onAnswerChange={(text) => update('followUps', id, { ...latest.current.followUps?.[id], answer: text })}
+                        );
+                    }
+                    if (isOpen && goals) summary = `Goals: ${goals.minutes} min of practice and ${goals.skills} skills a week`;
+
+                    const note = answers.notes?.[id] ?? student.note?.text ?? '';
+                    const tidyFix = TIDY[id];
+                    const tidyState = tidy[id] ?? { status: 'idle', step: 0 };
+
+                    const followUp = followUpFor(student, progress?.choice);
+                    const asked = askedFor(student, followUp);
+                    const kept = answers.followUps?.[id];
+                    const followUpAnswer = kept?.answer ?? '';
+
+                    return (
+                        <Accordion.Item
+                            key={id}
+                            eventKey={id}
+                            elemBefore={<Avatar initials={student.initials} size={32} color={AVATAR_COLORS[index % AVATAR_COLORS.length]} />}
+                            header={(
+                                <span data-student={id} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
+                                    {student.name}
+                                    {left === 0 ? <Icon name="circle-check" size={12} color="success" label="Done" /> : null}
+                                </span>
+                            )}
+                            summary={summary}
+                        >
+                            <div style={stack('--stack-2xl')}>
+                                <Facts
+                                    items={[
+                                        { label: 'Attendance', value: recorded.attendance },
+                                        { label: 'Engagement', value: engagement },
+                                    ]}
                                 />
-                            ) : null}
-                            <div style={stack('--stack-md')}>
-                                <CheckboxGroup
-                                    legend={(
-                                        <span style={stack('--stack-sm')}>
-                                            <span>{`Anything your supervisor should know about ${student.firstName}?`}</span>
-                                            <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>Select all that apply.</span>
-                                        </span>
-                                    )}
-                                    orientation="inline"
-                                    options={CONCERN_OPTIONS.map(withTip)}
-                                    value={concern.choices}
-                                    onChange={(choices) => pick('concerns', id, { ...concern, choices: nextConcernChoices(concern.choices, choices) })}
-                                    error={showErrors && !concern.choices.length ? 'Choose one' : undefined}
+                                <AiNoteCleanup
+                                    label="Session note"
+                                    time={student.note && note === student.note.text ? noteTime(student.note.time) : undefined}
+                                    placeholder={`Add a note about ${student.firstName}`}
+                                    value={note}
+                                    onChange={(text) => update('notes', id, text)}
+                                    status={tidyState.status}
+                                    step={tidyState.step}
+                                    segments={tidyState.status === 'review' && tidyFix ? tidyFix.segments : undefined}
+                                    onTidy={() => startTidy(student)}
+                                    onResolve={() => setTidy((all) => ({ ...all, [id]: { status: 'idle', step: 0 } }))}
                                 />
-                                {needsDescription ? (
-                                    <TextArea
-                                        label="What happened?"
-                                        rows={3}
-                                        value={concern.description ?? ''}
-                                        onChange={(event) => update('concerns', id, { ...concern, description: event.target.value })}
-                                        caption={`Goes to ${session.supervisor.name} when you submit.`}
-                                        isInvalid={descriptionMissing}
-                                        errorMessage={descriptionMissing ? `Say what happened so ${session.supervisor.name} can follow up.` : undefined}
+                                <ChoiceQuestion
+                                    legend="Goal progress this week"
+                                    options={GOAL_PROGRESS_OPTIONS}
+                                    answer={progress}
+                                    onChoose={(choice) => pick('progress', id, { ...progress, choice })}
+                                    onOther={(other) => update('progress', id, { ...latest.current.progress?.[id], other })}
+                                    showErrors={showErrors}
+                                />
+                                <ChoiceQuestion
+                                    legend="Effort"
+                                    options={EFFORT_OPTIONS}
+                                    answer={effort}
+                                    onChoose={(choice) => pick('effort', id, { ...effort, choice })}
+                                    onOther={(other) => update('effort', id, { ...latest.current.effort?.[id], other })}
+                                    showErrors={showErrors}
+                                />
+                                {progress?.choice && effort?.choice ? (
+                                    <AiQuestionBlock
+                                        name={student.firstName}
+                                        status={asked ? 'ready' : 'generating'}
+                                        sources={followUp.sources}
+                                        read={asked ? followUp.sources.length : read[id] ?? 0}
+                                        stepMs={TIMING.followUpRead}
+                                        timeoutMs={TIMING.followUpHeld ? NEVER : undefined}
+                                        question={followUp.question}
+                                        answer={followUpAnswer}
+                                        onAnswerChange={(text) => update('followUps', id, { asked: true, question: followUp.question, answer: text })}
                                     />
                                 ) : null}
+                                <ConcernQuestion
+                                    student={student}
+                                    concern={concern}
+                                    supervisor={supervisor}
+                                    onChoose={(choices) => pick('concerns', id, { ...concern, choices })}
+                                    onDescribe={(description) => update('concerns', id, { ...latest.current.concerns?.[id], choices: concern.choices, description })}
+                                    showErrors={showErrors}
+                                />
                             </div>
-                        </div>
-                    </Accordion.Item>
-                );
-            })}
-        </Accordion>
+                        </Accordion.Item>
+                    );
+                })}
+            </Accordion>
+        </div>
     );
 };
 
@@ -328,7 +462,7 @@ const StudentsStep = {
     help: '',
     Screen: StudentsScreen,
     /** One gap per student with questions left, naming how many. */
-    validate: (answers, { session, flowAnswers }) => reflectedStudents(session, flowAnswers)
+    validate: (answers, { session, flowAnswers }) => reflectedStudents(flowAnswers, session)
         .map((student) => ({ student, left: questionsLeft(answers, student.id) }))
         .filter(({ left }) => left > 0)
         .map(({ student, left }) => ({

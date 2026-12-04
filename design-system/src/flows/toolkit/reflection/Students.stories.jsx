@@ -2,6 +2,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import ReflectionFlow from './ReflectionFlow.jsx';
 import { renderReflection } from './renderReflection.jsx';
+import { TIMING, followUpFor } from './StudentsStep.fixtures.js';
 import { answerSection, answerStudents, openSection } from './StudentsStep.play.js';
 
 /**
@@ -27,7 +28,10 @@ const MATEO = 'mateo-brandt';
 const WREN = 'wren-haddad';
 const TOBIAS = 'tobias-kerr';
 
-/** Students answers from each student's `[progress, effort, concern]`, every follow-up already asked. */
+/** Iris's follow-up, written once and kept. */
+const IRIS_ASKED = { asked: true, question: followUpFor({ id: IRIS, firstName: 'Iris' }).question };
+
+/** Students answers from each student's `[progress, effort, concern]`, Iris's follow-up already written. */
 const answered = (picks) => {
     const each = (at) => Object.fromEntries(
         Object.entries(picks).filter(([, answers]) => answers[at]).map(([id, answers]) => [id, answers[at]]),
@@ -36,7 +40,7 @@ const answered = (picks) => {
         progress: each(0),
         effort: each(1),
         concerns: each(2),
-        followUps: Object.fromEntries(Object.keys(picks).map((id) => [id, { asked: true }])),
+        followUps: picks[IRIS] ? { [IRIS]: IRIS_ASKED } : {},
     };
 };
 
@@ -52,8 +56,14 @@ const OTHERS_DONE = {
 
 const pageTitle = (canvas, name) => canvas.findByRole('heading', { level: 1, name });
 
-/** The gap summary over the step, found by its title. */
-const gapSummary = async (canvas, title) => (await canvas.findByText(title)).closest('[role="alert"]');
+/** The gap summary's title, and its links to each student with questions left. */
+const gapLinks = async (canvas, title) => {
+    await canvas.findByRole('heading', { name: title });
+    return canvas.getAllByRole('link', { name: /questions? left$/ }).map((link) => link.textContent);
+};
+
+/** A student's section header. */
+const trigger = (canvas, name) => canvas.getByRole('button', { name: new RegExp(`^${name}`) });
 
 /** 3.1 Students: one section per present or late student, the first open. */
 export const Default = {};
@@ -65,8 +75,8 @@ export const Middle = {
 
 /**
  * 3.3 Students, errors: Next pressed with questions left. The summary names
- * each student with questions left, the open section marks each one in
- * place, and a summary link opens that student's section.
+ * each student with questions left and the open section marks each one in
+ * place. `Students.test.jsx` follows a summary link from here.
  */
 export const Errors = {
     args: {
@@ -77,21 +87,17 @@ export const Errors = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const summary = await gapSummary(canvas, 'Fix 3 things to continue');
-        await expect(within(summary).getAllByRole('link').map((link) => link.textContent)).toEqual([
+        await expect(await gapLinks(canvas, 'Fix 3 things to continue')).toEqual([
             'Mateo: 2 questions left', 'Wren: 3 questions left', 'Tobias: 3 questions left',
         ]);
         const mateo = within(await canvas.findByRole('region', { name: /^Mateo Brandt/ }));
-        await expect(mateo.getAllByText('Choose one')).toHaveLength(2);
-        await expect(canvas.getByRole('button', { name: /^Wren Haddad/ })).toHaveAccessibleName(/3 left/);
-
-        await userEvent.click(within(summary).getByRole('link', { name: 'Wren: 3 questions left' }));
-        await waitFor(() => expect(canvas.getByRole('button', { name: /^Wren Haddad/ })).toHaveAttribute('aria-expanded', 'true'));
-        await expect(within(await canvas.findByRole('region', { name: /^Wren Haddad/ })).getAllByText('Choose one')).toHaveLength(3);
+        await expect(mateo.getAllByText('Choose one')).toHaveLength(1);
+        await expect(mateo.getAllByText('Select at least one option.')).toHaveLength(1);
+        await expect(trigger(canvas, 'Wren Haddad')).toHaveAccessibleName(/3 left/);
     },
 };
 
-/** Errors: Other picked with no note. The note is asked for in place; once written, Next goes on. */
+/** Errors: Other picked with no note, asked for in place. `Students.test.jsx` writes it and goes on. */
 export const ErrorsOtherNote = {
     name: 'Errors: Other needs a note',
     args: {
@@ -102,18 +108,15 @@ export const ErrorsOtherNote = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(await gapSummary(canvas, 'Fix 1 thing to continue')).toHaveTextContent('Iris: 1 question left');
+        await expect(await gapLinks(canvas, 'Fix 1 thing to continue')).toEqual(['Iris: 1 question left']);
         const iris = within(await canvas.findByRole('region', { name: /^Iris Calloway/ }));
         const note = iris.getByRole('textbox', { name: 'Other, please specify' });
         await expect(note).toBeInvalid();
         await expect(iris.getByText('Add a short note')).toBeInTheDocument();
-        await userEvent.type(note, 'Switched to fractions halfway through.');
-        await userEvent.click(canvas.getByRole('button', { name: 'Next: Wrap-up' }));
-        await pageTitle(canvas, 'Wrap-up');
     },
 };
 
-/** Errors: a concern raised with nothing said about it. What happened is asked for in place; once said, Next goes on. */
+/** Errors: a concern raised with nothing said about it, what happened asked for in place. `Students.test.jsx` says it and goes on. */
 export const ErrorsConcernDescription = {
     name: 'Errors: a concern needs what happened',
     args: {
@@ -127,14 +130,11 @@ export const ErrorsConcernDescription = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(await gapSummary(canvas, 'Fix 1 thing to continue')).toHaveTextContent('Iris: 1 question left');
+        await expect(await gapLinks(canvas, 'Fix 1 thing to continue')).toEqual(['Iris: 1 question left']);
         const iris = within(await canvas.findByRole('region', { name: /^Iris Calloway/ }));
         const what = iris.getByRole('textbox', { name: 'What happened?' });
         await expect(what).toBeInvalid();
         await expect(iris.getByText('Say what happened so Sam R. can follow up.')).toBeInTheDocument();
-        await userEvent.type(what, "Said it's loud at home and she isn't sleeping.");
-        await userEvent.click(canvas.getByRole('button', { name: 'Next: Wrap-up' }));
-        await pageTitle(canvas, 'Wrap-up');
     },
 };
 
@@ -148,14 +148,21 @@ export const FromReflection = {
 const tidyIrisNote = async (canvas) => {
     const iris = within(await canvas.findByRole('region', { name: /^Iris Calloway/ }));
     await userEvent.click(iris.getByRole('button', { name: 'Tidy up' }));
-    await expect(iris.getByText('Reading your note', { selector: 'li' })).toBeInTheDocument();
     await iris.findByRole('group', { name: 'Session note, suggested changes' }, { timeout: 5000 });
     return iris;
 };
 
-/** 3.5 Students, Tidy up: the wording fixes marked in Iris's note, each to Keep or Undo. */
+/** As board 3.5 starts: Iris's Goal progress answered. */
+const TIDY_ARGS = { initialAnswers: { students: { progress: { [IRIS]: { choice: 'Needs support' } } } } };
+
+/**
+ * 3.5 Students, Tidy up: the wording fixes marked in Iris's note, each to Keep
+ * or Undo. The board groups "hermione, wrd probs." as one change, 3 in all;
+ * the note cleanup counts each change on its own, 4.
+ */
 export const Tidy = {
     name: 'Tidy up',
+    args: TIDY_ARGS,
     play: async ({ canvasElement }) => {
         const iris = await tidyIrisNote(within(canvasElement));
         await expect(iris.getByText('4 changes')).toBeInTheDocument();
@@ -168,6 +175,7 @@ export const Tidy = {
 /** Tidy up, decided: one change kept, one undone, the rest kept together; the note reads as decided. */
 export const TidyKeepAndUndo = {
     name: 'Tidy up: Keep and Undo',
+    args: TIDY_ARGS,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const iris = await tidyIrisNote(canvas);
@@ -187,6 +195,7 @@ export const TidyKeepAndUndo = {
 /** Tidy up, undone: Undo all leaves the note as it was written. */
 export const TidyUndoAll = {
     name: 'Tidy up: Undo all',
+    args: TIDY_ARGS,
     play: async ({ canvasElement }) => {
         const iris = await tidyIrisNote(within(canvasElement));
         await userEvent.click(iris.getByRole('button', { name: 'Undo all' }));
@@ -197,13 +206,19 @@ export const TidyUndoAll = {
 
 /**
  * 4.1 AI follow-up, thinking: Goal progress and Effort answered, so the AI
- * reads Iris's notes, reflections, a past transcript and a past recording in
- * turn; then its question (4.2) takes their place.
+ * starts reading Iris's notes, reflections, a past transcript and a past
+ * recording. The story holds it there; in the flow its question (4.2) takes
+ * their place.
  */
 export const AiThinking = {
     name: 'AI follow-up: thinking',
+    beforeEach: () => {
+        const was = TIMING.followUpHeld;
+        TIMING.followUpHeld = true;
+        return () => { TIMING.followUpHeld = was; };
+    },
     args: {
-        initialAnswers: { students: { progress: { [IRIS]: { choice: 'Needs support' } }, effort: { [IRIS]: { choice: 'Consistent' } } } },
+        initialAnswers: { students: { progress: { [IRIS]: { choice: 'Needs support' } }, effort: { [IRIS]: { choice: 'Gave up quickly' } } } },
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -212,50 +227,61 @@ export const AiThinking = {
         await expect(block.getByText('Written for Iris')).toBeInTheDocument();
         await expect(block.getByText('Your notes on Iris')).toBeInTheDocument();
         await expect(block.queryByRole('textbox')).toBeNull();
-        await block.findByText(
-            'Iris has struggled with word problems for 3 sessions. What do you think is getting in her way?',
-            {},
-            { timeout: 15000 },
-        );
     },
 };
 
-/** 4.2 AI follow-up, question: what it thought through behind a toggle, the question, and an optional answer. */
+/** 4.2 AI follow-up, question: what it thought through behind a toggle, the question, and an optional answer, still empty. */
 export const AiQuestion = {
     name: 'AI follow-up: question',
     args: {
-        initialAnswers: { students: answered({ [IRIS]: [{ choice: 'Needs support' }, { choice: 'Consistent' }] }) },
+        initialAnswers: { students: answered({ [IRIS]: [{ choice: 'Needs support' }, { choice: 'Gave up quickly' }] }) },
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const block = within(await canvas.findByRole('group', { name: 'AI question about Iris' }));
         await expect(block.getByRole('button', { name: 'Thought through 4 sources' })).toBeInTheDocument();
-        const answer = block.getByRole('textbox', { name: /What do you think is getting in her way\? \(optional\)/ });
-        await userEvent.type(answer, 'She writes it all out first, then runs out of time.');
-        await expect(answer).toHaveValue('She writes it all out first, then runs out of time.');
+        await expect(block.getByRole('textbox', { name: /What do you think is getting in her way\? \(optional\)/ })).toHaveValue('');
     },
 };
 
 /**
  * The happy path: each section's Goal progress, Effort and supervisor question
- * answered in turn, each finished section opening the next, then Next: Wrap-up.
+ * answered in turn, each finished section opening the next with focus on its
+ * header, then Next: Wrap-up. Moving through Effort with the arrow keys
+ * chooses without moving on.
  */
 export const EveryStudentAnswered = {
     name: 'Every student answered',
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
+        const focused = () => canvasElement.ownerDocument.activeElement;
         await pageTitle(canvas, 'How did each student do?');
-        await expect(canvas.getByRole('button', { name: /^Iris Calloway/ })).toHaveAttribute('aria-expanded', 'true');
+        await expect(trigger(canvas, 'Iris Calloway')).toHaveAttribute('aria-expanded', 'true');
         await expect(canvas.queryByRole('button', { name: /^Lena Duarte/ }), 'an absent student has no section').toBeNull();
 
         await answerSection(await openSection(canvas, 'Iris Calloway'), { progress: 'Needs support', effort: 'Gave up quickly' });
-        await expect(canvas.getByRole('button', { name: /^Mateo Brandt/ }), 'finishing a section opens the next').toHaveAttribute('aria-expanded', 'true');
-        await expect(canvas.getByRole('button', { name: /^Iris Calloway/ })).toHaveAccessibleName(/Needs support · Gave up quickly · Partially engaged/);
-        await answerSection(within(await canvas.findByRole('region', { name: /^Mateo Brandt/ })));
-        await expect(canvas.getByRole('button', { name: /^Wren Haddad/ })).toHaveAttribute('aria-expanded', 'true');
+        await expect(trigger(canvas, 'Mateo Brandt'), 'finishing a section opens the next').toHaveAttribute('aria-expanded', 'true');
+        await waitFor(() => expect(focused(), 'focus moves to the next header').toBe(trigger(canvas, 'Mateo Brandt')));
+        await expect(trigger(canvas, 'Iris Calloway')).toHaveAccessibleName(/Needs support · Gave up quickly · Partially engaged/);
+
+        // Mateo: the supervisor question, then Goal progress, then Effort by arrow keys, which finishes the section in place.
+        const mateo = within(await canvas.findByRole('region', { name: /^Mateo Brandt/ }));
+        await userEvent.click(mateo.getByRole('checkbox', { name: 'No' }));
+        await userEvent.click(mateo.getByRole('radio', { name: 'Ahead of goal' }));
+        await userEvent.tab();
+        await expect(focused()).toBe(mateo.getByRole('radio', { name: 'Went above and beyond' }));
+        await userEvent.keyboard('{ArrowRight}');
+        await expect(mateo.getByRole('radio', { name: 'Consistent' })).toBeChecked();
+        await expect(focused(), 'arrow keys keep focus in the group').toBe(mateo.getByRole('radio', { name: 'Consistent' }));
+        await expect(trigger(canvas, 'Mateo Brandt'), 'arrow keys do not move on').toHaveAttribute('aria-expanded', 'true');
+        await expect(trigger(canvas, 'Mateo Brandt')).toHaveAccessibleName(/Done/);
+        // Every follow-up after the first student's arrives written.
+        await expect(within(mateo.getByRole('group', { name: 'AI question about Mateo' })).getByRole('textbox')).toBeInTheDocument();
 
         await answerStudents(canvas, ['Wren Haddad', 'Tobias Kerr']);
-        // The follow-up questions are still being written, and unanswered: they never hold Next.
+        await waitFor(() => expect(focused(), 'the last section closes with focus on its header').toBe(trigger(canvas, 'Tobias Kerr')));
+        await expect(trigger(canvas, 'Tobias Kerr')).toHaveAttribute('aria-expanded', 'false');
+        // Iris's follow-up may still be written, and none is answered: they never hold Next.
         await userEvent.click(canvas.getByRole('button', { name: 'Next: Wrap-up' }));
         await pageTitle(canvas, 'Wrap-up');
     },

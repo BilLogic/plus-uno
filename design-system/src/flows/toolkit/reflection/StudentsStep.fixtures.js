@@ -1,9 +1,12 @@
 /**
  * Canned data only Students draws; shared session data is in `../fixtures.js`.
- * Wording the boards draw is copied as drawn. Values the boards leave open
- * (each student's weekly goals, the follow-up sources for everyone but the
- * first student, and the timing of the canned AI work) are fictional stand-ins.
+ * Wording and values the boards draw are copied as drawn. Values the boards
+ * leave open (the names of the sources behind every follow-up but the first
+ * student's, and the timing of the canned AI work) are fictional stand-ins.
  */
+
+/** A session note's time as the boards show it, from the session's clock time. */
+export const noteTime = (time) => `${time} PM`;
 
 /** Goal progress this week, as the boards list it, each with its tooltip. */
 export const GOAL_PROGRESS_OPTIONS = [
@@ -68,6 +71,8 @@ export const TIMING = {
     tidyReview: 1600,
     /** The follow-up question: each source the AI reads. */
     followUpRead: 1800,
+    /** Holds the first student's follow-up in its thinking state, for the story that shows it there. */
+    followUpHeld: false,
 };
 
 /** The four sources the follow-up question reads for Iris, as the boards draw them. */
@@ -112,7 +117,11 @@ const IRIS_SOURCES = [
     },
 ];
 
-/** The same four kinds of source for any other student, by name only. */
+/**
+ * Any other student's four sources, by name only: their follow-up arrives
+ * already written, behind the drawn "Thought through 4 sources", so nothing
+ * more of them shows.
+ */
 const sourcesFor = (firstName) => [
     { key: 'notes', icon: 'user', label: `Your notes on ${firstName}`, status: 'Reading your notes' },
     { key: 'reflections', icon: 'clock', label: `${firstName}'s previous reflections`, status: 'Reading past reflections' },
@@ -122,12 +131,15 @@ const sourcesFor = (firstName) => [
 
 /**
  * The AI follow-up question for one student, asked once Goal progress and
- * Effort are answered: what it reads and what it asks. The question follows
- * the Goal progress answer, as the boards write it.
+ * Effort are answered: what it reads, what it asks, and whether the tutor
+ * watches it think. As the boards draw it, only the first student's question
+ * is written in front of the tutor; every other one arrives ready. The
+ * question follows the Goal progress answer, as the boards write it.
  */
 export const followUpFor = (student, progress) => {
     if (student.id === 'iris-calloway') {
         return {
+            thinks: true,
             sources: IRIS_SOURCES,
             question: 'Iris has struggled with word problems for 3 sessions. What do you think is getting in her way?',
         };
@@ -136,5 +148,5 @@ export const followUpFor = (student, progress) => {
     let question = `What's one thing that would help ${name} most next time?`;
     if (progress === 'Needs support') question = `Where did ${name} first get stuck, so next week's goal starts at the right size?`;
     if (progress === 'Ahead of goal') question = `What helped ${name} pull ahead this week?`;
-    return { sources: sourcesFor(name), question };
+    return { thinks: false, sources: sourcesFor(name), question };
 };
