@@ -54,7 +54,7 @@ import { componentContext, contextLines, contextList, guideSlug } from './compon
 import { contextOf, escapes, expandPaths } from '../check-ds-usage.mjs';
 import { BARRELS, loadFacts } from './ds-facts.mjs';
 import { createPageFinder, pageText, readDocsPage, sectionText } from './docs-page.mjs';
-import { FIND_TUNING, STOPWORDS, createRanker } from './ds-rank.mjs';
+import { FIND_TUNING, STOPWORDS, createRanker, rootOf, tokenize } from './ds-rank.mjs';
 import { INSTALL_FOLDER } from './ds-add.mjs';
 import { readIconLists } from './icon-lists.mjs';
 import { tokenMatchers } from './inventions.mjs';
@@ -992,7 +992,10 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       const components = [...new Set([...named.map((r) => r.name), ...out.filter((r) => ['component', 'template'].includes(r.kind) && r.import).map((r) => r.name), ...(patternPages[0]?.components ?? [])])].slice(0, 16);
       const governing = components.flatMap((name) => contexts().edges[name]?.governedBy ?? []);
       const frequency = (page) => governing.filter((p) => p.name === page.name).length;
-      const patterns = [...new Map([...patternPages.slice(0, 3), ...governing.sort((a, b) => frequency(b) - frequency(a))].map((p) => [p.name, pageRow(p)])).values()].slice(0, 6);
+      // A pattern the brief names leads, in any form of the word: its rules print, where a pattern that only shares body words gets a pointer.
+      const briefRoots = new Set(tokenize(q).map(rootOf));
+      const namedPatterns = patternPages.filter((p) => tokenize(p.name).every((w) => briefRoots.has(rootOf(w))));
+      const patterns = [...new Map([...new Set([...namedPatterns, ...patternPages])].slice(0, 3).concat(governing.sort((a, b) => frequency(b) - frequency(a))).map((p) => [p.name, pageRow(p)])).values()].slice(0, 6);
       kit = {
         template: pageRow(template), patterns,
         components: components.map(brief),

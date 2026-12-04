@@ -189,6 +189,21 @@ test('the kit carries the template slots and the first three patterns Best pract
   }
 });
 
+test('a pattern the brief names in another word form gets its rules in the kit', () => {
+  const lookup = createLookup(REPO_ROOT);
+  const top = (q) => lookup.find(q).kit.patterns.slice(0, 3).map((p) => p.name);
+  assert.ok(top('build a queue page with search and filters').includes('Filtering'), 'the queue brief names filters, yet Filtering is not in the first three patterns');
+  assert.ok(top('build a queue page with search and filters').includes('Search'));
+  assert.ok(top('create a form page with validation and errors').includes('Errors'));
+});
+
+test('every form of a word has one root', async () => {
+  const { rootOf } = await import('./lib/ds-rank.mjs');
+  for (const forms of [['filter', 'filters', 'filtering', 'filtered'], ['load', 'loads', 'loading', 'loader', 'loaders'], ['error', 'errors'], ['pick', 'picker', 'pickers']]) {
+    assert.equal(new Set(forms.map(rootOf)).size, 1, `${forms.join(', ')} root to ${forms.map(rootOf).join(', ')}`);
+  }
+});
+
 test('the rendered kit stays inside the stated size budget', () => {
   const lookup = createLookup(REPO_ROOT);
   for (const q of [...KIT_BRIEFS, ...KIT_SITUATION_BRIEFS]) {
