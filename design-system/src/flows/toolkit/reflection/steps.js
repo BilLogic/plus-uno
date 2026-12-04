@@ -21,8 +21,9 @@ import WrapUpStep from './WrapUpStep.jsx';
  *   `SubmittedConfirmation.jsx`; `Submitted.stories.jsx`, `.test.jsx`.
  *
  * The shell, this file, `Reflection.stories.jsx` (the whole flow),
- * `renderReflection.jsx` and `../fixtures.js` (session data the area shares)
- * belong to the flow; a step that needs one changed asks for it. So do the
+ * `renderReflection.jsx`, `ReflectionFlow.fixtures.js` (answers that span the
+ * steps, such as a submitted reflection's) and `../fixtures.js` (session data
+ * the area shares) belong to the flow; a step that needs one changed asks for it. So do the
  * files the flow shares with Report what happened (`../report/`) and No-show
  * (`../no-show/`): `../FlowShell.jsx` (the band, the scrolling page and the
  * footer group all three draw), `../SaveAndExit.jsx` (the footer's Save and

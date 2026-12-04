@@ -178,7 +178,9 @@ export const OWED_KINDS = ['write', 'explain-absence', 'report'];
  * columns; `owed` is an OWED_KINDS value until the reflection is submitted,
  * then null. `due` is the owed row's status ("Due in 5 h" for the nearest,
  * "Overdue" past 24 hours). `escalation` is the supervisor's note on a closed
- * escalation the reflection raised, or null.
+ * escalation the reflection raised, or null. `session` is the session the
+ * row's form opens, where these fixtures hold one; a row without it has no
+ * session record here.
  */
 const reflection = (base, date, sortDate, extra = {}) => ({
     ...base,
@@ -192,12 +194,44 @@ const reflection = (base, date, sortDate, extra = {}) => ({
     ...extra,
 });
 
+/**
+ * The Westview session on Mon, Nov 9 with no attendance recorded, which the
+ * tutor reports on: its place and time from its row, its deadline 24 hours
+ * after it ended. Like the report sample, it has no roster to reflect on.
+ */
+const WESTVIEW_NOV_9_REPORT = {
+    id: 'westview-k-8-nov-9',
+    school: WESTVIEW_CLASS.school,
+    teacher: WESTVIEW_CLASS.teacher,
+    date: 'Mon, Nov 9',
+    time: WESTVIEW_ROW.time,
+    startLabel: 'Mon Nov 9 2:15',
+    due: 'Tue, Nov 10 at 3:15 PM',
+    supervisor: SUPERVISOR,
+    recording: { state: 'none', files: RECORDING_FILES },
+    students: [],
+};
+
+/**
+ * The Lincoln session on Wed, Nov 18 as the list sees it on Thu, Nov 19: the
+ * reflection sample, dated, and due 24 hours after it ended. Its own id
+ * keeps it apart from the sample, which the switcher lists as today's; the
+ * sample itself stays as the Reflection flow's own stories draw it.
+ */
+const LINCOLN_NOV_18 = {
+    ...REFLECTION_SESSION,
+    id: 'lincoln-middle-wed-nov-18',
+    date: 'Wed, Nov 18',
+    startLabel: 'Wed Nov 18 3:30',
+    due: 'Thu, Nov 19 at 4:30 PM',
+};
+
 /** Reflections owed on Thu, Nov 19 at 11:30 am, nearest first. Each is due 24 hours after its session ends. */
 const OWED_REFLECTIONS = [
-    reflection(LINCOLN_ROW, 'Wed, Nov 18', '2026-11-18', { owed: 'write', due: 'Due in 5 h' }),
+    reflection(LINCOLN_ROW, 'Wed, Nov 18', '2026-11-18', { owed: 'write', due: 'Due in 5 h', session: LINCOLN_NOV_18 }),
     reflection(LINCOLN_ROW, 'Tue, Nov 3', '2026-11-03', { owed: 'write', due: 'Overdue' }),
-    reflection(LINCOLN_ROW, 'Thu, Nov 5', '2026-11-05', { owed: 'explain-absence', due: 'Overdue' }),
-    reflection(WESTVIEW_ROW, 'Mon, Nov 9', '2026-11-09', { owed: 'report', due: 'Overdue' }),
+    reflection(LINCOLN_ROW, 'Thu, Nov 5', '2026-11-05', { owed: 'explain-absence', due: 'Overdue', session: MISSED_SESSION }),
+    reflection(WESTVIEW_ROW, 'Mon, Nov 9', '2026-11-09', { owed: 'report', due: 'Overdue', session: WESTVIEW_NOV_9_REPORT }),
 ];
 
 /** Reflections already submitted by Thu, Nov 19, newest first. */
