@@ -14623,6 +14623,7 @@
         "FieldReadOnlyShowsLabel",
         "FieldReadOnlyLongValue",
         "OpenListEdge",
+        "MenuFollowsMovedField",
         "MotionOpenClose",
         "MotionReduced",
         "MotionKeyboardOpen",
