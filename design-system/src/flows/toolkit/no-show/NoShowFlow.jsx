@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, FooterActions, Heading, LinkButton, PageHeader, Select, Sidebar, TextArea } from '@/components';
-import { Frame, Page } from '@/templates';
+import { Button, Heading, LinkButton, PageHeader, Select, Sidebar, TextArea } from '@/components';
 
 import { MISSED_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
+import FlowShell from '../FlowShell.jsx';
 import { NO_SHOW_REASONS } from './NoShowFlow.fixtures.js';
 import SentConfirmation from './SentConfirmation.jsx';
 
@@ -94,25 +94,6 @@ const NoShowFlow = ({
         setSent(true);
     };
 
-    // The band over the page: where the tutor is, under one hairline, running to the Frame's edges.
-    const band = (
-        <div
-            style={{
-                display: 'flex',
-                alignItems: 'center',
-                flex: '0 0 auto',
-                minBlockSize: 'var(--frame-head-band)',
-                paddingInline: 'var(--page-pad)',
-                paddingBlock: 'var(--pad-y-md)',
-                borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)',
-                boxSizing: 'border-box',
-                background: 'var(--ds-surface)',
-            }}
-        >
-            <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>Reflect</span>
-        </div>
-    );
-
     const pageHeader = (
         <PageHeader
             disableTitleStyles
@@ -149,99 +130,55 @@ const NoShowFlow = ({
     );
 
     return (
-        <div ref={root} style={{ position: 'relative', blockSize: '100%' }}>
-            <div inert={sent ? true : undefined} aria-hidden={sent ? true : undefined} style={{ blockSize: '100%' }}>
-                <Frame surfaceDirect sidebarDocked sidebar={sidebar}>
-                    {/* The band and the footer run to the Frame's edges; the page scrolls between them. */}
-                    <div
-                        style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            flex: '1 1 auto',
-                            minBlockSize: 0,
-                            marginInline: 'calc(-1 * var(--page-pad))',
-                            marginBlock: 'calc(-1 * var(--page-pad))',
-                        }}
-                    >
-                        {band}
-                        <div
-                            style={{
-                                flex: '1 1 auto',
-                                minBlockSize: 0,
-                                overflowY: 'auto',
-                                padding: 'var(--page-pad)',
-                                borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)',
-                                boxSizing: 'border-box',
-                            }}
-                        >
-                            <div style={{ maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}>
-                                <Page header={pageHeader}>
-                                    <p className="body-default" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>
-                                        {`You weren't marked present. Tell ${supervisor} what happened.`}
-                                    </p>
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
-                                        <Select
-                                            id={REASON_ID}
-                                            label="Reason"
-                                            options={REASON_OPTIONS}
-                                            value={answers.reason || null}
-                                            placeholder="Choose a reason"
-                                            isRequired
-                                            isSearchable={false}
-                                            clearable={false}
-                                            isInvalid={gaps.includes(REASON_ID)}
-                                            errorMessage="Choose one"
-                                            onChange={(reason) => set({ reason: reason ?? '' })}
-                                        />
-                                        {isOther ? (
-                                            <TextArea
-                                                id={WHAT_HAPPENED_ID}
-                                                label="What happened?"
-                                                isRequired
-                                                rows={2}
-                                                value={answers.other}
-                                                isInvalid={gaps.includes(WHAT_HAPPENED_ID)}
-                                                errorMessage="Say what happened"
-                                                onChange={(event) => set({ other: event.target.value })}
-                                            />
-                                        ) : null}
-                                        <TextArea
-                                            id={NOTES_ID}
-                                            label="Anything to add?"
-                                            labelMarker="optional"
-                                            rows={3}
-                                            value={answers.notes}
-                                            onChange={(event) => set({ notes: event.target.value })}
-                                        />
-                                    </div>
-                                </Page>
-                            </div>
-                        </div>
-                        <div
-                            role="group"
-                            aria-label="Missed session actions"
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                flex: '0 0 auto',
-                                blockSize: 'var(--frame-footer-height)',
-                                paddingInline: 'var(--page-pad)',
-                                boxSizing: 'border-box',
-                                background: 'var(--ds-surface)',
-                            }}
-                        >
-                            <FooterActions
-                                style={{ inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}
-                                leadingAction={<SaveAndExit appearance="link" spacing="default" onExit={leave} />}
-                            >
-                                <Button text="Submit" appearance="primary" spacing="default" onClick={submit} />
-                            </FooterActions>
-                        </div>
-                    </div>
-                </Frame>
+        <FlowShell
+            ref={root}
+            sidebar={sidebar}
+            context="Reflect"
+            header={pageHeader}
+            actionsLabel="Missed session actions"
+            leadingAction={<SaveAndExit appearance="link" spacing="default" onExit={leave} />}
+            actions={<Button text="Submit" appearance="primary" spacing="default" onClick={submit} />}
+            overlay={sent ? <SentConfirmation supervisor={supervisor} onLeave={leave} /> : null}
+        >
+            <p className="body-default" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>
+                {`You weren't marked present. Tell ${supervisor} what happened.`}
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
+                <Select
+                    id={REASON_ID}
+                    label="Reason"
+                    options={REASON_OPTIONS}
+                    value={answers.reason || null}
+                    placeholder="Choose a reason"
+                    isRequired
+                    isSearchable={false}
+                    clearable={false}
+                    isInvalid={gaps.includes(REASON_ID)}
+                    errorMessage="Choose one"
+                    onChange={(reason) => set({ reason: reason ?? '' })}
+                />
+                {isOther ? (
+                    <TextArea
+                        id={WHAT_HAPPENED_ID}
+                        label="What happened?"
+                        isRequired
+                        rows={2}
+                        value={answers.other}
+                        isInvalid={gaps.includes(WHAT_HAPPENED_ID)}
+                        errorMessage="Say what happened"
+                        onChange={(event) => set({ other: event.target.value })}
+                    />
+                ) : null}
+                <TextArea
+                    id={NOTES_ID}
+                    label="Anything to add?"
+                    labelMarker="optional"
+                    rows={3}
+                    value={answers.notes}
+                    onChange={(event) => set({ notes: event.target.value })}
+                />
             </div>
-            {sent ? <SentConfirmation supervisor={supervisor} onLeave={leave} /> : null}
-        </div>
+        </FlowShell>
     );
 };
 
