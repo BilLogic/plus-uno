@@ -41,11 +41,15 @@ import {
  * You. On Submit with gaps, the first section with one opens and each gap is
  * marked in place.
  *
+ * Roster changes you sent draws Edit, Withdraw and Undo on its rows; the
+ * boards do not draw what they do, so the buttons are inert here.
+ *
  * Answers (`wrap-up`): `rating` (0 to 5), `worked` and `better` (option
  * lists) with `workedOther` and `betterOther`, `aiAnswer`, `concern`
- * (`{ choices, note }`: the supervisor answer `escalationsOf` reads),
- * `improve` with `improveOther`, `support`, `escalateSupport`, and
- * `formFeedback` (`{ rating, experience, comments }`).
+ * (`{ choices, description }`, the same shape the Students step keeps per
+ * student), `improve` with `improveOther`, `support`, `escalateSupport`, and
+ * `formFeedback` (`{ rating, experience, comments }`). The confirmation
+ * renders what `escalationsOf` returns.
  */
 
 const SECTION_IDS = { session: 'wrap-up-session', roster: 'wrap-up-roster', you: 'wrap-up-you' };
@@ -58,7 +62,7 @@ const EMPTY = {
     better: [],
     betterOther: '',
     aiAnswer: '',
-    concern: { choices: [], note: '' },
+    concern: { choices: [], description: '' },
     improve: [],
     improveOther: '',
     support: '',
@@ -87,8 +91,8 @@ const followUpAnswered = (a) => {
     return better || worked;
 };
 
-const concernNeedsNote = (a) => a.concern.choices.length > 0 && !a.concern.choices.includes('No');
-const concernAnswered = (a) => a.concern.choices.length > 0 && !(concernNeedsNote(a) && blank(a.concern.note));
+const concernNeedsDescription = (a) => a.concern.choices.length > 0 && !a.concern.choices.includes('No');
+const concernAnswered = (a) => a.concern.choices.length > 0 && !(concernNeedsDescription(a) && blank(a.concern.description));
 
 /** Whole session's unanswered questions: the rating, its follow-up, the supervisor question. */
 const sessionLeft = (a) => (a.rating ? 0 : 1) + (followUpAnswered(a) ? 0 : 1) + (concernAnswered(a) ? 0 : 1);
@@ -113,7 +117,7 @@ const multiLegend = (question, optional = false) => (
     </>
 );
 
-const MISSING_CHOICE = 'Select at least one option.';
+const MISSING_CHOICE = 'Choose one';
 
 /** The collapsed header's status line, in the error color with an icon after a failed Submit. */
 const SectionSummary = ({ text, isError }) => (isError ? (
@@ -217,7 +221,8 @@ const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) => {
         if (showErrors && left && !isOpen) return <SectionSummary isError text={`${left} left`} />;
         if (isOpen || left === 3) return plural(3, 'question');
         if (left) return `${left} left`;
-        return [`${a.rating} of 5`, ...a.better, ...a.worked].join(' · ');
+        // Only the follow-up the current rating asks counts; picks under the other one are kept but not shown.
+        return [`${a.rating} of 5`, ...(asksBetter(a.rating) ? a.better : []), ...(asksWorked(a.rating) ? a.worked : [])].join(' · ');
     };
 
     const youTouched = a.improve.length > 0 || !blank(a.support);
@@ -247,7 +252,7 @@ const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) => {
                     summary={sessionSummary()}
                 >
                     <div style={questions}>
-                        <Fieldset id="wrap-up-rating" legend="How did it go?" error={showErrors && !a.rating ? 'Choose one' : undefined}>
+                        <Fieldset id="wrap-up-rating" legend="How did it go?" error={showErrors && !a.rating ? MISSING_CHOICE : undefined}>
                             <Rating
                                 value={a.rating}
                                 onChange={(rating) => pickInSession({ rating })}
@@ -277,14 +282,14 @@ const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) => {
                                 onChange={pickConcern}
                                 error={marked(!a.concern.choices.length)}
                             />
-                            {concernNeedsNote(a) ? (
+                            {concernNeedsDescription(a) ? (
                                 <TextArea
-                                    id="wrap-up-concern-note"
+                                    id="wrap-up-concern-description"
                                     label="What happened?"
-                                    value={a.concern.note}
-                                    onChange={(event) => change({ concern: { ...a.concern, note: event.target.value } })}
+                                    value={a.concern.description}
+                                    onChange={(event) => change({ concern: { ...a.concern, description: event.target.value } })}
                                     caption={`Goes to ${supervisor} when you submit.`}
-                                    isInvalid={showErrors && blank(a.concern.note)}
+                                    isInvalid={showErrors && blank(a.concern.description)}
                                     errorMessage={`Say what happened so ${supervisor} can follow up.`}
                                 />
                             ) : null}
@@ -377,7 +382,7 @@ const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) => {
                                 options={['1', '2', '3', '4', '5']}
                                 value={a.formFeedback.rating}
                                 onChange={(rating) => change({ formFeedback: { ...a.formFeedback, rating } })}
-                                error={formFeedbackMissing ? 'Choose one' : undefined}
+                                error={formFeedbackMissing ? MISSING_CHOICE : undefined}
                             />
                             <TextArea
                                 id="wrap-up-form-feedback-experience"

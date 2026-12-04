@@ -30,9 +30,9 @@ export default {
 export const Default = {};
 
 /** The whole-session answers boards 5.2 and 5.3 start from: rated 2, Tech friction, nothing for the supervisor. */
-const RATED_TWO = { rating: 2, better: ['Tech friction'], concern: { choices: ['No'], note: '' } };
+const RATED_TWO = { rating: 2, better: ['Tech friction'], concern: { choices: ['No'], description: '' } };
 /** A finished Whole session, for the states past it. */
-const SESSION_DONE = { rating: 4, worked: ['Clear structure'], concern: { choices: ['No'], note: '' } };
+const SESSION_DONE = { rating: 4, worked: ['Clear structure'], concern: { choices: ['No'], description: '' } };
 
 /** Board 5.2: rated 2 with Tech friction, so the AI follow-up question is asked. */
 export const AnsweredWithAiQuestion = {
@@ -86,6 +86,22 @@ export const AiFollowUpOnTechFriction = {
     },
 };
 
+/** A changed rating folds to the picks it asks for: what could be better at 2 leaves the summary at 4. */
+export const SummaryFollowsTheRating = {
+    name: 'Summary follows the rating',
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('radio', { name: 'Rate 2' }));
+        await userEvent.click(within(await group(canvas, /^What could be better\?/)).getByRole('checkbox', { name: 'Tech friction' }));
+        await userEvent.click(canvas.getByRole('radio', { name: 'Rate 4' }));
+        await userEvent.click(within(await group(canvas, /^What worked\?/)).getByRole('checkbox', { name: 'Clear structure' }));
+        await userEvent.click(within(await group(canvas, /^Anything your supervisor should know about this session\?/)).getByRole('checkbox', { name: 'No' }));
+        const header = canvas.getByRole('button', { name: /Whole session/ });
+        await waitFor(() => expect(header).toHaveTextContent('4 of 5 · Clear structure'));
+        await expect(header, 'a pick under a question the rating no longer asks is not shown').not.toHaveTextContent('Tech friction');
+    },
+};
+
 /** Submit with nothing answered: the rating and the supervisor question are marked in place. */
 export const UnansweredOnSubmit = {
     name: 'Unanswered on submit',
@@ -94,7 +110,7 @@ export const UnansweredOnSubmit = {
         await userEvent.click(await canvas.findByRole('button', { name: 'Submit' }));
         await expect(await canvas.findByRole('link', { name: 'Whole session: 3 questions left' })).toBeInTheDocument();
         await expect(await group(canvas, 'How did it go?')).toHaveTextContent('Choose one');
-        await expect(await group(canvas, /^Anything your supervisor should know about this session\?/)).toHaveTextContent('Select at least one option.');
+        await expect(await group(canvas, /^Anything your supervisor should know about this session\?/)).toHaveTextContent('Choose one');
         await expect(canvas.queryByRole('dialog', { name: 'Reflection submitted' })).toBeNull();
     },
 };
@@ -107,7 +123,7 @@ export const FollowUpUnansweredOnSubmit = {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'Submit' }));
         await expect(await canvas.findByRole('link', { name: 'Whole session: 2 questions left' })).toBeInTheDocument();
-        await expect(await group(canvas, /^What worked\?/)).toHaveTextContent('Select at least one option.');
+        await expect(await group(canvas, /^What worked\?/)).toHaveTextContent('Choose one');
         await expect(await group(canvas, 'How did it go?')).not.toHaveTextContent('Choose one');
     },
 };
@@ -115,7 +131,7 @@ export const FollowUpUnansweredOnSubmit = {
 /** A concern for the supervisor needs "What happened?" before Submit goes on. */
 export const ConcernNeedsWhatHappened = {
     name: 'Concern needs what happened',
-    args: { initialAnswers: { 'wrap-up': { ...SESSION_DONE, concern: { choices: ['Lead tutor joined late'], note: '' } } } },
+    args: { initialAnswers: { 'wrap-up': { ...SESSION_DONE, concern: { choices: ['Lead tutor joined late'], description: '' } } } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'Submit' }));
@@ -173,13 +189,15 @@ export const SubmitReachesConfirmation = {
 
         await answerWrapUp(canvas);
         await expect(canvas.getByRole('button', { name: /Whole session/ }), 'a finished section folds to its summary').toHaveTextContent('4 of 5 · Clear structure');
-        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+        const submit = canvas.getByRole('button', { name: 'Submit' });
+        await userEvent.click(submit);
 
         const confirmation = await canvas.findByRole('dialog', { name: 'Reflection submitted' });
         await expect(confirmation).toHaveTextContent('You can still change any answer from Reflections.');
         await userEvent.click(within(confirmation).getByRole('button', { name: 'Edit reflection' }));
 
         await waitFor(() => expect(canvas.queryByRole('dialog', { name: 'Reflection submitted' })).toBeNull());
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Submit' }), 'focus returns to Submit').toHaveFocus());
         await pageTitle(canvas, 'Wrap-up');
         await userEvent.click(canvas.getByRole('button', { name: /Whole session/ }));
         await expect(await canvas.findByRole('radio', { name: 'Rate 4' }), 'the answers are kept').toBeChecked();
