@@ -499,6 +499,7 @@ const DatePicker = ({
                 disabled={isDisabled}
                 readOnly={isReadOnly}
                 invalid={invalid}
+                invalidIcon
                 valid={isValid}
                 className={['plus-date-picker', isOpen && 'plus-date-picker--open', className].filter(Boolean).join(' ')}
                 style={style}

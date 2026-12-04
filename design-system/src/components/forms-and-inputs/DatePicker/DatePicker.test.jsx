@@ -340,6 +340,28 @@ describe('DatePicker, with presets', () => {
     });
 });
 
+describe('DatePicker, invalid icon', () => {
+    const icon = (container) => container.querySelector('.plus-field__invalid-icon');
+
+    it('draws the danger icon when invalid, and none when valid', () => {
+        const { container, rerender } = render(<DatePicker aria-label="Session date" isInvalid />);
+        expect(container.querySelector('.plus-field')).not.toBeNull();
+        expect(icon(container)).not.toBeNull();
+        rerender(<DatePicker aria-label="Session date" />);
+        expect(icon(container)).toBeNull();
+    });
+
+    it('keeps the danger border but draws no icon when read-only', () => {
+        const { container } = render(<DatePicker aria-label="Session date" isInvalid isReadOnly value="2026-10-25" />);
+        expect(icon(container)).toBeNull();
+    });
+
+    it('draws no icon when disabled', () => {
+        const { container } = render(<DatePicker aria-label="Session date" isInvalid isDisabled />);
+        expect(icon(container)).toBeNull();
+    });
+});
+
 describe('DatePicker, one popup at either field spacing', () => {
     const popupAt = async (spacing, props) => {
         const user = userEvent.setup();
@@ -552,9 +574,14 @@ describe('DatePicker, in a form', () => {
 });
 
 describe('DatePicker, invalid', () => {
-    it('draws the danger border but no danger icon, which only the single-line fields carry', () => {
-        const { container } = render(<Dated text="Session date" isInvalid errorMessage="Pick a date." />);
+    it('draws the danger border and the danger icon first, before the clear button and the calendar icon', () => {
+        const { container } = render(<Dated text="Session date" isInvalid defaultValue="2026-10-25" />);
         expect(container.querySelector('.plus-field--invalid')).not.toBeNull();
-        expect(container.querySelector('.plus-field__invalid-icon')).toBeNull();
+        const order = Array.from(container.querySelector('.plus-field__trailing').children).map((el) => (
+            el.classList.contains('plus-field__invalid-icon') ? 'invalid'
+                : el.classList.contains('plus-field-clear') ? 'clear'
+                    : el.classList.contains('plus-date-picker__icon') ? 'calendar' : '?'
+        ));
+        expect(order).toEqual(['invalid', 'clear', 'calendar']);
     });
 });
