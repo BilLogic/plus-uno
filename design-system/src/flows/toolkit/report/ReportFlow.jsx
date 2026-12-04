@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, FooterActions, Link, PageHeader, SectionMessage, Sidebar } from '@/components';
-import { Frame, Page } from '@/templates';
+import { Frame, FrameToggle, Page } from '@/templates';
 
 import { REPORT_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import SaveAndExit from '../SaveAndExit.jsx';
@@ -79,6 +79,7 @@ const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initia
             style={{
                 display: 'flex',
                 alignItems: 'center',
+                gap: 'var(--inline-md)',
                 flex: '0 0 auto',
                 minBlockSize: 'var(--frame-head-band)',
                 paddingInline: 'var(--page-pad)',
@@ -88,6 +89,8 @@ const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initia
                 background: 'var(--ds-surface)',
             }}
         >
+            {/* Under 1024 the Sidebar's toggle leads the band, on the line with its text. */}
+            <FrameToggle />
             <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
                 Reflect
                 {sent ? null : ` · due ${session.due}`}
@@ -124,7 +127,7 @@ const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initia
     return (
         <div ref={root} data-report-flow style={{ position: 'relative', blockSize: '100%' }}>
             <div inert={sent ? true : undefined} aria-hidden={sent ? true : undefined} style={{ blockSize: '100%' }}>
-                <Frame surfaceDirect sidebarDocked sidebar={sidebar}>
+                <Frame surfaceDirect toggleInPage sidebarDocked sidebar={sidebar}>
                     {/* The band and the footer run to the Frame's edges; the page scrolls between them. */}
                     <div
                         style={{
