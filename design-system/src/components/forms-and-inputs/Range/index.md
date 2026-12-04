@@ -135,6 +135,6 @@ From `design-system/src/components/forms-and-inputs/Range/Range.scss`. Override 
 
 ## Figma
 
-- "Form Range Input" node 20003:1536 in file PHmUnivNcuL93FFbW41iQO
+- "Range" node 20003:1536 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

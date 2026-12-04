@@ -118,4 +118,8 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 From `design-system/src/components/ai/EvidenceBlock/EvidenceBlock.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Evidence block" node 23209:634 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

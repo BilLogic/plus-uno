@@ -110,4 +110,8 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 From `design-system/src/components/images-and-icons/Icon/Icon.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Icon" node 19595:49 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

@@ -121,4 +121,8 @@ Same group: `Button` · `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup
 
 From `design-system/src/components/forms-and-inputs/ButtonGroup/ButtonGroup.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Button group" node 20308:59539 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

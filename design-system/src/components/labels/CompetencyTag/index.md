@@ -141,4 +141,8 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 From `design-system/src/components/labels/CompetencyTag/CompetencyTag.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Competency tag" node 21203:532 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

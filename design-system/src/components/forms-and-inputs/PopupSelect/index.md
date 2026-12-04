@@ -159,6 +159,10 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 From `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Popup select" node 21927:2047 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 
 > Authored guidance is partial: missing correct/incorrect.

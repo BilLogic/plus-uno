@@ -16,7 +16,7 @@
  *   ORIENTATION, TOOL_ORDER      what the server sends at connection
  *
  * HOW FIND RANKS. In lanes, in this order: the exact name (a record, a barrel
- * export, a Figma name, a not-here name) or an exact alias; not-here components the query names
+ * export, a Figma name, a not-here name, also spelled as words) or an exact alias; not-here components the query names
  * by a whole word; token steps, only when the query speaks token vocabulary
  * (`speaksTokens`), and then ahead of components; the Pro row and Free icons,
  * only when the query asks for an icon; components and patterns ranked by
@@ -797,7 +797,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     for (const r of records) if (r.name.toLowerCase() === ql || r.name.toLowerCase() === joined) rows.push(item(r.name));
     for (const n of barrelOnly) if (n.toLowerCase() === ql || (!CONSTANT.test(n) && n.toLowerCase() === joined)) rows.push({ kind: 'export', name: n, status: 'exists', import: facts.lookup(n).import });
     for (const { alias, name } of figmaAliases) if (alias.toLowerCase() === ql) rows.push(item(name, { figma: alias }));
-    for (const { row, bl } of notHere) if (bl === ql) rows.push(notHereRow(row));
+    for (const { row, bl } of notHere) if (bl === ql || bl === joined) rows.push(notHereRow(row));
     if (aliases) for (const r of records) if (facts.lookup(r.name).aliases.includes(ql)) rows.push(item(r.name));
     return rows;
   }

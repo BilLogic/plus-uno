@@ -211,6 +211,6 @@ From `design-system/src/components/forms-and-inputs/Checkbox/Checkbox.scss`. Ove
 
 ## Figma
 
-- "Form Checkbox" node 20328:63229 in file PHmUnivNcuL93FFbW41iQO
+- "Checkbox" node 20328:63229 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

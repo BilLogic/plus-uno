@@ -170,6 +170,6 @@ From `design-system/src/components/forms-and-inputs/Toggle/Toggle.scss`. Overrid
 
 ## Figma
 
-- "Form Switch Button" node 20328:89241 in file PHmUnivNcuL93FFbW41iQO
+- "Toggle" node 20328:89241 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

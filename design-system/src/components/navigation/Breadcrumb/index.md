@@ -192,6 +192,6 @@ From `design-system/src/components/navigation/Breadcrumb/Breadcrumb.scss`. Overr
 
 ## Figma
 
-- "Breadcrumb" node 20095:11156 in file PHmUnivNcuL93FFbW41iQO
+- "Breadcrumbs" node 20095:11156 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

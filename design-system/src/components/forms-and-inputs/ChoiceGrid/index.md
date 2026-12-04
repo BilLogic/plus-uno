@@ -181,6 +181,6 @@ From `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.scss`.
 
 ## Figma
 
-- "Choice Grid" node 20009:69129 in file PHmUnivNcuL93FFbW41iQO
+- "Choice grid" node 20009:69129 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->
