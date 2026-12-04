@@ -136,3 +136,26 @@ test('the first find on a fresh lookup, index build included, takes under 300 ms
   t.diagnostic(`fastest of five first finds: ${ms.toFixed(1)} ms (${samples.map((s) => s.toFixed(1)).join(', ')})`);
   assert.ok(ms < 300, `the fastest of five first finds took ${ms.toFixed(0)} ms (${samples.map((t) => t.toFixed(0)).join(', ')})`);
 });
+
+// Kit cases: a brief-shaped query returns a kit whose Token roles line names each
+// role and the call that lists its steps, never steps picked by name order.
+const KIT_ROLES = ['stack', 'inline', 'pad', 'ds-text', 'ds-background', 'radius'];
+const KIT_BRIEFS = [
+  'queue page with a detail panel and a confirm modal',
+  'Build a student list screen with search and filters',
+  'Frame Sidebar Page PageHeader Section Table Panel',
+];
+
+test('the kit Token roles line names each role and its ds_tokens call, with no arbitrary steps', () => {
+  const lookup = createLookup(REPO_ROOT);
+  for (const q of KIT_BRIEFS) {
+    const lines = render('find', lookup.find(q)).split('\n');
+    const start = lines.findIndex((l) => l.startsWith('Token roles:'));
+    assert.ok(start >= 0, `"${q}" printed no Token roles line`);
+    // The kit line wraps at 160 characters; its continuation lines run to the first result row.
+    const end = lines.findIndex((l, i) => i > start && /^(pattern|template|component|reference|token|icon|guide|not-here|Add to|These fill|Next)/.test(l));
+    const line = lines.slice(start, end < 0 ? undefined : end).join(' ');
+    for (const role of KIT_ROLES) assert.ok(line.includes(`ds_tokens("${role}")`), `"${q}" does not name ds_tokens("${role}")`);
+    assert.doesNotMatch(line, /--[a-z]/, `"${q}" lists token steps in the kit`);
+  }
+});
