@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { Heading } from '@/components';
 import BarChart from './BarChart';
+import { CHART_TRACK_THICKNESS } from '@/dataviz/chartTheme';
 
 export default {
     title: 'Data visualizations/Comparison/Bar chart',
@@ -15,6 +16,7 @@ export default {
         series: { control: 'object', description: 'Array of data series { name, data }' },
         height: { control: 'number', description: 'Chart height in pixels' },
         showValueAxis: { control: 'boolean', description: 'Draw the value axis: its labels, grid lines and baseline; true by default' },
+        pointWidth: { control: 'number', description: 'Each bar\'s thickness in pixels, from a chart size role such as CHART_TRACK_THICKNESS; unset, bars size to their rows' },
         endLabels: { control: 'object', description: 'Text at the end of each bar\'s row, one per category, horizontal only' },
     },
 };
@@ -159,6 +161,27 @@ export const EndLabels = {
     play: async ({ canvasElement }) => {
         await drawnChart(canvasElement);
         await expect(categoryLabels(canvasElement)).toEqual([supportRows.categories, ['3 of 3', '2 of 3', '1 of 3']]);
+    },
+};
+
+/**
+ * `pointWidth` sets each bar's thickness in pixels. Pass a chart size role,
+ * such as `CHART_TRACK_THICKNESS` (`--progress-bar-height`) for bars that
+ * read as progress tracks. Unset, bars size to their rows.
+ */
+export const PointWidth = {
+    name: 'Point width',
+    render: () => (
+        <BarChart {...supportRows} showLegend={false} showValueAxis={false} pointWidth={CHART_TRACK_THICKNESS} />
+    ),
+    play: async ({ canvasElement }) => {
+        await drawnChart(canvasElement);
+        const track = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--progress-bar-height'));
+        const bars = [...canvasElement.querySelectorAll('.highcharts-series .highcharts-point')]
+            .map((bar) => bar.getBoundingClientRect())
+            .filter((box) => box.width > 0);
+        // Bars are only drawn in a browser; jsdom has no layout to size the plot.
+        for (const bar of bars) await expect(Math.round(bar.height)).toBe(track);
     },
 };
 

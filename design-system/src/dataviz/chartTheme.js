@@ -127,6 +127,12 @@ export const CHART_NODE_HEIGHT = tokenNumber('--size-200', 32);
 
 /** A gauge or progress track's small rounded ends: `--radius-md` (4px), the Small details step Radius.mdx gives to a Table loading bar. */
 export const CHART_TRACK_RADIUS = tokenNumber('--radius-md', 4);
+/** A progress track's thickness: `--progress-bar-height` (8px), for bars that read beside a progress bar. */
+export const CHART_TRACK_THICKNESS = tokenNumber('--progress-bar-height', 8);
+/** A legend swatch's side: `--icon-sm` (12px), a small icon's size. */
+export const CHART_LEGEND_SWATCH_SIZE = tokenNumber('--icon-sm', 12);
+/** The gap between a legend swatch and its name: `--inline-md` (8px). */
+export const CHART_LEGEND_SWATCH_GAP = tokenNumber('--inline-md', 8);
 /** A point marker's radius (3px, 6px diameter): a quarter of `--size-075` (12px), the smallest `--size-*` step on the scale. */
 export const CHART_MARKER_RADIUS = tokenNumber('--size-075', 12) / 4;
 /** Minimum bubble diameter (12px): `--size-075`, the smallest step on the `--size-*` scale (close to 10px). */

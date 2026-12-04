@@ -13,7 +13,7 @@ import {
     Tabs,
     Tooltip,
 } from '@/components';
-import { chartPalette } from '@/dataviz';
+import { chartPalette, CHART_TRACK_THICKNESS } from '@/dataviz';
 import { Card, Frame, Page, Section, Table } from '@/templates';
 
 import { OWED_KINDS, REFLECTIONS_PAGE, TUTOR } from '../fixtures.js';
@@ -226,9 +226,11 @@ GoalProgressBar.propTypes = {
 /**
  * Students who need support: one bar per student on the Core bar chart, most
  * sessions first and darkest for the most, the name at the row's start and
- * the count as text at its end ("3 of 3").
+ * the count as text at its end ("3 of 3"). Each bar is the share of the
+ * student's own sessions, so a row's full length is that student's total;
+ * the bars are as thick as a progress bar.
  */
-const NeedsSupportBars = ({ students }) => {
+export const NeedsSupportBars = ({ students }) => {
     const order = chartPalette.toneByRank(chartPalette.mostToLeast(students, (s) => s.sessions), 'teal', (s) => s.sessions);
     return (
         <BarChart
@@ -238,10 +240,15 @@ const NeedsSupportBars = ({ students }) => {
             sort={false}
             showLegend={false}
             showValueAxis={false}
-            xAxisMax={Math.max(...order.map((s) => s.of))}
+            pointWidth={CHART_TRACK_THICKNESS}
+            xAxisMax={100}
             categories={order.map((s) => s.name)}
             endLabels={order.map((s) => `${s.sessions} of ${s.of}`)}
-            series={[{ name: 'Sessions answered Needs support', data: order.map((s) => ({ y: s.sessions, color: s.color })) }]}
+            series={[{
+                name: 'Sessions answered Needs support',
+                tooltip: { valueSuffix: '%', valueDecimals: 0 },
+                data: order.map((s) => ({ y: (s.sessions / s.of) * 100, color: s.color })),
+            }]}
         />
     );
 };

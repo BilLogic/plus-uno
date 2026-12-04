@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
-import chartTheme, { CHART_GRID_WIDTH_NUMBER, CHART_LINE_WIDTH_NUMBER, CHART_BAR_RADIUS } from '@/dataviz/chartTheme';
-import { CHART_VALUE_CLASS } from '@/dataviz/chartFormat';
+import chartTheme, { CHART_GRID_WIDTH_NUMBER, CHART_LINE_WIDTH_NUMBER, CHART_BAR_RADIUS, CHART_LEGEND_SWATCH_SIZE as LEGEND_SWATCH, CHART_LEGEND_SWATCH_GAP as LEGEND_SWATCH_GAP } from '@/dataviz/chartTheme';
+import { CHART_LEGEND_ROW_CLASS, CHART_VALUE_CLASS } from '@/dataviz/chartFormat';
 import { BRAND, CATEGORICAL, CHROME, sortCategories } from '@/dataviz/palette';
 import { inkFor, resolveColor, textInks, useColorModeKey } from '@/dataviz/colorMode';
 
@@ -138,17 +138,25 @@ const StackedBarChart = ({
         legend: {
             ...chartTheme.legend,
             enabled: showLegend,
-            // One segment per line under the bars, in stacking order, its total height after its name.
-            // A full-width box keeps the lines at the start without taking a side of the plot.
+            // One segment per line under the bars, in stacking order: its name at the start and its
+            // total at the chart's end edge. A full-width box keeps the lines at the start without taking
+            // a side of the plot; each HTML label runs the chart's width less its swatch, read from the
+            // chart on every legend render, so it follows a resize.
             layout: 'vertical',
             align: 'center',
             verticalAlign: 'bottom',
             width: '100%',
             padding: 0,
+            useHTML: true,
+            symbolWidth: LEGEND_SWATCH,
+            symbolHeight: LEGEND_SWATCH,
+            symbolPadding: LEGEND_SWATCH_GAP,
             symbolRadius: CHART_BAR_RADIUS.radius,
             labelFormatter: function () {
                 const total = this.options.data.reduce((sum, point) => sum + (point?.y ?? 0), 0);
-                return `${this.name} ${total}`;
+                const [, spacingRight, , spacingLeft] = this.chart.options.chart.spacing;
+                const width = this.chart.chartWidth - spacingLeft - spacingRight - LEGEND_SWATCH - LEGEND_SWATCH_GAP;
+                return `<span class="${CHART_LEGEND_ROW_CLASS}" style="inline-size: ${width}px"><span>${this.name}</span><span>${total}</span></span>`;
             }
         },
         credits: { enabled: false },

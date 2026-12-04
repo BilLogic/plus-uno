@@ -158,7 +158,8 @@ export const WithoutAxes = {
 
 /**
  * `showLegend` names each segment with its count, in stacking order, and
- * the counts leave the segments: the legend is their one home.
+ * the counts leave the segments: the legend is their one home. Each line
+ * runs the chart's width, the name at its start and the count at its end.
  */
 export const WithLegend = {
     name: 'With legend',
@@ -169,8 +170,14 @@ export const WithLegend = {
         await expect(items.map((item) => item.getAttribute('aria-label'))).toEqual([
             'Show Ahead of goal', 'Show On track', 'Show Needs support',
         ]);
-        const labels = [...canvasElement.querySelectorAll('.highcharts-legend-item text')].map((label) => label.textContent);
-        await expect(labels).toEqual(['Ahead of goal 3', 'On track 5', 'Needs support 4']);
+        const items2 = [...canvasElement.querySelectorAll('.highcharts-legend-item')];
+        await expect(items2.map((item) => item.textContent)).toEqual(['Ahead of goal3', 'On track5', 'Needs support4']);
+        // Names at the start, counts flush to the chart's end edge; boxes are only real in a browser.
+        const edge = canvasElement.querySelector('.highcharts-container').getBoundingClientRect().right;
+        for (const item of items2) {
+            const count = within(item).getByText(/^\d+$/).getBoundingClientRect();
+            if (count.width) await expect(Math.abs(edge - count.right)).toBeLessThanOrEqual(1);
+        }
         await expect(canvasElement.querySelector('.highcharts-data-label')).toBeNull();
         const swatches = [...canvasElement.querySelectorAll('.highcharts-legend-item .highcharts-point')].map((swatch) => swatch.getAttribute('fill'));
         await expect(swatches).toEqual([CATEGORICAL[0], CATEGORICAL[1], CATEGORICAL[2]]);

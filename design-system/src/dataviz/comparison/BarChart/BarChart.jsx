@@ -71,7 +71,9 @@ const BarChart = ({
     fillOpacity,
     showValueAxis = true,
     endLabels,
+    pointWidth,
 }) => {
+    // A size token, read as its pixel value: Highcharts lays bars out in numbers, not `var()`.
     const { categories: orderedCategories, series: orderedSeries } = useMemo(
         () => (sort ? sortCategories({ categories, series, value: (d) => d }) : { categories, series }),
         [categories, series, sort],
@@ -111,12 +113,14 @@ const BarChart = ({
         plotOptions: {
             column: {
                 pointPadding: columnPointPadding,
+                ...(pointWidth !== undefined && { pointWidth }),
                 borderWidth: 0,
                 borderRadius: CHART_BAR_RADIUS,
                 ...(fillOpacity !== undefined && { fillOpacity })
             },
             bar: {
                 pointPadding: 0.1,
+                ...(pointWidth !== undefined && { pointWidth }),
                 borderWidth: 0,
                 borderRadius: CHART_BAR_RADIUS,
                 ...(fillOpacity !== undefined && { fillOpacity })
@@ -136,6 +140,7 @@ const BarChart = ({
         yAxisConfig,
         columnPointPadding,
         fillOpacity,
+        pointWidth,
         showLegend,
         seriesWithTheme
     ]);
@@ -171,6 +176,8 @@ BarChart.propTypes = {
     showValueAxis: PropTypes.bool,
     /** Horizontal only: text at the end of each bar's row, across from its category, one per category in display order. */
     endLabels: PropTypes.arrayOf(PropTypes.string),
+    /** Each bar's thickness in pixels, from a chart size role such as `CHART_TRACK_THICKNESS`; unset, bars size to their rows. */
+    pointWidth: PropTypes.number,
 };
 
 export default BarChart;

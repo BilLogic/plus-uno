@@ -142,3 +142,14 @@
        window by its own width, which padding on this div would not be part of. */
     padding: 0;
 }
+
+/*
+ * A legend label that runs its item's width (`CHART_LEGEND_ROW_CLASS`): the
+ * name at the start, the count at the end. The chart sets the row's width
+ * from its own, less the swatch.
+ */
+.plus-chart-legend-row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--inline-md);
+}

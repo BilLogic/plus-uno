@@ -14,6 +14,12 @@
 export const CHART_VALUE_CLASS = 'plus-chart-value';
 
 /**
+ * CSS class for an HTML legend label that runs its item's full width: its
+ * first child at the start, its last (a count) at the end (`chartTheme.css`).
+ */
+export const CHART_LEGEND_ROW_CLASS = 'plus-chart-legend-row';
+
+/**
  * Wraps a Highcharts template expression (or literal value) in the medium,
  * tabular value span. Works in both SVG `<text>` (`useHTML: false`) and HTML
  * (`useHTML: true`) labels and tooltips.

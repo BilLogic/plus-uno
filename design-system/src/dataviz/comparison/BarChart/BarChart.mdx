@@ -95,6 +95,8 @@ axis with `showValueAxis={false}`, and pass `endLabels` for the text at each
 row's end, such as a count against its whole. Fix the scale with `xAxisMax`
 when every row counts against the same whole. With no value axis, the
 category labels sit flush to the start and the end labels flush to the end.
+To match a progress bar beside it, set the bar's thickness with `pointWidth`,
+in pixels from `CHART_TRACK_THICKNESS` (`--progress-bar-height`).
 Every bar keeps its tooltip, its keyboard stop and its screen-reader value.
 
 <DocsCanvasShell attachSourceBelow description={<>No value axis: the bars read as rows.</>}>
@@ -103,6 +105,10 @@ Every bar keeps its tooltip, its keyboard stop and its screen-reader value.
 
 <DocsCanvasShell attachSourceBelow description={<>The count at each row's end.</>}>
     <Canvas of={BarChartStories.EndLabels} story={{ inline: true }} layout="padded" sourceState="hidden" />
+</DocsCanvasShell>
+
+<DocsCanvasShell attachSourceBelow description={<>Bars as thick as a progress bar.</>}>
+    <Canvas of={BarChartStories.PointWidth} story={{ inline: true }} layout="padded" sourceState="hidden" />
 </DocsCanvasShell>
 
 </div>

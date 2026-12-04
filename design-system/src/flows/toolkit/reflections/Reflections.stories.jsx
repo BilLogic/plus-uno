@@ -1,6 +1,6 @@
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import ReflectionsPage from './ReflectionsPage.jsx';
+import ReflectionsPage, { NeedsSupportBars } from './ReflectionsPage.jsx';
 
 /**
  * Toolkit › Reflections: the tutor's own reflections on one page. The Due
@@ -111,6 +111,30 @@ const drawnChart = async (canvas, title) => {
 const pointFills = (group) => [...group.querySelectorAll('.highcharts-series .highcharts-point')].map((point) => point.getAttribute('fill'));
 
 /**
+ * The legend's counts sit flush to the chart's end edge and its names at the
+ * start, as the Charts part sets them. Boxes are only real in a browser.
+ */
+const expectCountsAtEnd = async (group) => {
+    const chartBox = group.querySelector('.highcharts-container').getBoundingClientRect();
+    for (const item of group.querySelectorAll('.highcharts-legend-item')) {
+        const count = within(item).getByText(/^\d+$/).getBoundingClientRect();
+        if (!count.width) continue;
+        await expect(Math.abs(chartBox.right - count.right), 'the count ends at the chart edge').toBeLessThanOrEqual(1);
+    }
+};
+
+/** The bars, top to bottom, as drawn boxes; empty on jsdom, which has no layout. */
+const barBoxes = (group) => [...group.querySelectorAll('.highcharts-series .highcharts-point')]
+    .map((bar) => bar.getBoundingClientRect())
+    .filter((box) => box.width > 0);
+
+/** Each student's bar is as thick as a progress bar, `--progress-bar-height`. */
+const expectTrackThickBars = async (group) => {
+    const track = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--progress-bar-height'));
+    for (const box of barBoxes(group)) await expect(Math.round(box.height)).toBe(track);
+};
+
+/**
  * Goal progress as the Charts part draws it: one bar of the answers in form
  * order, no axes, and a legend that carries the counts, its swatches in the
  * segments' tones. Returns the tones, in form order.
@@ -120,13 +144,16 @@ const expectGoalProgress = async (canvas, legend) => {
     await expect(within(goals).getByText('Bar chart with 3 data series.')).toBeInTheDocument();
     const items = within(within(goals).getByRole('list', { name: /^Toggle series visibility/ })).getAllByRole('button');
     await expect(items.map((item) => item.getAttribute('aria-label'))).toEqual(['Show Ahead of goal', 'Show On track', 'Show Needs support']);
-    const labels = [...goals.querySelectorAll('.highcharts-legend-item text')].map((label) => label.textContent);
-    await expect(labels).toEqual(legend);
+    // Each legend line holds the name and, apart from it, the count.
+    const lines = [...goals.querySelectorAll('.highcharts-legend-item')]
+        .map((item) => `${within(item).getByText(/\D/).textContent} ${within(item).getByText(/^\d+$/).textContent}`);
+    await expect(lines).toEqual(legend);
     await expect(goals.querySelector('.highcharts-axis-labels')).toBeNull();
     await expect(drawnLines(goals, '.highcharts-grid path, .highcharts-axis-line')).toEqual([]);
     const swatches = [...goals.querySelectorAll('.highcharts-legend-item .highcharts-point')].map((swatch) => swatch.getAttribute('fill'));
     const segments = pointFills(goals);
     if (segments.length) await expect(segments).toEqual(swatches);
+    await expectCountsAtEnd(goals);
     return swatches;
 };
 
@@ -143,6 +170,7 @@ const expectStudentsWhoNeedSupport = async (canvas, names, counts) => {
     await expect(labelRows).toEqual([names, counts]);
     await expect(support.querySelector('.highcharts-yaxis-labels')).toBeNull();
     await expect(drawnLines(support, '.highcharts-grid path, .highcharts-axis-line')).toEqual([]);
+    await expectTrackThickBars(support);
     return pointFills(support);
 };
 
@@ -314,5 +342,26 @@ export const RowActions = {
 
         await userEvent.click(canvas.getByRole('button', { name: 'Write reflection' }));
         await expect(args.onWriteReflection).toHaveBeenCalledTimes(1);
+    },
+};
+
+/**
+ * Students who need support with different totals: each bar measures the
+ * student's own sessions against their own total, so 2 of 2 runs the full
+ * row and 1 of 4 a quarter of it, and the row's end reads the count.
+ */
+export const NeedsSupportOwnTotals = {
+    name: 'Test: Students measured against their own totals',
+    tags: TEST,
+    render: () => (
+        <div role="group" aria-label="Students who need support" style={{ inlineSize: 'var(--card-min-width-md)' }}>
+            <NeedsSupportBars students={[{ name: 'Tamsin Oduya', sessions: 1, of: 4 }, { name: 'Bram Lindqvist', sessions: 2, of: 2 }]} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectStudentsWhoNeedSupport(canvas, ['Bram Lindqvist', 'Tamsin Oduya'], ['2 of 2', '1 of 4']);
+        const [whole, quarter] = barBoxes(chart(canvas, 'Students who need support'));
+        if (whole) await expect(quarter.width / whole.width).toBeCloseTo(0.25, 1);
     },
 };
