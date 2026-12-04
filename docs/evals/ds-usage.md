@@ -113,6 +113,17 @@ prints, per arm and per model within it: escapes per run, reach, fit, and tokens
 
 Compare arms within one model, one `harness_commit`, one `judge_sha` and one `scenarios_sha`. A row with `agent_error: true` is a build that did not finish: it is counted under `errors` and left out of every rate, and it is not judged. A judge that returns no JSON sets `judge.judge_error`. A new required build step ships only with an eval row that shows it helps; a step with no effect for two rounds is removed.
 
+## Do flows raise fit?
+
+- **with-flows** is `lookup` with the coded Flows left in its copy: their source (`design-system/src/flows/`), their agent views, their entries in the lookup index and the pointers at them in `AGENTS.md`, the staged-build overview and the coded-build reference. Every other arm's copy has all of that taken out (`stripFlows`), so `lookup` and `with-flows` differ in one thing: whether a flow can be found. `current` against `with-flows` adds the lookup to that difference.
+- **Held-out briefs only.** A scenario a flow implements names it as `flow` in its `expected.json`; the key loader fails on a name that is not a flow, and a run with `with-flows` stops before any agent starts when a chosen task names one. No scenario names one today.
+- **Read it from `summary`**: fit and reach per arm, with escapes beside them. `compare` stays the lookup's keep rule and judges `lookup` unless `--arms` says otherwise.
+
+```bash
+node scripts/eval-ds-usage.mjs run --arms current,lookup,with-flows --tasks form-states,two-page-flow,session-review-queue,page-from-prd --runs 2 --model gemini-3.8-flash --allow-metered
+node scripts/eval-ds-usage.mjs summary
+```
+
 ## Does the lookup pay off?
 
 The lookup arms run beside `current` at one commit, so the baseline shares their harness:
