@@ -165,6 +165,14 @@ export const CHECKS = [
     guards: 'design-system/agent-views/ds-index.json against the design-system facts, pages, component docs and guidelines it is built from.',
   },
   {
+    name: 'check:flow-views',
+    script: 'node scripts/generate-flow-views.mjs --check',
+    pkg: 'root',
+    trigger: 'pull_request',
+    module: 'scripts/generate-flow-views.mjs',
+    guards: 'design-system/agent-views/flows/ against the flow source it is built from; a flow changed under its view, or a hand edit, shows as drift.',
+  },
+  {
     name: 'check:icon-lists',
     script: 'node scripts/generate-icon-lists.mjs --check',
     pkg: 'root',

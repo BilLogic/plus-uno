@@ -48521,6 +48521,33 @@
 			"url": "https://plus-uno.netlify.app/storybook/?path=/story/templates-page-reference-screens--detail-with-panel"
 		}
 	],
+	"flows": [
+		{
+			"name": "Reflection",
+			"area": "Toolkit",
+			"title": "Flows/Toolkit/Reflection",
+			"view": "design-system/agent-views/flows/Toolkit/Reflection.md",
+			"source": "design-system/src/flows/toolkit/reflection",
+			"screens": [
+				{
+					"name": "Session information",
+					"id": "session-information"
+				},
+				{
+					"name": "Students",
+					"id": "students"
+				},
+				{
+					"name": "Wrap-up",
+					"id": "wrap-up"
+				},
+				{
+					"name": "Submitted",
+					"id": "submitted"
+				}
+			]
+		}
+	],
 	"barrels": {
 		"@/components": [
 			"ACCOUNT_ROLES",
