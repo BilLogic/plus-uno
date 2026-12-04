@@ -95,6 +95,25 @@ const useOptionTips = () => {
 
 const stack = (gap) => ({ display: 'flex', flexDirection: 'column', gap: `var(${gap})` });
 
+/** The session record's Engagement: the session's own keeps its reason; one changed in Session information stands alone. */
+const engagementLine = (recorded, student) => (recorded.engagement === student.engagement
+    ? [student.engagement, student.attendanceReason].filter(Boolean).join(' · ')
+    : recorded.engagement);
+
+/** The open section's summary: the student's weekly goals. */
+const goalsSummary = (goals) => `Goals: ${goals.minutes} min of practice and ${goals.skills} skills a week`;
+
+/** A student's Accordion.Item header: the avatar before it, the name with the Done icon once nothing is left. */
+const studentItemHeader = (student, index, done) => ({
+    elemBefore: <Avatar initials={student.initials} size={32} color={AVATAR_COLORS[index % AVATAR_COLORS.length]} />,
+    header: (
+        <span data-student={student.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
+            {student.name}
+            {done ? <Icon name="circle-check" size={12} color="success" label="Done" /> : null}
+        </span>
+    ),
+});
+
 /** A required choice question with an "Other" note revealed under Other. */
 const ChoiceQuestion = ({ legend, options, answer, onChoose, onOther, showErrors }) => {
     const [tipped, tipHandlers] = useOptionTips();
@@ -344,10 +363,6 @@ const StudentsScreen = ({ session, answers: given, onAnswersChange, flowAnswers,
                     const effort = answers.effort?.[id];
                     const concern = answers.concerns?.[id] ?? { choices: [] };
                     const recorded = attendance[id] ?? student;
-                    // The session's own engagement keeps its reason; one changed in Session information stands alone.
-                    const engagement = recorded.engagement === student.engagement
-                        ? [student.engagement, student.attendanceReason].filter(Boolean).join(' · ')
-                        : recorded.engagement;
                     const goals = GOALS[id];
                     const isOpen = open === id;
                     const marked = showErrors && left > 0;
@@ -362,7 +377,7 @@ const StudentsScreen = ({ session, answers: given, onAnswersChange, flowAnswers,
                             </span>
                         );
                     }
-                    if (isOpen && goals) summary = `Goals: ${goals.minutes} min of practice and ${goals.skills} skills a week`;
+                    if (isOpen && goals) summary = goalsSummary(goals);
 
                     const note = answers.notes?.[id] ?? student.note?.text ?? '';
                     const tidyFix = TIDY[id];
@@ -377,20 +392,14 @@ const StudentsScreen = ({ session, answers: given, onAnswersChange, flowAnswers,
                         <Accordion.Item
                             key={id}
                             eventKey={id}
-                            elemBefore={<Avatar initials={student.initials} size={32} color={AVATAR_COLORS[index % AVATAR_COLORS.length]} />}
-                            header={(
-                                <span data-student={id} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
-                                    {student.name}
-                                    {left === 0 ? <Icon name="circle-check" size={12} color="success" label="Done" /> : null}
-                                </span>
-                            )}
+                            {...studentItemHeader(student, index, left === 0)}
                             summary={summary}
                         >
                             <div style={stack('--stack-2xl')}>
                                 <Facts
                                     items={[
                                         { label: 'Attendance', value: recorded.attendance },
-                                        { label: 'Engagement', value: engagement },
+                                        { label: 'Engagement', value: engagementLine(recorded, student) },
                                     ]}
                                 />
                                 <AiNoteCleanup
@@ -464,6 +473,99 @@ StudentsScreen.propTypes = {
     showErrors: PropTypes.bool,
 };
 
+/**
+ * The view's answers as the boards draw them: each question's label over its
+ * answer, in one description list. The session record above stays on Facts,
+ * which sets label and value side by side.
+ */
+const Answers = ({ items }) => (
+    <dl style={{ ...stack('--stack-2xl'), margin: 0 }}>
+        {items.map(({ label, value }) => (
+            <div key={label} style={stack('--stack-sm')}>
+                <dt className="body-default" style={{ color: 'var(--ds-text)' }}>{label}</dt>
+                <dd className="body-default" style={{ margin: 0, color: 'var(--ds-text)', fontWeight: 'var(--type-weight-medium)' }}>{value}</dd>
+            </div>
+        ))}
+    </dl>
+);
+
+Answers.propTypes = {
+    items: PropTypes.arrayOf(PropTypes.shape({ label: PropTypes.string.isRequired, value: PropTypes.node })).isRequired,
+};
+
+/**
+ * A submitted reflection's Students step, read-only: every student's section
+ * open, what the session recorded with the session note and its time, then
+ * Goal progress, Effort and the supervisor question, each answer as text (an
+ * Other answer reads "Other", as the boards draw it). Nothing here takes an
+ * answer; Edit reflection in the footer makes the step editable with the same
+ * answers.
+ */
+const StudentsView = ({ session, answers, flowAnswers }) => {
+    const students = reflectedStudents(flowAnswers, session);
+    const [open, setOpen] = useState(() => students.map((student) => student.id));
+    const attendance = flowAnswers['session-information']?.attendance ?? {};
+
+    return (
+        <Accordion alwaysOpen activeKey={open} onSelect={setOpen}>
+            {students.map((student, index) => {
+                const id = student.id;
+                const recorded = attendance[id] ?? student;
+                const note = answers.notes?.[id] ?? student.note?.text ?? '';
+                const noteAsRecorded = Boolean(student.note) && note === student.note.text;
+                const goals = GOALS[id];
+                const progress = answers.progress?.[id]?.choice;
+                const effort = answers.effort?.[id]?.choice;
+                const summary = open.includes(id) && goals
+                    ? goalsSummary(goals)
+                    : [progress, effort, recorded.engagement].filter(Boolean).join(' · ');
+                return (
+                    <Accordion.Item
+                        key={id}
+                        eventKey={id}
+                        {...studentItemHeader(student, index, questionsLeft(answers, id) === 0)}
+                        summary={summary}
+                    >
+                        <div style={stack('--stack-2xl')}>
+                            <Facts
+                                items={[
+                                    { label: 'Attendance', value: recorded.attendance },
+                                    { label: 'Engagement', value: engagementLine(recorded, student) },
+                                    ...(note ? [{
+                                        label: 'Session note',
+                                        value: (
+                                            <>
+                                                {note}
+                                                {noteAsRecorded ? <span style={{ color: 'var(--ds-text-subtle)' }}>{` · ${noteTime(student.note.time)}`}</span> : null}
+                                            </>
+                                        ),
+                                    }] : []),
+                                ]}
+                            />
+                            <Answers
+                                items={[
+                                    { label: 'Goal progress this week', value: progress },
+                                    { label: 'Effort', value: effort },
+                                    {
+                                        label: `Anything your supervisor should know about ${student.firstName}?`,
+                                        value: (answers.concerns?.[id]?.choices ?? []).join(', '),
+                                    },
+                                ]}
+                            />
+                        </div>
+                    </Accordion.Item>
+                );
+            })}
+        </Accordion>
+    );
+};
+
+StudentsView.propTypes = {
+    session: PropTypes.object.isRequired,
+    answers: PropTypes.object.isRequired,
+    flowAnswers: PropTypes.object.isRequired,
+};
+
 /** Who sees what, beside the title: a tooltip only, never a help line. */
 const VisibilityTip = () => (
     <IconButton icon="circle-info" label="Who sees this" tooltip={VISIBILITY_TIP} appearance="subtle" spacing="compact" />
@@ -476,6 +578,7 @@ const StudentsStep = {
     titleAside: <VisibilityTip />,
     help: '',
     Screen: StudentsScreen,
+    View: StudentsView,
     /** One gap per student with questions left, naming how many. */
     validate: (answers, { session, flowAnswers }) => reflectedStudents(flowAnswers, session)
         .map((student) => ({ student, left: questionsLeft(answers, student.id) }))

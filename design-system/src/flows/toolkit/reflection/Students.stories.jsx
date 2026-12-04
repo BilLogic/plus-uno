@@ -1,7 +1,9 @@
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { REFLECTION_SESSION } from '../fixtures.js';
 import ReflectionFlow from './ReflectionFlow.jsx';
 import { renderReflection } from './renderReflection.jsx';
+import SessionInformationStep from './SessionInformationStep.jsx';
 import { followUpFor } from './StudentsStep.fixtures.js';
 import { answerSection, answerStudents, openSection } from './StudentsStep.play.js';
 
@@ -142,6 +144,70 @@ export const ErrorsConcernDescription = {
 export const FromReflection = {
     name: 'From reflection',
     args: { from: 'reflections' },
+};
+
+/**
+ * A submitted reflection's answers, all three steps complete as board 3.6
+ * holds them: the recording uploaded, every student answered, and Wrap-up
+ * rated 2 with Tech friction and nothing for the supervisor.
+ */
+const SUBMITTED_ANSWERS = {
+    [SessionInformationStep.id]: {
+        ...SessionInformationStep.initialAnswers(REFLECTION_SESSION),
+        recording: { state: 'uploaded', percent: 100 },
+    },
+    students: answered({ ...IRIS_DONE, ...OTHERS_DONE }),
+    'wrap-up': { rating: 2, better: ['Tech friction'], concern: { choices: ['No'], description: '' } },
+};
+
+/** A Facts row's value, found by its label: the term, then the definition in its row. */
+const factValue = (scope, label) => {
+    const term = scope.getAllByRole('term').find((node) => node.textContent === label);
+    if (!term) throw new Error(`No fact labeled "${label}".`);
+    return within(term.parentElement).getByRole('definition');
+};
+
+/**
+ * 3.6 Students, view a submitted reflection: opened from View in Reflections,
+ * the step read-only. Every section is open with the session record and each
+ * answer as text; the footer holds the Saved status and Edit reflection alone.
+ * `Students.test.jsx` presses Edit reflection from here.
+ */
+export const View = {
+    name: 'View a submitted reflection',
+    args: {
+        from: 'reflections',
+        readOnly: true,
+        initialAnswers: SUBMITTED_ANSWERS,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'How did each student do?');
+        await expect(canvas.getByRole('button', { name: 'Reflections' })).toBeInTheDocument();
+        for (const name of ['Iris Calloway', 'Mateo Brandt', 'Wren Haddad', 'Tobias Kerr']) {
+            await expect(trigger(canvas, name), `${name}'s section is open`).toHaveAttribute('aria-expanded', 'true');
+        }
+        const iris = within(await canvas.findByRole('region', { name: /^Iris Calloway/ }));
+        for (const [label, value] of [
+            ['Attendance', 'Present'],
+            ['Goal progress this week', 'Needs support'],
+            ['Effort', 'Gave up quickly'],
+            ['Anything your supervisor should know about Iris?', 'No'],
+        ]) {
+            await expect(factValue(iris, label), label).toHaveTextContent(value);
+        }
+        await expect(factValue(iris, 'Engagement')).toHaveTextContent('Partially engaged');
+        await expect(factValue(iris, 'Session note')).toHaveTextContent('3:52 PM');
+        for (const role of ['radio', 'checkbox', 'textbox']) {
+            await expect(canvas.queryAllByRole(role), `no ${role} in the view`).toHaveLength(0);
+        }
+        const tracker = within(canvas.getByRole('navigation', { name: 'Reflection steps' }));
+        await expect(tracker.queryAllByRole('button'), 'the steps do not navigate').toHaveLength(0);
+        const footer = within(canvas.getByRole('group', { name: 'Reflection actions' }));
+        await expect(footer.getAllByRole('button').map((button) => button.textContent)).toEqual(['Edit reflection']);
+        await expect(footer.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(footer.getByRole('status')).toHaveTextContent('Saved');
+    },
 };
 
 /** Asks Tidy up to fix Iris's note, through its two named steps to the review. */

@@ -5,7 +5,7 @@ import { Button, FooterActions, Heading, Link, PageHeader, ProgressTracker, Sect
 import { Frame, FrameToggle, Page, StepStage } from '@/templates';
 
 import { REFLECTION_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
-import SaveAndExit from '../SaveAndExit.jsx';
+import SaveAndExit, { SavedStatus } from '../SaveAndExit.jsx';
 import SubmittedConfirmation from './SubmittedConfirmation.jsx';
 import { REFLECTION_SCREENS, REFLECTION_STEPS, SUBMITTED } from './steps.js';
 
@@ -42,22 +42,29 @@ const ReflectionFlow = ({
     initialAnswers,
     initialTried = [],
     from = 'sessions',
+    readOnly = false,
     onLeave,
 }) => {
     const lastStep = REFLECTION_STEPS.length - 1;
-    const [at, setAt] = useState(() => Math.min(REFLECTION_SCREENS.indexOf(initialScreen), lastStep));
+    const startAt = Math.min(REFLECTION_SCREENS.indexOf(initialScreen), lastStep);
+    const [at, setAt] = useState(startAt);
     const [submitted, setSubmitted] = useState(initialScreen === SUBMITTED);
     const [start] = useState(() => startAnswers(session, initialAnswers));
     const [answers, setAnswers] = useState(start);
     const [tried, setTried] = useState(() => Object.fromEntries(initialTried.map((id) => [id, true])));
     const [focusTarget, setFocusTarget] = useState(null);
+    // A submitted reflection opened again, on a step that draws a View. It stays a submitted one after Edit reflection.
+    const [reopened] = useState(() => readOnly && initialScreen !== SUBMITTED && Boolean(REFLECTION_STEPS[startAt].View));
+    // Its step shows read-only until Edit reflection makes the same step editable.
+    const [inView, setInView] = useState(reopened);
     const root = useRef(null);
     const submitButton = useRef(null);
 
     const entry = ENTRIES[from] ?? ENTRIES.sessions;
     const step = REFLECTION_STEPS[at];
+    const viewing = inView && Boolean(step.View);
     const isLast = at === lastStep;
-    const saved = !submitted && JSON.stringify(answers) !== JSON.stringify(start);
+    const saved = !submitted && (reopened || JSON.stringify(answers) !== JSON.stringify(start));
     const leave = () => onLeave?.();
 
     const gapsOf = (s) => s.validate(answers[s.id], { session, flowAnswers: answers });
@@ -87,18 +94,23 @@ const ReflectionFlow = ({
         setFocusTarget({ kind: 'id', id: GAPS_ID });
     };
 
+    const editSubmitted = () => {
+        setInView(false);
+        setFocusTarget({ kind: 'submit' });
+    };
+
     const editReflection = () => {
         setSubmitted(false);
         setFocusTarget({ kind: 'submit' });
     };
 
     const stepItems = REFLECTION_STEPS.map((s, i) => {
-        const done = submitted || i < at;
+        const done = submitted || viewing || i < at;
         return {
             id: s.id,
             label: s.label,
             status: done ? 'visited' : i === at ? 'current' : 'unvisited',
-            ...(done && !submitted ? { onClick: () => setAt(i) } : {}),
+            ...(done && !submitted && !viewing ? { onClick: () => setAt(i) } : {}),
         };
     });
 
@@ -126,7 +138,7 @@ const ReflectionFlow = ({
                 <FrameToggle />
                 <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
                     Reflect
-                    {submitted ? null : ` · due ${session.due}`}
+                    {submitted || reopened ? null : ` · due ${session.due}`}
                 </span>
             </span>
             <ProgressTracker items={stepItems} spacing="compact" label="Reflection steps" />
@@ -155,7 +167,7 @@ const ReflectionFlow = ({
             inner={{
                 areaLabel: entry.backLabel,
                 label: 'Session stages',
-                rows: SESSION_STAGES.map((stage) => ({ ...stage, done: stage.id !== 'reflect' || submitted })),
+                rows: SESSION_STAGES.map((stage) => ({ ...stage, done: stage.id !== 'reflect' || submitted || reopened })),
                 switcher: {
                     label: 'Switch session',
                     value: session.id,
@@ -166,7 +178,7 @@ const ReflectionFlow = ({
         />
     );
 
-    const { Screen } = step;
+    const Body = viewing ? step.View : step.Screen;
 
     return (
         <div ref={root} data-reflection-flow style={{ position: 'relative', blockSize: '100%' }}>
@@ -226,7 +238,7 @@ const ReflectionFlow = ({
                                         </SectionMessage>
                                     ) : null}
                                     <StepStage step={at} axis="across" maxSteps={REFLECTION_STEPS.length} labels={REFLECTION_STEPS.map((s) => s.label)}>
-                                        <Screen
+                                        <Body
                                             session={session}
                                             answers={answers[step.id]}
                                             onAnswersChange={(next) => setAnswers((all) => ({ ...all, [step.id]: next }))}
@@ -250,21 +262,30 @@ const ReflectionFlow = ({
                                 background: 'var(--ds-surface)',
                             }}
                         >
-                            <FooterActions
-                                style={{ inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}
-                                leadingAction={<SaveAndExit appearance="link" spacing="default" saved={saved} onExit={leave} />}
-                            >
-                                {at > 0 ? (
-                                    <Button text="Back" spacing="default" isDisabled={submitted} onClick={() => setAt(at - 1)} />
-                                ) : null}
-                                <Button
-                                    ref={isLast ? submitButton : undefined}
-                                    text={isLast ? 'Submit' : `Next: ${REFLECTION_STEPS[at + 1].label}`}
-                                    appearance="primary"
-                                    spacing="default"
-                                    onClick={goOn}
-                                />
-                            </FooterActions>
+                            {viewing ? (
+                                <FooterActions
+                                    style={{ inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}
+                                    leadingAction={<SavedStatus />}
+                                >
+                                    <Button text="Edit reflection" appearance="primary" spacing="default" onClick={editSubmitted} />
+                                </FooterActions>
+                            ) : (
+                                <FooterActions
+                                    style={{ inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}
+                                    leadingAction={<SaveAndExit appearance="link" spacing="default" saved={saved} onExit={leave} />}
+                                >
+                                    {at > 0 ? (
+                                        <Button text="Back" spacing="default" isDisabled={submitted} onClick={() => setAt(at - 1)} />
+                                    ) : null}
+                                    <Button
+                                        ref={submitButton}
+                                        text={isLast ? 'Submit' : `Next: ${REFLECTION_STEPS[at + 1].label}`}
+                                        appearance="primary"
+                                        spacing="default"
+                                        onClick={goOn}
+                                    />
+                                </FooterActions>
+                            )}
                         </div>
                     </div>
                 </Frame>
@@ -293,6 +314,12 @@ ReflectionFlow.propTypes = {
     initialTried: PropTypes.arrayOf(PropTypes.oneOf(REFLECTION_STEPS.map((step) => step.id))),
     /** Where Reflect was opened from: the area the Sidebar's Back names, and the confirmation's way back. */
     from: PropTypes.oneOf(Object.keys(ENTRIES)),
+    /**
+     * Opens a submitted reflection read-only on `initialScreen`, with Edit
+     * reflection to change it. Only a step with a read-only `View` (Students)
+     * opens this way; on any other step it does nothing.
+     */
+    readOnly: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's way back. */
     onLeave: PropTypes.func,
 };
