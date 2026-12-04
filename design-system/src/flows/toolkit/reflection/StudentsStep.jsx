@@ -77,15 +77,18 @@ const useOptionTips = () => {
                 setFocused(null);
                 return;
             }
+            // The nearest ancestor holding an option label is the focused option's own item.
             let node = event.target;
-            while (node && node !== event.currentTarget && !node.querySelector('[data-tip]')) node = node.parentElement;
-            setFocused(node && node !== event.currentTarget ? node.querySelector('[data-tip]').dataset.tip : null);
+            while (node && node !== event.currentTarget && !node.querySelector('[data-option]')) node = node.parentElement;
+            setFocused(node && node !== event.currentTarget ? node.querySelector('[data-option]').dataset.option : null);
         },
         onBlur: () => setFocused(null),
     };
     const option = ({ value, tip }) => ({
         value,
-        label: tip ? <Tooltip text={tip} show={focused === value ? true : undefined}><span data-tip={value}>{value}</span></Tooltip> : value,
+        label: tip
+            ? <Tooltip text={tip} show={focused === value ? true : undefined}><span data-option={value}>{value}</span></Tooltip>
+            : <span data-option={value}>{value}</span>,
     });
     return [option, handlers];
 };
@@ -258,8 +261,12 @@ const StudentsScreen = ({ session, answers: given, onAnswersChange, flowAnswers,
         const doc = listRef.current?.ownerDocument;
         if (!doc) return undefined;
         const follow = (event) => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             const link = event.target.closest?.(`a[href^="#${SECTION_PREFIX}"]`);
             if (!link) return;
+            // Only a link in this screen's own flow.
+            const flow = listRef.current?.closest('[data-reflection-flow]');
+            if (!flow || link.closest('[data-reflection-flow]') !== flow) return;
             const id = link.getAttribute('href').slice(SECTION_PREFIX.length + 1);
             if (!studentIds.split(' ').includes(id)) return;
             setOpen(id);
@@ -290,16 +297,19 @@ const StudentsScreen = ({ session, answers: given, onAnswersChange, flowAnswers,
         return !followUp.thinks || Boolean(kept?.asked && kept.question === followUp.question);
     };
 
+    // A follow-up answer of `{ held: true }` keeps it thinking: the story that shows the thinking state starts from one.
+    const heldFor = (studentId) => Boolean(answers.followUps?.[studentId]?.held);
+
     // The first student's follow-up is written once Goal progress and Effort are answered, one source at a time.
     const writing = students
         .filter((student) => {
             const progress = answers.progress?.[student.id]?.choice;
-            return progress && answers.effort?.[student.id]?.choice && !askedFor(student, followUpFor(student, progress));
+            return progress && answers.effort?.[student.id]?.choice && !heldFor(student.id) && !askedFor(student, followUpFor(student, progress));
         })
         .map((student) => student.id);
     const writingKey = writing.join(' ');
     useEffect(() => {
-        if (!writing.length || TIMING.followUpHeld) return undefined;
+        if (!writing.length) return undefined;
         const timer = setTimeout(() => {
             const nextRead = { ...read };
             writing.forEach((studentId) => {
@@ -318,7 +328,7 @@ const StudentsScreen = ({ session, answers: given, onAnswersChange, flowAnswers,
     }, [writingKey, read]);
 
     const attendance = flowAnswers['session-information']?.attendance ?? {};
-    const supervisor = session.supervisor.name;
+    const supervisor = session?.supervisor?.name ?? '';
 
     return (
         <div
@@ -418,7 +428,7 @@ const StudentsScreen = ({ session, answers: given, onAnswersChange, flowAnswers,
                                         sources={followUp.sources}
                                         read={asked ? followUp.sources.length : read[id] ?? 0}
                                         stepMs={TIMING.followUpRead}
-                                        timeoutMs={TIMING.followUpHeld ? NEVER : undefined}
+                                        timeoutMs={heldFor(id) ? NEVER : undefined}
                                         question={followUp.question}
                                         answer={followUpAnswer}
                                         onAnswerChange={(text) => update('followUps', id, { asked: true, question: followUp.question, answer: text })}
@@ -428,7 +438,12 @@ const StudentsScreen = ({ session, answers: given, onAnswersChange, flowAnswers,
                                     student={student}
                                     concern={concern}
                                     supervisor={supervisor}
-                                    onChoose={(choices) => pick('concerns', id, { ...concern, choices })}
+                                    onChoose={(choices) => pick('concerns', id, {
+                                        ...concern,
+                                        choices,
+                                        // Nothing to describe once no concern is raised.
+                                        description: choices.length && !choices.includes('No') ? concern.description : '',
+                                    })}
                                     onDescribe={(description) => update('concerns', id, { ...latest.current.concerns?.[id], choices: concern.choices, description })}
                                     showErrors={showErrors}
                                 />

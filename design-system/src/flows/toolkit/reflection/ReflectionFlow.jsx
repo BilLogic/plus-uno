@@ -187,7 +187,7 @@ const ReflectionFlow = ({
     const { Screen } = step;
 
     return (
-        <div ref={root} style={{ position: 'relative', blockSize: '100%' }}>
+        <div ref={root} data-reflection-flow style={{ position: 'relative', blockSize: '100%' }}>
             <div inert={submitted ? true : undefined} aria-hidden={submitted ? true : undefined} style={{ blockSize: '100%' }}>
                 <Frame surfaceDirect sidebarDocked sidebar={sidebar}>
                     {/* The step band and the footer run to the Frame's edges; the page scrolls between them. */}

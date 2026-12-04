@@ -16,7 +16,7 @@ import * as stories from './Students.stories.jsx';
 // The canned AI work runs on a test clock: a tenth of a second, not seconds.
 vi.mock('./StudentsStep.fixtures.js', async (original) => ({
     ...(await original()),
-    TIMING: { tidyFixing: 100, tidyReview: 200, followUpRead: 50, followUpHeld: false },
+    TIMING: { tidyFixing: 100, tidyReview: 200, followUpRead: 50 },
 }));
 
 const composed = composeStories(stories);
@@ -96,14 +96,51 @@ describe('Flows › Toolkit › Reflection › Students', () => {
         expect(await screen.findByRole('tooltip', { name: 'Progressing as planned toward the weekly goal.' })).toBeInTheDocument();
     });
 
+    it('shows no definition for an option without one, and the right one for its neighbor', async () => {
+        const user = userEvent.setup();
+        render(<composed.Default />);
+        const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
+        iris.getByRole('radio', { name: 'Went above and beyond' }).focus();
+        await user.tab();
+        expect(document.activeElement).toBe(iris.getByRole('checkbox', { name: 'No' }));
+        await new Promise((resolve) => { setTimeout(resolve, 50); });
+        expect(screen.queryByRole('tooltip', { name: "A concern about the student's behavior." })).toBeNull();
+        await user.tab();
+        expect(document.activeElement).toBe(iris.getByRole('checkbox', { name: 'Behavioral concern' }));
+        expect(await screen.findByRole('tooltip', { name: "A concern about the student's behavior." })).toBeInTheDocument();
+    });
+
+    it("follows a summary link only in its own flow", async () => {
+        const user = userEvent.setup();
+        const first = render(<composed.Errors />);
+        const second = render(<composed.Errors />);
+        const inFirst = within(first.container);
+        const inSecond = within(second.container);
+        await user.click(await inFirst.findByRole('link', { name: 'Wren: 3 questions left' }));
+        await waitFor(() => expect(inFirst.getByRole('button', { name: /^Wren Haddad/ })).toHaveAttribute('aria-expanded', 'true'));
+        expect(inSecond.getByRole('button', { name: /^Wren Haddad/ })).toHaveAttribute('aria-expanded', 'false');
+        expect(inSecond.getByRole('button', { name: /^Mateo Brandt/ })).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('clears what happened once no concern is raised', async () => {
+        const user = userEvent.setup();
+        render(<composed.ErrorsConcernDescription />);
+        const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
+        await user.type(iris.getByRole('textbox', { name: 'What happened?' }), 'Said it is loud at home.');
+        await user.click(iris.getByRole('checkbox', { name: 'No' }));
+        expect(iris.queryByRole('textbox', { name: 'What happened?' })).toBeNull();
+        await user.click(iris.getByRole('checkbox', { name: 'Well-being concern' }));
+        expect(iris.getByRole('textbox', { name: 'What happened?' })).toHaveValue('');
+    });
+
     it('returns to the note when Tidy up has nothing to fix', async () => {
         const user = userEvent.setup();
         render(<composed.Default />);
         await user.click(await screen.findByRole('button', { name: /^Mateo Brandt/ }));
         const mateo = within(await screen.findByRole('region', { name: /^Mateo Brandt/ }));
         await user.click(mateo.getByRole('button', { name: 'Tidy up' }));
-        // Tidy up works, then finds nothing: the note comes back as written, idle rather than parked in an empty review.
-        await waitFor(() => expect(mateo.getByRole('textbox', { name: /Session note/ }).closest('.plus-ai-note')).toHaveClass('plus-ai-note--idle'));
+        // Tidy up works, then finds nothing: the note comes back as written, no longer busy.
+        await waitFor(() => expect(mateo.getByRole('textbox', { name: /Session note/ })).not.toHaveAttribute('aria-busy'));
         expect(mateo.getByRole('textbox', { name: /Session note/ })).toHaveValue('Finished early, so we tried a harder ratio problem.');
         expect(mateo.getByRole('button', { name: 'Tidy up' })).toBeInTheDocument();
         expect(mateo.queryByRole('group', { name: 'Session note, suggested changes' })).toBeNull();

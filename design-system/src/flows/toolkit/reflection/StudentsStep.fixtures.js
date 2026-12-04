@@ -71,8 +71,6 @@ export const TIMING = {
     tidyReview: 1600,
     /** The follow-up question: each source the AI reads. */
     followUpRead: 1800,
-    /** Holds the first student's follow-up in its thinking state, for the story that shows it there. */
-    followUpHeld: false,
 };
 
 /** The four sources the follow-up question reads for Iris, as the boards draw them. */

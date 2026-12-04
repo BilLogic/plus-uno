@@ -2,7 +2,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import ReflectionFlow from './ReflectionFlow.jsx';
 import { renderReflection } from './renderReflection.jsx';
-import { TIMING, followUpFor } from './StudentsStep.fixtures.js';
+import { followUpFor } from './StudentsStep.fixtures.js';
 import { answerSection, answerStudents, openSection } from './StudentsStep.play.js';
 
 /**
@@ -212,13 +212,14 @@ export const TidyUndoAll = {
  */
 export const AiThinking = {
     name: 'AI follow-up: thinking',
-    beforeEach: () => {
-        const was = TIMING.followUpHeld;
-        TIMING.followUpHeld = true;
-        return () => { TIMING.followUpHeld = was; };
-    },
     args: {
-        initialAnswers: { students: { progress: { [IRIS]: { choice: 'Needs support' } }, effort: { [IRIS]: { choice: 'Gave up quickly' } } } },
+        initialAnswers: {
+            students: {
+                progress: { [IRIS]: { choice: 'Needs support' } },
+                effort: { [IRIS]: { choice: 'Gave up quickly' } },
+                followUps: { [IRIS]: { held: true } },
+            },
+        },
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
