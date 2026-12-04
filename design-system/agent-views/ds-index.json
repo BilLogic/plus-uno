@@ -66334,6 +66334,8 @@
 				"\n",
 				"**fail.** A name imported from a public barrel (`@/components` or `@/templates`) that the barrel does not export, or `<DS.Name>` through a namespace import of one. A real component or template imported from the wrong barrel fails too, and its fix is the import line it belongs on.\n",
 				"\n",
+				"A capitalized element the file neither imports nor declares fails as well. When a barrel exports the name, the fix is its import line and its props are then checked; when the name is on the not-here list, the fix is its replacement. A code example on a docs page is a fragment of a file, so it owes no import line, but its props are checked the same way.\n",
+				"\n",
 				"Write a component listed in `design-system/agent-views/components/index.md`. When none fits, propose a new component instead of naming one."
 			]
 		},

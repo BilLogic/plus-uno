@@ -90,6 +90,8 @@ const FONT_WEIGHT = /^font-?weight$/i;
  * such as `TableRow` and constants included); a name there is never an unknown
  * component, though only a manifest record holds its props. `barrels` holds the
  * same for the other barrels (`@/templates` → its hooks and constants too).
+ * `inventions` is the not-here component rows (`name`, `use`, `why`): a name
+ * used with no import that one of them lists is answered with its replacement.
  */
 export function contextFrom({
   components,
@@ -102,6 +104,7 @@ export function contextFrom({
   exported = new Set(),
   barrels = {},
   placements = placementsFromSlots(slotMetadata),
+  inventions = [],
 }) {
   const byName = new Map(components.components.map((c) => [c.name, c]));
   const tokenByName = new Map(
@@ -147,6 +150,7 @@ export function contextFrom({
     exported,
     barrels: { '@/components': exported, ...barrels },
     placements,
+    inventions: new Map(inventions.map((r) => [r.not, r])),
   };
 }
 
@@ -195,7 +199,7 @@ const didYouMean = (name, candidates, otherwise) => {
  * @param {ReturnType<typeof contextFrom>} ctx
  * @returns {{rule: string, level: 'fail'|'warn', file: string, line: number, col: number, message: string, fix: string}[]}
  */
-export function escapesIn({ path, text: raw, page = isPageModule(path) }, ctx) {
+export function escapesIn({ path, text: raw, page = isPageModule(path), fragment = false }, ctx) {
   if (path.endsWith('.mdx')) {
     const found = [];
     // Check each fenced example independently; padding keeps source locations.
@@ -208,7 +212,7 @@ export function escapesIn({ path, text: raw, page = isPageModule(path) }, ctx) {
       let prefix = raw.slice(0, offset).replace(/[^\n]/g, ' ');
       for (const i of imports.filter((i) => i.index + i[0].length <= offset)) prefix = prefix.slice(0, i.index) + i[0] + prefix.slice(i.index + i[0].length);
       const ext = { javascript: 'js', typescript: 'ts' }[fence[3]] ?? fence[3];
-      found.push(...escapesIn({ path: path.replace(/\.mdx$/, `.${ext}`), text: prefix + fence[4], page: false }, ctx).map((f) => ({ ...f, file: path })));
+      found.push(...escapesIn({ path: path.replace(/\.mdx$/, `.${ext}`), text: prefix + fence[4], page: false, fragment: true }, ctx).map((f) => ({ ...f, file: path })));
     }
     return found;
   }
@@ -233,7 +237,7 @@ export function escapesIn({ path, text: raw, page = isPageModule(path) }, ctx) {
         'use the matching --ds-motion-* easing and duration; loops use --ds-motion-loop and progress uses --ds-motion-linear');
     }
   } else if (SCRIPT.test(path)) {
-    scriptEscapes(text, ctx, add);
+    scriptEscapes(text, ctx, add, fragment);
     iconEscapes(text, ctx, add);
     tokenEscapes(text, ctx, add);
     if (page) pageEscapes(text, add, /\.stories\.[jt]sx$/.test(path));
@@ -265,7 +269,7 @@ function resolveFrom(ctx, barrel, name) {
   return record ? { wrongBarrel: record } : null;
 }
 
-function scriptEscapes(text, ctx, add) {
+function scriptEscapes(text, ctx, add, fragment = false) {
   const bound = new Map(); // local name -> component record
   const importedNames = new Map(); // local name -> canonical imported name
   const namespaces = new Map(); // local name -> barrel
@@ -316,8 +320,27 @@ function scriptEscapes(text, ctx, add) {
   }
 
   const elements = jsxElementsOf(text);
+  const declared = declaredNames(text, imports);
   for (const el of elements) {
     let record = bound.get(el.name);
+    if (!record && isUnboundComponent(el.name, declared, importedNames)) {
+      const found = missingImport(ctx, el.name);
+      if (found) {
+        const [barrel, hit] = found;
+        // A docs example is a fragment of a file: it owes no import line, but its props are still read.
+        if (!fragment) add(
+          'ds/no-unknown-component',
+          el.index + 1,
+          `\`${el.name}\` is used but not imported`,
+          `${hit !== true && hit.import ? hit.import : `import { ${el.name} } from '${barrel}';`}`,
+        );
+        if (hit !== true) record = hit;
+      } else if (ctx.inventions?.has(el.name)) {
+        const row = ctx.inventions.get(el.name);
+        add('ds/no-unknown-component', el.index + 1, `\`${el.name}\` is not a component the design system exports`,
+          `use ${row.use.map((u) => `\`${u}\``).join(' or ')}${row.why ? ` (${row.why})` : ''}`);
+      }
+    }
     const dot = el.name.indexOf('.');
     if (!record && dot > 0 && namespaces.has(el.name.slice(0, dot))) {
       const member = el.name.slice(dot + 1);
@@ -371,6 +394,50 @@ function scriptEscapes(text, ctx, add) {
       if (reason) add('ds/no-raw-literal', index, `\`${key}: ${value}\` is a raw ${reason}`, rawFix(reason, key, literalOf(value).text, ctx));
     }
   }
+}
+
+/** A capitalized, undotted tag the file neither imports nor declares. */
+const isUnboundComponent = (name, declared, importedNames) =>
+  /^[A-Z]/.test(name) && !name.includes('.') && !declared.has(name) && !importedNames.has(name);
+
+/** The barrel (and record, or `true`) that exports `name`, preferring the record's home. */
+function missingImport(ctx, name) {
+  const record = ctx.components.get(name);
+  if (record) {
+    const home = homeOf(record);
+    const hit = resolveFrom(ctx, home, name);
+    if (hit && !hit.wrongBarrel) return [home, hit];
+  }
+  for (const barrel of Object.keys(ctx.barrels)) {
+    const hit = resolveFrom(ctx, barrel, name);
+    if (hit && !hit.wrongBarrel) return [barrel, hit];
+  }
+  return null;
+}
+
+/**
+ * Names the file brings in itself: every import's local name (a barrel's
+ * included, handled by the caller), and each function, class, const, let, var,
+ * type, interface or enum it declares, destructured or a parameter.
+ */
+function declaredNames(text, imports) {
+  const names = new Set();
+  for (const imp of imports) {
+    if (imp.default) names.add(imp.default);
+    if (imp.namespace) names.add(imp.namespace);
+    for (const n of imp.named) names.add(n.local);
+  }
+  for (const m of text.matchAll(/\b(?:function\*?|class|const|let|var|type|interface|enum)\s+([A-Za-z_$][\w$]*)/g)) names.add(m[1]);
+  const patterns = [
+    /\b(?:const|let|var)\s*[[{]([^=]*?)[\]}]\s*=/g, // const { A, B: C } = …
+    /\(\s*\{([^()]*?)\}\s*(?::[^)]*)?\)/g, // ({ A, B }) parameters
+    /\bfunction\s*[\w$]*\s*\(([^()]*)\)/g, // function f(A, B)
+    /\(([^()]*)\)\s*=>/g, // (A, B) =>
+  ];
+  for (const re of patterns) {
+    for (const m of text.matchAll(re)) for (const id of m[1].matchAll(/[A-Za-z_$][\w$]*/g)) names.add(id[0]);
+  }
+  return names;
 }
 
 const RAW_CONTROL_FIX = {
