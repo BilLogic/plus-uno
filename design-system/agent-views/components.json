@@ -4383,7 +4383,7 @@
         "--ds-icon-subtle",
         "--field-width-sm",
         "--inline-md",
-        "--pad-x-md"
+        "--pad-x-sm"
       ]
     },
     {

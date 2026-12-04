@@ -63,10 +63,6 @@
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-
-    .plus-calendar {
-        padding: var(--pad-x-md) var(--pad-x-md) 0;
-    }
 }
 
 .plus-date-range-popup__footer {
@@ -74,5 +70,5 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--inline-md);
-    padding: var(--pad-x-md);
+    padding: var(--pad-x-sm);
 }

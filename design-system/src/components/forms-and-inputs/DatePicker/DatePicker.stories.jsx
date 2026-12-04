@@ -746,12 +746,12 @@ export const RangePopup = {
         const popup = await page.findByRole('dialog', { name: 'Created' });
         await settleAnimations(popup);
 
-        await expect(Math.round(popup.getBoundingClientRect().width), 'popup width').toBe(381);
+        await expect(Math.round(popup.getBoundingClientRect().width), 'popup width').toBe(373);
         const presetColumn = popup.querySelector('.plus-date-range-popup__presets');
         await expect(Math.round(presetColumn.getBoundingClientRect().width), 'preset column width').toBe(160);
         const calendarColumn = popup.querySelector('.plus-date-range-popup__calendar');
-        // 7 cells of 28 and the calendar's 12 pad each side.
-        await expect(Math.round(calendarColumn.getBoundingClientRect().width), 'calendar column width').toBe(220);
+        // 7 cells of 28 and the calendar's 8 pad each side.
+        await expect(Math.round(calendarColumn.getBoundingClientRect().width), 'calendar column width').toBe(212);
         const dayCell = within(popup).getByRole('button', { name: /October 9, 2026/ }).closest('[role="gridcell"]');
         await expect(Math.round(dayCell.getBoundingClientRect().width), 'day cell width').toBe(28);
         await expect(Math.round(within(popup).getByRole('button', { name: /October 9, 2026/ }).getBoundingClientRect().width), 'day marker width').toBe(24);
