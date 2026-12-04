@@ -49,7 +49,8 @@ import {
  * (`{ choices, description }`, the same shape the Students step keeps per
  * student), `improve` with `improveOther`, `support`, `escalateSupport`, and
  * `formFeedback` (`{ rating, experience, comments }`). The confirmation
- * renders what `escalationsOf` returns.
+ * renders what `escalationsOf` returns, which is student concerns only: the
+ * session's supervisor answer adds no sentence to it.
  */
 
 const SECTION_IDS = { session: 'wrap-up-session', roster: 'wrap-up-roster', you: 'wrap-up-you' };
@@ -117,7 +118,9 @@ const multiLegend = (question, optional = false) => (
     </>
 );
 
-const MISSING_CHOICE = 'Choose one';
+/** A single choice left blank (the rating, a radio scale), and a multi-select left empty, as the Parts word them. */
+const MISSING_ONE = 'Choose one';
+const MISSING_ANY = 'Select at least one option.';
 
 /** The collapsed header's status line, in the error color with an icon after a failed Submit. */
 const SectionSummary = ({ text, isError }) => (isError ? (
@@ -164,7 +167,7 @@ const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) => {
         if (sessionLeft(a) > 0 && sessionLeft(next) === 0) setOpen(SECTION_IDS.you);
     };
 
-    const marked = (isMissing) => (showErrors && isMissing ? MISSING_CHOICE : undefined);
+    const marked = (isMissing) => (showErrors && isMissing ? MISSING_ANY : undefined);
     const otherField = (id, value, key) => (
         <TextArea
             id={id}
@@ -192,7 +195,7 @@ const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) => {
             options={options(WORKED_OPTIONS, otherField('wrap-up-worked-other', a.workedOther, 'workedOther'))}
             value={a.worked}
             onChange={(worked) => pickInSession({ worked })}
-            error={followUpMissing && a.rating !== 3 && !a.worked.length ? MISSING_CHOICE : undefined}
+            error={followUpMissing && a.rating !== 3 && !a.worked.length ? MISSING_ANY : undefined}
         />
     );
     const betterQuestion = (
@@ -205,7 +208,7 @@ const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) => {
             options={options(BETTER_OPTIONS, otherField('wrap-up-better-other', a.betterOther, 'betterOther'))}
             value={a.better}
             onChange={(better) => pickInSession({ better })}
-            error={followUpMissing && !a.better.length ? MISSING_CHOICE : undefined}
+            error={followUpMissing && !a.better.length ? MISSING_ANY : undefined}
         />
     );
     const followUps = [asksWorked(a.rating) ? workedQuestion : null, asksBetter(a.rating) ? betterQuestion : null].filter(Boolean);
@@ -252,7 +255,7 @@ const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) => {
                     summary={sessionSummary()}
                 >
                     <div style={questions}>
-                        <Fieldset id="wrap-up-rating" legend="How did it go?" error={showErrors && !a.rating ? MISSING_CHOICE : undefined}>
+                        <Fieldset id="wrap-up-rating" legend="How did it go?" error={showErrors && !a.rating ? MISSING_ONE : undefined}>
                             <Rating
                                 value={a.rating}
                                 onChange={(rating) => pickInSession({ rating })}
@@ -382,7 +385,7 @@ const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) => {
                                 options={['1', '2', '3', '4', '5']}
                                 value={a.formFeedback.rating}
                                 onChange={(rating) => change({ formFeedback: { ...a.formFeedback, rating } })}
-                                error={formFeedbackMissing ? MISSING_CHOICE : undefined}
+                                error={formFeedbackMissing ? MISSING_ONE : undefined}
                             />
                             <TextArea
                                 id="wrap-up-form-feedback-experience"

@@ -69,7 +69,7 @@ export const RosterChangesYouSent = {
     },
 };
 
-/** The AI follow-up question joins Whole session only at a rating of 3 or lower with Tech friction picked. */
+/** Rated 2 with Tech friction picked: the AI follow-up question joins Whole session. Rests on the question. */
 export const AiFollowUpOnTechFriction = {
     name: 'AI follow-up on Tech friction',
     play: async ({ canvasElement }) => {
@@ -81,6 +81,16 @@ export const AiFollowUpOnTechFriction = {
         const ai = await group(canvas, 'AI question about this session');
         await expect(ai).toHaveTextContent('Tech friction has come up in your last 2 sessions. What do you think keeps getting in the way?');
         await expect(ai).toHaveTextContent('Written for this session');
+    },
+};
+
+/** A walk past the AI question: re-rating above 3 takes it away again. */
+export const AiFollowUpLeavesAboveThree = {
+    name: 'AI follow-up leaves above 3',
+    args: { initialAnswers: { 'wrap-up': { rating: 2, better: ['Tech friction'] } } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await group(canvas, 'AI question about this session');
         await userEvent.click(canvas.getByRole('radio', { name: 'Rate 4' }));
         await waitFor(() => expect(canvas.queryByRole('group', { name: 'AI question about this session' }), 'a rating of 4 asks no AI question').toBeNull());
     },
@@ -110,7 +120,7 @@ export const UnansweredOnSubmit = {
         await userEvent.click(await canvas.findByRole('button', { name: 'Submit' }));
         await expect(await canvas.findByRole('link', { name: 'Whole session: 3 questions left' })).toBeInTheDocument();
         await expect(await group(canvas, 'How did it go?')).toHaveTextContent('Choose one');
-        await expect(await group(canvas, /^Anything your supervisor should know about this session\?/)).toHaveTextContent('Choose one');
+        await expect(await group(canvas, /^Anything your supervisor should know about this session\?/)).toHaveTextContent('Select at least one option.');
         await expect(canvas.queryByRole('dialog', { name: 'Reflection submitted' })).toBeNull();
     },
 };
@@ -123,7 +133,7 @@ export const FollowUpUnansweredOnSubmit = {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'Submit' }));
         await expect(await canvas.findByRole('link', { name: 'Whole session: 2 questions left' })).toBeInTheDocument();
-        await expect(await group(canvas, /^What worked\?/)).toHaveTextContent('Choose one');
+        await expect(await group(canvas, /^What worked\?/)).toHaveTextContent('Select at least one option.');
         await expect(await group(canvas, 'How did it go?')).not.toHaveTextContent('Choose one');
     },
 };
@@ -141,16 +151,29 @@ export const ConcernNeedsWhatHappened = {
     },
 };
 
-/** Other picked under You with no note: You opens with the note marked. */
+/** Other picked under You with no note: Submit opens You with the note marked. Rests on the marked note. */
 export const OtherNeedsANote = {
     name: 'Other needs a note',
     args: { initialAnswers: { 'wrap-up': { ...SESSION_DONE, improve: ['Other'] } } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'Submit' }));
-        const link = await canvas.findByRole('link', { name: 'You: add a short note for Other' });
+        await expect(await canvas.findByRole('link', { name: 'You: add a short note for Other' })).toBeInTheDocument();
         await expect(await canvas.findByText('Add a short note')).toBeInTheDocument();
+        await expect(canvas.getByRole('textbox', { name: 'Other, please specify' })).toHaveAttribute('aria-invalid', 'true');
+    },
+};
+
+/** A walk past the gap: with its section closed, the gap summary's link opens it again. */
+export const GapLinkOpensItsSection = {
+    name: 'Gap link opens its section',
+    args: { initialAnswers: { 'wrap-up': { ...SESSION_DONE, improve: ['Other'] } } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Submit' }));
+        const link = await canvas.findByRole('link', { name: 'You: add a short note for Other' });
         await userEvent.click(canvas.getByRole('button', { name: /^You/ }));
+        await waitFor(() => expect(canvas.queryByRole('textbox', { name: 'Other, please specify' })).toBeNull());
         await userEvent.click(link);
         await expect(await canvas.findByRole('textbox', { name: 'Other, please specify' }), 'the summary link opens the section with the gap').toBeInTheDocument();
     },
