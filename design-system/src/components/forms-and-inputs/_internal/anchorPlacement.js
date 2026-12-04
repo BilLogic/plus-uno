@@ -73,7 +73,8 @@ const samePlace = (a, b) => Boolean(a && b)
 
 /**
  * Places an open popup against its field, and keeps it there on scroll,
- * resize, and whenever the popup or the field changes size. A press outside
+ * resize, whenever the popup or the field changes size, and whenever the
+ * field moves (checked once a frame, only while open). A press outside
  * both calls `onClose('outside')`. Every field-anchored popup in the group
  * places itself through this: the date pickers, `_Listbox` (Select,
  * TagInput), TreeSelect, Cascader and the Dropdown menu.
@@ -144,10 +145,24 @@ export function useAnchoredPopup({ open, anchorRef, popupRef, align = 'left', on
         if (popupRef.current) observer?.observe(popupRef.current);
         if (anchorRef.current) observer?.observe(anchorRef.current);
         if (boundary) observer?.observe(boundary);
+        // The field can move without resizing or scrolling: the Frame docks
+        // its Sidebar, or content above it grows. No event says so, so while
+        // the popup is open each frame compares the field's box with the last
+        // one and places again only when it has moved.
+        let frame = null;
+        let last = null;
+        const follow = () => {
+            const box = anchorRef.current?.getBoundingClientRect();
+            if (box && last && (box.top !== last.top || box.left !== last.left)) reposition();
+            last = box ?? last;
+            frame = requestAnimationFrame(follow);
+        };
+        if (typeof requestAnimationFrame === 'function') follow();
         return () => {
             window.removeEventListener('resize', reposition);
             window.removeEventListener('scroll', reposition, true);
             observer?.disconnect();
+            if (frame !== null) cancelAnimationFrame(frame);
         };
     }, [open, anchorRef, popupRef, reposition, boundary]);
 

@@ -6,7 +6,7 @@ import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { expectRest, expectHovered, expectFocused, expectDisabled, expectInvalid, expectReadOnly } from '../_internal/fieldStatePlays';
 import { computedShadow } from '@/storybook-docs/lib/style-probes.js';
 import Select from './Select';
-import { Button } from '@/components';
+import { Button, Skeleton } from '@/components';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell, expectTrailingKept, expectFullTextReachable, expectReachableByFocus } from '../../_internal/overflowPlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
@@ -746,6 +746,47 @@ export const OpenListEdge = {
         const style = getComputedStyle(list);
         await expect(style.borderTopColor, 'no painted border').toBe('rgba(0, 0, 0, 0)');
         await expect(style.boxShadow, 'the overlay shadow is the edge').toBe(computedShadow(canvasElement, 'var(--ds-shadow-overlay)'));
+        await userEvent.keyboard('{Escape}');
+    },
+};
+
+/** Content above an open Select grows a moment after it mounts, as a page settling does. */
+const GrowsAbove = () => {
+    const [grown, setGrown] = useState(false);
+    useEffect(() => {
+        const timer = setTimeout(() => setGrown(true), 300);
+        return () => clearTimeout(timer);
+    }, []);
+    return <div data-grown={grown ? 'true' : undefined}><Skeleton preset="text" lines={grown ? 6 : 1} /></div>;
+};
+
+/** The page shifts after the list opens: the list moves with its field and stays under it. */
+export const MenuFollowsMovedField = {
+    name: 'Test: Menu follows a moved field',
+    tags: ['!dev'],
+    parameters: { docs: { disable: true } },
+    render: () => (
+        <div style={{ ...field, display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', paddingInline: 'var(--page-pad)' }}>
+            <GrowsAbove />
+            <Select label="Student" options={['Ana Ruiz', 'Daniel Lee', 'Mia Chen']} defaultOpen />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const box = within(canvasElement).getByRole('combobox', { name: 'Student' }).closest('.plus-select-field').firstElementChild;
+        const list = await waitFor(() => {
+            const element = canvasElement.ownerDocument.querySelector('.plus-listbox');
+            expect(element).not.toBeNull();
+            return element;
+        });
+        const before = box.getBoundingClientRect().top;
+        await waitFor(() => expect(canvasElement.querySelector('[data-grown]')).not.toBeNull());
+        await waitFor(() => expect(box.getBoundingClientRect().top, 'the field has moved down').toBeGreaterThan(before + 20));
+        await waitFor(() => {
+            const fieldRect = box.getBoundingClientRect();
+            const listRect = list.getBoundingClientRect();
+            expect(Math.abs(listRect.top - (fieldRect.bottom + 4)), 'the list opens 4px under its field').toBeLessThanOrEqual(1);
+            expect(Math.abs(listRect.left - fieldRect.left), 'the list lines up with its field').toBeLessThanOrEqual(1);
+        });
         await userEvent.keyboard('{Escape}');
     },
 };
