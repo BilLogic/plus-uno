@@ -4,8 +4,8 @@ import { MotionComponentStage, COMPONENT_SUBJECTS } from '@/storybook-docs/motio
 import { modeForEvent } from '@/storybook-docs/motion-library.jsx';
 import { springFor } from '@/storybook-docs/illustrations/motion.jsx';
 import { motionLibraryOf } from '../../../scripts/lib/tokens/motion-docs.mjs';
-import { createDialKit, createDialRoot } from '@/storybook-docs/vendor/dialkit/index.js';
-import '@/storybook-docs/vendor/dialkit/styles.css';
+import { createDialKit, createDialRoot } from '../../../vendor/dialkit/index.js';
+import '../../../vendor/dialkit/styles.css';
 
 /** A review story, not a replacement for the Motion Library or a token change. */
 export default {
