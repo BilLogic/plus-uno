@@ -1,7 +1,7 @@
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { NO_SHOW_REASONS } from '../fixtures.js';
 import NoShowFlow from './NoShowFlow.jsx';
+import { NO_SHOW_REASONS } from './NoShowFlow.fixtures.js';
 import { chooseReason, reasonField } from './NoShowFlow.play.js';
 import { renderNoShow } from './renderNoShow.jsx';
 
@@ -25,8 +25,8 @@ export default {
     render: renderNoShow,
 };
 
-/** The one-line error a field shows under itself. */
-const fieldError = (canvas, text) => canvas.queryByText(text);
+/** The one-line error a field shows under itself: the text inside its error caption, which is the alert. */
+const fieldError = (canvas, text) => canvas.queryByText(text, { selector: '[role="alert"] *' });
 
 /** Test stories run in the suite but stay out of the sidebar. */
 const TEST = ['!dev'];
@@ -34,7 +34,7 @@ const TEST = ['!dev'];
 /* ---------- the boards: each story rests on its state ---------- */
 
 /** 8.1 — The untouched form: Reason shows "Choose a reason". */
-export const Default = { name: 'Form' };
+export const Default = {};
 
 /** 8.2 — The Reason menu open on its seven reasons, Other last. The play opens it, as the tutor does. */
 export const ReasonOpen = {
@@ -53,7 +53,8 @@ export const Other = {
 };
 
 /** 8.4 — Submit with no reason: Reason is marked with "Choose one" in place. */
-export const Error = {
+export const SubmitWithoutReason = {
+    name: 'Error',
     args: { initialTried: true },
 };
 
@@ -61,8 +62,9 @@ export const Error = {
 
 /**
  * Submit with gaps marks each blank required field in place and keeps the
- * tutor on the form: first Reason, then "What happened?" once Other is picked.
- * Filling them clears each mark, and Submit goes on to the confirmation.
+ * tutor on the form. After that first Submit the marks stay live: picking
+ * Other with "What happened?" blank marks it at once, filling a field clears
+ * its mark, and Submit goes on to the confirmation.
  */
 export const SubmitWithGaps = {
     name: 'Test: submit with gaps',
@@ -73,6 +75,7 @@ export const SubmitWithGaps = {
 
         await canvas.findByRole('heading', { level: 1, name: 'Missed session' });
         await expect(fieldError(canvas, 'Choose one'), 'nothing is marked before Submit').toBeNull();
+        await expect(reasonField(canvas)).toHaveAttribute('aria-required', 'true');
 
         await submit();
         await expect(canvas.getByText('Choose one')).toBeInTheDocument();
@@ -82,11 +85,12 @@ export const SubmitWithGaps = {
 
         await chooseReason(canvasElement, 'Other');
         await expect(reasonField(canvas), 'a chosen reason clears its mark').not.toHaveAttribute('aria-invalid', 'true');
-        await expect(fieldError(canvas, 'Say what happened'), 'a field that opens after Submit waits for the next Submit').toBeNull();
+        const whatHappened = canvas.getByRole('textbox', { name: 'What happened?' });
+        await expect(whatHappened).toHaveAttribute('aria-required', 'true');
+        await expect(fieldError(canvas, 'Say what happened'), 'after a failed Submit, Other opened blank is marked at once').toBeInTheDocument();
+        await expect(whatHappened).toHaveAttribute('aria-invalid', 'true');
 
         await submit();
-        const whatHappened = canvas.getByRole('textbox', { name: 'What happened?' });
-        await expect(whatHappened).toHaveAttribute('aria-invalid', 'true');
         await waitFor(() => expect(whatHappened).toHaveFocus());
         await expect(canvas.queryByRole('dialog')).toBeNull();
 

@@ -11,9 +11,10 @@ import * as stories from './Form.stories.jsx';
  */
 const composed = composeStories(stories);
 
+// The page is left whole between tests: a story run unmounts the one before it, and Reason
+// open rests on its open menu, whose portal must leave with its root, not be cut from the page.
 afterEach(() => {
     cleanup();
-    document.body.innerHTML = '';
 });
 
 describe('Flows › Toolkit › No-show › Form', () => {
@@ -23,19 +24,12 @@ describe('Flows › Toolkit › No-show › Form', () => {
     });
 
     it('opens on the drawn error with Reason marked "Choose one"', async () => {
-        render(<composed.Error />);
+        render(<composed.SubmitWithoutReason />);
         expect(await screen.findByText('Choose one')).toBeInTheDocument();
         expect(screen.getByRole('combobox', { name: /^Reason/ })).toHaveAttribute('aria-invalid', 'true');
     });
 
-    // Each story mounts through Testing Library, so cleanup unmounts it whole: Reason open
-    // rests on its open menu, whose portal must leave with its root, not be cut from the page.
     for (const [key, Story] of Object.entries(composed)) {
-        if (Story.play) {
-            it(Story.storyName ?? key, async () => {
-                const { container } = render(<Story />);
-                await Story.play({ canvasElement: container });
-            }, 20000);
-        }
+        if (Story.play) it(Story.storyName ?? key, async () => { await Story.run(); }, 20000);
     }
 });

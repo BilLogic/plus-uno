@@ -1,7 +1,7 @@
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import { NO_SHOW_REASONS } from '../fixtures.js';
 import NoShowFlow from './NoShowFlow.jsx';
+import { NO_SHOW_REASONS } from './NoShowFlow.fixtures.js';
 import { chooseReason, reasonField } from './NoShowFlow.play.js';
 import { renderNoShow } from './renderNoShow.jsx';
 

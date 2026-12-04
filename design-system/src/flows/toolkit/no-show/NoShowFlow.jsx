@@ -4,7 +4,8 @@ import PropTypes from 'prop-types';
 import { Button, FooterActions, Heading, LinkButton, PageHeader, Select, Sidebar, TextArea } from '@/components';
 import { Frame, Page } from '@/templates';
 
-import { MISSED_SESSION, NO_SHOW_REASONS, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
+import { MISSED_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
+import { NO_SHOW_REASONS } from './NoShowFlow.fixtures.js';
 import SentConfirmation from './SentConfirmation.jsx';
 
 /** The screens: the form, then the sent confirmation over it. */
@@ -62,8 +63,9 @@ const NoShowFlow = ({
     onLeave,
 }) => {
     const [answers, setAnswers] = useState(() => ({ ...EMPTY, ...initialAnswers }));
-    // The blank fields the last Submit found; each mark clears once its field is filled.
-    const [marked, setMarked] = useState(() => (initialTried ? gapsOf({ ...EMPTY, ...initialAnswers }) : []));
+    // After the first Submit with gaps, every blank required field stays marked as it is now:
+    // a mark clears once its field is filled, and Other opened blank is marked at once.
+    const [tried, setTried] = useState(initialTried);
     const [sent, setSent] = useState(initialScreen === 'sent');
     const [focusId, setFocusId] = useState(null);
     const root = useRef(null);
@@ -72,7 +74,7 @@ const NoShowFlow = ({
     const leave = () => onLeave?.();
     const set = (change) => setAnswers((all) => ({ ...all, ...change }));
 
-    const gaps = gapsOf(answers).filter((id) => marked.includes(id));
+    const gaps = tried ? gapsOf(answers) : [];
     const isOther = answers.reason === OTHER;
 
     // Focus follows Submit to the first blank field, once it is marked.
@@ -85,7 +87,7 @@ const NoShowFlow = ({
     const submit = () => {
         const blank = gapsOf(answers);
         if (blank.length) {
-            setMarked(blank);
+            setTried(true);
             setFocusId(blank[0]);
             return;
         }
@@ -115,12 +117,12 @@ const NoShowFlow = ({
         <PageHeader
             disableTitleStyles
             title={(
-                <span style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                     <Heading size="xxl">Missed session</Heading>
                     <span className="body-default" style={{ color: 'var(--ds-text-subtle)' }}>
                         {`${session.school} · ${session.teacher} · ${session.date}, ${session.time}`}
                     </span>
-                </span>
+                </div>
             )}
         />
     );
@@ -147,7 +149,7 @@ const NoShowFlow = ({
     );
 
     return (
-        <div ref={root} data-no-show-flow style={{ position: 'relative', blockSize: '100%' }}>
+        <div ref={root} style={{ position: 'relative', blockSize: '100%' }}>
             <div inert={sent ? true : undefined} aria-hidden={sent ? true : undefined} style={{ blockSize: '100%' }}>
                 <Frame surfaceDirect sidebarDocked sidebar={sidebar}>
                     {/* The band and the footer run to the Frame's edges; the page scrolls between them. */}
@@ -184,6 +186,7 @@ const NoShowFlow = ({
                                             options={REASON_OPTIONS}
                                             value={answers.reason || null}
                                             placeholder="Choose a reason"
+                                            isRequired
                                             isSearchable={false}
                                             clearable={false}
                                             isInvalid={gaps.includes(REASON_ID)}
@@ -194,6 +197,7 @@ const NoShowFlow = ({
                                             <TextArea
                                                 id={WHAT_HAPPENED_ID}
                                                 label="What happened?"
+                                                isRequired
                                                 rows={2}
                                                 value={answers.other}
                                                 isInvalid={gaps.includes(WHAT_HAPPENED_ID)}
@@ -252,7 +256,7 @@ NoShowFlow.propTypes = {
         other: PropTypes.string,
         notes: PropTypes.string,
     }),
-    /** Opens with the blank required fields already marked, as if Submit had been pressed: a drawn error state's story. */
+    /** Opens as if Submit had been pressed with gaps: every blank required field is marked, and stays marked until filled. A drawn error state's story. */
     initialTried: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's Back to reflections. */
     onLeave: PropTypes.func,

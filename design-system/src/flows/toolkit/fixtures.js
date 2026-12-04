@@ -132,17 +132,6 @@ export const MISSED_SESSION = {
     supervisor: SUPERVISOR,
 };
 
-/** Why a tutor missed a session, in the order the boards list them; Other asks what happened. */
-export const NO_SHOW_REASONS = [
-    'Illness',
-    'Family emergency',
-    'Job conflict',
-    'Transportation',
-    'Academic commitment',
-    'Signed up by mistake',
-    'Other',
-];
-
 /** The stages of a session the Sidebar's inner mode lists; Reflect is the last. */
 export const SESSION_STAGES = [
     { id: 'get-ready', text: 'Get ready' },
