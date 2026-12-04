@@ -8,8 +8,9 @@ name: check:storybook
 # WHY A SECOND WORKFLOW INSTEAD OF A SUB-CHECK OF `check-harness.yml`. That
 # gate's composite runs in ~14s, ~40s for its job once the one `npm ci` it needs
 # is counted, and its own header says that number is what keeps it switched on.
-# This job needs `npm ci` inside a browser container before it can run a
-# ~130s browser suite. Folding it in would turn the number people wait on from
+# This job needs `npm ci` inside a browser container before it can run a browser
+# suite of about seven minutes and three docs checks after it, about twenty
+# minutes in all. Folding it in would turn the number people wait on from
 # seconds into minutes, and a gate people wait on is a gate people route around.
 # THREE workflows now share the `pull_request` trigger and run concurrently —
 # this one, `check-harness.yml`, and `uno-bot-checks.yml` (the Worker's typecheck
@@ -62,7 +63,7 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --user 1001 --ipc=host
-    # ~130s of suite plus install; 30 lets a cold cache and a slow runner through
+    # About twenty minutes measured end to end; 30 lets a slow runner through
     # without letting a hang burn an hour.
     timeout-minutes: 30
 

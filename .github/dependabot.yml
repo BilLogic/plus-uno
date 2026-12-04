@@ -29,6 +29,11 @@ updates:
       # check:harness both run on the PR, so a bad batch is caught before merge.
       patch-and-minor:
         update-types: [minor, patch]
+        # Playwright gets a PR of its own. Its version is also the tag of the
+        # container the Storybook job runs in, and check:playwright-image fails
+        # until that tag follows; alone, the red names one bump and its fix, and
+        # the rest of the batch is not held behind it.
+        exclude-patterns: ["playwright", "playwright-core", "@playwright/*"]
       # Storybook moves as a fleet — the core and every addon share a version,
       # and upgrading one without the others is how the vitest addon's setup
       # graph broke before (#157). Keep them in one PR so they land together.
