@@ -154,6 +154,14 @@ describe('DatePicker, the calendar', () => {
         expect(day('August 18, 2026')).toHaveAttribute('aria-pressed', 'false');
     });
 
+    it('hugs its calendar: the popup is not given the field\'s width as a minimum', async () => {
+        const user = userEvent.setup();
+        render(<Dated text="Session date" />);
+        await user.click(field());
+        const popup = await screen.findByRole('dialog', { name: 'Choose a date' });
+        expect(popup.style.minWidth).toBe('');
+    });
+
     it('opens with ArrowDown, picks a day, reports it, closes and keeps focus in the field', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
@@ -273,6 +281,19 @@ describe('DatePicker, with presets', () => {
         const popup = await screen.findByRole('dialog', { name: 'Created' });
         expect(within(popup).getAllByRole('radio').map((r) => r.textContent)).toEqual(['All time', 'Today', 'Last 7 days', 'Last 30 days']);
         expect(within(popup).getByRole('button', { name: 'Apply' })).toBeDisabled();
+    });
+
+    it('marks the selected preset with its fill and a check mark, and Apply is primary', async () => {
+        const user = userEvent.setup();
+        render(<Filter onChange={vi.fn()} />);
+        await user.click(screen.getByRole('button', { name: 'Created: All time' }));
+        const popup = await screen.findByRole('dialog', { name: 'Created' });
+        const allTime = within(popup).getByRole('radio', { name: 'All time' });
+        expect(allTime).toHaveClass('is-selected');
+        expect(allTime.querySelector('.plus-option-row-selected-mark')).not.toBeNull();
+        expect(within(popup).getByRole('radio', { name: 'Today' }).querySelector('.plus-option-row-selected-mark')).toBeNull();
+        expect(within(popup).getByRole('button', { name: 'Apply' })).toHaveClass('plus-btn--primary');
+        expect(within(popup).getByRole('button', { name: 'Clear' })).toHaveClass('plus-btn--subtle');
     });
 
     it('applies a preset: reports the range and names the trigger after it', async () => {

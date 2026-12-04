@@ -746,11 +746,16 @@ export const RangePopup = {
         const popup = await page.findByRole('dialog', { name: 'Created' });
         await settleAnimations(popup);
 
-        await expect(Math.round(popup.getBoundingClientRect().width), 'popup width').toBe(400);
+        await expect(Math.round(popup.getBoundingClientRect().width), 'popup width').toBe(381);
         const presetColumn = popup.querySelector('.plus-date-range-popup__presets');
         await expect(Math.round(presetColumn.getBoundingClientRect().width), 'preset column width').toBe(160);
         const calendarColumn = popup.querySelector('.plus-date-range-popup__calendar');
-        await expect(Math.round(calendarColumn.getBoundingClientRect().width), 'calendar column width').toBe(192);
+        // 7 cells of 28 and the calendar's 12 pad each side.
+        await expect(Math.round(calendarColumn.getBoundingClientRect().width), 'calendar column width').toBe(220);
+        const dayCell = within(popup).getByRole('button', { name: /October 9, 2026/ }).closest('[role="gridcell"]');
+        await expect(Math.round(dayCell.getBoundingClientRect().width), 'day cell width').toBe(28);
+        await expect(Math.round(within(popup).getByRole('button', { name: /October 9, 2026/ }).getBoundingClientRect().width), 'day marker width').toBe(24);
+        await expect(popup.querySelector('.plus-date-range-popup__divider').getBoundingClientRect().width, 'divider').toBe(1);
 
         const presetRows = within(presetColumn).getAllByRole('radio');
         await expect(presetRows.map((row) => row.textContent)).toEqual(['All time', 'Today', 'Last 7 days', 'Last 30 days']);
@@ -760,7 +765,12 @@ export const RangePopup = {
         const applyBtn = within(popup).getByRole('button', { name: 'Apply' });
         await expect(Math.round(clearBtn.getBoundingClientRect().height), 'Clear height').toBe(24);
         await expect(Math.round(applyBtn.getBoundingClientRect().height), 'Apply height').toBe(24);
+        await expect(applyBtn).toHaveClass('plus-btn--primary');
         await expect(applyBtn).toBeDisabled();
+        // The selected preset shows its fill and a check mark.
+        const selectedPreset = within(presetColumn).getByRole('radio', { name: 'All time' });
+        await expect(selectedPreset).toHaveClass('is-selected');
+        await expect(selectedPreset.querySelector('.plus-option-row-selected-mark')).not.toBeNull();
 
         // Days after today (2026-10-21) are disabled when looking back.
         await expect(within(popup).getByRole('button', { name: /October 22, 2026/ })).toBeDisabled();
@@ -772,19 +782,20 @@ export const RangePopup = {
         await expect(applyBtn).toBeEnabled();
 
         // Range band: mid-week day is unrounded (0px); week-end / week-start round on outer corners.
-        const midWeekStyle = getComputedStyle(within(popup).getByRole('button', { name: /October 9, 2026/ }));
+        const cellOf = (name) => within(popup).getByRole('button', { name }).closest('[role="gridcell"]');
+        const midWeekStyle = getComputedStyle(cellOf(/October 9, 2026/));
         await expect(px(midWeekStyle.borderTopLeftRadius), 'mid-week top-left').toBe(0);
         await expect(px(midWeekStyle.borderTopRightRadius), 'mid-week top-right').toBe(0);
         await expect(px(midWeekStyle.borderBottomRightRadius), 'mid-week bottom-right').toBe(0);
         await expect(px(midWeekStyle.borderBottomLeftRadius), 'mid-week bottom-left').toBe(0);
 
-        const weekEndStyle = getComputedStyle(within(popup).getByRole('button', { name: /October 10, 2026/ }));
+        const weekEndStyle = getComputedStyle(cellOf(/October 10, 2026/));
         await expect(px(weekEndStyle.borderTopLeftRadius), 'week-end top-left').toBe(0);
         await expect(px(weekEndStyle.borderBottomLeftRadius), 'week-end bottom-left').toBe(0);
         await expect(px(weekEndStyle.borderTopRightRadius), 'week-end top-right').toBeGreaterThan(0);
         await expect(px(weekEndStyle.borderBottomRightRadius), 'week-end bottom-right').toBeGreaterThan(0);
 
-        const weekStartStyle = getComputedStyle(within(popup).getByRole('button', { name: /October 11, 2026/ }));
+        const weekStartStyle = getComputedStyle(cellOf(/October 11, 2026/));
         await expect(px(weekStartStyle.borderTopLeftRadius), 'week-start top-left').toBeGreaterThan(0);
         await expect(px(weekStartStyle.borderBottomLeftRadius), 'week-start bottom-left').toBeGreaterThan(0);
         await expect(px(weekStartStyle.borderTopRightRadius), 'week-start top-right').toBe(0);

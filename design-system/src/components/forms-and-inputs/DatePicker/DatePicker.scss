@@ -24,31 +24,48 @@
 
 .plus-popup.plus-date-range-popup,
 .plus-listbox.plus-date-range-popup {
-    width: var(--popup-width-range);
+    // The popup hugs its content and draws no padding of its own: the presets
+    // and the calendar column each carry theirs.
+    width: max-content;
     min-width: 0;
     max-width: none;
-    padding: calc(var(--popup-pad) - var(--border-width-default));
+    padding: 0;
 }
 
 .plus-date-range-popup__layout {
     display: flex;
-    align-items: flex-start;
-    gap: var(--popup-pad);
+    align-items: stretch;
+    gap: 0;
 }
 
 .plus-date-range-popup__presets {
+    box-sizing: border-box;
     width: var(--field-width-sm);
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
+    padding: var(--dropdown-menu-pad);
+}
+
+.plus-date-range-popup__preset {
+    justify-content: space-between;
+    text-align: left;
+}
+
+// A full-height rule between the presets and the calendar column.
+.plus-date-range-popup__divider {
+    flex-shrink: 0;
+    width: var(--border-width-default);
+    background-color: var(--ds-border);
 }
 
 .plus-date-range-popup__calendar {
-    width: calc(var(--calendar-day-sm) * 7 + var(--pad-x-md) * 2);
+    display: flex;
+    flex-direction: column;
     flex-shrink: 0;
 
     .plus-calendar {
-        padding: 0 var(--pad-x-md);
+        padding: var(--pad-x-md) var(--pad-x-md) 0;
     }
 }
 
@@ -57,6 +74,5 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--inline-md);
-    margin-top: var(--popup-pad);
-    padding-inline: var(--pad-x-md);
+    padding: var(--pad-x-md);
 }

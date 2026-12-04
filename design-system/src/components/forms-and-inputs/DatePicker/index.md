@@ -115,8 +115,8 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 1. **Field.** A 40 box (32 at compact) on the input fill, with the date as text.
 2. **Clear button.** A subtle `IconButton` (`xmark` at `--icon-sm`) before the calendar icon when a date, range or typed text is in a live field (not read-only or disabled).
 3. **Calendar icon.** Opens the calendar. Decoration for assistive technology; the input is the control.
-4. **Calendar.** A month grid of 24px day cells (`--calendar-day-sm`) in a popup `--stack-sm` below the field, flipped above when there is no room. A picked day or range end is a filled square; days between form a continuous band that rounds where a week starts or ends.
-5. **Presets and footer.** With `presets`, a 160px (`--width-1000`) column of 32px radio rows (`All time`, `Today`, `Last 7 days`, `Last 30 days`) sits beside the calendar with arrow-key navigation and `Enter`/`Space` selection, and presets outside `minDate`–`maxDate` are disabled. Compact `Clear` and `Apply` buttons sit below: `Clear` commits `[null, null]` immediately while `Apply` stays disabled until an in-bounds complete range (or `All time` over a non-empty filter) is ready. Otherwise, a compact subtle "Clear" `Button` sits at the end of the popup footer while a value or typed text is in the field.
+4. **Calendar.** A month grid of only the weeks the month spans, with 24px day markers (`--calendar-day-sm`) centered in 28px cells (`--calendar-cell-sm`), in a popup `--stack-sm` below the field, flipped above when there is no room. The popup is as wide as its calendar, not the field. A picked day or range end is a filled square; days between form one continuous band across the cells that rounds where a week starts or ends.
+5. **Presets and footer.** With `presets`, the popup has no padding of its own. A 160px (`--field-width-sm`) column of 32px radio rows (`All time`, `Today`, `Last 7 days`, `Last 30 days`), padded like a dropdown menu (`--dropdown-menu-pad`), sits left of a full-height 1px `--ds-border` divider, with arrow-key navigation and `Enter`/`Space` selection; the selected row shows its fill and a check mark, and presets outside `minDate`–`maxDate` are disabled. To the right, the calendar column holds the calendar and then a footer with compact `Clear` (subtle) and `Apply` (primary), right-aligned in `--pad-x-md` on top, sides and bottom, with no rule above: `Clear` commits `[null, null]` immediately while `Apply` stays disabled until an in-bounds complete range (or `All time` over a non-empty filter) is ready. Otherwise, a compact subtle "Clear" `Button` sits at the end of the popup footer while a value or typed text is in the field.
 
 ### States
 
@@ -193,7 +193,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--border-width-default` · `--calendar-day-sm` · `--ds-icon-subtle` · `--field-width-sm` · `--inline-md` · `--pad-x-md` · `--popup-pad` · `--popup-width-range`
+`--border-width-default` · `--dropdown-menu-pad` · `--ds-border` · `--ds-icon-subtle` · `--field-width-sm` · `--inline-md` · `--pad-x-md`
 
 From `design-system/src/components/forms-and-inputs/DatePicker/DatePicker.scss`. Override these through the token layer, never with a literal.
 

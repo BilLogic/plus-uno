@@ -323,6 +323,7 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Calendar', new: '--calendar-day-sm', old: '--layout-calendar-day-sm', ref: 'var(--control-sm)', use: 'Size of a day cell in a compact Calendar.' },
   { tier: 'components', group: 'Calendar', new: '--calendar-day-md', old: '--layout-calendar-day-md', ref: 'var(--control-md)', use: 'Size of a day cell in a default Calendar.' },
   { tier: 'components', group: 'Calendar', new: '--calendar-day-lg', old: '--layout-calendar-day-lg', ref: 'var(--control-lg)', use: 'Size of a day cell in a large Calendar.' },
+  { tier: 'components', group: 'Calendar', new: '--calendar-cell-sm', old: null, ref: 'calc(var(--calendar-day-sm) + var(--space-0125) * 2)', use: 'Width of a day cell in a compact Calendar: the day marker with 2 padding each side, so a range fill joins across columns.' },
 
   // ─── Components / Progress indicator ──────────────────────────────────
   { tier: 'components', group: 'Progress indicator', new: '--progress-indicator-dot-size-8', old: null, ref: 'var(--space-050)', note: 'ProgressIndicator size 8', use: 'Dot size of a ProgressIndicator with size 8.' },

@@ -1886,7 +1886,7 @@
       "import": "import { Calendar } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Calendar/Calendar.jsx",
-      "summary": "Calendar — the month grid DatePicker and DateTimePicker open (Figma `_Calendar`), public for a caller who wants the grid on its own rather than behind a field's popup. It is the same component the pickers use. - **Grid:** always six weeks, 42 cells, so the panel never changes height. Cells outside the month stay empty. - **Days:** each is a button named with its full date. `aria-pressed` marks the picked day, or both ends of a range; `data-in-range` marks the days between; `aria-current=\"date\"` marks today. - **Bounds:** days before `minDate` or after `maxDate` are disabled. - **Size:** a pixel width, 24, 32 or 40, drawn from the `--calendar-day-*` tokens.",
+      "summary": "Calendar — the month grid DatePicker and DateTimePicker open (Figma `_Calendar`), public for a caller who wants the grid on its own rather than behind a field's popup. It is the same component the pickers use. - **Grid:** only the weeks the month spans, four to six rows of seven cells. Cells outside the month stay empty, and no week is empty. - **Days:** each is a button named with its full date. `aria-pressed` marks the picked day, or both ends of a range; `data-in-range` marks the days between; `aria-current=\"date\"` marks today. - **Bounds:** days before `minDate` or after `maxDate` are disabled. - **Size:** a pixel width, 24, 32 or 40, drawn from the `--calendar-day-*` tokens.",
       "props": [
         {
           "name": "viewDate",
@@ -4378,13 +4378,12 @@
       ],
       "tokens": [
         "--border-width-default",
-        "--calendar-day-sm",
+        "--dropdown-menu-pad",
+        "--ds-border",
         "--ds-icon-subtle",
         "--field-width-sm",
         "--inline-md",
-        "--pad-x-md",
-        "--popup-pad",
-        "--popup-width-range"
+        "--pad-x-md"
       ]
     },
     {

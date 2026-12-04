@@ -408,11 +408,19 @@ const DatePicker = ({
                                 }
                             }}
                         >
-                            {preset.label}
+                            <span className="plus-option-row-content">
+                                <span className="plus-option-row-label">{preset.label}</span>
+                            </span>
+                            {isSelected && (
+                                <span className="plus-option-row-elem-after">
+                                    <Icon name="check" size={12} className="plus-option-row-selected-mark" />
+                                </span>
+                            )}
                         </BaseRadio.Root>
                     );
                 })}
             </BaseRadioGroup>
+            <div className="plus-date-range-popup__divider" aria-hidden="true" />
             <div className="plus-date-range-popup__calendar">
                 <Calendar
                     size={24}
@@ -433,7 +441,7 @@ const DatePicker = ({
                         Clear
                     </Button>
                     <Button
-                        appearance="default"
+                        appearance="primary"
                         spacing="compact"
                         isDisabled={!canApply}
                         onClick={handleDraftApply}
@@ -565,6 +573,7 @@ const DatePicker = ({
                 align={calendarAlign}
                 onClose={close}
                 preserveFieldFocus
+                hugContent
                 id={popupId}
                 role="dialog"
                 aria-label={effectiveRange ? 'Choose dates' : 'Choose a date'}
@@ -640,7 +649,7 @@ DatePicker.propTypes = {
     today: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
     /** Disable days after `today`. Defaults to true when `presets` or a filter `label` is set. */
     lookBack: PropTypes.bool,
-    /** `default` is 40 (32 on a filter trigger); `compact` is 32 (24 on a filter trigger). */
+    /** `default` is 40 (32 on a filter trigger); `compact` is 32 (24 on a filter trigger). Only the field changes: the popup is the same at either size. */
     spacing: PropTypes.oneOf(['default', 'compact']),
     /** Disables the input and the calendar. */
     isDisabled: PropTypes.bool,

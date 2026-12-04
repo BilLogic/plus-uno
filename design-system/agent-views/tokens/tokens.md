@@ -140,6 +140,7 @@ Tokens one component owns, named for it.
 --button-radius-compact  /* Corner rounding of a Button with compact spacing. */
 --button-radius-default  /* Corner rounding of a Button with default spacing. */
 --button-radius-spacious  /* Corner rounding of a Button with spacious spacing. */
+--calendar-cell-sm  /* Width of a day cell in a compact Calendar: the day marker with 2 padding each side, so a range fill joins across columns. */
 --calendar-day-lg  /* Size of a day cell in a large Calendar. */
 --calendar-day-md  /* Size of a day cell in a default Calendar. */
 --calendar-day-sm  /* Size of a day cell in a compact Calendar. */
