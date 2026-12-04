@@ -265,7 +265,7 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
     }
   }
 
-  // (8) Templates and Patterns pages live in their own root's sources.
+  // (8) Templates, Patterns and Flows pages live in their own root's sources.
   const sources = taxonomy.rootSources ?? {};
   const rootOf = (rel) =>
     Object.keys(sources).find((r) => (sources[r] ?? []).some((prefix) => rel.startsWith(prefix)));

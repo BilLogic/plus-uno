@@ -51,6 +51,7 @@ Worker source, the guard script, the OAuth handler — and carry the same
 - [ADR-051](051-a-page-header-title-is-the-page-h1.md): `PageHeader` renders its title as the page's `h1` at `Heading` `large` (`24/28`) by default, with `titleAs="h2"` for subordinate headers.
 - [ADR-052](052-dimensions-is-the-one-ladder-and-layout-owns-it.md): Dimensions is the one rem ladder every gap, size, radius and stroke reads from; the Layout foundation (Dimensions, Spacing, Grid) owns it.
 - [ADR-053](053-gemini-api-key-is-the-canonical-gemini-credential.md): uno-bot's Gemini adapter authenticates with the Gemini API key whenever it is set and falls back to the Vertex service account loudly; supersedes ADR-018.
+- [ADR-054](054-flows-replace-specs-and-the-canvas-is-the-redesigns-source.md): a Flow is one user story as a series of coded screens, a top-level Storybook root, a top-level Storybook root built from Core that replaces the Specs set; for a redesign the canvas boards plus logged rulings are the source.
 
 ## Writing a new one
 

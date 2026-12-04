@@ -408,12 +408,12 @@ function editTaxonomy(root, edit) {
 const flowPage = '<Meta title="Flows/Toolkit/Reflection" />\n';
 
 test('a page under Flows, from the flows source folder, is green', () => {
-  const root = fixture({ 'design-system/src/flows/toolkit/Reflection.mdx': flowPage });
+  const root = fixture({ 'design-system/src/flows/toolkit/reflection/Reflection.mdx': flowPage });
   assert.deepEqual(messages(root), []);
 });
 
 test('a page under a root the sidebar sort does not list goes red', () => {
-  const root = fixture({ 'design-system/src/flows/toolkit/Reflection.mdx': flowPage });
+  const root = fixture({ 'design-system/src/flows/toolkit/reflection/Reflection.mdx': flowPage });
   editTaxonomy(root, (t) => {
     t.storySortOrder = t.storySortOrder.filter((e) => e !== 'Flows');
   });
@@ -436,4 +436,5 @@ test('the real taxonomy lists the Flows root, its source folder, and no Specs ro
   assert.deepEqual(tax.rootSources.Flows, ['design-system/src/flows/']);
   assert.ok(tax.titlePrefixes.includes('Flows/'));
   assert.ok(!tax.storySortOrder.includes('Specs'));
+  assert.ok(!('specTypeOrder' in tax));
 });
