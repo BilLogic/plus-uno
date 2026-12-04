@@ -24,6 +24,8 @@ Rules at level **fail** block; rules at level **warn** print and let the run pas
 
 **fail.** A name imported from a public barrel (`@/components` or `@/templates`) that the barrel does not export, or `<DS.Name>` through a namespace import of one. A real component or template imported from the wrong barrel fails too, and its fix is the import line it belongs on.
 
+A capitalized element the file neither imports nor declares fails as well. When a barrel exports the name, the fix is its import line and its props are then checked; when the name is on the not-here list, the fix is its replacement. A code example on a docs page is a fragment of a file, so it owes no import line, but its props are checked the same way.
+
 Write a component listed in `design-system/agent-views/components/index.md`. When none fits, propose a new component instead of naming one.
 
 ## ds/no-deep-import
@@ -91,7 +93,7 @@ Start the page from a template (`Frame` with the PLUS `Sidebar`; `import { Frame
 
 ## ds/placement
 
-**fail.** A component placed inside a slot or container where a template specifies a different control. Rows derive from slot acceptance metadata (`design-system/agent-views/_slots.json`): a row names the components a slot rejects and the ones it takes instead. No template registers such a row today, so `_slots.json` is empty and the only rows are the hand-kept ones below.
+**fail.** A component placed inside a slot or container where a template specifies a different control. Rows derive from slot acceptance metadata (`design-system/agent-views/_slots.json`): a row names the components a slot rejects and the ones it takes instead. That file lists the rows a template registers today: a Section's `filters` slot rejects a bare `Select`. A `Card` with a `Table`, `DynamicTable`, `StaticTable` or `TreeTable` anywhere inside it is a **warn** row (the fix names the Section): a row fails only once the usage ledger shows the miss repeating.
 
 Hand-kept rows with `before` (`_placements.json`) check direct JSX siblings: a `Banner` before a `PageHeader` belongs in Page's `banner` slot, below its `header` (Notifications). This row remains **warn**.
 

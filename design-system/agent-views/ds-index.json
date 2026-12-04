@@ -4413,7 +4413,7 @@
 			"import": "import { Calendar } from '@/components';",
 			"source": "design-system/src/components/forms-and-inputs/Calendar/Calendar.jsx",
 			"aliasOf": null,
-			"summary": "Calendar — the month grid DatePicker and DateTimePicker open (Figma `_Calendar`), public for a caller who wants the grid on its own rather than behind a field's popup. It is the same component the pickers use. - **Grid:** always six weeks, 42 cells, so the panel never changes height. Cells outside the month stay empty. - **Days:** each is a button named with its full date. `aria-pressed` marks the picked day, or both ends of a range; `data-in-range` marks the days between; `aria-current=\"date\"` marks today. - **Bounds:** days before `minDate` or after `maxDate` are disabled. - **Size:** a pixel width, 24, 32 or 40, drawn from the `--calendar-day-*` tokens.",
+			"summary": "Calendar — the month grid DatePicker and DateTimePicker open (Figma `_Calendar`), public for a caller who wants the grid on its own rather than behind a field's popup. It is the same component the pickers use. - **Grid:** only the weeks the month spans, four to six rows of seven cells. Cells outside the month stay empty, and no week is empty. - **Days:** each is a button named with its full date. `aria-pressed` marks the picked day, or both ends of a range; `data-in-range` marks the days between; `aria-current=\"date\"` marks today. - **Bounds:** days before `minDate` or after `maxDate` are disabled. - **Size:** a pixel width, 24, 32 or 40, drawn from the `--calendar-day-*` tokens.",
 			"aliases": [],
 			"props": [
 				{
@@ -4521,7 +4521,7 @@
 					"\n",
 					"# Calendar\n",
 					"\n",
-					"Calendar — the month grid DatePicker and DateTimePicker open (Figma `_Calendar`), public for a caller who wants the grid on its own rather than behind a field's popup. It is the same component the pickers use. - **Grid:** always six weeks, 42 cells, so the panel never changes height. Cells outside the month stay empty. - **Days:** each is a button named with its full date. `aria-pressed` marks the picked day, or both ends of a range; `data-in-range` marks the days between; `aria-current=\"date\"` marks today. - **Bounds:** days before `minDate` or after `maxDate` are disabled. - **Size:** a pixel width, 24, 32 or 40, drawn from the `--calendar-day-*` tokens.\n",
+					"Calendar — the month grid DatePicker and DateTimePicker open (Figma `_Calendar`), public for a caller who wants the grid on its own rather than behind a field's popup. It is the same component the pickers use. - **Grid:** only the weeks the month spans, four to six rows of seven cells. Cells outside the month stay empty, and no week is empty. - **Days:** each is a button named with its full date. `aria-pressed` marks the picked day, or both ends of a range; `data-in-range` marks the days between; `aria-current=\"date\"` marks today. - **Bounds:** days before `minDate` or after `maxDate` are disabled. - **Size:** a pixel width, 24, 32 or 40, drawn from the `--calendar-day-*` tokens.\n",
 					"\n",
 					"**Import:** `import { Calendar } from '@/components';`\n",
 					"\n",
@@ -4596,9 +4596,9 @@
 					"/>\n",
 					"```\n",
 					"\n",
-					"### Keep the grid at six weeks. {#keep-the-grid-at-six-weeks}\n",
+					"### Draw only the weeks the month spans. {#draw-only-the-weeks-the-month-spans}\n",
 					"\n",
-					"Six weeks render every month, and the cells before the first day and after the last stay empty. Days of other months are not drawn, so the month on show reads as one block. The panel's height stays constant as someone pages through months, at the cost of an empty last week in some months.\n",
+					"A month renders four, five or six rows, and the cells before the first day and after the last stay empty. Days of other months are not drawn, so the month on show reads as one block. The panel's height follows the month as someone pages through, and no row is ever empty.\n",
 					"\n",
 					"## Accessibility\n",
 					"\n",
@@ -4619,7 +4619,7 @@
 					"\n",
 					"1. **Header.** The month and year in full, centered, with Previous month over the first column and Next month over the last.\n",
 					"2. **Weekday row.** One letter per day (S M T W T F S); each column header is named with the full day.\n",
-					"3. **Day cells.** Forty-two cells in six weeks: a button for each day of the month, and empty cells before and after it.\n",
+					"3. **Day cells.** A row of seven cells for each week the month spans (four to six): a button for each day of the month, and empty cells before the first day and after the last. At size 24 each cell is 28 wide with the 24 marker centered, so a range reads as one joined bar.\n",
 					"\n",
 					"### States\n",
 					"\n",
@@ -4644,6 +4644,7 @@
 					"| Weekday letters | `--body-sm` in `--ds-text-subtle`, centered in each day column. |\n",
 					"| Day text | `--body-default` in `--ds-text`. |\n",
 					"| Day size | `--calendar-day-sm` (24), `--calendar-day-md` (32), `--calendar-day-lg` (40). |\n",
+					"| Cell width | Size 24 sits each day in a `--calendar-cell-sm` (28) cell: the day marker plus 2 each side. The range fill spans the whole cell. Sizes 32 and 40 use the day size. |\n",
 					"| Day radius | `--radius-md`. |\n",
 					"| Gaps | `--stack-md` between header, weekdays and days; `--stack-sm` between rows. |\n",
 					"| Padding | `--pad-x-xs` top and bottom, `--pad-x-sm` either side. |\n",
@@ -4740,9 +4741,9 @@
 						"/>\n",
 						"```\n",
 						"\n",
-						"### Keep the grid at six weeks.\n",
+						"### Draw only the weeks the month spans.\n",
 						"\n",
-						"Six weeks render every month, and the cells before the first day and after the last stay empty. Days of other months are not drawn, so the month on show reads as one block. The panel's height stays constant as someone pages through months, at the cost of an empty last week in some months."
+						"A month renders four, five or six rows, and the cells before the first day and after the last stay empty. Days of other months are not drawn, so the month on show reads as one block. The panel's height follows the month as someone pages through, and no row is ever empty."
 					]
 				},
 				"related": {
@@ -9855,8 +9856,8 @@
 					"1. **Field.** A 40 box (32 at compact) on the input fill, with the date as text.\n",
 					"2. **Clear button.** A subtle `IconButton` (`xmark` at `--icon-sm`) before the calendar icon when a date, range or typed text is in a live field (not read-only or disabled).\n",
 					"3. **Calendar icon.** Opens the calendar. Decoration for assistive technology; the input is the control.\n",
-					"4. **Calendar.** A month grid of 24px day cells (`--calendar-day-sm`) in a popup `--stack-sm` below the field, flipped above when there is no room. A picked day or range end is a filled square; days between form a continuous band that rounds where a week starts or ends.\n",
-					"5. **Presets and footer.** With `presets`, a 160px (`--width-1000`) column of 32px radio rows (`All time`, `Today`, `Last 7 days`, `Last 30 days`) sits beside the calendar with arrow-key navigation and `Enter`/`Space` selection, and presets outside `minDate`–`maxDate` are disabled. Compact `Clear` and `Apply` buttons sit below: `Clear` commits `[null, null]` immediately while `Apply` stays disabled until an in-bounds complete range (or `All time` over a non-empty filter) is ready. Otherwise, a compact subtle \"Clear\" `Button` sits at the end of the popup footer while a value or typed text is in the field.\n",
+					"4. **Calendar.** A month grid of only the weeks the month spans, with 24px day markers (`--calendar-day-sm`) centered in 28px cells (`--calendar-cell-sm`), in a popup `--stack-sm` below the field, flipped above when there is no room. The popup is as wide as its calendar, not the field. A picked day or range end is a filled square; days between form one continuous band across the cells that rounds where a week starts or ends.\n",
+					"5. **Presets and footer.** With `presets`, the popup has no padding of its own. A 160px (`--field-width-sm`) column of 32px radio rows (`All time`, `Today`, `Last 7 days`, `Last 30 days`), padded like a dropdown menu (`--dropdown-menu-pad`), sits left of a full-height 1px `--ds-border` divider, with arrow-key navigation and `Enter`/`Space` selection; the selected row shows its fill and a check mark, and presets outside `minDate`–`maxDate` are disabled. To the right, the calendar column holds the calendar and then a footer with compact `Clear` (subtle) and `Apply` (primary), right-aligned in `--pad-x-sm` (the calendar's own side pad) on top, sides and bottom, with no rule above: `Clear` commits `[null, null]` immediately while `Apply` stays disabled until an in-bounds complete range (or `All time` over a non-empty filter) is ready. Otherwise, a compact subtle \"Clear\" `Button` sits at the end of the popup footer while a value or typed text is in the field.\n",
 					"\n",
 					"### States\n",
 					"\n",
@@ -9865,7 +9866,7 @@
 					"| Rest | `--ds-background-input` fill with a `--ds-border-input` border. |\n",
 					"| Hovered | The border takes `--ds-border-focused`. |\n",
 					"| Focused | A 2px ring in `--ds-border-focused`, 2px off the box. |\n",
-					"| Invalid | The border takes `--ds-border-danger` and the input sets `aria-invalid`. |\n",
+					"| Invalid | The border takes `--ds-border-danger`, a danger icon sits first in the trailing icons (before the clear button and the calendar icon), and the input sets `aria-invalid`. A read-only field keeps the danger border but draws no icon. |\n",
 					"| Read-only | The box takes `--ds-background-neutral`, at full contrast with no hover. The clear button and calendar icon are not drawn and a press opens no calendar (nor does a read-only filter trigger). The date can be read, selected and copied. |\n",
 					"| Disabled | The box takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, hides the clear button, and leaves the tab order. |\n",
 					"\n",
@@ -9933,7 +9934,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--border-width-default` · `--calendar-day-sm` · `--ds-icon-subtle` · `--field-width-sm` · `--inline-md` · `--pad-x-md` · `--popup-pad` · `--popup-width-range`\n",
+					"`--border-width-default` · `--dropdown-menu-pad` · `--ds-border` · `--ds-icon-subtle` · `--field-width-sm` · `--inline-md` · `--pad-x-sm`\n",
 					"\n",
 					"From `design-system/src/components/forms-and-inputs/DatePicker/DatePicker.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -50115,6 +50116,13 @@
 			"intent": "Corner rounding of a Button with spacious spacing."
 		},
 		{
+			"name": "--calendar-cell-sm",
+			"tier": "component",
+			"group": "Ladder Components",
+			"value": "calc(var(--calendar-day-sm) + var(--space-0125) * 2)",
+			"intent": "Width of a day cell in a compact Calendar: the day marker with 2 padding each side, so a range fill joins across columns."
+		},
+		{
 			"name": "--calendar-day-lg",
 			"tier": "component",
 			"group": "Ladder Components",
@@ -57286,13 +57294,6 @@
 			"group": "Ladder Templates",
 			"value": "261px",
 			"intent": "Width of a 4-column Popup: content, or a stacked filter menu. The widest a Popup goes."
-		},
-		{
-			"name": "--popup-width-range",
-			"tier": "component",
-			"group": "Ladder Components",
-			"value": "var(--width-2500)",
-			"intent": "Width of the range picker's Popup: the presets beside the calendar."
 		},
 		{
 			"name": "--progress-bar-height",
@@ -67230,6 +67231,8 @@
 				"\n",
 				"**fail.** A name imported from a public barrel (`@/components` or `@/templates`) that the barrel does not export, or `<DS.Name>` through a namespace import of one. A real component or template imported from the wrong barrel fails too, and its fix is the import line it belongs on.\n",
 				"\n",
+				"A capitalized element the file neither imports nor declares fails as well. When a barrel exports the name, the fix is its import line and its props are then checked; when the name is on the not-here list, the fix is its replacement. A code example on a docs page is a fragment of a file, so it owes no import line, but its props are checked the same way.\n",
+				"\n",
 				"Write a component listed in `design-system/agent-views/components/index.md`. When none fits, propose a new component instead of naming one."
 			]
 		},
@@ -67273,7 +67276,7 @@
 			"$lines": [
 				"## ds/placement\n",
 				"\n",
-				"**fail.** A component placed inside a slot or container where a template specifies a different control. Rows derive from slot acceptance metadata (`design-system/agent-views/_slots.json`): a row names the components a slot rejects and the ones it takes instead. No template registers such a row today, so `_slots.json` is empty and the only rows are the hand-kept ones below.\n",
+				"**fail.** A component placed inside a slot or container where a template specifies a different control. Rows derive from slot acceptance metadata (`design-system/agent-views/_slots.json`): a row names the components a slot rejects and the ones it takes instead. That file lists the rows a template registers today: a Section's `filters` slot rejects a bare `Select`. A `Card` with a `Table`, `DynamicTable`, `StaticTable` or `TreeTable` anywhere inside it is a **warn** row (the fix names the Section): a row fails only once the usage ledger shows the miss repeating.\n",
 				"\n",
 				"Hand-kept rows with `before` (`_placements.json`) check direct JSX siblings: a `Banner` before a `PageHeader` belongs in Page's `banner` slot, below its `header` (Notifications). This row remains **warn**.\n",
 				"\n",

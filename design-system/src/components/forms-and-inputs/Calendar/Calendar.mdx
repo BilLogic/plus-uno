@@ -59,7 +59,7 @@ A calendar is the month grid that Date picker and Date time picker open, on its 
 
 ## Behavior
 
-<ComponentExample of={CalendarStories.Default} title="Six weeks" description="Always 42 cells, so the panel never changes height; cells outside the month stay empty." />
+<ComponentExample of={CalendarStories.Default} title="Weeks the month spans" description="Four to six rows, never an empty trailing week; cells outside the month stay empty." />
 
 <ComponentExample of={CalendarStories.PickADay} title="Pick a day" description="Pressing a day picks it and marks it with aria-pressed." />
 
@@ -129,7 +129,7 @@ Use `Calendar` when a month grid must stay visible on the page without a field o
 
 1. **Header.** The month and year in full, centered, with Previous month over the first column and Next month over the last.
 2. **Weekday row.** One letter per day (S M T W T F S); each column header is named with the full day.
-3. **Day cells.** Forty-two cells in six weeks: a button for each day of the month, and empty cells before and after it.
+3. **Day cells.** A row of seven cells for each week the month spans (four to six): a button for each day of the month, and empty cells before the first day and after the last. At size 24 each cell is 28 wide with the 24 marker centered, so a range reads as one joined bar.
 
 ### States
 
@@ -162,6 +162,7 @@ Use `Calendar` when a month grid must stay visible on the page without a field o
 <tr><td>Weekday letters</td><td><code>--body-sm</code> in <code>--ds-text-subtle</code>, centered in each day column.</td></tr>
 <tr><td>Day text</td><td><code>--body-default</code> in <code>--ds-text</code>.</td></tr>
 <tr><td>Day size</td><td><code>--calendar-day-sm</code> (24), <code>--calendar-day-md</code> (32), <code>--calendar-day-lg</code> (40).</td></tr>
+<tr><td>Cell width</td><td>Size 24 sits each day in a <code>--calendar-cell-sm</code> (28) cell: the day marker plus 2 each side. The range fill spans the whole cell. Sizes 32 and 40 use the day size.</td></tr>
 <tr><td>Day radius</td><td><code>--radius-md</code>.</td></tr>
 <tr><td>Gaps</td><td><code>--stack-md</code> between header, weekdays and days; <code>--stack-sm</code> between rows.</td></tr>
 <tr><td>Padding</td><td><code>--pad-x-xs</code> top and bottom, <code>--pad-x-sm</code> either side.</td></tr>
@@ -226,9 +227,9 @@ const [viewDate, setViewDate] = useState(new Date());
 />
 ```
 
-### Keep the grid at six weeks.
+### Draw only the weeks the month spans.
 
-Six weeks render every month, and the cells before the first day and after the last stay empty. Days of other months are not drawn, so the month on show reads as one block. The panel's height stays constant as someone pages through months, at the cost of an empty last week in some months.
+A month renders four, five or six rows, and the cells before the first day and after the last stay empty. Days of other months are not drawn, so the month on show reads as one block. The panel's height follows the month as someone pages through, and no row is ever empty.
 
 </div>
 

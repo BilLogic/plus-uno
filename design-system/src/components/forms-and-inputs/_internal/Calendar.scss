@@ -2,8 +2,8 @@
  * Calendar — the month grid (Figma _Calendar and _Calendar Day).
  *
  * It sits in the _Listbox surface (`.plus-listbox`), which draws the panel.
- * A calendar is a fixed six-week grid, so its popup lifts the listbox's
- * height limits rather than scrolling.
+ * A calendar is a month grid of at most six weeks, so its popup lifts the
+ * listbox's height limits rather than scrolling, and hugs the grid's width.
  */
 @use '../../../styles/state' as *;
 
@@ -15,6 +15,10 @@
 
 .plus-calendar {
     --plus-calendar-day: var(--calendar-day-md);
+    // The cell a day sits in: as wide as the day, except at 24, where the
+    // cell is wider and the day marker is centered in it.
+    --plus-calendar-cell: var(--plus-calendar-day);
+    --_calendar-day-radius: var(--radius-md);
 
     display: flex;
     flex-direction: column;
@@ -25,17 +29,18 @@
 
 .plus-calendar[data-size='24'] {
     --plus-calendar-day: var(--calendar-day-sm);
+    --plus-calendar-cell: var(--calendar-cell-sm);
 }
 
 .plus-calendar[data-size='40'] {
     --plus-calendar-day: var(--calendar-day-lg);
 }
 
-// The header shares the day grid's seven columns, so Previous month sits over
+// The header shares the cell grid's seven columns, so Previous month sits over
 // the first column, Next month over the last, and the month name spans between.
 .plus-calendar-header {
     display: grid;
-    grid-template-columns: repeat(7, var(--plus-calendar-day));
+    grid-template-columns: repeat(7, var(--plus-calendar-cell));
     align-items: center;
     justify-items: center;
 
@@ -62,8 +67,54 @@
 .plus-calendar-weekdays,
 .plus-calendar-week {
     display: grid;
-    grid-template-columns: repeat(7, var(--plus-calendar-day));
+    grid-template-columns: repeat(7, var(--plus-calendar-cell));
     column-gap: 0;
+}
+
+// A cell holds one day, centered. The range fill is drawn on the cell, so it
+// spans the whole cell and joins from column to column.
+.plus-calendar-cell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--plus-calendar-cell);
+    height: var(--plus-calendar-day);
+
+    &--in-range {
+        background-color: var(--ds-background-selected);
+
+        &[data-column='0'] {
+            border-start-start-radius: var(--_calendar-day-radius);
+            border-end-start-radius: var(--_calendar-day-radius);
+        }
+
+        &[data-column='6'] {
+            border-start-end-radius: var(--_calendar-day-radius);
+            border-end-end-radius: var(--_calendar-day-radius);
+        }
+    }
+
+    // A range's first and last day fill the half of the cell toward the range.
+    &--range-start:not([data-column='6'])::before,
+    &--range-end:not([data-column='0'])::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background-color: var(--ds-background-selected);
+        pointer-events: none;
+    }
+
+    &--range-start:not([data-column='6'])::before {
+        left: 50%;
+        right: 0;
+    }
+
+    &--range-end:not([data-column='0'])::before {
+        left: 0;
+        right: 50%;
+    }
 }
 
 .plus-calendar-days {
@@ -98,8 +149,6 @@
 }
 
 .plus-calendar-day {
-    --_calendar-day-radius: var(--radius-md);
-
     position: relative;
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
@@ -125,42 +174,6 @@
     &--today {
         color: var(--ds-text-brand);
         font-weight: var(--type-weight-medium);
-    }
-
-    &--in-range {
-        background-color: var(--ds-background-selected);
-        border-radius: 0;
-
-        &[data-column='0'] {
-            border-start-start-radius: var(--_calendar-day-radius);
-            border-end-start-radius: var(--_calendar-day-radius);
-        }
-
-        &[data-column='6'] {
-            border-start-end-radius: var(--_calendar-day-radius);
-            border-end-end-radius: var(--_calendar-day-radius);
-        }
-    }
-
-    &--range-start:not([data-column='6'])::before,
-    &--range-end:not([data-column='0'])::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        background-color: var(--ds-background-selected);
-        z-index: -1;
-        pointer-events: none;
-    }
-
-    &--range-start:not([data-column='6'])::before {
-        left: 50%;
-        right: 0;
-    }
-
-    &--range-end:not([data-column='0'])::before {
-        left: 0;
-        right: 50%;
     }
 
     &--selected {
@@ -189,7 +202,7 @@
         color: HighlightText;
     }
 
-    .plus-calendar-day--in-range {
+    .plus-calendar-cell--in-range {
         @include plus-ring($ring-offset: 0, $ring-token: Highlight, $ring-width: var(--border-width-default), $ring-style: dashed);
     }
 }

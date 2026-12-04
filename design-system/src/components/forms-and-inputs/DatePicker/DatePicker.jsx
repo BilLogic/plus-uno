@@ -6,6 +6,7 @@ import Popup from '@/components/overlays-and-layering/Popup/Popup';
 import { FieldBox } from '@/lib/field';
 import Calendar from '../_internal/Calendar';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
+import OptionRow from '../_internal/OptionRow';
 import clearLabel from '../_internal/clearLabel';
 import { formatDisplay, formatIso, outOfBounds, parseDate, parseTyped, sameDay } from '../_internal/dates';
 import { Button } from '../Button/Button';
@@ -408,11 +409,15 @@ const DatePicker = ({
                                 }
                             }}
                         >
-                            {preset.label}
+                            <span className="plus-option-row-content">
+                                <span className="plus-option-row-label">{preset.label}</span>
+                            </span>
+                            <OptionRow.Trailing selected={isSelected} />
                         </BaseRadio.Root>
                     );
                 })}
             </BaseRadioGroup>
+            <div className="plus-date-range-popup__divider" aria-hidden="true" />
             <div className="plus-date-range-popup__calendar">
                 <Calendar
                     size={24}
@@ -433,7 +438,7 @@ const DatePicker = ({
                         Clear
                     </Button>
                     <Button
-                        appearance="default"
+                        appearance="primary"
                         spacing="compact"
                         isDisabled={!canApply}
                         onClick={handleDraftApply}
@@ -480,6 +485,9 @@ const DatePicker = ({
                 container={container}
                 id={popupId}
                 className={['plus-date-range-popup', className].filter(Boolean).join(' ')}
+                // A pointer open leaves focus on the trigger, so no focus ring is drawn on a
+                // preset; a keyboard open moves focus in, where the ring is the cue.
+                initialFocus={(openType) => openType === 'keyboard'}
             >
                 {presetRangePopupContent}
             </Popup>
@@ -494,6 +502,7 @@ const DatePicker = ({
                 disabled={isDisabled}
                 readOnly={isReadOnly}
                 invalid={invalid}
+                invalidIcon
                 valid={isValid}
                 className={['plus-date-picker', isOpen && 'plus-date-picker--open', className].filter(Boolean).join(' ')}
                 style={style}
@@ -565,6 +574,7 @@ const DatePicker = ({
                 align={calendarAlign}
                 onClose={close}
                 preserveFieldFocus
+                hugContent
                 id={popupId}
                 role="dialog"
                 aria-label={effectiveRange ? 'Choose dates' : 'Choose a date'}
@@ -640,7 +650,7 @@ DatePicker.propTypes = {
     today: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
     /** Disable days after `today`. Defaults to true when `presets` or a filter `label` is set. */
     lookBack: PropTypes.bool,
-    /** `default` is 40 (32 on a filter trigger); `compact` is 32 (24 on a filter trigger). */
+    /** `default` is 40 (32 on a filter trigger); `compact` is 32 (24 on a filter trigger). Only the field changes: the popup is the same at either size. */
     spacing: PropTypes.oneOf(['default', 'compact']),
     /** Disables the input and the calendar. */
     isDisabled: PropTypes.bool,

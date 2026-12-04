@@ -60,6 +60,26 @@ const RowRadio = ({ checked }) => <Mark type="radio" checked={checked} />;
 RowRadio.propTypes = { checked: PropTypes.bool.isRequired };
 
 /**
+ * The end of a row: an optional trailing item and, on a selected option, its
+ * check. One piece, so a row built on another control (a radio) draws its end
+ * as OptionRow does.
+ *
+ * @param {{ selected?: boolean, check?: boolean, children?: React.ReactNode }} props
+ * @returns {JSX.Element|null}
+ */
+const RowTrailing = ({ selected = false, check = true, children }) => {
+    const showCheck = selected && check;
+    if (!children && !showCheck) return null;
+    return (
+        <span className="plus-option-row-elem-after">
+            {children}
+            {showCheck && <Icon name="check" size={12} className="plus-option-row-selected-mark" />}
+        </span>
+    );
+};
+RowTrailing.propTypes = { selected: PropTypes.bool, check: PropTypes.bool, children: PropTypes.node };
+
+/**
  * Tree depth as space, one step per level.
  *
  * @param {{ level: number }} props
@@ -265,13 +285,10 @@ const OptionRow = ({
                 </Tooltip>
                 {description && <span className="plus-option-row-description">{description}</span>}
             </span>
-            {(elemAfter || (kind === 'option' && selected && check)) && (
-                <span className="plus-option-row-elem-after">
-                    {elemAfter}
-                    {kind === 'option' && selected && check && (
-                        <Icon name="check" size={12} className="plus-option-row-selected-mark" />
-                    )}
-                </span>
+            {kind === 'option' ? (
+                <RowTrailing selected={selected} check={check}>{elemAfter}</RowTrailing>
+            ) : (
+                elemAfter && <RowTrailing>{elemAfter}</RowTrailing>
             )}
         </div>
     );
@@ -328,5 +345,6 @@ OptionRow.Radio = RowRadio;
 OptionRow.Indent = RowIndent;
 OptionRow.Toggle = RowToggle;
 OptionRow.Chevron = RowChevron;
+OptionRow.Trailing = RowTrailing;
 
 export default OptionRow;

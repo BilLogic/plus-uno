@@ -144,6 +144,7 @@ Tokens one component owns, named for it.
 --button-radius-compact  /* Corner rounding of a Button with compact spacing. */
 --button-radius-default  /* Corner rounding of a Button with default spacing. */
 --button-radius-spacious  /* Corner rounding of a Button with spacious spacing. */
+--calendar-cell-sm  /* Width of a day cell in a compact Calendar: the day marker with 2 padding each side, so a range fill joins across columns. */
 --calendar-day-lg  /* Size of a day cell in a large Calendar. */
 --calendar-day-md  /* Size of a day cell in a default Calendar. */
 --calendar-day-sm  /* Size of a day cell in a compact Calendar. */
@@ -206,7 +207,6 @@ Tokens one component owns, named for it.
 --popup-clip-reach  /* Gutter around a Popup or menu in a story stage, so its shadow and the menu are never cut. */
 --popup-max-width  /* Widest an auto-width Popup grows to fit its content, unless its trigger is wider. */
 --popup-min-width  /* Narrowest an auto-width Popup gets, unless its trigger is wider. */
---popup-width-range  /* Width of the range picker's Popup: the presets beside the calendar. */
 --progress-bar-height  /* Height of a ProgressBar track. */
 --progress-indicator-dot-size-12  /* Dot size of a ProgressIndicator with size 12. */
 --progress-indicator-dot-size-8  /* Dot size of a ProgressIndicator with size 8. */

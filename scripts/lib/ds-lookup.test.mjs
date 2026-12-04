@@ -200,6 +200,10 @@ test('tokens returns steps with intent and leaves primitives out', () => {
 test('guide returns the orientation, a guideline and a rule section', () => {
   assert.equal(lookup.guide().text, ORIENTATION);
   assert.match(ORIENTATION, /Template, then blocks, then pieces/);
+  // Both barrels are named: a missing index into BARRELS renders as the word `undefined`.
+  assert.doesNotMatch(ORIENTATION, /undefined/);
+  assert.match(ORIENTATION, /^- @\/templates: the templates/m);
+  assert.match(ORIENTATION, /^- @\/components: the components/m);
   assert.equal(lookup.guide('layout').path, 'design-system/agent-views/templates/TemplatesOverview.md');
   assert.equal(lookup.guide('layout formulas').path, 'design-system/agent-views/templates/TemplatesOverview.md');
   assert.equal(lookup.guide('a11y').path, 'design-system/agent-views/foundations/Accessibility.md');

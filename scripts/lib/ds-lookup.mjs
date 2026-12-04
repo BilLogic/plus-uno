@@ -98,7 +98,7 @@ export const TOOL_ORDER = ['ds_find', 'ds_get', 'ds_tokens', 'ds_guide', 'ds_che
 export const ORIENTATION = `PLUS design system: the React components, templates, patterns and tokens every PLUS prototype is built from. A name the lookup does not know does not exist here: propose it rather than write it.
 
 Barrels (import only from these):
-- ${BARRELS[2]}: the templates (Frame, which every full page starts from, Page, Section, Card, Table, overlays)
+- ${BARRELS[1]}: the templates (Frame, which every full page starts from, Page, Section, Card, Table, overlays)
 - ${BARRELS[0]}: the components (Button, TextField, SectionMessage...)
 
 Build in five stages:
@@ -988,7 +988,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       kit = {
         template: pageRow(template), patterns,
         components: components.map(brief),
-        tokenRoles: ['stack', 'inline', 'pad', 'ds-text', 'ds-background', 'radius'].map((role) => ({ role, steps: tokens(role).steps.slice(0, 3) })),
+        tokenRoles: ['stack', 'inline', 'pad', 'ds-text', 'ds-background', 'radius'].map((role) => ({ role, next: `ds_tokens("${role}")`, steps: tokens(role).steps.slice(0, 3) })),
       };
     }
     const next = kit ? `These fill ${kit.template.name}. Start from that template: ${kit.template.next}; ds_get for the components.` : out.length
@@ -1220,7 +1220,7 @@ function renderFind(r) {
     `Template: ${r.kit.template.name} → ${r.kit.template.next}`,
     `Patterns: ${r.kit.patterns.map((p) => `${p.name} → ${p.next}`).join('; ')}`,
     `Components: ${r.kit.components.map((c) => c.import?.replace(/;$/, '') ?? c.name).join('; ')}`,
-    `Token roles: ${r.kit.tokenRoles.map((r) => `${r.role}: ${r.steps.map((s) => s.name).join(', ')}`).join('; ')}`,
+    `Token roles: ${r.kit.tokenRoles.map((t) => `${t.role} → ${t.next}`).join('; ')}`,
   ] : [];
   const wrap = (line) => line.match(/.{1,160}(?:\s|$)|.{1,160}/g)?.map((part) => part.trimEnd()) ?? [];
   return [...kit.flatMap(wrap), ...lines, ...(add.length ? [`Add to a project: ds add ${add.slice(0, 5).join(' ')}`] : []), r.next].join('\n');

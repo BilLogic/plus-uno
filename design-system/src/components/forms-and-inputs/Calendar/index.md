@@ -2,7 +2,7 @@
 
 # Calendar
 
-Calendar — the month grid DatePicker and DateTimePicker open (Figma `_Calendar`), public for a caller who wants the grid on its own rather than behind a field's popup. It is the same component the pickers use. - **Grid:** always six weeks, 42 cells, so the panel never changes height. Cells outside the month stay empty. - **Days:** each is a button named with its full date. `aria-pressed` marks the picked day, or both ends of a range; `data-in-range` marks the days between; `aria-current="date"` marks today. - **Bounds:** days before `minDate` or after `maxDate` are disabled. - **Size:** a pixel width, 24, 32 or 40, drawn from the `--calendar-day-*` tokens.
+Calendar — the month grid DatePicker and DateTimePicker open (Figma `_Calendar`), public for a caller who wants the grid on its own rather than behind a field's popup. It is the same component the pickers use. - **Grid:** only the weeks the month spans, four to six rows of seven cells. Cells outside the month stay empty, and no week is empty. - **Days:** each is a button named with its full date. `aria-pressed` marks the picked day, or both ends of a range; `data-in-range` marks the days between; `aria-current="date"` marks today. - **Bounds:** days before `minDate` or after `maxDate` are disabled. - **Size:** a pixel width, 24, 32 or 40, drawn from the `--calendar-day-*` tokens.
 
 **Import:** `import { Calendar } from '@/components';`
 
@@ -77,9 +77,9 @@ const [viewDate, setViewDate] = useState(new Date());
 />
 ```
 
-### Keep the grid at six weeks. {#keep-the-grid-at-six-weeks}
+### Draw only the weeks the month spans. {#draw-only-the-weeks-the-month-spans}
 
-Six weeks render every month, and the cells before the first day and after the last stay empty. Days of other months are not drawn, so the month on show reads as one block. The panel's height stays constant as someone pages through months, at the cost of an empty last week in some months.
+A month renders four, five or six rows, and the cells before the first day and after the last stay empty. Days of other months are not drawn, so the month on show reads as one block. The panel's height follows the month as someone pages through, and no row is ever empty.
 
 ## Accessibility
 
@@ -100,7 +100,7 @@ Same group: `Button` · `ButtonGroup` · `Cascader` · `Checkbox` · `CheckboxGr
 
 1. **Header.** The month and year in full, centered, with Previous month over the first column and Next month over the last.
 2. **Weekday row.** One letter per day (S M T W T F S); each column header is named with the full day.
-3. **Day cells.** Forty-two cells in six weeks: a button for each day of the month, and empty cells before and after it.
+3. **Day cells.** A row of seven cells for each week the month spans (four to six): a button for each day of the month, and empty cells before the first day and after the last. At size 24 each cell is 28 wide with the 24 marker centered, so a range reads as one joined bar.
 
 ### States
 
@@ -125,6 +125,7 @@ Same group: `Button` · `ButtonGroup` · `Cascader` · `Checkbox` · `CheckboxGr
 | Weekday letters | `--body-sm` in `--ds-text-subtle`, centered in each day column. |
 | Day text | `--body-default` in `--ds-text`. |
 | Day size | `--calendar-day-sm` (24), `--calendar-day-md` (32), `--calendar-day-lg` (40). |
+| Cell width | Size 24 sits each day in a `--calendar-cell-sm` (28) cell: the day marker plus 2 each side. The range fill spans the whole cell. Sizes 32 and 40 use the day size. |
 | Day radius | `--radius-md`. |
 | Gaps | `--stack-md` between header, weekdays and days; `--stack-sm` between rows. |
 | Padding | `--pad-x-xs` top and bottom, `--pad-x-sm` either side. |

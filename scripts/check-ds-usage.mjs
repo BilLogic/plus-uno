@@ -102,6 +102,7 @@ export const contextOf = byRoot((repoRoot) => {
     exported: facts.importable,
     barrels: facts.barrels,
     placements: facts.placements,
+    inventions: facts.notHere().filter((r) => r.kind === 'component').map((r) => ({ ...r, not: r.not.replace(/\s*\(.*$/, '') })),
   });
 });
 
@@ -192,7 +193,7 @@ function exampleEscapes(file, ctx) {
     const names = new Set(jsxElementsOf(fence.code).map((el) => el.name.split('.')[0]));
     const imports = [...names].filter((name) => !bound.has(name)).map((name) => ctx.components.get(name)?.import).filter(Boolean);
     const text = `${fence.code}\n${imports.join('\n')}`;
-    return escapesIn({ path: `example.${style ? 'css' : 'jsx'}`, text, page: !style && /\bexport\s+default\b/.test(fence.code) }, ctx)
+    return escapesIn({ path: `example.${style ? 'css' : 'jsx'}`, text, page: !style && /\bexport\s+default\b/.test(fence.code), fragment: true }, ctx)
       .filter((f) => f.line <= fence.code.split('\n').length)
       .filter((f) => !(isTokenTierPage(file.path) && f.rule === 'ds/no-primitive-read'))
       .map((f) => ({ ...f, file: file.path, line: fence.startLine + f.line - 1 }));

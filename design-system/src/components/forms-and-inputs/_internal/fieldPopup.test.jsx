@@ -13,17 +13,18 @@ function Bounded({ children }) {
     </div>;
 }
 
+// `hugs`: the popup is as wide as its content, not stretched to the field (a calendar, not a list).
 const fields = [
-    ['Select', () => <Select label="Field" options={['One', 'Two']} />],
-    ['DatePicker', () => <DatePicker aria-label="Field" />],
-    ['DatePicker range', () => <DatePicker range aria-label="Field" />],
-    ['TreeSelect', () => <TreeSelect label="Field" options={['One', 'Two']} />],
-    ['Cascader', () => <Cascader label="Field" options={['One', 'Two']} />],
+    ['Select', () => <Select label="Field" options={['One', 'Two']} />, { hugs: false }],
+    ['DatePicker', () => <DatePicker aria-label="Field" />, { hugs: true }],
+    ['DatePicker range', () => <DatePicker range aria-label="Field" />, { hugs: true }],
+    ['TreeSelect', () => <TreeSelect label="Field" options={['One', 'Two']} />, { hugs: false }],
+    ['Cascader', () => <Cascader label="Field" options={['One', 'Two']} />, { hugs: false }],
 ];
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
-describe.each(fields)('%s field popup contract', (_name, field) => {
+describe.each(fields)('%s field popup contract', (_name, field, { hugs }) => {
     it('portals above its Modal and latches a keyboard open', async () => {
         render(<Bounded><Modal show title="Edit" onClose={() => {}}>{field()}</Modal></Bounded>);
         const trigger = await screen.findByRole('combobox', { name: 'Field' });
@@ -93,6 +94,9 @@ describe.each(fields)('%s field popup contract', (_name, field) => {
         const surface = document.querySelector('.plus-listbox');
         expect(surface.parentElement).toBe(screen.getByTestId('canvas'));
         expect(surface).toHaveAttribute('data-placement', 'bottom');
-        expect(surface).toHaveStyle({ position: 'absolute', top: '258px', left: '92px', minWidth: '200px' });
+        expect(surface).toHaveStyle({ position: 'absolute', top: '258px', left: '92px' });
+        // A list is at least its field wide; a calendar popup hugs its calendar.
+        if (hugs) expect(surface.style.minWidth).toBe('');
+        else expect(surface).toHaveStyle({ minWidth: '200px' });
     });
 });

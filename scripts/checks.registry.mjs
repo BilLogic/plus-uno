@@ -532,6 +532,14 @@ export const CHECKS = [
     guards: "one Node major for the whole repo: .nvmrc at the floor read from wrangler's engines, and no workflow pinning its own Node literal.",
   },
   {
+    name: 'check:playwright-image',
+    script: 'node scripts/check-playwright-image.mjs',
+    pkg: 'root',
+    trigger: 'pull_request',
+    module: 'scripts/check-playwright-image.mjs',
+    guards: 'the Playwright container image a workflow runs in naming the Playwright version package-lock.json resolves.',
+  },
+  {
     name: 'check:harness-budgets',
     script: 'node scripts/check-harness-budgets.mjs',
     pkg: 'root',
