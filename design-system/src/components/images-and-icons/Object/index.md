@@ -125,6 +125,6 @@ From `design-system/src/components/images-and-icons/Object/Object.scss`. Overrid
 
 ## Figma
 
-- "Object" node 20630:40 in file zAecJNRdvJzAUOcjV32tRX
+- "Object" node 20630:40 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

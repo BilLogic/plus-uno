@@ -134,6 +134,6 @@ From `design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.scss`. Ove
 
 ## Figma
 
-- "AI question block" node 23209:788 in file zAecJNRdvJzAUOcjV32tRX
+- "AI question block" node 23209:788 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

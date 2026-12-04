@@ -1,6 +1,6 @@
 /**
  * The illustration characters' geometry, as exported from the Character set
- * on the Illustrations page of the BS4 Foundation Figma file.
+ * on the Illustrations page of the Core Figma file.
  *
  * Every character is laid out in its 1000 x 1000 Figma frame. Per character:
  *

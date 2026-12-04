@@ -138,6 +138,6 @@ From `design-system/src/components/labels/TagGroup/TagGroup.scss`. Override thes
 
 ## Figma
 
-- "TagGroup" node 20095:1896 in file zAecJNRdvJzAUOcjV32tRX
+- "Tag group" node 20095:1896 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

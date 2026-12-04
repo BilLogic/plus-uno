@@ -124,6 +124,6 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Figma
 
-- "Avatar group" node 20557:1716 in file zAecJNRdvJzAUOcjV32tRX
+- "Avatar group" node 20557:1716 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

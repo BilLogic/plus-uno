@@ -332,8 +332,8 @@ ${Object.entries(CODE_ONLY_FRAME_LAYERS).map(([token, { value, note }]) => `    
 /*
  * TYPE TOKENS
  *
- * The `typography` collection is one collection in four folders: `Font size/*`
- * and `Line height/*` (hidden from publishing, named by rem × 100),
+ * The `typography` collection is one collection in four folders: `Type size/*`
+ * and `Type line height/*` (hidden from publishing, named by rem × 100),
  * `Family/*` and `Weight/*`. Beside it in the export are the text styles that
  * bind every property to one of those variables. Code takes the plain spec
  * names: `Weight/medium` is `--type-weight-medium`, and `Heading/large` is
@@ -434,8 +434,8 @@ function generateTypeSCSS() {
     const percentSpacing = (style) => {
         const ls = style.letterSpacing;
         if (!ls || ls.unit !== 'PERCENT') return undefined;
-        const match = json.variables.find((v) => v.name.startsWith('Letter spacing/') && v.valuesByMode?.[mode] === ls.value);
-        if (!match) throw new Error(`${TYPOGRAPHY_FILE}: ${style.name} has letter spacing ${ls.value}% and no Letter spacing variable holds it.`);
+        const match = json.variables.find((v) => v.name.startsWith('Tracking/') && v.valuesByMode?.[mode] === ls.value);
+        if (!match) throw new Error(`${TYPOGRAPHY_FILE}: ${style.name} has letter spacing ${ls.value}% and no Tracking variable holds it.`);
         return match.id;
     };
 

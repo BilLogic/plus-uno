@@ -316,6 +316,14 @@ export const CHECKS = [
     guards: 'the code holding only the current design system: a hard ban, no baseline, on any name from a retired token family.',
   },
   {
+    name: 'check:legacy-figma-file',
+    script: 'node scripts/check-legacy-figma-file.mjs',
+    pkg: 'root',
+    trigger: 'pull_request',
+    module: 'scripts/check-legacy-figma-file.mjs',
+    guards: 'plus-uno linking only PLUS Design System - Core: a hard ban, no baseline, on the legacy BS4 Foundation file key anywhere in the repo.',
+  },
+  {
     name: 'check:state-mixin',
     script: 'node scripts/check-state-mixin.mjs',
     pkg: 'root',

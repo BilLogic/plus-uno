@@ -27,8 +27,8 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 
 const previous = () => ({
   note: 'the file-level prose',
-  figmaFileKey: 'zAecJNRdvJzAUOcjV32tRX',
-  figmaFileName: 'Design System - BS4 Foundation (Component LIbrary)',
+  figmaFileKey: 'PHmUnivNcuL93FFbW41iQO',
+  figmaFileName: 'PLUS Design System - Core',
   capturedAt: '2026-08-29',
   totalVariables: 2,
   byType: { COLOR: 2 },
@@ -119,7 +119,7 @@ test('names are stored sorted and counted from the lists themselves', () => {
 test('hand-authored prose is carried across — the probe has no opinion about it', () => {
   const { snapshot } = refreshed(previous(), probe(), '2026-09-06');
   assert.equal(snapshot.note, 'the file-level prose');
-  assert.equal(snapshot.figmaFileKey, 'zAecJNRdvJzAUOcjV32tRX');
+  assert.equal(snapshot.figmaFileKey, 'PHmUnivNcuL93FFbW41iQO');
   assert.equal(snapshot.collections['colors / accent'].note, 'why this one is shaped so');
 });
 
@@ -158,7 +158,7 @@ test('end to end: the printed probe names the file key it is to be pasted agains
     cwd: REPO_ROOT,
     encoding: 'utf8',
   });
-  assert.match(out, /zAecJNRdvJzAUOcjV32tRX/);
+  assert.match(out, /PHmUnivNcuL93FFbW41iQO/);
   assert.match(out, /getLocalVariableCollectionsAsync/);
   assert.match(out, /--write/);
 });

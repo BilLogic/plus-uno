@@ -229,6 +229,6 @@ From `design-system/src/components/labels/StatusTag/StatusTag.scss`. Override th
 
 ## Figma
 
-- "Status tag" node 20095:99 in file zAecJNRdvJzAUOcjV32tRX
+- "Status tag" node 20095:99 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

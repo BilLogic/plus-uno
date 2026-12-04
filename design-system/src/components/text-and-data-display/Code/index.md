@@ -109,4 +109,8 @@ Same group: `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `InlineEdit
 
 From `design-system/src/components/text-and-data-display/Code/Code.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Code" node 20684:92 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

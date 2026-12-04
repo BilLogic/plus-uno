@@ -15,22 +15,22 @@ one escaped string. To change what the bot is told, edit the doc, then run
 
 ## Manifest
 
-Load order is a bundle-level fact, declared once in the bundler's `SECTIONS` list. **100,812 chars from 9 files**, against an assembled budget of 175,500 (74,688 to spare), and a floor of 16,384 + 4,000 (implicit cache, GEMINI_REGION global), 80,428 above it. The floor is the minimum the cache in force will hold — Google's implicit cache on the `global` endpoint, the explicit `cachedContents` cache on a regional one — chosen by `GEMINI_REGION` in `agents/uno-bot/wrangler.toml`; a bundle cut under it ships uncached.
+Load order is a bundle-level fact, declared once in the bundler's `SECTIONS` list. **100,802 chars from 9 files**, against an assembled budget of 175,500 (74,698 to spare), and a floor of 16,384 + 4,000 (implicit cache, GEMINI_REGION global), 80,418 above it. The floor is the minimum the cache in force will hold — Google's implicit cache on the `global` endpoint, the explicit `cachedContents` cache on a regional one — chosen by `GEMINI_REGION` in `agents/uno-bot/wrangler.toml`; a bundle cut under it ships uncached.
 
 | # | Section | Doc | Chars | Running total | Budget |
 |--:|---------|-----|------:|--------------:|--------|
-| 1 | constitution | [`AGENTS.md`](../../AGENTS.md) | 4,845 (−3,120 ide-only) | 4,845 | 20,000 (constitution) |
-| 2 | constitution | [`GLOSSARY.md`](../../GLOSSARY.md) | 18,246 | 23,120 | 20,000 (constitution) |
-| 3 | persona | [`agents/uno-bot/AGENT.md`](../../agents/uno-bot/AGENT.md) | 21,702 | 44,863 | 22,048 (persona) |
-| 4 | bot-skills | pointer lines (bot-skills — read_reference by name) | 1,593 | 46,509 | — |
-| 5 | scheduled-actions | pointer lines (scheduled-actions — read_reference by name) | 1,188 | 47,757 | — |
-| 6 | connectors | [`docs/connectors/figma/overview.md`](../../docs/connectors/figma/overview.md) | 5,282 (−203 ide-only) | 53,090 | — |
-| 7 | connectors | [`docs/connectors/notion/overview.md`](../../docs/connectors/notion/overview.md) | 11,377 (−369 ide-only) | 64,519 | — |
-| 8 | connectors | [`docs/connectors/slack/overview.md`](../../docs/connectors/slack/overview.md) | 20,902 (−8,489 ide-only) | 85,472 | — |
-| 9 | connectors | [`docs/connectors/supabase/blueprint-navigation.md`](../../docs/connectors/supabase/blueprint-navigation.md) | 3,037 | 88,575 | — |
-| 10 | connectors | [`docs/connectors/supabase/blueprint.md`](../../docs/connectors/supabase/blueprint.md) | 6,522 | 95,152 | — |
-| 11 | connectors | [`docs/connectors/supabase/overview.md`](../../docs/connectors/supabase/overview.md) | 4,750 (−1,734 ide-only) | 99,956 | — |
-| 12 | connectors | pointer lines (connectors — read_reference by name) | 803 | 100,812 | — |
+| 1 | constitution | [`AGENTS.md`](../../AGENTS.md) | 4,835 (−3,120 ide-only) | 4,835 | 20,000 (constitution) |
+| 2 | constitution | [`GLOSSARY.md`](../../GLOSSARY.md) | 18,246 | 23,110 | 20,000 (constitution) |
+| 3 | persona | [`agents/uno-bot/AGENT.md`](../../agents/uno-bot/AGENT.md) | 21,702 | 44,853 | 22,048 (persona) |
+| 4 | bot-skills | pointer lines (bot-skills — read_reference by name) | 1,593 | 46,499 | — |
+| 5 | scheduled-actions | pointer lines (scheduled-actions — read_reference by name) | 1,188 | 47,747 | — |
+| 6 | connectors | [`docs/connectors/figma/overview.md`](../../docs/connectors/figma/overview.md) | 5,282 (−203 ide-only) | 53,080 | — |
+| 7 | connectors | [`docs/connectors/notion/overview.md`](../../docs/connectors/notion/overview.md) | 11,377 (−369 ide-only) | 64,509 | — |
+| 8 | connectors | [`docs/connectors/slack/overview.md`](../../docs/connectors/slack/overview.md) | 20,902 (−8,489 ide-only) | 85,462 | — |
+| 9 | connectors | [`docs/connectors/supabase/blueprint-navigation.md`](../../docs/connectors/supabase/blueprint-navigation.md) | 3,037 | 88,565 | — |
+| 10 | connectors | [`docs/connectors/supabase/blueprint.md`](../../docs/connectors/supabase/blueprint.md) | 6,522 | 95,142 | — |
+| 11 | connectors | [`docs/connectors/supabase/overview.md`](../../docs/connectors/supabase/overview.md) | 4,750 (−1,734 ide-only) | 99,946 | — |
+| 12 | connectors | pointer lines (connectors — read_reference by name) | 803 | 100,802 | — |
 
 `Chars` is the body as it ships, after `<!-- ide-only -->` regions are dropped; the strip is shown
 where it happened. Per-file budgets are asserted on the body BEFORE that strip, so an IDE-only
@@ -111,7 +111,7 @@ Uno skills (IDE) vs bot skills (Slack): `skills/README.md`; ask when intent is a
 
 Authored protocol is normative: `docs/connectors/` (tools an agent acts on), `docs/engineering/` (this codebase), `docs/conventions/`. Conventions are **canonical in this repo** (ADR-017): a conflicting legacy Notion page gets a superseded banner via uno-maintain.
 
-**Placement:** content lives with its consumer; many-consumer content in `docs/`. **Cache the foundation, retrieve the rest:** product truth ← uno-blueprint (`writers/blueprint` / `search_blueprint`) · DS truth ← uno-storybook · team conventions ← `docs/conventions/`. **DS precedence on conflict:** uno-storybook > BS4 Foundation library > Figma spec pages; the loser gets a uno-maintain intake (source: 📐 System Overview).
+**Placement:** content lives with its consumer; many-consumer content in `docs/`. **Cache the foundation, retrieve the rest:** product truth ← uno-blueprint (`writers/blueprint` / `search_blueprint`) · DS truth ← uno-storybook · team conventions ← `docs/conventions/`. **DS precedence on conflict:** uno-storybook > Core library > Figma spec pages; the loser gets a uno-maintain intake (source: 📐 System Overview).
 
 ## Hard rules
 

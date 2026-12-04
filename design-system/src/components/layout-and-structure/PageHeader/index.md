@@ -166,6 +166,6 @@ From `design-system/src/components/layout-and-structure/PageHeader/PageHeader.sc
 
 ## Figma
 
-- "Page header" node 20622:81 in file zAecJNRdvJzAUOcjV32tRX
+- "Page header" node 20622:81 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

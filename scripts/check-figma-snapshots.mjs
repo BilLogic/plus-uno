@@ -42,7 +42,7 @@ export const MIN_VARIABLES = 361;
 export const MIN_COMPONENTS = 1347;
 
 /** The library both snapshots are of. */
-const FILE_KEY = 'zAecJNRdvJzAUOcjV32tRX';
+const FILE_KEY = 'PHmUnivNcuL93FFbW41iQO';
 
 export const REMEDY = [
   '  -> Both files are re-recorded from Figma:',

@@ -143,6 +143,6 @@ From `design-system/src/components/navigation/Link/Link.scss`. Override these th
 
 ## Figma
 
-- "Link" node 20624:87 in file zAecJNRdvJzAUOcjV32tRX
+- "Link" node 20624:87 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

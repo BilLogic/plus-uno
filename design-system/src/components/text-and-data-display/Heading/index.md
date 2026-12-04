@@ -134,6 +134,6 @@ From `design-system/src/components/text-and-data-display/Heading/Heading.scss`. 
 
 ## Figma
 
-- "Heading" node 20626:95 in file zAecJNRdvJzAUOcjV32tRX
+- "Heading" node 20626:95 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

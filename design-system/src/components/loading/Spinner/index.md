@@ -148,6 +148,6 @@ From `design-system/src/components/loading/Spinner/Spinner.scss`. Override these
 
 ## Figma
 
-- "Spinner" node 20117:5249 in file zAecJNRdvJzAUOcjV32tRX
+- "Spinner" node 20117:5249 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

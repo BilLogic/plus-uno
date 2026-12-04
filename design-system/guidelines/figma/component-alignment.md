@@ -28,7 +28,7 @@ Figma Variables  →  (manual export) → design-system/src/tokens/; the token l
 ```
 
 **Code truth:** `design-system/src/`  
-**Figma truth (tokens):** Variables in file `zAecJNRdvJzAUOcjV32tRX`  
+**Figma truth (tokens):** Variables in file `PHmUnivNcuL93FFbW41iQO`  
 **Mapping truth:** each component's MDX `export const figmaMeta`  
 **Bridge artifact (generated, read-only):** `design-system/figma/component-registry.json`
 

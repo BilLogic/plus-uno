@@ -211,6 +211,6 @@ From `design-system/src/components/navigation/Sidebar/Sidebar.scss`. Override th
 
 ## Figma
 
-- "Sidebar" node 19393:46573 in file zAecJNRdvJzAUOcjV32tRX
+- "Sidebar" node 19393:46573 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

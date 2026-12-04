@@ -142,4 +142,8 @@ Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `
 | `id` | string | — | An id other elements can point at with `aria-labelledby` or `aria-describedby`. |
 | `role` | string | — | An ARIA role for the span, such as `status` for a live region. |
 
+## Figma
+
+- "Visually hidden" node 20685:98 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

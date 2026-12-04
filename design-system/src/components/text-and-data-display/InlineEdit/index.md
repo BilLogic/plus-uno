@@ -178,6 +178,6 @@ From `design-system/src/components/text-and-data-display/InlineEdit/InlineEdit.s
 
 ## Figma
 
-- "Inline edit" node 21259:523 in file zAecJNRdvJzAUOcjV32tRX
+- "Inline edit" node 21259:523 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

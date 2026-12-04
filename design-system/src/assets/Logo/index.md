@@ -84,7 +84,7 @@ From `design-system/src/assets/Logo/Logo.scss`. Override these through the token
 
 ## Figma
 
-- "Logo" node 21004:1217 in file zAecJNRdvJzAUOcjV32tRX
+- "Logo" node 21004:1217 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 

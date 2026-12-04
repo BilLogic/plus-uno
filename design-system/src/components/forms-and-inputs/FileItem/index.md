@@ -150,6 +150,6 @@ From `design-system/src/components/forms-and-inputs/FileItem/FileItem.scss`. Ove
 
 ## Figma
 
-- "FileItem" node 22249:594 in file zAecJNRdvJzAUOcjV32tRX
+- "FileItem" node 22249:594 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

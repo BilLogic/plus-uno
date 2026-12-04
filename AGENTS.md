@@ -38,7 +38,7 @@ Uno skills (IDE) vs bot skills (Slack): `skills/README.md`; ask when intent is a
 
 Authored protocol is normative: `docs/connectors/` (tools an agent acts on), `docs/engineering/` (this codebase), `docs/conventions/`. Conventions are **canonical in this repo** (ADR-017): a conflicting legacy Notion page gets a superseded banner via uno-maintain.
 
-**Placement:** content lives with its consumer; many-consumer content in `docs/`. **Cache the foundation, retrieve the rest:** product truth ← uno-blueprint (`writers/blueprint` / `search_blueprint`) · DS truth ← uno-storybook · team conventions ← `docs/conventions/`. **DS precedence on conflict:** uno-storybook > BS4 Foundation library > Figma spec pages; the loser gets a uno-maintain intake (source: 📐 System Overview).
+**Placement:** content lives with its consumer; many-consumer content in `docs/`. **Cache the foundation, retrieve the rest:** product truth ← uno-blueprint (`writers/blueprint` / `search_blueprint`) · DS truth ← uno-storybook · team conventions ← `docs/conventions/`. **DS precedence on conflict:** uno-storybook > Core library > Figma spec pages; the loser gets a uno-maintain intake (source: 📐 System Overview).
 
 ## Hard rules
 

@@ -234,6 +234,6 @@ From `design-system/src/components/messaging/Flag/Flag.scss`. Override these thr
 
 ## Figma
 
-- "Flag" node 20095:8275 in file zAecJNRdvJzAUOcjV32tRX
+- "Flag" node 20095:8275 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

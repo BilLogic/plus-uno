@@ -66,6 +66,7 @@ Start here for space, size and radius (ADR-038). A component reads its component
 Space owned by a template: page, section, card, table, modal, popup. Inside a template, read its token before a semantics step.
 
 ```css
+--blanket-fill  /* Fill of the Blanket behind a Modal; follows the blanket color in light and dark. */
 --blanket-max-height-modal  /* Tallest a Modal may grow inside its Blanket. */
 --blanket-pad-x  /* Horizontal space between the screen edge and a Modal on its Blanket. */
 --blanket-pad-y  /* Vertical space between the screen edge and a Modal on its Blanket; shrinks on short screens. */
@@ -101,6 +102,8 @@ Space owned by a template: page, section, card, table, modal, popup. Inside a te
 --modal-width-6-col  /* Width of a small Modal, such as a single question or a one-field form. */
 --modal-width-8-col  /* Width of a default Modal, such as a short form. */
 --page-border-width  /* Width of the edge drawn around a Page frame. */
+--page-pad-x-compact  /* Horizontal padding around a compact Page's content. */
+--page-pad-y-default  /* Vertical padding around a default Page's content. */
 --panel-inline-lg  /* Horizontal gap between a Panel footer disclaimer and its actions. */
 --panel-inline-md  /* Horizontal gap between parts of a Panel header. */
 --panel-inline-sm  /* Horizontal gap between actions in a Panel header action group. */
@@ -119,6 +122,7 @@ Space owned by a template: page, section, card, table, modal, popup. Inside a te
 --table-inline  /* Horizontal gap between controls in a table footer. */
 --table-overflow-reach  /* How far a table lets a row's overflow, such as a focus ring, reach past its clip. */
 --table-radius  /* Corner rounding of a table. */
+--table-stack  /* Vertical gap between the stacked parts of a table. */
 ```
 
 ## Ladder Components

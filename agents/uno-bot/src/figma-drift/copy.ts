@@ -6,7 +6,7 @@
 // approved 2026-10-09):
 //
 //   This thread settled two decisions that their Figma files have not caught up with.
-//   [PLUS BS4 Foundation]  <@owner> · last changed Oct 2
+//   [PLUS Design System - Core]  <@owner> · last changed Oct 2
 //     Thread settled "primary buttons use brand-600" on Oct 6 · the file has not changed since Oct 2.
 //     [Review] [Open in Figma]
 //

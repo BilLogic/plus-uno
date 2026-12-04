@@ -13,7 +13,7 @@ How to draft a design-system fix once the intake routes there. Harness maintenan
 
 - **Check the registry first:** `docs/engineering/operations.md` — token drift and component sync are owned by standing automations (Figma library poll, daily token sync). If an automation owns the surface, the fix may be "let it run" or "fix the automation," not a manual edit.
 - **Evidence over impression:** work from the intake's evidence link. Heavy codebase reads → summon `researchers/explorer`; did-it-happen / how-often evidence → `researchers/source-miner`. Don't dump files into your own context.
-- **Cross-estate disagreement** (code vs Figma): DS precedence decides the losing side — **uno-storybook > BS4 Foundation library > Figma spec pages** (AGENTS.md). Flag the intake as cross-estate per method §1; never improvise a routing convention.
+- **Cross-estate disagreement** (code vs Figma): DS precedence decides the losing side — **uno-storybook > Core library > Figma spec pages** (AGENTS.md). Flag the intake as cross-estate per method §1; never improvise a routing convention.
 
 ## Who executes what
 

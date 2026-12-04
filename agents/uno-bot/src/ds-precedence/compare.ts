@@ -2,7 +2,7 @@
 // library disagree about a component, and which side the rule says loses.
 //
 // THE RULE, not uno-bot, picks the side. AGENTS.md's DS precedence on
-// conflict is Storybook and code, then the BS4 Foundation library, then the
+// conflict is Storybook and code, then the Core library, then the
 // Figma spec pages; the losing artifact gets an intake. This first cut reads
 // two of the three — code and the library — so code always wins and the
 // library always loses. `losingSide` keeps the whole order so a third source
@@ -57,7 +57,7 @@ export const PRECEDENCE: readonly DsSource[] = ["code", "library", "spec-pages"]
 /** How each source is named where a person reads it. */
 export const SOURCE_NAMES: Record<DsSource, string> = {
   code: "Storybook and code",
-  library: "BS4 Foundation library",
+  library: "Core library",
   "spec-pages": "Figma spec pages",
 };
 

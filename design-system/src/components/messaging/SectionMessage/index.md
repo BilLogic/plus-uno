@@ -200,6 +200,6 @@ From `design-system/src/components/messaging/SectionMessage/SectionMessage.scss`
 
 ## Figma
 
-- "Section message" node 20967:3641 in file zAecJNRdvJzAUOcjV32tRX
+- "Section message" node 20967:3641 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->
