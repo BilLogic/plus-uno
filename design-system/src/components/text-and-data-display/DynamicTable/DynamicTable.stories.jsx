@@ -27,7 +27,7 @@ export default {
         }
     },
     argTypes: {
-        head: { control: 'object', description: 'One `{ key, content, isSortable, width, align }` per column', table: { category: 'Content' } },
+        head: { control: 'object', description: 'One `{ key, content, isSortable, width, align, isLabelHidden }` per column', table: { category: 'Content' } },
         rows: { control: 'object', description: 'One `{ key, cells, onClick }` per row; each cell `{ key, content }`', table: { category: 'Content' } },
         caption: { control: 'text', table: { category: 'Content' } },
         label: { control: 'text', table: { category: 'Content' } },
@@ -712,6 +712,38 @@ export const WrappedHeaders = {
         await userEvent.click(canvas.getByRole('checkbox', { name: 'Select row 1' }));
         await expect(Math.round(headRow().getBoundingClientRect().height)).toBe(Math.round(restHeight));
         await expectNoSilentClip(canvasElement);
+    },
+};
+
+/** Hidden header: a column of row buttons sets `isLabelHidden`, so its header draws nothing and is still read as "Action". The column keeps its `width`. */
+export const HiddenColumnHeader = {
+    args: {
+        head: {
+            cells: [
+                { key: 'student', content: 'Student', isSortable: true },
+                { key: 'last', content: 'Last session', isSortable: true },
+                { key: 'action', content: 'Action', isLabelHidden: true, width: '120px' /* demo frame */ },
+            ],
+        },
+        rows: ROSTER.slice(0, 3).map(([student, , last, lastKey]) => ({
+            key: student,
+            cells: [
+                { key: student, content: student },
+                { key: lastKey, content: last },
+                { key: `${student}-open`, content: <Button spacing="compact" aria-label={`Open ${student}`}>Open</Button> },
+            ],
+        })),
+        label: 'Students',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const header = canvas.getByRole('columnheader', { name: 'Action' });
+        // The text stays in the header for assistive technology and paints at
+        // most one clipped pixel. Rects are only real in a browser.
+        const box = within(header).getByText('Action').getBoundingClientRect();
+        await expect(box.width * box.height, 'the header text is not drawn').toBeLessThanOrEqual(1);
+        await expect(within(header).queryByRole('button'), 'nothing to press in the header').toBeNull();
+        await expect(canvas.getAllByRole('button', { name: /^Open / })).toHaveLength(3);
     },
 };
 
