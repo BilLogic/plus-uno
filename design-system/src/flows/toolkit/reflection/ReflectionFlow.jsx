@@ -124,7 +124,8 @@ const ReflectionFlow = ({
         };
     });
 
-    // The band under the title: the due line, then the ProgressTracker, over one hairline.
+    // The band over the page: the due line, then the ProgressTracker, under one hairline.
+    // It runs to the Frame's edges and stays put while the page scrolls, like the footer.
     const stepBand = (
         <div
             style={{
@@ -132,11 +133,14 @@ const ReflectionFlow = ({
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: 'var(--inline-lg)',
-                inlineSize: '100%',
+                flex: '0 0 auto',
                 minInlineSize: 0,
                 minBlockSize: 'var(--frame-head-band)',
-                paddingBlockEnd: 'var(--stack-sm)',
+                paddingInline: 'var(--page-pad)',
+                paddingBlock: 'var(--pad-y-md)',
                 borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)',
+                boxSizing: 'border-box',
+                background: 'var(--ds-surface)',
             }}
         >
             <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
@@ -156,10 +160,9 @@ const ReflectionFlow = ({
                     {step.titleAside}
                 </span>
             )}
-            bottomBar={stepBand}
         />
     ) : (
-        <PageHeader title={step.title} bottomBar={stepBand} />
+        <PageHeader title={step.title} />
     );
 
     const sidebar = (
@@ -187,7 +190,7 @@ const ReflectionFlow = ({
         <div ref={root} style={{ position: 'relative', blockSize: '100%' }}>
             <div inert={submitted ? true : undefined} aria-hidden={submitted ? true : undefined} style={{ blockSize: '100%' }}>
                 <Frame surfaceDirect sidebarDocked sidebar={sidebar}>
-                    {/* The footer runs to the Frame's foot and edges, under one hairline. */}
+                    {/* The step band and the footer run to the Frame's edges; the page scrolls between them. */}
                     <div
                         style={{
                             display: 'flex',
@@ -198,6 +201,7 @@ const ReflectionFlow = ({
                             marginBlock: 'calc(-1 * var(--page-pad))',
                         }}
                     >
+                        {stepBand}
                         <div
                             style={{
                                 flex: '1 1 auto',
