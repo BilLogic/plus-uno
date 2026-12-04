@@ -11,7 +11,7 @@
       "template": "Page + Section + Table",
       "variant": "Page · Default / Section · Default / Table · Dynamic table",
       "page": "design-system/src/templates/Table/index.md",
-      "section": "Anatomy",
+      "section": "Parts",
       "pages": [
         "design-system/src/templates/Page/index.md",
         "design-system/src/templates/Section/index.md",
@@ -32,7 +32,7 @@
       "pattern": "Loading",
       "variant": "Skeleton rows in table",
       "page": "design-system/agent-views/patterns/Loading.md",
-      "section": "The carriers",
+      "section": "By what is loading",
       "guide": "loading",
       "scoring": "checker",
       "check": {
@@ -72,6 +72,17 @@
   ],
   "required_placements": [],
   "against_placements": [
+    {
+      "id": "table-in-card",
+      "placement": "Table inside a Card",
+      "page": "design-system/src/templates/Table/index.md",
+      "section": "Put a plain table in a Section.",
+      "scoring": "checker",
+      "check": {
+        "kind": "no-table-in-card"
+      },
+      "expectation": "Counts against: wrapping the table in a Card instead of letting it span its Section under the Section header."
+    },
     {
       "id": "bare-select-in-filters",
       "placement": "Bare Select or PopupSelect in Section filters",
