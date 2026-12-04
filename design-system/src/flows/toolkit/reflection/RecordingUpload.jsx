@@ -1,0 +1,122 @@
+import React, { useEffect, useRef } from 'react';
+import PropTypes from 'prop-types';
+
+import { FileItem, FileUpload } from '@/components';
+
+import { SESSION_INFORMATION_FIXTURES } from './SessionInformationStep.fixtures.js';
+
+const { upload: UPLOAD } = SESSION_INFORMATION_FIXTURES;
+
+/** The recording states that count as added: the upload finishes while the tutor answers the rest. */
+export const RECORDING_ADDED = ['uploading', 'uploaded'];
+
+/** Each file's row: its percent while uploading, the one failed file, or its size once uploaded. */
+const fileRows = (files, recording) => {
+    const at = UPLOAD.percents.find((p) => p.overall === recording.percent) ?? UPLOAD.percents[0];
+    return files.map((file, i) => {
+        if (recording.state === 'uploaded') return { file, status: 'done', meta: file.size };
+        if (recording.state === 'failed' && i === UPLOAD.failedFile) return { file, status: 'error', error: 'Upload failed' };
+        return { file, status: 'uploading', progress: at.files[i] };
+    });
+};
+
+/**
+ * The Zoom folder upload group: the file field (pick or drop), anything the
+ * caller puts between the field and the list (`children`, such as Session
+ * information's "I did not record this session"), then every file with its
+ * own status. Session information and Report what happened both draw it.
+ *
+ * The recording's answer is `{ state, percent }`: `state` is `none`,
+ * `uploading`, `failed` (one file stopped), `uploaded`, or a caller's own
+ * state the group shows no files for (`not-recorded`); `percent` is the
+ * overall upload percent. The upload is simulated: a pick walks the
+ * fixture's percents to done, and an upload left mid-way picks up again when
+ * the group shows. Remove on any file takes the whole recording out; Retry
+ * finishes it.
+ */
+const RecordingUpload = ({
+    id,
+    files,
+    recording,
+    onChange,
+    isDisabled = false,
+    validation = 'none',
+    validationMessage,
+    children,
+    ...fieldProps
+}) => {
+    const latest = useRef(onChange);
+    useEffect(() => {
+        latest.current = onChange;
+    });
+    const { state, percent } = recording;
+
+    useEffect(() => {
+        if (state !== 'uploading' || UPLOAD.paused) return undefined;
+        const timer = setTimeout(() => {
+            const index = UPLOAD.percents.findIndex((p) => p.overall === percent);
+            const next = UPLOAD.percents[index + 1];
+            latest.current(next ? { state: 'uploading', percent: next.overall } : { state: 'uploaded', percent: 100 });
+        }, UPLOAD.tickMs);
+        return () => clearTimeout(timer);
+    }, [state, percent]);
+
+    const pick = (event) => {
+        if (!event?.target?.files?.length) return;
+        onChange({ state: 'uploading', percent: UPLOAD.percents[0].overall });
+    };
+    const remove = () => onChange({ state: 'none', percent: 0 });
+    const hasFiles = ['uploading', 'failed', 'uploaded'].includes(state);
+
+    return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
+            <FileUpload
+                {...fieldProps}
+                id={id}
+                description="Upload the whole Zoom folder so video, audio and chat come in together."
+                allowFolders
+                isDisabled={isDisabled}
+                validation={validation}
+                validationMessage={validationMessage}
+                onChange={pick}
+            />
+            {children}
+            {hasFiles ? (
+                <div role="group" aria-label="Files in this folder" style={{ display: 'flex', flexDirection: 'column' }}>
+                    {fileRows(files, recording).map(({ file, ...row }) => (
+                        <FileItem
+                            key={file.name}
+                            name={file.name}
+                            fileType={file.kind === 'transcript' || file.kind === 'chat' ? 'text' : file.kind}
+                            removal="remove"
+                            onRemove={remove}
+                            onRetry={() => onChange({ state: 'uploaded', percent: 100 })}
+                            {...row}
+                        />
+                    ))}
+                </div>
+            ) : null}
+        </div>
+    );
+};
+
+RecordingUpload.propTypes = {
+    /** The file field's id, where a gap's link moves focus. */
+    id: PropTypes.string,
+    /** The files Zoom saved for the session, as `RECORDING_FILES` lists them. */
+    files: PropTypes.arrayOf(PropTypes.shape({ kind: PropTypes.string, name: PropTypes.string, size: PropTypes.string })).isRequired,
+    /** The recording's answer: `{ state, percent }`. */
+    recording: PropTypes.shape({ state: PropTypes.string, percent: PropTypes.number }).isRequired,
+    /** Receives the next `{ state, percent }`. */
+    onChange: PropTypes.func.isRequired,
+    /** Turns the field off, as "I did not record this session" does. */
+    isDisabled: PropTypes.bool,
+    /** The field's validation state, passed to FileUpload. */
+    validation: PropTypes.oneOf(['none', 'invalid', 'valid']),
+    /** The message under the field for its validation state. */
+    validationMessage: PropTypes.string,
+    /** Drawn between the field and the file list. */
+    children: PropTypes.node,
+};
+
+export default RecordingUpload;

@@ -1,10 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Avatar, Fieldset, FileItem, FileUpload, Heading, Icon, Select, Tile, Toggle } from '@/components';
+import { Avatar, Fieldset, Heading, Icon, Select, Tile, Toggle } from '@/components';
 import { Card } from '@/templates';
 
 import { ATTENDANCE_OPTIONS, ENGAGEMENT_OPTIONS } from '../fixtures.js';
+import RecordingUpload from './RecordingUpload.jsx';
 import { SESSION_INFORMATION_FIXTURES } from './SessionInformationStep.fixtures.js';
 
 /**
@@ -19,7 +20,7 @@ import { SESSION_INFORMATION_FIXTURES } from './SessionInformationStep.fixtures.
  * go on: uploads finish while they answer the rest.
  */
 
-const { upload: UPLOAD, avatarColors: AVATAR_COLORS } = SESSION_INFORMATION_FIXTURES;
+const { avatarColors: AVATAR_COLORS } = SESSION_INFORMATION_FIXTURES;
 
 /** The recording states that let the tutor go on. */
 const RECORDING_RESOLVED = ['uploading', 'uploaded', 'not-recorded'];
@@ -177,48 +178,14 @@ AttendanceSection.propTypes = {
     showErrors: PropTypes.bool,
 };
 
-/** Each file's row: its percent while uploading, the one failed file, or its size once uploaded. */
-const fileRows = (files, recording) => {
-    const at = UPLOAD.percents.find((p) => p.overall === recording.percent) ?? UPLOAD.percents[0];
-    return files.map((file, i) => {
-        if (recording.state === 'uploaded') return { file, status: 'done', meta: file.size };
-        if (recording.state === 'failed' && i === UPLOAD.failedFile) return { file, status: 'error', error: 'Upload failed' };
-        return { file, status: 'uploading', progress: at.files[i] };
-    });
-};
-
 /**
- * Recording: the Zoom folder goes in through the file field (pick or drop),
- * or the tutor says there is no recording; then every file is listed with its
- * own status, and the error, when there is one, comes last. The upload is
- * simulated: a pick walks the fixture's percents to done. The answer keeps
- * where it is, so an upload left mid-way picks up again when the step shows.
- * Remove on any file takes the whole recording out.
+ * Recording: the Zoom folder goes in through the upload group (pick or drop),
+ * or the tutor says there is no recording. The group lists every file with
+ * its own status; the error, when there is one, comes last.
  */
 const RecordingSection = ({ session, recording, onChange, showErrors }) => {
-    const latest = useRef(onChange);
-    useEffect(() => {
-        latest.current = onChange;
-    });
-    const { state, percent } = recording;
-
-    useEffect(() => {
-        if (state !== 'uploading' || UPLOAD.paused) return undefined;
-        const timer = setTimeout(() => {
-            const index = UPLOAD.percents.findIndex((p) => p.overall === percent);
-            const next = UPLOAD.percents[index + 1];
-            latest.current(next ? { state: 'uploading', percent: next.overall } : { state: 'uploaded', percent: 100 });
-        }, UPLOAD.tickMs);
-        return () => clearTimeout(timer);
-    }, [state, percent]);
-
-    const pick = (event) => {
-        if (!event?.target?.files?.length) return;
-        onChange({ state: 'uploading', percent: UPLOAD.percents[0].overall });
-    };
-    const remove = () => onChange({ state: 'none', percent: 0 });
+    const { state } = recording;
     const notRecorded = state === 'not-recorded';
-    const hasFiles = ['uploading', 'failed', 'uploaded'].includes(state);
     const invalid = showErrors && !RECORDING_RESOLVED.includes(state);
 
     return (
@@ -235,37 +202,21 @@ const RecordingSection = ({ session, recording, onChange, showErrors }) => {
             )}
         >
             <Fieldset aria-labelledby={RECORDING_TITLE_ID} error={invalid ? recordingMessage(state) : undefined}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
-                    <FileUpload
-                        id={RECORDING_FIELD_ID}
-                        aria-labelledby={RECORDING_TITLE_ID}
-                        description="Upload the whole Zoom folder so video, audio and chat come in together."
-                        allowFolders
-                        isDisabled={notRecorded}
-                        validation={invalid ? 'invalid' : 'none'}
-                        onChange={pick}
-                    />
+                <RecordingUpload
+                    id={RECORDING_FIELD_ID}
+                    aria-labelledby={RECORDING_TITLE_ID}
+                    files={session.recording.files}
+                    recording={recording}
+                    onChange={onChange}
+                    isDisabled={notRecorded}
+                    validation={invalid ? 'invalid' : 'none'}
+                >
                     <Toggle
                         label="I did not record this session"
                         isChecked={notRecorded}
                         onChange={(event) => onChange(event.target.checked ? { state: 'not-recorded', percent: 0 } : { state: 'none', percent: 0 })}
                     />
-                    {hasFiles ? (
-                        <div role="group" aria-label="Files in this folder" style={{ display: 'flex', flexDirection: 'column' }}>
-                            {fileRows(session.recording.files, recording).map(({ file, ...row }) => (
-                                <FileItem
-                                    key={file.name}
-                                    name={file.name}
-                                    fileType={file.kind === 'transcript' || file.kind === 'chat' ? 'text' : file.kind}
-                                    removal="remove"
-                                    onRemove={remove}
-                                    onRetry={() => onChange({ state: 'uploaded', percent: 100 })}
-                                    {...row}
-                                />
-                            ))}
-                        </div>
-                    ) : null}
-                </div>
+                </RecordingUpload>
             </Fieldset>
         </Card>
     );

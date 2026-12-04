@@ -110,11 +110,21 @@ export const REFLECTION_SESSION = {
 };
 
 /**
+ * The tutor's other weekly class, at Westview K-8: its
+ * teacher and its one student. No student sits in two schools.
+ */
+export const WESTVIEW_CLASS = {
+    school: 'Westview K-8',
+    teacher: 'Mr. Okafor',
+    students: [{ id: 'omar-aziz', name: 'Omar Aziz', firstName: 'Omar', initials: 'OA' }],
+};
+
+/**
  * The tutor's signed-up sessions the session switcher lists, the reflected one
  * included. `id` matches a session's `id`.
  */
 export const TUTOR_SESSIONS = [
-    { id: 'westview-today', school: 'Westview K-8', teacher: 'Ms. Adeyemi', startLabel: 'today 2:15' },
+    { id: 'westview-today', school: WESTVIEW_CLASS.school, teacher: WESTVIEW_CLASS.teacher, startLabel: 'today 2:15' },
     { id: REFLECTION_SESSION.id, school: REFLECTION_SESSION.school, teacher: REFLECTION_SESSION.teacher, startLabel: REFLECTION_SESSION.startLabel },
 ];
 
@@ -127,16 +137,6 @@ export const SESSION_STAGES = [
 
 /** The tutor signed in on the Toolkit pages, as the Sidebar's account row shows them. */
 export const TUTOR = { id: 'jordan-diaz', name: 'Jordan Diaz', role: 'Tutor' };
-
-/**
- * The tutor's Westview K-8 class as the Reflections table lists it: its
- * teacher and its one student. No student sits in two schools.
- */
-export const WESTVIEW_CLASS = {
-    school: 'Westview K-8',
-    teacher: 'Mr. Okafor',
-    students: [{ id: 'omar-aziz', name: 'Omar Aziz', firstName: 'Omar', initials: 'OA' }],
-};
 
 /** The tutor's two weekly sessions as a Reflections row lists them: where, who teaches, and who attends. */
 const LINCOLN_ROW = {
@@ -262,4 +262,28 @@ export const REFLECTIONS_PAGE = {
         },
         reflections: CAUGHT_UP_REFLECTIONS,
     },
+};
+
+/**
+ * A session with no attendance recorded, which the tutor reports on instead
+ * of reflecting: Report what happened. It owes a report, not a reflection,
+ * so it has no roster to reflect on; the recording, when there is one, is
+ * the same Zoom folder upload.
+ */
+export const REPORT_SESSION = {
+    id: 'lincoln-middle-nov-19',
+    school: 'Lincoln Middle',
+    teacher: 'Ms. Whitaker',
+    date: 'Thu, Nov 19',
+    time: '3:30 to 4:30',
+    startLabel: 'Thu 3:30',
+    due: 'Fri, Nov 20 at 4:30 PM',
+    supervisor: SUPERVISOR,
+    recording: {
+        state: 'none',
+        folderName: 'Zoom 2026-11-19 15.30',
+        totalSize: '671 MB',
+        files: RECORDING_FILES,
+    },
+    students: [],
 };
