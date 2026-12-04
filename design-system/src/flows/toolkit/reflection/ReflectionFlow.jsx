@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, FooterActions, Heading, Link, PageHeader, ProgressTracker, SectionMessage, Sidebar } from '@/components';
-import { Frame, FrameToggle, Page, StepStage } from '@/templates';
+import { Button, Heading, Link, PageHeader, ProgressTracker, SectionMessage, Sidebar } from '@/components';
+import { StepStage } from '@/templates';
 
 import { REFLECTION_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
+import FlowShell from '../FlowShell.jsx';
 import SaveAndExit, { SavedStatus } from '../SaveAndExit.jsx';
 import SubmittedConfirmation from './SubmittedConfirmation.jsx';
 import { REFLECTION_SCREENS, REFLECTION_STEPS, SUBMITTED } from './steps.js';
@@ -116,37 +117,6 @@ const ReflectionFlow = ({
         };
     });
 
-    // The band over the page: the due line, then the ProgressTracker, under one hairline.
-    // It runs to the Frame's edges and stays put while the page scrolls, like the footer.
-    const stepBand = (
-        <div
-            style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 'var(--inline-lg)',
-                flex: '0 0 auto',
-                minInlineSize: 0,
-                minBlockSize: 'var(--frame-head-band)',
-                paddingInline: 'var(--page-pad)',
-                paddingBlock: 'var(--pad-y-md)',
-                borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)',
-                boxSizing: 'border-box',
-                background: 'var(--ds-surface)',
-            }}
-        >
-            {/* Under 1024 the Sidebar's toggle leads the band, on the line with its text. */}
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-md)', minInlineSize: 0 }}>
-                <FrameToggle />
-                <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                    Reflect
-                    {submitted || reopened ? null : ` · due ${session.due}`}
-                </span>
-            </span>
-            <ProgressTracker items={stepItems} spacing="compact" label="Reflection steps" />
-        </div>
-    );
-
     const pageHeader = step.titleAside ? (
         <PageHeader
             disableTitleStyles
@@ -183,116 +153,33 @@ const ReflectionFlow = ({
     const Body = viewing ? step.View : step.Screen;
 
     return (
-        <div ref={root} data-reflection-flow style={{ position: 'relative', blockSize: '100%' }}>
-            <div inert={submitted ? true : undefined} aria-hidden={submitted ? true : undefined} style={{ blockSize: '100%' }}>
-                <Frame surfaceDirect toggleInPage sidebarDocked sidebar={sidebar}>
-                    {/* The step band and the footer run to the Frame's edges; the page scrolls between them. */}
-                    <div
-                        style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            flex: '1 1 auto',
-                            minBlockSize: 0,
-                            marginInline: 'calc(-1 * var(--page-pad))',
-                            marginBlock: 'calc(-1 * var(--page-pad))',
-                        }}
-                    >
-                        {stepBand}
-                        <div
-                            style={{
-                                flex: '1 1 auto',
-                                minBlockSize: 0,
-                                overflowY: 'auto',
-                                padding: 'var(--page-pad)',
-                                borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)',
-                                boxSizing: 'border-box',
-                            }}
-                        >
-                            <div style={{ maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}>
-                                <Page header={pageHeader}>
-                                    {step.help && !submitted ? (
-                                        <p className="body-default" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>{step.help}</p>
-                                    ) : null}
-                                    {shownGaps.length ? (
-                                        <SectionMessage
-                                            id={GAPS_ID}
-                                            tabIndex={-1}
-                                            appearance="danger"
-                                            dismissible={false}
-                                            title={`Fix ${shownGaps.length} thing${shownGaps.length === 1 ? '' : 's'} to continue`}
-                                        >
-                                            {/* Each link moves focus to its gap's control, so the click is caught on the list. */}
-                                            <ul
-                                                style={{ margin: 0, paddingInlineStart: 'var(--pad-x-md)' }}
-                                                onClick={(event) => {
-                                                    const link = event.target.closest?.('a[href^="#"]');
-                                                    if (!link) return;
-                                                    event.preventDefault();
-                                                    setFocusTarget({ kind: 'id', id: link.getAttribute('href').slice(1) });
-                                                }}
-                                            >
-                                                {shownGaps.map((gap) => (
-                                                    <li key={gap.id}>
-                                                        <Link href={`#${gap.id}`}>{gap.label}</Link>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </SectionMessage>
-                                    ) : null}
-                                    <StepStage step={at} axis="across" maxSteps={REFLECTION_STEPS.length} labels={REFLECTION_STEPS.map((s) => s.label)}>
-                                        <Body
-                                            session={session}
-                                            answers={answers[step.id]}
-                                            onAnswersChange={(next) => setAnswers((all) => ({ ...all, [step.id]: next }))}
-                                            flowAnswers={answers}
-                                            showErrors={Boolean(tried[step.id])}
-                                        />
-                                    </StepStage>
-                                </Page>
-                            </div>
-                        </div>
-                        <div
-                            role="group"
-                            aria-label="Reflection actions"
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                flex: '0 0 auto',
-                                blockSize: 'var(--frame-footer-height)',
-                                paddingInline: 'var(--page-pad)',
-                                boxSizing: 'border-box',
-                                background: 'var(--ds-surface)',
-                            }}
-                        >
-                            {viewing ? (
-                                <FooterActions
-                                    style={{ inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}
-                                    leadingAction={<SavedStatus />}
-                                >
-                                    <Button text="Edit reflection" appearance="primary" spacing="default" onClick={editSubmitted} />
-                                </FooterActions>
-                            ) : (
-                                <FooterActions
-                                    style={{ inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}
-                                    leadingAction={<SaveAndExit appearance="link" spacing="default" saved={saved} onExit={leave} />}
-                                >
-                                    {at > 0 ? (
-                                        <Button text="Back" spacing="default" isDisabled={submitted} onClick={() => setAt(at - 1)} />
-                                    ) : null}
-                                    <Button
-                                        ref={submitButton}
-                                        text={isLast ? 'Submit' : `Next: ${REFLECTION_STEPS[at + 1].label}`}
-                                        appearance="primary"
-                                        spacing="default"
-                                        onClick={goOn}
-                                    />
-                                </FooterActions>
-                            )}
-                        </div>
-                    </div>
-                </Frame>
-            </div>
-            {submitted ? (
+        <FlowShell
+            ref={root}
+            data-reflection-flow
+            sidebar={sidebar}
+            context={`Reflect${submitted || reopened ? '' : ` · due ${session.due}`}`}
+            trailing={<ProgressTracker items={stepItems} spacing="compact" label="Reflection steps" />}
+            header={pageHeader}
+            actionsLabel="Reflection actions"
+            leadingAction={viewing
+                ? <SavedStatus />
+                : <SaveAndExit appearance="link" spacing="default" saved={saved} onExit={leave} />}
+            actions={viewing ? (
+                <Button text="Edit reflection" appearance="primary" spacing="default" onClick={editSubmitted} />
+            ) : [
+                at > 0 ? (
+                    <Button key="back" text="Back" spacing="default" isDisabled={submitted} onClick={() => setAt(at - 1)} />
+                ) : null,
+                <Button
+                    key="next"
+                    ref={submitButton}
+                    text={isLast ? 'Submit' : `Next: ${REFLECTION_STEPS[at + 1].label}`}
+                    appearance="primary"
+                    spacing="default"
+                    onClick={goOn}
+                />,
+            ]}
+            overlay={submitted ? (
                 <SubmittedConfirmation
                     session={session}
                     flowAnswers={answers}
@@ -301,7 +188,46 @@ const ReflectionFlow = ({
                     onLeave={leave}
                 />
             ) : null}
-        </div>
+        >
+            {step.help && !submitted ? (
+                <p className="body-default" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>{step.help}</p>
+            ) : null}
+            {shownGaps.length ? (
+                <SectionMessage
+                    id={GAPS_ID}
+                    tabIndex={-1}
+                    appearance="danger"
+                    dismissible={false}
+                    title={`Fix ${shownGaps.length} thing${shownGaps.length === 1 ? '' : 's'} to continue`}
+                >
+                    {/* Each link moves focus to its gap's control, so the click is caught on the list. */}
+                    <ul
+                        style={{ margin: 0, paddingInlineStart: 'var(--pad-x-md)' }}
+                        onClick={(event) => {
+                            const link = event.target.closest?.('a[href^="#"]');
+                            if (!link) return;
+                            event.preventDefault();
+                            setFocusTarget({ kind: 'id', id: link.getAttribute('href').slice(1) });
+                        }}
+                    >
+                        {shownGaps.map((gap) => (
+                            <li key={gap.id}>
+                                <Link href={`#${gap.id}`}>{gap.label}</Link>
+                            </li>
+                        ))}
+                    </ul>
+                </SectionMessage>
+            ) : null}
+            <StepStage step={at} axis="across" maxSteps={REFLECTION_STEPS.length} labels={REFLECTION_STEPS.map((s) => s.label)}>
+                <Body
+                    session={session}
+                    answers={answers[step.id]}
+                    onAnswersChange={(next) => setAnswers((all) => ({ ...all, [step.id]: next }))}
+                    flowAnswers={answers}
+                    showErrors={Boolean(tried[step.id])}
+                />
+            </StepStage>
+        </FlowShell>
     );
 };
 
