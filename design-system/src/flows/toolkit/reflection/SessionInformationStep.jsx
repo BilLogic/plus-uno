@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 
-import { Avatar, Fieldset, FileItem, FileUpload, Heading, Select, Tile, Toggle } from '@/components';
+import { Avatar, Fieldset, FileItem, FileUpload, Heading, Icon, Select, Tile, Toggle } from '@/components';
 import { Card } from '@/templates';
 
 import { ATTENDANCE_OPTIONS, ENGAGEMENT_OPTIONS } from '../fixtures.js';
@@ -19,13 +19,15 @@ import { SESSION_INFORMATION_FIXTURES } from './SessionInformationStep.fixtures.
  * go on: uploads finish while they answer the rest.
  */
 
-const { upload: UPLOAD } = SESSION_INFORMATION_FIXTURES;
+const { upload: UPLOAD, avatarColors: AVATAR_COLORS } = SESSION_INFORMATION_FIXTURES;
 
 /** The recording states that let the tutor go on. */
 const RECORDING_RESOLVED = ['uploading', 'uploaded', 'not-recorded'];
 
 /** The DOM id of the recording's file field, where its gap's link moves focus. */
 const RECORDING_FIELD_ID = 'session-information-recording';
+const RECORDING_TITLE_ID = 'session-information-recording-title';
+const STUDENTS_TITLE_ID = 'session-information-students';
 
 const attendanceId = (studentId) => `session-information-attendance-${studentId}`;
 const engagementId = (studentId) => `session-information-engagement-${studentId}`;
@@ -42,20 +44,25 @@ const attendanceGaps = (session, attendance = {}) => {
     return { noAttendance, noEngagement };
 };
 
-/** The one line under the rows that names who is missing what, as the missing-values board writes it. */
-const attendanceMessage = (session, attendance) => {
+/** Who is missing what, as the missing-values board names it: "attendance for Wren and engagement for Iris". */
+const missingPhrase = (session, attendance) => {
     const { noAttendance, noEngagement } = attendanceGaps(session, attendance);
     const names = (list) => list.map((s) => firstName(session, s.id)).join(', ');
-    const parts = [
+    return [
         noAttendance.length ? `attendance for ${names(noAttendance)}` : '',
         noEngagement.length ? `engagement for ${names(noEngagement)}` : '',
-    ].filter(Boolean);
-    return parts.length ? `Mark ${parts.join(' and ')}.` : '';
+    ].filter(Boolean).join(' and ');
+};
+
+/** The one line under the rows: "Mark attendance for Wren." */
+const attendanceMessage = (session, attendance) => {
+    const phrase = missingPhrase(session, attendance);
+    return phrase ? `Mark ${phrase}.` : '';
 };
 
 const recordingMessage = (state) => (state === 'failed'
     ? "The recording didn't upload. Retry it to continue."
-    : 'Attach the Zoom recording to continue.');
+    : 'Add the Zoom folder, or say you did not record.');
 
 /** "3 present · 1 late · 1 absent", counting only marked students. */
 const attendanceCount = (session, attendance) => [['Present', 'present'], ['Late', 'late'], ['Absent', 'absent']]
@@ -66,14 +73,15 @@ const attendanceCount = (session, attendance) => [['Present', 'present'], ['Late
     .filter(Boolean)
     .join(' · ');
 
-/** A section's header: its icon in a Tile, the title and the line under it. */
-const SectionHead = ({ icon, title, titleId, line }) => (
+/** A section's header: its icon in a Tile, the title and the line under it, and a check once the section is done. */
+const SectionHead = ({ icon, title, titleId, line, done = false }) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)' }}>
         <Tile icon={icon} size={32} />
-        <div style={{ display: 'flex', flexDirection: 'column', minInlineSize: 0 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minInlineSize: 0 }}>
             <Heading as="h2" size="xs" id={titleId}>{title}</Heading>
             <p className="body-sm" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>{line}</p>
         </div>
+        {done ? <Icon name="circle-check" iconStyle="solid" color="success" label="Uploaded" /> : null}
     </div>
 );
 
@@ -82,9 +90,11 @@ SectionHead.propTypes = {
     title: PropTypes.string.isRequired,
     titleId: PropTypes.string,
     line: PropTypes.node,
+    done: PropTypes.bool,
 };
 
-const toOptions = (values) => values.map((value) => ({ value, label: value }));
+/** The list as the boards draw it: a blank "Select" row first, so a value can be taken back. */
+const toOptions = (values) => [{ value: '', label: 'Select' }, ...values.map((value) => ({ value, label: value }))];
 
 const gridColumns = {
     display: 'grid',
@@ -110,8 +120,8 @@ const AttendanceSection = ({ session, attendance, onChange, showErrors }) => {
     };
 
     return (
-        <Card surface="default" header={<SectionHead icon="users" title="Students" titleId="session-information-students" line={attendanceCount(session, attendance)} />}>
-            <Fieldset aria-labelledby="session-information-students" error={message || undefined}>
+        <Card surface="default" header={<SectionHead icon="users" title="Students" titleId={STUDENTS_TITLE_ID} line={attendanceCount(session, attendance)} />}>
+            <Fieldset aria-labelledby={STUDENTS_TITLE_ID} error={message || undefined}>
                 <div className="body-sm" style={{ ...gridColumns, color: 'var(--ds-text-subtle)' }} aria-hidden="true">
                     <span>Student</span>
                     <span>Attendance</span>
@@ -124,7 +134,7 @@ const AttendanceSection = ({ session, attendance, onChange, showErrors }) => {
                     return (
                         <div key={student.id} style={{ ...gridColumns, paddingBlock: 'var(--stack-sm)' }}>
                             <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', minInlineSize: 0 }}>
-                                <Avatar initials={student.initials} size={32} />
+                                <Avatar initials={student.initials} size={32} color={AVATAR_COLORS[student.id]} />
                                 <span className="body-default" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{student.name}</span>
                             </span>
                             <Select
@@ -179,74 +189,84 @@ const fileRows = (files, recording) => {
 
 /**
  * Recording: the Zoom folder goes in through the file field (pick or drop),
- * every file listed with its own status, or the tutor says there is no
- * recording. The upload is simulated: a pick walks the fixture's percents,
- * one file fails, and Retry finishes it. Only an upload picked on this
- * screen moves; a story that opens mid-upload holds still.
+ * or the tutor says there is no recording; then every file is listed with its
+ * own status, and the error, when there is one, comes last. The upload is
+ * simulated: a pick walks the fixture's percents to done. The answer keeps
+ * where it is, so an upload left mid-way picks up again when the step shows.
+ * Remove on any file takes the whole recording out.
  */
 const RecordingSection = ({ session, recording, onChange, showErrors }) => {
-    const started = useRef(false);
     const latest = useRef(onChange);
-    latest.current = onChange;
+    useEffect(() => {
+        latest.current = onChange;
+    });
     const { state, percent } = recording;
 
     useEffect(() => {
-        if (!started.current || state !== 'uploading') return undefined;
+        if (state !== 'uploading') return undefined;
         const timer = setTimeout(() => {
             const index = UPLOAD.percents.findIndex((p) => p.overall === percent);
             const next = UPLOAD.percents[index + 1];
-            if (percent >= UPLOAD.failsAt) latest.current({ state: 'failed', percent });
-            else if (next) latest.current({ state: 'uploading', percent: next.overall });
+            latest.current(next ? { state: 'uploading', percent: next.overall } : { state: 'uploaded', percent: 100 });
         }, UPLOAD.tickMs);
         return () => clearTimeout(timer);
     }, [state, percent]);
 
     const pick = (event) => {
         if (!event?.target?.files?.length) return;
-        started.current = true;
         onChange({ state: 'uploading', percent: UPLOAD.percents[0].overall });
     };
-    const remove = () => {
-        started.current = false;
-        onChange({ state: 'none', percent: 0 });
-    };
+    const remove = () => onChange({ state: 'none', percent: 0 });
     const notRecorded = state === 'not-recorded';
     const hasFiles = ['uploading', 'failed', 'uploaded'].includes(state);
     const invalid = showErrors && !RECORDING_RESOLVED.includes(state);
 
     return (
-        <Card surface="default" header={<SectionHead icon="video" title="Recording" line="Zoom saves the files in one folder a few minutes after the meeting ends." />}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
-                <FileUpload
-                    id={RECORDING_FIELD_ID}
-                    description="Upload the whole Zoom folder so video, audio and chat come in together."
-                    allowFolders
-                    isDisabled={notRecorded}
-                    validation={invalid ? 'invalid' : 'none'}
-                    validationMessage={invalid ? recordingMessage(state) : undefined}
-                    onChange={pick}
-                >
-                    {hasFiles ? fileRows(session.recording.files, recording).map(({ file, ...row }) => (
-                        <FileItem
-                            key={file.name}
-                            name={file.name}
-                            fileType={file.kind === 'transcript' || file.kind === 'chat' ? 'text' : file.kind}
-                            removal="remove"
-                            onRemove={remove}
-                            onRetry={() => onChange({ state: 'uploaded', percent: 100 })}
-                            {...row}
-                        />
-                    )) : null}
-                </FileUpload>
-                <Toggle
-                    label="I did not record this session"
-                    isChecked={notRecorded}
-                    onChange={(event) => {
-                        started.current = false;
-                        onChange(event.target.checked ? { state: 'not-recorded', percent: 0 } : { state: 'none', percent: 0 });
-                    }}
+        <Card
+            surface="default"
+            header={(
+                <SectionHead
+                    icon="video"
+                    title="Recording"
+                    titleId={RECORDING_TITLE_ID}
+                    line="Zoom saves the files in one folder a few minutes after the meeting ends."
+                    done={state === 'uploaded'}
                 />
-            </div>
+            )}
+        >
+            <Fieldset aria-labelledby={RECORDING_TITLE_ID} error={invalid ? recordingMessage(state) : undefined}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
+                    <FileUpload
+                        id={RECORDING_FIELD_ID}
+                        aria-labelledby={RECORDING_TITLE_ID}
+                        description="Upload the whole Zoom folder so video, audio and chat come in together."
+                        allowFolders
+                        isDisabled={notRecorded}
+                        validation={invalid ? 'invalid' : 'none'}
+                        onChange={pick}
+                    />
+                    <Toggle
+                        label="I did not record this session"
+                        isChecked={notRecorded}
+                        onChange={(event) => onChange(event.target.checked ? { state: 'not-recorded', percent: 0 } : { state: 'none', percent: 0 })}
+                    />
+                    {hasFiles ? (
+                        <div role="group" aria-label="Files in this folder" style={{ display: 'flex', flexDirection: 'column' }}>
+                            {fileRows(session.recording.files, recording).map(({ file, ...row }) => (
+                                <FileItem
+                                    key={file.name}
+                                    name={file.name}
+                                    fileType={file.kind === 'transcript' || file.kind === 'chat' ? 'text' : file.kind}
+                                    removal="remove"
+                                    onRemove={remove}
+                                    onRetry={() => onChange({ state: 'uploaded', percent: 100 })}
+                                    {...row}
+                                />
+                            ))}
+                        </div>
+                    ) : null}
+                </div>
+            </Fieldset>
         </Card>
     );
 };
@@ -304,7 +324,7 @@ const SessionInformationStep = {
         if (noAttendance.length || noEngagement.length) {
             gaps.push({
                 id: noAttendance.length ? attendanceId(noAttendance[0].id) : engagementId(noEngagement[0].id),
-                label: attendanceMessage(session, attendance),
+                label: `Students: mark ${missingPhrase(session, attendance)}`,
             });
         }
         if (!RECORDING_RESOLVED.includes(answers.recording?.state)) {

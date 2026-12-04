@@ -1,4 +1,18 @@
-import { expect, fireEvent } from 'storybook/test';
+import { userEvent } from 'storybook/test';
+
+/** The Recording section's file field, named by the section's title. */
+export const recordingField = (canvas) => canvas.getByLabelText('Recording', { selector: 'input[type="file"]' });
+
+/**
+ * Picks a Zoom file in the Recording field, which starts the in-memory
+ * upload. The field's input is visually hidden behind its picker line, so the
+ * pointer check is off; a disabled field still takes nothing, and the upload
+ * never starts.
+ */
+export const pickRecording = async (canvas) => {
+    const file = new File(['zoom'], 'Lincoln_tutoring_zoom_recording_11-18.mp4', { type: 'video/mp4' });
+    await userEvent.setup({ pointerEventsCheck: 0 }).upload(recordingField(canvas), file);
+};
 
 /**
  * The whole-flow test's answers for Session information: everything a tutor
@@ -6,11 +20,9 @@ import { expect, fireEvent } from 'storybook/test';
  * step's visible controls. `canvas` is the story's `within(canvasElement)`.
  *
  * Attendance and engagement carry over complete, so the tutor only adds the
- * Zoom recording: a file picked in the recording's file field starts the
- * in-memory upload, and Next goes on while it runs.
+ * Zoom recording; Next goes on while it uploads.
  */
 export const answerSessionInformation = async (canvas) => {
-    const picker = canvas.getByLabelText('File upload');
-    fireEvent.change(picker, { target: { files: [new File(['zoom'], 'Lincoln_tutoring_zoom_recording_11-18.mp4', { type: 'video/mp4' })] } });
-    await expect(await canvas.findByText('Uploading · 18%')).toBeInTheDocument();
+    await pickRecording(canvas);
+    await canvas.findByText('Uploading · 18%');
 };
