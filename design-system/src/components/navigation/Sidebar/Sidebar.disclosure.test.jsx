@@ -83,3 +83,27 @@ describe('Sidebar disclosures', () => {
         expect(await screen.findByRole('menuitem', { name: 'Sign out' })).toBeInTheDocument();
     });
 });
+
+describe('Sidebar inner switcher', () => {
+    it('draws its caret as an angle at 12, like every other angle and chevron', () => {
+        render(
+            <Sidebar
+                storageKey={null}
+                groups={groups}
+                activeId="prep"
+                onSelect={() => {}}
+                onToggle={() => {}}
+                account={{ id: 'a1', name: 'Mara Lindqvist', role: 'Tutor' }}
+                inner={{
+                    areaLabel: 'Sessions',
+                    rows: [{ id: 'prep', text: 'Prep' }],
+                    switcher: { label: 'Session', value: 's1', options: [{ id: 's1', text: 'Algebra' }] },
+                }}
+            />,
+        );
+        const trigger = screen.getByRole('button', { name: 'Session: Algebra' });
+        const caret = trigger.querySelector('.fa-angle-down');
+        expect(caret).not.toBeNull();
+        expect(caret.closest('.plus-icon')).toHaveClass('plus-icon--size-12');
+    });
+});
