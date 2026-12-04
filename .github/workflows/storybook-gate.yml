@@ -8,9 +8,8 @@ name: check:storybook
 # WHY A SECOND WORKFLOW INSTEAD OF A SUB-CHECK OF `check-harness.yml`. That
 # gate's composite runs in ~14s, ~40s for its job once the one `npm ci` it needs
 # is counted, and its own header says that number is what keeps it switched on.
-# This job needs `npm ci` inside a browser container before it can run a browser
-# suite of about seven minutes and three docs checks after it, about twenty
-# minutes in all. Folding it in would turn the number people wait on from
+# These jobs need `npm ci` inside a browser container before they can run a
+# browser suite of about seven minutes and docs checks of about as long. Folding it in would turn the number people wait on from
 # seconds into minutes, and a gate people wait on is a gate people route around.
 # THREE workflows now share the `pull_request` trigger and run concurrently —
 # this one, `check-harness.yml`, and `uno-bot-checks.yml` (the Worker's typecheck
@@ -37,7 +36,15 @@ name: check:storybook
 # Playwright version in package-lock.json; `npm run check:playwright-image` holds
 # the two together, so a dependency bump fails there until the tag follows.
 #
-# A SECOND JOB, `design-system`, runs the design system's unit suite; why it
+# THREE BROWSER JOBS, SIDE BY SIDE. `storybook` runs the story suite,
+# `docs-chrome` the docs-page chrome check, `docs-fit-links` the hero fit and
+# the link check. Each takes five to seven minutes and each starts or builds its
+# own Storybook, so in one job they ran for about twenty minutes end to end;
+# apart, a PR waits for the slowest one. The container makes a job cheap to
+# start (no browser install), which is what made one job the right call before.
+# A red names the check that failed, and none hides behind another.
+#
+# A FOURTH JOB, `design-system`, runs the design system's unit suite; why it
 # lives in this workflow is its row's `reason` in `scripts/checks.registry.mjs`.
 # It is a job rather than a step of the browser job so each red reads apart in
 # the check list and each suite runs whatever the other does.
@@ -63,9 +70,9 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --user 1001 --ipc=host
-    # About twenty minutes measured end to end; 30 lets a slow runner through
-    # without letting a hang burn an hour.
-    timeout-minutes: 30
+    # About eight minutes measured; 20 lets a slow runner through without
+    # letting a hang burn an hour.
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -87,27 +94,74 @@ jobs:
       # not already carry that rule in `scripts/baselines/a11y-baseline.json`.
       - name: npm run check:storybook
         run: npm run check:storybook
+      # <<< END GENERATED (storybook-checks)
 
-      # Docs pages, which the suite above does not reach: it tests stories, and a
+  # Same container and setup as `storybook`; see that job for why.
+  docs-chrome:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001 --ipc=host
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+
+      - name: npm ci
+        run: npm ci
+
+      # >>> GENERATED (docs-chrome-checks) by scripts/generate-check-scripts.mjs from scripts/checks.registry.mjs — do not edit between the markers; run `npm run generate:check-registry`.
+      # Docs pages, which the story suite does not reach: it tests stories, and a
       # docs page is not one. #263 found four chrome defects there by eye because
-      # nothing else could. This starts its own Storybook, so it goes after the
-      # suite rather than beside it — the browser and the install are already paid
-      # for by this point, and a failure here should not hide a story failure.
+      # nothing else could. This starts its own Storybook, so it has its own job
+      # and runs beside the suite.
       - name: npm run check:docs-chrome
         run: npm run check:docs-chrome
+      # <<< END GENERATED (docs-chrome-checks)
 
+  # Same container and setup as `storybook`; see that job for why.
+  docs-fit-links:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001 --ipc=host
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+
+      - name: npm ci
+        run: npm ci
+
+      # >>> GENERATED (docs-fit-links-checks) by scripts/generate-check-scripts.mjs from scripts/checks.registry.mjs — do not edit between the markers; run `npm run generate:check-registry`.
       # Cover heroes against their cards: a hero's drawn box must not extend past
-      # the card that holds it, at four widths. Starts its own Storybook, so it
-      # sits beside check:docs-chrome.
+      # the card that holds it, at four widths. Starts its own Storybook.
       - name: npm run check:docs-hero-fit
         run: npm run check:docs-hero-fit
 
       # Every link to a Storybook page against the built index of ids. A page move
       # changes its id, and links written with the old one open nothing without
-      # turning any build red. This builds Storybook, so it goes after the suite.
+      # turning any build red. This builds Storybook; it shares the hero-fit job so
+      # the three browser jobs take about as long as each other.
       - name: npm run check:storybook-links
         run: npm run check:storybook-links
-      # <<< END GENERATED (storybook-checks)
+      # <<< END GENERATED (docs-fit-links-checks)
 
   design-system:
     runs-on: ubuntu-latest

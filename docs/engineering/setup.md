@@ -326,8 +326,14 @@ Run them locally with `npm --prefix agents/uno-bot run typecheck`,
 `npm run check:storybook` runs the browser suite — every story rendered in
 headless chromium, any `play` block executed, axe run over the result
 (`.github/workflows/storybook-gate.yml`). It is a separate workflow because it
-needs `npm ci` and a Playwright browser and takes ~130s; `check:harness` needs
-neither and takes ~14s, and merging them would make the fast answer slow.
+needs `npm ci` and a Playwright browser and takes about seven minutes;
+`check:harness` needs neither and takes ~14s, and merging them would make the
+fast answer slow.
+
+The workflow's browser jobs run side by side in the Playwright container:
+`storybook` (the suite), `docs-chrome`, and `docs-fit-links` (hero fit, then the
+link check). `npm run check:playwright-image` holds the container's tag to the
+Playwright version in `package-lock.json`.
 
 The same workflow runs the design system's unit suite, `npm run
 test:design-system` (vitest on jsdom, no browser), as its own `design-system`
