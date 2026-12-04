@@ -1,15 +1,28 @@
 import { composeStories } from '@storybook/react';
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { REFLECTION_SESSION } from '../fixtures.js';
+import { escalationsOf } from './escalations.js';
 import * as stories from './Students.stories.jsx';
 
 /**
  * Flows › Toolkit › Reflection › Students on jsdom: the screen opens on its own,
- * and every story in `Students.stories.jsx` that has a play (a drawn error or
- * validation state) runs here as its own test.
+ * and every story in `Students.stories.jsx` that has a play (the happy path and
+ * each drawn error or validation state) runs here as its own test. Then what
+ * the confirmation names as sent on to the supervisor.
  */
+// The canned AI work runs on a test clock: a tenth of a second, not seconds.
+vi.mock('./StudentsStep.fixtures.js', async (original) => ({
+    ...(await original()),
+    TIMING: { tidyFixing: 100, tidyReview: 200, followUpRead: 50 },
+}));
+
 const composed = composeStories(stories);
+
+// Each test walks the flow on jsdom; the stories ran under this limit before the test clock.
+vi.setConfig({ testTimeout: 20000 });
 
 afterEach(() => {
     cleanup();
@@ -23,6 +36,193 @@ describe('Flows › Toolkit › Reflection › Students', () => {
     });
 
     for (const [key, Story] of Object.entries(composed)) {
-        if (Story.play) it(Story.storyName ?? key, async () => { await Story.run(); }, 20000);
+        if (Story.play) it(Story.storyName ?? key, async () => { await Story.run(); });
     }
+
+    it("follows a gap summary link to the student's section and its header", async () => {
+        const user = userEvent.setup();
+        render(<composed.Errors />);
+        await user.click(await screen.findByRole('link', { name: 'Wren: 3 questions left' }));
+        const wrenHeader = screen.getByRole('button', { name: /^Wren Haddad/ });
+        await waitFor(() => expect(wrenHeader).toHaveAttribute('aria-expanded', 'true'));
+        await waitFor(() => expect(document.activeElement).toBe(wrenHeader));
+        const wren = within(await screen.findByRole('region', { name: /^Wren Haddad/ }));
+        expect(wren.getAllByText('Choose one')).toHaveLength(2);
+        expect(wren.getAllByText('Select at least one option.')).toHaveLength(1);
+    });
+
+    it('goes on to Wrap-up once the missing Other note is written', async () => {
+        const user = userEvent.setup();
+        render(<composed.ErrorsOtherNote />);
+        const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
+        await user.type(iris.getByRole('textbox', { name: 'Other, please specify' }), 'Switched to fractions halfway through.');
+        await user.click(screen.getByRole('button', { name: 'Next: Wrap-up' }));
+        expect(await screen.findByRole('heading', { level: 1, name: 'Wrap-up' })).toBeInTheDocument();
+    });
+
+    it('goes on to Wrap-up once what happened is said', async () => {
+        const user = userEvent.setup();
+        render(<composed.ErrorsConcernDescription />);
+        const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
+        await user.type(iris.getByRole('textbox', { name: 'What happened?' }), "Said it's loud at home and she isn't sleeping.");
+        await user.click(screen.getByRole('button', { name: 'Next: Wrap-up' }));
+        expect(await screen.findByRole('heading', { level: 1, name: 'Wrap-up' })).toBeInTheDocument();
+    });
+
+    it('writes the first follow-up after reading its sources, then takes an answer', async () => {
+        const user = userEvent.setup();
+        render(<composed.Default />);
+        const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
+        await user.click(iris.getByRole('radio', { name: 'Needs support' }));
+        await user.click(iris.getByRole('radio', { name: 'Gave up quickly' }));
+        const block = within(iris.getByRole('group', { name: 'AI question about Iris' }));
+        expect(block.getByText('Your notes on Iris')).toBeInTheDocument();
+        expect(block.queryByRole('textbox')).toBeNull();
+        const answer = await block.findByRole('textbox', { name: /What do you think is getting in her way\? \(optional\)/ }, { timeout: 5000 });
+        await user.type(answer, 'She writes it all out first, then runs out of time.');
+        expect(answer).toHaveValue('She writes it all out first, then runs out of time.');
+    });
+
+    it("shows an option's definition while its radio has keyboard focus", async () => {
+        const user = userEvent.setup();
+        render(<composed.Default />);
+        const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
+        iris.getByRole('textbox', { name: /Session note/ }).focus();
+        await user.tab();
+        await user.tab();
+        expect(document.activeElement).toBe(iris.getByRole('radio', { name: 'Ahead of goal' }));
+        expect(await screen.findByRole('tooltip', { name: 'Finished the weekly goal early or exceeded it.' })).toBeInTheDocument();
+        await user.keyboard('{ArrowRight}');
+        expect(await screen.findByRole('tooltip', { name: 'Progressing as planned toward the weekly goal.' })).toBeInTheDocument();
+    });
+
+    it('shows no definition for an option without one, and the right one for its neighbor', async () => {
+        const user = userEvent.setup();
+        render(<composed.Default />);
+        const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
+        iris.getByRole('radio', { name: 'Went above and beyond' }).focus();
+        await user.tab();
+        expect(document.activeElement).toBe(iris.getByRole('checkbox', { name: 'No' }));
+        await new Promise((resolve) => { setTimeout(resolve, 50); });
+        expect(screen.queryByRole('tooltip', { name: "A concern about the student's behavior." })).toBeNull();
+        await user.tab();
+        expect(document.activeElement).toBe(iris.getByRole('checkbox', { name: 'Behavioral concern' }));
+        expect(await screen.findByRole('tooltip', { name: "A concern about the student's behavior." })).toBeInTheDocument();
+    });
+
+    it("follows a summary link only in its own flow", async () => {
+        const user = userEvent.setup();
+        const first = render(<composed.Errors />);
+        const second = render(<composed.Errors />);
+        const inFirst = within(first.container);
+        const inSecond = within(second.container);
+        await user.click(await inFirst.findByRole('link', { name: 'Wren: 3 questions left' }));
+        await waitFor(() => expect(inFirst.getByRole('button', { name: /^Wren Haddad/ })).toHaveAttribute('aria-expanded', 'true'));
+        expect(inSecond.getByRole('button', { name: /^Wren Haddad/ })).toHaveAttribute('aria-expanded', 'false');
+        expect(inSecond.getByRole('button', { name: /^Mateo Brandt/ })).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('clears what happened once no concern is raised', async () => {
+        const user = userEvent.setup();
+        render(<composed.ErrorsConcernDescription />);
+        const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
+        await user.type(iris.getByRole('textbox', { name: 'What happened?' }), 'Said it is loud at home.');
+        await user.click(iris.getByRole('checkbox', { name: 'No' }));
+        expect(iris.queryByRole('textbox', { name: 'What happened?' })).toBeNull();
+        await user.click(iris.getByRole('checkbox', { name: 'Well-being concern' }));
+        expect(iris.getByRole('textbox', { name: 'What happened?' })).toHaveValue('');
+    });
+
+    it('returns to the note when Tidy up has nothing to fix', async () => {
+        const user = userEvent.setup();
+        render(<composed.Default />);
+        await user.click(await screen.findByRole('button', { name: /^Mateo Brandt/ }));
+        const mateo = within(await screen.findByRole('region', { name: /^Mateo Brandt/ }));
+        await user.click(mateo.getByRole('button', { name: 'Tidy up' }));
+        // Tidy up works, then finds nothing: the note comes back as written, no longer busy.
+        await waitFor(() => expect(mateo.getByRole('textbox', { name: /Session note/ })).not.toHaveAttribute('aria-busy'));
+        expect(mateo.getByRole('textbox', { name: /Session note/ })).toHaveValue('Finished early, so we tried a harder ratio problem.');
+        expect(mateo.getByRole('button', { name: 'Tidy up' })).toBeInTheDocument();
+        expect(mateo.queryByRole('group', { name: 'Session note, suggested changes' })).toBeNull();
+    });
+
+    it('clears a follow-up answer when a new Goal progress changes the question', async () => {
+        const user = userEvent.setup();
+        render(<composed.Middle />);
+        const mateo = within(await screen.findByRole('region', { name: /^Mateo Brandt/ }));
+        await user.click(mateo.getByRole('radio', { name: 'Ahead of goal' }));
+        await user.click(mateo.getByRole('radio', { name: 'Consistent' }));
+        const block = () => within(mateo.getByRole('group', { name: 'AI question about Mateo' }));
+        await user.type(block().getByRole('textbox', { name: /What helped Mateo pull ahead this week\?/ }), 'A head start on ratios.');
+        await user.click(mateo.getByRole('radio', { name: 'Needs support' }));
+        const answer = block().getByRole('textbox', { name: /Where did Mateo first get stuck/ });
+        expect(answer).toHaveValue('');
+        await user.click(mateo.getByRole('radio', { name: 'Ahead of goal' }));
+        expect(block().getByRole('textbox', { name: /What helped Mateo pull ahead this week\?/ })).toHaveValue('');
+    });
+});
+
+describe('escalationsOf', () => {
+    const concern = (choices, description = 'Said it is loud at home.') => ({ choices, description });
+
+    it('names nothing when no concern was raised', () => {
+        expect(escalationsOf({}, REFLECTION_SESSION)).toEqual([]);
+        expect(escalationsOf({
+            students: { concerns: { 'iris-calloway': concern(['No'], '') } },
+        }, REFLECTION_SESSION)).toEqual([]);
+    });
+
+    it('names one student a concern was raised about', () => {
+        expect(escalationsOf({
+            students: { concerns: { 'iris-calloway': concern(['Well-being concern']) } },
+        }, REFLECTION_SESSION)).toEqual(['Your escalation about Iris went to Sam R.']);
+    });
+
+    it('names two students in roster order', () => {
+        expect(escalationsOf({
+            students: { concerns: { 'tobias-kerr': concern(['Other concern']), 'iris-calloway': concern(['Behavioral concern']) } },
+        }, REFLECTION_SESSION)).toEqual(['Your escalation about Iris and Tobias went to Sam R.']);
+    });
+
+    it('names three students joined with "and"', () => {
+        expect(escalationsOf({
+            students: {
+                concerns: {
+                    'iris-calloway': concern(['Behavioral concern']),
+                    'mateo-brandt': concern(['Well-being concern']),
+                    'tobias-kerr': concern(['Other concern']),
+                },
+            },
+        }, REFLECTION_SESSION)).toEqual(['Your escalation about Iris and Mateo and Tobias went to Sam R.']);
+    });
+
+    it('leaves out a student marked absent after the concern was answered', () => {
+        expect(escalationsOf({
+            'session-information': { attendance: { 'iris-calloway': { attendance: 'Absent', engagement: null } } },
+            students: { concerns: { 'iris-calloway': concern(['Well-being concern']) } },
+        }, REFLECTION_SESSION)).toEqual([]);
+    });
+
+    it('counts a student only when a concern other than "No" was chosen', () => {
+        expect(escalationsOf({
+            students: { concerns: { 'iris-calloway': concern([], ''), 'mateo-brandt': concern(['Behavioral concern']) } },
+        }, REFLECTION_SESSION)).toEqual(['Your escalation about Mateo went to Sam R.']);
+    });
+
+    it('never names the session for a Wrap-up concern', () => {
+        expect(escalationsOf({
+            students: { concerns: { 'mateo-brandt': concern(['Behavioral concern']) } },
+            'wrap-up': { concern: { choices: ['School staff behavior'], description: 'The lead tutor joined late.' } },
+        }, REFLECTION_SESSION)).toEqual(['Your escalation about Mateo went to Sam R.']);
+        expect(escalationsOf({
+            'wrap-up': { concern: { choices: ['School staff behavior'], description: 'The lead tutor joined late.' } },
+        }, REFLECTION_SESSION)).toEqual([]);
+    });
+
+    it('names nothing for a session with no supervisor', () => {
+        const flow = { students: { concerns: { 'iris-calloway': concern(['Well-being concern']) } } };
+        expect(escalationsOf(flow, { ...REFLECTION_SESSION, supervisor: undefined })).toEqual([]);
+        expect(escalationsOf(flow, { ...REFLECTION_SESSION, supervisor: { name: '' } })).toEqual([]);
+        expect(escalationsOf(flow, undefined)).toEqual([]);
+    });
 });
