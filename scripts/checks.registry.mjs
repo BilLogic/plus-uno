@@ -162,7 +162,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/generate-ds-index.mjs',
-    guards: 'design-system/agent-views/ds-index.json against the design-system facts, pages, component docs and guidelines it is built from.',
+    guards: 'design-system/agent-views/ds-index.json against the facts, pages, component docs, guidelines and flows it is built from.',
   },
   {
     name: 'check:flow-views',

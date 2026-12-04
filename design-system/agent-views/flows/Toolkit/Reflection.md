@@ -2,24 +2,28 @@
 
 # Reflection
 
-A Flow in Toolkit: one user story as a series of screens built from Core.
+A Flow in Toolkit: one user story as a series of Screens built from Core.
 
 Toolkit › Reflection: the tutor's three-step Reflect form for one past session (Session information, Students, Wrap-up), then the submitted confirmation. The whole flow clicks through from the first screen to the last; each screen also opens on its own, in its own stories file under this title. Answers live in memory and reset on reload.
 
-**Storybook:** `Flows/Toolkit/Reflection` (the whole flow) and `Flows/Toolkit/Reflection/<Screen>` (one screen each)
+**Summary:** main template `Frame`; patterns the Flow declares: not declared; 4 Screens.
+
+**Storybook:** `Flows/Toolkit/Reflection` (the whole flow) and `Flows/Toolkit/Reflection/<Screen>` (one Screen each)
 
 **Source:** `design-system/src/flows/toolkit/reflection/`
 
 **Stories:** `design-system/src/flows/toolkit/reflection/Reflection.stories.jsx` — WholeFlow
 
-**Shell:** `design-system/src/flows/toolkit/reflection/ReflectionFlow.jsx` — every screen sits in it.
+## Flow frame
+
+Each Screen sits in the Flow's Frame (`design-system/src/flows/toolkit/reflection/ReflectionFlow.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Frame`, `Page`, `StepStage`
 - **Components:** `Button`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `SectionMessage`, `Sidebar`
 
 ## Screens
 
-Each screen is a full page in the shell above, so its template list includes the shell's. Components are the ones the screen's own files draw (the shell's are listed under Shell), and patterns are the ones that govern those components.
+A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Patterns are the ones its step declares.
 
 ### 1. Session information
 
@@ -27,8 +31,9 @@ Each screen is a full page in the shell above, so its template list includes the
 - **Story:** `Flows/Toolkit/Reflection/Session information` — Default
 - **Source:** `design-system/src/flows/toolkit/reflection/SessionInformationStep.jsx`
 - **Template:** `Frame`, `Page`, `StepStage`
-- **Patterns:** none
-- **Components:** none
+- **Patterns:** not declared
+- **Components:** Body not built yet
+- **Plus the Flow frame:** `Button`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `SectionMessage`, `Sidebar` (see Flow frame above)
 
 ### 2. Students
 
@@ -36,8 +41,9 @@ Each screen is a full page in the shell above, so its template list includes the
 - **Story:** `Flows/Toolkit/Reflection/Students` — Default
 - **Source:** `design-system/src/flows/toolkit/reflection/StudentsStep.jsx`
 - **Template:** `Frame`, `Page`, `StepStage`
-- **Patterns:** none
-- **Components:** none
+- **Patterns:** not declared
+- **Components:** Body not built yet
+- **Plus the Flow frame:** `Button`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `SectionMessage`, `Sidebar` (see Flow frame above)
 
 ### 3. Wrap-up
 
@@ -45,8 +51,9 @@ Each screen is a full page in the shell above, so its template list includes the
 - **Story:** `Flows/Toolkit/Reflection/Wrap-up` — Default
 - **Source:** `design-system/src/flows/toolkit/reflection/WrapUpStep.jsx`
 - **Template:** `Frame`, `Page`, `StepStage`
-- **Patterns:** none
-- **Components:** none
+- **Patterns:** not declared
+- **Components:** Body not built yet
+- **Plus the Flow frame:** `Button`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `SectionMessage`, `Sidebar` (see Flow frame above)
 
 ### 4. Submitted
 
@@ -54,5 +61,6 @@ Each screen is a full page in the shell above, so its template list includes the
 - **Story:** `Flows/Toolkit/Reflection/Submitted` — Default
 - **Source:** `design-system/src/flows/toolkit/reflection/SubmittedConfirmation.jsx`
 - **Template:** `Frame`, `Modal`, `Page`, `StepStage`
-- **Patterns:** AI suggests, you decide, Common actions, Disabled, Empty, Filtering, Forms, Loading, Navigation, Notifications, Overflow, Read-only, Search
+- **Patterns:** not declared
 - **Components:** `Button`, `FooterActions`
+- **Plus the Flow frame:** `Button`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `SectionMessage`, `Sidebar` (see Flow frame above)
