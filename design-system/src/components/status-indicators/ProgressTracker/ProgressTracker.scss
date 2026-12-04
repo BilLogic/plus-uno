@@ -118,7 +118,8 @@ button.plus-progress-tracker__item:focus-visible {
     letter-spacing: var(--body-default-tracking);
 }
 
-.plus-progress-tracker__item--current {
+.plus-progress-tracker__item--current,
+.plus-progress-tracker__item--visited-current {
     color: var(--ds-text-selected);
     background-color: var(--ds-background-selected);
 }
@@ -128,7 +129,8 @@ button.plus-progress-tracker__item:focus-visible {
     border-color: var(--ds-border-brand);
 }
 
-.plus-progress-tracker__item--current .plus-progress-tracker__label {
+.plus-progress-tracker__item--current .plus-progress-tracker__label,
+.plus-progress-tracker__item--visited-current .plus-progress-tracker__label {
     font-weight: var(--type-weight-medium);
 }
 

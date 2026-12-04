@@ -5,17 +5,18 @@ import './ProgressTracker.scss';
 
 export const PROGRESS_TRACKER_SPACINGS = ['default', 'compact', 'spacious'];
 export const PROGRESS_TRACKER_ORIENTATIONS = ['horizontal', 'vertical'];
-export const PROGRESS_TRACKER_STATUSES = ['disabled', 'unvisited', 'current', 'visited'];
+export const PROGRESS_TRACKER_STATUSES = ['disabled', 'unvisited', 'current', 'visited', 'visited-current'];
 
 /**
  * @param {string} status
  * @returns {React.ReactNode}
  */
 const markerFor = (status) => {
-    if (status === 'visited') {
+    if (status === 'visited' || status === 'visited-current') {
         return (
             <Icon
                 name="circle-check"
+                label={status === 'visited-current' ? 'Completed' : undefined}
                 className="plus-progress-tracker__icon plus-progress-tracker__icon--visited"
             />
         );
@@ -29,10 +30,12 @@ const markerFor = (status) => {
  * Every item renders as a link (`href`), a button (`onClick`) or plain text,
  * in that order of precedence; `disabled` items take neither. `status` alone
  * drives how a step looks — a `visited` item still needs `onClick`/`href` to
- * be reachable again.
+ * be reachable again. A `visited-current` step is done and the one in view,
+ * as when a finished task is reviewed: the check on the selected ground,
+ * announced as completed and as the current step.
  *
  * @param {object} props
- * @param {{ id: string, label: string, status: 'disabled'|'unvisited'|'current'|'visited', href?: string, onClick?: () => void }[]} props.items
+ * @param {{ id: string, label: string, status: 'disabled'|'unvisited'|'current'|'visited'|'visited-current', href?: string, onClick?: () => void }[]} props.items
  * @param {'default'|'compact'|'spacious'} [props.spacing='default']
  * @param {'horizontal'|'vertical'} [props.orientation='horizontal']
  * @param {string} [props.label='Progress tracker'] - Accessible name for the step list.
@@ -54,7 +57,7 @@ const ProgressTracker = ({
         <ol className="plus-progress-tracker__list">
             {items.map((item) => {
                 const disabled = item.status === 'disabled';
-                const isCurrent = item.status === 'current';
+                const isCurrent = item.status === 'current' || item.status === 'visited-current';
                 const className = [
                     'plus-progress-tracker__item',
                     `plus-progress-tracker__item--${item.status}`,

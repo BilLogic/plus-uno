@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import ProgressTracker, { PROGRESS_TRACKER_SPACINGS } from '.';
 
@@ -18,5 +18,23 @@ describe('ProgressTracker spacing', () => {
         expect(container.querySelector('.plus-progress-tracker')).toHaveClass('plus-progress-tracker--spacious');
         rerender(<ProgressTracker items={ITEMS} spacing="compact" />);
         expect(container.querySelector('.plus-progress-tracker')).toHaveClass('plus-progress-tracker--compact');
+    });
+});
+
+describe('ProgressTracker done and current', () => {
+    it('announces a visited-current step as completed and as the current step', () => {
+        render(
+            <ProgressTracker
+                items={[
+                    { id: 'one', label: 'Session information', status: 'visited' },
+                    { id: 'two', label: 'Students', status: 'visited-current' },
+                    { id: 'three', label: 'Wrap-up', status: 'visited' },
+                ]}
+            />,
+        );
+        const step = screen.getByText('Students').parentElement;
+        expect(step).toHaveAttribute('aria-current', 'step');
+        expect(within(step).getByRole('img', { name: 'Completed' })).toBeInTheDocument();
+        expect(screen.getAllByRole('img', { name: 'Completed' }), 'only that step says so').toHaveLength(1);
     });
 });
