@@ -310,6 +310,8 @@ const PastWeek = ({ pastWeek }) => {
                         data={[{ name: 'Your rating', data: ratings.map((r) => r.rating) }]}
                         yDomain={[1, 5]}
                         yTicks={[1, 3, 5]}
+                        showLegend={false}
+                        xAxisLabelsAtEnds
                     />
                 </ChartCard>
                 <ChartCard

@@ -1,4 +1,4 @@
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import ReflectionsPage from './ReflectionsPage.jsx';
 
@@ -64,6 +64,23 @@ const meter = (canvas) => canvas.getByRole('meter', { name: 'Written within 24 h
 const chart = (canvas, title) => canvas.getByRole('group', { name: title });
 
 /**
+ * Session ratings as the Charts part draws it: one line, no legend, and only
+ * the first and last session dates on the axis, level. The chart keeps its
+ * screen-reader summary.
+ */
+const expectQuietRatings = async (canvas, first, last, points) => {
+    const ratings = chart(canvas, 'Session ratings');
+    await waitFor(() => expect(ratings.querySelector('.highcharts-container')).not.toBeNull());
+    await expect(within(ratings).queryByRole('list', { name: /^Toggle series visibility/ })).toBeNull();
+    await expect(within(ratings).queryByRole('button', { name: 'Show Your rating' })).toBeNull();
+    const labels = [...ratings.querySelectorAll('.highcharts-xaxis-labels text')]
+        .filter((label) => /^\w{3}, \w{3} \d+$/.test(label.textContent?.trim()));
+    await expect(labels.map((label) => label.textContent)).toEqual([first, last]);
+    for (const label of labels) await expect(label.getAttribute('transform') ?? '').not.toContain('rotate');
+    await expect(within(ratings).getByText(`Line chart with ${points} data points.`)).toBeInTheDocument();
+};
+
+/**
  * Board 1.1, Reflections: owed. Four reflections to write, the oldest from
  * Tue, Nov 3; the on-time meter at 4 of 8; the charts count submitted
  * answers only; owed rows lead the table, each Button named for what it
@@ -91,6 +108,7 @@ export const Owed = {
             await expect(canvas.getByRole('heading', { name: title })).toBeInTheDocument();
             await expect(chart(canvas, title)).toBeInTheDocument();
         }
+        await expectQuietRatings(canvas, 'Tue, Nov 10', 'Tue, Nov 17', 5);
         const goalBar = within(chart(canvas, 'Goal progress')).getByRole('img', {
             name: '3 ahead of goal, 4 on track, 4 needs support, of 11 answers',
         });
@@ -148,6 +166,7 @@ export const Submitted = {
 
         await expect(canvas.getByText('Nov 9 to Nov 17')).toBeInTheDocument();
         await expect(canvas.getByText('12 answers across 6 reflections')).toBeInTheDocument();
+        await expectQuietRatings(canvas, 'Mon, Nov 9', 'Tue, Nov 17', 6);
 
         const rows = bodyRows(canvas);
         await expect(rows.map((row) => within(row).getAllByRole('cell')[0].textContent)).toEqual([

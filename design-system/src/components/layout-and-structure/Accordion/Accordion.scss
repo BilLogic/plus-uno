@@ -53,6 +53,13 @@
         }
     }
 
+    // The last item's open body closes the box: its bottom corners follow the
+    // border's inner curve, so its surface does not paint over the border.
+    &--grouped .plus-accordion-item:last-of-type .plus-accordion-body {
+        border-bottom-left-radius: calc(var(--card-radius) - var(--border-width-default));
+        border-bottom-right-radius: calc(var(--card-radius) - var(--border-width-default));
+    }
+
     // --- ACCORDION HEADER ---
     .plus-accordion-header {
         margin-top: 0 !important;
@@ -181,9 +188,13 @@
             }
         }
 
+        // The open body's bottom corners follow the item's inner curve, so its
+        // surface does not paint over the rounded border.
         .plus-accordion-body {
             border-top: 0;
             padding-block-start: 0;
+            border-bottom-left-radius: calc(var(--card-radius) - var(--border-width-default));
+            border-bottom-right-radius: calc(var(--card-radius) - var(--border-width-default));
         }
 
         // The body starts where the title starts.

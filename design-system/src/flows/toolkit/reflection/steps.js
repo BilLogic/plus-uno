@@ -47,6 +47,11 @@ import WrapUpStep from './WrapUpStep.jsx';
  *     - `flowAnswers`: every step's answers by step id, read-only;
  *     - `showErrors`: true once Next or Submit found gaps on this step, so
  *       the Screen marks each one in place.
+ * - `View` — optional: the step's page body for a submitted reflection,
+ *   read-only, with the same props but `onAnswersChange` and `showErrors`
+ *   unused. It shows each answer as text and takes none. Only a step with a
+ *   `View` opens read-only: the flow's `readOnly` does nothing on any other,
+ *   so no step shows its form under Edit reflection. Students alone draws one.
  * - `validate(answers, { session, flowAnswers })` — the gaps that hold the
  *   tutor here, as `{ id, label, step? }[]`; an empty list lets Next (or
  *   Submit, on the last step) go on. `id` is the DOM id of the control or

@@ -51,9 +51,9 @@ chart, use `ComboChart`. For a compact trend beside a number with no axes, use
     rows={[
         ['Lines', <>One per series at the chart line width, in the series' <C>color</C> or an assigned slot.</>],
         ['Markers', 'Circle on every point, always shown as a target for hover and keyboard focus.'],
-        ['Time axis', <>Labels each period from the first series' <C>categories</C>; titled by <C>xAxisLabel</C>.</>],
+        ['Time axis', <>Labels each period from the first series' <C>categories</C>; titled by <C>xAxisLabel</C>. <C>xAxisLabelsAtEnds</C> labels only the first and last points, level.</>],
         ['Value axis', <>Titled by <C>yAxisLabel</C>. <C>yDomain</C> fixes <C>[min, max]</C> and <C>yTicks</C> sets tick values; otherwise it fits the data.</>],
-        ['Legend', 'Names each series; always shown.'],
+        ['Legend', <>Names each series. Shown by default; hide with <C>showLegend</C> when one line is already named by its card or Section title.</>],
         ['Tooltip', 'Shows the hovered point’s value.'],
     ]}
 />
@@ -86,10 +86,29 @@ Omit `color` to assign one automatically.
 
 <div className="sb-ds-doc-section">
 
+## Small charts in cards
+
+A chart in a card stays quiet. With one line, set `showLegend={false}` and let
+the card title name it. When the dates would crowd or tilt, set
+`xAxisLabelsAtEnds` to label only the first and last points; every point keeps
+its tooltip and its screen-reader label.
+
+<DocsCanvasShell attachSourceBelow description={<>One line, no legend.</>}>
+    <Canvas of={LineChartStories.WithoutLegend} story={{ inline: true }} layout="padded" sourceState="hidden" />
+</DocsCanvasShell>
+
+<DocsCanvasShell attachSourceBelow description={<>Only the first and last dates on the axis.</>}>
+    <Canvas of={LineChartStories.LabelsAtEnds} story={{ inline: true }} layout="padded" sourceState="hidden" />
+</DocsCanvasShell>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Color and accessibility
 
 - **Automatic series color.** One line uses `--chart-brand`; two or more follow the [categorical order](?path=/docs/data-visualizations-color--docs) from slot 1 without skipping. Past six series, group the smallest into "Other" or split the chart.
-- **Keep line count low.** Because every line uses the same solid stroke and circle marker, crossings rely on color and the legend; name key lines in surrounding text when needed.
+- **Keep line count low.** Because every line uses the same solid stroke and circle marker, crossings rely on color and the legend; name key lines in surrounding text when needed. Hide the legend only for a single line.
 - **Set `yDomain` deliberately.** Without `yDomain` the axis fits the data, which can exaggerate small changes; pass the full range for scores and percentages.
 - **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type and axes, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
 - **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup template's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
