@@ -131,6 +131,9 @@ const ReflectionFlow = ({
         <PageHeader title={step.title} />
     );
 
+    // The switcher lists today's sessions, and this session if it is not among them.
+    const sessions = TUTOR_SESSIONS.some((s) => s.id === session.id) ? TUTOR_SESSIONS : [...TUTOR_SESSIONS, session];
+
     const sidebar = (
         <Sidebar
             user="tutor"
@@ -143,7 +146,7 @@ const ReflectionFlow = ({
                 switcher: {
                     label: 'Switch session',
                     value: session.id,
-                    options: TUTOR_SESSIONS.map((s) => ({ id: s.id, text: `${s.school} · ${s.teacher} · ${s.startLabel}` })),
+                    options: sessions.map((s) => ({ id: s.id, text: `${s.school} · ${s.teacher} · ${s.startLabel}` })),
                 },
             }}
             onBack={leave}

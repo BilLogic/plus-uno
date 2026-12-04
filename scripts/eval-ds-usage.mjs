@@ -67,9 +67,50 @@ export const TASKS = [
  * debt seeded.
  */
 export const SEEDED = ['debt-extend', 'migrate-retired', 'triage-repair'];
-export const ARMS = ['control', 'current', 'hook-off', 'checker-removed', 'lookup'];
+export const ARMS = ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows'];
 /** The arms that add the design-system lookup to current, and the tools each serves (by `ds` subcommand). */
-export const LOOKUP_ARMS = ['lookup'];
+export const LOOKUP_ARMS = ['lookup', 'with-flows'];
+/** The arms `compare` judges by the lookup's keep rule unless told otherwise. The flows question is one of fit, read from `summary`. */
+const KEEP_RULE_ARMS = ['lookup'];
+/**
+ * The one arm that keeps the coded Flows: `lookup`, with the flows left in its
+ * copy. Every other arm's copy has them taken out (`stripFlows`), so the only
+ * difference between `with-flows` and `lookup` is whether a flow can be found.
+ */
+export const FLOWS_ARM = 'with-flows';
+/** Where the flows live in a copy: their source and their generated agent views. */
+const FLOWS_MATERIAL = ['design-system/src/flows', 'design-system/agent-views/flows'];
+const DS_INDEX_FILE = 'design-system/agent-views/ds-index.json';
+/**
+ * The build-path docs that point at flows, and each pointer as it is cut. A
+ * doc that gains a flow pointer this list misses fails the eval's own test,
+ * which reads a stripped copy for any mention left.
+ */
+const FLOW_POINTERS = {
+  'AGENTS.md': [/, or a Flow from `flows\/index\.md` beside it,/, /^\|[^|\n]*\|[^|\n]*agent-views\/flows\/index\.md[^|\n]*\|\n/m],
+  'design-system/guidelines/overview.md': [/, with the nearest Flow as a worked example/, / and its worked example \(\[`flows\/index\.md`\]\([^)]*\)\)/],
+  'skills/uno-prototype/references/deliverables/coded-build.md': [/,\n\s+the kit's worked example \(`ds guide flow <name>`\) first/],
+};
+/** What a doc says about flows, as the test of a stripped copy looks for it. */
+export const FLOW_MENTION = /flows\/index\.md|ds[ _]guide\(?["` ]*flow|worked example/i;
+
+/** Takes the coded Flows out of a copy: their source, their views, their index entries and the pointers at them. */
+export function stripFlows(into) {
+  for (const rel of FLOWS_MATERIAL) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
+  const index = path.join(into, DS_INDEX_FILE);
+  if (fs.existsSync(index)) {
+    const parsed = JSON.parse(fs.readFileSync(index, 'utf8'));
+    if (parsed.flows?.length) {
+      parsed.flows = [];
+      fs.writeFileSync(index, `${JSON.stringify(parsed, null, '\t')}\n`);
+    }
+  }
+  for (const [rel, cuts] of Object.entries(FLOW_POINTERS)) {
+    const file = path.join(into, rel);
+    if (!fs.existsSync(file)) continue;
+    fs.writeFileSync(file, cuts.reduce((text, cut) => text.replace(cut, ''), fs.readFileSync(file, 'utf8')));
+  }
+}
 const LOOKUP_TOOLS = ['find', 'get', 'tokens', 'guide', 'check'];
 /**
  * The default run is small: three arms, four tasks, two runs, 24 builds. It
@@ -203,6 +244,11 @@ export function expectedFor(task, repoRoot = REPO_ROOT) {
   const file = path.join(repoRoot, SCENARIOS, task, 'expected.json');
   if (!fs.existsSync(file)) return null;
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  // `flow` names the coded Flow that implements this brief, when one does: such a brief is not held out from the flows.
+  if (data.flow != null) {
+    const flows = JSON.parse(fs.readFileSync(path.join(repoRoot, DS_INDEX_FILE), 'utf8')).flows ?? [];
+    if (!flows.some((f) => f.name === data.flow)) throw new Error(`${task}/expected.json: flow "${data.flow}" is not a flow in the design-system index`);
+  }
   for (const key of ['screens', 'patterns', 'required_placements', 'against_placements']) {
     if (!Array.isArray(data[key])) throw new Error(`${task}/expected.json: missing ${key} array`);
     for (const item of data[key]) {
@@ -225,6 +271,14 @@ export function expectedFor(task, repoRoot = REPO_ROOT) {
   return data;
 }
 export const loadExpected = expectedFor;
+
+/**
+ * The tasks the with-flows arm may not run: a brief a flow implements would be
+ * answered by copying the flow, which measures nothing about briefs no flow covers.
+ */
+export function notHeldOut(tasks, repoRoot = REPO_ROOT) {
+  return tasks.filter((task) => expectedFor(task, repoRoot)?.flow != null);
+}
 
 /** Every expected item in an answer key, in section order. */
 export function expectedItems(expected) {
@@ -327,6 +381,8 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
     const hook = path.join(repoRoot, '.cursor/hooks/ds-usage/post-edit.mjs');
     rewireDsHook(into, (h) => ({ ...h, command: `DS_USAGE_ROOT="$CLAUDE_PROJECT_DIR" node "${hook}"` }));
   }
+  // Flows are the one thing the with-flows arm adds; no other arm's copy has them.
+  if (arm !== FLOWS_ARM) stripFlows(into);
   // Eval implementation and tests are answer-key material in every arm.
   for (const rel of ['scripts/eval-ds-usage.mjs', 'scripts/eval-ds-usage.test.mjs', 'scripts/lib/gemini-agent.mjs', 'scripts/lib/gemini-agent.test.mjs']) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
   // The scenarios are the answer key's neighbors; neither arm sees them.
@@ -1323,7 +1379,7 @@ const KEEP_TURNS_DROP = 3;
  * Errored runs are left out. An arm is kept only when every model it ran on
  * keeps it; one delete deletes it; anything else is `no data`.
  */
-export function compare(rows, { arms = LOOKUP_ARMS, baseline = 'current', commit } = {}) {
+export function compare(rows, { arms = KEEP_RULE_ARMS, baseline = 'current', commit } = {}) {
   const at =
     commit ??
     rows
@@ -1483,6 +1539,10 @@ async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, scratc
 }
 
 async function runAll(opts) {
+  if (opts.arms.includes(FLOWS_ARM)) {
+    const covered = notHeldOut(opts.tasks);
+    if (covered.length) throw new Error(`${FLOWS_ARM}: ${covered.join(', ')} ${covered.length === 1 ? 'is' : 'are'} implemented by a flow (\`flow\` in expected.json), so not held out; drop ${covered.length === 1 ? 'it' : 'them'} from --tasks`);
+  }
   const commit = execFileSync('git', ['-C', REPO_ROOT, 'rev-parse', '--short', opts.ref], { encoding: 'utf8' }).trim();
   const judge = judgePrompt();
   const scenarios = scenariosSha();
@@ -1536,7 +1596,7 @@ if (isEntry(import.meta.url)) {
       for (const row of rows) append(row);
       console.log(JSON.stringify(rows, null, 2));
     } else if (command === 'compare') {
-      const arms = rest.includes('--arms') ? opts.arms : LOOKUP_ARMS;
+      const arms = rest.includes('--arms') ? opts.arms : KEEP_RULE_ARMS;
       console.log(JSON.stringify(compare(readLedger(), { arms, baseline: opts.baseline, commit: opts.commit }), null, 2));
     } else if (command === 'summary') console.log(JSON.stringify(summarize(readLedger().filter((r) => r.date >= opts.since && (!opts.commit || r.harness_commit === opts.commit))), null, 2));
     else throw new Error('usage: node scripts/eval-ds-usage.mjs run|summary|rescore|rejudge|compare [options] (docs/evals/ds-usage.md)');

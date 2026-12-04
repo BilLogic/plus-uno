@@ -44,7 +44,7 @@ Authored protocol is normative: `docs/connectors/` (tools an agent acts on), `do
 
 Every embodiment, including Slack.
 
-1. **The design system's generated index is the existence law** (`DS-knowledge-is-law`, `no-duplicate-components`). Start at `design-system/guidelines/overview.md`; a component absent from `design-system/agent-views/components/index.md` does not exist: check the index before creating one, and propose it rather than assert it.
+1. **The design system's generated index is the existence law** (`DS-knowledge-is-law`, `no-duplicate-components`). Start at `design-system/guidelines/overview.md`; a component absent from `design-system/agent-views/components/index.md`, or a Flow from `flows/index.md` beside it, does not exist: check the index before creating one, and propose it rather than assert it.
 2. **Props are read from source** (`read-source-first`, `no-hallucinated-props`): open the component's source before using a prop, and use only the props it declares.
 3. **Icons are Font Awesome Free** (`FA-Free-only`): `fa-solid`, `fa-regular`, `fa-brands`.
 4. **Notion writes follow `docs/connectors/notion/`**: select options, pillars, features and OKRs exact-match the database's own; a missing value is a question for the requester.
@@ -74,6 +74,7 @@ Finished work leaves a **rule** in the doc that owns the subject, an **ADR** und
 | Trigger | Load |
 |---------|------|
 | Building or changing a screen, component, token, motion, sound or grid layout | `design-system/guidelines/overview.md` |
+| Multi-screen task | `design-system/agent-views/flows/index.md` |
 | Story titles, docs folders, MDX pages | `design-system/guidelines/documentation-ia.md` |
 | Designer-knowledge verification status | `design-system/figma/knowledge-audit.md` |
 | Implementation setup (aliases, prototypes, Vite) | `docs/engineering/setup.md` |

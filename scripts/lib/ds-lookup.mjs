@@ -103,7 +103,7 @@ Barrels (import only from these):
 - ${BARRELS[0]}: the components (Button, TextField, SectionMessage...)
 
 Build in five stages:
-1. Template — which template each screen sits in and what fills its slots: ds_find (a brief or component list returns the kit), ds_guide("templates")
+1. Template — which template each screen sits in and what fills its slots: ds_find (a brief or component list returns the kit, and the nearest Flow as a worked example when one fits: ds_guide("flow <name>")), ds_guide("templates")
 2. Blocks — the Sections and Cards on the grid, and which pattern governs each situation: ds_guide("patterns"), then ds_guide("<pattern>")
 3. Pieces — the components in each slot and their props: ds_find → ds_get
 4. Polish — spacing, type, color, radius and elevation tokens by role: ds_tokens("<role>")

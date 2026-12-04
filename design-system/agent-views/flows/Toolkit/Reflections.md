@@ -12,7 +12,7 @@ Toolkit › Reflections: the tutor's own reflections on one page. The Due banner
 
 **Source:** `design-system/src/flows/toolkit/reflections/`
 
-**Stories:** `design-system/src/flows/toolkit/reflections/Reflections.stories.jsx` — Owed, Submitted, FilterByPills, CaughtUpToWrite, RowActions, NeedsSupportOwnTotals
+**Stories:** `design-system/src/flows/toolkit/reflections/Reflections.stories.jsx` — Owed, Submitted, FilterByPills, CaughtUpToWrite, RowActions, NeedsSupportOwnTotals, ReturnFocus, WholeFlow, JourneyWrite, JourneyExplainAbsence, JourneyReport, JourneyView
 
 ## Flow frame
 

@@ -73,9 +73,8 @@ const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initia
         setSent(true);
     };
 
-    // The switcher lists today's sessions, as the board does; the one at this session's school and class is selected.
-    const current = TUTOR_SESSIONS.find((s) => s.id === session.id)
-        ?? TUTOR_SESSIONS.find((s) => s.school === session.school && s.teacher === session.teacher);
+    // The switcher lists today's sessions, as the board does, and this session if it is not among them; this session is selected.
+    const sessions = TUTOR_SESSIONS.some((s) => s.id === session.id) ? TUTOR_SESSIONS : [...TUTOR_SESSIONS, session];
     const sidebar = (
         <Sidebar
             user="tutor"
@@ -91,8 +90,8 @@ const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initia
                 })),
                 switcher: {
                     label: 'Switch session',
-                    value: current?.id ?? null,
-                    options: TUTOR_SESSIONS.map((s) => ({ id: s.id, text: `${s.school} · ${s.teacher} · ${s.startLabel}` })),
+                    value: session.id,
+                    options: sessions.map((s) => ({ id: s.id, text: `${s.school} · ${s.teacher} · ${s.startLabel}` })),
                 },
             }}
             onBack={leave}

@@ -1,9 +1,8 @@
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { REFLECTION_SESSION } from '../fixtures.js';
 import ReflectionFlow from './ReflectionFlow.jsx';
+import { SUBMITTED_REFLECTION_ANSWERS } from './ReflectionFlow.fixtures.js';
 import { renderReflection } from './renderReflection.jsx';
-import SessionInformationStep from './SessionInformationStep.jsx';
 import { followUpFor } from './StudentsStep.fixtures.js';
 import { answerSection, answerStudents, openSection } from './StudentsStep.play.js';
 
@@ -149,20 +148,6 @@ export const FromReflection = {
     args: { from: 'reflections' },
 };
 
-/**
- * A submitted reflection's answers, all three steps complete as board 3.6
- * holds them: the recording uploaded, every student answered, and Wrap-up
- * rated 2 with Tech friction and nothing for the supervisor.
- */
-const SUBMITTED_ANSWERS = {
-    [SessionInformationStep.id]: {
-        ...SessionInformationStep.initialAnswers(REFLECTION_SESSION),
-        recording: { state: 'uploaded', percent: 100 },
-    },
-    students: answered({ ...IRIS_DONE, ...OTHERS_DONE }),
-    'wrap-up': { rating: 2, better: ['Tech friction'], concern: { choices: ['No'], description: '' } },
-};
-
 /** A Facts row's value, found by its label: the term, then the definition in its row. */
 const factValue = (scope, label) => {
     const term = scope.getAllByRole('term').find((node) => node.textContent === label);
@@ -181,7 +166,7 @@ export const View = {
     args: {
         from: 'reflections',
         readOnly: true,
-        initialAnswers: SUBMITTED_ANSWERS,
+        initialAnswers: SUBMITTED_REFLECTION_ANSWERS,
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
