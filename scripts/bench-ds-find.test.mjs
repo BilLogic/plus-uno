@@ -159,3 +159,70 @@ test('the kit Token roles line names each role and its ds_tokens call, with no a
     assert.doesNotMatch(line, /--[a-z]/, `"${q}" lists token steps in the kit`);
   }
 });
+
+const KIT_SITUATION_BRIEFS = [
+  'a queue with search and filters',
+  'a form with validation',
+];
+
+const KIT_SIZE_BUDGET = 3200;
+
+test('the kit carries the template slots and the first three patterns Best practices headings inline', () => {
+  const lookup = createLookup(REPO_ROOT);
+  for (const q of KIT_SITUATION_BRIEFS) {
+    const res = lookup.find(q);
+    assert.ok(res.kit, `"${q}" returned no kit`);
+    assert.ok(res.kit.template.slots?.length, `"${q}" kit template carries no slots`);
+    const rendered = render('find', res);
+    assert.match(rendered, /Slots:\s+\w+/, `"${q}" does not print template slots`);
+
+    const topPatterns = res.kit.patterns.slice(0, 3);
+    assert.ok(topPatterns.length > 0, `"${q}" kit has no patterns`);
+    for (const p of topPatterns) {
+      assert.ok(rendered.includes(`${p.name} → ds_guide("${p.name.toLowerCase().replace(/,/g, '').replace(/ /g, '-')}")`), `"${q}" does not keep ds_guide pointer for ${p.name}`);
+      if (p.rules?.length) {
+        for (const rule of p.rules) {
+          assert.ok(rendered.includes(rule), `"${q}" does not print rule "${rule}" for ${p.name}`);
+        }
+      }
+    }
+  }
+});
+
+test('the rendered kit stays inside the stated size budget', () => {
+  const lookup = createLookup(REPO_ROOT);
+  for (const q of [...KIT_BRIEFS, ...KIT_SITUATION_BRIEFS]) {
+    const res = lookup.find(q);
+    assert.ok(res.kit, `"${q}" returned no kit`);
+    const lines = render('find', res).split('\n');
+    const start = lines.findIndex((l) => l.startsWith('Template:'));
+    assert.ok(start >= 0, `"${q}" printed no Template line`);
+    const end = lines.findIndex((l, i) => i > start && /^(pattern\s|template\s|component\s|reference\s|token\s|icon\s|guide\s|not-here\s|Add to|These fill|Next)/.test(l));
+    const kitText = lines.slice(start, end < 0 ? undefined : end).join('\n');
+    assert.ok(kitText.length <= KIT_SIZE_BUDGET, `"${q}" kit exceeded size budget: ${kitText.length} > ${KIT_SIZE_BUDGET} characters`);
+  }
+});
+
+test('a pattern page with no Best practices section degrades to the pointer alone', () => {
+  const lookup = createLookup(REPO_ROOT);
+  const res = lookup.find('a queue with search and filters');
+  assert.ok(res.kit);
+  // Simulate a pattern in top 3 with no Best practices rules
+  const degradedRes = {
+    ...res,
+    kit: {
+      ...res.kit,
+      patterns: [
+        { name: 'Overview', next: 'ds_guide("overview")', rules: [] },
+        ...res.kit.patterns.slice(1),
+      ],
+    },
+  };
+  const rendered = render('find', degradedRes);
+  const lines = rendered.split('\n');
+  const overviewIdx = lines.findIndex((l) => l.includes('Overview → ds_guide("overview")'));
+  assert.ok(overviewIdx >= 0, 'Overview pattern pointer is present');
+  const nextLine = lines[overviewIdx + 1];
+  // Next line should not be an indented rule for Overview; it should be another pattern or component line
+  assert.ok(!nextLine || !nextLine.startsWith('    '), `Overview with no rules did not degrade to pointer alone; followed by: ${nextLine}`);
+});

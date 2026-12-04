@@ -10,6 +10,34 @@ import { agentFilePath, servesAgentFile } from './docs-agent-file.mjs';
 
 export const CONTEXT_PAGES = 'design-system/agent-views/context-pages.json';
 
+/** Extract slot names by name from a template's Slots table, omitting Planned rows and non-slot props. */
+export function extractTemplateSlots(slotsText, record) {
+  if (!slotsText) return [];
+  const lines = slotsText.split('\n');
+  const slots = [];
+  const knownProps = new Set((record?.props || []).map((p) => p.name));
+  for (const line of lines) {
+    if (!line.startsWith('|') || line.includes('---')) continue;
+    const parts = line.split('|').map((s) => s.trim());
+    const col1 = parts[1];
+    const col2 = parts[2];
+    if (!col1 || /^(slot|prop)/i.test(col1)) continue;
+    if (col2 && /\bPlanned\b/i.test(col2)) continue;
+    const cleanCol1 = col1.replace(/\([^)]*\)/g, '');
+    const names = [...cleanCol1.matchAll(/`([^`=() ]+)`/g)].map((m) => m[1]);
+    for (const name of names) {
+      if (record && knownProps.has(name)) {
+        const prop = record.props.find((p) => p.name === name);
+        if (prop.type && !['node'].includes(prop.type) && !prop.type.includes('node') && name !== 'filters') {
+          continue;
+        }
+      }
+      if (!slots.includes(name)) slots.push(name);
+    }
+  }
+  return slots;
+}
+
 export function componentContext(root, records, { source = false } = {}) {
   const names = records.map((r) => r.name);
   const inventoryPath = path.join(root, CONTEXT_PAGES);
@@ -37,6 +65,8 @@ export function componentContext(root, records, { source = false } = {}) {
       return {
         kind: p.categoryRoot === 'Templates' ? 'template' : 'pattern', intro: page.intro,
         name: p.title.split('/').at(-1), doc, text, slots, component: record?.name,
+        slotNames: p.categoryRoot === 'Templates' ? extractTemplateSlots(slots, record) : [],
+        rules: (page.rules ?? []).map((r) => r.sentence),
         slotComponent: record?.name ?? records.find((r) => r.name === p.title.split('/').at(-1))?.name,
         components: references(p.categoryRoot === 'Templates' ? [slots, sectionText(page, 'Parts'), sectionText(page, 'Best practices')].filter(Boolean).join('\n') : text),
       };

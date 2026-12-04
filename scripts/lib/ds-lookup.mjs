@@ -937,11 +937,19 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const referenceRows = [];
     const exact = exactLane(c);
     const named = records.filter((r) => hasPhrase(c.ql, r.name.toLowerCase()));
-    const kitQuery = named.length >= 3 || (c.raw.length >= 6 && /\b(build|create|design|screen|dashboard|page|with)\b/.test(c.ql));
+    const kitQuery = named.length >= 3 || (c.raw.length >= 4 && /\b(build|create|design|screen|dashboard|page|with)\b/.test(c.ql));
     const situation = /\b(narrow|nothing|confirm|delet\w*|filter\w*|search|empty|loading|error\w*|disabled|overflow|navigation|notification\w*|ai (?:suggest\w*|propos\w*)|(?:accept\w*|dismiss\w*) (?:\w+ ){0,3}(?:suggest\w*|proposal\w*))\b/.test(c.ql) && !exact.length && !speaksTokens(q) && !c.raw.some((w) => ICON_WORDS.has(w)) && c.raw.length >= 2;
     const pages = contexts().pages;
     const pageRank = (kind) => pageRankerOf(kind).score(q.replace(/\byet\b/gi, '')).filter((r) => r.score > 0).map((r) => pages.find((p) => p.name === r.id && p.kind === kind));
-    const pageRow = (p) => ({ kind: p.kind, name: p.name, doc: p.doc, use: p.components.map(brief), next: `ds_guide("${guideSlug(p.name)}")` });
+    const pageRow = (p) => ({
+      kind: p.kind,
+      name: p.name,
+      doc: p.doc,
+      ...(p.slotNames?.length ? { slots: p.slotNames } : {}),
+      ...(p.rules?.length ? { rules: p.rules } : {}),
+      use: p.components.map(brief),
+      next: `ds_guide("${guideSlug(p.name)}")`,
+    });
     const patternPages = situation || kitQuery ? pageRank('pattern') : [];
     const explicitPattern = topicsOf(c).map((topic) => pages.find((p) => p.kind === 'pattern' && guideSlug(p.name) === topic)).find(Boolean);
     if (explicitPattern && patternPages.includes(explicitPattern)) {
@@ -1216,9 +1224,29 @@ function renderFind(r) {
   });
   // One line names what to install, so no result row grows past the width a find line holds.
   const add = [...new Set(r.results.map((x) => x.registryItem).filter(Boolean))];
+  const templateLines = r.kit?.template
+    ? [
+        `Template: ${r.kit.template.name} → ${r.kit.template.next}`,
+        ...(r.kit.template.slots?.length ? [`  Slots: ${r.kit.template.slots.join(', ')}`] : []),
+      ]
+    : [];
+  const patternLines = [];
+  if (r.kit?.patterns?.length) {
+    const topPatterns = r.kit.patterns.slice(0, 3);
+    const restPatterns = r.kit.patterns.slice(3);
+    for (const [i, p] of topPatterns.entries()) {
+      patternLines.push(i === 0 ? `Patterns: ${p.name} → ${p.next}` : `  ${p.name} → ${p.next}`);
+      for (const rule of p.rules ?? []) {
+        patternLines.push(`    ${rule}`);
+      }
+    }
+    if (restPatterns.length) {
+      patternLines.push(`  ${restPatterns.map((p) => `${p.name} → ${p.next}`).join('; ')}`);
+    }
+  }
   const kit = r.kit ? [
-    `Template: ${r.kit.template.name} → ${r.kit.template.next}`,
-    `Patterns: ${r.kit.patterns.map((p) => `${p.name} → ${p.next}`).join('; ')}`,
+    ...templateLines,
+    ...patternLines,
     `Components: ${r.kit.components.map((c) => c.import?.replace(/;$/, '') ?? c.name).join('; ')}`,
     `Token roles: ${r.kit.tokenRoles.map((t) => `${t.role} → ${t.next}`).join('; ')}`,
   ] : [];
