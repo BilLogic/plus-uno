@@ -1,6 +1,6 @@
 import { userEvent } from 'storybook/test';
 
-import { pickOption } from '../reflection/WrapUpStep.play.js';
+import { pickOption } from '../choices.play.js';
 
 /** The recording's file field, which shows once the tutor answers Yes. */
 export const recordingField = (canvas) => canvas.getByLabelText('Zoom recording', { selector: 'input[type="file"]' });

@@ -21,5 +21,6 @@ export const REPORT_FIXTURES = {
         'Participant absence': 'Student no-show or tutor unavailable.',
         'Schedule conflict': 'Overlapping commitments.',
         'Communication error': 'Missed notifications or miscommunication.',
+        Other: 'Anything not listed. Add a short note.',
     },
 };

@@ -1,5 +1,5 @@
 import { composeStories } from '@storybook/react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import * as stories from './Report.stories.jsx';
@@ -12,7 +12,9 @@ import * as stories from './Report.stories.jsx';
  */
 const composed = composeStories(stories);
 
-afterEach(() => {
+afterEach(async () => {
+    // A story can end with focus on a reason, its example open in a Tooltip portaled to the body; blur first so it closes before the body is cleared.
+    await act(async () => { document.activeElement?.blur?.(); });
     cleanup();
     document.body.innerHTML = '';
 });

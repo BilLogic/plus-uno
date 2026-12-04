@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { CheckboxGroup, Heading, RadioGroup, TextArea, Tile, Tooltip } from '@/components';
@@ -54,11 +54,49 @@ const recordingMessage = (state) => (state === 'failed'
     ? "The recording didn't upload. Retry it to submit."
     : 'Attach the Zoom recording to submit.');
 
-/** A reason whose label carries its example in a Tooltip, as the boards draw them. */
-const reasonOption = (label) => ({
-    value: label,
-    label: REPORT_FIXTURES.reasonTips[label] ? <Tooltip text={REPORT_FIXTURES.reasonTips[label]}><span>{label}</span></Tooltip> : label,
-});
+/** Whether the focused control was reached by keyboard. */
+const focusVisible = (node) => {
+    try {
+        return node.matches(':focus-visible');
+    } catch {
+        return true;
+    }
+};
+
+/**
+ * Reasons whose label carries its example in a Tooltip, as the boards draw
+ * them. Hover opens it, and so does keyboard focus on the reason's own
+ * checkbox, as the Students step's option tips do: the label is not a focus
+ * stop, so the group around it opens the tooltip of the option that has
+ * focus. Spread `handlers` on an element around the group.
+ */
+const useReasonTips = () => {
+    const [focused, setFocused] = useState(null);
+    const handlers = {
+        onFocus: (event) => {
+            if (event.target.getAttribute?.('role') !== 'checkbox' || !focusVisible(event.target)) {
+                setFocused(null);
+                return;
+            }
+            // The nearest ancestor holding a reason label is the focused reason's own item.
+            let node = event.target;
+            while (node && node !== event.currentTarget && !node.querySelector('[data-option]')) node = node.parentElement;
+            setFocused(node && node !== event.currentTarget ? node.querySelector('[data-option]').dataset.option : null);
+        },
+        onBlur: () => setFocused(null),
+    };
+    const option = (label) => {
+        const tip = REPORT_FIXTURES.reasonTips[label];
+        return {
+            value: label,
+            label: tip
+                // Keyed on focus, so the tooltip starts closed again once focus leaves: handing an open tooltip back to hover would leave it open.
+                ? <Tooltip key={focused === label ? 'focused' : 'hover'} text={tip} show={focused === label ? true : undefined}><span data-option={label}>{label}</span></Tooltip>
+                : <span data-option={label}>{label}</span>,
+        };
+    };
+    return [option, handlers];
+};
 
 const reasonsLegend = (
     <>
@@ -70,6 +108,7 @@ const reasonsLegend = (
 const RECORDING_OPTIONS = [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }];
 
 const ReportForm = ({ session, answers, onAnswersChange, showErrors, showRecordingError }) => {
+    const [reasonOption, tipHandlers] = useReasonTips();
     const change = (patch) => onAnswersChange({ ...answers, ...patch });
     const a = answers;
 
@@ -78,7 +117,7 @@ const ReportForm = ({ session, answers, onAnswersChange, showErrors, showRecordi
             surface="default"
             header={(
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)' }}>
-                    <Tile icon="calendar" size={32} />
+                    <Tile icon="calendar-xmark" size={32} />
                     <div style={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minInlineSize: 0 }}>
                         <Heading as="h2" size="xs">Report what happened</Heading>
                         <p className="body-sm" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>{session.date}</p>
@@ -87,15 +126,17 @@ const ReportForm = ({ session, answers, onAnswersChange, showErrors, showRecordi
             )}
         >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
-                <CheckboxGroup
-                    id={FIELD_IDS.reasons}
-                    legend={reasonsLegend}
-                    orientation="inline"
-                    options={REPORT_FIXTURES.reasons.map(reasonOption)}
-                    value={a.reasons}
-                    onChange={(reasons) => change({ reasons })}
-                    error={showErrors && !a.reasons.length ? 'Select at least one option.' : undefined}
-                />
+                <div {...tipHandlers}>
+                    <CheckboxGroup
+                        id={FIELD_IDS.reasons}
+                        legend={reasonsLegend}
+                        orientation="inline"
+                        options={REPORT_FIXTURES.reasons.map(reasonOption)}
+                        value={a.reasons}
+                        onChange={(reasons) => change({ reasons })}
+                        error={showErrors && !a.reasons.length ? 'Select at least one option.' : undefined}
+                    />
+                </div>
                 <TextArea
                     id={FIELD_IDS.whatHappened}
                     label="What happened?"

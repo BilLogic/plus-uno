@@ -12,6 +12,10 @@ import { answerReport, pickRecording } from './ReportFlow.play.js';
  * through from the empty form to the Modal; each board also opens on its
  * own. Answers live in memory and reset on reload.
  *
+ * A story named for a board ends on that board: its play may drive there and
+ * check it, nothing after. Walks through and past a state are the `Test:`
+ * stories at the end, kept out of the sidebar (`!dev`).
+ *
  * A story with a play is a test: `Report.test.jsx` runs each one on jsdom,
  * and the Storybook run in the browser.
  *
@@ -29,6 +33,18 @@ export default {
 const WHAT_HAPPENED = 'Zoom failed to connect; could not start the session.';
 
 const sent = (canvas) => canvas.findByRole('dialog', { name: 'Report sent' });
+
+/** Test stories run in the suite but stay out of the sidebar. */
+const TEST = ['!dev'];
+
+const SUMMARY_LINK = (count) => `Report what happened: ${count} question${count === 1 ? '' : 's'} left`;
+
+/** Submits the empty form: the summary and every question's mark show. */
+const submitEmpty = async (canvas) => {
+    await canvas.findByRole('heading', { level: 1, name: 'Report what happened' });
+    await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+    await canvas.findByText('Fix 1 thing to continue');
+};
 
 /**
  * The whole flow: from the empty form, pick a reason, say what happened,
@@ -63,10 +79,14 @@ export const WholeFlow = {
     },
 };
 
-/** Board 7.1: the form as it opens, one reason picked. */
+/** Board 7.1: the form as it opens, one reason picked, so the footer reads Saved. */
 export const ReportWhatHappened = {
     name: 'Report what happened',
     args: { initialAnswers: { reasons: ['Technical difficulties'] } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('status')).toHaveTextContent('Saved');
+    },
 };
 
 /** Board 7.2: Yes to "Is there a recording?" opens the Zoom folder upload under it. */
@@ -77,6 +97,7 @@ export const RecordingYes = {
         const canvas = within(canvasElement);
         await expect(await canvas.findByLabelText('Zoom recording', { selector: 'input[type="file"]' })).toBeInTheDocument();
         await expect(canvas.getByText('Upload the whole Zoom folder so video, audio and chat come in together.')).toBeInTheDocument();
+        await expect(canvas.getByRole('status')).toHaveTextContent('Saved');
     },
 };
 
@@ -88,25 +109,13 @@ export const SubmitWithGaps = {
     name: 'Submit with gaps',
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await canvas.findByRole('heading', { level: 1, name: 'Report what happened' });
-        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
-
-        const summary = await canvas.findByText('Fix 1 thing to continue');
-        await expect(within(summary.closest('[id="report-gaps"]')).getByRole('link', { name: 'Report what happened: 3 questions left' })).toBeInTheDocument();
+        await submitEmpty(canvas);
+        await expect(canvas.getByRole('link', { name: SUMMARY_LINK(3) })).toBeInTheDocument();
         await expect(canvas.getByText('Select at least one option.')).toBeInTheDocument();
         await expect(canvas.getByText('Say what happened', { selector: ':not(textarea)' })).toBeInTheDocument();
         await expect(canvas.getByLabelText('What happened?')).toHaveAttribute('aria-invalid', 'true');
         await expect(canvas.getByText('Choose one')).toBeInTheDocument();
         await expect(canvas.queryByRole('dialog', { name: 'Report sent' })).toBeNull();
-
-        // The summary's link moves focus to the first question left.
-        await userEvent.click(canvas.getByRole('link', { name: 'Report what happened: 3 questions left' }));
-        await waitFor(() => expect(canvas.getByRole('checkbox', { name: 'Unforeseen circumstances' })).toHaveFocus());
-
-        // Each answer clears its own mark, and the count follows.
-        await userEvent.click(canvas.getByRole('checkbox', { name: 'Technical difficulties' }));
-        await expect(canvas.queryByText('Select at least one option.')).toBeNull();
-        await canvas.findByRole('link', { name: 'Report what happened: 2 questions left' });
     },
 };
 
@@ -134,5 +143,37 @@ export const ReportSent = {
         const dialog = await sent(within(canvasElement));
         await expect(dialog).toHaveTextContent('Your report went to Sam R.');
         await expect(within(dialog).getByRole('button', { name: 'Back to reflections' })).toBeInTheDocument();
+    },
+};
+
+/* ---------- Test: walks through and past a state, out of the sidebar ---------- */
+
+/** From 7.3: the summary's link moves focus to the first question left, and each answer clears its own mark and the count. */
+export const GapsLinkThenAnswer = {
+    name: 'Test: follow the summary link, then answer',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await submitEmpty(canvas);
+
+        await userEvent.click(canvas.getByRole('link', { name: SUMMARY_LINK(3) }));
+        await waitFor(() => expect(canvas.getByRole('checkbox', { name: 'Unforeseen circumstances' })).toHaveFocus());
+
+        await userEvent.click(canvas.getByRole('checkbox', { name: 'Technical difficulties' }));
+        await expect(canvas.queryByText('Select at least one option.')).toBeNull();
+        await canvas.findByRole('link', { name: SUMMARY_LINK(2) });
+    },
+};
+
+/** A reason's example shows on keyboard focus, as it does on hover: Shift+Tab from "What happened?" reaches Other. */
+export const ReasonTipOnFocus = {
+    name: 'Test: a reason shows its example on keyboard focus',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByLabelText('What happened?'));
+        await userEvent.tab({ shift: true });
+        await expect(canvas.getByRole('checkbox', { name: 'Other' })).toHaveFocus();
+        await expect(await within(canvasElement.ownerDocument.body).findByText('Anything not listed. Add a short note.')).toBeVisible();
     },
 };

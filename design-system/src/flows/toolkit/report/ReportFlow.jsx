@@ -5,7 +5,7 @@ import { Button, FooterActions, Link, PageHeader, SectionMessage, Sidebar } from
 import { Frame, Page } from '@/templates';
 
 import { REPORT_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
-import { SaveAndExit } from '../reflection/ReflectionFlow.jsx';
+import SaveAndExit from '../SaveAndExit.jsx';
 import ReportForm, { EMPTY_ANSWERS, FIELD_IDS, questionsLeft, recordingMissing } from './ReportForm.jsx';
 import ReportSent from './ReportSent.jsx';
 
@@ -14,6 +14,12 @@ export const REPORT_SCREENS = ['report', 'sent'];
 
 /** The gap summary's id, for focus. */
 const GAPS_ID = 'report-gaps';
+
+/** Whether the tutor has given any answer: a reason, some text, a recording answer or a file. */
+const anyAnswer = (a) => a.reasons.length > 0
+    || Boolean(a.whatHappened.trim() || a.anythingToAdd.trim())
+    || a.hasRecording !== null
+    || a.recording.state !== 'none';
 
 const startAnswers = (given = {}) => ({
     ...EMPTY_ANSWERS,
@@ -33,8 +39,7 @@ const startAnswers = (given = {}) => ({
  * so a reload starts over.
  */
 const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initialAnswers, onLeave }) => {
-    const [start] = useState(() => startAnswers(initialAnswers));
-    const [answers, setAnswers] = useState(start);
+    const [answers, setAnswers] = useState(() => startAnswers(initialAnswers));
     const [sent, setSent] = useState(initialScreen === 'sent');
     const [tried, setTried] = useState(false);
     const [recordingTried, setRecordingTried] = useState(false);
@@ -42,7 +47,8 @@ const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initia
     const root = useRef(null);
 
     const leave = () => onLeave?.();
-    const saved = !sent && JSON.stringify(answers) !== JSON.stringify(start);
+    // Saved shows whenever any answer exists, as the board draws it, including answers the screen opened with.
+    const saved = !sent && anyAnswer(answers);
     const left = questionsLeft(answers);
     const shownLeft = tried ? left : [];
 
@@ -89,7 +95,9 @@ const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initia
         </div>
     );
 
-    const sessions = TUTOR_SESSIONS.some((s) => s.id === session.id) ? TUTOR_SESSIONS : [...TUTOR_SESSIONS, session];
+    // The switcher lists today's sessions, as the board does; the one at this session's school and class is selected.
+    const current = TUTOR_SESSIONS.find((s) => s.id === session.id)
+        ?? TUTOR_SESSIONS.find((s) => s.school === session.school && s.teacher === session.teacher);
     const sidebar = (
         <Sidebar
             user="tutor"
@@ -105,8 +113,8 @@ const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initia
                 })),
                 switcher: {
                     label: 'Switch session',
-                    value: session.id,
-                    options: sessions.map((s) => ({ id: s.id, text: `${s.school} · ${s.teacher} · ${s.startLabel}` })),
+                    value: current?.id ?? null,
+                    options: TUTOR_SESSIONS.map((s) => ({ id: s.id, text: `${s.school} · ${s.teacher} · ${s.startLabel}` })),
                 },
             }}
             onBack={leave}
