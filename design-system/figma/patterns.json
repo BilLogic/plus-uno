@@ -1,5 +1,5 @@
 {
-  "note": "HAND-AUTHORED source for the `patterns` section of component-registry.json. Templates are the layout/composition layer: Figma component sets that govern how a container is laid out, each bound to one `size / semantics` token family. Frame, Page, Section, Card, Table, Modal and Panel are exported from `@/templates`, and Popup is re-exported there from `@/components`; they are kept here separately from `components` because their MDX files do not carry `figmaMeta`. Edit here, then run `npm run generate:component-registry`.",
+  "note": "HAND-AUTHORED source for the `patterns` section of component-registry.json. Templates are the layout/composition layer: Figma component sets that govern how a container is laid out, each bound to one `size / semantics` token family. Frame, Page, Section, Card, Table, Modal and Panel are exported from `@/templates`, and Popup is re-exported there from `@/components`; they are kept here separately from `components` because their MDX files do not carry `figmaMeta`. Compositions (`Composition/…`) are Figma sets that code builds from a template and components instead of exporting one component; each names the code that renders it. Edit here, then run `npm run generate:component-registry`.",
   "figmaFileKey": "PHmUnivNcuL93FFbW41iQO",
   "patterns": {
     "Template/Card": {
@@ -235,6 +235,26 @@
       "source": "designer-supplied",
       "status": "verified",
       "notes": "Popup / Anchored on the Popup template page: the placement and trigger axes of the Popup component (20871:3153)."
+    },
+    "Composition/Suggestion card": {
+      "componentSetNodeId": "23208:4889",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23208-4889",
+      "isComponentSet": true,
+      "variantProps": {
+        "state": [
+          "open",
+          "editing",
+          "accepted",
+          "edited",
+          "dismissed"
+        ]
+      },
+      "tokenFamily": "Card",
+      "tokenPrefix": "--card-",
+      "code": "design-system/src/storybook-docs/ai/SuggestionCard/SuggestionCard.jsx",
+      "source": "designer-supplied",
+      "status": "verified",
+      "notes": "A Card composition, not a component in the index. The state axis is SUGGESTION_CARD_STATES; code's kind and confidence are content, not Figma variants. Shown on AI UI/AI suggests, you decide."
     }
   }
 }

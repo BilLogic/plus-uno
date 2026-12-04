@@ -3737,6 +3737,26 @@
       "source": "designer-supplied",
       "status": "verified",
       "notes": "Popup / Anchored on the Popup template page: the placement and trigger axes of the Popup component (20871:3153)."
+    },
+    "Composition/Suggestion card": {
+      "componentSetNodeId": "23208:4889",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23208-4889",
+      "isComponentSet": true,
+      "variantProps": {
+        "state": [
+          "open",
+          "editing",
+          "accepted",
+          "edited",
+          "dismissed"
+        ]
+      },
+      "tokenFamily": "Card",
+      "tokenPrefix": "--card-",
+      "code": "design-system/src/storybook-docs/ai/SuggestionCard/SuggestionCard.jsx",
+      "source": "designer-supplied",
+      "status": "verified",
+      "notes": "A Card composition, not a component in the index. The state axis is SUGGESTION_CARD_STATES; code's kind and confidence are content, not Figma variants. Shown on AI UI/AI suggests, you decide."
     }
   }
 }

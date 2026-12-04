@@ -29,7 +29,7 @@ There are four source marks, drawn by the provenance indicator: the AI, the Rese
 
 ## The suggestion card
 
-The suggestion card is a composition of the Card template, not a component in the index. It holds one suggestion: the title, the reason, the source and band, an evidence slot and the footer. It has five states. A decided card has no footer, because nothing is left to choose.
+The suggestion card is a composition of the Card template, not a component in the index. It holds one suggestion: the title, the reason, the source and band, an evidence slot and the footer. It has five states. A decided card has no footer, because nothing is left to choose. In Figma it is the Suggestion card component set, with the same five states.
 
 Accept, Edit and Dismiss call back with the item they were given. Focus moves with the decision: Edit puts it in the Reason field, Cancel hands it back to Edit, and Accept, Save and Dismiss put it on the card, which is named by its title, because the button that held it has gone. A polite status says what happened.
 
