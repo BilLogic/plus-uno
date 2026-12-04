@@ -110,7 +110,7 @@ FieldBox.propTypes = {
     disabled: PropTypes.bool,
     readOnly: PropTypes.bool,
     invalid: PropTypes.bool,
-    /** Draws a danger icon first in Trailing while `invalid`. Only the single-line pickers and inputs opt in; Text area and Date picker do not. */
+    /** Draws a danger icon first in Trailing while `invalid`. Only the single-line pickers and inputs opt in; Text area does not. */
     invalidIcon: PropTypes.bool,
     valid: PropTypes.bool,
     warning: PropTypes.bool,

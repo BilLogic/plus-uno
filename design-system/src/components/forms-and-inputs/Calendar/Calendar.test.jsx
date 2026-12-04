@@ -113,15 +113,37 @@ describe('Calendar keyboard', () => {
     });
 });
 
+describe('Calendar weeks', () => {
+    const weeksOf = (viewDate) => {
+        const { container, unmount } = render(<Calendar viewDate={viewDate} onViewDateChange={() => {}} onPick={() => {}} />);
+        const rows = container.querySelectorAll('.plus-calendar-week');
+        const counts = [rows.length].concat(Array.from(rows, (row) => row.querySelectorAll('[role="gridcell"]').length));
+        unmount();
+        return counts;
+    };
+
+    it('draws four rows for a month that fills exactly four weeks (February 2026)', () => {
+        expect(weeksOf(new Date(2026, 1, 1))).toEqual([4, 7, 7, 7, 7]);
+    });
+
+    it('draws five rows for a month that spans five weeks (October 2026)', () => {
+        expect(weeksOf(new Date(2026, 9, 1))).toEqual([5, 7, 7, 7, 7, 7]);
+    });
+
+    it('draws six rows for a month that spans six weeks (August 2026)', () => {
+        expect(weeksOf(new Date(2026, 7, 1))).toEqual([6, 7, 7, 7, 7, 7, 7]);
+    });
+});
+
 describe('Calendar roles', () => {
-    it('is a grid named by the month, with seven column headers and six rows of seven cells', () => {
+    it('is a grid named by the month, with seven column headers and a row of seven cells for each week', () => {
         render(<Held />);
         const grid = screen.getByRole('grid', { name: 'October 2026' });
         const headers = within(grid).getAllByRole('columnheader');
         expect(headers.map((h) => h.textContent)).toEqual(['S', 'M', 'T', 'W', 'T', 'F', 'S']);
         expect(headers.map((h) => h.getAttribute('aria-label'))).toEqual(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']);
         const rows = within(grid).getAllByRole('row');
-        expect(rows).toHaveLength(7);
+        expect(rows).toHaveLength(6);
         rows.slice(1).forEach((row) => expect(within(row).getAllByRole('gridcell')).toHaveLength(7));
     });
 
@@ -139,9 +161,9 @@ describe('Calendar roles', () => {
         expect(cellOf('October 26, 2026')).toHaveAttribute('aria-disabled', 'true');
         expect(cellOf('October 15, 2026')).not.toHaveAttribute('aria-disabled');
         const cells = screen.getAllByRole('gridcell');
-        expect(cells).toHaveLength(42);
+        expect(cells).toHaveLength(35);
         const empty = cells.filter((c) => !c.querySelector('button'));
-        expect(empty).toHaveLength(42 - 31);
+        expect(empty).toHaveLength(35 - 31);
         expect(empty.every((c) => c.textContent === '')).toBe(true);
     });
 });

@@ -6,7 +6,11 @@ import { useKeyboardOpen, useOverlayPresence } from '@/lib/overlayMotion';
 import { popupLayerOf, useAnchoredPopup } from './anchorPlacement';
 import './Listbox.scss';
 
-/** Field-popup placement, layer and exit lifecycle; an unanchored list stays inline. */
+/**
+ * Field-popup placement, layer and exit lifecycle; an unanchored list stays inline.
+ * A list is at least as wide as its field; `hugContent` lets a popup that is
+ * not a list of options (a calendar) be as wide as its content instead.
+ */
 export default function AnchoredListboxSurface({
     open,
     anchorRef,
@@ -14,6 +18,7 @@ export default function AnchoredListboxSurface({
     onClose,
     surfaceRef,
     preserveFieldFocus = false,
+    hugContent = false,
     className = '',
     style,
     children,
@@ -49,7 +54,7 @@ export default function AnchoredListboxSurface({
                 position: bounded ? 'absolute' : undefined,
                 top: place?.top ?? 0,
                 left: place?.left ?? 0,
-                minWidth: place?.minWidth,
+                minWidth: hugContent ? undefined : place?.minWidth,
                 '--plus-listbox-viewport-width': place?.maxWidth === undefined ? undefined : `${place.maxWidth}px`,
                 visibility: place ? undefined : 'hidden',
                 ...style,
