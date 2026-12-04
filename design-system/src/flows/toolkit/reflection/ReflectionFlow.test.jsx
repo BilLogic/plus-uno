@@ -126,13 +126,19 @@ describe('ReflectionFlow, the shell', () => {
         expect(screen.getByText('The submitted answers')).toBeInTheDocument();
         expect(screen.queryByRole('textbox')).toBeNull();
         const tracker = screen.getByRole('navigation', { name: 'Reflection steps' });
-        expect(tracker.querySelectorAll('.plus-progress-tracker__item--visited'), 'every step is done').toHaveLength(3);
-        expect(tracker.querySelector('[aria-current]'), 'no step is current').toBeNull();
+        const current = within(tracker).getByText('Students').closest('[aria-current]');
+        expect(current, 'Students is the current step').toHaveAttribute('aria-current', 'step');
+        expect(within(current).getByRole('img', { name: 'Completed' }), 'and announced completed').toBeInTheDocument();
+        expect(tracker.querySelectorAll('[aria-current]'), 'no other step is current').toHaveLength(1);
+        expect(within(tracker).getAllByRole('img', { name: 'Completed' }), 'every step is done').toHaveLength(3);
         expect(within(tracker).queryAllByRole('button'), 'no step navigates').toHaveLength(0);
         expect(screen.queryByText(/· due /)).toBeNull();
 
         await user.click(screen.getByRole('button', { name: 'Edit reflection' }));
         expect(await screen.findByRole('textbox', { name: "A student's answer" })).toBeInTheDocument();
+        const editing = within(tracker).getByText('Students').closest('[aria-current]');
+        expect(editing, 'Students is still the current step').toHaveAttribute('aria-current', 'step');
+        expect(within(editing).queryByRole('img', { name: 'Completed' }), 'and, under edit, no longer announced completed').toBeNull();
         expect(screen.queryByText(/· due /), 'still a submitted reflection: no due line').toBeNull();
         expect(screen.getByRole('status')).toHaveTextContent('Saved');
         const reflect = within(screen.getByRole('list', { name: 'Session stages' })).getByText('Reflect').closest('li');

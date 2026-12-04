@@ -204,8 +204,15 @@ export const View = {
         for (const role of ['radio', 'checkbox', 'textbox']) {
             await expect(canvas.queryAllByRole(role), `no ${role} in the view`).toHaveLength(0);
         }
-        const tracker = within(canvas.getByRole('navigation', { name: 'Reflection steps' }));
+        const trackerNav = canvas.getByRole('navigation', { name: 'Reflection steps' });
+        const tracker = within(trackerNav);
         await expect(tracker.queryAllByRole('button'), 'the steps do not navigate').toHaveLength(0);
+        await expect(tracker.queryAllByRole('link'), 'nor link anywhere').toHaveLength(0);
+        const students = tracker.getByText('Students').closest('[aria-current]');
+        await expect(students, 'Students is the current step').toHaveAttribute('aria-current', 'step');
+        await waitFor(() => expect(within(students).getByRole('img', { name: 'Completed' }), 'and announced completed').toBeVisible());
+        await expect(trackerNav.querySelectorAll('[aria-current]'), 'no other step is current').toHaveLength(1);
+        await expect(tracker.getAllByRole('img', { name: 'Completed' }), 'all three steps are done').toHaveLength(3);
         const footer = within(canvas.getByRole('group', { name: 'Reflection actions' }));
         await expect(footer.getAllByRole('button').map((button) => button.textContent)).toEqual(['Edit reflection']);
         await expect(footer.queryByRole('link', { name: 'Save and exit' })).toBeNull();
