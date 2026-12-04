@@ -127,6 +127,23 @@ export const CHART_NODE_HEIGHT = tokenNumber('--size-200', 32);
 
 /** A gauge or progress track's small rounded ends: `--radius-md` (4px), the Small details step Radius.mdx gives to a Table loading bar. */
 export const CHART_TRACK_RADIUS = tokenNumber('--radius-md', 4);
+/** A progress track's thickness: `--progress-bar-height` (8px), for bars that read beside a progress bar. */
+export const CHART_TRACK_THICKNESS = tokenNumber('--progress-bar-height', 8);
+/** A legend swatch's side: `--icon-sm` (12px), a small icon's size. */
+export const CHART_LEGEND_SWATCH_SIZE = tokenNumber('--icon-sm', 12);
+/** The gap between a legend swatch and its name: `--inline-md` (8px). */
+export const CHART_LEGEND_SWATCH_GAP = tokenNumber('--inline-md', 8);
+/**
+ * A small chart in a card, laid out as a list (a stacked bar over its legend, bars as rows): a line
+ * of text takes at most `--height-125` (20px), the body line; a legend line has `--stack-sm` (4px)
+ * above and below its text, about 24px from line to line; a legend sits `--card-stack-md` (8px) under its
+ * bar, and bar rows are as far apart.
+ */
+export const CHART_LIST_LINE_HEIGHT = tokenNumber('--height-125', 20);
+export const CHART_LEGEND_LINE_GAP = tokenNumber('--stack-sm', 4);
+export const CHART_LIST_GAP = tokenNumber('--card-stack-md', 8);
+/** A single bar's thickness in a small chart, such as a stacked bar over its legend: `--height-150` (24px). */
+export const CHART_BAR_HEIGHT = tokenNumber('--height-150', 24);
 /** A point marker's radius (3px, 6px diameter): a quarter of `--size-075` (12px), the smallest `--size-*` step on the scale. */
 export const CHART_MARKER_RADIUS = tokenNumber('--size-075', 12) / 4;
 /** Minimum bubble diameter (12px): `--size-075`, the smallest step on the `--size-*` scale (close to 10px). */

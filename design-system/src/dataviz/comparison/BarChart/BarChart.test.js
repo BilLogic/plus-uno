@@ -2,7 +2,9 @@ import React from 'react';
 import { render } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import { BRAND, CATEGORICAL, SMART, toneByRank } from '@/dataviz/palette';
-import { CHART_BAR_RADIUS, CHART_LINE_WIDTH_NUMBER, CHART_RADAR_FILL_OPACITY } from '@/dataviz/chartTheme';
+import { CHART_BAR_RADIUS, CHART_LINE_WIDTH_NUMBER, CHART_RADAR_FILL_OPACITY, CHART_TRACK_THICKNESS, CHART_LIST_LINE_HEIGHT, CHART_LEGEND_LINE_GAP } from '@/dataviz/chartTheme';
+import { escapeHtml } from '@/dataviz/chartFormat';
+import { CHROME } from '@/dataviz/palette';
 import BarChart, { buildBarAxes } from './BarChart.jsx';
 import BulletChart from '../BulletChart/BulletChart.jsx';
 import ColumnRangeChart from '../ColumnRangeChart/ColumnRangeChart.jsx';
@@ -266,5 +268,130 @@ describe('Comparison family charts on the shared foundation', () => {
         const sortedOptions = capturedOptions.at(-1);
         expect(sortedOptions.xAxis.categories).toEqual(['School B', 'School A']);
         expect(sortedOptions.series[0].data.map((d) => d.y)).toEqual([50, 20]);
+    });
+});
+
+describe('BarChart as a list in a card', () => {
+    const rows = {
+        categories: ['Rowan <b>Petrakis</b>', 'Juno Achterberg'],
+        series: [{ name: 'Sessions', data: [100, { y: 25, color: CATEGORICAL[1] }] }],
+        horizontal: true,
+        sort: false,
+        showValueAxis: false,
+        endLabels: ['2 of 2', '1 of 4'],
+    };
+    const renderRows = (props = {}) => {
+        render(React.createElement(BarChart, { ...rows, ...props }));
+        return capturedOptions.at(-1);
+    };
+
+    it('prints each row label whole, names in body text and end labels subtle', () => {
+        const [names, ends] = renderRows().xAxis;
+        expect(names.labels.style.whiteSpace).toBe('nowrap');
+        expect(names.labels.style.color).toBe(CHROME.text);
+        expect(ends.labels.style.whiteSpace).toBe('nowrap');
+        expect(ends.labels.style.color).toBe(CHROME.textSubtle);
+    });
+
+    it('keeps the end labels out of the chart summary', () => {
+        const options = renderRows();
+        expect(options.xAxis[1].accessibility).toEqual({ enabled: false });
+        expect(options.lang.accessibility.axis.xAxisDescriptionPlural).toMatch(/^The chart has 1 X axis/);
+    });
+
+    it('sets the bars\' thickness from pointWidth, and leaves it unset by default', () => {
+        expect(renderRows({ pointWidth: CHART_TRACK_THICKNESS }).plotOptions.bar.pointWidth).toBe(CHART_TRACK_THICKNESS);
+        expect(renderRows().plotOptions.bar.pointWidth).toBeUndefined();
+        expect(renderRows().plotOptions.column.pointWidth).toBeUndefined();
+    });
+
+    it('reads each bar\'s value in words, escaped for the tooltip, and skips the plotted range', () => {
+        const words = ['2 of 2 sessions', '1 of 4 <i>sessions</i>'];
+        const options = renderRows({ pointDescriptions: words });
+        const [series] = options.series;
+        expect(series.data.map((d) => d.y)).toEqual([100, 25]);
+        expect(series.data[1].color).toBe(CATEGORICAL[1]);
+        expect(series.data.map((d) => d.custom.description)).toEqual(words);
+        expect(series.data[1].custom.descriptionHtml).toBe('1 of 4 &lt;i&gt;sessions&lt;/i&gt;');
+        expect(series.accessibility.point.valueDescriptionFormat).toBe('{xDescription}{separator}{point.custom.description}.');
+        expect(series.tooltip.pointFormat).toContain('{point.custom.descriptionHtml}');
+        expect(series.tooltip.pointFormat).not.toContain('{point.y}');
+        expect(options.yAxis.accessibility).toEqual({ enabled: false });
+    });
+
+    it('leaves the tooltip, points and summary alone without descriptions', () => {
+        const options = renderRows();
+        expect(options.series[0].data).toEqual(rows.series[0].data);
+        expect(options.series[0].tooltip).toBeUndefined();
+        expect(options.yAxis.accessibility).toBeUndefined();
+    });
+});
+
+describe('escapeHtml', () => {
+    it('prints markup as text', () => {
+        expect(escapeHtml('<img src=x onerror=alert(1)> & "q" \'s')).toBe('&lt;img src=x onerror=alert(1)&gt; &amp; &quot;q&quot; &apos;s');
+        expect(escapeHtml(3)).toBe('3');
+    });
+});
+
+describe('StackedBarChart with a legend', () => {
+    const answers = {
+        dates: ['This week'],
+        horizontal: true,
+        showAxes: false,
+        showLegend: true,
+        height: 24,
+        data: [{
+            segments: [
+                { name: 'Ahead <b>of</b> goal', value: 3, height: '25%', color: CATEGORICAL[0] },
+                { name: 'On track', value: 5, height: '75%', color: CATEGORICAL[1] },
+            ],
+        }],
+    };
+    const legendLabel = (options, index) => options.legend.labelFormatter.call({
+        name: options.series[index].name,
+        options: options.series[index],
+        chart: { chartWidth: 300, options: { chart: { spacing: [0, 0, 0, 0] } } },
+    });
+
+    it('counts each segment by its value, not its height, and escapes its name', () => {
+        render(React.createElement(StackedBarChart, answers));
+        const options = capturedOptions.at(-1);
+        const first = legendLabel(options, 0);
+        expect(first).toContain('<span>Ahead &lt;b&gt;of&lt;/b&gt; goal</span><span>3</span>');
+        expect(first).not.toContain('<b>');
+        expect(legendLabel(options, 1)).toContain('<span>On track</span><span>5</span>');
+    });
+
+    it('keeps the legend static: a click hides nothing and assistive tech gets no toggles', () => {
+        render(React.createElement(StackedBarChart, answers));
+        const { legend } = capturedOptions.at(-1);
+        expect(legend.events.itemClick()).toBe(false);
+        expect(legend.accessibility).toEqual({ enabled: false });
+        expect(legend.itemStyle.cursor).toBe('default');
+    });
+
+    it('grows the chart by a line per segment under the bars\' height, the legend floating beneath', () => {
+        render(React.createElement(StackedBarChart, answers));
+        const { chart, legend } = capturedOptions.at(-1);
+        expect(chart.height - chart.marginBottom).toBe(answers.height);
+        expect(chart.marginBottom).toBeGreaterThan(0);
+        expect(legend.floating).toBe(true);
+        expect(legend.y).toBeGreaterThanOrEqual(answers.height);
+
+        render(React.createElement(StackedBarChart, { ...answers, data: [{ segments: [...answers.data[0].segments, { name: 'Needs support', value: 4, height: '4', color: CATEGORICAL[2] }] }] }));
+        const three = capturedOptions.at(-1).chart;
+        expect(three.marginBottom - chart.marginBottom).toBe(CHART_LIST_LINE_HEIGHT + CHART_LEGEND_LINE_GAP);
+    });
+
+    it('rounds the bar at both ends with no axes, and draws the hairline on the segments, not the swatches', () => {
+        render(React.createElement(StackedBarChart, answers));
+        const options = capturedOptions.at(-1);
+        expect(options.plotOptions.bar.borderRadius).toMatchObject({ where: 'all', scope: 'stack' });
+        expect(options.plotOptions.bar.borderWidth).toBe(0);
+        expect(options.series[0].data[0]).toMatchObject({ borderWidth: CHART_LINE_WIDTH_NUMBER });
+
+        render(React.createElement(StackedBarChart, { ...answers, showAxes: true, showLegend: false }));
+        expect(capturedOptions.at(-1).plotOptions.bar.borderRadius).toEqual(CHART_BAR_RADIUS);
     });
 });

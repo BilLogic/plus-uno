@@ -54,7 +54,8 @@ ranking.
     rows={[
         ['Bars', <>One per category per series. Length encodes the value; only the value end is rounded by <C>--chart-bar-radius</C>.</>],
         ['Category axis', <>Names each group. Hide labels with <C>hideXAxisLabels</C> or <C>hideYAxisLabels</C> for compact charts.</>],
-        ['Value axis', <>Always starts at zero. <C>yAxisLabel</C> titles it; <C>yAxisMax</C> and <C>yAxisTickPositions</C> fix its range.</>],
+        ['End labels', <>Horizontal only: <C>endLabels</C> sets text at the end of each bar's row, across from its category, one per category in display order.</>],
+        ['Value axis', <>Always starts at zero. <C>yAxisLabel</C> titles it; <C>yAxisMax</C> and <C>yAxisTickPositions</C> fix its range. <C>showValueAxis={'{false}'}</C> drops its labels, grid lines and baseline but keeps the scale.</>],
         ['Legend', <>Names each series. Shown by default; hide with <C>showLegend</C> for a single series.</>],
         ['Tooltip', 'Shared: hovering a group lists every series’ value for that category.'],
     ]}
@@ -81,6 +82,38 @@ Omit `color` on a series to assign one automatically.
     ]}
 />
 ```
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Small charts in cards
+
+A ranked list in a card reads as rows: one bar per category, the category at
+the row's start and its count at the end. Set `horizontal`, drop the value
+axis with `showValueAxis={false}`, and pass `endLabels` for the text at each
+row's end, such as a count against its whole. Fix the scale with `xAxisMax`
+when every row counts against the same whole. With no value axis, the
+category labels sit flush to the start and the end labels flush to the end.
+To match a progress bar beside it, set the bar's thickness with `pointWidth`,
+in pixels from `CHART_TRACK_THICKNESS` (`--progress-bar-height`). When the
+bars plot a share but the row reads a count, pass `pointDescriptions`, such as
+"1 of 3 sessions", one per row: screen readers and the tooltip read those
+words instead of the plotted number. Category labels print whole; a long name
+narrows the bar, never the name. Every bar keeps its tooltip, its keyboard
+stop and its screen-reader value.
+
+<DocsCanvasShell attachSourceBelow description={<>No value axis: the bars read as rows.</>}>
+    <Canvas of={BarChartStories.WithoutValueAxis} story={{ inline: true }} layout="padded" sourceState="hidden" />
+</DocsCanvasShell>
+
+<DocsCanvasShell attachSourceBelow description={<>The count at each row's end.</>}>
+    <Canvas of={BarChartStories.EndLabels} story={{ inline: true }} layout="padded" sourceState="hidden" />
+</DocsCanvasShell>
+
+<DocsCanvasShell attachSourceBelow description={<>Bars as thick as a progress bar.</>}>
+    <Canvas of={BarChartStories.PointWidth} story={{ inline: true }} layout="padded" sourceState="hidden" />
+</DocsCanvasShell>
 
 </div>
 

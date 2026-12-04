@@ -2,16 +2,18 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
+    BarChart,
     Button,
     DynamicTable,
     EmptyState,
     LineChart,
     Sidebar,
+    StackedBarChart,
     StatusTag,
     Tabs,
     Tooltip,
 } from '@/components';
-import { chartPalette } from '@/dataviz';
+import { chartPalette, CHART_BAR_HEIGHT, CHART_LIST_GAP, CHART_LIST_LINE_HEIGHT, CHART_TRACK_THICKNESS } from '@/dataviz';
 import { Card, Frame, Page, Section, Table } from '@/templates';
 
 import { OWED_KINDS, REFLECTIONS_PAGE, TUTOR } from '../fixtures.js';
@@ -39,7 +41,6 @@ const statusRank = (row) => (row.owed ? (row.due === 'Overdue' ? 1 : 0) : 2);
 
 const subtle = { color: 'var(--ds-text-subtle)' };
 const column = (gap) => ({ display: 'flex', flexDirection: 'column', gap: `var(${gap})` });
-const plainList = { listStyle: 'none', margin: 0, padding: 0 };
 const tabular = { fontVariantNumeric: 'tabular-nums' };
 
 /**
@@ -195,94 +196,66 @@ const toneBySize = (items, value) => {
 };
 
 /**
- * Goal progress: one stacked bar of the answers in form order, and a legend
- * that carries the counts. The bar's text alternative reads the same counts.
+ * Goal progress: one stacked bar of the answers in form order on the Core
+ * stacked bar chart, with no axes and a legend that carries the counts.
  */
-const GoalProgressBar = ({ goals }) => {
+const GoalProgressBar = ({ goals, range }) => {
     const levels = toneBySize(
         GOAL_LEVELS.map((level) => ({ ...level, count: goals[level.key] })),
         (level) => level.count,
     );
-    const total = levels.reduce((sum, level) => sum + level.count, 0);
     return (
-        <div style={column('--card-stack-md')}>
-            <div
-                role="img"
-                aria-label={`${levels.map((level) => `${level.count} ${level.label.toLowerCase()}`).join(', ')}, of ${total} answers`}
-                style={{
-                    display: 'flex',
-                    gap: 'var(--inline-sm)',
-                    blockSize: 'var(--height-150)',
-                    borderRadius: 'var(--radius-sm)',
-                    overflow: 'hidden',
-                }}
-            >
-                {levels.map((level) => (
-                    <span key={level.key} style={{ flex: `${level.count} 1 0`, background: level.color }} />
-                ))}
-            </div>
-            <ul style={{ ...plainList, ...column('--stack-sm') }}>
-                {levels.map((level) => (
-                    <li key={level.key} style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-                        <span
-                            aria-hidden="true"
-                            style={{
-                                flex: 'none',
-                                inlineSize: 'var(--icon-sm)',
-                                blockSize: 'var(--icon-sm)',
-                                borderRadius: 'var(--radius-sm)',
-                                background: level.color,
-                            }}
-                        />
-                        <span style={{ flex: '1 1 auto' }}>{level.label}</span>
-                        <span style={tabular}>{level.count}</span>
-                    </li>
-                ))}
-            </ul>
-        </div>
+        <StackedBarChart
+            height={CHART_BAR_HEIGHT}
+            horizontal
+            showAxes={false}
+            showLegend
+            dates={[range]}
+            data={[{
+                segments: levels.map((level) => ({
+                    name: level.label,
+                    value: level.count,
+                    height: String(level.count),
+                    color: level.color,
+                })),
+            }]}
+        />
     );
 };
 
 GoalProgressBar.propTypes = {
     goals: PropTypes.shape({ ahead: PropTypes.number, onTrack: PropTypes.number, needsSupport: PropTypes.number }).isRequired,
+    range: PropTypes.string.isRequired,
 };
 
 /**
- * Students who need support: one row per student, most sessions first, with
- * a bar on the track of their sessions and the count as text ("3 of 3").
+ * Students who need support: one bar per student on the Core bar chart, most
+ * sessions first and darkest for the most, the name at the row's start and
+ * the count as text at its end ("3 of 3"). Each bar is the share of the
+ * student's own sessions, so a row's full length is that student's total;
+ * the bars are as thick as a progress bar. Screen readers and the tooltip
+ * read the count, "1 of 3 sessions", not the share.
  */
-const NeedsSupportBars = ({ students }) => {
-    // Most sessions first, darkest for the most.
+export const NeedsSupportBars = ({ students }) => {
     const order = chartPalette.toneByRank(chartPalette.mostToLeast(students, (s) => s.sessions), 'teal', (s) => s.sessions);
     return (
-        <ul style={{ ...plainList, ...column('--card-stack-md') }}>
-            {order.map((s) => (
-                <li
-                    key={s.name}
-                    style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'var(--width-1000) minmax(0, 1fr) auto',
-                        alignItems: 'center',
-                        gap: 'var(--inline-md)',
-                    }}
-                >
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.name}</span>
-                    <span aria-hidden="true" style={{ display: 'block', blockSize: 'var(--progress-bar-height)' }}>
-                        <span
-                            style={{
-                                display: 'block',
-                                blockSize: '100%',
-                                inlineSize: `${(s.sessions / s.of) * 100}%`,
-                                borderStartEndRadius: 'var(--radius-sm)',
-                                borderEndEndRadius: 'var(--radius-sm)',
-                                background: s.color,
-                            }}
-                        />
-                    </span>
-                    <span className="body-sm" style={{ ...subtle, ...tabular, textAlign: 'end' }}>{`${s.sessions} of ${s.of}`}</span>
-                </li>
-            ))}
-        </ul>
+        <BarChart
+            height={order.length * (CHART_LIST_LINE_HEIGHT + CHART_LIST_GAP)}
+            horizontal
+            chartSpacing={[0, 0, 0, 0]}
+            sort={false}
+            showLegend={false}
+            showValueAxis={false}
+            pointWidth={CHART_TRACK_THICKNESS}
+            xAxisMax={100}
+            categories={order.map((s) => s.name)}
+            endLabels={order.map((s) => `${s.sessions} of ${s.of}`)}
+            pointDescriptions={order.map((s) => `${s.sessions} of ${s.of} sessions`)}
+            series={[{
+                name: 'Sessions answered Needs support',
+                data: order.map((s) => ({ y: (s.sessions / s.of) * 100, color: s.color })),
+            }]}
+        />
     );
 };
 
@@ -298,9 +271,10 @@ const cardRow = {
 };
 
 /**
- * Past week: three charts from the tutor's own submitted answers. Session
- * ratings by session on the Core line chart; Goal progress and Students who
- * need support are drawn here, as the Charts part draws them.
+ * Past week: three charts from the tutor's own submitted answers, each on a
+ * Core chart as the Charts part draws it: Session ratings by session on the
+ * line chart, Goal progress on the stacked bar chart and Students who need
+ * support on the bar chart.
  */
 const PastWeek = ({ pastWeek }) => {
     const { range, reflectionCount, ratings, goals, needsSupport } = pastWeek;
@@ -324,7 +298,7 @@ const PastWeek = ({ pastWeek }) => {
                     caption='"Goal progress this week", one answer per student'
                     footnote={`${goalTotal} answers across ${reflectionCount} reflections`}
                 >
-                    <GoalProgressBar goals={goals} />
+                    <GoalProgressBar goals={goals} range={range} />
                 </ChartCard>
                 <ChartCard
                     title="Students who need support"

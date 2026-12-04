@@ -38,3 +38,6 @@ export { default as WordCloud } from './flow-and-relationships/WordCloud/WordClo
 
 // The data-viz palette: which chart token does which job, and the ramp helpers
 export * as chartPalette from './palette';
+// Sizes for a small chart in a card: a bar as thick as a progress track, a single bar's
+// thickness, and the line and gap of a chart laid out as a list
+export { CHART_TRACK_THICKNESS, CHART_BAR_HEIGHT, CHART_LIST_LINE_HEIGHT, CHART_LIST_GAP } from './chartTheme';

@@ -12,14 +12,14 @@ Toolkit › Reflections: the tutor's own reflections on one page. The Due banner
 
 **Source:** `design-system/src/flows/toolkit/reflections/`
 
-**Stories:** `design-system/src/flows/toolkit/reflections/Reflections.stories.jsx` — Owed, Submitted, FilterByPills, CaughtUpToWrite, RowActions, ReturnFocus, WholeFlow, JourneyWrite, JourneyExplainAbsence, JourneyReport, JourneyView
+**Stories:** `design-system/src/flows/toolkit/reflections/Reflections.stories.jsx` — Owed, Submitted, FilterByPills, CaughtUpToWrite, RowActions, NeedsSupportOwnTotals, ReturnFocus, WholeFlow, JourneyWrite, JourneyExplainAbsence, JourneyReport, JourneyView
 
 ## Flow frame
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/toolkit/reflections/ReflectionsPage.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Card`, `Frame`, `Page`, `Section`, `Table`
-- **Components:** `Button`, `DynamicTable`, `EmptyState`, `LineChart`, `Sidebar`, `StatusTag`, `Tabs`, `Tooltip`
+- **Components:** `BarChart`, `Button`, `DynamicTable`, `EmptyState`, `LineChart`, `Sidebar`, `StackedBarChart`, `StatusTag`, `Tabs`, `Tooltip`
 
 ## Screens
 

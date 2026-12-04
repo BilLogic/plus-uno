@@ -2,18 +2,8 @@ import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
 import chartTheme, { CHART_TRACK_RADIUS } from '@/dataviz/chartTheme';
-import { CHART_VALUE_CLASS, tooltipPointFormat, valueSpan } from '@/dataviz/chartFormat';
+import { CHART_VALUE_CLASS, escapeHtml, tooltipPointFormat, valueSpan } from '@/dataviz/chartFormat';
 import { BRAND, CHROME } from '@/dataviz/palette';
-
-const HTML_ENTITIES = {
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&apos;',
-};
-
-const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (ch) => HTML_ENTITIES[ch]);
 
 /**
  * GaugeChart Component
