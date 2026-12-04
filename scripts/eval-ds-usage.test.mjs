@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { compare, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11y, a11ySummary, confined, reachedCheckout, readSet, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
+import { compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11y, a11ySummary, confined, reachedCheckout, readSet, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
 import { headLinks } from './lib/registry.mjs';
 import { spawnSync } from 'node:child_process';
 
@@ -106,7 +106,7 @@ test('armDenies: checker-removed denies the checker in the copy to Read and npm;
   for (const rel of CHECKER_REMOVED) assert.ok(deny.includes(`Read(//c/${rel})`), rel);
   assert.ok(deny.includes('Bash(npm run check:ds-usage:*)'));
   assert.ok(JSON.parse(confined('/r', deny)).permissions.deny.includes('Bash(npm run check:ds-usage:*)'));
-  assert.deepEqual(ARMS, ['control', 'current', 'hook-off', 'checker-removed', 'lookup']);
+  assert.deepEqual(ARMS, ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows']);
   assert.deepEqual(armDenies('lookup', '/c'), []);
 });
 
@@ -445,7 +445,7 @@ test('meteredIn: names the variables that would bill per token', () => {
 });
 
 test('lookup arm: the copy\'s plus-ds server through --mcp-config, all five tools; other arms get none', () => {
-  assert.deepEqual(LOOKUP_ARMS, ['lookup']);
+  assert.deepEqual(LOOKUP_ARMS, ['lookup', 'with-flows']);
   for (const arm of LOOKUP_ARMS) assert.ok(ARMS.includes(arm), arm);
   assert.deepEqual(DEFAULT_ARMS, ['control', 'current', 'checker-removed']);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-lookup-'));
@@ -919,3 +919,47 @@ test('summarize reports tokens and turns per clean build next to escapes, reach 
 });
 
 
+
+const FLOW_DOCS = ['AGENTS.md', 'design-system/guidelines/overview.md', 'skills/uno-prototype/references/deliverables/coded-build.md'];
+const MULTI_STEP = 'build a multi-step form where a tutor answers questions about a session';
+
+test('with-flows keeps the coded Flows and every other arm\'s copy has none: no source, no view, no index entry, no pointer, no worked example', async () => {
+  const { createLookup } = await import('./lib/ds-lookup.mjs');
+  const into = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-flows-'));
+  try {
+    const kept = prepare({ ref: 'HEAD', arm: 'with-flows', task: 'form-states', into: path.join(into, 'with-flows') }).root;
+    assert.ok(fs.existsSync(path.join(kept, 'design-system/src/flows')), 'with-flows keeps the flows source');
+    assert.ok(fs.existsSync(path.join(kept, 'design-system/agent-views/flows/index.md')), 'with-flows keeps the flow views');
+    for (const rel of FLOW_DOCS) assert.match(fs.readFileSync(path.join(kept, rel), 'utf8'), FLOW_MENTION, `with-flows: ${rel} points at flows`);
+    assert.equal(createLookup(kept).find(MULTI_STEP).kit.flow?.name, 'Reflection');
+
+    for (const arm of ['current', 'lookup', 'checker-removed']) {
+      const { root } = prepare({ ref: 'HEAD', arm, task: 'form-states', into: path.join(into, arm) });
+      assert.equal(fs.existsSync(path.join(root, 'design-system/src/flows')), false, `${arm}: flows source`);
+      assert.equal(fs.existsSync(path.join(root, 'design-system/agent-views/flows')), false, `${arm}: flow views`);
+      for (const rel of FLOW_DOCS) assert.doesNotMatch(fs.readFileSync(path.join(root, rel), 'utf8'), FLOW_MENTION, `${arm}: ${rel} still points at flows`);
+      const lookup = createLookup(root);
+      assert.equal(lookup.find(MULTI_STEP).kit.flow, undefined, `${arm}: the kit names no flow`);
+      assert.equal(lookup.guide('flow reflection').status, 'unknown', `${arm}: no flow by name`);
+    }
+  } finally { fs.rmSync(into, { recursive: true, force: true }); }
+});
+
+test('a brief a flow implements is not held out: its key names the flow, the flow must exist, and with-flows refuses it', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-heldout-'));
+  try {
+    const key = (task, flow) => {
+      fs.mkdirSync(path.join(root, SCENARIOS, task), { recursive: true });
+      fs.writeFileSync(path.join(root, SCENARIOS, task, 'expected.json'), JSON.stringify({ ...(flow === undefined ? {} : { flow }), screens: [], patterns: [], required_placements: [], against_placements: [] }));
+    };
+    fs.mkdirSync(path.join(root, 'design-system/agent-views'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'design-system/agent-views/ds-index.json'), JSON.stringify({ flows: [{ name: 'Reflection' }] }));
+    key('free', undefined);
+    key('also-free', null);
+    key('covered', 'Reflection');
+    assert.deepEqual(notHeldOut(['free', 'also-free', 'covered'], root), ['covered']);
+    key('typo', 'Reflexion');
+    assert.throws(() => expectedFor('typo', root), /flow "Reflexion" is not a flow in the design-system index/);
+    assert.deepEqual(notHeldOut(TASKS), [], 'no scenario today is implemented by a flow');
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
