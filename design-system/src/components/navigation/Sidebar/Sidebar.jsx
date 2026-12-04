@@ -768,7 +768,7 @@ const Sidebar = ({
                                     className="plus-template-sidebar__switcher-trigger"
                                     appearance="default"
                                     shouldFitContainer
-                                    iconAfter="angle-down"
+                                    iconAfter={<Icon name="angle-down" size={12} />}
                                     text={chosen?.text ?? switcher.label}
                                     aria-label={switcher.label ? `${switcher.label}: ${chosen?.text ?? ''}` : undefined}
                                 />
