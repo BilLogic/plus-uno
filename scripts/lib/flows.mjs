@@ -312,8 +312,11 @@ export const flowIndexEntries = (flows) =>
     view: viewPathOf(f),
     source: f.source,
     templates: f.frame.templates,
+    // Everything the flow draws, its frame and every Screen: what a brief's kit is matched against.
+    parts: [...new Set([...f.frame.templates, ...f.frame.components, ...f.screens.flatMap((x) => [...x.templates, ...x.components])])].sort(),
     patterns: f.patterns,
     screens: f.screens.map((s) => ({ name: s.name, id: s.id, templates: s.templates, patterns: s.patterns })),
+    text: renderFlowView(f),
   }));
 
 /** Every file the generator owns: one view per flow, then the index. */
@@ -326,3 +329,43 @@ export const flowArtifactsOf = (flows) => [
 export const flowProblems = (flows) => flows.flatMap((f) => f.problems);
 
 export const flowArtifacts = (root, opts) => flowArtifactsOf(buildFlows(root, opts));
+
+/** How alike a brief's kit and a flow must be (0 to 1) for the flow to be the kit's worked example. */
+export const FLOW_FIT = 0.35;
+
+/**
+ * The flow nearest a kit, as a worked example, or null when none is near
+ * enough. Nearness is what the two are built from, never the words of the
+ * brief: every flow here is about tutors and sessions, and so is every brief.
+ *
+ * Each side is its components and templates, plus its patterns (the kit's
+ * leading ones, the flow's declared ones). A name weighs less the more flows
+ * draw it, and one no flow draws weighs 1 on the kit's side. The score is the
+ * cosine of the two, so a large flow does not win by drawing a little of
+ * everything.
+ *
+ * @param {{parts: string[], patterns: string[]}} kit component and template names, and pattern names
+ * @param {ReturnType<typeof flowIndexEntries>} flows
+ * @returns {{flow: object, shares: string[], score: number} | null}
+ */
+export function nearestFlow(kit, flows) {
+  if (!flows?.length) return null;
+  const declaredBy = (flow) => [...new Set([...(flow.patterns ?? []), ...flow.screens.flatMap((s) => s.patterns ?? [])])];
+  const sides = flows.map((flow) => ({ flow, names: new Set([...(flow.parts ?? []), ...declaredBy(flow).map((p) => `pattern:${p}`)]) }));
+  const drawnBy = (name) => sides.filter((s) => s.names.has(name)).length;
+  const weight = (name) => {
+    const k = drawnBy(name);
+    return k ? Math.log(1 + (sides.length - k + 0.5) / (k + 0.5)) : 1;
+  };
+  const length = (names) => Math.sqrt(names.reduce((sum, n) => sum + weight(n) ** 2, 0));
+  // A pattern no flow declares says nothing about any flow, so it is left off the kit's side.
+  const kitNames = [...new Set([...kit.parts, ...kit.patterns.map((p) => `pattern:${p}`).filter(drawnBy)])];
+  const kitLength = length(kitNames);
+  if (!kitLength) return null;
+  const scored = sides.map(({ flow, names }) => {
+    const shares = kitNames.filter((n) => names.has(n));
+    const score = shares.reduce((sum, n) => sum + weight(n) ** 2, 0) / (kitLength * (length([...names]) || 1));
+    return { flow, shares: shares.map((n) => n.replace(/^pattern:/, '')), score };
+  }).sort((a, b) => b.score - a.score || a.flow.name.localeCompare(b.flow.name));
+  return scored[0].score >= FLOW_FIT ? scored[0] : null;
+}

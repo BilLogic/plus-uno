@@ -61,7 +61,7 @@ import { tokenMatchers } from './inventions.mjs';
 import { RULES, RULES_DOC, docLink, escapesIn } from './ds-usage.mjs';
 import { SECTION_ALIASES, SECTION_TITLES, componentFacts, docPathOf, governedByOf, governedNamesOf, renderComponent, sectionsOf } from './component-render.mjs';
 import { retiredRenames } from './tokens/plan.mjs';
-import { buildFlows, flowIndexEntries } from './flows.mjs';
+import { buildFlows, flowIndexEntries, nearestFlow } from './flows.mjs';
 
 export const DS_INDEX = 'design-system/agent-views/ds-index.json';
 
@@ -103,7 +103,7 @@ Barrels (import only from these):
 - ${BARRELS[0]}: the components (Button, TextField, SectionMessage...)
 
 Build in five stages:
-1. Template — which template each screen sits in and what fills its slots: ds_find (a brief or component list returns the kit), ds_guide("templates")
+1. Template — which template each screen sits in and what fills its slots: ds_find (a brief or component list returns the kit, and the nearest Flow as a worked example when one fits: ds_guide("flow <name>")), ds_guide("templates")
 2. Blocks — the Sections and Cards on the grid, and which pattern governs each situation: ds_guide("patterns"), then ds_guide("<pattern>")
 3. Pieces — the components in each slot and their props: ds_find → ds_get
 4. Polish — spacing, type, color, radius and elevation tokens by role: ds_tokens("<role>")
@@ -1004,6 +1004,9 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
         components: components.map(brief),
         tokenRoles: ['stack', 'inline', 'pad', 'ds-text', 'ds-background', 'radius'].map((role) => ({ role, next: `ds_tokens("${role}")`, steps: tokens(role).steps.slice(0, 3) })),
       };
+      // The nearest coded Flow, as a worked example of the kit put together; none when no flow is built from enough of it.
+      const near = nearestFlow({ parts: [template.component ?? template.name, ...components], patterns: patterns.slice(0, 3).map((p) => p.name) }, index.flows);
+      if (near) kit.flow = { name: near.flow.name, area: near.flow.area, title: near.flow.title, view: near.flow.view, shares: near.shares, next: flowGuideCall(near.flow) };
     }
     const next = kit ? `These fill ${kit.template.name}. Start from that template: ${kit.template.next}; ds_get for the components.` : out.length
       ? 'Next: ds_get with the names you will use (section "props" first); ds_tokens for a styling role.'
@@ -1114,6 +1117,18 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     return { text, sections };
   };
 
+  const flowSlug = (flow) => guideSlug(flow.name);
+  const flowGuideCall = (flow) => `ds_guide("flow ${flowSlug(flow)}")`;
+  /** A flow's agent view by name, the list of flows, or the answer an unknown name gets. */
+  function flowGuide(name) {
+    const flows = index.flows ?? [];
+    const listed = flows.map((f) => `${f.name} → ${flowGuideCall(f)}`).join('; ') || 'none yet';
+    if (!name) return { topic: 'flows', path: `${AGENT_VIEWS}/flows/index.md`, text: `Flows: one user story as a series of Screens built from Core, each a worked example. ${listed}.`, next: 'ds_guide("flow <name>") opens one.' };
+    const flow = flows.find((f) => flowSlug(f) === guideSlug(name) || f.name.toLowerCase() === name);
+    if (!flow) return { topic: `flow ${name}`, path: null, text: null, status: 'unknown', next: `"${name}" is not a PLUS flow. The flows that exist: ${listed}.` };
+    return { topic: `flow ${flowSlug(flow)}`, path: flow.view, brief: false, text: flow.text, next: 'A worked example, not a template: start from the template it names, and ds_get the components you take from it.' };
+  }
+
   function guide(arg, opts = {}) {
     let rawArg = String(arg ?? '').trim();
     const optObj = typeof opts === 'string' ? (opts.toLowerCase() === 'full' ? { full: true } : { section: opts }) : (opts ?? {});
@@ -1134,6 +1149,14 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     }
     const t = rawArg.toLowerCase();
     if (!t) return { topic: null, path: null, text: ORIENTATION, next: 'Start with ds_find.' };
+    if (t === 'flows' || t === 'flow') return flowGuide(null);
+    // "flow <name>" asks for a Flow; a name no flow has may still be a guideline in words ("flow layout"), so those go on to the topics.
+    const flowAsk = t.match(/^flows?[\s:/]+(.+)$/)?.[1].trim();
+    if (flowAsk) {
+      const flow = flowGuide(flowAsk);
+      const map = topics();
+      if (flow.status !== 'unknown' || !flowAsk.split(/[\s/-]+/).some((w) => map[w] || TOPIC_ALIASES[w])) return flow;
+    }
     const rule = Object.keys(RULES).find((id) => id === t || id === `ds/${t}`);
     if (rule) {
       return { topic: rule, path: docLink(rule), text: index.rules[rule], next: 'Fix the code as the section says, then ds_check again.' };
@@ -1254,6 +1277,7 @@ function renderFind(r) {
     ...templateLines,
     ...patternLines,
     `Components: ${r.kit.components.map((c) => c.import?.replace(/;$/, '') ?? c.name).join('; ')}`,
+    ...(r.kit.flow ? [`Worked example: the ${r.kit.flow.name} flow (${r.kit.flow.area}) is built from ${r.kit.flow.shares.slice(0, 6).join(', ')} → ${r.kit.flow.next}`] : []),
     `Token roles: ${r.kit.tokenRoles.map((t) => `${t.role} → ${t.next}`).join('; ')}`,
   ] : [];
   const wrap = (line) => line.match(/.{1,160}(?:\s|$)|.{1,160}/g)?.map((part) => part.trimEnd()) ?? [];
@@ -1306,7 +1330,7 @@ function renderTokens(r) {
 }
 
 function renderGuide(r) {
-  if (!r.text) return `${r.next}\nTopics: ${r.topics.join(', ')}\nRules: ${r.rules.join(', ')}`;
+  if (!r.text) return r.topics ? `${r.next}\nTopics: ${r.topics.join(', ')}\nRules: ${r.rules.join(', ')}` : r.next;
   return [r.path ? `(${r.path})` : null, r.text, '', r.next].filter((l) => l !== null).join('\n');
 }
 
