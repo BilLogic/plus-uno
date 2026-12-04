@@ -208,6 +208,7 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Calendar | `--calendar-day-sm` |  |
 | Calendar | `--calendar-day-md` |  |
 | Calendar | `--calendar-day-lg` |  |
+| Calendar | `--calendar-cell-sm` |  |
 | Progress indicator | `--progress-indicator-dot-size-8` | ProgressIndicator size 8 |
 | Progress indicator | `--progress-indicator-dot-size-12` | ProgressIndicator size 12 |
 | Checkbox | `--choice-control-size` |  |
@@ -298,7 +299,6 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Spotlight | `--spotlight-gap` |  |
 | Spotlight | `--spotlight-footer-stack` |  |
 | Menu group | `--menu-group-min-width` |  |
-| Popup | `--popup-width-range` |  |
 | Popup | `--popup-min-width` |  |
 | Popup | `--popup-max-width` |  |
 | Popup | `--popup-clip-reach` |  |

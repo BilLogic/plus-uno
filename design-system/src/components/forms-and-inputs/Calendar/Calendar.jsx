@@ -7,8 +7,8 @@ import InternalCalendar from '../_internal/Calendar';
  * `_Calendar`), public for a caller who wants the grid on its own rather than
  * behind a field's popup. It is the same component the pickers use.
  *
- * - **Grid:** always six weeks, 42 cells, so the panel never changes height.
- *   Cells outside the month stay empty.
+ * - **Grid:** only the weeks the month spans, four to six rows of seven cells.
+ *   Cells outside the month stay empty, and no week is empty.
  * - **Days:** each is a button named with its full date. `aria-pressed` marks
  *   the picked day, or both ends of a range; `data-in-range` marks the days
  *   between; `aria-current="date"` marks today.

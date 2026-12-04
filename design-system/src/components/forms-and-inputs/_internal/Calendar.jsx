@@ -17,15 +17,17 @@ const WEEKDAYS = [
  * Calendar — the month grid (Figma `_Calendar`), the one calendar DatePicker
  * and DateTimePicker both open. It is a part: not exported from the barrel.
  *
- * - **Grid:** always six weeks, 42 cells, so the panel never changes height.
- *   Cells outside the month stay empty.
+ * - **Grid:** only the weeks the month spans, four to six rows of seven cells.
+ *   Cells outside the month stay empty, and no week is empty.
  * - **Days:** each is a button named with its full date. `aria-pressed` marks
  *   the picked day, or both ends of a range; `data-in-range` marks the days
  *   between; `aria-current="date"` marks today.
  * - **Bounds:** days before `minDate` or after `maxDate` are disabled.
  * - **Size:** a pixel width, 24, 32 or 40, drawn from the `--calendar-day-*` tokens.
- * - **Roles:** a `grid` named by the month, a `row` of `columnheader`s, then six
- *   `row`s of `gridcell`s. `aria-selected` marks the picked day (or range ends) and
+ *   Size 24 sits each day in a wider cell (`--calendar-cell-sm`), so a range's fill
+ *   joins across columns.
+ * - **Roles:** a `grid` named by the month, a `row` of `columnheader`s, then a
+ *   `row` of `gridcell`s for each week. `aria-selected` marks the picked day (or range ends) and
  *   `aria-disabled` a day outside `minDate`/`maxDate`.
  * - **Keyboard:** one day is in the tab order (the picked day, else today, else
  *   the first enabled day) and the arrows move from it, the way a date grid
@@ -121,8 +123,17 @@ const Calendar = ({
 
     const cells = [];
     // A day sits in a gridcell; its column (0-6) is what the range ends are drawn from.
-    const cell = (key, node, props = {}) => (
-        <div key={key} role="gridcell" className="plus-calendar-cell" {...props}>{node}</div>
+    // The range fill is drawn on the cell, so it spans the whole cell and joins across columns.
+    const cell = (key, node, { className: cellClass, ...cellProps } = {}) => (
+        <div
+            key={key}
+            role="gridcell"
+            data-column={cells.length % 7}
+            className={['plus-calendar-cell', cellClass].filter(Boolean).join(' ')}
+            {...cellProps}
+        >
+            {node}
+        </div>
     );
     for (let i = firstWeekday - 1; i >= 0; i -= 1) {
         cells.push(cell(`prev-${i}`, null));
@@ -141,7 +152,6 @@ const Calendar = ({
             `day-${day}`,
             <button
                 type="button"
-                data-column={cells.length % 7}
                 disabled={disabled}
                 aria-label={date.toLocaleDateString(undefined, {
                     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
@@ -160,21 +170,26 @@ const Calendar = ({
                     'plus-calendar-day',
                     disabled && 'plus-calendar-day--disabled',
                     isSelected && 'plus-calendar-day--selected',
-                    isRangeStart && 'plus-calendar-day--range-start',
-                    isRangeEnd && 'plus-calendar-day--range-end',
-                    inRange && 'plus-calendar-day--in-range',
                     isToday && 'plus-calendar-day--today',
                 ].filter(Boolean).join(' ')}
             >
                 {day}
             </button>,
-            { 'aria-selected': isSelected, 'aria-disabled': disabled || undefined },
+            {
+                'aria-selected': isSelected,
+                'aria-disabled': disabled || undefined,
+                className: [
+                    inRange && 'plus-calendar-cell--in-range',
+                    isRangeStart && 'plus-calendar-cell--range-start',
+                    isRangeEnd && 'plus-calendar-cell--range-end',
+                ].filter(Boolean).join(' '),
+            },
         ));
     }
-    for (let day = 1; cells.length < 42; day += 1) {
+    for (let day = 1; cells.length % 7 !== 0; day += 1) {
         cells.push(cell(`next-${day}`, null));
     }
-    const weeks = Array.from({ length: 6 }, (_, week) => (
+    const weeks = Array.from({ length: cells.length / 7 }, (_, week) => (
         <div key={week} role="row" className="plus-calendar-week">{cells.slice(week * 7, week * 7 + 7)}</div>
     ));
 

@@ -256,7 +256,7 @@ test('ds/page-starts-from-pattern: a Frame or pattern root passes, through a fra
   assert.deepEqual(pageRules('p/pages/Home/Home.jsx', card), []);
   const provided = 'export default function App() {\n  return (\n    <ThemeProvider value={t}>\n      <div className="shell" />\n    </ThemeProvider>\n  );\n}\n';
   assert.deepEqual(pageRules('p/src/App.jsx', provided), [['ds/page-starts-from-pattern', 'fail']]);
-  assert.deepEqual(pageRules('p/src/App.jsx', 'export default function App() {\n  return <div><Card title="x" /></div>;\n}\n'), [], 'a bare wrapper carries no layout of its own');
+  assert.deepEqual(pageRules('p/src/App.jsx', PATTERNS + 'export default function App() {\n  return <div><Card title="x" /></div>;\n}\n'), [], 'a bare wrapper carries no layout of its own');
   assert.deepEqual(pageRules('p/src/App.jsx', 'export default function App() {\n  return null;\n}\n'), []);
   assert.deepEqual(pageRules('p/src/App.jsx', 'export default function App() {\n  return (\n    <>\n      {open && <div className="fab" />}\n    </>\n  );\n}\n'), [], 'a conditional child is not the outer element');
 });
@@ -474,3 +474,60 @@ test('patterns: importing template and pattern motion helpers from @/templates p
     });
 
 
+
+// A snippet checked with no import lines must not skip the rules.
+const bareCtx = contextFrom({
+  components: {
+    components: [
+      { name: 'Button', import: "import { Button } from '@/components';", props: [{ name: 'appearance', values: ['primary', 'subtle'], deprecated: null }] },
+      { name: 'Frame', kind: 'template', import: "import { Frame } from '@/templates';", props: [] },
+    ],
+  },
+  tokens: { tokens: [] },
+  exported: new Set(['Button', 'TableRow']),
+  barrels: { '@/templates': new Set(['Frame']) },
+  inventions: [{ not: 'Wizard', use: ['StepStage'], why: 'not here' }],
+});
+const bare = (text) => escapesIn({ path: 'p/App.jsx', text }, bareCtx);
+
+test('ds/no-unknown-component: a barrel component used without its import is a missing import, and its props are checked', () => {
+  const found = bare('<Button variant="x">Save</Button>');
+  assert.deepEqual(found.map((f) => f.rule), ['ds/no-unknown-component', 'ds/no-unknown-prop']);
+  assert.match(found[0].message, /not imported/);
+  assert.match(found[0].fix, /import \{ Button \} from '@\/components'/);
+  assert.equal(bare('<Frame />')[0].fix, "import { Frame } from '@/templates';");
+});
+
+test('ds/no-unknown-component: an invented name used without an import carries its replacement', () => {
+  const [f] = bare('<Wizard />');
+  assert.equal(f.rule, 'ds/no-unknown-component');
+  assert.match(f.fix, /StepStage/);
+});
+
+test('ds/no-unknown-component: a name the file declares, imports from elsewhere or reaches by namespace stays quiet', () => {
+  for (const text of [
+    'function Button() { return null; }\n<Button variant="x" />',
+    'const Button = () => null;\n<Button variant="x" />',
+    'class Wizard {}\n<Wizard />',
+    "import { Button } from './local';\n<Button variant=\"x\" />",
+    "import Wizard from 'some-pkg';\n<Wizard />",
+    "import * as Lib from 'some-pkg';\n<Lib.Button />",
+    'const { Button } = props;\n<Button variant="x" />',
+    'export default function Row({ Wizard }) { return <Wizard />; }',
+    "import type { Button } from './types';\n<Button />",
+    '<Foo.Button />',
+  ]) assert.deepEqual(bare(text), [], text);
+});
+
+test('ds/no-unknown-component: a docs example owes no import line, and its props are still checked', () => {
+  const fragment = (text) => escapesIn({ path: 'example.jsx', text, page: false, fragment: true }, bareCtx);
+  assert.deepEqual(fragment('<TableRow />'), []);
+  assert.deepEqual(fragment('<Button variant="x">Save</Button>').map((f) => f.rule), ['ds/no-unknown-prop']);
+  assert.equal(fragment('<Wizard />')[0].rule, 'ds/no-unknown-component');
+  const mdx = '# Rows\n\n```jsx\n<Button variant="x">Save</Button>\n```\n';
+  assert.deepEqual(escapesIn({ path: 'docs/Rows.mdx', text: mdx }, bareCtx).map((f) => [f.rule, f.line]), [['ds/no-unknown-prop', 4]]);
+});
+
+test('ds/no-unknown-component: text that merely says a name does not count as declaring it', () => {
+  assert.equal(bare('<Button>Button</Button>')[0].rule, 'ds/no-unknown-component');
+});

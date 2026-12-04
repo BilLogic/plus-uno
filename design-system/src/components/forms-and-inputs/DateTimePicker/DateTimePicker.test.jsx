@@ -6,6 +6,19 @@ import DateTimePicker from './DateTimePicker';
 
 const submitted = (form) => [...new FormData(form).entries()];
 
+describe('DateTimePicker, the date popup', () => {
+    it('hugs its calendar: no field-width minimum and no fixed range width', async () => {
+        const user = userEvent.setup();
+        render(<DateTimePicker label="Session start" spacing="compact" />);
+        await user.click(screen.getByRole('combobox', { name: /Date/ }));
+        const popup = await screen.findByRole('dialog', { name: 'Choose a date' });
+        expect(popup.style.minWidth).toBe('');
+        expect(popup.style.width).toBe('');
+        expect(popup.querySelector('.plus-calendar')).toHaveAttribute('data-size', '24');
+        expect(popup).not.toHaveClass('plus-date-range-popup');
+    });
+});
+
 describe('DateTimePicker, in a form', () => {
     it('submits the date part as ISO while the field keeps the typed text', async () => {
         const user = userEvent.setup();

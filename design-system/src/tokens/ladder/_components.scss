@@ -27,6 +27,7 @@
     --calendar-day-sm: var(--control-sm);
     --calendar-day-md: var(--control-md);
     --calendar-day-lg: var(--control-lg);
+    --calendar-cell-sm: calc(var(--calendar-day-sm) + var(--space-0125) * 2);
 
     /* Progress indicator */
     --progress-indicator-dot-size-8: var(--space-050); /* ProgressIndicator size 8 */
@@ -179,7 +180,6 @@
     --menu-group-min-width: var(--size-1400);
 
     /* Popup */
-    --popup-width-range: var(--width-2500);
     --popup-min-width: var(--width-1000);
     --popup-max-width: var(--width-2000);
     --popup-clip-reach: var(--space-300);

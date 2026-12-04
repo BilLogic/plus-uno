@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import DatePicker from './DatePicker';
@@ -154,6 +154,14 @@ describe('DatePicker, the calendar', () => {
         expect(day('August 18, 2026')).toHaveAttribute('aria-pressed', 'false');
     });
 
+    it('hugs its calendar: the popup is not given the field\'s width as a minimum', async () => {
+        const user = userEvent.setup();
+        render(<Dated text="Session date" />);
+        await user.click(field());
+        const popup = await screen.findByRole('dialog', { name: 'Choose a date' });
+        expect(popup.style.minWidth).toBe('');
+    });
+
     it('opens with ArrowDown, picks a day, reports it, closes and keeps focus in the field', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
@@ -275,6 +283,34 @@ describe('DatePicker, with presets', () => {
         expect(within(popup).getByRole('button', { name: 'Apply' })).toBeDisabled();
     });
 
+    it('marks the selected preset with its fill and a check mark, and Apply is primary', async () => {
+        const user = userEvent.setup();
+        render(<Filter onChange={vi.fn()} />);
+        await user.click(screen.getByRole('button', { name: 'Created: All time' }));
+        const popup = await screen.findByRole('dialog', { name: 'Created' });
+        const allTime = within(popup).getByRole('radio', { name: 'All time' });
+        expect(allTime).toHaveClass('is-selected');
+        expect(allTime.querySelector('.plus-option-row-selected-mark')).not.toBeNull();
+        expect(within(popup).getByRole('radio', { name: 'Today' }).querySelector('.plus-option-row-selected-mark')).toBeNull();
+        expect(within(popup).getByRole('button', { name: 'Apply' })).toHaveClass('plus-btn--primary');
+        expect(within(popup).getByRole('button', { name: 'Clear' })).toHaveClass('plus-btn--subtle');
+    });
+
+    it('a pointer open leaves focus on the trigger; a keyboard open moves it into the popup', async () => {
+        const user = userEvent.setup();
+        render(<Filter onChange={vi.fn()} />);
+        const trigger = screen.getByRole('button', { name: 'Created: All time' });
+        await user.click(trigger);
+        const popup = await screen.findByRole('dialog', { name: 'Created' });
+        expect(popup.contains(document.activeElement)).toBe(false);
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Created' })).toBeNull());
+        trigger.focus();
+        await user.keyboard('{Enter}');
+        const reopened = await screen.findByRole('dialog', { name: 'Created' });
+        await waitFor(() => expect(reopened.contains(document.activeElement)).toBe(true));
+    });
+
     it('applies a preset: reports the range and names the trigger after it', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
@@ -316,6 +352,69 @@ describe('DatePicker, with presets', () => {
         expect(within(popup).getByRole('button', { name: 'Apply' })).toBeDisabled();
         await user.click(within(popup).getByRole('button', { name: /October 13, 2026/ }));
         expect(within(popup).getByRole('button', { name: 'Apply' })).toBeEnabled();
+    });
+});
+
+describe('DatePicker, invalid icon', () => {
+    const icon = (container) => container.querySelector('.plus-field__invalid-icon');
+
+    it('draws the danger icon when invalid, and none when valid', () => {
+        const { container, rerender } = render(<DatePicker aria-label="Session date" isInvalid />);
+        expect(container.querySelector('.plus-field')).not.toBeNull();
+        expect(icon(container)).not.toBeNull();
+        rerender(<DatePicker aria-label="Session date" />);
+        expect(icon(container)).toBeNull();
+    });
+
+    it('keeps the danger border but draws no icon when read-only', () => {
+        const { container } = render(<DatePicker aria-label="Session date" isInvalid isReadOnly value="2026-10-25" />);
+        expect(icon(container)).toBeNull();
+    });
+
+    it('draws no icon when disabled', () => {
+        const { container } = render(<DatePicker aria-label="Session date" isInvalid isDisabled />);
+        expect(icon(container)).toBeNull();
+    });
+});
+
+describe('DatePicker, one popup at either field spacing', () => {
+    const popupAt = async (spacing, props) => {
+        const user = userEvent.setup();
+        render(<DatePicker aria-label="Session date" spacing={spacing} today="2026-10-21" {...props} />);
+        await user.click(field());
+        const popup = await screen.findByRole('dialog');
+        const buttons = within(popup).getAllByRole('button').filter((b) => /^(Clear|Apply)$/.test(b.textContent));
+        return {
+            popup,
+            calendarSize: popup.querySelector('.plus-calendar').getAttribute('data-size'),
+            buttons: buttons.map((b) => [b.textContent, b.className.includes('plus-btn--compact'), b.className.includes('plus-btn--primary')]),
+            minWidth: popup.style.minWidth,
+            rangeCalendar: Boolean(popup.querySelector('.plus-date-range-popup__calendar')),
+        };
+    };
+
+    it('draws the calendar popup the same at default and compact', async () => {
+        const normal = await popupAt('default', { defaultValue: '2026-10-14' });
+        cleanup();
+        const compact = await popupAt('compact', { defaultValue: '2026-10-14' });
+        expect(compact.calendarSize).toBe('24');
+        const { popup: _a, ...a } = normal;
+        const { popup: _b, ...b } = compact;
+        expect(b).toEqual(a);
+        expect(b.buttons).toEqual([['Clear', true, false]]);
+    });
+
+    it('draws the presets popup the same at default and compact: 24 calendar, compact Clear and primary Apply', async () => {
+        const normal = await popupAt('default', { presets: true });
+        cleanup();
+        const compact = await popupAt('compact', { presets: true });
+        const { popup: _a, ...a } = normal;
+        const { popup: _b, ...b } = compact;
+        expect(b).toEqual(a);
+        expect(b.calendarSize).toBe('24');
+        expect(b.rangeCalendar).toBe(true);
+        expect(b.buttons).toEqual([['Clear', true, false], ['Apply', true, true]]);
+        expect(compact.popup.style.width).toBe('');
     });
 });
 
@@ -490,9 +589,14 @@ describe('DatePicker, in a form', () => {
 });
 
 describe('DatePicker, invalid', () => {
-    it('draws the danger border but no danger icon, which only the single-line fields carry', () => {
-        const { container } = render(<Dated text="Session date" isInvalid errorMessage="Pick a date." />);
+    it('draws the danger border and the danger icon first, before the clear button and the calendar icon', () => {
+        const { container } = render(<Dated text="Session date" isInvalid defaultValue="2026-10-25" />);
         expect(container.querySelector('.plus-field--invalid')).not.toBeNull();
-        expect(container.querySelector('.plus-field__invalid-icon')).toBeNull();
+        const order = Array.from(container.querySelector('.plus-field__trailing').children).map((el) => (
+            el.classList.contains('plus-field__invalid-icon') ? 'invalid'
+                : el.classList.contains('plus-field-clear') ? 'clear'
+                    : el.classList.contains('plus-date-picker__icon') ? 'calendar' : '?'
+        ));
+        expect(order).toEqual(['invalid', 'clear', 'calendar']);
     });
 });

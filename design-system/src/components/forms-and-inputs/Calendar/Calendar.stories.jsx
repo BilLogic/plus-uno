@@ -135,8 +135,8 @@ export const Default = {
     render: () => <Calendar viewDate={october} onViewDateChange={none} onPick={none} />,
     play: async ({ canvasElement }) => {
         await expect(within(canvasElement).getByText('October 2026')).toBeVisible();
-        // Six weeks of cells; only October's 31 days are buttons, the rest stay empty.
-        await expect(canvasElement.querySelectorAll('[role="gridcell"]')).toHaveLength(42);
+        // October 2026 spans five weeks: 35 cells, only the 31 days are buttons, the rest stay empty.
+        await expect(canvasElement.querySelectorAll('[role="gridcell"]')).toHaveLength(5 * 7);
         await expect(canvasElement.querySelectorAll('.plus-calendar-day')).toHaveLength(31);
     },
 };
@@ -157,8 +157,10 @@ export const Range = {
         await expect(day(canvasElement, /October 12, 2026/)).toHaveAttribute('aria-pressed', 'true');
         await expect(day(canvasElement, /October 16, 2026/)).toHaveAttribute('aria-pressed', 'true');
         const between = day(canvasElement, /October 14, 2026/);
-        await expect(between).toHaveClass('plus-calendar-day--in-range');
-        await expect(getComputedStyle(between).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-selected'));
+        // The range fill is on the day's cell, so it spans the whole cell.
+        const cell = between.closest('[role="gridcell"]');
+        await expect(cell).toHaveClass('plus-calendar-cell--in-range');
+        await expect(getComputedStyle(cell).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-selected'));
     },
 };
 

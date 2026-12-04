@@ -740,6 +740,13 @@
           }
         },
         {
+          "name": "Calendar/cell-sm",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--calendar-cell-sm)"
+          }
+        },
+        {
           "name": "Progress/indicator-dot-size-8",
           "resolvedType": "FLOAT",
           "codeSyntax": {
@@ -1367,13 +1374,6 @@
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--menu-group-min-width)"
-          }
-        },
-        {
-          "name": "Popup/width-range",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--popup-width-range)"
           }
         },
         {
