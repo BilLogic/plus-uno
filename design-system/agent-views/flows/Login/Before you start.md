@@ -4,7 +4,7 @@
 
 A Flow in Login: one user story as a series of Screens built from Core.
 
-Flows › Login › Before you start: the agreement step a tutor sees at first login. Covers the required agreement checkbox, optional consents, validation, and saving states.
+Flows › Login › Before you start: the agreement step a tutor sees at first login. Covers the one required box, its validation, and the saving states.
 
 **Summary:** main template `Card`; patterns the Flow declares: Forms (`ds guide forms`), Errors (`ds guide errors`), Loading (`ds guide loading`); 0 Screens.
 
@@ -12,7 +12,7 @@ Flows › Login › Before you start: the agreement step a tutor sees at first l
 
 **Source:** `design-system/src/flows/login/`
 
-**Stories:** `design-system/src/flows/login/BeforeYouStart.stories.jsx` — BeforeYouStart, RequiredBoxMissing, Saving, DidNotSave, TestSubmitWithoutRequiredBox, TestValidSubmit, TestDismissFailedNoticeKeepsFocus, TestKeyboardNavigation
+**Stories:** `design-system/src/flows/login/BeforeYouStart.stories.jsx` — BeforeYouStart, RequiredBoxMissing, Saving, DidNotSave, TestValidSubmit, TestDismissFailedNoticeKeepsFocus, TestKeyboardNavigation
 
 ## Flow frame
 

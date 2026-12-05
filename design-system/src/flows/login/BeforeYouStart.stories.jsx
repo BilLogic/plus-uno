@@ -5,7 +5,7 @@ import { LOGIN_USER } from './fixtures.js';
 
 /**
  * Flows › Login › Before you start: the agreement step a tutor sees at first login.
- * Covers the required agreement checkbox, optional consents, validation, and saving states.
+ * Covers the one required box, its validation, and the saving states.
  */
 export default {
     title: 'Flows/Login/Before you start',
@@ -32,8 +32,7 @@ export const BeforeYouStart = {
         });
         await expect(canvas.getByText('Welcome, Jordan. Accept the agreements to use PLUS.')).toBeInTheDocument();
         await expect(canvas.getByRole('checkbox', { name: /I accept the Terms of use and tutor agreements/i })).not.toBeChecked();
-        await expect(canvas.getByRole('checkbox', { name: /I agree to the Tutor Consent/i })).not.toBeChecked();
-        await expect(canvas.getByRole('checkbox', { name: /I agree to the Photo Release/i })).not.toBeChecked();
+        await expect(canvas.getAllByRole('checkbox')).toHaveLength(1);
         await expect(canvas.getByRole('button', { name: 'Continue to PLUS' })).toBeInTheDocument();
         await expect(canvas.getByText(/Need help\?/)).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Contact us' })).toBeInTheDocument();
@@ -43,7 +42,7 @@ export const BeforeYouStart = {
 /** 2.1 — Continue pressed without the required box. */
 export const RequiredBoxMissing = {
     name: 'Required box missing',
-    play: async ({ canvasElement }) => {
+    play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const submitBtn = await canvas.findByRole('button', { name: 'Continue to PLUS' });
         await userEvent.click(submitBtn);
@@ -53,6 +52,7 @@ export const RequiredBoxMissing = {
         const checkbox = canvas.getByRole('checkbox', { name: /I accept the Terms of use and tutor agreements/i });
         await expect(checkbox).toHaveFocus();
         await expect(checkbox).toHaveAttribute('aria-invalid', 'true');
+        await expect(args.onSubmit).not.toHaveBeenCalled();
     },
 };
 
@@ -94,46 +94,21 @@ export const DidNotSave = {
 /* ---------- Walks beyond a drawn board: run as tests, hidden from the sidebar ---------- */
 const TEST = ['!dev'];
 
-/** Submitting without the required box blocks submit, shows error, and focuses the checkbox. */
-export const TestSubmitWithoutRequiredBox = {
-    name: 'Test: submit without required box',
-    tags: TEST,
-    play: async ({ canvasElement, args }) => {
-        const canvas = within(canvasElement);
-        const submitBtn = await canvas.findByRole('button', { name: 'Continue to PLUS' });
-        await userEvent.click(submitBtn);
-
-        await waitFor(() => {
-            expect(canvas.getByText('Accept the Terms of use and tutor agreements to continue.')).toBeInTheDocument();
-        });
-
-        const acceptBox = canvas.getByRole('checkbox', { name: /I accept the Terms of use and tutor agreements/i });
-        await expect(acceptBox).toHaveFocus();
-        await expect(args.onSubmit).not.toHaveBeenCalled();
-    },
-};
-
-/** A valid submit reports answers once with the expected payload. */
+/** A valid submit reports once, even when Continue is pressed twice. */
 export const TestValidSubmit = {
-    name: 'Test: valid submit reports answers',
+    name: 'Test: valid submit reports once',
     tags: TEST,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const acceptBox = await canvas.findByRole('checkbox', { name: /I accept the Terms of use and tutor agreements/i });
-        const consentBox = canvas.getByRole('checkbox', { name: /I agree to the Tutor Consent/i });
         const submitBtn = canvas.getByRole('button', { name: 'Continue to PLUS' });
 
         await userEvent.click(acceptBox);
-        await userEvent.click(consentBox);
+        await userEvent.click(submitBtn);
         await userEvent.click(submitBtn);
 
         await waitFor(() => {
             expect(args.onSubmit).toHaveBeenCalledTimes(1);
-        });
-        await expect(args.onSubmit).toHaveBeenCalledWith({
-            accepted: true,
-            tutorConsent: true,
-            photoRelease: false,
         });
     },
 };
@@ -177,10 +152,6 @@ export const TestKeyboardNavigation = {
         const acceptBox = await canvas.findByRole('checkbox', { name: /I accept the Terms of use and tutor agreements/i });
         const termsLink = canvas.getByRole('link', { name: 'Terms of use' });
         const tutorAgreementsLink = canvas.getByRole('link', { name: 'tutor agreements' });
-        const consentBox = canvas.getByRole('checkbox', { name: /I agree to the Tutor Consent/i });
-        const tutorConsentLink = canvas.getByRole('link', { name: 'Tutor Consent' });
-        const photoBox = canvas.getByRole('checkbox', { name: /I agree to the Photo Release/i });
-        const photoReleaseLink = canvas.getByRole('link', { name: 'Photo Release' });
         const submitBtn = canvas.getByRole('button', { name: 'Continue to PLUS' });
         const contactLink = canvas.getByRole('link', { name: 'Contact us' });
 
@@ -192,18 +163,6 @@ export const TestKeyboardNavigation = {
 
         await userEvent.tab();
         await expect(tutorAgreementsLink).toHaveFocus();
-
-        await userEvent.tab();
-        await expect(consentBox).toHaveFocus();
-
-        await userEvent.tab();
-        await expect(tutorConsentLink).toHaveFocus();
-
-        await userEvent.tab();
-        await expect(photoBox).toHaveFocus();
-
-        await userEvent.tab();
-        await expect(photoReleaseLink).toHaveFocus();
 
         await userEvent.tab();
         await expect(submitBtn).toHaveFocus();

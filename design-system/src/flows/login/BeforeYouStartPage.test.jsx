@@ -1,6 +1,6 @@
 import React from 'react';
 import { composeStories } from '@storybook/react';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,6 +9,9 @@ import { LOGIN_USER } from './fixtures.js';
 import * as stories from './BeforeYouStart.stories.jsx';
 
 const composed = composeStories(stories);
+const ACCEPT = /I accept the Terms of use and tutor agreements/i;
+const ERROR = 'Accept the Terms of use and tutor agreements to continue.';
+const FAILED = "Couldn't save your agreements. Try again.";
 
 afterEach(() => {
     cleanup();
@@ -16,8 +19,8 @@ afterEach(() => {
 });
 
 describe('Flows › Login › Before you start', () => {
-    describe('BeforeYouStartPage direct tests', () => {
-        it('renders the default screen with single h1, greeting, all checkboxes unchecked, and links', async () => {
+    describe('The screen', () => {
+        it('greets the tutor and shows exactly one box, required and unchecked', () => {
             render(<BeforeYouStartPage firstName={LOGIN_USER.firstName} />);
 
             const headings = screen.getAllByRole('heading', { level: 1 });
@@ -25,177 +28,128 @@ describe('Flows › Login › Before you start', () => {
             expect(headings[0]).toHaveTextContent('Before you start');
             expect(screen.getByText('Welcome, Jordan. Accept the agreements to use PLUS.')).toBeInTheDocument();
 
-            const acceptBox = screen.getByRole('checkbox', { name: /I accept the Terms of use and tutor agreements/i });
-            expect(acceptBox).not.toBeChecked();
-            expect(acceptBox).toHaveAttribute('aria-required', 'true');
+            const boxes = screen.getAllByRole('checkbox');
+            expect(boxes).toHaveLength(1);
+            expect(boxes[0]).toHaveAccessibleName(ACCEPT);
+            expect(boxes[0]).not.toBeChecked();
+            expect(boxes[0]).toHaveAttribute('aria-required', 'true');
             expect(screen.getByText('Attendance Policy, General Policies, Job Duties and Reflection agreement.')).toBeInTheDocument();
-
-            const consentBox = screen.getByRole('checkbox', { name: /I agree to the Tutor Consent/i });
-            expect(consentBox).not.toBeChecked();
-            expect(consentBox).not.toHaveAttribute('aria-required');
-            expect(screen.getByText('Session recording and research participation.')).toBeInTheDocument();
-
-            const photoBox = screen.getByRole('checkbox', { name: /I agree to the Photo Release/i });
-            expect(photoBox).not.toBeChecked();
-            expect(photoBox).not.toHaveAttribute('aria-required');
-            expect(screen.getByText('Use of your likeness in PLUS and CMU materials.')).toBeInTheDocument();
-
-            expect(screen.getByRole('link', { name: 'Terms of use' })).toHaveAttribute('href', '#terms');
-            expect(screen.getByRole('link', { name: 'tutor agreements' })).toHaveAttribute('href', '#tutor-agreements');
-            expect(screen.getByRole('link', { name: 'Tutor Consent' })).toHaveAttribute('href', '#tutor-consent');
-            expect(screen.getByRole('link', { name: 'Photo Release' })).toHaveAttribute('href', '#photo-release');
-            expect(screen.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', '#contact');
-
             expect(screen.getByRole('button', { name: 'Continue to PLUS' })).toBeInTheDocument();
         });
 
-        it('supports custom firstName and custom document/contact hrefs', () => {
-            render(
+        it('links each named document and Contact us, with defaults and with the caller\'s hrefs', () => {
+            const { rerender } = render(<BeforeYouStartPage firstName="Taylor" />);
+            expect(screen.getByText('Welcome, Taylor. Accept the agreements to use PLUS.')).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Terms of use' })).toHaveAttribute('href', '#terms');
+            expect(screen.getByRole('link', { name: 'tutor agreements' })).toHaveAttribute('href', '#tutor-agreements');
+            expect(screen.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', '#contact');
+
+            rerender(
                 <BeforeYouStartPage
                     firstName="Taylor"
-                    documentHrefs={{
-                        terms: '/custom-terms',
-                        tutorAgreements: '/custom-agreements',
-                        tutorConsent: '/custom-consent',
-                        photoRelease: '/custom-photo',
-                    }}
+                    documentHrefs={{ terms: '/custom-terms' }}
                     contactHref="/custom-contact"
                 />,
             );
-
-            expect(screen.getByText('Welcome, Taylor. Accept the agreements to use PLUS.')).toBeInTheDocument();
             expect(screen.getByRole('link', { name: 'Terms of use' })).toHaveAttribute('href', '/custom-terms');
-            expect(screen.getByRole('link', { name: 'tutor agreements' })).toHaveAttribute('href', '/custom-agreements');
-            expect(screen.getByRole('link', { name: 'Tutor Consent' })).toHaveAttribute('href', '/custom-consent');
-            expect(screen.getByRole('link', { name: 'Photo Release' })).toHaveAttribute('href', '/custom-photo');
+            expect(screen.getByRole('link', { name: 'tutor agreements' })).toHaveAttribute('href', '#tutor-agreements');
             expect(screen.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', '/custom-contact');
         });
+    });
 
-        it('submitting without the required box shows the error under that box, ties it to the box, moves focus, and reports nothing', async () => {
+    describe('Continue to PLUS', () => {
+        it('without the box: names the error on the box, moves focus to it, reports nothing', async () => {
             const user = userEvent.setup();
             const onSubmit = vi.fn();
             render(<BeforeYouStartPage firstName={LOGIN_USER.firstName} onSubmit={onSubmit} />);
 
-            const submitBtn = screen.getByRole('button', { name: 'Continue to PLUS' });
-            await user.click(submitBtn);
+            await user.click(screen.getByRole('button', { name: 'Continue to PLUS' }));
 
             expect(onSubmit).not.toHaveBeenCalled();
-
-            const errorMsg = screen.getByText('Accept the Terms of use and tutor agreements to continue.');
-            expect(errorMsg).toBeInTheDocument();
-
-            const acceptBox = screen.getByRole('checkbox', { name: /I accept the Terms of use and tutor agreements/i });
+            const acceptBox = screen.getByRole('checkbox', { name: ACCEPT });
             expect(acceptBox).toHaveFocus();
             expect(acceptBox).toHaveAttribute('aria-invalid', 'true');
-            expect(acceptBox.getAttribute('aria-describedby')).toMatch(/fs-agree.*-error/);
+            expect(acceptBox).toHaveAccessibleDescription(new RegExp(ERROR));
 
-            // Checking the box clears the error
             await user.click(acceptBox);
             expect(acceptBox).toBeChecked();
-            expect(screen.queryByText('Accept the Terms of use and tutor agreements to continue.')).not.toBeInTheDocument();
+            expect(screen.queryByText(ERROR)).not.toBeInTheDocument();
             expect(acceptBox).not.toHaveAttribute('aria-invalid');
         });
 
-        it('submitting with the required box reports answers once', async () => {
+        it('with the box: reports once, even when pressed twice before the caller answers', async () => {
             const user = userEvent.setup();
             const onSubmit = vi.fn();
             render(<BeforeYouStartPage firstName={LOGIN_USER.firstName} onSubmit={onSubmit} />);
 
-            const acceptBox = screen.getByRole('checkbox', { name: /I accept the Terms of use and tutor agreements/i });
-            const photoBox = screen.getByRole('checkbox', { name: /I agree to the Photo Release/i });
+            await user.click(screen.getByRole('checkbox', { name: ACCEPT }));
             const submitBtn = screen.getByRole('button', { name: 'Continue to PLUS' });
-
-            await user.click(acceptBox);
-            await user.click(photoBox);
+            await user.click(submitBtn);
             await user.click(submitBtn);
 
             expect(onSubmit).toHaveBeenCalledTimes(1);
-            expect(onSubmit).toHaveBeenCalledWith({
-                accepted: true,
-                tutorConsent: false,
-                photoRelease: true,
-            });
         });
 
-        it('disables button and shows spinner when saving, preventing duplicate submissions', async () => {
+        it('reports from the keyboard: Enter on the button submits the form', async () => {
             const user = userEvent.setup();
             const onSubmit = vi.fn();
-            render(
-                <BeforeYouStartPage
-                    firstName={LOGIN_USER.firstName}
-                    status="saving"
-                    defaultAccepted={true}
-                    onSubmit={onSubmit}
-                />,
-            );
+            render(<BeforeYouStartPage firstName={LOGIN_USER.firstName} defaultAccepted onSubmit={onSubmit} />);
+
+            screen.getByRole('button', { name: 'Continue to PLUS' }).focus();
+            await user.keyboard('{Enter}');
+
+            expect(onSubmit).toHaveBeenCalledTimes(1);
+        });
+
+        it('while saving: shows a spinner and cannot be pressed', async () => {
+            const user = userEvent.setup();
+            const onSubmit = vi.fn();
+            render(<BeforeYouStartPage firstName={LOGIN_USER.firstName} status="saving" defaultAccepted onSubmit={onSubmit} />);
 
             const submitBtn = screen.getByRole('button', { name: 'Continue to PLUS' });
             expect(submitBtn).toBeDisabled();
             expect(submitBtn).toHaveAttribute('aria-busy', 'true');
-
             await user.click(submitBtn);
             expect(onSubmit).not.toHaveBeenCalled();
         });
+    });
 
-        it('shows error banner when status="failed", keeps checkbox values, and allows re-submission', async () => {
+    describe('A rejected save', () => {
+        it('shows the message, keeps the box checked, and can be sent again', async () => {
             const user = userEvent.setup();
             const onSubmit = vi.fn();
             const onDismissFailed = vi.fn();
-            const { rerender } = render(
-                <BeforeYouStartPage
-                    firstName={LOGIN_USER.firstName}
-                    status="idle"
-                    onSubmit={onSubmit}
-                    onDismissFailed={onDismissFailed}
-                />,
-            );
+            const props = { firstName: LOGIN_USER.firstName, onSubmit, onDismissFailed };
+            const { rerender } = render(<BeforeYouStartPage {...props} />);
 
-            const acceptBox = screen.getByRole('checkbox', { name: /I accept the Terms of use and tutor agreements/i });
-            const consentBox = screen.getByRole('checkbox', { name: /I agree to the Tutor Consent/i });
+            const acceptBox = screen.getByRole('checkbox', { name: ACCEPT });
             await user.click(acceptBox);
-            await user.click(consentBox);
+            await user.click(screen.getByRole('button', { name: 'Continue to PLUS' }));
+            expect(onSubmit).toHaveBeenCalledTimes(1);
 
-            rerender(
-                <BeforeYouStartPage
-                    firstName={LOGIN_USER.firstName}
-                    status="failed"
-                    onSubmit={onSubmit}
-                    onDismissFailed={onDismissFailed}
-                />,
-            );
+            rerender(<BeforeYouStartPage {...props} status="saving" />);
+            rerender(<BeforeYouStartPage {...props} status="failed" />);
 
-            expect(screen.getByText("Couldn't save your agreements. Try again.")).toBeInTheDocument();
+            expect(await screen.findByRole('alert')).toHaveTextContent(FAILED);
             expect(acceptBox).toBeChecked();
-            expect(consentBox).toBeChecked();
 
             const submitBtn = screen.getByRole('button', { name: 'Continue to PLUS' });
             expect(submitBtn).not.toBeDisabled();
             await user.click(submitBtn);
+            expect(onSubmit).toHaveBeenCalledTimes(2);
 
-            expect(onSubmit).toHaveBeenCalledTimes(1);
-            expect(onSubmit).toHaveBeenCalledWith({
-                accepted: true,
-                tutorConsent: true,
-                photoRelease: false,
-            });
-
-            // Dismiss message
-            const dismissBtn = screen.getByRole('button', { name: 'Dismiss message' });
-            await user.click(dismissBtn);
-            await waitFor(() => {
-                expect(screen.queryByText("Couldn't save your agreements. Try again.")).not.toBeInTheDocument();
-            });
-            expect(onDismissFailed).toHaveBeenCalledTimes(1);
+            await user.click(screen.getByRole('button', { name: 'Dismiss message' }));
+            await waitFor(() => expect(screen.queryByText(FAILED)).not.toBeInTheDocument());
+            await waitFor(() => expect(onDismissFailed).toHaveBeenCalledTimes(1));
         });
     });
 
     describe('Storybook plays', () => {
-        for (const [storyName, Story] of Object.entries(composed)) {
-            if (typeof Story.play === 'function') {
-                it(`passes play for story: ${storyName}`, async () => {
-                    const { container } = render(<Story />);
-                    await Story.play({ canvasElement: container });
-                });
+        for (const [key, Story] of Object.entries(composed)) {
+            if (Story.play) {
+                it(Story.storyName ?? key, async () => {
+                    await Story.run();
+                }, 20000);
             }
         }
     });

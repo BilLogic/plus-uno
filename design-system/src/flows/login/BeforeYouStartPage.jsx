@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, Checkbox, Fieldset, Link, SectionMessage, VisuallyHidden } from '@/components';
@@ -8,81 +8,66 @@ import LoginShell from './LoginShell.jsx';
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Forms', 'Errors', 'Loading'];
 
-const DEFAULT_DOCUMENT_HREFS = {
-    terms: '#terms',
-    tutorAgreements: '#tutor-agreements',
-    tutorConsent: '#tutor-consent',
-    photoRelease: '#photo-release',
-};
+const DEFAULT_DOCUMENT_HREFS = { terms: '#terms', tutorAgreements: '#tutor-agreements' };
 
 /**
- * The Before you start agreement step a tutor sees at first login.
- * Greets the tutor by first name and presents one required agreement
- * checkbox and two optional consent checkboxes.
+ * The Before you start step a tutor sees at first login: a greeting by first
+ * name and one required box that accepts the Terms of use and tutor agreements.
  */
 const BeforeYouStartPage = ({
     firstName,
     status = 'idle',
     onSubmit,
-    documentHrefs = DEFAULT_DOCUMENT_HREFS,
+    documentHrefs = {},
     contactHref = '#contact',
     defaultAccepted = false,
-    defaultTutorConsent = false,
-    defaultPhotoRelease = false,
     onDismissFailed,
 }) => {
     const [accepted, setAccepted] = useState(defaultAccepted);
-    const [tutorConsent, setTutorConsent] = useState(defaultTutorConsent);
-    const [photoRelease, setPhotoRelease] = useState(defaultPhotoRelease);
     const [hasError, setHasError] = useState(false);
     const [dismissedFailed, setDismissedFailed] = useState(false);
 
-    const formRef = useRef(null);
+    const acceptRef = useRef(null);
     const submitRef = useRef(null);
-    const acceptId = 'cb-accept-agree';
-    const agreementsId = 'fs-agree';
-    const consentsId = 'fs-consent';
+    // One report per save: a second press before the caller answers reports nothing.
+    const reported = useRef(false);
+    const agreementsId = useId();
 
-    // A failed status dismissed once shows again the next time failed is sent.
+    // A failed save dismissed once shows again the next time a save fails.
     useEffect(() => {
         setDismissedFailed(false);
+        if (status !== 'saving') reported.current = false;
     }, [status]);
 
+    const hrefs = { ...DEFAULT_DOCUMENT_HREFS, ...documentHrefs };
     const isFailedVisible = status === 'failed' && !dismissedFailed;
 
     const handleDismissFailed = () => {
         setDismissedFailed(true);
         onDismissFailed?.();
-        submitRef.current?.querySelector('button')?.focus();
+        submitRef.current?.focus();
     };
 
     const handleSubmit = (event) => {
-        event?.preventDefault?.();
-        if (status === 'saving') return;
+        event.preventDefault();
+        if (status === 'saving' || reported.current) return;
         if (!accepted) {
             setHasError(true);
-            const checkbox = document.getElementById(acceptId) || formRef.current?.querySelector('[role="checkbox"]');
-            checkbox?.focus();
+            acceptRef.current?.focus();
             return;
         }
-        onSubmit?.({ accepted, tutorConsent, photoRelease });
+        reported.current = true;
+        onSubmit?.();
     };
-
-    const hrefs = { ...DEFAULT_DOCUMENT_HREFS, ...documentHrefs };
-
-    const greeting = firstName
-        ? `Welcome, ${firstName}. Accept the agreements to use PLUS.`
-        : 'Accept the agreements to use PLUS.';
 
     return (
         <LoginShell
             title="Before you start"
-            description={greeting}
+            description={`Welcome, ${firstName}. Accept the agreements to use PLUS.`}
             contactHref={contactHref}
         >
             <Card surface="raised" gap="md">
                 <form
-                    ref={formRef}
                     noValidate
                     onSubmit={handleSubmit}
                     style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}
@@ -98,7 +83,7 @@ const BeforeYouStartPage = ({
                         error={hasError ? 'Accept the Terms of use and tutor agreements to continue.' : undefined}
                     >
                         <Checkbox
-                            id={acceptId}
+                            ref={acceptRef}
                             name="accept"
                             label={
                                 <>
@@ -120,47 +105,15 @@ const BeforeYouStartPage = ({
                             aria-describedby={hasError ? `${agreementsId}-error` : undefined}
                         />
                     </Fieldset>
-                    <Fieldset
-                        id={consentsId}
-                        legend={<VisuallyHidden>Consents</VisuallyHidden>}
+                    <Button
+                        ref={submitRef}
+                        type="submit"
+                        appearance="primary"
+                        shouldFitContainer
+                        isLoading={status === 'saving'}
                     >
-                        <Checkbox
-                            id="cb-tutor-consent"
-                            name="tutorConsent"
-                            label={
-                                <>
-                                    I agree to the{' '}
-                                    <Link href={hrefs.tutorConsent}>Tutor Consent</Link>
-                                </>
-                            }
-                            isChecked={tutorConsent}
-                            onChange={(event) => setTutorConsent(event.target.checked)}
-                            description="Session recording and research participation."
-                        />
-                        <Checkbox
-                            id="cb-photo-release"
-                            name="photoRelease"
-                            label={
-                                <>
-                                    I agree to the{' '}
-                                    <Link href={hrefs.photoRelease}>Photo Release</Link>
-                                </>
-                            }
-                            isChecked={photoRelease}
-                            onChange={(event) => setPhotoRelease(event.target.checked)}
-                            description="Use of your likeness in PLUS and CMU materials."
-                        />
-                    </Fieldset>
-                    <div ref={submitRef}>
-                        <Button
-                            appearance="primary"
-                            shouldFitContainer
-                            isLoading={status === 'saving'}
-                            onClick={handleSubmit}
-                        >
-                            Continue to PLUS
-                        </Button>
-                    </div>
+                        Continue to PLUS
+                    </Button>
                 </form>
             </Card>
         </LoginShell>
@@ -169,27 +122,21 @@ const BeforeYouStartPage = ({
 
 BeforeYouStartPage.propTypes = {
     /** The tutor's first name, used in the greeting. */
-    firstName: PropTypes.string,
-    /** State of the save operation: idle, saving, or failed. */
+    firstName: PropTypes.string.isRequired,
+    /** State of the save: idle, saving, or failed. */
     status: PropTypes.oneOf(['idle', 'saving', 'failed']),
-    /** Called with `{ accepted, tutorConsent, photoRelease }` on valid submit. */
+    /** Called once when the tutor continues with the box checked. */
     onSubmit: PropTypes.func,
     /** Where each named document opens. */
     documentHrefs: PropTypes.shape({
         terms: PropTypes.string,
         tutorAgreements: PropTypes.string,
-        tutorConsent: PropTypes.string,
-        photoRelease: PropTypes.string,
     }),
     /** Href for the Contact us link in the footer. */
     contactHref: PropTypes.string,
-    /** Initial checked state of the required agreement checkbox. */
+    /** Whether the box starts checked, for a caller restoring a save in flight. */
     defaultAccepted: PropTypes.bool,
-    /** Initial checked state of the Tutor Consent checkbox. */
-    defaultTutorConsent: PropTypes.bool,
-    /** Initial checked state of the Photo Release checkbox. */
-    defaultPhotoRelease: PropTypes.bool,
-    /** Called when the failed save notice is dismissed. */
+    /** Called when the failed-save message is dismissed. */
     onDismissFailed: PropTypes.func,
 };
 
