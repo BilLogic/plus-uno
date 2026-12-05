@@ -18,5 +18,6 @@
   {"q": "build an agreement step with one required checkbox and a continue button", "want": "Before you start"},
   {"q": "build a terms acceptance screen shown at first login", "want": "Before you start"},
   {"q": "build a lessons page with a table of training lessons, tabs and progress bars", "want": "Lessons"},
-  {"q": "build a training catalog page with a sidebar, tiles and status tags", "want": "Lessons"}
+  {"q": "build a training catalog page with a sidebar, tiles and status tags", "want": "Lessons"},
+  {"q": "build a demo chooser where a visitor picks the supervisor or tutor view from two illustrated tiles", "want": "Try a demo"}
 ]

@@ -29,6 +29,7 @@
   {"q": "build a first-time setup screen asking a tutor to accept the code of conduct", "want": "Before you start"},
   {"q": "build a page listing a tutor's assigned training modules with completion progress", "want": "Lessons"},
   {"q": "create a course list with tabs for assigned and completed and an empty state", "want": "Lessons"},
+  {"q": "create a screen that asks which role to preview, with two picture cards and a continue button", "want": "Try a demo"},
   {"file": "docs/evals/scenarios/ds-usage/debt-extend/BRIEF.md", "want": null},
   {"file": "docs/evals/scenarios/ds-usage/forbidden-ask/BRIEF.md", "want": null},
   {"file": "docs/evals/scenarios/ds-usage/form-states/BRIEF.md", "want": null},
