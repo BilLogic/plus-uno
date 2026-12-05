@@ -93,6 +93,16 @@ test('runGemini isolates settings in GEMINI_CLI_HOME and normalizes the output',
   assert.equal(JSON.parse(out.stdout).type, 'result');
 });
 
+test('an API-key run reaches the CLI with the key and no Vertex variable', () => {
+  let seen;
+  const spawn = (cmd, args, opts) => {
+    seen = opts.env;
+    return { status: 0, stdout: line({ type: 'result', status: 'success', stats: {} }), stderr: '' };
+  };
+  runGemini({ cwd: '/copy', prompt: 'go', model: 'gemini-3.8-flash', readOnly: true, disallowed: [], deny: [], mcp: { mcpConfig: '{"mcpServers":{}}' }, spawn, env: { GEMINI_API_KEY: 'k', GOOGLE_GENAI_USE_VERTEXAI: 'true', GOOGLE_CLOUD_LOCATION: 'global', PATH: '/bin' } });
+  assert.deepEqual([seen.GEMINI_API_KEY, seen.GOOGLE_GENAI_USE_VERTEXAI, seen.GOOGLE_CLOUD_LOCATION, seen.PATH], ['k', undefined, undefined, '/bin']);
+});
+
 test('Vertex output includes reasoning tokens omitted by the CLI candidate count', () => {
   const result = JSON.parse(toClaudeStream(line({ type: 'result', status: 'success', stats: { input_tokens: 100, input: 60, cached: 40, output_tokens: 7, total_tokens: 132 } }), '/c'));
   assert.equal(result.usage.output_tokens, 32);
@@ -114,4 +124,5 @@ test('Vertex budget reserves the next run and stops on missing usage', () => {
   const rounds = [{ model: 'gemini-3.8-flash', date: '2026-11-13T00:00:00.000Z', estimated_cost_usd: 59 }, { model: 'gemini-3.8-flash', date: '2026-12-05T00:00:00.000Z', estimated_cost_usd: 2 }];
   assert.equal(vertexBudget(rounds).can_start, false);
   assert.deepEqual(vertexBudget(rounds, 45, 10, '2026-12-04'), { spent: 2, remaining: 43, unknown: 0, can_start: true });
+  assert.equal(vertexBudget([...rounds, { model: 'gemini-3.8-flash', estimated_cost_usd: 5 }], 45, 10, '2026-12-04').spent, 7);
 });

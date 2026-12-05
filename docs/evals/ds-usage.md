@@ -83,6 +83,8 @@ The default run is small: three arms (`control`, `current`, `checker-removed`), 
 - **Vertex**, when its variables are all set: `GOOGLE_GENAI_USE_VERTEXAI=true`, `GOOGLE_CLOUD_PROJECT=hcii-plus`, `GOOGLE_CLOUD_LOCATION=global`, and `GOOGLE_APPLICATION_CREDENTIALS` pointing at the service-account key. The PLUS Vertex project runs Google models only.
 - **An API key** otherwise: `GEMINI_API_KEY`, passed inline from the keychain so it is never written down (`GEMINI_API_KEY="$(security find-generic-password -s <item> -w)" node scripts/eval-ds-usage.mjs run …`).
 
+The run prints the sign-in it chose, and each row records it as `gemini_auth`; Vertex wins when both are set. The builder's shell can read its own environment, so the key (like the Vertex key path) is within its reach: use a key scoped to the eval.
+
 Then pass `--allow-metered`, because both bill per token:
 
 ```bash

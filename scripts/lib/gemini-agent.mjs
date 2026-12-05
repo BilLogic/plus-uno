@@ -41,12 +41,12 @@ export function estimateGeminiCost(usage) {
  * A $45 operating ceiling leaves $5 outside it for pre-study/incomplete receipts.
  * Each new run reserves $10 inside that ceiling, covering two in-flight runs.
  * `since` (an ISO date) counts one round's rows, so an earlier round's spend
- * does not hold a later one.
+ * does not hold a later one; a row with no date always counts.
  */
 export function vertexBudget(rows, limit = 45, reserve = 10, since = '') {
   let spent = 0;
   let unknown = 0;
-  for (const row of rows.filter((r) => r.model === 'gemini-3.8-flash' && (!since || r.date >= since))) {
+  for (const row of rows.filter((r) => r.model === 'gemini-3.8-flash' && (!since || !r.date || r.date >= since))) {
     const build = estimateGeminiCost(row);
     const judge = row.judge_usage ? estimateGeminiCost(row.judge_usage) : 0;
     const amount = row.estimated_cost_usd ?? (build == null || judge == null ? null : build + judge);
@@ -196,10 +196,13 @@ export function toClaudeStream(stdout, cwd) {
  */
 export function runGemini({ cwd, prompt, model, readOnly, disallowed, deny, mcp, spawn, env = process.env }) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-gemini-'));
+  const auth = geminiAuth(env) ?? 'vertex-ai';
   try {
     fs.mkdirSync(path.join(home, '.gemini'));
     const exclude = excludesOf(readOnly ? [...disallowed, 'Write', 'Edit', 'Bash'] : disallowed, deny);
-    fs.writeFileSync(path.join(home, '.gemini/settings.json'), JSON.stringify(geminiSettings({ mcpConfig: mcp.mcpConfig, exclude, auth: geminiAuth(env) ?? 'vertex-ai' }), null, 2));
+    fs.writeFileSync(path.join(home, '.gemini/settings.json'), JSON.stringify(geminiSettings({ mcpConfig: mcp.mcpConfig, exclude, auth }), null, 2));
+    // An API-key run carries no Vertex variable, so a half-set Vertex environment cannot pull the CLI the other way.
+    const childEnv = auth === 'gemini-api-key' ? Object.fromEntries(Object.entries(env).filter(([name]) => ![...VERTEX_ENV, 'GOOGLE_CLOUD_LOCATION'].includes(name))) : env;
     const args = ['-m', model, '--yolo', '--sandbox', '--output-format', 'stream-json', '-p', prompt];
     const out = spawn('gemini', args, {
       cwd,
@@ -207,7 +210,7 @@ export function runGemini({ cwd, prompt, model, readOnly, disallowed, deny, mcp,
       maxBuffer: 1 << 28,
       timeout: 45 * 60 * 1000,
       input: '',
-      env: { ...env, GEMINI_CLI_HOME: home, NO_BROWSER: 'true' },
+      env: { ...childEnv, GEMINI_CLI_HOME: home, NO_BROWSER: 'true' },
     });
     return { ...out, stdout: toClaudeStream(out.stdout, cwd) };
   } finally {
