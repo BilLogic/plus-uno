@@ -7,10 +7,10 @@ import { ALL_TUTORS, MY_TUTORS } from './fixtures.js';
 const TEST = ['!dev'];
 
 /**
- * Admin › Tutors: a supervisor's roster of tutors. It shows who is active,
+ * Admin › Tutors: a supervisor's roster of tutors. It lists who is active,
  * onboarding or inactive, who has work missing and whom to remind, for the
- * supervisor's own tutors, the ones onboarding, or every tutor in the program,
- * with row Remind results, bulk actions, and the Export dialog.
+ * supervisor's own tutors, the ones onboarding, or every tutor in the program.
+ * Remind one tutor or several, and export the list.
  *
  * One story per drawn board (My tutors, Loading, Couldn't load, Filter with no
  * match, Onboarding, No tutors onboarding, All tutors, Missing, Bulk selection,

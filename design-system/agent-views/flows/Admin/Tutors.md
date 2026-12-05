@@ -4,7 +4,7 @@
 
 A Flow in Admin: one user story as a series of Screens built from Core.
 
-Admin › Tutors: a supervisor's roster of tutors. It shows who is active, onboarding or inactive, who has work missing and whom to remind, for the supervisor's own tutors, the ones onboarding, or every tutor in the program, with row Remind results, bulk actions, and the Export dialog.
+Admin › Tutors: a supervisor's roster of tutors. It lists who is active, onboarding or inactive, who has work missing and whom to remind, for the supervisor's own tutors, the ones onboarding, or every tutor in the program. Remind one tutor or several, and export the list.
 
 **Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Search (`ds guide search`), Empty (`ds guide empty`), Loading (`ds guide loading`), Errors (`ds guide errors`), Navigation (`ds guide navigation`), Indicators (`ds guide indicators`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`); 0 Screens.
 
