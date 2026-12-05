@@ -36,7 +36,6 @@ export default {
         onDismissRemindResult: fn(),
         onRetry: fn(),
         onResetFilters: fn(),
-        onMore: fn(),
         onAddTutors: fn(),
         onInbox: fn(),
     },
@@ -276,7 +275,8 @@ export const TestRowAndHeaderActions = {
 
         const moreBtn = canvas.getByRole('button', { name: 'More actions' });
         await userEvent.click(moreBtn);
-        await expect(args.onMore).toHaveBeenCalled();
+        const body = within(canvasElement.ownerDocument.body);
+        await expect(await body.findByRole('menuitem', { name: 'Export this list' })).toBeInTheDocument();
 
         const addBtn = canvas.getByRole('button', { name: 'Add tutors' });
         await userEvent.click(addBtn);
@@ -290,14 +290,15 @@ export const BulkSelection = {
     args: {
         view: 'my-tutors',
         tutors: MY_TUTORS,
-        defaultSelectedRowKeys: ['ben-carter', 'amelia-blue', 'nina-becker'],
+        defaultSelectedRowKeys: ['ben-carter', 'nina-becker', 'liam-brown'],
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
-        await expect(canvas.getByText('3 selected', { selector: '.plus-table-bulk-actions__count' })).toBeInTheDocument();
-        await expect(canvas.getByRole('button', { name: 'Remind' })).toBeInTheDocument();
-        await expect(canvas.getByRole('button', { name: 'Export' })).toBeInTheDocument();
+        const bulkBar = await canvas.findByRole('columnheader', { name: /3 selected/ });
+        await expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
+        await expect(within(bulkBar).getByRole('button', { name: 'Remind' })).toBeInTheDocument();
+        await expect(within(bulkBar).getByRole('button', { name: 'Export' })).toBeInTheDocument();
     },
 };
 
@@ -305,7 +306,6 @@ export const BulkSelection = {
 export const ExportThisList = {
     name: 'Export this list',
     args: {
-        shouldDrawOverlaysInPlace: true,
         view: 'my-tutors',
         tutors: MY_TUTORS,
         defaultExportModal: { isOpen: true, mode: 'list' },
@@ -324,10 +324,9 @@ export const ExportThisList = {
 export const ExportSelectedRows = {
     name: 'Export selected rows',
     args: {
-        shouldDrawOverlaysInPlace: true,
         view: 'my-tutors',
         tutors: MY_TUTORS,
-        defaultSelectedRowKeys: ['ben-carter', 'amelia-blue', 'nina-becker'],
+        defaultSelectedRowKeys: ['dev-kapoor', 'marcus-chen', 'evan-brooks'],
         defaultExportModal: { isOpen: true, mode: 'selected' },
     },
     play: async ({ canvasElement }) => {
@@ -344,7 +343,6 @@ export const ExportSelectedRows = {
 export const ReminderSent = {
     name: 'Reminder sent',
     args: {
-        shouldDrawOverlaysInPlace: true,
         view: 'my-tutors',
         tutors: MY_TUTORS,
         remindResult: {
@@ -366,7 +364,6 @@ export const ReminderSent = {
 export const ReminderDidntSend = {
     name: "Reminder didn't send",
     args: {
-        shouldDrawOverlaysInPlace: true,
         view: 'my-tutors',
         tutors: MY_TUTORS,
         remindResult: {
@@ -378,7 +375,7 @@ export const ReminderDidntSend = {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
         const flagTitle = await canvas.findByText(/Reminder didn[’']t send/);
-        const flag = flagTitle.closest('[role="alert"]');
+        const flag = flagTitle.closest('[role="status"]');
         await expect(flag).toBeInTheDocument();
         await expect(within(flag).getByText('Nothing was sent to Dev Kapoor. Check your connection, then choose Remind again.')).toBeInTheDocument();
     },
@@ -388,19 +385,19 @@ export const ReminderDidntSend = {
 export const ReminderSentToSelectedRows = {
     name: 'Reminder sent to selected rows',
     args: {
-        shouldDrawOverlaysInPlace: true,
         view: 'my-tutors',
         tutors: MY_TUTORS,
-        defaultSelectedRowKeys: ['ben-carter', 'amelia-blue', 'nina-becker'],
+        defaultSelectedRowKeys: ['dev-kapoor', 'marcus-chen', 'evan-brooks'],
         remindResult: {
             status: 'sent',
-            tutorIds: ['ben-carter', 'amelia-blue', 'nina-becker'],
+            tutorIds: ['dev-kapoor', 'marcus-chen', 'evan-brooks'],
         },
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
-        await expect(canvas.getByText('3 selected', { selector: '.plus-table-bulk-actions__count' })).toBeInTheDocument();
+        const bulkBar = await canvas.findByRole('columnheader', { name: /3 selected/ });
+        await expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
         const flagTitle = await canvas.findByText('Reminder sent');
         const flag = flagTitle.closest('[role="status"]');
         await expect(flag).toBeInTheDocument();
@@ -412,21 +409,21 @@ export const ReminderSentToSelectedRows = {
 export const SelectedRowsWerentReminded = {
     name: "Selected rows weren't reminded",
     args: {
-        shouldDrawOverlaysInPlace: true,
         view: 'my-tutors',
         tutors: MY_TUTORS,
-        defaultSelectedRowKeys: ['ben-carter', 'amelia-blue', 'nina-becker'],
+        defaultSelectedRowKeys: ['dev-kapoor', 'marcus-chen', 'evan-brooks'],
         remindResult: {
             status: 'failed',
-            tutorIds: ['ben-carter', 'amelia-blue', 'nina-becker'],
+            tutorIds: ['dev-kapoor', 'marcus-chen', 'evan-brooks'],
         },
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
-        await expect(canvas.getByText('3 selected', { selector: '.plus-table-bulk-actions__count' })).toBeInTheDocument();
+        const bulkBar = await canvas.findByRole('columnheader', { name: /3 selected/ });
+        await expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
         const flagTitle = await canvas.findByText(/Reminder didn[’']t send/);
-        const flag = flagTitle.closest('[role="alert"]');
+        const flag = flagTitle.closest('[role="status"]');
         await expect(flag).toBeInTheDocument();
         await expect(within(flag).getByText('Nothing was sent to the 3 tutors. Check your connection, then choose Remind again.')).toBeInTheDocument();
     },
@@ -439,17 +436,18 @@ export const TestBulkRemind = {
     args: {
         defaultView: 'my-tutors',
         tutors: MY_TUTORS,
-        defaultSelectedRowKeys: ['ben-carter', 'amelia-blue', 'nina-becker'],
+        defaultSelectedRowKeys: ['ben-carter', 'nina-becker', 'liam-brown'],
     },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        await canvas.findByText('3 selected', { selector: '.plus-table-bulk-actions__count' });
+        const bulkBar = await canvas.findByRole('columnheader', { name: /3 selected/ });
+        await expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
 
-        const bulkRemindBtn = canvas.getByRole('button', { name: 'Remind' });
+        const bulkRemindBtn = within(bulkBar).getByRole('button', { name: 'Remind' });
         await userEvent.click(bulkRemindBtn);
 
-        await expect(args.onRemindSelected).toHaveBeenCalledWith(['ben-carter', 'amelia-blue', 'nina-becker']);
-        await expect(canvas.getByText('3 selected', { selector: '.plus-table-bulk-actions__count' })).toBeInTheDocument();
+        await expect(args.onRemindSelected).toHaveBeenCalledWith(['ben-carter', 'nina-becker', 'liam-brown']);
+        await expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
     },
 };
 
@@ -461,6 +459,7 @@ export const TestModalCountAndExport = {
         defaultView: 'my-tutors',
         tutors: MY_TUTORS,
         defaultFilters: { missing: 'Any' },
+        onExport: fn(),
     },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
@@ -472,6 +471,8 @@ export const TestModalCountAndExport = {
 
         const body = within(canvasElement.ownerDocument.body);
         const exportMenuItem = await body.findByRole('menuitem', { name: 'Export this list' });
+        // The menu takes no presses while it opens.
+        await waitFor(() => expect(window.getComputedStyle(exportMenuItem).pointerEvents).not.toBe('none'));
         await userEvent.click(exportMenuItem);
 
         const dialog = await body.findByRole('dialog', { name: 'Export tutors' });
@@ -500,13 +501,15 @@ export const TestBulkExport = {
     args: {
         defaultView: 'my-tutors',
         tutors: MY_TUTORS,
-        defaultSelectedRowKeys: ['ben-carter', 'amelia-blue', 'nina-becker'],
+        defaultSelectedRowKeys: ['dev-kapoor', 'marcus-chen', 'evan-brooks'],
+        onExport: fn(),
     },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        await canvas.findByText('3 selected', { selector: '.plus-table-bulk-actions__count' });
+        const bulkBar = await canvas.findByRole('columnheader', { name: /3 selected/ });
+        await expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
 
-        const exportBtn = canvas.getByRole('button', { name: 'Export' });
+        const exportBtn = within(bulkBar).getByRole('button', { name: 'Export' });
         await userEvent.click(exportBtn);
 
         const body = within(canvasElement.ownerDocument.body);
@@ -517,8 +520,9 @@ export const TestBulkExport = {
         const confirmExport = within(dialog).getByRole('button', { name: 'Export' });
         await userEvent.click(confirmExport);
 
+        await expect(args.onExport).toHaveBeenCalledTimes(1);
         await expect(args.onExport).toHaveBeenCalledWith({
-            tutorIds: ['ben-carter', 'amelia-blue', 'nina-becker'],
+            tutorIds: ['dev-kapoor', 'marcus-chen', 'evan-brooks'],
             view: 'my-tutors',
             filters: expect.any(Object),
         });
@@ -526,10 +530,13 @@ export const TestBulkExport = {
         await waitFor(() => {
             expect(body.queryByRole('dialog', { name: 'Export tutors' })).toBeNull();
         });
+        await waitFor(() => {
+            expect(exportBtn).toHaveFocus();
+        });
     },
 };
 
-/** Test: Not now and Escape close the modal and return focus to the opener. */
+/** Test: Not now and close button (×) close the modal and return focus to the opener. */
 export const TestExportModalDismissalAndFocus = {
     name: 'Test: export modal dismissal and focus',
     tags: TEST,
@@ -544,6 +551,8 @@ export const TestExportModalDismissalAndFocus = {
 
         const body = within(canvasElement.ownerDocument.body);
         const exportMenuItem = await body.findByRole('menuitem', { name: 'Export this list' });
+        // The menu takes no presses while it opens.
+        await waitFor(() => expect(window.getComputedStyle(exportMenuItem).pointerEvents).not.toBe('none'));
         await userEvent.click(exportMenuItem);
 
         const dialog = await body.findByRole('dialog', { name: 'Export tutors' });
@@ -557,13 +566,17 @@ export const TestExportModalDismissalAndFocus = {
             expect(moreBtn).toHaveFocus();
         });
 
-        // Test Escape closing and returning focus to opener
+        // Test closing with close button (×) and returning focus to opener
+        await waitFor(() => expect(body.queryByRole('menuitem', { name: 'Export this list' })).toBeNull());
         await userEvent.click(moreBtn);
         const exportMenuItem2 = await body.findByRole('menuitem', { name: 'Export this list' });
+        // The menu takes no presses while it opens.
+        await waitFor(() => expect(window.getComputedStyle(exportMenuItem2).pointerEvents).not.toBe('none'));
         await userEvent.click(exportMenuItem2);
 
-        await body.findByRole('dialog', { name: 'Export tutors' });
-        await userEvent.keyboard('{Escape}');
+        const dialog2 = await body.findByRole('dialog', { name: 'Export tutors' });
+        const closeBtn = within(dialog2).getByRole('button', { name: 'Close' });
+        await userEvent.click(closeBtn);
 
         await waitFor(() => {
             expect(body.queryByRole('dialog', { name: 'Export tutors' })).toBeNull();
@@ -574,7 +587,7 @@ export const TestExportModalDismissalAndFocus = {
     },
 };
 
-/** Test: dismissing a Flag calls its handler. */
+/** Test: pressing "Dismiss flag" calls onDismissRemindResult. */
 export const TestDismissFlag = {
     name: 'Test: dismiss flag',
     tags: TEST,
@@ -584,17 +597,16 @@ export const TestDismissFlag = {
         remindResult: {
             status: 'sent',
             tutorIds: ['dev-kapoor'],
-            delay: 100,
         },
     },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        const flagTitle = await canvas.findByText('Reminder sent');
-        const flag = flagTitle.closest('[role="status"]');
-        await expect(flag).toBeInTheDocument();
+        await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
+        const dismissBtn = await canvas.findByRole('button', { name: 'Dismiss flag' });
+        await userEvent.click(dismissBtn);
 
         await waitFor(() => {
-            expect(args.onDismissRemindResult).toHaveBeenCalled();
-        }, { timeout: 2000 });
+            expect(args.onDismissRemindResult).toHaveBeenCalledTimes(1);
+        });
     },
 };

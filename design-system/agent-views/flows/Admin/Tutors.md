@@ -19,7 +19,7 @@ Admin › Tutors: a supervisor's roster of tutors. It shows who is active, onboa
 Each Screen sits in the Flow's Frame (`design-system/src/flows/admin/tutors/TutorsPage.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Frame`, `Modal`, `Page`, `Section`, `Table`
-- **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `IconButton`, `PopupSelect`, `ProgressBar`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `Tooltip`, `VisuallyHidden`
+- **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Icon`, `IconButton`, `PopupSelect`, `ProgressBar`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `Tooltip`, `VisuallyHidden`
 
 ## Screens
 

@@ -1,4 +1,4 @@
-import React, { useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -11,6 +11,7 @@ import {
     FilterButton,
     Flag,
     FlagGroup,
+    Icon,
     IconButton,
     PopupSelect,
     ProgressBar,
@@ -72,7 +73,12 @@ const normalizeViewKey = (view) => {
     return 'my-tutors';
 };
 
-const getExportModalContent = (mode, count, viewLabel, filters, search) => {
+/**
+ * Sentences for the Export modal. The two board strings (My tutors no filters,
+ * and selected tutors) are drawn on the boards; the wording for states with
+ * filters on, search active, or a single tutor are not drawn on any board.
+ */
+export const getExportModalContent = (mode, count, viewLabel, filters = {}, search = '') => {
     const tutorNoun = count === 1 ? 'tutor' : 'tutors';
     if (mode === 'selected') {
         return {
@@ -143,35 +149,29 @@ const TutorsPage = ({
     view: viewProp,
     defaultView = 'my-tutors',
     onViewChange,
-    page: controlledPage,
-    defaultPage = 1,
     defaultFilters,
     defaultSearch = '',
     onSort,
     onPageChange,
     onSelectionChange,
-    selectedRowKeys: selectedRowKeysProp,
-    defaultSelectedRowKeys,
+    defaultSelectedRowKeys = [],
     onOpenTutor,
     onRemind,
     onRemindSelected,
     remindResult = null,
     onDismissRemindResult,
-    shouldDrawOverlaysInPlace = false,
-    isExportModalOpen: isExportModalOpenProp,
-    exportModalMode: exportModalModeProp,
     defaultExportModal,
-    exportModal: exportModalProp,
     onExport,
     onRetry,
     onResetFilters,
-    onMore,
     onAddTutors,
     onInbox = () => {},
 }) => {
     const listboxId = useId();
     const openerRef = useRef(null);
     const moreButtonRef = useRef(null);
+    const tableRef = useRef(null);
+    const modalWrapperRef = useRef(null);
 
     // View state
     const isViewControlled = viewProp !== undefined;
@@ -193,12 +193,10 @@ const TutorsPage = ({
     const [currentPage, setCurrentPage] = useState(1);
 
     // Selection state
-    const isSelectionControlled = selectedRowKeysProp !== undefined;
-    const [ownSelected, setOwnSelected] = useState(defaultSelectedRowKeys ?? []);
-    const selectedRowKeys = isSelectionControlled ? selectedRowKeysProp : ownSelected;
+    const [selectedRowKeys, setSelectedRowKeys] = useState(defaultSelectedRowKeys ?? []);
 
     const handleSelectionChange = (nextKeys) => {
-        if (!isSelectionControlled) setOwnSelected(nextKeys);
+        setSelectedRowKeys(nextKeys);
         onSelectionChange?.(nextKeys);
     };
 
@@ -206,38 +204,62 @@ const TutorsPage = ({
     const initialModalOpen = defaultExportModal?.isOpen ?? false;
     const initialModalMode = defaultExportModal?.mode ?? (defaultSelectedRowKeys?.length > 0 ? 'selected' : 'list');
 
-    const [ownExportModalOpen, setOwnExportModalOpen] = useState(initialModalOpen);
-    const [ownExportModalMode, setOwnExportModalMode] = useState(initialModalMode);
+    const [isExportModalOpen, setIsExportModalOpen] = useState(initialModalOpen);
+    const [exportModalMode, setExportModalMode] = useState(initialModalMode);
 
-    const isModalControlled = isExportModalOpenProp !== undefined || exportModalProp !== undefined;
-    const isExportModalOpen = isModalControlled
-        ? Boolean(isExportModalOpenProp ?? exportModalProp?.isOpen ?? exportModalProp)
-        : ownExportModalOpen;
-    const exportModalMode = exportModalModeProp ?? exportModalProp?.mode ?? ownExportModalMode;
+    const getBulkExportButton = () => {
+        const buttons = tableRef.current?.querySelectorAll('.plus-table-bulk-actions button');
+        if (!buttons) return null;
+        return Array.from(buttons).find((b) => b.textContent.trim() === 'Export') || null;
+    };
 
     const handleOpenExportFromMenu = () => {
         openerRef.current = moreButtonRef.current;
-        moreButtonRef.current?.focus();
-        setOwnExportModalOpen(true);
-        setOwnExportModalMode('list');
+        setIsExportModalOpen(true);
+        setExportModalMode('list');
     };
 
     const handleBulkExport = (event) => {
-        openerRef.current = event?.currentTarget || document.activeElement;
-        setOwnExportModalOpen(true);
-        setOwnExportModalMode('selected');
+        openerRef.current = event?.currentTarget || getBulkExportButton() || document.activeElement;
+        setIsExportModalOpen(true);
+        setExportModalMode('selected');
     };
 
     const handleCloseExportModal = () => {
-        setOwnExportModalOpen(false);
-        openerRef.current?.focus();
+        setIsExportModalOpen(false);
     };
+
+    // Focus goes back to the opener once the page behind the Modal is reachable
+    // again, so it moves after the close has rendered, not in the handler.
+    const wasExportModalOpen = useRef(isExportModalOpen);
+    useEffect(() => {
+        if (wasExportModalOpen.current && !isExportModalOpen) {
+            const opener = openerRef.current?.isConnected ? openerRef.current : getBulkExportButton() ?? moreButtonRef.current;
+            opener?.focus();
+            openerRef.current = null;
+        }
+        wasExportModalOpen.current = isExportModalOpen;
+    }, [isExportModalOpen]);
+
+    useEffect(() => {
+        if (isExportModalOpen) {
+            if (!openerRef.current) {
+                if (exportModalMode === 'list') {
+                    openerRef.current = moreButtonRef.current;
+                } else {
+                    openerRef.current = getBulkExportButton();
+                }
+            }
+            const exportBtn = modalWrapperRef.current?.querySelector('.plus-dialog-button-primary');
+            exportBtn?.focus();
+        }
+    }, [isExportModalOpen, exportModalMode]);
 
     const handleBulkRemind = () => {
         onRemindSelected?.(selectedRowKeys);
     };
 
-    const bulkActions = useMemo(() => [
+    const bulkActions = [
         {
             label: 'Remind',
             onClick: handleBulkRemind,
@@ -246,14 +268,13 @@ const TutorsPage = ({
             label: 'Export',
             onClick: handleBulkExport,
         },
-    ], [selectedRowKeys, onRemindSelected]);
+    ];
 
     const isSelectedMode = exportModalMode === 'selected';
 
     const handleViewChange = (nextView) => {
         const normalized = normalizeViewKey(nextView);
         if (!isViewControlled) setOwnView(normalized);
-        if (!isSelectionControlled) setOwnSelected([]);
         setCurrentPage(1);
         onViewChange?.(normalized);
         onPageChange?.(1);
@@ -646,105 +667,132 @@ const TutorsPage = ({
         handleCloseExportModal();
     };
 
+    const covered = isExportModalOpen;
+
     return (
         /* Sidebar's user="supervisor" config does not provide the board's items (Training needs Clips; Toolkit needs Reflections and Feedback; Admin has Coaching instead of Compliance), so we keep explicit groups. */
-        <Frame sidebar={<Sidebar storageKey={null} groups={SUPERVISOR_SIDEBAR_GROUPS} activeId="tutors" account={account} inboxCount={inboxCount} onInbox={onInbox} />}>
-            <Page title="Tutors">
-                {remindResult && remindResult.status && (
-                    <FlagGroup position="top-end" containerPosition={shouldDrawOverlaysInPlace ? 'absolute' : undefined}>
-                        <Flag
-                            id="tutors-remind-flag"
-                            appearance={remindResult.status === 'sent' ? 'success' : 'error'}
-                            title={remindResult.status === 'sent' ? 'Reminder sent' : 'Reminder didn’t send'}
-                            defaultExpanded
-                            delay={remindResult.delay}
-                            autohide={remindResult.autohide}
-                            onDismiss={onDismissRemindResult}
+        <div style={{ position: 'relative', blockSize: '100%' }}>
+            <div
+                inert={covered ? true : undefined}
+                aria-hidden={covered ? true : undefined}
+                style={{ blockSize: '100%' }}
+            >
+                <Frame sidebar={<Sidebar storageKey={null} groups={SUPERVISOR_SIDEBAR_GROUPS} activeId="tutors" account={account} inboxCount={inboxCount} onInbox={onInbox} />}>
+                    <Page title="Tutors">
+                        {remindResult && remindResult.status && (
+                            <FlagGroup position="top-end" containerPosition="absolute">
+                                <Flag
+                                    id="tutors-remind-flag"
+                                    appearance="normal"
+                                    icon={
+                                        remindResult.status === 'sent' ? (
+                                            <Icon name="circle-check" color="success" />
+                                        ) : (
+                                            <Icon name="triangle-exclamation" color="danger" />
+                                        )
+                                    }
+                                    title={remindResult.status === 'sent' ? 'Reminder sent' : 'Reminder didn’t send'}
+                                    // A failure stays until it is dismissed; good news closes itself.
+                                    autohide={remindResult.status === 'sent'}
+                                    onDismiss={onDismissRemindResult}
+                                >
+                                    {getRemindFlagDescription(remindResult, tutors)}
+                                </Flag>
+                            </FlagGroup>
+                        )}
+                        <Section
+                            title="Tutor list"
+                            isLoading={status === 'loading'}
+                            actions={(
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                                    <DropdownMenu
+                                        trigger={(
+                                            <IconButton
+                                                ref={moreButtonRef}
+                                                icon="ellipsis"
+                                                label="More actions"
+                                                appearance="default"
+                                            />
+                                        )}
+                                        placement="bottom-end"
+                                    >
+                                        <ButtonItem onClick={handleOpenExportFromMenu}>Export this list</ButtonItem>
+                                    </DropdownMenu>
+                                    <Button appearance="primary" iconBefore="user-plus" text="Add tutors" onClick={onAddTutors} />
+                                </div>
+                            )}
+                            search={toolbarRow}
+                            hasNoMatches={filteredTutors.length === 0}
                         >
-                            {getRemindFlagDescription(remindResult, tutors)}
-                        </Flag>
-                    </FlagGroup>
-                )}
-                <Section
-                    title="Tutor list"
-                    isLoading={status === 'loading'}
-                    actions={(
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-                            <DropdownMenu
-                                trigger={(
-                                    <IconButton
-                                        ref={moreButtonRef}
-                                        icon="ellipsis"
-                                        label="More actions"
-                                        appearance="default"
-                                        onClick={onMore}
+                            <div ref={tableRef}>
+                                <Table>
+                                    <DynamicTable
+                                        key={currentView}
+                                        head={head}
+                                        rows={rows}
+                                        label="Tutor list"
+                                        isSelectable={status === 'ready'}
+                                        selectedRowKeys={selectedRowKeys}
+                                        onSelectionChange={handleSelectionChange}
+                                        bulkActions={bulkActions}
+                                        rowsPerPage={status === 'loading' ? undefined : 25}
+                                        page={currentPage}
+                                        onSetPage={handlePageChange}
+                                        defaultSortKey={currentView === 'all-tutors' ? 'name' : undefined}
+                                        defaultSortOrder={currentView === 'all-tutors' ? 'ascending' : undefined}
+                                        onSort={onSort}
+                                        state={
+                                            status === 'error'
+                                                ? 'error'
+                                                : (isFiltered && filteredTutors.length === 0 ? 'no results' : undefined)
+                                        }
+                                        emptyView={isFiltered ? noResultsView : emptyView}
+                                        noResultsView={noResultsView}
+                                        errorView={errorView}
                                     />
-                                )}
-                                placement="bottom-end"
-                            >
-                                <ButtonItem onClick={handleOpenExportFromMenu}>Export this list</ButtonItem>
-                            </DropdownMenu>
-                            <Button appearance="primary" iconBefore="user-plus" text="Add tutors" onClick={onAddTutors} />
-                        </div>
-                    )}
-                    search={toolbarRow}
-                    hasNoMatches={filteredTutors.length === 0}
+                                </Table>
+                            </div>
+                            {isOnboardingView && status === 'ready' && filteredTutors.length > 0 && (
+                                <p className="body-sm" style={{ margin: 0, marginTop: 'var(--stack-sm)', color: 'var(--ds-text-subtle)' }}>
+                                    {`Sign-up opens at ${ONBOARDING_STEPS_TOTAL} of ${ONBOARDING_STEPS_TOTAL}: 10 modules and 5 lessons.`}
+                                </p>
+                            )}
+                        </Section>
+                    </Page>
+                </Frame>
+            </div>
+            {covered && (
+                <div
+                    ref={modalWrapperRef}
+                    style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}
                 >
-                    <Table>
-                        <DynamicTable
-                            key={currentView}
-                            head={head}
-                            rows={rows}
-                            label="Tutor list"
-                            isSelectable={status === 'ready'}
-                            selectedRowKeys={selectedRowKeys}
-                            onSelectionChange={handleSelectionChange}
-                            bulkActions={bulkActions}
-                            rowsPerPage={status === 'loading' ? undefined : 25}
-                            page={currentPage}
-                            onSetPage={handlePageChange}
-                            defaultSortKey={currentView === 'all-tutors' ? 'name' : undefined}
-                            defaultSortOrder={currentView === 'all-tutors' ? 'ascending' : undefined}
-                            onSort={onSort}
-                            state={
-                                status === 'error'
-                                    ? 'error'
-                                    : (isFiltered && filteredTutors.length === 0 ? 'no results' : undefined)
-                            }
-                            emptyView={isFiltered ? noResultsView : emptyView}
-                            noResultsView={noResultsView}
-                            errorView={errorView}
-                        />
-                    </Table>
-                    {isOnboardingView && status === 'ready' && filteredTutors.length > 0 && (
-                        <p className="body-sm" style={{ margin: 0, marginTop: 'var(--stack-sm)', color: 'var(--ds-text-subtle)' }}>
-                            {`Sign-up opens at ${ONBOARDING_STEPS_TOTAL} of ${ONBOARDING_STEPS_TOTAL}: 10 modules and 5 lessons.`}
+                    <Modal
+                        show
+                        inline
+                        screenWidth="100%"
+                        screenHeight="100%"
+                        width="6-col"
+                        title="Export tutors"
+                        onClose={handleCloseExportModal}
+                        primaryButton={{
+                            text: 'Export',
+                            onClick: handleConfirmExport,
+                        }}
+                        secondaryButton={{
+                            text: 'Not now',
+                            onClick: handleCloseExportModal,
+                        }}
+                    >
+                        <p style={{ margin: 0, marginBottom: 'var(--stack-sm)' }}>
+                            {exportContent.firstSentence}
                         </p>
-                    )}
-                </Section>
-                <Modal
-                    inline={shouldDrawOverlaysInPlace}
-                    show={isExportModalOpen}
-                    title="Export tutors"
-                    onClose={handleCloseExportModal}
-                    primaryButton={{
-                        text: 'Export',
-                        onClick: handleConfirmExport,
-                    }}
-                    secondaryButton={{
-                        text: 'Not now',
-                        onClick: handleCloseExportModal,
-                    }}
-                >
-                    <p style={{ margin: 0, marginBottom: 'var(--stack-sm)' }}>
-                        {exportContent.firstSentence}
-                    </p>
-                    <p style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>
-                        {exportContent.secondSentence}
-                    </p>
-                </Modal>
-            </Page>
-        </Frame>
+                        <p style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>
+                            {exportContent.secondSentence}
+                        </p>
+                    </Modal>
+                </div>
+            )}
+        </div>
     );
 };
 
@@ -791,8 +839,6 @@ TutorsPage.propTypes = {
     onPageChange: PropTypes.func,
     /** Called when row selection changes. */
     onSelectionChange: PropTypes.func,
-    /** Selected row keys. */
-    selectedRowKeys: PropTypes.arrayOf(PropTypes.string),
     /** Default selected row keys when uncontrolled. */
     defaultSelectedRowKeys: PropTypes.arrayOf(PropTypes.string),
     /** Called with tutor id when a tutor name link is clicked. */
@@ -803,26 +849,13 @@ TutorsPage.propTypes = {
     onRemindSelected: PropTypes.func,
     /** Result of remind operation: { status: 'sent' | 'failed', tutorIds: string[] }. */
     remindResult: PropTypes.shape({
-        status: PropTypes.oneOf(['sent', 'failed']),
-        tutorIds: PropTypes.arrayOf(PropTypes.string),
-        delay: PropTypes.number,
-        autohide: PropTypes.bool,
+        status: PropTypes.oneOf(['sent', 'failed']).isRequired,
+        tutorIds: PropTypes.arrayOf(PropTypes.string).isRequired,
     }),
     /** Called when the remind result Flag is dismissed. */
     onDismissRemindResult: PropTypes.func,
-    /** Draws the Flag and the Export Modal in place over the page instead of over the window, for a board shown inside a docs canvas. An in-place Modal has no focus trap and no Escape. */
-    shouldDrawOverlaysInPlace: PropTypes.bool,
-    /** Controlled Export modal open boolean. */
-    isExportModalOpen: PropTypes.bool,
-    /** Controlled Export modal mode: 'list' or 'selected'. */
-    exportModalMode: PropTypes.oneOf(['list', 'selected']),
     /** Default Export modal state: { isOpen: bool, mode: 'list' | 'selected' }. */
     defaultExportModal: PropTypes.shape({
-        isOpen: PropTypes.bool,
-        mode: PropTypes.oneOf(['list', 'selected']),
-    }),
-    /** Controlled Export modal state shape. */
-    exportModal: PropTypes.shape({
         isOpen: PropTypes.bool,
         mode: PropTypes.oneOf(['list', 'selected']),
     }),
@@ -832,8 +865,6 @@ TutorsPage.propTypes = {
     onRetry: PropTypes.func,
     /** Called when Reset filters is clicked. */
     onResetFilters: PropTypes.func,
-    /** Called when header "..." is clicked. */
-    onMore: PropTypes.func,
     /** Called when header Add tutors is clicked. */
     onAddTutors: PropTypes.func,
     /** Called when sidebar Inbox bell is clicked. */

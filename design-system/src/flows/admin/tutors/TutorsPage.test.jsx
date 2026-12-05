@@ -3,7 +3,7 @@ import { composeStories } from '@storybook/react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import TutorsPage from './TutorsPage.jsx';
+import TutorsPage, { getExportModalContent } from './TutorsPage.jsx';
 import { ALL_TUTORS, MY_TUTORS } from './fixtures.js';
 import * as stories from './Tutors.stories.jsx';
 
@@ -11,6 +11,7 @@ const composed = composeStories(stories);
 
 afterEach(() => {
     cleanup();
+    document.body.innerHTML = '';
 });
 
 describe('Flows › Admin › Tutors', () => {
@@ -247,8 +248,66 @@ describe('Flows › Admin › Tutors', () => {
         });
     });
 
+    describe('Modal sentences (getExportModalContent)', () => {
+        it('returns exact board sentences for selected mode with 3 tutors', () => {
+            const content = getExportModalContent('selected', 3, 'My tutors');
+            expect(content.firstSentence).toBe('A CSV file of the 3 tutors you selected.');
+            expect(content.secondSentence).toBe('With the columns of this view: My tutors.');
+        });
+
+        it('handles single tutor in selected mode (not drawn on boards)', () => {
+            const content = getExportModalContent('selected', 1, 'My tutors');
+            expect(content.firstSentence).toBe('A CSV file of the 1 tutor you selected.');
+            expect(content.secondSentence).toBe('With the columns of this view: My tutors.');
+        });
+
+        it('returns exact board sentences for list mode with no filters', () => {
+            const content = getExportModalContent('list', 28, 'My tutors', {});
+            expect(content.firstSentence).toBe('A CSV file of the 28 tutors in this list.');
+            expect(content.secondSentence).toBe('It follows this view and its filters: My tutors, no filters on.');
+        });
+
+        it('handles single tutor in list mode (not drawn on boards)', () => {
+            const content = getExportModalContent('list', 1, 'My tutors', {});
+            expect(content.firstSentence).toBe('A CSV file of the 1 tutor in this list.');
+        });
+
+        it('formats active search in list mode (not drawn on boards)', () => {
+            const content = getExportModalContent('list', 2, 'My tutors', {}, 'Dev');
+            expect(content.secondSentence).toBe('It follows this view and its filters: My tutors, “Dev”.');
+        });
+
+        it('formats single and multiple filters in list mode (not drawn on boards)', () => {
+            const statusContent = getExportModalContent('list', 3, 'My tutors', { status: 'Inactive' });
+            expect(statusContent.secondSentence).toBe('It follows this view and its filters: My tutors, Status: Inactive.');
+
+            const roleContent = getExportModalContent('list', 5, 'My tutors', { role: 'Lead' });
+            expect(roleContent.secondSentence).toBe('It follows this view and its filters: My tutors, Role: Lead.');
+
+            const missingContent = getExportModalContent('list', 5, 'My tutors', { missing: 'Any' });
+            expect(missingContent.secondSentence).toBe('It follows this view and its filters: My tutors, Missing: Any.');
+
+            const sessionContent = getExportModalContent('list', 2, 'My tutors', { nextSession: 'None booked' });
+            expect(sessionContent.secondSentence).toBe('It follows this view and its filters: My tutors, Next session: None booked.');
+
+            const uniContent = getExportModalContent('list', 14, 'All tutors', { university: 'Pitt' });
+            expect(uniContent.secondSentence).toBe('It follows this view and its filters: All tutors, University: Pitt.');
+
+            const multiContent = getExportModalContent(
+                'list',
+                1,
+                'My tutors',
+                { status: 'Active', missing: '1 recording' },
+                'Dev'
+            );
+            expect(multiContent.secondSentence).toBe(
+                'It follows this view and its filters: My tutors, “Dev”, Status: Active, Missing: 1 recording.'
+            );
+        });
+    });
+
     describe('Remind Flag, selection bar, and Export Modal', () => {
-        it('renders success Flag with polite live region for single tutor remind', () => {
+        it('renders success Flag with normal appearance, success icon, and polite live region', () => {
             render(
                 <TutorsPage
                     tutors={MY_TUTORS}
@@ -260,13 +319,15 @@ describe('Flows › Admin › Tutors', () => {
             expect(flag).toBeInTheDocument();
             expect(flag).toHaveAttribute('aria-live', 'polite');
             expect(within(flag).getByText('To Dev Kapoor in Slack')).toBeInTheDocument();
+            expect(within(flag).getByRole('button', { name: 'Dismiss flag' })).toBeInTheDocument();
+            expect(flag.querySelector('.plus-icon--color-success')).toBeInTheDocument();
         });
 
         it('renders success Flag for multiple tutors remind', () => {
             render(
                 <TutorsPage
                     tutors={MY_TUTORS}
-                    remindResult={{ status: 'sent', tutorIds: ['ben-carter', 'amelia-blue', 'nina-becker'] }}
+                    remindResult={{ status: 'sent', tutorIds: ['dev-kapoor', 'marcus-chen', 'evan-brooks'] }}
                 />
             );
             const flagTitle = screen.getByText('Reminder sent');
@@ -275,7 +336,7 @@ describe('Flows › Admin › Tutors', () => {
             expect(within(flag).getByText('To 3 tutors in Slack')).toBeInTheDocument();
         });
 
-        it('renders error Flag with assertive live region for single tutor failure', () => {
+        it('renders error Flag with normal appearance, danger icon, and polite live region', () => {
             render(
                 <TutorsPage
                     tutors={MY_TUTORS}
@@ -283,39 +344,56 @@ describe('Flows › Admin › Tutors', () => {
                 />
             );
             const flagTitle = screen.getByText(/Reminder didn[’']t send/);
-            const flag = flagTitle.closest('[role="alert"]');
+            const flag = flagTitle.closest('[role="status"]');
             expect(flag).toBeInTheDocument();
-            expect(flag).toHaveAttribute('aria-live', 'assertive');
+            expect(flag).toHaveAttribute('aria-live', 'polite');
             expect(within(flag).getByText('Nothing was sent to Dev Kapoor. Check your connection, then choose Remind again.')).toBeInTheDocument();
+            expect(within(flag).getByRole('button', { name: 'Dismiss flag' })).toBeInTheDocument();
+            expect(flag.querySelector('.plus-icon--color-danger')).toBeInTheDocument();
         });
 
         it('renders error Flag for multiple tutors failure', () => {
             render(
                 <TutorsPage
                     tutors={MY_TUTORS}
-                    remindResult={{ status: 'failed', tutorIds: ['ben-carter', 'amelia-blue', 'nina-becker'] }}
+                    remindResult={{ status: 'failed', tutorIds: ['dev-kapoor', 'marcus-chen', 'evan-brooks'] }}
                 />
             );
             const flagTitle = screen.getByText(/Reminder didn[’']t send/);
-            const flag = flagTitle.closest('[role="alert"]');
+            const flag = flagTitle.closest('[role="status"]');
             expect(flag).toBeInTheDocument();
             expect(within(flag).getByText('Nothing was sent to the 3 tutors. Check your connection, then choose Remind again.')).toBeInTheDocument();
         });
 
-        it('calls onDismissRemindResult when Flag is dismissed', () => {
+        it('calls onDismissRemindResult when Dismiss flag button is clicked', () => {
+            const onDismiss = vi.fn();
+            render(
+                <TutorsPage
+                    tutors={MY_TUTORS}
+                    remindResult={{ status: 'sent', tutorIds: ['dev-kapoor'] }}
+                    onDismissRemindResult={onDismiss}
+                />
+            );
+            const dismissBtn = screen.getByRole('button', { name: 'Dismiss flag' });
+            fireEvent.click(dismissBtn);
+            expect(onDismiss).toHaveBeenCalledTimes(1);
+        });
+
+        it('keeps a failure Flag past the auto-close time', () => {
             vi.useFakeTimers();
             try {
                 const onDismiss = vi.fn();
                 render(
                     <TutorsPage
                         tutors={MY_TUTORS}
-                        remindResult={{ status: 'sent', tutorIds: ['dev-kapoor'] }}
+                        remindResult={{ status: 'failed', tutorIds: ['dev-kapoor'] }}
                         onDismissRemindResult={onDismiss}
                     />
                 );
-                expect(screen.getByText('Reminder sent')).toBeInTheDocument();
-                vi.advanceTimersByTime(8000);
-                expect(onDismiss).toHaveBeenCalled();
+                expect(screen.getByText(/Reminder didn[’']t send/)).toBeInTheDocument();
+                vi.advanceTimersByTime(20000);
+                expect(onDismiss).not.toHaveBeenCalled();
+                expect(screen.getByText(/Reminder didn[’']t send/)).toBeInTheDocument();
             } finally {
                 vi.useRealTimers();
             }
@@ -326,19 +404,36 @@ describe('Flows › Admin › Tutors', () => {
             render(
                 <TutorsPage
                     tutors={MY_TUTORS}
-                    defaultSelectedRowKeys={['ben-carter', 'amelia-blue', 'nina-becker']}
+                    defaultSelectedRowKeys={['ben-carter', 'nina-becker', 'liam-brown']}
                     onRemindSelected={onRemindSelected}
                 />
             );
-            expect(screen.getByText('3 selected', { selector: '.plus-table-bulk-actions__count' })).toBeInTheDocument();
-            const bulkRemind = screen.getByRole('button', { name: 'Remind' });
-            const bulkExport = screen.getByRole('button', { name: 'Export' });
+            const bulkBar = screen.getByRole('columnheader', { name: /3 selected/ });
+            expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
+            const bulkRemind = within(bulkBar).getByRole('button', { name: 'Remind' });
+            const bulkExport = within(bulkBar).getByRole('button', { name: 'Export' });
             expect(bulkRemind).toBeInTheDocument();
             expect(bulkExport).toBeInTheDocument();
 
             fireEvent.click(bulkRemind);
-            expect(onRemindSelected).toHaveBeenCalledWith(['ben-carter', 'amelia-blue', 'nina-becker']);
-            expect(screen.getByText('3 selected', { selector: '.plus-table-bulk-actions__count' })).toBeInTheDocument();
+            expect(onRemindSelected).toHaveBeenCalledWith(['ben-carter', 'nina-becker', 'liam-brown']);
+            expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
+        });
+
+        it('retains selection when switching view', () => {
+            render(
+                <TutorsPage
+                    tutors={ALL_TUTORS}
+                    defaultSelectedRowKeys={['ben-carter', 'nina-becker', 'liam-brown']}
+                />
+            );
+            const viewBtn = screen.getByRole('button', { name: 'View: My tutors' });
+            fireEvent.click(viewBtn);
+            const allTutorsOpt = screen.getByRole('option', { name: 'All tutors' });
+            fireEvent.click(allTutorsOpt);
+
+            const bulkBar = screen.getByRole('columnheader', { name: /3 selected/ });
+            expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
         });
 
         it('opens Export modal from header "..." menu and exports list', async () => {
@@ -355,7 +450,10 @@ describe('Flows › Admin › Tutors', () => {
             expect(within(dialog).getByText('A CSV file of the 28 tutors in this list.')).toBeInTheDocument();
             expect(within(dialog).getByText('It follows this view and its filters: My tutors, no filters on.')).toBeInTheDocument();
 
+            // Focus moves to modal's Export button
             const exportBtn = within(dialog).getByRole('button', { name: 'Export' });
+            expect(exportBtn).toHaveFocus();
+
             fireEvent.click(exportBtn);
 
             expect(onExport).toHaveBeenCalledTimes(1);
@@ -366,6 +464,9 @@ describe('Flows › Admin › Tutors', () => {
 
             await waitFor(() => {
                 expect(screen.queryByRole('dialog', { name: 'Export tutors' })).toBeNull();
+            });
+            await waitFor(() => {
+                expect(moreBtn).toHaveFocus();
             });
         });
 
@@ -383,34 +484,42 @@ describe('Flows › Admin › Tutors', () => {
             expect(within(dialog).getByText('It follows this view and its filters: My tutors, Missing: Any.')).toBeInTheDocument();
         });
 
-        it('opens Export modal from bulk bar and exports selected rows', async () => {
+        it('opens Export modal from bulk bar and exports selected rows returning focus to bar Export button', async () => {
             const onExport = vi.fn();
             render(
                 <TutorsPage
                     tutors={MY_TUTORS}
-                    defaultSelectedRowKeys={['ben-carter', 'amelia-blue', 'nina-becker']}
+                    defaultSelectedRowKeys={['dev-kapoor', 'marcus-chen', 'evan-brooks']}
                     onExport={onExport}
                 />
             );
 
-            const exportBtn = screen.getByRole('button', { name: 'Export' });
+            const bulkBar = screen.getByRole('columnheader', { name: /3 selected/ });
+            const exportBtn = within(bulkBar).getByRole('button', { name: 'Export' });
             fireEvent.click(exportBtn);
 
             const dialog = await screen.findByRole('dialog', { name: 'Export tutors' });
             expect(within(dialog).getByText('A CSV file of the 3 tutors you selected.')).toBeInTheDocument();
             expect(within(dialog).getByText('With the columns of this view: My tutors.')).toBeInTheDocument();
 
+            // Modal moves focus to its Export button
             const confirmBtn = within(dialog).getByRole('button', { name: 'Export' });
+            expect(confirmBtn).toHaveFocus();
+
             fireEvent.click(confirmBtn);
 
+            expect(onExport).toHaveBeenCalledTimes(1);
             expect(onExport).toHaveBeenCalledWith({
-                tutorIds: ['ben-carter', 'amelia-blue', 'nina-becker'],
+                tutorIds: ['dev-kapoor', 'marcus-chen', 'evan-brooks'],
                 view: 'my-tutors',
                 filters: expect.any(Object),
             });
 
             await waitFor(() => {
                 expect(screen.queryByRole('dialog', { name: 'Export tutors' })).toBeNull();
+            });
+            await waitFor(() => {
+                expect(exportBtn).toHaveFocus();
             });
         });
 
@@ -435,7 +544,7 @@ describe('Flows › Admin › Tutors', () => {
             });
         });
 
-        it('closes Export modal on Escape and returns focus to opener', async () => {
+        it('closes Export modal on close button (×) and returns focus to opener', async () => {
             render(<TutorsPage tutors={MY_TUTORS} />);
 
             const moreBtn = screen.getByRole('button', { name: 'More actions' });
@@ -444,8 +553,9 @@ describe('Flows › Admin › Tutors', () => {
             const exportMenuItem = await screen.findByRole('menuitem', { name: 'Export this list' });
             fireEvent.click(exportMenuItem);
 
-            await screen.findByRole('dialog', { name: 'Export tutors' });
-            fireEvent.keyDown(document.activeElement, { key: 'Escape' });
+            const dialog = await screen.findByRole('dialog', { name: 'Export tutors' });
+            const closeBtn = within(dialog).getByRole('button', { name: 'Close' });
+            fireEvent.click(closeBtn);
 
             await waitFor(() => {
                 expect(screen.queryByRole('dialog', { name: 'Export tutors' })).toBeNull();
@@ -453,6 +563,18 @@ describe('Flows › Admin › Tutors', () => {
             await waitFor(() => {
                 expect(moreBtn).toHaveFocus();
             });
+        });
+
+        it('renders in-place overlay making content behind inert', async () => {
+            render(<TutorsPage tutors={MY_TUTORS} defaultExportModal={{ isOpen: true, mode: 'list' }} />);
+
+            const dialog = await screen.findByRole('dialog', { name: 'Export tutors' });
+            expect(dialog).toBeInTheDocument();
+
+            // The content behind is marked inert and aria-hidden
+            const mainContent = document.querySelector('[inert]');
+            expect(mainContent).toBeInTheDocument();
+            expect(mainContent).toHaveAttribute('aria-hidden', 'true');
         });
     });
 
