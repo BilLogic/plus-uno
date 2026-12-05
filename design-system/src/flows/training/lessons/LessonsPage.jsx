@@ -180,7 +180,7 @@ export const LessonsPage = ({
         >
             <Page title="Lessons">
                 {justCompleted && flagVisible ? (
-                    <FlagGroup position="top-end">
+                    <FlagGroup position="top-end" containerPosition="absolute">
                         <Flag
                             id="lesson-complete-flag"
                             appearance="success"
