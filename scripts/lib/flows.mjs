@@ -22,8 +22,8 @@
  * `@/templates` and `@/components` and draw as JSX (named and namespace
  * imports, `<C.Button>`, both), following relative imports and relative
  * `export … from` re-exports inside the flow folder and into files its area
- * shares (`<area>/FlowShell.jsx`), never another flow's folder, and never stories,
- * tests, play or fixtures files. A Screen's templates include the Flow frame's,
+ * shares (`<area>/...`) or flows share (`flows/shared/...`), never another
+ * flow's folder, and never stories, tests, play or fixtures files. A Screen's templates include the Flow frame's,
  * because every Screen sits in the Flow's Frame; its components are its own,
  * and the Flow frame's are listed once on the flow.
  *
@@ -101,8 +101,8 @@ function resolveLocal(root, fromFile, specifier) {
  */
 function builtFrom(root, file, dir, skip = new Set()) {
   const area = posix.dirname(dir);
-  /** Inside the flow's own folder, or a file its area shares (`<area>/FlowShell.jsx`); never another flow's folder. */
-  const inReach = (rel) => rel.startsWith(`${dir}/`) || posix.dirname(rel) === area;
+  /** Inside the flow's own folder, a file its area shares (`<area>/...`), or a file flows share (`flows/shared/...`); never another flow's folder. */
+  const inReach = (rel) => rel.startsWith(`${dir}/`) || posix.dirname(rel) === area || rel.startsWith(`${FLOWS_ROOT}/shared/`);
   const templates = new Set();
   const components = new Set();
   const seen = new Set();

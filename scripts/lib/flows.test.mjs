@@ -194,6 +194,24 @@ export default () => <Table />;
   assert.match(renderFlowView(flow), /main template `Frame`/);
 });
 
+test('what a Flow draws through a file in flows/shared/ counts as the Flow frame\'s', (t) => {
+  const [flow] = build(t, {
+    ...FILES,
+    [`${DIR}/DemoFlow.jsx`]: `import { Button } from '@/components';
+import FlowShell from '../../shared/FlowShell.jsx';
+const DemoFlow = () => <FlowShell><Button text="Next" /></FlowShell>;
+export default DemoFlow;
+`,
+    'design-system/src/flows/shared/FlowShell.jsx': `import { FooterActions } from '@/components';
+import { Frame, Page } from '@/templates';
+export default ({ children }) => <Frame><Page>{children}<FooterActions /></Page></Frame>;
+`,
+  });
+  assert.deepEqual(flow.frame.templates, ['Frame', 'Page']);
+  assert.deepEqual(flow.frame.components, ['Button', 'FooterActions']);
+  assert.match(renderFlowView(flow), /main template `Frame`/);
+});
+
 test('a Screen that draws nothing yet reads as not built', (t) => {
   const [flow] = build(t);
   assert.equal(screenNamed(flow, 'Stub').built, false);
