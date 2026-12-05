@@ -458,6 +458,33 @@ Tiles.play = async ({ canvasElement }) => {
     secondRadio.blur();
 };
 
+/** `shouldFitContainer`: the tiles share one row at equal widths and fill the group. */
+export const TilesFitContainer = {
+    render: () => (
+        <div style={{ inlineSize: 'calc(var(--choice-tile-width) * 2)', maxInlineSize: '100%' }}>
+            <RadioGroup
+                name="rg-tiles-fit"
+                legend="How would you like to tutor?"
+                appearance="tile"
+                orientation="inline"
+                shouldFitContainer
+                options={tileChoices.slice(0, 2)}
+            />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const group = await canvas.findByRole('radiogroup', { name: 'How would you like to tutor?' });
+        const tiles = [...group.querySelectorAll('.plus-choice-tile')];
+        await expect(tiles).toHaveLength(2);
+        const [first, second] = tiles.map((tile) => tile.getBoundingClientRect());
+        await expect(Math.round(first.width)).toBe(Math.round(second.width));
+        await expect(Math.round(first.top)).toBe(Math.round(second.top));
+        const row = group.querySelector('.plus-radio-group-options').getBoundingClientRect();
+        await expect(Math.round(second.right)).toBe(Math.round(row.right));
+    },
+};
+
 export const TileRest = {
     render: () => <RadioGroup name="rg-tile-rest" legend="Tutoring format" appearance="tile" options={tileChoices.slice(0, 2)} />,
     play: async ({ canvasElement }) => {
