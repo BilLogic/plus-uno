@@ -1,0 +1,16 @@
+[
+  { "q": "create a wizard with three steps and a submit confirmation at the end", "want": "Reflection" },
+  { "q": "design a post-session questionnaire a tutor fills in step by step, with a save and exit link", "want": "Reflection" },
+  { "q": "build a form where the tutor rates the session and the AI asks one follow-up", "want": "Reflection" },
+  { "q": "build a page for a tutor to tell their supervisor the session did not happen, with reasons to tick", "want": "Report what happened" },
+  { "q": "build a missed session form: one reason dropdown, a text area, submit", "want": "No-show" },
+  { "q": "create a page listing what a tutor owes, with tabs for to write and submitted", "want": "Reflections" },
+  { "q": "build an overview page with a due banner, charts for the past week and a table below", "want": "Reflections" },
+  { "q": "design the first screen with a Google sign-in button and a demo option", "want": "Log in" },
+  { "q": "build a screen with a table of invoices and a download button", "want": null },
+  { "q": "create a card that shows a student's goals with progress bars", "want": null },
+  { "q": "build a notification inbox with read and unread items", "want": null },
+  { "q": "design a page to compare two tutors side by side", "want": null },
+  { "q": "build a search page with results and filters for subject and grade", "want": null },
+  { "q": "create a form to add a weekly availability slot with start and end time", "want": null }
+]
