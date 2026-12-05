@@ -22,8 +22,8 @@
  * Everything but the agent and judge calls is deterministic: the copies, the
  * scoring, the ledger rows and the summary.
  *
- *   node scripts/eval-ds-usage.mjs run [--arms control,current] [--tasks a,b] [--runs 2] [--allow-metered] [--model sonnet] [--ref origin/main] [--scratch DIR]
- *   --model gemini-* runs the builds and the judge on Gemini CLI over Vertex (lib/gemini-agent.mjs).
+ *   node scripts/eval-ds-usage.mjs run [--arms control,current] [--tasks a,b] [--runs 2] [--allow-metered] [--model sonnet] [--ref origin/main] [--scratch DIR] [--budget-usd 45] [--budget-since 2026-12-04]
+ *   --model gemini-* runs the builds and the judge on Gemini CLI, over Vertex or an API key (lib/gemini-agent.mjs).
  *   node scripts/eval-ds-usage.mjs summary [--since YYYY-MM-DD]
  *   node scripts/eval-ds-usage.mjs compare [--baseline current] [--commit SHA]   the keep rule
  *   node scripts/eval-ds-usage.mjs rescore   re-score every kept build with this checkout's rules
@@ -40,7 +40,7 @@ import { REPO_ROOT } from './lib/corpus.mjs';
 import { escapesIn, pageRootOf, pagesOf } from './lib/ds-usage.mjs';
 import { blankComments, jsxElementsOf } from './lib/jsx-scan.mjs';
 import { isEntry } from './lib/findings.mjs';
-import { estimateGeminiCost, GEMINI_PRICE, isGemini, runGemini, vertexBudget, vertexMissing } from './lib/gemini-agent.mjs';
+import { estimateGeminiCost, GEMINI_PRICE, geminiAuth, isGemini, runGemini, vertexBudget, vertexMissing } from './lib/gemini-agent.mjs';
 import { headLinks } from './lib/registry.mjs';
 
 export const SCENARIOS = 'docs/evals/scenarios/ds-usage';
@@ -1443,8 +1443,11 @@ export function options(argv) {
   };
   const runs = Number(value('runs', '2'));
   if (!Number.isInteger(runs) || runs < 1) throw new Error('--runs takes a whole number from 1');
+  const budgetSince = value('budget-since', '');
+  if (budgetSince && !/^\d{4}-\d{2}-\d{2}/.test(budgetSince)) throw new Error('--budget-since takes an ISO date, such as 2026-12-04');
   return {
     budgetUsd: Number(value('budget-usd', '45')),
+    budgetSince,
     arms: list('arms', DEFAULT_ARMS, ARMS),
     tasks: list('tasks', DEFAULT_TASKS, TASKS),
     allowMetered: argv.includes('--allow-metered'),
@@ -1523,7 +1526,7 @@ async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, scratc
       fit,
       fit_score: fitSummary,
       ...buildUsage,
-      ...(isGemini(opts.model) ? { judge_usage: judgeUsage, fit_judge_usage: fitUsage, estimated_cost_usd: buildEstimate == null ? null : Number((buildEstimate + judgeEstimate).toFixed(8)), vertex_price: GEMINI_PRICE, protocol: 'gemini-r1-isolated-v1' } : {}),
+      ...(isGemini(opts.model) ? { judge_usage: judgeUsage, fit_judge_usage: fitUsage, estimated_cost_usd: buildEstimate == null ? null : Number((buildEstimate + judgeEstimate).toFixed(8)), vertex_price: GEMINI_PRICE, gemini_auth: geminiAuth(process.env), protocol: 'gemini-r1-isolated-v1' } : {}),
       wall_ms: build.wallMs,
       agent_error: failed,
       reached_checkout: build.reached,
@@ -1553,14 +1556,14 @@ async function runAll(opts) {
       for (const task of opts.tasks) {
         for (const arm of opts.arms) {
           if (isGemini(opts.model)) {
-            const budget = vertexBudget(readLedger(), opts.budgetUsd);
+            const budget = vertexBudget(readLedger(), opts.budgetUsd, undefined, opts.budgetSince);
             console.log('[vertex budget]', JSON.stringify(budget));
             if (!budget.can_start) throw new Error(`Vertex budget holds batch: ${JSON.stringify(budget)}`);
           }
           const id = `${new Date().toISOString().slice(0, 10)}-${commit}-${opts.model}-${arm}-${task}-${n}-${Date.now()}`;
           console.log(`[ds-usage eval] ${id}`);
           await runOne({ id, arm, task, n, opts: { ...opts, ref: commit }, commit, judge, scenarios, scratch });
-          if (isGemini(opts.model)) console.log('[vertex budget after run]', JSON.stringify(vertexBudget(readLedger(), opts.budgetUsd)));
+          if (isGemini(opts.model)) console.log('[vertex budget after run]', JSON.stringify(vertexBudget(readLedger(), opts.budgetUsd, undefined, opts.budgetSince)));
         }
       }
     }
@@ -1576,9 +1579,9 @@ if (isEntry(import.meta.url)) {
     const opts = options(rest);
     if (command === 'run') {
       if (isGemini(opts.model)) {
-        const missing = vertexMissing(process.env);
-        if (missing.length) throw new Error(`${missing.join(', ')} unset: a Gemini run goes to Vertex (docs/evals/ds-usage.md § Run it on Gemini).`);
-        if (!opts.allowMetered) throw new Error('A Gemini run bills Vertex per token; pass --allow-metered.');
+        if (!geminiAuth(process.env)) throw new Error(`A Gemini run signs in with the Vertex variables (${vertexMissing(process.env).join(', ')} unset) or with GEMINI_API_KEY (docs/evals/ds-usage.md § Run it on Gemini).`);
+        if (!opts.allowMetered) throw new Error('A Gemini run bills per token; pass --allow-metered.');
+        console.log(`[gemini sign-in] ${geminiAuth(process.env)}`);
       } else {
         const metered = meteredIn(process.env);
         if (metered.length && !opts.allowMetered) {
