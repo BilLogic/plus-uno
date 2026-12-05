@@ -1,6 +1,6 @@
 import React from 'react';
 import { composeStories } from '@storybook/react';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import TutorsPage from './TutorsPage.jsx';
@@ -11,7 +11,6 @@ const composed = composeStories(stories);
 
 afterEach(() => {
     cleanup();
-    document.body.innerHTML = '';
 });
 
 describe('Flows › Admin › Tutors', () => {
@@ -245,6 +244,215 @@ describe('Flows › Admin › Tutors', () => {
             // row[1] is Ben Carter, whose role is Tutor
             const roleCell = within(rows[1]).getAllByRole('cell')[3]; // cell 0: select, 1: name, 2: status, 3: role
             expect(roleCell).toHaveTextContent('Tutor');
+        });
+    });
+
+    describe('Remind Flag, selection bar, and Export Modal', () => {
+        it('renders success Flag with polite live region for single tutor remind', () => {
+            render(
+                <TutorsPage
+                    tutors={MY_TUTORS}
+                    remindResult={{ status: 'sent', tutorIds: ['dev-kapoor'] }}
+                />
+            );
+            const flagTitle = screen.getByText('Reminder sent');
+            const flag = flagTitle.closest('[role="status"]');
+            expect(flag).toBeInTheDocument();
+            expect(flag).toHaveAttribute('aria-live', 'polite');
+            expect(within(flag).getByText('To Dev Kapoor in Slack')).toBeInTheDocument();
+        });
+
+        it('renders success Flag for multiple tutors remind', () => {
+            render(
+                <TutorsPage
+                    tutors={MY_TUTORS}
+                    remindResult={{ status: 'sent', tutorIds: ['ben-carter', 'amelia-blue', 'nina-becker'] }}
+                />
+            );
+            const flagTitle = screen.getByText('Reminder sent');
+            const flag = flagTitle.closest('[role="status"]');
+            expect(flag).toBeInTheDocument();
+            expect(within(flag).getByText('To 3 tutors in Slack')).toBeInTheDocument();
+        });
+
+        it('renders error Flag with assertive live region for single tutor failure', () => {
+            render(
+                <TutorsPage
+                    tutors={MY_TUTORS}
+                    remindResult={{ status: 'failed', tutorIds: ['dev-kapoor'] }}
+                />
+            );
+            const flagTitle = screen.getByText(/Reminder didn[’']t send/);
+            const flag = flagTitle.closest('[role="alert"]');
+            expect(flag).toBeInTheDocument();
+            expect(flag).toHaveAttribute('aria-live', 'assertive');
+            expect(within(flag).getByText('Nothing was sent to Dev Kapoor. Check your connection, then choose Remind again.')).toBeInTheDocument();
+        });
+
+        it('renders error Flag for multiple tutors failure', () => {
+            render(
+                <TutorsPage
+                    tutors={MY_TUTORS}
+                    remindResult={{ status: 'failed', tutorIds: ['ben-carter', 'amelia-blue', 'nina-becker'] }}
+                />
+            );
+            const flagTitle = screen.getByText(/Reminder didn[’']t send/);
+            const flag = flagTitle.closest('[role="alert"]');
+            expect(flag).toBeInTheDocument();
+            expect(within(flag).getByText('Nothing was sent to the 3 tutors. Check your connection, then choose Remind again.')).toBeInTheDocument();
+        });
+
+        it('calls onDismissRemindResult when Flag is dismissed', () => {
+            vi.useFakeTimers();
+            try {
+                const onDismiss = vi.fn();
+                render(
+                    <TutorsPage
+                        tutors={MY_TUTORS}
+                        remindResult={{ status: 'sent', tutorIds: ['dev-kapoor'] }}
+                        onDismissRemindResult={onDismiss}
+                    />
+                );
+                expect(screen.getByText('Reminder sent')).toBeInTheDocument();
+                vi.advanceTimersByTime(8000);
+                expect(onDismiss).toHaveBeenCalled();
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+
+        it('renders selection bar and handles bulk Remind keeping rows selected', () => {
+            const onRemindSelected = vi.fn();
+            render(
+                <TutorsPage
+                    tutors={MY_TUTORS}
+                    defaultSelectedRowKeys={['ben-carter', 'amelia-blue', 'nina-becker']}
+                    onRemindSelected={onRemindSelected}
+                />
+            );
+            expect(screen.getByText('3 selected', { selector: '.plus-table-bulk-actions__count' })).toBeInTheDocument();
+            const bulkRemind = screen.getByRole('button', { name: 'Remind' });
+            const bulkExport = screen.getByRole('button', { name: 'Export' });
+            expect(bulkRemind).toBeInTheDocument();
+            expect(bulkExport).toBeInTheDocument();
+
+            fireEvent.click(bulkRemind);
+            expect(onRemindSelected).toHaveBeenCalledWith(['ben-carter', 'amelia-blue', 'nina-becker']);
+            expect(screen.getByText('3 selected', { selector: '.plus-table-bulk-actions__count' })).toBeInTheDocument();
+        });
+
+        it('opens Export modal from header "..." menu and exports list', async () => {
+            const onExport = vi.fn();
+            render(<TutorsPage tutors={MY_TUTORS} onExport={onExport} />);
+
+            const moreBtn = screen.getByRole('button', { name: 'More actions' });
+            fireEvent.click(moreBtn);
+
+            const exportMenuItem = await screen.findByRole('menuitem', { name: 'Export this list' });
+            fireEvent.click(exportMenuItem);
+
+            const dialog = await screen.findByRole('dialog', { name: 'Export tutors' });
+            expect(within(dialog).getByText('A CSV file of the 28 tutors in this list.')).toBeInTheDocument();
+            expect(within(dialog).getByText('It follows this view and its filters: My tutors, no filters on.')).toBeInTheDocument();
+
+            const exportBtn = within(dialog).getByRole('button', { name: 'Export' });
+            fireEvent.click(exportBtn);
+
+            expect(onExport).toHaveBeenCalledTimes(1);
+            const callArgs = onExport.mock.calls[0][0];
+            expect(callArgs.tutorIds).toHaveLength(28);
+            expect(callArgs.view).toBe('my-tutors');
+            expect(callArgs.filters).toBeDefined();
+
+            await waitFor(() => {
+                expect(screen.queryByRole('dialog', { name: 'Export tutors' })).toBeNull();
+            });
+        });
+
+        it('reflects active filters in Export modal sentence and count', async () => {
+            render(
+                <TutorsPage
+                    tutors={MY_TUTORS}
+                    defaultFilters={{ missing: 'Any' }}
+                    defaultExportModal={{ isOpen: true, mode: 'list' }}
+                />
+            );
+
+            const dialog = await screen.findByRole('dialog', { name: 'Export tutors' });
+            expect(within(dialog).getByText('A CSV file of the 5 tutors in this list.')).toBeInTheDocument();
+            expect(within(dialog).getByText('It follows this view and its filters: My tutors, Missing: Any.')).toBeInTheDocument();
+        });
+
+        it('opens Export modal from bulk bar and exports selected rows', async () => {
+            const onExport = vi.fn();
+            render(
+                <TutorsPage
+                    tutors={MY_TUTORS}
+                    defaultSelectedRowKeys={['ben-carter', 'amelia-blue', 'nina-becker']}
+                    onExport={onExport}
+                />
+            );
+
+            const exportBtn = screen.getByRole('button', { name: 'Export' });
+            fireEvent.click(exportBtn);
+
+            const dialog = await screen.findByRole('dialog', { name: 'Export tutors' });
+            expect(within(dialog).getByText('A CSV file of the 3 tutors you selected.')).toBeInTheDocument();
+            expect(within(dialog).getByText('With the columns of this view: My tutors.')).toBeInTheDocument();
+
+            const confirmBtn = within(dialog).getByRole('button', { name: 'Export' });
+            fireEvent.click(confirmBtn);
+
+            expect(onExport).toHaveBeenCalledWith({
+                tutorIds: ['ben-carter', 'amelia-blue', 'nina-becker'],
+                view: 'my-tutors',
+                filters: expect.any(Object),
+            });
+
+            await waitFor(() => {
+                expect(screen.queryByRole('dialog', { name: 'Export tutors' })).toBeNull();
+            });
+        });
+
+        it('closes Export modal on Not now and returns focus to opener', async () => {
+            render(<TutorsPage tutors={MY_TUTORS} />);
+
+            const moreBtn = screen.getByRole('button', { name: 'More actions' });
+            fireEvent.click(moreBtn);
+
+            const exportMenuItem = await screen.findByRole('menuitem', { name: 'Export this list' });
+            fireEvent.click(exportMenuItem);
+
+            const dialog = await screen.findByRole('dialog', { name: 'Export tutors' });
+            const notNowBtn = within(dialog).getByRole('button', { name: 'Not now' });
+            fireEvent.click(notNowBtn);
+
+            await waitFor(() => {
+                expect(screen.queryByRole('dialog', { name: 'Export tutors' })).toBeNull();
+            });
+            await waitFor(() => {
+                expect(moreBtn).toHaveFocus();
+            });
+        });
+
+        it('closes Export modal on Escape and returns focus to opener', async () => {
+            render(<TutorsPage tutors={MY_TUTORS} />);
+
+            const moreBtn = screen.getByRole('button', { name: 'More actions' });
+            fireEvent.click(moreBtn);
+
+            const exportMenuItem = await screen.findByRole('menuitem', { name: 'Export this list' });
+            fireEvent.click(exportMenuItem);
+
+            await screen.findByRole('dialog', { name: 'Export tutors' });
+            fireEvent.keyDown(document.activeElement, { key: 'Escape' });
+
+            await waitFor(() => {
+                expect(screen.queryByRole('dialog', { name: 'Export tutors' })).toBeNull();
+            });
+            await waitFor(() => {
+                expect(moreBtn).toHaveFocus();
+            });
         });
     });
 
