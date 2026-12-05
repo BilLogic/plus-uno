@@ -285,6 +285,25 @@ const DynamicTable = ({
     const anyWidth = head.cells.some((cell) => cell.width);
     const columnCount = head.cells.length + (isSelectable ? 1 : 0);
 
+    const headCells = head.cells.map((cell, index) => (
+        <HeadCell
+            key={cell.key ?? index}
+            label={typeof cell.content === 'string' ? cell.content : String(cell.key ?? '')}
+            icon={cell.icon}
+            isSortable={Boolean(cell.isSortable)}
+            sort={cell.isSortable && cell.key === sortKey ? sortOrder : 'none'}
+            onSort={cell.isSortable ? handleSort(cell.key) : undefined}
+            align={cell.align}
+            width={cell.width}
+            shouldTruncate={cell.shouldTruncate ?? false}
+            // A hidden label is read, not drawn; a type icon or a sort arrow still shows.
+            isIconOnlyHeader={Boolean(cell.isLabelHidden)}
+            className={classes(
+                !isFixedSize && !anyWidth && index > 0 && 'plus-dynamic-table-col--fit'
+            )}
+        />
+    ));
+
     return (
         <div
             className={classes(
@@ -319,7 +338,7 @@ const DynamicTable = ({
                 }}
             >
                 {caption && <caption className="plus-dynamic-table-caption">{caption}</caption>}
-                {/* The columns keep their widths while the bulk bar spans the head row. */}
+                {/* A set width holds its column here; a column sized by its head is held by the sizer row under the bulk bar. */}
                 <colgroup>
                     {isSelectable && <col className="plus-dynamic-table-col--select" />}
                     {head.cells.map((cell, index) => (
@@ -355,25 +374,17 @@ const DynamicTable = ({
                             >
                                 <TableBulkActions count={selected.length} actions={bulkActions} />
                             </th>
-                        ) : head.cells.map((cell, index) => (
-                            <HeadCell
-                                key={cell.key ?? index}
-                                label={typeof cell.content === 'string' ? cell.content : String(cell.key ?? '')}
-                                icon={cell.icon}
-                                isSortable={Boolean(cell.isSortable)}
-                                sort={cell.isSortable && cell.key === sortKey ? sortOrder : 'none'}
-                                onSort={cell.isSortable ? handleSort(cell.key) : undefined}
-                                align={cell.align}
-                                width={cell.width}
-                                shouldTruncate={cell.shouldTruncate ?? false}
-                                // A hidden label is read, not drawn; a type icon or a sort arrow still shows.
-                                isIconOnlyHeader={Boolean(cell.isLabelHidden)}
-                                className={classes(
-                                    !isFixedSize && !anyWidth && index > 0 && 'plus-dynamic-table-col--fit'
-                                )}
-                            />
-                        ))}
+                        ) : headCells}
                     </tr>
+                    {showsBulkBar && (
+                        // The column heads stay under the bar at no height, so a column sized
+                        // by its head keeps its width. The row's styles hide it (visibility),
+                        // which also takes its sort buttons out of the tab order.
+                        <tr className="plus-dynamic-table-sizer" aria-hidden="true">
+                            {isSelectable && <th className="plus-dynamic-table-select" />}
+                            {headCells}
+                        </tr>
+                    )}
                 </thead>
                 <tbody>
                     {showsBodyMessage ? (
