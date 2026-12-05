@@ -49419,7 +49419,7 @@
 			"name": "Lessons",
 			"area": "Training",
 			"title": "Flows/Training/Lessons",
-			"purpose": "Training › Lessons: the tutor's training catalog on one page. The Continue card resumes the lesson in progress, Also assigned to you lists the lessons a supervisor assigned, and All lessons groups every lesson by skill, with tabs for the ones to do and the ones done.",
+			"purpose": "Training › Lessons: the tutor's training catalog on one page. Continue resumes the unfinished lesson, Also assigned to you lists the lessons a supervisor assigned, and All lessons groups every lesson by skill, with tabs for the ones to do and the ones done.",
 			"view": "design-system/agent-views/flows/Training/Lessons.md",
 			"source": "design-system/src/flows/training/lessons",
 			"templates": [
@@ -49465,7 +49465,7 @@
 					"\n",
 					"A Flow in Training: one user story as a series of Screens built from Core.\n",
 					"\n",
-					"Training › Lessons: the tutor's training catalog on one page. The Continue card resumes the lesson in progress, Also assigned to you lists the lessons a supervisor assigned, and All lessons groups every lesson by skill, with tabs for the ones to do and the ones done.\n",
+					"Training › Lessons: the tutor's training catalog on one page. Continue resumes the unfinished lesson, Also assigned to you lists the lessons a supervisor assigned, and All lessons groups every lesson by skill, with tabs for the ones to do and the ones done.\n",
 					"\n",
 					"**Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Empty (`ds guide empty`), Indicators (`ds guide indicators`), Navigation (`ds guide navigation`); 0 Screens.\n",
 					"\n",
