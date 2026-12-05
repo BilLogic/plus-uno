@@ -6,7 +6,7 @@ A Flow in Admin: one user story as a series of Screens built from Core.
 
 Admin › Tutors: a supervisor's roster of tutors. It lists who is active, onboarding or inactive, who has work missing and whom to remind, for the supervisor's own tutors, the ones onboarding, or every tutor in the program. Remind one tutor or several, and export the list.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Search (`ds guide search`), Empty (`ds guide empty`), Loading (`ds guide loading`), Errors (`ds guide errors`), Navigation (`ds guide navigation`), Indicators (`ds guide indicators`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`); 0 Screens.
+**Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Search (`ds guide search`), Empty (`ds guide empty`), Loading (`ds guide loading`), Errors (`ds guide errors`), Navigation (`ds guide navigation`), Indicators (`ds guide indicators`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`); 2 Screens.
 
 **Storybook:** `Flows/Admin/Tutors` (the whole flow) and `Flows/Admin/Tutors/<Screen>` (one Screen each)
 
@@ -25,4 +25,22 @@ Each Screen sits in the Flow's Frame (`design-system/src/flows/admin/tutors/Tuto
 
 A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Its patterns are the ones its step declares, on top of the Flow's.
 
-No Screen stories: the flow is one page, and its states are the whole-flow stories above.
+### 1. Attendance strip
+
+- **Screen id:** none
+- **Story:** `Flows/Admin/Tutors/Attendance strip` — Default, AllAttended, MissedWeeks, ExcusedWeek, NoSessionsYet
+- **Source:** `design-system/src/flows/admin/tutors/AttendanceStrip.jsx`
+- **Template:** `Frame`, `Modal`, `Page`, `Section`, `Table`
+- **Patterns:** not declared
+- **Components:** `Tooltip`, `VisuallyHidden`
+- **Plus the Flow frame:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Icon`, `IconButton`, `PopupSelect`, `ProgressBar`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `Tooltip`, `VisuallyHidden` (see Flow frame above)
+
+### 2. Tutor record
+
+- **Screen id:** none
+- **Story:** `Flows/Admin/Tutors/Tutor record` — Record, EditProfile, Saved, SaveDidntWork, Status, Schedule, RemoveTutor, RemoveDidntWork, Loading, CouldntLoad, TestEditAndSave, TestSaveFailureAndRetry, TestCancelEdit, TestTabSwitching, TestRemoveModalAndDismissal, TestDisabledMenuItems, TestSidebarClose
+- **Source:** `design-system/src/flows/admin/tutors/TutorRecordPage.jsx`
+- **Template:** `Card`, `Frame`, `Modal`, `Page`, `Section`, `Table`
+- **Patterns:** not declared
+- **Components:** `Avatar`, `Breadcrumb`, `Button`, `ButtonItem`, `DropdownMenu`, `EmptyState`, `Flag`, `FlagGroup`, `Heading`, `IconButton`, `Link`, `SectionMessage`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `TextField`, `Tooltip`, `VisuallyHidden`
+- **Plus the Flow frame:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Icon`, `IconButton`, `PopupSelect`, `ProgressBar`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `Tooltip`, `VisuallyHidden` (see Flow frame above)

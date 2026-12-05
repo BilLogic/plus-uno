@@ -1,0 +1,337 @@
+import React from 'react';
+import { composeStories } from '@storybook/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import TutorRecordPage from './TutorRecordPage.jsx';
+import { BEN_CARTER_RECORD } from './fixtures.js';
+import * as stories from './TutorRecord.stories.jsx';
+
+const composed = composeStories(stories);
+
+afterEach(() => {
+    cleanup();
+    document.body.innerHTML = '';
+});
+
+describe('Flows › Admin › Tutor record', () => {
+    describe('TutorRecordPage unit tests', () => {
+        it('renders exactly one h1 heading titled "Ben Carter"', () => {
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
+            const headings = screen.getAllByRole('heading', { level: 1 });
+            expect(headings).toHaveLength(1);
+            expect(headings[0]).toHaveTextContent('Ben Carter');
+        });
+
+        it('renders breadcrumb "Tutors" and calls onBack when clicked', () => {
+            const onBack = vi.fn();
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} onBack={onBack} />);
+
+            const breadcrumbLink = screen.getByRole('link', { name: 'Tutors' });
+            expect(breadcrumbLink).toBeInTheDocument();
+            fireEvent.click(breadcrumbLink);
+            expect(onBack).toHaveBeenCalledTimes(1);
+        });
+
+        it('renders Sidebar with nested session-scoped item for Ben Carter and calls onClose', () => {
+            const onClose = vi.fn();
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} onClose={onClose} />);
+
+            const sidebar = screen.getByRole('navigation', { name: 'Main' });
+            expect(within(sidebar).getByText('Ben Carter')).toBeInTheDocument();
+
+            const closeBtn = within(sidebar).getByRole('button', { name: /Close Ben Carter/i });
+            expect(closeBtn).toBeInTheDocument();
+            fireEvent.click(closeBtn);
+            expect(onClose).toHaveBeenCalledTimes(1);
+        });
+
+        it('renders header metadata and StatusTag', () => {
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
+
+            expect(screen.getByText('Active')).toBeInTheDocument();
+            expect(screen.getByText(/Carnegie Mellon · Tutor · he\/him · with PLUS since Sep 14/)).toBeInTheDocument();
+        });
+
+        it('renders More menu with Remove tutor, and disabled items that do nothing', async () => {
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
+
+            const moreBtn = screen.getByRole('button', { name: /More actions/i });
+            fireEvent.click(moreBtn);
+
+            const removeOption = await screen.findByRole('menuitem', { name: 'Remove tutor' });
+            expect(removeOption).toBeInTheDocument();
+
+            const leadOption = screen.getByRole('menuitem', { name: 'Make lead tutor' });
+            expect(leadOption).toBeDisabled();
+
+            const moveOption = screen.getByRole('menuitem', { name: 'Move to another supervisor' });
+            expect(moveOption).toBeDisabled();
+        });
+
+        it('renders summary cards with attendance strip, reflections owed, unexcused, next session, and AI coach review', () => {
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
+
+            // Attended this term card
+            expect(screen.getByText('Attended this term')).toBeInTheDocument();
+            expect(screen.getByText('13 of 16')).toBeInTheDocument();
+            expect(screen.getByRole('group', { name: /attendance breakdown/i })).toBeInTheDocument();
+
+            // Reflections owed
+            expect(screen.getByText('Reflections owed')).toBeInTheDocument();
+            const reflectionLink = screen.getByRole('link', { name: 'From Tue · 12 of 13 submitted' });
+            expect(reflectionLink).toBeInTheDocument();
+
+            // Unexcused this term
+            expect(screen.getByText('Unexcused this term')).toBeInTheDocument();
+            expect(screen.getByText('2 unexcused, 1 excused')).toBeInTheDocument();
+
+            // Next session
+            expect(screen.getByText('Next session')).toBeInTheDocument();
+            expect(screen.getAllByText('Fri 9:10').length).toBeGreaterThanOrEqual(1);
+            expect(screen.getAllByText('Roosevelt Middle · Ms. Park').length).toBeGreaterThanOrEqual(1);
+
+            // AI coach review card
+            expect(screen.getByText('AI coach review')).toBeInTheDocument();
+            expect(screen.getByText('every two weeks')).toBeInTheDocument();
+            expect(screen.getByText('November review arrived Nov 16 · next Nov 30.')).toBeInTheDocument();
+        });
+
+        it('switches tabs by clicking Status and Schedule', async () => {
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
+
+            // Initially on Profile
+            expect(screen.getByText('ben.carter@example.edu')).toBeInTheDocument();
+
+            // Switch to Status
+            const statusTab = screen.getByRole('tab', { name: 'Status' });
+            fireEvent.click(statusTab);
+
+            expect(await screen.findByText('Clearances')).toBeInTheDocument();
+            expect(screen.getByText('All on file')).toBeInTheDocument();
+            expect(screen.getByText('15 of 15 (10 modules, 5 lessons)')).toBeInTheDocument();
+            expect(screen.getByText('Sam Rivera (CMU, last names A to K)')).toBeInTheDocument();
+            expect(screen.getByText('Sep 14')).toBeInTheDocument();
+
+            // Absent by design checks: No strikes, PIP, TIP, or check-in language
+            expect(screen.queryByText(/PIP/i)).toBeNull();
+            expect(screen.queryByText(/TIP/i)).toBeNull();
+            expect(screen.queryByText(/strikes/i)).toBeNull();
+
+            // Switch to Schedule
+            const scheduleTab = screen.getByRole('tab', { name: 'Schedule' });
+            fireEvent.click(scheduleTab);
+
+            expect(await screen.findByText('Tue 1:40')).toBeInTheDocument();
+            expect(screen.getByText('Lincoln Middle · Ms. Whitaker')).toBeInTheDocument();
+            expect(screen.getByText('7 of 5 tutors')).toBeInTheDocument();
+
+            const tabpanel = screen.getByRole('tabpanel');
+            expect(within(tabpanel).getByText('Fri 9:10')).toBeInTheDocument();
+            expect(within(tabpanel).getByText('Roosevelt Middle · Ms. Park')).toBeInTheDocument();
+            expect(screen.getByText('6 of 5 tutors')).toBeInTheDocument();
+        });
+
+        it('navigates tabs using arrow keys', async () => {
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
+
+            const profileTab = screen.getByRole('tab', { name: 'Profile' });
+            profileTab.focus();
+
+            fireEvent.keyDown(profileTab, { key: 'ArrowRight' });
+            await waitFor(() => {
+                const statusTab = screen.getByRole('tab', { name: 'Status' });
+                expect(statusTab).toHaveFocus();
+            });
+
+            const statusTab = screen.getByRole('tab', { name: 'Status' });
+            fireEvent.keyDown(statusTab, { key: 'ArrowRight' });
+            await waitFor(() => {
+                const scheduleTab = screen.getByRole('tab', { name: 'Schedule' });
+                expect(scheduleTab).toHaveFocus();
+            });
+        });
+
+        it('edits profile, saves, and invokes onSaveProfile with updated values', async () => {
+            const onSaveProfile = vi.fn();
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} onSaveProfile={onSaveProfile} />);
+
+            const editBtn = screen.getByRole('button', { name: 'Edit' });
+            fireEvent.click(editBtn);
+
+            // Check that fields turned into TextFields
+            const preferredNameInput = screen.getByLabelText('Preferred name');
+            expect(preferredNameInput).toHaveValue('Ben');
+
+            fireEvent.change(preferredNameInput, { target: { value: 'Ben C.' } });
+            expect(preferredNameInput).toHaveValue('Ben C.');
+
+            const saveBtn = screen.getByRole('button', { name: 'Save and update' });
+            fireEvent.click(saveBtn);
+
+            expect(onSaveProfile).toHaveBeenCalledTimes(1);
+            expect(onSaveProfile).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    preferredName: 'Ben C.',
+                })
+            );
+        });
+
+        it('cancels profile edit and restores read-only view', async () => {
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
+
+            const editBtn = screen.getByRole('button', { name: 'Edit' });
+            fireEvent.click(editBtn);
+
+            const preferredNameInput = screen.getByLabelText('Preferred name');
+            fireEvent.change(preferredNameInput, { target: { value: 'Benny' } });
+
+            const cancelBtn = screen.getByRole('button', { name: 'Cancel' });
+            fireEvent.click(cancelBtn);
+
+            // Read-only view restored
+            expect(screen.queryByLabelText('Preferred name')).toBeNull();
+            expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+        });
+
+        it('announces saved profile with Flag role="status"', () => {
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} profileStatus="saved" />);
+
+            const flag = screen.getByRole('status');
+            expect(flag).toBeInTheDocument();
+            expect(within(flag).getByText('Profile saved')).toBeInTheDocument();
+            expect(within(flag).getByText(/Preferred name is now/)).toBeInTheDocument();
+        });
+
+        it('displays error message on profile save failure with role="alert" and keeps entries', async () => {
+            const onSaveProfile = vi.fn();
+            render(
+                <TutorRecordPage
+                    tutor={BEN_CARTER_RECORD}
+                    profileStatus="failed"
+                    onSaveProfile={onSaveProfile}
+                />
+            );
+
+            const alert = screen.getByRole('alert');
+            expect(within(alert).getByText('Profile didn’t save')).toBeInTheDocument();
+            expect(within(alert).getByText('Your changes are kept. Check your connection, then Try again.')).toBeInTheDocument();
+
+            const tryAgainBtn = screen.getByRole('button', { name: 'Try again' });
+            fireEvent.click(tryAgainBtn);
+
+            expect(onSaveProfile).toHaveBeenCalledTimes(1);
+        });
+
+        it('opens Remove tutor modal, confirms, and calls onConfirmRemove', async () => {
+            const onConfirmRemove = vi.fn();
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} onConfirmRemove={onConfirmRemove} />);
+
+            const moreBtn = screen.getByRole('button', { name: /More actions/i });
+            fireEvent.click(moreBtn);
+
+            const removeMenuItem = await screen.findByRole('menuitem', { name: 'Remove tutor' });
+            fireEvent.click(removeMenuItem);
+
+            const dialog = await screen.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+            expect(dialog).toBeInTheDocument();
+            expect(within(dialog).getByText(/He leaves Tue 1:40 Lincoln and Fri 9:10 Roosevelt/)).toBeInTheDocument();
+
+            const confirmBtn = within(dialog).getByRole('button', { name: 'Remove tutor' });
+            fireEvent.click(confirmBtn);
+
+            expect(onConfirmRemove).toHaveBeenCalledTimes(1);
+        });
+
+        it('closes Remove modal on Keep tutor and returns focus to More button', async () => {
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
+
+            const moreBtn = screen.getByRole('button', { name: /More actions/i });
+            fireEvent.click(moreBtn);
+
+            const removeMenuItem = await screen.findByRole('menuitem', { name: 'Remove tutor' });
+            fireEvent.click(removeMenuItem);
+
+            const dialog = await screen.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+            const keepBtn = within(dialog).getByRole('button', { name: 'Keep tutor' });
+            fireEvent.click(keepBtn);
+
+            await waitFor(() => {
+                expect(screen.queryByRole('dialog', { name: 'Remove Ben Carter from PLUS?' })).toBeNull();
+            });
+            await waitFor(() => {
+                expect(moreBtn).toHaveFocus();
+            });
+        });
+
+        it('closes Remove modal on Escape and returns focus to More button', async () => {
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
+
+            const moreBtn = screen.getByRole('button', { name: /More actions/i });
+            fireEvent.click(moreBtn);
+
+            const removeMenuItem = await screen.findByRole('menuitem', { name: 'Remove tutor' });
+            fireEvent.click(removeMenuItem);
+
+            const dialog = await screen.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+            fireEvent.keyDown(dialog, { key: 'Escape' });
+
+            await waitFor(() => {
+                expect(screen.queryByRole('dialog', { name: 'Remove Ben Carter from PLUS?' })).toBeNull();
+            });
+            await waitFor(() => {
+                expect(moreBtn).toHaveFocus();
+            });
+        });
+
+        it('displays error in Remove modal on remove failure with role="alert" and Try again button', () => {
+            const onConfirmRemove = vi.fn();
+            render(
+                <TutorRecordPage
+                    tutor={BEN_CARTER_RECORD}
+                    removeStatus="failed"
+                    onConfirmRemove={onConfirmRemove}
+                />
+            );
+
+            const dialog = screen.getByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+            const alert = within(dialog).getByRole('alert');
+            expect(within(alert).getByText('Ben Carter wasn’t removed')).toBeInTheDocument();
+            expect(within(alert).getByText('Nothing changed. Check your connection, then Try again.')).toBeInTheDocument();
+
+            const tryAgainBtn = within(dialog).getByRole('button', { name: 'Try again' });
+            fireEvent.click(tryAgainBtn);
+            expect(onConfirmRemove).toHaveBeenCalledTimes(1);
+        });
+
+        it('renders Loading state with skeleton and accessible announcement', () => {
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} loadStatus="loading" />);
+
+            expect(screen.getByText('Loading tutor…')).toBeInTheDocument();
+            expect(document.querySelector('.plus-skeleton')).toBeInTheDocument();
+        });
+
+        it('renders Error state with retry action', () => {
+            const onRetry = vi.fn();
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} loadStatus="failed" onRetry={onRetry} />);
+
+            expect(screen.getByText('Tutor record didn’t load')).toBeInTheDocument();
+            expect(screen.getByText('The record timed out. Nothing was changed.')).toBeInTheDocument();
+
+            const retryBtn = screen.getByRole('button', { name: 'Try again' });
+            fireEvent.click(retryBtn);
+            expect(onRetry).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe('Story play tests', () => {
+        Object.entries(composed).forEach(([storyName, Story]) => {
+            it(`plays story: ${storyName}`, async () => {
+                const { container } = render(<Story />);
+                if (Story.play) {
+                    await Story.play({ canvasElement: container });
+                }
+            });
+        });
+    });
+});

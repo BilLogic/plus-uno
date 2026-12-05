@@ -1,0 +1,392 @@
+import React from 'react';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+
+import TutorRecordPage from './TutorRecordPage.jsx';
+import { BEN_CARTER_RECORD } from './fixtures.js';
+
+const TEST = ['!dev'];
+
+/**
+ * Admin › Tutors: a supervisor's view of an individual tutor record.
+ * Details include contact facts, university affiliation, role,
+ * term attendance overview, owed submissions, session schedule,
+ * and biweekly coaching review intervals.
+ *
+ * One story per drawn board (Record, Edit profile, Saved, Save didn't work,
+ * Status, Schedule, Remove tutor, Remove didn't work, Loading, Couldn't load).
+ * Interactive walkthroughs are `Test: …` stories kept out of the sidebar via `TEST`.
+ */
+export default {
+    title: 'Flows/Admin/Tutors/Tutor record',
+    component: TutorRecordPage,
+    tags: ['!autodocs'],
+    parameters: { layout: 'fullscreen', fullPage: true },
+    args: {
+        tutor: BEN_CARTER_RECORD,
+        onTabChange: fn(),
+        onEditProfile: fn(),
+        onSaveProfile: fn(),
+        onCancelEdit: fn(),
+        onRemove: fn(),
+        onConfirmRemove: fn(),
+        onKeepTutor: fn(),
+        onRetry: fn(),
+        onClose: fn(),
+        onBack: fn(),
+        onInbox: fn(),
+    },
+};
+
+/** Board 1: Record (Default view of Ben Carter's record on Profile tab). */
+export const Record = {
+    name: 'Record',
+    args: {
+        tab: 'profile',
+        profileStatus: 'view',
+        removeStatus: 'idle',
+        status: 'ready',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(canvas.getByRole('heading', { level: 1, name: 'Ben Carter' })).toBeInTheDocument();
+        await expect(canvas.getByText('Active')).toBeInTheDocument();
+        await expect(canvas.getByText('Attended this term')).toBeInTheDocument();
+        await expect(canvas.getByText('13 of 16')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+        await expect(canvas.getByText('ben.carter@example.edu')).toBeInTheDocument();
+    },
+};
+
+/** Board 2: Edit profile (Profile tab with editable TextFields). */
+export const EditProfile = {
+    name: 'Edit profile',
+    args: {
+        tab: 'profile',
+        profileStatus: 'editing',
+        removeStatus: 'idle',
+        status: 'ready',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(canvas.getByLabelText('First name')).toBeInTheDocument();
+        await expect(canvas.getByLabelText('Last name')).toBeInTheDocument();
+        await expect(canvas.getByLabelText('Preferred name')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Save and update' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    },
+};
+
+/** Board 3: Saved (Confirmation flag shown after saving). */
+export const Saved = {
+    name: 'Saved',
+    args: {
+        tab: 'profile',
+        profileStatus: 'saved',
+        removeStatus: 'idle',
+        status: 'ready',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const flag = await canvas.findByRole('status');
+        await expect(flag).toBeInTheDocument();
+        await expect(within(flag).getByText('Profile saved')).toBeInTheDocument();
+        await expect(within(flag).getByText(/Preferred name is now/)).toBeInTheDocument();
+    },
+};
+
+/** Board 4: Save didn't work (SectionMessage error on save failure, keeping fields). */
+export const SaveDidntWork = {
+    name: 'Save didn’t work',
+    args: {
+        tab: 'profile',
+        profileStatus: 'failed',
+        removeStatus: 'idle',
+        status: 'ready',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const alert = await canvas.findByRole('alert');
+        await expect(alert).toBeInTheDocument();
+        await expect(within(alert).getByText('Profile didn’t save')).toBeInTheDocument();
+        await expect(within(alert).getByText('Your changes are kept. Check your connection, then Try again.')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    },
+};
+
+/** Board 5: Status (Status tab showing clearance and onboarding details). */
+export const Status = {
+    name: 'Status',
+    args: {
+        tab: 'status',
+        profileStatus: 'view',
+        removeStatus: 'idle',
+        status: 'ready',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(canvas.getByText('Clearances')).toBeInTheDocument();
+        await expect(canvas.getByText('All on file')).toBeInTheDocument();
+        await expect(canvas.getByText('15 of 15 (10 modules, 5 lessons)')).toBeInTheDocument();
+        await expect(canvas.getByText('Sam Rivera (CMU, last names A to K)')).toBeInTheDocument();
+    },
+};
+
+/** Board 6: Schedule (Schedule tab showing upcoming weekly sessions). */
+export const Schedule = {
+    name: 'Schedule',
+    args: {
+        tab: 'schedule',
+        profileStatus: 'view',
+        removeStatus: 'idle',
+        status: 'ready',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(canvas.getByText('Tue 1:40')).toBeInTheDocument();
+        await expect(canvas.getByText('Lincoln Middle · Ms. Whitaker')).toBeInTheDocument();
+        await expect(canvas.getByText('7 of 5 tutors')).toBeInTheDocument();
+        const panel = canvas.getByRole('tabpanel');
+        await expect(within(panel).getByText('Fri 9:10')).toBeInTheDocument();
+        await expect(within(panel).getByText('Roosevelt Middle · Ms. Park')).toBeInTheDocument();
+        await expect(canvas.getByText('6 of 5 tutors')).toBeInTheDocument();
+    },
+};
+
+/** Board 7: Remove tutor (Confirmation modal displayed). */
+export const RemoveTutor = {
+    name: 'Remove tutor',
+    args: {
+        tab: 'profile',
+        profileStatus: 'view',
+        removeStatus: 'confirming',
+        status: 'ready',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const dialog = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+        await expect(dialog).toBeInTheDocument();
+        await expect(within(dialog).getByText(/He leaves Tue 1:40 Lincoln and Fri 9:10 Roosevelt/)).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Remove tutor' })).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Keep tutor' })).toBeInTheDocument();
+    },
+};
+
+/** Board 8: Remove didn't work (Modal remains open with danger message and Try again button). */
+export const RemoveDidntWork = {
+    name: 'Remove didn’t work',
+    args: {
+        tab: 'profile',
+        profileStatus: 'view',
+        removeStatus: 'failed',
+        status: 'ready',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const dialog = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+        await expect(dialog).toBeInTheDocument();
+        const alert = within(dialog).getByRole('alert');
+        await expect(within(alert).getByText('Ben Carter wasn’t removed')).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    },
+};
+
+/** Board 9: Loading (Skeleton state). */
+export const Loading = {
+    name: 'Loading',
+    args: {
+        status: 'loading',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(canvas.getByText('Loading tutor…')).toBeInTheDocument();
+    },
+};
+
+/** Board 10: Couldn't load (Error state with retry). */
+export const CouldntLoad = {
+    name: 'Couldn’t load',
+    args: {
+        status: 'failed',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(canvas.getByText('Tutor record didn’t load')).toBeInTheDocument();
+        await expect(canvas.getByText('The record timed out. Nothing was changed.')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    },
+};
+
+/** Walk: Edit, change a field, Save calls onSaveProfile once with the values. */
+export const TestEditAndSave = {
+    name: 'Test: edit and save profile',
+    tags: TEST,
+    args: {
+        onSaveProfile: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const editBtn = await canvas.findByRole('button', { name: 'Edit' });
+        await userEvent.click(editBtn);
+
+        const preferredNameInput = await canvas.findByLabelText('Preferred name');
+        await userEvent.clear(preferredNameInput);
+        await userEvent.type(preferredNameInput, 'Ben C.');
+
+        const saveBtn = canvas.getByRole('button', { name: 'Save and update' });
+        await userEvent.click(saveBtn);
+
+        await expect(args.onSaveProfile).toHaveBeenCalledTimes(1);
+        await expect(args.onSaveProfile).toHaveBeenCalledWith(
+            expect.objectContaining({
+                preferredName: 'Ben C.',
+            })
+        );
+    },
+};
+
+/** Walk: Failure keeps entries and Try again calls onSaveProfile again. */
+export const TestSaveFailureAndRetry = {
+    name: 'Test: save failure keeps entries and retries',
+    tags: TEST,
+    args: {
+        profileStatus: 'failed',
+        onSaveProfile: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const alert = await canvas.findByRole('alert');
+        await expect(alert).toBeInTheDocument();
+
+        const tryAgainBtn = canvas.getByRole('button', { name: 'Try again' });
+        await userEvent.click(tryAgainBtn);
+
+        await expect(args.onSaveProfile).toHaveBeenCalledTimes(1);
+    },
+};
+
+/** Walk: Cancel restores the view. */
+export const TestCancelEdit = {
+    name: 'Test: cancel edit restores view',
+    tags: TEST,
+    args: {
+        onCancelEdit: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const editBtn = await canvas.findByRole('button', { name: 'Edit' });
+        await userEvent.click(editBtn);
+
+        const cancelBtn = await canvas.findByRole('button', { name: 'Cancel' });
+        await userEvent.click(cancelBtn);
+
+        await expect(args.onCancelEdit).toHaveBeenCalledTimes(1);
+        await expect(canvas.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+    },
+};
+
+/** Walk: Tab switching by click and by arrow keys. */
+export const TestTabSwitching = {
+    name: 'Test: tab switching by click and keyboard',
+    tags: TEST,
+    args: {
+        onTabChange: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const statusTab = await canvas.findByRole('tab', { name: 'Status' });
+        await userEvent.click(statusTab);
+
+        await expect(args.onTabChange).toHaveBeenCalledWith('status');
+        await expect(canvas.getByText('Clearances')).toBeInTheDocument();
+
+        // Arrow navigation
+        statusTab.focus();
+        await userEvent.keyboard('{ArrowRight}');
+        await waitFor(() => {
+            const scheduleTab = canvas.getByRole('tab', { name: 'Schedule' });
+            expect(scheduleTab).toHaveFocus();
+        });
+    },
+};
+
+/** Walk: Remove tutor opens confirm, Keep tutor and Escape close it with focus on More button. */
+export const TestRemoveModalAndDismissal = {
+    name: 'Test: remove modal confirmation and dismissal',
+    tags: TEST,
+    args: {
+        onConfirmRemove: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+
+        const moreBtn = await canvas.findByRole('button', { name: /More actions/i });
+        await userEvent.click(moreBtn);
+
+        const removeMenuItem = await body.findByRole('menuitem', { name: 'Remove tutor' });
+        await waitFor(() => expect(window.getComputedStyle(removeMenuItem).pointerEvents).not.toBe('none'));
+        await userEvent.click(removeMenuItem);
+
+        const dialog = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+        await expect(dialog).toBeInTheDocument();
+
+        // Dismiss with Keep tutor
+        const keepBtn = within(dialog).getByRole('button', { name: 'Keep tutor' });
+        await userEvent.click(keepBtn);
+
+        await waitFor(() => {
+            expect(canvas.queryByRole('dialog', { name: 'Remove Ben Carter from PLUS?' })).toBeNull();
+        });
+        await waitFor(() => {
+            expect(moreBtn).toHaveFocus();
+        });
+
+        // Reopen and confirm
+        await userEvent.click(moreBtn);
+        const removeAgain = await body.findByRole('menuitem', { name: 'Remove tutor' });
+        await waitFor(() => expect(window.getComputedStyle(removeAgain).pointerEvents).not.toBe('none'));
+        await userEvent.click(removeAgain);
+
+        const dialogReopened = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+        const confirmBtn = within(dialogReopened).getByRole('button', { name: 'Remove tutor' });
+        await userEvent.click(confirmBtn);
+
+        await expect(args.onConfirmRemove).toHaveBeenCalledWith('ben-carter');
+    },
+};
+
+/** Walk: Disabled menu items do nothing. */
+export const TestDisabledMenuItems = {
+    name: 'Test: disabled menu items do nothing',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+
+        const moreBtn = await canvas.findByRole('button', { name: /More actions/i });
+        await userEvent.click(moreBtn);
+
+        const leadItem = await body.findByRole('menuitem', { name: 'Make lead tutor' });
+        await expect(leadItem).toBeDisabled();
+
+        const moveItem = body.getByRole('menuitem', { name: 'Move to another supervisor' });
+        await expect(moveItem).toBeDisabled();
+    },
+};
+
+/** Walk: Sidebar close control calls onClose. */
+export const TestSidebarClose = {
+    name: 'Test: sidebar close calls onClose',
+    tags: TEST,
+    args: {
+        onClose: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const sidebar = canvas.getByRole('navigation', { name: 'Main' });
+        const closeBtn = within(sidebar).getByRole('button', { name: /Close Ben Carter/i });
+        await userEvent.click(closeBtn);
+
+        await expect(args.onClose).toHaveBeenCalledTimes(1);
+    },
+};

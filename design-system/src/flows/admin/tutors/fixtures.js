@@ -281,3 +281,138 @@ function buildAllTutors() {
 }
 
 export const ALL_TUTORS = buildAllTutors();
+
+/**
+ * Attendance strip fixtures representing each drawn state in A-Part-AttendanceStrip.
+ */
+export const ATTENDANCE_STRIP_BEN_CARTER = {
+    attendedCount: 13,
+    totalCount: 16,
+    weeks: [
+        'attended',
+        'attended',
+        'attended',
+        'attended',
+        'missed',
+        'attended',
+        'excused',
+        'attended',
+        'missed',
+        'attended',
+    ],
+    tooltipText: 'Attendance, last 10 weeks: 2 missed, 1 excused',
+};
+
+export const ATTENDANCE_STRIP_ALL_ATTENDED = {
+    attendedCount: 16,
+    totalCount: 16,
+    weeks: Array(10).fill('attended'),
+    tooltipText: 'Attendance, last 10 weeks: all 10 attended',
+};
+
+export const ATTENDANCE_STRIP_MISSED = {
+    attendedCount: 14,
+    totalCount: 16,
+    weeks: [
+        'attended',
+        'attended',
+        'attended',
+        'missed',
+        'attended',
+        'attended',
+        'attended',
+        'missed',
+        'attended',
+        'attended',
+    ],
+    tooltipText: 'Attendance, last 10 weeks: 2 missed',
+};
+
+export const ATTENDANCE_STRIP_EXCUSED = {
+    attendedCount: 14,
+    totalCount: 16,
+    weeks: [
+        'attended',
+        'attended',
+        'attended',
+        'attended',
+        'attended',
+        'attended',
+        'excused',
+        'attended',
+        'attended',
+        'attended',
+    ],
+    tooltipText: 'Attendance, last 10 weeks: 1 excused',
+};
+
+export const ATTENDANCE_STRIP_NO_SESSIONS = {
+    attendedCount: 0,
+    totalCount: 0,
+    weeks: Array(10).fill('no-session'),
+    tooltipText: 'Attendance, last 10 weeks: no sessions yet',
+};
+
+/**
+ * Complete record for Ben Carter as drawn on the record boards (A-Tutor--default, etc.).
+ * Fictional person with sample data adhering to PLUS specifications.
+ */
+export const BEN_CARTER_RECORD = {
+    id: 'ben-carter',
+    name: 'Ben Carter',
+    firstName: 'Ben',
+    lastName: 'Carter',
+    preferredName: 'Ben',
+    pronouns: 'he/him',
+    plusEmail: 'ben.carter@example.edu',
+    slackEmail: 'bcarter@example.edu',
+    university: 'Carnegie Mellon',
+    graduates: 'Spring 2027',
+    languages: 'English, Spanish',
+    year: 'Junior',
+    status: 'Active',
+    role: 'Tutor',
+    supervisor: 'Sam Rivera (CMU, last names A to K)',
+    tutoringSince: 'Sep 14',
+    clearances: 'All on file',
+    onboarding: '15 of 15 (10 modules, 5 lessons)',
+    attendance: ATTENDANCE_STRIP_BEN_CARTER,
+    reflectionsOwed: {
+        count: 1,
+        text: 'From Tue · 12 of 13 submitted',
+        href: '#reflections',
+    },
+    unexcusedThisTerm: {
+        count: 2,
+        text: '2 unexcused, 1 excused',
+        tooltip: 'Attendance, last 10 weeks: 2 missed, 1 excused',
+    },
+    nextSession: {
+        time: 'Fri 9:10',
+        school: 'Roosevelt Middle',
+        teacher: 'Ms. Park',
+        text: 'Roosevelt Middle · Ms. Park',
+    },
+    aiCoachReview: {
+        cadence: 'every two weeks',
+        summary: 'November review arrived Nov 16 · next Nov 30.',
+    },
+    schedule: [
+        {
+            id: 'sched-tue',
+            time: 'Tue 1:40',
+            location: 'Lincoln Middle · Ms. Whitaker',
+            signedUp: 7,
+            needed: 5,
+        },
+        {
+            id: 'sched-fri',
+            time: 'Fri 9:10',
+            location: 'Roosevelt Middle · Ms. Park',
+            signedUp: 6,
+            needed: 5,
+        },
+    ],
+    removeImpact: 'He leaves Tue 1:40 Lincoln and Fri 9:10 Roosevelt; both seats go to fill-ins. His reflections and attendance stay in the record.',
+};
+
