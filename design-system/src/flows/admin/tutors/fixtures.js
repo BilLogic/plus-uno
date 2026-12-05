@@ -1,0 +1,283 @@
+/**
+ * Sample data for the Admin Tutors flow: Sam Rivera's 28 tutors at Carnegie
+ * Mellon (surnames A to K), the three onboarding tutors with their step counts,
+ * and the 140-tutor program view across Carnegie Mellon, Pitt, and Duquesne.
+ *
+ * Every name and record is fictional, and nothing here is read from or written
+ * to a backend. A screen or story copies what it needs into memory.
+ */
+
+export const SUPERVISOR_ACCOUNT = {
+    id: 'sam-rivera',
+    name: 'Sam Rivera',
+    role: 'Admin',
+};
+
+export const INBOX_COUNT = 4;
+
+export const ONBOARDING_STEPS_TOTAL = 15;
+
+export const ALL_FILTERS = {
+    status: 'All',
+    role: 'All',
+    missing: 'All',
+    university: 'All',
+    nextSession: 'All',
+};
+
+export const VIEW_OPTIONS = [
+    { label: 'My tutors', value: 'my-tutors' },
+    { label: 'All tutors', value: 'all-tutors' },
+    { label: 'Onboarding', value: 'onboarding' },
+];
+
+export const STATUS_OPTIONS = [
+    { label: 'All', value: 'All' },
+    { label: 'Active', value: 'Active' },
+    { label: 'Inactive', value: 'Inactive' },
+    { label: 'Onboarding', value: 'Onboarding' },
+    { label: 'Pending', value: 'Pending' },
+];
+
+export const ROLE_OPTIONS = [
+    { label: 'All', value: 'All' },
+    { label: 'Lead', value: 'Lead' },
+    { label: 'Tutor', value: 'Tutor' },
+];
+
+export const MISSING_OPTIONS = [
+    { label: 'All', value: 'All' },
+    { label: 'Any', value: 'Any' },
+    { label: 'Reflection', value: 'Reflection' },
+    { label: 'Recording', value: 'Recording' },
+    { label: 'Lesson', value: 'Lesson' },
+];
+
+export const UNIVERSITY_OPTIONS = [
+    { label: 'All', value: 'All' },
+    { label: 'Carnegie Mellon', value: 'Carnegie Mellon' },
+    { label: 'Pitt', value: 'Pitt' },
+    { label: 'Duquesne', value: 'Duquesne' },
+];
+
+export const NEXT_SESSION_OPTIONS = [
+    { label: 'All', value: 'All' },
+    { label: 'None booked', value: 'None booked' },
+];
+
+export const SUPERVISOR_SIDEBAR_GROUPS = [
+    {
+        id: 'home',
+        items: [
+            { id: 'home', text: 'Home', icon: 'house' },
+            { id: 'slack', text: 'Slack', icon: 'fa-brands fa-slack', href: 'https://slack.com/', external: true },
+        ],
+    },
+    {
+        id: 'training',
+        title: 'Training',
+        items: [
+            { id: 'lessons', text: 'Lessons', icon: 'lightbulb', count: 1, countLabel: '1 assigned lesson left' },
+            { id: 'onboarding', text: 'Onboarding', icon: 'compass' },
+            { id: 'clips', text: 'Clips', icon: 'circle-play' },
+        ],
+    },
+    {
+        id: 'toolkit',
+        title: 'Toolkit',
+        items: [
+            { id: 'sessions', text: 'Sessions', icon: 'calendar' },
+            { id: 'toolkit-students', text: 'Students', icon: 'user', count: 2, countLabel: '2 students' },
+            { id: 'toolkit-reflections', text: 'Reflections', icon: 'comment-dots' },
+            { id: 'feedback', text: 'Feedback', icon: 'message' },
+        ],
+    },
+    {
+        id: 'admin',
+        title: 'Admin',
+        items: [
+            { id: 'coaching', text: 'Coaching', icon: 'flag', count: 14, countLabel: '14 compliance items' },
+            { id: 'tutors', text: 'Tutors', icon: 'users' },
+            { id: 'admin-sessions', text: 'Sessions', icon: 'calendar', count: 4, countLabel: '4 sessions' },
+            { id: 'admin-students', text: 'Students', icon: 'user' },
+        ],
+    },
+];
+
+// The 28 tutors for Sam Rivera in Carnegie Mellon, surnames A to K:
+// [name, university, role, status, unexcused, onboardingSteps, attendance, nextSession]
+const RAW_MINE_TUTORS = [
+    ['Ben Carter', 'Carnegie Mellon', 'Tutor', 'Active', 2, ONBOARDING_STEPS_TOTAL, 70, 'Fri 9:10 · Roosevelt'],
+    ['Amelia Blue', 'Carnegie Mellon', 'Lead', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 2:10 · Garfield'],
+    ['Nina Becker', 'Carnegie Mellon', 'Tutor', 'Active', 1, ONBOARDING_STEPS_TOTAL, 90, 'Thu 3:30 · Lincoln'],
+    ['Liam Brown', 'Carnegie Mellon', 'Tutor', 'Inactive', 3, ONBOARDING_STEPS_TOTAL, 60, 'None booked'],
+    ['Dev Kapoor', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 10:20 · Madison'],
+    ['Marcus Chen', 'Carnegie Mellon', 'Lead', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Mon 12:50 · Carver'],
+    ['Hannah Brown', 'Carnegie Mellon', 'Tutor', 'Pending', 0, ONBOARDING_STEPS_TOTAL, null, 'Thu 3:30 · Lincoln, first'],
+    ['Caleb Fox', 'Carnegie Mellon', 'Tutor', 'Onboarding', 0, 11, null, 'None booked'],
+    ['Evan Brooks', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Fri 10:20 · Madison'],
+    ['Hugo Baker', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 8:10 · Garfield'],
+    ['Diego Alvarez', 'Carnegie Mellon', 'Tutor', 'Active', 1, ONBOARDING_STEPS_TOTAL, 90, 'Fri 1:40 · Carver'],
+    ['Aisha Bello', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 12:50 · Carver'],
+    ['Leo Adair', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 90, 'Fri 8:10 · Garfield'],
+    ['Daniel Ahn', 'Carnegie Mellon', 'Lead', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 9:10 · Kennedy'],
+    ['Sofia Bianchi', 'Carnegie Mellon', 'Lead', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 12:50 · Lincoln'],
+    ['Mia Castro', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 10:20 · Jefferson'],
+    ['Gwen Dalton', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 90, 'Thu 9:40 · Adams'],
+    ['Jordan Diaz', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 3:30 · Lincoln'],
+    ['Iris Eaton', 'Carnegie Mellon', 'Tutor', 'Onboarding', 0, 10, null, 'None booked'],
+    ['Jamal Evans', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 1:10 · Lakeview'],
+    ['Omar Farouk', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 2:30 · Adams'],
+    ['Will Fraser', 'Carnegie Mellon', 'Tutor', 'Onboarding', 0, 4, null, 'None booked'],
+    ['Nia Gordon', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 9:10 · Roosevelt'],
+    ['Farah Haddad', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 3:30 · Lakeview'],
+    ['Owen Hartley', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 1:40 · Hawthorne'],
+    ['Felix Hart', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 90, 'Thu 12:50 · Lincoln'],
+    ['Tara Iqbal', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Fri 11:00 · Jefferson'],
+    ['Grace Kim', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Fri 9:10 · Roosevelt'],
+];
+
+const MISSING_MAP = {
+    'Evan Brooks': '3 reflections',
+    'Dev Kapoor': '1 recording',
+    'Marcus Chen': '1 reflection · 1 recording',
+    'Hugo Baker': '1 reflection · 1 recording',
+    'Jordan Diaz': '2 lessons',
+};
+
+const makeTutor = ([name, university, role, status, unexcused, onboardingSteps, attendance, nextSession]) => {
+    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const initials = name
+        .split(' ')
+        .map((part) => part[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
+    const surname = name.split(' ').pop();
+    const missing = MISSING_MAP[name] || '—';
+
+    return {
+        id,
+        name,
+        surname,
+        initials,
+        university,
+        role,
+        status,
+        missing,
+        unexcused,
+        attendance,
+        onboardingSteps,
+        nextSession: nextSession === 'Not scheduled' || !nextSession ? 'None booked' : nextSession,
+        isMine: true,
+    };
+};
+
+/** Sam Rivera's 28 tutors (Carnegie Mellon, surnames A to K) in drawn order. */
+export const MY_TUTORS = RAW_MINE_TUTORS.map(makeTutor);
+
+/** The three onboarding tutors in Sam's scope, with their step counts. */
+export const ONBOARDING_TUTORS = [
+    { ...MY_TUTORS.find((t) => t.name === 'Caleb Fox'), onboardingSteps: 11 },
+    { ...MY_TUTORS.find((t) => t.name === 'Iris Eaton'), onboardingSteps: 10 },
+    { ...MY_TUTORS.find((t) => t.name === 'Will Fraser'), onboardingSteps: 4 },
+];
+
+/**
+ * Generate the 140 tutors of the full program view across Carnegie Mellon,
+ * Pitt, and Duquesne.
+ */
+function buildAllTutors() {
+    // Other drawn tutors from the cast in All tutors:
+    const otherDrawn = [
+        ['Zoe Adler', 'Pitt', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 7:50 · Riverside'],
+        ['Ethan Cole', 'Pitt', 'Lead', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Fri 11:00 · Jefferson'],
+        ['Theo Lang', 'Carnegie Mellon', 'Tutor', 'Active', 2, ONBOARDING_STEPS_TOTAL, 80, 'Fri 8:10 · Garfield'],
+        ['Kofi Mensah', 'Pitt', 'Lead', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 1:40 · Hawthorne'],
+        ['Rosa Mendez', 'Pitt', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 9:10 · Kennedy'],
+        ['Isaac Moore', 'Pitt', 'Tutor', 'Onboarding', 0, 12, null, 'None booked'],
+        ['Chloe Nguyen', 'Pitt', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 2:30 · Adams'],
+        ['Ben Ortega', 'Duquesne', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Fri 8:10 · Garfield'],
+        ['Leah Park', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 1:40 · Hawthorne'],
+        ['Rhea Patel', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 90, 'Fri 8:10 · Garfield'],
+        ['Nadia Petrov', 'Duquesne', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 12:50 · Carver'],
+        ['Noah Kim', 'Pitt', 'Tutor', 'Active', 1, ONBOARDING_STEPS_TOTAL, 80, 'Fri 10:20 · Madison'],
+        ['Malik Reed', 'Carnegie Mellon', 'Tutor', 'Pending', 0, ONBOARDING_STEPS_TOTAL, null, 'Mon 8:40 · Washington'],
+        ['Maya Reyes', 'Carnegie Mellon', 'Lead', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 3:30 · Lincoln'],
+        ['Lila Richardson', 'Pitt', 'Tutor', 'Inactive', 3, ONBOARDING_STEPS_TOTAL, 70, 'Thu 3:30 · Lincoln'],
+        ['Ana Ruiz', 'Pitt', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 90, 'Thu 1:40 · Hawthorne'],
+        ['Priya Shah', 'Carnegie Mellon', 'Tutor', 'Onboarding', 0, 12, null, 'None booked'],
+        ['Ana Soto', 'Carnegie Mellon', 'Tutor', 'Onboarding', 0, 6, null, 'None booked'],
+        ['Elijah Ward', 'Duquesne', 'Lead', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 1:40 · Hawthorne'],
+    ];
+
+    const baseList = [
+        ...MY_TUTORS,
+        ...otherDrawn.map((row) => ({
+            ...makeTutor(row),
+            isMine: false,
+        })),
+    ];
+
+    const universities = ['Carnegie Mellon', 'Pitt', 'Duquesne'];
+    const roles = ['Tutor', 'Tutor', 'Tutor', 'Lead'];
+    const schools = ['Garfield', 'Lincoln', 'Madison', 'Carver', 'Kennedy', 'Adams', 'Lakeview', 'Hawthorne', 'Roosevelt', 'Jefferson'];
+
+    // Additional fictional tutors whose surnames sort after 'Haddad' so they do not
+    // disturb the 25 tutors drawn on Page 1 of All tutors.
+    const names = [
+        'Aria Hernandez', 'Lucas Hill', 'Elena Hoffman', 'Miles Holmes', 'Nora Hughes',
+        'Julian Hunt', 'Maya Jackson', 'Silas Jenkins', 'Clara Jimenez', 'Xavier Jones',
+        'Leila Kelly', 'Tristan King', 'Vera Klein', 'Gabriel Knight', 'Lydia Lane',
+        'Asher Lawrence', 'Naomi Lawson', 'Jonah Lee', 'Camila Lewis', 'Beckett Long',
+        'Vivian Lopez', 'Ezra Marshall', 'Sienna Martin', 'Rowan Martinez', 'Delilah Mason',
+        'Cole Matthews', 'Gemma Meyer', 'Declan Miller', 'Eliza Mitchell', 'August Morales',
+        'Fiona Morgan', 'Ronan Morris', 'Freya Murphy', 'Zane Myers', 'Cora Nelson',
+        'Tobias Newman', 'Isla Nichols', 'Graham Oliver', 'Matilda Olson', 'Jude Ortiz',
+        'Ruby Owens', 'Simon Palmer', 'Sadie Parker', 'Harrison Payne', 'Penelope Perez',
+        'Quinn Perry', 'Sebastian Peters', 'Amara Phillips', 'Damian Pierce', 'Talia Powell',
+        'Hugo Price', 'Margot Ramirez', 'Finn Reed', 'Serena Reyes', 'Callum Reynolds',
+        'Giselle Richardson', 'Brody Rivera', 'Lila Roberts', 'Jasper Robinson', 'Genevieve Rodriguez',
+        'Maxwell Rogers', 'Annabelle Ross', 'Elliot Russell', 'Phoebe Sanchez', 'Jonah Sanders',
+        'Daphne Schmidt', 'Bennett Scott', 'Alana Simmons', 'Kieran Smith', 'Celeste Snyder',
+        'Micah Soto', 'Evangeline Spencer', 'Reid Stanley', 'Juliet Stevens', 'Malcolm Stewart',
+        'Helena Stone', 'Spencer Sullivan', 'Miriam Taylor', 'Ezekiel Thomas', 'Colette Torres',
+        'Leland Turner', 'Rosalie Vance', 'Griffin Walker', 'Simone Wallace', 'Corbin Walsh',
+        'Adelaide Ward', 'Garrett Warren', 'Noelle Washington', 'Preston Watson', 'Camille Weaver',
+        'Elliott Webb', 'Adriana Wells', 'Finnegan West',
+    ];
+
+    let i = 0;
+    while (baseList.length < 140) {
+        const name = names[i % names.length];
+        const uniqueId = `tutor-${baseList.length + 1}`;
+        const university = universities[baseList.length % universities.length];
+        const role = roles[baseList.length % roles.length];
+        const school = schools[baseList.length % schools.length];
+        const surname = name.split(' ').pop();
+        const initials = name.split(' ').map((p) => p[0]).join('').slice(0, 2);
+
+        baseList.push({
+            id: uniqueId,
+            name,
+            surname,
+            initials,
+            university,
+            role,
+            status: 'Active',
+            missing: '—',
+            unexcused: 0,
+            attendance: 100,
+            onboardingSteps: ONBOARDING_STEPS_TOTAL,
+            nextSession: `Thu 1:40 · ${school}`,
+            isMine: false,
+        });
+        i += 1;
+    }
+
+    baseList.sort((a, b) => a.surname.localeCompare(b.surname) || a.name.localeCompare(b.name));
+
+    return baseList;
+}
+
+export const ALL_TUTORS = buildAllTutors();
