@@ -78,7 +78,12 @@ The default run is small: three arms (`control`, `current`, `checker-removed`), 
 
 ## Run it on Gemini
 
-`--model` names a Gemini model (`gemini-3.8-flash`) to run the builds and the judge on Gemini CLI over the PLUS Vertex project, which runs Google models only. Export the Vertex variables first: `GOOGLE_GENAI_USE_VERTEXAI=true`, `GOOGLE_CLOUD_PROJECT=hcii-plus`, `GOOGLE_CLOUD_LOCATION=global`, and `GOOGLE_APPLICATION_CREDENTIALS` pointing at the service-account key. Then pass `--allow-metered`, because Vertex bills per token:
+`--model` names a Gemini model (`gemini-3.8-flash`) to run the builds and the judge on Gemini CLI. The run signs in one of two ways, read from the environment:
+
+- **Vertex**, when its variables are all set: `GOOGLE_GENAI_USE_VERTEXAI=true`, `GOOGLE_CLOUD_PROJECT=hcii-plus`, `GOOGLE_CLOUD_LOCATION=global`, and `GOOGLE_APPLICATION_CREDENTIALS` pointing at the service-account key. The PLUS Vertex project runs Google models only.
+- **An API key** otherwise: `GEMINI_API_KEY`, passed inline from the keychain so it is never written down (`GEMINI_API_KEY="$(security find-generic-password -s <item> -w)" node scripts/eval-ds-usage.mjs run …`).
+
+Then pass `--allow-metered`, because both bill per token:
 
 ```bash
 node scripts/eval-ds-usage.mjs run --model gemini-3.8-flash --allow-metered --arms current --runs 1
@@ -94,7 +99,7 @@ The builder copy omits the eval runner, adapter and their tests in every arm. Co
 
 Gemini sessions have a 120-turn limit. Output usage includes reasoning (`total_tokens - input_tokens`, bounded below by candidate output). Each new row stores `judge_usage` and `estimated_cost_usd` for build plus judge. Global Vertex rates verified on [Google's pricing page](https://cloud.google.com/model-garden/pricing): $0.75/M uncached input, $0.075/M cached input and $3.75/M output including reasoning through December 31, 2026. These are token estimates, not invoices; CLI internal model aggregation is priced as the requested model.
 
-`--budget-usd` defaults to a $45 operating ceiling. Collection uses at most two simultaneous builders; the runner reserves $10 before another run and holds the batch when that reserve no longer fits or usage is unknown. The separate $5 below Bill's $50 cap covers pre-study smoke reasoning/judge usage that its old receipt omitted. Before launching another batch, inspect the budget log and post the updated estimate on the issue. A held batch needs a new decision rather than silently raising the limit.
+`--budget-usd` defaults to a $45 operating ceiling. Collection uses at most two simultaneous builders; the runner reserves $10 before another run and holds the batch when that reserve no longer fits or usage is unknown. The separate $5 below Bill's $50 cap covers pre-study smoke reasoning/judge usage that its old receipt omitted. Before launching another batch, inspect the budget log and post the updated estimate on the issue. A held batch needs a new decision rather than silently raising the limit. A new round passes `--budget-since <ISO date>` so the ceiling counts that round's rows alone; without it the ledger's whole Gemini spend counts, and the 2026-11-13 round ($59.33) already holds any batch at the default ceiling. The cost estimate uses the Vertex rates on both sign-ins; an API-key round checks them against its own invoice.
 
 Run IDs include model and a timestamp, so repeated invocations preserve earlier artifacts. `summary --commit <sha> --since <ISO date>` isolates a cohort; `compare` should be read on the final commit's Gemini study rows. Report rendered failures beside escapes: zero escapes from an unfinished UI is not success.
 

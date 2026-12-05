@@ -4,8 +4,9 @@
  * reads and flags a Gemini run with the same code as a Claude one.
  *
  * A model whose name starts `gemini` runs here. Auth comes from the caller's
- * environment (`GOOGLE_GENAI_USE_VERTEXAI`, `GOOGLE_CLOUD_PROJECT`,
- * `GOOGLE_CLOUD_LOCATION`, `GOOGLE_APPLICATION_CREDENTIALS`); each run gets
+ * environment: Vertex (`GOOGLE_GENAI_USE_VERTEXAI`, `GOOGLE_CLOUD_PROJECT`,
+ * `GOOGLE_CLOUD_LOCATION`, `GOOGLE_APPLICATION_CREDENTIALS`) when its
+ * variables are set, else an API key (`GEMINI_API_KEY`); each run gets
  * its own settings folder through `GEMINI_CLI_HOME`, so the operator's own
  * Gemini login and settings never reach it.
  *
@@ -39,11 +40,13 @@ export function estimateGeminiCost(usage) {
 /** Ledger-based stop before another metered run; unknown usage holds the batch.
  * A $45 operating ceiling leaves $5 outside it for pre-study/incomplete receipts.
  * Each new run reserves $10 inside that ceiling, covering two in-flight runs.
+ * `since` (an ISO date) counts one round's rows, so an earlier round's spend
+ * does not hold a later one.
  */
-export function vertexBudget(rows, limit = 45, reserve = 10) {
+export function vertexBudget(rows, limit = 45, reserve = 10, since = '') {
   let spent = 0;
   let unknown = 0;
-  for (const row of rows.filter((r) => r.model === 'gemini-3.8-flash')) {
+  for (const row of rows.filter((r) => r.model === 'gemini-3.8-flash' && (!since || r.date >= since))) {
     const build = estimateGeminiCost(row);
     const judge = row.judge_usage ? estimateGeminiCost(row.judge_usage) : 0;
     const amount = row.estimated_cost_usd ?? (build == null || judge == null ? null : build + judge);
@@ -57,6 +60,9 @@ export function vertexBudget(rows, limit = 45, reserve = 10) {
 /** The Vertex variables a Gemini run needs; the names of the ones unset. */
 export const VERTEX_ENV = ['GOOGLE_GENAI_USE_VERTEXAI', 'GOOGLE_CLOUD_PROJECT', 'GOOGLE_APPLICATION_CREDENTIALS'];
 export const vertexMissing = (env) => VERTEX_ENV.filter((name) => !env[name]);
+
+/** How a Gemini run signs in, read from the environment: Vertex when its variables are all set, else an API key, else null. */
+export const geminiAuth = (env) => (vertexMissing(env).length === 0 ? 'vertex-ai' : env.GEMINI_API_KEY ? 'gemini-api-key' : null);
 
 /** Claude tool names to the Gemini tools they stand for. */
 const GEMINI_TOOL = {
@@ -86,11 +92,11 @@ export function excludesOf(disallowed = [], deny = []) {
 }
 
 /** The settings a run's `GEMINI_CLI_HOME` holds. */
-export function geminiSettings({ mcpConfig = '{"mcpServers":{}}', exclude = [] } = {}) {
+export function geminiSettings({ mcpConfig = '{"mcpServers":{}}', exclude = [], auth = 'vertex-ai' } = {}) {
   const { mcpServers = {} } = JSON.parse(mcpConfig);
   const servers = Object.fromEntries(Object.entries(mcpServers).map(([name, s]) => [name, { command: s.command, args: s.args ?? [] }]));
   return {
-    security: { auth: { selectedType: 'vertex-ai' }, folderTrust: { enabled: false } },
+    security: { auth: { selectedType: auth }, folderTrust: { enabled: false } },
     context: { fileName: ['AGENTS.md'] },
     model: { maxSessionTurns: MAX_TURNS },
     mcpServers: servers,
@@ -193,7 +199,7 @@ export function runGemini({ cwd, prompt, model, readOnly, disallowed, deny, mcp,
   try {
     fs.mkdirSync(path.join(home, '.gemini'));
     const exclude = excludesOf(readOnly ? [...disallowed, 'Write', 'Edit', 'Bash'] : disallowed, deny);
-    fs.writeFileSync(path.join(home, '.gemini/settings.json'), JSON.stringify(geminiSettings({ mcpConfig: mcp.mcpConfig, exclude }), null, 2));
+    fs.writeFileSync(path.join(home, '.gemini/settings.json'), JSON.stringify(geminiSettings({ mcpConfig: mcp.mcpConfig, exclude, auth: geminiAuth(env) ?? 'vertex-ai' }), null, 2));
     const args = ['-m', model, '--yolo', '--sandbox', '--output-format', 'stream-json', '-p', prompt];
     const out = spawn('gemini', args, {
       cwd,

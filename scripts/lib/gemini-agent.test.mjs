@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { claudeToolUse, estimateGeminiCost, excludesOf, geminiSettings, isGemini, MAX_TURNS, runGemini, toClaudeStream, vertexBudget, vertexMissing } from './gemini-agent.mjs';
+import { claudeToolUse, estimateGeminiCost, excludesOf, geminiAuth, geminiSettings, isGemini, MAX_TURNS, runGemini, toClaudeStream, vertexBudget, vertexMissing } from './gemini-agent.mjs';
 
 const line = (o) => JSON.stringify(o);
 
@@ -12,6 +12,14 @@ test('a gemini model name picks the Gemini builder', () => {
 
 test('a Gemini run needs the Vertex variables', () => {
   assert.deepEqual(vertexMissing({ GOOGLE_GENAI_USE_VERTEXAI: 'true' }), ['GOOGLE_CLOUD_PROJECT', 'GOOGLE_APPLICATION_CREDENTIALS']);
+});
+
+test('a Gemini run signs in on Vertex when its variables are all set, else with an API key, else not at all', () => {
+  const vertex = { GOOGLE_GENAI_USE_VERTEXAI: 'true', GOOGLE_CLOUD_PROJECT: 'p', GOOGLE_APPLICATION_CREDENTIALS: '/k.json' };
+  assert.equal(geminiAuth({ ...vertex, GEMINI_API_KEY: 'k' }), 'vertex-ai');
+  assert.equal(geminiAuth({ GOOGLE_GENAI_USE_VERTEXAI: 'true', GEMINI_API_KEY: 'k' }), 'gemini-api-key');
+  assert.equal(geminiAuth({}), null);
+  assert.equal(geminiSettings({ auth: 'gemini-api-key' }).security.auth.selectedType, 'gemini-api-key');
 });
 
 test('Claude denials become Gemini excludes; read denials drop out', () => {
@@ -102,4 +110,8 @@ test('Vertex budget reserves the next run and stops on missing usage', () => {
   assert.equal(vertexBudget([...rows, { model: 'gemini-3.8-flash', estimated_cost_usd: 1 }]).can_start, false);
   assert.equal(vertexBudget([{ model: 'gemini-3.8-flash', input_tokens: null, output_tokens: null }]).can_start, false);
   assert.equal(vertexBudget(rows).spent, 34.5);
+  // A round counts its own rows: an earlier round's spend does not hold it.
+  const rounds = [{ model: 'gemini-3.8-flash', date: '2026-11-13T00:00:00.000Z', estimated_cost_usd: 59 }, { model: 'gemini-3.8-flash', date: '2026-12-05T00:00:00.000Z', estimated_cost_usd: 2 }];
+  assert.equal(vertexBudget(rounds).can_start, false);
+  assert.deepEqual(vertexBudget(rounds, 45, 10, '2026-12-04'), { spent: 2, remaining: 43, unknown: 0, can_start: true });
 });
