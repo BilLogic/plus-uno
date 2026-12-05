@@ -8,15 +8,18 @@
 
 export const TUTOR = { id: 'jordan-diaz', name: 'Jordan Diaz', role: 'Tutor' };
 export const ANA_SOTO = { id: 'ana-soto', name: 'Ana Soto', role: 'Tutor' };
-export const SUPERVISOR = { id: 'sam-r', name: 'Sam R.' };
+export const MALIK_REED = { id: 'malik-reed', name: 'Malik Reed', role: 'Tutor' };
 
-/** The 8 skill groups in the catalog, each with its competency subject, character and tagline. */
+/** Default notification and sidebar lesson counts for fixtures. */
+export const INBOX_COUNT = 3;
+export const LESSONS_COUNT = 2;
+
+/** The 8 skill groups in the catalog, each with its character and tagline. */
 export const SKILL_GROUPS = [
     {
         id: 'motivation-to-learn',
         title: 'Motivation to Learn',
         tagline: 'Students who want to learn keep going after a mistake.',
-        competency: 'social-emotional',
         character: 'social-emotional',
         color: 'orange',
         clipHref: '#clips-motivation-to-learn',
@@ -25,7 +28,6 @@ export const SKILL_GROUPS = [
         id: 'build-relationships',
         title: 'Build Relationships',
         tagline: 'Students learn more from a tutor they trust.',
-        competency: 'relationships',
         character: 'relationships',
         color: 'magenta',
         clipHref: '#clips-build-relationships',
@@ -34,7 +36,6 @@ export const SKILL_GROUPS = [
         id: 'understand-content',
         title: 'Understand Content',
         tagline: 'Know what a student understands before you move on.',
-        competency: 'mastering-content',
         character: 'mastering-content',
         color: 'teal',
         clipHref: '#clips-understand-content',
@@ -43,7 +44,6 @@ export const SKILL_GROUPS = [
         id: 'understand-bias',
         title: 'Understand Bias',
         tagline: 'Everyone has biases; noticing them changes how you teach.',
-        competency: 'advocacy',
         character: 'advocacy',
         color: 'lime',
         clipHref: '#clips-understand-bias',
@@ -52,7 +52,6 @@ export const SKILL_GROUPS = [
         id: 'be-respectful-of-differences',
         title: 'Be Respectful of Differences',
         tagline: 'Respect for who students are keeps them in the room.',
-        competency: 'advocacy',
         character: 'advocacy',
         color: 'lime',
         clipHref: '#clips-be-respectful-of-differences',
@@ -61,7 +60,6 @@ export const SKILL_GROUPS = [
         id: 'manage-and-understand-feelings',
         title: 'Manage and Understand Feelings',
         tagline: 'Feelings about math shape how students try.',
-        competency: 'social-emotional',
         character: 'social-emotional',
         color: 'orange',
         clipHref: '#clips-manage-and-understand-feelings',
@@ -70,7 +68,6 @@ export const SKILL_GROUPS = [
         id: 'stay-organized',
         title: 'Stay Organized',
         tagline: 'A well-run session leaves time for the hard part.',
-        competency: 'technology',
         character: 'technology',
         color: 'brown',
         clipHref: '#clips-stay-organized',
@@ -79,7 +76,6 @@ export const SKILL_GROUPS = [
         id: 'understand-math-content',
         title: 'Understand Math Content',
         tagline: 'Precise words help students think precisely.',
-        competency: 'mastering-content',
         character: 'mastering-content',
         color: 'teal',
         clipHref: '#clips-understand-math-content',
@@ -516,9 +512,9 @@ export const ASSIGNED_16_ASSIGNED = [
 ];
 
 export const ASSIGNED_16_LESSONS = LESSONS_27.map((lesson) => {
-    // 5 done in this board: Supporting a Growth Mindset, Using Motivational Strategies, Getting to Know Students, Establishing Norms, Generating Trust
+    // 5 done in this board: Building Cultural Competence, Using Motivational Strategies, Getting to Know Students, Establishing Norms, Generating Trust
     const doneIds = [
-        'supporting-a-growth-mindset',
+        'building-cultural-competence',
         'using-motivational-strategies',
         'getting-to-know-students',
         'establishing-norms',
@@ -584,7 +580,7 @@ export const FIRST_VISIT_LESSONS = LESSONS_27.map((lesson) => {
 /** Presets for board: Nothing assigned (Jordan Diaz caught up) */
 export const CAUGHT_UP_LESSONS = LESSONS_27.map((lesson) => {
     const doneIds = [
-        'supporting-a-growth-mindset',
+        'building-cultural-competence',
         'using-motivational-strategies',
         'getting-to-know-students',
         'establishing-norms',

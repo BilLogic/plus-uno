@@ -16,11 +16,8 @@ import {
     COMPLETE_LESSONS,
     FIRST_VISIT_ASSIGNED,
     FIRST_VISIT_LESSONS,
-    LESSONS_27,
     RETURNING_ASSIGNED,
     RETURNING_LESSONS,
-    SKILL_GROUPS,
-    TUTOR,
 } from './fixtures';
 
 const composed = composeStories(stories);
@@ -39,24 +36,53 @@ describe('Training › LessonsPage', () => {
     });
 
     describe('Sidebar navigation', () => {
-        it('renders Sidebar with Home, Inbox (count 3), Slack, Training (Lessons, Onboarding, Clips), Toolkit (Sessions, Students, Reflections, Feedback count 2)', () => {
+        it('renders Sidebar with Home, exactly one Inbox control, Slack, Training, Toolkit', () => {
             render(<LessonsPage lessons={RETURNING_LESSONS} assigned={RETURNING_ASSIGNED} />);
-            const sidebar = document.querySelector('.plus-sidebar');
-            expect(within(sidebar).getByRole('button', { name: 'Home' })).toBeInTheDocument();
-            expect(within(sidebar).getAllByRole('button', { name: /Inbox/ })).toHaveLength(2);
-            expect(within(sidebar).getByRole('link', { name: /Slack/ })).toBeInTheDocument();
-            expect(within(sidebar).getByRole('button', { name: /Lessons/ })).toBeInTheDocument();
-            expect(within(sidebar).getByRole('button', { name: 'Onboarding' })).toBeInTheDocument();
-            expect(within(sidebar).getByRole('button', { name: 'Clips' })).toBeInTheDocument();
-            expect(within(sidebar).getByRole('button', { name: 'Sessions' })).toBeInTheDocument();
-            expect(within(sidebar).getByRole('button', { name: 'Students' })).toBeInTheDocument();
-            expect(within(sidebar).getByRole('button', { name: 'Reflections' })).toBeInTheDocument();
-            expect(within(sidebar).getByRole('button', { name: /Feedback/ })).toBeInTheDocument();
+            const sidebarNav = screen.getByRole('navigation', { name: 'Main' });
+            expect(within(sidebarNav).getByRole('button', { name: 'Home' })).toBeInTheDocument();
+            // Assert exactly one Inbox control on the page
+            expect(screen.getAllByRole('button', { name: /Inbox/ })).toHaveLength(1);
+            expect(within(sidebarNav).getByRole('link', { name: /Slack/ })).toBeInTheDocument();
+            expect(within(sidebarNav).getByRole('button', { name: /Lessons/ })).toBeInTheDocument();
+            expect(within(sidebarNav).getByRole('button', { name: 'Onboarding' })).toBeInTheDocument();
+            expect(within(sidebarNav).getByRole('button', { name: 'Clips' })).toBeInTheDocument();
+            expect(within(sidebarNav).getByRole('button', { name: 'Sessions' })).toBeInTheDocument();
+            expect(within(sidebarNav).getByRole('button', { name: 'Students' })).toBeInTheDocument();
+            expect(within(sidebarNav).getByRole('button', { name: 'Reflections' })).toBeInTheDocument();
+            expect(within(sidebarNav).getByRole('button', { name: /Feedback/ })).toBeInTheDocument();
+        });
+
+        it('locks Sessions, Students and Reflections during onboarding when modulesLeft > 0', () => {
+            render(
+                <LessonsPage
+                    lessons={FIRST_VISIT_LESSONS}
+                    assigned={FIRST_VISIT_ASSIGNED}
+                    modulesLeft={9}
+                />
+            );
+            const sidebarNav = screen.getByRole('navigation', { name: 'Main' });
+            expect(within(sidebarNav).getByRole('button', { name: 'Sessions' })).toHaveAttribute('aria-disabled', 'true');
+            expect(within(sidebarNav).getByRole('button', { name: 'Students' })).toHaveAttribute('aria-disabled', 'true');
+            expect(within(sidebarNav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-disabled', 'true');
+        });
+
+        it('accepts inboxCount and lessonsCount as props with fixture values', () => {
+            render(
+                <LessonsPage
+                    lessons={RETURNING_LESSONS}
+                    assigned={RETURNING_ASSIGNED}
+                    inboxCount={5}
+                    lessonsCount={7}
+                />
+            );
+            expect(screen.getByRole('button', { name: /5 unread notifications/ })).toBeInTheDocument();
+            const sidebarNav = screen.getByRole('navigation', { name: 'Main' });
+            expect(within(sidebarNav).getByRole('button', { name: /7 assigned lessons left/ })).toBeInTheDocument();
         });
     });
 
     describe('Top Card', () => {
-        it('renders Continue card with progress and calls onResume with lesson id', () => {
+        it('renders Continue card with progress, Card title h2, AI icon for feedback, and calls onResume', () => {
             const onResume = vi.fn();
             render(
                 <LessonsPage
@@ -67,20 +93,21 @@ describe('Training › LessonsPage', () => {
             );
 
             expect(screen.getByText('Continue')).toBeInTheDocument();
-            const topCardTitles = screen.getAllByText('Responding to Negative Self-Talk');
-            expect(topCardTitles[0]).toBeInTheDocument();
+            const topHeading = screen.getByRole('heading', { level: 2, name: /Responding to Negative Self-Talk/ });
+            expect(topHeading).toBeInTheDocument();
             expect(screen.getByText('From your November feedback')).toBeInTheDocument();
             expect(screen.getByText('40% · about 9 min left')).toBeInTheDocument();
             expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '40');
-            // Leading icon tile shows wand-magic-sparkles for lesson from feedback
-            expect(document.querySelector('.plus-lessons-top-card .fa-wand-magic-sparkles')).toBeInTheDocument();
+
+            // Icon chosen by hasAi (true -> wand-magic-sparkles / AI feedback)
+            expect(within(topHeading).getByRole('img', { name: 'AI feedback' })).toBeInTheDocument();
 
             const resumeBtn = screen.getByRole('button', { name: 'Resume' });
             fireEvent.click(resumeBtn);
             expect(onResume).toHaveBeenCalledWith('responding-to-negative-self-talk');
         });
 
-        it('renders Start next card when supervisor assigned and calls onStart with lesson id', () => {
+        it('renders Start next card with Card title h2, AI icon when hasAi is true, and calls onStart', () => {
             const onStart = vi.fn();
             render(
                 <LessonsPage
@@ -91,19 +118,20 @@ describe('Training › LessonsPage', () => {
             );
 
             expect(screen.getByText('Start next')).toBeInTheDocument();
-            const titles = screen.getAllByText('Reacting to Errors (2.0)');
-            expect(titles[0]).toBeInTheDocument();
+            const topHeading = screen.getByRole('heading', { level: 2, name: /Reacting to Errors \(2\.0\)/ });
+            expect(topHeading).toBeInTheDocument();
             expect(screen.getAllByText('Assigned by Sam R. · Oct 5').length).toBeGreaterThan(0);
             expect(screen.getByText('15 min · AI feedback on your answers')).toBeInTheDocument();
-            // Leading icon tile shows book for assigned lesson
-            expect(document.querySelector('.plus-lessons-top-card .fa-book')).toBeInTheDocument();
+
+            // Reacting to Errors (2.0) has hasAi: true -> AI feedback icon
+            expect(within(topHeading).getByRole('img', { name: 'AI feedback' })).toBeInTheDocument();
 
             const startButtons = screen.getAllByRole('button', { name: 'Start' });
             fireEvent.click(startButtons[0]);
             expect(onStart).toHaveBeenCalledWith('reacting-to-errors-2');
         });
 
-        it('renders Suggested next card when nothing is assigned', () => {
+        it('renders Suggested next card with AI icon when hasAi is true', () => {
             render(
                 <LessonsPage
                     lessons={CAUGHT_UP_LESSONS}
@@ -112,9 +140,33 @@ describe('Training › LessonsPage', () => {
             );
 
             expect(screen.getByText('Suggested next')).toBeInTheDocument();
-            const titles = screen.getAllByText('Reacting to Errors');
-            expect(titles[0]).toBeInTheDocument();
+            const topHeading = screen.getByRole('heading', { level: 2, name: /Reacting to Errors/ });
+            expect(topHeading).toBeInTheDocument();
+            expect(within(topHeading).getByRole('img', { name: 'AI feedback' })).toBeInTheDocument();
             expect(screen.getByText('Nothing is assigned right now')).toBeInTheDocument();
+        });
+
+        it('renders book icon when hasAi is false', () => {
+            render(
+                <LessonsPage
+                    lessons={[
+                        {
+                            id: 'getting-to-know-students',
+                            title: 'Getting to Know Students',
+                            groupId: 'build-relationships',
+                            length: '12 min',
+                            hasAi: false,
+                            status: null,
+                        },
+                    ]}
+                    assigned={[]}
+                />
+            );
+
+            expect(screen.getByText('Suggested next')).toBeInTheDocument();
+            const topHeading = screen.getByRole('heading', { level: 2, name: /Getting to Know Students/ });
+            expect(topHeading).toBeInTheDocument();
+            expect(within(topHeading).getByRole('img', { name: 'Lesson' })).toBeInTheDocument();
         });
 
         it('renders no top card when every lesson is done', () => {
@@ -147,7 +199,6 @@ describe('Training › LessonsPage', () => {
 
             const table = screen.getByRole('table', { name: 'Also assigned to you' });
             expect(table).toBeInTheDocument();
-
             expect(within(table).getByText('Asking Questions to Guide Thinking')).toBeInTheDocument();
             expect(within(table).getByText('Assigned by Sam R. · Nov 17')).toBeInTheDocument();
             expect(within(table).getByText('12 min')).toBeInTheDocument();
@@ -176,7 +227,7 @@ describe('Training › LessonsPage', () => {
             expect(rows).toHaveLength(3);
         });
 
-        it('sorts by Lesson column when clicked', () => {
+        it('sorts by Lesson column in both directions (ASC and DESC)', () => {
             render(
                 <LessonsPage
                     lessons={ASSIGNED_16_LESSONS}
@@ -186,10 +237,66 @@ describe('Training › LessonsPage', () => {
 
             const table = screen.getByRole('table', { name: 'Also assigned to you' });
             const lessonHeader = within(table).getByRole('button', { name: /^Lesson/ });
-            fireEvent.click(lessonHeader);
 
-            const rows = within(table).getAllByRole('row').filter((r) => !within(r).queryAllByRole('columnheader').length);
+            // First click: Sorts ASC
+            fireEvent.click(lessonHeader);
+            let rows = within(table).getAllByRole('row').filter((r) => !within(r).queryAllByRole('columnheader').length);
             expect(within(rows[0]).getByText('Addressing Microaggressions')).toBeInTheDocument();
+
+            // Second click: Sorts DESC
+            fireEvent.click(lessonHeader);
+            rows = within(table).getAllByRole('row').filter((r) => !within(r).queryAllByRole('columnheader').length);
+            expect(within(rows[0]).getByText('Providing Feedback to Build Trust')).toBeInTheDocument();
+        });
+
+        it('sorts by Details column in both directions (ASC and DESC)', () => {
+            const customAssigned = [
+                { id: 'top-1', title: 'Top Lesson', details: 'Oct 1', length: '10 min', hasAi: false },
+                { id: 'row-b', title: 'Beta Lesson', details: 'Zeta detail', length: '12 min', minutes: 12, hasAi: false },
+                { id: 'row-a', title: 'Alpha Lesson', details: 'Alpha detail', length: '14 min', minutes: 14, hasAi: false },
+            ];
+
+            render(
+                <LessonsPage
+                    lessons={RETURNING_LESSONS}
+                    assigned={customAssigned}
+                />
+            );
+
+            const table = screen.getByRole('table', { name: 'Also assigned to you' });
+            const detailsHeader = within(table).getByRole('button', { name: /^Details/ });
+
+            // Sort ASC
+            fireEvent.click(detailsHeader);
+            let rows = within(table).getAllByRole('row').filter((r) => !within(r).queryAllByRole('columnheader').length);
+            expect(within(rows[0]).getByText('Alpha detail')).toBeInTheDocument();
+
+            // Sort DESC
+            fireEvent.click(detailsHeader);
+            rows = within(table).getAllByRole('row').filter((r) => !within(r).queryAllByRole('columnheader').length);
+            expect(within(rows[0]).getByText('Zeta detail')).toBeInTheDocument();
+        });
+
+        it('sorts by Length column in both directions (ASC and DESC)', () => {
+            render(
+                <LessonsPage
+                    lessons={ASSIGNED_16_LESSONS}
+                    assigned={ASSIGNED_16_ASSIGNED}
+                />
+            );
+
+            const table = screen.getByRole('table', { name: 'Also assigned to you' });
+            const lengthHeader = within(table).getByRole('button', { name: /^Length/ });
+
+            // First click: Sorts ASC (11 min is shortest)
+            fireEvent.click(lengthHeader);
+            let rows = within(table).getAllByRole('row').filter((r) => !within(r).queryAllByRole('columnheader').length);
+            expect(within(rows[0]).getByText('11 min')).toBeInTheDocument();
+
+            // Second click: Sorts DESC (16 min is longest)
+            fireEvent.click(lengthHeader);
+            rows = within(table).getAllByRole('row').filter((r) => !within(r).queryAllByRole('columnheader').length);
+            expect(within(rows[0]).getByText('16 min')).toBeInTheDocument();
         });
 
         it('renders Next in onboarding on first visit', () => {
@@ -206,10 +313,10 @@ describe('Training › LessonsPage', () => {
     });
 
     describe('All lessons catalog and filters', () => {
-        it('renders All lessons header and filters whose counts add up', () => {
+        it('renders All lessons heading and description count', () => {
             render(<LessonsPage lessons={RETURNING_LESSONS} assigned={RETURNING_ASSIGNED} />);
 
-            expect(screen.getByRole('heading', { level: 2, name: /All lessons/ })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { level: 2, name: 'All lessons' })).toBeInTheDocument();
             expect(screen.getByText('18 of 27 done')).toBeInTheDocument();
 
             const allTab = screen.getByRole('tab', { name: 'All 27' });
@@ -241,15 +348,115 @@ describe('Training › LessonsPage', () => {
             expect(screen.getByText('Supporting a Growth Mindset')).toBeInTheDocument();
         });
 
-        it('renders skill groups with tagline and Clips link', () => {
+        it('renders skill groups with Section, tagline and Clips link, giving cards h4 headings', () => {
             render(<LessonsPage lessons={RETURNING_LESSONS} assigned={RETURNING_ASSIGNED} />);
 
-            expect(screen.getByText('Motivation to Learn')).toBeInTheDocument();
+            expect(screen.getByRole('heading', { level: 3, name: /Motivation to Learn/ })).toBeInTheDocument();
             expect(screen.getByText('5 of 6 done')).toBeInTheDocument();
             expect(screen.getByText('Students who want to learn keep going after a mistake.')).toBeInTheDocument();
 
             const clipsLinks = screen.getAllByRole('link', { name: /Clips of this skill/ });
             expect(clipsLinks.length).toBeGreaterThan(0);
+
+            // Card titles get heading level 4 from nested Section
+            const cardHeading = screen.getByRole('heading', { level: 4, name: 'Supporting a Growth Mindset' });
+            expect(cardHeading).toBeInTheDocument();
+            // Heading contains only title text, not the status tag
+            expect(cardHeading.textContent).toBe('Supporting a Growth Mindset');
+        });
+
+        describe('Skill group "x of y done" counts per board story', () => {
+            const assertSkillCounts = (expectedCounts) => {
+                for (const [groupTitle, countText] of Object.entries(expectedCounts)) {
+                    const heading = screen.getByRole('heading', { level: 3, name: new RegExp(groupTitle) });
+                    expect(heading).toBeInTheDocument();
+                    expect(heading).toHaveTextContent(countText);
+                }
+            };
+
+            it('asserts counts for Lessons (returning tutor)', () => {
+                render(<LessonsPage lessons={RETURNING_LESSONS} assigned={RETURNING_ASSIGNED} />);
+                assertSkillCounts({
+                    'Motivation to Learn': '5 of 6 done',
+                    'Build Relationships': '3 of 4 done',
+                    'Understand Content': '2 of 7 done',
+                    'Understand Bias': '3 of 4 done',
+                    'Be Respectful of Differences': '3 of 3 done',
+                    'Manage and Understand Feelings': '0 of 1 done',
+                    'Stay Organized': '1 of 1 done',
+                    'Understand Math Content': '1 of 1 done',
+                });
+            });
+
+            it('asserts counts for Many lessons assigned', () => {
+                render(<LessonsPage lessons={ASSIGNED_16_LESSONS} assigned={ASSIGNED_16_ASSIGNED} />);
+                assertSkillCounts({
+                    'Motivation to Learn': '1 of 6 done',
+                    'Build Relationships': '3 of 4 done',
+                    'Understand Content': '0 of 7 done',
+                    'Understand Bias': '0 of 4 done',
+                    'Be Respectful of Differences': '1 of 3 done',
+                    'Manage and Understand Feelings': '0 of 1 done',
+                    'Stay Organized': '0 of 1 done',
+                    'Understand Math Content': '0 of 1 done',
+                });
+            });
+
+            it('asserts counts for Nothing assigned', () => {
+                render(<LessonsPage lessons={CAUGHT_UP_LESSONS} assigned={CAUGHT_UP_ASSIGNED} />);
+                assertSkillCounts({
+                    'Motivation to Learn': '1 of 6 done',
+                    'Build Relationships': '3 of 4 done',
+                    'Understand Content': '0 of 7 done',
+                    'Understand Bias': '0 of 4 done',
+                    'Be Respectful of Differences': '1 of 3 done',
+                    'Manage and Understand Feelings': '0 of 1 done',
+                    'Stay Organized': '0 of 1 done',
+                    'Understand Math Content': '0 of 1 done',
+                });
+            });
+
+            it('asserts counts for First visit', () => {
+                render(<LessonsPage lessons={FIRST_VISIT_LESSONS} assigned={FIRST_VISIT_ASSIGNED} />);
+                assertSkillCounts({
+                    'Motivation to Learn': '0 of 6 done',
+                    'Build Relationships': '2 of 4 done',
+                    'Understand Content': '0 of 7 done',
+                    'Understand Bias': '0 of 4 done',
+                    'Be Respectful of Differences': '0 of 3 done',
+                    'Manage and Understand Feelings': '0 of 1 done',
+                    'Stay Organized': '0 of 1 done',
+                    'Understand Math Content': '0 of 1 done',
+                });
+            });
+
+            it('asserts counts for Every lesson done', () => {
+                render(<LessonsPage lessons={ALL_DONE_LESSONS} assigned={ALL_DONE_ASSIGNED} />);
+                assertSkillCounts({
+                    'Motivation to Learn': '6 of 6 done',
+                    'Build Relationships': '4 of 4 done',
+                    'Understand Content': '7 of 7 done',
+                    'Understand Bias': '4 of 4 done',
+                    'Be Respectful of Differences': '3 of 3 done',
+                    'Manage and Understand Feelings': '1 of 1 done',
+                    'Stay Organized': '1 of 1 done',
+                    'Understand Math Content': '1 of 1 done',
+                });
+            });
+
+            it('asserts counts for Lesson complete', () => {
+                render(<LessonsPage lessons={COMPLETE_LESSONS} assigned={COMPLETE_ASSIGNED} justCompleted />);
+                assertSkillCounts({
+                    'Motivation to Learn': '5 of 6 done',
+                    'Build Relationships': '3 of 4 done',
+                    'Understand Content': '2 of 7 done',
+                    'Understand Bias': '3 of 4 done',
+                    'Be Respectful of Differences': '3 of 3 done',
+                    'Manage and Understand Feelings': '1 of 1 done',
+                    'Stay Organized': '1 of 1 done',
+                    'Understand Math Content': '1 of 1 done',
+                });
+            });
         });
 
         it('calls onOpenLesson when a lesson card is clicked', () => {
@@ -269,7 +476,7 @@ describe('Training › LessonsPage', () => {
     });
 
     describe('Filter with no match', () => {
-        it('shows EmptyState with Nothing left to do and Show all button', () => {
+        it('shows EmptyState with "Nothing left to do", description with lesson count, and primary Show all button when To do is empty', () => {
             const onFilterChange = vi.fn();
             render(
                 <LessonsPage
@@ -284,19 +491,39 @@ describe('Training › LessonsPage', () => {
             expect(screen.getByText('You finished all 27 lessons. Open any one from All to practice again.')).toBeInTheDocument();
 
             const showAllBtn = screen.getByRole('button', { name: 'Show all' });
+            expect(showAllBtn).toHaveClass('plus-btn--primary');
             fireEvent.click(showAllBtn);
             expect(onFilterChange).toHaveBeenCalledWith('all');
+        });
+
+        it('shows EmptyState with "No lessons done yet" and primary Show all button when Done is empty', () => {
+            const notDoneLessons = RETURNING_LESSONS.map((l) => ({ ...l, status: null }));
+            render(
+                <LessonsPage
+                    lessons={notDoneLessons}
+                    assigned={[]}
+                    filter="done"
+                />
+            );
+
+            expect(screen.getByRole('heading', { level: 3, name: 'No lessons done yet' })).toBeInTheDocument();
+            expect(screen.queryByText(/You finished all/)).not.toBeInTheDocument();
+
+            const showAllBtn = screen.getByRole('button', { name: 'Show all' });
+            expect(showAllBtn).toHaveClass('plus-btn--primary');
         });
     });
 
     describe('Loading and Error states', () => {
-        it('renders skeletons when loading', () => {
+        it('renders skeletons and sets aria-busy="true" on Section when loading', () => {
             render(<LessonsPage status="loading" />);
             expect(screen.getByRole('heading', { level: 1, name: 'Lessons' })).toBeInTheDocument();
-            expect(screen.getByRole('tab', { name: 'All' })).toBeInTheDocument();
+
+            const section = screen.getByRole('heading', { level: 2, name: 'All lessons' }).closest('section');
+            expect(section).toHaveAttribute('aria-busy', 'true');
         });
 
-        it('renders error message and Try again button calling onRetry', () => {
+        it('renders error message and primary Try again button calling onRetry', () => {
             const onRetry = vi.fn();
             render(<LessonsPage status="error" onRetry={onRetry} />);
 
@@ -304,13 +531,14 @@ describe('Training › LessonsPage', () => {
             expect(screen.getByText('Check your connection and try again.')).toBeInTheDocument();
 
             const retryBtn = screen.getByRole('button', { name: 'Try again' });
+            expect(retryBtn).toHaveClass('plus-btn--primary');
             fireEvent.click(retryBtn);
             expect(onRetry).toHaveBeenCalled();
         });
     });
 
     describe('Lesson complete Flag', () => {
-        it('announces Lesson complete Flag when justCompleted is true', () => {
+        it('announces Lesson complete Flag through FlagGroup when justCompleted is true', () => {
             render(
                 <LessonsPage
                     lessons={COMPLETE_LESSONS}
@@ -319,10 +547,9 @@ describe('Training › LessonsPage', () => {
                 />
             );
 
-            const title = screen.getByText('Lesson complete');
-            expect(title).toBeInTheDocument();
-            const flag = title.closest('[role="status"]');
+            const flag = screen.getByRole('status');
             expect(flag).toBeInTheDocument();
+            expect(within(flag).getByText('Lesson complete')).toBeInTheDocument();
         });
     });
 

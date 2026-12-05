@@ -17,7 +17,7 @@ A Flow in Training: one user story as a series of Screens built from Core.
 Each Screen sits in the Flow's Frame (`design-system/src/flows/training/lessons/LessonsPage.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Card`, `Frame`, `Page`, `Section`, `Table`
-- **Components:** `AiIcon`, `Button`, `DynamicTable`, `EmptyState`, `Flag`, `Illustration`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`
+- **Components:** `Button`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Icon`, `Illustration`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`
 
 ## Screens
 

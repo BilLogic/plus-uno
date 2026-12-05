@@ -5,6 +5,7 @@ import {
     Button,
     EmptyState,
     Flag,
+    FlagGroup,
     Sidebar,
     Skeleton,
     Tabs,
@@ -12,112 +13,34 @@ import {
 import { Card, Frame, Page, Section } from '@/templates';
 
 import AlsoAssignedTable from './AlsoAssignedTable';
+import { INBOX_COUNT, LESSONS_COUNT, SKILL_GROUPS, TUTOR } from './fixtures';
 import LessonsTopCard from './LessonsTopCard';
 import SkillGroup from './SkillGroup';
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Filtering', 'Empty', 'Indicators', 'Navigation'];
 
-/** Default curriculum skill groups when none are passed in. */
-const DEFAULT_SKILL_GROUPS = [
-    {
-        id: 'motivation-to-learn',
-        title: 'Motivation to Learn',
-        tagline: 'Students who want to learn keep going after a mistake.',
-        competency: 'social-emotional',
-        character: 'social-emotional',
-        color: 'orange',
-        clipHref: '#clips-motivation-to-learn',
-    },
-    {
-        id: 'build-relationships',
-        title: 'Build Relationships',
-        tagline: 'Students learn more from a tutor they trust.',
-        competency: 'relationships',
-        character: 'relationships',
-        color: 'magenta',
-        clipHref: '#clips-build-relationships',
-    },
-    {
-        id: 'understand-content',
-        title: 'Understand Content',
-        tagline: 'Know what a student understands before you move on.',
-        competency: 'mastering-content',
-        character: 'mastering-content',
-        color: 'teal',
-        clipHref: '#clips-understand-content',
-    },
-    {
-        id: 'understand-bias',
-        title: 'Understand Bias',
-        tagline: 'Everyone has biases; noticing them changes how you teach.',
-        competency: 'advocacy',
-        character: 'advocacy',
-        color: 'lime',
-        clipHref: '#clips-understand-bias',
-    },
-    {
-        id: 'be-respectful-of-differences',
-        title: 'Be Respectful of Differences',
-        tagline: 'Respect for who students are keeps them in the room.',
-        competency: 'advocacy',
-        character: 'advocacy',
-        color: 'lime',
-        clipHref: '#clips-be-respectful-of-differences',
-    },
-    {
-        id: 'manage-and-understand-feelings',
-        title: 'Manage and Understand Feelings',
-        tagline: 'Feelings about math shape how students try.',
-        competency: 'social-emotional',
-        character: 'social-emotional',
-        color: 'orange',
-        clipHref: '#clips-manage-and-understand-feelings',
-    },
-    {
-        id: 'stay-organized',
-        title: 'Stay Organized',
-        tagline: 'A well-run session leaves time for the hard part.',
-        competency: 'technology',
-        character: 'technology',
-        color: 'brown',
-        clipHref: '#clips-stay-organized',
-    },
-    {
-        id: 'understand-math-content',
-        title: 'Understand Math Content',
-        tagline: 'Precise words help students think precisely.',
-        competency: 'mastering-content',
-        character: 'mastering-content',
-        color: 'teal',
-        clipHref: '#clips-understand-math-content',
-    },
-];
-
-const DEFAULT_ACCOUNT = { id: 'jordan-diaz', name: 'Jordan Diaz', role: 'Tutor' };
-
 /**
  * The Sidebar as the boards draw it for a tutor on Lessons:
  * Home, Slack, Training (Lessons, Onboarding, Clips), Toolkit (Sessions, Students, Reflections, Feedback 2).
  */
-const LessonsSidebar = ({ onInbox, lessonsLeft, account = DEFAULT_ACCOUNT }) => (
+const LessonsSidebar = ({
+    onInbox,
+    lessonsLeft,
+    modulesLeft,
+    inboxCount,
+    account,
+}) => (
     <Sidebar
         user="tutor"
         storageKey={null}
         activeId="lessons"
         lessonsLeft={lessonsLeft}
+        modulesLeft={modulesLeft}
         account={account}
-        inboxCount={3}
+        inboxCount={inboxCount}
         onInbox={onInbox}
         groups={[
-            {
-                id: 'home',
-                items: [
-                    { id: 'home', text: 'Home', icon: 'house' },
-                    { id: 'inbox', text: 'Inbox', icon: 'inbox', count: 3, countLabel: '3 unread notifications' },
-                    { id: 'slack', text: 'Slack', icon: 'fa-brands fa-slack', href: 'https://slack.com/', external: true },
-                ],
-            },
             { id: 'training', items: [{ id: 'clips', text: 'Clips', icon: 'circle-play' }] },
             {
                 id: 'toolkit',
@@ -133,6 +56,8 @@ const LessonsSidebar = ({ onInbox, lessonsLeft, account = DEFAULT_ACCOUNT }) => 
 LessonsSidebar.propTypes = {
     onInbox: PropTypes.func,
     lessonsLeft: PropTypes.number,
+    modulesLeft: PropTypes.number,
+    inboxCount: PropTypes.number,
     account: PropTypes.shape({
         id: PropTypes.string,
         name: PropTypes.string,
@@ -146,14 +71,18 @@ LessonsSidebar.propTypes = {
  * "Also assigned to you" table paged three rows at a time, and "All lessons"
  * with status filters and grouped cards.
  */
-const LessonsPage = ({
+export const LessonsPage = ({
     lessons = [],
     assigned = [],
     status = 'ready',
     filter: controlledFilter,
     justCompleted = false,
-    groups = DEFAULT_SKILL_GROUPS,
-    account = DEFAULT_ACCOUNT,
+    groups = SKILL_GROUPS,
+    account = TUTOR,
+    inboxCount = INBOX_COUNT,
+    lessonsCount,
+    lessonsLeft,
+    modulesLeft = 0,
     onResume,
     onStart,
     onOpenLesson,
@@ -205,15 +134,19 @@ const LessonsPage = ({
     }
 
     // Sidebar lessons count
-    let lessonsLeftCount = 0;
+    let derivedLessonsCount = 0;
     if (status === 'loading' || status === 'error') {
-        lessonsLeftCount = 2;
+        derivedLessonsCount = LESSONS_COUNT;
     } else if (everyLessonDone) {
-        lessonsLeftCount = 0;
+        derivedLessonsCount = 0;
     } else if (assigned && assigned.length > 0) {
         const inProgressCount = lessons.some((l) => l.status === 'in-progress') ? 1 : 0;
-        lessonsLeftCount = assigned.length + inProgressCount;
+        derivedLessonsCount = assigned.length + inProgressCount;
     }
+
+    const effectiveLessonsCount = lessonsCount !== undefined
+        ? lessonsCount
+        : (lessonsLeft !== undefined ? lessonsLeft : derivedLessonsCount);
 
     // Filter catalog
     const filteredLessons = lessons.filter((lesson) => {
@@ -233,35 +166,51 @@ const LessonsPage = ({
     const groupsToShow = groups.filter((g) => groupLessonsMap[g.id] && groupLessonsMap[g.id].length > 0);
 
     return (
-        <Frame sidebarDocked sidebar={<LessonsSidebar onInbox={onInbox} account={account} lessonsLeft={lessonsLeftCount} />}>
+        <Frame
+            sidebarDocked
+            sidebar={(
+                <LessonsSidebar
+                    onInbox={onInbox}
+                    account={account}
+                    lessonsLeft={effectiveLessonsCount}
+                    modulesLeft={modulesLeft}
+                    inboxCount={inboxCount}
+                />
+            )}
+        >
             <Page title="Lessons">
                 {justCompleted && flagVisible ? (
-                    <div style={{ position: 'absolute', top: 'var(--page-pad)', insetInlineEnd: 'var(--page-pad)' }}>
+                    <FlagGroup position="top-end">
                         <Flag
+                            id="lesson-complete-flag"
                             appearance="success"
                             title="Lesson complete"
-                            autohide={false}
                             onDismiss={() => setFlagVisible(false)}
                         />
-                    </div>
+                    </FlagGroup>
                 ) : null}
 
                 {status === 'loading' ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }} aria-busy="true">
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
                         <Card surface="raised">
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--inline-xl)' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)', flex: 1 }}>
-                                    <Skeleton shape="rect" width={48} height={48} />
+                                    <Skeleton shape="rect" width={48} height={48} style={{ borderRadius: 'var(--radius-md)' }} />
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: 1 }}>
                                         <Skeleton shape="text" width="20%" height={12} />
                                         <Skeleton shape="text" width="60%" height={20} />
                                         <Skeleton shape="text" width="40%" height={14} />
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                                            <Skeleton shape="rect" width={120} height={8} style={{ borderRadius: 'var(--radius-full)' }} />
+                                            <Skeleton shape="text" width="25%" height={12} />
+                                        </div>
                                     </div>
                                 </div>
-                                <Skeleton shape="rect" width={100} height={40} />
+                                <Skeleton shape="rect" width={100} height={40} style={{ borderRadius: 'var(--radius-sm)' }} />
                             </div>
                         </Card>
                         <Section
+                            isLoading
                             title="All lessons"
                             views={(
                                 <Tabs appearance="pill" activeKey={currentFilter} aria-label="Filter lessons">
@@ -276,7 +225,10 @@ const LessonsPage = ({
                                     <Card key={i} surface="sunken" image={<Skeleton shape="rect" width="100%" height={130} />}>
                                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                                             <Skeleton shape="text" width="80%" height={16} />
-                                            <Skeleton shape="text" width="40%" height={14} />
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
+                                                <Skeleton shape="text" width="25%" height={14} />
+                                                <Skeleton shape="rect" width={64} height={20} style={{ borderRadius: 'var(--radius-sm)' }} />
+                                            </div>
                                         </div>
                                     </Card>
                                 ))}
@@ -298,7 +250,7 @@ const LessonsPage = ({
                             <EmptyState
                                 header="Couldn't load lessons"
                                 description="Check your connection and try again."
-                                primaryAction={<Button text="Try again" onClick={onRetry} />}
+                                primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
                             />
                         </Section>
                     </div>
@@ -311,14 +263,8 @@ const LessonsPage = ({
                         ) : null}
 
                         <Section
-                            title={(
-                                <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 'var(--inline-sm)' }}>
-                                    <span>All lessons</span>
-                                    <span className="body-sm" style={{ color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums', fontWeight: 'var(--type-weight-regular)' }}>
-                                        {`${doneCount} of ${lessons.length} done`}
-                                    </span>
-                                </span>
-                            )}
+                            title="All lessons"
+                            description={`${doneCount} of ${lessons.length} done`}
                             views={(
                                 <Tabs appearance="pill" activeKey={currentFilter} onSelect={handleFilterChange} aria-label="Filter lessons">
                                     <Tabs.Tab eventKey="all">{`All ${counts.all}`}</Tabs.Tab>
@@ -328,11 +274,19 @@ const LessonsPage = ({
                             )}
                         >
                             {filteredLessons.length === 0 ? (
-                                <EmptyState
-                                    header="Nothing left to do"
-                                    description="You finished all 27 lessons. Open any one from All to practice again."
-                                    primaryAction={<Button text="Show all" onClick={() => handleFilterChange('all')} />}
-                                />
+                                currentFilter === 'done' ? (
+                                    // Copy awaiting a design ruling.
+                                    <EmptyState
+                                        header="No lessons done yet"
+                                        primaryAction={<Button appearance="primary" text="Show all" onClick={() => handleFilterChange('all')} />}
+                                    />
+                                ) : (
+                                    <EmptyState
+                                        header="Nothing left to do"
+                                        description={`You finished all ${lessons.length} lessons. Open any one from All to practice again.`}
+                                        primaryAction={<Button appearance="primary" text="Show all" onClick={() => handleFilterChange('all')} />}
+                                    />
+                                )
                             ) : (
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
                                     {groupsToShow.map((group) => (
@@ -380,7 +334,6 @@ LessonsPage.propTypes = {
         id: PropTypes.string.isRequired,
         title: PropTypes.string.isRequired,
         tagline: PropTypes.string,
-        competency: PropTypes.string,
         character: PropTypes.string,
         color: PropTypes.string,
         clipHref: PropTypes.string,
@@ -390,6 +343,10 @@ LessonsPage.propTypes = {
         name: PropTypes.string,
         role: PropTypes.string,
     }),
+    inboxCount: PropTypes.number,
+    lessonsCount: PropTypes.number,
+    lessonsLeft: PropTypes.number,
+    modulesLeft: PropTypes.number,
     onResume: PropTypes.func,
     onStart: PropTypes.func,
     onOpenLesson: PropTypes.func,

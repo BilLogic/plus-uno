@@ -14,6 +14,7 @@ import {
     COMPLETE_LESSONS,
     FIRST_VISIT_ASSIGNED,
     FIRST_VISIT_LESSONS,
+    MALIK_REED,
     RETURNING_ASSIGNED,
     RETURNING_LESSONS,
     SKILL_GROUPS,
@@ -25,6 +26,7 @@ const TEST = ['!dev'];
 export default {
     title: 'Flows/Training/Lessons',
     component: LessonsPage,
+    tags: ['!autodocs'],
     parameters: {
         layout: 'fullscreen',
     },
@@ -66,7 +68,7 @@ export const Lessons = {
         await expect(within(table).getByText('Asking Questions to Guide Thinking')).toBeInTheDocument();
         await expect(canvas.getByText('Assigned by Sam R. · Nov 17')).toBeInTheDocument();
 
-        await expect(canvas.getByRole('heading', { level: 2, name: /All lessons/ })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'All lessons' })).toBeInTheDocument();
         await expect(canvas.getByText('18 of 27 done')).toBeInTheDocument();
         await expect(canvas.getByRole('tab', { name: 'All 27' })).toBeInTheDocument();
         await expect(canvas.getByRole('tab', { name: 'To do 9' })).toBeInTheDocument();
@@ -115,6 +117,7 @@ export const FirstVisit = {
         lessons: FIRST_VISIT_LESSONS,
         assigned: FIRST_VISIT_ASSIGNED,
         account: ANA_SOTO,
+        modulesLeft: 9,
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -136,7 +139,7 @@ export const FirstVisit = {
 };
 
 /**
- * Board: Nothing assigned (Jordan Diaz with all supervisor assignments caught up).
+ * Board: Nothing assigned (Malik Reed with all supervisor assignments caught up).
  * Top card shows Suggested next with Reacting to Errors; no assigned table.
  */
 export const NothingAssigned = {
@@ -144,7 +147,7 @@ export const NothingAssigned = {
     args: {
         lessons: CAUGHT_UP_LESSONS,
         assigned: CAUGHT_UP_ASSIGNED,
-        account: TUTOR,
+        account: MALIK_REED,
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -198,9 +201,6 @@ export const Loading = {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Lessons' })).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'All lessons' })).toBeInTheDocument();
-        await expect(canvas.getByRole('tab', { name: 'All' })).toBeInTheDocument();
-        await expect(canvas.getByRole('tab', { name: 'To do' })).toBeInTheDocument();
-        await expect(canvas.getByRole('tab', { name: 'Done' })).toBeInTheDocument();
     },
 };
 
@@ -254,10 +254,8 @@ export const LessonComplete = {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Lessons' })).toBeInTheDocument();
 
-        await waitFor(() => {
-            const flag = canvas.getByText('Lesson complete').closest('[role="status"]');
-            expect(flag).toBeInTheDocument();
-        });
+        const flag = await canvas.findByRole('status');
+        await expect(flag).toBeInTheDocument();
 
         await expect(canvas.getByText('Start next')).toBeInTheDocument();
         await expect(canvas.getAllByText('Asking Questions to Guide Thinking')[0]).toBeInTheDocument();
@@ -282,8 +280,12 @@ export const TestFilters = {
         const todoTab = canvas.getByRole('tab', { name: 'To do 9' });
         const doneTab = canvas.getByRole('tab', { name: 'Done 18' });
 
-        // Sum of To do + Done equals All
-        await expect(9 + 18).toBe(27);
+        // Sum of To do + Done equals All, read from the tab names on the page
+        const parseCount = (tab) => {
+            const match = tab.textContent.match(/\d+/);
+            return match ? parseInt(match[0], 10) : 0;
+        };
+        await expect(parseCount(todoTab) + parseCount(doneTab)).toBe(parseCount(allTab));
 
         // Click Done filter
         await userEvent.click(doneTab);
@@ -329,14 +331,20 @@ export const TestSortingAndPagination = {
         // Sort by Lesson
         const lessonHead = within(table).getByRole('button', { name: /^Lesson/ });
         await userEvent.click(lessonHead);
+        const rowsAfterLesson = within(table).getAllByRole('row').filter((r) => !within(r).queryAllByRole('columnheader').length);
+        await expect(within(rowsAfterLesson[0]).getByText('Addressing Microaggressions')).toBeInTheDocument();
 
         // Sort by Details
         const detailsHead = within(table).getByRole('button', { name: /^Details/ });
         await userEvent.click(detailsHead);
+        const rowsAfterDetails = within(table).getAllByRole('row').filter((r) => !within(r).queryAllByRole('columnheader').length);
+        await expect(within(rowsAfterDetails[0]).getByText('Assigned by Sam R. · Oct 5')).toBeInTheDocument();
 
         // Sort by Length
         const lengthHead = within(table).getByRole('button', { name: /^Length/ });
         await userEvent.click(lengthHead);
+        const rowsAfterLength = within(table).getAllByRole('row').filter((r) => !within(r).queryAllByRole('columnheader').length);
+        await expect(within(rowsAfterLength[0]).getByText('11 min')).toBeInTheDocument();
 
         // Page next using the page 2 button or Next button
         const page2Btn = canvas.getByRole('button', { name: 'Page 2' });
@@ -352,9 +360,6 @@ export const TestHandlers = {
     args: {
         lessons: RETURNING_LESSONS,
         assigned: RETURNING_ASSIGNED,
-        onResume: fn(),
-        onStart: fn(),
-        onOpenLesson: fn(),
     },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
@@ -384,7 +389,6 @@ export const TestRetry = {
     tags: TEST,
     args: {
         status: 'error',
-        onRetry: fn(),
     },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);

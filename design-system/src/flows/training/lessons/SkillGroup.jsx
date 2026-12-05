@@ -1,6 +1,9 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
+import { Icon, Link } from '@/components';
+import { Section } from '@/templates';
+
 import LessonCard from './LessonCard';
 
 /**
@@ -12,33 +15,40 @@ export const SkillGroup = ({ group, lessons = [], onOpenLesson }) => {
 
     const doneCount = lessons.filter((l) => l.status === 'done').length;
 
+    const titleNode = (
+        <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 'var(--inline-sm)' }}>
+            <span>{group.title}</span>
+            <span
+                className="body-sm"
+                style={{
+                    color: 'var(--ds-text-subtle)',
+                    fontVariantNumeric: 'tabular-nums',
+                    fontWeight: 'var(--type-weight-regular)',
+                }}
+            >
+                {`${doneCount} of ${lessons.length} done`}
+            </span>
+        </span>
+    );
+
+    const clipsAction = (
+        <Link
+            href={group.clipHref || '#clips'}
+            className="body-sm"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}
+        >
+            <Icon name="circle-play" />
+            Clips of this skill
+        </Link>
+    );
+
     return (
-        <section aria-labelledby={`skill-${group.id}`} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 'var(--inline-md)', flexWrap: 'wrap' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--inline-sm)' }}>
-                        <h3 id={`skill-${group.id}`} style={{ margin: 0, font: 'var(--heading-md)' }}>
-                            {group.title}
-                        </h3>
-                        <span className="body-sm" style={{ color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
-                            {doneCount} of {lessons.length} done
-                        </span>
-                    </div>
-                    {group.tagline ? (
-                        <p className="body-sm" style={{ color: 'var(--ds-text-subtle)', margin: 0 }}>
-                            {group.tagline}
-                        </p>
-                    ) : null}
-                </div>
-                <a
-                    href={group.clipHref || '#clips'}
-                    className="plus-link body-sm"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}
-                >
-                    <i className="fa-solid fa-circle-play" aria-hidden="true" />
-                    Clips of this skill
-                </a>
-            </div>
+        <Section
+            id={`skill-${group.id}`}
+            title={titleNode}
+            description={group.tagline}
+            actions={clipsAction}
+        >
             <div
                 style={{
                     display: 'grid',
@@ -50,14 +60,13 @@ export const SkillGroup = ({ group, lessons = [], onOpenLesson }) => {
                     <LessonCard
                         key={lesson.id}
                         lesson={lesson}
-                        competency={group.competency}
                         character={group.character}
                         color={group.color}
                         onOpen={onOpenLesson}
                     />
                 ))}
             </div>
-        </section>
+        </Section>
     );
 };
 
@@ -66,7 +75,6 @@ SkillGroup.propTypes = {
         id: PropTypes.string.isRequired,
         title: PropTypes.string.isRequired,
         tagline: PropTypes.string,
-        competency: PropTypes.string,
         character: PropTypes.string,
         color: PropTypes.string,
         clipHref: PropTypes.string,

@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { AiIcon, Button, DynamicTable, Tile } from '@/components';
+import { Button, DynamicTable, Tile } from '@/components';
 import { Table } from '@/templates';
 
 const HEAD = {
@@ -25,31 +25,50 @@ export const AlsoAssignedTable = ({ assigned = [], onStart }) => {
     const countText = `${assigned.length} ${assigned.length === 1 ? 'lesson' : 'lessons'}`;
     const shouldPage = assigned.length > 3;
 
-    const rows = assigned.map((row) => ({
-        key: row.id,
-        cells: [
-            {
-                key: row.title,
-                content: (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-                        <Tile size={32} icon={row.hasAi ? <AiIcon size={16} /> : 'book'} style={{ flexShrink: 0 }} />
-                        <span style={{ fontWeight: 'var(--type-weight-medium)' }}>{row.title}</span>
-                    </div>
-                ),
-            },
-            {
-                key: row.details || '',
-                content: <span style={{ color: 'var(--ds-text-subtle)' }}>{row.details}</span>,
-            },
-            {
-                key: row.minutes ?? parseInt(row.length, 10) ?? 0,
-                content: <span style={{ color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>{row.length}</span>,
-            },
-            {
-                content: <Button text="Start" appearance="default" onClick={() => onStart?.(row.id)} />,
-            },
-        ],
-    }));
+    const rows = assigned.map((row) => {
+        const parsedLength = parseInt(row.length, 10);
+        const sortLength = Number.isFinite(row.minutes)
+            ? row.minutes
+            : (Number.isFinite(parsedLength) ? parsedLength : 0);
+
+        return {
+            key: row.id,
+            cells: [
+                {
+                    key: row.title,
+                    content: (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                            <Tile
+                                size={32}
+                                icon={row.hasAi ? 'wand-magic-sparkles' : 'book'}
+                                label={row.hasAi ? 'AI feedback' : 'Lesson'}
+                                style={{ flexShrink: 0 }}
+                            />
+                            <span style={{ fontWeight: 'var(--type-weight-medium)' }}>{row.title}</span>
+                        </div>
+                    ),
+                },
+                {
+                    key: row.details || '',
+                    content: <span style={{ color: 'var(--ds-text-subtle)' }}>{row.details}</span>,
+                },
+                {
+                    key: sortLength,
+                    content: <span style={{ color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>{row.length}</span>,
+                },
+                {
+                    key: 'action',
+                    content: (
+                        <Button
+                            text="Start"
+                            appearance="default"
+                            onClick={() => onStart?.(row.id)}
+                        />
+                    ),
+                },
+            ],
+        };
+    });
 
     return (
         <Table title={title} description={countText}>

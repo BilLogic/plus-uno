@@ -8,13 +8,21 @@ import { Card } from '@/templates';
  * A lesson card in the catalog: skill illustration over a colored band, title,
  * Done / percent tag, length, and an AI feedback tag when the lesson has AI feedback.
  */
-export const LessonCard = ({ lesson, competency = 'mastering-content', character = 'mastering-content', color = 'teal', onOpen }) => {
+export const LessonCard = ({ lesson, character = 'mastering-content', color = 'teal', onOpen }) => {
     const handleKeyDown = (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             onOpen?.(lesson.id);
         }
     };
+
+    const statusTag = lesson.status === 'done' ? (
+        <StatusTag appearance="success">Done</StatusTag>
+    ) : lesson.status === 'onboarding' ? (
+        <StatusTag appearance="neutral">Onboarding</StatusTag>
+    ) : lesson.progress != null && lesson.progress > 0 ? (
+        <StatusTag appearance="neutral">{`${lesson.progress}% done`}</StatusTag>
+    ) : null;
 
     return (
         <Card
@@ -23,7 +31,6 @@ export const LessonCard = ({ lesson, competency = 'mastering-content', character
             tabIndex={0}
             onClick={() => onOpen?.(lesson.id)}
             onKeyDown={handleKeyDown}
-            aria-label={`${lesson.title}, ${lesson.length}`}
             image={(
                 <div
                     style={{
@@ -38,20 +45,8 @@ export const LessonCard = ({ lesson, competency = 'mastering-content', character
                     <Illustration character={character} size={76} />
                 </div>
             )}
-            title={(
-                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 'var(--inline-sm)', inlineSize: '100%' }}>
-                    <span style={{ font: 'var(--heading-sm)' }}>
-                        {lesson.title}
-                    </span>
-                    {lesson.status === 'done' ? (
-                        <StatusTag appearance="success">Done</StatusTag>
-                    ) : lesson.status === 'onboarding' ? (
-                        <StatusTag appearance="neutral">Onboarding</StatusTag>
-                    ) : lesson.progress != null && lesson.progress > 0 ? (
-                        <StatusTag appearance="neutral">{`${lesson.progress}% done`}</StatusTag>
-                    ) : null}
-                </div>
-            )}
+            title={lesson.title}
+            actions={statusTag}
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)', flexWrap: 'wrap' }}>
                 <span className="body-sm" style={{ color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
@@ -72,7 +67,6 @@ LessonCard.propTypes = {
         status: PropTypes.string,
         progress: PropTypes.number,
     }).isRequired,
-    competency: PropTypes.string,
     character: PropTypes.string,
     color: PropTypes.string,
     onOpen: PropTypes.func,

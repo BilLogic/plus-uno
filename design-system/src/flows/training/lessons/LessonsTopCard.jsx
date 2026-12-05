@@ -14,8 +14,7 @@ export const LessonsTopCard = ({ lesson, onResume, onStart }) => {
     const hasProgress = lesson.progress != null && lesson.progress > 0;
     const eyebrow = lesson.eyebrow || (hasProgress ? 'Continue' : 'Start next');
     const actionText = hasProgress ? 'Resume' : 'Start';
-    const isFeedback = (lesson.source && lesson.source.toLowerCase().includes('feedback')) || Boolean(lesson.isFeedback);
-    const tileIcon = isFeedback ? 'wand-magic-sparkles' : 'book';
+    const tileIcon = lesson.hasAi ? 'wand-magic-sparkles' : 'book';
     const handleAction = () => {
         if (hasProgress) {
             onResume?.(lesson.id);
@@ -24,45 +23,57 @@ export const LessonsTopCard = ({ lesson, onResume, onStart }) => {
         }
     };
 
+    const cardTitle = (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-lg)' }}>
+            <Tile
+                size={48}
+                icon={tileIcon}
+                label={lesson.hasAi ? 'AI feedback' : 'Lesson'}
+                style={{ flexShrink: 0 }}
+            />
+            <span style={{ display: 'inline-flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                <span className="body-sm" style={{ color: 'var(--ds-text-subtle)', fontWeight: 'var(--type-weight-regular)' }}>
+                    {eyebrow}
+                </span>
+                <span>{lesson.title}</span>
+            </span>
+        </span>
+    );
+
     return (
-        <Card surface="raised" className="plus-lessons-top-card">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--inline-xl)', flexWrap: 'wrap' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)', flex: 1, minWidth: 'var(--card-min-width-md)' }}>
-                    <Tile size={48} icon={tileIcon} style={{ flexShrink: 0 }} />
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: 1, minWidth: 0 }}>
-                        <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                            {eyebrow}
+        <Card
+            surface="raised"
+            className="plus-lessons-top-card"
+            title={cardTitle}
+            actions={<Button appearance="primary" text={actionText} onClick={handleAction} />}
+        >
+            <div
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 'var(--stack-sm)',
+                    paddingInlineStart: 'calc(var(--control-xl) + var(--inline-lg))',
+                }}
+            >
+                {lesson.source ? (
+                    <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                        {lesson.source}
+                    </span>
+                ) : null}
+                {hasProgress ? (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', flexWrap: 'wrap' }}>
+                        <div style={{ inlineSize: 'var(--width-1400)', maxWidth: '100%' }}>
+                            <ProgressBar value={lesson.progress} ariaLabel={`${lesson.title} progress`} />
+                        </div>
+                        <span className="body-sm" style={{ color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
+                            {`${lesson.progress}% · ${lesson.timeLeft || 'in progress'}`}
                         </span>
-                        <h2 style={{ margin: 0, font: 'var(--heading-md)' }}>
-                            {lesson.title}
-                        </h2>
-                        {lesson.source ? (
-                            <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                                {lesson.source}
-                            </span>
-                        ) : null}
-                        {hasProgress ? (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', marginTop: 'var(--stack-sm)', flexWrap: 'wrap' }}>
-                                <div style={{ width: 'var(--width-1400)', maxWidth: '100%' }}>
-                                    <ProgressBar value={lesson.progress} />
-                                </div>
-                                <span className="body-sm" style={{ color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
-                                    {lesson.progress}% · {lesson.timeLeft}
-                                </span>
-                            </div>
-                        ) : (
-                            <span className="body-sm" style={{ color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
-                                {lesson.length}{lesson.hasAi ? ' · AI feedback on your answers' : ''}
-                            </span>
-                        )}
                     </div>
-                </div>
-                <Button
-                    text={actionText}
-                    appearance="primary"
-                    spacing="spacious"
-                    onClick={handleAction}
-                />
+                ) : (
+                    <span className="body-sm" style={{ color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
+                        {`${lesson.length || '15 min'}${lesson.hasAi ? ' · AI feedback on your answers' : ''}`}
+                    </span>
+                )}
             </div>
         </Card>
     );
@@ -74,11 +85,10 @@ LessonsTopCard.propTypes = {
         title: PropTypes.string.isRequired,
         eyebrow: PropTypes.string,
         source: PropTypes.string,
-        length: PropTypes.string,
-        minutes: PropTypes.number,
-        hasAi: PropTypes.bool,
         progress: PropTypes.number,
         timeLeft: PropTypes.string,
+        length: PropTypes.string,
+        hasAi: PropTypes.bool,
     }),
     onResume: PropTypes.func,
     onStart: PropTypes.func,
