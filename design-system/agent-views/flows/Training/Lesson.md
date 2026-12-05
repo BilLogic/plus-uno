@@ -12,14 +12,14 @@ Training › Lesson: the single-lesson view for tutors working through an assign
 
 **Source:** `design-system/src/flows/training/lessons/`
 
-**Stories:** `design-system/src/flows/training/lessons/Lesson.stories.jsx` — Lesson, AnswerTooShort, ReadingTheAnswer, FeedbackToRate, RatingPicked, RatingSubmitted, AllFeedbackUsed, FeedbackDidntCome, Loading, CouldntLoadThisLesson, SaveAndExitDidntSave, TestHandlers, TestGetFeedback, TestRetry, TestTypingEnablesNext, TestFeedbackTransition, TestReadingToFailed, TestFailedTryAgainShown, TestPickSubmitAndNext, TestThreeRoundsToAllUsed, TestFailureThenNext, TestReviseCountdown
+**Stories:** `design-system/src/flows/training/lessons/Lesson.stories.jsx` — Lesson, AnswerTooShort, ReadingTheAnswer, FeedbackToRate, RatingPicked, RatingSubmitted, AllFeedbackUsed, FeedbackDidntCome, Loading, CouldntLoadThisLesson, SaveAndExitDidntSave, CheckYourself, DoneLessonReopened, TestHandlers, TestGetFeedback, TestRetry, TestTypingEnablesNext, TestFeedbackTransition, TestReadingToFailed, TestFailedTryAgainShown, TestPickSubmitAndNext, TestThreeRoundsToAllUsed, TestFailureThenNext, TestReviseCountdown, TestCheckYourselfRevealAndNext, TestDoneLessonReadOnly
 
 ## Flow frame
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/training/lessons/LessonView.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Frame`, `FrameToggle`, `Page`
-- **Components:** `AiIcon`, `Avatar`, `Button`, `EmptyState`, `FeedbackRating`, `FooterActions`, `Heading`, `IconButton`, `LinkButton`, `PageHeader`, `Popup`, `SectionMessage`, `Sidebar`, `Skeleton`, `TextArea`, `VisuallyHidden`
+- **Components:** `AiIcon`, `Avatar`, `Button`, `EmptyState`, `FeedbackRating`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `LinkButton`, `PageHeader`, `Popup`, `RadioGroup`, `SectionMessage`, `Sidebar`, `Skeleton`, `TextArea`, `VisuallyHidden`
 
 ## Screens
 
