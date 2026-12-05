@@ -4,22 +4,22 @@
 
 A Flow in Admin: one user story as a series of Screens built from Core.
 
-Admin › Tutors: a supervisor's roster of tutors. It shows who is active, onboarding or inactive, who has work missing and whom to remind, for the supervisor's own tutors, the ones onboarding, or every tutor in the program.
+Admin › Tutors: a supervisor's roster of tutors. It lists who is active, onboarding or inactive, who has work missing and whom to remind, for the supervisor's own tutors, the ones onboarding, or every tutor in the program. Remind one tutor or several, and export the list.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Search (`ds guide search`), Empty (`ds guide empty`), Loading (`ds guide loading`), Errors (`ds guide errors`), Navigation (`ds guide navigation`), Indicators (`ds guide indicators`); 0 Screens.
+**Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Search (`ds guide search`), Empty (`ds guide empty`), Loading (`ds guide loading`), Errors (`ds guide errors`), Navigation (`ds guide navigation`), Indicators (`ds guide indicators`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`); 0 Screens.
 
 **Storybook:** `Flows/Admin/Tutors` (the whole flow) and `Flows/Admin/Tutors/<Screen>` (one Screen each)
 
 **Source:** `design-system/src/flows/admin/tutors/`
 
-**Stories:** `design-system/src/flows/admin/tutors/Tutors.stories.jsx` — MyTutors, Loading, CouldntLoad, FilterWithNoMatch, Onboarding, NoTutorsOnboarding, AllTutors, Missing, TestFilterMissing, TestSwitchView, TestSearchAndReset, TestRowAndHeaderActions
+**Stories:** `design-system/src/flows/admin/tutors/Tutors.stories.jsx` — MyTutors, Loading, CouldntLoad, FilterWithNoMatch, Onboarding, NoTutorsOnboarding, AllTutors, Missing, TestFilterMissing, TestSwitchView, TestSearchAndReset, TestRowAndHeaderActions, BulkSelection, ExportThisList, ExportSelectedRows, ReminderSent, ReminderDidntSend, ReminderSentToSelectedRows, SelectedRowsWerentReminded, TestBulkRemind, TestModalCountAndExport, TestBulkExport, TestExportModalDismissalAndFocus, TestDismissFlag
 
 ## Flow frame
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/admin/tutors/TutorsPage.jsx`), so what it draws belongs to every Screen below.
 
-- **Template:** `Frame`, `Page`, `Section`, `Table`
-- **Components:** `Avatar`, `Button`, `DynamicTable`, `EmptyState`, `FilterButton`, `IconButton`, `PopupSelect`, `ProgressBar`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `Tooltip`, `VisuallyHidden`
+- **Template:** `Frame`, `Modal`, `Page`, `Section`, `Table`
+- **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Icon`, `IconButton`, `PopupSelect`, `ProgressBar`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `Tooltip`, `VisuallyHidden`
 
 ## Screens
 
