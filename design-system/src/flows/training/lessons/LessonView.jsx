@@ -49,6 +49,7 @@ const LessonView = ({
     feedbackUsed = 0,
     feedbackMax = 3,
     rating = null,
+    isReadOnly = false,
     minAnswerWords = 5,
     children,
     onAnswerChange,
@@ -170,9 +171,19 @@ const LessonView = ({
 
     const isReady = status === 'ready';
 
+    // Choice vs free-text question
+    const isChoice = question?.kind === 'check-yourself'
+        || question?.kind === 'choice'
+        || question?.noAi
+        || Boolean(question?.options || question?.choices);
+
     // Next button state & Popup
-    const isNextBlockedByFeedback = feedbackStatus === 'shown';
-    const isNextDisabled = !isAnswerLongEnough || feedbackStatus === 'reading' || isNextBlockedByFeedback;
+    const isNextBlockedByFeedback = !isReadOnly && feedbackStatus === 'shown';
+    const isNextDisabled = isReadOnly
+        ? false
+        : isChoice
+            ? !currentAnswer
+            : (!isAnswerLongEnough || feedbackStatus === 'reading' || isNextBlockedByFeedback);
 
     // Question and scenario data
     const sectionMeta = question?.sectionMeta;
@@ -193,7 +204,7 @@ const LessonView = ({
                     id: sec.id,
                     text: sec.title || sec.text || '',
                     done: Boolean(sec.done),
-                    disabled: Boolean(sec.disabled),
+                    disabled: isReadOnly ? false : Boolean(sec.disabled),
                 })) : [],
             }}
             onBack={onExitToLessons}
@@ -274,7 +285,7 @@ const LessonView = ({
             sidebar={sidebarContent}
             header={pageHeader}
             actionsLabel="Lesson steps"
-            leadingAction={(
+            leadingAction={isReadOnly ? null : (
                 <SaveAndExit
                     appearance="link"
                     spacing="default"
@@ -347,6 +358,7 @@ const LessonView = ({
                     feedbackUsed={feedbackUsed}
                     feedbackMax={feedbackMax}
                     rating={rating}
+                    isReadOnly={isReadOnly}
                     onGetFeedback={handleGetFeedback}
                     onSubmitRating={onSubmitRating}
                     onRevise={onRevise}
@@ -357,7 +369,7 @@ const LessonView = ({
                     {children}
                 </QuestionBlock>
 
-                {saveFailed ? (
+                {saveFailed && !isReadOnly ? (
                     <SectionMessage
                         appearance="warning"
                         title="Couldn't save your answer."
@@ -406,6 +418,8 @@ LessonView.propTypes = {
     /** The active question in the section. */
     question: PropTypes.shape({
         id: PropTypes.string,
+        kind: PropTypes.string,
+        noAi: PropTypes.bool,
         sectionMeta: PropTypes.string,
         sectionTitle: PropTypes.string,
         scenario: PropTypes.string,
@@ -416,6 +430,23 @@ LessonView.propTypes = {
             line: PropTypes.string.isRequired,
         }),
         title: PropTypes.string.isRequired,
+        options: PropTypes.arrayOf(PropTypes.oneOfType([
+            PropTypes.string,
+            PropTypes.shape({
+                value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+                label: PropTypes.node.isRequired,
+            }),
+        ])),
+        choices: PropTypes.arrayOf(PropTypes.oneOfType([
+            PropTypes.string,
+            PropTypes.shape({
+                value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+                label: PropTypes.node.isRequired,
+            }),
+        ])),
+        modelAnswer: PropTypes.string,
+        explanation: PropTypes.string,
+        noAiWhy: PropTypes.string,
     }).isRequired,
     /** Controlled answer string. */
     answer: PropTypes.string,
@@ -441,6 +472,8 @@ LessonView.propTypes = {
     feedbackMax: PropTypes.number,
     /** Selected or submitted rating value. */
     rating: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
+    /** Whether the lesson view is rendered in read-only mode. */
+    isReadOnly: PropTypes.bool,
     /** Minimum words required for an answer to be valid and allow Next. */
     minAnswerWords: PropTypes.number,
     /** Extension slot for future feedback states under the question. */
@@ -458,7 +491,7 @@ LessonView.propTypes = {
     /** Handler called when the Next button is pressed. */
     onNext: PropTypes.func,
     /** Handler called when Save and exit is pressed. */
-    onSaveAndExit: PropTypes.func.isRequired,
+    onSaveAndExit: PropTypes.func,
     /** Handler called by the inner Sidebar back button to return to Lessons. */
     onExitToLessons: PropTypes.func,
     /** Handler called when a section row is selected in the Sidebar. */

@@ -5,6 +5,7 @@ import {
     Button,
     Heading,
     IconButton,
+    RadioGroup,
     SectionMessage,
     TextArea,
 } from '@/components';
@@ -14,12 +15,17 @@ import AiFeedbackCard from './AiFeedbackCard.jsx';
 /**
  * A lesson question block.
  *
- * In idle or failed state:
+ * In choice mode (check-yourself):
+ * - Question heading (h3)
+ * - Soft RadioGroup with choices
+ * - Revealed model answer once answered
+ *
+ * In idle or failed state (free-text):
  * - Free-text TextArea for answering
  * - Counter row with info icon and "Get feedback" (or "Try again" on failure)
  * - Error SectionMessage when feedback fails to arrive
  *
- * In reading, shown, or rated states:
+ * In reading, shown, or rated states (free-text):
  * - Question heading (h3)
  * - Locked answer row under "Your answer" with optional "Revise · N left" or "All 3 feedback used"
  * - Locked answer box
@@ -35,6 +41,7 @@ const QuestionBlock = ({
     feedbackUsed = 0,
     feedbackMax = 3,
     rating,
+    isReadOnly = false,
     onGetFeedback,
     onSubmitRating,
     onRevise,
@@ -47,7 +54,55 @@ const QuestionBlock = ({
     const studentName = question.student?.name;
     const questionTitle = question.title;
 
-    const isLocked = ['reading', 'shown', 'rated'].includes(feedbackStatus);
+    const isChoice = question?.kind === 'check-yourself'
+        || question?.kind === 'choice'
+        || question?.noAi
+        || Boolean(question?.options || question?.choices);
+
+    if (isChoice) {
+        const options = question?.options || question?.choices || [];
+        const modelAnswer = question?.modelAnswer || question?.explanation || question?.noAiWhy || '';
+
+        return (
+            <div
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 'var(--stack-md)',
+                }}
+            >
+                <Heading id={id} as="h3" size="sm">
+                    {questionTitle}
+                </Heading>
+
+                <RadioGroup
+                    aria-labelledby={id}
+                    appearance="soft"
+                    options={options}
+                    value={answer || null}
+                    onChange={onChange}
+                    isReadOnly={isReadOnly}
+                />
+
+                {Boolean(answer) && modelAnswer ? (
+                    <p
+                        role="status"
+                        className="body-md"
+                        style={{
+                            margin: 0,
+                            color: 'var(--ds-text)',
+                        }}
+                    >
+                        {modelAnswer}
+                    </p>
+                ) : null}
+
+                {children}
+            </div>
+        );
+    }
+
+    const isLocked = isReadOnly || ['reading', 'shown', 'rated'].includes(feedbackStatus);
     const isFailed = feedbackStatus === 'failed';
     const feedbackLeft = Math.max(0, feedbackMax - feedbackUsed);
 
@@ -90,7 +145,7 @@ const QuestionBlock = ({
                             Your answer
                         </span>
 
-                        {feedbackStatus === 'rated' && feedbackLeft > 0 && (
+                        {!isReadOnly && feedbackStatus === 'rated' && feedbackLeft > 0 && (
                             <Button
                                 appearance="subtle"
                                 spacing="compact"
@@ -99,7 +154,7 @@ const QuestionBlock = ({
                             />
                         )}
 
-                        {feedbackStatus === 'rated' && feedbackLeft === 0 && (
+                        {!isReadOnly && feedbackStatus === 'rated' && feedbackLeft === 0 && (
                             <span
                                 className="body-sm"
                                 style={{
@@ -128,16 +183,19 @@ const QuestionBlock = ({
                     </div>
                 </div>
 
-                <AiFeedbackCard
-                    status={feedbackStatus}
-                    feedback={feedback}
-                    feedbackUsed={feedbackUsed}
-                    feedbackMax={feedbackMax}
-                    rating={rating}
-                    onSubmitRating={onSubmitRating}
-                    headingRef={headingRef}
-                    readingStatusRef={readingStatusRef}
-                />
+                {(feedback || feedbackStatus !== 'idle') && (
+                    <AiFeedbackCard
+                        status={feedbackStatus === 'idle' ? 'rated' : feedbackStatus}
+                        feedback={feedback}
+                        feedbackUsed={feedbackUsed}
+                        feedbackMax={feedbackMax}
+                        rating={rating}
+                        isReadOnly={isReadOnly}
+                        onSubmitRating={onSubmitRating}
+                        headingRef={headingRef}
+                        readingStatusRef={readingStatusRef}
+                    />
+                )}
 
                 {children}
             </div>
@@ -230,17 +288,39 @@ QuestionBlock.propTypes = {
     /** The question definition. */
     question: PropTypes.shape({
         id: PropTypes.string,
-        title: PropTypes.string.isRequired,
+        kind: PropTypes.string,
+        noAi: PropTypes.bool,
+        sectionMeta: PropTypes.string,
+        sectionTitle: PropTypes.string,
+        scenario: PropTypes.string,
         student: PropTypes.shape({
             name: PropTypes.string.isRequired,
             grade: PropTypes.string,
             medium: PropTypes.string,
             line: PropTypes.string,
         }),
+        title: PropTypes.string.isRequired,
+        options: PropTypes.arrayOf(PropTypes.oneOfType([
+            PropTypes.string,
+            PropTypes.shape({
+                value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+                label: PropTypes.node.isRequired,
+            }),
+        ])),
+        choices: PropTypes.arrayOf(PropTypes.oneOfType([
+            PropTypes.string,
+            PropTypes.shape({
+                value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+                label: PropTypes.node.isRequired,
+            }),
+        ])),
+        modelAnswer: PropTypes.string,
+        explanation: PropTypes.string,
+        noAiWhy: PropTypes.string,
     }).isRequired,
-    /** The current answer value in the text area. */
+    /** The current answer value in the text area or selected choice. */
     answer: PropTypes.string,
-    /** Called when the text area value changes. */
+    /** Called when the text area value or selected choice changes. */
     onChange: PropTypes.func,
     /** Whether validation failed and the short answer error should show. */
     showError: PropTypes.bool,
@@ -258,6 +338,8 @@ QuestionBlock.propTypes = {
     feedbackMax: PropTypes.number,
     /** Selected or submitted rating value. */
     rating: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
+    /** Whether the question block is rendered in read-only mode. */
+    isReadOnly: PropTypes.bool,
     /** Called when Get feedback (or Try again) is clicked. */
     onGetFeedback: PropTypes.func,
     /** Called when a rating is submitted. */

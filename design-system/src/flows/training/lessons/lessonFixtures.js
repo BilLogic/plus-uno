@@ -54,3 +54,48 @@ export const DRAWN_FEEDBACK_3 = {
 
 export const REVISED_ANSWER = 'That’s a fair question. Pick one: pizza slices or your playlist? You choose, and we’ll find the fractions in it together.';
 
+export const DONE_LESSON_SECTIONS = [
+    { id: 'why-motivation-dips', title: 'Why motivation dips', done: true },
+    { id: 'value-and-expectancy', title: 'Value and expectancy', done: true },
+    { id: 'try-it-why-do-we-even-need-this', title: 'Try it: “Why do we even need this?”', done: true },
+    { id: 'try-it-a-student-who-gives-up', title: 'Try it: a student who gives up', done: true },
+    { id: 'wrap-up', title: 'Wrap-up', done: true },
+];
+
+export const DRAWN_DONE_LESSON = {
+    id: 'using-motivational-strategies',
+    title: 'Using Motivational Strategies',
+    sections: DONE_LESSON_SECTIONS,
+    currentSectionId: 'try-it-why-do-we-even-need-this',
+};
+
+export const DRAWN_CHECK_YOURSELF_QUESTION = {
+    id: 'question-2',
+    kind: 'check-yourself',
+    sectionMeta: 'Section 3 of 5 · question 2 of 3',
+    sectionTitle: 'Try it: “Why do we even need this?”',
+    scenario: 'Kiera has been quiet for ten minutes. Then she types in chat:',
+    student: {
+        name: 'Kiera',
+        grade: 'Grade 7',
+        medium: 'chat',
+        line: 'why do we even need fractions, I’m never using this',
+    },
+    title: 'Which reply would most raise Kiera’s belief that she can succeed?',
+    options: [
+        '“Let’s do the first step together, then you try the next one.”',
+        '“This is easy, you’ll get it.”',
+        '“Let’s skip fractions for today.”',
+    ],
+    choices: [
+        '“Let’s do the first step together, then you try the next one.”',
+        '“This is easy, you’ll get it.”',
+        '“Let’s skip fractions for today.”',
+    ],
+    modelAnswer: 'Right. A small step she can finish raises her expectancy of success.',
+    noAiWhy: 'Right. A small step she can finish raises her expectancy of success.',
+};
+
+export const DRAWN_CHECK_YOURSELF_ANSWER = '“Let’s do the first step together, then you try the next one.”';
+
+

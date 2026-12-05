@@ -4,6 +4,9 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import LessonView from './LessonView.jsx';
 import {
     DRAWN_ANSWER,
+    DRAWN_CHECK_YOURSELF_ANSWER,
+    DRAWN_CHECK_YOURSELF_QUESTION,
+    DRAWN_DONE_LESSON,
     DRAWN_FEEDBACK_1,
     DRAWN_FEEDBACK_3,
     DRAWN_LESSON,
@@ -69,6 +72,27 @@ const InteractiveLessonWalk = ({
             onGetFeedback={handleGetFeedback}
             onSubmitRating={handleSubmitRating}
             onRevise={handleRevise}
+        />
+    );
+};
+
+/**
+ * Interactive walk wrapper that holds controlled check-yourself answer state in memory.
+ */
+const InteractiveCheckYourselfWalk = ({
+    initialAnswer = '',
+    ...args
+}) => {
+    const [answer, setAnswer] = useState(initialAnswer);
+
+    return (
+        <LessonView
+            {...args}
+            answer={answer}
+            onAnswerChange={(val) => {
+                setAnswer(val);
+                args.onAnswerChange?.(val);
+            }}
         />
     );
 };
@@ -490,6 +514,102 @@ export const SaveAndExitDidntSave = {
     },
 };
 
+/**
+ * Board: Check yourself. A choice-based question without AI feedback.
+ * The tutor answers by selecting a soft radio option, revealing why the
+ * answer is right. Save and exit, Saved, Back, and Next are present and enabled.
+ */
+export const CheckYourself = {
+    name: 'Check yourself',
+    args: {
+        lesson: DRAWN_LESSON,
+        question: DRAWN_CHECK_YOURSELF_QUESTION,
+        defaultAnswer: DRAWN_CHECK_YOURSELF_ANSWER,
+        saved: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' })).toBeInTheDocument();
+
+        // Section meta and heading
+        await expect(canvas.getByText('Section 3 of 5 · question 2 of 3')).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Try it: “Why do we even need this?”' })).toBeInTheDocument();
+
+        // Scenario and student chat
+        await expect(canvas.getByText('Kiera has been quiet for ten minutes. Then she types in chat:')).toBeInTheDocument();
+        await expect(canvas.getByText('why do we even need fractions, I’m never using this')).toBeInTheDocument();
+
+        // Question heading
+        await expect(canvas.getByRole('heading', { level: 3, name: 'Which reply would most raise Kiera’s belief that she can succeed?' })).toBeInTheDocument();
+
+        // Radiogroup with selected option
+        const selectedRadio = canvas.getByRole('radio', { name: '“Let’s do the first step together, then you try the next one.”' });
+        await expect(selectedRadio).toBeChecked();
+
+        // Model answer status paragraph
+        const statusMessage = canvas.getByText('Right. A small step she can finish raises her expectancy of success.');
+        await expect(statusMessage).toBeInTheDocument();
+        await expect(statusMessage).toHaveAttribute('role', 'status');
+
+        // Footer
+        await expect(canvas.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+        await expect(canvas.getByText('Saved')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Back' })).toBeEnabled();
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
+    },
+};
+
+/**
+ * Board: Done lesson reopened. Read-only mode of a completed lesson.
+ * Sections, scenario, locked answer as text, and feedback with submitted
+ * rating are shown. Footer has only Back and Next (no Save and exit, no Saved).
+ * No edit or revise actions exist.
+ */
+export const DoneLessonReopened = {
+    name: 'Done lesson reopened',
+    args: {
+        isReadOnly: true,
+        lesson: DRAWN_DONE_LESSON,
+        question: DRAWN_QUESTION,
+        defaultAnswer: DRAWN_ANSWER,
+        feedback: DRAWN_FEEDBACK_1,
+        feedbackStatus: 'rated',
+        feedbackUsed: 1,
+        rating: 'helpful',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' })).toBeInTheDocument();
+
+        // Section meta and heading
+        await expect(canvas.getByText('Section 3 of 5 · question 1 of 3')).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Try it: “Why do we even need this?”' })).toBeInTheDocument();
+
+        // Question heading
+        await expect(canvas.getByRole('heading', { level: 3, name: 'What would you say to Kiera?' })).toBeInTheDocument();
+
+        // Answer as text under "Your answer", no Revise button
+        await expect(canvas.getByText('Your answer')).toBeInTheDocument();
+        await expect(canvas.queryByRole('button', { name: /Revise/ })).toBeNull();
+        await expect(canvas.getByText(DRAWN_ANSWER)).toBeInTheDocument();
+
+        // AI feedback card with submitted rating
+        await expect(canvas.getByText('AI feedback')).toBeInTheDocument();
+        await expect(canvas.getByText('Feedback 1 of 3')).toBeInTheDocument();
+        await expect(canvas.getByText(DRAWN_FEEDBACK_1.whatYouDidWell)).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Helpful' })).toHaveAttribute('aria-pressed', 'true');
+
+        // Footer has Back and Next only
+        await expect(canvas.getByRole('button', { name: 'Back' })).toBeEnabled();
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
+        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByText('Saved')).toBeNull();
+
+        // No textarea
+        await expect(canvas.queryByRole('textbox')).toBeNull();
+    },
+};
+
 /** Test walk: handlers for footer actions, back arrow, and section switching. */
 export const TestHandlers = {
     name: 'Test: footer actions and navigation call handlers',
@@ -828,3 +948,108 @@ export const TestReviseCountdown = {
         await expect(canvas.getByRole('button', { name: 'Get feedback' })).toBeInTheDocument();
     },
 };
+
+/** Test walk: answering a check-yourself question reveals the model answer and releases Next. */
+export const TestCheckYourselfRevealAndNext = {
+    name: 'Test: answering a check-yourself question reveals the model answer and releases Next',
+    tags: TEST,
+    render: (args) => <InteractiveCheckYourselfWalk {...args} />,
+    args: {
+        lesson: DRAWN_LESSON,
+        question: DRAWN_CHECK_YOURSELF_QUESTION,
+        initialAnswer: '',
+        onAnswerChange: fn(),
+        onNext: fn(),
+        onBack: fn(),
+        onSaveAndExit: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+
+        // Next button is initially disabled
+        const nextBtn = canvas.getByRole('button', { name: 'Next' });
+        await expect(nextBtn).toBeDisabled();
+
+        // Model answer is not shown yet
+        await expect(canvas.queryByText('Right. A small step she can finish raises her expectancy of success.')).toBeNull();
+
+        // Radio group is present
+        const radioGroup = canvas.getByRole('radiogroup');
+        await expect(radioGroup).toBeInTheDocument();
+
+        // Select the first option
+        const firstOption = canvas.getByRole('radio', { name: '“Let’s do the first step together, then you try the next one.”' });
+        await userEvent.click(firstOption);
+
+        // onAnswerChange is called
+        await expect(args.onAnswerChange).toHaveBeenCalledWith('“Let’s do the first step together, then you try the next one.”');
+
+        // Model answer reveals
+        await waitFor(async () => {
+            await expect(canvas.getByText('Right. A small step she can finish raises her expectancy of success.')).toBeInTheDocument();
+        });
+
+        // Next is released
+        await expect(nextBtn).toBeEnabled();
+
+        // Clicking Next calls onNext
+        await userEvent.click(nextBtn);
+        await expect(args.onNext).toHaveBeenCalledTimes(1);
+    },
+};
+
+/** Test walk: read-only mode has no edit controls, Back and Next work, and sections are reachable. */
+export const TestDoneLessonReadOnly = {
+    name: 'Test: read-only mode has no edit controls, Back and Next work, and sections are reachable',
+    tags: TEST,
+    args: {
+        isReadOnly: true,
+        lesson: DRAWN_DONE_LESSON,
+        question: DRAWN_QUESTION,
+        defaultAnswer: DRAWN_ANSWER,
+        feedback: DRAWN_FEEDBACK_1,
+        feedbackStatus: 'rated',
+        rating: 'helpful',
+        onBack: fn(),
+        onNext: fn(),
+        onOpenSection: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+
+        // No textbox or enabled submit control exists
+        await expect(canvas.queryByRole('textbox')).toBeNull();
+        await expect(canvas.queryByRole('button', { name: /Revise/ })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Get feedback' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Send' })).toBeNull();
+        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByText('Saved')).toBeNull();
+
+        // Answer is displayed as text
+        await expect(canvas.getByText('Your answer')).toBeInTheDocument();
+        await expect(canvas.getByText(DRAWN_ANSWER)).toBeInTheDocument();
+
+        // Back and Next call their handlers
+        const backBtn = canvas.getByRole('button', { name: 'Back' });
+        await expect(backBtn).toBeEnabled();
+        await userEvent.click(backBtn);
+        await expect(args.onBack).toHaveBeenCalledTimes(1);
+
+        const nextBtn = canvas.getByRole('button', { name: 'Next' });
+        await expect(nextBtn).toBeEnabled();
+        await userEvent.click(nextBtn);
+        await expect(args.onNext).toHaveBeenCalledTimes(1);
+
+        // Each Sidebar section is reachable and calls onOpenSection
+        for (const sec of DRAWN_DONE_LESSON.sections) {
+            const escaped = sec.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const secBtn = canvas.getByRole('button', { name: new RegExp(escaped) });
+            await expect(secBtn).toBeEnabled();
+            await userEvent.click(secBtn);
+            await expect(args.onOpenSection).toHaveBeenCalledWith(sec.id);
+        }
+    },
+};
+

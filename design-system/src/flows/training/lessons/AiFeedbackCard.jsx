@@ -22,6 +22,7 @@ const AiFeedbackCard = ({
     feedbackUsed,
     feedbackMax = 3,
     rating,
+    isReadOnly = false,
     onSubmitRating,
     headingRef,
     readingStatusRef,
@@ -227,7 +228,7 @@ const AiFeedbackCard = ({
             <FeedbackRating
                 label="Rate this feedback"
                 value={ratingValue}
-                onFeedback={handleFeedback}
+                onFeedback={isReadOnly ? undefined : handleFeedback}
             />
         </article>
     );
@@ -248,6 +249,8 @@ AiFeedbackCard.propTypes = {
     feedbackMax: PropTypes.number,
     /** Current rating value or rating payload object. */
     rating: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
+    /** Whether the feedback card is rendered in read-only mode. */
+    isReadOnly: PropTypes.bool,
     /** Handler called with `{ rating, comment }` when feedback is rated. */
     onSubmitRating: PropTypes.func,
     /** Optional ref attached to the card heading for focus management. */
