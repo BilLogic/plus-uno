@@ -51,6 +51,7 @@ const LessonView = ({
     rating = null,
     isReadOnly = false,
     minAnswerWords = 5,
+    nextText,
     children,
     onAnswerChange,
     onGetFeedback,
@@ -182,6 +183,9 @@ const LessonView = ({
     };
 
     const isReady = status === 'ready';
+    const isLastSection = isReady && Boolean(lesson?.sections?.length) &&
+        activeSectionId === lesson.sections[lesson.sections.length - 1].id;
+    const nextButtonText = nextText || (isLastSection ? 'Finish' : 'Next');
 
     // Next button state & Popup
     const isNextBlockedByFeedback = !isReadOnly && !isCheckYourself && feedbackStatus === 'shown';
@@ -312,7 +316,7 @@ const LessonView = ({
                     key="next"
                     appearance="primary"
                     spacing="compact"
-                    text="Next"
+                    text={nextButtonText}
                     isDisabled={isNextDisabled}
                     aria-describedby={isNextBlockedByFeedback ? nextReasonId : undefined}
                     onClick={onNext}
@@ -471,6 +475,8 @@ LessonView.propTypes = {
     isReadOnly: PropTypes.bool,
     /** Minimum words required for an answer to be valid and allow Next. */
     minAnswerWords: PropTypes.number,
+    /** Optional override for the Next button text. Defaults to 'Finish' on the last section and 'Next' otherwise. */
+    nextText: PropTypes.string,
     /** Extension slot for future feedback states under the question. */
     children: PropTypes.node,
     /** Handler called with the answer string when the text area value changes. */
