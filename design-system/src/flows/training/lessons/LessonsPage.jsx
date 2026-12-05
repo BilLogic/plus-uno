@@ -21,7 +21,7 @@ import SkillGroup from './SkillGroup';
 export const FLOW_PATTERNS = ['Filtering', 'Empty', 'Indicators', 'Navigation'];
 
 /** The groups the tutor Sidebar draws on Lessons. */
-export const LESSONS_SIDEBAR_GROUPS = [
+const LESSONS_SIDEBAR_GROUPS = [
     { id: 'training', items: [{ id: 'clips', text: 'Clips', icon: 'circle-play' }] },
     {
         id: 'toolkit',
@@ -36,7 +36,7 @@ export const LESSONS_SIDEBAR_GROUPS = [
  * The Sidebar as the boards draw it for a tutor on Lessons:
  * Home, Slack, Training (Lessons, Onboarding, Clips), Toolkit (Sessions, Students, Reflections, Feedback 2).
  */
-export const LessonsSidebar = ({
+const LessonsSidebar = ({
     onInbox,
     lessonsLeft,
     modulesLeft,
@@ -316,9 +316,8 @@ LessonsPageBody.propTypes = {
  * Derives the Sidebar lessons count from the lessons list, assigned lessons and status.
  */
 export const deriveLessonsCount = ({ lessons = [], assigned = [], status = 'ready' } = {}) => {
-    const lessonList = lessons || [];
-    const doneCount = lessonList.filter((l) => l.status === 'done').length;
-    const everyLessonDone = lessonList.length > 0 && doneCount === lessonList.length;
+    const doneCount = lessons.filter((l) => l.status === 'done').length;
+    const everyLessonDone = lessons.length > 0 && doneCount === lessons.length;
 
     let derivedLessonsCount = 0;
     if (status === 'loading' || status === 'error') {
@@ -326,7 +325,7 @@ export const deriveLessonsCount = ({ lessons = [], assigned = [], status = 'read
     } else if (everyLessonDone) {
         derivedLessonsCount = 0;
     } else if (assigned && assigned.length > 0) {
-        const inProgressCount = lessonList.some((l) => l.status === 'in-progress') ? 1 : 0;
+        const inProgressCount = lessons.some((l) => l.status === 'in-progress') ? 1 : 0;
         derivedLessonsCount = assigned.length + inProgressCount;
     }
     return derivedLessonsCount;
@@ -338,7 +337,7 @@ export const deriveLessonsCount = ({ lessons = [], assigned = [], status = 'read
  * "Also assigned to you" table paged three rows at a time, and "All lessons"
  * with status filters and grouped cards.
  */
-export const LessonsPage = ({
+const LessonsPage = ({
     lessons = [],
     assigned = [],
     status = 'ready',
@@ -393,36 +392,7 @@ export const LessonsPage = ({
 };
 
 LessonsPage.propTypes = {
-    lessons: PropTypes.arrayOf(PropTypes.shape({
-        id: PropTypes.string.isRequired,
-        title: PropTypes.string.isRequired,
-        groupId: PropTypes.string.isRequired,
-        length: PropTypes.string.isRequired,
-        status: PropTypes.string,
-        hasAi: PropTypes.bool,
-        progress: PropTypes.number,
-        timeLeft: PropTypes.string,
-        source: PropTypes.string,
-    })),
-    assigned: PropTypes.arrayOf(PropTypes.shape({
-        id: PropTypes.string.isRequired,
-        title: PropTypes.string.isRequired,
-        details: PropTypes.string,
-        length: PropTypes.string,
-        hasAi: PropTypes.bool,
-        isOnboarding: PropTypes.bool,
-    })),
-    status: PropTypes.oneOf(['ready', 'loading', 'error']),
-    filter: PropTypes.oneOf(['all', 'todo', 'done']),
-    justCompleted: PropTypes.bool,
-    groups: PropTypes.arrayOf(PropTypes.shape({
-        id: PropTypes.string.isRequired,
-        title: PropTypes.string.isRequired,
-        tagline: PropTypes.string,
-        character: PropTypes.string,
-        color: PropTypes.string,
-        clipHref: PropTypes.string,
-    })),
+    ...LessonsPageBody.propTypes,
     account: PropTypes.shape({
         id: PropTypes.string,
         name: PropTypes.string,
@@ -432,11 +402,6 @@ LessonsPage.propTypes = {
     lessonsCount: PropTypes.number,
     lessonsLeft: PropTypes.number,
     modulesLeft: PropTypes.number,
-    onResume: PropTypes.func,
-    onStart: PropTypes.func,
-    onOpenLesson: PropTypes.func,
-    onRetry: PropTypes.func,
-    onFilterChange: PropTypes.func,
     onInbox: PropTypes.func,
 };
 

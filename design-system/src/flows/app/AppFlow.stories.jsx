@@ -44,7 +44,8 @@ export const WholeApp = {
     render: (args) => <AppFlow {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await canvas.findByRole('heading', { level: 1, name: 'Log in to PLUS' });
+        const loginH1 = await canvas.findByRole('heading', { level: 1, name: 'Log in to PLUS' });
+        expect(loginH1).not.toHaveFocus();
     },
 };
 
@@ -58,7 +59,9 @@ export const TestLogInLandReflections = {
     },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        await canvas.findByRole('heading', { level: 1, name: 'Log in to PLUS' });
+        const loginH1 = await canvas.findByRole('heading', { level: 1, name: 'Log in to PLUS' });
+        expect(loginH1).not.toHaveFocus();
+
         await userEvent.click(canvas.getByRole('button', { name: 'Continue with Google' }));
 
         const beforeH1 = await canvas.findByRole('heading', { level: 1, name: 'Before you start' });
@@ -71,7 +74,7 @@ export const TestLogInLandReflections = {
         const reflectionsH1 = await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
         await waitFor(() => expect(reflectionsH1).toHaveFocus());
 
-        const sidebarBefore = canvasElement.querySelector('.plus-sidebar');
+        const sidebarBefore = canvas.getByRole('navigation', { name: 'Main' });
         expect(sidebarBefore).not.toBeNull();
 
         const nav = canvas.getByRole('navigation', { name: 'Main' });
@@ -79,7 +82,7 @@ export const TestLogInLandReflections = {
 
         const lessonsH1 = await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
         await waitFor(() => expect(lessonsH1).toHaveFocus());
-        expect(canvasElement.querySelector('.plus-sidebar')).toBe(sidebarBefore);
+        expect(canvas.getByRole('navigation', { name: 'Main' })).toBe(sidebarBefore);
         expect(args.onDone).toHaveBeenCalled();
     },
 };
@@ -96,9 +99,9 @@ export const TestChangeAreaLessonsAndBack = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const reflectionsH1 = await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        await waitFor(() => expect(reflectionsH1).toHaveFocus());
+        expect(reflectionsH1).not.toHaveFocus();
 
-        const sidebarBefore = canvasElement.querySelector('.plus-sidebar');
+        const sidebarBefore = canvas.getByRole('navigation', { name: 'Main' });
         expect(sidebarBefore).not.toBeNull();
 
         const nav = canvas.getByRole('navigation', { name: 'Main' });
@@ -106,13 +109,13 @@ export const TestChangeAreaLessonsAndBack = {
 
         const lessonsH1 = await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
         await waitFor(() => expect(lessonsH1).toHaveFocus());
-        expect(canvasElement.querySelector('.plus-sidebar')).toBe(sidebarBefore);
+        expect(canvas.getByRole('navigation', { name: 'Main' })).toBe(sidebarBefore);
 
         await userEvent.click(within(nav).getByRole('button', { name: 'Reflections' }));
 
         const backH1 = await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
         await waitFor(() => expect(backH1).toHaveFocus());
-        expect(canvasElement.querySelector('.plus-sidebar')).toBe(sidebarBefore);
+        expect(canvas.getByRole('navigation', { name: 'Main' })).toBe(sidebarBefore);
     },
 };
 
@@ -127,9 +130,10 @@ export const TestUnbuiltRowDoesNothing = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const reflectionsH1 = await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        expect(reflectionsH1).not.toHaveFocus();
 
-        const sidebarBefore = canvasElement.querySelector('.plus-sidebar');
+        const sidebarBefore = canvas.getByRole('navigation', { name: 'Main' });
         expect(sidebarBefore).not.toBeNull();
 
         const nav = canvas.getByRole('navigation', { name: 'Main' });
@@ -148,7 +152,7 @@ export const TestUnbuiltRowDoesNothing = {
         await userEvent.click(within(nav).getByRole('button', { name: /Lessons/ }));
         const lessonsH1 = await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
         await waitFor(() => expect(lessonsH1).toHaveFocus());
-        expect(canvasElement.querySelector('.plus-sidebar')).toBe(sidebarBefore);
+        expect(canvas.getByRole('navigation', { name: 'Main' })).toBe(sidebarBefore);
     },
 };
 
@@ -163,21 +167,41 @@ export const TestLogOutReturnsToLogIn = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const reflectionsH1 = await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        expect(reflectionsH1).not.toHaveFocus();
 
-        const sidebarBefore = canvasElement.querySelector('.plus-sidebar');
+        const sidebarBefore = canvas.getByRole('navigation', { name: 'Main' });
         expect(sidebarBefore).not.toBeNull();
+
+        // Outer stage keyed on signed-in / signed-out
+        const outerStage = canvasElement.querySelector('[data-area-stage]');
+        expect(outerStage).toHaveAttribute('data-area-key', 'signed-in');
+
+        // The page's stage inside Frame
+        const pageStage = canvasElement.querySelector('.plus-frame__surface [data-area-stage]');
+        expect(pageStage).toHaveAttribute('data-area-key', 'reflections');
+
+        // The Sidebar landmark is not inside that stage
+        expect(pageStage.contains(sidebarBefore)).toBe(false);
 
         const nav = canvas.getByRole('navigation', { name: 'Main' });
 
-        // Area change before logout
+        // Area change to Lessons before logout
         await userEvent.click(within(nav).getByRole('button', { name: /Lessons/ }));
-        await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
-        expect(canvasElement.querySelector('.plus-sidebar')).toBe(sidebarBefore);
+        const lessonsH1 = await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
+        await waitFor(() => expect(lessonsH1).toHaveFocus());
+        expect(canvas.getByRole('navigation', { name: 'Main' })).toBe(sidebarBefore);
 
+        // Page stage key changes from Reflections to Lessons and Sidebar is not inside it
+        await waitFor(() => expect(pageStage).toHaveAttribute('data-area-key', 'lessons'));
+        expect(pageStage.contains(sidebarBefore)).toBe(false);
+
+        // Return to Reflections before logout
         await userEvent.click(within(nav).getByRole('button', { name: 'Reflections' }));
-        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        expect(canvasElement.querySelector('.plus-sidebar')).toBe(sidebarBefore);
+        const backH1 = await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        await waitFor(() => expect(backH1).toHaveFocus());
+        expect(canvas.getByRole('navigation', { name: 'Main' })).toBe(sidebarBefore);
+        await waitFor(() => expect(pageStage).toHaveAttribute('data-area-key', 'reflections'));
 
         // Open account menu in Sidebar
         await userEvent.click(canvas.getByRole('button', { name: /account menu/i }));
@@ -186,9 +210,10 @@ export const TestLogOutReturnsToLogIn = {
         const signOut = await within(document.body).findByRole('menuitem', { name: 'Sign out' });
         await userEvent.click(signOut);
 
-        // Verify return to Log in with focus on h1
+        // Verify return to Log in with focus on h1 and outer stage's key changes on Log out
         const loginH1 = await canvas.findByRole('heading', { level: 1, name: 'Log in to PLUS' });
         await waitFor(() => expect(loginH1).toHaveFocus());
+        await waitFor(() => expect(outerStage).toHaveAttribute('data-area-key', 'signed-out'));
         await waitFor(() => expect(canvas.getByText('You have been logged out.')).toBeInTheDocument());
     },
 };

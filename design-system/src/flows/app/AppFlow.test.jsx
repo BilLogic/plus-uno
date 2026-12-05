@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TUTOR } from '../toolkit/fixtures.js';
 import { RETURNING_ASSIGNED, RETURNING_LESSONS } from '../training/lessons/fixtures.js';
-import { deriveLessonsCount } from '../training/lessons/LessonsPage.jsx';
 import AppFlow, { FLOW_PATTERNS } from './AppFlow.jsx';
 import * as stories from './AppFlow.stories.jsx';
 
@@ -32,38 +31,24 @@ describe('Flows › App › Journey (AppFlow)', () => {
         });
     });
 
-    describe('deriveLessonsCount helper', () => {
-        it('derives count for returning tutor lessons and assigned', () => {
-            expect(deriveLessonsCount({ lessons: RETURNING_LESSONS, assigned: RETURNING_ASSIGNED })).toBe(2);
-        });
-
-        it('derives 0 when all lessons are done', () => {
-            expect(deriveLessonsCount({ lessons: [{ id: '1', status: 'done' }], assigned: [] })).toBe(0);
-        });
-
-        it('derives LESSONS_COUNT during loading or error status', () => {
-            expect(deriveLessonsCount({ status: 'loading' })).toBe(2);
-            expect(deriveLessonsCount({ status: 'error' })).toBe(2);
-        });
-
-        it('defaults to 0 for empty inputs', () => {
-            expect(deriveLessonsCount()).toBe(0);
-        });
-    });
-
     describe('Layout and DOM structure', () => {
-        it('renders page body as a direct child of .plus-frame__content with no FocusTarget wrapper', () => {
-            const { container } = render(<AppFlow {...defaultProps} initialSignedIn={true} />);
-            const page = container.querySelector('.plus-template-page');
-            const content = container.querySelector('.plus-frame__content');
-            expect(page).toBeInTheDocument();
-            expect(content).toBeInTheDocument();
-            expect(page.parentElement).toBe(content);
+        it('renders the page heading inside the main landmark', () => {
+            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+            const main = screen.getByRole('main');
+            const h1 = within(main).getByRole('heading', { level: 1, name: 'Reflections' });
+            expect(h1).toBeInTheDocument();
         });
 
         it('does not focus h1 on the first mount of the story at Log in', () => {
             render(<AppFlow {...defaultProps} initialSignedIn={false} />);
             const h1 = screen.getByRole('heading', { level: 1, name: 'Log in to PLUS' });
+            expect(h1).toBeInTheDocument();
+            expect(h1).not.toHaveFocus();
+        });
+
+        it('does not focus h1 on the first mount when starting signed in', () => {
+            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+            const h1 = screen.getByRole('heading', { level: 1, name: 'Reflections' });
             expect(h1).toBeInTheDocument();
             expect(h1).not.toHaveFocus();
         });
@@ -133,7 +118,7 @@ describe('Flows › App › Journey (AppFlow)', () => {
 
             const reflectionsH1 = await screen.findByRole('heading', { level: 1, name: 'Reflections' });
             expect(reflectionsH1).toBeInTheDocument();
-            await waitFor(() => expect(reflectionsH1).toHaveFocus());
+            expect(reflectionsH1).not.toHaveFocus();
 
             const nav = screen.getByRole('navigation', { name: 'Main' });
             await user.click(within(nav).getByRole('button', { name: /Lessons/ }));
@@ -149,6 +134,26 @@ describe('Flows › App › Journey (AppFlow)', () => {
             expect(backReflectionsH1).toBeInTheDocument();
             await waitFor(() => expect(backReflectionsH1).toHaveFocus());
             expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
+        });
+
+        it('renders inside React.StrictMode without focusing h1 on mount, and focuses h1 after an area change', async () => {
+            const user = userEvent.setup();
+            render(
+                <React.StrictMode>
+                    <AppFlow {...defaultProps} initialSignedIn={true} />
+                </React.StrictMode>
+            );
+
+            const reflectionsH1 = screen.getByRole('heading', { level: 1, name: 'Reflections' });
+            expect(reflectionsH1).toBeInTheDocument();
+            expect(reflectionsH1).not.toHaveFocus();
+
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+            await user.click(within(nav).getByRole('button', { name: /Lessons/ }));
+
+            const lessonsH1 = await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            expect(lessonsH1).toBeInTheDocument();
+            await waitFor(() => expect(lessonsH1).toHaveFocus());
         });
 
         it('rows for unbuilt areas do nothing and draw no placeholder page', async () => {
@@ -171,13 +176,27 @@ describe('Flows › App › Journey (AppFlow)', () => {
             await user.click(within(nav).getByRole('button', { name: 'Students' }));
             expect(screen.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
             expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
+
+            await user.click(within(nav).getByRole('button', { name: /Feedback/ }));
+            expect(screen.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
+            expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
+
+            await user.click(within(nav).getByRole('button', { name: 'Clips' }));
+            expect(screen.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
+            expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
+
+            await user.click(within(nav).getByRole('button', { name: '3:30 · Whitaker' }));
+            expect(screen.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
+            expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
         });
 
-        it('ignores invalid row id "reflections" and only navigates via "toolkit-reflections"', async () => {
+        it('the Reflections row returns from Lessons', async () => {
             const user = userEvent.setup();
             render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="lessons" />);
 
-            expect(screen.getByRole('heading', { level: 1, name: 'Lessons' })).toBeInTheDocument();
+            const lessonsH1 = screen.getByRole('heading', { level: 1, name: 'Lessons' });
+            expect(lessonsH1).toBeInTheDocument();
+            expect(lessonsH1).not.toHaveFocus();
 
             const nav = screen.getByRole('navigation', { name: 'Main' });
             const reflectionsBtn = within(nav).getByRole('button', { name: 'Reflections' });
@@ -203,6 +222,32 @@ describe('Flows › App › Journey (AppFlow)', () => {
             await user.click(signOut);
 
             // Returns to Log in
+            const loginH1 = await screen.findByRole('heading', { level: 1, name: 'Log in to PLUS' });
+            expect(loginH1).toBeInTheDocument();
+            await waitFor(() => expect(loginH1).toHaveFocus());
+            await waitFor(() => expect(screen.getByText('You have been logged out.')).toBeInTheDocument());
+        });
+
+        it('starts on another screen, enters, logs out and lands on Log in', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={false} initialScreen="before-you-start" />);
+
+            const beforeH1 = screen.getByRole('heading', { level: 1, name: 'Before you start' });
+            expect(beforeH1).toBeInTheDocument();
+
+            const checkbox = screen.getByRole('checkbox', { name: /I accept the Terms of use and tutor agreements/i });
+            await user.click(checkbox);
+            await user.click(screen.getByRole('button', { name: 'Continue to PLUS' }));
+
+            const reflectionsH1 = await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+            expect(reflectionsH1).toBeInTheDocument();
+
+            // Open account menu and Sign out
+            await user.click(screen.getByRole('button', { name: /account menu/i }));
+            const signOut = await screen.findByRole('menuitem', { name: 'Sign out' });
+            await user.click(signOut);
+
+            // Must land on Log in to PLUS, not before-you-start
             const loginH1 = await screen.findByRole('heading', { level: 1, name: 'Log in to PLUS' });
             expect(loginH1).toBeInTheDocument();
             await waitFor(() => expect(loginH1).toHaveFocus());

@@ -45,32 +45,24 @@ const AppFlow = ({
     const [hasLoggedOut, setHasLoggedOut] = useState(false);
 
     const rootRef = useRef(null);
-    const isFirstMountRef = useRef(true);
+    const stageKey = signedIn ? area : 'signed-out';
+    const prevScreenRef = useRef(stageKey);
 
     const lessonsLeft = deriveLessonsCount({ lessons, assigned });
 
     useEffect(() => {
-        if (isFirstMountRef.current) {
-            isFirstMountRef.current = false;
-            if (!signedIn) return;
-        }
+        if (prevScreenRef.current === stageKey) return;
+        prevScreenRef.current = stageKey;
 
         let observer = null;
 
         const tryFocus = () => {
-            const headings = rootRef.current?.querySelectorAll('h1');
-            const h1 = headings?.[headings.length - 1];
+            const view = rootRef.current?.querySelector(`[data-area-view="${stageKey}"]`);
+            const h1 = view?.querySelector('h1');
             if (!h1) return false;
 
-            if (signedIn && !h1.textContent?.includes(area === 'lessons' ? 'Lessons' : 'Reflections')) {
-                return false;
-            }
-            if (!signedIn && !h1.textContent?.includes('Log in')) {
-                return false;
-            }
-
             h1.tabIndex = -1;
-            h1.focus();
+            h1.focus({ preventScroll: true });
             observer?.disconnect();
             return true;
         };
@@ -85,12 +77,12 @@ const AppFlow = ({
         return () => {
             observer?.disconnect();
         };
-    }, [signedIn, area]);
+    }, [stageKey]);
 
     const handleLoginDone = (dest) => {
         setHasLoggedOut(false);
         setSignedIn(true);
-        // Tutor role lands on Reflections (supervisor landing belongs to a later ticket)
+        // Tutor lands on Reflections
         setArea('reflections');
         onDone?.(dest);
     };
@@ -148,7 +140,7 @@ const AppFlow = ({
                     <LoginFlow
                         role={role}
                         hasAccepted={hasAccepted}
-                        initialScreen={initialScreen}
+                        initialScreen={hasLoggedOut ? 'login' : initialScreen}
                         initialNotice={hasLoggedOut ? 'logged-out' : initialNotice}
                         contactHref={contactHref}
                         onDone={handleLoginDone}
@@ -160,8 +152,8 @@ const AppFlow = ({
 };
 
 AppFlow.propTypes = {
-    /** The user's role: tutor (supervisor landing belongs to a later ticket). */
-    role: PropTypes.oneOf(['tutor', 'supervisor', 'school-admin']),
+    /** The user's role: tutor. */
+    role: PropTypes.oneOf(['tutor']),
     /** Whether agreements were previously accepted. */
     hasAccepted: PropTypes.bool,
     /** Whether the app starts in the signed-in state. */
@@ -187,7 +179,7 @@ AppFlow.propTypes = {
     /** Assigned lessons for LessonsPage and Sidebar badge derivation. */
     assigned: PropTypes.array,
     /** State for ReflectionsPageBody ('owed' or 'caughtUp'). */
-    reflectionsState: PropTypes.string,
+    reflectionsState: PropTypes.oneOf(['owed', 'caughtUp']),
     /** Inbox notification count for Sidebar. */
     inboxCount: PropTypes.number,
     /** Notifications bell click handler. */

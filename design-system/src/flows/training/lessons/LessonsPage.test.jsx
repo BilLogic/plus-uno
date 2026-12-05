@@ -3,7 +3,7 @@ import { composeStories } from '@storybook/react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import LessonsPage from './LessonsPage';
+import LessonsPage, { deriveLessonsCount } from './LessonsPage';
 import * as stories from './Lessons.stories';
 import {
     ALL_DONE_ASSIGNED,
@@ -16,6 +16,7 @@ import {
     COMPLETE_LESSONS,
     FIRST_VISIT_ASSIGNED,
     FIRST_VISIT_LESSONS,
+    LESSONS_COUNT,
     RETURNING_ASSIGNED,
     RETURNING_LESSONS,
 } from './fixtures';
@@ -550,6 +551,25 @@ describe('Training › LessonsPage', () => {
             const flag = screen.getByRole('status');
             expect(flag).toBeInTheDocument();
             expect(within(flag).getByText('Lesson complete')).toBeInTheDocument();
+        });
+    });
+
+    describe('deriveLessonsCount helper', () => {
+        it('derives count for returning tutor lessons and assigned', () => {
+            expect(deriveLessonsCount({ lessons: RETURNING_LESSONS, assigned: RETURNING_ASSIGNED })).toBe(LESSONS_COUNT);
+        });
+
+        it('derives 0 when all lessons are done', () => {
+            expect(deriveLessonsCount({ lessons: [{ id: '1', status: 'done' }], assigned: [] })).toBe(0);
+        });
+
+        it('derives LESSONS_COUNT during loading or error status', () => {
+            expect(deriveLessonsCount({ status: 'loading' })).toBe(LESSONS_COUNT);
+            expect(deriveLessonsCount({ status: 'error' })).toBe(LESSONS_COUNT);
+        });
+
+        it('defaults to 0 for empty inputs', () => {
+            expect(deriveLessonsCount()).toBe(0);
         });
     });
 

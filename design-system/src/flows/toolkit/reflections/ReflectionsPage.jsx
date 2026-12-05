@@ -68,7 +68,7 @@ export const REFLECTIONS_SIDEBAR_TABS = {
  * Toolkit, the open session tab under Sessions, and the account row with its
  * notifications bell. There is no Inbox row.
  */
-export const ReflectionsSidebar = ({ onInbox = () => {} }) => (
+const ReflectionsSidebar = ({ onInbox }) => (
     <Sidebar
         user="tutor"
         storageKey={null}
@@ -83,7 +83,7 @@ export const ReflectionsSidebar = ({ onInbox = () => {} }) => (
 );
 
 ReflectionsSidebar.propTypes = {
-    onInbox: PropTypes.func,
+    onInbox: PropTypes.func.isRequired,
 };
 
 /**
@@ -511,18 +511,7 @@ const ReflectionsPage = ({ state = 'owed', returnFocusTo, onOpen, onWriteReflect
 );
 
 ReflectionsPage.propTypes = {
-    /** Which drawn state the page opens in: `owed` (board 1.1) or `caughtUp` (board 1.2). */
-    state: PropTypes.oneOf(Object.keys(REFLECTIONS_PAGE)),
-    /**
-     * The Button that takes focus when the page opens, as it does back from
-     * the form it opened: a row's id, or `banner` for the Due banner's Write
-     * reflection.
-     */
-    returnFocusTo: PropTypes.string,
-    /** A row's Button: called with the row (from the fixtures) and its action, `write`, `explain-absence`, `report` or `view`. */
-    onOpen: PropTypes.func,
-    /** The Due banner's Write reflection. */
-    onWriteReflection: PropTypes.func,
+    ...ReflectionsPageBody.propTypes,
     /** The account row's notifications bell. */
     onInbox: PropTypes.func,
 };
