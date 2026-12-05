@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { buildFlows, flowArtifacts, flowIndexEntries, flowProblems, nearestFlow, renderFlowView } from './flows.mjs';
+import { buildFlows, flowArtifacts, flowIndexEntries, flowProblems, nearestFlow, purposeOf, renderFlowView } from './flows.mjs';
 
 const DIR = 'design-system/src/flows/area/demo';
 const PATTERNS = ['Forms', 'Errors', 'AI suggests, you decide'];
@@ -269,6 +269,12 @@ test('artifacts are one view per flow and an index of them', (t) => {
   assert.deepEqual(flowProblems(build(t)), []);
 });
 
+test('the purpose is the comment directly above the default export, whatever comments come before it', () => {
+  const src = `/**\n * A wrapper that holds state.\n */\nconst Walk = () => null;\n\n/**\n * Area › Demo: one page\n * for the tests.\n *\n * Run: npx vitest\n */\nexport default { title: 'Flows/Area/Demo' };\n`;
+  assert.equal(purposeOf(src), 'Area › Demo: one page for the tests.');
+  assert.equal(purposeOf(`/** A wrapper. */\nconst Walk = () => null;\n\nexport default { title: 'Flows/Area/Demo' };\n`), null);
+});
+
 const entry = (name, purpose, parts, patterns = null) => ({ name, purpose, parts, patterns, screens: [] });
 const SHELL = ['Frame', 'Page', 'Button'];
 const FLOWS = [
@@ -285,9 +291,17 @@ test('the nearest flow is the one the brief words and the kit both point at', ()
   assert.equal(nearestFlow({ brief: 'build a table of tutors for a supervisor', parts: ['Page', 'Table', 'DynamicTable', 'EmptyState'], patterns: [] }, FLOWS).flow.name, 'List');
 });
 
-test('a flow must pass both readings: the right parts under other words, or the right words over other parts, get no flow', () => {
+test('a brief that all but names a flow gets it on its words alone, and a flow answers to its area', () => {
+  const far = { parts: ['Toggle', 'SettingRow', 'NotificationItem', 'Checkbox', 'Switch'], patterns: [] };
+  assert.equal(nearestFlow({ brief: 'build a survey a tutor answers one step at a time', ...far }, FLOWS).flow.name, 'Steps');
+  const table = { parts: ['Page', 'Table', 'DynamicTable', 'EmptyState'], patterns: [] };
+  assert.equal(nearestFlow({ brief: 'build an admin page', ...table }, FLOWS), null);
+  assert.equal(nearestFlow({ brief: 'build an admin page', ...table }, [FLOWS[0], { ...FLOWS[1], area: 'Admin' }, FLOWS[2]]).flow.name, 'List');
+});
+
+test('a flow must pass both readings: the right parts under other words, or a few right words over other parts, get no flow', () => {
   assert.equal(nearestFlow({ brief: 'build an invoice download screen', ...STEPS_KIT }, FLOWS), null);
-  assert.equal(nearestFlow({ brief: 'build a survey a tutor answers in steps', parts: ['Toggle', 'SettingRow', 'NotificationItem', 'Checkbox', 'Switch'], patterns: [] }, FLOWS), null);
-  assert.equal(nearestFlow({ brief: 'build a table of tutors', parts: ['Frame', 'Page', 'Button', 'LineChart', 'Banner'], patterns: ['Loading'] }, FLOWS), null);
+  assert.equal(nearestFlow({ brief: 'build a page a tutor opens from the sidebar', parts: ['Toggle', 'SettingRow', 'NotificationItem', 'Checkbox', 'Switch'], patterns: [] }, FLOWS), null);
+  assert.equal(nearestFlow({ brief: 'build a chart of what tutors did over a month', parts: ['Frame', 'Page', 'Button', 'LineChart', 'Banner'], patterns: ['Loading'] }, FLOWS), null);
   assert.equal(nearestFlow({ brief: 'build a table of tutors', parts: ['Table'], patterns: [] }, []), null);
 });

@@ -267,17 +267,17 @@ A row scores its rank: the first result that is a wanted component, where a not-
 
 **The worked example** is scored by the same run on two more sets. A row is `{q, want}`, or `{file, want}` for a whole brief read from the repo; `want` is the Flow that is the nearest example to build the brief from, or `null` for none:
 
-- **`flows.json`**: the one-line briefs `FLOW_FIT` was set on.
+- **`flows.json`**: the one-line briefs the matcher's bars were set on (`FLOW_FIT`, `FLOW_WORDS_ALONE` and `FLOW_WORDS_NEAR` in `scripts/lib/flows.mjs`).
 - **`flows-heldout.json`**: one-line briefs written after the rule was fixed and never tuned against, and every usage-eval brief at full length, each labeled `null` because no Flow implements it. A new Flow adds rows here; a row is never edited to fit the matcher.
 
-A set scores `right` (the row got the Flow its label names, or none where it names none) and `wrong` (it got a Flow the label does not name). A row that wanted a Flow and got none is neither, since the kit is still whole. On 2026-12-04, with eight Flows:
+A set scores `right` (the row got the Flow its label names, or none where it names none) and `wrong` (it got a Flow the label does not name). A row that wanted a Flow and got none is neither, since the kit is still whole. On 2026-12-05, with eleven Flows:
 
 | Set | Briefs that want a Flow | Briefs that want none | Wrong Flow |
 |---|---|---|---|
-| `flows.json` | 13 of 16 found | 5 of 5 get none | 0 |
-| `flows-heldout.json` | 8 of 22 found | 22 of 22 get none | 1 |
+| `flows.json` | 17 of 21 found | 5 of 5 get none | 2 |
+| `flows-heldout.json` | 14 of 27 found | 21 of 21 get none | 1 |
 
-The matcher is sure when it speaks and often silent: a held-out brief worded far from its Flow's own text gets the kit alone, and the one wrong pick is a sibling (a No-show brief worded as a missed session form gets Report what happened).
+The matcher is sure when it speaks and often silent: it reads words, so a held-out brief that says "consent" where its Flow says "agreement" gets the kit alone. The wrong picks are siblings: a No-show brief worded as a missed session form gets Report what happened, and the two table pages (Tutors, Reflections) take each other's briefs. A Flow is found by its name, its area and the purpose its whole-flow story states, so a story without that comment is found by its name alone.
 
 The ratchet holds `right` as a floor and `wrong` as a ceiling for the Flow list it records (`flows.on`). A new Flow moves the picks for briefs near it, so while the live list differs the counts are a record, and the PR that labels rows for the new Flow runs `--update` to measure them again. One rule holds whatever Flows exist: a brief labeled `null` gets none.
 

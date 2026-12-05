@@ -4,7 +4,7 @@
 
 A Flow in Training: one user story as a series of Screens built from Core.
 
-Interactive walk wrapper that holds controlled feedback state in memory. / const InteractiveLessonWalk = ({ initialFeedbackStatus = 'idle', initialFeedbackUsed = 0, initialRating = null, initialAnswer = DRAWN_ANSWER, failOnGetFeedback = false, ...args }) => { const [feedbackStatus, setFeedbackStatus] = useState(initialFeedbackStatus); const [feedbackUsed, setFeedbackUsed] = useState(initialFeedbackUsed); const [rating, setRating] = useState(initialRating); const [answer, setAnswer] = useState(initialAnswer);
+Training › Lesson: the single-lesson view for tutors working through an assigned training lesson. Shows the lesson's sections in the inner Sidebar, the section's reading and scenario, a free-text answer with AI feedback to rate, and footer actions. Answers live in memory.
 
 **Summary:** main template `Frame`; patterns the Flow declares: Forms (`ds guide forms`), Errors (`ds guide errors`), Loading (`ds guide loading`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`), Navigation (`ds guide navigation`), Disabled (`ds guide disabled`); 0 Screens.
 
