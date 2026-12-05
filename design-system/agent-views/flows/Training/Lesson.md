@@ -4,7 +4,7 @@
 
 A Flow in Training: one user story as a series of Screens built from Core.
 
-Interactive walk wrapper that holds controlled feedback state in memory. / const InteractiveLessonWalk = ({ initialFeedbackStatus = 'idle', initialFeedbackUsed = 0, initialRating = null, initialAnswer = DRAWN_ANSWER, failOnGetFeedback = false, ...args }) => { const [feedbackStatus, setFeedbackStatus] = useState(initialFeedbackStatus); const [feedbackUsed, setFeedbackUsed] = useState(initialFeedbackUsed); const [rating, setRating] = useState(initialRating); const [answer, setAnswer] = useState(initialAnswer);
+Training › Lesson: the single-lesson view for tutors working through an assigned training lesson. Shows the lesson's sections in the inner Sidebar, the section's reading and scenario, a free-text answer with AI feedback to rate, and footer actions. Answers live in memory.
 
 **Summary:** main template `Frame`; patterns the Flow declares: Forms (`ds guide forms`), Errors (`ds guide errors`), Loading (`ds guide loading`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`), Navigation (`ds guide navigation`), Disabled (`ds guide disabled`); 0 Screens.
 
@@ -12,14 +12,14 @@ Interactive walk wrapper that holds controlled feedback state in memory. / const
 
 **Source:** `design-system/src/flows/training/lessons/`
 
-**Stories:** `design-system/src/flows/training/lessons/Lesson.stories.jsx` — Lesson, AnswerTooShort, ReadingTheAnswer, FeedbackToRate, RatingPicked, RatingSubmitted, AllFeedbackUsed, FeedbackDidntCome, Loading, CouldntLoadThisLesson, SaveAndExitDidntSave, TestHandlers, TestGetFeedback, TestRetry, TestTypingEnablesNext, TestFeedbackTransition, TestReadingToFailed, TestFailedTryAgainShown, TestPickSubmitAndNext, TestThreeRoundsToAllUsed, TestFailureThenNext, TestReviseCountdown
+**Stories:** `design-system/src/flows/training/lessons/Lesson.stories.jsx` — Lesson, AnswerTooShort, ReadingTheAnswer, FeedbackToRate, RatingPicked, RatingSubmitted, AllFeedbackUsed, FeedbackDidntCome, Loading, CouldntLoadThisLesson, SaveAndExitDidntSave, CheckYourself, DoneLessonReopened, TestHandlers, TestGetFeedback, TestRetry, TestTypingEnablesNext, TestFeedbackTransition, TestReadingToFailed, TestFailedTryAgainShown, TestPickSubmitAndNext, TestThreeRoundsToAllUsed, TestFailureThenNext, TestReviseCountdown, TestCheckYourselfRevealAndNext, TestDoneLessonReadOnly
 
 ## Flow frame
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/training/lessons/LessonView.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Frame`, `FrameToggle`, `Page`
-- **Components:** `AiIcon`, `Avatar`, `Button`, `EmptyState`, `FeedbackRating`, `FooterActions`, `Heading`, `IconButton`, `LinkButton`, `PageHeader`, `Popup`, `SectionMessage`, `Sidebar`, `Skeleton`, `TextArea`, `VisuallyHidden`
+- **Components:** `AiIcon`, `Avatar`, `Button`, `EmptyState`, `FeedbackRating`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `LinkButton`, `PageHeader`, `Popup`, `RadioGroup`, `SectionMessage`, `Sidebar`, `Skeleton`, `TextArea`, `VisuallyHidden`
 
 ## Screens
 

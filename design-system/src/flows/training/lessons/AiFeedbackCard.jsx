@@ -4,8 +4,15 @@ import PropTypes from 'prop-types';
 import {
     AiIcon,
     FeedbackRating,
+    Icon,
     Skeleton,
 } from '@/components';
+
+const RATING_LABELS = {
+    helpful: 'Helpful',
+    'not-helpful': 'Not helpful',
+    inaccurate: 'Inaccurate',
+};
 
 /**
  * AI Feedback Card: draws the feedback block under the tutor's answer.
@@ -22,6 +29,7 @@ const AiFeedbackCard = ({
     feedbackUsed,
     feedbackMax = 3,
     rating,
+    isReadOnly = false,
     onSubmitRating,
     headingRef,
     readingStatusRef,
@@ -224,11 +232,27 @@ const AiFeedbackCard = ({
                 }}
             />
 
-            <FeedbackRating
-                label="Rate this feedback"
-                value={ratingValue}
-                onFeedback={handleFeedback}
-            />
+            {isReadOnly ? (
+                <div
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 'var(--inline-sm)',
+                        font: 'var(--body-default)',
+                        letterSpacing: 'var(--body-default-tracking)',
+                        color: 'var(--ds-text)',
+                    }}
+                >
+                    <Icon name="check" size={16} color="success" />
+                    <span>{`Rating submitted: ${RATING_LABELS[ratingValue] || ratingValue}`}</span>
+                </div>
+            ) : (
+                <FeedbackRating
+                    label="Rate this feedback"
+                    value={ratingValue}
+                    onFeedback={handleFeedback}
+                />
+            )}
         </article>
     );
 };
@@ -248,6 +272,8 @@ AiFeedbackCard.propTypes = {
     feedbackMax: PropTypes.number,
     /** Current rating value or rating payload object. */
     rating: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
+    /** When true, hides the FeedbackRating controls and displays the submitted rating line. */
+    isReadOnly: PropTypes.bool,
     /** Handler called with `{ rating, comment }` when feedback is rated. */
     onSubmitRating: PropTypes.func,
     /** Optional ref attached to the card heading for focus management. */

@@ -8,6 +8,9 @@ import LessonView from './LessonView';
 import * as stories from './Lesson.stories';
 import {
     DRAWN_ANSWER,
+    DRAWN_CHECK_YOURSELF_ANSWER,
+    DRAWN_CHECK_YOURSELF_QUESTION,
+    DRAWN_DONE_LESSON,
     DRAWN_FEEDBACK_1,
     DRAWN_FEEDBACK_3,
     DRAWN_LESSON,
@@ -675,6 +678,251 @@ describe('Training › LessonView', () => {
 
             const textarea = screen.getByRole('textbox', { name: 'What would you say to Kiera?' });
             expect(document.activeElement).toBe(textarea);
+        });
+    });
+
+    describe('Check yourself: Choice question without AI feedback', () => {
+        it('renders question title as h3 and options in a soft RadioGroup', () => {
+            render(
+                <LessonView
+                    lesson={DRAWN_LESSON}
+                    question={DRAWN_CHECK_YOURSELF_QUESTION}
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            expect(screen.getByRole('heading', { level: 3, name: 'Which reply would most raise Kiera’s belief that she can succeed?' })).toBeInTheDocument();
+            expect(screen.getByRole('radiogroup')).toBeInTheDocument();
+            const radios = screen.getAllByRole('radio');
+            expect(radios).toHaveLength(3);
+            expect(radios[0]).not.toBeChecked();
+            expect(radios[1]).not.toBeChecked();
+            expect(radios[2]).not.toBeChecked();
+
+            // Next button is disabled initially
+            expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+
+            // Model answer is not visible initially
+            expect(screen.queryByText('Right. A small step she can finish raises her expectancy of success.')).not.toBeInTheDocument();
+        });
+
+        it('reveals model answer only on correct option, puts line into live region, and enables Next', async () => {
+            const onAnswerChange = vi.fn();
+            const user = userEvent.setup();
+            render(
+                <LessonView
+                    lesson={DRAWN_LESSON}
+                    question={DRAWN_CHECK_YOURSELF_QUESTION}
+                    onAnswerChange={onAnswerChange}
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            // Step 1: Wrong pick releases Next but shows no model answer line
+            const wrongRadio = screen.getByRole('radio', { name: '“This is easy, you’ll get it.”' });
+            await user.click(wrongRadio);
+
+            expect(wrongRadio).toBeChecked();
+            expect(onAnswerChange).toHaveBeenCalledWith('“This is easy, you’ll get it.”');
+            expect(screen.queryByText('Right. A small step she can finish raises her expectancy of success.')).not.toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+
+            // Step 2: Correct pick reveals model answer as a plain paragraph and updates live region
+            const firstRadio = screen.getByRole('radio', { name: '“Let’s do the first step together, then you try the next one.”' });
+            await user.click(firstRadio);
+
+            expect(firstRadio).toBeChecked();
+            expect(onAnswerChange).toHaveBeenCalledWith('“Let’s do the first step together, then you try the next one.”');
+
+            const modelLines = screen.getAllByText('Right. A small step she can finish raises her expectancy of success.');
+            const modelMsg = modelLines.find((el) => !el.closest('.visually-hidden'));
+            expect(modelMsg).toBeInTheDocument();
+            expect(modelMsg.closest('p')).not.toHaveAttribute('role', 'status');
+
+            // LessonView's single live region receives the line's text
+            expect(screen.getByRole('status')).toHaveTextContent('Right. A small step she can finish raises her expectancy of success.');
+            expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+        });
+
+        it('renders with pre-selected option and model answer when answer is provided', () => {
+            render(
+                <LessonView
+                    lesson={DRAWN_LESSON}
+                    question={DRAWN_CHECK_YOURSELF_QUESTION}
+                    defaultAnswer={DRAWN_CHECK_YOURSELF_ANSWER}
+                    saved
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            const firstRadio = screen.getByRole('radio', { name: '“Let’s do the first step together, then you try the next one.”' });
+            expect(firstRadio).toBeChecked();
+            const modelLines = screen.getAllByText('Right. A small step she can finish raises her expectancy of success.');
+            const modelMsg = modelLines.find((el) => !el.closest('.visually-hidden'));
+            expect(modelMsg).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+            expect(screen.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+            expect(screen.getByText('Saved')).toBeInTheDocument();
+        });
+    });
+
+    describe('Done lesson reopened: Read-only mode', () => {
+        it('renders answer as plain text under Your answer without textarea, Revise button, or feedback counter', () => {
+            render(
+                <LessonView
+                    isReadOnly
+                    lesson={DRAWN_DONE_LESSON}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    feedback={DRAWN_FEEDBACK_1}
+                    feedbackStatus="rated"
+                    feedbackUsed={1}
+                    rating="helpful"
+                />,
+            );
+
+            expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+            expect(screen.getByText('Your answer')).toBeInTheDocument();
+            expect(screen.getByText(DRAWN_ANSWER)).toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: /Revise/ })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Get feedback' })).not.toBeInTheDocument();
+            expect(screen.queryByText(/feedback left/)).not.toBeInTheDocument();
+        });
+
+        it('renders footer with Back and Next only, omitting Save and exit and Saved status', async () => {
+            const onBack = vi.fn();
+            const onNext = vi.fn();
+            const user = userEvent.setup();
+            render(
+                <LessonView
+                    isReadOnly
+                    lesson={DRAWN_DONE_LESSON}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    feedback={DRAWN_FEEDBACK_1}
+                    feedbackStatus="rated"
+                    feedbackUsed={1}
+                    rating="helpful"
+                    onBack={onBack}
+                    onNext={onNext}
+                />,
+            );
+
+            expect(screen.queryByRole('link', { name: 'Save and exit' })).not.toBeInTheDocument();
+            expect(screen.queryByText('Saved')).not.toBeInTheDocument();
+
+            const backBtn = screen.getByRole('button', { name: 'Back' });
+            const nextBtn = screen.getByRole('button', { name: 'Next' });
+            expect(backBtn).toBeEnabled();
+            expect(nextBtn).toBeEnabled();
+
+            await user.click(backBtn);
+            expect(onBack).toHaveBeenCalledTimes(1);
+
+            await user.click(nextBtn);
+            expect(onNext).toHaveBeenCalledTimes(1);
+        });
+
+        it('enables all Sidebar sections in inner mode and calls onOpenSection when clicked', async () => {
+            const onOpenSection = vi.fn();
+            const user = userEvent.setup();
+            render(
+                <LessonView
+                    isReadOnly
+                    lesson={DRAWN_DONE_LESSON}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    feedback={DRAWN_FEEDBACK_1}
+                    feedbackStatus="rated"
+                    feedbackUsed={1}
+                    rating="helpful"
+                    onOpenSection={onOpenSection}
+                />,
+            );
+
+            for (const sec of DRAWN_DONE_LESSON.sections) {
+                const escaped = sec.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const secBtn = screen.getByRole('button', { name: new RegExp(escaped) });
+                expect(secBtn).toBeEnabled();
+                await user.click(secBtn);
+                expect(onOpenSection).toHaveBeenCalledWith(sec.id);
+            }
+        });
+
+        it('shows feedback card with submitted rating line and check icon, without FeedbackRating controls', () => {
+            render(
+                <LessonView
+                    isReadOnly
+                    lesson={DRAWN_DONE_LESSON}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    feedback={DRAWN_FEEDBACK_1}
+                    feedbackStatus="rated"
+                    feedbackUsed={1}
+                    rating="helpful"
+                />,
+            );
+
+            expect(screen.getByText('AI feedback')).toBeInTheDocument();
+            expect(screen.getByText('Feedback 1 of 3')).toBeInTheDocument();
+            expect(screen.getByText(DRAWN_FEEDBACK_1.whatYouDidWell)).toBeInTheDocument();
+
+            expect(screen.queryByRole('group', { name: 'Rate this feedback' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Helpful' })).not.toBeInTheDocument();
+            expect(screen.getByText('Rating submitted: Helpful')).toBeInTheDocument();
+        });
+
+        it('shows submitted rating line for not-helpful without follow-up textbox or Send button', () => {
+            render(
+                <LessonView
+                    isReadOnly
+                    lesson={DRAWN_DONE_LESSON}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    feedback={DRAWN_FEEDBACK_1}
+                    feedbackStatus="rated"
+                    feedbackUsed={1}
+                    rating="not-helpful"
+                />,
+            );
+
+            expect(screen.getByText('Rating submitted: Not helpful')).toBeInTheDocument();
+            expect(screen.queryByRole('group', { name: 'Rate this feedback' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Send' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Not helpful' })).not.toBeInTheDocument();
+        });
+
+        it('renders read-only check-yourself question as plain text with model-answer line when correct and no RadioGroup', () => {
+            const { rerender } = render(
+                <LessonView
+                    isReadOnly
+                    lesson={DRAWN_DONE_LESSON}
+                    question={DRAWN_CHECK_YOURSELF_QUESTION}
+                    answer={DRAWN_CHECK_YOURSELF_ANSWER}
+                />,
+            );
+
+            expect(screen.getByRole('heading', { level: 3, name: 'Which reply would most raise Kiera’s belief that she can succeed?' })).toBeInTheDocument();
+            expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+            expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+            expect(screen.getByText('“Let’s do the first step together, then you try the next one.”')).toBeInTheDocument();
+            const modelLines = screen.getAllByText('Right. A small step she can finish raises her expectancy of success.');
+            const modelMsg = modelLines.find((el) => !el.closest('.visually-hidden'));
+            expect(modelMsg).toBeInTheDocument();
+
+            // When choice is not the correct one, model-answer line is not shown
+            rerender(
+                <LessonView
+                    isReadOnly
+                    lesson={DRAWN_DONE_LESSON}
+                    question={DRAWN_CHECK_YOURSELF_QUESTION}
+                    answer="“This is easy, you’ll get it.”"
+                />,
+            );
+            expect(screen.getByText('“This is easy, you’ll get it.”')).toBeInTheDocument();
+            expect(screen.queryByText('Right. A small step she can finish raises her expectancy of success.')).not.toBeInTheDocument();
+            expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
         });
     });
 

@@ -85,6 +85,7 @@
   "on": [
    "Admin/Tutors",
    "Login/Before you start",
+   "Login/Journey",
    "Login/Log in",
    "Login/Try a demo",
    "Toolkit/No-show",
@@ -95,12 +96,12 @@
    "Training/Lessons"
   ],
   "authored": {
-   "right": 17,
+   "right": 22,
    "wrong": 2
   },
   "heldout": {
-   "right": 33,
-   "wrong": 2
+   "right": 35,
+   "wrong": 1
   }
  }
 }
