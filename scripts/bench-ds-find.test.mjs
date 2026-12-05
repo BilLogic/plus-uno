@@ -1,10 +1,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { REPO_ROOT, isName, loadRatchet, loadSet, rankOf, runBench } from './bench-ds-find.mjs';
+import { FLOW_SETS, REPO_ROOT, isName, loadRatchet, loadSet, rankOf, runBench, runFlowBench } from './bench-ds-find.mjs';
 import { createLookup, render, speaksTokens } from './lib/ds-lookup.mjs';
 
-const ratchet = loadRatchet();
+const { flows: flowRatchet, ...ratchet } = loadRatchet();
+
+test('the worked example: no set gets fewer right Flows or more wrong ones than the ratchet', () => {
+  const { scores, rows } = runFlowBench();
+  for (const set of Object.keys(FLOW_SETS)) {
+    const floor = flowRatchet?.[set];
+    const got = scores[set];
+    assert.ok(floor, `${set} has no ratchet entry: run --update`);
+    assert.ok(got.right >= floor.right, `${set} right ${got.right} fell below the ratchet ${floor.right}`);
+    assert.ok(got.wrong <= floor.wrong, `${set} wrong flow ${got.wrong} rose above the ratchet ${floor.wrong}`);
+  }
+  // A brief that should get no Flow gets none: a wrong example costs more than a missing one.
+  for (const r of rows.filter((x) => x.want === null)) assert.equal(r.got, null, `"${r.q}" should get no Flow`);
+});
 
 for (const arm of Object.keys(ratchet)) {
   test(`${arm}: no hit@1 or hit@3 count falls below the ratchet`, () => {

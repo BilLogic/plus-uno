@@ -30,9 +30,9 @@ A brief-shaped query (or three or more named components) returns the screen kit 
 - **Patterns:** the governing patterns and their guide calls; under each of the first three patterns, its Best practices headings are printed inline. A pattern the brief names leads, in any form of the word (filters finds Filtering), ahead of one that only shares words with it. Remaining patterns keep the pointer alone, and any pattern page without a Best practices section degrades to the pointer alone.
 - **Components:** the components to fill the template.
 - **Token roles:** the styling token roles and their `ds_tokens` calls.
-- **Worked example:** the coded Flow nearest the kit, with the parts they share and its `ds_guide("flow <name>")` call. Nearness is measured on what the two are built from (components, templates, and patterns a flow declares), since every brief and every flow share the same domain words; a kit that shares too little with every flow gets the kit alone (`FLOW_FIT` in `scripts/lib/flows.mjs`).
+- **Worked example:** the coded Flow nearest the brief, with the parts they share and its `ds_guide("flow <name>")` call. A Flow must pass two readings, multiplied, each from 0 to 1: the share of the brief's words the Flow's name, purpose, Screens and parts answer, and the kit against what the Flow is built from (components, templates, and patterns a flow declares). Each reading tells apart Flows the other reads as one. A brief no Flow passes on both gets the kit alone (`FLOW_FIT` in `scripts/lib/flows.mjs`).
 
-A word people use that the docs leave unsaid belongs in `design-system/agent-views/_aliases.json`, reviewed like code. `node scripts/bench-ds-find.mjs` is the gate: it scores real queries against labeled targets, and `test:scripts` fails when a count falls below `scripts/bench/ds-find/ratchet.json`.
+A word people use that the docs leave unsaid belongs in `design-system/agent-views/_aliases.json`, reviewed like code. `node scripts/bench-ds-find.mjs` is the gate: it scores real queries against labeled targets and labeled briefs against the Flow each should get, and `test:scripts` fails when a count falls below `scripts/bench/ds-find/ratchet.json`.
 
 ## Keeping it
 
