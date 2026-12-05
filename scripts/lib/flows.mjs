@@ -342,7 +342,8 @@ const FLOW_WORDS = { name: 5, summary: 2, usage: 1 };
 
 /**
  * The flow nearest a brief, as a worked example, or null when none is near
- * enough. Two readings, multiplied, so a flow must pass both:
+ * enough. Two readings: the words choose the flow, and the two multiplied
+ * must reach `FLOW_FIT`, so the chosen flow passes both:
  *
  * - **Words**: the brief against each flow's name, purpose, Screens, parts and
  *   declared patterns, ranked as the lookup ranks pages. This is what tells one
@@ -373,7 +374,8 @@ export function nearestFlow(kit, flows) {
   if (!kitLength) return null;
   // The brief's words, as the share of its weight a flow answers: the ranker's score over the most the
   // brief could score, so the reading keeps its scale as flows are added and as briefs get longer.
-  const text = (flow) => ({ name: flow.name, summary: flow.purpose ?? '', usage: [...(flow.parts ?? []), ...declaredBy(flow), ...flow.screens.map((s) => s.name)].join(' ') });
+  // A name is also read closed up, so "Log in" answers a brief that says "login".
+  const text = (flow) => ({ name: `${flow.name} ${flow.name.replace(/[\s-]+/g, '')}`, summary: flow.purpose ?? '', usage: [...(flow.parts ?? []), ...declaredBy(flow), ...flow.screens.map((s) => s.name)].join(' ') });
   const said = flows.map((flow) => new Set(tokenize(Object.values(text(flow)).join(' '))));
   const rarity = (word) => {
     const k = said.filter((set) => set.has(word)).length;
@@ -386,7 +388,10 @@ export function nearestFlow(kit, flows) {
   const scored = sides.map(({ flow, names }) => {
     const shares = kitNames.filter((n) => names.has(n));
     const built = shares.reduce((sum, n) => sum + weight(n) ** 2, 0) / (kitLength * (length([...names]) || 1));
-    return { flow, shares: shares.map((n) => n.replace(/^pattern:/, '')), score: built * (words.get(flow.name) ?? 0) };
-  }).sort((a, b) => b.score - a.score || a.flow.name.localeCompare(b.flow.name));
+    const said = words.get(flow.name) ?? 0;
+    return { flow, shares: shares.map((n) => n.replace(/^pattern:/, '')), said, score: built * said };
+    // The words choose the flow and the product decides whether it is near enough: the kit's noisier picks
+    // would otherwise hand a brief to the sibling flow that happens to draw them.
+  }).sort((a, b) => b.said - a.said || b.score - a.score || a.flow.name.localeCompare(b.flow.name));
   return scored[0].score >= FLOW_FIT ? scored[0] : null;
 }
