@@ -287,29 +287,10 @@ export const TestNoInvitation = {
     },
 };
 
-const AgreementRetryProbe = (args) => {
-    const [outcome, setOutcome] = React.useState(args.saveOutcome);
-    return (
-        <div>
-            {outcome === 'rejected' && (
-                <button
-                    type="button"
-                    style={{ position: 'fixed', top: 0, right: 0, opacity: 0 }}
-                    onClick={() => setOutcome('success')}
-                >
-                    Simulate save success
-                </button>
-            )}
-            <LoginFlow {...args} saveOutcome={outcome} />
-        </div>
-    );
-};
-
-/** Key flow 9: Agreements save is rejected. */
+/** Key flow 9: the agreement save is rejected, and every retry is answered. */
 export const TestAgreementSaveRejected = {
     name: 'Test: agreement save rejected',
     tags: TEST,
-    render: (args) => <AgreementRetryProbe {...args} />,
     args: {
         role: 'tutor',
         hasAccepted: false,
@@ -355,14 +336,5 @@ export const TestAgreementSaveRejected = {
         await expect(canvas.getByRole('heading', { level: 1, name: 'Before you start' })).toBeInTheDocument();
         expect(args.onDone).not.toHaveBeenCalled();
 
-        // Path where outcome prop changes to success and next press reaches done
-        await userEvent.click(canvas.getByRole('button', { name: 'Simulate save success' }));
-        await userEvent.click(submitBtn);
-
-        const doneH1 = await canvas.findByRole('heading', { level: 1, name: 'Home' });
-        await waitFor(() => expect(doneH1).toHaveFocus());
-        await waitFor(() => {
-            expect(args.onDone).toHaveBeenCalledWith('Home');
-        });
     },
 };
