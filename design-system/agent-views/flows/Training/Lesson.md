@@ -6,20 +6,20 @@ A Flow in Training: one user story as a series of Screens built from Core.
 
 Training › Lesson: the single-lesson view for tutors working through an assigned training lesson. Shows lesson progress in the inner Sidebar, section content, student scenario, a free-text answer field with AI feedback, and footer actions. Answers live in memory.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Forms (`ds guide forms`), Errors (`ds guide errors`), Loading (`ds guide loading`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`), Navigation (`ds guide navigation`); 0 Screens.
+**Summary:** main template `Frame`; patterns the Flow declares: Forms (`ds guide forms`), Errors (`ds guide errors`), Loading (`ds guide loading`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`), Navigation (`ds guide navigation`), Disabled (`ds guide disabled`), Read-only (`ds guide read-only`); 0 Screens.
 
 **Storybook:** `Flows/Training/Lesson` (the whole flow) and `Flows/Training/Lesson/<Screen>` (one Screen each)
 
 **Source:** `design-system/src/flows/training/lessons/`
 
-**Stories:** `design-system/src/flows/training/lessons/Lesson.stories.jsx` — Lesson, AnswerTooShort, Loading, CouldntLoadThisLesson, SaveAndExitDidntSave, TestHandlers, TestGetFeedback, TestRetry, TestTypingEnablesNext
+**Stories:** `design-system/src/flows/training/lessons/Lesson.stories.jsx` — Lesson, AnswerTooShort, ReadingTheAnswer, FeedbackToRate, RatingPicked, RatingSubmitted, AllFeedbackUsed, FeedbackDidntCome, Loading, CouldntLoadThisLesson, SaveAndExitDidntSave, TestHandlers, TestGetFeedback, TestRetry, TestTypingEnablesNext, TestFeedbackTransition, TestPickSubmitAndNext, TestFailureThenNext, TestReviseCountdown
 
 ## Flow frame
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/training/lessons/LessonView.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Frame`, `FrameToggle`, `Page`
-- **Components:** `Avatar`, `Button`, `EmptyState`, `FooterActions`, `Heading`, `IconButton`, `LinkButton`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `TextArea`, `VisuallyHidden`
+- **Components:** `AiIcon`, `Avatar`, `Button`, `EmptyState`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `LinkButton`, `PageHeader`, `Popup`, `RadioGroup`, `SectionMessage`, `Sidebar`, `Skeleton`, `TextArea`, `VisuallyHidden`
 
 ## Screens
 
