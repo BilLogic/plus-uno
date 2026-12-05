@@ -377,9 +377,10 @@ const DynamicTable = ({
                         ) : headCells}
                     </tr>
                     {showsBulkBar && (
-                        // The column heads stay under the bar at no height, hidden and
-                        // out of reach, so a column sized by its head keeps its width.
-                        <tr className="plus-dynamic-table-sizer" aria-hidden="true" inert>
+                        // The column heads stay under the bar at no height, so a column sized
+                        // by its head keeps its width. The row's styles hide it (visibility),
+                        // which also takes its sort buttons out of the tab order.
+                        <tr className="plus-dynamic-table-sizer" aria-hidden="true">
                             {isSelectable && <th className="plus-dynamic-table-select" />}
                             {headCells}
                         </tr>

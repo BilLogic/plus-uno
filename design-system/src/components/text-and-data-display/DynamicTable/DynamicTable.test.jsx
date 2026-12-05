@@ -349,7 +349,6 @@ describe('DynamicTable bulk bar', () => {
             fireEvent.click(screen.getByRole('checkbox', { name: 'Select row 1' }));
             const row = sizer(container);
             expect(row).toHaveAttribute('aria-hidden', 'true');
-            expect(row).toHaveAttribute('inert');
             // One cell per column: the checkbox column, then each head cell, in order.
             expect(row.children).toHaveLength(4);
             expect([...row.children].slice(1).map((cell) => cell.textContent)).toEqual([
@@ -375,7 +374,8 @@ describe('DynamicTable bulk bar', () => {
             expect(row).not.toBeNull();
             const buttons = row.querySelectorAll('button');
             expect(buttons).toHaveLength(2);
-            buttons.forEach((button) => expect(button.closest('[inert]')).toBe(row));
+            // The row's styles hide it, which takes these out of the tab order; here they sit under aria-hidden.
+            buttons.forEach((button) => expect(button.closest('[aria-hidden="true"]')).toBe(row));
         });
 
         it('goes when the selection clears', () => {
