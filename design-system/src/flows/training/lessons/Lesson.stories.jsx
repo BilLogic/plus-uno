@@ -77,27 +77,6 @@ const InteractiveLessonWalk = ({
 };
 
 /**
- * Interactive walk wrapper that holds controlled check-yourself answer state in memory.
- */
-const InteractiveCheckYourselfWalk = ({
-    initialAnswer = '',
-    ...args
-}) => {
-    const [answer, setAnswer] = useState(initialAnswer);
-
-    return (
-        <LessonView
-            {...args}
-            answer={answer}
-            onAnswerChange={(val) => {
-                setAnswer(val);
-                args.onAnswerChange?.(val);
-            }}
-        />
-    );
-};
-
-/**
  * Training › Lesson: the single-lesson view for tutors working through an
  * assigned training lesson. Shows the lesson's sections in the inner Sidebar,
  * the section's reading and scenario, a free-text answer with AI feedback to
@@ -546,10 +525,11 @@ export const CheckYourself = {
         const selectedRadio = canvas.getByRole('radio', { name: '“Let’s do the first step together, then you try the next one.”' });
         await expect(selectedRadio).toBeChecked();
 
-        // Model answer status paragraph
-        const statusMessage = canvas.getByText('Right. A small step she can finish raises her expectancy of success.');
-        await expect(statusMessage).toBeInTheDocument();
-        await expect(statusMessage).toHaveAttribute('role', 'status');
+        // Model answer paragraph (plain paragraph, not role="status")
+        const modelLines = canvas.getAllByText('Right. A small step she can finish raises her expectancy of success.');
+        const modelLine = modelLines.find((el) => !el.closest('.visually-hidden'));
+        await expect(modelLine).toBeInTheDocument();
+        await expect(modelLine.closest('p')).not.toHaveAttribute('role', 'status');
 
         // Footer
         await expect(canvas.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
@@ -593,11 +573,13 @@ export const DoneLessonReopened = {
         await expect(canvas.queryByRole('button', { name: /Revise/ })).toBeNull();
         await expect(canvas.getByText(DRAWN_ANSWER)).toBeInTheDocument();
 
-        // AI feedback card with submitted rating
+        // AI feedback card with submitted rating line
         await expect(canvas.getByText('AI feedback')).toBeInTheDocument();
         await expect(canvas.getByText('Feedback 1 of 3')).toBeInTheDocument();
         await expect(canvas.getByText(DRAWN_FEEDBACK_1.whatYouDidWell)).toBeInTheDocument();
-        await expect(canvas.getByRole('button', { name: 'Helpful' })).toHaveAttribute('aria-pressed', 'true');
+        await expect(canvas.queryByRole('group', { name: 'Rate this feedback' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Helpful' })).toBeNull();
+        await expect(canvas.getByText('Rating submitted: Helpful')).toBeInTheDocument();
 
         // Footer has Back and Next only
         await expect(canvas.getByRole('button', { name: 'Back' })).toBeEnabled();
@@ -953,11 +935,10 @@ export const TestReviseCountdown = {
 export const TestCheckYourselfRevealAndNext = {
     name: 'Test: answering a check-yourself question reveals the model answer and releases Next',
     tags: TEST,
-    render: (args) => <InteractiveCheckYourselfWalk {...args} />,
+    render: (args) => <InteractiveLessonWalk {...args} initialAnswer="" />,
     args: {
         lesson: DRAWN_LESSON,
         question: DRAWN_CHECK_YOURSELF_QUESTION,
-        initialAnswer: '',
         onAnswerChange: fn(),
         onNext: fn(),
         onBack: fn(),
@@ -978,19 +959,32 @@ export const TestCheckYourselfRevealAndNext = {
         const radioGroup = canvas.getByRole('radiogroup');
         await expect(radioGroup).toBeInTheDocument();
 
-        // Select the first option
-        const firstOption = canvas.getByRole('radio', { name: '“Let’s do the first step together, then you try the next one.”' });
-        await userEvent.click(firstOption);
+        // Step 1: Wrong pick shows no line, releases Next, and keeps focus on the radio
+        const wrongOption = canvas.getByRole('radio', { name: '“This is easy, you’ll get it.”' });
+        wrongOption.focus();
+        await userEvent.keyboard(' ');
+        await expect(document.activeElement).toBe(wrongOption);
+        await expect(args.onAnswerChange).toHaveBeenCalledWith('“This is easy, you’ll get it.”');
 
-        // onAnswerChange is called
+        // Wrong pick shows no line
+        await expect(canvas.queryByText('Right. A small step she can finish raises her expectancy of success.')).toBeNull();
+        await expect(nextBtn).toBeEnabled();
+
+        // Step 2: Correct pick shows model answer, keeps focus on the radio
+        const correctOption = canvas.getByRole('radio', { name: '“Let’s do the first step together, then you try the next one.”' });
+        correctOption.focus();
+        await userEvent.keyboard(' ');
+        await expect(document.activeElement).toBe(correctOption);
         await expect(args.onAnswerChange).toHaveBeenCalledWith('“Let’s do the first step together, then you try the next one.”');
 
         // Model answer reveals
         await waitFor(async () => {
-            await expect(canvas.getByText('Right. A small step she can finish raises her expectancy of success.')).toBeInTheDocument();
+            const modelLines = canvas.getAllByText('Right. A small step she can finish raises her expectancy of success.');
+            const modelLine = modelLines.find((el) => !el.closest('.visually-hidden'));
+            await expect(modelLine).toBeInTheDocument();
         });
 
-        // Next is released
+        // Next remains enabled
         await expect(nextBtn).toBeEnabled();
 
         // Clicking Next calls onNext
@@ -1026,6 +1020,9 @@ export const TestDoneLessonReadOnly = {
         await expect(canvas.queryByRole('button', { name: 'Send' })).toBeNull();
         await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
         await expect(canvas.queryByText('Saved')).toBeNull();
+        await expect(canvas.queryByRole('group', { name: 'Rate this feedback' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Helpful' })).toBeNull();
+        await expect(canvas.getByText('Rating submitted: Helpful')).toBeInTheDocument();
 
         // Answer is displayed as text
         await expect(canvas.getByText('Your answer')).toBeInTheDocument();

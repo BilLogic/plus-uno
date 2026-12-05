@@ -125,7 +125,19 @@ const LessonView = ({
     // Assistive tech live announcements
     const [liveAnnouncement, setLiveAnnouncement] = useState('');
 
+    const isCheckYourself = question?.kind === 'check-yourself';
+    const kind = isCheckYourself ? 'check-yourself' : undefined;
+    const isCorrectChoice = isCheckYourself && Boolean(currentAnswer && currentAnswer === question?.correctValue);
+
     useEffect(() => {
+        if (isCheckYourself) {
+            if (isCorrectChoice) {
+                setLiveAnnouncement(question?.modelAnswer || '');
+            } else {
+                setLiveAnnouncement('');
+            }
+            return;
+        }
         if (feedbackStatus === 'reading') {
             setLiveAnnouncement('Reading your answer…');
         } else if (feedbackStatus === 'shown') {
@@ -133,7 +145,7 @@ const LessonView = ({
         } else {
             setLiveAnnouncement('');
         }
-    }, [feedbackStatus]);
+    }, [isCheckYourself, isCorrectChoice, question?.modelAnswer, feedbackStatus]);
 
     useEffect(() => {
         if (!shouldFocusAnswer) return;
@@ -171,17 +183,11 @@ const LessonView = ({
 
     const isReady = status === 'ready';
 
-    // Choice vs free-text question
-    const isChoice = question?.kind === 'check-yourself'
-        || question?.kind === 'choice'
-        || question?.noAi
-        || Boolean(question?.options || question?.choices);
-
     // Next button state & Popup
-    const isNextBlockedByFeedback = !isReadOnly && feedbackStatus === 'shown';
+    const isNextBlockedByFeedback = !isReadOnly && !isCheckYourself && feedbackStatus === 'shown';
     const isNextDisabled = isReadOnly
         ? false
-        : isChoice
+        : isCheckYourself
             ? !currentAnswer
             : (!isAnswerLongEnough || feedbackStatus === 'reading' || isNextBlockedByFeedback);
 
@@ -204,7 +210,7 @@ const LessonView = ({
                     id: sec.id,
                     text: sec.title || sec.text || '',
                     done: Boolean(sec.done),
-                    disabled: isReadOnly ? false : Boolean(sec.disabled),
+                    disabled: Boolean(sec.disabled),
                 })) : [],
             }}
             onBack={onExitToLessons}
@@ -349,6 +355,7 @@ const LessonView = ({
                 />
 
                 <QuestionBlock
+                    kind={kind}
                     question={question}
                     answer={currentAnswer}
                     onChange={handleAnswerChange}
@@ -418,8 +425,7 @@ LessonView.propTypes = {
     /** The active question in the section. */
     question: PropTypes.shape({
         id: PropTypes.string,
-        kind: PropTypes.string,
-        noAi: PropTypes.bool,
+        kind: PropTypes.oneOf(['check-yourself']),
         sectionMeta: PropTypes.string,
         sectionTitle: PropTypes.string,
         scenario: PropTypes.string,
@@ -430,23 +436,12 @@ LessonView.propTypes = {
             line: PropTypes.string.isRequired,
         }),
         title: PropTypes.string.isRequired,
-        options: PropTypes.arrayOf(PropTypes.oneOfType([
-            PropTypes.string,
-            PropTypes.shape({
-                value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-                label: PropTypes.node.isRequired,
-            }),
-        ])),
-        choices: PropTypes.arrayOf(PropTypes.oneOfType([
-            PropTypes.string,
-            PropTypes.shape({
-                value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-                label: PropTypes.node.isRequired,
-            }),
-        ])),
+        options: PropTypes.arrayOf(PropTypes.shape({
+            value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+            label: PropTypes.node.isRequired,
+        })),
+        correctValue: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
         modelAnswer: PropTypes.string,
-        explanation: PropTypes.string,
-        noAiWhy: PropTypes.string,
     }).isRequired,
     /** Controlled answer string. */
     answer: PropTypes.string,
@@ -472,7 +467,7 @@ LessonView.propTypes = {
     feedbackMax: PropTypes.number,
     /** Selected or submitted rating value. */
     rating: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
-    /** Whether the lesson view is rendered in read-only mode. */
+    /** When true, hides Save and exit, the Saved indicator, feedback rating blockers, and interactive question controls. */
     isReadOnly: PropTypes.bool,
     /** Minimum words required for an answer to be valid and allow Next. */
     minAnswerWords: PropTypes.number,
@@ -490,7 +485,7 @@ LessonView.propTypes = {
     onBack: PropTypes.func,
     /** Handler called when the Next button is pressed. */
     onNext: PropTypes.func,
-    /** Handler called when Save and exit is pressed. */
+    /** Handler called when Save and exit is pressed. Required unless isReadOnly. */
     onSaveAndExit: PropTypes.func,
     /** Handler called by the inner Sidebar back button to return to Lessons. */
     onExitToLessons: PropTypes.func,

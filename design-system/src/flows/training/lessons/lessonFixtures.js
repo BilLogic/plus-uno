@@ -83,17 +83,21 @@ export const DRAWN_CHECK_YOURSELF_QUESTION = {
     },
     title: 'Which reply would most raise Kiera’s belief that she can succeed?',
     options: [
-        '“Let’s do the first step together, then you try the next one.”',
-        '“This is easy, you’ll get it.”',
-        '“Let’s skip fractions for today.”',
+        {
+            value: '“Let’s do the first step together, then you try the next one.”',
+            label: '“Let’s do the first step together, then you try the next one.”',
+        },
+        {
+            value: '“This is easy, you’ll get it.”',
+            label: '“This is easy, you’ll get it.”',
+        },
+        {
+            value: '“Let’s skip fractions for today.”',
+            label: '“Let’s skip fractions for today.”',
+        },
     ],
-    choices: [
-        '“Let’s do the first step together, then you try the next one.”',
-        '“This is easy, you’ll get it.”',
-        '“Let’s skip fractions for today.”',
-    ],
+    correctValue: '“Let’s do the first step together, then you try the next one.”',
     modelAnswer: 'Right. A small step she can finish raises her expectancy of success.',
-    noAiWhy: 'Right. A small step she can finish raises her expectancy of success.',
 };
 
 export const DRAWN_CHECK_YOURSELF_ANSWER = '“Let’s do the first step together, then you try the next one.”';
