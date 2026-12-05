@@ -268,7 +268,7 @@ A set scores `right` (the row got the Flow its label names, or none where it nam
 | Set | Briefs that want a Flow | Briefs that want none | Wrong Flow |
 |---|---|---|---|
 | `flows.json` | 13 of 15 found | 5 of 5 get none | 0 |
-| `flows-heldout.json` | 9 of 21 found | 23 of 23 get none | 1 |
+| `flows-heldout.json` | 9 of 21 found | 22 of 22 get none | 1 |
 
 The matcher is sure when it speaks and often silent: a held-out brief worded far from its Flow's own text gets the kit alone, and the one wrong pick is a sibling (a No-show brief worded as a missed session form gets Report what happened).
 
