@@ -258,11 +258,18 @@ A row scores its rank: the first result that is a wanted component, where a not-
 | `--ledger` | lists `ds_find` queries in the ledger that no set carries yet; label them (add a row to `heldout.json`) so the held-out set grows with every eval run |
 | `--update` | rewrites `ratchet.json` from this run |
 
-**The worked example** is scored by the same run on two more sets, each row `{q, want}` where `want` is the Flow a brief should get or `null` for none:
+**The worked example** is scored by the same run on two more sets. A row is `{q, want}`, or `{file, want}` for a whole brief read from the repo; `want` is the Flow that is the nearest example to build the brief from, or `null` for none:
 
-- **`flows.json`**: the briefs `FLOW_FIT` was set on.
-- **`flows-heldout.json`**: briefs written after the rule was fixed and never tuned against. A new Flow adds rows here; a row is never edited to fit the matcher.
+- **`flows.json`**: the one-line briefs `FLOW_FIT` was set on.
+- **`flows-heldout.json`**: one-line briefs written after the rule was fixed and never tuned against, and every usage-eval brief at full length, each labeled `null` because no Flow implements it. A new Flow adds rows here; a row is never edited to fit the matcher.
 
-A set scores `right` (the row got the Flow its label names, or none where it names none) and `wrong` (it got a Flow the label does not name). A row that wanted a Flow and got none is neither, since the kit is still whole. On 2026-12-04, with five Flows: 15 of 16 right and 0 wrong on `flows.json`, 11 of 14 right and 1 wrong held out (No-show briefed as a missed session form got Report what happened, its sibling). The ratchet holds `right` as a floor and `wrong` as a ceiling, and the test also fails when any brief labeled `null` gets a Flow.
+A set scores `right` (the row got the Flow its label names, or none where it names none) and `wrong` (it got a Flow the label does not name). A row that wanted a Flow and got none is neither, since the kit is still whole. On 2026-12-04, with five Flows:
 
-**The ratchet** (`ratchet.json`) records the hit@1 and hit@3 counts per set and kind, for both arms. `scripts/bench-ds-find.test.mjs`, part of `test:scripts`, fails when any count falls below it, when a name row misses rank 1, when an intent query returns a constant, or when a query without token vocabulary returns a token. MRR is reported, not gated, since it moves with ties. A change that earns a gain runs `--update` in the same PR, and the ratchet diff is reviewed like a baseline change; the ratchet only moves up.
+| Set | Briefs that want a Flow | Briefs that want none | Wrong Flow |
+|---|---|---|---|
+| `flows.json` | 10 of 11 found | 5 of 5 get none | 0 |
+| `flows-heldout.json` | 10 of 17 found | 23 of 23 get none | 0 |
+
+The matcher is sure when it speaks and often silent: a held-out brief worded far from its Flow's own text gets the kit alone. The ratchet holds `right` as a floor and `wrong` as a ceiling, and the test also fails when any brief labeled `null` gets a Flow.
+
+**The ratchet** (`ratchet.json`) records the hit@1 and hit@3 counts per set and kind, for both arms. `scripts/bench-ds-find.test.mjs`, part of `test:scripts`, fails when any count falls below it, when a name row misses rank 1, when an intent query returns a constant, or when a query without token vocabulary returns a token. MRR is reported, not gated, since it moves with ties. A change that earns a gain runs `--update` in the same PR, and the ratchet diff is reviewed like a baseline change; the gated counts only move up, and MRR is a record of the run.

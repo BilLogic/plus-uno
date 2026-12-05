@@ -1004,7 +1004,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
         components: components.map(brief),
         tokenRoles: ['stack', 'inline', 'pad', 'ds-text', 'ds-background', 'radius'].map((role) => ({ role, next: `ds_tokens("${role}")`, steps: tokens(role).steps.slice(0, 3) })),
       };
-      // The nearest coded Flow, as a worked example of the kit put together; none when no flow is built from enough of it.
+      // The nearest coded Flow, as a worked example of the kit put together; none when no flow answers both the brief's words and the kit's parts.
       const near = nearestFlow({ brief: q, parts: [template.component ?? template.name, ...components], patterns: patterns.slice(0, 3).map((p) => p.name) }, index.flows);
       if (near) kit.flow = { name: near.flow.name, area: near.flow.area, title: near.flow.title, view: near.flow.view, shares: near.shares, next: flowGuideCall(near.flow) };
     }

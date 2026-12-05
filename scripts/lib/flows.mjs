@@ -42,7 +42,7 @@ import path from 'node:path';
 
 import { contextLabel } from './component-context.mjs';
 import { documents, text } from './corpus.mjs';
-import { createRanker } from './ds-rank.mjs';
+import { createRanker, tokenize } from './ds-rank.mjs';
 import { blankComments, importsOf, jsxElementsOf } from './jsx-scan.mjs';
 
 export const FLOWS_ROOT = 'design-system/src/flows';
@@ -331,8 +331,14 @@ export const flowProblems = (flows) => flows.flatMap((f) => f.problems);
 
 export const flowArtifacts = (root, opts) => flowArtifactsOf(buildFlows(root, opts));
 
-/** The least a flow must score, in words times parts, to be a brief's worked example. Set on `scripts/bench/ds-find/flows.json`. */
-export const FLOW_FIT = 0.8;
+/**
+ * The least a flow must score, in words times parts (each from 0 to 1), to be a brief's worked example. Set on
+ * `scripts/bench/ds-find/flows.json`, between the best score of a brief labeled for no flow (0.08) and the
+ * worst of a brief that got its flow (0.12).
+ */
+export const FLOW_FIT = 0.1;
+/** How the brief's words weigh a flow's name, its purpose, and what it is built from. */
+const FLOW_WORDS = { name: 5, summary: 2, usage: 1 };
 
 /**
  * The flow nearest a brief, as a worked example, or null when none is near
@@ -365,11 +371,17 @@ export function nearestFlow(kit, flows) {
   const kitNames = [...new Set([...kit.parts, ...kit.patterns.map((p) => `pattern:${p}`).filter(drawnBy)])];
   const kitLength = length(kitNames);
   if (!kitLength) return null;
+  // The brief's words, as the share of its weight a flow answers: the ranker's score over the most the
+  // brief could score, so the reading keeps its scale as flows are added and as briefs get longer.
+  const text = (flow) => ({ name: flow.name, summary: flow.purpose ?? '', usage: [...(flow.parts ?? []), ...declaredBy(flow), ...flow.screens.map((s) => s.name)].join(' ') });
+  const said = flows.map((flow) => new Set(tokenize(Object.values(text(flow)).join(' '))));
+  const rarity = (word) => {
+    const k = said.filter((set) => set.has(word)).length;
+    return Math.log(1 + (flows.length - k + 0.5) / (k + 0.5));
+  };
+  const most = [...new Set(tokenize(kit.brief ?? ''))].reduce((sum, word) => sum + rarity(word), 0) || 1;
   const words = new Map(
-    createRanker(
-      flows.map((flow) => ({ id: flow.name, fields: { name: flow.name, summary: flow.purpose ?? '', usage: [...(flow.parts ?? []), ...declaredBy(flow), ...flow.screens.map((s) => s.name)].join(' ') } })),
-      { name: 5, summary: 2, usage: 1 },
-    ).score(kit.brief ?? '').map((r) => [r.id, r.score]),
+    createRanker(flows.map((flow) => ({ id: flow.name, fields: text(flow) })), FLOW_WORDS).score(kit.brief ?? '').map((r) => [r.id, r.score / most]),
   );
   const scored = sides.map(({ flow, names }) => {
     const shares = kitNames.filter((n) => names.has(n));

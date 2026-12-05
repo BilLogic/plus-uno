@@ -1,16 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { REPO_ROOT, isName, loadRatchet, loadSet, rankOf, runBench, runFlowBench } from './bench-ds-find.mjs';
+import { FLOW_SETS, REPO_ROOT, isName, loadRatchet, loadSet, rankOf, runBench, runFlowBench } from './bench-ds-find.mjs';
 import { createLookup, render, speaksTokens } from './lib/ds-lookup.mjs';
 
 const { flows: flowRatchet, ...ratchet } = loadRatchet();
 
 test('the worked example: no set gets fewer right Flows or more wrong ones than the ratchet', () => {
   const { scores, rows } = runFlowBench();
-  for (const [set, floor] of Object.entries(flowRatchet)) {
+  for (const set of Object.keys(FLOW_SETS)) {
+    const floor = flowRatchet?.[set];
     const got = scores[set];
-    assert.ok(got, `${set} was not scored`);
+    assert.ok(floor, `${set} has no ratchet entry: run --update`);
     assert.ok(got.right >= floor.right, `${set} right ${got.right} fell below the ratchet ${floor.right}`);
     assert.ok(got.wrong <= floor.wrong, `${set} wrong flow ${got.wrong} rose above the ratchet ${floor.wrong}`);
   }

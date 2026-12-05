@@ -67,11 +67,14 @@ export function runFlowBench({ root = REPO_ROOT } = {}) {
   const lookup = createLookup(root);
   const scores = {}; const rows = [];
   for (const [set, file] of Object.entries(FLOW_SETS)) {
-    const a = (scores[set] = { n: 0, right: 0, wrong: 0 });
+    const a = (scores[set] = { n: 0, right: 0, wrong: 0, wanted: 0, found: 0 });
     for (const row of loadSet(file)) {
-      const got = lookup.find(row.q).kit?.flow?.name ?? null;
+      // A `file` row is a whole brief read from the repo: the usage eval's own, at full length.
+      const q = row.file ? fs.readFileSync(path.join(root, row.file), 'utf8') : row.q;
+      const got = lookup.find(q).kit?.flow?.name ?? null;
       a.n++; if (got === row.want) a.right++; else if (got) a.wrong++;
-      rows.push({ set, q: row.q, want: row.want, got });
+      if (row.want) { a.wanted++; if (got === row.want) a.found++; }
+      rows.push({ set, q: row.file ?? row.q, want: row.want, got });
     }
   }
   return { scores, rows };
@@ -111,11 +114,12 @@ function main() {
   const flows = runFlowBench();
   console.log('\nworked example (the Flow a brief gets)');
   for (const r of flows.rows) if (args.includes('--verbose') || r.got !== r.want) console.log(`${r.set.padEnd(8)} want ${r.want ?? 'none'}, got ${r.got ?? 'none'}: ${r.q}`);
-  for (const [set, a] of Object.entries(flows.scores)) console.log(`${set.padEnd(8)} right ${a.right}/${a.n}  wrong flow ${a.wrong}`);
+  for (const [set, a] of Object.entries(flows.scores)) console.log(`${set.padEnd(8)} right ${a.right}/${a.n} (${a.found}/${a.wanted} of the briefs that want a Flow)  wrong flow ${a.wrong}`);
   if (args.includes('--update')) {
     const file = path.join(BENCH_DIR, 'ratchet.json');
     const ratchet = loadRatchet();
-    ratchet.flows = Object.fromEntries(Object.entries(flows.scores).map(([set, a]) => [set, { right: a.right, wrong: a.wrong }]));
+    // The worked example is read from the lookup as shipped, so only that arm's run records it.
+    if (aliases) ratchet.flows = Object.fromEntries(Object.entries(flows.scores).map(([set, a]) => [set, { right: a.right, wrong: a.wrong }]));
     const arm = (ratchet[aliases ? 'with-aliases' : 'no-aliases'] ??= {});
     for (const set of SETS) {
       arm[set] ??= {};
