@@ -188,6 +188,22 @@ export function closest(name, candidates) {
   return bestDistance <= limit ? best : null;
 }
 
+/**
+ * Up to `count` candidates a slip away from `name`, nearest first and in the order given among equals.
+ * Tighter than `closest` for a short word: one edit under six letters, where two edits reach unrelated names.
+ */
+export function nearest(name, candidates, count = 3) {
+  const limit = name.length < 6 ? 1 : Math.max(2, Math.floor(name.length / 3));
+  const lower = name.toLowerCase();
+  return [...new Set(candidates)]
+    .filter((c) => Math.abs(c.length - name.length) <= limit)
+    .map((c, i) => ({ c, i, d: distance(lower, c.toLowerCase()) }))
+    .filter((x) => x.d <= limit)
+    .sort((x, y) => x.d - y.d || x.i - y.i)
+    .slice(0, count)
+    .map((x) => x.c);
+}
+
 const didYouMean = (name, candidates, otherwise) => {
   const near = closest(name, candidates);
   return near ? `did you mean \`${near}\`?` : otherwise;
