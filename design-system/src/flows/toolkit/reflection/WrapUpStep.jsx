@@ -420,6 +420,8 @@ WrapUpScreen.propTypes = {
 
 const WrapUpStep = {
     id: 'wrap-up',
+    /** The patterns this step adds to the flow's own, declared for its agent view. */
+    patterns: ['AI suggests, you decide', 'Indicators'],
     label: 'Wrap-up',
     title: 'Wrap-up',
     help: 'How the whole session went.',

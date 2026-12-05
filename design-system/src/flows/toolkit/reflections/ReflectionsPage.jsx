@@ -35,6 +35,8 @@ const VIEW_ACTION = { text: 'View', name: (date) => `View the reflection for ${d
 
 /** `returnFocusTo`'s value for the Due banner's Write reflection. */
 export const BANNER = 'banner';
+/** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
+export const FLOW_PATTERNS = ['Filtering', 'Empty', 'Indicators', 'Navigation'];
 
 /** Status sorts owed first: due soon, then overdue, then submitted. */
 const statusRank = (row) => (row.owed ? (row.due === 'Overdue' ? 1 : 0) : 2);

@@ -6,7 +6,7 @@ A Flow in Toolkit: one user story as a series of Screens built from Core.
 
 Toolkit › Reflections: the tutor's own reflections on one page. The Due banner says how many are owed (or that the tutor is caught up), the Past week charts read the tutor's submitted answers, and All reflections lists every session, owed first, with one Button per row named for what it opens. A row's Button reports the row and its action through `onOpen`; the banner's Write reflection calls `onWriteReflection`. Data lives in memory and resets on reload.
 
-**Summary:** main template `Frame`; patterns the Flow declares: not declared; 0 Screens.
+**Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Empty (`ds guide empty`), Indicators (`ds guide indicators`), Navigation (`ds guide navigation`); 0 Screens.
 
 **Storybook:** `Flows/Toolkit/Reflections` (the whole flow) and `Flows/Toolkit/Reflections/<Screen>` (one Screen each)
 
@@ -23,6 +23,6 @@ Each Screen sits in the Flow's Frame (`design-system/src/flows/toolkit/reflectio
 
 ## Screens
 
-A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Patterns are the ones its step declares.
+A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Its patterns are the ones its step declares, on top of the Flow's.
 
 No Screen stories: the flow is one page, and its states are the whole-flow stories above.

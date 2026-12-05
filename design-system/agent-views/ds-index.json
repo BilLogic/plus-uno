@@ -48588,7 +48588,12 @@
 				"Sidebar",
 				"TextArea"
 			],
-			"patterns": null,
+			"patterns": [
+				"Forms",
+				"Errors",
+				"Common actions",
+				"Navigation"
+			],
 			"screens": [
 				{
 					"name": "Form",
@@ -48609,7 +48614,7 @@
 						"Modal",
 						"Page"
 					],
-					"patterns": null
+					"patterns": []
 				}
 			],
 			"text": {
@@ -48622,7 +48627,7 @@
 					"\n",
 					"Toolkit › No-show: the short form a tutor who was not marked present sends Sam R. in place of a reflection, then the sent confirmation. The whole flow clicks through from the empty form to the confirmation; each screen also opens on its own, in its own stories file under this title. Answers live in memory and reset on reload.\n",
 					"\n",
-					"**Summary:** main template `Frame`; patterns the Flow declares: not declared; 2 Screens.\n",
+					"**Summary:** main template `Frame`; patterns the Flow declares: Forms (`ds guide forms`), Errors (`ds guide errors`), Common actions (`ds guide common-actions`), Navigation (`ds guide navigation`); 2 Screens.\n",
 					"\n",
 					"**Storybook:** `Flows/Toolkit/No-show` (the whole flow) and `Flows/Toolkit/No-show/<Screen>` (one Screen each)\n",
 					"\n",
@@ -48639,7 +48644,7 @@
 					"\n",
 					"## Screens\n",
 					"\n",
-					"A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Patterns are the ones its step declares.\n",
+					"A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Its patterns are the ones its step declares, on top of the Flow's.\n",
 					"\n",
 					"### 1. Form\n",
 					"\n",
@@ -48647,7 +48652,7 @@
 					"- **Story:** `Flows/Toolkit/No-show/Form` — Default, ReasonOpen, Other, SubmitWithoutReason, SubmitWithGaps\n",
 					"- **Source:** `design-system/src/flows/toolkit/no-show/NoShowFlow.jsx` (the Flow component draws this Screen)\n",
 					"- **Template:** `Frame`, `FrameToggle`, `Page`\n",
-					"- **Patterns:** not declared\n",
+					"- **Patterns:** the Flow's, above\n",
 					"- **Components:** the Flow frame's, above\n",
 					"\n",
 					"### 2. Sent\n",
@@ -48656,7 +48661,7 @@
 					"- **Story:** `Flows/Toolkit/No-show/Sent` — Default\n",
 					"- **Source:** `design-system/src/flows/toolkit/no-show/SentConfirmation.jsx`\n",
 					"- **Template:** `Frame`, `FrameToggle`, `Modal`, `Page`\n",
-					"- **Patterns:** not declared\n",
+					"- **Patterns:** none (declared)\n",
 					"- **Components:** `Button`, `FooterActions`\n",
 					"- **Plus the Flow frame:** `Button`, `FooterActions`, `Heading`, `LinkButton`, `PageHeader`, `Select`, `Sidebar`, `TextArea` (see Flow frame above)\n"
 				]
@@ -48711,7 +48716,13 @@
 				"Toggle",
 				"Tooltip"
 			],
-			"patterns": null,
+			"patterns": [
+				"Forms",
+				"Errors",
+				"Notifications",
+				"Common actions",
+				"Navigation"
+			],
 			"screens": [
 				{
 					"name": "Session information",
@@ -48723,7 +48734,7 @@
 						"Page",
 						"StepStage"
 					],
-					"patterns": null
+					"patterns": []
 				},
 				{
 					"name": "Students",
@@ -48734,7 +48745,10 @@
 						"Page",
 						"StepStage"
 					],
-					"patterns": null
+					"patterns": [
+						"AI suggests, you decide",
+						"Read-only"
+					]
 				},
 				{
 					"name": "Wrap-up",
@@ -48746,7 +48760,10 @@
 						"Page",
 						"StepStage"
 					],
-					"patterns": null
+					"patterns": [
+						"AI suggests, you decide",
+						"Indicators"
+					]
 				},
 				{
 					"name": "Submitted",
@@ -48758,7 +48775,7 @@
 						"Page",
 						"StepStage"
 					],
-					"patterns": null
+					"patterns": []
 				}
 			],
 			"text": {
@@ -48771,7 +48788,7 @@
 					"\n",
 					"Toolkit › Reflection: the tutor's three-step Reflect form for one past session (Session information, Students, Wrap-up), then the submitted confirmation. The whole flow clicks through from the first screen to the last; each screen also opens on its own, in its own stories file under this title. Answers live in memory and reset on reload.\n",
 					"\n",
-					"**Summary:** main template `Frame`; patterns the Flow declares: not declared; 4 Screens.\n",
+					"**Summary:** main template `Frame`; patterns the Flow declares: Forms (`ds guide forms`), Errors (`ds guide errors`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`), Navigation (`ds guide navigation`); 4 Screens.\n",
 					"\n",
 					"**Storybook:** `Flows/Toolkit/Reflection` (the whole flow) and `Flows/Toolkit/Reflection/<Screen>` (one Screen each)\n",
 					"\n",
@@ -48788,7 +48805,7 @@
 					"\n",
 					"## Screens\n",
 					"\n",
-					"A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Patterns are the ones its step declares.\n",
+					"A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Its patterns are the ones its step declares, on top of the Flow's.\n",
 					"\n",
 					"### 1. Session information\n",
 					"\n",
@@ -48796,7 +48813,7 @@
 					"- **Story:** `Flows/Toolkit/Reflection/Session information` — Default, Uploading, UploadFailed, Uploaded, DidNotRecord, NextWithoutRecording, MissingValues, HappyPath, UploadFailedThenRetry, NextWithoutRecordingThenDidNotRecord, MissingValuesThenMarked, MissingValuesInFlow, RemoveRecording, UploadResumes\n",
 					"- **Source:** `design-system/src/flows/toolkit/reflection/SessionInformationStep.jsx`\n",
 					"- **Template:** `Card`, `Frame`, `FrameToggle`, `Page`, `StepStage`\n",
-					"- **Patterns:** not declared\n",
+					"- **Patterns:** none (declared)\n",
 					"- **Components:** `Avatar`, `Fieldset`, `FileItem`, `FileUpload`, `Heading`, `Icon`, `Select`, `Tile`, `Toggle`\n",
 					"- **Plus the Flow frame:** `Button`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `SectionMessage`, `Sidebar` (see Flow frame above)\n",
 					"\n",
@@ -48806,7 +48823,7 @@
 					"- **Story:** `Flows/Toolkit/Reflection/Students` — Default, Middle, Errors, ErrorsOtherNote, ErrorsConcernDescription, FromReflection, View, Tidy, TidyKeepAndUndo, TidyUndoAll, AiThinking, AiQuestion, EveryStudentAnswered, OptionTipFollowsFocus\n",
 					"- **Source:** `design-system/src/flows/toolkit/reflection/StudentsStep.jsx`\n",
 					"- **Template:** `Frame`, `FrameToggle`, `Page`, `StepStage`\n",
-					"- **Patterns:** not declared\n",
+					"- **Patterns:** AI suggests, you decide (`ds guide ai-suggests-you-decide`), Read-only (`ds guide read-only`)\n",
 					"- **Components:** `Accordion`, `AiNoteCleanup`, `AiQuestionBlock`, `Avatar`, `CheckboxGroup`, `Facts`, `Icon`, `IconButton`, `RadioGroup`, `TextArea`, `Tooltip`\n",
 					"- **Plus the Flow frame:** `Button`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `SectionMessage`, `Sidebar` (see Flow frame above)\n",
 					"\n",
@@ -48816,7 +48833,7 @@
 					"- **Story:** `Flows/Toolkit/Reflection/Wrap-up` — Default, AnsweredWithAiQuestion, WithFormFeedback, RosterChangesYouSent, AiFollowUpOnTechFriction, AiFollowUpLeavesAboveThree, SummaryFollowsTheRating, UnansweredOnSubmit, FollowUpUnansweredOnSubmit, ConcernNeedsWhatHappened, OtherNeedsANote, GapLinkOpensItsSection, FormFeedbackUnansweredOnSubmit, SubmitReachesConfirmation\n",
 					"- **Source:** `design-system/src/flows/toolkit/reflection/WrapUpStep.jsx`\n",
 					"- **Template:** `Card`, `Frame`, `FrameToggle`, `Page`, `StepStage`\n",
-					"- **Patterns:** not declared\n",
+					"- **Patterns:** AI suggests, you decide (`ds guide ai-suggests-you-decide`), Indicators (`ds guide indicators`)\n",
 					"- **Components:** `Accordion`, `AiQuestionBlock`, `Avatar`, `Button`, `CheckboxGroup`, `Fieldset`, `FileItem`, `FileUpload`, `Heading`, `Icon`, `RadioGroup`, `Rating`, `Select`, `StatusTag`, `TextArea`, `Tile`, `Toggle`, `Tooltip`\n",
 					"- **Plus the Flow frame:** `Button`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `SectionMessage`, `Sidebar` (see Flow frame above)\n",
 					"\n",
@@ -48826,7 +48843,7 @@
 					"- **Story:** `Flows/Toolkit/Reflection/Submitted` — Default, FromReflections, WithEscalation, WithTwoEscalations, WithSupportRequest\n",
 					"- **Source:** `design-system/src/flows/toolkit/reflection/SubmittedConfirmation.jsx`\n",
 					"- **Template:** `Frame`, `FrameToggle`, `Modal`, `Page`, `StepStage`\n",
-					"- **Patterns:** not declared\n",
+					"- **Patterns:** none (declared)\n",
 					"- **Components:** `Button`, `FooterActions`\n",
 					"- **Plus the Flow frame:** `Button`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `SectionMessage`, `Sidebar` (see Flow frame above)\n"
 				]
@@ -48863,7 +48880,12 @@
 				"Tabs",
 				"Tooltip"
 			],
-			"patterns": null,
+			"patterns": [
+				"Filtering",
+				"Empty",
+				"Indicators",
+				"Navigation"
+			],
 			"screens": [],
 			"text": {
 				"$lines": [
@@ -48875,7 +48897,7 @@
 					"\n",
 					"Toolkit › Reflections: the tutor's own reflections on one page. The Due banner says how many are owed (or that the tutor is caught up), the Past week charts read the tutor's submitted answers, and All reflections lists every session, owed first, with one Button per row named for what it opens. A row's Button reports the row and its action through `onOpen`; the banner's Write reflection calls `onWriteReflection`. Data lives in memory and resets on reload.\n",
 					"\n",
-					"**Summary:** main template `Frame`; patterns the Flow declares: not declared; 0 Screens.\n",
+					"**Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Empty (`ds guide empty`), Indicators (`ds guide indicators`), Navigation (`ds guide navigation`); 0 Screens.\n",
 					"\n",
 					"**Storybook:** `Flows/Toolkit/Reflections` (the whole flow) and `Flows/Toolkit/Reflections/<Screen>` (one Screen each)\n",
 					"\n",
@@ -48892,7 +48914,7 @@
 					"\n",
 					"## Screens\n",
 					"\n",
-					"A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Patterns are the ones its step declares.\n",
+					"A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Its patterns are the ones its step declares, on top of the Flow's.\n",
 					"\n",
 					"No Screen stories: the flow is one page, and its states are the whole-flow stories above.\n"
 				]
@@ -48932,7 +48954,13 @@
 				"Tile",
 				"Tooltip"
 			],
-			"patterns": null,
+			"patterns": [
+				"Forms",
+				"Errors",
+				"Notifications",
+				"Common actions",
+				"Navigation"
+			],
 			"screens": [],
 			"text": {
 				"$lines": [
@@ -48944,7 +48972,7 @@
 					"\n",
 					"Toolkit › Report what happened: the form a tutor sends instead of a reflection when the session did not happen and no attendance was recorded. It opens from Reflections, has its own page title and no step tracker, and Submit opens the Report sent Modal. The whole flow clicks through from the empty form to the Modal; each board also opens on its own. Answers live in memory and reset on reload.\n",
 					"\n",
-					"**Summary:** main template `Frame`; patterns the Flow declares: not declared; 0 Screens.\n",
+					"**Summary:** main template `Frame`; patterns the Flow declares: Forms (`ds guide forms`), Errors (`ds guide errors`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`), Navigation (`ds guide navigation`); 0 Screens.\n",
 					"\n",
 					"**Storybook:** `Flows/Toolkit/Report what happened` (the whole flow) and `Flows/Toolkit/Report what happened/<Screen>` (one Screen each)\n",
 					"\n",
@@ -48961,7 +48989,7 @@
 					"\n",
 					"## Screens\n",
 					"\n",
-					"A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Patterns are the ones its step declares.\n",
+					"A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Its patterns are the ones its step declares, on top of the Flow's.\n",
 					"\n",
 					"No Screen stories: the flow is one page, and its states are the whole-flow stories above.\n"
 				]

@@ -36,6 +36,9 @@ const bodyOf = ({ session, flowAnswers }) => {
  * assistive tech, which keeps focus and reading in the dialog as a portaled
  * Modal would.
  */
+/** This Screen adds no pattern to the flow's own (declared for its agent view). */
+export const SCREEN_PATTERNS = [];
+
 const SubmittedConfirmation = ({ session, flowAnswers, leaveLabel, onEdit, onLeave }) => {
     const leaveButton = useRef(null);
 

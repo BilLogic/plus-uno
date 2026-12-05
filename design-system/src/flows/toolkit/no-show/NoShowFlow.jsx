@@ -10,6 +10,8 @@ import SentConfirmation from './SentConfirmation.jsx';
 
 /** The screens: the form, then the sent confirmation over it. */
 export const NO_SHOW_SCREENS = ['form', 'sent'];
+/** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
+export const FLOW_PATTERNS = ['Forms', 'Errors', 'Common actions', 'Navigation'];
 
 /** The reason that asks what happened. */
 const OTHER = 'Other';

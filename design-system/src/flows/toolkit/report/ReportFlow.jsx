@@ -11,6 +11,8 @@ import ReportSent from './ReportSent.jsx';
 
 /** The screens: the form, then the Report sent Modal over it. */
 export const REPORT_SCREENS = ['report', 'sent'];
+/** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
+export const FLOW_PATTERNS = ['Forms', 'Errors', 'Notifications', 'Common actions', 'Navigation'];
 
 /** The gap summary's id, for focus. */
 const GAPS_ID = 'report-gaps';

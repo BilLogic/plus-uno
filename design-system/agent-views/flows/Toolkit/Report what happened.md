@@ -6,7 +6,7 @@ A Flow in Toolkit: one user story as a series of Screens built from Core.
 
 Toolkit › Report what happened: the form a tutor sends instead of a reflection when the session did not happen and no attendance was recorded. It opens from Reflections, has its own page title and no step tracker, and Submit opens the Report sent Modal. The whole flow clicks through from the empty form to the Modal; each board also opens on its own. Answers live in memory and reset on reload.
 
-**Summary:** main template `Frame`; patterns the Flow declares: not declared; 0 Screens.
+**Summary:** main template `Frame`; patterns the Flow declares: Forms (`ds guide forms`), Errors (`ds guide errors`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`), Navigation (`ds guide navigation`); 0 Screens.
 
 **Storybook:** `Flows/Toolkit/Report what happened` (the whole flow) and `Flows/Toolkit/Report what happened/<Screen>` (one Screen each)
 
@@ -23,6 +23,6 @@ Each Screen sits in the Flow's Frame (`design-system/src/flows/toolkit/report/Re
 
 ## Screens
 
-A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Patterns are the ones its step declares.
+A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Its patterns are the ones its step declares, on top of the Flow's.
 
 No Screen stories: the flow is one page, and its states are the whole-flow stories above.
