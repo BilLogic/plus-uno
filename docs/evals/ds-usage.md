@@ -253,7 +253,7 @@ Read: outside the seeded task, `current` holds at zero escapes, as it has since 
 
 Whether `ds_find` puts the right component first is measured apart from the agent runs, in seconds and with no model: `node scripts/bench-ds-find.mjs`. It scores two sets under `scripts/bench/ds-find/`:
 
-- **`authored.json`**: queries written to probe the lookup, each `{q, want[], kind}` with kind `intent` (a need in plain words) or `name` (a component name).
+- **`authored.json`**: queries written to probe the lookup, each `{q, want[], kind}` with kind `intent` (a need in plain words), `name` (a component name) or `typo` (a name one slip off, scored on the nearest names the answer leads with).
 - **`heldout.json`**: the queries agents really sent to `ds_find` in the ledger, labeled by hand against the task brief (`real-intent`, `real-name`, `real-token`, `real-icon`). A row is never edited to fit the ranker; a wrong label is fixed against the brief.
 
 A row scores its rank: the first result that is a wanted component, where a not-here row counts when its redirect names one. The script prints hit@1, hit@3 and MRR per set and kind, and every miss (rank above 3). Icon rows score against the committed Free icon lists (`design-system/src/lib/icon-free.generated.js` and the regular list beside it).
@@ -270,12 +270,12 @@ A row scores its rank: the first result that is a wanted component, where a not-
 - **`flows.json`**: the one-line briefs `FLOW_FIT` was set on.
 - **`flows-heldout.json`**: one-line briefs written after the rule was fixed and never tuned against, and every usage-eval brief at full length, each labeled `null` because no Flow implements it. A new Flow adds rows here; a row is never edited to fit the matcher.
 
-A set scores `right` (the row got the Flow its label names, or none where it names none) and `wrong` (it got a Flow the label does not name). A row that wanted a Flow and got none is neither, since the kit is still whole. On 2026-12-04, with seven Flows:
+A set scores `right` (the row got the Flow its label names, or none where it names none) and `wrong` (it got a Flow the label does not name). A row that wanted a Flow and got none is neither, since the kit is still whole. On 2026-12-04, with eight Flows:
 
 | Set | Briefs that want a Flow | Briefs that want none | Wrong Flow |
 |---|---|---|---|
-| `flows.json` | 13 of 15 found | 5 of 5 get none | 0 |
-| `flows-heldout.json` | 9 of 21 found | 22 of 22 get none | 1 |
+| `flows.json` | 13 of 16 found | 5 of 5 get none | 0 |
+| `flows-heldout.json` | 8 of 22 found | 22 of 22 get none | 1 |
 
 The matcher is sure when it speaks and often silent: a held-out brief worded far from its Flow's own text gets the kit alone, and the one wrong pick is a sibling (a No-show brief worded as a missed session form gets Report what happened).
 

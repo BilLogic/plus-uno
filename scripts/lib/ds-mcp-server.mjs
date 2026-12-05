@@ -35,7 +35,7 @@ export const TOOLS = [
     name: 'ds_get',
     op: 'get',
     description:
-      'Step 2 of 5: full records for names ds_find returned: import line, props with allowed values, usage, best practices with their rule ids, accessibility notes and the Figma mapping. Pass section to load one part. A retired or not-here name returns its replacement. Next: ds_tokens for styling.',
+      'Step 2 of 5: full records for names ds_find returned: import line, props with allowed values, usage, best practices with their rule ids, accessibility notes and the Figma mapping. Pass section to load one part. A retired or not-here name returns its replacement; a misspelled name, prop or value returns the nearest one. Next: ds_tokens for styling.',
     inputSchema: {
       type: 'object',
       properties: {
