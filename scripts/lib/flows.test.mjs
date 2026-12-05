@@ -294,6 +294,7 @@ test('the nearest flow is the one the brief words and the kit both point at', ()
 test('a brief that all but names a flow gets it on its words alone, and a flow answers to its area', () => {
   const far = { parts: ['Toggle', 'SettingRow', 'NotificationItem', 'Checkbox', 'Switch'], patterns: [] };
   assert.equal(nearestFlow({ brief: 'build a survey a tutor answers one step at a time', ...far }, FLOWS).flow.name, 'Steps');
+  assert.equal(nearestFlow({ brief: 'build a survey', ...far }, FLOWS), null, 'one shared word is not a named flow');
   const table = { parts: ['Page', 'Table', 'DynamicTable', 'EmptyState'], patterns: [] };
   assert.equal(nearestFlow({ brief: 'build an admin page', ...table }, FLOWS), null);
   assert.equal(nearestFlow({ brief: 'build an admin page', ...table }, [FLOWS[0], { ...FLOWS[1], area: 'Admin' }, FLOWS[2]]).flow.name, 'List');

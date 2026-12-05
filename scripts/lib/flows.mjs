@@ -337,14 +337,16 @@ export const flowArtifacts = (root, opts) => flowArtifactsOf(buildFlows(root, op
  * worst of a brief that got its flow (0.12), as measured with five flows.
  */
 export const FLOW_FIT = 0.1;
-/** How the brief's words weigh a flow's name, its purpose, and what it is built from. */
+/** How the brief's words weigh a flow's area and name, its purpose, and what it is built from. */
 const FLOW_WORDS = { name: 5, summary: 2, usage: 1 };
 /**
  * The words reading at which a flow stands on its words alone, whatever its parts: a brief that all but
  * names a flow can draw a kit that shares little with it. Set on the same briefs, halfway between the best
- * words reading of a brief labeled for no flow (0.35) and the one brief this rescues (1.05).
+ * words reading of a brief labeled for no flow (0.35) and the one of those briefs this rescues (1.05).
  */
 const FLOW_WORDS_ALONE = 0.7;
+/** How many of the brief's words the flow must answer to stand on words alone: a short brief reads high on one shared word. */
+const FLOW_WORDS_ALONE_COUNT = 3;
 /** How close to the best words reading a flow must come to stay a candidate. */
 const FLOW_WORDS_NEAR = 0.9;
 
@@ -365,7 +367,7 @@ const FLOW_WORDS_NEAR = 0.9;
  *
  * @param {{brief: string, parts: string[], patterns: string[]}} kit the brief's words, component and template names, and pattern names
  * @param {ReturnType<typeof flowIndexEntries>} flows
- * @returns {{flow: object, shares: string[], wordShare: number, score: number} | null}
+ * @returns {{flow: object, shares: string[], wordShare: number, answered: number, score: number} | null}
  */
 export function nearestFlow(kit, flows) {
   if (!flows?.length) return null;
@@ -391,19 +393,20 @@ export function nearestFlow(kit, flows) {
     const k = said.filter((set) => set.has(word)).length;
     return Math.log(1 + (flows.length - k + 0.5) / (k + 0.5));
   };
-  const most = [...new Set(tokenize(kit.brief ?? ''))].reduce((sum, word) => sum + rarity(word), 0) || 1;
+  const briefWords = [...new Set(tokenize(kit.brief ?? ''))];
+  const most = briefWords.reduce((sum, word) => sum + rarity(word), 0) || 1;
   const words = new Map(
     createRanker(flows.map((flow) => ({ id: flow.name, fields: text(flow) })), FLOW_WORDS).score(kit.brief ?? '').map((r) => [r.id, r.score / most]),
   );
-  const scored = sides.map(({ flow, names }) => {
+  const scored = sides.map(({ flow, names }, at) => {
     const shares = kitNames.filter((n) => names.has(n));
     const built = shares.reduce((sum, n) => sum + weight(n) ** 2, 0) / (kitLength * (length([...names]) || 1));
     const wordShare = words.get(flow.name) ?? 0;
-    return { flow, shares: shares.map((n) => n.replace(/^pattern:/, '')), wordShare, score: built * wordShare };
+    return { flow, shares: shares.map((n) => n.replace(/^pattern:/, '')), wordShare, answered: briefWords.filter((word) => said[at].has(word)).length, score: built * wordShare };
   });
   // The words choose: only flows whose words come close to the best are candidates, and among those the
   // product picks. The kit's noisier parts would otherwise hand a brief to a sibling flow that draws them.
   const best = Math.max(...scored.map((s) => s.wordShare));
   const near = scored.filter((s) => s.wordShare >= best * FLOW_WORDS_NEAR).sort((a, b) => b.score - a.score || a.flow.name.localeCompare(b.flow.name));
-  return near[0].score >= FLOW_FIT || near[0].wordShare >= FLOW_WORDS_ALONE ? near[0] : null;
+  return near[0].score >= FLOW_FIT || (near[0].wordShare >= FLOW_WORDS_ALONE && near[0].answered >= FLOW_WORDS_ALONE_COUNT) ? near[0] : null;
 }

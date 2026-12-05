@@ -277,7 +277,7 @@ A set scores `right` (the row got the Flow its label names, or none where it nam
 | `flows.json` | 17 of 21 found | 5 of 5 get none | 2 |
 | `flows-heldout.json` | 14 of 27 found | 21 of 21 get none | 1 |
 
-The matcher is sure when it speaks and often silent: it reads words, so a held-out brief that says "consent" where its Flow says "agreement" gets the kit alone. The wrong picks are siblings: a No-show brief worded as a missed session form gets Report what happened, and the two table pages (Tutors, Reflections) take each other's briefs. A Flow is found by its name, its area and the purpose its whole-flow story states, so a story without that comment is found by its name alone.
+The matcher is sure when it speaks and often silent: it reads words, so a held-out brief that says "consent" where its Flow says "agreement" gets the kit alone. The wrong picks are siblings: a No-show brief worded as a missed session form gets Report what happened, and the two table pages (Tutors, Reflections) take each other's briefs. A Flow is found by its name, its area and the purpose its whole-flow story states, so a story without that comment is found by its name and parts alone.
 
 The ratchet holds `right` as a floor and `wrong` as a ceiling for the Flow list it records (`flows.on`). A new Flow moves the picks for briefs near it, so while the live list differs the counts are a record, and the PR that labels rows for the new Flow runs `--update` to measure them again. One rule holds whatever Flows exist: a brief labeled `null` gets none.
 
