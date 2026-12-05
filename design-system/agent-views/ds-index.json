@@ -68184,7 +68184,7 @@
 			"$lines": [
 				"## ds/no-retired-name\n",
 				"\n",
-				"**warn.** A prop the manifest marks deprecated, or a retired token name that is still declared somewhere.\n",
+				"**fail.** A prop the manifest marks deprecated, or a retired token name that is still declared somewhere.\n",
 				"\n",
 				"Use the replacement the fix names."
 			]
