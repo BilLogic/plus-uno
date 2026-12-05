@@ -32,9 +32,8 @@ const DemoPage = ({
     onContinue,
     onBack,
     contactHref = '#contact',
-    defaultRole = null,
 }) => {
-    const [selectedRole, setSelectedRole] = useState(defaultRole);
+    const [selectedRole, setSelectedRole] = useState(null);
     const [hasError, setHasError] = useState(false);
     const reported = useRef(false);
     const groupRef = useRef(null);
@@ -50,6 +49,7 @@ const DemoPage = ({
         if (reported.current) return;
         if (!selectedRole) {
             setHasError(true);
+            // RadioGroup takes no ref to an option, so the first one is found in the group.
             groupRef.current?.querySelector('[role="radio"]')?.focus();
             return;
         }
@@ -112,8 +112,6 @@ DemoPage.propTypes = {
     onBack: PropTypes.func,
     /** Href for the Contact us link in the footer. */
     contactHref: PropTypes.string,
-    /** Initially selected role, or null if nothing is picked. */
-    defaultRole: PropTypes.oneOf(['supervisor', 'tutor']),
 };
 
 export default DemoPage;

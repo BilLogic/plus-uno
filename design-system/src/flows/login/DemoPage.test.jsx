@@ -27,8 +27,8 @@ describe('Flows › Login › Try a demo', () => {
             const group = screen.getByRole('radiogroup', { name: 'Demo view' });
             expect(group).toBeInTheDocument();
 
-            const supervisor = screen.getByRole('radio', { name: /Supervisor/i });
-            const tutor = screen.getByRole('radio', { name: /Tutor/i });
+            const supervisor = screen.getByRole('radio', { name: 'Supervisor' });
+            const tutor = screen.getByRole('radio', { name: 'Tutor' });
             expect(supervisor).not.toBeChecked();
             expect(tutor).not.toBeChecked();
 
@@ -70,7 +70,7 @@ describe('Flows › Login › Try a demo', () => {
             await user.click(screen.getByRole('button', { name: 'Continue' }));
             expect(await screen.findByText('Pick a demo view to continue.')).toBeInTheDocument();
 
-            await user.click(screen.getByRole('radio', { name: /Supervisor/i }));
+            await user.click(screen.getByRole('radio', { name: 'Supervisor' }));
             expect(screen.queryByText('Pick a demo view to continue.')).toBeNull();
 
             await user.click(screen.getByRole('button', { name: 'Continue' }));
@@ -83,7 +83,7 @@ describe('Flows › Login › Try a demo', () => {
             const onContinue = vi.fn();
             render(<DemoPage onContinue={onContinue} />);
 
-            await user.click(screen.getByRole('radio', { name: /Tutor/i }));
+            await user.click(screen.getByRole('radio', { name: 'Tutor' }));
             const continueBtn = screen.getByRole('button', { name: 'Continue' });
             await user.click(continueBtn);
             await user.click(continueBtn);
@@ -106,8 +106,8 @@ describe('Flows › Login › Try a demo', () => {
             const onContinue = vi.fn();
             render(<DemoPage onContinue={onContinue} />);
 
-            const supervisor = screen.getByRole('radio', { name: /Supervisor/i });
-            const tutor = screen.getByRole('radio', { name: /Tutor/i });
+            const supervisor = screen.getByRole('radio', { name: 'Supervisor' });
+            const tutor = screen.getByRole('radio', { name: 'Tutor' });
             const continueBtn = screen.getByRole('button', { name: 'Continue' });
 
             supervisor.focus();

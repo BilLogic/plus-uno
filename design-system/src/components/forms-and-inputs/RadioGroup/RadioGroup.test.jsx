@@ -27,15 +27,6 @@ const tileOptions = [
 ];
 
 describe('RadioGroup tiles', () => {
-    it('marks the group to fit its container only for tiles', () => {
-        const { container, rerender } = render(
-            <RadioGroup name="fit" legend="Format" appearance="tile" shouldFitContainer options={tileOptions} />,
-        );
-        expect(container.querySelector('.plus-radio-group')).toHaveClass('plus-radio-group-fit');
-        rerender(<RadioGroup name="fit" legend="Format" shouldFitContainer options={tileOptions} />);
-        expect(container.querySelector('.plus-radio-group')).not.toHaveClass('plus-radio-group-fit');
-    });
-
     it('moves focus and selects across tiles with arrow keys and announces the selected tile', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();

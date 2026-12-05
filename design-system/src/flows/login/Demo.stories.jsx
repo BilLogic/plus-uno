@@ -31,8 +31,9 @@ export const Demo = {
         await expect(canvas.getByText('Pick the view you want to explore.')).toBeInTheDocument();
         const group = canvas.getByRole('radiogroup', { name: 'Demo view' });
         await expect(group).toBeInTheDocument();
-        const supervisorRadio = canvas.getByRole('radio', { name: /Supervisor/i });
-        const tutorRadio = canvas.getByRole('radio', { name: /Tutor/i });
+        const supervisorRadio = canvas.getByRole('radio', { name: 'Supervisor' });
+        const tutorRadio = canvas.getByRole('radio', { name: 'Tutor' });
+        await expect(canvas.getAllByRole('radio')[0]).toBe(supervisorRadio);
         await expect(supervisorRadio).not.toBeChecked();
         await expect(tutorRadio).not.toBeChecked();
         await expect(canvas.getByText('Supervise tutors and sessions')).toBeInTheDocument();
@@ -56,7 +57,8 @@ export const NothingPicked = {
         });
         const group = canvas.getByRole('radiogroup', { name: 'Demo view' });
         await expect(group).toHaveAttribute('aria-invalid', 'true');
-        const supervisorRadio = canvas.getByRole('radio', { name: /Supervisor/i });
+        await expect(group).toHaveAccessibleDescription('Pick a demo view to continue.');
+        const supervisorRadio = canvas.getByRole('radio', { name: 'Supervisor' });
         await expect(supervisorRadio).toHaveFocus();
         await expect(args.onContinue).not.toHaveBeenCalled();
     },
@@ -71,7 +73,7 @@ export const TestValidSubmitReportsRoleOnce = {
     tags: TEST,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        const supervisorRadio = await canvas.findByRole('radio', { name: /Supervisor/i });
+        const supervisorRadio = await canvas.findByRole('radio', { name: 'Supervisor' });
         const continueBtn = canvas.getByRole('button', { name: 'Continue' });
 
         supervisorRadio.focus();
@@ -94,7 +96,7 @@ export const TestTutorRoleSubmission = {
     tags: TEST,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        const tutorRadio = await canvas.findByRole('radio', { name: /Tutor/i });
+        const tutorRadio = await canvas.findByRole('radio', { name: 'Tutor' });
         const continueBtn = canvas.getByRole('button', { name: 'Continue' });
 
         tutorRadio.focus();
@@ -130,8 +132,8 @@ export const TestKeyboardNavigation = {
     tags: TEST,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const supervisorRadio = await canvas.findByRole('radio', { name: /Supervisor/i });
-        const tutorRadio = canvas.getByRole('radio', { name: /Tutor/i });
+        const supervisorRadio = await canvas.findByRole('radio', { name: 'Supervisor' });
+        const tutorRadio = canvas.getByRole('radio', { name: 'Tutor' });
         const continueBtn = canvas.getByRole('button', { name: 'Continue' });
         const backBtn = canvas.getByRole('button', { name: 'Back' });
         const contactLink = canvas.getByRole('link', { name: 'Contact us' });
