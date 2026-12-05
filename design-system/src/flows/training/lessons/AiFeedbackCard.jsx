@@ -1,0 +1,265 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+
+import {
+    AiIcon,
+    FeedbackRating,
+    Skeleton,
+} from '@/components';
+
+/**
+ * AI Feedback Card: draws the feedback block under the tutor's answer.
+ *
+ * States:
+ * - 'reading': loading skeleton lines with "Reading your answer…"
+ * - 'shown': AI feedback content ("What you did well", "Try next time", "For example")
+ *   followed by Core `FeedbackRating` component with "Rate this feedback".
+ * - 'rated': AI feedback content followed by Core `FeedbackRating` with the chosen rating.
+ */
+const AiFeedbackCard = ({
+    status = 'shown',
+    feedback,
+    feedbackUsed,
+    feedbackMax = 3,
+    rating,
+    onSubmitRating,
+    headingRef,
+    readingStatusRef,
+}) => {
+    if (status === 'reading') {
+        return (
+            <article
+                aria-label="AI feedback"
+                aria-busy="true"
+                style={{
+                    padding: 'var(--pad-y-lg) var(--pad-x-lg)',
+                    borderRadius: 'var(--radius-lg)',
+                    backgroundColor: 'var(--ds-background-discovery)',
+                    border: 'var(--border-width-default) solid var(--ds-border-discovery-subtle)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 'var(--stack-md)',
+                }}
+            >
+                <div
+                    ref={readingStatusRef}
+                    tabIndex={-1}
+                    aria-label="Getting feedback"
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 'var(--inline-sm)',
+                        outline: 'none',
+                    }}
+                >
+                    <AiIcon name="generate" size={16} />
+                    <span
+                        style={{
+                            font: 'var(--heading-xs)',
+                            letterSpacing: 'var(--heading-xs-tracking)',
+                            color: 'var(--ds-text)',
+                        }}
+                    >
+                        Reading your answer…
+                    </span>
+                </div>
+                <div
+                    style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 'var(--stack-sm)',
+                    }}
+                >
+                    <Skeleton shape="text" width="100%" height={16} />
+                    <Skeleton shape="text" width="90%" height={16} />
+                    <Skeleton shape="text" width="95%" height={16} />
+                    <Skeleton shape="text" width="60%" height={16} />
+                </div>
+            </article>
+        );
+    }
+
+    const ratingValue = (typeof rating === 'object' ? rating?.rating : rating) || undefined;
+
+    const handleFeedback = ({ rating: nextRating, comment }) => {
+        if (!nextRating) {
+            return;
+        }
+        if (nextRating === 'helpful') {
+            onSubmitRating?.({ rating: nextRating, comment });
+        } else if (comment !== undefined) {
+            onSubmitRating?.({ rating: nextRating, comment });
+        }
+    };
+
+    return (
+        <article
+            aria-label="AI feedback"
+            style={{
+                padding: 'var(--pad-y-lg) var(--pad-x-lg)',
+                borderRadius: 'var(--radius-lg)',
+                backgroundColor: 'var(--ds-background-discovery)',
+                border: 'var(--border-width-default) solid var(--ds-border-discovery-subtle)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 'var(--stack-md)',
+            }}
+        >
+            <div
+                ref={headingRef}
+                tabIndex={-1}
+                style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 'var(--inline-sm)',
+                    outline: 'none',
+                }}
+            >
+                <AiIcon name="generate" size={16} />
+                <span
+                    style={{
+                        font: 'var(--heading-xs)',
+                        letterSpacing: 'var(--heading-xs-tracking)',
+                        color: 'var(--ds-text)',
+                    }}
+                >
+                    AI feedback
+                </span>
+                {feedbackUsed > 0 && (
+                    <span
+                        className="body-sm"
+                        style={{
+                            marginInlineStart: 'auto',
+                            color: 'var(--ds-text-subtle)',
+                            fontVariantNumeric: 'tabular-nums',
+                        }}
+                    >
+                        {`Feedback ${feedbackUsed} of ${feedbackMax}`}
+                    </span>
+                )}
+            </div>
+
+            {feedback?.whatYouDidWell && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                    <span
+                        className="body-sm"
+                        style={{
+                            fontWeight: 'var(--type-weight-medium)',
+                            color: 'var(--ds-text)',
+                        }}
+                    >
+                        What you did well
+                    </span>
+                    <p
+                        style={{
+                            margin: 0,
+                            font: 'var(--body-default)',
+                            letterSpacing: 'var(--body-default-tracking)',
+                            color: 'var(--ds-text)',
+                        }}
+                    >
+                        {feedback.whatYouDidWell}
+                    </p>
+                </div>
+            )}
+
+            <div
+                style={{
+                    borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
+                }}
+            />
+
+            {feedback?.tryNextTime && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                    <span
+                        className="body-sm"
+                        style={{
+                            fontWeight: 'var(--type-weight-medium)',
+                            color: 'var(--ds-text)',
+                        }}
+                    >
+                        Try next time
+                    </span>
+                    <p
+                        style={{
+                            margin: 0,
+                            font: 'var(--body-default)',
+                            letterSpacing: 'var(--body-default-tracking)',
+                            color: 'var(--ds-text)',
+                        }}
+                    >
+                        {feedback.tryNextTime}
+                    </p>
+                </div>
+            )}
+
+            {feedback?.forExample && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                    <span
+                        className="body-sm"
+                        style={{
+                            fontWeight: 'var(--type-weight-medium)',
+                            color: 'var(--ds-text)',
+                        }}
+                    >
+                        For example
+                    </span>
+                    <blockquote
+                        style={{
+                            margin: 0,
+                            font: 'var(--body-default)',
+                            letterSpacing: 'var(--body-default-tracking)',
+                            fontStyle: 'italic',
+                            color: 'var(--ds-text)',
+                        }}
+                    >
+                        {feedback.forExample}
+                    </blockquote>
+                </div>
+            )}
+
+            <div
+                style={{
+                    borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
+                }}
+            />
+
+            <FeedbackRating
+                label="Rate this feedback"
+                value={ratingValue}
+                onFeedback={handleFeedback}
+            />
+        </article>
+    );
+};
+
+AiFeedbackCard.propTypes = {
+    /** The feedback lifecycle status within the card. */
+    status: PropTypes.oneOf(['reading', 'shown', 'rated']),
+    /** The feedback content object with recommendations. */
+    feedback: PropTypes.shape({
+        whatYouDidWell: PropTypes.string,
+        tryNextTime: PropTypes.string,
+        forExample: PropTypes.string,
+    }),
+    /** Number of feedback requests used so far. */
+    feedbackUsed: PropTypes.number,
+    /** Maximum number of feedback requests allowed. */
+    feedbackMax: PropTypes.number,
+    /** Current rating value or rating payload object. */
+    rating: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
+    /** Handler called with `{ rating, comment }` when feedback is rated. */
+    onSubmitRating: PropTypes.func,
+    /** Optional ref attached to the card heading for focus management. */
+    headingRef: PropTypes.oneOfType([
+        PropTypes.func,
+        PropTypes.shape({ current: PropTypes.any }),
+    ]),
+    /** Optional ref attached to the reading status line for focus management. */
+    readingStatusRef: PropTypes.oneOfType([
+        PropTypes.func,
+        PropTypes.shape({ current: PropTypes.any }),
+    ]),
+};
+
+export default AiFeedbackCard;

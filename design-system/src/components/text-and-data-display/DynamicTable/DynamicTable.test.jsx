@@ -340,6 +340,52 @@ describe('DynamicTable bulk bar', () => {
         expect(container.querySelectorAll('colgroup col')).toHaveLength(4);
     });
 
+    describe('sizer row', () => {
+        const sizer = (container) => container.querySelector('thead .plus-dynamic-table-sizer');
+
+        it('keeps the column heads under the bar, hidden from assistive technology and the tab order', () => {
+            const { container } = render(<DynamicTable head={head} rows={rows} isSelectable bulkActions={actions} />);
+            expect(sizer(container), 'no sizer while the head row shows').toBeNull();
+            fireEvent.click(screen.getByRole('checkbox', { name: 'Select row 1' }));
+            const row = sizer(container);
+            expect(row).toHaveAttribute('aria-hidden', 'true');
+            // One cell per column: the checkbox column, then each head cell, in order.
+            expect(row.children).toHaveLength(4);
+            expect([...row.children].slice(1).map((cell) => cell.textContent)).toEqual([
+                expect.stringContaining('Student'),
+                expect.stringContaining('Sessions'),
+                'Grade',
+            ]);
+            expect(row.children[2]).toHaveClass('plus-dynamic-table-col--fit');
+        });
+
+        it('adds no column headers that role queries find', () => {
+            render(<DynamicTable head={head} rows={rows} isSelectable bulkActions={actions} defaultSelectedRowKeys={['Marcus Lee']} />);
+            // Select-all and the bar: nothing from the sizer.
+            expect(screen.getAllByRole('columnheader')).toHaveLength(2);
+            expect(screen.queryByRole('columnheader', { name: /Sessions/ })).toBeNull();
+            expect(screen.queryByRole('button', { name: /Sessions/ })).toBeNull();
+            expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(rows.length + 1);
+        });
+
+        it('draws the sizer on the first render when rows start selected, its sort buttons out of reach', () => {
+            const { container } = render(<DynamicTable head={head} rows={rows} isSelectable bulkActions={actions} defaultSelectedRowKeys={['Marcus Lee']} />);
+            const row = sizer(container);
+            expect(row).not.toBeNull();
+            const buttons = row.querySelectorAll('button');
+            expect(buttons).toHaveLength(2);
+            // The row's styles hide it, which takes these out of the tab order; here they sit under aria-hidden.
+            buttons.forEach((button) => expect(button.closest('[aria-hidden="true"]')).toBe(row));
+        });
+
+        it('goes when the selection clears', () => {
+            const { container } = render(<DynamicTable head={head} rows={rows} isSelectable bulkActions={actions} defaultSelectedRowKeys={['Marcus Lee']} />);
+            fireEvent.click(screen.getByRole('checkbox', { name: 'Select row 1' }));
+            expect(sizer(container)).toBeNull();
+            expect(screen.getAllByRole('columnheader')).toHaveLength(4);
+        });
+    });
+
     it('never shows on a table without selection', () => {
         const { container } = render(<DynamicTable head={head} rows={rows} bulkActions={actions} />);
         expect(container.querySelector('.plus-dynamic-table-bulk')).toBeNull();

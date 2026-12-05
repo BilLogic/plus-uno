@@ -1,25 +1,148 @@
 import React, { useId } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, IconButton, TextArea } from '@/components';
+import {
+    Button,
+    Heading,
+    IconButton,
+    SectionMessage,
+    TextArea,
+} from '@/components';
+
+import AiFeedbackCard from './AiFeedbackCard.jsx';
 
 /**
- * A lesson question block with a free-text TextArea, feedback counter,
- * info tooltip, "Get feedback" button, and an extension slot for future feedback states.
+ * A lesson question block.
+ *
+ * In idle or failed state:
+ * - Free-text TextArea for answering
+ * - Counter row with info icon and "Get feedback" (or "Try again" on failure)
+ * - Error SectionMessage when feedback fails to arrive
+ *
+ * In reading, shown, or rated states:
+ * - Question heading (h3)
+ * - Locked answer row under "Your answer" with optional "Revise · N left" or "All 3 feedback used"
+ * - Locked answer box
+ * - AiFeedbackCard
  */
 const QuestionBlock = ({
     question,
     answer = '',
     onChange,
     showError = false,
-    feedbackLeft = 3,
+    feedbackStatus = 'idle',
+    feedback,
+    feedbackUsed = 0,
     feedbackMax = 3,
+    rating,
     onGetFeedback,
+    onSubmitRating,
+    onRevise,
+    headingRef,
+    readingStatusRef,
+    textareaRef,
     children,
 }) => {
     const id = useId();
     const studentName = question.student?.name;
     const questionTitle = question.title;
+
+    const isLocked = ['reading', 'shown', 'rated'].includes(feedbackStatus);
+    const isFailed = feedbackStatus === 'failed';
+    const feedbackLeft = Math.max(0, feedbackMax - feedbackUsed);
+
+    if (isLocked) {
+        return (
+            <div
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 'var(--stack-md)',
+                }}
+            >
+                <Heading as="h3" size="sm">
+                    {questionTitle}
+                </Heading>
+
+                <div
+                    style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 'var(--stack-sm)',
+                    }}
+                >
+                    <div
+                        style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 'var(--inline-md)',
+                            flexWrap: 'wrap',
+                        }}
+                    >
+                        <span
+                            className="body-sm"
+                            style={{
+                                fontWeight: 'var(--type-weight-medium)',
+                                color: 'var(--ds-text)',
+                            }}
+                        >
+                            Your answer
+                        </span>
+
+                        {feedbackStatus === 'rated' && feedbackLeft > 0 && (
+                            <Button
+                                appearance="subtle"
+                                spacing="compact"
+                                text={`Revise · ${feedbackLeft} left`}
+                                onClick={onRevise}
+                            />
+                        )}
+
+                        {feedbackStatus === 'rated' && feedbackLeft === 0 && (
+                            <span
+                                className="body-sm"
+                                style={{
+                                    color: 'var(--ds-text-subtle)',
+                                }}
+                            >
+                                {`All ${feedbackMax} feedback used on this answer`}
+                            </span>
+                        )}
+                    </div>
+
+                    <div
+                        style={{
+                            padding: 'var(--pad-y-md) var(--pad-x-md)',
+                            borderRadius: 'var(--radius-md)',
+                            backgroundColor: 'var(--ds-surface)',
+                            border: 'var(--border-width-default) solid var(--ds-border)',
+                            font: 'var(--body-default)',
+                            letterSpacing: 'var(--body-default-tracking)',
+                            color: 'var(--ds-text)',
+                            whiteSpace: 'pre-wrap',
+                            overflowWrap: 'anywhere',
+                        }}
+                    >
+                        {answer}
+                    </div>
+                </div>
+
+                <AiFeedbackCard
+                    status={feedbackStatus}
+                    feedback={feedback}
+                    feedbackUsed={feedbackUsed}
+                    feedbackMax={feedbackMax}
+                    rating={rating}
+                    onSubmitRating={onSubmitRating}
+                    headingRef={headingRef}
+                    readingStatusRef={readingStatusRef}
+                />
+
+                {children}
+            </div>
+        );
+    }
 
     const placeholder = studentName
         ? `Write it the way you would say it to ${studentName}`
@@ -29,7 +152,7 @@ const QuestionBlock = ({
         ? `Write what you would say to ${studentName} in a full sentence. Nothing was used.`
         : undefined;
 
-    const countText = showError
+    const countText = showError || isFailed
         ? `${feedbackLeft} of ${feedbackMax} feedback left · nothing used`
         : `${feedbackLeft} of ${feedbackMax} feedback left`;
 
@@ -42,6 +165,7 @@ const QuestionBlock = ({
             }}
         >
             <TextArea
+                ref={textareaRef}
                 id={id}
                 label={questionTitle}
                 placeholder={placeholder}
@@ -69,13 +193,33 @@ const QuestionBlock = ({
                     label="About AI feedback"
                     tooltip="AI feedback reads your answer and suggests one change."
                 />
-                <Button
-                    appearance="default"
-                    iconBefore="wand-magic-sparkles"
-                    text="Get feedback"
-                    onClick={onGetFeedback}
-                />
+                {isFailed ? (
+                    <Button
+                        appearance="default"
+                        iconBefore="wand-magic-sparkles"
+                        text="Try again"
+                        onClick={() => onGetFeedback?.(answer)}
+                    />
+                ) : (
+                    <Button
+                        appearance="default"
+                        iconBefore="wand-magic-sparkles"
+                        text="Get feedback"
+                        isDisabled={feedbackLeft === 0}
+                        onClick={() => onGetFeedback?.(answer)}
+                    />
+                )}
             </div>
+
+            {isFailed && (
+                <SectionMessage
+                    appearance="warning"
+                    title="Feedback didn’t come through."
+                    dismissible={false}
+                >
+                    Your answer is saved and nothing was used.
+                </SectionMessage>
+            )}
 
             {children}
         </div>
@@ -100,12 +244,41 @@ QuestionBlock.propTypes = {
     onChange: PropTypes.func,
     /** Whether validation failed and the short answer error should show. */
     showError: PropTypes.bool,
-    /** Number of feedback requests remaining. */
-    feedbackLeft: PropTypes.number,
+    /** The AI feedback status. */
+    feedbackStatus: PropTypes.oneOf(['idle', 'reading', 'shown', 'rated', 'failed']),
+    /** The feedback data object. */
+    feedback: PropTypes.shape({
+        whatYouDidWell: PropTypes.string,
+        tryNextTime: PropTypes.string,
+        forExample: PropTypes.string,
+    }),
+    /** Number of feedback requests used. */
+    feedbackUsed: PropTypes.number,
     /** Maximum number of feedback requests allowed. */
     feedbackMax: PropTypes.number,
-    /** Called when Get feedback is clicked. */
+    /** Selected or submitted rating value. */
+    rating: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
+    /** Called when Get feedback (or Try again) is clicked. */
     onGetFeedback: PropTypes.func,
+    /** Called when a rating is submitted. */
+    onSubmitRating: PropTypes.func,
+    /** Called when Revise is clicked. */
+    onRevise: PropTypes.func,
+    /** Optional ref attached to the feedback card heading for focus management. */
+    headingRef: PropTypes.oneOfType([
+        PropTypes.func,
+        PropTypes.shape({ current: PropTypes.any }),
+    ]),
+    /** Optional ref attached to the reading status line for focus management. */
+    readingStatusRef: PropTypes.oneOfType([
+        PropTypes.func,
+        PropTypes.shape({ current: PropTypes.any }),
+    ]),
+    /** Optional ref attached to the answer textarea for focus management. */
+    textareaRef: PropTypes.oneOfType([
+        PropTypes.func,
+        PropTypes.shape({ current: PropTypes.any }),
+    ]),
     /** Extension slot for future feedback states. */
     children: PropTypes.node,
 };

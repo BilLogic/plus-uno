@@ -494,6 +494,52 @@ export const Selection = {
     }
 };
 
+const LONG_ROWS = ROSTER.slice(0, 4).map(([student, , last, lastKey, sessions]) => ({
+    key: student,
+    cells: [
+        { key: student, content: student },
+        { key: LONG_TUTOR, content: LONG_TUTOR },
+        { key: lastKey, content: `${last}, 2026, after the second reschedule` },
+        { key: sessions, content: String(sessions * 1000) }
+    ]
+}));
+
+/** Each column's width, read from the first body row: the checkbox column, then one per head cell. */
+const columnWidths = (table) => [...table.querySelector('tbody tr').children].map((cell) => cell.getBoundingClientRect().width);
+
+/** Column widths under the bulk bar: the columns that size to their content keep the widths their headers gave them, whether rows are selected after the table draws or before it. */
+export const BulkBarColumnWidths = {
+    render: (args) => (
+        <div style={{ display: 'grid', gap: 'var(--stack-2xl)' }}>
+            <div data-testid="select-after"><DynamicTable {...args} label="Students" /></div>
+            <div data-testid="mounted-selected"><DynamicTable {...args} label="Students, one selected" defaultSelectedRowKeys={[LONG_ROWS[0].key]} /></div>
+        </div>
+    ),
+    args: { head, rows: LONG_ROWS, isSelectable: true, bulkActions: BULK.map((label) => ({ label, onClick: () => {} })) },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const after = canvas.getByTestId('select-after').querySelector('table');
+        const mounted = canvas.getByTestId('mounted-selected').querySelector('table');
+        // The labels' font sets the widths; read them once it has loaded.
+        await document.fonts.ready;
+        const headHeight = after.querySelector('thead').getBoundingClientRect().height;
+        const rest = columnWidths(after);
+        await expect(mounted.querySelector('.plus-dynamic-table-bulk'), 'the second table mounts with the bulk bar').not.toBeNull();
+        const near = (widths) => widths.every((width, index) => Math.abs(width - rest[index]) <= 1);
+        await waitFor(() => expect(near(columnWidths(mounted)), `mounted selected: ${columnWidths(mounted)} vs ${rest}`).toBe(true));
+        await userEvent.click(within(after).getByRole('checkbox', { name: 'Select row 2' }));
+        await expect(after.querySelector('.plus-dynamic-table-bulk'), 'the head row is the bulk bar').not.toBeNull();
+        await waitFor(() => expect(near(columnWidths(after)), `selected after: ${columnWidths(after)} vs ${rest}`).toBe(true));
+        await expect(Math.round(after.querySelector('thead').getBoundingClientRect().height), 'the head keeps its height').toBe(Math.round(headHeight));
+        await expect(Math.round(mounted.querySelector('thead').getBoundingClientRect().height), 'so does the one mounted selected').toBe(Math.round(headHeight));
+        // Only the select-all box and the bar's actions take focus in the head.
+        for (const button of mounted.querySelectorAll('thead button:not(.plus-dynamic-table-bulk button, .plus-dynamic-table-select button)')) {
+            button.focus();
+            await expect(document.activeElement, 'a column head under the bar takes no focus').not.toBe(button);
+        }
+    }
+};
+
 export const StickyHeaderAndFrozenColumn = {
     args: {
         head: {

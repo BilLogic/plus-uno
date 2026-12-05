@@ -37,11 +37,28 @@
         background-color: transparent;
     }
 
-    // The first column fills; the others size to their content. The colgroup
-    // carries the same hint, so the columns hold while the bulk bar spans them.
+    // The first column fills; the others size to their content, their head
+    // label included.
     :is(th, col).plus-dynamic-table-col--fit {
         width: 1%;
         white-space: nowrap;
+    }
+
+    // Under the bulk bar the column heads stay in a sizer row at no height:
+    // they still size their columns, but take no room and show nothing.
+    thead tr.plus-dynamic-table-sizer > th {
+        height: 0;
+        padding-block: 0;
+        border-block-width: 0;
+        visibility: hidden;
+
+        > * {
+            height: 0;
+            min-height: 0;
+            padding-block: 0;
+            border-block-width: 0;
+            overflow: hidden;
+        }
     }
 
     tbody tr.plus-dynamic-table-row--highlighted {
