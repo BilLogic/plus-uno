@@ -1,6 +1,6 @@
 import React from 'react';
 import { composeStories } from '@storybook/react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -140,6 +140,29 @@ describe('Flows › Login › Log in', () => {
             expect(screen.queryByRole('alert')).toBeNull();
             expect(onDismissNotice).toHaveBeenCalledTimes(1);
             expect(screen.getByRole('button', { name: 'Continue with Google' })).toHaveFocus();
+        });
+    });
+
+    describe('Messages over time', () => {
+        it('announces a message that arrives after load, and shows it again after a dismissal', async () => {
+            const { rerender } = render(<LoginPage />);
+            expect(screen.queryByRole('alert')).toBeNull();
+
+            rerender(<LoginPage notice="failed" />);
+            expect(await screen.findByRole('alert')).toHaveTextContent("Login didn't complete. Try again.");
+
+            fireEvent.click(screen.getByRole('button', { name: 'Dismiss message' }));
+            await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+
+            rerender(<LoginPage notice="none" />);
+            rerender(<LoginPage notice="failed" />);
+            expect(await screen.findByRole('alert')).toBeInTheDocument();
+        });
+
+        it('keeps focus in the log-in group when a message is dismissed while a login is pending', async () => {
+            render(<LoginPage notice="failed" pending="clever" />);
+            fireEvent.click(screen.getByRole('button', { name: 'Dismiss message' }));
+            await waitFor(() => expect(screen.getByRole('group', { name: 'Ways to log in' })).toHaveFocus());
         });
     });
 

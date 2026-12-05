@@ -5,7 +5,7 @@ import { LOGIN_USER } from './fixtures.js';
 
 /**
  * Flows › Login › Log in: the first screen a visitor reaches, offering Google,
- * Clever, or a demo. Supports transient and persistent notice banners and
+ * Clever, or a demo. Covers each message the Card can open with and
  * in-flight loading spinners.
  */
 export default {
@@ -46,7 +46,7 @@ export const Login = {
 
 /** 1.1 — No invitation for this Google account. */
 export const NoInvitation = {
-    name: 'No invitation',
+    name: 'No invitation for this Google account',
     args: { notice: 'no-invite' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -91,7 +91,7 @@ export const SessionEnded = {
 
 /** 1.4 — Login did not complete: warning. */
 export const LoginFailed = {
-    name: 'Login failed',
+    name: 'Login did not complete',
     args: { notice: 'failed' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -114,7 +114,7 @@ export const GooglePending = {
         await waitFor(() => {
             expect(canvas.getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument();
         });
-        const googleBtn = canvas.getByRole('button', { name: 'Continue with Google' });
+        const googleBtn = await canvas.findByRole('button', { name: 'Continue with Google' });
         await expect(googleBtn).toHaveAttribute('aria-busy', 'true');
         await expect(canvas.getByRole('button', { name: 'Log in with Clever' })).toBeDisabled();
         await expect(canvas.getByRole('button', { name: 'Try a demo' })).toBeDisabled();
@@ -137,15 +137,16 @@ export const CleverPending = {
     },
 };
 
-/* ---------- Test stories: hidden from sidebar with ['!dev'] ---------- */
+/** Walks beyond a drawn board: run as tests, hidden from the sidebar. */
+const TEST = ['!dev'];
 
-/** Walk through action buttons calling their respective handlers. */
+/** Each action calls its own handler, once. */
 export const TestButtonsCallHandlers = {
     name: 'Test: buttons call handlers',
-    tags: ['!dev'],
+    tags: TEST,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        await userEvent.click(canvas.getByRole('button', { name: 'Continue with Google' }));
+        await userEvent.click(await canvas.findByRole('button', { name: 'Continue with Google' }));
         await expect(args.onGoogle).toHaveBeenCalledTimes(1);
 
         await userEvent.click(canvas.getByRole('button', { name: 'Log in with Clever' }));
@@ -158,10 +159,10 @@ export const TestButtonsCallHandlers = {
     },
 };
 
-/** Walk through dismissing notice and verifying focus stays on page. */
+/** Dismissing a message removes it and leaves focus on Continue with Google. */
 export const TestDismissNoticeKeepsFocus = {
     name: 'Test: dismiss notice keeps focus',
-    tags: ['!dev'],
+    tags: TEST,
     args: { notice: 'logged-out' },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
@@ -181,13 +182,13 @@ export const TestDismissNoticeKeepsFocus = {
     },
 };
 
-/** Walk through keyboard navigation hitting elements in reading order. */
+/** Tab reaches every action in reading order. */
 export const TestKeyboardNavigation = {
     name: 'Test: keyboard navigation in reading order',
-    tags: ['!dev'],
+    tags: TEST,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const googleBtn = canvas.getByRole('button', { name: 'Continue with Google' });
+        const googleBtn = await canvas.findByRole('button', { name: 'Continue with Google' });
         const cleverBtn = canvas.getByRole('button', { name: 'Log in with Clever' });
         const demoBtn = canvas.getByRole('button', { name: 'Try a demo' });
         const contactLink = canvas.getByRole('link', { name: 'Contact us' });

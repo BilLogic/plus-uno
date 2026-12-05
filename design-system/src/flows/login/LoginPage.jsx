@@ -1,20 +1,19 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, Link, SectionMessage } from '@/components';
 import { Card } from '@/templates';
 import LoginShell from './LoginShell.jsx';
-import { LOGIN_USER } from './fixtures.js';
 
 /**
  * The Log in page: visitors choose between Google, Clever, and a demo.
- * Shows dismissible notice messages when instructed and indicates pending
- * state while an authentication action is in flight.
+ * `notice` puts one message at the top of the Card; `pending` puts a spinner
+ * on the pressed button and makes the other actions unavailable.
  */
 const LoginPage = ({
     notice = 'none',
     pending = 'none',
-    email = LOGIN_USER.email,
+    email,
     onGoogle,
     onClever,
     onDemo,
@@ -22,15 +21,20 @@ const LoginPage = ({
     onDismissNotice,
 }) => {
     const [dismissedNotice, setDismissedNotice] = useState(null);
-    const googleButtonRef = useRef(null);
+    const actionsRef = useRef(null);
+
+    // A message dismissed once shows again the next time it is sent.
+    useEffect(() => { setDismissedNotice(null); }, [notice]);
 
     const isPending = pending === 'google' || pending === 'clever';
     const isNoticeVisible = notice !== 'none' && dismissedNotice !== notice;
 
-    const handleDismiss = (event) => {
+    const handleDismiss = () => {
         setDismissedNotice(notice);
-        onDismissNotice?.(event);
-        googleButtonRef.current?.focus();
+        onDismissNotice?.();
+        // Focus goes to the first action that can take it, or to the group while a login is pending.
+        const actions = actionsRef.current;
+        (actions?.querySelector('button:not(:disabled)') ?? actions)?.focus();
     };
 
     const renderNotice = () => {
@@ -80,8 +84,8 @@ const LoginPage = ({
             <Card surface="raised" gap="md">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                     {renderNotice()}
+                    <div ref={actionsRef} role="group" aria-label="Ways to log in" tabIndex={-1} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                     <Button
-                        ref={googleButtonRef}
                         appearance="default"
                         shouldFitContainer
                         iconBefore="fa-brands fa-google"
@@ -101,17 +105,16 @@ const LoginPage = ({
                         Log in with Clever
                     </Button>
                     <div
-                        role="separator"
+                        className="body-sm"
                         style={{
                             display: 'flex',
                             alignItems: 'center',
                             gap: 'var(--inline-md)',
                             color: 'var(--ds-text-subtle)',
-                            font: 'var(--body-sm)',
-                            letterSpacing: 'var(--body-sm-tracking)',
                         }}
                     >
                         <span
+                            aria-hidden="true"
                             style={{
                                 flex: '1 1 0%',
                                 borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
@@ -119,6 +122,7 @@ const LoginPage = ({
                         />
                         <span>or</span>
                         <span
+                            aria-hidden="true"
                             style={{
                                 flex: '1 1 0%',
                                 borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
@@ -133,6 +137,7 @@ const LoginPage = ({
                     >
                         Try a demo
                     </Button>
+                    </div>
                 </div>
             </Card>
         </LoginShell>
@@ -144,7 +149,7 @@ LoginPage.propTypes = {
     notice: PropTypes.oneOf(['none', 'logged-out', 'session-ended', 'failed', 'no-invite']),
     /** Which login provider is currently pending. */
     pending: PropTypes.oneOf(['none', 'google', 'clever']),
-    /** Email address shown in the no-invite notice. */
+    /** The Google address the no-invitation message names. */
     email: PropTypes.string,
     /** Handler called when "Continue with Google" is clicked. */
     onGoogle: PropTypes.func,

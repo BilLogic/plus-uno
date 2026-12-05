@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Heading, Link, Logo, PageHeader } from '@/components';
+import { Heading, Link, Logo } from '@/components';
 import { Page } from '@/templates';
 
 /**
@@ -46,38 +46,22 @@ const LoginShell = ({
                     <div>
                         <Logo size={48} appearance="colored" />
                     </div>
-                    <PageHeader
-                        disableTitleStyles
-                        title={(
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                                <Heading as="h1" size="lg" color="color.text">
-                                    {title}
-                                </Heading>
-                                {description && (
-                                    <div
-                                        style={{
-                                            color: 'var(--ds-text-subtle)',
-                                            font: 'var(--body-default)',
-                                            letterSpacing: 'var(--body-default-tracking)',
-                                        }}
-                                    >
-                                        {description}
-                                    </div>
-                                )}
-                            </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                        <Heading as="h1" size="lg">{title}</Heading>
+                        {description && (
+                            <div className="body-default" style={{ color: 'var(--ds-text-subtle)' }}>{description}</div>
                         )}
-                    />
+                    </div>
                 </div>
                 {children}
                 <p
+                    className="body-default"
                     style={{
                         margin: 0,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         color: 'var(--ds-text-subtle)',
-                        font: 'var(--body-default)',
-                        letterSpacing: 'var(--body-default-tracking)',
                     }}
                 >
                     <span>Need help?&nbsp;</span>

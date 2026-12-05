@@ -4,7 +4,7 @@
 
 A Flow in Login: one user story as a series of Screens built from Core.
 
-Flows › Login › Log in: the first screen a visitor reaches, offering Google, Clever, or a demo. Supports transient and persistent notice banners and in-flight loading spinners.
+Flows › Login › Log in: the first screen a visitor reaches, offering Google, Clever, or a demo. Covers each message the Card can open with and in-flight loading spinners.
 
 **Summary:** main template `Card`; patterns the Flow declares: not declared; 0 Screens.
 
@@ -19,7 +19,7 @@ Flows › Login › Log in: the first screen a visitor reaches, offering Google,
 Each Screen sits in the Flow's Frame (`design-system/src/flows/login/LoginPage.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Card`, `Page`
-- **Components:** `Button`, `Heading`, `Link`, `Logo`, `PageHeader`, `SectionMessage`
+- **Components:** `Button`, `Heading`, `Link`, `Logo`, `SectionMessage`
 
 ## Screens
 
