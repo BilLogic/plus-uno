@@ -65,6 +65,8 @@ export function runBench({ root = REPO_ROOT, aliases = true } = {}) {
 export const FLOW_SETS = { authored: 'flows', heldout: 'flows-heldout' };
 export function runFlowBench({ root = REPO_ROOT } = {}) {
   const lookup = createLookup(root);
+  // The Flows the counts were measured on: a new Flow moves picks, so the counts hold for this list only.
+  const on = readJson(path.join(root, 'design-system/agent-views/ds-index.json')).flows.map((f) => `${f.area}/${f.name}`).sort();
   const scores = {}; const rows = [];
   for (const [set, file] of Object.entries(FLOW_SETS)) {
     const a = (scores[set] = { n: 0, right: 0, wrong: 0, wanted: 0, found: 0 });
@@ -77,7 +79,7 @@ export function runFlowBench({ root = REPO_ROOT } = {}) {
       rows.push({ set, q: row.file ?? row.q, want: row.want, got });
     }
   }
-  return { scores, rows };
+  return { scores, rows, on };
 }
 
 // The unlabeled part of the ledger: ds_find queries no set carries yet.
@@ -119,7 +121,7 @@ function main() {
     const file = path.join(BENCH_DIR, 'ratchet.json');
     const ratchet = loadRatchet();
     // The worked example is read from the lookup as shipped, so only that arm's run records it.
-    if (aliases) ratchet.flows = Object.fromEntries(Object.entries(flows.scores).map(([set, a]) => [set, { right: a.right, wrong: a.wrong }]));
+    if (aliases) ratchet.flows = { on: flows.on, ...Object.fromEntries(Object.entries(flows.scores).map(([set, a]) => [set, { right: a.right, wrong: a.wrong }])) };
     const arm = (ratchet[aliases ? 'with-aliases' : 'no-aliases'] ??= {});
     for (const set of SETS) {
       arm[set] ??= {};

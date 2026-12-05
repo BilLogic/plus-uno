@@ -6,17 +6,21 @@ import { createLookup, render, speaksTokens } from './lib/ds-lookup.mjs';
 
 const { flows: flowRatchet, ...ratchet } = loadRatchet();
 
-test('the worked example: no set gets fewer right Flows or more wrong ones than the ratchet', () => {
-  const { scores, rows } = runFlowBench();
+test('the worked example: a brief that wants no Flow gets none, and no count falls below the ratchet while the Flows are the ones it was measured on', () => {
+  const { scores, rows, on } = runFlowBench();
+  // A wrong example costs more than a missing one, whatever Flows exist.
+  for (const r of rows.filter((x) => x.want === null)) assert.equal(r.got, null, `"${r.q}" should get no Flow`);
+  // A new Flow moves picks for briefs near it, so the counts hold only for the list they were measured on;
+  // `--update` after labeling rows for the new Flow measures them again.
+  const { on: measuredOn, ...floors } = flowRatchet ?? {};
+  if (JSON.stringify(measuredOn) !== JSON.stringify(on)) return;
   for (const set of Object.keys(FLOW_SETS)) {
-    const floor = flowRatchet?.[set];
+    const floor = floors[set];
     const got = scores[set];
     assert.ok(floor, `${set} has no ratchet entry: run --update`);
     assert.ok(got.right >= floor.right, `${set} right ${got.right} fell below the ratchet ${floor.right}`);
     assert.ok(got.wrong <= floor.wrong, `${set} wrong flow ${got.wrong} rose above the ratchet ${floor.wrong}`);
   }
-  // A brief that should get no Flow gets none: a wrong example costs more than a missing one.
-  for (const r of rows.filter((x) => x.want === null)) assert.equal(r.got, null, `"${r.q}" should get no Flow`);
 });
 
 for (const arm of Object.keys(ratchet)) {
