@@ -5,8 +5,8 @@ import { Button, Heading, Link, PageHeader, ProgressTracker, SectionMessage, Sid
 import { StepStage } from '@/templates';
 
 import { REFLECTION_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
-import FlowShell from '../FlowShell.jsx';
-import SaveAndExit, { SavedStatus } from '../SaveAndExit.jsx';
+import FlowShell from '../../shared/FlowShell.jsx';
+import SaveAndExit, { SavedStatus } from '../../shared/SaveAndExit.jsx';
 import SubmittedConfirmation from './SubmittedConfirmation.jsx';
 import { REFLECTION_SCREENS, REFLECTION_STEPS, SUBMITTED } from './steps.js';
 

@@ -4,8 +4,8 @@ import PropTypes from 'prop-types';
 import { Button, Link, PageHeader, SectionMessage, Sidebar } from '@/components';
 
 import { REPORT_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
-import FlowShell from '../FlowShell.jsx';
-import SaveAndExit from '../SaveAndExit.jsx';
+import FlowShell from '../../shared/FlowShell.jsx';
+import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import ReportForm, { EMPTY_ANSWERS, FIELD_IDS, questionsLeft, recordingMissing } from './ReportForm.jsx';
 import ReportSent from './ReportSent.jsx';
 
