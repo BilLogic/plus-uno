@@ -255,6 +255,8 @@ SessionInformationScreen.propTypes = {
 
 const SessionInformationStep = {
     id: 'session-information',
+    /** The patterns this step adds to the flow's own, declared for its agent view. */
+    patterns: [],
     label: 'Session information',
     title: 'Session information',
     help: 'Double-check attendance and engagement, then add the Zoom recording. Follow-up questions use its transcript.',

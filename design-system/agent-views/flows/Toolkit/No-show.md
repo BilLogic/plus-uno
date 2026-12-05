@@ -6,7 +6,7 @@ A Flow in Toolkit: one user story as a series of Screens built from Core.
 
 Toolkit › No-show: the short form a tutor who was not marked present sends Sam R. in place of a reflection, then the sent confirmation. The whole flow clicks through from the empty form to the confirmation; each screen also opens on its own, in its own stories file under this title. Answers live in memory and reset on reload.
 
-**Summary:** main template `Frame`; patterns the Flow declares: not declared; 2 Screens.
+**Summary:** main template `Frame`; patterns the Flow declares: Forms (`ds guide forms`), Errors (`ds guide errors`), Common actions (`ds guide common-actions`), Navigation (`ds guide navigation`); 2 Screens.
 
 **Storybook:** `Flows/Toolkit/No-show` (the whole flow) and `Flows/Toolkit/No-show/<Screen>` (one Screen each)
 
@@ -23,7 +23,7 @@ Each Screen sits in the Flow's Frame (`design-system/src/flows/toolkit/no-show/N
 
 ## Screens
 
-A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Patterns are the ones its step declares.
+A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Its patterns are the ones its step declares, on top of the Flow's.
 
 ### 1. Form
 
@@ -31,7 +31,7 @@ A Screen's template list includes the Flow frame's. Its components are the ones 
 - **Story:** `Flows/Toolkit/No-show/Form` — Default, ReasonOpen, Other, SubmitWithoutReason, SubmitWithGaps
 - **Source:** `design-system/src/flows/toolkit/no-show/NoShowFlow.jsx` (the Flow component draws this Screen)
 - **Template:** `Frame`, `FrameToggle`, `Page`
-- **Patterns:** not declared
+- **Patterns:** the Flow's, above
 - **Components:** the Flow frame's, above
 
 ### 2. Sent
@@ -40,6 +40,6 @@ A Screen's template list includes the Flow frame's. Its components are the ones 
 - **Story:** `Flows/Toolkit/No-show/Sent` — Default
 - **Source:** `design-system/src/flows/toolkit/no-show/SentConfirmation.jsx`
 - **Template:** `Frame`, `FrameToggle`, `Modal`, `Page`
-- **Patterns:** not declared
+- **Patterns:** none (declared)
 - **Components:** `Button`, `FooterActions`
 - **Plus the Flow frame:** `Button`, `FooterActions`, `Heading`, `LinkButton`, `PageHeader`, `Select`, `Sidebar`, `TextArea` (see Flow frame above)
