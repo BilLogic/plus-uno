@@ -41,6 +41,7 @@ const RadioGroup = ({
     leadingText,
     trailingText,
     appearance = 'plain',
+    shouldFitContainer = false,
     labelMarker,
     isRequired = false,
     isDisabled = false,
@@ -116,6 +117,7 @@ const RadioGroup = ({
         appearance === 'card' ? 'plus-radio-group-card' : '',
         appearance === 'soft' ? 'plus-radio-group-soft' : '',
         appearance === 'tile' ? 'plus-radio-group-tile' : '',
+        appearance === 'tile' && shouldFitContainer ? 'plus-radio-group-fit' : '',
         className,
     ].filter(Boolean).join(' ');
 
@@ -206,6 +208,8 @@ RadioGroup.propTypes = {
     trailingText: PropTypes.node,
     /** Passed to every Radio. `card` draws each as a bordered row; `soft` draws each as a neutral row without a radio dot; `tile` draws centered pictured tiles. */
     appearance: PropTypes.oneOf(['plain', 'card', 'soft', 'tile']),
+    /** For `tile`: the tiles share one row at equal widths and fill the group, instead of each holding the tile width. */
+    shouldFitContainer: PropTypes.bool,
     /** Marks the form's minority case in plain text after the legend: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Sets `aria-required` on the radiogroup. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
