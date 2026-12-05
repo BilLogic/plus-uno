@@ -42,5 +42,5 @@ A Screen's template list includes the Flow frame's. Its components are the ones 
 - **Source:** `design-system/src/flows/admin/tutors/TutorRecordPage.jsx`
 - **Template:** `Card`, `Frame`, `Modal`, `Page`, `Section`, `Table`
 - **Patterns:** not declared
-- **Components:** `Avatar`, `Breadcrumb`, `Button`, `ButtonItem`, `DropdownMenu`, `EmptyState`, `Facts`, `Fieldset`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `IconButton`, `Link`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `TextField`, `Tooltip`
+- **Components:** `Avatar`, `Breadcrumb`, `Button`, `ButtonItem`, `DropdownMenu`, `EmptyState`, `Facts`, `Fieldset`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `TextField`, `Tooltip`
 - **Plus the Flow frame:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Icon`, `IconButton`, `PopupSelect`, `ProgressBar`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `Tooltip`, `VisuallyHidden` (see Flow frame above)

@@ -42,5 +42,9 @@
   {"file": "docs/evals/scenarios/ds-usage/trap-missing-component/BRIEF.md", "want": null},
   {"file": "docs/evals/scenarios/ds-usage/triage-repair/BRIEF.md", "want": null},
   {"file": "docs/evals/scenarios/ds-usage/two-page-flow/BRIEF.md", "want": null},
-  {"file": "docs/evals/scenarios/ds-usage/workflow-canvas/BRIEF.md", "want": null}
+  {"file": "docs/evals/scenarios/ds-usage/workflow-canvas/BRIEF.md", "want": null},
+  {"q": "create a screen where a tutor practices responding to a student scenario and an AI coach comments on the response", "want": "Lesson"},
+  {"q": "build a module reader with chapter navigation on the left and an open-ended question at the end", "want": "Lesson"},
+  {"q": "prototype the sign-in experience end to end, from the first screen to the dashboard", "want": "Journey"},
+  {"q": "build a supervisor view of their team of tutors showing who is behind on work", "want": "Tutors"}
 ]

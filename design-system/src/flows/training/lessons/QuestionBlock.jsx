@@ -4,7 +4,9 @@ import PropTypes from 'prop-types';
 import {
     Button,
     Heading,
+    Icon,
     IconButton,
+    RadioGroup,
     SectionMessage,
     TextArea,
 } from '@/components';
@@ -14,18 +16,24 @@ import AiFeedbackCard from './AiFeedbackCard.jsx';
 /**
  * A lesson question block.
  *
- * In idle or failed state:
+ * In choice mode (check-yourself):
+ * - Question heading (h3)
+ * - Soft RadioGroup with choices (or plain text when read-only)
+ * - Revealed model answer once answered correctly
+ *
+ * In idle or failed state (free-text):
  * - Free-text TextArea for answering
  * - Counter row with info icon and "Get feedback" (or "Try again" on failure)
  * - Error SectionMessage when feedback fails to arrive
  *
- * In reading, shown, or rated states:
+ * In reading, shown, or rated states (free-text):
  * - Question heading (h3)
  * - Locked answer row under "Your answer" with optional "Revise · N left" or "All 3 feedback used"
  * - Locked answer box
  * - AiFeedbackCard
  */
 const QuestionBlock = ({
+    kind,
     question,
     answer = '',
     onChange,
@@ -35,6 +43,7 @@ const QuestionBlock = ({
     feedbackUsed = 0,
     feedbackMax = 3,
     rating,
+    isReadOnly = false,
     onGetFeedback,
     onSubmitRating,
     onRevise,
@@ -47,7 +56,110 @@ const QuestionBlock = ({
     const studentName = question.student?.name;
     const questionTitle = question.title;
 
-    const isLocked = ['reading', 'shown', 'rated'].includes(feedbackStatus);
+    const resolvedKind = kind ?? question?.kind;
+    const isCheckYourself = resolvedKind === 'check-yourself';
+
+    if (isCheckYourself) {
+        const options = question?.options || [];
+        const modelAnswer = question?.modelAnswer || '';
+        const correctValue = question?.correctValue;
+        const isCorrect = Boolean(answer && answer === correctValue);
+
+        if (isReadOnly) {
+            const chosenOption = options.find((opt) => (
+                typeof opt === 'object' ? opt.value === answer : opt === answer
+            ));
+            const chosenLabel = typeof chosenOption === 'object' ? chosenOption.label : (chosenOption || answer);
+
+            return (
+                <div
+                    style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 'var(--stack-md)',
+                    }}
+                >
+                    <Heading id={id} as="h3" size="sm">
+                        {questionTitle}
+                    </Heading>
+
+                    {chosenLabel ? (
+                        <p
+                            className="body-md"
+                            style={{
+                                margin: 0,
+                                color: 'var(--ds-text)',
+                            }}
+                        >
+                            {chosenLabel}
+                        </p>
+                    ) : null}
+
+                    {/* A wrong pick shows no line; the wrong-pick state is not drawn on any board. */}
+                    {isCorrect && modelAnswer ? (
+                        <p
+                            className="body-md"
+                            style={{
+                                margin: 0,
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 'var(--inline-sm)',
+                                color: 'var(--ds-text-success)',
+                            }}
+                        >
+                            <Icon name="check" size={16} color="success" />
+                            <span>{modelAnswer}</span>
+                        </p>
+                    ) : null}
+
+                    {children}
+                </div>
+            );
+        }
+
+        return (
+            <div
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 'var(--stack-md)',
+                }}
+            >
+                <Heading id={id} as="h3" size="sm">
+                    {questionTitle}
+                </Heading>
+
+                <RadioGroup
+                    aria-labelledby={id}
+                    appearance="soft"
+                    options={options}
+                    value={answer || null}
+                    onChange={onChange}
+                />
+
+                {/* A wrong pick shows no line; the wrong-pick state is not drawn on any board. */}
+                {isCorrect && modelAnswer ? (
+                    <p
+                        className="body-md"
+                        style={{
+                            margin: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 'var(--inline-sm)',
+                            color: 'var(--ds-text-success)',
+                        }}
+                    >
+                        <Icon name="check" size={16} color="success" />
+                        <span>{modelAnswer}</span>
+                    </p>
+                ) : null}
+
+                {children}
+            </div>
+        );
+    }
+
+    const isLocked = isReadOnly || ['reading', 'shown', 'rated'].includes(feedbackStatus);
     const isFailed = feedbackStatus === 'failed';
     const feedbackLeft = Math.max(0, feedbackMax - feedbackUsed);
 
@@ -90,7 +202,7 @@ const QuestionBlock = ({
                             Your answer
                         </span>
 
-                        {feedbackStatus === 'rated' && feedbackLeft > 0 && (
+                        {!isReadOnly && feedbackStatus === 'rated' && feedbackLeft > 0 && (
                             <Button
                                 appearance="subtle"
                                 spacing="compact"
@@ -99,7 +211,7 @@ const QuestionBlock = ({
                             />
                         )}
 
-                        {feedbackStatus === 'rated' && feedbackLeft === 0 && (
+                        {!isReadOnly && feedbackStatus === 'rated' && feedbackLeft === 0 && (
                             <span
                                 className="body-sm"
                                 style={{
@@ -128,16 +240,19 @@ const QuestionBlock = ({
                     </div>
                 </div>
 
-                <AiFeedbackCard
-                    status={feedbackStatus}
-                    feedback={feedback}
-                    feedbackUsed={feedbackUsed}
-                    feedbackMax={feedbackMax}
-                    rating={rating}
-                    onSubmitRating={onSubmitRating}
-                    headingRef={headingRef}
-                    readingStatusRef={readingStatusRef}
-                />
+                {(feedback || feedbackStatus !== 'idle') && (
+                    <AiFeedbackCard
+                        status={feedbackStatus}
+                        feedback={feedback}
+                        feedbackUsed={feedbackUsed}
+                        feedbackMax={feedbackMax}
+                        rating={rating}
+                        isReadOnly={isReadOnly}
+                        onSubmitRating={onSubmitRating}
+                        headingRef={headingRef}
+                        readingStatusRef={readingStatusRef}
+                    />
+                )}
 
                 {children}
             </div>
@@ -227,20 +342,32 @@ const QuestionBlock = ({
 };
 
 QuestionBlock.propTypes = {
+    /** The kind of question: 'check-yourself' for a question with model answer comparison, or undefined for free-text. */
+    kind: PropTypes.oneOf(['check-yourself']),
     /** The question definition. */
     question: PropTypes.shape({
         id: PropTypes.string,
-        title: PropTypes.string.isRequired,
+        kind: PropTypes.oneOf(['check-yourself']),
+        sectionMeta: PropTypes.string,
+        sectionTitle: PropTypes.string,
+        scenario: PropTypes.string,
         student: PropTypes.shape({
             name: PropTypes.string.isRequired,
             grade: PropTypes.string,
             medium: PropTypes.string,
             line: PropTypes.string,
         }),
+        title: PropTypes.string.isRequired,
+        options: PropTypes.arrayOf(PropTypes.shape({
+            value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+            label: PropTypes.node.isRequired,
+        })),
+        correctValue: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+        modelAnswer: PropTypes.string,
     }).isRequired,
-    /** The current answer value in the text area. */
+    /** The current answer value in the text area or selected choice. */
     answer: PropTypes.string,
-    /** Called when the text area value changes. */
+    /** Called when the text area value or selected choice changes. */
     onChange: PropTypes.func,
     /** Whether validation failed and the short answer error should show. */
     showError: PropTypes.bool,
@@ -258,6 +385,8 @@ QuestionBlock.propTypes = {
     feedbackMax: PropTypes.number,
     /** Selected or submitted rating value. */
     rating: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
+    /** When true, hides the answering textarea, feedback actions, revision button, counter, and choice RadioGroup, presenting answers as text. */
+    isReadOnly: PropTypes.bool,
     /** Called when Get feedback (or Try again) is clicked. */
     onGetFeedback: PropTypes.func,
     /** Called when a rating is submitted. */

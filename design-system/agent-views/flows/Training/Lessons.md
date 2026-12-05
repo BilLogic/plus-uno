@@ -4,6 +4,8 @@
 
 A Flow in Training: one user story as a series of Screens built from Core.
 
+Training › Lessons: the tutor's training catalog on one page. Continue resumes the unfinished lesson, Also assigned to you lists the lessons a supervisor assigned, and All lessons groups every lesson by skill, with tabs for the ones to do and the ones done.
+
 **Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Empty (`ds guide empty`), Indicators (`ds guide indicators`), Navigation (`ds guide navigation`); 0 Screens.
 
 **Storybook:** `Flows/Training/Lessons` (the whole flow) and `Flows/Training/Lessons/<Screen>` (one Screen each)
