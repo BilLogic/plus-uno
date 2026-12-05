@@ -34,7 +34,7 @@ import {
 } from './fixtures.js';
 
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
-export const FLOW_PATTERNS = ['Forms', 'ReadOnly', 'Notifications', 'Common actions', 'Navigation', 'Loading', 'Errors'];
+export const FLOW_PATTERNS = ['Forms', 'Notifications', 'Common actions', 'Navigation', 'Loading', 'Errors'];
 
 const statusTagAppearance = (status) => {
     switch (status) {
