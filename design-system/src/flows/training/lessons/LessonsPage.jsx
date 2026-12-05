@@ -20,11 +20,23 @@ import SkillGroup from './SkillGroup';
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Filtering', 'Empty', 'Indicators', 'Navigation'];
 
+/** The groups the tutor Sidebar draws on Lessons. */
+export const LESSONS_SIDEBAR_GROUPS = [
+    { id: 'training', items: [{ id: 'clips', text: 'Clips', icon: 'circle-play' }] },
+    {
+        id: 'toolkit',
+        items: [
+            { id: 'reflections', text: 'Reflections', icon: 'file-lines' },
+            { id: 'feedback', text: 'Feedback', icon: 'message', count: 2, countLabel: '2 unseen feedback items' },
+        ],
+    },
+];
+
 /**
  * The Sidebar as the boards draw it for a tutor on Lessons:
  * Home, Slack, Training (Lessons, Onboarding, Clips), Toolkit (Sessions, Students, Reflections, Feedback 2).
  */
-const LessonsSidebar = ({
+export const LessonsSidebar = ({
     onInbox,
     lessonsLeft,
     modulesLeft,
@@ -40,16 +52,7 @@ const LessonsSidebar = ({
         account={account}
         inboxCount={inboxCount}
         onInbox={onInbox}
-        groups={[
-            { id: 'training', items: [{ id: 'clips', text: 'Clips', icon: 'circle-play' }] },
-            {
-                id: 'toolkit',
-                items: [
-                    { id: 'reflections', text: 'Reflections', icon: 'file-lines' },
-                    { id: 'feedback', text: 'Feedback', icon: 'message', count: 2, countLabel: '2 unseen feedback items' },
-                ],
-            },
-        ]}
+        groups={LESSONS_SIDEBAR_GROUPS}
     />
 );
 
@@ -66,29 +69,21 @@ LessonsSidebar.propTypes = {
 };
 
 /**
- * Training › Lessons: the tutor's catalog of 27 lessons across 8 skill groups.
- * Top card (Continue, Start next, Suggested next, or none when all are done),
- * "Also assigned to you" table paged three rows at a time, and "All lessons"
- * with status filters and grouped cards.
+ * The body of the Lessons page (everything inside the Frame):
+ * Top card, Also assigned table, and All lessons with status filters and grouped cards.
  */
-export const LessonsPage = ({
+export const LessonsPageBody = ({
     lessons = [],
     assigned = [],
     status = 'ready',
     filter: controlledFilter,
     justCompleted = false,
     groups = SKILL_GROUPS,
-    account = TUTOR,
-    inboxCount = INBOX_COUNT,
-    lessonsCount,
-    lessonsLeft,
-    modulesLeft = 0,
     onResume,
     onStart,
     onOpenLesson,
     onRetry,
     onFilterChange,
-    onInbox = () => {},
 }) => {
     const [localFilter, setLocalFilter] = useState('all');
     const [flagVisible, setFlagVisible] = useState(true);
@@ -133,21 +128,6 @@ export const LessonsPage = ({
         }
     }
 
-    // Sidebar lessons count
-    let derivedLessonsCount = 0;
-    if (status === 'loading' || status === 'error') {
-        derivedLessonsCount = LESSONS_COUNT;
-    } else if (everyLessonDone) {
-        derivedLessonsCount = 0;
-    } else if (assigned && assigned.length > 0) {
-        const inProgressCount = lessons.some((l) => l.status === 'in-progress') ? 1 : 0;
-        derivedLessonsCount = assigned.length + inProgressCount;
-    }
-
-    const effectiveLessonsCount = lessonsCount !== undefined
-        ? lessonsCount
-        : (lessonsLeft !== undefined ? lessonsLeft : derivedLessonsCount);
-
     // Filter catalog
     const filteredLessons = lessons.filter((lesson) => {
         if (currentFilter === 'done') return lesson.status === 'done';
@@ -166,6 +146,223 @@ export const LessonsPage = ({
     const groupsToShow = groups.filter((g) => groupLessonsMap[g.id] && groupLessonsMap[g.id].length > 0);
 
     return (
+        <Page title="Lessons">
+            {justCompleted && flagVisible ? (
+                <FlagGroup position="top-end" containerPosition="absolute">
+                    <Flag
+                        id="lesson-complete-flag"
+                        appearance="success"
+                        title="Lesson complete"
+                        onDismiss={() => setFlagVisible(false)}
+                    />
+                </FlagGroup>
+            ) : null}
+
+            {status === 'loading' ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
+                    <Card surface="raised">
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--inline-xl)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)', flex: 1 }}>
+                                <Skeleton shape="rect" width={48} height={48} style={{ borderRadius: 'var(--radius-md)' }} />
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: 1 }}>
+                                    <Skeleton shape="text" width="20%" height={12} />
+                                    <Skeleton shape="text" width="60%" height={20} />
+                                    <Skeleton shape="text" width="40%" height={14} />
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                                        <Skeleton shape="rect" width={120} height={8} style={{ borderRadius: 'var(--radius-full)' }} />
+                                        <Skeleton shape="text" width="25%" height={12} />
+                                    </div>
+                                </div>
+                            </div>
+                            <Skeleton shape="rect" width={100} height={40} style={{ borderRadius: 'var(--radius-sm)' }} />
+                        </div>
+                    </Card>
+                    <Section
+                        isLoading
+                        title="All lessons"
+                        views={(
+                            <Tabs appearance="pill" activeKey={currentFilter} aria-label="Filter lessons">
+                                <Tabs.Tab eventKey="all">All</Tabs.Tab>
+                                <Tabs.Tab eventKey="todo">To do</Tabs.Tab>
+                                <Tabs.Tab eventKey="done">Done</Tabs.Tab>
+                            </Tabs>
+                        )}
+                    >
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(var(--card-min-width-sm), 1fr))', gap: 'var(--grid-gutter)' }}>
+                            {[1, 2, 3, 4].map((i) => (
+                                <Card key={i} surface="sunken" image={<Skeleton shape="rect" width="100%" height={130} />}>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                        <Skeleton shape="text" width="80%" height={16} />
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
+                                            <Skeleton shape="text" width="25%" height={14} />
+                                            <Skeleton shape="rect" width={64} height={20} style={{ borderRadius: 'var(--radius-sm)' }} />
+                                        </div>
+                                    </div>
+                                </Card>
+                            ))}
+                        </div>
+                    </Section>
+                </div>
+            ) : status === 'error' ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
+                    <Section
+                        title="All lessons"
+                        views={(
+                            <Tabs appearance="pill" activeKey={currentFilter} aria-label="Filter lessons">
+                                <Tabs.Tab eventKey="all">All</Tabs.Tab>
+                                <Tabs.Tab eventKey="todo">To do</Tabs.Tab>
+                                <Tabs.Tab eventKey="done">Done</Tabs.Tab>
+                            </Tabs>
+                        )}
+                    >
+                        <EmptyState
+                            header="Couldn't load lessons"
+                            description="Check your connection and try again."
+                            primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
+                        />
+                    </Section>
+                </div>
+            ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
+                    {topLesson ? <LessonsTopCard lesson={topLesson} onResume={onResume} onStart={onStart} /> : null}
+
+                    {tableLessons.length > 0 ? (
+                        <AlsoAssignedTable assigned={tableLessons} onStart={onStart} />
+                    ) : null}
+
+                    <Section
+                        title="All lessons"
+                        description={`${doneCount} of ${lessons.length} done`}
+                        views={(
+                            <Tabs appearance="pill" activeKey={currentFilter} onSelect={handleFilterChange} aria-label="Filter lessons">
+                                <Tabs.Tab eventKey="all">{`All ${counts.all}`}</Tabs.Tab>
+                                <Tabs.Tab eventKey="todo">{`To do ${counts.todo}`}</Tabs.Tab>
+                                <Tabs.Tab eventKey="done">{`Done ${counts.done}`}</Tabs.Tab>
+                            </Tabs>
+                        )}
+                    >
+                        {filteredLessons.length === 0 ? (
+                            currentFilter === 'done' ? (
+                                // Copy awaiting a design ruling.
+                                <EmptyState
+                                    header="No lessons done yet"
+                                    primaryAction={<Button appearance="primary" text="Show all" onClick={() => handleFilterChange('all')} />}
+                                />
+                            ) : (
+                                <EmptyState
+                                    header="Nothing left to do"
+                                    description={`You finished all ${lessons.length} lessons. Open any one from All to practice again.`}
+                                    primaryAction={<Button appearance="primary" text="Show all" onClick={() => handleFilterChange('all')} />}
+                                />
+                            )
+                        ) : (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
+                                {groupsToShow.map((group) => (
+                                    <SkillGroup
+                                        key={group.id}
+                                        group={group}
+                                        lessons={groupLessonsMap[group.id]}
+                                        onOpenLesson={onOpenLesson}
+                                    />
+                                ))}
+                            </div>
+                        )}
+                    </Section>
+                </div>
+            )}
+        </Page>
+    );
+};
+
+LessonsPageBody.propTypes = {
+    lessons: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        title: PropTypes.string.isRequired,
+        groupId: PropTypes.string.isRequired,
+        length: PropTypes.string.isRequired,
+        status: PropTypes.string,
+        hasAi: PropTypes.bool,
+        progress: PropTypes.number,
+        timeLeft: PropTypes.string,
+        source: PropTypes.string,
+    })),
+    assigned: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        title: PropTypes.string.isRequired,
+        details: PropTypes.string,
+        length: PropTypes.string,
+        hasAi: PropTypes.bool,
+        isOnboarding: PropTypes.bool,
+    })),
+    status: PropTypes.oneOf(['ready', 'loading', 'error']),
+    filter: PropTypes.oneOf(['all', 'todo', 'done']),
+    justCompleted: PropTypes.bool,
+    groups: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        title: PropTypes.string.isRequired,
+        tagline: PropTypes.string,
+        character: PropTypes.string,
+        color: PropTypes.string,
+        clipHref: PropTypes.string,
+    })),
+    onResume: PropTypes.func,
+    onStart: PropTypes.func,
+    onOpenLesson: PropTypes.func,
+    onRetry: PropTypes.func,
+    onFilterChange: PropTypes.func,
+};
+
+/**
+ * Derives the Sidebar lessons count from the lessons list, assigned lessons and status.
+ */
+export const deriveLessonsCount = ({ lessons = [], assigned = [], status = 'ready' } = {}) => {
+    const lessonList = lessons || [];
+    const doneCount = lessonList.filter((l) => l.status === 'done').length;
+    const everyLessonDone = lessonList.length > 0 && doneCount === lessonList.length;
+
+    let derivedLessonsCount = 0;
+    if (status === 'loading' || status === 'error') {
+        derivedLessonsCount = LESSONS_COUNT;
+    } else if (everyLessonDone) {
+        derivedLessonsCount = 0;
+    } else if (assigned && assigned.length > 0) {
+        const inProgressCount = lessonList.some((l) => l.status === 'in-progress') ? 1 : 0;
+        derivedLessonsCount = assigned.length + inProgressCount;
+    }
+    return derivedLessonsCount;
+};
+
+/**
+ * Training › Lessons: the tutor's catalog of 27 lessons across 8 skill groups.
+ * Top card (Continue, Start next, Suggested next, or none when all are done),
+ * "Also assigned to you" table paged three rows at a time, and "All lessons"
+ * with status filters and grouped cards.
+ */
+export const LessonsPage = ({
+    lessons = [],
+    assigned = [],
+    status = 'ready',
+    filter: controlledFilter,
+    justCompleted = false,
+    groups = SKILL_GROUPS,
+    account = TUTOR,
+    inboxCount = INBOX_COUNT,
+    lessonsCount,
+    lessonsLeft,
+    modulesLeft = 0,
+    onResume,
+    onStart,
+    onOpenLesson,
+    onRetry,
+    onFilterChange,
+    onInbox = () => {},
+}) => {
+    const derivedLessonsCount = deriveLessonsCount({ lessons, assigned, status });
+    const effectiveLessonsCount = lessonsCount !== undefined
+        ? lessonsCount
+        : (lessonsLeft !== undefined ? lessonsLeft : derivedLessonsCount);
+
+    return (
         <Frame
             sidebarDocked
             sidebar={(
@@ -178,131 +375,19 @@ export const LessonsPage = ({
                 />
             )}
         >
-            <Page title="Lessons">
-                {justCompleted && flagVisible ? (
-                    <FlagGroup position="top-end" containerPosition="absolute">
-                        <Flag
-                            id="lesson-complete-flag"
-                            appearance="success"
-                            title="Lesson complete"
-                            onDismiss={() => setFlagVisible(false)}
-                        />
-                    </FlagGroup>
-                ) : null}
-
-                {status === 'loading' ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
-                        <Card surface="raised">
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--inline-xl)' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)', flex: 1 }}>
-                                    <Skeleton shape="rect" width={48} height={48} style={{ borderRadius: 'var(--radius-md)' }} />
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: 1 }}>
-                                        <Skeleton shape="text" width="20%" height={12} />
-                                        <Skeleton shape="text" width="60%" height={20} />
-                                        <Skeleton shape="text" width="40%" height={14} />
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-                                            <Skeleton shape="rect" width={120} height={8} style={{ borderRadius: 'var(--radius-full)' }} />
-                                            <Skeleton shape="text" width="25%" height={12} />
-                                        </div>
-                                    </div>
-                                </div>
-                                <Skeleton shape="rect" width={100} height={40} style={{ borderRadius: 'var(--radius-sm)' }} />
-                            </div>
-                        </Card>
-                        <Section
-                            isLoading
-                            title="All lessons"
-                            views={(
-                                <Tabs appearance="pill" activeKey={currentFilter} aria-label="Filter lessons">
-                                    <Tabs.Tab eventKey="all">All</Tabs.Tab>
-                                    <Tabs.Tab eventKey="todo">To do</Tabs.Tab>
-                                    <Tabs.Tab eventKey="done">Done</Tabs.Tab>
-                                </Tabs>
-                            )}
-                        >
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(var(--card-min-width-sm), 1fr))', gap: 'var(--grid-gutter)' }}>
-                                {[1, 2, 3, 4].map((i) => (
-                                    <Card key={i} surface="sunken" image={<Skeleton shape="rect" width="100%" height={130} />}>
-                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                            <Skeleton shape="text" width="80%" height={16} />
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
-                                                <Skeleton shape="text" width="25%" height={14} />
-                                                <Skeleton shape="rect" width={64} height={20} style={{ borderRadius: 'var(--radius-sm)' }} />
-                                            </div>
-                                        </div>
-                                    </Card>
-                                ))}
-                            </div>
-                        </Section>
-                    </div>
-                ) : status === 'error' ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
-                        <Section
-                            title="All lessons"
-                            views={(
-                                <Tabs appearance="pill" activeKey={currentFilter} aria-label="Filter lessons">
-                                    <Tabs.Tab eventKey="all">All</Tabs.Tab>
-                                    <Tabs.Tab eventKey="todo">To do</Tabs.Tab>
-                                    <Tabs.Tab eventKey="done">Done</Tabs.Tab>
-                                </Tabs>
-                            )}
-                        >
-                            <EmptyState
-                                header="Couldn't load lessons"
-                                description="Check your connection and try again."
-                                primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
-                            />
-                        </Section>
-                    </div>
-                ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
-                        {topLesson ? <LessonsTopCard lesson={topLesson} onResume={onResume} onStart={onStart} /> : null}
-
-                        {tableLessons.length > 0 ? (
-                            <AlsoAssignedTable assigned={tableLessons} onStart={onStart} />
-                        ) : null}
-
-                        <Section
-                            title="All lessons"
-                            description={`${doneCount} of ${lessons.length} done`}
-                            views={(
-                                <Tabs appearance="pill" activeKey={currentFilter} onSelect={handleFilterChange} aria-label="Filter lessons">
-                                    <Tabs.Tab eventKey="all">{`All ${counts.all}`}</Tabs.Tab>
-                                    <Tabs.Tab eventKey="todo">{`To do ${counts.todo}`}</Tabs.Tab>
-                                    <Tabs.Tab eventKey="done">{`Done ${counts.done}`}</Tabs.Tab>
-                                </Tabs>
-                            )}
-                        >
-                            {filteredLessons.length === 0 ? (
-                                currentFilter === 'done' ? (
-                                    // Copy awaiting a design ruling.
-                                    <EmptyState
-                                        header="No lessons done yet"
-                                        primaryAction={<Button appearance="primary" text="Show all" onClick={() => handleFilterChange('all')} />}
-                                    />
-                                ) : (
-                                    <EmptyState
-                                        header="Nothing left to do"
-                                        description={`You finished all ${lessons.length} lessons. Open any one from All to practice again.`}
-                                        primaryAction={<Button appearance="primary" text="Show all" onClick={() => handleFilterChange('all')} />}
-                                    />
-                                )
-                            ) : (
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
-                                    {groupsToShow.map((group) => (
-                                        <SkillGroup
-                                            key={group.id}
-                                            group={group}
-                                            lessons={groupLessonsMap[group.id]}
-                                            onOpenLesson={onOpenLesson}
-                                        />
-                                    ))}
-                                </div>
-                            )}
-                        </Section>
-                    </div>
-                )}
-            </Page>
+            <LessonsPageBody
+                lessons={lessons}
+                assigned={assigned}
+                status={status}
+                filter={controlledFilter}
+                justCompleted={justCompleted}
+                groups={groups}
+                onResume={onResume}
+                onStart={onStart}
+                onOpenLesson={onOpenLesson}
+                onRetry={onRetry}
+                onFilterChange={onFilterChange}
+            />
         </Frame>
     );
 };
