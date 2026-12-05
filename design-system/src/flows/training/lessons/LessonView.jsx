@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -17,7 +17,6 @@ import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import QuestionBlock from './QuestionBlock.jsx';
 import ScenarioBlock from './ScenarioBlock.jsx';
-import { DRAWN_FEEDBACK_1 } from './lessonFixtures.js';
 
 /** The patterns this view follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = [
@@ -28,7 +27,6 @@ export const FLOW_PATTERNS = [
     'Common actions',
     'Navigation',
     'Disabled',
-    'Read-only',
 ];
 
 /**
@@ -46,23 +44,17 @@ const LessonView = ({
     status = 'ready',
     saved = false,
     saveFailed = false,
-    feedbackStatus,
-    defaultFeedbackStatus = 'idle',
+    feedbackStatus = 'idle',
     feedback = null,
-    feedbackLeft,
+    feedbackUsed = 0,
     feedbackMax = 3,
+    rating = null,
     minAnswerWords = 5,
-    readingDurationMs = 100,
-    selectedRating,
-    defaultSelectedRating = null,
-    ratingComment = '',
-    submittedRating,
     children,
     onAnswerChange,
     onGetFeedback,
     onSubmitRating,
     onRevise,
-    onRatingPicked,
     onBack,
     onNext,
     onSaveAndExit,
@@ -73,8 +65,10 @@ const LessonView = ({
     const root = useRef(null);
     const h1Ref = useRef(null);
     const nextButtonRef = useRef(null);
-    const hasSubmittedRef = useRef(false);
-    const feedbackTimerRef = useRef(null);
+    const feedbackHeadingRef = useRef(null);
+    const readingStatusRef = useRef(null);
+    const textareaRef = useRef(null);
+    const nextReasonId = useId();
 
     const lessonTitle = lesson.title;
 
@@ -99,6 +93,22 @@ const LessonView = ({
         }
     }, [activeSectionId]);
 
+    // Focus management for AI feedback lifecycle, never on first render
+    const lastFeedbackStatus = useRef(feedbackStatus);
+    useEffect(() => {
+        if (lastFeedbackStatus.current === feedbackStatus) return;
+        const prev = lastFeedbackStatus.current;
+        lastFeedbackStatus.current = feedbackStatus;
+
+        if (feedbackStatus === 'reading') {
+            readingStatusRef.current?.focus();
+        } else if (feedbackStatus === 'shown' && (prev === 'idle' || prev === 'reading')) {
+            feedbackHeadingRef.current?.focus();
+        } else if (feedbackStatus === 'idle' && prev === 'rated') {
+            textareaRef.current?.focus();
+        }
+    }, [feedbackStatus]);
+
     const handleSelectSection = (sectionId) => {
         setInternalSectionId(sectionId);
         onOpenSection?.(sectionId);
@@ -111,48 +121,22 @@ const LessonView = ({
     const [hasError, setHasError] = useState(false);
     const [shouldFocusAnswer, setShouldFocusAnswer] = useState(false);
 
-    // Feedback status tracking
-    const isFeedbackStatusControlled = feedbackStatus !== undefined;
-    const [internalFeedbackStatus, setInternalFeedbackStatus] = useState(defaultFeedbackStatus);
-    const currentFeedbackStatus = isFeedbackStatusControlled ? feedbackStatus : internalFeedbackStatus;
-
-    // Feedback count tracking
-    const isFeedbackLeftControlled = feedbackLeft !== undefined;
-    const [internalFeedbackLeft, setInternalFeedbackLeft] = useState(feedbackLeft ?? 3);
-    const currentFeedbackLeft = isFeedbackLeftControlled ? feedbackLeft : internalFeedbackLeft;
-
-    // Rating selection tracking
-    const isRatingControlled = selectedRating !== undefined;
-    const [internalSelectedRating, setInternalSelectedRating] = useState(defaultSelectedRating);
-    const currentSelectedRating = isRatingControlled ? selectedRating : internalSelectedRating;
-
-    // Rating comment tracking
-    const [internalRatingComment, setInternalRatingComment] = useState(ratingComment);
-    const [internalSubmittedRating, setInternalSubmittedRating] = useState(submittedRating);
-    const currentSubmittedRating = submittedRating !== undefined ? submittedRating : internalSubmittedRating;
-
     // Assistive tech live announcements
     const [liveAnnouncement, setLiveAnnouncement] = useState('');
 
     useEffect(() => {
-        if (currentFeedbackStatus === 'reading') {
+        if (feedbackStatus === 'reading') {
             setLiveAnnouncement('Reading your answer…');
-        } else if (currentFeedbackStatus === 'shown-unrated') {
-            setLiveAnnouncement('AI feedback is ready.');
+        } else if (feedbackStatus === 'shown') {
+            setLiveAnnouncement('AI feedback');
         } else {
             setLiveAnnouncement('');
         }
-    }, [currentFeedbackStatus]);
-
-    useEffect(() => {
-        return () => {
-            if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
-        };
-    }, []);
+    }, [feedbackStatus]);
 
     useEffect(() => {
         if (!shouldFocusAnswer) return;
-        root.current?.querySelector('textarea')?.focus();
+        textareaRef.current?.focus();
         setShouldFocusAnswer(false);
     }, [shouldFocusAnswer]);
 
@@ -177,65 +161,18 @@ const LessonView = ({
         if (!isAnswerLongEnough) {
             setHasError(true);
             setShouldFocusAnswer(true);
-            root.current?.querySelector('textarea')?.focus();
             return;
         }
 
         setHasError(false);
         onGetFeedback?.(currentAnswer);
-
-        if (!isFeedbackStatusControlled && feedback) {
-            setInternalFeedbackStatus('reading');
-            if (readingDurationMs > 0) {
-                feedbackTimerRef.current = setTimeout(() => {
-                    setInternalFeedbackStatus('shown-unrated');
-                }, readingDurationMs);
-            } else {
-                setInternalFeedbackStatus('shown-unrated');
-            }
-        }
-    };
-
-    const handleRatingChange = (choice) => {
-        if (!isRatingControlled) {
-            setInternalSelectedRating(choice);
-        }
-        onRatingPicked?.(choice);
-    };
-
-    const handleSubmitRating = () => {
-        if (hasSubmittedRef.current) return;
-        hasSubmittedRef.current = true;
-
-        const ratingVal = currentSelectedRating || 'Helpful';
-        const commentVal = internalRatingComment || '';
-
-        onSubmitRating?.({ rating: ratingVal, comment: commentVal });
-
-        if (!isFeedbackStatusControlled) {
-            setInternalSubmittedRating(ratingVal);
-            setInternalFeedbackStatus('shown-submitted');
-        }
-    };
-
-    const handleRevise = () => {
-        hasSubmittedRef.current = false;
-        if (!isFeedbackLeftControlled) {
-            setInternalFeedbackLeft((prev) => Math.max(0, prev - 1));
-        }
-        if (!isFeedbackStatusControlled) {
-            setInternalFeedbackStatus('idle');
-            setInternalSelectedRating(null);
-            setInternalRatingComment('');
-        }
-        onRevise?.();
     };
 
     const isReady = status === 'ready';
 
     // Next button state & Popup
-    const isNextBlockedByFeedback = currentFeedbackStatus === 'shown-unrated' || currentFeedbackStatus === 'shown-picked';
-    const isNextDisabled = !isAnswerLongEnough || currentFeedbackStatus === 'reading' || isNextBlockedByFeedback;
+    const isNextBlockedByFeedback = feedbackStatus === 'shown';
+    const isNextDisabled = !isAnswerLongEnough || feedbackStatus === 'reading' || isNextBlockedByFeedback;
 
     // Question and scenario data
     const sectionMeta = question?.sectionMeta;
@@ -360,10 +297,15 @@ const LessonView = ({
                     spacing="compact"
                     text="Next"
                     isDisabled={isNextDisabled}
+                    aria-describedby={isNextBlockedByFeedback ? nextReasonId : undefined}
                     onClick={onNext}
                 />,
             ]}
         >
+            <VisuallyHidden role="status" aria-live="polite">
+                {liveAnnouncement}
+            </VisuallyHidden>
+
             <div
                 style={{
                     display: 'flex',
@@ -371,10 +313,6 @@ const LessonView = ({
                     gap: 'var(--stack-2xl)',
                 }}
             >
-                <div className="visually-hidden" role="status" aria-live="polite">
-                    {liveAnnouncement}
-                </div>
-
                 <div
                     style={{
                         display: 'flex',
@@ -404,18 +342,17 @@ const LessonView = ({
                     answer={currentAnswer}
                     onChange={handleAnswerChange}
                     showError={hasError}
-                    feedbackStatus={currentFeedbackStatus}
+                    feedbackStatus={feedbackStatus}
                     feedback={feedback}
-                    feedbackLeft={currentFeedbackLeft}
+                    feedbackUsed={feedbackUsed}
                     feedbackMax={feedbackMax}
-                    selectedRating={currentSelectedRating}
-                    ratingComment={internalRatingComment}
-                    submittedRating={currentSubmittedRating}
+                    rating={rating}
                     onGetFeedback={handleGetFeedback}
-                    onRatingChange={handleRatingChange}
-                    onCommentChange={setInternalRatingComment}
-                    onSubmitRating={handleSubmitRating}
-                    onRevise={handleRevise}
+                    onSubmitRating={onSubmitRating}
+                    onRevise={onRevise}
+                    headingRef={feedbackHeadingRef}
+                    readingStatusRef={readingStatusRef}
+                    textareaRef={textareaRef}
                 >
                     {children}
                 </QuestionBlock>
@@ -430,15 +367,22 @@ const LessonView = ({
                     </SectionMessage>
                 ) : null}
 
+                {isNextBlockedByFeedback && (
+                    <VisuallyHidden id={nextReasonId}>
+                        Rate the AI feedback on this answer
+                    </VisuallyHidden>
+                )}
+
                 <Popup
                     anchor={nextButtonRef}
                     show={isNextBlockedByFeedback}
                     triggerType="manual"
                     placement="top"
                     title="Before you go on"
-                    label="What’s left before you go on"
                 >
-                    Rate the AI feedback on this answer
+                    <ul style={{ margin: 0, paddingInlineStart: 'var(--inline-lg)' }}>
+                        <li>Rate the AI feedback on this answer</li>
+                    </ul>
                 </Popup>
             </div>
         </FlowShell>
@@ -484,44 +428,31 @@ LessonView.propTypes = {
     /** Whether Save and exit failed: shows warning message, hides Saved. */
     saveFailed: PropTypes.bool,
     /** AI feedback lifecycle status. */
-    feedbackStatus: PropTypes.oneOf(['idle', 'reading', 'shown-unrated', 'shown-picked', 'shown-submitted', 'failed']),
-    /** Initial AI feedback status when uncontrolled. */
-    defaultFeedbackStatus: PropTypes.oneOf(['idle', 'reading', 'shown-unrated', 'shown-picked', 'shown-submitted', 'failed']),
+    feedbackStatus: PropTypes.oneOf(['idle', 'reading', 'shown', 'rated', 'failed']),
     /** The AI feedback object content. */
     feedback: PropTypes.shape({
-        count: PropTypes.string,
         whatYouDidWell: PropTypes.string,
         tryNextTime: PropTypes.string,
         forExample: PropTypes.string,
     }),
-    /** Number of feedback requests remaining. */
-    feedbackLeft: PropTypes.number,
+    /** Number of feedback requests used. */
+    feedbackUsed: PropTypes.number,
     /** Maximum number of feedback requests allowed. */
     feedbackMax: PropTypes.number,
+    /** Selected or submitted rating value. */
+    rating: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
     /** Minimum words required for an answer to be valid and allow Next. */
     minAnswerWords: PropTypes.number,
-    /** Time in ms to stay in reading state before feedback arrives. */
-    readingDurationMs: PropTypes.number,
-    /** Controlled selected rating. */
-    selectedRating: PropTypes.string,
-    /** Default selected rating. */
-    defaultSelectedRating: PropTypes.string,
-    /** Comment text for the selected rating. */
-    ratingComment: PropTypes.string,
-    /** Submitted rating string. */
-    submittedRating: PropTypes.string,
     /** Extension slot for future feedback states under the question. */
     children: PropTypes.node,
     /** Handler called with the answer string when the text area value changes. */
     onAnswerChange: PropTypes.func,
     /** Handler called when Get feedback is pressed with a valid answer. */
     onGetFeedback: PropTypes.func,
-    /** Handler called with `{ rating, comment }` when Submit feedback is pressed. */
+    /** Handler called with `{ rating, comment }` when feedback is rated. */
     onSubmitRating: PropTypes.func,
     /** Handler called when Revise is pressed. */
     onRevise: PropTypes.func,
-    /** Handler called when a rating choice is picked. */
-    onRatingPicked: PropTypes.func,
     /** Handler called when the Back button is pressed. */
     onBack: PropTypes.func,
     /** Handler called when the Next button is pressed. */

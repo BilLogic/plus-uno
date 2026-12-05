@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import LessonView from './LessonView.jsx';
@@ -13,6 +13,65 @@ import {
 } from './lessonFixtures.js';
 
 const TEST = ['!dev'];
+
+/**
+ * Interactive walk wrapper that holds controlled feedback state in memory.
+ */
+const InteractiveLessonWalk = ({
+    initialFeedbackStatus = 'idle',
+    initialFeedbackUsed = 0,
+    initialRating = null,
+    initialAnswer = DRAWN_ANSWER,
+    failOnGetFeedback = false,
+    ...args
+}) => {
+    const [feedbackStatus, setFeedbackStatus] = useState(initialFeedbackStatus);
+    const [feedbackUsed, setFeedbackUsed] = useState(initialFeedbackUsed);
+    const [rating, setRating] = useState(initialRating);
+    const [answer, setAnswer] = useState(initialAnswer);
+
+    const handleGetFeedback = (ans) => {
+        args.onGetFeedback?.(ans);
+        setFeedbackStatus('reading');
+        Promise.resolve().then(() => {
+            if (failOnGetFeedback) {
+                setFeedbackStatus('failed');
+            } else {
+                setFeedbackStatus('shown');
+                setFeedbackUsed((u) => u + 1);
+            }
+        });
+    };
+
+    const handleSubmitRating = (payload) => {
+        args.onSubmitRating?.(payload);
+        setRating(payload.rating);
+        setFeedbackStatus('rated');
+    };
+
+    const handleRevise = () => {
+        args.onRevise?.();
+        setFeedbackStatus('idle');
+        setRating(null);
+    };
+
+    return (
+        <LessonView
+            {...args}
+            answer={answer}
+            onAnswerChange={(val) => {
+                setAnswer(val);
+                args.onAnswerChange?.(val);
+            }}
+            feedbackStatus={feedbackStatus}
+            feedbackUsed={feedbackUsed}
+            rating={rating}
+            onGetFeedback={handleGetFeedback}
+            onSubmitRating={handleSubmitRating}
+            onRevise={handleRevise}
+        />
+    );
+};
 
 /**
  * Training › Lesson: the single-lesson view for tutors working through an
@@ -36,7 +95,6 @@ export default {
         onGetFeedback: fn(),
         onSubmitRating: fn(),
         onRevise: fn(),
-        onRatingPicked: fn(),
         onBack: fn(),
         onNext: fn(),
         onSaveAndExit: fn(),
@@ -55,6 +113,8 @@ export const Lesson = {
     args: {
         defaultAnswer: DRAWN_ANSWER,
         saved: true,
+        feedbackStatus: 'idle',
+        feedbackUsed: 0,
         onGetFeedback: fn(),
     },
     play: async ({ canvasElement }) => {
@@ -97,6 +157,8 @@ export const AnswerTooShort = {
     args: {
         defaultAnswer: SHORT_ANSWER,
         saved: true,
+        feedbackStatus: 'idle',
+        feedbackUsed: 0,
         onGetFeedback: fn(),
     },
     play: async ({ canvasElement, args }) => {
@@ -142,6 +204,7 @@ export const ReadingTheAnswer = {
         saved: true,
         feedbackStatus: 'reading',
         feedback: DRAWN_FEEDBACK_1,
+        feedbackUsed: 1,
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -152,9 +215,9 @@ export const ReadingTheAnswer = {
         await expect(canvas.getByText(DRAWN_ANSWER)).toBeInTheDocument();
 
         // Reading state
-        const statusEl = canvas.getByRole('status', { name: 'Getting feedback' });
-        await expect(statusEl).toBeInTheDocument();
-        await expect(statusEl).toHaveTextContent('Reading your answer…');
+        const article = canvas.getByRole('article', { name: 'AI feedback' });
+        await expect(article).toHaveAttribute('aria-busy', 'true');
+        await expect(within(article).getByText('Reading your answer…')).toBeInTheDocument();
 
         // Footer Next is disabled
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
@@ -164,17 +227,17 @@ export const ReadingTheAnswer = {
 /**
  * Board: Feedback to rate. AI feedback has arrived. The answer is locked under
  * "Your answer", the AI feedback card shows "What you did well", "Try next time",
- * and "For example", rating choices are unselected, "Submit feedback" is disabled,
- * and Next is disabled with the "Before you go on" popup.
+ * and "For example", rating choices are unselected, and Next is disabled with
+ * the "Before you go on" popup.
  */
 export const FeedbackToRate = {
     name: 'Feedback to rate',
     args: {
         defaultAnswer: DRAWN_ANSWER,
         saved: true,
-        feedbackStatus: 'shown-unrated',
+        feedbackStatus: 'shown',
         feedback: DRAWN_FEEDBACK_1,
-        feedbackLeft: 3,
+        feedbackUsed: 1,
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -185,7 +248,8 @@ export const FeedbackToRate = {
         await expect(canvas.getByText(DRAWN_ANSWER)).toBeInTheDocument();
 
         // AI feedback card
-        await expect(canvas.getByText('AI feedback')).toBeInTheDocument();
+        const article = canvas.getByRole('article', { name: 'AI feedback' });
+        await expect(within(article).getByText('AI feedback')).toBeInTheDocument();
         await expect(canvas.getByText('Feedback 1 of 3')).toBeInTheDocument();
         await expect(canvas.getByText('What you did well')).toBeInTheDocument();
         await expect(canvas.getByText(DRAWN_FEEDBACK_1.whatYouDidWell)).toBeInTheDocument();
@@ -194,51 +258,46 @@ export const FeedbackToRate = {
         await expect(canvas.getByText('For example')).toBeInTheDocument();
         await expect(canvas.getByText(DRAWN_FEEDBACK_1.forExample)).toBeInTheDocument();
 
-        // Rate radiogroup with unselected options
-        await expect(canvas.getByRole('radiogroup', { name: 'Rate this feedback' })).toBeInTheDocument();
-        await expect(canvas.getByRole('radio', { name: 'Helpful' })).not.toBeChecked();
-        await expect(canvas.getByRole('radio', { name: 'Not helpful' })).not.toBeChecked();
-        await expect(canvas.getByRole('radio', { name: 'Incorrect' })).not.toBeChecked();
-
-        // Submit button disabled
-        await expect(canvas.getByRole('button', { name: 'Submit feedback' })).toBeDisabled();
+        // FeedbackRating group with unselected toggle buttons
+        await expect(canvas.getByRole('group', { name: 'Rate this feedback' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Helpful' })).toHaveAttribute('aria-pressed', 'false');
+        await expect(canvas.getByRole('button', { name: 'Not helpful' })).toHaveAttribute('aria-pressed', 'false');
+        await expect(canvas.getByRole('button', { name: 'Inaccurate' })).toHaveAttribute('aria-pressed', 'false');
 
         // Footer: Next is disabled and popup is shown
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
         const body = within(canvasElement.ownerDocument.body);
-        await expect(body.getByRole('dialog', { name: 'Before you go on' })).toBeInTheDocument();
-        await expect(body.getByText('Rate the AI feedback on this answer')).toBeInTheDocument();
+        const dialog = body.getByRole('dialog', { name: 'Before you go on' });
+        await expect(dialog).toBeInTheDocument();
+        await expect(within(dialog).getByText('Rate the AI feedback on this answer')).toBeInTheDocument();
     },
 };
 
 /**
  * Board: Rating picked. A rating choice (Not helpful) is selected. An optional
- * comment field is revealed under it, "Submit feedback" is enabled, and Next
- * remains disabled with the "Before you go on" popup.
+ * comment field is revealed under it, and Next remains disabled with the "Before you go on" popup.
  */
 export const RatingPicked = {
     name: 'Rating picked',
     args: {
         defaultAnswer: DRAWN_ANSWER,
         saved: true,
-        feedbackStatus: 'shown-picked',
-        selectedRating: 'Not helpful',
+        feedbackStatus: 'shown',
         feedback: DRAWN_FEEDBACK_1,
-        feedbackLeft: 3,
+        feedbackUsed: 1,
+        rating: 'not-helpful',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' })).toBeInTheDocument();
 
-        // Radio option is checked
-        const notHelpful = canvas.getByRole('radio', { name: 'Not helpful' });
-        await expect(notHelpful).toBeChecked();
+        // Button is pressed
+        const notHelpful = canvas.getByRole('button', { name: 'Not helpful' });
+        await expect(notHelpful).toHaveAttribute('aria-pressed', 'true');
 
-        // Comment field is revealed
-        await expect(canvas.getByLabelText('What was wrong with this feedback? (optional)')).toBeInTheDocument();
-
-        // Submit button is enabled
-        await expect(canvas.getByRole('button', { name: 'Submit feedback' })).toBeEnabled();
+        // Follow-up textarea is open
+        await expect(canvas.getByLabelText('What would have helped? (optional)')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Send' })).toBeInTheDocument();
 
         // Next remains disabled with popup
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
@@ -248,19 +307,18 @@ export const RatingPicked = {
 };
 
 /**
- * Board: Rating submitted. Rating has been submitted. "Rating submitted: Helpful"
- * replaces the rating choices, "Revise · 2 left" appears above the answer,
- * Next is enabled, and the popup is dismissed.
+ * Board: Rating submitted. Rating has been submitted. Helpful rating is selected,
+ * "Revise · 2 left" appears above the answer, Next is enabled, and popup is dismissed.
  */
 export const RatingSubmitted = {
     name: 'Rating submitted',
     args: {
         defaultAnswer: DRAWN_ANSWER,
         saved: true,
-        feedbackStatus: 'shown-submitted',
-        submittedRating: 'Helpful',
+        feedbackStatus: 'rated',
         feedback: DRAWN_FEEDBACK_1,
-        feedbackLeft: 2,
+        feedbackUsed: 1,
+        rating: 'helpful',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -270,9 +328,8 @@ export const RatingSubmitted = {
         await expect(canvas.getByRole('button', { name: 'Revise · 2 left' })).toBeInTheDocument();
         await expect(canvas.getByText(DRAWN_ANSWER)).toBeInTheDocument();
 
-        // Status replaces rating choices
-        await expect(canvas.getByText('Rating submitted: Helpful')).toBeInTheDocument();
-        await expect(canvas.queryByRole('button', { name: 'Submit feedback' })).toBeNull();
+        // Helpful button is pressed
+        await expect(canvas.getByRole('button', { name: 'Helpful' })).toHaveAttribute('aria-pressed', 'true');
 
         // Next is enabled and popup is dismissed
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
@@ -284,7 +341,7 @@ export const RatingSubmitted = {
 /**
  * Board: All feedback used. The tutor has used all 3 feedback requests.
  * "All 3 feedback used on this answer" appears above the answer (as text, not
- * a button), "Feedback 3 of 3" is displayed, "Rating submitted: Helpful" shows,
+ * a button), "Feedback 3 of 3" is displayed, Helpful rating shows pressed,
  * and Next is enabled.
  */
 export const AllFeedbackUsed = {
@@ -292,10 +349,11 @@ export const AllFeedbackUsed = {
     args: {
         defaultAnswer: REVISED_ANSWER,
         saved: true,
-        feedbackStatus: 'shown-submitted',
-        submittedRating: 'Helpful',
+        feedbackStatus: 'rated',
         feedback: DRAWN_FEEDBACK_3,
-        feedbackLeft: 0,
+        feedbackUsed: 3,
+        feedbackMax: 3,
+        rating: 'helpful',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -309,7 +367,7 @@ export const AllFeedbackUsed = {
         // 3 of 3 feedback card
         await expect(canvas.getByText('Feedback 3 of 3')).toBeInTheDocument();
         await expect(canvas.getByText(DRAWN_FEEDBACK_3.whatYouDidWell)).toBeInTheDocument();
-        await expect(canvas.getByText('Rating submitted: Helpful')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Helpful' })).toHaveAttribute('aria-pressed', 'true');
 
         // Next is enabled
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
@@ -327,6 +385,7 @@ export const FeedbackDidntCome = {
         defaultAnswer: DRAWN_ANSWER,
         saved: true,
         feedbackStatus: 'failed',
+        feedbackUsed: 0,
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -341,7 +400,8 @@ export const FeedbackDidntCome = {
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
 
         // Section message
-        await expect(canvas.getByRole('alert')).toHaveTextContent('Feedback didn’t come through. Your answer is saved and nothing was used.');
+        await expect(canvas.getByText('Feedback didn’t come through.')).toBeInTheDocument();
+        await expect(canvas.getByText('Your answer is saved and nothing was used.')).toBeInTheDocument();
 
         // Next is enabled
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
@@ -384,7 +444,6 @@ export const CouldntLoadThisLesson = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        // EmptyState heading is h2 (EmptyState does not allow setting heading level)
         await expect(await canvas.findByRole('heading', { level: 2, name: "Couldn't load this lesson" })).toBeInTheDocument();
         await expect(canvas.getByText('Check your connection and try again.')).toBeInTheDocument();
 
@@ -395,7 +454,7 @@ export const CouldntLoadThisLesson = {
         await expect(canvas.getByRole('button', { name: 'Lessons' })).toBeInTheDocument();
         await expect(canvas.queryByRole('button', { name: /Why motivation dips/ })).toBeNull();
 
-        // Try again button is drawn (click moved to Test: ... story)
+        // Try again button is drawn
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
 
         // Footer is not drawn
@@ -535,10 +594,10 @@ export const TestTypingEnablesNext = {
 export const TestFeedbackTransition = {
     name: 'Test: idle to reading to shown transition',
     tags: TEST,
+    render: (args) => <InteractiveLessonWalk {...args} />,
     args: {
         defaultAnswer: DRAWN_ANSWER,
         feedback: DRAWN_FEEDBACK_1,
-        readingDurationMs: 50,
         onGetFeedback: fn(),
     },
     play: async ({ canvasElement, args }) => {
@@ -549,16 +608,13 @@ export const TestFeedbackTransition = {
         await userEvent.click(getFeedbackBtn);
         await expect(args.onGetFeedback).toHaveBeenCalledWith(DRAWN_ANSWER);
 
-        // Reading state appears
-        await expect(await canvas.findByRole('status', { name: 'Getting feedback' })).toHaveTextContent('Reading your answer…');
-        await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
-
         // Feedback arrives
         await waitFor(async () => {
-            await expect(canvas.getByText('AI feedback')).toBeInTheDocument();
+            const article = canvas.getByRole('article', { name: 'AI feedback' });
+            await expect(within(article).getByText('AI feedback')).toBeInTheDocument();
         });
         await expect(canvas.getByText('Feedback 1 of 3')).toBeInTheDocument();
-        await expect(canvas.getByRole('radiogroup', { name: 'Rate this feedback' })).toBeInTheDocument();
+        await expect(canvas.getByRole('group', { name: 'Rate this feedback' })).toBeInTheDocument();
 
         // Next is held by popup
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
@@ -567,15 +623,68 @@ export const TestFeedbackTransition = {
     },
 };
 
-/** Test walk: pick rating, submit once even on double-click, Next released. */
-export const TestPickSubmitAndNext = {
-    name: 'Test: pick rating, submit once, Next released',
+/** Test walk: reading to failed transition. */
+export const TestReadingToFailed = {
+    name: 'Test: reading to failed transition',
     tags: TEST,
+    render: (args) => <InteractiveLessonWalk {...args} failOnGetFeedback />,
     args: {
         defaultAnswer: DRAWN_ANSWER,
-        defaultFeedbackStatus: 'shown-unrated',
         feedback: DRAWN_FEEDBACK_1,
-        feedbackLeft: 2,
+        onGetFeedback: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+
+        const getFeedbackBtn = canvas.getByRole('button', { name: 'Get feedback' });
+        await userEvent.click(getFeedbackBtn);
+        await expect(args.onGetFeedback).toHaveBeenCalledWith(DRAWN_ANSWER);
+
+        // Failed state
+        await waitFor(async () => {
+            await expect(canvas.getByText('Feedback didn’t come through.')).toBeInTheDocument();
+        });
+        await expect(canvas.getByText('3 of 3 feedback left · nothing used')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    },
+};
+
+/** Test walk: failed, Try again, shown. */
+export const TestFailedTryAgainShown = {
+    name: 'Test: failed, Try again, shown',
+    tags: TEST,
+    render: (args) => <InteractiveLessonWalk {...args} initialFeedbackStatus="failed" initialFeedbackUsed={0} />,
+    args: {
+        defaultAnswer: DRAWN_ANSWER,
+        feedback: DRAWN_FEEDBACK_1,
+        onGetFeedback: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+
+        const tryAgainBtn = canvas.getByRole('button', { name: 'Try again' });
+        await userEvent.click(tryAgainBtn);
+        await expect(args.onGetFeedback).toHaveBeenCalledWith(DRAWN_ANSWER);
+
+        // Feedback arrives
+        await waitFor(async () => {
+            const article = canvas.getByRole('article', { name: 'AI feedback' });
+            await expect(within(article).getByText('AI feedback')).toBeInTheDocument();
+        });
+        await expect(canvas.getByText('Feedback 1 of 3')).toBeInTheDocument();
+    },
+};
+
+/** Test walk: rate feedback and Next released. */
+export const TestPickSubmitAndNext = {
+    name: 'Test: rate feedback helpful and Next is released',
+    tags: TEST,
+    render: (args) => <InteractiveLessonWalk {...args} initialFeedbackStatus="shown" initialFeedbackUsed={1} />,
+    args: {
+        defaultAnswer: DRAWN_ANSWER,
+        feedback: DRAWN_FEEDBACK_1,
         onSubmitRating: fn(),
         onNext: fn(),
     },
@@ -590,26 +699,18 @@ export const TestPickSubmitAndNext = {
         await expect(nextBtn).toBeDisabled();
         await expect(body.getByRole('dialog', { name: 'Before you go on' })).toBeInTheDocument();
 
-        // Pick rating
-        const helpfulRadio = canvas.getByRole('radio', { name: 'Helpful' });
-        await userEvent.click(helpfulRadio);
+        // Click Helpful
+        const helpfulBtn = canvas.getByRole('button', { name: 'Helpful' });
+        await userEvent.click(helpfulBtn);
 
-        // Submit feedback button is now enabled
-        const submitBtn = canvas.getByRole('button', { name: 'Submit feedback' });
-        await expect(submitBtn).toBeEnabled();
-
-        // Click submit
-        await userEvent.click(submitBtn);
-
-        // onSubmitRating is called exactly once
+        // onSubmitRating is called
         await expect(args.onSubmitRating).toHaveBeenCalledTimes(1);
-        await expect(args.onSubmitRating).toHaveBeenCalledWith({ rating: 'Helpful', comment: '' });
+        await expect(args.onSubmitRating).toHaveBeenCalledWith({ rating: 'helpful' });
 
-        // Submitted status and Revise button appear
+        // Revise button appears
         await waitFor(async () => {
-            await expect(canvas.getByText('Rating submitted: Helpful')).toBeInTheDocument();
+            await expect(canvas.getByRole('button', { name: 'Revise · 2 left' })).toBeInTheDocument();
         });
-        await expect(canvas.getByRole('button', { name: 'Revise · 2 left' })).toBeInTheDocument();
 
         // Next is released and popup dismissed
         await expect(nextBtn).toBeEnabled();
@@ -621,6 +722,63 @@ export const TestPickSubmitAndNext = {
     },
 };
 
+/** Test walk: three rounds of Get feedback and Revise ending on all feedback used. */
+export const TestThreeRoundsToAllUsed = {
+    name: 'Test: three rounds of Get feedback and Revise ending on all feedback used',
+    tags: TEST,
+    render: (args) => <InteractiveLessonWalk {...args} />,
+    args: {
+        defaultAnswer: DRAWN_ANSWER,
+        feedback: DRAWN_FEEDBACK_1,
+        onGetFeedback: fn(),
+        onSubmitRating: fn(),
+        onRevise: fn(),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+
+        // Round 1
+        await userEvent.click(canvas.getByRole('button', { name: 'Get feedback' }));
+        await waitFor(async () => {
+            await expect(canvas.getByText('Feedback 1 of 3')).toBeInTheDocument();
+        });
+        await userEvent.click(canvas.getByRole('button', { name: 'Helpful' }));
+        await waitFor(async () => {
+            await expect(canvas.getByRole('button', { name: 'Revise · 2 left' })).toBeInTheDocument();
+        });
+        await userEvent.click(canvas.getByRole('button', { name: 'Revise · 2 left' }));
+
+        // Round 2
+        await waitFor(async () => {
+            await expect(canvas.getByRole('button', { name: 'Get feedback' })).toBeInTheDocument();
+        });
+        await userEvent.click(canvas.getByRole('button', { name: 'Get feedback' }));
+        await waitFor(async () => {
+            await expect(canvas.getByText('Feedback 2 of 3')).toBeInTheDocument();
+        });
+        await userEvent.click(canvas.getByRole('button', { name: 'Helpful' }));
+        await waitFor(async () => {
+            await expect(canvas.getByRole('button', { name: 'Revise · 1 left' })).toBeInTheDocument();
+        });
+        await userEvent.click(canvas.getByRole('button', { name: 'Revise · 1 left' }));
+
+        // Round 3
+        await waitFor(async () => {
+            await expect(canvas.getByRole('button', { name: 'Get feedback' })).toBeInTheDocument();
+        });
+        await userEvent.click(canvas.getByRole('button', { name: 'Get feedback' }));
+        await waitFor(async () => {
+            await expect(canvas.getByText('Feedback 3 of 3')).toBeInTheDocument();
+        });
+        await userEvent.click(canvas.getByRole('button', { name: 'Helpful' }));
+        await waitFor(async () => {
+            await expect(canvas.getByText('All 3 feedback used on this answer')).toBeInTheDocument();
+        });
+        await expect(canvas.queryByRole('button', { name: /Revise/ })).toBeNull();
+    },
+};
+
 /** Test walk: failure state keeps Next enabled. */
 export const TestFailureThenNext = {
     name: 'Test: failure state allows Next',
@@ -628,13 +786,15 @@ export const TestFailureThenNext = {
     args: {
         defaultAnswer: DRAWN_ANSWER,
         feedbackStatus: 'failed',
+        feedbackUsed: 0,
         onNext: fn(),
     },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
 
-        await expect(canvas.getByText('Feedback didn’t come through. Your answer is saved and nothing was used.')).toBeInTheDocument();
+        await expect(canvas.getByText('Feedback didn’t come through.')).toBeInTheDocument();
+        await expect(canvas.getByText('Your answer is saved and nothing was used.')).toBeInTheDocument();
         const nextBtn = canvas.getByRole('button', { name: 'Next' });
         await expect(nextBtn).toBeEnabled();
 
@@ -647,12 +807,10 @@ export const TestFailureThenNext = {
 export const TestReviseCountdown = {
     name: 'Test: revise reopens answer and decrements counter',
     tags: TEST,
+    render: (args) => <InteractiveLessonWalk {...args} initialFeedbackStatus="rated" initialFeedbackUsed={1} initialRating="helpful" />,
     args: {
         defaultAnswer: DRAWN_ANSWER,
-        defaultFeedbackStatus: 'shown-submitted',
         feedback: DRAWN_FEEDBACK_1,
-        feedbackLeft: 2,
-        submittedRating: 'Helpful',
         onRevise: fn(),
     },
     play: async ({ canvasElement, args }) => {

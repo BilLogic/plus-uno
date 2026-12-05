@@ -19,7 +19,7 @@ import AiFeedbackCard from './AiFeedbackCard.jsx';
  * - Counter row with info icon and "Get feedback" (or "Try again" on failure)
  * - Error SectionMessage when feedback fails to arrive
  *
- * In reading or shown states:
+ * In reading, shown, or rated states:
  * - Question heading (h3)
  * - Locked answer row under "Your answer" with optional "Revise · N left" or "All 3 feedback used"
  * - Locked answer box
@@ -32,24 +32,24 @@ const QuestionBlock = ({
     showError = false,
     feedbackStatus = 'idle',
     feedback,
-    feedbackLeft = 3,
+    feedbackUsed = 0,
     feedbackMax = 3,
-    selectedRating,
-    ratingComment = '',
-    submittedRating,
+    rating,
     onGetFeedback,
-    onRatingChange,
-    onCommentChange,
     onSubmitRating,
     onRevise,
+    headingRef,
+    readingStatusRef,
+    textareaRef,
     children,
 }) => {
     const id = useId();
     const studentName = question.student?.name;
     const questionTitle = question.title;
 
-    const isLocked = ['reading', 'shown-unrated', 'shown-picked', 'shown-submitted'].includes(feedbackStatus);
+    const isLocked = ['reading', 'shown', 'rated'].includes(feedbackStatus);
     const isFailed = feedbackStatus === 'failed';
+    const feedbackLeft = Math.max(0, feedbackMax - feedbackUsed);
 
     if (isLocked) {
         return (
@@ -90,7 +90,7 @@ const QuestionBlock = ({
                             Your answer
                         </span>
 
-                        {feedbackStatus === 'shown-submitted' && feedbackLeft > 0 && (
+                        {feedbackStatus === 'rated' && feedbackLeft > 0 && (
                             <Button
                                 appearance="subtle"
                                 spacing="compact"
@@ -99,7 +99,7 @@ const QuestionBlock = ({
                             />
                         )}
 
-                        {feedbackStatus === 'shown-submitted' && feedbackLeft === 0 && (
+                        {feedbackStatus === 'rated' && feedbackLeft === 0 && (
                             <span
                                 className="body-sm"
                                 style={{
@@ -131,12 +131,12 @@ const QuestionBlock = ({
                 <AiFeedbackCard
                     status={feedbackStatus}
                     feedback={feedback}
-                    selectedRating={selectedRating}
-                    ratingComment={ratingComment}
-                    submittedRating={submittedRating}
-                    onRatingChange={onRatingChange}
-                    onCommentChange={onCommentChange}
+                    feedbackUsed={feedbackUsed}
+                    feedbackMax={feedbackMax}
+                    rating={rating}
                     onSubmitRating={onSubmitRating}
+                    headingRef={headingRef}
+                    readingStatusRef={readingStatusRef}
                 />
 
                 {children}
@@ -165,6 +165,7 @@ const QuestionBlock = ({
             }}
         >
             <TextArea
+                ref={textareaRef}
                 id={id}
                 label={questionTitle}
                 placeholder={placeholder}
@@ -195,8 +196,9 @@ const QuestionBlock = ({
                 {isFailed ? (
                     <Button
                         appearance="default"
+                        iconBefore="wand-magic-sparkles"
                         text="Try again"
-                        onClick={onGetFeedback}
+                        onClick={() => onGetFeedback?.(answer)}
                     />
                 ) : (
                     <Button
@@ -204,14 +206,18 @@ const QuestionBlock = ({
                         iconBefore="wand-magic-sparkles"
                         text="Get feedback"
                         isDisabled={feedbackLeft === 0}
-                        onClick={onGetFeedback}
+                        onClick={() => onGetFeedback?.(answer)}
                     />
                 )}
             </div>
 
             {isFailed && (
-                <SectionMessage appearance="warning">
-                    Feedback didn’t come through. Your answer is saved and nothing was used.
+                <SectionMessage
+                    appearance="warning"
+                    title="Feedback didn’t come through."
+                    dismissible={false}
+                >
+                    Your answer is saved and nothing was used.
                 </SectionMessage>
             )}
 
@@ -239,34 +245,40 @@ QuestionBlock.propTypes = {
     /** Whether validation failed and the short answer error should show. */
     showError: PropTypes.bool,
     /** The AI feedback status. */
-    feedbackStatus: PropTypes.oneOf(['idle', 'reading', 'shown-unrated', 'shown-picked', 'shown-submitted', 'failed']),
+    feedbackStatus: PropTypes.oneOf(['idle', 'reading', 'shown', 'rated', 'failed']),
     /** The feedback data object. */
     feedback: PropTypes.shape({
-        count: PropTypes.string,
         whatYouDidWell: PropTypes.string,
         tryNextTime: PropTypes.string,
         forExample: PropTypes.string,
     }),
-    /** Number of feedback requests remaining. */
-    feedbackLeft: PropTypes.number,
+    /** Number of feedback requests used. */
+    feedbackUsed: PropTypes.number,
     /** Maximum number of feedback requests allowed. */
     feedbackMax: PropTypes.number,
-    /** Selected rating value. */
-    selectedRating: PropTypes.string,
-    /** Comment text for the selected rating. */
-    ratingComment: PropTypes.string,
-    /** Final submitted rating value. */
-    submittedRating: PropTypes.string,
+    /** Selected or submitted rating value. */
+    rating: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
     /** Called when Get feedback (or Try again) is clicked. */
     onGetFeedback: PropTypes.func,
-    /** Called when rating changes. */
-    onRatingChange: PropTypes.func,
-    /** Called when rating comment changes. */
-    onCommentChange: PropTypes.func,
-    /** Called when Submit feedback is clicked. */
+    /** Called when a rating is submitted. */
     onSubmitRating: PropTypes.func,
     /** Called when Revise is clicked. */
     onRevise: PropTypes.func,
+    /** Optional ref attached to the feedback card heading for focus management. */
+    headingRef: PropTypes.oneOfType([
+        PropTypes.func,
+        PropTypes.shape({ current: PropTypes.any }),
+    ]),
+    /** Optional ref attached to the reading status line for focus management. */
+    readingStatusRef: PropTypes.oneOfType([
+        PropTypes.func,
+        PropTypes.shape({ current: PropTypes.any }),
+    ]),
+    /** Optional ref attached to the answer textarea for focus management. */
+    textareaRef: PropTypes.oneOfType([
+        PropTypes.func,
+        PropTypes.shape({ current: PropTypes.any }),
+    ]),
     /** Extension slot for future feedback states. */
     children: PropTypes.node,
 };

@@ -3,11 +3,8 @@ import PropTypes from 'prop-types';
 
 import {
     AiIcon,
-    Button,
-    Icon,
-    RadioGroup,
+    FeedbackRating,
     Skeleton,
-    TextArea,
 } from '@/components';
 
 /**
@@ -15,25 +12,25 @@ import {
  *
  * States:
  * - 'reading': loading skeleton lines with "Reading your answer…"
- * - 'shown-unrated' / 'shown-picked': AI feedback content ("What you did well",
- *   "Try next time", "For example") followed by "Rate this feedback" RadioGroup
- *   and "Submit feedback" Button.
- * - 'shown-submitted': AI feedback content followed by "Rating submitted: <choice>".
+ * - 'shown': AI feedback content ("What you did well", "Try next time", "For example")
+ *   followed by Core `FeedbackRating` component with "Rate this feedback".
+ * - 'rated': AI feedback content followed by Core `FeedbackRating` with the chosen rating.
  */
 const AiFeedbackCard = ({
-    status = 'shown-unrated',
+    status = 'shown',
     feedback,
-    selectedRating,
-    ratingComment = '',
-    submittedRating,
-    onRatingChange,
-    onCommentChange,
+    feedbackUsed,
+    feedbackMax = 3,
+    rating,
     onSubmitRating,
+    headingRef,
+    readingStatusRef,
 }) => {
     if (status === 'reading') {
         return (
             <article
                 aria-label="AI feedback"
+                aria-busy="true"
                 style={{
                     padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                     borderRadius: 'var(--radius-lg)',
@@ -45,12 +42,14 @@ const AiFeedbackCard = ({
                 }}
             >
                 <div
-                    role="status"
+                    ref={readingStatusRef}
+                    tabIndex={-1}
                     aria-label="Getting feedback"
                     style={{
                         display: 'flex',
                         alignItems: 'center',
                         gap: 'var(--inline-sm)',
+                        outline: 'none',
                     }}
                 >
                     <AiIcon name="generate" size={16} />
@@ -80,36 +79,18 @@ const AiFeedbackCard = ({
         );
     }
 
-    const isSubmitted = status === 'shown-submitted';
-    const displayRating = submittedRating || selectedRating || 'Helpful';
+    const ratingValue = (typeof rating === 'object' ? rating?.rating : rating) || undefined;
 
-    const radioOptions = [
-        { value: 'Helpful', label: 'Helpful' },
-        {
-            value: 'Not helpful',
-            label: 'Not helpful',
-            reveal: (
-                <TextArea
-                    label="What was wrong with this feedback? (optional)"
-                    rows={2}
-                    value={ratingComment}
-                    onChange={(e) => onCommentChange?.(e.target.value)}
-                />
-            ),
-        },
-        {
-            value: 'Incorrect',
-            label: 'Incorrect',
-            reveal: (
-                <TextArea
-                    label="What was incorrect? (optional)"
-                    rows={2}
-                    value={ratingComment}
-                    onChange={(e) => onCommentChange?.(e.target.value)}
-                />
-            ),
-        },
-    ];
+    const handleFeedback = ({ rating: nextRating, comment }) => {
+        if (!nextRating) {
+            return;
+        }
+        if (nextRating === 'helpful') {
+            onSubmitRating?.({ rating: nextRating, comment });
+        } else if (comment !== undefined) {
+            onSubmitRating?.({ rating: nextRating, comment });
+        }
+    };
 
     return (
         <article
@@ -125,10 +106,13 @@ const AiFeedbackCard = ({
             }}
         >
             <div
+                ref={headingRef}
+                tabIndex={-1}
                 style={{
                     display: 'flex',
                     alignItems: 'center',
                     gap: 'var(--inline-sm)',
+                    outline: 'none',
                 }}
             >
                 <AiIcon name="generate" size={16} />
@@ -141,7 +125,7 @@ const AiFeedbackCard = ({
                 >
                     AI feedback
                 </span>
-                {feedback?.count && (
+                {feedbackUsed > 0 && (
                     <span
                         className="body-sm"
                         style={{
@@ -150,7 +134,7 @@ const AiFeedbackCard = ({
                             fontVariantNumeric: 'tabular-nums',
                         }}
                     >
-                        {feedback.count}
+                        {`Feedback ${feedbackUsed} of ${feedbackMax}`}
                     </span>
                 )}
             </div>
@@ -166,11 +150,24 @@ const AiFeedbackCard = ({
                     >
                         What you did well
                     </span>
-                    <p style={{ margin: 0, font: 'var(--body-default)', color: 'var(--ds-text)' }}>
+                    <p
+                        style={{
+                            margin: 0,
+                            font: 'var(--body-default)',
+                            letterSpacing: 'var(--body-default-tracking)',
+                            color: 'var(--ds-text)',
+                        }}
+                    >
                         {feedback.whatYouDidWell}
                     </p>
                 </div>
             )}
+
+            <div
+                style={{
+                    borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
+                }}
+            />
 
             {feedback?.tryNextTime && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
@@ -183,7 +180,14 @@ const AiFeedbackCard = ({
                     >
                         Try next time
                     </span>
-                    <p style={{ margin: 0, font: 'var(--body-default)', color: 'var(--ds-text)' }}>
+                    <p
+                        style={{
+                            margin: 0,
+                            font: 'var(--body-default)',
+                            letterSpacing: 'var(--body-default-tracking)',
+                            color: 'var(--ds-text)',
+                        }}
+                    >
                         {feedback.tryNextTime}
                     </p>
                 </div>
@@ -204,6 +208,7 @@ const AiFeedbackCard = ({
                         style={{
                             margin: 0,
                             font: 'var(--body-default)',
+                            letterSpacing: 'var(--body-default-tracking)',
                             fontStyle: 'italic',
                             color: 'var(--ds-text)',
                         }}
@@ -213,58 +218,48 @@ const AiFeedbackCard = ({
                 </div>
             )}
 
-            {isSubmitted ? (
-                <div
-                    role="status"
-                    style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 'var(--inline-sm)',
-                        font: 'var(--body-default)',
-                        color: 'var(--ds-text)',
-                    }}
-                >
-                    <Icon name="check" size={16} color="success" />
-                    <span>{`Rating submitted: ${displayRating}`}</span>
-                </div>
-            ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                    <RadioGroup
-                        isRequired
-                        legend="Rate this feedback"
-                        aria-label="Rate this feedback"
-                        options={radioOptions}
-                        value={selectedRating}
-                        onChange={onRatingChange}
-                    />
-                    <div>
-                        <Button
-                            appearance="primary"
-                            text="Submit feedback"
-                            isDisabled={!selectedRating}
-                            onClick={onSubmitRating}
-                        />
-                    </div>
-                </div>
-            )}
+            <div
+                style={{
+                    borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
+                }}
+            />
+
+            <FeedbackRating
+                label="Rate this feedback"
+                value={ratingValue}
+                onFeedback={handleFeedback}
+            />
         </article>
     );
 };
 
 AiFeedbackCard.propTypes = {
-    status: PropTypes.oneOf(['reading', 'shown-unrated', 'shown-picked', 'shown-submitted']),
+    /** The feedback lifecycle status within the card. */
+    status: PropTypes.oneOf(['reading', 'shown', 'rated']),
+    /** The feedback content object with recommendations. */
     feedback: PropTypes.shape({
-        count: PropTypes.string,
         whatYouDidWell: PropTypes.string,
         tryNextTime: PropTypes.string,
         forExample: PropTypes.string,
     }),
-    selectedRating: PropTypes.string,
-    ratingComment: PropTypes.string,
-    submittedRating: PropTypes.string,
-    onRatingChange: PropTypes.func,
-    onCommentChange: PropTypes.func,
+    /** Number of feedback requests used so far. */
+    feedbackUsed: PropTypes.number,
+    /** Maximum number of feedback requests allowed. */
+    feedbackMax: PropTypes.number,
+    /** Current rating value or rating payload object. */
+    rating: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
+    /** Handler called with `{ rating, comment }` when feedback is rated. */
     onSubmitRating: PropTypes.func,
+    /** Optional ref attached to the card heading for focus management. */
+    headingRef: PropTypes.oneOfType([
+        PropTypes.func,
+        PropTypes.shape({ current: PropTypes.any }),
+    ]),
+    /** Optional ref attached to the reading status line for focus management. */
+    readingStatusRef: PropTypes.oneOfType([
+        PropTypes.func,
+        PropTypes.shape({ current: PropTypes.any }),
+    ]),
 };
 
 export default AiFeedbackCard;

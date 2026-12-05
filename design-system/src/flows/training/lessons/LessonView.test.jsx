@@ -1,6 +1,6 @@
 import React from 'react';
 import { composeStories } from '@storybook/react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -323,30 +323,37 @@ describe('Training › LessonView', () => {
                     question={DRAWN_QUESTION}
                     defaultAnswer={DRAWN_ANSWER}
                     feedbackStatus="reading"
+                    feedbackUsed={1}
+                    onSaveAndExit={vi.fn()}
                 />,
             );
 
             expect(screen.getByText('Your answer')).toBeInTheDocument();
             expect(screen.getByText(DRAWN_ANSWER)).toBeInTheDocument();
-            expect(screen.getByRole('status', { name: 'Getting feedback' })).toHaveTextContent('Reading your answer…');
+            const readingCard = screen.getByRole('article', { name: 'AI feedback' });
+            expect(readingCard).toHaveAttribute('aria-busy', 'true');
+            expect(within(readingCard).getByText('Reading your answer…')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
         });
     });
 
     describe('AI Feedback: Shown unrated state', () => {
-        it('renders feedback card, rate options, disabled submit, disabled Next, and Before you go on popup', () => {
+        it('renders feedback card, FeedbackRating buttons, disabled Next, and Before you go on popup', () => {
             render(
                 <LessonView
                     lesson={DRAWN_LESSON}
                     question={DRAWN_QUESTION}
                     defaultAnswer={DRAWN_ANSWER}
-                    feedbackStatus="shown-unrated"
+                    feedbackStatus="shown"
                     feedback={DRAWN_FEEDBACK_1}
+                    feedbackUsed={1}
+                    onSaveAndExit={vi.fn()}
                 />,
             );
 
             expect(screen.getByText('Your answer')).toBeInTheDocument();
-            expect(screen.getByText('AI feedback')).toBeInTheDocument();
+            const article = screen.getByRole('article', { name: 'AI feedback' });
+            expect(within(article).getByText('AI feedback')).toBeInTheDocument();
             expect(screen.getByText('Feedback 1 of 3')).toBeInTheDocument();
             expect(screen.getByText('What you did well')).toBeInTheDocument();
             expect(screen.getByText(DRAWN_FEEDBACK_1.whatYouDidWell)).toBeInTheDocument();
@@ -355,70 +362,81 @@ describe('Training › LessonView', () => {
             expect(screen.getByText('For example')).toBeInTheDocument();
             expect(screen.getByText(DRAWN_FEEDBACK_1.forExample)).toBeInTheDocument();
 
-            // Rating options in radiogroup
-            expect(screen.getByRole('radiogroup', { name: 'Rate this feedback' })).toBeInTheDocument();
-            expect(screen.getByRole('radio', { name: 'Helpful' })).not.toBeChecked();
-            expect(screen.getByRole('radio', { name: 'Not helpful' })).not.toBeChecked();
-            expect(screen.getByRole('radio', { name: 'Incorrect' })).not.toBeChecked();
+            // FeedbackRating group with unselected toggle buttons
+            expect(screen.getByRole('group', { name: 'Rate this feedback' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Helpful' })).toHaveAttribute('aria-pressed', 'false');
+            expect(screen.getByRole('button', { name: 'Not helpful' })).toHaveAttribute('aria-pressed', 'false');
+            expect(screen.getByRole('button', { name: 'Inaccurate' })).toHaveAttribute('aria-pressed', 'false');
 
-            // Submit button disabled
-            expect(screen.getByRole('button', { name: 'Submit feedback' })).toBeDisabled();
+            // No separate Submit feedback button
+            expect(screen.queryByRole('button', { name: 'Submit feedback' })).toBeNull();
 
-            // Next is disabled and popup is shown
-            expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
-            expect(screen.getByRole('dialog', { name: 'Before you go on' })).toBeInTheDocument();
-            expect(screen.getByText('Rate the AI feedback on this answer')).toBeInTheDocument();
+            // Next is disabled, has aria-describedby pointing to reason, and popup is shown
+            const nextBtn = screen.getByRole('button', { name: 'Next' });
+            expect(nextBtn).toBeDisabled();
+            expect(nextBtn).toHaveAttribute('aria-describedby');
+            const dialog = screen.getByRole('dialog', { name: 'Before you go on' });
+            expect(dialog).toBeInTheDocument();
+            expect(within(dialog).getByText('Rate the AI feedback on this answer')).toBeInTheDocument();
         });
     });
 
     describe('AI Feedback: Rating selection (picked state)', () => {
-        it('reveals optional comment field for Not helpful and enables Submit feedback', async () => {
+        it('reveals optional comment field and Send button for Not helpful', async () => {
             const user = userEvent.setup();
             render(
                 <LessonView
                     lesson={DRAWN_LESSON}
                     question={DRAWN_QUESTION}
                     defaultAnswer={DRAWN_ANSWER}
-                    feedbackStatus="shown-unrated"
+                    feedbackStatus="shown"
                     feedback={DRAWN_FEEDBACK_1}
+                    feedbackUsed={1}
+                    onSaveAndExit={vi.fn()}
                 />,
             );
 
-            const notHelpfulRadio = screen.getByRole('radio', { name: 'Not helpful' });
-            await user.click(notHelpfulRadio);
+            const notHelpfulBtn = screen.getByRole('button', { name: 'Not helpful' });
+            await user.click(notHelpfulBtn);
 
-            expect(notHelpfulRadio).toBeChecked();
-            expect(screen.getByLabelText('What was wrong with this feedback? (optional)')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Submit feedback' })).toBeEnabled();
+            expect(notHelpfulBtn).toHaveAttribute('aria-pressed', 'true');
+            const textarea = screen.getByRole('textbox', { name: /What would have helped\? \(optional\)/ });
+            expect(textarea).toBeInTheDocument();
+            expect(textarea).toHaveFocus();
+            expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument();
 
             // Next remains disabled and popup stays
             expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
             expect(screen.getByRole('dialog', { name: 'Before you go on' })).toBeInTheDocument();
         });
 
-        it('reveals optional comment field for Incorrect', async () => {
+        it('reveals optional comment field and Send button for Inaccurate', async () => {
             const user = userEvent.setup();
             render(
                 <LessonView
                     lesson={DRAWN_LESSON}
                     question={DRAWN_QUESTION}
                     defaultAnswer={DRAWN_ANSWER}
-                    feedbackStatus="shown-unrated"
+                    feedbackStatus="shown"
                     feedback={DRAWN_FEEDBACK_1}
+                    feedbackUsed={1}
+                    onSaveAndExit={vi.fn()}
                 />,
             );
 
-            const incorrectRadio = screen.getByRole('radio', { name: 'Incorrect' });
-            await user.click(incorrectRadio);
+            const inaccurateBtn = screen.getByRole('button', { name: 'Inaccurate' });
+            await user.click(inaccurateBtn);
 
-            expect(incorrectRadio).toBeChecked();
-            expect(screen.getByLabelText('What was incorrect? (optional)')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Submit feedback' })).toBeEnabled();
+            expect(inaccurateBtn).toHaveAttribute('aria-pressed', 'true');
+            const textarea = screen.getByRole('textbox', { name: /What is inaccurate\? \(optional\)/ });
+            expect(textarea).toBeInTheDocument();
+            expect(textarea).toHaveFocus();
+            expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument();
         });
     });
 
     describe('AI Feedback: Rating submission and Next release', () => {
-        it('calls onSubmitRating once even on double-press, displays rating submitted, releases Next, and displays Revise', async () => {
+        it('calls onSubmitRating when Helpful is selected, releases Next, and displays Revise action', async () => {
             const user = userEvent.setup();
             const onSubmitRating = vi.fn();
             render(
@@ -426,39 +444,52 @@ describe('Training › LessonView', () => {
                     lesson={DRAWN_LESSON}
                     question={DRAWN_QUESTION}
                     defaultAnswer={DRAWN_ANSWER}
-                    defaultFeedbackStatus="shown-unrated"
+                    feedbackStatus="shown"
                     feedback={DRAWN_FEEDBACK_1}
-                    feedbackLeft={2}
+                    feedbackUsed={1}
                     onSubmitRating={onSubmitRating}
+                    onSaveAndExit={vi.fn()}
                 />,
             );
 
-            await user.click(screen.getByRole('radio', { name: 'Helpful' }));
-            const submitBtn = screen.getByRole('button', { name: 'Submit feedback' });
+            await user.click(screen.getByRole('button', { name: 'Helpful' }));
+            expect(onSubmitRating).toHaveBeenCalledTimes(1);
+            expect(onSubmitRating).toHaveBeenCalledWith({ rating: 'helpful' });
+        });
 
-            // Click twice quickly
-            await user.click(submitBtn);
-            if (screen.queryByRole('button', { name: 'Submit feedback' })) {
-                await user.click(screen.queryByRole('button', { name: 'Submit feedback' }));
-            }
+        it('submits rating and comment when Not helpful is selected, comment entered, and Send clicked', async () => {
+            const user = userEvent.setup();
+            const onSubmitRating = vi.fn();
+            render(
+                <LessonView
+                    lesson={DRAWN_LESSON}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    feedbackStatus="shown"
+                    feedback={DRAWN_FEEDBACK_1}
+                    feedbackUsed={1}
+                    onSubmitRating={onSubmitRating}
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            const notHelpfulBtn = screen.getByRole('button', { name: 'Not helpful' });
+            await user.click(notHelpfulBtn);
+
+            const commentInput = screen.getByRole('textbox', { name: /What would have helped\? \(optional\)/ });
+            await user.type(commentInput, 'Could be more specific');
+
+            const sendBtn = screen.getByRole('button', { name: 'Send' });
+            await user.click(sendBtn);
 
             expect(onSubmitRating).toHaveBeenCalledTimes(1);
-            expect(onSubmitRating).toHaveBeenCalledWith({ rating: 'Helpful', comment: '' });
-
-            // Rating submitted line shown
-            expect(screen.getByText('Rating submitted: Helpful')).toBeInTheDocument();
-
-            // Next is released (enabled) and popup is gone
-            expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
-            expect(screen.queryByRole('dialog', { name: 'Before you go on' })).not.toBeInTheDocument();
-
-            // Revise button shown above answer
-            expect(screen.getByRole('button', { name: 'Revise · 2 left' })).toBeInTheDocument();
+            expect(onSubmitRating).toHaveBeenCalledWith({ rating: 'not-helpful', comment: 'Could be more specific' });
+            expect(notHelpfulBtn).toHaveFocus();
         });
     });
 
     describe('AI Feedback: Revision', () => {
-        it('clicking Revise reopens answer in textarea and calls onRevise', async () => {
+        it('clicking Revise calls onRevise', async () => {
             const user = userEvent.setup();
             const onRevise = vi.fn();
             render(
@@ -466,11 +497,12 @@ describe('Training › LessonView', () => {
                     lesson={DRAWN_LESSON}
                     question={DRAWN_QUESTION}
                     defaultAnswer={DRAWN_ANSWER}
-                    defaultFeedbackStatus="shown-submitted"
+                    feedbackStatus="rated"
                     feedback={DRAWN_FEEDBACK_1}
-                    submittedRating="Helpful"
-                    feedbackLeft={2}
+                    feedbackUsed={1}
+                    rating="helpful"
                     onRevise={onRevise}
+                    onSaveAndExit={vi.fn()}
                 />,
             );
 
@@ -478,22 +510,22 @@ describe('Training › LessonView', () => {
             await user.click(reviseBtn);
 
             expect(onRevise).toHaveBeenCalledTimes(1);
-            expect(screen.getByRole('textbox', { name: 'What would you say to Kiera?' })).toHaveValue(DRAWN_ANSWER);
-            expect(screen.getByText('2 of 3 feedback left')).toBeInTheDocument();
         });
     });
 
     describe('AI Feedback: All feedback used', () => {
-        it('shows All 3 feedback used on this answer and no Revise button when feedbackLeft is 0', () => {
+        it('shows All 3 feedback used on this answer and no Revise button when feedbackUsed equals feedbackMax', () => {
             render(
                 <LessonView
                     lesson={DRAWN_LESSON}
                     question={DRAWN_QUESTION}
                     defaultAnswer={REVISED_ANSWER}
-                    feedbackStatus="shown-submitted"
+                    feedbackStatus="rated"
                     feedback={DRAWN_FEEDBACK_3}
-                    submittedRating="Helpful"
-                    feedbackLeft={0}
+                    feedbackUsed={3}
+                    feedbackMax={3}
+                    rating="helpful"
+                    onSaveAndExit={vi.fn()}
                 />,
             );
 
@@ -511,14 +543,138 @@ describe('Training › LessonView', () => {
                     question={DRAWN_QUESTION}
                     defaultAnswer={DRAWN_ANSWER}
                     feedbackStatus="failed"
+                    feedbackUsed={0}
+                    onSaveAndExit={vi.fn()}
                 />,
             );
 
             expect(screen.getByRole('textbox', { name: 'What would you say to Kiera?' })).toHaveValue(DRAWN_ANSWER);
             expect(screen.getByText('3 of 3 feedback left · nothing used')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
-            expect(screen.getByRole('alert')).toHaveTextContent('Feedback didn’t come through. Your answer is saved and nothing was used.');
+            expect(screen.getByText('Feedback didn’t come through.')).toBeInTheDocument();
+            expect(screen.getByText('Your answer is saved and nothing was used.')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+        });
+
+        it('calls onGetFeedback with current answer when Try again is clicked in failed state', async () => {
+            const user = userEvent.setup();
+            const onGetFeedback = vi.fn();
+            render(
+                <LessonView
+                    lesson={DRAWN_LESSON}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    feedbackStatus="failed"
+                    feedbackUsed={0}
+                    onGetFeedback={onGetFeedback}
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            const tryAgainBtn = screen.getByRole('button', { name: 'Try again' });
+            await user.click(tryAgainBtn);
+            expect(onGetFeedback).toHaveBeenCalledWith(DRAWN_ANSWER);
+        });
+    });
+
+    describe('AI Feedback: Focus management', () => {
+        it('does not move focus on initial render', () => {
+            render(
+                <LessonView
+                    lesson={DRAWN_LESSON}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    feedbackStatus="shown"
+                    feedback={DRAWN_FEEDBACK_1}
+                    feedbackUsed={1}
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            expect(document.activeElement).toBe(document.body);
+        });
+
+        it('moves focus to the reading status line when transitioning to reading', () => {
+            const { rerender } = render(
+                <LessonView
+                    lesson={DRAWN_LESSON}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    feedbackStatus="idle"
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            expect(document.activeElement).not.toHaveTextContent('Reading your answer…');
+
+            rerender(
+                <LessonView
+                    lesson={DRAWN_LESSON}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    feedbackStatus="reading"
+                    feedbackUsed={1}
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            expect(document.activeElement).toHaveTextContent('Reading your answer…');
+        });
+
+        it('moves focus to feedback card heading when transitioning to shown', () => {
+            const { rerender } = render(
+                <LessonView
+                    lesson={DRAWN_LESSON}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    feedbackStatus="reading"
+                    feedbackUsed={1}
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            rerender(
+                <LessonView
+                    lesson={DRAWN_LESSON}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    feedbackStatus="shown"
+                    feedback={DRAWN_FEEDBACK_1}
+                    feedbackUsed={1}
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            expect(document.activeElement).toHaveTextContent('AI feedback');
+        });
+
+        it('moves focus to answer textarea when transitioning from rated to idle after Revise', () => {
+            const { rerender } = render(
+                <LessonView
+                    lesson={DRAWN_LESSON}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    feedbackStatus="rated"
+                    feedback={DRAWN_FEEDBACK_1}
+                    feedbackUsed={1}
+                    rating="helpful"
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            rerender(
+                <LessonView
+                    lesson={DRAWN_LESSON}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    feedbackStatus="idle"
+                    feedbackUsed={1}
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            const textarea = screen.getByRole('textbox', { name: 'What would you say to Kiera?' });
+            expect(document.activeElement).toBe(textarea);
         });
     });
 
