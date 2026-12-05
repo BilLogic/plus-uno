@@ -51,7 +51,6 @@ const LessonView = ({
     rating = null,
     isReadOnly = false,
     minAnswerWords = 5,
-    nextText,
     children,
     onAnswerChange,
     onGetFeedback,
@@ -185,19 +184,20 @@ const LessonView = ({
     const isReady = status === 'ready';
     const isLastSection = isReady && Boolean(lesson?.sections?.length) &&
         activeSectionId === lesson.sections[lesson.sections.length - 1].id;
-    const nextButtonText = nextText || (isLastSection ? 'Finish' : 'Next');
+    const nextButtonText = !isReadOnly && isLastSection ? 'Finish' : 'Next';
 
     // Next button state & Popup
     const isNextBlockedByFeedback = !isReadOnly && !isCheckYourself && feedbackStatus === 'shown';
-    const isNextDisabled = isReadOnly
+    const isNextDisabled = isReadOnly || !question
         ? false
         : isCheckYourself
             ? !currentAnswer
             : (!isAnswerLongEnough || feedbackStatus === 'reading' || isNextBlockedByFeedback);
 
     // Question and scenario data
-    const sectionMeta = question?.sectionMeta;
-    const sectionTitle = question?.sectionTitle;
+    const currentSection = (lesson?.sections || []).find((s) => s.id === activeSectionId) || lesson?.sections?.[0];
+    const sectionMeta = question?.sectionMeta ?? currentSection?.meta;
+    const sectionTitle = question?.sectionTitle ?? currentSection?.title;
     const scenarioText = question?.scenario;
     const student = question?.student;
 
@@ -353,32 +353,42 @@ const LessonView = ({
                     ) : null}
                 </div>
 
-                <ScenarioBlock
-                    scenario={scenarioText}
-                    student={student}
-                />
+                {scenarioText || student ? (
+                    <ScenarioBlock
+                        scenario={scenarioText}
+                        student={student}
+                    />
+                ) : null}
 
-                <QuestionBlock
-                    kind={kind}
-                    question={question}
-                    answer={currentAnswer}
-                    onChange={handleAnswerChange}
-                    showError={hasError}
-                    feedbackStatus={feedbackStatus}
-                    feedback={feedback}
-                    feedbackUsed={feedbackUsed}
-                    feedbackMax={feedbackMax}
-                    rating={rating}
-                    isReadOnly={isReadOnly}
-                    onGetFeedback={handleGetFeedback}
-                    onSubmitRating={onSubmitRating}
-                    onRevise={onRevise}
-                    headingRef={feedbackHeadingRef}
-                    readingStatusRef={readingStatusRef}
-                    textareaRef={textareaRef}
-                >
-                    {children}
-                </QuestionBlock>
+                {question ? (
+                    <QuestionBlock
+                        kind={kind}
+                        question={question}
+                        answer={currentAnswer}
+                        onChange={handleAnswerChange}
+                        showError={hasError}
+                        feedbackStatus={feedbackStatus}
+                        feedback={feedback}
+                        feedbackUsed={feedbackUsed}
+                        feedbackMax={feedbackMax}
+                        rating={rating}
+                        isReadOnly={isReadOnly}
+                        onGetFeedback={handleGetFeedback}
+                        onSubmitRating={onSubmitRating}
+                        onRevise={onRevise}
+                        headingRef={feedbackHeadingRef}
+                        readingStatusRef={readingStatusRef}
+                        textareaRef={textareaRef}
+                    >
+                        {children}
+                    </QuestionBlock>
+                ) : (
+                    (currentSection?.reading || currentSection?.text) ? (
+                        <p className="body-md" style={{ margin: 0, color: 'var(--ds-text)' }}>
+                            {currentSection.reading || currentSection.text}
+                        </p>
+                    ) : children
+                )}
 
                 {saveFailed && !isReadOnly ? (
                     <SectionMessage
@@ -446,7 +456,7 @@ LessonView.propTypes = {
         })),
         correctValue: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
         modelAnswer: PropTypes.string,
-    }).isRequired,
+    }),
     /** Controlled answer string. */
     answer: PropTypes.string,
     /** Uncontrolled default answer string. */
@@ -475,8 +485,6 @@ LessonView.propTypes = {
     isReadOnly: PropTypes.bool,
     /** Minimum words required for an answer to be valid and allow Next. */
     minAnswerWords: PropTypes.number,
-    /** Optional override for the Next button text. Defaults to 'Finish' on the last section and 'Next' otherwise. */
-    nextText: PropTypes.string,
     /** Extension slot for future feedback states under the question. */
     children: PropTypes.node,
     /** Handler called with the answer string when the text area value changes. */

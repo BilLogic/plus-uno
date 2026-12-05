@@ -1050,3 +1050,27 @@ export const TestDoneLessonReadOnly = {
     },
 };
 
+/** Test walk: on the last section, interactive Next button reads Finish. */
+export const TestLastSectionReadsFinish = {
+    name: 'Test: last section reads Finish',
+    tags: TEST,
+    args: {
+        lesson: {
+            ...DRAWN_LESSON,
+            currentSectionId: 'wrap-up',
+        },
+        question: {
+            ...DRAWN_QUESTION,
+            sectionTitle: 'Wrap-up',
+            sectionMeta: 'Section 5 of 5',
+        },
+        defaultAnswer: DRAWN_ANSWER,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+        await expect(canvas.getByRole('button', { name: 'Finish' })).toBeInTheDocument();
+    },
+};
+
+

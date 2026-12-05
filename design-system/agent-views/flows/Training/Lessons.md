@@ -6,7 +6,7 @@ A Flow in Training: one user story as a series of Screens built from Core.
 
 Training › Lessons: the tutor's training catalog on one page. The Continue card resumes the lesson in progress, Also assigned to you lists the lessons a supervisor assigned, and All lessons groups every lesson by skill, with tabs for the ones to do and the ones done.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Empty (`ds guide empty`), Indicators (`ds guide indicators`), Navigation (`ds guide navigation`); 1 Screen.
+**Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Empty (`ds guide empty`), Indicators (`ds guide indicators`), Navigation (`ds guide navigation`); 0 Screens.
 
 **Storybook:** `Flows/Training/Lessons` (the whole flow) and `Flows/Training/Lessons/<Screen>` (one Screen each)
 
@@ -25,12 +25,4 @@ Each Screen sits in the Flow's Frame (`design-system/src/flows/training/lessons/
 
 A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Its patterns are the ones its step declares, on top of the Flow's.
 
-### 1. Journey
-
-- **Screen id:** `lessons`
-- **Story:** `Flows/Training/Lessons/Journey` — WholeFlow, TestResumeToFinish, TestSaveAndExit, TestOpenDoneLesson, TestFeedbackFailurePath
-- **Source:** `design-system/src/flows/training/lessons/LessonsFlow.jsx`
-- **Template:** `Card`, `Frame`, `Page`, `Section`, `Table`
-- **Patterns:** Common actions (`ds guide common-actions`), Navigation (`ds guide navigation`)
-- **Components:** `Button`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Icon`, `Illustration`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`
-- **Plus the Flow frame:** `Button`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Icon`, `Illustration`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile` (see Flow frame above)
+No Screen stories: the flow is one page, and its states are the whole-flow stories above.
