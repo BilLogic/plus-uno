@@ -37,3 +37,20 @@ export const DRAWN_LESSON = {
     sections: MOTIVATIONAL_STRATEGIES_SECTIONS,
     currentSectionId: 'try-it-why-do-we-even-need-this',
 };
+
+export const DRAWN_FEEDBACK_1 = {
+    count: 'Feedback 1 of 3',
+    whatYouDidWell: 'You took her question seriously and tied fractions to something she does, which raises how much the task matters to her.',
+    tryNextTime: 'Let her choose the example, so the reason to learn is hers, not yours.',
+    forExample: '“Pick one: pizza slices or your playlist. You choose, and we’ll find the fractions in it.”',
+};
+
+export const DRAWN_FEEDBACK_3 = {
+    count: 'Feedback 3 of 3',
+    whatYouDidWell: 'She picks the example now, so the reason to learn is hers.',
+    tryNextTime: 'Right after she picks, name a step she can finish in two minutes.',
+    forExample: '“Great, playlist. Let’s find what fraction of it is rap. Two minutes, go.”',
+};
+
+export const REVISED_ANSWER = 'That’s a fair question. Pick one: pizza slices or your playlist? You choose, and we’ll find the fractions in it together.';
+

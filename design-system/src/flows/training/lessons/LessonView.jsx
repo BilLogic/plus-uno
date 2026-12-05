@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -6,6 +6,7 @@ import {
     EmptyState,
     Heading,
     PageHeader,
+    Popup,
     SectionMessage,
     Sidebar,
     Skeleton,
@@ -18,14 +19,22 @@ import QuestionBlock from './QuestionBlock.jsx';
 import ScenarioBlock from './ScenarioBlock.jsx';
 
 /** The patterns this view follows, declared for its agent view (`npm run generate:flow-views`). */
-export const FLOW_PATTERNS = ['Forms', 'Errors', 'Loading', 'Notifications', 'Common actions', 'Navigation'];
+export const FLOW_PATTERNS = [
+    'Forms',
+    'Errors',
+    'Loading',
+    'Notifications',
+    'Common actions',
+    'Navigation',
+    'Disabled',
+];
 
 /**
  * The Lesson View: Frame with the Sidebar in inner mode listing the lesson's
  * sections (done, current, to-do marks) and a back arrow to Lessons; the page
  * at reading width with the lesson title, section meta, section heading,
- * scenario with student chat, question with TextArea, feedback action row,
- * and the footer group with Save and exit, Saved status, Back and Next.
+ * scenario with student chat, question with TextArea / locked answer, feedback
+ * block, and the footer group with Save and exit, Saved status, Back and Next.
  */
 const LessonView = ({
     lesson,
@@ -35,12 +44,17 @@ const LessonView = ({
     status = 'ready',
     saved = false,
     saveFailed = false,
-    feedbackLeft = 3,
+    feedbackStatus = 'idle',
+    feedback = null,
+    feedbackUsed = 0,
     feedbackMax = 3,
+    rating = null,
     minAnswerWords = 5,
     children,
     onAnswerChange,
     onGetFeedback,
+    onSubmitRating,
+    onRevise,
     onBack,
     onNext,
     onSaveAndExit,
@@ -50,6 +64,11 @@ const LessonView = ({
 }) => {
     const root = useRef(null);
     const h1Ref = useRef(null);
+    const nextButtonRef = useRef(null);
+    const feedbackHeadingRef = useRef(null);
+    const readingStatusRef = useRef(null);
+    const textareaRef = useRef(null);
+    const nextReasonId = useId();
 
     const lessonTitle = lesson.title;
 
@@ -74,6 +93,22 @@ const LessonView = ({
         }
     }, [activeSectionId]);
 
+    // Focus management for AI feedback lifecycle, never on first render
+    const lastFeedbackStatus = useRef(feedbackStatus);
+    useEffect(() => {
+        if (lastFeedbackStatus.current === feedbackStatus) return;
+        const prev = lastFeedbackStatus.current;
+        lastFeedbackStatus.current = feedbackStatus;
+
+        if (feedbackStatus === 'reading') {
+            readingStatusRef.current?.focus();
+        } else if (feedbackStatus === 'shown' && (prev === 'idle' || prev === 'reading')) {
+            feedbackHeadingRef.current?.focus();
+        } else if (feedbackStatus === 'idle' && prev === 'rated') {
+            textareaRef.current?.focus();
+        }
+    }, [feedbackStatus]);
+
     const handleSelectSection = (sectionId) => {
         setInternalSectionId(sectionId);
         onOpenSection?.(sectionId);
@@ -86,9 +121,22 @@ const LessonView = ({
     const [hasError, setHasError] = useState(false);
     const [shouldFocusAnswer, setShouldFocusAnswer] = useState(false);
 
+    // Assistive tech live announcements
+    const [liveAnnouncement, setLiveAnnouncement] = useState('');
+
+    useEffect(() => {
+        if (feedbackStatus === 'reading') {
+            setLiveAnnouncement('Reading your answer…');
+        } else if (feedbackStatus === 'shown') {
+            setLiveAnnouncement('AI feedback');
+        } else {
+            setLiveAnnouncement('');
+        }
+    }, [feedbackStatus]);
+
     useEffect(() => {
         if (!shouldFocusAnswer) return;
-        root.current?.querySelector('textarea')?.focus();
+        textareaRef.current?.focus();
         setShouldFocusAnswer(false);
     }, [shouldFocusAnswer]);
 
@@ -113,20 +161,24 @@ const LessonView = ({
         if (!isAnswerLongEnough) {
             setHasError(true);
             setShouldFocusAnswer(true);
-            root.current?.querySelector('textarea')?.focus();
-        } else {
-            setHasError(false);
-            onGetFeedback?.(currentAnswer);
+            return;
         }
+
+        setHasError(false);
+        onGetFeedback?.(currentAnswer);
     };
 
     const isReady = status === 'ready';
 
+    // Next button state & Popup
+    const isNextBlockedByFeedback = feedbackStatus === 'shown';
+    const isNextDisabled = !isAnswerLongEnough || feedbackStatus === 'reading' || isNextBlockedByFeedback;
+
     // Question and scenario data
-    const sectionMeta = question.sectionMeta;
-    const sectionTitle = question.sectionTitle;
-    const scenarioText = question.scenario;
-    const student = question.student;
+    const sectionMeta = question?.sectionMeta;
+    const sectionTitle = question?.sectionTitle;
+    const scenarioText = question?.scenario;
+    const student = question?.student;
 
     // Inner mode Sidebar (empty section rows on loading/error)
     const sidebarContent = (
@@ -221,7 +273,7 @@ const LessonView = ({
             ref={root}
             sidebar={sidebarContent}
             header={pageHeader}
-            actionsLabel="Lesson actions"
+            actionsLabel="Lesson steps"
             leadingAction={(
                 <SaveAndExit
                     appearance="link"
@@ -239,15 +291,21 @@ const LessonView = ({
                     onClick={onBack}
                 />,
                 <Button
+                    ref={nextButtonRef}
                     key="next"
                     appearance="primary"
                     spacing="compact"
                     text="Next"
-                    isDisabled={!isAnswerLongEnough}
+                    isDisabled={isNextDisabled}
+                    aria-describedby={isNextBlockedByFeedback ? nextReasonId : undefined}
                     onClick={onNext}
                 />,
             ]}
         >
+            <VisuallyHidden role="status" aria-live="polite">
+                {liveAnnouncement}
+            </VisuallyHidden>
+
             <div
                 style={{
                     display: 'flex',
@@ -284,9 +342,17 @@ const LessonView = ({
                     answer={currentAnswer}
                     onChange={handleAnswerChange}
                     showError={hasError}
-                    feedbackLeft={feedbackLeft}
+                    feedbackStatus={feedbackStatus}
+                    feedback={feedback}
+                    feedbackUsed={feedbackUsed}
                     feedbackMax={feedbackMax}
+                    rating={rating}
                     onGetFeedback={handleGetFeedback}
+                    onSubmitRating={onSubmitRating}
+                    onRevise={onRevise}
+                    headingRef={feedbackHeadingRef}
+                    readingStatusRef={readingStatusRef}
+                    textareaRef={textareaRef}
                 >
                     {children}
                 </QuestionBlock>
@@ -300,6 +366,24 @@ const LessonView = ({
                         Check your connection, then choose Save and exit again.
                     </SectionMessage>
                 ) : null}
+
+                {isNextBlockedByFeedback && (
+                    <VisuallyHidden id={nextReasonId}>
+                        Rate the AI feedback on this answer
+                    </VisuallyHidden>
+                )}
+
+                <Popup
+                    anchor={nextButtonRef}
+                    show={isNextBlockedByFeedback}
+                    triggerType="manual"
+                    placement="top"
+                    title="Before you go on"
+                >
+                    <ul style={{ margin: 0, paddingInlineStart: 'var(--inline-lg)' }}>
+                        <li>Rate the AI feedback on this answer</li>
+                    </ul>
+                </Popup>
             </div>
         </FlowShell>
     );
@@ -343,10 +427,20 @@ LessonView.propTypes = {
     saved: PropTypes.bool,
     /** Whether Save and exit failed: shows warning message, hides Saved. */
     saveFailed: PropTypes.bool,
-    /** Number of feedback requests remaining. */
-    feedbackLeft: PropTypes.number,
+    /** AI feedback lifecycle status. */
+    feedbackStatus: PropTypes.oneOf(['idle', 'reading', 'shown', 'rated', 'failed']),
+    /** The AI feedback object content. */
+    feedback: PropTypes.shape({
+        whatYouDidWell: PropTypes.string,
+        tryNextTime: PropTypes.string,
+        forExample: PropTypes.string,
+    }),
+    /** Number of feedback requests used. */
+    feedbackUsed: PropTypes.number,
     /** Maximum number of feedback requests allowed. */
     feedbackMax: PropTypes.number,
+    /** Selected or submitted rating value. */
+    rating: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
     /** Minimum words required for an answer to be valid and allow Next. */
     minAnswerWords: PropTypes.number,
     /** Extension slot for future feedback states under the question. */
@@ -355,6 +449,10 @@ LessonView.propTypes = {
     onAnswerChange: PropTypes.func,
     /** Handler called when Get feedback is pressed with a valid answer. */
     onGetFeedback: PropTypes.func,
+    /** Handler called with `{ rating, comment }` when feedback is rated. */
+    onSubmitRating: PropTypes.func,
+    /** Handler called when Revise is pressed. */
+    onRevise: PropTypes.func,
     /** Handler called when the Back button is pressed. */
     onBack: PropTypes.func,
     /** Handler called when the Next button is pressed. */
