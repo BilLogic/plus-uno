@@ -72,7 +72,7 @@ Use `fa-solid`, `fa-regular` or `fa-brands` with an icon Free ships. The Free na
 
 ## ds/no-retired-name
 
-**warn.** A prop the manifest marks deprecated, or a retired token name that is still declared somewhere.
+**fail.** A prop the manifest marks deprecated, or a retired token name that is still declared somewhere.
 
 Use the replacement the fix names.
 

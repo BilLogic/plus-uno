@@ -34,7 +34,7 @@ export const RULES = {
   'ds/no-unknown-token': { level: 'fail' },
   'ds/no-primitive-read': { level: 'fail' },
   'ds/fa-free-only': { level: 'fail' },
-  'ds/no-retired-name': { level: 'warn' },
+  'ds/no-retired-name': { level: 'fail' },
   'ds/page-starts-from-pattern': { level: 'fail' },
   'ds/placement': { level: 'fail' },
   'ds/no-raw-control': { level: 'fail' },

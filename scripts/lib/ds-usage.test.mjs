@@ -204,9 +204,9 @@ test('ds/no-raw-literal: a value match prefers tokens named for the property rol
   assert.equal(f.fix, 'use var(--pad-x-sm)');
 });
 
-test('ds/no-retired-name: a deprecated prop (warn)', () => {
+test('ds/no-retired-name: a deprecated prop (fail)', () => {
   const found = escapesIn({ path: 'p/App.jsx', text: DS + '<Button size="small" />' }, ctx);
-  assert.deepEqual(found.map((f) => [f.rule, f.level]), [['ds/no-retired-name', 'warn']]);
+  assert.deepEqual(found.map((f) => [f.rule, f.level]), [['ds/no-retired-name', 'fail']]);
   assert.match(found[0].fix, /spacing/);
 });
 
@@ -219,9 +219,9 @@ test('ds/no-primitive-read: a primitive the token plan names as a semantic step 
   assert.deepEqual(rulesOf('p/a.scss', '.a { border-radius: var(--radius-full); }'), []);
 });
 
-test('a retired token name: a warning while it is still declared, an unknown token once it is not', () => {
+test('a retired token name: a retired name while it is still declared, an unknown token once it is not', () => {
   const live = escapesIn({ path: 'p/a.scss', text: '.a { border-radius: var(--element-radius-full); }' }, ctx);
-  assert.deepEqual(live.map((f) => [f.rule, f.level, f.fix]), [['ds/no-retired-name', 'warn', 'use var(--radius-full)']]);
+  assert.deepEqual(live.map((f) => [f.rule, f.level, f.fix]), [['ds/no-retired-name', 'fail', 'use var(--radius-full)']]);
   const gone = escapesIn({ path: 'p/a.scss', text: '.a { border-radius: var(--card-radius-sm); }' }, ctx);
   assert.deepEqual(gone.map((f) => [f.rule, f.fix]), [['ds/no-unknown-token', 'use var(--card-radius)']]);
 });

@@ -334,15 +334,19 @@ export const flowArtifacts = (root, opts) => flowArtifactsOf(buildFlows(root, op
 /**
  * The least a flow must score, in words times parts (each from 0 to 1), to be a brief's worked example. Set on
  * `scripts/bench/ds-find/flows.json`, between the best score of a brief labeled for no flow (0.08) and the
- * worst of a brief that got its flow (0.12).
+ * worst of a brief that got its flow (0.12), as measured with five flows.
  */
 export const FLOW_FIT = 0.1;
 /** How the brief's words weigh a flow's name, its purpose, and what it is built from. */
 const FLOW_WORDS = { name: 5, summary: 2, usage: 1 };
+/** How close to the best words reading a flow must come to stay a candidate. */
+const FLOW_WORDS_NEAR = 0.9;
 
 /**
  * The flow nearest a brief, as a worked example, or null when none is near
- * enough. Two readings, multiplied, so a flow must pass both:
+ * enough. Two readings: flows whose words come within `FLOW_WORDS_NEAR` of
+ * the best are candidates, the two readings multiplied pick among them, and
+ * the pick must reach `FLOW_FIT`:
  *
  * - **Words**: the brief against each flow's name, purpose, Screens, parts and
  *   declared patterns, ranked as the lookup ranks pages. This is what tells one
@@ -355,7 +359,7 @@ const FLOW_WORDS = { name: 5, summary: 2, usage: 1 };
  *
  * @param {{brief: string, parts: string[], patterns: string[]}} kit the brief's words, component and template names, and pattern names
  * @param {ReturnType<typeof flowIndexEntries>} flows
- * @returns {{flow: object, shares: string[], score: number} | null}
+ * @returns {{flow: object, shares: string[], wordShare: number, score: number} | null}
  */
 export function nearestFlow(kit, flows) {
   if (!flows?.length) return null;
@@ -373,7 +377,9 @@ export function nearestFlow(kit, flows) {
   if (!kitLength) return null;
   // The brief's words, as the share of its weight a flow answers: the ranker's score over the most the
   // brief could score, so the reading keeps its scale as flows are added and as briefs get longer.
-  const text = (flow) => ({ name: flow.name, summary: flow.purpose ?? '', usage: [...(flow.parts ?? []), ...declaredBy(flow), ...flow.screens.map((s) => s.name)].join(' ') });
+  // A name is also read closed up, so "Log in" answers a brief that says "login".
+  const closed = (name) => name.replace(/[\s-]+/g, '');
+  const text = (flow) => ({ name: closed(flow.name) === flow.name ? flow.name : `${flow.name} ${closed(flow.name)}`, summary: flow.purpose ?? '', usage: [...(flow.parts ?? []), ...declaredBy(flow), ...flow.screens.map((s) => s.name)].join(' ') });
   const said = flows.map((flow) => new Set(tokenize(Object.values(text(flow)).join(' '))));
   const rarity = (word) => {
     const k = said.filter((set) => set.has(word)).length;
@@ -386,7 +392,12 @@ export function nearestFlow(kit, flows) {
   const scored = sides.map(({ flow, names }) => {
     const shares = kitNames.filter((n) => names.has(n));
     const built = shares.reduce((sum, n) => sum + weight(n) ** 2, 0) / (kitLength * (length([...names]) || 1));
-    return { flow, shares: shares.map((n) => n.replace(/^pattern:/, '')), score: built * (words.get(flow.name) ?? 0) };
-  }).sort((a, b) => b.score - a.score || a.flow.name.localeCompare(b.flow.name));
-  return scored[0].score >= FLOW_FIT ? scored[0] : null;
+    const wordShare = words.get(flow.name) ?? 0;
+    return { flow, shares: shares.map((n) => n.replace(/^pattern:/, '')), wordShare, score: built * wordShare };
+  });
+  // The words choose: only flows whose words come close to the best are candidates, and among those the
+  // product picks. The kit's noisier parts would otherwise hand a brief to a sibling flow that draws them.
+  const best = Math.max(...scored.map((s) => s.wordShare));
+  const near = scored.filter((s) => s.wordShare >= best * FLOW_WORDS_NEAR).sort((a, b) => b.score - a.score || a.flow.name.localeCompare(b.flow.name));
+  return near[0].score >= FLOW_FIT ? near[0] : null;
 }
