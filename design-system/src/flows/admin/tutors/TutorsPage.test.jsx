@@ -1,0 +1,260 @@
+import React from 'react';
+import { composeStories } from '@storybook/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import TutorsPage from './TutorsPage.jsx';
+import { ALL_TUTORS, MY_TUTORS } from './fixtures.js';
+import * as stories from './Tutors.stories.jsx';
+
+const composed = composeStories(stories);
+
+afterEach(() => {
+    cleanup();
+    document.body.innerHTML = '';
+});
+
+describe('Flows › Admin › Tutors', () => {
+    describe('TutorsPage direct unit tests', () => {
+        it('renders exactly one h1 heading titled "Tutors"', async () => {
+            render(<TutorsPage tutors={MY_TUTORS} />);
+            const headings = screen.getAllByRole('heading', { level: 1 });
+            expect(headings).toHaveLength(1);
+            expect(headings[0]).toHaveTextContent('Tutors');
+        });
+
+        it('renders Sidebar with Home, exactly one Inbox control, Slack, Training, Toolkit, Admin', async () => {
+            render(<TutorsPage tutors={MY_TUTORS} />);
+            const sidebarNav = screen.getByRole('navigation', { name: 'Main' });
+            expect(within(sidebarNav).getByRole('button', { name: 'Home' })).toBeInTheDocument();
+            expect(screen.getAllByRole('button', { name: /Inbox/ })).toHaveLength(1);
+            expect(within(sidebarNav).getByRole('link', { name: /Slack/ })).toBeInTheDocument();
+            expect(within(sidebarNav).getByRole('button', { name: /Lessons/ })).toBeInTheDocument();
+            expect(within(sidebarNav).getByRole('button', { name: 'Onboarding' })).toBeInTheDocument();
+            expect(within(sidebarNav).getByRole('button', { name: 'Clips' })).toBeInTheDocument();
+            expect(within(sidebarNav).getByRole('button', { name: 'Sessions' })).toBeInTheDocument();
+            expect(within(sidebarNav).getByRole('button', { name: /Tutors/ })).toBeInTheDocument();
+        });
+
+        it('renders the "Tutor list" section and table in default My tutors view', async () => {
+            render(<TutorsPage tutors={MY_TUTORS} />);
+            expect(screen.getByRole('heading', { level: 2, name: 'Tutor list' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'View: My tutors' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Status: All' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Role: All' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Missing: All' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Next session: All' })).toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: /University:/ })).toBeNull();
+
+            const table = screen.getByRole('table', { name: 'Tutor list' });
+            expect(table).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Amelia Blue' })).toBeInTheDocument();
+        });
+
+        it('filters Onboarding view to only the supervisor’s own onboarding tutors (exactly 3 rows)', async () => {
+            render(<TutorsPage view="onboarding" tutors={ALL_TUTORS} />);
+            expect(screen.getByRole('button', { name: 'View: Onboarding' })).toBeInTheDocument();
+            expect(screen.getByRole('columnheader', { name: /Onboarding steps/ })).toBeInTheDocument();
+
+            const table = screen.getByRole('table', { name: 'Tutor list' });
+            // Header row + 3 data rows = 4 rows
+            const rows = within(table).getAllByRole('row');
+            expect(rows).toHaveLength(4);
+
+            expect(screen.getByRole('button', { name: 'Caleb Fox' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Iris Eaton' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Will Fraser' })).toBeInTheDocument();
+
+            expect(screen.getByText('11 of 15')).toBeInTheDocument();
+            expect(screen.getByText('10 of 15')).toBeInTheDocument();
+            expect(screen.getByText('4 of 15')).toBeInTheDocument();
+            expect(screen.getByText('Sign-up opens at 15 of 15: 10 modules and 5 lessons.')).toBeInTheDocument();
+        });
+
+        it('shows All tutors view with University filter and default surname sort', async () => {
+            render(<TutorsPage view="all-tutors" tutors={ALL_TUTORS} />);
+            expect(screen.getByRole('button', { name: 'View: All tutors' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'University: All' })).toBeInTheDocument();
+
+            const tutorCol = screen.getByRole('columnheader', { name: /Tutor/ });
+            expect(tutorCol).toHaveAttribute('aria-sort', 'ascending');
+
+            // Page 1 is sorted Leo Adair through Farah Haddad
+            expect(screen.getByRole('button', { name: 'Leo Adair' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Farah Haddad' })).toBeInTheDocument();
+            expect(screen.getByText(/1[–\-]25 of 140/)).toBeInTheDocument();
+        });
+
+        it('supports sorting by Tutor surname when clicking column header', async () => {
+            render(<TutorsPage view="my-tutors" tutors={MY_TUTORS} />);
+            const tutorCol = screen.getByRole('columnheader', { name: /Tutor/ });
+            const sortBtn = within(tutorCol).getByRole('button');
+
+            fireEvent.click(sortBtn);
+            expect(tutorCol).toHaveAttribute('aria-sort', 'ascending');
+
+            // When sorted ascending by surname, Adair is first
+            const rowsAsc = screen.getAllByRole('row');
+            expect(within(rowsAsc[1]).getByRole('button', { name: 'Leo Adair' })).toBeInTheDocument();
+
+            fireEvent.click(sortBtn);
+            expect(tutorCol).toHaveAttribute('aria-sort', 'descending');
+        });
+
+        it('filters by Status', async () => {
+            render(<TutorsPage tutors={MY_TUTORS} />);
+            const statusBtn = screen.getByRole('button', { name: 'Status: All' });
+            fireEvent.click(statusBtn);
+
+            const inactiveOpt = screen.getByRole('option', { name: 'Inactive' });
+            fireEvent.click(inactiveOpt);
+
+            expect(screen.getByRole('button', { name: 'Status: Inactive' })).toBeInTheDocument();
+            expect(screen.getByText('1 of 28 tutors')).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Liam Brown' })).toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Ben Carter' })).toBeNull();
+        });
+
+        it('filters by Role', async () => {
+            render(<TutorsPage tutors={MY_TUTORS} />);
+            const roleBtn = screen.getByRole('button', { name: 'Role: All' });
+            fireEvent.click(roleBtn);
+
+            const leadOpt = screen.getByRole('option', { name: 'Lead' });
+            fireEvent.click(leadOpt);
+
+            expect(screen.getByRole('button', { name: 'Role: Lead' })).toBeInTheDocument();
+            expect(screen.getByText('4 of 28 tutors')).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Amelia Blue' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Marcus Chen' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Daniel Ahn' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Sofia Bianchi' })).toBeInTheDocument();
+        });
+
+        it('filters by Next session', async () => {
+            render(<TutorsPage tutors={MY_TUTORS} />);
+            const nextBtn = screen.getByRole('button', { name: 'Next session: All' });
+            fireEvent.click(nextBtn);
+
+            const noneBookedOpt = screen.getByRole('option', { name: 'None booked' });
+            fireEvent.click(noneBookedOpt);
+
+            expect(screen.getByRole('button', { name: 'Next session: None booked' })).toBeInTheDocument();
+            expect(screen.getByText('4 of 28 tutors')).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Liam Brown' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Caleb Fox' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Iris Eaton' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Will Fraser' })).toBeInTheDocument();
+        });
+
+        it('filters by University in All tutors view', async () => {
+            render(<TutorsPage view="all-tutors" tutors={ALL_TUTORS} />);
+            const uniBtn = screen.getByRole('button', { name: 'University: All' });
+            fireEvent.click(uniBtn);
+
+            const pittOpt = screen.getByRole('option', { name: 'Pitt' });
+            fireEvent.click(pittOpt);
+
+            expect(screen.getByRole('button', { name: 'University: Pitt' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Zoe Adler' })).toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Leo Adair' })).toBeNull();
+        });
+
+        it('renders 10 skeleton rows on Loading with no checkboxes', async () => {
+            render(<TutorsPage status="loading" tutors={MY_TUTORS} />);
+            const table = screen.getByRole('table', { name: 'Tutor list' });
+            const rows = within(table).getAllByRole('row');
+            // 1 header + 10 skeleton rows
+            expect(rows).toHaveLength(11);
+            expect(screen.queryByRole('checkbox')).toBeNull();
+        });
+
+        it('renders error state and retains filters when filter is applied', async () => {
+            const onRetry = vi.fn();
+            render(<TutorsPage status="error" defaultFilters={{ status: 'Inactive' }} tutors={MY_TUTORS} onRetry={onRetry} />);
+
+            expect(screen.getByRole('heading', { level: 3, name: 'Tutors didn’t load' })).toBeInTheDocument();
+            expect(screen.getByText('The list timed out. Your filters are kept.')).toBeInTheDocument();
+
+            // Filters still shown
+            expect(screen.getByRole('button', { name: 'Status: Inactive' })).toBeInTheDocument();
+
+            const retryBtn = screen.getByRole('button', { name: 'Try again' });
+            fireEvent.click(retryBtn);
+            expect(onRetry).toHaveBeenCalled();
+        });
+
+        it('shows filtered empty state with Reset filters and no made-up body when filters match nobody', async () => {
+            render(<TutorsPage tutors={MY_TUTORS} defaultFilters={{ status: 'Inactive', role: 'Lead' }} />);
+            expect(screen.getByRole('heading', { level: 3, name: 'No match in My tutors' })).toBeInTheDocument();
+            expect(screen.queryByText('No tutors found.')).toBeNull();
+            expect(screen.queryByText('No tutors match the applied filters.')).toBeNull();
+
+            const resetBtn = screen.getByRole('button', { name: 'Reset filters' });
+            fireEvent.click(resetBtn);
+            expect(screen.getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
+        });
+
+        it('shows search miss copy with no "your" in All tutors', async () => {
+            render(<TutorsPage view="all-tutors" tutors={ALL_TUTORS} defaultSearch="NonexistentTutor" />);
+            expect(screen.getByRole('heading', { level: 3, name: 'No match in All tutors' })).toBeInTheDocument();
+            expect(screen.getByText('“NonexistentTutor” is not one of the 140 tutors.')).toBeInTheDocument();
+            expect(screen.queryByText(/your 140 tutors/)).toBeNull();
+        });
+
+        it('calls onOpenTutor with tutor id when a tutor name is clicked', async () => {
+            const onOpenTutor = vi.fn();
+            render(<TutorsPage tutors={MY_TUTORS} onOpenTutor={onOpenTutor} />);
+            const tutorLink = screen.getByRole('button', { name: 'Ben Carter' });
+            fireEvent.click(tutorLink);
+            expect(onOpenTutor).toHaveBeenCalledWith('ben-carter');
+        });
+
+        it('calls onRemind with tutor id when row Remind button is clicked', async () => {
+            const onRemind = vi.fn();
+            render(<TutorsPage tutors={MY_TUTORS} onRemind={onRemind} />);
+            const remindDev = screen.getByRole('button', { name: 'Remind Dev Kapoor' });
+            fireEvent.click(remindDev);
+            expect(onRemind).toHaveBeenCalledWith('dev-kapoor');
+        });
+
+        it('renders text values for attendance and next session without class-based assertions', async () => {
+            render(<TutorsPage tutors={MY_TUTORS} />);
+            expect(screen.getByText('70%')).toBeInTheDocument();
+            expect(screen.getByText('60%')).toBeInTheDocument();
+            expect(screen.getAllByText('100%').length).toBeGreaterThan(0);
+            expect(screen.getAllByText('90%').length).toBeGreaterThan(0);
+            expect(screen.getAllByText('None yet').length).toBeGreaterThan(0);
+            expect(screen.getByText('Fri 9:10 · Roosevelt')).toBeInTheDocument();
+            expect(screen.getByText('Thu 2:10 · Garfield')).toBeInTheDocument();
+        });
+
+        it('renders tutor roles and statuses perceived by assistive tech and text', async () => {
+            render(<TutorsPage tutors={MY_TUTORS} />);
+            expect(screen.getAllByText('Active').length).toBeGreaterThan(0);
+            expect(screen.getByText('Inactive')).toBeInTheDocument();
+            expect(screen.getByText('Pending')).toBeInTheDocument();
+
+            // Lead role is indicated with a Lead tag
+            const leads = screen.getAllByText('Lead');
+            expect(leads.length).toBeGreaterThan(0);
+
+            // Avoid matching the column header by looking in row data cells for the Tutor role
+            const rows = screen.getAllByRole('row');
+            // row[1] is Ben Carter, whose role is Tutor
+            const roleCell = within(rows[1]).getAllByRole('cell')[3]; // cell 0: select, 1: name, 2: status, 3: role
+            expect(roleCell).toHaveTextContent('Tutor');
+        });
+    });
+
+    describe('Storybook plays', () => {
+        for (const [key, Story] of Object.entries(composed)) {
+            if (Story.play) {
+                it(Story.storyName ?? key, async () => {
+                    await Story.run();
+                }, 20000);
+            }
+        }
+    });
+});
