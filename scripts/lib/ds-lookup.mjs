@@ -725,7 +725,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
    * The names one misspelled word most likely meant, each as the call that reads it: a component, template or
    * pattern, or a token role. A word under four letters is near too many names to say.
    */
-  function nearCalls(word) {
+  function nearNames(word) {
     if (word.length < 4 || /\s/.test(word)) return [];
     // A component or template first, then a pattern, then a token role: the order a tie is answered in.
     const call = new Map([
@@ -733,8 +733,9 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       ...[...patternPageByName.keys()].map((n) => [n, `ds_guide("${guideSlug(n)}")`]),
       ...records.map((r) => [r.name, `ds_get("${r.name}")`]),
     ].reverse());
-    return nearest(word, [...call.keys()]).map((n) => call.get(n));
+    return nearest(word, [...call.keys()]).map((name) => ({ name, next: call.get(name) }));
   }
+  const nearCalls = (word) => nearNames(word).map((n) => n.next);
   const nearLine = (calls) => `Nearest: ${calls.join(', ')}.`;
 
   /** A name as written or in any case; a Figma name resolves to its code name. */
@@ -1024,16 +1025,21 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       const near = nearestFlow({ brief: q, parts: [template.component ?? template.name, ...components], patterns: patterns.slice(0, 3).map((p) => p.name) }, index.flows);
       if (near) kit.flow = { name: near.flow.name, area: near.flow.area, title: near.flow.title, view: near.flow.view, shares: near.shares, next: flowGuideCall(near.flow) };
     }
+    // One word that is a slip from a name the answer does not already lead with: the name it was most likely meant to be.
+    const lead = [results[0]?.name, results[0]?.aliasOf].filter(Boolean).map((n) => n.toLowerCase());
+    const slips = kit || lead.includes(q.toLowerCase()) ? [] : nearNames(q);
+    const near = slips.some((n) => lead.includes(n.name.toLowerCase())) ? [] : slips;
+    const spelled = near.length ? ` Nearest by spelling: ${near.map((n) => n.next).join(', ')}.` : '';
     const next = kit ? `These fill ${kit.template.name}. Start from that template: ${kit.template.next}; ds_get for the components.` : out.length
-      ? 'Next: ds_get with the names you will use (section "props" first); ds_tokens for a styling role.'
-      : nearCalls(q).length ? `Nothing matches "${q}". ${nearLine(nearCalls(q))}`
+      ? `Next: ds_get with the names you will use (section "props" first); ds_tokens for a styling role.${spelled}`
+      : near.length ? `Nothing matches "${q}". ${nearLine(near.map((n) => n.next))}`
       : `Nothing matches "${q}". Try one plain word (card, table, date); ds_tokens for a token role; ${topics.length ? `ds_guide(${topics.map((t) => `"${t}"`).join(', ')})` : 'ds_guide for a guideline topic'}.`;
     const backEdges = Object.fromEntries(results.filter((r) => contexts().edges[r.aliasOf ?? r.name]).map((r) => {
       const name = r.aliasOf ?? r.name;
       const edges = contexts().edges[name];
       return [r.name, { usedIn: contextList(edges.usedIn.map((p) => p.name), 48), governedBy: contextList(governedNamesOf(name, edges), 48) }];
     }));
-    return { query: q, results, backEdges, ...(kit ? { kit } : {}), next };
+    return { query: q, results, backEdges, ...(kit ? { kit } : {}), ...(near.length ? { near } : {}), next };
   }
 
   // ── get ─────────────────────────────────────────────────────────────────

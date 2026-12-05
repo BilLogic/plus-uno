@@ -560,3 +560,27 @@ test('the hosted lookup, which opens no files, answers flows from the index', ()
   assert.match(hosted.guide('flow reflection').text, /^# Reflection$/m);
   assert.equal(hosted.find('build a multi-step form where a tutor answers questions about a session').kit.flow.name, 'Reflection');
 });
+
+test('a misspelled name is answered with the name it was a slip from, as the call that reads it', () => {
+  const miss = lookup.find('Buton');
+  assert.deepEqual(miss.results, []);
+  assert.equal(miss.near[0].name, 'Button');
+  assert.match(miss.next, /^Nothing matches "Buton"\. Nearest: ds_get\("Button"\)/);
+  assert.match(lookup.find('Filterng').next, /Nearest: ds_guide\("filtering"\)/);
+  assert.match(lookup.find('stak').next, /Nearest: ds_tokens\("stack"\)\.$/);
+  // A slip the ranker half-matched still names the component it meant.
+  assert.match(lookup.find('TextFeild').next, /Nearest by spelling: ds_get\("TextField"\)/);
+  // A word near no name, a real name, and a brief get no spelling hint.
+  assert.match(lookup.find('xyzzyq').next, /Try one plain word/);
+  assert.equal(lookup.find('Button').near, undefined);
+  assert.equal(lookup.find('review queue with filters').near, undefined);
+});
+
+test('get on a misspelled name, prop or value names the nearest one', () => {
+  const next = (name) => lookup.get([name]).records[0].next;
+  assert.match(next('Buton'), /"Buton" is not a PLUS name\. Nearest: ds_get\("Button"\)/);
+  assert.equal(next('Button.apearance'), 'Button has no prop "apearance". Nearest: ds_get("Button.appearance").');
+  assert.equal(next('Button.appearance=primry'), 'Button.appearance takes no "primry". Nearest: primary.');
+  assert.match(next('Buton.appearance'), /"Buton" is not a PLUS name\. Nearest: ds_get\("Button"\)/);
+  assert.match(next('Zorblat'), /Call ds_find\("Zorblat"\) for what exists\.$/);
+});

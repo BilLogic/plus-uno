@@ -46,7 +46,9 @@ export function runBench({ root = REPO_ROOT, aliases = true } = {}) {
   for (const set of SETS) {
     scores[set] = {};
     for (const row of loadSet(set)) {
-      const results = lookup.find(row.q).results;
+      // The names a slip most likely meant lead the answer, so they are scored first: a typo row wants the name it was a slip from.
+      const found = lookup.find(row.q);
+      const results = [...(found.near ?? []), ...found.results];
       const rank = rankOf(results, row.want);
       const a = (scores[set][row.kind] ??= { n: 0, hit1: 0, hit3: 0, rr: 0 });
       a.n++; if (rank === 1) a.hit1++; if (rank && rank <= 3) a.hit3++; if (rank) a.rr += 1 / rank;
