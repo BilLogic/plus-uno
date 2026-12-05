@@ -19,6 +19,9 @@ const ENTRIES = {
 /** The gap summary's id, for focus. */
 const GAPS_ID = 'reflection-gaps';
 
+/** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
+export const FLOW_PATTERNS = ['Forms', 'Errors', 'Notifications', 'Common actions', 'Navigation'];
+
 const startAnswers = (session, given = {}) => Object.fromEntries(
     REFLECTION_STEPS.map((step) => [step.id, given[step.id] ?? step.initialAnswers?.(session) ?? {}]),
 );

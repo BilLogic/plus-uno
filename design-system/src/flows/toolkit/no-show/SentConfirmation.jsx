@@ -15,6 +15,9 @@ import { Modal } from '@/templates';
  * assistive tech, which keeps focus and reading in the dialog as a portaled
  * Modal would.
  */
+/** This Screen adds no pattern to the flow's own (declared for its agent view). */
+export const SCREEN_PATTERNS = [];
+
 const SentConfirmation = ({ supervisor, onLeave }) => {
     const backButton = useRef(null);
 

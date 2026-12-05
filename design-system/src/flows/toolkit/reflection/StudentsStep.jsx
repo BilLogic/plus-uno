@@ -573,6 +573,8 @@ const VisibilityTip = () => (
 
 const StudentsStep = {
     id: 'students',
+    /** The patterns this step adds to the flow's own, declared for its agent view. */
+    patterns: ['AI suggests, you decide', 'Read-only'],
     label: 'Students',
     title: 'How did each student do?',
     titleAside: <VisibilityTip />,

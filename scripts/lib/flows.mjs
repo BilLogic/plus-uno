@@ -270,7 +270,7 @@ export function renderFlowView(flow) {
     d += `## Flow frame\n\nEach Screen sits in the Flow's Frame (\`${flow.frame.file}\`), so what it draws belongs to every Screen below.\n\n`;
     d += `- **Template:** ${code(flow.frame.templates) || 'none'}\n- **Components:** ${frameLine}\n\n`;
   }
-  d += `## Screens\n\nA Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Patterns are the ones its step declares.\n\n`;
+  d += `## Screens\n\nA Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Its patterns are the ones its step declares, on top of the Flow's.\n\n`;
   if (!flow.screens.length) d += 'No Screen stories: the flow is one page, and its states are the whole-flow stories above.\n';
   flow.screens.forEach((screen, i) => {
     d += `### ${i + 1}. ${screen.name}\n\n`;
@@ -278,7 +278,7 @@ export function renderFlowView(flow) {
     d += `- **Story:** \`${screen.story}\` — ${screen.states.join(', ') || 'none exported'}\n`;
     d += `- **Source:** ${screen.source ? `\`${screen.source}\`${screen.inFlowFile ? ' (the Flow component draws this Screen)' : ''}` : 'not found'}\n`;
     d += `- **Template:** ${code(screen.templates) || 'none'}\n`;
-    d += `- **Patterns:** ${patternList(screen.patterns)}\n`;
+    d += `- **Patterns:** ${screen.inFlowFile ? "the Flow's, above" : patternList(screen.patterns)}\n`;
     if (screen.inFlowFile) {
       d += `- **Components:** the Flow frame's, above\n\n`;
       return;
