@@ -49255,7 +49255,7 @@
 			"name": "Lesson",
 			"area": "Training",
 			"title": "Flows/Training/Lesson",
-			"purpose": "Training › Lesson: the single-lesson view for tutors working through an assigned training lesson. Shows lesson progress in the inner Sidebar, section content, student scenario, a free-text answer field with AI feedback, and footer actions. Answers live in memory.",
+			"purpose": "Training › Lesson: the single-lesson view for tutors working through an assigned training lesson. Shows the lesson's sections in the inner Sidebar, the section's reading and scenario, a free-text answer with AI feedback to rate, and footer actions. Answers live in memory.",
 			"view": "design-system/agent-views/flows/Training/Lesson.md",
 			"source": "design-system/src/flows/training/lessons",
 			"templates": [
@@ -49304,7 +49304,7 @@
 					"\n",
 					"A Flow in Training: one user story as a series of Screens built from Core.\n",
 					"\n",
-					"Training › Lesson: the single-lesson view for tutors working through an assigned training lesson. Shows lesson progress in the inner Sidebar, section content, student scenario, a free-text answer field with AI feedback, and footer actions. Answers live in memory.\n",
+					"Training › Lesson: the single-lesson view for tutors working through an assigned training lesson. Shows the lesson's sections in the inner Sidebar, the section's reading and scenario, a free-text answer with AI feedback to rate, and footer actions. Answers live in memory.\n",
 					"\n",
 					"**Summary:** main template `Frame`; patterns the Flow declares: Forms (`ds guide forms`), Errors (`ds guide errors`), Loading (`ds guide loading`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`), Navigation (`ds guide navigation`), Disabled (`ds guide disabled`), Read-only (`ds guide read-only`); 0 Screens.\n",
 					"\n",

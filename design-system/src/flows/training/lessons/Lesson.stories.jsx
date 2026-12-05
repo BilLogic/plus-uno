@@ -16,9 +16,9 @@ const TEST = ['!dev'];
 
 /**
  * Training › Lesson: the single-lesson view for tutors working through an
- * assigned training lesson. Shows lesson progress in the inner Sidebar,
- * section content, student scenario, a free-text answer field with AI feedback,
- * and footer actions. Answers live in memory.
+ * assigned training lesson. Shows the lesson's sections in the inner Sidebar,
+ * the section's reading and scenario, a free-text answer with AI feedback to
+ * rate, and footer actions. Answers live in memory.
  *
  * Run: npx vitest run --project=storybook design-system/src/flows/training/lessons/Lesson.stories.jsx
  */
@@ -277,7 +277,7 @@ export const RatingSubmitted = {
         // Next is enabled and popup is dismissed
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
         const body = within(canvasElement.ownerDocument.body);
-        await expect(body.queryByRole('dialog', { name: 'Before you go on' })).toBeNull();
+        await waitFor(() => expect(body.queryByRole('dialog', { name: 'Before you go on' })).toBeNull());
     },
 };
 
@@ -613,7 +613,7 @@ export const TestPickSubmitAndNext = {
 
         // Next is released and popup dismissed
         await expect(nextBtn).toBeEnabled();
-        await expect(body.queryByRole('dialog', { name: 'Before you go on' })).toBeNull();
+        await waitFor(() => expect(body.queryByRole('dialog', { name: 'Before you go on' })).toBeNull());
 
         // Click Next
         await userEvent.click(nextBtn);
