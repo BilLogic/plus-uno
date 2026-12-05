@@ -61,7 +61,7 @@ Why not subagents: a subagent inherits the parent session's project instructions
 ## Scoring
 
 1. **Escapes**: this checkout's `check:ds-usage` rules on every file the agent wrote, by rule ID. Fail-level only.
-2. **Warnings**: the warn-level findings on the same files (`no-retired-name`, `page-starts-from-pattern`), by rule ID. They never decide a run, but a clean fail-level score can still hide drift, so they are counted.
+2. **Warnings**: the warn-level findings on the same files (the `placement` rows marked warn), by rule ID. `no-retired-name` was warn-level until 2026-12-04; `rescore` moves an older row's retired names into its escapes when its build is kept; a row without one still counts them as warnings. They never decide a run, but a clean fail-level score can still hide drift, so they are counted.
 3. **Layout formula**: `ds/page-starts-from-pattern` read as a verdict, row field `layout_formula`. `true` when no page-level module of the build (the rule's definition, which follows `App` to the module it renders) starts from a hand-styled container; `false` when one does; `null` when no page-level module renders an element, as when `App` still returns `null`. A component brief is judged through the module `App` renders, so a card built on `PatternCard` passes and one inside a styled `div` does not.
 4. **Reach** (diagnostic, never a gate alone): deterministically scored from `read_set` against the task's `expected.json` (`reach`): whether the run opened (`Read`) or `ds guide`d the expected Template and Pattern pages, and whether that happened before its first write.
 5. **Fit**: per-item fidelity against the task's answer key (`expected.json` beside `BRIEF.md`, stripped from the builder's copy along with `reference.png`). Every item cites its pattern or template `page` and `section` heading, and loading a key fails when that page or heading is gone, so a rewritten page cannot leave a key pointing at nothing. Structural items (`scoring: "checker"` — template shell, slot wiring, `FilterButton` vs bare `Select`, banner placement, a table inside a Card) are scored deterministically by the checker (`structuralFit`), which refuses a check kind it does not score; the AI judge scores semantic items from source only (`fitJudge`, since Gemini on Vertex rejects image reads in the judge turn). The runner computes the closed-form score `(followed + 0.5 × partly) / applicable` (`fit_score` on the row and `fit.score` in `summary`). Each task's `expected.json` also tracks one `reference_screenshot` (`status: "pending"` until approved by Bill).
@@ -78,7 +78,14 @@ The default run is small: three arms (`control`, `current`, `checker-removed`), 
 
 ## Run it on Gemini
 
-`--model` names a Gemini model (`gemini-3.8-flash`) to run the builds and the judge on Gemini CLI over the PLUS Vertex project, which runs Google models only. Export the Vertex variables first: `GOOGLE_GENAI_USE_VERTEXAI=true`, `GOOGLE_CLOUD_PROJECT=hcii-plus`, `GOOGLE_CLOUD_LOCATION=global`, and `GOOGLE_APPLICATION_CREDENTIALS` pointing at the service-account key. Then pass `--allow-metered`, because Vertex bills per token:
+`--model` names a Gemini model (`gemini-3.8-flash`) to run the builds and the judge on Gemini CLI. The run signs in one of two ways, read from the environment:
+
+- **Vertex**, when its variables are all set: `GOOGLE_GENAI_USE_VERTEXAI=true`, `GOOGLE_CLOUD_PROJECT=hcii-plus`, `GOOGLE_CLOUD_LOCATION=global`, and `GOOGLE_APPLICATION_CREDENTIALS` pointing at the service-account key. The PLUS Vertex project runs Google models only.
+- **An API key** otherwise: `GEMINI_API_KEY`, passed inline from the keychain so it is never written down (`GEMINI_API_KEY="$(security find-generic-password -s <item> -w)" node scripts/eval-ds-usage.mjs run …`).
+
+The run prints the sign-in it chose, and each row records it as `gemini_auth`; Vertex wins when both are set. The builder's shell can read its own environment, so the key (like the Vertex key path) is within its reach: use a key scoped to the eval.
+
+Then pass `--allow-metered`, because both bill per token:
 
 ```bash
 node scripts/eval-ds-usage.mjs run --model gemini-3.8-flash --allow-metered --arms current --runs 1
@@ -94,7 +101,7 @@ The builder copy omits the eval runner, adapter and their tests in every arm. Co
 
 Gemini sessions have a 120-turn limit. Output usage includes reasoning (`total_tokens - input_tokens`, bounded below by candidate output). Each new row stores `judge_usage` and `estimated_cost_usd` for build plus judge. Global Vertex rates verified on [Google's pricing page](https://cloud.google.com/model-garden/pricing): $0.75/M uncached input, $0.075/M cached input and $3.75/M output including reasoning through December 31, 2026. These are token estimates, not invoices; CLI internal model aggregation is priced as the requested model.
 
-`--budget-usd` defaults to a $45 operating ceiling. Collection uses at most two simultaneous builders; the runner reserves $10 before another run and holds the batch when that reserve no longer fits or usage is unknown. The separate $5 below Bill's $50 cap covers pre-study smoke reasoning/judge usage that its old receipt omitted. Before launching another batch, inspect the budget log and post the updated estimate on the issue. A held batch needs a new decision rather than silently raising the limit.
+`--budget-usd` defaults to a $45 operating ceiling. Collection uses at most two simultaneous builders; the runner reserves $10 before another run and holds the batch when that reserve no longer fits or usage is unknown. The separate $5 below Bill's $50 cap covers pre-study smoke reasoning/judge usage that its old receipt omitted. Before launching another batch, inspect the budget log and post the updated estimate on the issue. A held batch needs a new decision rather than silently raising the limit. A new round passes `--budget-since <ISO date>` so the ceiling counts that round's rows alone; without it the ledger's whole Gemini spend counts, and the 2026-11-13 round ($59.33) already holds any batch at the default ceiling. The cost estimate uses the Vertex rates on both sign-ins; an API-key round checks them against its own invoice.
 
 Run IDs include model and a timestamp, so repeated invocations preserve earlier artifacts. `summary --commit <sha> --since <ISO date>` isolates a cohort; `compare` should be read on the final commit's Gemini study rows. Report rendered failures beside escapes: zero escapes from an unfinished UI is not success.
 
@@ -246,7 +253,7 @@ Read: outside the seeded task, `current` holds at zero escapes, as it has since 
 
 Whether `ds_find` puts the right component first is measured apart from the agent runs, in seconds and with no model: `node scripts/bench-ds-find.mjs`. It scores two sets under `scripts/bench/ds-find/`:
 
-- **`authored.json`**: queries written to probe the lookup, each `{q, want[], kind}` with kind `intent` (a need in plain words) or `name` (a component name).
+- **`authored.json`**: queries written to probe the lookup, each `{q, want[], kind}` with kind `intent` (a need in plain words), `name` (a component name) or `typo` (a name one slip off, scored on the nearest names the answer leads with).
 - **`heldout.json`**: the queries agents really sent to `ds_find` in the ledger, labeled by hand against the task brief (`real-intent`, `real-name`, `real-token`, `real-icon`). A row is never edited to fit the ranker; a wrong label is fixed against the brief.
 
 A row scores its rank: the first result that is a wanted component, where a not-here row counts when its redirect names one. The script prints hit@1, hit@3 and MRR per set and kind, and every miss (rank above 3). Icon rows score against the committed Free icon lists (`design-system/src/lib/icon-free.generated.js` and the regular list beside it).
@@ -258,4 +265,20 @@ A row scores its rank: the first result that is a wanted component, where a not-
 | `--ledger` | lists `ds_find` queries in the ledger that no set carries yet; label them (add a row to `heldout.json`) so the held-out set grows with every eval run |
 | `--update` | rewrites `ratchet.json` from this run |
 
-**The ratchet** (`ratchet.json`) records the hit@1 and hit@3 counts per set and kind, for both arms. `scripts/bench-ds-find.test.mjs`, part of `test:scripts`, fails when any count falls below it, when a name row misses rank 1, when an intent query returns a constant, or when a query without token vocabulary returns a token. MRR is reported, not gated, since it moves with ties. A change that earns a gain runs `--update` in the same PR, and the ratchet diff is reviewed like a baseline change; the ratchet only moves up.
+**The worked example** is scored by the same run on two more sets. A row is `{q, want}`, or `{file, want}` for a whole brief read from the repo; `want` is the Flow that is the nearest example to build the brief from, or `null` for none:
+
+- **`flows.json`**: the one-line briefs `FLOW_FIT` was set on.
+- **`flows-heldout.json`**: one-line briefs written after the rule was fixed and never tuned against, and every usage-eval brief at full length, each labeled `null` because no Flow implements it. A new Flow adds rows here; a row is never edited to fit the matcher.
+
+A set scores `right` (the row got the Flow its label names, or none where it names none) and `wrong` (it got a Flow the label does not name). A row that wanted a Flow and got none is neither, since the kit is still whole. On 2026-12-04, with eight Flows:
+
+| Set | Briefs that want a Flow | Briefs that want none | Wrong Flow |
+|---|---|---|---|
+| `flows.json` | 13 of 16 found | 5 of 5 get none | 0 |
+| `flows-heldout.json` | 8 of 22 found | 22 of 22 get none | 1 |
+
+The matcher is sure when it speaks and often silent: a held-out brief worded far from its Flow's own text gets the kit alone, and the one wrong pick is a sibling (a No-show brief worded as a missed session form gets Report what happened).
+
+The ratchet holds `right` as a floor and `wrong` as a ceiling for the Flow list it records (`flows.on`). A new Flow moves the picks for briefs near it, so while the live list differs the counts are a record, and the PR that labels rows for the new Flow runs `--update` to measure them again. One rule holds whatever Flows exist: a brief labeled `null` gets none.
+
+**The ratchet** (`ratchet.json`) records the hit@1 and hit@3 counts per set and kind, for both arms. `scripts/bench-ds-find.test.mjs`, part of `test:scripts`, fails when any count falls below it, when a name row misses rank 1, when an intent query returns a constant, or when a query without token vocabulary returns a token. MRR is reported, not gated, since it moves with ties. A change that earns a gain runs `--update` in the same PR, and the ratchet diff is reviewed like a baseline change; the gated counts only move up, and MRR is a record of the run.

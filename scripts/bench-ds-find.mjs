@@ -8,6 +8,9 @@
 //   node scripts/bench-ds-find.mjs --ledger     ds_find queries in the eval ledger not yet labeled
 //   node scripts/bench-ds-find.mjs --update     rewrite the ratchet from this run
 //
+// It also scores the kit's Worked example on two sets of briefs (flows.json,
+// flows-heldout.json): each row names the Flow a brief should get, or none.
+//
 // The sets and the ratchet live in scripts/bench/ds-find/. Method and what the
 // ratchet means: docs/evals/ds-usage.md § Retrieval bench.
 
@@ -43,7 +46,9 @@ export function runBench({ root = REPO_ROOT, aliases = true } = {}) {
   for (const set of SETS) {
     scores[set] = {};
     for (const row of loadSet(set)) {
-      const results = lookup.find(row.q).results;
+      // A typo row wants the name it was a slip from: on a miss, the nearest names are the answer.
+      const found = lookup.find(row.q);
+      const results = row.kind === 'typo' ? [...(found.near ?? []), ...found.results] : found.results;
       const rank = rankOf(results, row.want);
       const a = (scores[set][row.kind] ??= { n: 0, hit1: 0, hit3: 0, rr: 0 });
       a.n++; if (rank === 1) a.hit1++; if (rank && rank <= 3) a.hit3++; if (rank) a.rr += 1 / rank;
@@ -53,6 +58,30 @@ export function runBench({ root = REPO_ROOT, aliases = true } = {}) {
     for (const a of Object.values(scores[set])) { a.mrr = Number((a.rr / a.n).toFixed(2)); delete a.rr; }
   }
   return { scores, misses };
+}
+
+// The kit's Worked example, per set: `right` rows got the Flow the label names
+// (or none, where it names none); `wrong` rows got a Flow the label does not
+// name, which sends a build to the wrong example. A row that wanted a Flow and
+// got none is neither: the kit is still whole.
+export const FLOW_SETS = { authored: 'flows', heldout: 'flows-heldout' };
+export function runFlowBench({ root = REPO_ROOT } = {}) {
+  const lookup = createLookup(root);
+  // The Flows the counts were measured on: a new Flow moves picks, so the counts hold for this list only.
+  const on = readJson(path.join(root, 'design-system/agent-views/ds-index.json')).flows.map((f) => `${f.area}/${f.name}`).sort();
+  const scores = {}; const rows = [];
+  for (const [set, file] of Object.entries(FLOW_SETS)) {
+    const a = (scores[set] = { n: 0, right: 0, wrong: 0, wanted: 0, found: 0 });
+    for (const row of loadSet(file)) {
+      // A `file` row is a whole brief read from the repo: the usage eval's own, at full length.
+      const q = row.file ? fs.readFileSync(path.join(root, row.file), 'utf8') : row.q;
+      const got = lookup.find(q).kit?.flow?.name ?? null;
+      a.n++; if (got === row.want) a.right++; else if (got) a.wrong++;
+      if (row.want) { a.wanted++; if (got === row.want) a.found++; }
+      rows.push({ set, q: row.file ?? row.q, want: row.want, got });
+    }
+  }
+  return { scores, rows, on };
 }
 
 // The unlabeled part of the ledger: ds_find queries no set carries yet.
@@ -86,9 +115,15 @@ function main() {
   for (const m of misses) if (args.includes('--verbose') || !m.rank || m.rank > 3) console.log(`${m.set.padEnd(8)} ${String(m.rank || '-').padStart(2)}  ${m.q.padEnd(44)} → ${m.top.join(', ')}`);
   console.log(`\narm: ${aliases ? 'with-aliases' : 'no-aliases'}`);
   for (const set of SETS) for (const [kind, a] of Object.entries(scores[set])) console.log(`${set.padEnd(8)} ${kind.padEnd(12)} hit@1 ${a.hit1}/${a.n}  hit@3 ${a.hit3}/${a.n}  MRR ${a.mrr.toFixed(2)}`);
+  const flows = runFlowBench();
+  console.log('\nworked example (the Flow a brief gets)');
+  for (const r of flows.rows) if (args.includes('--verbose') || r.got !== r.want) console.log(`${r.set.padEnd(8)} want ${r.want ?? 'none'}, got ${r.got ?? 'none'}: ${r.q}`);
+  for (const [set, a] of Object.entries(flows.scores)) console.log(`${set.padEnd(8)} right ${a.right}/${a.n} (${a.found}/${a.wanted} of the briefs that want a Flow)  wrong flow ${a.wrong}`);
   if (args.includes('--update')) {
     const file = path.join(BENCH_DIR, 'ratchet.json');
     const ratchet = loadRatchet();
+    // The worked example is read from the lookup as shipped, so only that arm's run records it.
+    if (aliases) ratchet.flows = { on: flows.on, ...Object.fromEntries(Object.entries(flows.scores).map(([set, a]) => [set, { right: a.right, wrong: a.wrong }])) };
     const arm = (ratchet[aliases ? 'with-aliases' : 'no-aliases'] ??= {});
     for (const set of SETS) {
       arm[set] ??= {};

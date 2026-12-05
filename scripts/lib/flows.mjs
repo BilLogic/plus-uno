@@ -22,8 +22,8 @@
  * `@/templates` and `@/components` and draw as JSX (named and namespace
  * imports, `<C.Button>`, both), following relative imports and relative
  * `export … from` re-exports inside the flow folder and into files its area
- * shares (`<area>/FlowShell.jsx`), never another flow's folder, and never stories,
- * tests, play or fixtures files. A Screen's templates include the Flow frame's,
+ * shares (`<area>/...`) or flows share (`flows/shared/...`), never another
+ * flow's folder, and never stories, tests, play or fixtures files. A Screen's templates include the Flow frame's,
  * because every Screen sits in the Flow's Frame; its components are its own,
  * and the Flow frame's are listed once on the flow.
  *
@@ -42,6 +42,7 @@ import path from 'node:path';
 
 import { contextLabel } from './component-context.mjs';
 import { documents, text } from './corpus.mjs';
+import { createRanker, tokenize } from './ds-rank.mjs';
 import { blankComments, importsOf, jsxElementsOf } from './jsx-scan.mjs';
 
 export const FLOWS_ROOT = 'design-system/src/flows';
@@ -100,8 +101,8 @@ function resolveLocal(root, fromFile, specifier) {
  */
 function builtFrom(root, file, dir, skip = new Set()) {
   const area = posix.dirname(dir);
-  /** Inside the flow's own folder, or a file its area shares (`<area>/FlowShell.jsx`); never another flow's folder. */
-  const inReach = (rel) => rel.startsWith(`${dir}/`) || posix.dirname(rel) === area;
+  /** Inside the flow's own folder, a file its area shares (`<area>/...`), or a file flows share (`flows/shared/...`); never another flow's folder. */
+  const inReach = (rel) => rel.startsWith(`${dir}/`) || posix.dirname(rel) === area || rel.startsWith(`${FLOWS_ROOT}/shared/`);
   const templates = new Set();
   const components = new Set();
   const seen = new Set();
@@ -330,23 +331,35 @@ export const flowProblems = (flows) => flows.flatMap((f) => f.problems);
 
 export const flowArtifacts = (root, opts) => flowArtifactsOf(buildFlows(root, opts));
 
-/** How alike a brief's kit and a flow must be (0 to 1) for the flow to be the kit's worked example. */
-export const FLOW_FIT = 0.35;
+/**
+ * The least a flow must score, in words times parts (each from 0 to 1), to be a brief's worked example. Set on
+ * `scripts/bench/ds-find/flows.json`, between the best score of a brief labeled for no flow (0.08) and the
+ * worst of a brief that got its flow (0.12), as measured with five flows.
+ */
+export const FLOW_FIT = 0.1;
+/** How the brief's words weigh a flow's name, its purpose, and what it is built from. */
+const FLOW_WORDS = { name: 5, summary: 2, usage: 1 };
+/** How close to the best words reading a flow must come to stay a candidate. */
+const FLOW_WORDS_NEAR = 0.9;
 
 /**
- * The flow nearest a kit, as a worked example, or null when none is near
- * enough. Nearness is what the two are built from, never the words of the
- * brief: every flow here is about tutors and sessions, and so is every brief.
+ * The flow nearest a brief, as a worked example, or null when none is near
+ * enough. Two readings: flows whose words come within `FLOW_WORDS_NEAR` of
+ * the best are candidates, the two readings multiplied pick among them, and
+ * the pick must reach `FLOW_FIT`:
  *
- * Each side is its components and templates, plus its patterns (the kit's
- * leading ones, the flow's declared ones). A name weighs less the more flows
- * draw it, and one no flow draws weighs 1 on the kit's side. The score is the
- * cosine of the two, so a large flow does not win by drawing a little of
- * everything.
+ * - **Words**: the brief against each flow's name, purpose, Screens, parts and
+ *   declared patterns, ranked as the lookup ranks pages. This is what tells one
+ *   form flow from another. Alone it names a flow for any brief about tutors
+ *   and sessions, which every brief here is.
+ * - **Parts**: the kit against what the flow is built from, as a cosine: its
+ *   components and templates, plus patterns (the kit's leading ones, the flow's
+ *   declared ones), each weighing less the more flows draw it. Alone it favors
+ *   whichever flow the kit's noisier picks happen to land in.
  *
- * @param {{parts: string[], patterns: string[]}} kit component and template names, and pattern names
+ * @param {{brief: string, parts: string[], patterns: string[]}} kit the brief's words, component and template names, and pattern names
  * @param {ReturnType<typeof flowIndexEntries>} flows
- * @returns {{flow: object, shares: string[], score: number} | null}
+ * @returns {{flow: object, shares: string[], wordShare: number, score: number} | null}
  */
 export function nearestFlow(kit, flows) {
   if (!flows?.length) return null;
@@ -362,10 +375,29 @@ export function nearestFlow(kit, flows) {
   const kitNames = [...new Set([...kit.parts, ...kit.patterns.map((p) => `pattern:${p}`).filter(drawnBy)])];
   const kitLength = length(kitNames);
   if (!kitLength) return null;
+  // The brief's words, as the share of its weight a flow answers: the ranker's score over the most the
+  // brief could score, so the reading keeps its scale as flows are added and as briefs get longer.
+  // A name is also read closed up, so "Log in" answers a brief that says "login".
+  const closed = (name) => name.replace(/[\s-]+/g, '');
+  const text = (flow) => ({ name: closed(flow.name) === flow.name ? flow.name : `${flow.name} ${closed(flow.name)}`, summary: flow.purpose ?? '', usage: [...(flow.parts ?? []), ...declaredBy(flow), ...flow.screens.map((s) => s.name)].join(' ') });
+  const said = flows.map((flow) => new Set(tokenize(Object.values(text(flow)).join(' '))));
+  const rarity = (word) => {
+    const k = said.filter((set) => set.has(word)).length;
+    return Math.log(1 + (flows.length - k + 0.5) / (k + 0.5));
+  };
+  const most = [...new Set(tokenize(kit.brief ?? ''))].reduce((sum, word) => sum + rarity(word), 0) || 1;
+  const words = new Map(
+    createRanker(flows.map((flow) => ({ id: flow.name, fields: text(flow) })), FLOW_WORDS).score(kit.brief ?? '').map((r) => [r.id, r.score / most]),
+  );
   const scored = sides.map(({ flow, names }) => {
     const shares = kitNames.filter((n) => names.has(n));
-    const score = shares.reduce((sum, n) => sum + weight(n) ** 2, 0) / (kitLength * (length([...names]) || 1));
-    return { flow, shares: shares.map((n) => n.replace(/^pattern:/, '')), score };
-  }).sort((a, b) => b.score - a.score || a.flow.name.localeCompare(b.flow.name));
-  return scored[0].score >= FLOW_FIT ? scored[0] : null;
+    const built = shares.reduce((sum, n) => sum + weight(n) ** 2, 0) / (kitLength * (length([...names]) || 1));
+    const wordShare = words.get(flow.name) ?? 0;
+    return { flow, shares: shares.map((n) => n.replace(/^pattern:/, '')), wordShare, score: built * wordShare };
+  });
+  // The words choose: only flows whose words come close to the best are candidates, and among those the
+  // product picks. The kit's noisier parts would otherwise hand a brief to a sibling flow that draws them.
+  const best = Math.max(...scored.map((s) => s.wordShare));
+  const near = scored.filter((s) => s.wordShare >= best * FLOW_WORDS_NEAR).sort((a, b) => b.score - a.score || a.flow.name.localeCompare(b.flow.name));
+  return near[0].score >= FLOW_FIT ? near[0] : null;
 }

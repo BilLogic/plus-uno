@@ -378,5 +378,61 @@
    "Spinner"
   ],
   "kind": "name"
+ },
+ {
+  "q": "Buton",
+  "want": [
+   "Button"
+  ],
+  "kind": "typo"
+ },
+ {
+  "q": "Sectoin",
+  "want": [
+   "Section"
+  ],
+  "kind": "typo"
+ },
+ {
+  "q": "dynamictabel",
+  "want": [
+   "DynamicTable"
+  ],
+  "kind": "typo"
+ },
+ {
+  "q": "Filterng",
+  "want": [
+   "Filtering"
+  ],
+  "kind": "typo"
+ },
+ {
+  "q": "TextFeild",
+  "want": [
+   "TextField"
+  ],
+  "kind": "typo"
+ },
+ {
+  "q": "Checkbx",
+  "want": [
+   "Checkbox"
+  ],
+  "kind": "typo"
+ },
+ {
+  "q": "Tabel",
+  "want": [
+   "Table"
+  ],
+  "kind": "typo"
+ },
+ {
+  "q": "stak",
+  "want": [
+   "stack"
+  ],
+  "kind": "typo"
  }
 ]

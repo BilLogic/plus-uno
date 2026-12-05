@@ -194,6 +194,24 @@ export default () => <Table />;
   assert.match(renderFlowView(flow), /main template `Frame`/);
 });
 
+test('what a Flow draws through a file in flows/shared/ counts as the Flow frame\'s', (t) => {
+  const [flow] = build(t, {
+    ...FILES,
+    [`${DIR}/DemoFlow.jsx`]: `import { Button } from '@/components';
+import FlowShell from '../../shared/FlowShell.jsx';
+const DemoFlow = () => <FlowShell><Button text="Next" /></FlowShell>;
+export default DemoFlow;
+`,
+    'design-system/src/flows/shared/FlowShell.jsx': `import { FooterActions } from '@/components';
+import { Frame, Page } from '@/templates';
+export default ({ children }) => <Frame><Page>{children}<FooterActions /></Page></Frame>;
+`,
+  });
+  assert.deepEqual(flow.frame.templates, ['Frame', 'Page']);
+  assert.deepEqual(flow.frame.components, ['Button', 'FooterActions']);
+  assert.match(renderFlowView(flow), /main template `Frame`/);
+});
+
 test('a Screen that draws nothing yet reads as not built', (t) => {
   const [flow] = build(t);
   assert.equal(screenNamed(flow, 'Stub').built, false);
@@ -251,23 +269,25 @@ test('artifacts are one view per flow and an index of them', (t) => {
   assert.deepEqual(flowProblems(build(t)), []);
 });
 
-const entry = (name, parts, patterns = null) => ({ name, parts, patterns, screens: [] });
+const entry = (name, purpose, parts, patterns = null) => ({ name, purpose, parts, patterns, screens: [] });
 const SHELL = ['Frame', 'Page', 'Button'];
 const FLOWS = [
-  entry('Steps', [...SHELL, 'ProgressTracker', 'RadioGroup', 'TextArea', 'Fieldset'], ['Forms']),
-  entry('List', [...SHELL, 'Table', 'DynamicTable', 'EmptyState', 'Tabs']),
-  entry('Everything', [...SHELL, 'ProgressTracker', 'Table', 'Tabs', 'Avatar', 'Icon', 'Link', 'Modal', 'Tooltip', 'Toggle', 'Select', 'Card', 'Heading', 'StatusTag', 'FileUpload']),
+  entry('Steps', 'A tutor answers a survey one step at a time.', [...SHELL, 'ProgressTracker', 'RadioGroup', 'TextArea', 'Fieldset'], ['Forms']),
+  entry('List', 'A supervisor reads every tutor in a table.', [...SHELL, 'Table', 'DynamicTable', 'EmptyState', 'Tabs']),
+  entry('Everything', 'A settings area with every kind of control.', [...SHELL, 'ProgressTracker', 'Table', 'Tabs', 'Avatar', 'Icon', 'Link', 'Modal', 'Tooltip', 'Toggle', 'Select', 'Card', 'Heading', 'StatusTag', 'FileUpload']),
 ];
+const STEPS_KIT = { parts: ['Frame', 'ProgressTracker', 'RadioGroup', 'TextArea', 'Fieldset'], patterns: ['Forms'] };
 
-test('the nearest flow is the one built from what the kit names', () => {
-  const steps = nearestFlow({ parts: ['Frame', 'ProgressTracker', 'RadioGroup', 'TextArea', 'Fieldset'], patterns: ['Forms'] }, FLOWS);
+test('the nearest flow is the one the brief words and the kit both point at', () => {
+  const steps = nearestFlow({ brief: 'build a survey a tutor answers in steps', ...STEPS_KIT }, FLOWS);
   assert.equal(steps.flow.name, 'Steps');
   assert.deepEqual(steps.shares, ['Frame', 'ProgressTracker', 'RadioGroup', 'TextArea', 'Fieldset', 'Forms']);
-  assert.equal(nearestFlow({ parts: ['Page', 'Table', 'DynamicTable', 'EmptyState'], patterns: [] }, FLOWS).flow.name, 'List');
+  assert.equal(nearestFlow({ brief: 'build a table of tutors for a supervisor', parts: ['Page', 'Table', 'DynamicTable', 'EmptyState'], patterns: [] }, FLOWS).flow.name, 'List');
 });
 
-test('a kit that shares only what every flow draws, or a little of a large flow, gets no flow', () => {
-  assert.equal(nearestFlow({ parts: ['Frame', 'Page', 'Button', 'LineChart', 'Banner'], patterns: ['Loading'] }, FLOWS), null);
-  assert.equal(nearestFlow({ parts: ['Toggle', 'SettingRow', 'NotificationItem', 'Checkbox', 'Switch'], patterns: [] }, FLOWS), null);
-  assert.equal(nearestFlow({ parts: ['Table'], patterns: [] }, []), null);
+test('a flow must pass both readings: the right parts under other words, or the right words over other parts, get no flow', () => {
+  assert.equal(nearestFlow({ brief: 'build an invoice download screen', ...STEPS_KIT }, FLOWS), null);
+  assert.equal(nearestFlow({ brief: 'build a survey a tutor answers in steps', parts: ['Toggle', 'SettingRow', 'NotificationItem', 'Checkbox', 'Switch'], patterns: [] }, FLOWS), null);
+  assert.equal(nearestFlow({ brief: 'build a table of tutors', parts: ['Frame', 'Page', 'Button', 'LineChart', 'Banner'], patterns: ['Loading'] }, FLOWS), null);
+  assert.equal(nearestFlow({ brief: 'build a table of tutors', parts: ['Table'], patterns: [] }, []), null);
 });

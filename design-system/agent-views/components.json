@@ -12268,6 +12268,15 @@
           "deprecated": null
         },
         {
+          "name": "shouldFitContainer",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "For `tile`: the tiles share one row at equal widths and fill the group, instead of each holding the tile width.",
+          "deprecated": null
+        },
+        {
           "name": "labelMarker",
           "type": "enum",
           "required": false,
@@ -12356,6 +12365,7 @@
         "Interactive",
         "Soft",
         "Tiles",
+        "TilesFitContainer",
         "TileRest",
         "TileHovered",
         "TileSelected",

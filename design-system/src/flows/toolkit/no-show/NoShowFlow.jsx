@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { Button, Heading, LinkButton, PageHeader, Select, Sidebar, TextArea } from '@/components';
 
 import { MISSED_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
-import FlowShell from '../FlowShell.jsx';
+import FlowShell from '../../shared/FlowShell.jsx';
 import { NO_SHOW_REASONS } from './NoShowFlow.fixtures.js';
 import SentConfirmation from './SentConfirmation.jsx';
 

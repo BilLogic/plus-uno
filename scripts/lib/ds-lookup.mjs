@@ -58,7 +58,7 @@ import { FIND_TUNING, STOPWORDS, createRanker, rootOf, tokenize } from './ds-ran
 import { INSTALL_FOLDER } from './ds-add.mjs';
 import { readIconLists } from './icon-lists.mjs';
 import { tokenMatchers } from './inventions.mjs';
-import { RULES, RULES_DOC, docLink, escapesIn } from './ds-usage.mjs';
+import { RULES, RULES_DOC, docLink, escapesIn, nearest } from './ds-usage.mjs';
 import { SECTION_ALIASES, SECTION_TITLES, componentFacts, docPathOf, governedByOf, governedNamesOf, renderComponent, sectionsOf } from './component-render.mjs';
 import { retiredRenames } from './tokens/plan.mjs';
 import { buildFlows, flowIndexEntries, nearestFlow } from './flows.mjs';
@@ -721,6 +721,23 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     return { name, status: a.status, kind: a.kind, import: a.import };
   };
 
+  /**
+   * The names one misspelled word most likely meant, each as the call that reads it: a component, template or
+   * pattern, or a token role. A word under four letters is near too many names to say.
+   */
+  function nearNames(word) {
+    if (word.length < 4 || /\s/.test(word)) return [];
+    // One call per spelling, whatever its case: a component or template first, then a pattern, then a token role.
+    const call = new Map();
+    const offer = (name, next) => { if (!call.has(name.toLowerCase())) call.set(name.toLowerCase(), { name, next }); };
+    for (const r of records) offer(r.name, `ds_get("${r.name}")`);
+    for (const n of patternPageByName.keys()) offer(n, `ds_guide("${guideSlug(n)}")`);
+    for (const r of roles) offer(r, `ds_tokens("${r}")`);
+    return nearest(word, [...call.keys()]).map((key) => call.get(key));
+  }
+  const nearCalls = (word) => nearNames(word).map((n) => n.next);
+  const nearLine = (calls) => `Nearest: ${calls.join(', ')}.`;
+
   /** A name as written or in any case; a Figma name resolves to its code name. */
   function resolveName(name) {
     const exact = facts.lookup(name);
@@ -1004,22 +1021,49 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
         components: components.map(brief),
         tokenRoles: ['stack', 'inline', 'pad', 'ds-text', 'ds-background', 'radius'].map((role) => ({ role, next: `ds_tokens("${role}")`, steps: tokens(role).steps.slice(0, 3) })),
       };
-      // The nearest coded Flow, as a worked example of the kit put together; none when no flow is built from enough of it.
-      const near = nearestFlow({ parts: [template.component ?? template.name, ...components], patterns: patterns.slice(0, 3).map((p) => p.name) }, index.flows);
+      // The nearest coded Flow, as a worked example of the kit put together; none when no flow answers both the brief's words and the kit's parts.
+      const near = nearestFlow({ brief: q, parts: [template.component ?? template.name, ...components], patterns: patterns.slice(0, 3).map((p) => p.name) }, index.flows);
       if (near) kit.flow = { name: near.flow.name, area: near.flow.area, title: near.flow.title, view: near.flow.view, shares: near.shares, next: flowGuideCall(near.flow) };
     }
+    // A miss on one word that is a slip from a name: the names it was most likely meant to be.
+    const near = kit || out.length ? [] : nearNames(q);
     const next = kit ? `These fill ${kit.template.name}. Start from that template: ${kit.template.next}; ds_get for the components.` : out.length
       ? 'Next: ds_get with the names you will use (section "props" first); ds_tokens for a styling role.'
+      : near.length ? `Nothing matches "${q}". ${nearLine(near.map((n) => n.next))}`
       : `Nothing matches "${q}". Try one plain word (card, table, date); ds_tokens for a token role; ${topics.length ? `ds_guide(${topics.map((t) => `"${t}"`).join(', ')})` : 'ds_guide for a guideline topic'}.`;
     const backEdges = Object.fromEntries(results.filter((r) => contexts().edges[r.aliasOf ?? r.name]).map((r) => {
       const name = r.aliasOf ?? r.name;
       const edges = contexts().edges[name];
       return [r.name, { usedIn: contextList(edges.usedIn.map((p) => p.name), 48), governedBy: contextList(governedNamesOf(name, edges), 48) }];
     }));
-    return { query: q, results, backEdges, ...(kit ? { kit } : {}), next };
+    return { query: q, results, backEdges, ...(kit ? { kit } : {}), ...(near.length ? { near } : {}), next };
   }
 
   // ── get ─────────────────────────────────────────────────────────────────
+
+  /** What an unknown name is told: the nearest component, prop or value when one is a slip away, else where to search. */
+  function unknownNext(name) {
+    const [target, value = null] = name.split('=');
+    const [component, propName] = target.split('.');
+    const otherwise = `"${name}" is not a PLUS name. Call ds_find("${name}") for what exists.`;
+    if (!propName) {
+      const calls = nearCalls(component);
+      return calls.length ? `"${name}" is not a PLUS name. ${nearLine(calls)}` : otherwise;
+    }
+    const owner = resolveName(component);
+    if (owner.status !== 'exists') {
+      const calls = nearCalls(component);
+      return calls.length ? `"${component}" is not a PLUS name. ${nearLine(calls)}` : otherwise;
+    }
+    const props = owner.props ?? [];
+    const prop = props.find((p) => p.name === propName);
+    if (!prop) {
+      const near = nearest(propName, props.map((p) => p.name));
+      return near.length ? `${owner.name} has no prop "${propName}". ${nearLine(near.map((n) => `ds_get("${owner.name}.${n}")`))}` : `${owner.name} has no prop "${propName}". Call ds_get("${owner.name}", "props") for the ones it has.`;
+    }
+    const near = value === null ? [] : nearest(value, prop.values ?? []);
+    return near.length ? `${owner.name}.${propName} takes no "${value}". Nearest: ${near.join(', ')}.` : `${owner.name}.${propName} takes ${(prop.values ?? []).join(', ') || 'another kind of value'}; ds_get("${owner.name}.${propName}") has it.`;
+  }
 
   function getOne(name, section) {
     if (name.startsWith('--')) {
@@ -1028,7 +1072,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       return { ...token, use: token.replacement.map((r) => ({ name: r })), next: token.status === 'exists' ? null : 'Use the replacement; ds_tokens lists its role.' };
     }
     const a = resolveName(name);
-    if (a.status === 'unknown') return { name, status: 'unknown', next: `"${name}" is not a PLUS name. Call ds_find("${name}") for what exists.` };
+    if (a.status === 'unknown') return { name, status: 'unknown', next: unknownNext(name) };
     if (a.status !== 'exists') {
       return { name: a.name, status: a.status, why: a.why, use: a.replacement.map(brief), next: 'Use the replacement: ds_get it for its props.' };
     }

@@ -52,6 +52,20 @@
     }
 }
 
+// Fit: the tiles share one row at equal widths and fill the group.
+.plus-radio-group-fit .plus-radio-group-options {
+    flex-wrap: nowrap;
+}
+
+.plus-radio-group-fit .plus-radio-group-item {
+    flex: 1 1 0;
+    min-width: 0;
+
+    > .plus-choice-tile {
+        width: 100%;
+    }
+}
+
 // Under the option's label, past its control and the label gap.
 .plus-radio-group-reveal {
     padding-left: calc(var(--radio-control-size) + var(--stack-md));

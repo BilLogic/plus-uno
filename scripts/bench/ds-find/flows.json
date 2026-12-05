@@ -1,0 +1,23 @@
+[
+  {"q": "build a multi-step form where a tutor answers questions about a session", "want": "Reflection"},
+  {"q": "build a three-step wizard where a tutor reviews each student and then submits", "want": "Reflection"},
+  {"q": "build a stepper form with a progress tracker and an AI follow-up question", "want": "Reflection"},
+  {"q": "build a form to report an incident in a session", "want": "Report what happened"},
+  {"q": "build a one-page form with checkboxes for what went wrong and a confirmation modal after submit", "want": "Report what happened"},
+  {"q": "build a short form with a reason select and a sent confirmation", "want": "No-show"},
+  {"q": "build a page where a tutor explains an absence: pick a reason and write what happened", "want": "No-show"},
+  {"q": "build a page with a table of sessions, filter pills and an empty state", "want": "Reflections"},
+  {"q": "build a list page with a table of submitted items and status tags, with a button on each row", "want": "Reflections"},
+  {"q": "build a login page with email and password and an error message", "want": "Log in"},
+  {"q": "build a sign in screen with a loading state", "want": "Log in"},
+  {"q": "build a settings page with toggles for notifications", "want": null},
+  {"q": "build a modal to invite a teammate by email", "want": null},
+  {"q": "build a calendar page to schedule sessions with drag and drop", "want": null},
+  {"q": "build a profile page with an avatar upload and editable fields", "want": null},
+  {"q": "build a chat panel where a tutor asks the AI assistant a question", "want": null},
+  {"q": "build an agreement step with one required checkbox and a continue button", "want": "Before you start"},
+  {"q": "build a terms acceptance screen shown at first login", "want": "Before you start"},
+  {"q": "build a lessons page with a table of training lessons, tabs and progress bars", "want": "Lessons"},
+  {"q": "build a training catalog page with a sidebar, tiles and status tags", "want": "Lessons"},
+  {"q": "build a demo chooser where a visitor picks the supervisor or tutor view from two illustrated tiles", "want": "Try a demo"}
+]
