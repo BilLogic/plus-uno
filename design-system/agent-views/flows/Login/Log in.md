@@ -6,7 +6,7 @@ A Flow in Login: one user story as a series of Screens built from Core.
 
 Flows › Login › Log in: the first screen a visitor reaches, offering Google, Clever, or a demo. Covers each message the Card can open with and in-flight loading spinners.
 
-**Summary:** main template `Card`; patterns the Flow declares: not declared; 0 Screens.
+**Summary:** main template `Card`; patterns the Flow declares: Notifications (`ds guide notifications`), Errors (`ds guide errors`), Loading (`ds guide loading`); 0 Screens.
 
 **Storybook:** `Flows/Login/Log in` (the whole flow) and `Flows/Login/Log in/<Screen>` (one Screen each)
 
@@ -23,6 +23,6 @@ Each Screen sits in the Flow's Frame (`design-system/src/flows/login/LoginPage.j
 
 ## Screens
 
-A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Patterns are the ones its step declares.
+A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Its patterns are the ones its step declares, on top of the Flow's.
 
 No Screen stories: the flow is one page, and its states are the whole-flow stories above.

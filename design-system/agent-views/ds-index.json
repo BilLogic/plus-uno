@@ -48582,7 +48582,11 @@
 				"Page",
 				"SectionMessage"
 			],
-			"patterns": null,
+			"patterns": [
+				"Notifications",
+				"Errors",
+				"Loading"
+			],
 			"screens": [],
 			"text": {
 				"$lines": [
@@ -48594,7 +48598,7 @@
 					"\n",
 					"Flows › Login › Log in: the first screen a visitor reaches, offering Google, Clever, or a demo. Covers each message the Card can open with and in-flight loading spinners.\n",
 					"\n",
-					"**Summary:** main template `Card`; patterns the Flow declares: not declared; 0 Screens.\n",
+					"**Summary:** main template `Card`; patterns the Flow declares: Notifications (`ds guide notifications`), Errors (`ds guide errors`), Loading (`ds guide loading`); 0 Screens.\n",
 					"\n",
 					"**Storybook:** `Flows/Login/Log in` (the whole flow) and `Flows/Login/Log in/<Screen>` (one Screen each)\n",
 					"\n",
@@ -48611,7 +48615,7 @@
 					"\n",
 					"## Screens\n",
 					"\n",
-					"A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Patterns are the ones its step declares.\n",
+					"A Screen's template list includes the Flow frame's. Its components are the ones its own files draw, plus the Flow frame's above. Its patterns are the ones its step declares, on top of the Flow's.\n",
 					"\n",
 					"No Screen stories: the flow is one page, and its states are the whole-flow stories above.\n"
 				]

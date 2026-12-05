@@ -175,7 +175,8 @@ export const TestDismissNoticeKeepsFocus = {
         await waitFor(() => {
             expect(canvas.queryByRole('alert')).toBeNull();
         });
-        await expect(args.onDismissNotice).toHaveBeenCalledTimes(1);
+        // The message tells its caller once its exit has finished.
+        await waitFor(() => expect(args.onDismissNotice).toHaveBeenCalledTimes(1));
         await waitFor(() => {
             expect(canvas.getByRole('button', { name: 'Continue with Google' })).toHaveFocus();
         });

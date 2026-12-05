@@ -5,6 +5,9 @@ import { Button, Link, SectionMessage } from '@/components';
 import { Card } from '@/templates';
 import LoginShell from './LoginShell.jsx';
 
+/** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
+export const FLOW_PATTERNS = ['Notifications', 'Errors', 'Loading'];
+
 /**
  * The Log in page: visitors choose between Google, Clever, and a demo.
  * `notice` puts one message at the top of the Card; `pending` puts a spinner
