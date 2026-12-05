@@ -19,5 +19,7 @@
   {"q": "build a terms acceptance screen shown at first login", "want": "Before you start"},
   {"q": "build a lessons page with a table of training lessons, tabs and progress bars", "want": "Lessons"},
   {"q": "build a training catalog page with a sidebar, tiles and status tags", "want": "Lessons"},
-  {"q": "build a demo chooser where a visitor picks the supervisor or tutor view from two illustrated tiles", "want": "Try a demo"}
+  {"q": "build a demo chooser where a visitor picks the supervisor or tutor view from two illustrated tiles", "want": "Try a demo"},
+  {"q": "build a tutor roster for a supervisor with search, filters and a sortable table", "want": "Tutors"},
+  {"q": "build an admin page listing tutors with their status, attendance and a remind action per row", "want": "Tutors"}
 ]

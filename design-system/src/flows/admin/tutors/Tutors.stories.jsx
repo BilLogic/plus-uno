@@ -7,9 +7,9 @@ import { ALL_TUTORS, MY_TUTORS } from './fixtures.js';
 const TEST = ['!dev'];
 
 /**
- * Admin › Tutors: the supervisor's tutor roster with sorting, paging, search,
- * and view and filter switches. Displays My tutors, Onboarding progress,
- * and All tutors across universities.
+ * Admin › Tutors: a supervisor's roster of tutors. It shows who is active,
+ * onboarding or inactive, who has work missing and whom to remind, for the
+ * supervisor's own tutors, the ones onboarding, or every tutor in the program.
  *
  * One story per drawn board (My tutors, Loading, Couldn't load, Filter with no
  * match, Onboarding, No tutors onboarding, All tutors, Missing). Interactive

@@ -69,9 +69,9 @@ const normalizeViewKey = (view) => {
 };
 
 /**
- * Admin › Tutors: the supervisor's tutor roster with sorting, paging, search,
- * and view and filter switches. Displays My tutors, Onboarding progress,
- * and All tutors across universities.
+ * Admin › Tutors: a supervisor's roster of tutors. It shows who is active,
+ * onboarding or inactive, who has work missing and whom to remind, for the
+ * supervisor's own tutors, the ones onboarding, or every tutor in the program.
  */
 const TutorsPage = ({
     tutors = [],

@@ -11,7 +11,7 @@
   {"q": "create a card that shows a student's goals with progress bars", "want": null},
   {"q": "build a notification inbox with read and unread items", "want": null},
   {"q": "design a page to compare two tutors side by side", "want": null},
-  {"q": "build a search page with results and filters for subject and grade", "want": null},
+  {"q": "build a search page with results and filters for subject and grade", "want": "Tutors"},
   {"q": "create a form to add a weekly availability slot with start and end time", "want": null},
   {"q": "build a reflection form split into steps with back and next buttons and a final review", "want": "Reflection"},
   {"q": "create a page where a tutor marks how each student did, with AI suggested notes to accept", "want": "Reflection"},

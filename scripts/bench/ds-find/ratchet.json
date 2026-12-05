@@ -83,6 +83,7 @@
  },
  "flows": {
   "on": [
+   "Admin/Tutors",
    "Login/Before you start",
    "Login/Log in",
    "Login/Try a demo",
@@ -90,15 +91,16 @@
    "Toolkit/Reflection",
    "Toolkit/Reflections",
    "Toolkit/Report what happened",
+   "Training/Lesson",
    "Training/Lessons"
   ],
   "authored": {
-   "right": 18,
-   "wrong": 0
+   "right": 17,
+   "wrong": 2
   },
   "heldout": {
-   "right": 30,
-   "wrong": 1
+   "right": 33,
+   "wrong": 2
   }
  }
 }
