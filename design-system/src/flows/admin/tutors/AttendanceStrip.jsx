@@ -1,13 +1,13 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Tooltip, VisuallyHidden } from '@/components';
+import { Tooltip } from '@/components';
 
 /**
  * Weekly attendance mark types:
  * - attended: A filled box (--ds-text-subtle)
- * - missed / unexcused: A hatched box with a warning outline
- * - excused: A dashed outline, no fill
+ * - missed / unexcused: A hatched box with a warning outline (--ds-background-warning-bold)
+ * - excused: A dashed outline, no fill (--ds-border-bold)
  * - no-session: A pale box for a week with nothing booked (--ds-background-neutral)
  */
 export const MARK_STATUS_LABELS = {
@@ -23,33 +23,33 @@ const getMarkStyle = (status) => {
         case 'missed':
         case 'unexcused':
             return {
-                backgroundColor: 'var(--ds-background-warning-subtle)',
-                border: '1px solid var(--ds-border-warning)',
-                backgroundImage: 'repeating-linear-gradient(-45deg, var(--ds-border-warning) 0, var(--ds-border-warning) 1px, transparent 1px, transparent 4px)',
+                backgroundColor: 'var(--ds-background-warning-bold)',
+                border: 'var(--border-width-default) solid var(--ds-border-warning)',
+                backgroundImage: 'repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.4) 0, rgba(255, 255, 255, 0.4) var(--border-width-default), transparent var(--border-width-default), transparent var(--inline-sm))',
             };
         case 'excused':
             return {
                 backgroundColor: 'transparent',
-                border: '1px dashed var(--ds-border-bold)',
+                border: 'var(--border-width-default) dashed var(--ds-border-bold)',
             };
         case 'no-session':
             return {
                 backgroundColor: 'var(--ds-background-neutral)',
-                border: '1px solid transparent',
+                border: 'var(--border-width-default) solid transparent',
             };
         case 'attended':
         default:
             return {
                 backgroundColor: 'var(--ds-text-subtle)',
-                border: '1px solid transparent',
+                border: 'var(--border-width-default) solid transparent',
             };
     }
 };
 
 /**
  * AttendanceStrip: A flow-local component rendering a 10-week attendance strip.
- * One box per week, oldest first. Every box is 8px by 16px with radius 2px and gap 2px.
- * Accompanied by a tooltip breakdown and an accessible text alternative.
+ * One box per week, oldest first. Every box is 8px by 16px with radius 2px and gap 4px.
+ * Accompanied by a tooltip breakdown and an accessible group label.
  */
 const AttendanceStrip = ({
     weeks = [],
@@ -83,17 +83,16 @@ const AttendanceStrip = ({
         <Tooltip text={computedBreakdown}>
             <div
                 role="group"
-                aria-label={`Attendance breakdown: ${computedBreakdown}`}
+                aria-label={computedBreakdown}
                 tabIndex={0}
                 className={className}
                 style={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: 'var(--radius-sm)',
-                    outlineOffset: 'var(--radius-sm)',
+                    gap: 'var(--inline-sm)',
+                    outlineOffset: 'var(--focus-ring-offset)',
                 }}
             >
-                <VisuallyHidden>{computedBreakdown}</VisuallyHidden>
                 {normalizedWeeks.map((status, index) => {
                     const statusLabel = MARK_STATUS_LABELS[status] || 'No session';
                     const markStyle = getMarkStyle(status);
@@ -104,8 +103,8 @@ const AttendanceStrip = ({
                             aria-label={`Week ${index + 1}: ${statusLabel}`}
                             style={{
                                 display: 'inline-block',
-                                width: 'var(--stack-sm)',
-                                height: 'var(--stack-md)',
+                                width: 'var(--range-dot-size-8)',
+                                height: 'var(--range-dot-size-16)',
                                 borderRadius: 'var(--radius-sm)',
                                 boxSizing: 'border-box',
                                 ...markStyle,

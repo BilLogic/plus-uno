@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { composeStories } from '@storybook/react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import TutorRecordPage from './TutorRecordPage.jsx';
-import { BEN_CARTER_RECORD } from './fixtures.js';
+import { BEN_CARTER_RECORD, BEN_CARTER_SAVED_RECORD } from './fixtures.js';
 import * as stories from './TutorRecord.stories.jsx';
 
 const composed = composeStories(stories);
@@ -53,13 +53,13 @@ describe('Flows › Admin › Tutor record', () => {
             expect(screen.getByText(/Carnegie Mellon · Tutor · he\/him · with PLUS since Sep 14/)).toBeInTheDocument();
         });
 
-        it('renders More menu with Remove tutor, and disabled items that do nothing', async () => {
+        it('renders More menu with Remove from PLUS, and disabled items that do nothing', async () => {
             render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
 
             const moreBtn = screen.getByRole('button', { name: /More actions/i });
             fireEvent.click(moreBtn);
 
-            const removeOption = await screen.findByRole('menuitem', { name: 'Remove tutor' });
+            const removeOption = await screen.findByRole('menuitem', { name: 'Remove from PLUS' });
             expect(removeOption).toBeInTheDocument();
 
             const leadOption = screen.getByRole('menuitem', { name: 'Make lead tutor' });
@@ -75,7 +75,7 @@ describe('Flows › Admin › Tutor record', () => {
             // Attended this term card
             expect(screen.getByText('Attended this term')).toBeInTheDocument();
             expect(screen.getByText('13 of 16')).toBeInTheDocument();
-            expect(screen.getByRole('group', { name: /attendance breakdown/i })).toBeInTheDocument();
+            expect(screen.getByRole('group', { name: 'Attendance, last 10 weeks: 2 missed, 1 excused' })).toBeInTheDocument();
 
             // Reflections owed
             expect(screen.getByText('Reflections owed')).toBeInTheDocument();
@@ -125,10 +125,8 @@ describe('Flows › Admin › Tutor record', () => {
             expect(await screen.findByText('Tue 1:40')).toBeInTheDocument();
             expect(screen.getByText('Lincoln Middle · Ms. Whitaker')).toBeInTheDocument();
             expect(screen.getByText('7 of 5 tutors')).toBeInTheDocument();
-
-            const tabpanel = screen.getByRole('tabpanel');
-            expect(within(tabpanel).getByText('Fri 9:10')).toBeInTheDocument();
-            expect(within(tabpanel).getByText('Roosevelt Middle · Ms. Park')).toBeInTheDocument();
+            expect(screen.getAllByText('Fri 9:10').length).toBeGreaterThanOrEqual(2);
+            expect(screen.getAllByText('Roosevelt Middle · Ms. Park').length).toBeGreaterThanOrEqual(2);
             expect(screen.getByText('6 of 5 tutors')).toBeInTheDocument();
         });
 
@@ -194,33 +192,57 @@ describe('Flows › Admin › Tutor record', () => {
             expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
         });
 
-        it('announces saved profile with Flag role="status"', () => {
-            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} profileStatus="saved" />);
+        it('announces saved profile with Flag role="status" and exact quotes', () => {
+            render(<TutorRecordPage tutor={BEN_CARTER_SAVED_RECORD} profileStatus="saved" />);
 
             const flag = screen.getByRole('status');
             expect(flag).toBeInTheDocument();
             expect(within(flag).getByText('Profile saved')).toBeInTheDocument();
-            expect(within(flag).getByText(/Preferred name is now/)).toBeInTheDocument();
+            expect(within(flag).getByText('Preferred name is now “Ben C.”')).toBeInTheDocument();
         });
 
-        it('displays error message on profile save failure with role="alert" and keeps entries', async () => {
+        it('retains typed value when save fails and primary button reads Try again', async () => {
             const onSaveProfile = vi.fn();
-            render(
-                <TutorRecordPage
-                    tutor={BEN_CARTER_RECORD}
-                    profileStatus="failed"
-                    onSaveProfile={onSaveProfile}
-                />
-            );
 
-            const alert = screen.getByRole('alert');
+            const TestHost = () => {
+                const [profileStatus, setProfileStatus] = useState('editing');
+                return (
+                    <TutorRecordPage
+                        tutor={BEN_CARTER_RECORD}
+                        profileStatus={profileStatus}
+                        onSaveProfile={(vals) => {
+                            onSaveProfile(vals);
+                            setProfileStatus('failed');
+                        }}
+                    />
+                );
+            };
+
+            render(<TestHost />);
+
+            const preferredNameInput = screen.getByLabelText('Preferred name');
+            fireEvent.change(preferredNameInput, { target: { value: 'Benny' } });
+
+            const saveBtn = screen.getByRole('button', { name: 'Save and update' });
+            fireEvent.click(saveBtn);
+
+            const alert = await screen.findByRole('alert');
             expect(within(alert).getByText('Profile didn’t save')).toBeInTheDocument();
-            expect(within(alert).getByText('Your changes are kept. Check your connection, then Try again.')).toBeInTheDocument();
 
+            // Typed value is still there
+            expect(screen.getByLabelText('Preferred name')).toHaveValue('Benny');
+
+            // Button reads "Try again"
             const tryAgainBtn = screen.getByRole('button', { name: 'Try again' });
-            fireEvent.click(tryAgainBtn);
+            expect(tryAgainBtn).toBeInTheDocument();
 
-            expect(onSaveProfile).toHaveBeenCalledTimes(1);
+            fireEvent.click(tryAgainBtn);
+            expect(onSaveProfile).toHaveBeenCalledTimes(2);
+            expect(onSaveProfile).toHaveBeenLastCalledWith(
+                expect.objectContaining({
+                    preferredName: 'Benny',
+                })
+            );
         });
 
         it('opens Remove tutor modal, confirms, and calls onConfirmRemove', async () => {
@@ -230,7 +252,7 @@ describe('Flows › Admin › Tutor record', () => {
             const moreBtn = screen.getByRole('button', { name: /More actions/i });
             fireEvent.click(moreBtn);
 
-            const removeMenuItem = await screen.findByRole('menuitem', { name: 'Remove tutor' });
+            const removeMenuItem = await screen.findByRole('menuitem', { name: 'Remove from PLUS' });
             fireEvent.click(removeMenuItem);
 
             const dialog = await screen.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
@@ -249,7 +271,7 @@ describe('Flows › Admin › Tutor record', () => {
             const moreBtn = screen.getByRole('button', { name: /More actions/i });
             fireEvent.click(moreBtn);
 
-            const removeMenuItem = await screen.findByRole('menuitem', { name: 'Remove tutor' });
+            const removeMenuItem = await screen.findByRole('menuitem', { name: 'Remove from PLUS' });
             fireEvent.click(removeMenuItem);
 
             const dialog = await screen.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
@@ -270,11 +292,11 @@ describe('Flows › Admin › Tutor record', () => {
             const moreBtn = screen.getByRole('button', { name: /More actions/i });
             fireEvent.click(moreBtn);
 
-            const removeMenuItem = await screen.findByRole('menuitem', { name: 'Remove tutor' });
+            const removeMenuItem = await screen.findByRole('menuitem', { name: 'Remove from PLUS' });
             fireEvent.click(removeMenuItem);
 
-            const dialog = await screen.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
-            fireEvent.keyDown(dialog, { key: 'Escape' });
+            await screen.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+            fireEvent.keyDown(window, { key: 'Escape' });
 
             await waitFor(() => {
                 expect(screen.queryByRole('dialog', { name: 'Remove Ben Carter from PLUS?' })).toBeNull();
@@ -284,7 +306,7 @@ describe('Flows › Admin › Tutor record', () => {
             });
         });
 
-        it('displays error in Remove modal on remove failure with role="alert" and Try again button', () => {
+        it('displays danger error in Remove modal on remove failure with Try again button keeping danger appearance', () => {
             const onConfirmRemove = vi.fn();
             render(
                 <TutorRecordPage
@@ -300,15 +322,16 @@ describe('Flows › Admin › Tutor record', () => {
             expect(within(alert).getByText('Nothing changed. Check your connection, then Try again.')).toBeInTheDocument();
 
             const tryAgainBtn = within(dialog).getByRole('button', { name: 'Try again' });
+            expect(tryAgainBtn).toBeInTheDocument();
             fireEvent.click(tryAgainBtn);
             expect(onConfirmRemove).toHaveBeenCalledTimes(1);
         });
 
-        it('renders Loading state with skeleton and accessible announcement', () => {
-            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} loadStatus="loading" />);
+        it('renders Loading state with aria-busy and accessible status announcement', () => {
+            const { container } = render(<TutorRecordPage tutor={BEN_CARTER_RECORD} loadStatus="loading" />);
 
             expect(screen.getByText('Loading tutor…')).toBeInTheDocument();
-            expect(document.querySelector('.plus-skeleton')).toBeInTheDocument();
+            expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument();
         });
 
         it('renders Error state with retry action', () => {

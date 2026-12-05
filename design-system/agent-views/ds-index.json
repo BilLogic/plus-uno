@@ -48595,9 +48595,12 @@
 				"DropdownMenu",
 				"DynamicTable",
 				"EmptyState",
+				"Facts",
+				"Fieldset",
 				"FilterButton",
 				"Flag",
 				"FlagGroup",
+				"FooterActions",
 				"Frame",
 				"Heading",
 				"Icon",
@@ -48605,6 +48608,7 @@
 				"Link",
 				"Modal",
 				"Page",
+				"PageHeader",
 				"PopupSelect",
 				"ProgressBar",
 				"SearchField",
@@ -48694,7 +48698,7 @@
 					"- **Source:** `design-system/src/flows/admin/tutors/AttendanceStrip.jsx`\n",
 					"- **Template:** `Frame`, `Modal`, `Page`, `Section`, `Table`\n",
 					"- **Patterns:** not declared\n",
-					"- **Components:** `Tooltip`, `VisuallyHidden`\n",
+					"- **Components:** `Tooltip`\n",
 					"- **Plus the Flow frame:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Icon`, `IconButton`, `PopupSelect`, `ProgressBar`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `Tooltip`, `VisuallyHidden` (see Flow frame above)\n",
 					"\n",
 					"### 2. Tutor record\n",
@@ -48704,7 +48708,7 @@
 					"- **Source:** `design-system/src/flows/admin/tutors/TutorRecordPage.jsx`\n",
 					"- **Template:** `Card`, `Frame`, `Modal`, `Page`, `Section`, `Table`\n",
 					"- **Patterns:** not declared\n",
-					"- **Components:** `Avatar`, `Breadcrumb`, `Button`, `ButtonItem`, `DropdownMenu`, `EmptyState`, `Flag`, `FlagGroup`, `Heading`, `IconButton`, `Link`, `SectionMessage`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `TextField`, `Tooltip`, `VisuallyHidden`\n",
+					"- **Components:** `Avatar`, `Breadcrumb`, `Button`, `ButtonItem`, `DropdownMenu`, `EmptyState`, `Facts`, `Fieldset`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `IconButton`, `Link`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `TextField`, `Tooltip`\n",
 					"- **Plus the Flow frame:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Icon`, `IconButton`, `PopupSelect`, `ProgressBar`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `Tooltip`, `VisuallyHidden` (see Flow frame above)\n"
 				]
 			}

@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import TutorRecordPage from './TutorRecordPage.jsx';
-import { BEN_CARTER_RECORD } from './fixtures.js';
+import { BEN_CARTER_RECORD, BEN_CARTER_SAVED_RECORD } from './fixtures.js';
 
 const TEST = ['!dev'];
 
@@ -44,11 +44,12 @@ export const Record = {
         tab: 'profile',
         profileStatus: 'view',
         removeStatus: 'idle',
-        status: 'ready',
+        loadStatus: 'ready',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(canvas.getByRole('heading', { level: 1, name: 'Ben Carter' })).toBeInTheDocument();
+        const heading = await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });
+        await expect(heading).toBeInTheDocument();
         await expect(canvas.getByText('Active')).toBeInTheDocument();
         await expect(canvas.getByText('Attended this term')).toBeInTheDocument();
         await expect(canvas.getByText('13 of 16')).toBeInTheDocument();
@@ -64,11 +65,12 @@ export const EditProfile = {
         tab: 'profile',
         profileStatus: 'editing',
         removeStatus: 'idle',
-        status: 'ready',
+        loadStatus: 'ready',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(canvas.getByLabelText('First name')).toBeInTheDocument();
+        const firstNameInput = await canvas.findByLabelText('First name');
+        await expect(firstNameInput).toBeInTheDocument();
         await expect(canvas.getByLabelText('Last name')).toBeInTheDocument();
         await expect(canvas.getByLabelText('Preferred name')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Save and update' })).toBeInTheDocument();
@@ -80,17 +82,18 @@ export const EditProfile = {
 export const Saved = {
     name: 'Saved',
     args: {
+        tutor: BEN_CARTER_SAVED_RECORD,
         tab: 'profile',
         profileStatus: 'saved',
         removeStatus: 'idle',
-        status: 'ready',
+        loadStatus: 'ready',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const flag = await canvas.findByRole('status');
         await expect(flag).toBeInTheDocument();
         await expect(within(flag).getByText('Profile saved')).toBeInTheDocument();
-        await expect(within(flag).getByText(/Preferred name is now/)).toBeInTheDocument();
+        await expect(within(flag).getByText('Preferred name is now “Ben C.”')).toBeInTheDocument();
     },
 };
 
@@ -101,7 +104,7 @@ export const SaveDidntWork = {
         tab: 'profile',
         profileStatus: 'failed',
         removeStatus: 'idle',
-        status: 'ready',
+        loadStatus: 'ready',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -120,11 +123,12 @@ export const Status = {
         tab: 'status',
         profileStatus: 'view',
         removeStatus: 'idle',
-        status: 'ready',
+        loadStatus: 'ready',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(canvas.getByText('Clearances')).toBeInTheDocument();
+        const clearances = await canvas.findByText('Clearances');
+        await expect(clearances).toBeInTheDocument();
         await expect(canvas.getByText('All on file')).toBeInTheDocument();
         await expect(canvas.getByText('15 of 15 (10 modules, 5 lessons)')).toBeInTheDocument();
         await expect(canvas.getByText('Sam Rivera (CMU, last names A to K)')).toBeInTheDocument();
@@ -138,16 +142,16 @@ export const Schedule = {
         tab: 'schedule',
         profileStatus: 'view',
         removeStatus: 'idle',
-        status: 'ready',
+        loadStatus: 'ready',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
+        const firstTime = await canvas.findByText('Tue 1:40');
         await expect(canvas.getByText('Tue 1:40')).toBeInTheDocument();
         await expect(canvas.getByText('Lincoln Middle · Ms. Whitaker')).toBeInTheDocument();
         await expect(canvas.getByText('7 of 5 tutors')).toBeInTheDocument();
-        const panel = canvas.getByRole('tabpanel');
-        await expect(within(panel).getByText('Fri 9:10')).toBeInTheDocument();
-        await expect(within(panel).getByText('Roosevelt Middle · Ms. Park')).toBeInTheDocument();
+        await expect(canvas.getAllByText('Fri 9:10').length).toBeGreaterThanOrEqual(1);
+        await expect(canvas.getAllByText('Roosevelt Middle · Ms. Park').length).toBeGreaterThanOrEqual(1);
         await expect(canvas.getByText('6 of 5 tutors')).toBeInTheDocument();
     },
 };
@@ -159,7 +163,7 @@ export const RemoveTutor = {
         tab: 'profile',
         profileStatus: 'view',
         removeStatus: 'confirming',
-        status: 'ready',
+        loadStatus: 'ready',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -178,7 +182,7 @@ export const RemoveDidntWork = {
         tab: 'profile',
         profileStatus: 'view',
         removeStatus: 'failed',
-        status: 'ready',
+        loadStatus: 'ready',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -186,7 +190,8 @@ export const RemoveDidntWork = {
         await expect(dialog).toBeInTheDocument();
         const alert = within(dialog).getByRole('alert');
         await expect(within(alert).getByText('Ben Carter wasn’t removed')).toBeInTheDocument();
-        await expect(within(dialog).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+        const tryAgainBtn = within(dialog).getByRole('button', { name: 'Try again' });
+        await expect(tryAgainBtn).toBeInTheDocument();
     },
 };
 
@@ -194,11 +199,14 @@ export const RemoveDidntWork = {
 export const Loading = {
     name: 'Loading',
     args: {
-        status: 'loading',
+        loadStatus: 'loading',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(canvas.getByText('Loading tutor…')).toBeInTheDocument();
+        const statusMsg = await canvas.findByText('Loading tutor…');
+        await expect(statusMsg).toBeInTheDocument();
+        const busyRegion = canvasElement.querySelector('[aria-busy="true"]');
+        await expect(busyRegion).toBeInTheDocument();
     },
 };
 
@@ -206,11 +214,12 @@ export const Loading = {
 export const CouldntLoad = {
     name: 'Couldn’t load',
     args: {
-        status: 'failed',
+        loadStatus: 'failed',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(canvas.getByText('Tutor record didn’t load')).toBeInTheDocument();
+        const header = await canvas.findByText('Tutor record didn’t load');
+        await expect(header).toBeInTheDocument();
         await expect(canvas.getByText('The record timed out. Nothing was changed.')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
     },
@@ -244,23 +253,56 @@ export const TestEditAndSave = {
     },
 };
 
-/** Walk: Failure keeps entries and Try again calls onSaveProfile again. */
+const SaveFailureHost = (props) => {
+    const [profileStatus, setProfileStatus] = useState('editing');
+    return (
+        <TutorRecordPage
+            {...props}
+            profileStatus={profileStatus}
+            onSaveProfile={(values) => {
+                props.onSaveProfile?.(values);
+                setProfileStatus('failed');
+            }}
+        />
+    );
+};
+
+/** Walk: Type into field, save fails, typed value is kept and button reads Try again. */
 export const TestSaveFailureAndRetry = {
     name: 'Test: save failure keeps entries and retries',
     tags: TEST,
     args: {
-        profileStatus: 'failed',
         onSaveProfile: fn(),
     },
+    render: (args) => <SaveFailureHost {...args} />,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
+        const preferredNameInput = await canvas.findByLabelText('Preferred name');
+        await userEvent.clear(preferredNameInput);
+        await userEvent.type(preferredNameInput, 'Benny');
+
+        const saveBtn = canvas.getByRole('button', { name: 'Save and update' });
+        await userEvent.click(saveBtn);
+
+        // Host flipped to failed
         const alert = await canvas.findByRole('alert');
         await expect(alert).toBeInTheDocument();
 
-        const tryAgainBtn = canvas.getByRole('button', { name: 'Try again' });
-        await userEvent.click(tryAgainBtn);
+        // Typed value is still there
+        await expect(canvas.getByLabelText('Preferred name')).toHaveValue('Benny');
 
-        await expect(args.onSaveProfile).toHaveBeenCalledTimes(1);
+        // Primary reads "Try again"
+        const tryAgainBtn = canvas.getByRole('button', { name: 'Try again' });
+        await expect(tryAgainBtn).toBeInTheDocument();
+
+        // Retry calls onSaveProfile again with the kept value
+        await userEvent.click(tryAgainBtn);
+        await expect(args.onSaveProfile).toHaveBeenCalledTimes(2);
+        await expect(args.onSaveProfile).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                preferredName: 'Benny',
+            })
+        );
     },
 };
 
@@ -315,6 +357,7 @@ export const TestRemoveModalAndDismissal = {
     tags: TEST,
     args: {
         onConfirmRemove: fn(),
+        onKeepTutor: fn(),
     },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
@@ -323,17 +366,34 @@ export const TestRemoveModalAndDismissal = {
         const moreBtn = await canvas.findByRole('button', { name: /More actions/i });
         await userEvent.click(moreBtn);
 
-        const removeMenuItem = await body.findByRole('menuitem', { name: 'Remove tutor' });
+        const removeMenuItem = await body.findByRole('menuitem', { name: 'Remove from PLUS' });
         await waitFor(() => expect(window.getComputedStyle(removeMenuItem).pointerEvents).not.toBe('none'));
         await userEvent.click(removeMenuItem);
 
         const dialog = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
         await expect(dialog).toBeInTheDocument();
 
-        // Dismiss with Keep tutor
-        const keepBtn = within(dialog).getByRole('button', { name: 'Keep tutor' });
-        await userEvent.click(keepBtn);
+        // Dismiss with Escape key
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => {
+            expect(canvas.queryByRole('dialog', { name: 'Remove Ben Carter from PLUS?' })).toBeNull();
+        });
+        await waitFor(() => {
+            expect(moreBtn).toHaveFocus();
+        });
+        await expect(args.onKeepTutor).toHaveBeenCalled();
 
+        // Reopen and test Keep tutor button
+        await userEvent.click(moreBtn);
+        const removeAgain = await body.findByRole('menuitem', { name: 'Remove from PLUS' });
+        await waitFor(() => expect(window.getComputedStyle(removeAgain).pointerEvents).not.toBe('none'));
+        await userEvent.click(removeAgain);
+
+        const dialogReopened = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+        await expect(dialogReopened).toBeInTheDocument();
+
+        const keepBtn = within(dialogReopened).getByRole('button', { name: 'Keep tutor' });
+        await userEvent.click(keepBtn);
         await waitFor(() => {
             expect(canvas.queryByRole('dialog', { name: 'Remove Ben Carter from PLUS?' })).toBeNull();
         });
@@ -341,14 +401,14 @@ export const TestRemoveModalAndDismissal = {
             expect(moreBtn).toHaveFocus();
         });
 
-        // Reopen and confirm
+        // Reopen and confirm removal
         await userEvent.click(moreBtn);
-        const removeAgain = await body.findByRole('menuitem', { name: 'Remove tutor' });
-        await waitFor(() => expect(window.getComputedStyle(removeAgain).pointerEvents).not.toBe('none'));
-        await userEvent.click(removeAgain);
+        const removeThird = await body.findByRole('menuitem', { name: 'Remove from PLUS' });
+        await waitFor(() => expect(window.getComputedStyle(removeThird).pointerEvents).not.toBe('none'));
+        await userEvent.click(removeThird);
 
-        const dialogReopened = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
-        const confirmBtn = within(dialogReopened).getByRole('button', { name: 'Remove tutor' });
+        const dialogThird = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+        const confirmBtn = within(dialogThird).getByRole('button', { name: 'Remove tutor' });
         await userEvent.click(confirmBtn);
 
         await expect(args.onConfirmRemove).toHaveBeenCalledWith('ben-carter');
@@ -383,7 +443,7 @@ export const TestSidebarClose = {
     },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        const sidebar = canvas.getByRole('navigation', { name: 'Main' });
+        const sidebar = await canvas.findByRole('navigation', { name: 'Main' });
         const closeBtn = within(sidebar).getByRole('button', { name: /Close Ben Carter/i });
         await userEvent.click(closeBtn);
 

@@ -8,26 +8,27 @@ import {
     ButtonItem,
     DropdownMenu,
     EmptyState,
+    Facts,
+    Fieldset,
     Flag,
     FlagGroup,
+    FooterActions,
     Heading,
     Icon,
     IconButton,
     Link,
+    PageHeader,
     SectionMessage,
     Sidebar,
     Skeleton,
     StatusTag,
     Tabs,
     TextField,
-    Tooltip,
-    VisuallyHidden,
 } from '@/components';
 import { Card, Frame, Modal, Page, Section } from '@/templates';
 
 import AttendanceStrip from './AttendanceStrip.jsx';
 import {
-    BEN_CARTER_RECORD,
     SUPERVISOR_ACCOUNT,
     SUPERVISOR_SIDEBAR_GROUPS,
 } from './fixtures.js';
@@ -47,16 +48,29 @@ const statusTagAppearance = (status) => {
     }
 };
 
+const getInitialFormValues = (tutor) => ({
+    firstName: tutor.firstName,
+    lastName: tutor.lastName,
+    preferredName: tutor.preferredName,
+    pronouns: tutor.pronouns,
+    plusEmail: tutor.plusEmail,
+    slackEmail: tutor.slackEmail,
+    university: tutor.university,
+    graduates: tutor.graduates,
+    languages: tutor.languages,
+    year: tutor.year,
+});
+
 /**
  * TutorRecordPage: Controlled page displaying a tutor's detailed record.
  * Includes header, summary cards, and tabs for Profile, Status, and Schedule.
  */
 const TutorRecordPage = ({
-    tutor = BEN_CARTER_RECORD,
+    tutor,
     account = SUPERVISOR_ACCOUNT,
     inboxCount = 4,
     onInbox = () => {},
-    // Tab control
+    // Tab control: 'profile' | 'status' | 'schedule'
     tab: controlledTab,
     defaultTab = 'profile',
     onTabChange,
@@ -70,84 +84,70 @@ const TutorRecordPage = ({
     onRemove,
     onConfirmRemove,
     onKeepTutor,
-    // Load state: 'ready' | 'loading' | 'failed'
-    status: statusProp,
-    loadStatus: loadStatusProp,
-    onRetry,
+    // Page load state: 'ready' | 'loading' | 'failed'
+    loadStatus = 'ready',
+    onRetry = () => {},
     // Navigation callbacks
-    onClose,
-    onBack,
+    onClose = () => {},
+    onBack = () => {},
 }) => {
-    const listboxId = useId();
-    const moreButtonRef = useRef(null);
-    const modalWrapperRef = useRef(null);
-    const openerRef = useRef(null);
-
-    // Normalize load status
-    const loadState = loadStatusProp ?? statusProp ?? 'ready';
-
-    // Controlled or uncontrolled Tab state
-    const isTabControlled = controlledTab !== undefined;
+    // Uncontrolled fallback for tab
     const [ownTab, setOwnTab] = useState(defaultTab);
-    const activeTab = (isTabControlled ? controlledTab : ownTab).toLowerCase();
+    const activeTab = controlledTab ?? ownTab;
 
-    const handleSelectTab = (key) => {
-        if (!isTabControlled) setOwnTab(key);
-        onTabChange?.(key);
-    };
-
-    // Profile state
-    const isProfileControlled = controlledProfileStatus !== undefined;
+    // Uncontrolled fallback for profile edit
     const [ownProfileStatus, setOwnProfileStatus] = useState('view');
-    const profileState = isProfileControlled ? controlledProfileStatus : ownProfileStatus;
+    const profileState = controlledProfileStatus ?? ownProfileStatus;
+    const isProfileControlled = controlledProfileStatus !== undefined;
+
+    // Uncontrolled fallback for remove
+    const [ownRemoveStatus, setOwnRemoveStatus] = useState('idle');
+    const removeState = controlledRemoveStatus ?? ownRemoveStatus;
+    const isRemoveControlled = controlledRemoveStatus !== undefined;
 
     // Form field values
-    const [formValues, setFormValues] = useState({
-        firstName: tutor?.firstName ?? 'Ben',
-        lastName: tutor?.lastName ?? 'Carter',
-        preferredName: tutor?.preferredName ?? 'Ben',
-        pronouns: tutor?.pronouns ?? 'he/him',
-        plusEmail: tutor?.plusEmail ?? 'ben.carter@example.edu',
-        slackEmail: tutor?.slackEmail ?? 'bcarter@example.edu',
-        university: tutor?.university ?? 'Carnegie Mellon',
-        graduates: tutor?.graduates ?? 'Spring 2027',
-        languages: tutor?.languages ?? 'English, Spanish',
-        year: tutor?.year ?? 'Junior',
-    });
+    const [formValues, setFormValues] = useState(() => (tutor ? getInitialFormValues(tutor) : {}));
 
-    // Remove state
-    const isRemoveControlled = controlledRemoveStatus !== undefined;
-    const [ownRemoveStatus, setOwnRemoveStatus] = useState('idle');
-    const removeState = isRemoveControlled ? controlledRemoveStatus : ownRemoveStatus;
+    // Keep form values in sync when tutor changes
+    useEffect(() => {
+        if (tutor) {
+            setFormValues(getInitialFormValues(tutor));
+        }
+    }, [tutor]);
+
+    // Saved flag banner state
+    const [isFlagDismissed, setIsFlagDismissed] = useState(false);
+    useEffect(() => {
+        if (profileState === 'saved') {
+            setIsFlagDismissed(false);
+        }
+    }, [profileState]);
+
+    // Modal focus management refs
+    const confirmButtonRef = useRef(null);
+    const openerRef = useRef(null);
+    const moreButtonRef = useRef(null);
 
     const isModalOpen = removeState === 'confirming' || removeState === 'removing' || removeState === 'failed';
+    const isRemoving = removeState === 'removing';
+    const isRemoveFailed = removeState === 'failed';
 
-    // Focus restoration when modal closes
-    const wasModalOpen = useRef(isModalOpen);
-    useEffect(() => {
-        if (wasModalOpen.current && !isModalOpen) {
-            const opener = openerRef.current?.isConnected ? openerRef.current : moreButtonRef.current;
-            opener?.focus();
-            openerRef.current = null;
-        }
-        wasModalOpen.current = isModalOpen;
-    }, [isModalOpen]);
+    const onKeepTutorRef = useRef(onKeepTutor);
+    onKeepTutorRef.current = onKeepTutor;
 
-    // Focus primary button when modal opens
+    // Focus primary action when modal opens
     useEffect(() => {
         if (isModalOpen) {
-            const primaryBtn = modalWrapperRef.current?.querySelector('.plus-dialog-button-primary');
-            primaryBtn?.focus();
+            confirmButtonRef.current?.focus();
         }
     }, [isModalOpen]);
 
-    // Handle Escape key when inline modal is active
+    // Handle Escape key to dismiss modal and return focus to More button
     useEffect(() => {
-        if (!isModalOpen) return undefined;
+        if (!isModalOpen) return;
         const handleKeyDown = (event) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
-                event.stopPropagation();
                 handleKeepTutor();
             }
         };
@@ -173,18 +173,9 @@ const TutorRecordPage = ({
     };
 
     const handleCancelEdit = () => {
-        setFormValues({
-            firstName: tutor?.firstName ?? 'Ben',
-            lastName: tutor?.lastName ?? 'Carter',
-            preferredName: tutor?.preferredName ?? 'Ben',
-            pronouns: tutor?.pronouns ?? 'he/him',
-            plusEmail: tutor?.plusEmail ?? 'ben.carter@example.edu',
-            slackEmail: tutor?.slackEmail ?? 'bcarter@example.edu',
-            university: tutor?.university ?? 'Carnegie Mellon',
-            graduates: tutor?.graduates ?? 'Spring 2027',
-            languages: tutor?.languages ?? 'English, Spanish',
-            year: tutor?.year ?? 'Junior',
-        });
+        if (tutor) {
+            setFormValues(getInitialFormValues(tutor));
+        }
         if (!isProfileControlled) setOwnProfileStatus('view');
         onCancelEdit?.();
     };
@@ -198,48 +189,54 @@ const TutorRecordPage = ({
 
     const handleKeepTutor = () => {
         if (!isRemoveControlled) setOwnRemoveStatus('idle');
-        onKeepTutor?.();
+        onKeepTutorRef.current?.();
+        moreButtonRef.current?.focus();
     };
 
     const handleConfirmRemove = () => {
         onConfirmRemove?.(tutor?.id);
     };
 
-    // Breadcrumb handler
-    const handleBack = (e) => {
-        e?.preventDefault();
-        onBack?.();
+    // Tab change
+    const handleTabChange = (key) => {
+        if (!controlledTab) setOwnTab(key);
+        onTabChange?.(key);
     };
 
-    // Sidebar tabs setup
-    const sidebarTabs = useMemo(() => {
-        if (!tutor?.id) return undefined;
-        return {
-            tutors: [
-                {
-                    id: tutor.id,
-                    label: tutor.name,
-                    tooltip: `${tutor.name} (${tutor.role || 'Tutor'})`,
-                },
-            ],
-        };
-    }, [tutor?.id, tutor?.name, tutor?.role]);
-
-    const handleCloseTab = (closedTab) => {
-        onClose?.(closedTab);
+    const handleDismissFlag = () => {
+        setIsFlagDismissed(true);
     };
 
-    // Breadcrumb navigation item
+    const handleCloseTab = (tabId) => {
+        onClose?.(tabId);
+    };
+
+    // Breadcrumb navigation items
     const breadcrumbItems = useMemo(() => [
         {
             text: 'Tutors',
             href: '#tutors',
-            onClick: handleBack,
+            onClick: (e) => {
+                e.preventDefault();
+                onBack?.();
+            },
         },
-    ], [handleBack]);
+    ], [onBack]);
 
-    // Render loading state
-    if (loadState === 'loading') {
+    // Sidebar configuration
+    const sidebarTabs = useMemo(() => (tutor ? {
+        tutors: [
+            {
+                id: tutor.id,
+                label: tutor.name,
+                icon: 'user',
+                parentId: 'tutors',
+            },
+        ],
+    } : {}), [tutor?.id, tutor?.name]);
+
+    // Handle page loading state
+    if (loadStatus === 'loading') {
         return (
             <div style={{ position: 'relative', blockSize: '100%' }}>
                 <Frame
@@ -248,7 +245,7 @@ const TutorRecordPage = ({
                             storageKey={null}
                             groups={SUPERVISOR_SIDEBAR_GROUPS}
                             tabs={sidebarTabs}
-                            activeId={tutor.id}
+                            activeId={tutor?.id}
                             account={account}
                             inboxCount={inboxCount}
                             onInbox={onInbox}
@@ -257,38 +254,83 @@ const TutorRecordPage = ({
                     )}
                 >
                     <Page>
-                        <VisuallyHidden>Loading tutor…</VisuallyHidden>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
-                            <Breadcrumb items={breadcrumbItems} />
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                        <div role="region" aria-busy="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)' }}>
+                            <div role="status" className="visually-hidden">Loading tutor…</div>
+                            <Breadcrumb items={breadcrumbItems} style={{ inlineSize: '100%' }} />
+                            {/* Header skeleton */}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)' }}>
                                 <Skeleton shape="circle" width={40} height={40} />
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                                     <Skeleton width={180} height={28} />
                                     <Skeleton width={320} height={16} />
                                 </div>
                             </div>
+                            {/* Tabs skeleton */}
                             <div style={{ display: 'flex', gap: 'var(--inline-md)' }}>
                                 <Skeleton width={80} height={32} />
                                 <Skeleton width={80} height={32} />
                                 <Skeleton width={80} height={32} />
                             </div>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 'var(--inline-xl)' }}>
-                                <div style={{ gridColumn: 'span 8' }}>
-                                    <Card style={{ minHeight: 'calc(var(--control-lg) * 2)' }}>
-                                        <Skeleton height={60} />
+                            {/* Split layout skeleton */}
+                            <Section
+                                layout="split"
+                                side={(
+                                    <Card title="AI coach review">
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                            <Skeleton width={120} height={20} />
+                                            <Skeleton width={200} height={16} />
+                                        </div>
                                     </Card>
-                                </div>
-                                <div style={{ gridColumn: 'span 4' }}>
-                                    <Card style={{ minHeight: 'calc(var(--control-lg) * 2)' }}>
-                                        <Skeleton height={60} />
+                                )}
+                            >
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-lg)' }}>
+                                    {/* Summary card skeleton: 4 stat columns of three bars */}
+                                    <Card surface="default">
+                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--card-inline-lg)' }}>
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                                <Skeleton width={100} height={14} />
+                                                <Skeleton width={80} height={24} />
+                                                <Skeleton width={120} height={16} />
+                                            </div>
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                                <Skeleton width={100} height={14} />
+                                                <Skeleton width={40} height={24} />
+                                                <Skeleton width={140} height={16} />
+                                            </div>
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                                <Skeleton width={110} height={14} />
+                                                <Skeleton width={40} height={24} />
+                                                <Skeleton width={120} height={16} />
+                                            </div>
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                                <Skeleton width={80} height={14} />
+                                                <Skeleton width={70} height={24} />
+                                                <Skeleton width={130} height={16} />
+                                            </div>
+                                        </div>
                                     </Card>
+                                    {/* Tab body skeleton: no Card, title bar + 2 columns of field bars */}
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                                        <Skeleton width={60} height={20} />
+                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                                                <Skeleton width={140} height={16} />
+                                                <Skeleton width={140} height={16} />
+                                                <Skeleton width={140} height={16} />
+                                                <Skeleton width={140} height={16} />
+                                                <Skeleton width={140} height={16} />
+                                            </div>
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                                                <Skeleton width={140} height={16} />
+                                                <Skeleton width={140} height={16} />
+                                                <Skeleton width={140} height={16} />
+                                                <Skeleton width={140} height={16} />
+                                                <Skeleton width={140} height={16} />
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div style={{ width: '66.6%' }}>
-                                <Card style={{ minHeight: 'calc(var(--control-lg) * 5)' }}>
-                                    <Skeleton height={180} />
-                                </Card>
-                            </div>
+                            </Section>
                         </div>
                     </Page>
                 </Frame>
@@ -296,8 +338,8 @@ const TutorRecordPage = ({
         );
     }
 
-    // Render error state
-    if (loadState === 'failed' || loadState === 'error') {
+    // Handle page failure state
+    if (loadStatus === 'failed') {
         return (
             <div style={{ position: 'relative', blockSize: '100%' }}>
                 <Frame
@@ -306,7 +348,7 @@ const TutorRecordPage = ({
                             storageKey={null}
                             groups={SUPERVISOR_SIDEBAR_GROUPS}
                             tabs={sidebarTabs}
-                            activeId={tutor.id}
+                            activeId={tutor?.id}
                             account={account}
                             inboxCount={inboxCount}
                             onInbox={onInbox}
@@ -315,7 +357,7 @@ const TutorRecordPage = ({
                     )}
                 >
                     <Page>
-                        <Breadcrumb items={breadcrumbItems} />
+                        <Breadcrumb items={breadcrumbItems} style={{ inlineSize: '100%' }} />
                         <div style={{ marginBlockStart: 'var(--stack-xl)' }}>
                             <EmptyState
                                 spacing="compact"
@@ -330,462 +372,377 @@ const TutorRecordPage = ({
         );
     }
 
-    const initials = tutor?.initials || tutor?.name?.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase() || 'BC';
+    const initials = tutor.initials || tutor.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
     const isEditing = profileState === 'editing' || profileState === 'saving' || profileState === 'failed';
     const isSaving = profileState === 'saving';
     const hasSaveFailed = profileState === 'failed';
 
-    const preferredDisplayName = formValues.preferredName || tutor?.preferredName || 'Ben';
-    const savedNoticeText = `Preferred name is now “${preferredDisplayName}.”`;
+    const preferredDisplayName = formValues.preferredName || tutor.preferredName;
+    const flagMessage = preferredDisplayName.endsWith('.')
+        ? `Preferred name is now “${preferredDisplayName}”`
+        : `Preferred name is now “${preferredDisplayName}.”`;
 
-    return (
-        <div style={{ position: 'relative', blockSize: '100%' }}>
-            <div
-                inert={isModalOpen ? true : undefined}
-                aria-hidden={isModalOpen ? true : undefined}
-                style={{ blockSize: '100%' }}
-            >
-                <Frame
-                    sidebar={(
-                        <Sidebar
-                            storageKey={null}
-                            groups={SUPERVISOR_SIDEBAR_GROUPS}
-                            tabs={sidebarTabs}
-                            activeId={tutor.id}
-                            account={account}
-                            inboxCount={inboxCount}
-                            onInbox={onInbox}
-                            onCloseTab={handleCloseTab}
+    const metaLine = `${tutor.university} · ${tutor.role} · ${tutor.pronouns} · with PLUS since ${tutor.tutoringSince}`;
+
+    // Read-only Facts data
+    const profileLeftFacts = [
+        { label: 'First name', value: tutor.firstName },
+        { label: 'Preferred name', value: formValues.preferredName || tutor.preferredName },
+        { label: 'PLUS email', value: tutor.plusEmail },
+        { label: 'University', value: tutor.university },
+        { label: 'Languages', value: tutor.languages },
+    ];
+
+    const profileRightFacts = [
+        { label: 'Last name', value: tutor.lastName },
+        { label: 'Pronouns', value: tutor.pronouns },
+        { label: 'Slack email', value: tutor.slackEmail },
+        { label: 'Graduates', value: tutor.graduates },
+        { label: 'Year', value: tutor.year },
+    ];
+
+    const statusLeftFacts = [
+        { label: 'Clearances', value: tutor.clearances },
+        { label: 'Role', value: tutor.role },
+        { label: 'Tutoring with PLUS since', value: tutor.tutoringSince },
+    ];
+
+    const statusRightFacts = [
+        { label: 'Onboarding', value: tutor.onboarding },
+        { label: 'Supervisor', value: tutor.supervisor },
+    ];
+
+    // PageHeader component for the Page template's header slot
+    const pageHeader = (
+        <PageHeader
+            disableTitleStyles
+            breadcrumbs={<Breadcrumb items={breadcrumbItems} style={{ inlineSize: '100%' }} />}
+            title={(
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)' }}>
+                    <Avatar size={40} initials={initials} name={tutor.name} />
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                            <Heading size="xxl">{tutor.name}</Heading>
+                            <StatusTag appearance={statusTagAppearance(tutor.status)}>
+                                {tutor.status}
+                            </StatusTag>
+                        </div>
+                        <div className="body-default" style={{ color: 'var(--ds-text-subtle)' }}>
+                            {metaLine}
+                        </div>
+                    </div>
+                </div>
+            )}
+            actions={(
+                <DropdownMenu
+                    trigger={(
+                        <IconButton
+                            ref={moreButtonRef}
+                            icon="ellipsis"
+                            label="More actions"
+                            appearance="default"
                         />
                     )}
                 >
-                    <Page>
-                        {profileState === 'saved' && (
-                            <FlagGroup position="top-end" containerPosition="absolute">
-                                <Flag
-                                    id="profile-saved-flag"
-                                    appearance="success"
-                                    title="Profile saved"
-                                    defaultExpanded
-                                >
-                                    {savedNoticeText}
-                                </Flag>
-                            </FlagGroup>
+                    <ButtonItem isDisabled>
+                        Make lead tutor
+                    </ButtonItem>
+                    <ButtonItem isDisabled>
+                        Move to another supervisor
+                    </ButtonItem>
+                    <ButtonItem onClick={handleOpenRemoveModal}>
+                        Remove from PLUS
+                    </ButtonItem>
+                </DropdownMenu>
+            )}
+            bottomBar={(
+                <Tabs activeKey={activeTab} onSelect={handleTabChange} aria-label="Tutor record views">
+                    <Tabs.Tab eventKey="profile">Profile</Tabs.Tab>
+                    <Tabs.Tab eventKey="status">Status</Tabs.Tab>
+                    <Tabs.Tab eventKey="schedule">Schedule</Tabs.Tab>
+                </Tabs>
+            )}
+        />
+    );
+
+    return (
+        <div style={{ position: 'relative', blockSize: '100%' }}>
+            {/* Success notification flag */}
+            {profileState === 'saved' && !isFlagDismissed && (
+                <FlagGroup position="top-end" containerPosition="absolute">
+                    <Flag
+                        id="flag-profile-saved"
+                        appearance="normal"
+                        icon={<Icon name="circle-check" color="success" />}
+                        title="Profile saved"
+                        onDismiss={handleDismissFlag}
+                    >
+                        {flagMessage}
+                    </Flag>
+                </FlagGroup>
+            )}
+
+            <Frame
+                sidebar={(
+                    <Sidebar
+                        storageKey={null}
+                        groups={SUPERVISOR_SIDEBAR_GROUPS}
+                        tabs={sidebarTabs}
+                        activeId={tutor.id}
+                        account={account}
+                        inboxCount={inboxCount}
+                        onInbox={onInbox}
+                        onCloseTab={handleCloseTab}
+                    />
+                )}
+            >
+                <Page header={pageHeader}>
+                    {/* Split section: main column (span 8) beside AI coach review card (span 4) */}
+                    <Section
+                        layout="split"
+                        side={(
+                            <Card
+                                title="AI coach review"
+                                actions={(
+                                    <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                                        {tutor.aiCoachReview?.cadence || 'every two weeks'}
+                                    </span>
+                                )}
+                            >
+                                <span className="body-default" style={{ color: 'var(--ds-text-subtle)' }}>
+                                    {tutor.aiCoachReview?.summary || tutor.coachReview?.text}
+                                </span>
+                            </Card>
                         )}
-
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
-                            {/* Breadcrumb */}
-                            <Breadcrumb items={breadcrumbItems} />
-
-                            {/* Record Header */}
-                            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 'var(--inline-md)' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-                                    <Avatar size={40} initials={initials} name={tutor.name} />
+                    >
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-lg)' }}>
+                            {/* Summary Card: 4 stats in one row spanning main column */}
+                            <Card surface="default">
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--card-inline-lg)' }}>
+                                    {/* Column 1: Attended this term */}
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
-                                            <Heading as="h1" size="xxl" style={{ margin: 0 }}>
-                                                {tutor.name}
-                                            </Heading>
-                                            <StatusTag appearance={statusTagAppearance(tutor.status)}>
-                                                {tutor.status}
-                                            </StatusTag>
+                                        <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                                            Attended this term
+                                        </span>
+                                        <Heading size="md" as="div">
+                                            {`${tutor.attendance.attendedCount} of ${tutor.attendance.totalCount}`}
+                                        </Heading>
+                                        <AttendanceStrip
+                                            weeks={tutor.attendance.weeks}
+                                            tooltipText={tutor.attendance.tooltipText}
+                                        />
+                                    </div>
+
+                                    {/* Column 2: Reflections owed */}
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                        <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                                            Reflections owed
+                                        </span>
+                                        <Heading size="md" as="div">
+                                            {tutor.reflectionsOwed.count}
+                                        </Heading>
+                                        <div>
+                                            <Link href={tutor.reflectionsOwed.href} appearance="default">
+                                                {tutor.reflectionsOwed.text}
+                                            </Link>
                                         </div>
-                                        <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                                            {`${tutor.university} · ${tutor.role} · ${tutor.pronouns} · with PLUS since ${tutor.tutoringSince}`}
-                                        </div>
+                                    </div>
+
+                                    {/* Column 3: Unexcused this term */}
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                        <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                                            Unexcused this term
+                                        </span>
+                                        <Heading size="md" as="div">
+                                            {tutor.unexcusedThisTerm.count}
+                                        </Heading>
+                                        <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                                            {tutor.unexcusedThisTerm.text}
+                                        </span>
+                                    </div>
+
+                                    {/* Column 4: Next session */}
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                        <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                                            Next session
+                                        </span>
+                                        <Heading size="md" as="div">
+                                            {tutor.nextSession.time}
+                                        </Heading>
+                                        <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                                            {tutor.nextSession.text}
+                                        </span>
                                     </div>
                                 </div>
+                            </Card>
 
-                                {/* More Menu */}
-                                <DropdownMenu
-                                    trigger={(
-                                        <IconButton
-                                            ref={moreButtonRef}
-                                            icon="ellipsis"
-                                            label="More actions"
-                                            tooltip="More actions"
-                                            appearance="default"
-                                        />
-                                    )}
-                                >
-                                    <ButtonItem isDisabled>
-                                        Make lead tutor
-                                    </ButtonItem>
-                                    <ButtonItem isDisabled>
-                                        Move to another supervisor
-                                    </ButtonItem>
-                                    <ButtonItem onClick={handleOpenRemoveModal}>
-                                        Remove tutor
-                                    </ButtonItem>
-                                </DropdownMenu>
-                            </div>
-
-                            {/* Tabs Strip and Content */}
-                            <Tabs activeKey={activeTab} onSelect={handleSelectTab}>
-                                <Tabs.Tab eventKey="profile">Profile</Tabs.Tab>
-                                <Tabs.Tab eventKey="status">Status</Tabs.Tab>
-                                <Tabs.Tab eventKey="schedule">Schedule</Tabs.Tab>
-
-                                {/* Summary KPI Cards Row (Spans Columns 8 and 4) */}
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 'var(--inline-xl)', marginBlockStart: 'var(--stack-lg)', marginBlockEnd: 'var(--stack-xl)', alignItems: 'stretch' }}>
-                                    {/* This term card (8 of 12 columns) */}
-                                    <div style={{ gridColumn: 'span 8' }}>
-                                        <Card style={{ height: '100%', boxSizing: 'border-box' }}>
-                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--inline-md)' }}>
-                                                {/* Column 1: Attended this term */}
-                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                                    <span className="heading-xxs" style={{ color: 'var(--ds-text-subtle)', textTransform: 'none' }}>
-                                                        Attended this term
-                                                    </span>
-                                                    <span className="metric-lg">
-                                                        {`${tutor.attendance?.attendedCount ?? 13} of ${tutor.attendance?.totalCount ?? 16}`}
-                                                    </span>
-                                                    <div style={{ marginBlockStart: 'var(--stack-sm)' }}>
-                                                        <AttendanceStrip
-                                                            weeks={tutor.attendance?.weeks}
-                                                            tooltipText={tutor.attendance?.tooltipText}
-                                                        />
-                                                    </div>
-                                                </div>
-
-                                                {/* Column 2: Reflections owed */}
-                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                                    <span className="heading-xxs" style={{ color: 'var(--ds-text-subtle)', textTransform: 'none' }}>
-                                                        Reflections owed
-                                                    </span>
-                                                    <span className="metric-lg">
-                                                        {tutor.reflectionsOwed?.count ?? 1}
-                                                    </span>
-                                                    <div style={{ marginBlockStart: 'var(--stack-sm)' }}>
-                                                        <Link href={tutor.reflectionsOwed?.href ?? '#reflections'} appearance="default">
-                                                            {tutor.reflectionsOwed?.text ?? 'From Tue · 12 of 13 submitted'}
-                                                        </Link>
-                                                    </div>
-                                                </div>
-
-                                                {/* Column 3: Unexcused this term */}
-                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                                    <span className="heading-xxs" style={{ color: 'var(--ds-text-subtle)', textTransform: 'none' }}>
-                                                        Unexcused this term
-                                                    </span>
-                                                    <span className="metric-lg">
-                                                        {tutor.unexcusedThisTerm?.count ?? 2}
-                                                    </span>
-                                                    <div className="body-sm" style={{ color: 'var(--ds-text-subtle)', marginBlockStart: 'var(--stack-sm)' }}>
-                                                        <Tooltip text={tutor.unexcusedThisTerm?.tooltip ?? 'Attendance, last 10 weeks: 2 missed, 1 excused'}>
-                                                            <span>{tutor.unexcusedThisTerm?.text ?? '2 unexcused, 1 excused'}</span>
-                                                        </Tooltip>
-                                                    </div>
-                                                </div>
-
-                                                {/* Column 4: Next session */}
-                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                                    <span className="heading-xxs" style={{ color: 'var(--ds-text-subtle)', textTransform: 'none' }}>
-                                                        Next session
-                                                    </span>
-                                                    <span className="metric-lg">
-                                                        {tutor.nextSession?.time ?? 'Fri 9:10'}
-                                                    </span>
-                                                    <div className="body-sm" style={{ color: 'var(--ds-text-subtle)', marginBlockStart: 'var(--stack-sm)' }}>
-                                                        {tutor.nextSession?.text ?? 'Roosevelt Middle · Ms. Park'}
-                                                    </div>
-                                                </div>
+                            {/* Tab Panel Content: Profile, Status, or Schedule */}
+                            {activeTab === 'profile' && (
+                                isEditing ? (
+                                    <Section
+                                        title="Profile"
+                                        footer={(
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-md)', width: '100%' }}>
+                                                {hasSaveFailed && (
+                                                    <SectionMessage
+                                                        appearance="danger"
+                                                        title="Profile didn’t save"
+                                                        dismissible={false}
+                                                    >
+                                                        Your changes are kept. Check your connection, then Try again.
+                                                    </SectionMessage>
+                                                )}
+                                                <FooterActions>
+                                                    <Button
+                                                        appearance="primary"
+                                                        text={hasSaveFailed ? 'Try again' : 'Save and update'}
+                                                        onClick={handleSaveProfile}
+                                                        isLoading={isSaving}
+                                                    />
+                                                    <Button
+                                                        appearance="default"
+                                                        text="Cancel"
+                                                        onClick={handleCancelEdit}
+                                                    />
+                                                </FooterActions>
                                             </div>
-                                        </Card>
-                                    </div>
+                                        )}
+                                    >
+                                        <Fieldset>
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                                                <TextField
+                                                    name="firstName"
+                                                    label="First name"
+                                                    value={formValues.firstName}
+                                                    onChange={(e) => handleFieldChange('firstName', e.target.value)}
+                                                />
+                                                <TextField
+                                                    name="lastName"
+                                                    label="Last name"
+                                                    value={formValues.lastName}
+                                                    onChange={(e) => handleFieldChange('lastName', e.target.value)}
+                                                />
+                                                <TextField
+                                                    name="preferredName"
+                                                    label="Preferred name"
+                                                    value={formValues.preferredName}
+                                                    onChange={(e) => handleFieldChange('preferredName', e.target.value)}
+                                                />
+                                                <TextField
+                                                    name="pronouns"
+                                                    label="Pronouns"
+                                                    value={formValues.pronouns}
+                                                    onChange={(e) => handleFieldChange('pronouns', e.target.value)}
+                                                />
+                                                <TextField
+                                                    name="plusEmail"
+                                                    label="PLUS email"
+                                                    value={formValues.plusEmail}
+                                                    onChange={(e) => handleFieldChange('plusEmail', e.target.value)}
+                                                />
+                                                <TextField
+                                                    name="slackEmail"
+                                                    label="Slack email"
+                                                    value={formValues.slackEmail}
+                                                    onChange={(e) => handleFieldChange('slackEmail', e.target.value)}
+                                                />
+                                                <TextField
+                                                    name="university"
+                                                    label="University"
+                                                    value={formValues.university}
+                                                    onChange={(e) => handleFieldChange('university', e.target.value)}
+                                                />
+                                                <TextField
+                                                    name="graduates"
+                                                    label="Graduates"
+                                                    value={formValues.graduates}
+                                                    onChange={(e) => handleFieldChange('graduates', e.target.value)}
+                                                />
+                                                <TextField
+                                                    name="languages"
+                                                    label="Languages"
+                                                    value={formValues.languages}
+                                                    onChange={(e) => handleFieldChange('languages', e.target.value)}
+                                                />
+                                                <TextField
+                                                    name="year"
+                                                    label="Year"
+                                                    value={formValues.year}
+                                                    onChange={(e) => handleFieldChange('year', e.target.value)}
+                                                />
+                                            </div>
+                                        </Fieldset>
+                                    </Section>
+                                ) : (
+                                    <Section
+                                        title="Profile"
+                                        actions={(
+                                            <Button
+                                                appearance="subtle"
+                                                spacing="compact"
+                                                text="Edit"
+                                                onClick={handleStartEdit}
+                                            />
+                                        )}
+                                    >
+                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
+                                            <Facts items={profileLeftFacts} />
+                                            <Facts items={profileRightFacts} />
+                                        </div>
+                                    </Section>
+                                )
+                            )}
 
-                                    {/* AI coach review card (4 of 12 columns) */}
-                                    <div style={{ gridColumn: 'span 4' }}>
-                                        <Card style={{ height: '100%', boxSizing: 'border-box' }}>
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                                    <span className="heading-sm" style={{ margin: 0 }}>
-                                                        AI coach review
+                            {activeTab === 'status' && (
+                                <Section title="Status">
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
+                                        <Facts items={statusLeftFacts} />
+                                        <Facts items={statusRightFacts} />
+                                    </div>
+                                </Section>
+                            )}
+
+                            {activeTab === 'schedule' && (
+                                <Section title="Schedule">
+                                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                        {tutor.schedule.map((slot, index) => (
+                                            <div
+                                                key={slot.id || index}
+                                                style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'space-between',
+                                                    paddingBlock: 'var(--stack-md)',
+                                                    ...(index < tutor.schedule.length - 1 ? { borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)' } : {}),
+                                                }}
+                                            >
+                                                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                                    <span className="heading-xs" style={{ color: 'var(--ds-text)' }}>
+                                                        {slot.time}
                                                     </span>
                                                     <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                                                        {tutor.aiCoachReview?.cadence ?? 'every two weeks'}
+                                                        {slot.location}
                                                     </span>
                                                 </div>
-                                                <div className="body-default" style={{ color: 'var(--ds-text-subtle)' }}>
-                                                    {tutor.aiCoachReview?.summary ?? 'November review arrived Nov 16 · next Nov 30.'}
-                                                </div>
+                                                <span
+                                                    className="body-sm"
+                                                    style={{ color: 'var(--ds-text)' }}
+                                                >
+                                                    {`${slot.signedUp} of ${slot.needed} tutors`}
+                                                </span>
                                             </div>
-                                        </Card>
+                                        ))}
                                     </div>
-                                </div>
-
-                                {/* Tab Panels (8 of 12 columns layout) */}
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 'var(--inline-xl)' }}>
-                                    <div style={{ gridColumn: 'span 8' }}>
-                                        {/* PROFILE TAB */}
-                                        <Tabs.Panel eventKey="profile">
-                                            <Section>
-                                                {/* Title Row */}
-                                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBlockEnd: 'var(--stack-lg)' }}>
-                                                    <Heading as="h2" size="xl" style={{ margin: 0 }}>
-                                                        Profile
-                                                    </Heading>
-                                                    {!isEditing && (
-                                                        <Button
-                                                            text="Edit"
-                                                            appearance="subtle"
-                                                            spacing="compact"
-                                                            onClick={handleStartEdit}
-                                                        />
-                                                    )}
-                                                </div>
-
-                                                {/* Read-Only Mode (2 columns) */}
-                                                {!isEditing ? (
-                                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--inline-2xl)' }}>
-                                                        {/* Left Column */}
-                                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                                                            <div>
-                                                                <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>First name</div>
-                                                                <div className="body-default">{formValues.firstName}</div>
-                                                            </div>
-                                                            <div>
-                                                                <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>Preferred name</div>
-                                                                <div className="body-default">{formValues.preferredName}</div>
-                                                            </div>
-                                                            <div>
-                                                                <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>PLUS email</div>
-                                                                <div className="body-default">{formValues.plusEmail}</div>
-                                                            </div>
-                                                            <div>
-                                                                <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>University</div>
-                                                                <div className="body-default">{formValues.university}</div>
-                                                            </div>
-                                                            <div>
-                                                                <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>Languages</div>
-                                                                <div className="body-default">{formValues.languages}</div>
-                                                            </div>
-                                                        </div>
-
-                                                        {/* Right Column */}
-                                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                                                            <div>
-                                                                <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>Last name</div>
-                                                                <div className="body-default">{formValues.lastName}</div>
-                                                            </div>
-                                                            <div>
-                                                                <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>Pronouns</div>
-                                                                <div className="body-default">{formValues.pronouns}</div>
-                                                            </div>
-                                                            <div>
-                                                                <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>Slack email</div>
-                                                                <div className="body-default">{formValues.slackEmail}</div>
-                                                            </div>
-                                                            <div>
-                                                                <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>Graduates</div>
-                                                                <div className="body-default">{formValues.graduates}</div>
-                                                            </div>
-                                                            <div>
-                                                                <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>Year</div>
-                                                                <div className="body-default">{formValues.year}</div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                ) : (
-                                                    /* Edit Mode (Single column of TextFields) */
-                                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                                                        <TextField
-                                                            name="firstName"
-                                                            label="First name"
-                                                            value={formValues.firstName}
-                                                            onChange={(e) => handleFieldChange('firstName', e.target.value)}
-                                                        />
-                                                        <TextField
-                                                            name="lastName"
-                                                            label="Last name"
-                                                            value={formValues.lastName}
-                                                            onChange={(e) => handleFieldChange('lastName', e.target.value)}
-                                                        />
-                                                        <TextField
-                                                            name="preferredName"
-                                                            label="Preferred name"
-                                                            value={formValues.preferredName}
-                                                            onChange={(e) => handleFieldChange('preferredName', e.target.value)}
-                                                        />
-                                                        <TextField
-                                                            name="pronouns"
-                                                            label="Pronouns"
-                                                            value={formValues.pronouns}
-                                                            onChange={(e) => handleFieldChange('pronouns', e.target.value)}
-                                                        />
-                                                        <TextField
-                                                            name="plusEmail"
-                                                            label="PLUS email"
-                                                            value={formValues.plusEmail}
-                                                            onChange={(e) => handleFieldChange('plusEmail', e.target.value)}
-                                                        />
-                                                        <TextField
-                                                            name="slackEmail"
-                                                            label="Slack email"
-                                                            value={formValues.slackEmail}
-                                                            onChange={(e) => handleFieldChange('slackEmail', e.target.value)}
-                                                        />
-                                                        <TextField
-                                                            name="university"
-                                                            label="University"
-                                                            value={formValues.university}
-                                                            onChange={(e) => handleFieldChange('university', e.target.value)}
-                                                        />
-                                                        <TextField
-                                                            name="graduates"
-                                                            label="Graduates"
-                                                            value={formValues.graduates}
-                                                            onChange={(e) => handleFieldChange('graduates', e.target.value)}
-                                                        />
-                                                        <TextField
-                                                            name="languages"
-                                                            label="Languages"
-                                                            value={formValues.languages}
-                                                            onChange={(e) => handleFieldChange('languages', e.target.value)}
-                                                        />
-                                                        <TextField
-                                                            name="year"
-                                                            label="Year"
-                                                            value={formValues.year}
-                                                            onChange={(e) => handleFieldChange('year', e.target.value)}
-                                                        />
-
-                                                        {/* Save failure notice */}
-                                                        {hasSaveFailed && (
-                                                            <div style={{ marginBlockStart: 'var(--stack-sm)' }}>
-                                                                <SectionMessage
-                                                                    appearance="danger"
-                                                                    title="Profile didn’t save"
-                                                                >
-                                                                    Your changes are kept. Check your connection, then Try again.
-                                                                </SectionMessage>
-                                                            </div>
-                                                        )}
-
-                                                        {/* Actions */}
-                                                        <div style={{ display: 'flex', gap: 'var(--inline-md)', marginBlockStart: 'var(--stack-md)' }}>
-                                                            {hasSaveFailed ? (
-                                                                <Button
-                                                                    appearance="primary"
-                                                                    text="Try again"
-                                                                    onClick={handleSaveProfile}
-                                                                />
-                                                            ) : (
-                                                                <Button
-                                                                    appearance="primary"
-                                                                    text="Save and update"
-                                                                    isLoading={isSaving}
-                                                                    onClick={handleSaveProfile}
-                                                                />
-                                                            )}
-                                                            <Button
-                                                                appearance="default"
-                                                                text="Cancel"
-                                                                onClick={handleCancelEdit}
-                                                            />
-                                                        </div>
-                                                    </div>
-                                                )}
-                                            </Section>
-                                        </Tabs.Panel>
-
-                                        {/* STATUS TAB */}
-                                        <Tabs.Panel eventKey="status">
-                                            <Section>
-                                                <div style={{ marginBlockEnd: 'var(--stack-lg)' }}>
-                                                    <Heading as="h2" size="xl" style={{ margin: 0 }}>
-                                                        Status
-                                                    </Heading>
-                                                </div>
-
-                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
-                                                    <div>
-                                                        <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>Clearances</div>
-                                                        <div className="body-default">{tutor.clearances ?? 'All on file'}</div>
-                                                    </div>
-                                                    <div>
-                                                        <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>Onboarding</div>
-                                                        <div className="body-default">{tutor.onboarding ?? '15 of 15 (10 modules, 5 lessons)'}</div>
-                                                    </div>
-                                                    <div>
-                                                        <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>Role</div>
-                                                        <div className="body-default">{tutor.role ?? 'Tutor'}</div>
-                                                    </div>
-                                                    <div>
-                                                        <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>Supervisor</div>
-                                                        <div className="body-default">{tutor.supervisor ?? 'Sam Rivera (CMU, last names A to K)'}</div>
-                                                    </div>
-                                                    <div>
-                                                        <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>Tutoring with PLUS since</div>
-                                                        <div className="body-default">{tutor.tutoringSince ?? 'Sep 14'}</div>
-                                                    </div>
-                                                </div>
-                                            </Section>
-                                        </Tabs.Panel>
-
-                                        {/* SCHEDULE TAB */}
-                                        <Tabs.Panel eventKey="schedule">
-                                            <Section>
-                                                <div style={{ marginBlockEnd: 'var(--stack-lg)' }}>
-                                                    <Heading as="h2" size="xl" style={{ margin: 0 }}>
-                                                        Schedule
-                                                    </Heading>
-                                                </div>
-
-                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
-                                                    {(tutor.schedule ?? []).map((slot) => {
-                                                        const tooltipText = `${slot.signedUp} tutors signed up of ${slot.needed} needed`;
-                                                        return (
-                                                            <div
-                                                                key={slot.id || slot.time}
-                                                                style={{
-                                                                    display: 'flex',
-                                                                    alignItems: 'center',
-                                                                    justifyContent: 'space-between',
-                                                                }}
-                                                            >
-                                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                                                    <div className="heading-sm" style={{ margin: 0 }}>
-                                                                        {slot.time}
-                                                                    </div>
-                                                                    <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                                                                        {slot.location}
-                                                                    </div>
-                                                                </div>
-                                                                <div>
-                                                                    <Tooltip text={tooltipText}>
-                                                                        <span
-                                                                            tabIndex={0}
-                                                                            className="body-sm"
-                                                                            style={{
-                                                                                color: 'var(--ds-text)',
-                                                                                outlineOffset: 'var(--radius-sm)',
-                                                                            }}
-                                                                        >
-                                                                            {`${slot.signedUp} of ${slot.needed} tutors`}
-                                                                        </span>
-                                                                    </Tooltip>
-                                                                </div>
-                                                            </div>
-                                                        );
-                                                    })}
-                                                </div>
-                                            </Section>
-                                        </Tabs.Panel>
-                                    </div>
-                                </div>
-                            </Tabs>
+                                </Section>
+                            )}
                         </div>
-                    </Page>
-                </Frame>
-            </div>
+                    </Section>
+                </Page>
+            </Frame>
 
-            {/* Remove Tutor Modal */}
+            {/* Remove Tutor Confirmation Modal */}
             {isModalOpen && (
-                <div
-                    ref={modalWrapperRef}
-                    style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}
-                >
+                <div style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}>
                     <Modal
                         show
                         inline
@@ -794,28 +751,36 @@ const TutorRecordPage = ({
                         width="6-col"
                         title={`Remove ${tutor.name} from PLUS?`}
                         onClose={handleKeepTutor}
-                        primaryButton={{
-                            text: removeState === 'failed' ? 'Try again' : 'Remove tutor',
-                            appearance: removeState === 'failed' ? 'primary' : 'danger',
-                            isLoading: removeState === 'removing',
-                            onClick: handleConfirmRemove,
-                        }}
-                        secondaryButton={{
-                            text: 'Keep tutor',
-                            onClick: handleKeepTutor,
-                        }}
+                        showCloseButton
+                        footer={(
+                            <FooterActions>
+                                <Button
+                                    appearance="default"
+                                    text="Keep tutor"
+                                    onClick={handleKeepTutor}
+                                />
+                                <Button
+                                    ref={confirmButtonRef}
+                                    appearance="danger"
+                                    text={isRemoveFailed ? 'Try again' : 'Remove tutor'}
+                                    onClick={handleConfirmRemove}
+                                    isLoading={isRemoving}
+                                />
+                            </FooterActions>
+                        )}
                     >
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                            {removeState === 'failed' && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--modal-stack-md)' }}>
+                            {isRemoveFailed && (
                                 <SectionMessage
                                     appearance="danger"
                                     title={`${tutor.name} wasn’t removed`}
+                                    dismissible={false}
                                 >
                                     Nothing changed. Check your connection, then Try again.
                                 </SectionMessage>
                             )}
-                            <p style={{ margin: 0, color: 'var(--ds-text)' }}>
-                                {tutor.removeImpact ?? `He leaves Tue 1:40 Lincoln and Fri 9:10 Roosevelt; both seats go to fill-ins. His reflections and attendance stay in the record.`}
+                            <p className="body-default" style={{ margin: 0 }}>
+                                {tutor.removeImpact}
                             </p>
                         </div>
                     </Modal>
@@ -826,71 +791,97 @@ const TutorRecordPage = ({
 };
 
 TutorRecordPage.propTypes = {
-    /** The tutor record to display */
+    /** The tutor record to display. Required. */
     tutor: PropTypes.shape({
-        id: PropTypes.string,
-        name: PropTypes.string,
-        firstName: PropTypes.string,
-        lastName: PropTypes.string,
-        preferredName: PropTypes.string,
-        pronouns: PropTypes.string,
-        plusEmail: PropTypes.string,
-        slackEmail: PropTypes.string,
-        university: PropTypes.string,
-        graduates: PropTypes.string,
-        languages: PropTypes.string,
-        year: PropTypes.string,
-        status: PropTypes.string,
-        role: PropTypes.string,
-        supervisor: PropTypes.string,
-        tutoringSince: PropTypes.string,
-        clearances: PropTypes.string,
-        onboarding: PropTypes.string,
-        attendance: PropTypes.object,
-        reflectionsOwed: PropTypes.object,
-        unexcusedThisTerm: PropTypes.object,
-        nextSession: PropTypes.object,
-        aiCoachReview: PropTypes.object,
-        schedule: PropTypes.arrayOf(PropTypes.object),
-        removeImpact: PropTypes.string,
-    }),
+        id: PropTypes.string.isRequired,
+        name: PropTypes.string.isRequired,
+        firstName: PropTypes.string.isRequired,
+        lastName: PropTypes.string.isRequired,
+        preferredName: PropTypes.string.isRequired,
+        pronouns: PropTypes.string.isRequired,
+        plusEmail: PropTypes.string.isRequired,
+        slackEmail: PropTypes.string.isRequired,
+        university: PropTypes.string.isRequired,
+        graduates: PropTypes.string.isRequired,
+        languages: PropTypes.string.isRequired,
+        year: PropTypes.string.isRequired,
+        status: PropTypes.string.isRequired,
+        role: PropTypes.string.isRequired,
+        supervisor: PropTypes.string.isRequired,
+        tutoringSince: PropTypes.string.isRequired,
+        clearances: PropTypes.string.isRequired,
+        onboarding: PropTypes.string.isRequired,
+        initials: PropTypes.string,
+        attendance: PropTypes.shape({
+            attendedCount: PropTypes.number.isRequired,
+            totalCount: PropTypes.number.isRequired,
+            weeks: PropTypes.arrayOf(PropTypes.string).isRequired,
+            tooltipText: PropTypes.string,
+        }).isRequired,
+        reflectionsOwed: PropTypes.shape({
+            count: PropTypes.number.isRequired,
+            text: PropTypes.string.isRequired,
+            href: PropTypes.string.isRequired,
+        }).isRequired,
+        unexcusedThisTerm: PropTypes.shape({
+            count: PropTypes.number.isRequired,
+            text: PropTypes.string.isRequired,
+        }).isRequired,
+        nextSession: PropTypes.shape({
+            time: PropTypes.string.isRequired,
+            text: PropTypes.string.isRequired,
+        }).isRequired,
+        aiCoachReview: PropTypes.shape({
+            cadence: PropTypes.string,
+            summary: PropTypes.string.isRequired,
+        }),
+        coachReview: PropTypes.shape({
+            text: PropTypes.string,
+        }),
+        schedule: PropTypes.arrayOf(PropTypes.shape({
+            id: PropTypes.string,
+            time: PropTypes.string.isRequired,
+            location: PropTypes.string.isRequired,
+            signedUp: PropTypes.number.isRequired,
+            needed: PropTypes.number.isRequired,
+        })).isRequired,
+        removeImpact: PropTypes.string.isRequired,
+    }).isRequired,
     /** Supervisor account */
     account: PropTypes.object,
     /** Inbox notification count */
     inboxCount: PropTypes.number,
-    /** Inbox callback */
+    /** Inbox icon click */
     onInbox: PropTypes.func,
     /** Active tab key ('profile' | 'status' | 'schedule') */
-    tab: PropTypes.oneOf(['profile', 'status', 'schedule', 'Profile', 'Status', 'Schedule']),
-    /** Default tab key if uncontrolled */
-    defaultTab: PropTypes.string,
+    tab: PropTypes.oneOf(['profile', 'status', 'schedule']),
+    /** Default tab key for uncontrolled mode */
+    defaultTab: PropTypes.oneOf(['profile', 'status', 'schedule']),
     /** Tab change callback */
     onTabChange: PropTypes.func,
-    /** Profile state */
+    /** Profile edit state */
     profileStatus: PropTypes.oneOf(['view', 'editing', 'saving', 'saved', 'failed']),
-    /** Profile edit callback */
+    /** Callback to enter profile edit mode */
     onEditProfile: PropTypes.func,
-    /** Profile save callback with form values */
+    /** Callback when profile form is submitted with updated values */
     onSaveProfile: PropTypes.func,
-    /** Profile cancel edit callback */
+    /** Callback when profile edit is cancelled */
     onCancelEdit: PropTypes.func,
-    /** Remove state */
+    /** Remove modal state */
     removeStatus: PropTypes.oneOf(['idle', 'confirming', 'removing', 'failed']),
-    /** Remove callback */
+    /** Callback to open remove modal */
     onRemove: PropTypes.func,
-    /** Confirm remove callback */
+    /** Callback when remove confirmation is clicked */
     onConfirmRemove: PropTypes.func,
-    /** Keep tutor / dismiss remove modal callback */
+    /** Callback when remove is cancelled */
     onKeepTutor: PropTypes.func,
-    /** Load status */
-    status: PropTypes.oneOf(['ready', 'loading', 'failed', 'error']),
-    /** Load status alias */
-    loadStatus: PropTypes.oneOf(['ready', 'loading', 'failed', 'error']),
-    /** Retry callback when load failed */
+    /** Page load state */
+    loadStatus: PropTypes.oneOf(['ready', 'loading', 'failed']),
+    /** Callback to retry loading on failure */
     onRetry: PropTypes.func,
-    /** Close callback for Sidebar session item */
+    /** Callback when closing sidebar tab */
     onClose: PropTypes.func,
-    /** Breadcrumb Back callback */
+    /** Callback for breadcrumb link click */
     onBack: PropTypes.func,
 };
 

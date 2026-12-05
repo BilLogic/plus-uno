@@ -25,20 +25,20 @@ describe('AttendanceStrip', () => {
             />
         );
 
-        const strip = screen.getByRole('group', { name: /attendance breakdown/i });
+        const strip = screen.getByRole('group', { name: 'Attendance, last 10 weeks: 2 missed, 1 excused' });
         expect(strip).toBeInTheDocument();
 
         const marks = screen.getAllByRole('img');
         expect(marks).toHaveLength(10);
 
-        // Ben Carter has: 4 attended, 1 missed, 1 attended, 1 excused, 1 attended, 1 missed, 1 attended
+        // Ben Carter has: Excused in week 5 and Missed in weeks 7 and 9
         expect(marks[0]).toHaveAttribute('aria-label', 'Week 1: Attended');
-        expect(marks[4]).toHaveAttribute('aria-label', 'Week 5: Missed');
-        expect(marks[6]).toHaveAttribute('aria-label', 'Week 7: Excused');
+        expect(marks[4]).toHaveAttribute('aria-label', 'Week 5: Excused');
+        expect(marks[6]).toHaveAttribute('aria-label', 'Week 7: Missed');
         expect(marks[8]).toHaveAttribute('aria-label', 'Week 9: Missed');
     });
 
-    it('displays the text alternative stating counts in words', () => {
+    it('provides accessible name stating counts in words', () => {
         render(
             <AttendanceStrip
                 weeks={ATTENDANCE_STRIP_BEN_CARTER.weeks}
@@ -46,7 +46,7 @@ describe('AttendanceStrip', () => {
             />
         );
 
-        expect(screen.getByText('Attendance, last 10 weeks: 2 missed, 1 excused')).toBeInTheDocument();
+        expect(screen.getByRole('group', { name: 'Attendance, last 10 weeks: 2 missed, 1 excused' })).toBeInTheDocument();
     });
 
     it('renders all-attended state with 10 attended marks', () => {
@@ -62,7 +62,7 @@ describe('AttendanceStrip', () => {
         marks.forEach((mark, index) => {
             expect(mark).toHaveAttribute('aria-label', `Week ${index + 1}: Attended`);
         });
-        expect(screen.getByText('Attendance, last 10 weeks: all 10 attended')).toBeInTheDocument();
+        expect(screen.getByRole('group', { name: 'Attendance, last 10 weeks: all 10 attended' })).toBeInTheDocument();
     });
 
     it('renders missed-weeks state properly', () => {
@@ -76,8 +76,8 @@ describe('AttendanceStrip', () => {
         const marks = screen.getAllByRole('img');
         expect(marks).toHaveLength(10);
         expect(marks[3]).toHaveAttribute('aria-label', 'Week 4: Missed');
-        expect(marks[7]).toHaveAttribute('aria-label', 'Week 8: Missed');
-        expect(screen.getByText('Attendance, last 10 weeks: 2 missed')).toBeInTheDocument();
+        expect(marks[6]).toHaveAttribute('aria-label', 'Week 7: Missed');
+        expect(screen.getByRole('group', { name: 'Attendance, last 10 weeks: 2 missed' })).toBeInTheDocument();
     });
 
     it('renders excused-week state properly', () => {
@@ -90,8 +90,9 @@ describe('AttendanceStrip', () => {
 
         const marks = screen.getAllByRole('img');
         expect(marks).toHaveLength(10);
-        expect(marks[6]).toHaveAttribute('aria-label', 'Week 7: Excused');
-        expect(screen.getByText('Attendance, last 10 weeks: 1 excused')).toBeInTheDocument();
+        expect(marks[4]).toHaveAttribute('aria-label', 'Week 5: Excused');
+        expect(marks[7]).toHaveAttribute('aria-label', 'Week 8: Missed');
+        expect(screen.getByRole('group', { name: 'Attendance, last 10 weeks: 1 missed, 1 excused' })).toBeInTheDocument();
     });
 
     it('renders no-sessions-yet state with 10 pale marks', () => {
@@ -107,6 +108,6 @@ describe('AttendanceStrip', () => {
         marks.forEach((mark, index) => {
             expect(mark).toHaveAttribute('aria-label', `Week ${index + 1}: No session`);
         });
-        expect(screen.getByText('Attendance, last 10 weeks: no sessions yet')).toBeInTheDocument();
+        expect(screen.getByRole('group', { name: 'Attendance, last 10 weeks: no sessions yet' })).toBeInTheDocument();
     });
 });

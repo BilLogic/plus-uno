@@ -293,9 +293,9 @@ export const ATTENDANCE_STRIP_BEN_CARTER = {
         'attended',
         'attended',
         'attended',
-        'missed',
-        'attended',
         'excused',
+        'attended',
+        'missed',
         'attended',
         'missed',
         'attended',
@@ -320,8 +320,8 @@ export const ATTENDANCE_STRIP_MISSED = {
         'missed',
         'attended',
         'attended',
-        'attended',
         'missed',
+        'attended',
         'attended',
         'attended',
     ],
@@ -336,14 +336,14 @@ export const ATTENDANCE_STRIP_EXCUSED = {
         'attended',
         'attended',
         'attended',
-        'attended',
-        'attended',
         'excused',
         'attended',
         'attended',
+        'missed',
+        'attended',
         'attended',
     ],
-    tooltipText: 'Attendance, last 10 weeks: 1 excused',
+    tooltipText: 'Attendance, last 10 weeks: 1 missed, 1 excused',
 };
 
 export const ATTENDANCE_STRIP_NO_SESSIONS = {
@@ -414,5 +414,10 @@ export const BEN_CARTER_RECORD = {
         },
     ],
     removeImpact: 'He leaves Tue 1:40 Lincoln and Fri 9:10 Roosevelt; both seats go to fill-ins. His reflections and attendance stay in the record.',
+};
+
+export const BEN_CARTER_SAVED_RECORD = {
+    ...BEN_CARTER_RECORD,
+    preferredName: 'Ben C.',
 };
 
