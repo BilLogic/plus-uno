@@ -29,16 +29,16 @@ test('out of scope: no check, no log, exit 0', () => {
 test('in scope with a fail-level escape: exit 2, findings on stderr, a log line by rule', () => {
   const out = handle(
     { session_id: 's1', tool_input: { file_path: 'prototypes/x/src/App.jsx' } },
-    { repoRoot: ROOT, inScope, check: () => [finding('ds/no-deep-import'), finding('ds/no-deep-import'), finding('ds/no-retired-name', 'warn')], now: () => 't', startedAt: 100, clock: () => 142.6 },
+    { repoRoot: ROOT, inScope, check: () => [finding('ds/no-deep-import'), finding('ds/no-deep-import'), finding('ds/placement', 'warn')], now: () => 't', startedAt: 100, clock: () => 142.6 },
   );
   assert.equal(out.exitCode, 2);
   assert.match(out.stderr, /prototypes\/x\/src\/App\.jsx:3:1  ds\/no-deep-import/);
-  assert.doesNotMatch(out.stderr, /no-retired-name/);
+  assert.doesNotMatch(out.stderr, /placement/);
   assert.deepEqual(out.log, { time: 't', file: 'prototypes/x/src/App.jsx', session: 's1', fail: 2, warn: 1, by_rule: { 'ds/no-deep-import': 2 }, duration_ms: 43 });
 });
 
 test('in scope and clean (or warnings only): silent, exit 0, still logged', () => {
-  const out = handle({ tool_input: { file_path: 'prototypes/x/src/App.jsx' } }, { repoRoot: ROOT, inScope, check: () => [finding('ds/no-retired-name', 'warn')], now: () => 't' });
+  const out = handle({ tool_input: { file_path: 'prototypes/x/src/App.jsx' } }, { repoRoot: ROOT, inScope, check: () => [finding('ds/placement', 'warn')], now: () => 't' });
   assert.deepEqual([out.exitCode, out.stderr, out.log.fail], [0, '', 0]);
 });
 

@@ -10,6 +10,11 @@
     "hit1": 6,
     "hit3": 6,
     "mrr": 1
+   },
+   "typo": {
+    "hit1": 7,
+    "hit3": 8,
+    "mrr": 0.92
    }
   },
   "heldout": {
@@ -46,6 +51,11 @@
     "hit1": 6,
     "hit3": 6,
     "mrr": 1
+   },
+   "typo": {
+    "hit1": 7,
+    "hit3": 8,
+    "mrr": 0.94
    }
   },
   "heldout": {
@@ -72,13 +82,23 @@
   }
  },
  "flows": {
+  "on": [
+   "Login/Before you start",
+   "Login/Log in",
+   "Login/Try a demo",
+   "Toolkit/No-show",
+   "Toolkit/Reflection",
+   "Toolkit/Reflections",
+   "Toolkit/Report what happened",
+   "Training/Lessons"
+  ],
   "authored": {
-   "right": 15,
+   "right": 18,
    "wrong": 0
   },
   "heldout": {
-   "right": 33,
-   "wrong": 0
+   "right": 30,
+   "wrong": 1
   }
  }
 }

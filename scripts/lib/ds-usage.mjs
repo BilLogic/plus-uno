@@ -34,7 +34,7 @@ export const RULES = {
   'ds/no-unknown-token': { level: 'fail' },
   'ds/no-primitive-read': { level: 'fail' },
   'ds/fa-free-only': { level: 'fail' },
-  'ds/no-retired-name': { level: 'warn' },
+  'ds/no-retired-name': { level: 'fail' },
   'ds/page-starts-from-pattern': { level: 'fail' },
   'ds/placement': { level: 'fail' },
   'ds/no-raw-control': { level: 'fail' },
@@ -186,6 +186,36 @@ export function closest(name, candidates) {
     }
   }
   return bestDistance <= limit ? best : null;
+}
+
+/** Edit distance where two swapped neighbors count as one slip ("Tabel" is one from "Table"). */
+function slipDistance(a, b) {
+  const rows = [Array.from({ length: b.length + 1 }, (_, j) => j)];
+  for (let i = 1; i <= a.length; i += 1) {
+    rows[i] = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      rows[i][j] = Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1, rows[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) rows[i][j] = Math.min(rows[i][j], rows[i - 2][j - 2] + 1);
+    }
+  }
+  return rows[a.length][b.length];
+}
+
+/**
+ * Up to `count` candidates a slip away from `name`, nearest first and in the order given among equals.
+ * Tighter than `closest` for a short word: one slip under six letters, where two reach unrelated names.
+ */
+export function nearest(name, candidates, count = 3) {
+  const limit = name.length < 6 ? 1 : Math.max(2, Math.floor(name.length / 3));
+  const lower = name.toLowerCase();
+  return [...new Set(candidates)]
+    .filter((c) => Math.abs(c.length - name.length) <= limit)
+    .map((c, i) => ({ c, i, d: slipDistance(lower, c.toLowerCase()) }))
+    .filter((x) => x.d <= limit)
+    .sort((x, y) => x.d - y.d || x.i - y.i)
+    .slice(0, count)
+    .map((x) => x.c);
 }
 
 const didYouMean = (name, candidates, otherwise) => {

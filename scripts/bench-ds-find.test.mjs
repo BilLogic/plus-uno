@@ -13,7 +13,10 @@ test('the worked example: a brief that wants no Flow gets none, and no count fal
   // A new Flow moves picks for briefs near it, so the counts hold only for the list they were measured on;
   // `--update` after labeling rows for the new Flow measures them again.
   const { on: measuredOn, ...floors } = flowRatchet ?? {};
-  if (JSON.stringify(measuredOn) !== JSON.stringify(on)) return;
+  if (JSON.stringify(measuredOn) !== JSON.stringify(on)) {
+    console.log(`worked-example counts not gated: measured on ${(measuredOn ?? []).length} Flows, ${on.length} live. Label rows for the new Flow and run --update.`);
+    return;
+  }
   for (const set of Object.keys(FLOW_SETS)) {
     const floor = floors[set];
     const got = scores[set];

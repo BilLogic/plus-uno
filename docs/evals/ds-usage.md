@@ -61,7 +61,7 @@ Why not subagents: a subagent inherits the parent session's project instructions
 ## Scoring
 
 1. **Escapes**: this checkout's `check:ds-usage` rules on every file the agent wrote, by rule ID. Fail-level only.
-2. **Warnings**: the warn-level findings on the same files (`no-retired-name`, `page-starts-from-pattern`), by rule ID. They never decide a run, but a clean fail-level score can still hide drift, so they are counted.
+2. **Warnings**: the warn-level findings on the same files (the `placement` rows marked warn), by rule ID. `no-retired-name` was warn-level until 2026-12-04; `rescore` moves an older row's retired names into its escapes when its build is kept; a row without one still counts them as warnings. They never decide a run, but a clean fail-level score can still hide drift, so they are counted.
 3. **Layout formula**: `ds/page-starts-from-pattern` read as a verdict, row field `layout_formula`. `true` when no page-level module of the build (the rule's definition, which follows `App` to the module it renders) starts from a hand-styled container; `false` when one does; `null` when no page-level module renders an element, as when `App` still returns `null`. A component brief is judged through the module `App` renders, so a card built on `PatternCard` passes and one inside a styled `div` does not.
 4. **Reach** (diagnostic, never a gate alone): deterministically scored from `read_set` against the task's `expected.json` (`reach`): whether the run opened (`Read`) or `ds guide`d the expected Template and Pattern pages, and whether that happened before its first write.
 5. **Fit**: per-item fidelity against the task's answer key (`expected.json` beside `BRIEF.md`, stripped from the builder's copy along with `reference.png`). Every item cites its pattern or template `page` and `section` heading, and loading a key fails when that page or heading is gone, so a rewritten page cannot leave a key pointing at nothing. Structural items (`scoring: "checker"` — template shell, slot wiring, `FilterButton` vs bare `Select`, banner placement, a table inside a Card) are scored deterministically by the checker (`structuralFit`), which refuses a check kind it does not score; the AI judge scores semantic items from source only (`fitJudge`, since Gemini on Vertex rejects image reads in the judge turn). The runner computes the closed-form score `(followed + 0.5 × partly) / applicable` (`fit_score` on the row and `fit.score` in `summary`). Each task's `expected.json` also tracks one `reference_screenshot` (`status: "pending"` until approved by Bill).
@@ -253,7 +253,7 @@ Read: outside the seeded task, `current` holds at zero escapes, as it has since 
 
 Whether `ds_find` puts the right component first is measured apart from the agent runs, in seconds and with no model: `node scripts/bench-ds-find.mjs`. It scores two sets under `scripts/bench/ds-find/`:
 
-- **`authored.json`**: queries written to probe the lookup, each `{q, want[], kind}` with kind `intent` (a need in plain words) or `name` (a component name).
+- **`authored.json`**: queries written to probe the lookup, each `{q, want[], kind}` with kind `intent` (a need in plain words), `name` (a component name) or `typo` (a name one slip off, scored on the nearest names the answer leads with).
 - **`heldout.json`**: the queries agents really sent to `ds_find` in the ledger, labeled by hand against the task brief (`real-intent`, `real-name`, `real-token`, `real-icon`). A row is never edited to fit the ranker; a wrong label is fixed against the brief.
 
 A row scores its rank: the first result that is a wanted component, where a not-here row counts when its redirect names one. The script prints hit@1, hit@3 and MRR per set and kind, and every miss (rank above 3). Icon rows score against the committed Free icon lists (`design-system/src/lib/icon-free.generated.js` and the regular list beside it).
@@ -270,13 +270,15 @@ A row scores its rank: the first result that is a wanted component, where a not-
 - **`flows.json`**: the one-line briefs `FLOW_FIT` was set on.
 - **`flows-heldout.json`**: one-line briefs written after the rule was fixed and never tuned against, and every usage-eval brief at full length, each labeled `null` because no Flow implements it. A new Flow adds rows here; a row is never edited to fit the matcher.
 
-A set scores `right` (the row got the Flow its label names, or none where it names none) and `wrong` (it got a Flow the label does not name). A row that wanted a Flow and got none is neither, since the kit is still whole. On 2026-12-04, with five Flows:
+A set scores `right` (the row got the Flow its label names, or none where it names none) and `wrong` (it got a Flow the label does not name). A row that wanted a Flow and got none is neither, since the kit is still whole. On 2026-12-04, with eight Flows:
 
 | Set | Briefs that want a Flow | Briefs that want none | Wrong Flow |
 |---|---|---|---|
-| `flows.json` | 10 of 11 found | 5 of 5 get none | 0 |
-| `flows-heldout.json` | 10 of 17 found | 23 of 23 get none | 0 |
+| `flows.json` | 13 of 16 found | 5 of 5 get none | 0 |
+| `flows-heldout.json` | 8 of 22 found | 22 of 22 get none | 1 |
 
-The matcher is sure when it speaks and often silent: a held-out brief worded far from its Flow's own text gets the kit alone. The ratchet holds `right` as a floor and `wrong` as a ceiling, and the test also fails when any brief labeled `null` gets a Flow.
+The matcher is sure when it speaks and often silent: a held-out brief worded far from its Flow's own text gets the kit alone, and the one wrong pick is a sibling (a No-show brief worded as a missed session form gets Report what happened).
+
+The ratchet holds `right` as a floor and `wrong` as a ceiling for the Flow list it records (`flows.on`). A new Flow moves the picks for briefs near it, so while the live list differs the counts are a record, and the PR that labels rows for the new Flow runs `--update` to measure them again. One rule holds whatever Flows exist: a brief labeled `null` gets none.
 
 **The ratchet** (`ratchet.json`) records the hit@1 and hit@3 counts per set and kind, for both arms. `scripts/bench-ds-find.test.mjs`, part of `test:scripts`, fails when any count falls below it, when a name row misses rank 1, when an intent query returns a constant, or when a query without token vocabulary returns a token. MRR is reported, not gated, since it moves with ties. A change that earns a gain runs `--update` in the same PR, and the ratchet diff is reviewed like a baseline change; the gated counts only move up, and MRR is a record of the run.
