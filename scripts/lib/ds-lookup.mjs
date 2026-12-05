@@ -727,13 +727,13 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
    */
   function nearNames(word) {
     if (word.length < 4 || /\s/.test(word)) return [];
-    // A component or template first, then a pattern, then a token role: the order a tie is answered in.
-    const call = new Map([
-      ...roles.map((r) => [r, `ds_tokens("${r}")`]),
-      ...[...patternPageByName.keys()].map((n) => [n, `ds_guide("${guideSlug(n)}")`]),
-      ...records.map((r) => [r.name, `ds_get("${r.name}")`]),
-    ].reverse());
-    return nearest(word, [...call.keys()]).map((name) => ({ name, next: call.get(name) }));
+    // One call per spelling, whatever its case: a component or template first, then a pattern, then a token role.
+    const call = new Map();
+    const offer = (name, next) => { if (!call.has(name.toLowerCase())) call.set(name.toLowerCase(), { name, next }); };
+    for (const r of records) offer(r.name, `ds_get("${r.name}")`);
+    for (const n of patternPageByName.keys()) offer(n, `ds_guide("${guideSlug(n)}")`);
+    for (const r of roles) offer(r, `ds_tokens("${r}")`);
+    return nearest(word, [...call.keys()]).map((key) => call.get(key));
   }
   const nearCalls = (word) => nearNames(word).map((n) => n.next);
   const nearLine = (calls) => `Nearest: ${calls.join(', ')}.`;
@@ -1025,13 +1025,10 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       const near = nearestFlow({ brief: q, parts: [template.component ?? template.name, ...components], patterns: patterns.slice(0, 3).map((p) => p.name) }, index.flows);
       if (near) kit.flow = { name: near.flow.name, area: near.flow.area, title: near.flow.title, view: near.flow.view, shares: near.shares, next: flowGuideCall(near.flow) };
     }
-    // One word that is a slip from a name the answer does not already lead with: the name it was most likely meant to be.
-    const lead = [results[0]?.name, results[0]?.aliasOf].filter(Boolean).map((n) => n.toLowerCase());
-    const slips = kit || lead.includes(q.toLowerCase()) ? [] : nearNames(q);
-    const near = slips.some((n) => lead.includes(n.name.toLowerCase())) ? [] : slips;
-    const spelled = near.length ? ` Nearest by spelling: ${near.map((n) => n.next).join(', ')}.` : '';
+    // A miss on one word that is a slip from a name: the names it was most likely meant to be.
+    const near = kit || out.length ? [] : nearNames(q);
     const next = kit ? `These fill ${kit.template.name}. Start from that template: ${kit.template.next}; ds_get for the components.` : out.length
-      ? `Next: ds_get with the names you will use (section "props" first); ds_tokens for a styling role.${spelled}`
+      ? 'Next: ds_get with the names you will use (section "props" first); ds_tokens for a styling role.'
       : near.length ? `Nothing matches "${q}". ${nearLine(near.map((n) => n.next))}`
       : `Nothing matches "${q}". Try one plain word (card, table, date); ds_tokens for a token role; ${topics.length ? `ds_guide(${topics.map((t) => `"${t}"`).join(', ')})` : 'ds_guide for a guideline topic'}.`;
     const backEdges = Object.fromEntries(results.filter((r) => contexts().edges[r.aliasOf ?? r.name]).map((r) => {
@@ -1049,8 +1046,8 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const [target, value = null] = name.split('=');
     const [component, propName] = target.split('.');
     const otherwise = `"${name}" is not a PLUS name. Call ds_find("${name}") for what exists.`;
-    if (propName === undefined) {
-      const calls = nearCalls(name);
+    if (!propName) {
+      const calls = nearCalls(component);
       return calls.length ? `"${name}" is not a PLUS name. ${nearLine(calls)}` : otherwise;
     }
     const owner = resolveName(component);

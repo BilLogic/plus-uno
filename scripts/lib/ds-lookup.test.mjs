@@ -568,9 +568,11 @@ test('a misspelled name is answered with the name it was a slip from, as the cal
   assert.match(miss.next, /^Nothing matches "Buton"\. Nearest: ds_get\("Button"\)/);
   assert.match(lookup.find('Filterng').next, /Nearest: ds_guide\("filtering"\)/);
   assert.match(lookup.find('stak').next, /Nearest: ds_tokens\("stack"\)\.$/);
-  // A slip the ranker half-matched still names the component it meant.
-  assert.match(lookup.find('TextFeild').next, /Nearest by spelling: ds_get\("TextField"\)/);
-  // A word near no name, a real name, and a brief get no spelling hint.
+  // Two swapped letters are one slip, and one spelling is offered once: the component, ahead of its token role.
+  assert.equal(lookup.find('Tabel').near[0].name, 'Table');
+  assert.deepEqual(miss.near.map((n) => n.name.toLowerCase()), [...new Set(miss.near.map((n) => n.name.toLowerCase()))]);
+  // A word near no name, a real name, a word with results of its own, and a brief get no spelling hint.
+  for (const word of ['title', 'filter', 'date', 'label']) assert.equal(lookup.find(word).near, undefined, word);
   assert.match(lookup.find('xyzzyq').next, /Try one plain word/);
   assert.equal(lookup.find('Button').near, undefined);
   assert.equal(lookup.find('review queue with filters').near, undefined);

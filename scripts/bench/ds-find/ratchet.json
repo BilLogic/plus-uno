@@ -12,9 +12,9 @@
     "mrr": 1
    },
    "typo": {
-    "hit1": 6,
-    "hit3": 6,
-    "mrr": 1
+    "hit1": 7,
+    "hit3": 8,
+    "mrr": 0.92
    }
   },
   "heldout": {
@@ -53,9 +53,9 @@
     "mrr": 1
    },
    "typo": {
-    "hit1": 6,
-    "hit3": 6,
-    "mrr": 1
+    "hit1": 7,
+    "hit3": 8,
+    "mrr": 0.94
    }
   },
   "heldout": {

@@ -420,5 +420,19 @@
    "Checkbox"
   ],
   "kind": "typo"
+ },
+ {
+  "q": "Tabel",
+  "want": [
+   "Table"
+  ],
+  "kind": "typo"
+ },
+ {
+  "q": "stak",
+  "want": [
+   "stack"
+  ],
+  "kind": "typo"
  }
 ]
