@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { Sidebar, VisuallyHidden } from '@/components';
@@ -6,6 +6,7 @@ import { Frame, Page } from '@/templates';
 import { REFLECTIONS_SIDEBAR_GROUPS } from '../toolkit/reflections/ReflectionsPage.jsx';
 
 import {
+    DEFAULT_AS_OF,
     DEFAULT_CLIPS,
     DEFAULT_NOW,
     DEFAULT_STUDENTS,
@@ -103,73 +104,32 @@ export const HomePageBody = ({
     onSeeAllClips,
     onSelectClip,
     status = 'ready',
-    sessionStatus,
     sessionsStatus,
-    initialSessionStatus,
-    defaultSessionStatus,
-    todoStatus,
-    initialTodoStatus,
-    defaultTodoStatus,
-    studentsStatus,
-    initialStudentsStatus,
-    defaultStudentsStatus,
-    semesterStatus,
-    initialSemesterStatus,
-    defaultSemesterStatus,
-    clipsStatus,
-    initialClipsStatus,
-    defaultClipsStatus,
-    next5DaysStatus,
-    initialNext5DaysStatus,
-    defaultNext5DaysStatus,
     onRetry,
-    onRetrySession,
+    isReflectionsOwed,
+    asOf,
 }) => {
     const greeting = deriveGreeting(now, account?.name);
     const dateLine = deriveDateLine(now);
 
-    const [internalStatuses, setInternalStatuses] = useState(() => ({
-        session: initialSessionStatus ?? defaultSessionStatus ?? (status === 'error' ? 'error' : (status === 'loading' ? 'loading' : 'ready')),
-        todo: initialTodoStatus ?? defaultTodoStatus ?? (status === 'loading' ? 'loading' : 'ready'),
-        students: initialStudentsStatus ?? defaultStudentsStatus ?? (status === 'loading' ? 'loading' : 'ready'),
-        semester: initialSemesterStatus ?? defaultSemesterStatus ?? (status === 'loading' ? 'loading' : 'ready'),
-        clips: initialClipsStatus ?? defaultClipsStatus ?? (status === 'loading' ? 'loading' : 'ready'),
-        next5Days: initialNext5DaysStatus ?? defaultNext5DaysStatus ?? (status === 'loading' ? 'loading' : 'ready'),
-    }));
+    const [retried, setRetried] = useState(false);
+    const prevSessionsStatusRef = useRef(sessionsStatus);
 
-    const isSessionControlled = sessionStatus !== undefined || sessionsStatus !== undefined;
-    const activeSessionStatus = isSessionControlled
-        ? (sessionStatus ?? sessionsStatus)
-        : internalStatuses.session;
-
-    const isTodoControlled = todoStatus !== undefined;
-    const activeTodoStatus = isTodoControlled ? todoStatus : internalStatuses.todo;
-
-    const isStudentsControlled = studentsStatus !== undefined;
-    const activeStudentsStatus = isStudentsControlled ? studentsStatus : internalStatuses.students;
-
-    const isSemesterControlled = semesterStatus !== undefined;
-    const activeSemesterStatus = isSemesterControlled ? semesterStatus : internalStatuses.semester;
-
-    const isClipsControlled = clipsStatus !== undefined;
-    const activeClipsStatus = isClipsControlled ? clipsStatus : internalStatuses.clips;
-
-    const isNext5DaysControlled = next5DaysStatus !== undefined;
-    const activeNext5DaysStatus = isNext5DaysControlled ? next5DaysStatus : internalStatuses.next5Days;
-
-    const isAnyLoading = status === 'loading'
-        || activeSessionStatus === 'loading'
-        || activeTodoStatus === 'loading'
-        || activeStudentsStatus === 'loading'
-        || activeSemesterStatus === 'loading'
-        || activeClipsStatus === 'loading'
-        || activeNext5DaysStatus === 'loading';
-
-    const handleRetrySession = () => {
-        if (!isSessionControlled) {
-            setInternalStatuses((prev) => ({ ...prev, session: 'ready' }));
+    useEffect(() => {
+        if (prevSessionsStatusRef.current !== sessionsStatus) {
+            setRetried(false);
+            prevSessionsStatusRef.current = sessionsStatus;
         }
-        onRetrySession?.();
+    }, [sessionsStatus]);
+
+    const activeSessionsStatus = retried
+        ? 'ready'
+        : (sessionsStatus !== undefined ? sessionsStatus : status);
+
+    const isPageLoading = status === 'loading' || activeSessionsStatus === 'loading';
+
+    const handleRetry = () => {
+        setRetried(true);
         onRetry?.('sessions');
     };
 
@@ -199,7 +159,9 @@ export const HomePageBody = ({
         <Page
             header={(
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                    {isAnyLoading && <VisuallyHidden role="status">Loading Home…</VisuallyHidden>}
+                    <VisuallyHidden role="status" aria-live="polite">
+                        {isPageLoading ? 'Loading Home…' : ''}
+                    </VisuallyHidden>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                         <h1 className="plus-template-page-title">{greeting}</h1>
                         <p style={{ margin: 0, font: 'var(--body-default)', color: 'var(--ds-text-subtle)' }}>
@@ -244,8 +206,9 @@ export const HomePageBody = ({
                         onJoinZoom={onJoinZoom}
                         onBackToSession={onBackToSession}
                         onSelectSession={onSelectSession}
-                        status={activeSessionStatus}
-                        onRetry={handleRetrySession}
+                        status={activeSessionsStatus}
+                        onRetry={handleRetry}
+                        asOf={asOf ?? (activeSessionsStatus === 'error' ? DEFAULT_AS_OF : undefined)}
                     />
                     <ToDo
                         items={todoItems}
@@ -255,19 +218,20 @@ export const HomePageBody = ({
                         onStartLesson={onStartLesson}
                         onAction={onTodoAction}
                         onSeeAllSessions={onSeeAllSessions}
-                        status={activeTodoStatus}
+                        isReflectionsOwed={isReflectionsOwed ?? (activeSessionsStatus === 'error')}
+                        status={status}
                     />
                     <SemesterMap
                         data={semesterData}
                         semester={activeSemester}
                         onSemesterChange={handleSemesterChange}
-                        status={activeSemesterStatus}
+                        status={status}
                     />
                     <Clips
                         clips={clips}
                         onSeeAll={onSeeAllClips}
                         onSelectClip={onSelectClip}
-                        status={activeClipsStatus}
+                        status={status}
                     />
                 </div>
 
@@ -281,7 +245,11 @@ export const HomePageBody = ({
                         alignSelf: 'start',
                     }}
                 >
-                    <Next5DaysCard session={session} status={activeNext5DaysStatus} />
+                    <Next5DaysCard
+                        session={session}
+                        status={status}
+                        asOf={asOf ?? (activeSessionsStatus === 'error' ? DEFAULT_AS_OF : undefined)}
+                    />
                     <StudentsCard
                         title={studentsTitle || (students.length === 0 ? 'Student progress' : DEFAULT_STUDENTS_TITLE)}
                         moreCount={studentsMoreCount ?? (students.length > 0 ? DEFAULT_STUDENTS_MORE_COUNT : 0)}
@@ -289,7 +257,7 @@ export const HomePageBody = ({
                         onAllStudents={onAllStudents}
                         onMoreGroup={onMoreGroup}
                         onSelectStudent={onSelectStudent}
-                        status={activeStudentsStatus}
+                        status={status}
                     />
                 </div>
             </div>
@@ -298,38 +266,16 @@ export const HomePageBody = ({
 };
 
 HomePageBody.propTypes = {
-    /** Page status: 'ready', 'loading', or 'error'. */
-    status: PropTypes.oneOf(['ready', 'loading', 'error']),
-    /** Status of the sessions/today card. */
-    sessionStatus: PropTypes.oneOf(['ready', 'loading', 'error', 'failed']),
-    sessionsStatus: PropTypes.oneOf(['ready', 'loading', 'error', 'failed']),
-    /** Initial status for uncontrolled session card. */
-    initialSessionStatus: PropTypes.oneOf(['ready', 'loading', 'error', 'failed']),
-    defaultSessionStatus: PropTypes.oneOf(['ready', 'loading', 'error', 'failed']),
-    /** Status of the To do section. */
-    todoStatus: PropTypes.oneOf(['ready', 'loading']),
-    initialTodoStatus: PropTypes.oneOf(['ready', 'loading']),
-    defaultTodoStatus: PropTypes.oneOf(['ready', 'loading']),
-    /** Status of the Students card. */
-    studentsStatus: PropTypes.oneOf(['ready', 'loading']),
-    initialStudentsStatus: PropTypes.oneOf(['ready', 'loading']),
-    defaultStudentsStatus: PropTypes.oneOf(['ready', 'loading']),
-    /** Status of the Semester map. */
-    semesterStatus: PropTypes.oneOf(['ready', 'loading']),
-    initialSemesterStatus: PropTypes.oneOf(['ready', 'loading']),
-    defaultSemesterStatus: PropTypes.oneOf(['ready', 'loading']),
-    /** Status of the Clips section. */
-    clipsStatus: PropTypes.oneOf(['ready', 'loading']),
-    initialClipsStatus: PropTypes.oneOf(['ready', 'loading']),
-    defaultClipsStatus: PropTypes.oneOf(['ready', 'loading']),
-    /** Status of the Next 5 days card. */
-    next5DaysStatus: PropTypes.oneOf(['ready', 'loading']),
-    initialNext5DaysStatus: PropTypes.oneOf(['ready', 'loading']),
-    defaultNext5DaysStatus: PropTypes.oneOf(['ready', 'loading']),
+    /** Page status: 'ready' or 'loading'. */
+    status: PropTypes.oneOf(['ready', 'loading']),
+    /** Status of the sessions card: 'ready', 'loading', or 'error'. */
+    sessionsStatus: PropTypes.oneOf(['ready', 'loading', 'error']),
     /** Handler called when a card retries. */
     onRetry: PropTypes.func,
-    /** Handler called when the session card retries. */
-    onRetrySession: PropTypes.func,
+    /** Whether reflection items in To do are owed (promotes first action to primary). */
+    isReflectionsOwed: PropTypes.bool,
+    /** As of note displayed at the right of Next 5 days heading in error state. */
+    asOf: PropTypes.string,
     /** Fixed reference now (Date object or ISO string). */
     now: PropTypes.oneOfType([PropTypes.instanceOf(Date), PropTypes.string]),
     /** Session fixture object. */
@@ -428,27 +374,10 @@ const HomePage = ({
     onSeeAllClips,
     onSelectClip,
     status,
-    sessionStatus,
     sessionsStatus,
-    initialSessionStatus,
-    defaultSessionStatus,
-    todoStatus,
-    initialTodoStatus,
-    defaultTodoStatus,
-    studentsStatus,
-    initialStudentsStatus,
-    defaultStudentsStatus,
-    semesterStatus,
-    initialSemesterStatus,
-    defaultSemesterStatus,
-    clipsStatus,
-    initialClipsStatus,
-    defaultClipsStatus,
-    next5DaysStatus,
-    initialNext5DaysStatus,
-    defaultNext5DaysStatus,
     onRetry,
-    onRetrySession,
+    isReflectionsOwed,
+    asOf,
 }) => (
     <Frame
         sidebarDocked
@@ -493,27 +422,10 @@ const HomePage = ({
             onSeeAllClips={onSeeAllClips}
             onSelectClip={onSelectClip}
             status={status}
-            sessionStatus={sessionStatus}
             sessionsStatus={sessionsStatus}
-            initialSessionStatus={initialSessionStatus}
-            defaultSessionStatus={defaultSessionStatus}
-            todoStatus={todoStatus}
-            initialTodoStatus={initialTodoStatus}
-            defaultTodoStatus={defaultTodoStatus}
-            studentsStatus={studentsStatus}
-            initialStudentsStatus={initialStudentsStatus}
-            defaultStudentsStatus={defaultStudentsStatus}
-            semesterStatus={semesterStatus}
-            initialSemesterStatus={initialSemesterStatus}
-            defaultSemesterStatus={defaultSemesterStatus}
-            clipsStatus={clipsStatus}
-            initialClipsStatus={initialClipsStatus}
-            defaultClipsStatus={defaultClipsStatus}
-            next5DaysStatus={next5DaysStatus}
-            initialNext5DaysStatus={initialNext5DaysStatus}
-            defaultNext5DaysStatus={defaultNext5DaysStatus}
             onRetry={onRetry}
-            onRetrySession={onRetrySession}
+            isReflectionsOwed={isReflectionsOwed}
+            asOf={asOf}
         />
     </Frame>
 );

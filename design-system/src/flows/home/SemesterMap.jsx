@@ -28,11 +28,15 @@ const SemesterMap = ({
     if (status === 'loading') {
         return (
             <div data-testid="home-semester-map">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', marginBlockEnd: 'var(--stack-md)' }}>
+                    <Skeleton shape="text" width="var(--width-2000)" height="var(--height-200)" />
+                    <Skeleton shape="rect" width="var(--width-1400)" height="var(--control-md)" radius="element-radius-md" />
+                </div>
                 <Card surface="sunken" data-testid="semester-map-card" aria-busy="true">
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                        <Skeleton shape="rect" width="100%" height={120} radius="element-radius-md" />
+                        <Skeleton shape="rect" width="100%" height="var(--height-750)" radius="element-radius-md" />
                         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                            <Skeleton shape="text" width={80} height={12} />
+                            <Skeleton shape="text" width="var(--width-1000)" height="var(--height-100)" />
                         </div>
                     </div>
                 </Card>

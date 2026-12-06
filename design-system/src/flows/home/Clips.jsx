@@ -29,9 +29,9 @@ const Clips = ({
                         {[0, 1, 2].map((i) => (
                             <Card key={i} surface="sunken">
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                    <Skeleton shape="rect" width="100%" height={88} radius="element-radius-sm" />
-                                    <Skeleton shape="text" width="70%" height={14} />
-                                    <Skeleton shape="text" width="30%" height={12} />
+                                    <Skeleton shape="rect" width="100%" height="var(--height-500)" radius="element-radius-sm" />
+                                    <Skeleton shape="text" width="70%" height="var(--height-100)" />
+                                    <Skeleton shape="text" width="30%" height="var(--height-100)" />
                                 </div>
                             </Card>
                         ))}

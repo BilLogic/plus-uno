@@ -40,7 +40,7 @@ export default {
 };
 
 /**
- * HM-Tutor: The tutor Home screen at rest.
+ * The tutor Home screen at rest.
  * Shows greeting, Next session card, Next 5 days, To do,
  * 6 students in your group, 58 sessions tutored so far, and Clips.
  */
@@ -90,7 +90,7 @@ export const Tutor = {
 };
 
 /**
- * HM-Tutor__loading: The tutor Home loading state.
+ * The tutor Home loading state.
  * Real section headings stay, content is skeleton shaped as drawn,
  * and the To do tabs are hidden until loaded.
  */
@@ -126,14 +126,14 @@ export const TutorLoading = {
 };
 
 /**
- * HM-Tutor__error: The tutor Home error state when sessions do not load.
+ * The tutor Home error state when sessions do not load.
  * The session card keeps its frame, hugs a warning message with the board's copy
  * and Try again (no icon), while every other card stays loaded and usable.
  */
 export const TutorError = {
     name: 'Tutor error',
     args: {
-        initialSessionStatus: 'error',
+        sessionsStatus: 'error',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -146,12 +146,15 @@ export const TutorError = {
         const sessionCard = canvas.getByTestId('next-session-card');
         await expect(sessionCard).toBeInTheDocument();
 
-        // Warning message with board copy
-        const alert = within(sessionCard).getByRole('alert');
-        await expect(alert).toBeInTheDocument();
-        await expect(alert).toHaveClass('warning');
-        await expect(alert).not.toHaveClass('danger');
-        await expect(within(sessionCard).getByText("Sessions didn't load. Your Zoom link is also in Slack.")).toBeInTheDocument();
+        // Wait for warning message to settle
+        await waitFor(async () => {
+            const alert = within(sessionCard).getByRole('alert');
+            await expect(alert).toBeInTheDocument();
+            await expect(alert).toHaveClass('warning');
+            await expect(alert).not.toHaveClass('danger');
+        });
+        await expect(within(sessionCard).getByText((_, el) => el?.textContent?.trim() === "Sessions didn't load. Your Zoom link is also in Slack.")).toBeInTheDocument();
+        await expect(within(sessionCard).getByText("Sessions didn't load.").tagName).toBe('STRONG');
 
         // Try again action with no icon
         const tryAgainBtn = within(sessionCard).getByRole('button', { name: 'Try again' });
@@ -161,6 +164,7 @@ export const TutorError = {
         // Other cards stay loaded and usable as drawn
         // Next 5 days
         await expect(canvas.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+        await expect(canvas.getByText('As of 2:40')).toBeInTheDocument();
         const todayTile = canvas.getByTestId('day-tile-today');
         await expect(todayTile).toHaveTextContent('Thu 19');
         await expect(todayTile).toHaveTextContent('3:30');
@@ -169,6 +173,8 @@ export const TutorError = {
         await expect(canvas.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
         await expect(canvas.getByRole('tab', { name: /All/ })).toBeInTheDocument();
         await expect(canvas.getByText("Reflection for Tuesday's session")).toBeInTheDocument();
+        const writeReflectionBtn = canvas.getByRole('button', { name: 'Write reflection' });
+        await expect(writeReflectionBtn).toHaveClass('plus-btn--primary');
 
         // Students card
         const studentsCard = canvas.getByTestId('students-card');
@@ -188,7 +194,7 @@ export const TutorError = {
 export const TestTryAgainLoadsCard = {
     name: 'Test › Try again loads the card',
     args: {
-        initialSessionStatus: 'error',
+        sessionsStatus: 'error',
         onRetry: fn(),
     },
     play: async ({ canvasElement, args }) => {
@@ -197,7 +203,7 @@ export const TestTryAgainLoadsCard = {
         // Starts in error state
         const sessionCard = canvas.getByTestId('next-session-card');
         await expect(within(sessionCard).getByRole('alert')).toBeInTheDocument();
-        await expect(within(sessionCard).getByText("Sessions didn't load. Your Zoom link is also in Slack.")).toBeInTheDocument();
+        await expect(within(sessionCard).getByText((_, el) => el?.textContent?.trim() === "Sessions didn't load. Your Zoom link is also in Slack.")).toBeInTheDocument();
 
         const retryBtn = within(sessionCard).getByRole('button', { name: 'Try again' });
         await expect(retryBtn).toBeInTheDocument();

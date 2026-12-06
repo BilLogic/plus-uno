@@ -32,19 +32,19 @@ const StudentsCard = ({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                            <Skeleton shape="text" width={160} height={18} />
-                            <Skeleton shape="text" width={90} height={14} />
+                            <Skeleton shape="text" width="var(--width-1000)" height="var(--height-125)" />
+                            <Skeleton shape="text" width="var(--width-500)" height="var(--height-100)" />
                         </div>
-                        <Skeleton shape="rect" width={70} height={18} radius="element-radius-sm" />
+                        <Skeleton shape="rect" width="var(--width-500)" height="var(--height-125)" radius="element-radius-sm" />
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                         {[0, 1, 2, 3].map((i) => (
-                            <Skeleton key={i} shape="rect" width="100%" height={56} radius="element-radius-md" />
+                            <Skeleton key={i} shape="rect" width="100%" height="var(--height-300)" radius="element-radius-md" />
                         ))}
                     </div>
 
-                    <Skeleton shape="text" width={120} height={14} />
+                    <Skeleton shape="text" width="var(--width-1000)" height="var(--height-100)" />
                 </div>
             </Card>
         );

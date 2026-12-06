@@ -35,6 +35,18 @@ const ToDo = ({
     onSeeAllSessions,
     status = 'ready',
 }) => {
+    // Hooks first: no early return before hooks
+    const isControlled = activeFilterProp !== undefined;
+    const [internalFilter, setInternalFilter] = useState(defaultFilter);
+    const activeFilter = isControlled ? activeFilterProp : internalFilter;
+
+    const handleFilterSelect = (key) => {
+        if (!isControlled) {
+            setInternalFilter(key);
+        }
+        onFilterChange?.(key);
+    };
+
     if (status === 'loading') {
         return (
             <Section title="To do">
@@ -47,49 +59,41 @@ const ToDo = ({
                         padding: 'var(--pad-y-md) var(--pad-x-md)',
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: 'var(--stack-md)',
                     }}
                 >
                     {[0, 1, 2].map((i) => (
-                        <div
-                            key={i}
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                gap: 'var(--inline-md)',
-                                paddingBlock: 'var(--pad-y-sm)',
-                            }}
-                        >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-                                <Skeleton shape="rect" width={24} height={24} radius="element-radius-md" />
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                    <Skeleton shape="text" width={220} height={16} />
-                                    <Skeleton shape="text" width={160} height={14} />
+                        <React.Fragment key={i}>
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    gap: 'var(--inline-md)',
+                                    paddingBlock: 'var(--pad-y-sm)',
+                                }}
+                            >
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                                    <Skeleton shape="rect" width="var(--control-sm)" height="var(--control-sm)" radius="element-radius-md" />
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                        <Skeleton shape="text" width="var(--width-1400)" height="var(--height-100)" />
+                                        <Skeleton shape="text" width="var(--width-1000)" height="var(--height-100)" />
+                                    </div>
                                 </div>
+                                <Skeleton shape="rect" width="var(--width-1000)" height="var(--control-md)" radius="element-radius-md" />
                             </div>
-                            <Skeleton shape="rect" width={100} height={32} radius="element-radius-md" />
-                        </div>
+                            {i < 2 && (
+                                <div
+                                    style={{
+                                        borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)',
+                                    }}
+                                />
+                            )}
+                        </React.Fragment>
                     ))}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', paddingBlockStart: 'var(--stack-sm)' }}>
-                        <Skeleton shape="text" width={260} height={14} />
-                        <Skeleton shape="text" width={180} height={14} />
-                    </div>
                 </div>
             </Section>
         );
     }
-
-    const isControlled = activeFilterProp !== undefined;
-    const [internalFilter, setInternalFilter] = useState(defaultFilter);
-    const activeFilter = isControlled ? activeFilterProp : internalFilter;
-
-    const handleFilterSelect = (key) => {
-        if (!isControlled) {
-            setInternalFilter(key);
-        }
-        onFilterChange?.(key);
-    };
 
     const counts = {
         all: items.length + moreCount,

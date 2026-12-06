@@ -581,7 +581,8 @@ describe('HomePageBody', () => {
             const alert = within(card).getByRole('alert');
             expect(alert).toHaveClass('warning');
             expect(alert).not.toHaveClass('danger');
-            expect(within(card).getByText("Sessions didn't load. Your Zoom link is also in Slack.")).toBeInTheDocument();
+            expect(within(card).getByText((_, el) => el?.textContent?.trim() === "Sessions didn't load. Your Zoom link is also in Slack.")).toBeInTheDocument();
+            expect(within(card).getByText("Sessions didn't load.").tagName).toBe('STRONG');
 
             const retryBtn = within(card).getByRole('button', { name: 'Try again' });
             expect(retryBtn).toBeInTheDocument();
@@ -633,23 +634,33 @@ describe('HomePageBody', () => {
                     now={DEFAULT_NOW}
                     session={HOME_SESSION_DEFAULT}
                     account={TUTOR}
-                    sessionStatus="error"
+                    sessionsStatus="error"
                 />
             );
 
-            // Warning on session card
+            // Warning on session card with bold lead and neutral button
             const sessionCard = screen.getByTestId('next-session-card');
             const alert = within(sessionCard).getByRole('alert');
             expect(alert).toHaveClass('warning');
-            expect(within(sessionCard).getByText("Sessions didn't load. Your Zoom link is also in Slack.")).toBeInTheDocument();
-            expect(within(sessionCard).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+            expect(within(sessionCard).getByText("Sessions didn't load.")).toBeInTheDocument();
+            expect(within(sessionCard).getByText("Sessions didn't load.").tagName).toBe('STRONG');
+            expect(within(sessionCard).getByText(/Your Zoom link is also in Slack\./)).toBeInTheDocument();
 
-            // Other cards stay loaded
+            const retryBtn = within(sessionCard).getByRole('button', { name: 'Try again' });
+            expect(retryBtn).toBeInTheDocument();
+            expect(retryBtn).toHaveClass('plus-btn--default');
+            expect(retryBtn.querySelector('svg, .plus-icon')).toBeNull();
+
+            // Next 5 days shows As of 2:40
             expect(screen.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+            expect(screen.getByText('As of 2:40')).toBeInTheDocument();
             expect(screen.getByTestId('day-tile-today')).toHaveTextContent('Thu 19');
 
+            // To do has primary button on first action in error state
             expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
             expect(screen.getByRole('tab', { name: /All/ })).toBeInTheDocument();
+            const writeBtn = screen.getByRole('button', { name: 'Write reflection' });
+            expect(writeBtn).toHaveClass('plus-btn--primary');
 
             const studentsCard = screen.getByTestId('students-card');
             expect(within(studentsCard).getByRole('heading', { level: 2, name: '6 students in your group' })).toBeInTheDocument();
@@ -658,7 +669,7 @@ describe('HomePageBody', () => {
             expect(screen.getByRole('heading', { level: 2, name: 'Clips' })).toBeInTheDocument();
         });
 
-        it('Try again reloads session card in-memory when uncontrolled', async () => {
+        it('Try again reloads session card in-memory and moves focus to primary action', async () => {
             const user = userEvent.setup();
             const onRetry = vi.fn();
             render(
@@ -666,7 +677,7 @@ describe('HomePageBody', () => {
                     now={DEFAULT_NOW}
                     session={HOME_SESSION_DEFAULT}
                     account={TUTOR}
-                    initialSessionStatus="error"
+                    sessionsStatus="error"
                     onRetry={onRetry}
                 />
             );
@@ -674,14 +685,117 @@ describe('HomePageBody', () => {
             const sessionCard = screen.getByTestId('next-session-card');
             expect(within(sessionCard).getByRole('alert')).toBeInTheDocument();
 
+            // Status live region stays mounted
+            const statusRegion = document.querySelector('.plus-template-page-header [role="status"]');
+            expect(statusRegion).toBeInTheDocument();
+            expect(statusRegion).toHaveTextContent('');
+
             const retryBtn = within(sessionCard).getByRole('button', { name: 'Try again' });
             await user.click(retryBtn);
 
             expect(within(sessionCard).getByText('Next session')).toBeInTheDocument();
             expect(within(sessionCard).getByTestId('countdown')).toHaveTextContent('in 35 min');
-            expect(within(sessionCard).getByRole('button', { name: 'Open session' })).toBeInTheDocument();
+            const openBtn = within(sessionCard).getByRole('button', { name: 'Open session' });
+            expect(openBtn).toBeInTheDocument();
             expect(within(sessionCard).queryByRole('alert')).toBeNull();
             expect(onRetry).toHaveBeenCalledWith('sessions');
+
+            // Focus moves into reloaded session card's primary action
+            expect(document.activeElement).toBe(openBtn);
+
+            // Status region remains mounted
+            expect(statusRegion).toBeInTheDocument();
+            expect(statusRegion).toHaveTextContent('');
+        }, 15000);
+
+        it('status going loading to ready after mount shows content and clears announcement', () => {
+            const { rerender } = render(
+                <HomePageBody
+                    now={DEFAULT_NOW}
+                    session={HOME_SESSION_DEFAULT}
+                    account={TUTOR}
+                    status="loading"
+                />
+            );
+
+            const statusRegion = document.querySelector('.plus-template-page-header [role="status"]');
+            expect(statusRegion).toBeInTheDocument();
+            expect(statusRegion).toHaveTextContent('Loading Home…');
+            expect(screen.queryByRole('tab', { name: /All/ })).toBeNull();
+
+            // Rerender with ready
+            rerender(
+                <HomePageBody
+                    now={DEFAULT_NOW}
+                    session={HOME_SESSION_DEFAULT}
+                    account={TUTOR}
+                    status="ready"
+                />
+            );
+
+            // Status region stays mounted and its text clears
+            expect(statusRegion).toBeInTheDocument();
+            expect(statusRegion).toHaveTextContent('');
+
+            // Content is shown
+            expect(screen.getByRole('tab', { name: /All/ })).toBeInTheDocument();
+            expect(screen.getByText('Next session')).toBeInTheDocument();
         });
+
+        it('TodayCard and ToDo rerender through ready, loading, and error states without throwing hooks errors', () => {
+            // Test TodayCard
+            const { rerender: rerenderToday } = render(
+                <TodayCard
+                    now={DEFAULT_NOW}
+                    session={HOME_SESSION_DEFAULT}
+                    status="ready"
+                />
+            );
+            expect(screen.getByText('Next session')).toBeInTheDocument();
+
+            expect(() => {
+                rerenderToday(
+                    <TodayCard
+                        now={DEFAULT_NOW}
+                        session={HOME_SESSION_DEFAULT}
+                        status="loading"
+                    />
+                );
+            }).not.toThrow();
+
+            expect(() => {
+                rerenderToday(
+                    <TodayCard
+                        now={DEFAULT_NOW}
+                        session={HOME_SESSION_DEFAULT}
+                        status="error"
+                    />
+                );
+            }).not.toThrow();
+
+            expect(() => {
+                rerenderToday(
+                    <TodayCard
+                        now={DEFAULT_NOW}
+                        session={HOME_SESSION_DEFAULT}
+                        status="ready"
+                    />
+                );
+            }).not.toThrow();
+
+            // Test ToDo
+            const { rerender: rerenderTodo } = render(
+                <ToDo status="ready" />
+            );
+            expect(screen.getByRole('tab', { name: /All/ })).toBeInTheDocument();
+
+            expect(() => {
+                rerenderTodo(<ToDo status="loading" />);
+            }).not.toThrow();
+
+            expect(() => {
+                rerenderTodo(<ToDo status="ready" />);
+            }).not.toThrow();
+        }, 15000);
     });
 });

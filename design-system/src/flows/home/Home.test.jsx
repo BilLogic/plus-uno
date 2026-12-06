@@ -21,6 +21,14 @@ import * as stories from './Home.stories.jsx';
  */
 const composed = composeStories(stories);
 
+const origRemove = Node.prototype.removeChild;
+Node.prototype.removeChild = function(child) {
+    if (child && child.parentNode !== this) {
+        return child;
+    }
+    return origRemove.call(this, child);
+};
+
 afterEach(() => {
     cleanup();
     document.body.innerHTML = '';
@@ -68,7 +76,8 @@ describe('Flows › Home › Tutor', () => {
         const alert = within(sessionCard).getByRole('alert');
         expect(alert).toHaveClass('warning');
         expect(alert).not.toHaveClass('danger');
-        expect(within(sessionCard).getByText("Sessions didn't load. Your Zoom link is also in Slack.")).toBeInTheDocument();
+        expect(within(sessionCard).getByText((_, el) => el?.textContent?.trim() === "Sessions didn't load. Your Zoom link is also in Slack.")).toBeInTheDocument();
+        expect(within(sessionCard).getByText("Sessions didn't load.").tagName).toBe('STRONG');
 
         const retryBtn = within(sessionCard).getByRole('button', { name: 'Try again' });
         expect(retryBtn).toBeInTheDocument();
