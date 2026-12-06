@@ -47,6 +47,17 @@ describe('DynamicTable', () => {
         expect(screen.getByRole('table', { name: 'Students this term' })).toBeInTheDocument();
     });
 
+    it('sets data-drill-row on a row only when passed', () => {
+        const rowsWithDrill = [
+            { key: 'row-1', 'data-drill-row': 'drill-1', cells: [{ key: 'c1', content: 'Cell 1' }] },
+            { key: 'row-2', cells: [{ key: 'c2', content: 'Cell 2' }] },
+        ];
+        render(<DynamicTable head={{ cells: [{ key: 'c', content: 'Head' }] }} rows={rowsWithDrill} />);
+        const bodyRows = within(screen.getByRole('table')).getAllByRole('row').slice(1);
+        expect(bodyRows[0]).toHaveAttribute('data-drill-row', 'drill-1');
+        expect(bodyRows[1]).not.toHaveAttribute('data-drill-row');
+    });
+
     it('sorts by the cell key on a head press when stateful', () => {
         render(<DynamicTable head={head} rows={rows} />);
         const sessions = screen.getByRole('columnheader', { name: /Sessions/ });

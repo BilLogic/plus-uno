@@ -1,0 +1,66 @@
+import React, { useState } from 'react';
+import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import ReflectionsPage from './ReflectionsPage.jsx';
+
+afterEach(() => {
+    cleanup();
+    document.body.innerHTML = '';
+});
+
+describe('ReflectionsPage', () => {
+    it('selects pill and calls onViewChange when uncontrolled and onViewChange is provided', async () => {
+        const user = userEvent.setup();
+        const onViewChange = vi.fn();
+
+        render(<ReflectionsPage onViewChange={onViewChange} />);
+
+        const toWritePill = screen.getByRole('tab', { name: 'To write' });
+        await user.click(toWritePill);
+
+        expect(toWritePill).toHaveAttribute('aria-selected', 'true');
+        expect(onViewChange).toHaveBeenCalledWith('to-write');
+    });
+
+    it('delegates to onViewChange without local update when view is controlled', async () => {
+        const user = userEvent.setup();
+        const onViewChange = vi.fn();
+
+        const Controlled = () => {
+            const [view, setView] = useState('all');
+            return (
+                <ReflectionsPage
+                    view={view}
+                    onViewChange={(next) => {
+                        onViewChange(next);
+                        setView(next);
+                    }}
+                />
+            );
+        };
+
+        render(<Controlled />);
+
+        const toWritePill = screen.getByRole('tab', { name: 'To write' });
+        await user.click(toWritePill);
+
+        expect(toWritePill).toHaveAttribute('aria-selected', 'true');
+        expect(onViewChange).toHaveBeenCalledWith('to-write');
+    });
+
+    it('does not select pill locally when controlled and parent does not update view', async () => {
+        const user = userEvent.setup();
+        const onViewChange = vi.fn();
+
+        render(<ReflectionsPage view="all" onViewChange={onViewChange} />);
+
+        const toWritePill = screen.getByRole('tab', { name: 'To write' });
+        await user.click(toWritePill);
+
+        expect(toWritePill).toHaveAttribute('aria-selected', 'false');
+        expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
+        expect(onViewChange).toHaveBeenCalledWith('to-write');
+    });
+});
