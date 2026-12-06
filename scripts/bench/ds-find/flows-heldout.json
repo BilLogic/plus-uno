@@ -8,7 +8,7 @@
   {"q": "build an overview page with a due banner, charts for the past week and a table below", "want": "Reflections"},
   {"q": "design the first screen with a Google sign-in button and a demo option", "want": "Log in"},
   {"q": "build a screen with a table of invoices and a download button", "want": null},
-  {"q": "create a card that shows a student's goals with progress bars", "want": null},
+  {"q": "create a card that shows a student's goals with progress bars", "want": "Tutor"},
   {"q": "build a notification inbox with read and unread items", "want": null},
   {"q": "design a page to compare two tutors side by side", "want": null},
   {"q": "build a search page with results and filters for subject and grade", "want": "Tutors"},
@@ -52,5 +52,8 @@
   {"q": "prototype the complete application experience: sign in, navigate between different workspace sections from the side menu, and sign out", "want": "App journey"},
   {"q": "create a unified product walkthrough where users authenticate, switch between sections using the left rail, and exit the session", "want": "App journey"},
   {"q": "prototype the complete instructor management experience: a team manager looks up an instructor in the directory, pulls up their profile to update info or delete the account, invites new educators, and returns to the main directory", "want": "Tutors journey"},
-  {"q": "create a unified educator walkthrough where a lead searches for a teacher in the table, opens their details to modify settings or remove them, registers new staff members, and heads back to the overview", "want": "Tutors journey"}
+  {"q": "create a unified educator walkthrough where a lead searches for a teacher in the table, opens their details to modify settings or remove them, registers new staff members, and heads back to the overview", "want": "Tutors journey"},
+  {"q": "create instructor portal with class ticker, hourly agenda, checklist, learner roster, snippets", "want": "Tutor"},
+  {"q": "design educator hub with meeting countdown, daily timetable, forecast, mentees, highlights", "want": "Tutor"},
+  {"q": "design a standalone hourly schedule widget", "want": null}
 ]

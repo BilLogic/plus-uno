@@ -67,24 +67,26 @@ const StudentsCard = ({
                                 data-testid={`student-row-${student.id}`}
                                 style={{
                                     display: 'flex',
-                                    flexDirection: 'column',
-                                    gap: 'var(--stack-sm)',
+                                    alignItems: 'flex-start',
+                                    gap: 'var(--inline-md)',
+                                    minInlineSize: 0,
                                 }}
                             >
+                                <Avatar
+                                    size={24}
+                                    initials={student.initials}
+                                    name={student.name}
+                                    color={avatarColor}
+                                />
                                 <div
                                     style={{
                                         display: 'flex',
-                                        alignItems: 'flex-start',
-                                        gap: 'var(--inline-md)',
+                                        flexDirection: 'column',
+                                        gap: 'var(--stack-sm)',
+                                        flex: 1,
                                         minInlineSize: 0,
                                     }}
                                 >
-                                    <Avatar
-                                        size={24}
-                                        initials={student.initials}
-                                        name={student.name}
-                                        color={avatarColor}
-                                    />
                                     <div
                                         style={{
                                             display: 'flex',
@@ -92,15 +94,21 @@ const StudentsCard = ({
                                             minInlineSize: 0,
                                         }}
                                     >
-                                        <LinkButton
-                                            appearance="link"
-                                            text={student.name}
-                                            onClick={() => onSelectStudent?.(student)}
-                                        />
+                                        <span
+                                            style={{
+                                                font: 'var(--body-default)',
+                                                letterSpacing: 'var(--body-default-tracking)',
+                                                fontWeight: 'var(--type-weight-medium)',
+                                                color: 'var(--ds-text)',
+                                            }}
+                                        >
+                                            {student.name}
+                                        </span>
                                         {student.note && (
                                             <span
                                                 style={{
                                                     font: 'var(--body-sm)',
+                                                    letterSpacing: 'var(--body-sm-tracking)',
                                                     color: 'var(--ds-text-subtle)',
                                                 }}
                                             >
@@ -108,44 +116,46 @@ const StudentsCard = ({
                                             </span>
                                         )}
                                     </div>
-                                </div>
 
-                                <div
-                                    style={{
-                                        display: 'grid',
-                                        gridTemplateColumns: 'repeat(2, 1fr)',
-                                        gap: 'var(--inline-md)',
-                                    }}
-                                >
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                        <span
-                                            style={{
-                                                font: 'var(--body-sm)',
-                                                color: 'var(--ds-text-subtle)',
-                                                whiteSpace: 'nowrap',
-                                            }}
-                                        >
-                                            {`${student.minutesDone} of ${student.minutesGoal} min`}
-                                        </span>
-                                        <ProgressBar
-                                            value={minutesPct}
-                                            ariaLabel={`${student.minutesDone} of ${student.minutesGoal} min`}
-                                        />
-                                    </div>
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                        <span
-                                            style={{
-                                                font: 'var(--body-sm)',
-                                                color: 'var(--ds-text-subtle)',
-                                                whiteSpace: 'nowrap',
-                                            }}
-                                        >
-                                            {`${student.skillsDone} of ${student.skillsGoal} skills`}
-                                        </span>
-                                        <ProgressBar
-                                            value={skillsPct}
-                                            ariaLabel={`${student.skillsDone} of ${student.skillsGoal} skills`}
-                                        />
+                                    <div
+                                        style={{
+                                            display: 'grid',
+                                            gridTemplateColumns: 'repeat(2, 1fr)',
+                                            gap: 'var(--inline-md)',
+                                        }}
+                                    >
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                            <span
+                                                style={{
+                                                    font: 'var(--body-sm)',
+                                                    letterSpacing: 'var(--body-sm-tracking)',
+                                                    color: 'var(--ds-text-subtle)',
+                                                    whiteSpace: 'nowrap',
+                                                }}
+                                            >
+                                                {`${student.minutesDone} of ${student.minutesGoal} min`}
+                                            </span>
+                                            <ProgressBar
+                                                value={minutesPct}
+                                                ariaLabel={`${student.minutesDone} of ${student.minutesGoal} min`}
+                                            />
+                                        </div>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                            <span
+                                                style={{
+                                                    font: 'var(--body-sm)',
+                                                    letterSpacing: 'var(--body-sm-tracking)',
+                                                    color: 'var(--ds-text-subtle)',
+                                                    whiteSpace: 'nowrap',
+                                                }}
+                                            >
+                                                {`${student.skillsDone} of ${student.skillsGoal} skills`}
+                                            </span>
+                                            <ProgressBar
+                                                value={skillsPct}
+                                                ariaLabel={`${student.skillsDone} of ${student.skillsGoal} skills`}
+                                            />
+                                        </div>
                                     </div>
                                 </div>
                             </div>

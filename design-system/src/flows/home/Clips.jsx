@@ -53,18 +53,11 @@ const Clips = ({
                                 key={clip.id}
                                 surface="sunken"
                                 data-testid={`clip-card-${clip.id}`}
-                                {...cardProps}
-                            >
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                    {/* Thumbnail block with centered round play mark */}
+                                image={(
                                     <div
                                         aria-hidden="true"
                                         style={{
-                                            inlineSize: '100%',
-                                            aspectRatio: '16 / 9',
-                                            borderRadius: 'var(--radius-md)',
-                                            backgroundColor: 'var(--ds-surface)',
-                                            border: 'var(--border-width-default) solid var(--ds-border)',
+                                            backgroundColor: 'var(--ds-background-neutral-bold)',
                                             display: 'flex',
                                             alignItems: 'center',
                                             justifyContent: 'center',
@@ -72,10 +65,10 @@ const Clips = ({
                                     >
                                         <span
                                             style={{
-                                                inlineSize: 32,
-                                                blockSize: 32,
+                                                inlineSize: 'var(--control-md)',
+                                                blockSize: 'var(--control-md)',
                                                 borderRadius: 'var(--radius-full)',
-                                                backgroundColor: 'var(--ds-surface-sunken)',
+                                                backgroundColor: 'var(--ds-surface)',
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
@@ -85,22 +78,29 @@ const Clips = ({
                                             <Icon name="play" size={12} />
                                         </span>
                                     </div>
-
-                                    {/* Title and length under it */}
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                        <span
-                                            style={{
-                                                font: 'var(--body-default)',
-                                                fontWeight: 'var(--type-weight-medium)',
-                                                color: 'var(--ds-text)',
-                                            }}
-                                        >
-                                            {clip.title}
-                                        </span>
-                                        <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>
-                                            {clip.duration || clip.length}
-                                        </span>
-                                    </div>
+                                )}
+                                {...cardProps}
+                            >
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                    <span
+                                        style={{
+                                            font: 'var(--body-default)',
+                                            letterSpacing: 'var(--body-default-tracking)',
+                                            fontWeight: 'var(--type-weight-medium)',
+                                            color: 'var(--ds-text)',
+                                        }}
+                                    >
+                                        {clip.title}
+                                    </span>
+                                    <span
+                                        style={{
+                                            font: 'var(--body-sm)',
+                                            letterSpacing: 'var(--body-sm-tracking)',
+                                            color: 'var(--ds-text-subtle)',
+                                        }}
+                                    >
+                                        {clip.duration || clip.length}
+                                    </span>
                                 </div>
                             </Card>
                         );
