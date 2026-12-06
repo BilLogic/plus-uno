@@ -63,6 +63,7 @@ const TodayCard = ({
     onJoinZoom,
     onBackToSession,
     onSelectSession,
+    showNextDays = true,
 }) => {
     const nowDate = toDate(now);
 
@@ -251,23 +252,12 @@ const TodayCard = ({
     const displayPlace = displaySchool && displayTeacher ? `${displaySchool}, ${displayTeacher}` : (displaySchool || displayTeacher);
     const displayTime = activeSession.time || session.time || '';
 
-    return (
-        <div
-            data-testid="today-card"
-            style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: 'var(--inline-lg)',
-                inlineSize: '100%',
-                boxSizing: 'border-box',
-            }}
+    const sessionCard = (
+        <Card
+            data-testid="next-session-card"
+            surface="raised"
+            style={showNextDays ? { flex: '2 1 var(--width-3000)', minInlineSize: 'var(--width-2000)' } : { inlineSize: '100%' }}
         >
-            {/* Next session card */}
-            <Card
-                data-testid="next-session-card"
-                surface="raised"
-                style={{ flex: '2 1 var(--width-3000)', minInlineSize: 'var(--width-2000)' }}
-            >
                 <div
                     style={{
                         display: 'flex',
@@ -548,182 +538,220 @@ const TodayCard = ({
                     )}
                 </div>
             </Card>
+    );
 
-            {/* Next 5 days card */}
-            <Card
-                data-testid="next-5-days"
-                surface="sunken"
-                style={{ flex: '1 1 var(--width-2000)', minInlineSize: 'var(--width-1400)' }}
-            >
-                <div
-                    style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 'var(--stack-md)',
-                        blockSize: '100%',
-                    }}
-                >
-                    <Heading as="h2" size="sm">
-                        Next 5 days
-                    </Heading>
+    if (!showNextDays) {
+        return sessionCard;
+    }
 
-                    {/* 5-day grid */}
-                    <div
-                        style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(5, 1fr)',
-                            gap: 'var(--inline-sm)',
-                            alignItems: 'start',
-                        }}
-                    >
-                        {nextDays.map((tile) => {
-                            const isToday = tile.isToday;
-                            const isCanceled = tile.isCanceled;
-                            const isFree = tile.isFree;
-                            const hasFilledTile = !isCanceled && !isFree && tile.time !== '—' && tile.time !== 'Break';
-
-                            return (
-                                <Tooltip
-                                    key={tile.day}
-                                    text={`${tile.day}: ${tile.time}${tile.status ? ` · ${tile.status}` : ''}`}
-                                >
-                                    <div
-                                        data-testid={isToday ? 'day-tile-today' : `day-tile-${tile.day.toLowerCase().replace(/\s+/g, '-')}`}
-                                        data-today={isToday ? 'true' : undefined}
-                                        style={{
-                                            display: 'flex',
-                                            flexDirection: 'column',
-                                            alignItems: 'center',
-                                            gap: 'var(--stack-sm)',
-                                        }}
-                                    >
-                                        {/* Day label sits above each tile */}
-                                        <span
-                                            style={{
-                                                font: 'var(--body-sm)',
-                                                color: isToday ? 'var(--ds-text-brand)' : 'var(--ds-text-subtle)',
-                                                fontWeight: isToday ? 'var(--type-weight-medium)' : 'normal',
-                                            }}
-                                        >
-                                            {tile.day}
-                                        </span>
-
-                                        {/* Tile or text-only */}
-                                        {isToday ? (
-                                            <div
-                                                style={{
-                                                    inlineSize: '100%',
-                                                    minBlockSize: 'var(--height-750)',
-                                                    display: 'flex',
-                                                    flexDirection: 'column',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                    padding: 'var(--pad-y-md) var(--pad-x-xs)',
-                                                    borderRadius: 'var(--radius-md)',
-                                                    textAlign: 'center',
-                                                    backgroundColor: 'var(--ds-background-neutral)',
-                                                    border: 'var(--border-width-selected) solid var(--ds-border-selected)',
-                                                    boxSizing: 'border-box',
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        font: 'var(--body-default)',
-                                                        fontWeight: 'var(--type-weight-medium)',
-                                                        color: 'var(--ds-text)',
-                                                    }}
-                                                >
-                                                    {tile.time}
-                                                </span>
-                                                <span
-                                                    style={{
-                                                        font: 'var(--body-sm)',
-                                                        color: 'var(--ds-text-brand)',
-                                                    }}
-                                                >
-                                                    {tile.status}
-                                                </span>
-                                            </div>
-                                        ) : hasFilledTile ? (
-                                            <div
-                                                style={{
-                                                    inlineSize: '100%',
-                                                    minBlockSize: 'var(--height-750)',
-                                                    display: 'flex',
-                                                    flexDirection: 'column',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                    padding: 'var(--pad-y-md) var(--pad-x-xs)',
-                                                    borderRadius: 'var(--radius-md)',
-                                                    textAlign: 'center',
-                                                    backgroundColor: 'var(--ds-background-neutral)',
-                                                    boxSizing: 'border-box',
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        font: 'var(--body-default)',
-                                                        fontWeight: 'var(--type-weight-medium)',
-                                                        color: 'var(--ds-text)',
-                                                    }}
-                                                >
-                                                    {tile.time}
-                                                </span>
-                                                <span
-                                                    style={{
-                                                        font: 'var(--body-sm)',
-                                                        color: 'var(--ds-text-subtle)',
-                                                    }}
-                                                >
-                                                    {tile.status}
-                                                </span>
-                                            </div>
-                                        ) : (
-                                            /* Canceled and free days: text only, as drawn */
-                                            <div
-                                                style={{
-                                                    inlineSize: '100%',
-                                                    minBlockSize: 'var(--height-750)',
-                                                    display: 'flex',
-                                                    flexDirection: 'column',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                    padding: 'var(--pad-y-md) var(--pad-x-xs)',
-                                                    textAlign: 'center',
-                                                    boxSizing: 'border-box',
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        font: 'var(--body-default)',
-                                                        fontWeight: 'var(--type-weight-medium)',
-                                                        color: 'var(--ds-text-subtle)',
-                                                    }}
-                                                >
-                                                    {tile.time}
-                                                </span>
-                                                <span
-                                                    style={{
-                                                        font: 'var(--body-sm)',
-                                                        color: 'var(--ds-text-subtle)',
-                                                    }}
-                                                >
-                                                    {tile.status}
-                                                </span>
-                                            </div>
-                                        )}
-                                    </div>
-                                </Tooltip>
-                            );
-                        })}
-                    </div>
-                </div>
-            </Card>
+    return (
+        <div
+            data-testid="today-card"
+            style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: 'var(--inline-lg)',
+                inlineSize: '100%',
+                boxSizing: 'border-box',
+            }}
+        >
+            {sessionCard}
+            <Next5DaysCard days={nextDays} style={{ flex: '1 1 var(--width-2000)' }} />
         </div>
     );
 };
 
+/**
+ * Next 5 days card: sunken card showing next 5 days of sessions.
+ */
+export const Next5DaysCard = ({
+    days,
+    session,
+    style,
+}) => {
+    const nextDays = days || session?.days || DEFAULT_NEXT_DAYS;
+
+    return (
+        <Card
+            data-testid="next-5-days"
+            surface="sunken"
+            style={{ minInlineSize: 'var(--width-1400)', ...style }}
+        >
+            <div
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 'var(--stack-md)',
+                }}
+            >
+                <Heading as="h2" size="sm">
+                    Next 5 days
+                </Heading>
+
+                {/* 5-day grid */}
+                <div
+                    style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(5, 1fr)',
+                        gap: 'var(--inline-sm)',
+                        alignItems: 'start',
+                    }}
+                >
+                    {nextDays.map((tile) => {
+                        const isToday = tile.isToday;
+                        const isCanceled = tile.isCanceled;
+                        const isFree = tile.isFree;
+                        const hasFilledTile = !isCanceled && !isFree && tile.time !== '—' && tile.time !== 'Break';
+
+                        return (
+                            <Tooltip
+                                key={tile.day}
+                                text={`${tile.day}: ${tile.time}${tile.status ? ` · ${tile.status}` : ''}`}
+                            >
+                                <div
+                                    data-testid={isToday ? 'day-tile-today' : `day-tile-${tile.day.toLowerCase().replace(/\s+/g, '-')}`}
+                                    data-today={isToday ? 'true' : undefined}
+                                    style={{
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        alignItems: 'center',
+                                        gap: 'var(--stack-sm)',
+                                    }}
+                                >
+                                    {/* Day label sits above each tile */}
+                                    <span
+                                        style={{
+                                            font: 'var(--body-sm)',
+                                            color: isToday ? 'var(--ds-text-brand)' : 'var(--ds-text-subtle)',
+                                            fontWeight: isToday ? 'var(--type-weight-medium)' : 'normal',
+                                        }}
+                                    >
+                                        {tile.day}
+                                    </span>
+
+                                    {/* Tile or text-only */}
+                                    {isToday ? (
+                                        <div
+                                            style={{
+                                                inlineSize: '100%',
+                                                minBlockSize: 'var(--height-750)',
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                padding: 'var(--pad-y-md) var(--pad-x-xs)',
+                                                borderRadius: 'var(--radius-md)',
+                                                textAlign: 'center',
+                                                backgroundColor: 'var(--ds-background-neutral)',
+                                                border: 'var(--border-width-selected) solid var(--ds-border-selected)',
+                                                boxSizing: 'border-box',
+                                            }}
+                                        >
+                                            <span
+                                                style={{
+                                                    font: 'var(--body-default)',
+                                                    fontWeight: 'var(--type-weight-medium)',
+                                                    color: 'var(--ds-text)',
+                                                }}
+                                            >
+                                                {tile.time}
+                                            </span>
+                                            <span
+                                                style={{
+                                                    font: 'var(--body-sm)',
+                                                    color: 'var(--ds-text-brand)',
+                                                }}
+                                            >
+                                                {tile.status}
+                                            </span>
+                                        </div>
+                                    ) : hasFilledTile ? (
+                                        <div
+                                            style={{
+                                                inlineSize: '100%',
+                                                minBlockSize: 'var(--height-750)',
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                padding: 'var(--pad-y-md) var(--pad-x-xs)',
+                                                borderRadius: 'var(--radius-md)',
+                                                textAlign: 'center',
+                                                backgroundColor: 'var(--ds-background-neutral)',
+                                                boxSizing: 'border-box',
+                                            }}
+                                        >
+                                            <span
+                                                style={{
+                                                    font: 'var(--body-default)',
+                                                    fontWeight: 'var(--type-weight-medium)',
+                                                    color: 'var(--ds-text)',
+                                                }}
+                                            >
+                                                {tile.time}
+                                            </span>
+                                            <span
+                                                style={{
+                                                    font: 'var(--body-sm)',
+                                                    color: 'var(--ds-text-subtle)',
+                                                }}
+                                            >
+                                                {tile.status}
+                                            </span>
+                                        </div>
+                                    ) : (
+                                        /* Canceled and free days: text only, as drawn */
+                                        <div
+                                            style={{
+                                                inlineSize: '100%',
+                                                minBlockSize: 'var(--height-750)',
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                padding: 'var(--pad-y-md) var(--pad-x-xs)',
+                                                textAlign: 'center',
+                                                boxSizing: 'border-box',
+                                            }}
+                                        >
+                                            <span
+                                                style={{
+                                                    font: 'var(--body-default)',
+                                                    fontWeight: 'var(--type-weight-medium)',
+                                                    color: 'var(--ds-text-subtle)',
+                                                }}
+                                            >
+                                                {tile.time}
+                                            </span>
+                                            <span
+                                                style={{
+                                                    font: 'var(--body-sm)',
+                                                    color: 'var(--ds-text-subtle)',
+                                                }}
+                                            >
+                                                {tile.status}
+                                            </span>
+                                        </div>
+                                    )}
+                                </div>
+                            </Tooltip>
+                        );
+                    })}
+                </div>
+            </div>
+        </Card>
+    );
+};
+
+Next5DaysCard.propTypes = {
+    days: PropTypes.array,
+    session: PropTypes.object,
+    style: PropTypes.object,
+};
+
 TodayCard.propTypes = {
+    /** Whether to show the Next 5 days card beside the next session card. */
+    showNextDays: PropTypes.bool,
     /** Fixed reference time string (ISO) or Date. */
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
     /** Called when Back to the session is selected while a session is live. */

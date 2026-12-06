@@ -34,10 +34,10 @@ export const ANATOMY = [
 ];
 
 export const RULES = [
-    'The countdown reads in minutes, then Starting now, then minutes left while live, then Done for today (Bill 16 Nov).',
-    'One primary action at a time: Open session, then Join Zoom, then Back to the session (HM-Refs-1, Common actions pattern).',
-    'The day timeline shows on every session day from 8 am to 5 pm, with hour labels centered on their ticks and no overlapping labels or lines (Bill 16 Nov).',
-    'On a multi-session day, the timeline pills are selectable, name the teacher rather than the period number, and the card text follows the selected pill (Bill 16 Nov).',
+    'The countdown reads in minutes, then Starting now, then minutes left while live, then Done for today.',
+    'One primary action at a time: Open session, then Join Zoom, then Back to the session (Common actions pattern).',
+    'The day timeline shows on every session day from 8 am to 5 pm, with hour labels centered on their ticks and no overlapping labels or lines.',
+    'On a multi-session day, the timeline pills are selectable, name the teacher rather than the period number, and the card text follows the selected pill.',
 ];
 
 const renderPage = () => (
