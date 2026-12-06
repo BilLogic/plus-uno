@@ -1,5 +1,5 @@
 import React from 'react';
-import { expect, fn, waitFor, within } from 'storybook/test';
+import { expect, fn, within } from 'storybook/test';
 
 import HomePage from './HomePage.jsx';
 import { DEFAULT_NOW, HOME_SESSION_DEFAULT, TUTOR } from './fixtures.js';
@@ -27,7 +27,6 @@ export default {
         onOpenSession: fn(),
         onJoinZoom: fn(),
         onBackToSession: fn(),
-        onBackToToday: fn(),
         onSelectSession: fn(),
     },
 };
@@ -46,7 +45,7 @@ export const Tutor = {
 
         // Next session card
         await expect(canvas.getByText('Next session')).toBeInTheDocument();
-        await expect(canvas.getByText('in 35 min')).toBeInTheDocument();
+        await expect(canvas.getByTestId('countdown')).toHaveTextContent('in 35 min');
         await expect(canvas.getByText('Lincoln Middle, Ms. Whitaker')).toBeInTheDocument();
         await expect(canvas.getByText('3:30 to 4:30')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Open session' })).toBeInTheDocument();

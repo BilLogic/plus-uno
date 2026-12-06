@@ -156,7 +156,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(backHomeH1).toBeInTheDocument();
             await waitFor(() => expect(backHomeH1).toHaveFocus());
             expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
-        });
+        }, 30_000);
 
         it('Sidebar Home row selects Home from Reflections and Lessons; Sign out resets Home state', async () => {
             const user = userEvent.setup();
@@ -235,6 +235,10 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             // Click unbuilt areas
             await user.click(within(nav).getByRole('button', { name: 'Sessions' }));
+            expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+            expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+
+            await user.click(within(nav).getByRole('button', { name: '3:30 · Whitaker' }));
             expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
             expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
 

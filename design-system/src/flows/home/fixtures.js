@@ -23,6 +23,38 @@ export const NOW_ENDING_SOON = '2026-11-19T16:26:00';
 /** Fixed time for Ended (after 4:30 pm): 4:45 pm. */
 export const NOW_ENDED = '2026-11-19T16:45:00';
 
+/** Fixed time for Semester over (Friday, Dec 18, 2026): matching its board. */
+export const NOW_SEMESTER_OVER = '2026-12-18T14:55:00';
+
+/** Parses Date or ISO string into a Date object; falls back to DEFAULT_NOW. */
+export function toDate(val) {
+    if (val instanceof Date) return val;
+    if (typeof val === 'string' && val.trim()) {
+        const d = new Date(val);
+        if (!Number.isNaN(d.getTime())) return d;
+    }
+    return new Date(DEFAULT_NOW);
+}
+
+/** Formats date line as drawn on the board (e.g. 'Thursday, Nov 19'). */
+export function deriveDateLine(now) {
+    const d = toDate(now);
+    const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${weekdays[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}`;
+}
+
+/** Derives time-of-day greeting (e.g. 'Good afternoon, Jordan'). */
+export function deriveGreeting(now, name) {
+    const firstName = name ? name.split(' ')[0] : '';
+    const d = toDate(now);
+    const hour = d.getHours();
+    let timeGreeting = 'Good afternoon';
+    if (hour < 12) timeGreeting = 'Good morning';
+    else if (hour >= 17) timeGreeting = 'Good evening';
+    return firstName ? `${timeGreeting}, ${firstName}` : timeGreeting;
+}
+
 /** Next 5 days tiles for Thu Nov 19. */
 export const DEFAULT_NEXT_DAYS = [
     { day: 'Thu 19', time: '3:30', status: 'Today', isToday: true },
@@ -57,7 +89,7 @@ export const HOME_SESSION_TWO_SESSIONS = {
     endTime: '16:30',
     sessions: [
         { id: 'alvarez', teacher: 'Alvarez', startTime: '13:40', endTime: '14:40', time: '1:40 to 2:40' },
-        { id: 'whitaker', teacher: 'Whitaker', startTime: '15:30', endTime: '16:30', time: '3:30 to 4:30', isSelected: true },
+        { id: 'whitaker', teacher: 'Ms. Whitaker', startTime: '15:30', endTime: '16:30', time: '3:30 to 4:30', isSelected: true },
     ],
     days: [
         { day: 'Thu 19', time: '1:40 +1', status: 'Today', isToday: true },
@@ -125,19 +157,4 @@ export const HOME_SESSION_SEMESTER_OVER = {
         { day: 'Wed 23', time: 'Break', status: 'Break' },
         { day: 'Thu 24', time: 'Break', status: 'Break' },
     ],
-};
-
-/** Another day fixture: viewing Monday, Nov 23 from Thu 19. */
-export const HOME_SESSION_ANOTHER_DAY = {
-    id: 'westview-mon-nov-23-preview',
-    school: 'Westview K-8',
-    teacher: 'Mr. Okafor',
-    date: '2026-11-23',
-    dateLabel: 'Monday, Nov 23',
-    time: '1:45 to 2:45',
-    startTime: '13:45',
-    endTime: '14:45',
-    isAnotherDay: true,
-    countdown: 'in 4 days',
-    days: DEFAULT_NEXT_DAYS,
 };

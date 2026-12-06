@@ -3,9 +3,12 @@ import PropTypes from 'prop-types';
 
 import { Sidebar } from '@/components';
 import { Frame, Page } from '@/templates';
+import { REFLECTIONS_SIDEBAR_GROUPS } from '../toolkit/reflections/ReflectionsPage.jsx';
 
 import {
     DEFAULT_NOW,
+    deriveDateLine,
+    deriveGreeting,
     HOME_SESSION_DEFAULT,
     TUTOR,
 } from './fixtures.js';
@@ -14,17 +17,8 @@ import TodayCard from './TodayCard.jsx';
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Indicators', 'Navigation'];
 
-/** The groups the tutor Sidebar draws on Home: Training (Clips) and Toolkit (Reflections, Feedback). */
-export const HOME_SIDEBAR_GROUPS = [
-    { id: 'training', items: [{ id: 'clips', text: 'Clips', icon: 'circle-play' }] },
-    {
-        id: 'toolkit',
-        items: [
-            { id: 'toolkit-reflections', text: 'Reflections', icon: 'file-lines' },
-            { id: 'feedback', text: 'Feedback', icon: 'message', count: 2, countLabel: '2 unseen feedback items' },
-        ],
-    },
-];
+/** The groups the tutor Sidebar draws on Home: shared with Reflections. */
+export const HOME_SIDEBAR_GROUPS = REFLECTIONS_SIDEBAR_GROUPS;
 
 /**
  * Sidebar as drawn for a tutor on Home: Home is active, Training and Toolkit
@@ -63,32 +57,21 @@ HomeSidebar.propTypes = {
 };
 
 /**
- * Derives time-of-day greeting (e.g. 'Good afternoon, Jordan').
- */
-function deriveGreeting(now, name) {
-    const firstName = name?.split(' ')[0] || 'Jordan';
-    const d = typeof now === 'string' ? new Date(now) : now instanceof Date ? now : new Date();
-    const hour = d.getHours();
-    if (hour < 12) return `Good morning, ${firstName}`;
-    if (hour < 17) return `Good afternoon, ${firstName}`;
-    return `Good evening, ${firstName}`;
-}
-
-/**
  * The inner body of the Home page (greeting, date line, and Today card).
  */
 export const HomePageBody = ({
     now = DEFAULT_NOW,
     session = HOME_SESSION_DEFAULT,
     account = TUTOR,
+    selectedSessionId,
+    selectedSession,
     onOpenSession,
     onJoinZoom,
     onBackToSession,
-    onBackToToday,
     onSelectSession,
 }) => {
     const greeting = deriveGreeting(now, account?.name);
-    const dateLine = session.dateLabel || 'Thursday, Nov 19';
+    const dateLine = deriveDateLine(now);
 
     return (
         <Page
@@ -104,10 +87,11 @@ export const HomePageBody = ({
             <TodayCard
                 now={now}
                 session={session}
+                selectedSessionId={selectedSessionId}
+                selectedSession={selectedSession}
                 onOpenSession={onOpenSession}
                 onJoinZoom={onJoinZoom}
                 onBackToSession={onBackToSession}
-                onBackToToday={onBackToToday}
                 onSelectSession={onSelectSession}
             />
         </Page>
@@ -125,11 +109,14 @@ HomePageBody.propTypes = {
         name: PropTypes.string,
         role: PropTypes.string,
     }),
+    /** Controlled selected session object. */
+    selectedSession: PropTypes.object,
+    /** Controlled selected session ID on multi-session days. */
+    selectedSessionId: PropTypes.string,
     /** Handlers for Today card actions. */
     onOpenSession: PropTypes.func,
     onJoinZoom: PropTypes.func,
     onBackToSession: PropTypes.func,
-    onBackToToday: PropTypes.func,
     onSelectSession: PropTypes.func,
 };
 
@@ -142,13 +129,14 @@ const HomePage = ({
     now = DEFAULT_NOW,
     session = HOME_SESSION_DEFAULT,
     account = TUTOR,
+    selectedSessionId,
+    selectedSession,
     lessonsLeft = 3,
     inboxCount = 3,
     onInbox = () => {},
     onOpenSession,
     onJoinZoom,
     onBackToSession,
-    onBackToToday,
     onSelectSession,
 }) => (
     <Frame
@@ -166,10 +154,11 @@ const HomePage = ({
             now={now}
             session={session}
             account={account}
+            selectedSessionId={selectedSessionId}
+            selectedSession={selectedSession}
             onOpenSession={onOpenSession}
             onJoinZoom={onJoinZoom}
             onBackToSession={onBackToSession}
-            onBackToToday={onBackToToday}
             onSelectSession={onSelectSession}
         />
     </Frame>

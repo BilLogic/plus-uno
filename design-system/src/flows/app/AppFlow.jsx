@@ -257,7 +257,6 @@ const AppFlow = ({
         setHasLoggedOut(true);
         setSignedIn(false);
         setReflectionsView('all');
-        setArea(currentRole === 'supervisor' ? 'tutors' : 'home');
         onSignOut?.();
     };
 
@@ -376,12 +375,6 @@ const AppFlow = ({
                                 onInbox={onInbox}
                                 groups={sidebarGroups}
                                 tabs={sidebarTabs}
-                                onHome={() => {
-                                    if (currentRole === 'tutor') {
-                                        setCompletionFlag(false);
-                                        setArea('home');
-                                    }
-                                }}
                                 onSelect={handleSelect}
                                 onOpenTabSelect={handleOpenTabSelect}
                                 onCloseTab={handleCloseTab}

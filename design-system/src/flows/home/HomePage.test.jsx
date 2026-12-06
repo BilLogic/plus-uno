@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -8,9 +8,6 @@ import TodayCard from './TodayCard.jsx';
 import {
     DEFAULT_NOW,
     HOME_SESSION_DEFAULT,
-    HOME_SESSION_FREE_DAY,
-    HOME_SESSION_SEMESTER_OVER,
-    HOME_SESSION_TODAY_CANCELED,
     HOME_SESSION_TWO_SESSIONS,
     NOW_ENDED,
     NOW_ENDING_SOON,
@@ -50,7 +47,7 @@ describe('HomePageBody', () => {
             );
 
             expect(screen.getByText('Next session')).toBeInTheDocument();
-            expect(screen.getByText('in 35 min')).toBeInTheDocument();
+            expect(screen.getByTestId('countdown')).toHaveTextContent('in 35 min');
             expect(screen.getByText('Lincoln Middle, Ms. Whitaker')).toBeInTheDocument();
             expect(screen.getByText('3:30 to 4:30')).toBeInTheDocument();
 
@@ -70,7 +67,7 @@ describe('HomePageBody', () => {
                 />
             );
 
-            expect(screen.getByText('in 12 min')).toBeInTheDocument();
+            expect(screen.getByTestId('countdown')).toHaveTextContent('in 12 min');
 
             const joinBtn = screen.getByRole('button', { name: 'Join Zoom' });
             expect(joinBtn).toBeInTheDocument();
@@ -89,7 +86,7 @@ describe('HomePageBody', () => {
                 />
             );
 
-            expect(screen.getByText('Starting now')).toBeInTheDocument();
+            expect(screen.getByTestId('countdown')).toHaveTextContent('Starting now');
 
             const joinBtn = screen.getByRole('button', { name: 'Join Zoom' });
             expect(joinBtn).toBeInTheDocument();
@@ -109,7 +106,7 @@ describe('HomePageBody', () => {
             );
 
             expect(screen.getByText('Live now')).toBeInTheDocument();
-            expect(screen.getByText('34 min left')).toBeInTheDocument();
+            expect(screen.getByTestId('countdown')).toHaveTextContent('34 min left');
 
             const backBtn = screen.getByRole('button', { name: 'Back to the session' });
             expect(backBtn).toBeInTheDocument();
@@ -129,7 +126,7 @@ describe('HomePageBody', () => {
             );
 
             expect(screen.getByText('Ending soon')).toBeInTheDocument();
-            expect(screen.getByText('4 min left')).toBeInTheDocument();
+            expect(screen.getByTestId('countdown')).toHaveTextContent('4 min left');
 
             const backBtn = screen.getByRole('button', { name: 'Back to the session' });
             expect(backBtn).toBeInTheDocument();
@@ -149,12 +146,62 @@ describe('HomePageBody', () => {
             );
 
             expect(screen.getByText('Session ended')).toBeInTheDocument();
-            expect(screen.getByText('Done for today')).toBeInTheDocument();
+            expect(screen.getByTestId('countdown')).toHaveTextContent('Done for today');
 
             const openBtn = screen.getByRole('button', { name: 'Open session' });
             expect(openBtn).toBeInTheDocument();
             expect(openBtn).toHaveClass('plus-btn--default');
             expect(screen.queryByRole('button', { name: 'Join Zoom' })).toBeNull();
+        });
+    });
+
+    describe('Two sessions today', () => {
+        it('renders timeline pills naming the teachers and allows selection (uncontrolled)', async () => {
+            const user = userEvent.setup();
+            const onSelect = vi.fn();
+
+            render(
+                <TodayCard
+                    now={DEFAULT_NOW}
+                    session={HOME_SESSION_TWO_SESSIONS}
+                    onSelectSession={onSelect}
+                />
+            );
+
+            // Initially Whitaker is selected
+            expect(screen.getByText('Lincoln Middle, Ms. Whitaker')).toBeInTheDocument();
+            expect(screen.getByText('3:30 to 4:30')).toBeInTheDocument();
+
+            // Click Alvarez pill
+            const alvarezBtn = screen.getByRole('button', { name: 'Alvarez' });
+            await user.click(alvarezBtn);
+
+            expect(onSelect).toHaveBeenCalledWith('alvarez', expect.objectContaining({ id: 'alvarez', teacher: 'Alvarez' }));
+
+            // Card details now follow Alvarez
+            expect(screen.getByText('Lincoln Middle, Alvarez')).toBeInTheDocument();
+            expect(screen.getByText('1:40 to 2:40')).toBeInTheDocument();
+        });
+
+        it('respects controlled selectedSessionId prop', async () => {
+            const ControlledWrapper = () => {
+                const [selectedId, setSelectedId] = useState('whitaker');
+                return (
+                    <TodayCard
+                        now={DEFAULT_NOW}
+                        session={HOME_SESSION_TWO_SESSIONS}
+                        selectedSessionId={selectedId}
+                        onSelectSession={(id) => setSelectedId(id)}
+                    />
+                );
+            };
+
+            const user = userEvent.setup();
+            render(<ControlledWrapper />);
+
+            expect(screen.getByText('Lincoln Middle, Ms. Whitaker')).toBeInTheDocument();
+            await user.click(screen.getByRole('button', { name: 'Alvarez' }));
+            expect(screen.getByText('Lincoln Middle, Alvarez')).toBeInTheDocument();
         });
     });
 
