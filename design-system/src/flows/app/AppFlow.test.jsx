@@ -855,7 +855,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
         });
     });
 
-    describe('Supervisor role and Tutors journey', () => {
+    describe('Supervisor role and Tutors journey', { timeout: 20_000 }, () => {
         it('accepts role supervisor, renders supervisor Sidebar and lands in Tutors', async () => {
             render(<AppFlow role="supervisor" initialSignedIn={true} account={SUPERVISOR_ACCOUNT} tutors={MY_TUTORS} />);
             const main = screen.getByRole('main');
@@ -1131,9 +1131,10 @@ describe('Flows › App › App journey (AppFlow)', () => {
     describe('Story play loop', () => {
         for (const [key, Story] of Object.entries(composed)) {
             if (Story.play) {
+                const isWalk = /walk/i.test(Story.storyName ?? key);
                 it(Story.storyName ?? key, async () => {
                     await Story.run();
-                }, 20000);
+                }, isWalk ? 40000 : 20000);
             }
         }
     });

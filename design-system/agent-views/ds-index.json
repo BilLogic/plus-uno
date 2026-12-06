@@ -48854,7 +48854,7 @@
 					"\n",
 					"**Source:** `design-system/src/flows/app/`\n",
 					"\n",
-					"**Stories:** `design-system/src/flows/app/AppFlow.stories.jsx` — WholeApp, TestLogInLandReflections, TestChangeAreaLessonsAndBack, TestUnbuiltRowDoesNothing, TestLogOutReturnsToLogIn, TestDrillWriteAndWaysOut, TestDrillReflectionSteps, TestDrillDueBanner, TestDrillExplainAbsenceAndWaysOut, TestDrillReportAndWaysOut, TestDrillViewAndReturn, TestDrillThenAreaChange, TestDrillReducedMotion, TestDrillLessonResumeToFinish, TestDrillLessonDoneReadOnly, TestDrillLessonReducedMotion, WholeAppSupervisor, TestSupervisorLogIn, TestSupervisorRecordJourney, TestSupervisorReducedMotion\n",
+					"**Stories:** `design-system/src/flows/app/AppFlow.stories.jsx` — WholeApp, TestLogInLandReflections, TestChangeAreaLessonsAndBack, TestUnbuiltRowDoesNothing, TestLogOutReturnsToLogIn, TestDrillWriteAndWaysOut, TestDrillReflectionSteps, TestDrillDueBanner, TestDrillExplainAbsenceAndWaysOut, TestDrillReportAndWaysOut, TestDrillViewAndReturn, TestDrillThenAreaChange, TestDrillReducedMotion, TestDrillLessonResumeToFinish, TestDrillLessonDoneReadOnly, TestDrillLessonReducedMotion, WholeAppSupervisor, TestSupervisorLogIn, TestSupervisorRecordJourney, TestSupervisorReducedMotion, TestTutorWalksTheWholeApp, TestSupervisorWalksTheWholeApp, TestTutorWalksReducedMotion, TestSupervisorWalksReducedMotion\n",
 					"\n",
 					"## Flow frame\n",
 					"\n",
