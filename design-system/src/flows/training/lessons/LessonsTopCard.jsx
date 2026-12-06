@@ -4,6 +4,9 @@ import PropTypes from 'prop-types';
 import { Button, ProgressBar, Tile } from '@/components';
 import { Card } from '@/templates';
 
+/** The top card drill row identifier. */
+export const TOP_CARD = 'top-card';
+
 /**
  * The top card on Training › Lessons: Continue with progress, Start next when
  * assigned, or Suggested next. Absent when every lesson is done.
@@ -42,6 +45,7 @@ export const LessonsTopCard = ({ lesson, onResume, onStart }) => {
 
     return (
         <Card
+            data-drill-row={TOP_CARD}
             surface="raised"
             className="plus-lessons-top-card"
             title={cardTitle}
