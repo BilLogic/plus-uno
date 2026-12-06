@@ -97,11 +97,11 @@
   ],
   "authored": {
    "right": 25,
-   "wrong": 1
+   "wrong": 0
   },
   "heldout": {
-   "right": 35,
-   "wrong": 0
+   "right": 33,
+   "wrong": 1
   }
  }
 }
