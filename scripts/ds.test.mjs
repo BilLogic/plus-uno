@@ -37,3 +37,19 @@ test('the MCP server lists exactly the five tools, in order, and answers ds_find
     await client.close();
   }
 });
+
+test('the ds command checks code passed with --code and exits 1 on an escape', () => {
+  const run = (code) => {
+    try {
+      return { status: 0, out: execFileSync(process.execPath, [path.join(REPO_ROOT, 'scripts/ds.mjs'), 'check', '--code', code, '--path', 'f.jsx'], { encoding: 'utf8', stdio: 'pipe' }) };
+    } catch (e) {
+      return { status: e.status, out: `${e.stdout}${e.stderr}` };
+    }
+  };
+  const bad = run('export default () => <button onClick={() => {}}>Save</button>;');
+  assert.equal(bad.status, 1);
+  assert.match(bad.out, /ds\/no-raw-control/);
+  const good = run("import { Button } from '@/components';\nexport default () => <Button text=\"Save\" />;");
+  assert.equal(good.status, 0, good.out);
+  assert.doesNotMatch(good.out, /Pass code/);
+});
