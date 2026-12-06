@@ -288,12 +288,12 @@ A row scores its rank: the first result that is a wanted component, where a not-
 - **`flows.json`**: the one-line briefs the matcher's bars were set on (`FLOW_FIT`, `FLOW_WORDS_SHARE`, `FLOW_WORDS_ALONE` and `FLOW_WORDS_NEAR` in `scripts/lib/flows.mjs`).
 - **`flows-heldout.json`**: one-line briefs written after the rule was fixed and never tuned against, and every usage-eval brief at full length, each labeled `null` because no Flow implements it. A new Flow adds rows here; a row is never edited to fit the matcher.
 
-A set scores `right` (the row got the Flow its label names, or none where it names none) and `wrong` (it got a Flow the label does not name). A row that wanted a Flow and got none is neither, since the kit is still whole. On 2026-12-05, with eleven Flows:
+A set scores `right` (the row got the Flow its label names, or none where it names none) and `wrong` (it got a Flow the label does not name). A row that wanted a Flow and got none is neither, since the kit is still whole. On 2026-12-05, with twelve Flows:
 
 | Set | Briefs that want a Flow | Briefs that want none | Wrong Flow |
 |---|---|---|---|
-| `flows.json` | 18 of 21 found | 7 of 7 get none | 1 |
-| `flows-heldout.json` | 14 of 27 found | 21 of 21 get none | 0 |
+| `flows.json` | 20 of 23 found | 7 of 7 get none | 1 |
+| `flows-heldout.json` | 14 of 29 found | 21 of 21 get none | 0 |
 
 The matcher is sure when it speaks and often silent: it reads words, so a held-out brief that says "consent" where its Flow says "agreement" gets the kit alone. The one wrong pick is a sibling: a Reflections table brief gets Tutors. A Flow is found by its name, its area and the purpose its whole-flow story states, so a story without that comment is found by its name and parts alone.
 

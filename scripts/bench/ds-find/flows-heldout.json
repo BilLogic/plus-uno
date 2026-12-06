@@ -46,5 +46,7 @@
   {"q": "create a screen where a tutor practices responding to a student scenario and an AI coach comments on the response", "want": "Lesson"},
   {"q": "build a module reader with chapter navigation on the left and an open-ended question at the end", "want": "Lesson"},
   {"q": "prototype the sign-in experience end to end, from the first screen to the dashboard", "want": "Journey"},
-  {"q": "build a supervisor view of their team of tutors showing who is behind on work", "want": "Tutors"}
+  {"q": "build a supervisor view of their team of tutors showing who is behind on work", "want": "Tutors"},
+  {"q": "prototype the complete training experience from selecting an assigned module through completing practice exercises and returning to the course list", "want": "Lessons journey"},
+  {"q": "create an end-to-end learning walkthrough where learners open a tutorial, work through the sections, and exit back to their training overview", "want": "Lessons journey"}
 ]
