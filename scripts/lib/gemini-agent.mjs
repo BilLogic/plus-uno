@@ -19,8 +19,11 @@
  *
  * The settings folder is deleted after the run, so the run hands back what
  * explains it instead: the CLI version and the raw event stream, secrets
- * redacted. A run wired to an MCP server first checks the CLI reports it
- * connected, so a lookup arm never runs without its tools.
+ * redacted. The CLI's own redaction keeps secret variables out of the agent's
+ * shells. A run wired to an MCP server first checks that `gemini mcp list`
+ * reports the server connected; that proves the server starts and connects
+ * outside the sandbox, not that the sandboxed agent gets its tools, which the
+ * eval checks afterwards from the calls the run recorded.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -101,7 +104,8 @@ export function geminiSettings({ mcpConfig = '{"mcpServers":{}}', exclude = [], 
   const { mcpServers = {} } = JSON.parse(mcpConfig);
   const servers = Object.fromEntries(Object.entries(mcpServers).map(([name, s]) => [name, { command: s.command, args: s.args ?? [] }]));
   return {
-    security: { auth: { selectedType: auth }, folderTrust: { enabled: false } },
+    // environmentVariableRedaction strips secret-named variables from the agent's tool shells only; the CLI keeps its own sign-in.
+    security: { auth: { selectedType: auth }, folderTrust: { enabled: false }, environmentVariableRedaction: { enabled: true } },
     context: { fileName: ['AGENTS.md'] },
     model: { maxSessionTurns: MAX_TURNS },
     mcpServers: servers,
@@ -136,9 +140,9 @@ export function claudeToolUse(name, input = {}, cwd) {
     default: {
       // A lookup tool, under every name the CLI has given it: bare (`ds_find`), server-prefixed
       // (`plus-ds__ds_find`, `mcp__plus-ds__ds_find`), or `mcp_<server>_<tool>` as 0.72.0 names it.
-      // Any other MCP tool keeps its raw name, so the read set records it rather than dropping it.
+      // Any other name is kept raw and marked unmapped, so the read set records it whatever its spelling.
       const ds = /^(?:mcp_{1,2})?(?:plus-ds_{1,2})?(ds_[a-z]+)$/.exec(name);
-      return [{ type: 'tool_use', name: ds ? `mcp__plus-ds__${ds[1]}` : name, input }];
+      return [ds ? { type: 'tool_use', name: `mcp__plus-ds__${ds[1]}`, input } : { type: 'tool_use', name, input, unmapped: true }];
     }
   }
 }
@@ -151,25 +155,42 @@ export function geminiVersion(spawn, env) {
 
 /**
  * The servers in the run's settings that `gemini mcp list` does not report
- * connected. The CLI lists servers, not their tools: a connected server is one
- * the agent gets the tools of. Runs in the run's own settings folder and copy.
+ * connected, with the list call's own `status` and `error`. The CLI lists
+ * servers, not their tools, and checks them outside the sandbox. Runs in the
+ * run's own settings folder and copy.
  */
 export function unlistedServers({ servers, spawn, cwd, env }) {
   const out = spawn('gemini', ['mcp', 'list'], { cwd, encoding: 'utf8', input: '', timeout: 2 * 60 * 1000, env });
   const text = `${out?.stdout ?? ''}\n${out?.stderr ?? ''}`;
-  return servers.filter((name) => !text.split('\n').some((l) => l.includes(`${name}:`) && /- Connected\s*$/.test(l)));
+  const missing = servers.filter((name) => !text.split('\n').some((l) => l.includes(`${name}:`) && /- Connected\s*$/.test(l)));
+  return { missing, status: out?.status ?? null, error: out?.error?.message ?? null };
 }
 
-/** Environment variables whose values never leave the run: keys, tokens, secrets, passwords. */
-const SECRET_NAME = /KEY|TOKEN|SECRET|PASSWORD/i;
+/** Variable names whose values never leave the run: the CLI's own secret-name list, plus a `_PAT` suffix. */
+const SECRET_NAME = /KEY|TOKEN|SECRET|PASSWORD|PASSWD|AUTH|CREDENTIAL|CREDS|PRIVATE|CERT|_PAT$/i;
+/** Shorter values are left alone: they would match ordinary words in the stream. */
+const SECRET_MIN = 6;
+/** Secrets found by shape, whatever variable (if any) held them. */
+const SECRET_VALUES = [
+  // A private-key block, raw or JSON-escaped; a block cut off before its END line is redacted to the end of its line.
+  [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '[redacted private key]'],
+  [/-----BEGIN [A-Z ]*PRIVATE KEY-----[^\n]*/g, '[redacted private key]'],
+  // The password in a URL with credentials (`scheme://user:password@host`).
+  [/([a-z][a-z0-9+.-]*:\/\/[^\s:/@"']+:)[^\s@/"']+@/gi, '$1[redacted]@'],
+];
 
-/** `text` with every secret value in `env` replaced by `[redacted]`. */
+/**
+ * `text` with every secret removed: the value of each secret-named variable in
+ * `env` (as written and as escaped inside JSON), private-key blocks, and URL
+ * passwords, each replaced by a `[redacted]` marker.
+ */
 export function redactSecrets(text, env = {}) {
   const values = Object.entries(env)
-    .filter(([name, value]) => SECRET_NAME.test(name) && typeof value === 'string' && value.length >= 8)
-    .map(([, value]) => value)
+    .filter(([name, value]) => SECRET_NAME.test(name) && typeof value === 'string' && value.length >= SECRET_MIN)
+    .flatMap(([, value]) => [value, JSON.stringify(value).slice(1, -1)])
     .sort((a, b) => b.length - a.length);
-  return values.reduce((out, value) => out.split(value).join('[redacted]'), String(text ?? ''));
+  const named = values.reduce((out, value) => out.split(value).join('[redacted]'), String(text ?? ''));
+  return SECRET_VALUES.reduce((out, [pattern, to]) => out.replace(pattern, to), named);
 }
 
 /**
@@ -249,8 +270,11 @@ export function runGemini({ cwd, prompt, model, readOnly, disallowed, deny, mcp,
     const cliVersion = geminiVersion(spawn, keyless);
     const servers = Object.keys(settings.mcpServers);
     if (servers.length) {
-      const missing = unlistedServers({ servers, spawn, cwd, env: keyless });
-      if (missing.length) throw new Error(`gemini mcp list does not report ${missing.join(', ')} connected in this run's settings, so the agent would run without its tools; nothing was spent`);
+      const listed = unlistedServers({ servers, spawn, cwd, env: keyless });
+      if (listed.missing.length) {
+        const call = `status ${listed.status}${listed.error ? `, ${listed.error}` : ''}`;
+        throw new Error(`gemini mcp list (${call}) does not report ${listed.missing.join(', ')} connected in this run's settings; that build spends nothing; the batch stops`);
+      }
     }
     const args = ['-m', model, '--yolo', '--sandbox', '--output-format', 'stream-json', '-p', prompt];
     const out = spawn('gemini', args, {

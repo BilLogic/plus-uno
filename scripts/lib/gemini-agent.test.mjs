@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { claudeToolUse, estimateGeminiCost, excludesOf, geminiAuth, geminiSettings, isGemini, MAX_TURNS, runGemini, toClaudeStream, vertexBudget, vertexMissing } from './gemini-agent.mjs';
+import { claudeToolUse, redactSecrets, estimateGeminiCost, excludesOf, geminiAuth, geminiSettings, isGemini, MAX_TURNS, runGemini, toClaudeStream, vertexBudget, vertexMissing } from './gemini-agent.mjs';
 
 const line = (o) => JSON.stringify(o);
 
@@ -44,6 +44,10 @@ test('settings load AGENTS.md, skip folder trust, pin the 120-turn hard-task cap
   assert.deepEqual(s.tools.exclude, ['web_fetch']);
 });
 
+test('settings turn on the CLI\'s own redaction of secret variables from tool shells', () => {
+  assert.deepEqual(geminiSettings().security.environmentVariableRedaction, { enabled: true });
+});
+
 test('Gemini tools map to the Claude tools the read set and reach checks know', () => {
   assert.deepEqual(claudeToolUse('read_file', { file_path: 'a/b.md' }, '/copy'), [{ type: 'tool_use', name: 'Read', input: { file_path: '/copy/a/b.md' } }]);
   assert.equal(claudeToolUse('run_shell_command', { command: 'ls' }, '/copy')[0].name, 'Bash');
@@ -58,6 +62,14 @@ test('the lookup tools map under every name shape the CLI has used; another MCP 
   }
   assert.equal(claudeToolUse('mcp_plus-ds_ds_check', {}, '/copy')[0].name, 'mcp__plus-ds__ds_check');
   assert.equal(claudeToolUse('mcp_other_lookup', {}, '/copy')[0].name, 'mcp_other_lookup');
+});
+
+test('a tool name no case recognizes is kept raw and marked unmapped, whatever its spelling', () => {
+  for (const name of ['plus_ds_ds_find', 'other__x', 'mcp_other_lookup', 'web_fetch']) {
+    assert.deepEqual(claudeToolUse(name, { q: 1 }, '/copy'), [{ type: 'tool_use', name, input: { q: 1 }, unmapped: true }], name);
+  }
+  assert.equal(claudeToolUse('mcp_plus-ds_ds_find', {}, '/copy')[0].unmapped, undefined);
+  assert.equal(claudeToolUse('read_file', { file_path: 'a' }, '/copy')[0].unmapped, undefined);
 });
 
 const LISTED = '✓ plus-ds: node /copy/scripts/ds-mcp.mjs (stdio) - Connected\n';
@@ -87,9 +99,24 @@ test('a lookup run asks the CLI to list the server first, in the run\'s own sett
 test('a lookup run fails before the agent starts when the CLI does not list the server as connected', () => {
   for (const list of ['✗ plus-ds: node /copy/scripts/ds-mcp.mjs (stdio) - Disconnected\n', '']) {
     const { spawn, calls } = fakeCli({ list });
-    assert.throws(() => runGemini({ cwd: '/copy', prompt: 'go', model: 'gemini-3.8-flash', readOnly: false, disallowed: [], deny: [], mcp: LOOKUP, spawn, env: {} }), /plus-ds/);
+    assert.throws(() => runGemini({ cwd: '/copy', prompt: 'go', model: 'gemini-3.8-flash', readOnly: false, disallowed: [], deny: [], mcp: LOOKUP, spawn, env: {} }), /does not report plus-ds connected.*that build spends nothing; the batch stops/);
     assert.equal(agentRuns(calls).length, 0);
   }
+});
+
+test('a list call that never ran (no CLI, a timeout) says so, rather than reading as a server not connected', () => {
+  const spawn = (cmd, args) => (args[0] === 'mcp' ? { status: null, stdout: '', stderr: '', error: new Error('spawnSync gemini ETIMEDOUT') } : { status: 0, stdout: '0.72.0', stderr: '' });
+  assert.throws(() => runGemini({ cwd: '/copy', prompt: 'go', model: 'gemini-3.8-flash', readOnly: false, disallowed: [], deny: [], mcp: LOOKUP, spawn, env: {} }), /ETIMEDOUT.*status null|status null.*ETIMEDOUT/s);
+});
+
+test('the version and list calls get no secret variable; the agent run gets the key it signs in with', () => {
+  const { spawn, calls } = fakeCli();
+  runGemini({ cwd: '/copy', prompt: 'go', model: 'gemini-3.8-flash', readOnly: false, disallowed: [], deny: [], mcp: LOOKUP, spawn, env: { GEMINI_API_KEY: 'fake-key-for-test-0000', SERVICE_CREDENTIALS: 'fake-creds-0000', PATH: '/bin' } });
+  for (const c of calls.filter((c) => c.args[0] === '--version' || c.args[0] === 'mcp')) {
+    assert.deepEqual([c.env.GEMINI_API_KEY, c.env.SERVICE_CREDENTIALS, c.env.PATH], [undefined, undefined, '/bin'], c.args.join(' '));
+  }
+  assert.equal(calls.filter((c) => c.args[0] === '--version' || c.args[0] === 'mcp').length, 2);
+  assert.equal(agentRuns(calls)[0].env.GEMINI_API_KEY, 'fake-key-for-test-0000');
 });
 
 test('a run without the lookup does not ask for the server list', () => {
@@ -112,6 +139,22 @@ test('a run keeps the raw event stream as its transcript, with the API key never
   assert.match(out.transcript, /GEMINI_API_KEY=\[redacted\]/);
   // Nothing to hide: the stream is kept as it came.
   assert.equal(runGemini({ cwd: '/copy', prompt: 'go', model: 'gemini-3.8-flash', readOnly: false, disallowed: [], deny: [], mcp: { mcpConfig: '{"mcpServers":{}}' }, spawn: fakeCli({ stdout: raw }).spawn, env: {} }).transcript, raw);
+});
+
+test('redaction catches secrets under other names, JSON-escaped values, URL passwords and private-key blocks', () => {
+  const pem = '-----BEGIN PRIVATE KEY-----\nMIIEfakefakefake\nabc123\n-----END PRIVATE KEY-----';
+  const raw = [
+    line({ type: 'tool_result', output: 'DATABASE_URL=postgres://app:hunter2pw@db.local:5432/x' }),
+    line({ type: 'tool_result', output: 'odd=say"q\\back"end' }),
+    line({ type: 'tool_result', output: `{"private_key": ${JSON.stringify(pem)}}` }),
+    line({ type: 'tool_result', output: pem }),
+    line({ type: 'tool_result', output: 'SERVICE_CREDENTIALS=creds-value-0000' }),
+  ].join('\n');
+  const env = { ODD_SECRET: 'say"q\\back"end', SERVICE_CREDENTIALS: 'creds-value-0000' };
+  const out = redactSecrets(raw, env);
+  for (const leak of ['hunter2pw', 'q\\\\back', 'MIIEfakefakefake', 'abc123', 'creds-value-0000']) assert.ok(!out.includes(leak), leak);
+  assert.match(out, /postgres:\/\/app:\[redacted\]@db\.local/);
+  assert.equal(redactSecrets('nothing here', env), 'nothing here');
 });
 
 test('a Gemini transcript becomes Claude stream-json with turns, final text and tokens', () => {

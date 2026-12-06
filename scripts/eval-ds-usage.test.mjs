@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, keyMatches, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11y, a11ySummary, confined, reachedCheckout, readSet, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
+import { compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11y, a11ySummary, confined, reachedCheckout, readSet, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
 import { headLinks } from './lib/registry.mjs';
 import { toClaudeStream } from './lib/gemini-agent.mjs';
 import { spawnSync } from 'node:child_process';
@@ -495,16 +495,67 @@ test('readSet: a plus-ds tool call is a lookup, by tool name and input', () => {
   assert.deepEqual(readSet(stdout, '/c').lookups, ['ds_find {"query":"card"}', 'ds_get {"names":["Card"]}']);
 });
 
-test('readSet: a Gemini lookup call under the CLI\'s own name is a lookup; an MCP tool it does not know is kept under its raw name', () => {
+test('readSet: a Gemini lookup call under the CLI\'s own name is a lookup; a tool name no mapping knows is kept raw, whatever its spelling', () => {
   const gemini = [
     JSON.stringify({ type: 'tool_use', tool_name: 'mcp_plus-ds_ds_guide', parameters: { topic: 'templates' } }),
     JSON.stringify({ type: 'tool_use', tool_name: 'mcp_other_search', parameters: { q: 'x' } }),
+    JSON.stringify({ type: 'tool_use', tool_name: 'plus_ds_ds_find', parameters: { query: 'card' } }),
+    JSON.stringify({ type: 'tool_use', tool_name: 'other__x', parameters: {} }),
     JSON.stringify({ type: 'tool_use', tool_name: 'web_fetch', parameters: { url: 'u' } }),
     JSON.stringify({ type: 'result', status: 'success', stats: {} }),
   ].join('\n');
-  assert.deepEqual(readSet(toClaudeStream(gemini, '/c'), '/c').lookups, ['ds_guide {"topic":"templates"}', 'mcp_other_search {"q":"x"}']);
+  assert.deepEqual(readSet(toClaudeStream(gemini, '/c'), '/c').lookups, ['ds_guide {"topic":"templates"}', 'mcp_other_search {"q":"x"}', 'plus_ds_ds_find {"query":"card"}', 'other__x {}', 'web_fetch {"url":"u"}']);
   const call = (name, input) => JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input }] } });
   assert.deepEqual(readSet(call('mcp__other__search', { q: 'y' }), '/c').lookups, ['mcp__other__search {"q":"y"}']);
+  // A Claude run's own tools are not lookups.
+  assert.deepEqual(readSet(call('TodoWrite', { todos: [] }), '/c').lookups, []);
+});
+
+test('lookupUnrecorded: a lookup-arm run with no ds_* call recorded is flagged; one with a call is not; other arms are not checked', () => {
+  const none = { files: [], lookups: ['Grep Card', 'Bash ls'] };
+  const some = { files: [], lookups: ['Grep Card', 'ds_find {"query":"card"}'] };
+  for (const arm of LOOKUP_ARMS) {
+    assert.equal(lookupUnrecorded(arm, none), true, arm);
+    assert.equal(lookupUnrecorded(arm, some), false, arm);
+  }
+  assert.equal(lookupUnrecorded('current', none), undefined);
+  const rows = [
+    { arm: 'lookup', model: 'm', escapes: 0, agent_error: false, lookup_unrecorded: true },
+    { arm: 'lookup', model: 'm', escapes: 0, agent_error: true, lookup_unrecorded: true },
+    { arm: 'lookup', model: 'm', escapes: 0, agent_error: false, lookup_unrecorded: false },
+    { arm: 'current', model: 'm', escapes: 0, agent_error: false },
+  ];
+  const s = summarize(rows);
+  assert.equal(s.lookup.m.lookup_unrecorded, '2/3');
+  assert.equal(s.current.m.lookup_unrecorded, null);
+});
+
+test('keepRun writes the build\'s result and its transcript into the kept folder, redacted again before it reaches disk', () => {
+  const kept = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-kept-'));
+  try {
+    const key = 'fake-key-for-test-0000';
+    const build = { result: { type: 'result', is_error: false }, transcript: `{"type":"tool_result","output":"GEMINI_API_KEY=${key} postgres://u:pw123456@h"}\n` };
+    keepRun({ kept, build, env: { GEMINI_API_KEY: key } });
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(kept, 'agent-result.json'), 'utf8')), build.result);
+    const written = fs.readFileSync(path.join(kept, 'transcript.jsonl'), 'utf8');
+    assert.ok(!written.includes(key) && !written.includes('pw123456'));
+    assert.match(written, /GEMINI_API_KEY=\[redacted\]/);
+    // A Claude build has no transcript: none is written.
+    const claudeKept = path.join(kept, 'claude');
+    fs.mkdirSync(claudeKept);
+    keepRun({ kept: claudeKept, build: { result: {}, transcript: null }, env: {} });
+    assert.ok(!fs.existsSync(path.join(claudeKept, 'transcript.jsonl')));
+  } finally {
+    fs.rmSync(kept, { recursive: true, force: true });
+  }
+});
+
+test('geminiRowFields: a Gemini row carries the CLI version it ran on beside its sign-in and costs', () => {
+  const fields = geminiRowFields({ cliVersion: '0.72.0', buildUsage: { input_tokens: 0, output_tokens: 0 }, judgeUsage: null, fitUsage: null, env: { GEMINI_API_KEY: 'fake-key-for-test-0000' } });
+  assert.equal(fields.gemini_cli_version, '0.72.0');
+  assert.equal(fields.gemini_auth, 'gemini-api-key');
+  assert.equal(fields.estimated_cost_usd, 0);
+  assert.ok(!JSON.stringify(fields).includes('fake-key-for-test-0000'));
 });
 
 test('expectedSha: a hash of the task\'s answer key that moves when the key does, and null where there is none', () => {

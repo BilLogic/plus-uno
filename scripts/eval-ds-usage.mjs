@@ -40,7 +40,7 @@ import { REPO_ROOT } from './lib/corpus.mjs';
 import { barrelBindings, canonicalTagName, escapesIn, pageRootOf, pagesOf } from './lib/ds-usage.mjs';
 import { blankComments, jsxElementsOf } from './lib/jsx-scan.mjs';
 import { isEntry } from './lib/findings.mjs';
-import { estimateGeminiCost, GEMINI_PRICE, geminiAuth, isGemini, runGemini, vertexBudget, vertexMissing } from './lib/gemini-agent.mjs';
+import { estimateGeminiCost, GEMINI_PRICE, geminiAuth, isGemini, redactSecrets, runGemini, vertexBudget, vertexMissing } from './lib/gemini-agent.mjs';
 import { headLinks } from './lib/registry.mjs';
 
 export const SCENARIOS = 'docs/evals/scenarios/ds-usage';
@@ -564,7 +564,7 @@ export function readSet(stdout, root) {
   const afterFiles = [];
   const afterLookups = [];
   let wrote = false;
-  for (const { name, input = {} } of toolCalls(stdout)) {
+  for (const { name, input = {}, unmapped } of toolCalls(stdout)) {
     if (name === 'Write' || name === 'Edit' || name === 'NotebookEdit') {
       wrote = true;
     } else if (name === 'Read') {
@@ -585,8 +585,8 @@ export function readSet(stdout, root) {
       const entry = `Bash ${String(input.command ?? '').slice(0, 160)}`;
       lookups.push(entry);
       if (wrote) afterLookups.push(entry);
-    } else if (name.startsWith('mcp_')) {
-      // A lookup tool by its own name; any other MCP tool under its raw name, so a call no mapping knows is kept, not dropped.
+    } else if (name.startsWith('mcp_') || unmapped) {
+      // A lookup tool by its own name; any other MCP tool, or a Gemini tool no mapping knows, under its raw name, so it is kept, not dropped.
       const entry = `${name.startsWith('mcp__plus-ds__') ? name.slice('mcp__plus-ds__'.length) : name} ${JSON.stringify(input).slice(0, 160)}`;
       lookups.push(entry);
       if (wrote) afterLookups.push(entry);
@@ -595,6 +595,40 @@ export function readSet(stdout, root) {
   return afterFiles.length || afterLookups.length
     ? { files, lookups, after_write: { files: afterFiles, lookups: afterLookups } }
     : { files, lookups };
+}
+
+/**
+ * On a lookup arm, whether the run recorded no `ds_*` call: true flags a run
+ * whose lookup calls went unrecorded or never happened. Undefined on any other arm.
+ */
+export function lookupUnrecorded(arm, read) {
+  if (!LOOKUP_ARMS.includes(arm)) return undefined;
+  return !(read?.lookups ?? []).some((l) => /^ds_[a-z]+ /.test(l));
+}
+
+/**
+ * Write a build's result and, for a Gemini build, its raw event stream into
+ * the kept folder (outside the repo). The stream is redacted again here, so
+ * nothing reaches disk unredacted whatever the runner handed back.
+ */
+export function keepRun({ kept, build, env = process.env }) {
+  fs.writeFileSync(path.join(kept, 'agent-result.json'), JSON.stringify(build.result, null, 2));
+  if (build.transcript != null) fs.writeFileSync(path.join(kept, 'transcript.jsonl'), redactSecrets(build.transcript, env));
+}
+
+/** The fields only a Gemini row carries: usage receipts, the cost estimate, the sign-in and the CLI version. */
+export function geminiRowFields({ cliVersion, buildUsage, judgeUsage, fitUsage, env = process.env }) {
+  const buildEstimate = estimateGeminiCost(buildUsage);
+  const judgeEstimate = (judgeUsage ? estimateGeminiCost(judgeUsage) : 0) + (fitUsage ? estimateGeminiCost(fitUsage) : 0);
+  return {
+    judge_usage: judgeUsage,
+    fit_judge_usage: fitUsage,
+    estimated_cost_usd: buildEstimate == null ? null : Number((buildEstimate + judgeEstimate).toFixed(8)),
+    vertex_price: GEMINI_PRICE,
+    gemini_auth: geminiAuth(env),
+    gemini_cli_version: cliVersion ?? null,
+    protocol: 'gemini-r1-isolated-v1',
+  };
 }
 
 const normPage = (p = '') =>
@@ -1272,8 +1306,14 @@ export function summarize(rows) {
       wallMs: 0,
       read: { runs: 0, files: 0, lookups: 0, byFile: {} },
       a11y: { measured: 0, errors: 0, violations: 0, byRule: {} },
+      unrecorded: { checked: 0, yes: 0 },
     });
     a.runs += 1;
+    // Counted on every run, an errored one too: a missing lookup is a reason a build may have failed.
+    if (typeof row.lookup_unrecorded === 'boolean') {
+      a.unrecorded.checked += 1;
+      if (row.lookup_unrecorded) a.unrecorded.yes += 1;
+    }
     if (row.agent_error) {
       a.errors += 1;
       continue;
@@ -1392,6 +1432,7 @@ export function summarize(rows) {
     mean_input_tokens: a.input.runs ? Math.round(a.input.tokens / a.input.runs) : null,
     mean_turns: per(a.turns, a.completed),
     mean_minutes: per(a.wallMs / 60000, a.completed),
+    lookup_unrecorded: a.unrecorded.checked ? `${a.unrecorded.yes}/${a.unrecorded.checked}` : null,
     read_set: a.read.runs
       ? {
           mean_files: per(a.read.files, a.read.runs),
@@ -1540,15 +1581,13 @@ async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, scratc
     const kept = path.join(OUTPUTS, id);
     fs.rmSync(kept, { recursive: true, force: true });
     copyDir(folder, kept);
-    fs.writeFileSync(path.join(kept, 'agent-result.json'), JSON.stringify(build.result, null, 2));
-    // The build's raw event stream, secrets already redacted by the runner (a Gemini run's only record of what it did).
-    if (build.transcript != null) fs.writeFileSync(path.join(kept, 'transcript.jsonl'), build.transcript);
+    keepRun({ kept, build });
+    const unrecorded = lookupUnrecorded(arm, build.read);
+    if (unrecorded) console.warn(`[ds-usage eval] ${id}: a ${arm} run recorded no ds_* call; its lookup calls went unrecorded or never happened (lookup_unrecorded)`);
     const expected = expectedFor(task);
     const { fit, fit_score: fitSummary, usage: fitUsage } = !failed && expected ? fitJudge({ folder, expected, model: opts.model }) : { fit: null, fit_score: null, usage: null };
     const shotPath = path.join(kept, 'screenshot.png');
     const buildUsage = usageOf(build.result);
-    const buildEstimate = isGemini(opts.model) ? estimateGeminiCost(buildUsage) : null;
-    const judgeEstimate = (judgeUsage ? estimateGeminiCost(judgeUsage) : 0) + (fitUsage ? estimateGeminiCost(fitUsage) : 0);
     append({
       date: new Date().toISOString(),
       model: opts.model,
@@ -1571,11 +1610,12 @@ async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, scratc
       fit,
       fit_score: fitSummary,
       ...buildUsage,
-      ...(isGemini(opts.model) ? { judge_usage: judgeUsage, fit_judge_usage: fitUsage, estimated_cost_usd: buildEstimate == null ? null : Number((buildEstimate + judgeEstimate).toFixed(8)), vertex_price: GEMINI_PRICE, gemini_auth: geminiAuth(process.env), gemini_cli_version: build.cliVersion, protocol: 'gemini-r1-isolated-v1' } : {}),
+      ...(isGemini(opts.model) ? geminiRowFields({ cliVersion: build.cliVersion, buildUsage, judgeUsage, fitUsage }) : {}),
       wall_ms: build.wallMs,
       agent_error: failed,
       reached_checkout: build.reached,
       read_set: build.read,
+      ...(unrecorded === undefined ? {} : { lookup_unrecorded: unrecorded }),
       reach: reach(build.read, expected),
       screenshot: fs.existsSync(shotPath) ? shotPath : null,
       ...checked,
