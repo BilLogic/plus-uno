@@ -35,9 +35,9 @@ const APP_KEY_FLOWS = [
         tagColor: 'green',
         storyId: 'flows-app-app-journey--test-supervisor-walks-the-whole-app',
         description:
-            'Complete walk for a supervisor from Log in to Sign out across Tutors, record tabs, and session tabs.',
+            'Complete walk for a supervisor from Log in to Sign out across Home, Tutors, record tabs, and session tabs.',
         steps: [
-            { label: 'Log in with Google, landing in Tutors', transition: 'Go to' },
+            { label: 'Log in with Google, landing on Home, then navigate to Tutors', transition: 'Go to' },
             { label: 'Open a tutor record (Ben Carter) from the directory table', transition: 'Drill in, Climb out' },
             { label: 'Switch record tab from Profile to Status', transition: 'Switch views' },
             { label: 'Climb back to the directory table via the Breadcrumb, restoring focus to the row', transition: 'Drill in, Climb out' },

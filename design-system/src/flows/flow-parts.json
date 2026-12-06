@@ -59,6 +59,47 @@
         "NoStudentHistory"
       ]
     },
+    "SupervisorToDo": {
+      "name": "Supervisor To do",
+      "componentName": "SupervisorToDo",
+      "flow": "Home",
+      "description": "Supervisor To do: the supervisor's list of decisions and jobs, each row ending in the action that settles it. Kind filters the list and shows a count per kind in its menu.",
+      "source": "design-system/src/flows/home/SupervisorToDo.jsx",
+      "storyFile": "design-system/src/flows/home/SupervisorToDo.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "ButtonItem",
+          "DateTag",
+          "DropdownMenu",
+          "FilterButton",
+          "Heading",
+          "Icon",
+          "IconButton",
+          "SectionMessage",
+          "Skeleton",
+          "SplitButton",
+          "Tag",
+          "Tile"
+        ],
+        "templates": [
+          "Section"
+        ],
+        "patterns": [
+          "Common actions",
+          "Filtering"
+        ]
+      },
+      "whereUsed": [
+        "Supervisor"
+      ],
+      "states": [
+        "Default",
+        "KindCoaching",
+        "CallOffsFailed"
+      ]
+    },
     "ToDo": {
       "name": "To do",
       "componentName": "ToDo",

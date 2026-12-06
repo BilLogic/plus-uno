@@ -756,7 +756,7 @@ export const TestDrillLessonReducedMotion = {
 };
 
 /**
- * Whole connected app as a supervisor, resting at the Tutors roster.
+ * Whole connected app as a supervisor, resting at Home.
  */
 export const WholeAppSupervisor = {
     name: 'Whole app as a supervisor',
@@ -765,16 +765,16 @@ export const WholeAppSupervisor = {
         role: 'supervisor',
         account: SUPERVISOR_ACCOUNT,
         initialSignedIn: true,
-        initialArea: 'tutors',
+        initialArea: 'home',
         tutors: MY_TUTORS,
     },
 };
 
 /**
- * Test walk: supervisor logs in and lands in Tutors.
+ * Test walk: supervisor logs in and lands on Home.
  */
 export const TestSupervisorLogIn = {
-    name: 'Test: supervisor logs in and lands in Tutors',
+    name: 'Test: supervisor logs in and lands on Home',
     tags: TEST,
     args: {
         role: 'supervisor',
@@ -790,12 +790,12 @@ export const TestSupervisorLogIn = {
 
         await userEvent.click(canvas.getByRole('button', { name: 'Continue with Google' }));
 
-        const tutorsH1 = await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
-        await waitFor(() => expect(tutorsH1).toHaveFocus());
+        const homeH1 = await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' });
+        await waitFor(() => expect(homeH1).toBeInTheDocument());
         await expect(args.onDone).toHaveBeenCalledWith('Home as a supervisor');
 
         const nav = canvas.getByRole('navigation', { name: 'Main' });
-        expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
+        expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
         expect(canvas.getByRole('button', { name: /Sam Rivera.*account menu/i })).toBeInTheDocument();
     },
 };
@@ -821,11 +821,19 @@ export const TestSupervisorRecordJourney = {
         expect(loginH1).not.toHaveFocus();
         await userEvent.click(canvas.getByRole('button', { name: 'Continue with Google' }));
 
-        const tutorsH1 = await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
-        await waitFor(() => expect(tutorsH1).toHaveFocus(), { timeout: 4000 });
+        const homeH1 = await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' });
+        await waitFor(() => expect(homeH1).toBeInTheDocument(), { timeout: 4000 });
         await expect(args.onDone).toHaveBeenCalledWith('Home as a supervisor');
 
         const nav = canvas.getByRole('navigation', { name: 'Main' });
+        expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+
+        // Navigate to Tutors by Sidebar
+        const tutorsNavBtn = within(nav).getByRole('button', { name: 'Tutors' });
+        await userEvent.click(tutorsNavBtn);
+
+        const tutorsH1 = await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
+        await waitFor(() => expect(tutorsH1).toBeInTheDocument(), { timeout: 4000 });
         expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
 
         // 2. Open a tutor (Ben Carter)

@@ -55,5 +55,8 @@
   {"q": "create a unified educator walkthrough where a lead searches for a teacher in the table, opens their details to modify settings or remove them, registers new staff members, and heads back to the overview", "want": "Tutors journey"},
   {"q": "create instructor portal with class ticker, hourly agenda, checklist, learner roster, snippets", "want": "Tutor"},
   {"q": "design educator hub with meeting countdown, daily timetable, forecast, mentees, highlights", "want": "Tutor"},
-  {"q": "design a standalone hourly schedule widget", "want": null}
+  {"q": "design a standalone hourly schedule widget", "want": null},
+  {"q": "create team manager landing screen showing classes requiring attention, replacement coverage, triage task backlog, educator metrics", "want": "Supervisor"},
+  {"q": "design administrator landing hub highlighting urgent classroom issues, substitute needs, categorized action queue, staff goals progress", "want": "Supervisor"},
+  {"q": "design an urgent alert banner for missing class instructors", "want": null}
 ]

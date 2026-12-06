@@ -1,0 +1,87 @@
+import React from 'react';
+import { expect, fn } from 'storybook/test';
+
+import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
+import SupervisorToDo from './SupervisorToDo.jsx';
+import * as stories from './SupervisorToDo.stories.jsx';
+import { DEFAULT_SUPERVISOR_TODO_ITEMS } from './fixtures.js';
+
+export const ANATOMY = [
+    { label: 'Section', selector: '.plus-section', component: 'Section', description: 'A span of the page under one heading', side: 'top', at: 'start', holds: true },
+    { label: 'Heading', selector: '.plus-section h2', component: 'Heading', description: '"To do"', side: 'start', at: 'middle' },
+    { label: 'Kind', selector: '.plus-filter-btn', component: 'FilterButton', description: '"Kind: All"; filters by kind and counts each kind in its menu', side: 'top', at: 'end' },
+    { label: 'List', selector: '[data-testid="supervisor-todo-list"]', component: 'Page-specific', description: 'One row per decision or job', side: 'bottom', at: 'middle' },
+    { label: 'Person', selector: '[data-testid="supervisor-todo-list"] .plus-avatar', component: 'Avatar', description: 'Leads a row about one tutor', side: 'start', at: 'top' },
+    { label: 'Kind icon', selector: '[data-testid="supervisor-todo-list"] .plus-tile', component: 'Tile', description: 'Leads a row that is about a job, not a person', side: 'start', at: 'middle' },
+    { label: 'Type and title', selector: '[data-testid="supervisor-todo-list"] .plus-tag', component: 'Tag', description: 'Type first (Call-off, Weekly change, Debrief, Onboarding, Reflections, Flags), then who and when', side: 'start', at: 'middle' },
+    { label: 'Detail line', selector: '[data-testid="supervisor-todo-list"] [role="listitem"] p', component: 'Page-specific', description: 'Small subtle text: the cause and what follows', side: 'start', at: 'middle' },
+    { label: 'Decision', selector: '[data-testid="supervisor-todo-list"] .plus-btn', component: 'Button, default', description: 'Excuse and Unexcused, or Approve and Decline: two separate buttons, not a group', side: 'end', at: 'top' },
+    { label: 'Primary action', selector: '[data-testid="supervisor-todo-list"] .plus-btn--primary', component: 'Button, primary', description: 'Prep debrief, the one job that takes the primary', side: 'end', at: 'middle' },
+    { label: 'Remind on Slack', selector: '.plus-split-btn', component: 'SplitButton', description: 'Other ways to remind sit in its menu', side: 'end', at: 'bottom' },
+    { label: 'Due date', selector: '.plus-datetag', component: 'DateTag', description: 'Outlined; near dates take the warning appearance', side: 'end', at: 'top' },
+];
+
+export const RULES = [
+    'Each row ends in the action that settles it: two decision buttons, one button, or a split button.',
+    'A call-off row shows unexcused late call-offs this term, and its decision says what it counts: Excuse adds none, Unexcused adds one.',
+    'Due dates are DateTags, so urgency does not rest on color alone.',
+    'Only one row takes the primary button (Common actions pattern).',
+];
+
+const renderPage = () => (
+    <PartPage
+        part="SupervisorToDo"
+        flow="Home"
+        component={SupervisorToDo}
+        stories={stories}
+        defaultProps={{
+            items: DEFAULT_SUPERVISOR_TODO_ITEMS,
+            onKindChange: fn(),
+            onAction: fn(),
+            onRetry: fn(),
+        }}
+        partWidth="fill"
+        anatomy={ANATOMY}
+        anatomyWidth={960}
+        rules={RULES}
+    />
+);
+
+export default {
+    title: 'Flows/Home/Parts/Supervisor To do',
+    component: SupervisorToDo,
+    excludeStories: ['ANATOMY', 'RULES'],
+    tags: ['autodocs'],
+    parameters: {
+        layout: 'padded',
+        docs: {
+            page: renderPage,
+        },
+    },
+    args: {
+        items: DEFAULT_SUPERVISOR_TODO_ITEMS,
+        onKindChange: fn(),
+        onAction: fn(),
+        onRetry: fn(),
+    },
+};
+
+export const PartPageStory = {
+    name: 'Supervisor To do',
+    render: renderPage,
+};
+
+export const Default = {
+    name: 'Default',
+    render: (args) => <SupervisorToDo {...args} />,
+};
+
+export const KindCoaching = {
+    name: 'Kind: Coaching',
+    render: (args) => <SupervisorToDo {...args} activeKind="coaching" />,
+};
+
+export const CallOffsFailed = {
+    name: 'Call-offs failed to load',
+    render: (args) => <SupervisorToDo {...args} callOffsStatus="failed" />,
+};

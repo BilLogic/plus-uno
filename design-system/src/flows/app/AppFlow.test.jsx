@@ -973,18 +973,18 @@ describe('Flows › App › App journey (AppFlow)', () => {
     });
 
     describe('Supervisor role and Tutors journey', { timeout: 20_000 }, () => {
-        it('accepts role supervisor, renders supervisor Sidebar and lands in Tutors', async () => {
+        it('accepts role supervisor, renders supervisor Sidebar and lands on Home', async () => {
             render(<AppFlow role="supervisor" initialSignedIn={true} account={SUPERVISOR_ACCOUNT} tutors={MY_TUTORS} />);
             const main = screen.getByRole('main');
-            const h1 = within(main).getByRole('heading', { level: 1, name: 'Tutors' });
+            const h1 = within(main).getByRole('heading', { level: 1, name: 'Good afternoon, Sam' });
             expect(h1).toBeInTheDocument();
 
             const nav = screen.getByRole('navigation', { name: 'Main' });
-            expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
+            expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
             expect(screen.getByRole('button', { name: /Sam Rivera.*account menu/i })).toBeInTheDocument();
         });
 
-        it('supervisor log in lands in Tutors and calls onDone with Home as a supervisor', async () => {
+        it('supervisor log in lands on Home and calls onDone with Home as a supervisor', async () => {
             const user = userEvent.setup();
             const onDone = vi.fn();
             render(<AppFlow role="supervisor" initialSignedIn={false} onDone={onDone} tutors={MY_TUTORS} />);
@@ -993,20 +993,21 @@ describe('Flows › App › App journey (AppFlow)', () => {
             const googleBtn = screen.getByRole('button', { name: 'Continue with Google' });
             await user.click(googleBtn);
 
-            const h1 = await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            const h1 = await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' });
             expect(h1).toBeInTheDocument();
             expect(onDone).toHaveBeenCalledWith('Home as a supervisor');
 
             const nav = screen.getByRole('navigation', { name: 'Main' });
-            expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
+            expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
         });
 
         it('a row opens Tutor record with Drill, tabs move with SlideViews, Breadcrumb climbs back with focus on row, and tab lifecycle works', async () => {
             const user = userEvent.setup();
             const onBackToList = vi.fn();
-            render(<AppFlow role="supervisor" initialSignedIn={true} onBackToList={onBackToList} tutors={MY_TUTORS} />);
+            render(<AppFlow role="supervisor" initialSignedIn={true} initialArea="tutors" onBackToList={onBackToList} tutors={MY_TUTORS} />);
 
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            const nav = screen.getByRole('navigation', { name: 'Main' });
             const main = screen.getByRole('main');
             const benBtn = within(main).getByRole('button', { name: 'Ben Carter' });
             await user.click(benBtn);
@@ -1019,7 +1020,6 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(recordH1).toBeInTheDocument();
 
             // Session tab appears in Sidebar
-            const nav = screen.getByRole('navigation', { name: 'Main' });
             const sessionTab = within(nav).getByRole('button', { name: 'Ben Carter' });
             expect(sessionTab).toBeInTheDocument();
             expect(sessionTab).toHaveAttribute('aria-current', 'page');
@@ -1069,7 +1069,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             const user = userEvent.setup();
             render(
                 <MotionPreferenceContext.Provider value={true}>
-                    <AppFlow role="supervisor" initialSignedIn={true} tutors={MY_TUTORS} />
+                    <AppFlow role="supervisor" initialSignedIn={true} initialArea="tutors" tutors={MY_TUTORS} />
                 </MotionPreferenceContext.Provider>
             );
 
@@ -1122,7 +1122,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(supervisorRadio).toBeChecked();
             await user.click(screen.getByRole('button', { name: 'Continue' }));
 
-            expect(await screen.findByRole('heading', { level: 1, name: 'Tutors' })).toBeInTheDocument();
+            expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();
         });
 
         it('log out then log in as the other role', async () => {
@@ -1135,7 +1135,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(supervisorRadio).toBeChecked();
             await user.click(screen.getByRole('button', { name: 'Continue' }));
 
-            expect(await screen.findByRole('heading', { level: 1, name: 'Tutors' })).toBeInTheDocument();
+            expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();
 
             const accountBtn = screen.getByRole('button', { name: /account menu/i });
             await user.click(accountBtn);
@@ -1159,7 +1159,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
         it('list state (search text, a filter, a selected row) intact after climbing back', async () => {
             const user = userEvent.setup();
-            render(<AppFlow role="supervisor" initialSignedIn={true} tutors={MY_TUTORS} />);
+            render(<AppFlow role="supervisor" initialSignedIn={true} initialArea="tutors" tutors={MY_TUTORS} />);
 
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
 
@@ -1192,13 +1192,13 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
         it('supervisor clicking an unbuilt Sidebar row does nothing', async () => {
             const user = userEvent.setup();
-            render(<AppFlow role="supervisor" initialSignedIn={true} tutors={MY_TUTORS} />);
+            render(<AppFlow role="supervisor" initialSignedIn={true} initialArea="tutors" tutors={MY_TUTORS} />);
 
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
             const nav = screen.getByRole('navigation', { name: 'Main' });
 
-            const homeBtn = within(nav).getByRole('button', { name: 'Home' });
-            await user.click(homeBtn);
+            const unbuiltBtn = within(nav).getByRole('button', { name: 'Onboarding' });
+            await user.click(unbuiltBtn);
 
             expect(screen.getByRole('heading', { level: 1, name: 'Tutors' })).toBeInTheDocument();
             expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
@@ -1206,7 +1206,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
         it('Tutors view persists while signed in across drill and climb back', async () => {
             const user = userEvent.setup();
-            render(<AppFlow role="supervisor" initialSignedIn={true} tutors={MY_TUTORS} />);
+            render(<AppFlow role="supervisor" initialSignedIn={true} initialArea="tutors" tutors={MY_TUTORS} />);
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
 
             await user.click(screen.getByRole('button', { name: 'View: My tutors' }));
@@ -1231,7 +1231,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
     describe('Sign out resets the session', { timeout: 30_000 }, () => {
         it('session tabs and filters gone after log out and log in again', async () => {
             const user = userEvent.setup();
-            render(<AppFlow role="supervisor" initialSignedIn={true} tutors={MY_TUTORS} />);
+            render(<AppFlow role="supervisor" initialSignedIn={true} initialArea="tutors" tutors={MY_TUTORS} />);
 
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
 
@@ -1262,8 +1262,10 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(supervisorRadio).toBeChecked();
             await user.click(screen.getByRole('button', { name: 'Continue' }));
 
-            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' });
             const navAfter = screen.getByRole('navigation', { name: 'Main' });
+            await user.click(within(navAfter).getByRole('button', { name: 'Tutors' }));
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
 
             expect(within(navAfter).queryByRole('button', { name: 'Ben Carter' })).toBeNull();
             expect(screen.getByRole('searchbox')).toHaveValue('');
@@ -1271,7 +1273,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
         it('tutors list reset after removing a tutor and logging out and in again', async () => {
             const user = userEvent.setup();
-            render(<AppFlow role="supervisor" initialSignedIn={true} tutors={MY_TUTORS} />);
+            render(<AppFlow role="supervisor" initialSignedIn={true} initialArea="tutors" tutors={MY_TUTORS} />);
 
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
             const main = screen.getByRole('main');
@@ -1308,6 +1310,9 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(supervisorRadio).toBeChecked();
             await user.click(screen.getByRole('button', { name: 'Continue' }));
 
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' });
+            const navAfter = screen.getByRole('navigation', { name: 'Main' });
+            await user.click(within(navAfter).getByRole('button', { name: 'Tutors' }));
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
             const mainAfter = screen.getByRole('main');
             expect(within(mainAfter).getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
@@ -1315,7 +1320,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
         it('Tutors view reset to default after log out and log in again', async () => {
             const user = userEvent.setup();
-            render(<AppFlow role="supervisor" initialSignedIn={true} tutors={MY_TUTORS} />);
+            render(<AppFlow role="supervisor" initialSignedIn={true} initialArea="tutors" tutors={MY_TUTORS} />);
 
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
             expect(screen.getByRole('button', { name: 'View: My tutors' })).toBeInTheDocument();
@@ -1340,6 +1345,9 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(supervisorRadio).toBeChecked();
             await user.click(screen.getByRole('button', { name: 'Continue' }));
 
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' });
+            const navAfter = screen.getByRole('navigation', { name: 'Main' });
+            await user.click(within(navAfter).getByRole('button', { name: 'Tutors' }));
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
             expect(screen.getByRole('button', { name: 'View: My tutors' })).toBeInTheDocument();
         });
