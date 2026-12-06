@@ -84,6 +84,7 @@
  "flows": {
   "on": [
    "Admin/Tutors",
+   "App/App journey",
    "Login/Before you start",
    "Login/Journey",
    "Login/Log in",
@@ -93,14 +94,15 @@
    "Toolkit/Reflections",
    "Toolkit/Report what happened",
    "Training/Lesson",
-   "Training/Lessons"
+   "Training/Lessons",
+   "Training/Lessons journey"
   ],
   "authored": {
-   "right": 25,
+   "right": 29,
    "wrong": 1
   },
   "heldout": {
-   "right": 35,
+   "right": 34,
    "wrong": 0
   }
  }
