@@ -16,7 +16,7 @@ export const ANATOMY = [
 ];
 
 export const RULES = [
-    'The warning after a cancellation shows at the next login (Bill 15 Nov).',
+    'The warning after a cancellation shows at the next login.',
 ];
 
 const renderPage = () => (

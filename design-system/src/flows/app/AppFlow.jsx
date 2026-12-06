@@ -279,7 +279,7 @@ const AppFlow = ({
         }
 
         if (isDrilled) {
-            if (area === 'lessons') {
+            if (area === 'lessons' || (area === 'home' && currentDrillController.current?.screen === 'lesson')) {
                 session.handleOpenSection(rowId);
             }
             return;
@@ -344,10 +344,12 @@ const AppFlow = ({
         );
     };
 
+    const isDrilledLesson = isDrilled && (area === 'lessons' || (area === 'home' && currentDrillController.current?.screen === 'lesson'));
+
     const activeId = currentRole === 'supervisor'
         ? tutorsSession.sidebarActiveId
         : (isDrilled
-            ? (area === 'lessons' ? session.activeSectionId : 'toolkit-reflections')
+            ? (isDrilledLesson ? session.activeSectionId : 'toolkit-reflections')
             : (area === 'lessons' ? 'lessons' : (area === 'reflections' ? 'toolkit-reflections' : 'home')));
 
     const userFirstName = currentAccount?.firstName
@@ -391,7 +393,7 @@ const AppFlow = ({
                                 onBack={
                                     isDrilled
                                         ? () => {
-                                            if (area === 'lessons') {
+                                            if (area === 'lessons' || (area === 'home' && currentDrillController.current?.screen === 'lesson')) {
                                                 session.handleExitToLessons();
                                             } else if (area === 'tutors') {
                                                 tutorsSession.drillController.climb();
@@ -475,43 +477,20 @@ const AppFlow = ({
                                 controller={homeDrillController}
                                 renderView={(entry, controller) => {
                                     if (entry.key === 'form') {
-                                        const { form, row } = entry;
-                                        const shared = {
-                                            session: row?.session?.students ? row.session : { ...REFLECTION_SESSION, ...(row?.session || {}) },
-                                            onLeave: () => controller.climb(),
-                                            onSidebarChange: setFormSidebar,
-                                        };
-                                        const formView = (() => {
-                                            if (form === 'write') {
-                                                return <ReflectionFlowBody from="home" {...shared} />;
-                                            }
-                                            if (form === 'explain-absence') {
-                                                return <NoShowFlowBody {...shared} />;
-                                            }
-                                            if (form === 'report') {
-                                                return <ReportFlowBody {...shared} />;
-                                            }
-                                            if (form === 'view') {
-                                                return (
-                                                    <ReflectionFlowBody
-                                                        from="home"
-                                                        readOnly
-                                                        initialAnswers={SUBMITTED_REFLECTION_ANSWERS}
-                                                        {...shared}
-                                                    />
-                                                );
-                                            }
-                                            return null;
-                                        })();
-
+                                        const { row } = entry;
                                         return (
                                             <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
-                                                {formView}
+                                                <ReflectionFlowBody
+                                                    from="home"
+                                                    session={row.session}
+                                                    onLeave={() => controller.climb()}
+                                                    onSidebarChange={setFormSidebar}
+                                                />
                                             </div>
                                         );
                                     }
 
-                                    if ((entry.screen === 'lesson' || entry.key === 'lesson') && session.currentLesson) {
+                                    if (entry.screen === 'lesson' && session.currentLesson) {
                                         return (
                                             <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
                                                 <LessonViewBody
@@ -526,6 +505,7 @@ const AppFlow = ({
                                                     isReadOnly={session.isReadOnly}
                                                     saved={!session.saveFailed}
                                                     saveFailed={session.saveFailed}
+                                                    onSidebarChange={setFormSidebar}
                                                     onAnswerChange={session.handleAnswerChange}
                                                     onGetFeedback={session.handleGetFeedback}
                                                     onSubmitRating={session.handleSubmitRating}
@@ -556,12 +536,11 @@ const AppFlow = ({
                                                 );
                                             }}
                                             onStartLesson={(lessonId, item) => {
-                                                const targetLessonId = item?.lessonId || lessonId;
-                                                const opened = session.openLesson(targetLessonId);
+                                                const opened = session.openLesson(lessonId);
                                                 if (!opened) return;
                                                 const fromElement = rootRef.current?.querySelector(`[data-drill-row="${CSS.escape(String(item.id))}"]`);
                                                 controller.drill(
-                                                    { screen: 'lesson', key: 'lesson', lessonId: targetLessonId },
+                                                    { screen: 'lesson', lessonId },
                                                     { fromElement, originId: item.id }
                                                 );
                                             }}

@@ -5,7 +5,19 @@ import { Button, Heading, Icon, LinkButton, ProgressRing, Tabs, Tile } from '@/c
 import { Section } from '@/templates';
 import { DEFAULT_TODO_ITEMS } from './fixtures.js';
 
-export const PART_PATTERNS = ['Filtering', 'Common actions'];
+export const PART_PATTERNS = ['Navigation'];
+
+/**
+ * Resolves the Font Awesome Free icon for a To Do item based on kind and source.
+ */
+const resolveItemIcon = (item) => {
+    if (item.kind === 'reflection') return 'file-lines';
+    if (item.icon) return item.icon;
+    if (item.detail?.includes('AI coach')) return 'wand-magic-sparkles';
+    if (item.detail?.includes('research team')) return 'flask';
+    if (item.detail?.includes('Sam R.') || item.detail?.includes('From ')) return 'user';
+    return 'book-open';
+};
 
 /**
  * To do: the tutor To do list: open items first, then items done this week with a check.
@@ -34,8 +46,8 @@ const ToDo = ({
     };
 
     const counts = {
-        all: items.length,
-        todo: items.filter((i) => i.status !== 'done').length,
+        all: items.length + moreCount,
+        todo: items.filter((i) => i.status !== 'done').length + moreCount,
         done: items.filter((i) => i.status === 'done').length,
     };
 
@@ -66,9 +78,15 @@ const ToDo = ({
                     onSelect={handleFilterSelect}
                     aria-label="To do views"
                 >
-                    <Tabs.Tab eventKey="all">{`All ${counts.all}`}</Tabs.Tab>
-                    <Tabs.Tab eventKey="todo">{`To do ${counts.todo}`}</Tabs.Tab>
-                    <Tabs.Tab eventKey="done">{`Done ${counts.done}`}</Tabs.Tab>
+                    <Tabs.Tab eventKey="all">
+                        All <span style={{ color: 'var(--ds-text-subtle)' }}>{counts.all}</span>
+                    </Tabs.Tab>
+                    <Tabs.Tab eventKey="todo">
+                        To do <span style={{ color: 'var(--ds-text-subtle)' }}>{counts.todo}</span>
+                    </Tabs.Tab>
+                    <Tabs.Tab eventKey="done">
+                        Done <span style={{ color: 'var(--ds-text-subtle)' }}>{counts.done}</span>
+                    </Tabs.Tab>
                 </Tabs>
             )}
         >
@@ -124,19 +142,22 @@ const ToDo = ({
                             {/* Kind icon or ProgressRing */}
                             <div style={{ flexShrink: 0 }}>
                                 {isDone ? (
-                                    <Tile
-                                        content="icon"
-                                        size={32}
-                                        appearance="subtle"
-                                        color="gray"
-                                        icon="check"
-                                        label="Done"
-                                    />
+                                    <div
+                                        style={{
+                                            inlineSize: 32,
+                                            blockSize: 32,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                        }}
+                                    >
+                                        <Icon name="circle-check" color="success" size={16} label="Done" />
+                                    </div>
                                 ) : isCertified ? (
                                     <div
                                         style={{
-                                            inlineSize: 'var(--control-md)',
-                                            blockSize: 'var(--control-md)',
+                                            inlineSize: 36,
+                                            blockSize: 36,
                                             display: 'flex',
                                             alignItems: 'center',
                                             justifyContent: 'center',
@@ -148,27 +169,26 @@ const ToDo = ({
                                             size={24}
                                             label={`${item.completedLessons} of ${item.totalLessons} lessons`}
                                         />
-                                        <span style={{ position: 'absolute' }}>
-                                            <Icon name="award" size={12} color="brand" />
+                                        <span
+                                            style={{
+                                                position: 'absolute',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                pointerEvents: 'none',
+                                            }}
+                                        >
+                                            <Icon name="graduation-cap" size={12} color="brand" />
                                         </span>
                                     </div>
-                                ) : item.kind === 'reflection' ? (
-                                    <Tile
-                                        content="icon"
-                                        size={32}
-                                        appearance="subtle"
-                                        color="magenta"
-                                        icon="comment-dots"
-                                        label="Reflection"
-                                    />
                                 ) : (
                                     <Tile
                                         content="icon"
                                         size={32}
                                         appearance="subtle"
-                                        color="green"
-                                        icon="book-open"
-                                        label="Lesson"
+                                        color="gray"
+                                        icon={resolveItemIcon(item)}
+                                        label={item.kind === 'reflection' ? 'Reflection' : 'Lesson'}
                                     />
                                 )}
                             </div>
@@ -240,12 +260,8 @@ const ToDo = ({
                         </span>
                         <LinkButton
                             appearance="link"
-                            href="#"
                             text="See all in Sessions"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                onSeeAllSessions?.();
-                            }}
+                            onClick={onSeeAllSessions}
                         />
                     </div>
                 )}

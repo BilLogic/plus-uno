@@ -7,22 +7,22 @@ import * as stories from './StudentsCard.stories.jsx';
 import { DEFAULT_STUDENTS } from './fixtures.js';
 
 export const ANATOMY = [
-    { label: 'Card', selector: '[data-testid="students-card"]', component: 'Card', description: 'Raised card with its title inside', side: 'top', at: 'start', holds: true },
+    { label: 'Card', selector: '[data-testid="students-card"]', component: 'Card', description: 'Sunken card with its title inside', side: 'top', at: 'start', holds: true },
     { label: 'Heading', selector: '[data-testid="students-card"] h2', component: 'Heading', description: '"6 students in your group", or "Student progress" with no history', side: 'start', at: 'middle' },
-    { label: 'Caption', selector: '[data-testid="students-card"] span', component: 'Page-specific', description: '"Next session" or "This session"', side: 'start', at: 'middle' },
-    { label: 'Likely', selector: '[data-testid="students-card"] [tabindex="0"]', component: 'Tooltip', description: 'Says the group comes from past pairings and is set when the session starts', side: 'top', at: 'middle' },
-    { label: 'All students', selector: '[data-testid="students-card"] a', component: 'Link', description: 'Opens the Students page', side: 'end', at: 'top' },
+    { label: 'Caption', selector: '[data-testid="students-card"] .plus-template-card__description span', component: 'Page-specific', description: '"Next session" or "This session"', side: 'start', at: 'middle' },
+    { label: 'Likely', selector: '[data-testid="likely-label"]', component: 'Page-specific', description: 'Says the group comes from past pairings and is set when the session starts', side: 'top', at: 'middle' },
+    { label: 'All students', selector: '[data-testid="all-students-link"]', component: 'Link', description: 'Opens the Students page', side: 'end', at: 'top' },
     { label: 'Student row', selector: '[data-testid="students-card"] [data-testid^="student-row-"]', component: 'Page-specific', description: 'One link per student', side: 'bottom', at: 'start' },
     { label: 'Avatar', selector: '[data-testid="students-card"] .plus-avatar', component: 'Avatar', description: 'Initials on the student’s tint', side: 'start', at: 'middle' },
     { label: 'Name and note', selector: '[data-testid="students-card"] [data-testid^="student-row-"] span', component: 'Page-specific', description: 'Name in medium weight, then one subtle line', side: 'start', at: 'middle' },
     { label: 'Minutes', selector: '[data-testid="students-card"] .plus-progressbar:first-of-type', component: 'ProgressBar', description: '"35 of 60 min"', side: 'end', at: 'middle' },
     { label: 'Skills', selector: '[data-testid="students-card"] .plus-progressbar:last-of-type', component: 'ProgressBar', description: '"3 of 5 skills"', side: 'end', at: 'middle' },
-    { label: 'More', selector: '[data-testid="students-card"] a:last-of-type', component: 'Link', description: '"+2 more in this group" when the group is longer than the card', side: 'end', at: 'bottom' },
+    { label: 'More', selector: '[data-testid="students-more-link"]', component: 'Link', description: '"+2 more in this group" when the group is longer than the card', side: 'end', at: 'bottom' },
 ];
 
 export const RULES = [
-    'Before the session the group is "Likely", from past pairings; it is set when the session starts. (Bill 15 Nov)',
-    'Each student shows minutes and skills against the goal, so the card reads without opening a student. (Bill 15 Nov)',
+    'Before the session the group is "Likely", from past pairings; it is set when the session starts.',
+    'Each student shows minutes and skills against the goal, so the card reads without opening a student.',
     'With no history the card says so and who assigns students. (Empty pattern)',
 ];
 

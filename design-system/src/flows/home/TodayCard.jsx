@@ -534,10 +534,10 @@ const TodayCard = ({
                                     );
                                 })}
                             </div>
-                            </div>
-                            )}
-                            </div>
-                            </Card>
+                        </div>
+                    )}
+                </div>
+            </Card>
     );
 
     if (!showNextDays) {
@@ -556,7 +556,7 @@ const TodayCard = ({
             }}
         >
             {sessionCard}
-            <Next5DaysCard days={nextDays} />
+            <Next5DaysCard days={nextDays} style={{ flex: '1 1 var(--width-2000)' }} />
         </div>
     );
 };
@@ -567,6 +567,7 @@ const TodayCard = ({
 export const Next5DaysCard = ({
     days,
     session,
+    style,
 }) => {
     const nextDays = days || session?.days || DEFAULT_NEXT_DAYS;
 
@@ -574,14 +575,13 @@ export const Next5DaysCard = ({
         <Card
             data-testid="next-5-days"
             surface="sunken"
-            style={{ flex: '1 1 var(--width-2000)', minInlineSize: 'var(--width-1400)' }}
+            style={{ minInlineSize: 'var(--width-1400)', ...style }}
         >
             <div
                 style={{
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 'var(--stack-md)',
-                    blockSize: '100%',
                 }}
             >
                 <Heading as="h2" size="sm">
@@ -746,6 +746,7 @@ export const Next5DaysCard = ({
 Next5DaysCard.propTypes = {
     days: PropTypes.array,
     session: PropTypes.object,
+    style: PropTypes.object,
 };
 
 TodayCard.propTypes = {

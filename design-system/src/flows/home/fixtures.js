@@ -255,6 +255,14 @@ export const BUSIEST_TODO_ITEMS = [
         actionKind: 'reflection',
         isOwed: true,
         status: 'todo',
+        session: {
+            ...REFLECTION_SESSION,
+            id: 'reflection-sep-10',
+            school: 'Lincoln Middle',
+            teacher: 'Ms. Whitaker',
+            date: '2026-09-10',
+            time: '3:30 to 4:30',
+        },
     },
     {
         id: 'reflection-sep-15',
@@ -265,6 +273,14 @@ export const BUSIEST_TODO_ITEMS = [
         actionKind: 'reflection',
         isOwed: true,
         status: 'todo',
+        session: {
+            ...REFLECTION_SESSION,
+            id: 'reflection-sep-15',
+            school: 'Lincoln Middle',
+            teacher: 'Ms. Whitaker',
+            date: '2026-09-15',
+            time: '3:30 to 4:30',
+        },
     },
     {
         id: 'reflection-sep-17',
@@ -275,6 +291,14 @@ export const BUSIEST_TODO_ITEMS = [
         actionKind: 'reflection',
         isOwed: true,
         status: 'todo',
+        session: {
+            ...REFLECTION_SESSION,
+            id: 'reflection-sep-17',
+            school: 'Lincoln Middle',
+            teacher: 'Ms. Whitaker',
+            date: '2026-09-17',
+            time: '3:30 to 4:30',
+        },
     },
     {
         id: 'reflection-sep-22',
@@ -285,6 +309,14 @@ export const BUSIEST_TODO_ITEMS = [
         actionKind: 'reflection',
         isOwed: true,
         status: 'todo',
+        session: {
+            ...REFLECTION_SESSION,
+            id: 'reflection-sep-22',
+            school: 'Lincoln Middle',
+            teacher: 'Ms. Whitaker',
+            date: '2026-09-22',
+            time: '3:30 to 4:30',
+        },
     },
     {
         id: 'lesson-negative-self-talk',
@@ -395,12 +427,16 @@ export const CAUGHT_UP_TODO_ITEMS = [
     },
 ];
 
+export const DEFAULT_STUDENTS_TITLE = '6 students in your group';
+export const DEFAULT_STUDENTS_MORE_COUNT = 2;
+
 /** Default group students for Students card (4 shown, +2 more). */
 export const DEFAULT_STUDENTS = [
     {
         id: 'kw',
         initials: 'KW',
         name: 'Kiera Wintervale',
+        color: 'blue',
         note: 'Warming up. Asked for a hint herself.',
         minutesDone: 35,
         minutesGoal: 60,
@@ -411,6 +447,7 @@ export const DEFAULT_STUDENTS = [
         id: 'be',
         initials: 'BE',
         name: 'Baxter Ellington',
+        color: 'green',
         note: 'Ready for a harder ratios set.',
         minutesDone: 55,
         minutesGoal: 60,
@@ -421,6 +458,7 @@ export const DEFAULT_STUDENTS = [
         id: 'mt',
         initials: 'MT',
         name: 'Milo Thorne',
+        color: 'purple',
         note: 'Start with one worked example.',
         minutesDone: 25,
         minutesGoal: 60,
@@ -431,6 +469,7 @@ export const DEFAULT_STUDENTS = [
         id: 'nh',
         initials: 'NH',
         name: 'Noor Haddad',
+        color: 'yellow',
         note: 'Working on unlike denominators.',
         minutesDone: 40,
         minutesGoal: 60,
@@ -444,7 +483,7 @@ export const HOME_NOTICES = {
     fillin: {
         id: 'fillin',
         appearance: 'primary',
-        icon: 'calendar-plus',
+        icon: 'user-plus',
         title: 'Wed Nov 25, 10:00 to 11:00',
         description: 'Fill-in open · Roosevelt Middle',
         actionText: 'Take fill-in',
@@ -453,7 +492,7 @@ export const HOME_NOTICES = {
     filltaken: {
         id: 'filltaken',
         appearance: 'success',
-        icon: 'check',
+        icon: 'circle-check',
         title: 'Wed Nov 25, 10:00 to 11:00',
         description: 'Fill-in taken · Roosevelt Middle',
         actionText: 'See in Sessions',
@@ -462,7 +501,7 @@ export const HOME_NOTICES = {
     fillgone: {
         id: 'fillgone',
         appearance: 'primary',
-        icon: 'calendar-check',
+        icon: 'user-plus',
         title: 'Tutors picked up 14 fill-ins',
         description: 'Fill-ins this week · One is still open: Wed Nov 25, 1:40, Hawthorne Middle',
         actionText: 'See open fill-ins',
@@ -471,7 +510,7 @@ export const HOME_NOTICES = {
     feedback: {
         id: 'feedback',
         appearance: 'primary',
-        icon: 'comment-dots',
+        icon: 'wand-magic-sparkles',
         title: 'Your feedback for Nov 2 to 13 is ready',
         description: 'Checked by Sam R.',
         actionText: 'Open Feedback',
@@ -480,7 +519,7 @@ export const HOME_NOTICES = {
     clip: {
         id: 'clip',
         appearance: 'primary',
-        icon: 'film',
+        icon: 'play',
         title: 'Sam R. marked a good moment in your Nov 12 session',
         description: 'New clip · 1 day left · 0:47',
         actionText: 'Review and choose sharing',
@@ -489,7 +528,7 @@ export const HOME_NOTICES = {
     canceledlogin: {
         id: 'canceledlogin',
         appearance: 'warning',
-        icon: 'triangle-exclamation',
+        icon: 'calendar-xmark',
         title: 'Thu Nov 19, Lincoln Middle is canceled',
         description: 'Canceled by Sam R. at 2:52 pm · “Lincoln is closing early for a staff meeting. No reflection needed.”',
         actionText: 'See in Sessions',
@@ -514,22 +553,22 @@ export const SEMESTER_ACTIVITY = {
         todayWeekIndex: 15,
         todayDayIndex: 3,
         weeks: [
-            [0, 1, 0, 1, 0],
-            [1, 0, 1, 0, 1],
-            [2, 1, 0, 1, 0],
-            [1, 1, 1, 0, 1],
-            [0, 2, 1, 1, 0],
-            [1, 0, 2, 0, 1],
-            [2, 1, 1, 1, 0],
-            [1, 2, 0, 1, 1],
-            [0, 1, 2, 1, 0],
-            [1, 0, 1, 2, 1],
-            [2, 1, 0, 1, 0],
-            [1, 2, 1, 0, 1],
-            [0, 1, 2, 1, 0],
-            [1, 0, 1, 2, 1],
-            [2, 1, 0, 1, 0],
-            [1, 1, 1, 1, 0], // Nov 19 is Thu (index 3)
+            [1, 3, 0, 1, 0],
+            [1, 3, 0, 2, 0],
+            [1, 3, 0, 1, 0],
+            [1, 3, 0, 2, 0],
+            [1, 3, 0, 1, 0],
+            [1, 3, 0, 2, 0],
+            [1, 3, 0, 1, 0],
+            [1, 3, 0, 2, 0],
+            [0, 0, 0, 0, 0],
+            [1, 3, 0, 1, 0],
+            [1, 3, 0, 2, 0],
+            [1, 3, 0, 1, 0],
+            [0, 0, 0, 0, 0],
+            [1, 3, 0, 2, 0],
+            [1, 3, 0, 1, 0],
+            [1, 3, 0, 2, 0],
             [0, 0, 0, 0, 0],
             [0, 0, 0, 0, 0],
             [0, 0, 0, 0, 0],

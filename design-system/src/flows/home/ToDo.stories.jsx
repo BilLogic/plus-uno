@@ -15,12 +15,12 @@ export const ANATOMY = [
     { label: 'Title and detail', selector: '[data-testid="home-todo-list"] [role="listitem"] span', component: 'Page-specific', description: 'Title, then small subtle text: where it comes from and how long it takes, or when it was due', side: 'start', at: 'middle' },
     { label: 'Action', selector: '[data-testid="home-todo-list"] .plus-btn', component: 'Button, default', description: 'Write reflection or Start lesson', side: 'end', at: 'middle' },
     { label: 'Certified Tutor row', selector: '[data-testid="home-todo-list"] .plus-progress-ring', component: 'ProgressRing', description: 'Lessons done toward certification, with the next lesson', side: 'start', at: 'bottom' },
-    { label: 'Done row', selector: '[data-testid="home-todo-list"] [role="listitem"]:last-child .plus-tile', component: 'Tile', description: 'No action; done this week', side: 'end', at: 'bottom' },
+    { label: 'Done row', selector: '[data-testid="home-todo-list"] [role="listitem"]:last-child .plus-icon', component: 'Icon', description: 'No action; done this week', side: 'end', at: 'bottom' },
 ];
 
 export const RULES = [
-    'Open items come first; items done this week follow, each with a check and no action. (Bill 16 Nov)',
-    'Views switch All, To do and Done; each pill counts its items. (Bill 16 Nov, Bill 25 Nov)',
+    'Open items come first; items done this week follow, each with a check and no action.',
+    'Views switch All, To do and Done; each pill counts its items.',
 ];
 
 const renderPage = () => (

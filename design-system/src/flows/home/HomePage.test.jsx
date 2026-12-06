@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HomePageBody } from './HomePage.jsx';
 import TodayCard from './TodayCard.jsx';
+import ToDo from './ToDo.jsx';
 import {
+    BUSIEST_TODO_ITEMS,
     DEFAULT_NOW,
     HOME_SESSION_DEFAULT,
     HOME_SESSION_TWO_SESSIONS,
@@ -371,6 +373,21 @@ describe('HomePageBody', () => {
             expect(within(todoList).getByText('Building Cultural Competence')).toBeInTheDocument();
             expect(within(todoList).getByText('Giving Feedback')).toBeInTheDocument();
         });
+
+        it('renders busiest state with All 28, To do 25, Done 3 tabs and more reflections note', () => {
+            render(
+                <ToDo
+                    items={BUSIEST_TODO_ITEMS}
+                    moreCount={17}
+                />
+            );
+
+            expect(screen.getByRole('tab', { name: /All.*28/ })).toBeInTheDocument();
+            expect(screen.getByRole('tab', { name: /To do.*25/ })).toBeInTheDocument();
+            expect(screen.getByRole('tab', { name: /Done.*3/ })).toBeInTheDocument();
+            expect(screen.getByText('17 more reflections, oldest first')).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'See all in Sessions' })).toBeInTheDocument();
+        });
     });
 
     describe('Notice section', () => {
@@ -418,8 +435,11 @@ describe('HomePageBody', () => {
             const todayCell = screen.getByTestId('semester-map-today');
             expect(todayCell).toBeInTheDocument();
 
+            // Accessible map grid and semester select
+            expect(screen.getByRole('img', { name: /58 sessions tutored so far/ })).toBeInTheDocument();
+
             // Switch semester to Spring
-            const selectCombobox = screen.getByRole('combobox');
+            const selectCombobox = screen.getByRole('combobox', { name: 'Semester' });
             await user.click(selectCombobox);
             const springOption = await screen.findByRole('option', { name: /2026 Spring/i });
             await user.click(springOption);
@@ -472,6 +492,35 @@ describe('HomePageBody', () => {
 
             expect(screen.getByText('Praising effort')).toBeInTheDocument();
             expect(screen.getByText('0:52')).toBeInTheDocument();
+
+            // Not clickable or focusable without onSelectClip
+            const clipCard = screen.getByTestId('clip-card-clip-1');
+            expect(clipCard).not.toHaveAttribute('role');
+            expect(clipCard).not.toHaveAttribute('tabindex');
+        });
+
+        it('clip cards are role="button", tabIndex 0, and respond to Enter and Space when onSelectClip is passed', async () => {
+            const user = userEvent.setup();
+            const onSelectClip = vi.fn();
+            render(<HomePageBody now={DEFAULT_NOW} onSelectClip={onSelectClip} />);
+
+            const clipCards = screen.getAllByRole('button', { name: /0:\d\d/ });
+            expect(clipCards).toHaveLength(3);
+            expect(clipCards[0]).toHaveAttribute('tabindex', '0');
+
+            // Click
+            await user.click(clipCards[0]);
+            expect(onSelectClip).toHaveBeenCalledTimes(1);
+
+            // Space
+            clipCards[1].focus();
+            await user.keyboard(' ');
+            expect(onSelectClip).toHaveBeenCalledTimes(2);
+
+            // Enter
+            clipCards[2].focus();
+            await user.keyboard('{Enter}');
+            expect(onSelectClip).toHaveBeenCalledTimes(3);
         });
     });
 });

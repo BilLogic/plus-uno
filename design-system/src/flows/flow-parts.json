@@ -39,17 +39,15 @@
         "components": [
           "Avatar",
           "EmptyState",
-          "Heading",
           "LinkButton",
-          "ProgressBar",
-          "Tooltip"
+          "ProgressBar"
         ],
         "templates": [
           "Card"
         ],
         "patterns": [
-          "Indicators",
-          "Navigation"
+          "Empty",
+          "Overflow"
         ]
       },
       "whereUsed": [
@@ -81,8 +79,7 @@
           "Section"
         ],
         "patterns": [
-          "Common actions",
-          "Filtering"
+          "Navigation"
         ]
       },
       "whereUsed": [

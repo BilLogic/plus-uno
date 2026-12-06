@@ -14,6 +14,7 @@ import { REFLECTION_SCREENS, REFLECTION_STEPS, SUBMITTED } from './steps.js';
 const ENTRIES = {
     sessions: { backLabel: 'Sessions', leaveLabel: 'Back to sessions' },
     reflections: { backLabel: 'Reflections', leaveLabel: 'Back to reflections' },
+    home: { backLabel: 'Home', leaveLabel: 'Back to Home' },
 };
 
 /** The gap summary's id, for focus. */

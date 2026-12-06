@@ -9,10 +9,13 @@ import {
     DEFAULT_CLIPS,
     DEFAULT_NOW,
     DEFAULT_STUDENTS,
+    DEFAULT_STUDENTS_MORE_COUNT,
+    DEFAULT_STUDENTS_TITLE,
     DEFAULT_TODO_ITEMS,
     deriveDateLine,
     deriveGreeting,
     HOME_SESSION_DEFAULT,
+    SEMESTER_ACTIVITY,
     TUTOR,
 } from './fixtures.js';
 import TodayCard, { Next5DaysCard } from './TodayCard.jsx';
@@ -86,6 +89,8 @@ export const HomePageBody = ({
     onTodoAction,
     onSeeAllSessions,
     students = DEFAULT_STUDENTS,
+    studentsTitle,
+    studentsMoreCount,
     onAllStudents,
     onMoreGroup,
     onSelectStudent,
@@ -110,6 +115,17 @@ export const HomePageBody = ({
         const key = typeof n === 'string' ? n : n.id;
         setDismissedNotices((prev) => new Set(prev).add(key));
         onDismissNotice?.(n);
+    };
+
+    const [internalSemester, setInternalSemester] = useState('2026-fall');
+    const activeSemester = semester !== undefined ? semester : internalSemester;
+    const semesterData = SEMESTER_ACTIVITY[activeSemester] || SEMESTER_ACTIVITY['2026-fall'];
+
+    const handleSemesterChange = (newSemester) => {
+        if (semester === undefined) {
+            setInternalSemester(newSemester);
+        }
+        onSemesterChange?.(newSemester);
     };
 
     return (
@@ -171,8 +187,9 @@ export const HomePageBody = ({
                         onSeeAllSessions={onSeeAllSessions}
                     />
                     <SemesterMap
-                        semester={semester}
-                        onSemesterChange={onSemesterChange}
+                        data={semesterData}
+                        semester={activeSemester}
+                        onSemesterChange={handleSemesterChange}
                     />
                     <Clips
                         clips={clips}
@@ -188,10 +205,13 @@ export const HomePageBody = ({
                         flexDirection: 'column',
                         gap: 'var(--stack-lg)',
                         minInlineSize: 0,
+                        alignSelf: 'start',
                     }}
                 >
                     <Next5DaysCard session={session} />
                     <StudentsCard
+                        title={studentsTitle || (students.length === 0 ? 'Student progress' : DEFAULT_STUDENTS_TITLE)}
+                        moreCount={studentsMoreCount ?? (students.length > 0 ? DEFAULT_STUDENTS_MORE_COUNT : 0)}
                         students={students}
                         onAllStudents={onAllStudents}
                         onMoreGroup={onMoreGroup}
@@ -288,6 +308,8 @@ const HomePage = ({
     onTodoAction,
     onSeeAllSessions,
     students,
+    studentsTitle,
+    studentsMoreCount,
     onAllStudents,
     onMoreGroup,
     onSelectStudent,
@@ -329,6 +351,8 @@ const HomePage = ({
             onTodoAction={onTodoAction}
             onSeeAllSessions={onSeeAllSessions}
             students={students}
+            studentsTitle={studentsTitle}
+            studentsMoreCount={studentsMoreCount}
             onAllStudents={onAllStudents}
             onMoreGroup={onMoreGroup}
             onSelectStudent={onSelectStudent}

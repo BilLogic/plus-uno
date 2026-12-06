@@ -1,12 +1,12 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Heading, Icon, LinkButton } from '@/components';
-import { Card } from '@/templates';
+import { Icon, LinkButton } from '@/components';
+import { Card, Section } from '@/templates';
 import { DEFAULT_CLIPS } from './fixtures.js';
 
 /**
- * Clips: section showing three recent clips with a "See all" link.
+ * Clips: section showing recent clips with title, length, and centered play mark.
  */
 const Clips = ({
     clips = DEFAULT_CLIPS,
@@ -14,101 +14,111 @@ const Clips = ({
     onSelectClip,
 }) => {
     return (
-        <div data-testid="home-clips-section" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-            {/* Header */}
-            <div
-                style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                }}
+        <div data-testid="home-clips-section">
+            <Section
+                title="Clips"
+                actions={(
+                    <LinkButton
+                        appearance="link"
+                        text="See all"
+                        onClick={onSeeAll}
+                    />
+                )}
             >
-                <Heading as="h2" size="xs">
-                    Clips
-                </Heading>
-                <LinkButton
-                    appearance="link"
-                    href="#"
-                    text="See all"
-                    onClick={(e) => {
-                        e.preventDefault();
-                        onSeeAll?.();
+                <div
+                    style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr))',
+                        gap: 'var(--inline-md)',
                     }}
-                />
-            </div>
+                >
+                    {clips.map((clip) => {
+                        const isInteractive = typeof onSelectClip === 'function';
+                        const cardProps = isInteractive
+                            ? {
+                                role: 'button',
+                                tabIndex: 0,
+                                onClick: () => onSelectClip(clip),
+                                onKeyDown: (e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                        e.preventDefault();
+                                        onSelectClip(clip);
+                                    }
+                                },
+                            }
+                            : {};
 
-            {/* Clip cards grid */}
-            <div
-                style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr))',
-                    gap: 'var(--inline-md)',
-                }}
-            >
-                {clips.map((clip) => (
-                    <Card
-                        key={clip.id}
-                        surface="raised"
-                        data-testid={`clip-card-${clip.id}`}
-                        onClick={() => onSelectClip?.(clip)}
-                    >
-                        <div
-                            style={{
-                                display: 'flex',
-                                flexDirection: 'column',
-                                gap: 'var(--stack-sm)',
-                                cursor: 'pointer',
-                            }}
-                        >
-                            {/* Thumbnail */}
-                            <div
-                                style={{
-                                    inlineSize: '100%',
-                                    blockSize: 'var(--control-xl)',
-                                    borderRadius: 'var(--radius-md)',
-                                    backgroundColor: 'var(--ds-surface-sunken)',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                }}
+                        return (
+                            <Card
+                                key={clip.id}
+                                surface="sunken"
+                                data-testid={`clip-card-${clip.id}`}
+                                {...cardProps}
                             >
-                                <Icon name="play" size={16} color="subtle" />
-                            </div>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                    {/* Thumbnail block with centered round play mark */}
+                                    <div
+                                        aria-hidden="true"
+                                        style={{
+                                            inlineSize: '100%',
+                                            aspectRatio: '16 / 9',
+                                            borderRadius: 'var(--radius-md)',
+                                            backgroundColor: 'var(--ds-surface)',
+                                            border: 'var(--border-width-default) solid var(--ds-border)',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                        }}
+                                    >
+                                        <span
+                                            style={{
+                                                inlineSize: 32,
+                                                blockSize: 32,
+                                                borderRadius: 'var(--radius-full)',
+                                                backgroundColor: 'var(--ds-surface-sunken)',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                color: 'var(--ds-icon)',
+                                            }}
+                                        >
+                                            <Icon name="play" size={12} />
+                                        </span>
+                                    </div>
 
-                            {/* Info */}
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                <span
-                                    style={{
-                                        font: 'var(--body-default)',
-                                        fontWeight: 'var(--type-weight-medium)',
-                                        color: 'var(--ds-text)',
-                                        overflow: 'hidden',
-                                        textOverflow: 'ellipsis',
-                                        whiteSpace: 'nowrap',
-                                    }}
-                                >
-                                    {clip.title}
-                                </span>
-                                <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>
-                                    {clip.duration}
-                                </span>
-                            </div>
-                        </div>
-                    </Card>
-                ))}
-            </div>
+                                    {/* Title and length under it */}
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                        <span
+                                            style={{
+                                                font: 'var(--body-default)',
+                                                fontWeight: 'var(--type-weight-medium)',
+                                                color: 'var(--ds-text)',
+                                            }}
+                                        >
+                                            {clip.title}
+                                        </span>
+                                        <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>
+                                            {clip.duration || clip.length}
+                                        </span>
+                                    </div>
+                                </div>
+                            </Card>
+                        );
+                    })}
+                </div>
+            </Section>
         </div>
     );
 };
 
 Clips.propTypes = {
-    /** List of clip objects. */
+    /** Array of clip objects. */
     clips: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,
         title: PropTypes.string.isRequired,
-        duration: PropTypes.string.isRequired,
+        length: PropTypes.string.isRequired,
     })),
-    /** Called when See all link is clicked. */
+    /** Called when See all is clicked. */
     onSeeAll: PropTypes.func,
     /** Called when a clip card is clicked. */
     onSelectClip: PropTypes.func,

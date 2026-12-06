@@ -23,9 +23,9 @@ const Notice = ({
         ? [
             {
                 text: resolved.actionText,
-                href: resolved.actionHref || '#',
+                href: resolved.actionHref || '#take-fillin',
                 onClick: (e) => {
-                    e.preventDefault();
+                    e?.preventDefault?.();
                     onAction?.(resolved);
                 },
             },
