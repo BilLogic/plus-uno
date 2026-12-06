@@ -12,7 +12,7 @@ Training › Lesson: the single-lesson view for tutors working through an assign
 
 **Source:** `design-system/src/flows/training/lessons/`
 
-**Stories:** `design-system/src/flows/training/lessons/Lesson.stories.jsx` — Lesson, AnswerTooShort, ReadingTheAnswer, FeedbackToRate, RatingPicked, RatingSubmitted, AllFeedbackUsed, FeedbackDidntCome, Loading, CouldntLoadThisLesson, SaveAndExitDidntSave, CheckYourself, DoneLessonReopened, TestHandlers, TestGetFeedback, TestRetry, TestTypingEnablesNext, TestFeedbackTransition, TestReadingToFailed, TestFailedTryAgainShown, TestPickSubmitAndNext, TestThreeRoundsToAllUsed, TestFailureThenNext, TestReviseCountdown, TestCheckYourselfRevealAndNext, TestDoneLessonReadOnly
+**Stories:** `design-system/src/flows/training/lessons/Lesson.stories.jsx` — Lesson, AnswerTooShort, ReadingTheAnswer, FeedbackToRate, RatingPicked, RatingSubmitted, AllFeedbackUsed, FeedbackDidntCome, Loading, CouldntLoadThisLesson, SaveAndExitDidntSave, CheckYourself, DoneLessonReopened, TestHandlers, TestGetFeedback, TestRetry, TestTypingEnablesNext, TestFeedbackTransition, TestReadingToFailed, TestFailedTryAgainShown, TestPickSubmitAndNext, TestThreeRoundsToAllUsed, TestFailureThenNext, TestReviseCountdown, TestCheckYourselfRevealAndNext, TestDoneLessonReadOnly, TestLastSectionReadsFinish
 
 ## Flow frame
 

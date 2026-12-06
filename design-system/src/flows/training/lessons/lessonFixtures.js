@@ -102,4 +102,17 @@ export const DRAWN_CHECK_YOURSELF_QUESTION = {
 
 export const DRAWN_CHECK_YOURSELF_ANSWER = '“Let’s do the first step together, then you try the next one.”';
 
+export const JOURNEY_LESSON_CONTENT = {
+    'using-motivational-strategies': {
+        lesson: DRAWN_LESSON,
+        questions: {
+            'try-it-why-do-we-even-need-this': DRAWN_QUESTION,
+        },
+        doneFeedback: DRAWN_FEEDBACK_1,
+        doneRating: 'helpful',
+    },
+};
+
+
+
 
