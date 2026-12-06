@@ -631,3 +631,42 @@ export const COMPLETE_LESSONS = LESSONS_27.map((lesson) => {
     }
     return lesson;
 });
+
+/** Presets for the Lessons journey flow: top card is Using Motivational Strategies in progress */
+export const JOURNEY_LESSONS = LESSONS_27.map((lesson) => {
+    if (lesson.id === 'using-motivational-strategies') {
+        return {
+            ...lesson,
+            status: 'in-progress',
+            progress: 40,
+            timeLeft: 'about 9 min left',
+            source: 'From your November feedback',
+        };
+    }
+    if (lesson.id === 'responding-to-negative-self-talk') {
+        return {
+            ...lesson,
+            status: 'done',
+            progress: undefined,
+            timeLeft: undefined,
+            source: undefined,
+        };
+    }
+    return lesson;
+});
+export const JOURNEY_ASSIGNED = RETURNING_ASSIGNED;
+
+/** Presets for the Lessons journey flow with Using Motivational Strategies completed and idle */
+export const JOURNEY_DONE_LESSONS = JOURNEY_LESSONS.map((lesson) => {
+    if (lesson.id === 'using-motivational-strategies') {
+        return {
+            ...lesson,
+            status: 'done',
+            progress: undefined,
+            timeLeft: undefined,
+            source: undefined,
+        };
+    }
+    return lesson;
+});
+

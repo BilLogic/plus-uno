@@ -93,15 +93,16 @@
    "Toolkit/Reflections",
    "Toolkit/Report what happened",
    "Training/Lesson",
-   "Training/Lessons"
+   "Training/Lessons",
+   "Training/Lessons journey"
   ],
   "authored": {
-   "right": 25,
-   "wrong": 0
+   "right": 27,
+   "wrong": 1
   },
   "heldout": {
-   "right": 33,
-   "wrong": 1
+   "right": 34,
+   "wrong": 0
   }
  }
 }
