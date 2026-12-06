@@ -1,9 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 import { REPO_ROOT } from './corpus.mjs';
 import { loadFacts } from './ds-facts.mjs';
-import { placementsFromSlots } from './ds-placements.mjs';
+import { forwardedProps, placementsFromSlots } from './ds-placements.mjs';
 import { RULES, closest, contextFrom, escapesIn, isPageModule, pagesOf } from './ds-usage.mjs';
 
 const ctx = contextFrom({
@@ -356,6 +359,81 @@ test('ds/placement: a bare Select or PopupSelect in Section filters fails, a Fil
   assert.equal(found("<Section title=\"Q\" filters={[{ text: 'All', menu: (t) => <PopupSelect options={[]} trigger={t} /> }]} />").length, 0);
   assert.equal(found("<Section title=\"Q\" filters={[{ text: 'All', menu: () => <FilterButton text=\"All\" /> }]} />").length, 0);
   assert.equal(found('<Section title="Q"><Select options={[]} /></Section>').length, 0);
+});
+
+test('ds/placement: the Table template forwards filters to its Section, so its filters fail and pass as a Section\'s do', () => {
+  const facts = loadFacts(REPO_ROOT);
+  const placementCtx = contextFrom({
+    components: facts.manifests.components,
+    tokens: facts.manifests.tokens,
+    exported: facts.importable,
+    barrels: facts.barrels,
+    placements: facts.placements,
+  });
+  const head = "import { Select, PopupSelect, FilterButton } from '@/components';\nimport { Table as Sessions } from '@/templates';\n";
+  const found = (code) => escapesIn({ path: 'p/src/Queue.jsx', text: head + code, page: false }, placementCtx).filter((f) => f.rule === 'ds/placement');
+  const bare = found("<Sessions title=\"Q\" filters={[{ text: 'All', menu: () => <Select options={[]} /> }]} />");
+  assert.deepEqual(bare.map((f) => f.level), ['fail']);
+  assert.match(bare[0].message, /Select/);
+  assert.match(bare[0].fix, /FilterButton/);
+  assert.equal(found("<Sessions title=\"Q\" filters={[{ text: 'All', menu: () => <PopupSelect options={[]} /> }]} />").length, 1, 'a PopupSelect without trigger fails');
+  assert.equal(found("<Sessions title=\"Q\" filters={[{ text: 'All', menu: (t) => <PopupSelect options={[]} trigger={t} /> }]} />").length, 0);
+  assert.equal(found("<Sessions title=\"Q\" filters={[{ text: 'All', menu: () => <FilterButton text=\"All\" /> }]} />").length, 0);
+  assert.equal(found('<Sessions title="Q" footer={<Select options={[]} />} />').length, 0, 'a Select in the footer slot is not in the filters');
+});
+
+test('placementsFromSlots: a prop slot also watches that prop on each template that forwards it', () => {
+  const [row] = placementsFromSlots({ slots: [{ owner: 'Section', prop: 'filters', forwardedBy: ['Table'], containers: ['FilterBar'], accepts: ['FilterButton'], rejects: ['Select'], id: 'x' }] });
+  assert.deepEqual(row.in, ['Section.filters', 'Table.filters', 'FilterBar']);
+  assert.equal('forwardedBy' in row, false);
+  const [plain] = placementsFromSlots({ slots: [{ owner: 'Section', prop: 'filters', accepts: [], rejects: [], id: 'y' }] });
+  assert.deepEqual(plain.in, ['Section.filters']);
+});
+
+test('slot sources: every template a slot names as forwarding its prop does forward it, by its source', () => {
+  const facts = loadFacts(REPO_ROOT);
+  const slots = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'design-system/agent-views/_slots.json'), 'utf8')).slots;
+  const forwarding = slots.filter((s) => s.forwardedBy?.length);
+  assert.ok(forwarding.some((s) => s.owner === 'Section' && s.prop === 'filters' && s.forwardedBy.includes('Table')), "the Section's filters slot names the Table template");
+  for (const slot of forwarding) {
+    for (const template of slot.forwardedBy) {
+      assert.ok(forwardedProps(facts.lookup(template), facts.lookup(slot.owner), REPO_ROOT).includes(slot.prop), `${template} forwards ${slot.prop} to ${slot.owner}`);
+    }
+  }
+});
+
+test('forwardedProps: the Table template forwards every Section prop it does not take for itself', () => {
+  const facts = loadFacts(REPO_ROOT);
+  const forwarded = forwardedProps(facts.lookup('Table'), facts.lookup('Section'), REPO_ROOT);
+  // Table spreads the rest of its props onto its Section: header props its own prop table names, and ones it does not.
+  for (const prop of ['title', 'actions', 'views', 'search', 'filters', 'count', 'onClearAll', 'filterMenu', 'header', 'isLoading', 'detail', 'detailOpen', 'spacing']) {
+    assert.ok(forwarded.includes(prop), `Table forwards ${prop} to its Section`);
+  }
+  // What Table destructures stays with it; its children and className go to its own wrapper inside the Section.
+  for (const prop of ['footer', 'children', 'className']) assert.ok(!forwarded.includes(prop), `Table keeps ${prop}`);
+  assert.deepEqual(forwardedProps(facts.lookup('Section'), facts.lookup('Table'), REPO_ROOT), [], 'Section forwards nothing to Table');
+});
+
+test('forwardedProps: reads the template source, so a prop it destructures, or a rest it stops spreading onto the owner, is not forwarded', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-forwarded-'));
+  const owner = { name: 'Section', props: ['title', 'search', 'filters', 'children'].map((name) => ({ name })) };
+  const template = (body) => {
+    fs.writeFileSync(path.join(dir, 'T.jsx'), body);
+    return { name: 'T', kind: 'template', source: 'T.jsx' };
+  };
+  try {
+    const spreads = template("const T = ({ kind, style = { gap: 1 }, children, ...rest }) => (\n  <Section {...rest}><div>{children}</div></Section>\n);\n");
+    assert.deepEqual(forwardedProps(spreads, owner, dir), ['title', 'search', 'filters']);
+    const keepsSearch = template("const T = ({ kind, search, children, ...rest }) => <Section {...rest}>{children}{search}</Section>;\n");
+    assert.deepEqual(forwardedProps(keepsSearch, owner, dir), ['title', 'filters']);
+    const noSpread = template("const T = ({ kind, children, ...rest }) => <Section title={rest.title}>{children}</Section>;\n");
+    assert.deepEqual(forwardedProps(noSpread, owner, dir), []);
+    const elsewhere = template("const T = ({ kind, children, ...rest }) => <Section><div {...rest}>{children}</div></Section>;\n");
+    assert.deepEqual(forwardedProps(elsewhere, owner, dir), []);
+    assert.deepEqual(forwardedProps({ name: 'T', source: 'missing.jsx' }, owner, dir), []);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('ds/placement: a table kind inside a Card warns and names the Section, a table in a Section passes', () => {

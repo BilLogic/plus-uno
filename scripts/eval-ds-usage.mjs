@@ -38,6 +38,7 @@ import path from 'node:path';
 import { contextOf } from './check-ds-usage.mjs';
 import { REPO_ROOT } from './lib/corpus.mjs';
 import { barrelBindings, canonicalTagName, escapesIn, pageRootOf, pagesOf } from './lib/ds-usage.mjs';
+import { forwardedProps } from './lib/ds-placements.mjs';
 import { blankComments, jsxElementsOf } from './lib/jsx-scan.mjs';
 import { isEntry } from './lib/findings.mjs';
 import { estimateGeminiCost, GEMINI_PRICE, geminiAuth, isGemini, redactSecrets, runGemini, vertexBudget, vertexMissing } from './lib/gemini-agent.mjs';
@@ -1028,13 +1029,24 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
     } else if (check.kind === 'slot-use') {
       const owner = check.owner;
       const prop = check.prop;
-      const hasSlot = elements.some((el) => el.name === owner && el.attributes.some((a) => a.name === prop))
+      // A design-system template that forwards the prop to the owner (the Table template's rest props, to its Section) fills
+      // the same slot, read from the template's source as the placement rows' forwardedBy is held to. The owner keeps its
+      // bare-name reading; a forwarding template counts only when the element resolves to it.
+      const ownerRecord = ctx.components.get(owner);
+      const forwarders = [...ctx.components.values()]
+        .filter((r) => r.kind === 'template' && r.name !== owner && forwardedProps(r, ownerRecord, repoRoot).includes(prop))
+        .map((r) => r.name);
+      const holds = (el) => el.attributes.some((a) => a.name === prop);
+      const through = forwarders.find((t) => !elements.some((el) => (el.canonical ?? el.name) === owner && holds(el))
+        && elements.some((el) => el.canonical === t && holds(el)));
+      const hasSlot = elements.some((el) => (el.canonical ?? el.name) === owner && holds(el)) || Boolean(through)
         || (owner === 'Frame' && prop === 'panel' && files.some((f) => /\busePanelControl\b/.test(f.text)));
       const comps = check.components ?? [];
       const hasComp = !comps.length || comps.some((c) => names.has(c));
       if (hasSlot && hasComp) {
         verdict = 'followed';
-        reason = `checker: ${owner}.${prop} slot wired with ${comps.filter((c) => names.has(c)).join(', ') || prop}`;
+        const slot = through ? `${through}.${prop} (forwarded to its ${owner})` : `${owner}.${prop} slot`;
+        reason = `checker: ${slot} wired with ${comps.filter((c) => names.has(c)).join(', ') || prop}`;
       } else if (hasSlot || hasComp) {
         verdict = 'partly';
         reason = `checker: partial ${owner}.${prop} wiring`;
