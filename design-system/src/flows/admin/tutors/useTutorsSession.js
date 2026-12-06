@@ -418,17 +418,22 @@ export function useTutorsSession({
         setPage(1);
     };
 
+    const handleBackToList = () => {
+        if (drillController.depth > 0) {
+            drillController.climbTo(0);
+            onBackToList?.();
+        }
+    };
+
     const handleCloseTab = (tabOrId) => {
         const id = typeof tabOrId === 'string' ? tabOrId : (tabOrId?.id || drillController.current?.tutorId);
         if (id) {
             setOpenedTutorIds((prev) => prev.filter((tutorId) => tutorId !== id));
         }
         if (drillController.current?.key === 'record' && (!id || drillController.current?.tutorId === id)) {
-            drillController.climb();
-            onBackToList?.();
+            handleBackToList();
         } else if (!id && drillController.depth > 0) {
-            drillController.climb();
-            onBackToList?.();
+            handleBackToList();
         }
     };
 
@@ -540,6 +545,7 @@ export function useTutorsSession({
         sidebarActiveId,
         handleCloseTab,
         handleSelectTab,
+        handleBackToList,
         resetSession,
     };
 }
