@@ -45,6 +45,23 @@ const subtle = { color: 'var(--ds-text-subtle)' };
 const column = (gap) => ({ display: 'flex', flexDirection: 'column', gap: `var(${gap})` });
 const tabular = { fontVariantNumeric: 'tabular-nums' };
 
+/** The groups the tutor Sidebar draws on Reflections. */
+export const REFLECTIONS_SIDEBAR_GROUPS = [
+    { id: 'training', items: [{ id: 'clips', text: 'Clips', icon: 'circle-play' }] },
+    {
+        id: 'toolkit',
+        items: [
+            { id: 'toolkit-reflections', text: 'Reflections', icon: 'file-lines' },
+            { id: 'feedback', text: 'Feedback', icon: 'message', count: 2, countLabel: '2 unseen feedback items' },
+        ],
+    },
+];
+
+/** The open tabs the tutor Sidebar draws on Reflections. */
+export const REFLECTIONS_SIDEBAR_TABS = {
+    sessions: [{ id: 'lincoln-middle-today', label: '3:30 · Whitaker', tooltip: 'Lincoln Middle, Ms. Whitaker, 3:30 to 4:30' }],
+};
+
 /**
  * The Sidebar as the boards draw it for a tutor on Reflections: the role's
  * rows plus Clips under Training and Reflections and Feedback under the
@@ -60,19 +77,8 @@ const ReflectionsSidebar = ({ onInbox }) => (
         account={TUTOR}
         inboxCount={3}
         onInbox={onInbox}
-        groups={[
-            { id: 'training', items: [{ id: 'clips', text: 'Clips', icon: 'circle-play' }] },
-            {
-                id: 'toolkit',
-                items: [
-                    { id: 'toolkit-reflections', text: 'Reflections', icon: 'file-lines' },
-                    { id: 'feedback', text: 'Feedback', icon: 'message', count: 2, countLabel: '2 unseen feedback items' },
-                ],
-            },
-        ]}
-        tabs={{
-            sessions: [{ id: 'lincoln-middle-today', label: '3:30 · Whitaker', tooltip: 'Lincoln Middle, Ms. Whitaker, 3:30 to 4:30' }],
-        }}
+        groups={REFLECTIONS_SIDEBAR_GROUPS}
+        tabs={REFLECTIONS_SIDEBAR_TABS}
     />
 );
 
@@ -132,15 +138,16 @@ OnTimeMeter.propTypes = {
  * reflection. Caught up, the title says so, the meter keeps its place and the
  * action goes.
  */
-const DueBanner = ({ owedCount, oldestOwed, onTime, onWriteReflection, buttonRef }) => (
+const DueBanner = ({ owedCount, oldestOwed, onTime, onWriteReflection }) => (
     <Card
+        data-drill-row={BANNER}
         surface="raised"
         title={owedCount ? `${owedCount} reflection${owedCount === 1 ? '' : 's'} to write` : "You're caught up"}
         description={oldestOwed ? `The oldest is from ${oldestOwed.date} at ${oldestOwed.school}.` : 'No reflections to write.'}
         actions={(
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-xl)' }}>
                 <OnTimeMeter written={onTime.written} of={onTime.of} />
-                {owedCount ? <Button text="Write reflection" appearance="primary" ref={buttonRef} onClick={() => onWriteReflection?.()} /> : null}
+                {owedCount ? <Button text="Write reflection" appearance="primary" onClick={() => onWriteReflection?.()} /> : null}
             </div>
         )}
     />
@@ -151,8 +158,6 @@ DueBanner.propTypes = {
     oldestOwed: PropTypes.shape({ date: PropTypes.string, school: PropTypes.string }),
     onTime: PropTypes.shape({ written: PropTypes.number, of: PropTypes.number }).isRequired,
     onWriteReflection: PropTypes.func,
-    /** Goes on Write reflection, so focus can come back to it. */
-    buttonRef: PropTypes.oneOfType([PropTypes.func, PropTypes.shape({ current: PropTypes.any })]),
 };
 
 /**
@@ -342,12 +347,13 @@ const HEAD = {
     ],
 };
 
-/** One table row: date, time, school and period, students, status, and the one Button; `actionRef` goes on that Button. */
-const tableRow = (row, onOpen, actionRef) => {
+/** One table row: date, time, school and period, students, status, and the one Button. */
+const tableRow = (row, onOpen) => {
     const action = row.owed ? OWED_ACTIONS[row.owed] : VIEW_ACTION;
     const actionId = row.owed ?? 'view';
     return {
         key: row.id,
+        'data-drill-row': row.id,
         cells: [
             { key: row.sortDate, content: <span style={{ fontWeight: 'var(--type-weight-medium)' }}>{row.date}</span> },
             { key: row.sortTime, content: row.time },
@@ -392,7 +398,6 @@ const tableRow = (row, onOpen, actionRef) => {
                         text={action.text}
                         spacing="compact"
                         aria-label={action.name(row.date)}
-                        ref={actionRef}
                         onClick={() => onOpen?.(row, actionId)}
                     />
                 ),
@@ -405,14 +410,20 @@ const tableRow = (row, onOpen, actionRef) => {
  * All reflections: the All, To write and Submitted pills over one table,
  * owed first. Caught up, To write shows the All done empty state.
  */
-const AllReflections = ({ reflections, onOpen, returnButton, returnFocusTo }) => {
-    const [view, setView] = useState('all');
+const AllReflections = ({ reflections, onOpen, view: controlledView, onViewChange }) => {
+    const [uncontrolledView, setUncontrolledView] = useState('all');
+    const isControlled = controlledView !== undefined;
+    const view = isControlled ? controlledView : uncontrolledView;
+    const handleSelectView = (nextView) => {
+        if (!isControlled) setUncontrolledView(nextView);
+        onViewChange?.(nextView);
+    };
     const shown = reflections.filter(VIEWS.find((v) => v.key === view).keep);
     return (
         <Table
             title="All reflections"
             views={(
-                <Tabs appearance="pill" activeKey={view} onSelect={setView} aria-label="Which reflections">
+                <Tabs appearance="pill" activeKey={view} onSelect={handleSelectView} aria-label="Which reflections">
                     {VIEWS.map((v) => <Tabs.Tab key={v.key} eventKey={v.key}>{v.label}</Tabs.Tab>)}
                 </Tabs>
             )}
@@ -420,7 +431,7 @@ const AllReflections = ({ reflections, onOpen, returnButton, returnFocusTo }) =>
             <DynamicTable
                 label="Reflections, owed first"
                 head={HEAD}
-                rows={shown.map((row) => tableRow(row, onOpen, row.id === returnFocusTo ? returnButton : undefined))}
+                rows={shown.map((row) => tableRow(row, onOpen))}
                 defaultSortKey="status"
                 defaultSortOrder="ascending"
                 rowsPerPage={25}
@@ -439,44 +450,58 @@ AllReflections.propTypes = {
         escalation: PropTypes.string,
     })).isRequired,
     onOpen: PropTypes.func,
-    /** Goes on the Button of the row whose id is `returnFocusTo`. */
-    returnButton: PropTypes.shape({ current: PropTypes.any }),
-    returnFocusTo: PropTypes.string,
+    /** Which view is selected: 'all', 'to-write', or 'submitted'. */
+    view: PropTypes.oneOf(VIEWS.map((v) => v.key)),
+    /** Called when the selected view changes. */
+    onViewChange: PropTypes.func,
 };
 
 /**
- * Toolkit › Reflections: the tutor's own reflections in the Frame with the
- * PLUS Sidebar. The Due banner, the Past week charts, then All reflections.
- * Everything is read from the Toolkit fixtures in memory; a row's Button
- * reports which row and action through `onOpen`, and wiring it to the
- * Reflect, No-show and Report forms is the journey's job.
+ * The body of the Reflections page (everything inside the Frame):
+ * the Due banner, the Past week charts, and All reflections.
  */
-const ReflectionsPage = ({ state = 'owed', returnFocusTo, onOpen, onWriteReflection, onInbox = () => {} }) => {
+export const ReflectionsPageBody = ({
+    state = 'owed',
+    returnFocusTo,
+    onOpen,
+    onWriteReflection,
+    view,
+    onViewChange,
+}) => {
     const data = REFLECTIONS_PAGE[state];
     const owedCount = data.reflections.filter((row) => row.owed).length;
-    const returnButton = useRef(null);
+    const firstOwed = data.reflections.find((row) => row.owed);
     // Back from a form, focus lands on the Button that opened it.
     useEffect(() => {
-        if (returnFocusTo) returnButton.current?.focus();
+        if (!returnFocusTo) return;
+        const originRow = typeof document !== 'undefined'
+            ? document.querySelector(`[data-drill-row="${CSS.escape(returnFocusTo)}"]`)
+            : null;
+        const target = originRow?.querySelector('button') ?? originRow;
+        target?.focus();
     }, [returnFocusTo]);
+
     return (
-        <Frame sidebarDocked sidebar={<ReflectionsSidebar onInbox={onInbox} />}>
-            <Page title="Reflections">
-                <DueBanner
-                    owedCount={owedCount}
-                    oldestOwed={data.oldestOwed}
-                    onTime={data.onTime}
-                    onWriteReflection={onWriteReflection}
-                    buttonRef={returnFocusTo === BANNER ? returnButton : undefined}
-                />
-                <PastWeek pastWeek={data.pastWeek} />
-                <AllReflections key={state} reflections={data.reflections} onOpen={onOpen} returnButton={returnButton} returnFocusTo={returnFocusTo} />
-            </Page>
-        </Frame>
+        <Page title="Reflections">
+            <DueBanner
+                owedCount={owedCount}
+                oldestOwed={data.oldestOwed}
+                onTime={data.onTime}
+                onWriteReflection={() => onWriteReflection?.(firstOwed)}
+            />
+            <PastWeek pastWeek={data.pastWeek} />
+            <AllReflections
+                key={state}
+                reflections={data.reflections}
+                onOpen={onOpen}
+                view={view}
+                onViewChange={onViewChange}
+            />
+        </Page>
     );
 };
 
-ReflectionsPage.propTypes = {
+ReflectionsPageBody.propTypes = {
     /** Which drawn state the page opens in: `owed` (board 1.1) or `caughtUp` (board 1.2). */
     state: PropTypes.oneOf(Object.keys(REFLECTIONS_PAGE)),
     /**
@@ -487,8 +512,44 @@ ReflectionsPage.propTypes = {
     returnFocusTo: PropTypes.string,
     /** A row's Button: called with the row (from the fixtures) and its action, `write`, `explain-absence`, `report` or `view`. */
     onOpen: PropTypes.func,
-    /** The Due banner's Write reflection. */
+    /** The Due banner's Write reflection. Called with the oldest owed reflection row. */
     onWriteReflection: PropTypes.func,
+    /** The active filter pill ('all', 'to-write', 'submitted'). When omitted, AllReflections manages its own state. */
+    view: PropTypes.oneOf(VIEWS.map((v) => v.key)),
+    /** Called when the filter pill changes. */
+    onViewChange: PropTypes.func,
+};
+
+/**
+ * Toolkit › Reflections: the tutor's own reflections in the Frame with the
+ * PLUS Sidebar. The Due banner, the Past week charts, then All reflections.
+ * Everything is read from the Toolkit fixtures in memory; a row's Button
+ * reports which row and action through `onOpen`, and wiring it to the
+ * Reflect, No-show and Report forms is the journey's job.
+ */
+const ReflectionsPage = ({
+    state = 'owed',
+    returnFocusTo,
+    onOpen,
+    onWriteReflection,
+    view,
+    onViewChange,
+    onInbox = () => {},
+}) => (
+    <Frame sidebarDocked sidebar={<ReflectionsSidebar onInbox={onInbox} />}>
+        <ReflectionsPageBody
+            state={state}
+            returnFocusTo={returnFocusTo}
+            onOpen={onOpen}
+            onWriteReflection={onWriteReflection}
+            view={view}
+            onViewChange={onViewChange}
+        />
+    </Frame>
+);
+
+ReflectionsPage.propTypes = {
+    ...ReflectionsPageBody.propTypes,
     /** The account row's notifications bell. */
     onInbox: PropTypes.func,
 };

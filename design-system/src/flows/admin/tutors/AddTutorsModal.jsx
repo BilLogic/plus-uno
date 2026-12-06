@@ -1,0 +1,630 @@
+import React, { useEffect, useId, useMemo, useState } from 'react';
+import PropTypes from 'prop-types';
+
+import {
+    Button,
+    FileUpload,
+    FlagGroup,
+    FooterActions,
+    Heading,
+    Icon,
+    ProgressBar,
+    SectionMessage,
+    Select,
+    StaticTable,
+    Tabs,
+    TextField,
+    VisuallyHidden,
+} from '@/components';
+import { Modal } from '@/templates';
+
+import {
+    CSV_INITIAL_ATTENTION_ROWS,
+    CSV_INITIAL_SUMMARY,
+    CSV_PARSED_FILENAME,
+    CSV_SAMPLE_FILENAME,
+    CSV_TEMPLATE_COLUMNS,
+    DUPLICATE_EMAIL,
+    SAMPLE_DUPLICATE_TUTOR,
+    getAssignedSupervisor,
+} from './fixtures.js';
+
+const UNIVERSITY_SELECT_OPTIONS = [
+    { label: 'Carnegie Mellon', value: 'Carnegie Mellon' },
+    { label: 'Pitt', value: 'Pitt' },
+    { label: 'Duquesne', value: 'Duquesne' },
+];
+
+/**
+ * AddTutorsModal: The modal that adds tutors to PLUS, one at a time or many from a CSV file.
+ *
+ * Anatomy:
+ * - 8 columns wide Modal
+ * - Tabs: "Individual tutor" or "Multiple tutors"
+ * - Individual: First name, Last name, University, PLUS account email, Assigned supervisor (read-only)
+ * - Multiple: Template download + preview, upload drop zone, parsing progress, and review with attention rows
+ */
+export default function AddTutorsModal({
+    show = false,
+    onClose,
+    inline = false,
+    screenWidth,
+    screenHeight,
+    defaultActiveTab,
+    initialTab = 'individual',
+    defaultStep,
+    step: initialStep = 'upload',
+    defaultFailed,
+    failed = false,
+    defaultTried,
+    tried: initialTried = false,
+    initialValues,
+    onSuccess,
+    onImport,
+    onOpenTutor,
+    onDownloadTemplate,
+}) {
+    const id = useId();
+
+    // Tab state (uncontrolled with initial default, driven via Modal tabs)
+    const [activeTab, setActiveTab] = useState(defaultActiveTab ?? initialTab);
+
+    // Multiple tutors step state: 'upload' | 'parsing' | 'rows'
+    const [step, setStep] = useState(defaultStep ?? initialStep);
+    const [isSimulatedParsing, setIsSimulatedParsing] = useState(false);
+
+    // Individual form fields
+    const [firstName, setFirstName] = useState(initialValues?.firstName ?? '');
+    const [lastName, setLastName] = useState(initialValues?.lastName ?? '');
+    const [university, setUniversity] = useState(initialValues?.university ?? 'Carnegie Mellon');
+    const [email, setEmail] = useState(initialValues?.email ?? '');
+    const [tried, setTried] = useState(defaultTried ?? initialTried);
+    const [isFailed, setIsFailed] = useState(defaultFailed ?? failed);
+
+    // Multiple tutors review state (driven from fixtures)
+    const [attentionRows, setAttentionRows] = useState(CSV_INITIAL_ATTENTION_ROWS);
+    const [readyCount, setReadyCount] = useState(CSV_INITIAL_SUMMARY.readyCount);
+    const [breakdown, setBreakdown] = useState(CSV_INITIAL_SUMMARY.breakdown);
+    const [emailFixes, setEmailFixes] = useState(() => {
+        const initial = {};
+        for (const row of CSV_INITIAL_ATTENTION_ROWS) {
+            if (row.fixType === 'email') {
+                initial[row.id] = row.initialValue ?? '';
+            }
+        }
+        return initial;
+    });
+
+    // In-modal flags stack (e.g. for downloading template or bad rows)
+    const [flags, setFlags] = useState([]);
+
+    // Simulated parsing timer: only active when transitioned during interaction
+    useEffect(() => {
+        if (isSimulatedParsing) {
+            const timer = setTimeout(() => {
+                setStep('rows');
+                setIsSimulatedParsing(false);
+            }, 100);
+            return () => clearTimeout(timer);
+        }
+    }, [isSimulatedParsing]);
+
+    // Computed supervisor
+    const supervisor = useMemo(() => {
+        return getAssignedSupervisor(university, lastName);
+    }, [university, lastName]);
+
+    // Validation checks
+    const isDuplicateEmail = email.trim().toLowerCase() === DUPLICATE_EMAIL.toLowerCase();
+    const isFirstNameEmpty = tried && !firstName.trim();
+    const isLastNameEmpty = tried && !lastName.trim();
+    const isEmailEmpty = tried && !email.trim();
+
+    // Handlers for multiple tutors flow
+    const handleFileChosen = () => {
+        setStep('parsing');
+        setIsSimulatedParsing(true);
+    };
+
+    const handleResetFile = () => {
+        setStep('upload');
+        setIsSimulatedParsing(false);
+    };
+
+    const handleDownloadTemplateClick = () => {
+        onDownloadTemplate?.();
+        setFlags((prev) => [
+            ...prev,
+            {
+                id: `template-${Date.now()}`,
+                title: 'Downloaded CSV template',
+                description: 'plus-tutors-template.csv',
+            },
+        ]);
+    };
+
+    const handleDownloadAttentionRows = () => {
+        setFlags((prev) => [
+            ...prev,
+            {
+                id: `errors-${Date.now()}`,
+                title: `Downloaded ${attentionRows.length} ${attentionRows.length === 1 ? 'row that needs' : 'rows that need'} attention`,
+                description: 'fall-2026-tutors-errors.csv',
+            },
+        ]);
+    };
+
+    const handleSkipRow = (rowId) => {
+        setAttentionRows((prev) => prev.filter((r) => r.id !== rowId));
+    };
+
+    const handleEmailFixChange = (rowId, val) => {
+        setEmailFixes((prev) => ({ ...prev, [rowId]: val }));
+    };
+
+    const handleEmailFixSubmit = (row) => {
+        const currentVal = emailFixes[row.id] ?? '';
+        if (currentVal.trim().includes('@') && currentVal.trim().includes('.')) {
+            setAttentionRows((prev) => prev.filter((r) => r.id !== row.id));
+            setReadyCount((prev) => prev + 1);
+            if (row.university) {
+                setBreakdown((prev) => ({
+                    ...prev,
+                    [row.university]: (prev[row.university] ?? 0) + 1,
+                }));
+            }
+        }
+    };
+
+    const handleFixUniversity = (rowId, suggestedUniversity, targetUniv) => {
+        setAttentionRows((prev) => prev.filter((r) => r.id !== rowId));
+        setReadyCount((prev) => prev + 1);
+        const univKey = suggestedUniversity ?? targetUniv;
+        if (univKey) {
+            setBreakdown((prev) => ({
+                ...prev,
+                [univKey]: (prev[univKey] ?? 0) + 1,
+            }));
+        }
+    };
+
+    // Primary button submission
+    const handlePrimaryClick = () => {
+        if (activeTab === 'individual') {
+            if (isFailed) {
+                setIsFailed(false);
+            }
+            setTried(true);
+            if (!firstName.trim() || !lastName.trim() || !email.trim() || isDuplicateEmail) {
+                return;
+            }
+            onSuccess?.({
+                firstName: firstName.trim(),
+                lastName: lastName.trim(),
+                university,
+                email: email.trim(),
+                supervisor,
+            });
+            onClose?.();
+        } else if (activeTab === 'multiple') {
+            if (step !== 'rows') return;
+            const total = CSV_INITIAL_SUMMARY.totalRows ?? 24;
+            const skipped = Math.max(0, total - readyCount);
+            onImport?.({
+                type: 'multiple',
+                addedCount: readyCount,
+                skippedCount: skipped,
+            });
+            onClose?.();
+        }
+    };
+
+    // Footer button configuration
+    const isPrimaryDisabled = activeTab === 'multiple' && (step === 'upload' || step === 'parsing');
+    const primaryButtonText = activeTab === 'individual'
+        ? (isFailed ? 'Try again' : 'Add tutor')
+        : (step === 'rows' ? `Import ${readyCount} tutors` : 'Import tutors');
+
+    // Individual Tab Content
+    const renderIndividualTab = () => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', position: 'relative' }}>
+            {flags.length > 0 && (
+                <FlagGroup
+                    position="top-end"
+                    containerPosition="absolute"
+                    flags={flags}
+                    onDismiss={(flagId) => setFlags((prev) => prev.filter((f) => f.id !== flagId))}
+                />
+            )}
+
+            {isFailed && (
+                <SectionMessage appearance="danger" title="Tutor wasn’t added" dismissible={false}>
+                    Your entries are kept. Check your connection, then Try again.
+                </SectionMessage>
+            )}
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                <div
+                    style={{
+                        display: 'grid',
+                        gridTemplateColumns: '1fr 1fr',
+                        gap: 'var(--grid-gutter)',
+                    }}
+                >
+                    <TextField
+                        id={`${id}-first-name`}
+                        label="First name"
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        isInvalid={isFirstNameEmpty}
+                        errorMessage={isFirstNameEmpty ? 'Enter a first name' : undefined}
+                    />
+
+                    <TextField
+                        id={`${id}-last-name`}
+                        label="Last name"
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                        isInvalid={isLastNameEmpty}
+                        errorMessage={isLastNameEmpty ? 'Enter a last name' : undefined}
+                    />
+
+                    <Select
+                        id={`${id}-university`}
+                        label="University"
+                        options={UNIVERSITY_SELECT_OPTIONS}
+                        value={university}
+                        onChange={(val) => setUniversity(val)}
+                        isSearchable={false}
+                        clearable={false}
+                    />
+
+                    <div style={{ gridColumn: 'span 2' }}>
+                        <TextField
+                            id={`${id}-email`}
+                            label="PLUS account email"
+                            type="email"
+                            placeholder="name@example.edu"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            isInvalid={isEmailEmpty || isDuplicateEmail}
+                            errorMessage={
+                                isDuplicateEmail ? (
+                                    <span>
+                                        Use a different email, or{' '}
+                                        <Button
+                                            appearance="link"
+                                            role="link"
+                                            text="open Marcus Chen’s profile"
+                                            onClick={() => onOpenTutor?.(SAMPLE_DUPLICATE_TUTOR)}
+                                        />
+                                        .
+                                    </span>
+                                ) : isEmailEmpty ? (
+                                    'Enter an email'
+                                ) : undefined
+                            }
+                            caption={
+                                !isDuplicateEmail && !isEmailEmpty
+                                    ? "They'll get an email invite to log in with Google."
+                                    : undefined
+                            }
+                        />
+                    </div>
+
+                    <TextField
+                        id={`${id}-supervisor`}
+                        label="Assigned supervisor"
+                        value={supervisor}
+                        isReadOnly
+                        placeholder="—"
+                        caption="Set by the supervisor rule for the tutor’s university and last name."
+                    />
+                </div>
+            </div>
+        </div>
+    );
+
+    // Multiple Tab Content
+    const renderMultipleTab = () => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', position: 'relative' }}>
+            {flags.length > 0 && (
+                <FlagGroup
+                    position="top-end"
+                    containerPosition="absolute"
+                    flags={flags}
+                    onDismiss={(flagId) => setFlags((prev) => prev.filter((f) => f.id !== flagId))}
+                />
+            )}
+
+            {step === 'upload' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                            <Heading as="h2" size="sm">Get the template</Heading>
+                            <Button
+                                appearance="default"
+                                spacing="compact"
+                                iconBefore="download"
+                                text="Download template"
+                                onClick={handleDownloadTemplateClick}
+                            />
+                        </div>
+
+                        <StaticTable
+                            bordered
+                            aria-label="CSV template columns"
+                            headers={CSV_TEMPLATE_COLUMNS.map((col) => col.name)}
+                            rows={[[...CSV_TEMPLATE_COLUMNS.map((col) => col.sample)]]}
+                        />
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                        <Heading as="h2" size="sm">Upload your CSV</Heading>
+                        <FileUpload
+                            buttonText="Choose file"
+                            description="CSV file, up to 200 rows"
+                            acceptedFormats={['.csv']}
+                            onChange={handleFileChosen}
+                            onDrop={handleFileChosen}
+                        />
+                    </div>
+                </div>
+            )}
+
+            {step === 'parsing' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                            <Heading as="h2" size="sm">Get the template</Heading>
+                            <Button
+                                appearance="default"
+                                spacing="compact"
+                                iconBefore="download"
+                                text="Download template"
+                                onClick={handleDownloadTemplateClick}
+                            />
+                        </div>
+
+                        <StaticTable
+                            bordered
+                            aria-label="CSV template columns"
+                            headers={CSV_TEMPLATE_COLUMNS.map((col) => col.name)}
+                            rows={[[...CSV_TEMPLATE_COLUMNS.map((col) => col.sample)]]}
+                        />
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                        <Heading as="h2" size="sm">Upload your CSV</Heading>
+                        <div
+                            style={{
+                                border: 'var(--border-width-default) dashed var(--ds-border)',
+                                borderRadius: 'var(--radius-lg)',
+                                padding: 'var(--card-pad)',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 'var(--stack-sm)',
+                            }}
+                        >
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    alignItems: 'center',
+                                    gap: 'var(--stack-sm)',
+                                    width: '100%',
+                                    maxWidth: 'var(--width-3000)',
+                                }}
+                            >
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
+                                        <Icon name="file-csv" style={{ color: 'var(--ds-icon-brand)' }} />
+                                        <span style={{ fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
+                                            {CSV_SAMPLE_FILENAME}
+                                        </span>
+                                    </div>
+                                    <span style={{ color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
+                                        68%
+                                    </span>
+                                </div>
+                                <div style={{ width: '100%' }}>
+                                    <ProgressBar value={68} ariaLabel="Checking 24 rows" />
+                                </div>
+                                <span style={{ color: 'var(--ds-text-subtlest)' }}>
+                                    Checking 24 rows against universities and current tutors…
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {step === 'rows' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
+                                <Icon name="file-csv" style={{ color: 'var(--ds-icon-brand)' }} />
+                                <span style={{ fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
+                                    {CSV_PARSED_FILENAME}
+                                </span>
+                                <span style={{ color: 'var(--ds-text-subtle)' }}> · 24 rows</span>
+                            </div>
+                            <Button
+                                appearance="link"
+                                spacing="compact"
+                                text="Use a different file"
+                                onClick={handleResetFile}
+                            />
+                        </div>
+
+                        {attentionRows.length > 0 && (
+                            <SectionMessage
+                                appearance="warning"
+                                title={`${attentionRows.length} ${attentionRows.length === 1 ? 'row needs' : 'rows need'} attention`}
+                                actions={[
+                                    {
+                                        text: `Download ${attentionRows.length} ${attentionRows.length === 1 ? 'row' : 'rows'}`,
+                                        onClick: handleDownloadAttentionRows,
+                                    },
+                                ]}
+                                dismissible={false}
+                            />
+                        )}
+
+                        {attentionRows.length > 0 && (
+                            <StaticTable
+                                headers={[
+                                    { text: 'Tutor', width: '160px' },
+                                    'Issue',
+                                    { text: <VisuallyHidden>Fix</VisuallyHidden>, align: 'right', width: '240px' },
+                                ]}
+                                rows={attentionRows.map((row) => {
+                                    let fixControl = null;
+                                    if (row.fixType === 'skip') {
+                                        fixControl = (
+                                            <Button
+                                                appearance="default"
+                                                spacing="compact"
+                                                text={row.fixLabel ?? 'Skip duplicate'}
+                                                onClick={() => handleSkipRow(row.id)}
+                                            />
+                                        );
+                                    } else if (row.fixType === 'email') {
+                                        const currentVal = emailFixes[row.id] ?? '';
+                                        const isEmailValid = currentVal.includes('@') && currentVal.includes('.');
+                                        fixControl = (
+                                            <TextField
+                                                spacing="compact"
+                                                isInvalid={Boolean(currentVal && !isEmailValid)}
+                                                value={currentVal}
+                                                onChange={(e) => handleEmailFixChange(row.id, e.target.value)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter') handleEmailFixSubmit(row);
+                                                }}
+                                                onBlur={() => handleEmailFixSubmit(row)}
+                                                aria-label={`Email for ${row.name}`}
+                                                placeholder="name@example.edu"
+                                            />
+                                        );
+                                    } else if (row.fixType === 'replace-university' || row.fixType === 'button') {
+                                        fixControl = (
+                                            <Button
+                                                appearance="default"
+                                                spacing="compact"
+                                                text={row.fixLabel ?? `Use ${row.suggestedValue}`}
+                                                onClick={() => handleFixUniversity(row.id, row.suggestedValue, row.university)}
+                                            />
+                                        );
+                                    }
+
+                                    return [
+                                        {
+                                            content: row.name,
+                                            emphasis: 'title',
+                                        },
+                                        {
+                                            content: row.issue,
+                                            state: row.issueTone === 'danger' ? 'error' : 'rest',
+                                            style: row.issueTone === 'subtle' ? { color: 'var(--ds-text-subtle)' } : undefined,
+                                        },
+                                        {
+                                            align: 'right',
+                                            content: fixControl,
+                                            overflow: 'wrap',
+                                        },
+                                    ];
+                                })}
+                            />
+                        )}
+
+                        <SectionMessage appearance="success" dismissible={false}>
+                            <strong>{`${readyCount} tutors ready to import`}</strong>
+                            {` · ${breakdown['Carnegie Mellon']} Carnegie Mellon, ${breakdown.Pitt} Pitt, ${breakdown.Duquesne} Duquesne`}
+                        </SectionMessage>
+
+                        {readyCount === 21 && (
+                            <p style={{ margin: 0, marginTop: 'var(--stack-sm)', color: 'var(--ds-text-subtle)' }}>
+                                New tutors go to the supervisor for their university and last name: 7 of these 21 are yours (CMU, A to K).
+                            </p>
+                        )}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+
+    return (
+        <Modal
+            show={show}
+            inline={inline}
+            screenWidth={screenWidth}
+            screenHeight={screenHeight}
+            width="8-col"
+            title="Add a new tutor"
+            onClose={onClose}
+            footer={(
+                <FooterActions>
+                    <Button
+                        text="Not now"
+                        appearance="default"
+                        onClick={onClose}
+                        className="plus-dialog-button plus-dialog-button-secondary"
+                    />
+                    <Button
+                        text={primaryButtonText}
+                        appearance="primary"
+                        onClick={handlePrimaryClick}
+                        isDisabled={isPrimaryDisabled}
+                        className="plus-dialog-button plus-dialog-button-primary"
+                    />
+                </FooterActions>
+            )}
+        >
+            <Tabs
+                appearance="pill"
+                aria-label="Add method"
+                activeKey={activeTab}
+                onSelect={(key) => setActiveTab(key)}
+                style={{ width: '100%' }}
+            >
+                <Tabs.Tab eventKey="individual">Individual tutor</Tabs.Tab>
+                <Tabs.Tab eventKey="multiple">Multiple tutors</Tabs.Tab>
+                <Tabs.Panel eventKey="individual" style={{ width: '100%' }}>
+                    {renderIndividualTab()}
+                </Tabs.Panel>
+                <Tabs.Panel eventKey="multiple" style={{ width: '100%' }}>
+                    {renderMultipleTab()}
+                </Tabs.Panel>
+            </Tabs>
+        </Modal>
+    );
+}
+
+AddTutorsModal.propTypes = {
+    show: PropTypes.bool,
+    onClose: PropTypes.func,
+    inline: PropTypes.bool,
+    screenWidth: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+    screenHeight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+    defaultActiveTab: PropTypes.oneOf(['individual', 'multiple']),
+    initialTab: PropTypes.oneOf(['individual', 'multiple']),
+    defaultStep: PropTypes.oneOf(['upload', 'parsing', 'rows']),
+    step: PropTypes.oneOf(['upload', 'parsing', 'rows']),
+    defaultFailed: PropTypes.bool,
+    failed: PropTypes.bool,
+    defaultTried: PropTypes.bool,
+    tried: PropTypes.bool,
+    initialValues: PropTypes.shape({
+        firstName: PropTypes.string,
+        lastName: PropTypes.string,
+        university: PropTypes.string,
+        email: PropTypes.string,
+    }),
+    onSuccess: PropTypes.func,
+    onImport: PropTypes.func,
+    onOpenTutor: PropTypes.func,
+    onDownloadTemplate: PropTypes.func,
+};

@@ -12,14 +12,14 @@ Admin › Tutors: a supervisor's roster of tutors. It lists who is active, onboa
 
 **Source:** `design-system/src/flows/admin/tutors/`
 
-**Stories:** `design-system/src/flows/admin/tutors/Tutors.stories.jsx` — MyTutors, Loading, CouldntLoad, FilterWithNoMatch, Onboarding, NoTutorsOnboarding, AllTutors, Missing, TestFilterMissing, TestSwitchView, TestSearchAndReset, TestRowAndHeaderActions, BulkSelection, ExportThisList, ExportSelectedRows, ReminderSent, ReminderDidntSend, ReminderSentToSelectedRows, SelectedRowsWerentReminded, TestBulkRemind, TestModalCountAndExport, TestBulkExport, TestExportModalDismissalAndFocus, TestDismissFlag
+**Stories:** `design-system/src/flows/admin/tutors/Tutors.stories.jsx` — MyTutors, Loading, CouldntLoad, FilterWithNoMatch, Onboarding, NoTutorsOnboarding, AllTutors, Missing, TestFilterMissing, TestSwitchView, TestSearchAndReset, TestRowAndHeaderActions, BulkSelection, ExportThisList, ExportSelectedRows, ReminderSent, ReminderDidntSend, ReminderSentToSelectedRows, SelectedRowsWerentReminded, TestBulkRemind, TestModalCountAndExport, TestBulkExport, TestExportModalDismissalAndFocus, TestDismissFlag, AddOneTutor, FieldErrors, DuplicateEmail, AddDidntWork, ChooseACSV, ReadingTheFile, RowsNeedAttention, Done, TestAddOneTutorFlow, TestFixAttentionRows, TestChooseFileFlow, TestImportFlow, TestAddTutorsDismissAndFocus
 
 ## Flow frame
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/admin/tutors/TutorsPage.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Frame`, `Modal`, `Page`, `Section`, `Table`
-- **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Icon`, `IconButton`, `PopupSelect`, `ProgressBar`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `Tooltip`, `VisuallyHidden`
+- **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FileUpload`, `FilterButton`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `PopupSelect`, `ProgressBar`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StaticTable`, `StatusTag`, `Tabs`, `Tag`, `TextField`, `Tooltip`, `VisuallyHidden`
 
 ## Screens
 
@@ -33,7 +33,7 @@ A Screen's template list includes the Flow frame's. Its components are the ones 
 - **Template:** `Frame`, `Modal`, `Page`, `Section`, `Table`
 - **Patterns:** not declared
 - **Components:** `Tooltip`
-- **Plus the Flow frame:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Icon`, `IconButton`, `PopupSelect`, `ProgressBar`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `Tooltip`, `VisuallyHidden` (see Flow frame above)
+- **Plus the Flow frame:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FileUpload`, `FilterButton`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `PopupSelect`, `ProgressBar`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StaticTable`, `StatusTag`, `Tabs`, `Tag`, `TextField`, `Tooltip`, `VisuallyHidden` (see Flow frame above)
 
 ### 2. Tutor record
 
@@ -43,4 +43,4 @@ A Screen's template list includes the Flow frame's. Its components are the ones 
 - **Template:** `Card`, `Frame`, `Modal`, `Page`, `Section`, `Table`
 - **Patterns:** not declared
 - **Components:** `Avatar`, `Breadcrumb`, `Button`, `ButtonItem`, `DropdownMenu`, `EmptyState`, `Facts`, `Fieldset`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `TextField`, `Tooltip`
-- **Plus the Flow frame:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Icon`, `IconButton`, `PopupSelect`, `ProgressBar`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `Tooltip`, `VisuallyHidden` (see Flow frame above)
+- **Plus the Flow frame:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FileUpload`, `FilterButton`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `PopupSelect`, `ProgressBar`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StaticTable`, `StatusTag`, `Tabs`, `Tag`, `TextField`, `Tooltip`, `VisuallyHidden` (see Flow frame above)
