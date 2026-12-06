@@ -39,6 +39,9 @@ const bodyOf = ({ session, flowAnswers }) => {
 /** This Screen adds no pattern to the flow's own (declared for its agent view). */
 export const SCREEN_PATTERNS = [];
 
+/**
+ * The moment a reflection is in: what happened, anything the tutor should know, and where to go next.
+ */
 const SubmittedConfirmation = ({ session, flowAnswers, leaveLabel, onEdit, onLeave }) => {
     const leaveButton = useRef(null);
 

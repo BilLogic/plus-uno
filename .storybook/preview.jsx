@@ -517,7 +517,16 @@ const preview = {
                 "Charts",
                 "Reflections table",
                 "No-show",
-                "Report what happened"
+                "Report what happened",
+                "Session information",
+                "Recording upload",
+                "Student questions",
+                "AI note cleanup",
+                "AI follow-up question",
+                "Whole session questions",
+                "Form feedback",
+                "Roster changes you sent",
+                "Submitted modal"
               ]
             ],
             "*"

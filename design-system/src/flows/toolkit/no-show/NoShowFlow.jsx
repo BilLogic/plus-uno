@@ -10,6 +10,7 @@ import SentConfirmation from './SentConfirmation.jsx';
 import NoShowForm, {
     EMPTY_NO_SHOW_ANSWERS as EMPTY,
     NOTES_ID,
+    OTHER,
     REASON_ID,
     WHAT_HAPPENED_ID,
 } from './NoShowForm.jsx';
@@ -18,11 +19,6 @@ import NoShowForm, {
 export const NO_SHOW_SCREENS = ['form', 'sent'];
 /** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Forms', 'Errors', 'Common actions', 'Navigation'];
-
-/** The reason that asks what happened. */
-const OTHER = 'Other';
-
-const REASON_OPTIONS = NO_SHOW_REASONS.map((reason) => ({ value: reason, label: reason }));
 
 /** The fields Submit finds blank, first to last, by the id of their control. */
 const gapsOf = ({ reason, other }) => [

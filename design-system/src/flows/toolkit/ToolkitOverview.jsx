@@ -94,9 +94,9 @@ export const ToolkitOverview = () => {
                     {parts.map((part) => (
                         <Card key={part.componentName} surface="raised" gap="md">
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--inline-sm)' }}>
                                     <Heading as="h3" size="sm">{part.name}</Heading>
-                                    <Tag text="Flow-local" color="blue" />
+                                    <Tag text="Flow-local" color="blue" style={{ flexShrink: 0 }} />
                                 </div>
                                 {part.description && (
                                     <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>

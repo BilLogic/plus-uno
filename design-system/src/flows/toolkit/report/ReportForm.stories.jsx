@@ -136,7 +136,7 @@ export const SubmitWithGaps = {
 export const Sent = {
     name: 'Sent',
     render: () => (
-        <div style={{ position: 'relative', minHeight: 440 }}>
+        <div style={{ position: 'relative', minHeight: 'var(--size-3000)' }}>
             <ReportForm session={REPORT_SESSION} answers={EMPTY_ANSWERS} onAnswersChange={fn()} />
             <ReportSent session={REPORT_SESSION} onLeave={fn()} />
         </div>

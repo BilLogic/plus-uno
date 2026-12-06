@@ -307,4 +307,33 @@ describe('PartPage template', () => {
         const liveFrameDefault = container.querySelector('[data-part-live]');
         expect(liveFrameDefault).toHaveStyle({ display: 'flex', justifyContent: 'center' });
     });
+
+    it('applies docs isolation classes (docs-story not-prose sb-unstyled) to live part and state frames', () => {
+        const stories = {
+            Default: {
+                name: 'Default',
+                render: () => <div data-testid="state-element">State render</div>,
+            },
+        };
+
+        const { container } = render(
+            <PartPage
+                part="TestPart"
+                flow="Login"
+                component={() => <div data-testid="live-element">Mock Component</div>}
+                customData={{
+                    name: 'Test Part',
+                    states: ['Default'],
+                }}
+                stories={stories}
+            />,
+        );
+
+        const liveFrame = container.querySelector('[data-part-live]');
+        expect(liveFrame).toHaveClass('docs-story', 'not-prose', 'sb-unstyled');
+
+        const stateSection = container.querySelector('section[aria-labelledby="heading-states"]');
+        const stateFrame = stateSection.querySelector('.docs-story');
+        expect(stateFrame).toHaveClass('docs-story', 'not-prose', 'sb-unstyled');
+    });
 });

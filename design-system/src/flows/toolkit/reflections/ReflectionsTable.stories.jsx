@@ -9,7 +9,7 @@ import * as stories from './ReflectionsTable.stories.jsx';
 export const ANATOMY = [
     { label: 'Section', selector: '[data-testid="reflections-table"]', component: 'Section', description: 'A span of the page under one heading', side: 'top', at: 'start', holds: true },
     { label: 'Heading', selector: '[data-testid="reflections-table"] .plus-template-section-title', component: 'Heading', description: '"All reflections"', side: 'start', at: 'middle' },
-    { label: 'View pills', selector: '[data-testid="reflections-table-views"]', component: 'Tabs, pill', description: 'All, To write, Submitted', side: 'start', at: 'end' },
+    { label: 'View pills', selector: '[data-testid="reflections-table"] .plus-tabs', component: 'Tabs, pill', description: 'All, To write, Submitted', side: 'start', at: 'end' },
     { label: 'Header row', selector: '[data-testid="reflections-table"] thead tr', component: 'Table', description: 'Column names: Date, Time, School and period, Students, Status, and a hidden Action', side: 'top', at: 'middle' },
     { label: 'Row', selector: '[data-testid="reflections-table"] tbody tr:first-child', component: 'DynamicTable', description: 'One session: date, time, school and period, students, status, action. Date in semibold, school in medium weight, period and students in subtle text', side: 'start', at: 'middle', holds: true },
     { label: 'Status', selector: '[data-testid="reflections-table"] tbody tr:first-child .plus-status', component: 'StatusTag', description: 'Due in 5 h (warning), Overdue (danger), Submitted (success)', side: 'end', at: 'middle' },

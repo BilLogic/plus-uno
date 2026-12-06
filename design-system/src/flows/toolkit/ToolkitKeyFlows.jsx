@@ -4,48 +4,150 @@ import { Heading, Link, Tag } from '@/components';
 import { Card } from '@/templates';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
+export const PART_LINKS = {
+    'Due banner': 'flows-toolkit-parts-due-banner--part-page-story',
+    'Charts': 'flows-toolkit-parts-charts--part-page-story',
+    'Reflections table': 'flows-toolkit-parts-reflections-table--part-page-story',
+    'Session information': 'flows-toolkit-parts-session-information--part-page-story',
+    'Recording upload': 'flows-toolkit-parts-recording-upload--part-page-story',
+    'Student questions': 'flows-toolkit-parts-student-questions--part-page-story',
+    'AI note cleanup': 'flows-toolkit-parts-ai-note-cleanup--part-page-story',
+    'AI follow-up question': 'flows-toolkit-parts-ai-follow-up-question--part-page-story',
+    'Whole session questions': 'flows-toolkit-parts-whole-session-questions--part-page-story',
+    'Form feedback': 'flows-toolkit-parts-form-feedback--part-page-story',
+    'Roster changes you sent': 'flows-toolkit-parts-roster-changes-you-sent--part-page-story',
+    'Submitted modal': 'flows-toolkit-parts-submitted-modal--part-page-story',
+    'Report what happened': 'flows-toolkit-parts-report-what-happened--part-page-story',
+    'No-show': 'flows-toolkit-parts-no-show--part-page-story',
+};
+
 /**
  * Key flows across Toolkit: Reflections, Reflection, Report what happened, and No-show.
+ * Walk titles, steps, Part links, and "Done when" lines copied from TKR-Flows.txt.
  */
 export const KEY_FLOWS = [
     {
         id: 'reflections-list',
-        title: 'Track owed reflections and review past submissions',
+        title: 'As a tutor, I want to see which reflections I owe, my 24-hour on-time progress, and my past-week student ratings so that I can catch up and spot students who need support.',
         category: 'Happy path',
         tagColor: 'green',
-        description:
-            'As a tutor, I want to see which reflections I owe, my 24-hour on-time progress, and my past-week student ratings so that I can catch up and spot students who need support.',
+        steps: [
+            {
+                number: 1,
+                text: 'Open Toolkit › Reflections and read the top card for the owed count, oldest owed date, 24-hour on-time meter, and primary Write reflection button.',
+                parts: ['Due banner'],
+            },
+            {
+                number: 2,
+                text: 'Review the Past week charts (Session ratings, Goal progress, Students who need support) built from submitted reflections.',
+                parts: ['Charts'],
+            },
+            {
+                number: 3,
+                text: 'Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain absence or Report what happened where the session was missed or has no attendance) or View on a submitted row, which opens the reflection read-only with Edit reflection.',
+                parts: ['Reflections table'],
+            },
+            {
+                number: 4,
+                text: 'Once all owed reflections are submitted, the top card reads "You\'re caught up" with no primary button, and the charts and table show only submitted sessions.',
+                parts: ['Due banner', 'Charts', 'Reflections table'],
+            },
+        ],
+        doneWhen: 'Done when the tutor knows which reflection is due next (or sees "You\'re caught up") and has reviewed past-week ratings and students needing support.',
         storyId: 'flows-toolkit-reflections--owed',
         linkText: 'Open in Reflections →',
     },
     {
-        id: 'submit-reflection',
-        title: 'Submit a reflection within 24 hours',
+        id: 'reflection-happy-path',
+        title: 'As a tutor, I want to verify attendance and engagement, upload the Zoom recording, answer student and whole-session questions, and submit within 24 hours so that my reflection counts as on time and any concerns reach my supervisor.',
         category: 'Happy path',
         tagColor: 'green',
-        description:
-            'As a tutor, I want to verify attendance and engagement, upload the Zoom recording, answer student and whole-session questions, and submit within 24 hours so that my reflection counts as on time and any concerns reach my supervisor.',
-        storyId: 'flows-toolkit-reflection--whole-flow',
+        steps: [
+            {
+                number: 1,
+                text: 'Open a reflection and verify attendance (Present, Late, Absent) and engagement (Fully, Partially, Not engaged) carried over from the session, counting present, late, and absent.',
+                parts: ['Session information'],
+            },
+            {
+                number: 2,
+                text: 'Upload the Zoom recording folder (or choose video, audio, transcript, and chat files) or check "I did not record this session".',
+                parts: ['Recording upload'],
+            },
+            {
+                number: 3,
+                text: 'Answer three questions for each present or late student (Goal progress this week, Effort, and supervisor concerns), using AI note cleanup on session notes if helpful and answering optional AI follow-up questions.',
+                parts: ['Student questions', 'AI note cleanup', 'AI follow-up question'],
+            },
+            {
+                number: 4,
+                text: 'Answer whole-session questions (How did it go? 1–5 rating, follow-up checklist, optional AI question, supervisor concerns), review roster changes sent during the session, and answer periodic Form feedback.',
+                parts: ['Whole session questions', 'AI follow-up question', 'Form feedback', 'Roster changes you sent'],
+            },
+            {
+                number: 5,
+                text: 'Submit the reflection within 24 hours of session end. 6.1 Reflection submitted confirms submission and any supervisor escalations, with Edit reflection to return.',
+                parts: ['Submitted modal'],
+            },
+        ],
+        doneWhen: 'Done when the reflection passes validation, 6.1 Reflection submitted (E-Reflect__reflect-submitted.dc.html) confirms submission (and any escalation to Sam R.), and the session shows as Submitted on 1.2 Reflections: submitted (S-Reflections__submitted.dc.html).',
+        storyId: 'flows-toolkit-reflection--happy-path',
         linkText: 'Open in Reflection →',
     },
     {
         id: 'report-what-happened',
-        title: 'Report what happened when session did not happen',
+        title: 'As a tutor, I want to report why a session did not happen when no attendance was recorded so that I am not blocked by an empty reflection form.',
         category: 'Exception',
         tagColor: 'orange',
-        description:
-            'As a tutor, I want to report why a session did not happen when no attendance was recorded so that I am not blocked by an empty reflection form.',
-        storyId: 'flows-toolkit-report-what-happened--whole-flow',
+        steps: [
+            {
+                number: 1,
+                text: 'From Session information with no attendance recorded, choose "Report what happened" to open the report form.',
+                parts: ['Session information'],
+            },
+            {
+                number: 2,
+                text: 'Select one or more reasons why the session did not happen (e.g., student absent, tutor emergency, technical issue).',
+                parts: ['Report what happened'],
+            },
+            {
+                number: 3,
+                text: 'Explain what happened in required text and optionally upload a recording if one exists.',
+                parts: ['Report what happened', 'Recording upload'],
+            },
+            {
+                number: 4,
+                text: 'Submit the report. Confirmation confirms the reason and notes were recorded, accounting for the session without student reflections.',
+                parts: ['Report what happened'],
+            },
+        ],
+        doneWhen: 'Done when the tutor submits the reason (and recording if one exists) so the unrecorded session is accounted for without student reflections.',
+        storyId: 'flows-toolkit-report-what-happened--untouched',
         linkText: 'Open in Report what happened →',
     },
     {
         id: 'no-show',
-        title: 'Send explanation when not marked present',
+        title: "As a tutor, I want to send my supervisor a short explanation when I wasn't marked present so that Sam R. can decide whether the missed session is excused.",
         category: 'Exception',
         tagColor: 'orange',
-        description:
-            "As a tutor, I want to send my supervisor a short explanation when I wasn't marked present so that Sam R. can decide whether the missed session is excused.",
-        storyId: 'flows-toolkit-no-show--whole-flow',
+        steps: [
+            {
+                number: 1,
+                text: 'Open the missed session from Reflections via "Explain absence".',
+                parts: ['No-show'],
+            },
+            {
+                number: 2,
+                text: 'Select a reason from the dropdown (Session did not happen, Session link failed, Tech or equipment issue, Emergency or sickness, Schedule conflict, Arrived late could not join, or Other). If Other, explain what happened in required text. Add optional notes.',
+                parts: ['No-show'],
+            },
+            {
+                number: 3,
+                text: 'Submit. Confirmation confirms the reason and notes were sent to Sam R.',
+                parts: ['No-show'],
+            },
+        ],
+        doneWhen: 'Done when 8.5 No-show: sent (E-Missed__sent.dc.html) confirms the reason and notes were sent to Sam R., who decides if the absence is excused.',
+        storyId: 'flows-toolkit-no-show--untouched',
         linkText: 'Open in No-show →',
     },
 ];
@@ -84,20 +186,45 @@ export const ToolkitKeyFlows = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr))', gap: 'var(--stack-lg)' }}>
                     {KEY_FLOWS.map((flow) => (
                         <Card key={flow.id} surface="raised" gap="md">
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minBlockSize: '100%', justifyContent: 'space-between' }}>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--inline-sm)', flexWrap: 'wrap' }}>
-                                        <Heading as="h3" size="sm">{flow.title}</Heading>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', minBlockSize: '100%', justifyContent: 'space-between' }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 'var(--inline-sm)', flexWrap: 'wrap' }}>
+                                        <Heading as="h3" size="sm" style={{ flex: '1 1 auto' }}>{flow.title}</Heading>
                                         <Tag text={flow.category} color={flow.tagColor} />
                                     </div>
-                                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                                        {flow.description}
+
+                                    {/* Numbered Steps */}
+                                    <ol style={{ margin: 0, paddingLeft: 'var(--pad-x-lg)', display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                        {flow.steps.map((st) => (
+                                            <li key={st.number} style={{ ...typeStyle('body-sm'), color: 'var(--ds-text)' }}>
+                                                <span>{st.text}</span>
+                                                {st.parts?.length ? (
+                                                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', flexWrap: 'wrap', marginLeft: 'var(--inline-sm)' }}>
+                                                        <span style={{ color: 'var(--ds-text-subtle)' }}>(Parts:</span>
+                                                        {st.parts.map((p, pIdx) => (
+                                                            <React.Fragment key={p}>
+                                                                <Link href={`./?path=/story/${PART_LINKS[p] || ''}`} style={{ fontSize: 'inherit' }}>
+                                                                    {p}
+                                                                </Link>
+                                                                {pIdx < st.parts.length - 1 ? <span style={{ color: 'var(--ds-text-subtle)' }}>·</span> : null}
+                                                            </React.Fragment>
+                                                        ))}
+                                                        <span style={{ color: 'var(--ds-text-subtle)' }}>)</span>
+                                                    </div>
+                                                ) : null}
+                                            </li>
+                                        ))}
+                                    </ol>
+
+                                    {/* Done when */}
+                                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)', fontStyle: 'italic' }}>
+                                        {flow.doneWhen}
                                     </p>
                                 </div>
                                 <div style={{ marginTop: 'var(--stack-sm)' }}>
                                     <Link
                                         href={`./?path=/story/${flow.storyId}`}
-                                        aria-label={`Open ${flow.title} in ${flow.linkText.replace(/Open in | →/g, '')}`}
+                                        aria-label={`Open walk in ${flow.linkText.replace(/Open in | →/g, '')}`}
                                     >
                                         {flow.linkText}
                                     </Link>

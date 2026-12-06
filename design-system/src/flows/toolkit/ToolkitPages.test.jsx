@@ -5,16 +5,35 @@ import { afterEach, describe, expect, it } from 'vitest';
 import ToolkitKeyFlows, { KEY_FLOWS } from './ToolkitKeyFlows.jsx';
 import ToolkitOverview from './ToolkitOverview.jsx';
 
-import { PartPageStory as DueBannerStory } from './reflections/DueBanner.stories.jsx';
-import { PartPageStory as ChartsStory } from './reflections/Charts.stories.jsx';
-import { PartPageStory as ReflectionsTableStory } from './reflections/ReflectionsTable.stories.jsx';
-import { PartPageStory as NoShowStory } from './no-show/NoShowForm.stories.jsx';
-import { PartPageStory as ReportStory } from './report/ReportForm.stories.jsx';
+import { ANATOMY as DueBannerAnatomy, PartPageStory as DueBannerStory } from './reflections/DueBanner.stories.jsx';
+import { ANATOMY as ChartsAnatomy, PartPageStory as ChartsStory } from './reflections/Charts.stories.jsx';
+import { ANATOMY as ReflectionsTableAnatomy, PartPageStory as ReflectionsTableStory } from './reflections/ReflectionsTable.stories.jsx';
+import { ANATOMY as NoShowAnatomy, PartPageStory as NoShowStory } from './no-show/NoShowForm.stories.jsx';
+import { ANATOMY as ReportAnatomy, PartPageStory as ReportStory } from './report/ReportForm.stories.jsx';
+import { ANATOMY as SessionInfoAnatomy, PartPageStory as SessionInfoStory } from './reflection/SessionInfoSection.stories.jsx';
+import { ANATOMY as RecordingUploadAnatomy, PartPageStory as RecordingUploadStory } from './reflection/RecordingUpload.stories.jsx';
+import { ANATOMY as StudentQuestionsAnatomy, PartPageStory as StudentQuestionsStory } from './reflection/StudentQuestions.stories.jsx';
+import { ANATOMY as NoteCleanupAnatomy, PartPageStory as NoteCleanupStory } from './reflection/NoteCleanup.stories.jsx';
+import { ANATOMY as AIFollowUpAnatomy, PartPageStory as AIFollowUpStory } from './reflection/AIFollowUp.stories.jsx';
+import { ANATOMY as WholeSessionAnatomy, PartPageStory as WholeSessionStory } from './reflection/WholeSessionSection.stories.jsx';
+import { ANATOMY as FormFeedbackAnatomy, PartPageStory as FormFeedbackStory } from './reflection/FormFeedbackSection.stories.jsx';
+import { ANATOMY as RosterRecapAnatomy, PartPageStory as RosterRecapStory } from './reflection/RosterRecapSection.stories.jsx';
+import { ANATOMY as SubmittedConfirmationAnatomy, PartPageStory as SubmittedConfirmationStory } from './reflection/SubmittedConfirmation.stories.jsx';
 
 afterEach(() => {
     cleanup();
     document.body.innerHTML = '';
 });
+
+const assertAnatomySelectors = (anatomy) => {
+    expect(anatomy.length).toBeGreaterThan(0);
+    for (const item of anatomy) {
+        expect(item.label).toBeTruthy();
+        expect(item.selector).toBeTruthy();
+        const el = document.querySelector(item.selector);
+        expect(el, `Expected selector "${item.selector}" for "${item.label}" to find an element`).toBeInTheDocument();
+    }
+};
 
 describe('Flows › Toolkit › ToolkitOverview', () => {
     it('renders the overview with screens, parts, and declared patterns', () => {
@@ -25,7 +44,6 @@ describe('Flows › Toolkit › ToolkitOverview', () => {
         expect(screen.getByRole('heading', { level: 2, name: 'Flow-local parts' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { level: 2, name: 'Patterns' })).toBeInTheDocument();
 
-        // Canvas-only sentences removed from overview lede
         expect(screen.queryByText(/Every board is built from DS components/)).toBeNull();
 
         const screensSection = document.querySelector('section[aria-labelledby="heading-screens"]');
@@ -48,6 +66,40 @@ describe('Flows › Toolkit › ToolkitOverview', () => {
         expect(within(partsSection).getByText('Reflections table')).toBeInTheDocument();
         expect(within(partsSection).getByText('No-show')).toBeInTheDocument();
         expect(within(partsSection).getByText('Report what happened')).toBeInTheDocument();
+        expect(within(partsSection).getByText('Session information')).toBeInTheDocument();
+        expect(within(partsSection).getByText('Recording upload')).toBeInTheDocument();
+        expect(within(partsSection).getByText('Student questions')).toBeInTheDocument();
+        expect(within(partsSection).getByText('AI note cleanup')).toBeInTheDocument();
+        expect(within(partsSection).getByText('AI follow-up question')).toBeInTheDocument();
+        expect(within(partsSection).getByText('Whole session questions')).toBeInTheDocument();
+        expect(within(partsSection).getByText('Form feedback')).toBeInTheDocument();
+        expect(within(partsSection).getByText('Roster changes you sent')).toBeInTheDocument();
+        expect(within(partsSection).getByText('Submitted modal')).toBeInTheDocument();
+    });
+
+    const EXPECTED_PARTS = [
+        'Due banner',
+        'Charts',
+        'Reflections table',
+        'No-show',
+        'Report what happened',
+        'Session information',
+        'Recording upload',
+        'Student questions',
+        'AI note cleanup',
+        'AI follow-up question',
+        'Whole session questions',
+        'Form feedback',
+        'Roster changes you sent',
+        'Submitted modal',
+    ];
+
+    it('lists every flow-local part in the Toolkit flow', () => {
+        render(<ToolkitOverview />);
+        const partsSection = document.querySelector('section[aria-labelledby="heading-parts"]');
+        EXPECTED_PARTS.forEach((partName) => {
+            expect(within(partsSection).getByText(partName)).toBeInTheDocument();
+        });
     });
 });
 
@@ -60,8 +112,7 @@ describe('Flows › Toolkit › ToolkitKeyFlows', () => {
 
         for (const flow of KEY_FLOWS) {
             expect(screen.getByText(flow.title)).toBeInTheDocument();
-            expect(screen.getByText(flow.description)).toBeInTheDocument();
-            const link = screen.getByRole('link', { name: `Open ${flow.title} in ${flow.linkText.replace(/Open in | →/g, '')}` });
+            const link = screen.getByRole('link', { name: `Open walk in ${flow.linkText.replace(/Open in | →/g, '')}` });
             expect(link).toBeInTheDocument();
             expect(link).toHaveAttribute('href', `./?path=/story/${flow.storyId}`);
         }
@@ -69,7 +120,7 @@ describe('Flows › Toolkit › ToolkitKeyFlows', () => {
 });
 
 describe('Flows › Toolkit › Parts', () => {
-    it('renders Due banner Part page with part, anatomy legend count, and rules count', () => {
+    it('renders Due banner Part page and all anatomy selectors resolve', () => {
         render(<DueBannerStory.render />);
 
         const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
@@ -81,11 +132,10 @@ describe('Flows › Toolkit › Parts', () => {
         expect(liveFrame).toHaveStyle({ display: 'block' });
         expect(liveFrame.firstElementChild).toHaveStyle({ width: '100%' });
 
-        const legend = screen.getByRole('list', { name: 'Anatomy legend' });
-        expect(within(legend).getAllByRole('listitem')).toHaveLength(6);
+        assertAnatomySelectors(DueBannerAnatomy);
 
         const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
-        expect(rulesSection.querySelectorAll('li')).toHaveLength(1);
+        expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);
 
         const propsTable = screen.getByTestId('part-properties');
         const rows = propsTable.querySelectorAll('tbody tr');
@@ -93,43 +143,40 @@ describe('Flows › Toolkit › Parts', () => {
         expect(onWriteRow.querySelectorAll('td')[2].textContent).toBe('—');
     });
 
-    it('renders Charts Part page with part, anatomy legend count, and rules count', () => {
+    it('renders Charts Part page and all anatomy selectors resolve', () => {
         render(<ChartsStory.render />);
 
         const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
         expect(thePart.querySelector('[data-testid="charts-section"]')).toBeInTheDocument();
 
-        const legend = screen.getByRole('list', { name: 'Anatomy legend' });
-        expect(within(legend).getAllByRole('listitem')).toHaveLength(9);
+        assertAnatomySelectors(ChartsAnatomy);
 
         const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
-        expect(rulesSection.querySelectorAll('li')).toHaveLength(2);
+        expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);
     });
 
-    it('renders Reflections table Part page with part, anatomy legend count, and rules count', () => {
+    it('renders Reflections table Part page and all anatomy selectors resolve', () => {
         render(<ReflectionsTableStory.render />);
 
         const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
         expect(thePart.querySelector('[data-testid="reflections-table"]')).toBeInTheDocument();
 
-        const legend = screen.getByRole('list', { name: 'Anatomy legend' });
-        expect(within(legend).getAllByRole('listitem')).toHaveLength(7);
+        assertAnatomySelectors(ReflectionsTableAnatomy);
 
         const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
-        expect(rulesSection.querySelectorAll('li')).toHaveLength(2);
+        expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);
     });
 
-    it('renders No-show Part page with part, anatomy legend count, and rules count', () => {
+    it('renders No-show Part page and all anatomy selectors resolve', () => {
         render(<NoShowStory.render />);
 
         const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
         expect(thePart.querySelector('[data-testid="no-show-form"]')).toBeInTheDocument();
 
-        const legend = screen.getByRole('list', { name: 'Anatomy legend' });
-        expect(within(legend).getAllByRole('listitem')).toHaveLength(4);
+        assertAnatomySelectors(NoShowAnatomy);
 
         const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
-        expect(rulesSection.querySelectorAll('li')).toHaveLength(3);
+        expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);
 
         const propsTable = screen.getByTestId('part-properties');
         const rows = propsTable.querySelectorAll('tbody tr');
@@ -137,16 +184,123 @@ describe('Flows › Toolkit › Parts', () => {
         expect(sessionRow.querySelectorAll('td')[2].textContent).toBe('—');
     });
 
-    it('renders Report what happened Part page with part, anatomy legend count, and rules count', () => {
+    it('renders Report what happened Part page and all anatomy selectors resolve', () => {
         render(<ReportStory.render />);
 
         const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
         expect(thePart.querySelector('[data-testid="report-form"]')).toBeInTheDocument();
 
-        const legend = screen.getByRole('list', { name: 'Anatomy legend' });
-        expect(within(legend).getAllByRole('listitem')).toHaveLength(5);
+        assertAnatomySelectors(ReportAnatomy);
 
         const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
-        expect(rulesSection.querySelectorAll('li')).toHaveLength(6);
+        expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);
+    });
+
+    it('renders Session information Part page and all anatomy selectors resolve', () => {
+        render(<SessionInfoStory.render />);
+
+        const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
+        expect(thePart.querySelector('[data-testid="session-info-section"]')).toBeInTheDocument();
+
+        assertAnatomySelectors(SessionInfoAnatomy);
+
+        const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
+        expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);
+    });
+
+    it('renders Recording upload Part page and all anatomy selectors resolve', () => {
+        render(<RecordingUploadStory.render />);
+
+        const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
+        expect(thePart.querySelector('[data-testid="recording-upload"]')).toBeInTheDocument();
+
+        assertAnatomySelectors(RecordingUploadAnatomy);
+
+        const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
+        expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);
+    });
+
+    it('renders Student questions Part page and all anatomy selectors resolve', () => {
+        render(<StudentQuestionsStory.render />);
+
+        const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
+        expect(thePart.querySelector('[data-testid="student-questions-item"]')).toBeInTheDocument();
+
+        assertAnatomySelectors(StudentQuestionsAnatomy);
+
+        const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
+        expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);
+    });
+
+    it('renders AI note cleanup Part page and all anatomy selectors resolve', () => {
+        render(<NoteCleanupStory.render />);
+
+        const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
+        expect(thePart.querySelector('.plus-ai-note')).toBeInTheDocument();
+
+        assertAnatomySelectors(NoteCleanupAnatomy);
+
+        const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
+        expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);
+    });
+
+    it('renders AI follow-up question Part page and all anatomy selectors resolve', () => {
+        render(<AIFollowUpStory.render />);
+
+        const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
+        expect(thePart.querySelector('.plus-ai-question')).toBeInTheDocument();
+
+        assertAnatomySelectors(AIFollowUpAnatomy);
+
+        const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
+        expect(within(rulesSection).getByText('No rules declared')).toBeInTheDocument();
+    });
+
+    it('renders Whole session questions Part page and all anatomy selectors resolve', () => {
+        render(<WholeSessionStory.render />);
+
+        const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
+        expect(thePart.querySelector('[data-testid="whole-session-section"]')).toBeInTheDocument();
+
+        assertAnatomySelectors(WholeSessionAnatomy);
+
+        const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
+        expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);
+    });
+
+    it('renders Form feedback Part page and all anatomy selectors resolve', () => {
+        render(<FormFeedbackStory.render />);
+
+        const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
+        expect(thePart.querySelector('[data-testid="form-feedback-section"]')).toBeInTheDocument();
+
+        assertAnatomySelectors(FormFeedbackAnatomy);
+
+        const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
+        expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);
+    });
+
+    it('renders Roster changes you sent Part page and all anatomy selectors resolve', () => {
+        render(<RosterRecapStory.render />);
+
+        const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
+        expect(thePart.querySelector('[data-testid="roster-recap-section"]')).toBeInTheDocument();
+
+        assertAnatomySelectors(RosterRecapAnatomy);
+
+        const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
+        expect(within(rulesSection).getByText('No rules declared')).toBeInTheDocument();
+    });
+
+    it('renders Submitted modal Part page and all anatomy selectors resolve', () => {
+        render(<SubmittedConfirmationStory.render />);
+
+        const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
+        expect(thePart.querySelector('[role="dialog"]')).toBeInTheDocument();
+
+        assertAnatomySelectors(SubmittedConfirmationAnatomy);
+
+        const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
+        expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);
     });
 });

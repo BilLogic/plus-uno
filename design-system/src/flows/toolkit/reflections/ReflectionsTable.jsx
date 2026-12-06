@@ -28,8 +28,8 @@ const OWED_ACTIONS = {
 };
 const VIEW_ACTION = { text: 'View', name: (date) => `View the reflection for ${date}` };
 
-// Status sorts owed first: due soon, then overdue, then submitted.
-const statusRank = (row) => (row.owed ? (row.due === 'Overdue' ? 2 : 1) : 3);
+/** Status sorts owed first: due soon, then overdue, then submitted. */
+const statusRank = (row) => (row.owed ? (row.due === 'Overdue' ? 1 : 0) : 2);
 
 const subtle = { color: 'var(--ds-text-subtle)' };
 
@@ -110,7 +110,6 @@ const tableRow = (row, onOpen) => {
 
 /**
  * The All reflections section: view pills over a table with one row per session, owed first.
- * The row is the repeated unit; each row ends in one action.
  */
 const ReflectionsTable = ({ reflections = [], onOpen, view: controlledView, onViewChange }) => {
     const [uncontrolledView, setUncontrolledView] = useState('all');
@@ -126,11 +125,9 @@ const ReflectionsTable = ({ reflections = [], onOpen, view: controlledView, onVi
             data-testid="reflections-table"
             title="All reflections"
             views={(
-                <div data-testid="reflections-table-views">
-                    <Tabs appearance="pill" activeKey={view} onSelect={handleSelectView} aria-label="Which reflections">
-                        {VIEWS.map((v) => <Tabs.Tab key={v.key} eventKey={v.key}>{v.label}</Tabs.Tab>)}
-                    </Tabs>
-                </div>
+                <Tabs appearance="pill" activeKey={view} onSelect={handleSelectView} aria-label="Which reflections">
+                    {VIEWS.map((v) => <Tabs.Tab key={v.key} eventKey={v.key}>{v.label}</Tabs.Tab>)}
+                </Tabs>
             )}
         >
             <DynamicTable

@@ -16,7 +16,7 @@ const ChartCard = ({ title, caption, footnote, chartTestId, children }) => {
         <Card
             data-testid="charts-card"
             title={<span id={titleId} data-testid="charts-card-title">{title}</span>}
-            description={<span data-testid="charts-caption">{caption}</span>}
+            description={caption}
         >
             <div style={column('--card-stack-md')}>
                 <div role="group" aria-labelledby={titleId} data-testid={chartTestId}>{children}</div>

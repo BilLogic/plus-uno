@@ -12,10 +12,10 @@ export const ANATOMY = [
     { label: 'Date range', selector: '[data-testid="charts-section"] .plus-template-section-description', component: 'Page-specific', description: 'Small subtle text: the period the charts cover', side: 'start', at: 'middle' },
     { label: 'Card', selector: '[data-testid="charts-card"]', component: 'Card, minWidth 304, sunken fill', description: 'One chart per card, three across', side: 'top', at: 'middle', holds: true },
     { label: 'Chart title', selector: '[data-testid="charts-card-title"]', component: 'Heading', description: 'Names the chart: Session ratings, Goal progress, Students who need support. Each card ends with a small subtle line: the count of answers and reflections, or who is not listed', side: 'start', at: 'middle' },
-    { label: 'Chart caption', selector: '[data-testid="charts-caption"]', component: 'Page-specific', description: 'The question the chart answers, in the form\u2019s own words', side: 'start', at: 'middle' },
-    { label: 'Session ratings', selector: '[data-testid="chart-session-ratings"]', component: 'Line chart, page-specific', description: 'The 1 to 5 rating from each session in the period', side: 'start', at: 'end' },
-    { label: 'Goal progress', selector: '[data-testid="chart-goal-progress"]', component: 'Stacked bar and legend, page-specific', description: 'One answer per student: ahead of goal, on track, needs support; the legend carries the counts', side: 'middle', at: 'end' },
-    { label: 'Students who need support', selector: '[data-testid="chart-needs-support"]', component: 'Horizontal bars, page-specific', description: 'Each student\u2019s count of sessions with "Needs support", out of their sessions', side: 'end', at: 'end' },
+    { label: 'Chart caption', selector: '[data-testid="charts-card"] .plus-template-card-description', component: 'Page-specific', description: 'The question the chart answers, in the form\u2019s own words', side: 'start', at: 'middle' },
+    { label: 'Session ratings', selector: '[data-testid="chart-session-ratings"]', component: 'LineChart', description: 'The 1 to 5 rating from each session in the period', side: 'start', at: 'end' },
+    { label: 'Goal progress', selector: '[data-testid="chart-goal-progress"]', component: 'StackedBarChart', description: 'One answer per student: ahead of goal, on track, needs support; the legend carries the counts', side: 'middle', at: 'end' },
+    { label: 'Students who need support', selector: '[data-testid="chart-needs-support"]', component: 'BarChart', description: 'Each student\u2019s count of sessions with "Needs support", out of their sessions', side: 'end', at: 'end' },
 ];
 
 export const RULES = [

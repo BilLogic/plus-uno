@@ -33,6 +33,27 @@ GapRow.propTypes = {
 };
 
 /**
+ * Whether a default value is a complex function or object that should be hidden from property tables.
+ */
+function isHiddenDefault(val, typeName) {
+    if (val === undefined || val === null) return false;
+    if (typeof val === 'function' || typeof val === 'object') return true;
+    if (typeof val === 'string') {
+        const trimmed = val.trim();
+        return (
+            typeName === 'func' ||
+            typeName === 'function' ||
+            typeName === 'shape' ||
+            typeName === 'object' ||
+            trimmed.startsWith('function') ||
+            trimmed.startsWith('() =>') ||
+            trimmed.startsWith('{')
+        );
+    }
+    return false;
+}
+
+/**
  * Extracts declared props from component __docgenInfo, propTypes, or story meta.
  */
 function extractProps(Component, stories, defaultProps = {}) {
@@ -87,53 +108,30 @@ function extractProps(Component, stories, defaultProps = {}) {
             (typeof rawDefault === 'object' && rawDefault !== null);
 
         let defaultStr = '';
-        if (isFunction || isObjectOrShape) {
+        if (isFunction || isObjectOrShape || isHiddenDefault(rawDefault, typeStr)) {
             defaultStr = '';
         } else if (docgen.defaultValue?.value !== undefined) {
-            const docVal = docgen.defaultValue.value;
-            if (
-                typeof docVal === 'function' ||
-                typeof docVal === 'object' ||
-                (typeof docVal === 'string' && (
-                    docgen.type?.name === 'func' ||
-                    docgen.type?.name === 'shape' ||
-                    docgen.type?.name === 'object' ||
-                    docVal.trim().startsWith('function') ||
-                    docVal.trim().startsWith('() =>') ||
-                    docVal.trim().startsWith('{')
-                ))
-            ) {
-                defaultStr = '';
-            } else {
-                defaultStr = String(docVal);
-            }
+            defaultStr = isHiddenDefault(docgen.defaultValue.value, docgen.type?.name)
+                ? ''
+                : String(docgen.defaultValue.value);
         } else if (storyArgType.table?.defaultValue?.summary !== undefined) {
-            const storyVal = storyArgType.table.defaultValue.summary;
-            if (
-                typeof storyVal === 'function' ||
-                typeof storyVal === 'object' ||
-                (typeof storyVal === 'string' && (
-                    storyVal.trim().startsWith('function') ||
-                    storyVal.trim().startsWith('() =>') ||
-                    storyVal.trim().startsWith('{')
-                ))
-            ) {
-                defaultStr = '';
-            } else {
-                defaultStr = String(storyVal);
-            }
+            defaultStr = isHiddenDefault(storyArgType.table.defaultValue.summary)
+                ? ''
+                : String(storyArgType.table.defaultValue.summary);
         } else if (Component.defaultProps?.[name] !== undefined) {
-            defaultStr = typeof Component.defaultProps[name] === 'string'
-                ? `'${Component.defaultProps[name]}'`
-                : typeof Component.defaultProps[name] === 'function' || typeof Component.defaultProps[name] === 'object'
+            const val = Component.defaultProps[name];
+            defaultStr = isHiddenDefault(val)
                 ? ''
-                : String(Component.defaultProps[name]);
+                : typeof val === 'string'
+                ? `'${val}'`
+                : String(val);
         } else if (defaultProps[name] !== undefined) {
-            defaultStr = typeof defaultProps[name] === 'string'
-                ? `'${defaultProps[name]}'`
-                : typeof defaultProps[name] === 'object' || typeof defaultProps[name] === 'function'
+            const val = defaultProps[name];
+            defaultStr = isHiddenDefault(val)
                 ? ''
-                : String(defaultProps[name]);
+                : typeof val === 'string'
+                ? `'${val}'`
+                : String(val);
         }
 
         const description = docgen.description || storyArgType.description || '';
@@ -268,6 +266,7 @@ export const PartPage = ({
                 </div>
                 <div
                     data-part-live
+                    className="docs-story not-prose sb-unstyled"
                     style={{
                         padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                         backgroundColor: 'var(--ds-surface-sunken)',
@@ -472,6 +471,7 @@ export const PartPage = ({
                                         {stateName}
                                     </div>
                                     <div
+                                        className="docs-story not-prose sb-unstyled"
                                         style={{
                                             padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                                             backgroundColor: 'var(--ds-surface-sunken)',

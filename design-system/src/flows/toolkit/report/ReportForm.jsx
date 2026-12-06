@@ -7,9 +7,15 @@ import { Card } from '@/templates';
 import RecordingUpload, { RECORDING_ADDED } from '../reflection/RecordingUpload.jsx';
 import { REPORT_FIXTURES } from './ReportFlow.fixtures.js';
 
-// The report's questions: why the session did not happen (one or more
-// reasons), what happened, anything to add, and whether there is a
-// recording; Yes opens the Zoom folder upload under the question.
+/**
+ * The report's questions: why the session did not happen (one or more
+ * reasons), what happened, anything to add, and whether there is a
+ * recording; Yes opens the Zoom folder upload under the question.
+ *
+ * Answers: `reasons` (option list), `whatHappened`, `anythingToAdd`,
+ * `hasRecording` (`yes`, `no` or null) and `recording` (`{ state, percent }`,
+ * the upload group's answer).
+ */
 
 export const EMPTY_ANSWERS = {
     reasons: [],
@@ -19,7 +25,7 @@ export const EMPTY_ANSWERS = {
     recording: { state: 'none', percent: 0 },
 };
 
-// The DOM ids a gap's link moves focus to: a group's first option, or the field.
+/** The DOM ids a gap's link moves focus to: a group's first option, or the field. */
 export const FIELD_IDS = {
     reasons: 'report-reasons',
     whatHappened: 'report-what-happened',
@@ -30,23 +36,25 @@ const firstOption = (groupId) => `${groupId}-option-0`;
 
 const blank = (text) => !(text ?? '').trim();
 
-// The required questions left, in form order, each with the control its
-// gap's link focuses. "What happened?" is required for every reason, and the
-// recording question is asked for every reason.
+/**
+ * The required questions left, in form order, each with the control its
+ * gap's link focuses. "What happened?" is required for every reason, and the
+ * recording question is asked for every reason.
+ */
 export const questionsLeft = (a) => [
     a.reasons.length ? null : firstOption(FIELD_IDS.reasons),
     blank(a.whatHappened) ? FIELD_IDS.whatHappened : null,
     a.hasRecording ? null : firstOption(FIELD_IDS.hasRecording),
 ].filter(Boolean);
 
-// Yes to the recording with no Zoom folder added (or one whose upload failed).
+/** Yes to the recording with no Zoom folder added (or one whose upload failed). */
 export const recordingMissing = (a) => a.hasRecording === 'yes' && !RECORDING_ADDED.includes(a.recording.state);
 
 const recordingMessage = (state) => (state === 'failed'
     ? "The recording didn't upload. Retry it to submit."
     : 'Attach the Zoom recording to submit.');
 
-// Whether the focused control was reached by keyboard.
+/** Whether the focused control was reached by keyboard. */
 const focusVisible = (node) => {
     try {
         return node.matches(':focus-visible');
@@ -55,11 +63,13 @@ const focusVisible = (node) => {
     }
 };
 
-// Reasons whose label carries its example in a Tooltip, as the boards draw
-// them. Hover opens it, and so does keyboard focus on the reason's own
-// checkbox, as the Students step's option tips do: the label is not a focus
-// stop, so the group around it opens the tooltip of the option that has
-// focus. Spread handlers on an element around the group.
+/**
+ * Reasons whose label carries its example in a Tooltip, as the boards draw
+ * them. Hover opens it, and so does keyboard focus on the reason's own
+ * checkbox, as the Students step's option tips do: the label is not a focus
+ * stop, so the group around it opens the tooltip of the option that has
+ * focus. Spread `handlers` on an element around the group.
+ */
 const useReasonTips = () => {
     const [focused, setFocused] = useState(null);
     const handlers = {

@@ -1,0 +1,277 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+
+import {
+    Accordion,
+    AiQuestionBlock,
+    CheckboxGroup,
+    Fieldset,
+    Icon,
+    Rating,
+    TextArea,
+    Tile,
+    Tooltip,
+} from '@/components';
+
+import {
+    BETTER_OPTIONS,
+    CONCERN_OPTIONS,
+    OPTION_TIPS,
+    RATING_WORDS,
+    SESSION_AI_QUESTION,
+    WORKED_OPTIONS,
+} from './WrapUpStep.fixtures.js';
+
+export const MISSING_ONE = 'Choose one';
+export const MISSING_ANY = 'Select at least one option.';
+
+export const blank = (val) => !val || !val.trim();
+export const questions = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' };
+export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+export const asksWorked = (rating) => rating >= 3;
+export const asksBetter = (rating) => rating > 0 && rating <= 3;
+export const asksAi = (answers) => asksBetter(answers.rating) && answers.better?.includes('Tech friction');
+
+export const followUpAnswered = (a) => {
+    const better = asksBetter(a.rating) && a.better?.length > 0 && !(a.better.includes('Other') && blank(a.betterOther));
+    const worked = asksWorked(a.rating) && a.worked?.length > 0 && !(a.worked.includes('Other') && blank(a.workedOther));
+    return better || worked;
+};
+
+export const concernNeedsDescription = (a) => {
+    const choices = a.concern?.choices ?? [];
+    return choices.length > 0 && !choices.includes('No');
+};
+
+export const concernAnswered = (a) => {
+    const choices = a.concern?.choices ?? [];
+    return choices.length > 0 && !(concernNeedsDescription(a) && blank(a.concern?.description));
+};
+
+export const sessionLeft = (a) => (a.rating ? 0 : 1) + (followUpAnswered(a) ? 0 : 1) + (concernAnswered(a) ? 0 : 1);
+
+const withTip = (label) => ({
+    value: label,
+    label: OPTION_TIPS[label] ? (
+        <Tooltip text={OPTION_TIPS[label]} placement="top">
+            <span>{label}</span>
+        </Tooltip>
+    ) : label,
+});
+
+export const multiLegend = (title, optional = false) => (
+    <>
+        {title}
+        {optional ? ' (optional)' : null}
+        <span className="body-sm" style={{ display: 'block', color: 'var(--ds-text-subtle)' }}>Select all that apply.</span>
+    </>
+);
+
+export const SectionSummary = ({ text, isError }) => (isError ? (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', color: 'var(--ds-text-danger)' }}>
+        <Icon name="circle-exclamation" size={12} />
+        {text}
+    </span>
+) : text);
+
+SectionSummary.propTypes = { text: PropTypes.node, isError: PropTypes.bool };
+
+export const SectionHeader = ({ title, isDone = false }) => (
+    <span data-testid="whole-session-title" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
+        {title}
+        {isDone ? <Icon data-testid="whole-session-check" name="check" color="success" size={12} /> : null}
+    </span>
+);
+
+SectionHeader.propTypes = { title: PropTypes.string.isRequired, isDone: PropTypes.bool };
+
+/**
+ * The Wrap-up step, after Students: a 1 to 5 rating of how the session went
+ * decides which follow-up question is asked, then one supervisor question.
+ */
+const WholeSessionSection = ({
+    answers = {},
+    onAnswersChange,
+    supervisor = 'Sam R.',
+    showErrors = false,
+    isOpen = true,
+    inAccordion = false,
+    eventKey = 'wrap-up-session',
+    summary: summaryProp,
+    onToggle,
+    onFinish,
+    ...props
+}) => {
+    const a = {
+        rating: answers.rating ?? null,
+        worked: answers.worked ?? [],
+        workedOther: answers.workedOther ?? '',
+        better: answers.better ?? [],
+        betterOther: answers.betterOther ?? '',
+        aiAnswer: answers.aiAnswer ?? '',
+        concern: answers.concern ?? { choices: [], description: '' },
+    };
+
+    const left = sessionLeft(a);
+
+    const change = (patch) => onAnswersChange?.({ ...a, ...patch });
+
+    const pickInSession = (patch) => {
+        const next = { ...a, ...patch };
+        onAnswersChange?.(next);
+        if (sessionLeft(a) > 0 && sessionLeft(next) === 0) onFinish?.();
+    };
+
+    const marked = (isMissing) => (showErrors && isMissing ? MISSING_ANY : undefined);
+
+    const otherField = (id, value, key) => (
+        <TextArea
+            id={id}
+            label="Other, please specify"
+            rows={1}
+            value={value}
+            onChange={(event) => change({ [key]: event.target.value })}
+            isInvalid={showErrors && blank(value)}
+            errorMessage="Add a short note"
+        />
+    );
+
+    const options = (list, otherReveal) => list.map((label) => (
+        label === 'Other' && otherReveal ? { ...withTip(label), reveal: otherReveal } : withTip(label)
+    ));
+
+    const followUpMissing = showErrors && a.rating > 0 && !followUpAnswered(a);
+
+    const workedQuestion = (
+        <CheckboxGroup
+            key="worked"
+            id="wrap-up-worked"
+            data-testid="whole-session-followup"
+            legend={multiLegend('What worked?')}
+            appearance="soft"
+            orientation="inline"
+            options={options(WORKED_OPTIONS, otherField('wrap-up-worked-other', a.workedOther, 'workedOther'))}
+            value={a.worked}
+            onChange={(worked) => pickInSession({ worked })}
+            error={followUpMissing && a.rating !== 3 && !a.worked.length ? MISSING_ANY : undefined}
+        />
+    );
+
+    const betterQuestion = (
+        <CheckboxGroup
+            key="better"
+            id="wrap-up-better"
+            data-testid="whole-session-followup"
+            legend={multiLegend('What could be better?')}
+            appearance="soft"
+            orientation="inline"
+            options={options(BETTER_OPTIONS, otherField('wrap-up-better-other', a.betterOther, 'betterOther'))}
+            value={a.better}
+            onChange={(better) => pickInSession({ better })}
+            error={followUpMissing && !a.better.length ? MISSING_ANY : undefined}
+        />
+    );
+
+    const followUps = [asksWorked(a.rating) ? workedQuestion : null, asksBetter(a.rating) ? betterQuestion : null].filter(Boolean);
+
+    const pickConcern = (next) => {
+        const added = next.find((choice) => !a.concern.choices.includes(choice));
+        const choices = added === 'No' ? ['No'] : next.filter((choice) => choice !== 'No' || !added);
+        pickInSession({ concern: { ...a.concern, choices } });
+    };
+
+    let sessionSummary = summaryProp;
+    if (sessionSummary === undefined) {
+        if (showErrors && left && !isOpen) {
+            sessionSummary = <SectionSummary isError text={`${left} left`} />;
+        } else if (isOpen || left === 3) {
+            sessionSummary = plural(3, 'question');
+        } else if (left) {
+            sessionSummary = `${left} left`;
+        } else {
+            sessionSummary = [`${a.rating} of 5`, ...(asksBetter(a.rating) ? a.better : []), ...(asksWorked(a.rating) ? a.worked : [])].join(' · ');
+        }
+    }
+
+    const item = (
+        <Accordion.Item
+            data-testid="whole-session-section"
+            eventKey={eventKey}
+            elemBefore={<Tile icon="users" size={32} data-testid="whole-session-icon" />}
+            header={<SectionHeader title="Whole session" isDone={!left} />}
+            summary={sessionSummary}
+            {...props}
+        >
+            <div style={questions}>
+                <Fieldset id="wrap-up-rating" legend="How did it go?" error={showErrors && !a.rating ? MISSING_ONE : undefined}>
+                    <Rating
+                        id="wrap-up-rating-stars"
+                        data-testid="whole-session-rating"
+                        value={a.rating}
+                        onChange={(rating) => pickInSession({ rating })}
+                        showCommentsLabel={a.rating > 0}
+                        commentsLabel={RATING_WORDS[a.rating] ?? ''}
+                    />
+                </Fieldset>
+                {followUps}
+                {asksAi(a) ? (
+                    <AiQuestionBlock
+                        name="this session"
+                        status="ready"
+                        sources={SESSION_AI_QUESTION.sources}
+                        question={SESSION_AI_QUESTION.question}
+                        answer={a.aiAnswer}
+                        onAnswerChange={(aiAnswer) => change({ aiAnswer })}
+                    />
+                ) : null}
+                <div data-testid="whole-session-concern" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                    <CheckboxGroup
+                        id="wrap-up-concern"
+                        legend={multiLegend('Anything your supervisor should know about this session?')}
+                        appearance="soft"
+                        orientation="inline"
+                        options={options(CONCERN_OPTIONS)}
+                        value={a.concern.choices}
+                        onChange={pickConcern}
+                        error={marked(!a.concern.choices.length)}
+                    />
+                    {concernNeedsDescription(a) ? (
+                        <TextArea
+                            id="wrap-up-concern-description"
+                            label="What happened?"
+                            value={a.concern.description}
+                            onChange={(event) => change({ concern: { ...a.concern, description: event.target.value } })}
+                            caption={`Goes to ${supervisor} when you submit.`}
+                            isInvalid={showErrors && blank(a.concern.description)}
+                            errorMessage={`Say what happened so ${supervisor} can follow up.`}
+                        />
+                    ) : null}
+                </div>
+            </div>
+        </Accordion.Item>
+    );
+
+    if (inAccordion) return item;
+
+    return (
+        <Accordion activeKey={isOpen ? [eventKey] : []} onSelect={onToggle}>
+            {item}
+        </Accordion>
+    );
+};
+
+WholeSessionSection.propTypes = {
+    answers: PropTypes.object,
+    onAnswersChange: PropTypes.func,
+    supervisor: PropTypes.string,
+    showErrors: PropTypes.bool,
+    isOpen: PropTypes.bool,
+    inAccordion: PropTypes.bool,
+    eventKey: PropTypes.string,
+    summary: PropTypes.node,
+    onToggle: PropTypes.func,
+    onFinish: PropTypes.func,
+};
+
+export default WholeSessionSection;

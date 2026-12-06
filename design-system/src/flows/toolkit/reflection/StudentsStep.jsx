@@ -2,203 +2,62 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
-    Accordion, AiNoteCleanup, AiQuestionBlock, Avatar, CheckboxGroup, Facts, Icon, IconButton, RadioGroup, TextArea, Tooltip,
+    Accordion,
+    AiNoteCleanup,
+    AiQuestionBlock,
+    Avatar,
+    Icon,
+    IconButton,
 } from '@/components';
 
+import StudentQuestions, {
+    AVATAR_COLORS,
+    blank,
+    engagementLine,
+    focusVisible,
+    goalsSummary,
+    NEVER,
+    questionsLeft,
+    stack,
+    studentItemHeader,
+    studentSummary,
+    useOptionTips,
+} from './StudentQuestions.jsx';
 import { reflectedStudents } from './escalations.js';
 import {
-    CONCERN_OPTIONS, EFFORT_OPTIONS, GOAL_PROGRESS_OPTIONS, GOALS, TIDY, TIMING, VISIBILITY_TIP, followUpFor, noteTime,
+    CONCERN_OPTIONS,
+    EFFORT_OPTIONS,
+    GOAL_PROGRESS_OPTIONS,
+    GOALS,
+    TIDY,
+    TIMING,
+    VISIBILITY_TIP,
+    followUpFor,
+    noteTime,
 } from './StudentsStep.fixtures.js';
 
-/** Avatar grounds, in roster order. */
-const AVATAR_COLORS = ['purple', 'blue', 'yellow', 'teal', 'green', 'magenta'];
+export {
+    AVATAR_COLORS,
+    blank,
+    engagementLine,
+    focusVisible,
+    goalsSummary,
+    questionsLeft,
+    stack,
+    studentItemHeader,
+    studentSummary,
+    useOptionTips,
+};
 
 /** A gap's id: the gap summary links to `#students-<studentId>`, and following the link opens that section. */
-const SECTION_PREFIX = 'students-';
-const sectionId = (studentId) => `${SECTION_PREFIX}${studentId}`;
-
-/** The longest a timer can wait: a follow-up held in its thinking state never gives up. */
-const NEVER = 2 ** 31 - 1;
+export const SECTION_PREFIX = 'students-';
+export const sectionId = (studentId) => `${SECTION_PREFIX}${studentId}`;
 
 /** Keys that move a radio group's choice without choosing to move on. */
 const ARROW_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
-const blank = (text) => !(text ?? '').trim();
-
-/**
- * How many of a student's required questions are left: Goal progress and
- * Effort (with a note when Other is picked), and the supervisor question
- * (with what happened when a concern is raised).
- */
-const questionsLeft = (answers, studentId) => {
-    const progress = answers.progress?.[studentId];
-    const effort = answers.effort?.[studentId];
-    const concern = answers.concerns?.[studentId];
-    const choices = concern?.choices ?? [];
-    let left = 0;
-    [progress, effort].forEach((answer) => {
-        if (!answer?.choice) left += 1;
-        else if (answer.choice === 'Other' && blank(answer.other)) left += 1;
-    });
-    if (!choices.length || (!choices.includes('No') && blank(concern?.description))) left += 1;
-    return left;
-};
-
 /** One answer set for one student, the rest kept. */
 const withAnswer = (answers, key, studentId, value) => ({ ...answers, [key]: { ...answers[key], [studentId]: value } });
-
-/** "No" stands alone: picking it clears the concerns, and picking a concern clears "No". */
-const nextConcernChoices = (before, after) => {
-    if (after.includes('No') && !before.includes('No')) return ['No'];
-    return after.filter((choice) => choice !== 'No' || after.length === 1);
-};
-
-/** Whether the focused control was reached by keyboard. */
-const focusVisible = (node) => {
-    try {
-        return node.matches(':focus-visible');
-    } catch {
-        return true;
-    }
-};
-
-/**
- * Option labels with their definition in a tooltip. Hover drives it, and so
- * does keyboard focus on the option's own radio or checkbox: the label is not
- * a focus stop, so the group around it opens the tooltip of the option that
- * has focus. Spread `handlers` on an element around the group.
- */
-const useOptionTips = () => {
-    const [focused, setFocused] = useState(null);
-    const handlers = {
-        onFocus: (event) => {
-            const role = event.target.getAttribute?.('role');
-            if ((role !== 'radio' && role !== 'checkbox') || !focusVisible(event.target)) {
-                setFocused(null);
-                return;
-            }
-            // The nearest ancestor holding an option label is the focused option's own item.
-            let node = event.target;
-            while (node && node !== event.currentTarget && !node.querySelector('[data-option]')) node = node.parentElement;
-            setFocused(node && node !== event.currentTarget ? node.querySelector('[data-option]').dataset.option : null);
-        },
-        onBlur: () => setFocused(null),
-    };
-    const option = ({ value, tip }) => ({
-        value,
-        label: tip
-            ? <Tooltip text={tip} show={focused === value ? true : undefined}><span data-option={value}>{value}</span></Tooltip>
-            : <span data-option={value}>{value}</span>,
-    });
-    return [option, handlers];
-};
-
-const stack = (gap) => ({ display: 'flex', flexDirection: 'column', gap: `var(${gap})` });
-
-/** The session record's Engagement: the session's own keeps its reason; one changed in Session information stands alone. */
-const engagementLine = (recorded, student) => (recorded.engagement === student.engagement
-    ? [student.engagement, student.attendanceReason].filter(Boolean).join(' · ')
-    : recorded.engagement);
-
-/** The open section's summary: the student's weekly goals. */
-const goalsSummary = (goals) => `Goals: ${goals.minutes} min of practice and ${goals.skills} skills a week`;
-
-/** A student's Accordion.Item header: the avatar before it, the name with the Done icon once nothing is left. */
-const studentItemHeader = (student, index, done) => ({
-    elemBefore: <Avatar initials={student.initials} size={32} color={AVATAR_COLORS[index % AVATAR_COLORS.length]} />,
-    header: (
-        <span data-student={student.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
-            {student.name}
-            {done ? <Icon name="circle-check" size={12} color="success" label="Done" /> : null}
-        </span>
-    ),
-});
-
-/** A required choice question with an "Other" note revealed under Other. */
-const ChoiceQuestion = ({ legend, options, answer, onChoose, onOther, showErrors }) => {
-    const [tipped, tipHandlers] = useOptionTips();
-    const choice = answer?.choice ?? null;
-    const otherMissing = showErrors && choice === 'Other' && blank(answer?.other);
-    return (
-        <div {...tipHandlers}>
-            <RadioGroup
-                legend={legend}
-                orientation="inline"
-                value={choice}
-                onChange={onChoose}
-                error={showErrors && !choice ? 'Choose one' : undefined}
-                options={options.map((option) => ({
-                    ...tipped(option),
-                    reveal: option.value === 'Other' ? (
-                        <TextArea
-                            label="Other, please specify"
-                            rows={1}
-                            value={answer?.other ?? ''}
-                            onChange={(event) => onOther(event.target.value)}
-                            isInvalid={otherMissing}
-                            errorMessage={otherMissing ? 'Add a short note' : undefined}
-                        />
-                    ) : undefined,
-                }))}
-            />
-        </div>
-    );
-};
-
-ChoiceQuestion.propTypes = {
-    legend: PropTypes.string.isRequired,
-    options: PropTypes.arrayOf(PropTypes.object).isRequired,
-    answer: PropTypes.object,
-    onChoose: PropTypes.func.isRequired,
-    onOther: PropTypes.func.isRequired,
-    showErrors: PropTypes.bool,
-};
-
-/** The supervisor concern question, with what happened asked for once a concern is raised. */
-const ConcernQuestion = ({ student, concern, supervisor, onChoose, onDescribe, showErrors }) => {
-    const [tipped, tipHandlers] = useOptionTips();
-    const needsDescription = concern.choices.length > 0 && !concern.choices.includes('No');
-    const descriptionMissing = showErrors && needsDescription && blank(concern.description);
-    return (
-        <div style={stack('--stack-md')}>
-            <div {...tipHandlers}>
-                <CheckboxGroup
-                    legend={(
-                        <span style={stack('--stack-sm')}>
-                            <span>{`Anything your supervisor should know about ${student.firstName}?`}</span>
-                            <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>Select all that apply.</span>
-                        </span>
-                    )}
-                    orientation="inline"
-                    options={CONCERN_OPTIONS.map(tipped)}
-                    value={concern.choices}
-                    onChange={(choices) => onChoose(nextConcernChoices(concern.choices, choices))}
-                    error={showErrors && !concern.choices.length ? 'Select at least one option.' : undefined}
-                />
-            </div>
-            {needsDescription ? (
-                <TextArea
-                    label="What happened?"
-                    rows={3}
-                    value={concern.description ?? ''}
-                    onChange={(event) => onDescribe(event.target.value)}
-                    caption={`Goes to ${supervisor} when you submit.`}
-                    isInvalid={descriptionMissing}
-                    errorMessage={descriptionMissing ? `Say what happened so ${supervisor} can follow up.` : undefined}
-                />
-            ) : null}
-        </div>
-    );
-};
-
-ConcernQuestion.propTypes = {
-    student: PropTypes.object.isRequired,
-    concern: PropTypes.object.isRequired,
-    supervisor: PropTypes.string.isRequired,
-    onChoose: PropTypes.func.isRequired,
-    onDescribe: PropTypes.func.isRequired,
-    showErrors: PropTypes.bool,
-};
 
 /**
  * Step 2, Students: one Accordion section per present or late student, one
@@ -216,7 +75,7 @@ ConcernQuestion.propTypes = {
  * blocks Next. A follow-up answer belongs to its question: a new Goal progress
  * that changes the question clears the answer.
  */
-const StudentsScreen = ({ session, answers: given, onAnswersChange, flowAnswers, showErrors }) => {
+export const StudentsScreen = ({ session, answers: given, onAnswersChange, flowAnswers, showErrors }) => {
     // The stage holds the screen's arrival props while the step slides in, so the screen keeps its own copy of the answers.
     const [own, setOwn] = useState({ given, answers: given });
     let answers = own.answers;
@@ -389,75 +248,46 @@ const StudentsScreen = ({ session, answers: given, onAnswersChange, flowAnswers,
                     const followUpAnswer = kept?.answer ?? '';
 
                     return (
-                        <Accordion.Item
+                        <StudentQuestions
                             key={id}
-                            eventKey={id}
-                            {...studentItemHeader(student, index, left === 0)}
+                            student={student}
+                            index={index}
+                            isOpen={isOpen}
+                            isComplete={left === 0}
+                            recorded={recorded}
+                            note={note}
+                            tidyState={tidyState}
+                            tidyFix={tidyFix}
+                            progress={progress}
+                            effort={effort}
+                            followUp={followUp}
+                            asked={asked}
+                            read={read[id] ?? 0}
+                            held={heldFor(id)}
+                            followUpAnswer={followUpAnswer}
+                            concern={concern}
+                            supervisor={supervisor}
+                            showErrors={showErrors}
                             summary={summary}
-                        >
-                            <div style={stack('--stack-2xl')}>
-                                <Facts
-                                    items={[
-                                        { label: 'Attendance', value: recorded.attendance },
-                                        { label: 'Engagement', value: engagementLine(recorded, student) },
-                                    ]}
-                                />
-                                <AiNoteCleanup
-                                    label="Session note"
-                                    time={student.note && note === student.note.text ? noteTime(student.note.time) : undefined}
-                                    placeholder={`Add a note about ${student.firstName}`}
-                                    value={note}
-                                    onChange={(text) => update('notes', id, text)}
-                                    status={tidyState.status}
-                                    step={tidyState.step}
-                                    segments={tidyState.status === 'review' && tidyFix ? tidyFix.segments : undefined}
-                                    onTidy={() => startTidy(student)}
-                                    onResolve={() => setTidy((all) => ({ ...all, [id]: { status: 'idle', step: 0 } }))}
-                                />
-                                <ChoiceQuestion
-                                    legend="Goal progress this week"
-                                    options={GOAL_PROGRESS_OPTIONS}
-                                    answer={progress}
-                                    onChoose={(choice) => pick('progress', id, { ...progress, choice })}
-                                    onOther={(other) => update('progress', id, { ...latest.current.progress?.[id], other })}
-                                    showErrors={showErrors}
-                                />
-                                <ChoiceQuestion
-                                    legend="Effort"
-                                    options={EFFORT_OPTIONS}
-                                    answer={effort}
-                                    onChoose={(choice) => pick('effort', id, { ...effort, choice })}
-                                    onOther={(other) => update('effort', id, { ...latest.current.effort?.[id], other })}
-                                    showErrors={showErrors}
-                                />
-                                {progress?.choice && effort?.choice ? (
-                                    <AiQuestionBlock
-                                        name={student.firstName}
-                                        status={asked ? 'ready' : 'generating'}
-                                        sources={followUp.sources}
-                                        read={asked ? followUp.sources.length : read[id] ?? 0}
-                                        stepMs={TIMING.followUpRead}
-                                        timeoutMs={heldFor(id) ? NEVER : undefined}
-                                        question={followUp.question}
-                                        answer={followUpAnswer}
-                                        onAnswerChange={(text) => update('followUps', id, { asked: true, question: followUp.question, answer: text })}
-                                    />
-                                ) : null}
-                                <ConcernQuestion
-                                    student={student}
-                                    concern={concern}
-                                    supervisor={supervisor}
-                                    onChoose={(choices) => pick('concerns', id, {
-                                        ...concern,
-                                        choices,
-                                        // Nothing to describe once no concern is raised.
-                                        description: choices.length && !choices.includes('No') ? concern.description : '',
-                                    })}
-                                    onDescribe={(description) => update('concerns', id, { ...latest.current.concerns?.[id], choices: concern.choices, description })}
-                                    showErrors={showErrors}
-                                />
-                            </div>
-                        </Accordion.Item>
+                            onNoteChange={(text) => update('notes', id, text)}
+                            onTidy={() => startTidy(student)}
+                            onResolveTidy={(text) => {
+                                update('notes', id, text);
+                                setTidy((all) => ({ ...all, [id]: { status: 'idle', step: 0 } }));
+                            }}
+                            onProgressChoose={(choice) => pick('progress', id, { ...progress, choice })}
+                            onProgressOther={(other) => update('progress', id, { ...latest.current.progress?.[id], other })}
+                            onEffortChoose={(choice) => pick('effort', id, { ...effort, choice })}
+                            onEffortOther={(other) => update('effort', id, { ...latest.current.effort?.[id], other })}
+                            onFollowUpAnswer={(text) => update('followUps', id, { asked: true, question: followUp.question, answer: text })}
+                            onConcernChoose={(choices) => pick('concerns', id, {
+                                ...concern,
+                                choices,
+                                description: choices.length && !choices.includes('No') ? concern.description : '',
+                            })}
+                            onConcernDescribe={(description) => update('concerns', id, { ...latest.current.concerns?.[id], choices: concern.choices, description })}
+                            inAccordion
+                        />
                     );
                 })}
             </Accordion>
@@ -474,26 +304,6 @@ StudentsScreen.propTypes = {
 };
 
 /**
- * The view's answers as the boards draw them: each question's label over its
- * answer, in one description list. The session record above stays on Facts,
- * which sets label and value side by side.
- */
-const Answers = ({ items }) => (
-    <dl style={{ ...stack('--stack-2xl'), margin: 0 }}>
-        {items.map(({ label, value }) => (
-            <div key={label} style={stack('--stack-sm')}>
-                <dt className="body-default" style={{ color: 'var(--ds-text)' }}>{label}</dt>
-                <dd className="body-default" style={{ margin: 0, color: 'var(--ds-text)', fontWeight: 'var(--type-weight-medium)' }}>{value}</dd>
-            </div>
-        ))}
-    </dl>
-);
-
-Answers.propTypes = {
-    items: PropTypes.arrayOf(PropTypes.shape({ label: PropTypes.string.isRequired, value: PropTypes.node })).isRequired,
-};
-
-/**
  * A submitted reflection's Students step, read-only: every student's section
  * open, what the session recorded with the session note and its time, then
  * Goal progress, Effort and the supervisor question, each answer as text (an
@@ -501,7 +311,7 @@ Answers.propTypes = {
  * answer; Edit reflection in the footer makes the step editable with the same
  * answers.
  */
-const StudentsView = ({ session, answers, flowAnswers }) => {
+export const StudentsView = ({ session, answers, flowAnswers }) => {
     const students = reflectedStudents(flowAnswers, session);
     const [open, setOpen] = useState(() => students.map((student) => student.id));
     const attendance = flowAnswers['session-information']?.attendance ?? {};
@@ -520,40 +330,22 @@ const StudentsView = ({ session, answers, flowAnswers }) => {
                     ? goalsSummary(goals)
                     : [progress, effort, recorded.engagement].filter(Boolean).join(' · ');
                 return (
-                    <Accordion.Item
+                    <StudentQuestions
                         key={id}
-                        eventKey={id}
-                        {...studentItemHeader(student, index, questionsLeft(answers, id) === 0)}
+                        student={student}
+                        index={index}
+                        isOpen={open.includes(id)}
+                        isComplete={questionsLeft(answers, id) === 0}
+                        recorded={recorded}
+                        note={note}
+                        noteAsRecorded={noteAsRecorded}
+                        progress={progress}
+                        effort={effort}
+                        concern={answers.concerns?.[id]}
                         summary={summary}
-                    >
-                        <div style={stack('--stack-2xl')}>
-                            <Facts
-                                items={[
-                                    { label: 'Attendance', value: recorded.attendance },
-                                    { label: 'Engagement', value: engagementLine(recorded, student) },
-                                    ...(note ? [{
-                                        label: 'Session note',
-                                        value: (
-                                            <>
-                                                {note}
-                                                {noteAsRecorded ? <span style={{ color: 'var(--ds-text-subtle)' }}>{` · ${noteTime(student.note.time)}`}</span> : null}
-                                            </>
-                                        ),
-                                    }] : []),
-                                ]}
-                            />
-                            <Answers
-                                items={[
-                                    { label: 'Goal progress this week', value: progress },
-                                    { label: 'Effort', value: effort },
-                                    {
-                                        label: `Anything your supervisor should know about ${student.firstName}?`,
-                                        value: (answers.concerns?.[id]?.choices ?? []).join(', '),
-                                    },
-                                ]}
-                            />
-                        </div>
-                    </Accordion.Item>
+                        readOnly
+                        inAccordion
+                    />
                 );
             })}
         </Accordion>

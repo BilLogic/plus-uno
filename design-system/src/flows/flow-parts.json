@@ -58,6 +58,52 @@
     }
   },
   "Toolkit": {
+    "AiNoteCleanup": {
+      "name": "AI note cleanup",
+      "componentName": "AiNoteCleanup",
+      "flow": "Toolkit",
+      "description": "The session note in a student's section. Tidy up suggests wording fixes inside the note, and the tutor keeps or undoes each one.",
+      "source": "design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.jsx",
+      "storyFile": "design-system/src/flows/toolkit/reflection/NoteCleanup.stories.jsx",
+      "builtFrom": {
+        "components": [],
+        "templates": [],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Students"
+      ],
+      "states": [
+        "NoteFromTheSession",
+        "InReview",
+        "Kept",
+        "NoNote"
+      ]
+    },
+    "AiQuestionBlock": {
+      "name": "AI follow-up question",
+      "componentName": "AiQuestionBlock",
+      "flow": "Toolkit",
+      "description": "One question written for this student or session. It reads the tutor's notes and past sessions, shows what it read, then asks the tutor to interpret what happened.",
+      "source": "design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.jsx",
+      "storyFile": "design-system/src/flows/toolkit/reflection/AIFollowUp.stories.jsx",
+      "builtFrom": {
+        "components": [],
+        "templates": [],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Students",
+        "Wrap-up"
+      ],
+      "states": [
+        "ReadingYourNotes",
+        "ReadingPastReflections",
+        "ReadingAPastTranscript",
+        "CheckingAPastRecording",
+        "QuestionReady"
+      ]
+    },
     "Charts": {
       "name": "Charts",
       "componentName": "Charts",
@@ -89,7 +135,7 @@
       "name": "Due banner",
       "componentName": "DueBanner",
       "flow": "Toolkit",
-      "description": "The on-time meter: reflections written within 24 hours of the session ending, of all. A meter, not progress: it measures a share, nothing is loading toward it.",
+      "description": "The card at the top of Reflections: how many reflections are owed, the oldest date, the on-time meter and one primary action.",
       "source": "design-system/src/flows/toolkit/reflections/DueBanner.jsx",
       "storyFile": "design-system/src/flows/toolkit/reflections/DueBanner.stories.jsx",
       "builtFrom": {
@@ -109,11 +155,46 @@
         "CaughtUp"
       ]
     },
+    "FormFeedbackSection": {
+      "name": "Form feedback",
+      "componentName": "FormFeedbackSection",
+      "flow": "Toolkit",
+      "description": "Periodic section on the Wrap-up step asking how intuitive the reflection form was: a 1 to 5 scale and two optional open-ended fields.",
+      "source": "design-system/src/flows/toolkit/reflection/FormFeedbackSection.jsx",
+      "storyFile": "design-system/src/flows/toolkit/reflection/FormFeedbackSection.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Accordion",
+          "AiQuestionBlock",
+          "CheckboxGroup",
+          "Fieldset",
+          "Icon",
+          "RadioGroup",
+          "Rating",
+          "TextArea",
+          "Tile",
+          "Tooltip"
+        ],
+        "templates": [
+          "Card"
+        ],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Wrap-up"
+      ],
+      "states": [
+        "Untouched",
+        "RatedOnly",
+        "RatedWithComments",
+        "UnansweredOnSubmit"
+      ]
+    },
     "NoShowForm": {
       "name": "No-show",
       "componentName": "NoShowForm",
       "flow": "Toolkit",
-      "description": "Short explanation form shown when a tutor was not marked present for a session. It records the reason and sends it to the tutor's supervisor, who decides if it is excused.",
+      "description": "Short explanation form shown when a tutor was not marked present for a session.",
       "source": "design-system/src/flows/toolkit/no-show/NoShowForm.jsx",
       "storyFile": "design-system/src/flows/toolkit/no-show/NoShowForm.stories.jsx",
       "builtFrom": {
@@ -134,17 +215,45 @@
       ],
       "states": [
         "Form",
+        "ReasonOpen",
         "Other",
-        "ChooseOne",
-        "SayWhatHappened",
+        "Error",
         "Sent"
+      ]
+    },
+    "RecordingUpload": {
+      "name": "Recording upload",
+      "componentName": "RecordingUpload",
+      "flow": "Toolkit",
+      "description": "The Zoom recording on Session information: one folder in, every file listed with its own status.",
+      "source": "design-system/src/flows/toolkit/reflection/RecordingUpload.jsx",
+      "storyFile": "design-system/src/flows/toolkit/reflection/RecordingUpload.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "FileItem",
+          "FileUpload"
+        ],
+        "templates": [],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Session information",
+        "Wrap-up"
+      ],
+      "states": [
+        "Empty",
+        "Uploading",
+        "Failed",
+        "Uploaded",
+        "MissingOnNext",
+        "DidNotRecord"
       ]
     },
     "ReflectionsTable": {
       "name": "Reflections table",
       "componentName": "ReflectionsTable",
       "flow": "Toolkit",
-      "description": "The All reflections section: view pills over a table with one row per session, owed first. The row is the repeated unit; each row ends in one action.",
+      "description": "The All reflections section: view pills over a table with one row per session, owed first.",
       "source": "design-system/src/flows/toolkit/reflections/ReflectionsTable.jsx",
       "storyFile": "design-system/src/flows/toolkit/reflections/ReflectionsTable.stories.jsx",
       "builtFrom": {
@@ -200,6 +309,160 @@
         "RecordingYes",
         "SubmitWithGaps",
         "Sent"
+      ]
+    },
+    "RosterRecapSection": {
+      "name": "Roster changes you sent",
+      "componentName": "RosterRecapSection",
+      "flow": "Toolkit",
+      "description": "An optional section on the Wrap-up step listing move requests and preferred-name edits sent during the session, with their status and edit or undo actions.",
+      "source": "design-system/src/flows/toolkit/reflection/RosterRecapSection.jsx",
+      "storyFile": "design-system/src/flows/toolkit/reflection/RosterRecapSection.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Accordion",
+          "Button",
+          "StatusTag",
+          "Tile"
+        ],
+        "templates": [],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Wrap-up"
+      ],
+      "states": [
+        "OpenPendingAndSaved",
+        "Collapsed"
+      ]
+    },
+    "SessionInfoSection": {
+      "name": "Session information",
+      "componentName": "SessionInfoSection",
+      "flow": "Toolkit",
+      "description": "The students section on Session information: double-checks attendance and engagement carried over from the session, counting present, late and absent.",
+      "source": "design-system/src/flows/toolkit/reflection/SessionInfoSection.jsx",
+      "storyFile": "design-system/src/flows/toolkit/reflection/SessionInfoSection.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Fieldset",
+          "Heading",
+          "Select",
+          "Tile"
+        ],
+        "templates": [
+          "Card"
+        ],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Session information",
+        "Wrap-up"
+      ],
+      "states": [
+        "CarriedOver",
+        "MissingValues"
+      ]
+    },
+    "StudentQuestions": {
+      "name": "Student questions",
+      "componentName": "StudentQuestions",
+      "flow": "Toolkit",
+      "description": "One student's section on the Students step: it opens to the session record and three questions, and collapses to a summary row once answered.",
+      "source": "design-system/src/flows/toolkit/reflection/StudentQuestions.jsx",
+      "storyFile": "design-system/src/flows/toolkit/reflection/StudentQuestions.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Accordion",
+          "AiNoteCleanup",
+          "AiQuestionBlock",
+          "Avatar",
+          "CheckboxGroup",
+          "Facts",
+          "Icon",
+          "RadioGroup",
+          "TextArea",
+          "Tooltip"
+        ],
+        "templates": [],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Students"
+      ],
+      "states": [
+        "Collapsed",
+        "Open",
+        "OpenWithAnswers",
+        "OpenWithError",
+        "Done",
+        "ReadOnly",
+        "ConcernChosen",
+        "CollapsedWithError"
+      ]
+    },
+    "SubmittedConfirmation": {
+      "name": "Submitted modal",
+      "componentName": "SubmittedConfirmation",
+      "flow": "Toolkit",
+      "description": "The moment a reflection is in: what happened, anything the tutor should know, and where to go next.",
+      "source": "design-system/src/flows/toolkit/reflection/SubmittedConfirmation.jsx",
+      "storyFile": "design-system/src/flows/toolkit/reflection/SubmittedConfirmation.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "FooterActions"
+        ],
+        "templates": [
+          "Modal"
+        ],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Submitted"
+      ],
+      "states": [
+        "Submitted",
+        "WithAnEscalation",
+        "FromReflections"
+      ]
+    },
+    "WholeSessionSection": {
+      "name": "Whole session questions",
+      "componentName": "WholeSessionSection",
+      "flow": "Toolkit",
+      "description": "The Wrap-up step, after Students: a 1 to 5 rating of how the session went decides which follow-up question is asked, then one supervisor question.",
+      "source": "design-system/src/flows/toolkit/reflection/WholeSessionSection.jsx",
+      "storyFile": "design-system/src/flows/toolkit/reflection/WholeSessionSection.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Accordion",
+          "AiQuestionBlock",
+          "CheckboxGroup",
+          "Fieldset",
+          "Icon",
+          "Rating",
+          "TextArea",
+          "Tile",
+          "Tooltip"
+        ],
+        "templates": [],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Wrap-up"
+      ],
+      "states": [
+        "Open",
+        "Rating1Tough",
+        "Rating2AIFollowUp",
+        "Rating3OK",
+        "Rating4Good",
+        "Rating5Great",
+        "ConcernChosen",
+        "UnansweredOnSubmit",
+        "Done"
       ]
     }
   }

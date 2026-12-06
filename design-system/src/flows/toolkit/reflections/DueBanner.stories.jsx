@@ -16,6 +16,8 @@ export const ANATOMY = [
 
 export const RULES = [
     'The meter counts reflections written within 24 hours of the session ending.',
+    '90% is the target; below 90% the meter stays neutral, never red.',
+    'On Caught up the primary button is removed so the card has no action.',
 ];
 
 const renderPage = () => (
