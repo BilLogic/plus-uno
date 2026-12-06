@@ -24,7 +24,7 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 
-describe('Flows › App › Journey (AppFlow)', () => {
+describe('Flows › App › App journey (AppFlow)', () => {
     describe('Constants and exports', () => {
         it('exports FLOW_PATTERNS containing Navigation', () => {
             expect(FLOW_PATTERNS).toContain('Navigation');

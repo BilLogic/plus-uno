@@ -6,14 +6,14 @@ import { RETURNING_ASSIGNED, RETURNING_LESSONS } from '../training/lessons/fixtu
 import AppFlow from './AppFlow.jsx';
 
 /**
- * Flows › App › Journey: the connected app hosting the built Flows under
+ * Flows › App › App journey: the connected app hosting the built Flows under
  * one Frame. State is in memory: reload starts at Log in, the URL never
  * changes. Log in leads into the app; a tutor lands in Reflections; the
  * Sidebar moves between Reflections and Lessons with Go to another area fade;
  * rows for unbuilt areas do nothing; Log out returns to Log in.
  */
 export default {
-    title: 'Flows/App/Journey',
+    title: 'Flows/App/App journey',
     component: AppFlow,
     tags: ['!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },
