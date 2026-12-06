@@ -198,18 +198,27 @@ test('a11ySummary: violations counted by affected node, by rule id', () => {
   assert.deepEqual(a11ySummary({ violations: [] }), { count: 0, by_rule: {} });
 });
 
-/** A build folder sitting in a repo copy, as the render step finds it during a run: served where it is, not staged. */
-const inCopy = () => {
+/** A build folder sitting in a repo copy, as the render step finds it during a run: served where it is, not staged. Removed when test `t` ends. */
+const inCopy = (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-copy-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'design-system/src'), { recursive: true });
   const folder = path.join(root, 'prototypes/eval-page-from-prd');
   fs.mkdirSync(folder, { recursive: true });
   return folder;
 };
 
-test('render: a missing browser or server is recorded as render_error and a11y_error, never thrown', async () => {
-  const out = await render({ folder: inCopy(), load: async () => { throw new Error('no playwright'); } });
+test('render: a missing browser or server is recorded as render_error and a11y_error, never thrown', async (t) => {
+  const out = await render({ folder: inCopy(t), load: async () => { throw new Error('no playwright'); } });
   assert.deepEqual(out, { screenshot: null, render_findings: null, render_error: 'no playwright', a11y_violations: null, a11y_error: 'no playwright' });
+});
+
+test('render: a kept build that cannot be staged leaves no temporary folder behind', async () => {
+  const stages = () => fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith('ds-eval-shot-')).sort();
+  const before = stages();
+  const out = await render({ folder: path.join(os.tmpdir(), 'ds-eval-no-such-kept-build'), load: async () => assert.fail('nothing loads before staging') });
+  assert.match(out.render_error, /ENOENT/);
+  assert.deepEqual(stages(), before);
 });
 
 test('browserMissing: null when Chromium is installed; otherwise one message naming the install command', async () => {
@@ -729,11 +738,11 @@ test('reach: deterministically scores opened and ds-guided template/pattern page
   assert.deepEqual(r.patterns.before_first_write, ['design-system/agent-views/patterns/Filtering.md']);
 });
 
-test('render: captures screenshot.png at 1440x960 after fonts load, then reads render findings, then runs axe', async () => {
+test('render: captures screenshot.png at 1440x960 after fonts load, then reads render findings, then runs axe', async (t) => {
   const events = [];
   const finding = { kind: 'clipped-text', text: 'Reflection due', selector: 'span.tag', scroll_width: 87, client_width: 66 };
   const out = await render({
-    folder: inCopy(),
+    folder: inCopy(t),
     screenshotPath: '/fake/screenshot.png',
     load: async () => ({
       axePath: '/fake/axe.min.js',
@@ -823,6 +832,17 @@ test('renderProbe: text cut by a line clamp is flagged with its heights', { skip
   assert.ok(findings[0].scroll_height > findings[0].client_height, JSON.stringify(findings[0]));
 });
 
+test('renderProbe: a clipped cell under a widest column within the share is clipped text, not lopsided columns', { skip: noBrowser ? `needs a browser: ${noBrowser}` : false }, async () => {
+  const findings = await probe(table({ dateWidth: 400, status: '<span class="tag">Reflection due</span>' }));
+  assert.deepEqual(findings.map((f) => f.kind), ['clipped-text'], JSON.stringify(findings));
+});
+
+test('renderProbe: an ellipsis with overflow visible cuts nothing and stays quiet; the same box with overflow hidden is flagged', { skip: noBrowser ? `needs a browser: ${noBrowser}` : false }, async () => {
+  const box = (overflow) => `<span style="display: inline-block; width: 60px; white-space: nowrap; text-overflow: ellipsis; overflow: ${overflow}">Reflection due</span>`;
+  assert.deepEqual(await probe(box('visible')), []);
+  assert.deepEqual((await probe(box('hidden'))).map((f) => f.text), ['Reflection due']);
+});
+
 test('renderProbe: a page that fits stays quiet, and so does a table with one wide column and nothing clipped', { skip: noBrowser ? `needs a browser: ${noBrowser}` : false }, async () => {
   assert.deepEqual(await probe(table({ dateWidth: 300, status: '<span class="tag" style="max-width: none">Reflection due</span>' })), []);
   assert.deepEqual(await probe(table({ dateWidth: 700, status: 'Reflected' })), [], 'a wide column alone is a choice, not a fault');
@@ -860,7 +880,7 @@ test('rerender: re-renders one run kept builds in place; other fields, other run
       if (/broken|no-render/.test(folder)) return { screenshot: null, render_findings: null, render_error: 'vite: build failed', a11y_violations: null, a11y_error: 'vite: build failed' };
       return { screenshot: screenshotPath, render_findings: [finding], render_error: null, a11y_violations: { count: 1, by_rule: { region: 1 } }, a11y_error: null };
     };
-    const { rows: out, counts } = await rerender(rows, { commit: 'abc1234', scorer: 'new5678', renderFn, missingFn: async () => null, log: () => {} });
+    const { rows: out, counts } = await rerender(rows, { commit: 'abc1234', renderer: 'new5678', renderFn, missingFn: async () => null, log: () => {} });
     assert.deepEqual(rendered, ['ok', 'broken', 'errored-no-render', 'errored-renders'], 'one run only, one build at a time, gone folders not attempted');
     assert.deepEqual(counts, { rendered: 2, render_errors: 1, folder_gone: 1, errored_not_rendered: 1 });
     assert.deepEqual(out[0], {
@@ -870,8 +890,11 @@ test('rerender: re-renders one run kept builds in place; other fields, other run
       a11y_error: null,
       render_findings: [finding],
       render_error: null,
-      scored_at: 'new5678',
+      rendered_at: 'new5678',
     });
+    assert.equal(out[0].scored_at, 'old', 'rerender recomputes no escape, warning or fit, so scored_at stays as recorded');
+    const RENDER_FIELDS = ['screenshot', 'a11y_violations', 'a11y_error', 'render_findings', 'render_error', 'rendered_at'];
+    for (const key of Object.keys(rows[0]).filter((k) => !RENDER_FIELDS.includes(k))) assert.equal(JSON.stringify(out[0][key]), JSON.stringify(rows[0][key]), `${key} byte-identical`);
     assert.deepEqual(Object.keys(out[0]).slice(0, Object.keys(rows[0]).length), Object.keys(rows[0]), 'recorded fields keep their order');
     assert.equal(out[1].render_error, 'vite: build failed', 'a completed build that fails to render says so');
     assert.equal(out[2], rows[2], 'an errored build that does not render is left untouched');

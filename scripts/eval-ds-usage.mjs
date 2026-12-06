@@ -852,9 +852,10 @@ const CLIP_SLACK = 1;
  *
  * - `clipped-text`: a visible element whose own text (its text, or text in
  *   inline children only, so a layout container is not its own text) overflows
- *   its box: `scrollWidth > clientWidth` under `overflow: hidden | clip` or
- *   `text-overflow: ellipsis`, or `scrollHeight > clientHeight` under a line
- *   clamp. Skipped: text hidden for screen readers only, and form fields, which
+ *   its box: `scrollWidth > clientWidth` under `overflow-x: hidden | clip`
+ *   (an ellipsis or not), or `scrollHeight > clientHeight` under a line clamp
+ *   and `overflow-y: hidden | clip`. An ellipsis with overflow visible cuts
+ *   nothing. Skipped: text hidden for screen readers only, and form fields, which
  *   scroll their value and truncate their placeholder by design. The innermost
  *   clipping element is reported, with a short selector and both sizes.
  * - `lopsided-columns`: a table (`<table>`, or `role="table"` / `"grid"` rows
@@ -889,10 +890,11 @@ export function renderProbe({ share, slack }) {
   for (const el of document.body.querySelectorAll('*')) {
     if (FORM_FIELDS.has(el.tagName) || el.closest('svg') || !visible(el)) continue;
     const cs = getComputedStyle(el);
-    const xClips = ['hidden', 'clip'].includes(cs.overflowX) || cs.textOverflow === 'ellipsis';
+    // An ellipsis or a line clamp only shows under a clipping overflow; with overflow visible the text spills, uncut.
+    const cuts = (overflow) => ['hidden', 'clip'].includes(overflow);
     const clamp = cs.webkitLineClamp ?? cs.getPropertyValue('-webkit-line-clamp');
-    const x = xClips && el.scrollWidth > el.clientWidth + slack;
-    const y = !x && clamp && clamp !== 'none' && el.scrollHeight > el.clientHeight + slack;
+    const x = cuts(cs.overflowX) && el.scrollWidth > el.clientWidth + slack;
+    const y = !x && cuts(cs.overflowY) && clamp && clamp !== 'none' && el.scrollHeight > el.clientHeight + slack;
     if (!x && !y) continue;
     if (screenReaderOnly(el, cs)) continue;
     const text = ownText(el);
@@ -957,13 +959,18 @@ export function renderProbe({ share, slack }) {
 function stageBuild(folder, repoRoot) {
   if (fs.existsSync(path.resolve(folder, '../../design-system/src'))) return null;
   const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-shot-'));
-  for (const link of ['design-system', 'node_modules']) {
-    const src = path.join(repoRoot, link);
-    if (fs.existsSync(src)) fs.symlinkSync(fs.realpathSync(src), path.join(stage, link));
+  try {
+    for (const link of ['design-system', 'node_modules']) {
+      const src = path.join(repoRoot, link);
+      if (fs.existsSync(src)) fs.symlinkSync(fs.realpathSync(src), path.join(stage, link));
+    }
+    const target = path.join(stage, 'prototypes', path.basename(folder));
+    copyDir(folder, target);
+    return { stage, target };
+  } catch (error) {
+    fs.rmSync(stage, { recursive: true, force: true });
+    throw error;
   }
-  const target = path.join(stage, 'prototypes', path.basename(folder));
-  copyDir(folder, target);
-  return { stage, target };
 }
 
 /**
@@ -1377,14 +1384,15 @@ export function rescore(rows, { scorer, commit, repoRoot = REPO_ROOT }) {
  * with no agent and no judge, so it spends nothing and a round measured
  * without a browser can be completed later. One build at a time. Each row it
  * renders gets `screenshot`, `render_findings`, `render_error`,
- * `a11y_violations` and `a11y_error` replaced and `scored_at` stamped; every
- * other field stays as recorded. A row whose kept folder is gone is left alone
+ * `a11y_violations` and `a11y_error` replaced and `rendered_at` stamped with
+ * the checkout that rendered it; every other field stays as recorded,
+ * `scored_at` included, since no escape, warning or fit is recomputed. A row whose kept folder is gone is left alone
  * and counted, and so is an errored build (`agent_error`) that does not render.
  * With no browser here it stops before rendering anything.
  */
 export async function rerender(
   rows,
-  { commit, scorer, repoRoot = REPO_ROOT, renderFn = render, missingFn = browserMissing, log = (line) => console.error(line) } = {},
+  { commit, renderer, repoRoot = REPO_ROOT, renderFn = render, missingFn = browserMissing, log = (line) => console.error(line) } = {},
 ) {
   if (!commit) throw new Error('rerender needs --commit SHA: the run whose kept builds it renders again');
   if (!rows.some((row) => row.harness_commit === commit)) throw new Error(`rerender --commit ${commit}: no ledger row ran at that commit; nothing rewritten`);
@@ -1418,7 +1426,7 @@ export async function rerender(
       a11y_error: r.a11y_error,
       render_findings: r.render_findings,
       render_error: r.render_error,
-      scored_at: scorer,
+      rendered_at: renderer,
     });
   }
   return { rows: out, counts };
@@ -1905,7 +1913,7 @@ if (isEntry(import.meta.url)) {
       fs.writeFileSync(path.join(REPO_ROOT, LEDGER), rows.map((r) => `${JSON.stringify(r)}\n`).join(''));
       console.log(JSON.stringify(summarize(rows), null, 2));
     } else if (command === 'rerender') {
-      const { rows, counts } = await rerender(readLedger(), { commit: opts.commit, scorer: scorerCommit() });
+      const { rows, counts } = await rerender(readLedger(), { commit: opts.commit, renderer: scorerCommit() });
       fs.writeFileSync(path.join(REPO_ROOT, LEDGER), rows.map((r) => `${JSON.stringify(r)}\n`).join(''));
       console.log(JSON.stringify({ counts, summary: summarize(rows.filter((r) => r.harness_commit === opts.commit)) }, null, 2));
     } else if (command === 'rejudge') {
