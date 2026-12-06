@@ -70,19 +70,68 @@ function extractProps(Component, stories, defaultProps = {}) {
             typeStr = storyArgType.type.name;
         }
 
+        const rawDefault = defaultProps[name] ?? Component?.defaultProps?.[name];
+
+        const isFunction =
+            typeof rawDefault === 'function' ||
+            typeStr === 'function' ||
+            docgen.type?.name === 'func';
+
+        const isObjectOrShape =
+            typeStr === 'object' ||
+            typeStr === 'shape' ||
+            docgen.type?.name === 'object' ||
+            docgen.type?.name === 'shape' ||
+            storyArgType.type === 'object' ||
+            storyArgType.type?.name === 'object' ||
+            (typeof rawDefault === 'object' && rawDefault !== null);
+
         let defaultStr = '';
-        if (docgen.defaultValue?.value !== undefined) {
-            defaultStr = String(docgen.defaultValue.value);
+        if (isFunction || isObjectOrShape) {
+            defaultStr = '';
+        } else if (docgen.defaultValue?.value !== undefined) {
+            const docVal = docgen.defaultValue.value;
+            if (
+                typeof docVal === 'function' ||
+                typeof docVal === 'object' ||
+                (typeof docVal === 'string' && (
+                    docgen.type?.name === 'func' ||
+                    docgen.type?.name === 'shape' ||
+                    docgen.type?.name === 'object' ||
+                    docVal.trim().startsWith('function') ||
+                    docVal.trim().startsWith('() =>') ||
+                    docVal.trim().startsWith('{')
+                ))
+            ) {
+                defaultStr = '';
+            } else {
+                defaultStr = String(docVal);
+            }
         } else if (storyArgType.table?.defaultValue?.summary !== undefined) {
-            defaultStr = storyArgType.table.defaultValue.summary;
+            const storyVal = storyArgType.table.defaultValue.summary;
+            if (
+                typeof storyVal === 'function' ||
+                typeof storyVal === 'object' ||
+                (typeof storyVal === 'string' && (
+                    storyVal.trim().startsWith('function') ||
+                    storyVal.trim().startsWith('() =>') ||
+                    storyVal.trim().startsWith('{')
+                ))
+            ) {
+                defaultStr = '';
+            } else {
+                defaultStr = String(storyVal);
+            }
         } else if (Component.defaultProps?.[name] !== undefined) {
             defaultStr = typeof Component.defaultProps[name] === 'string'
                 ? `'${Component.defaultProps[name]}'`
+                : typeof Component.defaultProps[name] === 'function' || typeof Component.defaultProps[name] === 'object'
+                ? ''
                 : String(Component.defaultProps[name]);
         } else if (defaultProps[name] !== undefined) {
             defaultStr = typeof defaultProps[name] === 'string'
                 ? `'${defaultProps[name]}'`
-                : typeof defaultProps[name] === 'object'
+                : typeof defaultProps[name] === 'object' || typeof defaultProps[name] === 'function'
                 ? ''
                 : String(defaultProps[name]);
         }
@@ -156,6 +205,7 @@ export const PartPage = ({
     component: Component,
     stories,
     defaultProps = {},
+    partWidth,
     anatomy = [],
     anatomyWidth,
     rules = [],
@@ -176,6 +226,7 @@ export const PartPage = ({
         states = [],
     } = computed;
 
+    const isFill = partWidth === 'fill';
     const defaultElement = Component ? <Component {...defaultProps} /> : null;
     const anatomyParts = Array.isArray(anatomy) ? anatomy : (anatomy?.parts ?? []);
     const resolvedAnatomyWidth = anatomyWidth ?? anatomy?.width;
@@ -222,12 +273,12 @@ export const PartPage = ({
                         backgroundColor: 'var(--ds-surface-sunken)',
                         border: 'var(--border-width-default) solid var(--ds-border)',
                         borderRadius: 'var(--card-radius, var(--radius-md))',
-                        display: 'flex',
-                        justifyContent: 'center',
+                        display: isFill ? 'block' : 'flex',
+                        justifyContent: isFill ? undefined : 'center',
                         overflow: 'hidden',
                     }}
                 >
-                    {defaultElement}
+                    {isFill ? <div style={{ width: '100%' }}>{defaultElement}</div> : defaultElement}
                 </div>
             </section>
 
@@ -242,8 +293,8 @@ export const PartPage = ({
                                 backgroundColor: 'var(--ds-surface-sunken)',
                                 border: 'var(--border-width-default) solid var(--ds-border)',
                                 borderRadius: 'var(--card-radius, var(--radius-md))',
-                                display: 'flex',
-                                justifyContent: 'center',
+                                display: isFill ? 'block' : 'flex',
+                                justifyContent: isFill ? undefined : 'center',
                                 overflow: 'visible',
                             }}
                         >
@@ -254,8 +305,8 @@ export const PartPage = ({
                                 title={`A ${name} with its parts numbered`}
                                 parts={anatomyParts}
                             >
-                                <div style={{ display: 'flex', justifyContent: 'center', width: resolvedAnatomyWidth ? '100%' : undefined }}>
-                                    {defaultElement}
+                                <div style={{ display: isFill ? 'block' : 'flex', justifyContent: isFill ? undefined : 'center', width: (isFill || resolvedAnatomyWidth) ? '100%' : undefined }}>
+                                    {isFill ? <div style={{ width: '100%' }}>{defaultElement}</div> : defaultElement}
                                 </div>
                             </LiveAnatomy>
                         </div>
@@ -426,11 +477,11 @@ export const PartPage = ({
                                             backgroundColor: 'var(--ds-surface-sunken)',
                                             border: 'var(--border-width-default) solid var(--ds-border)',
                                             borderRadius: 'var(--card-radius, var(--radius-md))',
-                                            display: 'flex',
-                                            justifyContent: 'center',
+                                            display: isFill ? 'block' : 'flex',
+                                            justifyContent: isFill ? undefined : 'center',
                                         }}
                                     >
-                                        {renderEl}
+                                        {isFill ? <div style={{ width: '100%' }}>{renderEl}</div> : renderEl}
                                     </div>
                                 </div>
                             );
@@ -474,6 +525,11 @@ PartPage.propTypes = {
     component: PropTypes.elementType,
     stories: PropTypes.object,
     defaultProps: PropTypes.object,
+    /**
+     * Width behavior of the live Part in the frame.
+     * When 'fill', the Part fills the frame's width rather than shrink-to-fit centering.
+     */
+    partWidth: PropTypes.oneOf(['fill']),
     anatomy: PropTypes.oneOfType([
         PropTypes.arrayOf(PropTypes.shape({
             label: PropTypes.string.isRequired,

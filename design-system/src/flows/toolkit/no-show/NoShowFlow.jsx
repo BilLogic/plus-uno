@@ -7,6 +7,12 @@ import { MISSED_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import { NO_SHOW_REASONS } from './NoShowFlow.fixtures.js';
 import SentConfirmation from './SentConfirmation.jsx';
+import NoShowForm, {
+    EMPTY_NO_SHOW_ANSWERS as EMPTY,
+    NOTES_ID,
+    REASON_ID,
+    WHAT_HAPPENED_ID,
+} from './NoShowForm.jsx';
 
 /** The screens: the form, then the sent confirmation over it. */
 export const NO_SHOW_SCREENS = ['form', 'sent'];
@@ -16,14 +22,7 @@ export const FLOW_PATTERNS = ['Forms', 'Errors', 'Common actions', 'Navigation']
 /** The reason that asks what happened. */
 const OTHER = 'Other';
 
-/** Field ids: the labels point at them, and Submit with gaps moves focus to the first one. */
-const REASON_ID = 'no-show-reason';
-const WHAT_HAPPENED_ID = 'no-show-what-happened';
-const NOTES_ID = 'no-show-notes';
-
 const REASON_OPTIONS = NO_SHOW_REASONS.map((reason) => ({ value: reason, label: reason }));
-
-const EMPTY = { reason: '', other: '', notes: '' };
 
 /** The fields Submit finds blank, first to last, by the id of their control. */
 const gapsOf = ({ reason, other }) => [
@@ -147,44 +146,14 @@ export const NoShowFlowBody = ({
             actions={<Button text="Submit" appearance="primary" spacing="default" onClick={submit} />}
             overlay={sent ? <SentConfirmation supervisor={supervisor} onLeave={leave} /> : null}
         >
-            <p className="body-default" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>
-                {`You weren't marked present. Tell ${supervisor} what happened.`}
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
-                <Select
-                    id={REASON_ID}
-                    label="Reason"
-                    options={REASON_OPTIONS}
-                    value={answers.reason || null}
-                    placeholder="Choose a reason"
-                    isRequired
-                    isSearchable={false}
-                    clearable={false}
-                    isInvalid={gaps.includes(REASON_ID)}
-                    errorMessage="Choose one"
-                    onChange={(reason) => set({ reason: reason ?? '' })}
-                />
-                {isOther ? (
-                    <TextArea
-                        id={WHAT_HAPPENED_ID}
-                        label="What happened?"
-                        isRequired
-                        rows={2}
-                        value={answers.other}
-                        isInvalid={gaps.includes(WHAT_HAPPENED_ID)}
-                        errorMessage="Say what happened"
-                        onChange={(event) => set({ other: event.target.value })}
-                    />
-                ) : null}
-                <TextArea
-                    id={NOTES_ID}
-                    label="Anything to add?"
-                    labelMarker="optional"
-                    rows={3}
-                    value={answers.notes}
-                    onChange={(event) => set({ notes: event.target.value })}
-                />
-            </div>
+            <NoShowForm
+                session={session}
+                supervisor={supervisor}
+                answers={answers}
+                onAnswersChange={set}
+                gaps={gaps}
+                showHeader={false}
+            />
         </FlowShell>
     );
 };

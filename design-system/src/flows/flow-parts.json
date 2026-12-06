@@ -56,5 +56,151 @@
       ],
       "states": []
     }
+  },
+  "Toolkit": {
+    "Charts": {
+      "name": "Charts",
+      "componentName": "Charts",
+      "flow": "Toolkit",
+      "description": "The Past week section of Reflections: three charts drawn from the tutor's own submitted answers.",
+      "source": "design-system/src/flows/toolkit/reflections/Charts.jsx",
+      "storyFile": "design-system/src/flows/toolkit/reflections/Charts.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "BarChart",
+          "LineChart",
+          "StackedBarChart"
+        ],
+        "templates": [
+          "Card",
+          "Section"
+        ],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Reflections"
+      ],
+      "states": [
+        "WithReflectionsOwed",
+        "CaughtUp"
+      ]
+    },
+    "DueBanner": {
+      "name": "Due banner",
+      "componentName": "DueBanner",
+      "flow": "Toolkit",
+      "description": "The on-time meter: reflections written within 24 hours of the session ending, of all. A meter, not progress: it measures a share, nothing is loading toward it.",
+      "source": "design-system/src/flows/toolkit/reflections/DueBanner.jsx",
+      "storyFile": "design-system/src/flows/toolkit/reflections/DueBanner.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button"
+        ],
+        "templates": [
+          "Card"
+        ],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Reflections"
+      ],
+      "states": [
+        "Owed",
+        "CaughtUp"
+      ]
+    },
+    "NoShowForm": {
+      "name": "No-show",
+      "componentName": "NoShowForm",
+      "flow": "Toolkit",
+      "description": "Short explanation form shown when a tutor was not marked present for a session. It records the reason and sends it to the tutor's supervisor, who decides if it is excused.",
+      "source": "design-system/src/flows/toolkit/no-show/NoShowForm.jsx",
+      "storyFile": "design-system/src/flows/toolkit/no-show/NoShowForm.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "FooterActions",
+          "Heading",
+          "Select",
+          "TextArea"
+        ],
+        "templates": [
+          "Modal"
+        ],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Form"
+      ],
+      "states": [
+        "Form",
+        "Other",
+        "ChooseOne",
+        "SayWhatHappened",
+        "Sent"
+      ]
+    },
+    "ReflectionsTable": {
+      "name": "Reflections table",
+      "componentName": "ReflectionsTable",
+      "flow": "Toolkit",
+      "description": "The All reflections section: view pills over a table with one row per session, owed first. The row is the repeated unit; each row ends in one action.",
+      "source": "design-system/src/flows/toolkit/reflections/ReflectionsTable.jsx",
+      "storyFile": "design-system/src/flows/toolkit/reflections/ReflectionsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "DynamicTable",
+          "EmptyState",
+          "StatusTag",
+          "Tabs",
+          "Tooltip"
+        ],
+        "templates": [
+          "Table"
+        ],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Reflections"
+      ],
+      "states": [
+        "WithReflectionsOwed",
+        "CaughtUp",
+        "ToWriteEmpty"
+      ]
+    },
+    "ReportForm": {
+      "name": "Report what happened",
+      "componentName": "ReportForm",
+      "flow": "Toolkit",
+      "description": "The form opened when no attendance was recorded and the session did not happen: why it missed, what happened, and whether there is a recording to upload.",
+      "source": "design-system/src/flows/toolkit/report/ReportForm.jsx",
+      "storyFile": "design-system/src/flows/toolkit/report/ReportForm.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "CheckboxGroup",
+          "Heading",
+          "RadioGroup",
+          "TextArea",
+          "Tile",
+          "Tooltip"
+        ],
+        "templates": [
+          "Card"
+        ],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Report what happened"
+      ],
+      "states": [
+        "Empty",
+        "RecordingNo",
+        "RecordingYes",
+        "SubmitWithGaps",
+        "Sent"
+      ]
+    }
   }
 }
