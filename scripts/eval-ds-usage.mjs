@@ -37,7 +37,7 @@ import path from 'node:path';
 
 import { contextOf } from './check-ds-usage.mjs';
 import { REPO_ROOT } from './lib/corpus.mjs';
-import { escapesIn, pageRootOf, pagesOf } from './lib/ds-usage.mjs';
+import { barrelBindings, canonicalTagName, escapesIn, pageRootOf, pagesOf } from './lib/ds-usage.mjs';
 import { blankComments, jsxElementsOf } from './lib/jsx-scan.mjs';
 import { isEntry } from './lib/findings.mjs';
 import { estimateGeminiCost, GEMINI_PRICE, geminiAuth, isGemini, runGemini, vertexBudget, vertexMissing } from './lib/gemini-agent.mjs';
@@ -888,7 +888,10 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
     }));
   const pages = pagesOf(files);
   const findings = files.flatMap((file) => escapesIn({ ...file, page: pages.has(file.path) }, ctx));
-  const elements = files.flatMap((file) => jsxElementsOf(blankComments(file.text)).map((el) => ({ ...el, file })));
+  const elements = files.flatMap((file) => {
+    const { importedNames, namespaces } = barrelBindings(file.text, ctx);
+    return jsxElementsOf(blankComments(file.text)).map((el) => ({ ...el, file, canonical: canonicalTagName(el.name, importedNames, namespaces) }));
+  });
   const names = new Set(elements.map((el) => el.name.split('.')[0]));
   // The Table template renders its own Section and forwards `filters` to it (design-system/src/templates/Table/Table.jsx).
   const carries = (c) => names.has(c) || (c === 'Section' && names.has('Table'));
@@ -920,11 +923,12 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
       const accepts = check.accepts ?? ['FilterButton', 'FilterMenu'];
       const rejects = check.rejects ?? ['Select', 'PopupSelect'];
       const usedAccepted = accepts.filter((c) => names.has(c));
-      // A PopupSelect handed a `trigger` opens from a filter button, as the section-filters row in _slots.json allows.
-      const base = (el) => el.name.split('.')[0];
-      const rejected = (el) => rejects.includes(base(el)) && !(el.name === 'PopupSelect' && el.attributes.some((a) => a.name === 'trigger'));
-      const usedRejected = rejects.filter((c) => elements.some((el) => rejected(el) && base(el) === c));
-      const filtersOwner = ['Section', 'Table'].find((owner) => elements.some((el) => el.name === owner && el.attributes.some((a) => a.name === 'filters')));
+      // The filters placement rule owns the exemption (a PopupSelect handed a filter button's `trigger`); read it as that rule does.
+      const unlessProp = ctx.placements.find((row) => row.id === 'section-filters')?.unlessProp ?? {};
+      const exempt = (el) => unlessProp[el.canonical] && (el.spread || el.attributes.some((a) => a.name === unlessProp[el.canonical]));
+      const usedRejected = rejects.filter((c) => elements.some((el) => el.canonical === c && !exempt(el)));
+      const filled = (attr) => attr.name === 'filters' && !(attr.value?.kind === 'expression' && /^\[\s*\]$/.test(attr.value.text.trim()));
+      const filtersOwner = ['Section', 'Table'].find((owner) => elements.some((el) => el.canonical === owner && el.attributes.some(filled)));
       if ((filtersOwner || usedAccepted.length > 0) && usedRejected.length === 0) {
         verdict = 'followed';
         reason = `checker: quick filters through ${filtersOwner ? `${filtersOwner}'s filters prop` : usedAccepted.join(', ')}`;
@@ -1128,19 +1132,26 @@ export function readLedger(repoRoot = REPO_ROOT) {
 /**
  * Every row's escapes recomputed from its kept build with this checkout's
  * rules: scoring is deterministic, so a fixed rule re-scores the past without
- * rerunning an agent. A recorded `fit` gets its checker-scored items and its
- * `fit_score` recomputed the same way; judge-scored items stay as recorded, so
- * nothing is spent. With `commit`, only that run's rows are touched. Each row
+ * rerunning an agent. A recorded `fit` gets the items it recorded as
+ * checker-scored, and its `fit_score`, recomputed the same way; judge-scored
+ * items stay as recorded and no item is added, so nothing is spent. With
+ * `commit`, only that run's rows are touched, and a commit no row ran at is
+ * refused. Each row
  * records the commit it was scored at; the agent fields are untouched.
  */
 export function rescore(rows, { scorer, commit, repoRoot = REPO_ROOT }) {
+  if (commit && !rows.some((row) => row.harness_commit === commit)) throw new Error(`rescore --commit ${commit}: no ledger row ran at that commit; nothing rewritten`);
   const scenarios = scenariosSha(repoRoot);
   return rows.map((row) => {
     if (commit && row.harness_commit !== commit) return row;
     if (!row.output || !fs.existsSync(row.output)) return row;
     const scored = score({ repoRoot, folder: row.output, label: `eval-${row.task}` });
     const expected = expectedFor(row.task, repoRoot);
-    const fit = row.fit && expected ? { ...row.fit, ...structuralFit({ folder: row.output, expected, repoRoot }) } : row.fit;
+    // Only the ids this row's checker scored are re-scored: the key may have moved an item to the checker, or gained one, since.
+    const structural = row.fit && expected ? structuralFit({ folder: row.output, expected, repoRoot }) : {};
+    const fit = row.fit && expected
+      ? Object.fromEntries(Object.entries(row.fit).map(([id, item]) => [id, item?.scored_by === 'checker' && structural[id] ? structural[id] : item]))
+      : row.fit;
     const out = {
       ...row,
       escapes: scored.escapes,
