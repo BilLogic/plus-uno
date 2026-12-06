@@ -267,6 +267,72 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await waitFor(() => expect(loginH1).toHaveFocus());
             await waitFor(() => expect(screen.getByText('You have been logged out.')).toBeInTheDocument());
         });
+
+        it('Lessons filter and completed lesson progress persist while signed in when moving between areas', async () => {
+            const user = userEvent.setup();
+            render(
+                <AppFlow
+                    {...defaultProps}
+                    lessons={JOURNEY_LESSONS}
+                    assigned={JOURNEY_ASSIGNED}
+                    lessonContent={JOURNEY_LESSON_CONTENT}
+                    defaultAnswer={DRAWN_ANSWER}
+                    getFeedback={vi.fn(async () => DRAWN_FEEDBACK_1)}
+                    initialSignedIn={true}
+                    initialArea="lessons"
+                />
+            );
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            expect(screen.getByText('18 of 27 done')).toBeInTheDocument();
+
+            // Complete a lesson to increment progress and mark it Done
+            const resumeBtn = screen.getByRole('button', { name: 'Resume' });
+            await user.click(resumeBtn);
+            await screen.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+
+            const getFeedbackBtn = screen.getByRole('button', { name: 'Get feedback' });
+            await user.click(getFeedbackBtn);
+            await screen.findByText('Feedback 1 of 3');
+
+            const helpfulBtn = screen.getByRole('button', { name: 'Helpful' });
+            await user.click(helpfulBtn);
+
+            const nextBtn = screen.getByRole('button', { name: 'Next' });
+            await user.click(nextBtn);
+
+            await screen.findByRole('heading', { level: 2, name: 'Try it: a student who gives up' });
+            const nextBtn2 = screen.getByRole('button', { name: 'Next' });
+            await user.click(nextBtn2);
+
+            await screen.findByRole('heading', { level: 2, name: 'Wrap-up' });
+            const finishBtn = screen.getByRole('button', { name: 'Finish' });
+            await user.click(finishBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            expect(screen.getByText('19 of 27 done')).toBeInTheDocument();
+
+            // Change Lessons filter to Done
+            const doneTab = screen.getByRole('tab', { name: /Done/i });
+            await user.click(doneTab);
+            expect(doneTab).toHaveAttribute('aria-selected', 'true');
+
+            // Move to Reflections via Sidebar
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+            await user.click(within(nav).getByRole('button', { name: 'Reflections' }));
+            await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+
+            // Move back to Lessons via Sidebar
+            await user.click(within(nav).getByRole('button', { name: /Lessons/ }));
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+
+            // Assert Lessons filter persisted
+            expect(screen.getByRole('tab', { name: /Done/i })).toHaveAttribute('aria-selected', 'true');
+
+            // Assert completed lesson progress persisted
+            expect(screen.getByText('19 of 27 done')).toBeInTheDocument();
+            const finishedCard = screen.getByRole('button', { name: /Using Motivational Strategies/ });
+            expect(within(finishedCard).getByText('Done')).toBeInTheDocument();
+        }, 30_000);
     });
 
     describe('Drill into forms from Reflections and return', () => {
@@ -1087,6 +1153,31 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
         });
 
+        it('Tutors view persists while signed in across drill and climb back', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow role="supervisor" initialSignedIn={true} tutors={MY_TUTORS} />);
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            await user.click(screen.getByRole('button', { name: 'View: My tutors' }));
+            const allOption = await screen.findByRole('option', { name: 'All tutors' });
+            await user.click(allOption);
+            expect(await screen.findByRole('button', { name: 'View: All tutors' })).toBeInTheDocument();
+
+            // Drill into a tutor record
+            const main = screen.getByRole('main');
+            await user.click(within(main).getByRole('button', { name: 'Ben Carter' }));
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+
+            // Climb back via breadcrumb
+            await user.click(screen.getByRole('link', { name: 'Tutors' }));
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            // Assert view persisted
+            expect(screen.getByRole('button', { name: 'View: All tutors' })).toBeInTheDocument();
+        });
+    });
+
+    describe('Sign out resets the session', { timeout: 30_000 }, () => {
         it('session tabs and filters gone after log out and log in again', async () => {
             const user = userEvent.setup();
             render(<AppFlow role="supervisor" initialSignedIn={true} tutors={MY_TUTORS} />);
@@ -1125,6 +1216,189 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             expect(within(navAfter).queryByRole('button', { name: 'Ben Carter' })).toBeNull();
             expect(screen.getByRole('searchbox')).toHaveValue('');
+        });
+
+        it('tutors list reset after removing a tutor and logging out and in again', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow role="supervisor" initialSignedIn={true} tutors={MY_TUTORS} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            const main = screen.getByRole('main');
+            expect(within(main).getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
+
+            await user.click(within(main).getByRole('button', { name: 'Ben Carter' }));
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+
+            const moreBtn = screen.getByRole('button', { name: /More actions/i });
+            await user.click(moreBtn);
+
+            const removeMenuItem = await screen.findByRole('menuitem', { name: 'Remove from PLUS' });
+            await user.click(removeMenuItem);
+
+            const dialog = await screen.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+            const confirmBtn = within(dialog).getByRole('button', { name: 'Remove tutor' });
+            await user.click(confirmBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            expect(screen.queryByRole('button', { name: 'Ben Carter' })).not.toBeInTheDocument();
+
+            const accountBtn = screen.getByRole('button', { name: /account menu/i });
+            await user.click(accountBtn);
+            const signOutBtn = await screen.findByRole('menuitem', { name: /Sign out/i });
+            await user.click(signOutBtn);
+
+            expect(await screen.findByRole('heading', { level: 1, name: 'Log in to PLUS' })).toBeInTheDocument();
+            await user.click(screen.getByRole('button', { name: 'Try a demo' }));
+
+            expect(await screen.findByRole('heading', { level: 1, name: 'Try a demo' })).toBeInTheDocument();
+            const supervisorRadio = screen.getByRole('radio', { name: 'Supervisor' });
+            supervisorRadio.focus();
+            await user.keyboard(' ');
+            expect(supervisorRadio).toBeChecked();
+            await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            const mainAfter = screen.getByRole('main');
+            expect(within(mainAfter).getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
+        });
+
+        it('Tutors view reset to default after log out and log in again', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow role="supervisor" initialSignedIn={true} tutors={MY_TUTORS} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            expect(screen.getByRole('button', { name: 'View: My tutors' })).toBeInTheDocument();
+
+            await user.click(screen.getByRole('button', { name: 'View: My tutors' }));
+            const allOption = await screen.findByRole('option', { name: 'All tutors' });
+            await user.click(allOption);
+            expect(await screen.findByRole('button', { name: 'View: All tutors' })).toBeInTheDocument();
+
+            const accountBtn = screen.getByRole('button', { name: /account menu/i });
+            await user.click(accountBtn);
+            const signOutBtn = await screen.findByRole('menuitem', { name: /Sign out/i });
+            await user.click(signOutBtn);
+
+            expect(await screen.findByRole('heading', { level: 1, name: 'Log in to PLUS' })).toBeInTheDocument();
+            await user.click(screen.getByRole('button', { name: 'Try a demo' }));
+
+            expect(await screen.findByRole('heading', { level: 1, name: 'Try a demo' })).toBeInTheDocument();
+            const supervisorRadio = screen.getByRole('radio', { name: 'Supervisor' });
+            supervisorRadio.focus();
+            await user.keyboard(' ');
+            expect(supervisorRadio).toBeChecked();
+            await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            expect(screen.getByRole('button', { name: 'View: My tutors' })).toBeInTheDocument();
+        });
+
+        it('Lessons filter reset to default after log out and log in again', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} lessons={JOURNEY_LESSONS} assigned={JOURNEY_ASSIGNED} initialSignedIn={true} initialArea="lessons" />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+
+            const doneTab = screen.getByRole('tab', { name: /Done/i });
+            await user.click(doneTab);
+            expect(doneTab).toHaveAttribute('aria-selected', 'true');
+            expect(screen.queryByText('Reacting to Errors')).not.toBeInTheDocument();
+
+            const accountBtn = screen.getByRole('button', { name: /account menu/i });
+            await user.click(accountBtn);
+            const signOutBtn = await screen.findByRole('menuitem', { name: /Sign out/i });
+            await user.click(signOutBtn);
+
+            expect(await screen.findByRole('heading', { level: 1, name: 'Log in to PLUS' })).toBeInTheDocument();
+            await user.click(screen.getByRole('button', { name: 'Try a demo' }));
+
+            expect(await screen.findByRole('heading', { level: 1, name: 'Try a demo' })).toBeInTheDocument();
+            const tutorRadio = screen.getByRole('radio', { name: 'Tutor' });
+            tutorRadio.focus();
+            await user.keyboard(' ');
+            expect(tutorRadio).toBeChecked();
+            await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+            expect(await screen.findByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+            await user.click(within(nav).getByRole('button', { name: /Lessons/ }));
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            const allTab = screen.getByRole('tab', { name: /All/i });
+            expect(allTab).toHaveAttribute('aria-selected', 'true');
+            expect(screen.getByText('Reacting to Errors')).toBeInTheDocument();
+        });
+
+        it('completed lesson progress reset to default after log out and log in again', async () => {
+            const user = userEvent.setup();
+            render(
+                <AppFlow
+                    {...defaultProps}
+                    lessons={JOURNEY_LESSONS}
+                    assigned={JOURNEY_ASSIGNED}
+                    lessonContent={JOURNEY_LESSON_CONTENT}
+                    defaultAnswer={DRAWN_ANSWER}
+                    getFeedback={vi.fn(async () => DRAWN_FEEDBACK_1)}
+                    initialSignedIn={true}
+                    initialArea="lessons"
+                />
+            );
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            expect(screen.getByText('18 of 27 done')).toBeInTheDocument();
+
+            const resumeBtn = screen.getByRole('button', { name: 'Resume' });
+            await user.click(resumeBtn);
+            await screen.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+
+            const getFeedbackBtn = screen.getByRole('button', { name: 'Get feedback' });
+            await user.click(getFeedbackBtn);
+            await screen.findByText('Feedback 1 of 3');
+
+            const helpfulBtn = screen.getByRole('button', { name: 'Helpful' });
+            await user.click(helpfulBtn);
+
+            const nextBtn = screen.getByRole('button', { name: 'Next' });
+            await user.click(nextBtn);
+
+            await screen.findByRole('heading', { level: 2, name: 'Try it: a student who gives up' });
+            const nextBtn2 = screen.getByRole('button', { name: 'Next' });
+            await user.click(nextBtn2);
+
+            await screen.findByRole('heading', { level: 2, name: 'Wrap-up' });
+            const finishBtn = screen.getByRole('button', { name: 'Finish' });
+            await user.click(finishBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            expect(screen.getByText('19 of 27 done')).toBeInTheDocument();
+            const finishedCard = screen.getByRole('button', { name: /Using Motivational Strategies/ });
+            expect(within(finishedCard).getByText('Done')).toBeInTheDocument();
+
+            const accountBtn = screen.getByRole('button', { name: /account menu/i });
+            await user.click(accountBtn);
+            const signOutBtn = await screen.findByRole('menuitem', { name: /Sign out/i });
+            await user.click(signOutBtn);
+
+            expect(await screen.findByRole('heading', { level: 1, name: 'Log in to PLUS' })).toBeInTheDocument();
+            await user.click(screen.getByRole('button', { name: 'Try a demo' }));
+
+            expect(await screen.findByRole('heading', { level: 1, name: 'Try a demo' })).toBeInTheDocument();
+            const tutorRadio = screen.getByRole('radio', { name: 'Tutor' });
+            tutorRadio.focus();
+            await user.keyboard(' ');
+            expect(tutorRadio).toBeChecked();
+            await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+            expect(await screen.findByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+            await user.click(within(nav).getByRole('button', { name: /Lessons/ }));
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            expect(screen.getByText('18 of 27 done')).toBeInTheDocument();
+            expect(screen.queryByText('19 of 27 done')).not.toBeInTheDocument();
+            const restoredCard = screen.getByRole('button', { name: /Using Motivational Strategies/ });
+            expect(within(restoredCard).queryByText('Done')).toBeNull();
+            expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument();
         });
     });
 

@@ -242,7 +242,9 @@ const AppFlow = ({
     const handleSignOut = () => {
         reflectionsDrillController.climbTo(0);
         lessonsDrillController.climbTo(0);
+        session.resetSession();
         tutorsSession.resetSession();
+        setLessonsFilter('all');
         setCompletionFlag(false);
         setHasLoggedOut(true);
         setSignedIn(false);

@@ -261,6 +261,19 @@ export function useLessonSession({
     const currentFeedbackUsed = currentSectionState.feedbackUsed ?? 0;
     const currentRating = currentSectionState.rating ?? null;
 
+    const resetSession = () => {
+        requestIdRef.current += 1;
+        setLessonsList(lessons);
+        setAssignedList(assigned);
+        setActiveLessonId(initialActiveLessonId);
+        setActiveSectionId(null);
+        setSectionsList([]);
+        setIsReadOnly(false);
+        setJustCompleted(false);
+        setSaveFailed(false);
+        setSectionStates({});
+    };
+
     return {
         lessonsList,
         setLessonsList,
@@ -297,6 +310,7 @@ export function useLessonSession({
         handleOpenSection,
         handleSaveAndExit,
         handleExitToLessons,
+        resetSession,
     };
 }
 
