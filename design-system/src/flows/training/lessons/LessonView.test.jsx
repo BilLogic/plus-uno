@@ -789,6 +789,33 @@ describe('Training › LessonView', () => {
             expect(screen.queryByText(/feedback left/)).not.toBeInTheDocument();
         });
 
+        it('asserts Finish on the last section when interactive and Next when read-only', () => {
+            const lastSectionLesson = {
+                ...DRAWN_LESSON,
+                currentSectionId: 'wrap-up',
+            };
+            const { rerender } = render(
+                <LessonView
+                    lesson={lastSectionLesson}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    isReadOnly={false}
+                />,
+            );
+            expect(screen.getByRole('button', { name: 'Finish' })).toBeInTheDocument();
+
+            rerender(
+                <LessonView
+                    lesson={lastSectionLesson}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    isReadOnly={true}
+                />,
+            );
+            expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Finish' })).not.toBeInTheDocument();
+        });
+
         it('renders footer with Back and Next only, omitting Save and exit and Saved status', async () => {
             const onBack = vi.fn();
             const onNext = vi.fn();

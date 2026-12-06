@@ -93,7 +93,7 @@ Start the page from a template (`Frame` with the PLUS `Sidebar`; `import { Frame
 
 ## ds/placement
 
-**fail.** A component placed inside a slot or container where a template specifies a different control. Rows derive from slot acceptance metadata (`design-system/agent-views/_slots.json`): a row names the components a slot rejects and the ones it takes instead. That file lists the rows a template registers today: a Section's `filters` slot rejects a bare `Select`. A `Card` with a `Table`, `DynamicTable`, `StaticTable` or `TreeTable` anywhere inside it is a **warn** row (the fix names the Section): a row fails only once the usage ledger shows the miss repeating.
+**fail.** A component placed inside a slot or container where a template specifies a different control. Rows derive from slot acceptance metadata (`design-system/agent-views/_slots.json`): a row names the components a slot rejects and the ones it takes instead. That file lists the rows a template registers today: a Section's `filters` slot rejects a bare `Select`, or a `PopupSelect` without a `trigger`. A prop slot's `forwardedBy` names the templates that pass the prop through to its owner, and the row watches the prop on them too: the Table template hands its `filters` to the Section it renders, so a bare `Select` in a Table's `filters` fails as it does in a Section's. A `Card` with a `Table`, `DynamicTable`, `StaticTable` or `TreeTable` anywhere inside it is a **warn** row (the fix names the Section): a row fails only once the usage ledger shows the miss repeating.
 
 Hand-kept rows with `before` (`_placements.json`) check direct JSX siblings: a `Banner` before a `PageHeader` belongs in Page's `banner` slot, below its `header` (Notifications). This row remains **warn**.
 

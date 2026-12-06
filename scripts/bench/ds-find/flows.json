@@ -15,6 +15,8 @@
   {"q": "build a calendar page to schedule sessions with drag and drop", "want": null},
   {"q": "build a profile page with an avatar upload and editable fields", "want": null},
   {"q": "build a chat panel where a tutor asks the AI assistant a question", "want": null},
+  {"q": "build a student roster page where a supervisor assigns students to tutors' sessions", "want": null},
+  {"q": "build a board where a supervisor moves students between tutors and sessions", "want": null},
   {"q": "build an agreement step with one required checkbox and a continue button", "want": "Before you start"},
   {"q": "build a terms acceptance screen shown at first login", "want": "Before you start"},
   {"q": "build a lessons page with a table of training lessons, tabs and progress bars", "want": "Lessons"},
@@ -24,5 +26,9 @@
   {"q": "build an admin page listing tutors with their status, attendance and a remind action per row", "want": "Tutors"},
   {"q": "build a lesson page where a tutor reads a scenario, writes an answer and gets AI feedback to rate", "want": "Lesson"},
   {"q": "build a single training lesson view with sections in a sidebar and a free-text answer", "want": "Lesson"},
-  {"q": "build the whole login journey: log in, accept the agreement or try a demo, then land on Home", "want": "Journey"}
+  {"q": "build the whole login journey: log in, accept the agreement or try a demo, then land on Home", "want": "Journey"},
+  {"q": "build the whole lessons journey: wire the catalog and a lesson together with state so starting or resuming opens a lesson and finishing returns", "want": "Lessons journey"},
+  {"q": "build an end-to-end training flow connecting the lessons catalog to an interactive lesson with save and exit", "want": "Lessons journey"},
+  {"q": "build the whole app journey: log in, move between reflections and lessons from the sidebar, and log out", "want": "App journey"},
+  {"q": "build an end-to-end connected app prototype: log in, move between areas from the sidebar, and log out", "want": "App journey"}
 ]

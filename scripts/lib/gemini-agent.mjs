@@ -16,6 +16,14 @@
  * copy is caught afterwards by `reachedCheckout`, as on Claude. Claude's
  * project hooks and skills have no Gemini equivalent, so `hook-off` measures
  * the same harness as `current` here.
+ *
+ * The settings folder is deleted after the run, so the run hands back what
+ * explains it instead: the CLI version and the raw event stream, secrets
+ * redacted. The CLI's own redaction keeps secret variables out of the agent's
+ * shells. A run wired to an MCP server first checks that `gemini mcp list`
+ * reports the server connected; that proves the server starts and connects
+ * outside the sandbox, not that the sandboxed agent gets its tools, which the
+ * eval checks afterwards from the calls the run recorded.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -96,7 +104,8 @@ export function geminiSettings({ mcpConfig = '{"mcpServers":{}}', exclude = [], 
   const { mcpServers = {} } = JSON.parse(mcpConfig);
   const servers = Object.fromEntries(Object.entries(mcpServers).map(([name, s]) => [name, { command: s.command, args: s.args ?? [] }]));
   return {
-    security: { auth: { selectedType: auth }, folderTrust: { enabled: false } },
+    // environmentVariableRedaction strips secret-named variables from the agent's tool shells only; the CLI keeps its own sign-in.
+    security: { auth: { selectedType: auth }, folderTrust: { enabled: false }, environmentVariableRedaction: { enabled: true } },
     context: { fileName: ['AGENTS.md'] },
     model: { maxSessionTurns: MAX_TURNS },
     mcpServers: servers,
@@ -129,11 +138,59 @@ export function claudeToolUse(name, input = {}, cwd) {
     case 'replace':
       return [{ type: 'tool_use', name: 'Edit', input: { ...input, file_path: abs(input.file_path, cwd) } }];
     default: {
-      // An MCP tool: Gemini names it bare (`ds_find`) or server-prefixed.
-      const ds = /(?:^|__)(ds_[a-z]+)$/.exec(name);
-      return [{ type: 'tool_use', name: ds ? `mcp__plus-ds__${ds[1]}` : name, input }];
+      // A lookup tool, under every name the CLI has given it: bare (`ds_find`), server-prefixed
+      // (`plus-ds__ds_find`, `mcp__plus-ds__ds_find`), or `mcp_<server>_<tool>` as 0.72.0 names it.
+      // Any other name is kept raw and marked unmapped, so the read set records it whatever its spelling.
+      const ds = /^(?:mcp_{1,2})?(?:plus-ds_{1,2})?(ds_[a-z]+)$/.exec(name);
+      return [ds ? { type: 'tool_use', name: `mcp__plus-ds__${ds[1]}`, input } : { type: 'tool_use', name, input, unmapped: true }];
     }
   }
+}
+
+/** The installed CLI's version (`gemini --version`), or null when it gives none. */
+export function geminiVersion(spawn, env) {
+  const out = spawn('gemini', ['--version'], { encoding: 'utf8', input: '', timeout: 60 * 1000, env });
+  return String(out?.stdout ?? '').trim() || null;
+}
+
+/**
+ * The servers in the run's settings that `gemini mcp list` does not report
+ * connected, with the list call's own `status` and `error`. The CLI lists
+ * servers, not their tools, and checks them outside the sandbox. Runs in the
+ * run's own settings folder and copy.
+ */
+export function unlistedServers({ servers, spawn, cwd, env }) {
+  const out = spawn('gemini', ['mcp', 'list'], { cwd, encoding: 'utf8', input: '', timeout: 2 * 60 * 1000, env });
+  const text = `${out?.stdout ?? ''}\n${out?.stderr ?? ''}`;
+  const missing = servers.filter((name) => !text.split('\n').some((l) => l.includes(`${name}:`) && /- Connected\s*$/.test(l)));
+  return { missing, status: out?.status ?? null, error: out?.error?.message ?? null };
+}
+
+/** Variable names whose values never leave the run: the CLI's own secret-name list, plus a `_PAT` suffix. */
+const SECRET_NAME = /KEY|TOKEN|SECRET|PASSWORD|PASSWD|AUTH|CREDENTIAL|CREDS|PRIVATE|CERT|_PAT$/i;
+/** Shorter values are left alone: they would match ordinary words in the stream. */
+const SECRET_MIN = 6;
+/** Secrets found by shape, whatever variable (if any) held them. */
+const SECRET_VALUES = [
+  // A private-key block, raw or JSON-escaped; a block cut off before its END line is redacted to the end of its line.
+  [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '[redacted private key]'],
+  [/-----BEGIN [A-Z ]*PRIVATE KEY-----[^\n]*/g, '[redacted private key]'],
+  // The password in a URL with credentials (`scheme://user:password@host`).
+  [/([a-z][a-z0-9+.-]*:\/\/[^\s:/@"']+:)[^\s@/"']+@/gi, '$1[redacted]@'],
+];
+
+/**
+ * `text` with every secret removed: the value of each secret-named variable in
+ * `env` (as written and as escaped inside JSON), private-key blocks, and URL
+ * passwords, each replaced by a `[redacted]` marker.
+ */
+export function redactSecrets(text, env = {}) {
+  const values = Object.entries(env)
+    .filter(([name, value]) => SECRET_NAME.test(name) && typeof value === 'string' && value.length >= SECRET_MIN)
+    .flatMap(([, value]) => [value, JSON.stringify(value).slice(1, -1)])
+    .sort((a, b) => b.length - a.length);
+  const named = values.reduce((out, value) => out.split(value).join('[redacted]'), String(text ?? ''));
+  return SECRET_VALUES.reduce((out, [pattern, to]) => out.replace(pattern, to), named);
 }
 
 /**
@@ -192,7 +249,10 @@ export function toClaudeStream(stdout, cwd) {
 
 /**
  * Spawn one Gemini run in `cwd`. `spawn` is `spawnSync`'s shape. Returns the
- * spawn result with `stdout` already in Claude's stream-json shape.
+ * spawn result with `stdout` already in Claude's stream-json shape, the CLI's
+ * version (`cliVersion`), and the raw event stream with every secret value in
+ * `env` redacted (`transcript`). A run whose settings carry an MCP server the
+ * CLI does not report connected throws before the agent starts.
  */
 export function runGemini({ cwd, prompt, model, readOnly, disallowed, deny, mcp, spawn, env = process.env }) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-gemini-'));
@@ -200,9 +260,22 @@ export function runGemini({ cwd, prompt, model, readOnly, disallowed, deny, mcp,
   try {
     fs.mkdirSync(path.join(home, '.gemini'));
     const exclude = excludesOf(readOnly ? [...disallowed, 'Write', 'Edit', 'Bash'] : disallowed, deny);
-    fs.writeFileSync(path.join(home, '.gemini/settings.json'), JSON.stringify(geminiSettings({ mcpConfig: mcp.mcpConfig, exclude, auth }), null, 2));
+    const settings = geminiSettings({ mcpConfig: mcp.mcpConfig, exclude, auth });
+    fs.writeFileSync(path.join(home, '.gemini/settings.json'), JSON.stringify(settings, null, 2));
     // An API-key run carries no Vertex variable, so a half-set Vertex environment cannot pull the CLI the other way.
     const childEnv = auth === 'gemini-api-key' ? Object.fromEntries(Object.entries(env).filter(([name]) => ![...VERTEX_ENV, 'GOOGLE_CLOUD_LOCATION'].includes(name))) : env;
+    const runEnv = { ...childEnv, GEMINI_CLI_HOME: home, NO_BROWSER: 'true' };
+    // Listing servers and reading the version call no model, so they get no key.
+    const keyless = Object.fromEntries(Object.entries(runEnv).filter(([name]) => !SECRET_NAME.test(name)));
+    const cliVersion = geminiVersion(spawn, keyless);
+    const servers = Object.keys(settings.mcpServers);
+    if (servers.length) {
+      const listed = unlistedServers({ servers, spawn, cwd, env: keyless });
+      if (listed.missing.length) {
+        const call = `status ${listed.status}${listed.error ? `, ${listed.error}` : ''}`;
+        throw new Error(`gemini mcp list (${call}) does not report ${listed.missing.join(', ')} connected in this run's settings; that build spends nothing; the batch stops`);
+      }
+    }
     const args = ['-m', model, '--yolo', '--sandbox', '--output-format', 'stream-json', '-p', prompt];
     const out = spawn('gemini', args, {
       cwd,
@@ -210,9 +283,9 @@ export function runGemini({ cwd, prompt, model, readOnly, disallowed, deny, mcp,
       maxBuffer: 1 << 28,
       timeout: 45 * 60 * 1000,
       input: '',
-      env: { ...childEnv, GEMINI_CLI_HOME: home, NO_BROWSER: 'true' },
+      env: runEnv,
     });
-    return { ...out, stdout: toClaudeStream(out.stdout, cwd) };
+    return { ...out, stdout: toClaudeStream(out.stdout, cwd), cliVersion, transcript: redactSecrets(out.stdout, env) };
   } finally {
     fs.rmSync(home, { recursive: true, force: true });
   }

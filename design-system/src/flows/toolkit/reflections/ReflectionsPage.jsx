@@ -45,6 +45,23 @@ const subtle = { color: 'var(--ds-text-subtle)' };
 const column = (gap) => ({ display: 'flex', flexDirection: 'column', gap: `var(${gap})` });
 const tabular = { fontVariantNumeric: 'tabular-nums' };
 
+/** The groups the tutor Sidebar draws on Reflections. */
+export const REFLECTIONS_SIDEBAR_GROUPS = [
+    { id: 'training', items: [{ id: 'clips', text: 'Clips', icon: 'circle-play' }] },
+    {
+        id: 'toolkit',
+        items: [
+            { id: 'toolkit-reflections', text: 'Reflections', icon: 'file-lines' },
+            { id: 'feedback', text: 'Feedback', icon: 'message', count: 2, countLabel: '2 unseen feedback items' },
+        ],
+    },
+];
+
+/** The open tabs the tutor Sidebar draws on Reflections. */
+export const REFLECTIONS_SIDEBAR_TABS = {
+    sessions: [{ id: 'lincoln-middle-today', label: '3:30 · Whitaker', tooltip: 'Lincoln Middle, Ms. Whitaker, 3:30 to 4:30' }],
+};
+
 /**
  * The Sidebar as the boards draw it for a tutor on Reflections: the role's
  * rows plus Clips under Training and Reflections and Feedback under the
@@ -60,19 +77,8 @@ const ReflectionsSidebar = ({ onInbox }) => (
         account={TUTOR}
         inboxCount={3}
         onInbox={onInbox}
-        groups={[
-            { id: 'training', items: [{ id: 'clips', text: 'Clips', icon: 'circle-play' }] },
-            {
-                id: 'toolkit',
-                items: [
-                    { id: 'toolkit-reflections', text: 'Reflections', icon: 'file-lines' },
-                    { id: 'feedback', text: 'Feedback', icon: 'message', count: 2, countLabel: '2 unseen feedback items' },
-                ],
-            },
-        ]}
-        tabs={{
-            sessions: [{ id: 'lincoln-middle-today', label: '3:30 · Whitaker', tooltip: 'Lincoln Middle, Ms. Whitaker, 3:30 to 4:30' }],
-        }}
+        groups={REFLECTIONS_SIDEBAR_GROUPS}
+        tabs={REFLECTIONS_SIDEBAR_TABS}
     />
 );
 
@@ -445,13 +451,10 @@ AllReflections.propTypes = {
 };
 
 /**
- * Toolkit › Reflections: the tutor's own reflections in the Frame with the
- * PLUS Sidebar. The Due banner, the Past week charts, then All reflections.
- * Everything is read from the Toolkit fixtures in memory; a row's Button
- * reports which row and action through `onOpen`, and wiring it to the
- * Reflect, No-show and Report forms is the journey's job.
+ * The body of the Reflections page (everything inside the Frame):
+ * the Due banner, the Past week charts, and All reflections.
  */
-const ReflectionsPage = ({ state = 'owed', returnFocusTo, onOpen, onWriteReflection, onInbox = () => {} }) => {
+export const ReflectionsPageBody = ({ state = 'owed', returnFocusTo, onOpen, onWriteReflection }) => {
     const data = REFLECTIONS_PAGE[state];
     const owedCount = data.reflections.filter((row) => row.owed).length;
     const returnButton = useRef(null);
@@ -460,23 +463,21 @@ const ReflectionsPage = ({ state = 'owed', returnFocusTo, onOpen, onWriteReflect
         if (returnFocusTo) returnButton.current?.focus();
     }, [returnFocusTo]);
     return (
-        <Frame sidebarDocked sidebar={<ReflectionsSidebar onInbox={onInbox} />}>
-            <Page title="Reflections">
-                <DueBanner
-                    owedCount={owedCount}
-                    oldestOwed={data.oldestOwed}
-                    onTime={data.onTime}
-                    onWriteReflection={onWriteReflection}
-                    buttonRef={returnFocusTo === BANNER ? returnButton : undefined}
-                />
-                <PastWeek pastWeek={data.pastWeek} />
-                <AllReflections key={state} reflections={data.reflections} onOpen={onOpen} returnButton={returnButton} returnFocusTo={returnFocusTo} />
-            </Page>
-        </Frame>
+        <Page title="Reflections">
+            <DueBanner
+                owedCount={owedCount}
+                oldestOwed={data.oldestOwed}
+                onTime={data.onTime}
+                onWriteReflection={onWriteReflection}
+                buttonRef={returnFocusTo === BANNER ? returnButton : undefined}
+            />
+            <PastWeek pastWeek={data.pastWeek} />
+            <AllReflections key={state} reflections={data.reflections} onOpen={onOpen} returnButton={returnButton} returnFocusTo={returnFocusTo} />
+        </Page>
     );
 };
 
-ReflectionsPage.propTypes = {
+ReflectionsPageBody.propTypes = {
     /** Which drawn state the page opens in: `owed` (board 1.1) or `caughtUp` (board 1.2). */
     state: PropTypes.oneOf(Object.keys(REFLECTIONS_PAGE)),
     /**
@@ -489,6 +490,28 @@ ReflectionsPage.propTypes = {
     onOpen: PropTypes.func,
     /** The Due banner's Write reflection. */
     onWriteReflection: PropTypes.func,
+};
+
+/**
+ * Toolkit › Reflections: the tutor's own reflections in the Frame with the
+ * PLUS Sidebar. The Due banner, the Past week charts, then All reflections.
+ * Everything is read from the Toolkit fixtures in memory; a row's Button
+ * reports which row and action through `onOpen`, and wiring it to the
+ * Reflect, No-show and Report forms is the journey's job.
+ */
+const ReflectionsPage = ({ state = 'owed', returnFocusTo, onOpen, onWriteReflection, onInbox = () => {} }) => (
+    <Frame sidebarDocked sidebar={<ReflectionsSidebar onInbox={onInbox} />}>
+        <ReflectionsPageBody
+            state={state}
+            returnFocusTo={returnFocusTo}
+            onOpen={onOpen}
+            onWriteReflection={onWriteReflection}
+        />
+    </Frame>
+);
+
+ReflectionsPage.propTypes = {
+    ...ReflectionsPageBody.propTypes,
     /** The account row's notifications bell. */
     onInbox: PropTypes.func,
 };

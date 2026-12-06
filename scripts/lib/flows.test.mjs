@@ -321,3 +321,14 @@ test('a flow must pass both readings: the right parts under other words, or a fe
   assert.equal(nearestFlow({ brief: 'build a chart of what tutors did over a month', parts: ['Frame', 'Page', 'Button', 'LineChart', 'Banner'], patterns: ['Loading'] }, FLOWS), null);
   assert.equal(nearestFlow({ brief: 'build a table of tutors', parts: ['Table'], patterns: [] }, []), null);
 });
+
+test('a brief whose words are split between flows gets no flow, even when the kit matches', () => {
+  const flows = [
+    { ...entry('Survey', 'A tutor answers survey questions.', [...SHELL, 'ProgressTracker', 'RadioGroup', 'TextArea'], ['Forms']), area: 'Feedback' },
+    { ...entry('Review', 'A supervisor evaluates student progress.', [...SHELL, 'Table', 'DynamicTable', 'EmptyState']), area: 'Admin' },
+    entry('Other', 'Account settings.', [...SHELL]),
+  ];
+  const kit = { parts: ['Frame', 'ProgressTracker', 'RadioGroup', 'TextArea'], patterns: ['Forms'] };
+  assert.equal(nearestFlow({ brief: 'a supervisor evaluates a student feedback survey', ...kit }, flows), null);
+  assert.equal(nearestFlow({ brief: 'a tutor answers a feedback survey', ...kit }, flows)?.flow?.name, 'Survey');
+});
