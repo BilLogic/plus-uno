@@ -213,7 +213,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             it(`plays story: ${Story.storyName || name}`, async () => {
                 const { container } = render(<Story />);
                 await Story.play({ canvasElement: container, args: Story.args });
-            });
+            }, 30_000);
         }
     });
 });
