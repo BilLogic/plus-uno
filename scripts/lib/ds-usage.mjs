@@ -498,7 +498,28 @@ function rawControlEscapes(imports, elements, add) {
   }
 }
 
-function canonicalTagName(name, importedNames, namespaces) {
+/**
+ * The local names a module binds to the design-system barrels, as
+ * `canonicalTagName` reads them: named imports to their canonical name, and
+ * namespace imports to their barrel.
+ */
+export function barrelBindings(text, ctx) {
+  const importedNames = new Map();
+  const namespaces = new Map();
+  for (const imp of importsOf(text)) {
+    if (!BARREL.test(imp.source)) continue;
+    const barrel = barrelOf(imp.source);
+    if (imp.namespace) namespaces.set(imp.namespace, barrel);
+    for (const { imported, local } of imp.named) {
+      const found = resolveFrom(ctx, barrel, imported);
+      if (found && !found.wrongBarrel) importedNames.set(local, found !== true ? found.name : imported);
+    }
+  }
+  return { importedNames, namespaces };
+}
+
+/** The design-system component a JSX tag names, through aliases and namespaces; null for anything else. */
+export function canonicalTagName(name, importedNames, namespaces) {
   const dot = name.indexOf('.');
   if (dot === -1) return importedNames.get(name) ?? null;
   const head = name.slice(0, dot);

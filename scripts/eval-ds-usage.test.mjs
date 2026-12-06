@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11y, a11ySummary, confined, reachedCheckout, readSet, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
+import { compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11y, a11ySummary, confined, reachedCheckout, readSet, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
 import { headLinks } from './lib/registry.mjs';
+import { toClaudeStream } from './lib/gemini-agent.mjs';
 import { spawnSync } from 'node:child_process';
 
 import { REPO_ROOT } from './lib/corpus.mjs';
@@ -260,6 +261,30 @@ test('rescore recomputes escapes from the kept build and stamps the scorer; agen
   }
 });
 
+test('rescore keeps the recorded fit of a row scored against another answer key, or from before the key hash', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-rescore-key-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'src'));
+    fs.writeFileSync(path.join(dir, 'src/App.jsx'), "import { Frame, Page, Table } from '@/templates';\nexport default function App() {\n  return <Frame><Page><Table title=\"Sessions\" /></Page></Frame>;\n}\n");
+    const fit = { 'history-page': { verdict: 'ignored', reason: 'checker: recorded', scored_by: 'checker' } };
+    const row = { task: 'page-from-prd', output: dir, fit, fit_score: fitScore(fit) };
+    assert.equal(keyMatches({ ...row, expected_sha: expectedSha('page-from-prd') }), true);
+    assert.equal(keyMatches({ ...row, expected_sha: 'older' }), false);
+    assert.equal(keyMatches(row), false);
+    for (const before of [row, { ...row, expected_sha: 'older' }]) {
+      const [out] = rescore([before], { scorer: 'abc' });
+      assert.deepEqual([out.fit, out.fit_score], [fit, fitScore(fit)], `expected_sha ${before.expected_sha}`);
+    }
+    // A row that recorded no fit_score is not given one either.
+    const { fit_score: _none, ...bare } = row;
+    assert.ok(!('fit_score' in rescore([bare], { scorer: 'abc' })[0]));
+    const [current] = rescore([{ ...row, expected_sha: expectedSha('page-from-prd') }], { scorer: 'abc' });
+    assert.equal(current.fit['history-page'].verdict, 'followed', 'a row scored against this key has its checker items re-scored');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('scenariosSha is stable for the same tree, and a seeded file is part of it', () => {
   assert.equal(scenariosSha(), scenariosSha());
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-sha-'));
@@ -468,6 +493,86 @@ test('readSet: a plus-ds tool call is a lookup, by tool name and input', () => {
   const call = (name, input) => JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input }] } });
   const stdout = [call('mcp__plus-ds__ds_find', { query: 'card' }), call('mcp__plus-ds__ds_get', { names: ['Card'] })].join('\n');
   assert.deepEqual(readSet(stdout, '/c').lookups, ['ds_find {"query":"card"}', 'ds_get {"names":["Card"]}']);
+});
+
+test('readSet: a Gemini lookup call under the CLI\'s own name is a lookup; a tool name no mapping knows is kept raw, whatever its spelling', () => {
+  const gemini = [
+    JSON.stringify({ type: 'tool_use', tool_name: 'mcp_plus-ds_ds_guide', parameters: { topic: 'templates' } }),
+    JSON.stringify({ type: 'tool_use', tool_name: 'mcp_other_search', parameters: { q: 'x' } }),
+    JSON.stringify({ type: 'tool_use', tool_name: 'plus_ds_ds_find', parameters: { query: 'card' } }),
+    JSON.stringify({ type: 'tool_use', tool_name: 'other__x', parameters: {} }),
+    JSON.stringify({ type: 'tool_use', tool_name: 'web_fetch', parameters: { url: 'u' } }),
+    JSON.stringify({ type: 'result', status: 'success', stats: {} }),
+  ].join('\n');
+  assert.deepEqual(readSet(toClaudeStream(gemini, '/c'), '/c').lookups, ['ds_guide {"topic":"templates"}', 'mcp_other_search {"q":"x"}', 'plus_ds_ds_find {"query":"card"}', 'other__x {}', 'web_fetch {"url":"u"}']);
+  const call = (name, input) => JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input }] } });
+  assert.deepEqual(readSet(call('mcp__other__search', { q: 'y' }), '/c').lookups, ['mcp__other__search {"q":"y"}']);
+  // A Claude run's own tools are not lookups.
+  assert.deepEqual(readSet(call('TodoWrite', { todos: [] }), '/c').lookups, []);
+});
+
+test('lookupUnrecorded: a lookup-arm run with no ds_* call recorded is flagged; one with a call is not; other arms are not checked', () => {
+  const none = { files: [], lookups: ['Grep Card', 'Bash ls'] };
+  const some = { files: [], lookups: ['Grep Card', 'ds_find {"query":"card"}'] };
+  for (const arm of LOOKUP_ARMS) {
+    assert.equal(lookupUnrecorded(arm, none), true, arm);
+    assert.equal(lookupUnrecorded(arm, some), false, arm);
+  }
+  assert.equal(lookupUnrecorded('current', none), undefined);
+  const rows = [
+    { arm: 'lookup', model: 'm', escapes: 0, agent_error: false, lookup_unrecorded: true },
+    { arm: 'lookup', model: 'm', escapes: 0, agent_error: true, lookup_unrecorded: true },
+    { arm: 'lookup', model: 'm', escapes: 0, agent_error: false, lookup_unrecorded: false },
+    { arm: 'current', model: 'm', escapes: 0, agent_error: false },
+  ];
+  const s = summarize(rows);
+  assert.equal(s.lookup.m.lookup_unrecorded, '2/3');
+  assert.equal(s.current.m.lookup_unrecorded, null);
+});
+
+test('keepRun writes the build\'s result and its transcript into the kept folder, redacted again before it reaches disk', () => {
+  const kept = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-kept-'));
+  try {
+    const key = 'fake-key-for-test-0000';
+    const build = { result: { type: 'result', is_error: false }, transcript: `{"type":"tool_result","output":"GEMINI_API_KEY=${key} postgres://u:pw123456@h"}\n` };
+    keepRun({ kept, build, env: { GEMINI_API_KEY: key } });
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(kept, 'agent-result.json'), 'utf8')), build.result);
+    const written = fs.readFileSync(path.join(kept, 'transcript.jsonl'), 'utf8');
+    assert.ok(!written.includes(key) && !written.includes('pw123456'));
+    assert.match(written, /GEMINI_API_KEY=\[redacted\]/);
+    // A Claude build has no transcript: none is written.
+    const claudeKept = path.join(kept, 'claude');
+    fs.mkdirSync(claudeKept);
+    keepRun({ kept: claudeKept, build: { result: {}, transcript: null }, env: {} });
+    assert.ok(!fs.existsSync(path.join(claudeKept, 'transcript.jsonl')));
+  } finally {
+    fs.rmSync(kept, { recursive: true, force: true });
+  }
+});
+
+test('geminiRowFields: a Gemini row carries the CLI version it ran on beside its sign-in and costs', () => {
+  const fields = geminiRowFields({ cliVersion: '0.72.0', buildUsage: { input_tokens: 0, output_tokens: 0 }, judgeUsage: null, fitUsage: null, env: { GEMINI_API_KEY: 'fake-key-for-test-0000' } });
+  assert.equal(fields.gemini_cli_version, '0.72.0');
+  assert.equal(fields.gemini_auth, 'gemini-api-key');
+  assert.equal(fields.estimated_cost_usd, 0);
+  assert.ok(!JSON.stringify(fields).includes('fake-key-for-test-0000'));
+});
+
+test('expectedSha: a hash of the task\'s answer key that moves when the key does, and null where there is none', () => {
+  const task = 'page-from-prd';
+  assert.match(expectedSha(task), /^[0-9a-f]{12}$/);
+  assert.equal(expectedSha('no-such-task'), null);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-keysha-'));
+  try {
+    const key = path.join(root, SCENARIOS, task, 'expected.json');
+    fs.mkdirSync(path.dirname(key), { recursive: true });
+    fs.copyFileSync(path.join(REPO_ROOT, SCENARIOS, task, 'expected.json'), key);
+    assert.equal(expectedSha(task, root), expectedSha(task));
+    fs.appendFileSync(key, '\n');
+    assert.notEqual(expectedSha(task, root), expectedSha(task));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('compare: keep when escapes fall, or at zero escapes on a 20% input drop or 3 fewer turns, per model; delete otherwise', () => {
@@ -706,6 +811,7 @@ test('rejudge: writes reach, screenshot and per-item fit as new rows marked reju
     assert.deepEqual(srq.reach.patterns.before_first_write, ['design-system/agent-views/patterns/Filtering.md']);
     assert.ok(srq.fit, 'session-review-queue gets per-item fit');
     assert.ok(srq.fit_score && typeof srq.fit_score.score === 'number', 'rejudge records closed-form fit_score');
+    assert.equal(srq.expected_sha, expectedSha('session-review-queue'), 'rejudge records the answer key its fit was scored against');
     for (const item of expectedItems(expected)) {
       assert.ok(FIT_VERDICTS.includes(srq.fit[item.id]?.verdict), `fit verdict for ${item.id}`);
       assert.match(srq.fit[item.id]?.reason ?? '', /reason for/);
@@ -716,6 +822,7 @@ test('rejudge: writes reach, screenshot and per-item fit as new rows marked reju
     assert.equal(tr.reach, null, 'no answer key -> reach is null');
     assert.equal(tr.fit, null, 'no answer key -> fit is null');
     assert.equal(tr.fit_score, null);
+    assert.equal(tr.expected_sha, null);
     assert.equal(tr.judge_usage, null);
     assert.equal(tr.estimated_cost_usd, 0);
     assert.equal(shots.length, 2);
@@ -739,6 +846,147 @@ test('structuralFit: a bare Select in Section filters counts against, and the fi
     const structural = structuralFit({ folder: dir, expected });
     assert.equal(structural['bare-select-in-filters']?.verdict, 'ignored');
     assert.equal(structural.filtering?.verdict, 'ignored');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('structuralFit: the Table template carries its Section and its filters slot; a bare Select, a PopupSelect without trigger, or a table with no Section still misses', () => {
+  const expected = expectedFor('page-from-prd');
+  const dirs = [];
+  const build = (body, imports = "import { Frame, Page, Table } from '@/templates';\nimport { DynamicTable, PopupSelect, SearchField, Select } from '@/components';") => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-table-template-'));
+    dirs.push(dir);
+    fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'src/App.jsx'), [imports, 'export default function App() {', `  return <Frame><Page>${body}</Page></Frame>;`, '}'].join('\n'));
+    return structuralFit({ folder: dir, expected });
+  };
+  const table = (filter) => `<Table title="Past sessions" search={<SearchField label="Search" />} filters={[${filter}]} tableProps={{ head: {}, rows: [] }} />`;
+  try {
+    const onClick = build(table("{ key: 'status', label: 'Status', text: 'All', isSelected: false, onClick: () => {} }"));
+    const withTrigger = build(table("{ key: 'status', label: 'Status', text: 'All', isSelected: false, menu: (trigger) => <PopupSelect trigger={trigger} options={[]} /> }"));
+    for (const fit of [onClick, withTrigger]) {
+      assert.equal(fit['history-page']?.verdict, 'followed', fit['history-page']?.reason);
+      assert.equal(fit.filtering?.verdict, 'followed', fit.filtering?.reason);
+    }
+    const bareSelect = build(table("{ key: 'status', label: 'Status', text: 'All', menu: () => <Select options={[]} /> }"));
+    assert.equal(bareSelect.filtering?.verdict, 'ignored', 'a bare Select is still rejected');
+    const noTrigger = build(table("{ key: 'status', label: 'Status', text: 'All', menu: () => <PopupSelect options={[]} /> }"));
+    assert.equal(noTrigger.filtering?.verdict, 'ignored', 'a PopupSelect without trigger is still rejected');
+    const spread = build(table("{ key: 'status', label: 'Status', text: 'All', menu: (trigger) => <PopupSelect {...{ trigger }} options={[]} /> }"));
+    assert.equal(spread.filtering?.verdict, 'followed', 'a spread may carry trigger, as the placement rule reads it');
+    const besideBare = build(table("{ key: 'status', label: 'Status', text: 'All', menu: (trigger) => <PopupSelect trigger={trigger} options={[]} /> }, { key: 'tutor', label: 'Tutor', text: 'All', menu: () => <PopupSelect options={[]} /> }"));
+    assert.equal(besideBare.filtering?.verdict, 'ignored', 'a PopupSelect with trigger does not excuse a bare one beside it');
+    const aliasedImports = "import { Frame, Page, Table as SessionsTable } from '@/templates';\nimport { PopupSelect as Picker } from '@/components';";
+    const aliased = build("<SessionsTable title=\"Past sessions\" filters={[{ key: 'status', label: 'Status', text: 'All', menu: (trigger) => <Picker trigger={trigger} options={[]} /> }]} />", aliasedImports);
+    assert.equal(aliased.filtering?.verdict, 'followed', aliased.filtering?.reason);
+    const aliasedBare = build("<SessionsTable title=\"Past sessions\" filters={[{ key: 'status', label: 'Status', text: 'All', menu: () => <Picker options={[]} /> }]} />", aliasedImports);
+    assert.equal(aliasedBare.filtering?.verdict, 'ignored', 'an aliased PopupSelect without trigger is still rejected');
+    for (const owner of ['Table', 'Section']) {
+      const imports = "import { Frame, Page, Section, Table } from '@/templates';";
+      const empty = build(`<${owner} title="Past sessions" filters={[]} />`, imports);
+      assert.equal(empty.filtering?.verdict, 'ignored', `an empty filters list on ${owner} is no filters slot`);
+      const filled = build(`<${owner} title="Past sessions" filters={[{ key: 'status', label: 'Status', text: 'All', onClick: () => {} }]} />`, imports);
+      assert.equal(filled.filtering?.verdict, 'followed', `a filled filters list on ${owner} is the filters slot`);
+    }
+    const noSection = build('<DynamicTable head={{}} rows={[]} />');
+    assert.notEqual(noSection['history-page']?.verdict, 'followed', 'a DynamicTable with no Section or Table template misses');
+    assert.equal(noSection.filtering?.verdict, 'ignored');
+  } finally {
+    for (const dir of dirs) fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('structuralFit: a Section slot is met by the same prop on the Table template when Table forwards it, and a bare Select in its filters counts against', () => {
+  const expected = expectedFor('page-from-prd');
+  const dirs = [];
+  const build = (body, imports = "import { Frame, Page, Section, Table as Sessions } from '@/templates';\nimport { PopupSelect, SearchField, Select } from '@/components';", key = expected) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-table-slot-'));
+    dirs.push(dir);
+    fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'src/App.jsx'), [imports, 'export default function App() {', `  return <Frame><Page>${body}</Page></Frame>;`, '}'].join('\n'));
+    return structuralFit({ folder: dir, expected: key });
+  };
+  const search = '<SearchField label="Search" />';
+  try {
+    const onTable = build(`<Sessions title="Past sessions" search={${search}} />`);
+    assert.equal(onTable['controls-in-section-header']?.verdict, 'followed', onTable['controls-in-section-header']?.reason);
+    assert.match(onTable['controls-in-section-header'].reason, /Table\.search \(forwarded to its Section\)/, 'the reason names the template the slot was met through');
+    // A Table that is not the design system's template (home-made here) does not forward to a Section, so it earns no slot.
+    const homeMade = build(`<Table title="Past sessions" search={${search}} />`, "import { Frame, Page } from '@/templates';\nimport { SearchField } from '@/components';\nconst Table = (props) => <div {...props} />;");
+    assert.equal(homeMade['controls-in-section-header']?.verdict, 'partly', homeMade['controls-in-section-header']?.reason);
+    // The owner keeps its bare-name reading, as before.
+    const bareSection = build(`<Section title="Past sessions" search={${search}} />`, "import { Frame, Page } from '@/templates';\nimport { SearchField } from '@/components';\nconst Section = (props) => <section {...props} />;");
+    assert.equal(bareSection['controls-in-section-header']?.verdict, 'followed', bareSection['controls-in-section-header']?.reason);
+    const onSection = build(`<Section title="Past sessions" search={${search}} />`);
+    assert.equal(onSection['controls-in-section-header']?.verdict, 'followed', onSection['controls-in-section-header']?.reason);
+    const inBody = build(`<Sessions title="Past sessions">${search}</Sessions>`);
+    assert.equal(inBody['controls-in-section-header']?.verdict, 'partly', 'a SearchField outside the search slot is not the slot');
+    // A prop the Table keeps to itself (its footer) is not the Section's.
+    const footerKey = { ...expected, screens: [], patterns: [], against_placements: [], required_placements: [{ id: 'footer', scoring: 'checker', check: { kind: 'slot-use', owner: 'Section', prop: 'footer', components: ['SearchField'] } }] };
+    const ownFooter = build(`<Sessions title="Past sessions" footer={${search}} />`, undefined, footerKey);
+    assert.equal(ownFooter.footer?.verdict, 'partly', 'the Table template does not forward footer to its Section');
+    const sectionFooter = build(`<Section title="Past sessions" footer={${search}} />`, undefined, footerKey);
+    assert.equal(sectionFooter.footer?.verdict, 'followed', sectionFooter.footer?.reason);
+    // A Section prop Table's own prop table does not describe still reaches the Section through its rest spread.
+    const menuKey = { ...footerKey, required_placements: [{ id: 'menu', scoring: 'checker', check: { kind: 'slot-use', owner: 'Section', prop: 'filterMenu', components: ['FilterMenu'] } }] };
+    const menu = build('<Sessions title="Past sessions" filterMenu={<FilterMenu categories={[]} />} />', "import { Frame, Page, Section, Table as Sessions } from '@/templates';\nimport { FilterMenu } from '@/components';", menuKey);
+    assert.equal(menu.menu?.verdict, 'followed', menu.menu?.reason);
+
+    const filters = (menu) => `<Sessions title="Past sessions" filters={[{ key: 'status', label: 'Status', text: 'All', menu: ${menu} }]} />`;
+    assert.equal(build(filters('() => <Select options={[]} />'))['bare-select-in-filters']?.verdict, 'ignored', "a bare Select in a Table's filters counts against");
+    assert.equal(build(filters('() => <PopupSelect options={[]} />'))['bare-select-in-filters']?.verdict, 'ignored', "a PopupSelect without trigger in a Table's filters counts against");
+    assert.equal(build(filters('(t) => <PopupSelect trigger={t} options={[]} />'))['bare-select-in-filters']?.verdict, 'followed');
+  } finally {
+    for (const dir of dirs) fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('rescore recomputes checker-scored fit items and fit_score, keeps judge-scored items as recorded, and leaves rows outside --commit alone', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-rescore-fit-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'src/App.jsx'), [
+      "import { Frame, Page, Table } from '@/templates';",
+      "import { PopupSelect, SearchField } from '@/components';",
+      'export default function App() {',
+      "  return <Frame><Page><Table title=\"Sessions\" search={<SearchField label=\"Search\" />} filters={[{ key: 'status', label: 'Status', text: 'All', menu: (trigger) => <PopupSelect trigger={trigger} options={[]} /> }]} /></Page></Frame>;",
+      '}',
+    ].join('\n'));
+    const judged = { verdict: 'partly', reason: 'recorded by the judge' };
+    const fit = {
+      'history-page': { verdict: 'partly', reason: 'checker: stale', scored_by: 'checker' },
+      filtering: { verdict: 'ignored', reason: 'checker: stale', scored_by: 'checker' },
+      search: { verdict: 'followed', reason: 'recorded by the judge' },
+      indicators: judged,
+      empty: judged,
+      overflow: { verdict: 'ignored', reason: 'recorded by the judge' },
+      'controls-in-section-header': { verdict: 'partly', reason: 'checker: stale', scored_by: 'checker' },
+      'bare-select-in-filters': { verdict: 'followed', reason: 'checker: stale', scored_by: 'checker' },
+    };
+    const row = { task: 'page-from-prd', output: dir, harness_commit: 'aaa', expected_sha: expectedSha('page-from-prd'), fit, fit_score: fitScore(fit) };
+    const [out, untouched, noFit] = rescore([row, { ...row, harness_commit: 'bbb' }, { ...row, fit: null, fit_score: null }], { scorer: 'abc', commit: 'aaa' });
+    assert.equal(out.fit['history-page'].verdict, 'followed');
+    assert.equal(out.fit.filtering.verdict, 'followed');
+    for (const id of ['search', 'indicators', 'empty', 'overflow']) assert.deepEqual(out.fit[id], fit[id], `${id} stays as the judge recorded it`);
+    assert.deepEqual(Object.keys(out.fit), Object.keys(fit));
+    assert.deepEqual(out.fit_score, fitScore(out.fit));
+    assert.ok(out.fit_score.score > row.fit_score.score);
+    assert.deepEqual(untouched, { ...row, harness_commit: 'bbb' }, 'a row outside --commit is not rescored');
+    assert.equal(noFit.fit, null, 'a row with no recorded fit gets none');
+
+    // An older row: the judge scored filtering then, and the key has gained an item since.
+    const { filtering: _judgedThen, 'controls-in-section-header': _addedSince, ...rest } = fit;
+    const older = { ...rest, filtering: { verdict: 'ignored', reason: 'recorded by the judge' } };
+    const [kept] = rescore([{ ...row, fit: older, fit_score: fitScore(older) }], { scorer: 'abc' });
+    assert.equal(JSON.stringify(kept.fit.filtering), JSON.stringify(older.filtering), 'a judge-scored id stays byte-identical');
+    assert.ok(!('controls-in-section-header' in kept.fit), 'an id the row never recorded is not added');
+    assert.equal(kept.fit_score.applicable, fitScore(older).applicable);
+    assert.equal(kept.fit['history-page'].verdict, 'followed', 'a recorded checker id is still rescored');
+
+    const all = rescore([row, { ...row, harness_commit: 'bbb' }], { scorer: 'abc' });
+    assert.deepEqual(all.map((r) => r.scored_at), ['abc', 'abc'], 'with no --commit every row is rescored');
+    assert.throws(() => rescore([row], { scorer: 'abc', commit: 'zzz' }), /zzz/, 'a --commit that matches no row is refused');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
