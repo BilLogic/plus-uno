@@ -48618,6 +48618,7 @@
 				"Select",
 				"Sidebar",
 				"Skeleton",
+				"SlideViews",
 				"StaticTable",
 				"StatusTag",
 				"Table",
@@ -48660,6 +48661,7 @@
 						"Modal",
 						"Page",
 						"Section",
+						"SlideViews",
 						"Table"
 					],
 					"patterns": null
@@ -48709,7 +48711,7 @@
 					"- **Screen id:** none\n",
 					"- **Story:** `Flows/Admin/Tutors/Tutor record` — Record, EditProfile, Saved, SaveDidntWork, Status, Schedule, RemoveTutor, RemoveDidntWork, Loading, CouldntLoad, TestEditAndSave, TestSaveFailureAndRetry, TestCancelEdit, TestTabSwitching, TestRemoveModalAndDismissal, TestDisabledMenuItems, TestSidebarClose\n",
 					"- **Source:** `design-system/src/flows/admin/tutors/TutorRecordPage.jsx`\n",
-					"- **Template:** `Card`, `Frame`, `Modal`, `Page`, `Section`, `Table`\n",
+					"- **Template:** `Card`, `Frame`, `Modal`, `Page`, `Section`, `SlideViews`, `Table`\n",
 					"- **Patterns:** not declared\n",
 					"- **Components:** `Avatar`, `Breadcrumb`, `Button`, `ButtonItem`, `DropdownMenu`, `EmptyState`, `Facts`, `Fieldset`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `TextField`, `Tooltip`\n",
 					"- **Plus the Flow frame:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FileUpload`, `FilterButton`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `PopupSelect`, `ProgressBar`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StaticTable`, `StatusTag`, `Tabs`, `Tag`, `TextField`, `Tooltip`, `VisuallyHidden` (see Flow frame above)\n"
@@ -48730,6 +48732,7 @@
 				"Modal",
 				"Page",
 				"Section",
+				"SlideViews",
 				"Table"
 			],
 			"parts": [
@@ -48765,6 +48768,7 @@
 				"Select",
 				"Sidebar",
 				"Skeleton",
+				"SlideViews",
 				"StaticTable",
 				"StatusTag",
 				"Table",
@@ -48801,7 +48805,7 @@
 					"\n",
 					"Each Screen sits in the Flow's Frame (`design-system/src/flows/admin/tutors/TutorsFlow.jsx`), so what it draws belongs to every Screen below.\n",
 					"\n",
-					"- **Template:** `Card`, `DrillStack`, `Frame`, `Modal`, `Page`, `Section`, `Table`\n",
+					"- **Template:** `Card`, `DrillStack`, `Frame`, `Modal`, `Page`, `Section`, `SlideViews`, `Table`\n",
 					"- **Components:** `Avatar`, `Breadcrumb`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Facts`, `Fieldset`, `FileUpload`, `FilterButton`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `PageHeader`, `PopupSelect`, `ProgressBar`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StaticTable`, `StatusTag`, `Tabs`, `Tag`, `TextField`, `Tooltip`, `VisuallyHidden`\n",
 					"\n",
 					"## Screens\n",
@@ -48850,7 +48854,7 @@
 					"\n",
 					"**Source:** `design-system/src/flows/app/`\n",
 					"\n",
-					"**Stories:** `design-system/src/flows/app/AppFlow.stories.jsx` — WholeApp, TestLogInLandReflections, TestChangeAreaLessonsAndBack, TestUnbuiltRowDoesNothing, TestLogOutReturnsToLogIn, TestDrillWriteAndWaysOut, TestDrillReflectionSteps, TestDrillDueBanner, TestDrillExplainAbsenceAndWaysOut, TestDrillReportAndWaysOut, TestDrillViewAndReturn, TestDrillThenAreaChange, TestDrillReducedMotion, TestDrillLessonResumeToFinish, TestDrillLessonDoneReadOnly, TestDrillLessonReducedMotion\n",
+					"**Stories:** `design-system/src/flows/app/AppFlow.stories.jsx` — WholeApp, TestLogInLandReflections, TestChangeAreaLessonsAndBack, TestUnbuiltRowDoesNothing, TestLogOutReturnsToLogIn, TestDrillWriteAndWaysOut, TestDrillReflectionSteps, TestDrillDueBanner, TestDrillExplainAbsenceAndWaysOut, TestDrillReportAndWaysOut, TestDrillViewAndReturn, TestDrillThenAreaChange, TestDrillReducedMotion, TestDrillLessonResumeToFinish, TestDrillLessonDoneReadOnly, TestDrillLessonReducedMotion, WholeAppSupervisor, TestSupervisorLogIn, TestSupervisorRecordJourney, TestSupervisorReducedMotion\n",
 					"\n",
 					"## Flow frame\n",
 					"\n",

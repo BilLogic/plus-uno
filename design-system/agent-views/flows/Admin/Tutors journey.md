@@ -18,7 +18,7 @@ Flows › Admin › Tutors journey: a supervisor finds a tutor in the Tutor list
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/admin/tutors/TutorsFlow.jsx`), so what it draws belongs to every Screen below.
 
-- **Template:** `Card`, `DrillStack`, `Frame`, `Modal`, `Page`, `Section`, `Table`
+- **Template:** `Card`, `DrillStack`, `Frame`, `Modal`, `Page`, `Section`, `SlideViews`, `Table`
 - **Components:** `Avatar`, `Breadcrumb`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Facts`, `Fieldset`, `FileUpload`, `FilterButton`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `PageHeader`, `PopupSelect`, `ProgressBar`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StaticTable`, `StatusTag`, `Tabs`, `Tag`, `TextField`, `Tooltip`, `VisuallyHidden`
 
 ## Screens

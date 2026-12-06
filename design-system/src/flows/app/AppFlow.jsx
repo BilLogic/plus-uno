@@ -18,6 +18,10 @@ import { SKILL_GROUPS } from '../training/lessons/fixtures.js';
 import { DRAWN_ANSWER, JOURNEY_LESSON_CONTENT } from '../training/lessons/lessonFixtures.js';
 import useLessonSession from '../training/lessons/useLessonSession.js';
 
+import { INBOX_COUNT, MY_TUTORS, SUPERVISOR_ACCOUNT, SUPERVISOR_SIDEBAR_GROUPS } from '../admin/tutors/fixtures.js';
+import useTutorsSession from '../admin/tutors/useTutorsSession.js';
+import TutorsViews from '../admin/tutors/TutorsViews.jsx';
+
 /** The patterns the Connected App follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Navigation'];
 
@@ -25,7 +29,7 @@ export const FLOW_PATTERNS = ['Navigation'];
  * Connected app: hosts the built Flows under a single Frame.
  *
  * Runs LoginFlow unchanged first; when LoginFlow completes with onDone,
- * enters the app. A tutor lands on Reflections.
+ * enters the app. A tutor lands on Reflections; a supervisor lands in Tutors.
  *
  * Inside the app there is exactly one Frame and one Sidebar, owned by AppFlow,
  * which stay mounted across area changes. Moving between areas uses the Go to
@@ -38,11 +42,13 @@ const AppFlow = ({
     role = 'tutor',
     hasAccepted = false,
     initialSignedIn = false,
-    initialArea = 'reflections',
+    initialArea,
     initialScreen = 'login',
+    initialTutorsScreen = 'list',
     initialNotice = 'none',
     contactHref = '#contact',
     onDone,
+    onSignOut,
     account,
     lessons = [],
     assigned = [],
@@ -58,18 +64,39 @@ const AppFlow = ({
     reflectionsState,
     inboxCount,
     onInbox = () => {},
+    tutors = MY_TUTORS,
+    records = {},
+    initialActiveTutorId = 'ben-carter',
+    onOpenTutor,
+    onBackToList,
+    onRemind,
+    onRemindSelected,
+    onExport,
+    onSaveProfile,
+    onRemoveTutor,
+    onAddTutorsSuccess,
+    onImportTutorsSuccess,
+    saveProfileOutcome = 'success',
+    removeOutcome = 'success',
+    remindOutcome = 'sent',
 }) => {
+    const [currentRole, setCurrentRole] = useState(role);
+
+    const defaultInitialArea = currentRole === 'supervisor' ? 'tutors' : 'reflections';
     const [signedIn, setSignedIn] = useState(initialSignedIn);
-    const [area, setArea] = useState(initialArea);
+    const [area, setArea] = useState(initialArea ?? defaultInitialArea);
     const [hasLoggedOut, setHasLoggedOut] = useState(false);
     const [formSidebar, setFormSidebar] = useState(null);
     const [reflectionsView, setReflectionsView] = useState('all');
     const [lessonsFilter, setLessonsFilter] = useState('all');
     const [completionFlag, setCompletionFlag] = useState(false);
 
+    const rootRef = useRef(null);
+
+    const currentAccount = account ?? (currentRole === 'supervisor' ? SUPERVISOR_ACCOUNT : undefined);
+
     const reflectionsDrillController = useDrillStack({ key: 'reflections' });
     const lessonsDrillController = useDrillStack({ key: 'lessons' });
-    const currentDrillController = area === 'lessons' ? lessonsDrillController : reflectionsDrillController;
 
     const handleLessonDone = (completedLessonId) => {
         // Clear returnOriginId on Finish so DrillStack does not light the top card or focus it.
@@ -100,7 +127,32 @@ const AppFlow = ({
         onFeedbackError,
     });
 
-    const rootRef = useRef(null);
+    const tutorsSession = useTutorsSession({
+        tutors,
+        records,
+        account: currentAccount,
+        initialScreen: initialTutorsScreen || (initialArea === 'tutors' && initialScreen === 'record' ? 'record' : 'list'),
+        initialActiveTutorId,
+        saveProfileOutcome,
+        removeOutcome,
+        remindOutcome,
+        onOpenTutor,
+        onBackToList,
+        onRemind,
+        onRemindSelected,
+        onSaveProfile,
+        onRemoveTutor,
+        onAddTutorsSuccess,
+        onImportTutorsSuccess,
+        onInbox,
+    });
+
+    const currentDrillController = area === 'lessons'
+        ? lessonsDrillController
+        : area === 'tutors'
+            ? tutorsSession.drillController
+            : reflectionsDrillController;
+
     const stageKey = signedIn ? area : 'signed-out';
     const prevScreenRef = useRef(stageKey);
     const prevDepthRef = useRef(currentDrillController.depth);
@@ -113,13 +165,32 @@ const AppFlow = ({
         prevDepthRef.current = currentDrillController.depth;
 
         if (currentDrillController.depth > 0) {
-            const formH1 = rootRef.current?.querySelector('[data-drill-content] h1');
-            if (formH1) {
-                formH1.tabIndex = -1;
-                formH1.focus({ preventScroll: true });
+            let observer = null;
+            const tryFocusRecord = () => {
+                const drilled = rootRef.current?.querySelector('[data-drill-content] [data-drill-record]')
+                    || rootRef.current?.querySelector('[data-drill-record]');
+                const h1 = drilled?.querySelector('h1');
+                if (h1 && !h1.closest('[data-drill-list-exiting]')) {
+                    h1.tabIndex = -1;
+                    h1.focus({ preventScroll: true });
+                    observer?.disconnect();
+                    return true;
+                }
+                return false;
+            };
+
+            if (!tryFocusRecord() && typeof MutationObserver !== 'undefined' && rootRef.current) {
+                observer = new MutationObserver(() => {
+                    tryFocusRecord();
+                });
+                observer.observe(rootRef.current, { childList: true, subtree: true });
             }
+
+            return () => {
+                observer?.disconnect();
+            };
         }
-    }, [currentDrillController.depth]);
+    }, [currentDrillController.depth, area]);
 
     useEffect(() => {
         if (!completionFlag) return;
@@ -162,23 +233,36 @@ const AppFlow = ({
     const handleLoginDone = (dest) => {
         setHasLoggedOut(false);
         setSignedIn(true);
-        // Tutor lands on Reflections
-        setArea('reflections');
+        const nextRole = dest === 'Home as a supervisor' ? 'supervisor' : 'tutor';
+        setCurrentRole(nextRole);
+        setArea(nextRole === 'supervisor' ? 'tutors' : 'reflections');
         onDone?.(dest);
     };
 
     const handleSignOut = () => {
-        if (currentDrillController.depth > 0) {
-            currentDrillController.climbTo(0);
-        }
+        reflectionsDrillController.climbTo(0);
+        lessonsDrillController.climbTo(0);
+        tutorsSession.resetSession();
         setCompletionFlag(false);
         setHasLoggedOut(true);
         setSignedIn(false);
-        setArea('reflections');
         setReflectionsView('all');
+        onSignOut?.();
     };
 
     const handleSelect = (rowId) => {
+        if (currentRole === 'supervisor') {
+            if (rowId === 'tutors') {
+                if (tutorsSession.drillController.depth > 0) {
+                    tutorsSession.drillController.climbTo(0);
+                    onBackToList?.();
+                }
+                setArea('tutors');
+            }
+            // Unbuilt areas do nothing
+            return;
+        }
+
         if (isDrilled) {
             if (area === 'lessons') {
                 session.handleOpenSection(rowId);
@@ -193,6 +277,19 @@ const AppFlow = ({
             setArea('lessons');
         }
         // Unbuilt areas do nothing
+    };
+
+    const handleOpenTabSelect = (tab) => {
+        if (currentRole === 'supervisor') {
+            if (area !== 'tutors') setArea('tutors');
+            tutorsSession.handleSelectTab(tab);
+        }
+    };
+
+    const handleCloseTab = (tab) => {
+        if (currentRole === 'supervisor') {
+            tutorsSession.handleCloseTab(tab);
+        }
     };
 
     const topLesson = session.lessonsList.find((l) => l.status === 'in-progress' || (l.progress != null && l.progress > 0 && l.status !== 'done'))
@@ -229,13 +326,25 @@ const AppFlow = ({
         );
     };
 
-    const activeId = isDrilled
-        ? (area === 'lessons' ? session.activeSectionId : 'toolkit-reflections')
-        : (area === 'lessons' ? 'lessons' : 'toolkit-reflections');
+    const activeId = currentRole === 'supervisor'
+        ? tutorsSession.sidebarActiveId
+        : (isDrilled
+            ? (area === 'lessons' ? session.activeSectionId : 'toolkit-reflections')
+            : (area === 'lessons' ? 'lessons' : 'toolkit-reflections'));
 
-    const userFirstName = account?.firstName
-        ?? (account?.name === LOGIN_USER.name ? LOGIN_USER.firstName : account?.name?.split(' ')[0])
+    const userFirstName = currentAccount?.firstName
+        ?? (currentAccount?.name === LOGIN_USER.name ? LOGIN_USER.firstName : currentAccount?.name?.split(' ')[0])
         ?? LOGIN_USER.firstName;
+
+    const sidebarGroups = currentRole === 'supervisor'
+        ? SUPERVISOR_SIDEBAR_GROUPS
+        : REFLECTIONS_SIDEBAR_GROUPS;
+
+    const sidebarTabs = currentRole === 'supervisor'
+        ? tutorsSession.sidebarTabs
+        : REFLECTIONS_SIDEBAR_TABS;
+
+    const effectiveInboxCount = currentRole === 'supervisor' ? (inboxCount ?? INBOX_COUNT) : inboxCount;
 
     return (
         <div ref={rootRef} style={{ blockSize: '100%' }}>
@@ -247,16 +356,18 @@ const AppFlow = ({
                         toggleInPage={isDrilled && (currentDrillController.current?.form === 'write' || currentDrillController.current?.form === 'view')}
                         sidebar={(
                             <Sidebar
-                                user="tutor"
+                                user={currentRole === 'supervisor' ? 'supervisor' : 'tutor'}
                                 storageKey={null}
                                 activeId={activeId}
                                 lessonsLeft={lessonsLeft}
-                                account={account}
-                                inboxCount={inboxCount}
+                                account={currentAccount}
+                                inboxCount={effectiveInboxCount}
                                 onInbox={onInbox}
-                                groups={REFLECTIONS_SIDEBAR_GROUPS}
-                                tabs={REFLECTIONS_SIDEBAR_TABS}
+                                groups={sidebarGroups}
+                                tabs={sidebarTabs}
                                 onSelect={handleSelect}
+                                onOpenTabSelect={handleOpenTabSelect}
+                                onCloseTab={handleCloseTab}
                                 onSignOut={handleSignOut}
                                 inner={isDrilled ? (formSidebar?.inner ?? formSidebar) : undefined}
                                 onBack={
@@ -264,6 +375,9 @@ const AppFlow = ({
                                         ? () => {
                                             if (area === 'lessons') {
                                                 session.handleExitToLessons();
+                                            } else if (area === 'tutors') {
+                                                tutorsSession.drillController.climb();
+                                                onBackToList?.();
                                             } else {
                                                 currentDrillController.climb();
                                             }
@@ -279,29 +393,31 @@ const AppFlow = ({
                                 renderView={(entry, controller) => {
                                     if (entry.screen === 'lesson' && session.currentLesson) {
                                         return (
-                                            <LessonViewBody
-                                                hasOwnFrame={false}
-                                                lesson={session.currentLesson}
-                                                question={session.currentQuestion}
-                                                answer={session.currentAnswer}
-                                                feedbackStatus={session.currentFeedbackStatus}
-                                                feedback={session.currentFeedback}
-                                                feedbackUsed={session.currentFeedbackUsed}
-                                                rating={session.currentRating}
-                                                isReadOnly={session.isReadOnly}
-                                                saved={!session.saveFailed}
-                                                saveFailed={session.saveFailed}
-                                                onSidebarChange={setFormSidebar}
-                                                onAnswerChange={session.handleAnswerChange}
-                                                onGetFeedback={session.handleGetFeedback}
-                                                onSubmitRating={session.handleSubmitRating}
-                                                onRevise={session.handleRevise}
-                                                onNext={session.handleNext}
-                                                onBack={session.handleBack}
-                                                onOpenSection={session.handleOpenSection}
-                                                onSaveAndExit={session.handleSaveAndExit}
-                                                onExitToLessons={session.handleExitToLessons}
-                                            />
+                                            <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
+                                                <LessonViewBody
+                                                    hasOwnFrame={false}
+                                                    lesson={session.currentLesson}
+                                                    question={session.currentQuestion}
+                                                    answer={session.currentAnswer}
+                                                    feedbackStatus={session.currentFeedbackStatus}
+                                                    feedback={session.currentFeedback}
+                                                    feedbackUsed={session.currentFeedbackUsed}
+                                                    rating={session.currentRating}
+                                                    isReadOnly={session.isReadOnly}
+                                                    saved={!session.saveFailed}
+                                                    saveFailed={session.saveFailed}
+                                                    onSidebarChange={setFormSidebar}
+                                                    onAnswerChange={session.handleAnswerChange}
+                                                    onGetFeedback={session.handleGetFeedback}
+                                                    onSubmitRating={session.handleSubmitRating}
+                                                    onRevise={session.handleRevise}
+                                                    onNext={session.handleNext}
+                                                    onBack={session.handleBack}
+                                                    onOpenSection={session.handleOpenSection}
+                                                    onSaveAndExit={session.handleSaveAndExit}
+                                                    onExitToLessons={session.handleExitToLessons}
+                                                />
+                                            </div>
                                         );
                                     }
 
@@ -321,6 +437,21 @@ const AppFlow = ({
                                     );
                                 }}
                             />
+                        ) : area === 'tutors' ? (
+                            <TutorsViews
+                                session={tutorsSession}
+                                account={currentAccount}
+                                inboxCount={effectiveInboxCount}
+                                onExport={onExport}
+                                onImportTutorsSuccess={onImportTutorsSuccess}
+                                onInbox={onInbox}
+                                onBackToList={onBackToList}
+                                recordWrapper={(children) => (
+                                    <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
+                                        {children}
+                                    </div>
+                                )}
+                            />
                         ) : (
                             <DrillStack
                                 controller={reflectionsDrillController}
@@ -332,36 +463,46 @@ const AppFlow = ({
                                             onLeave: () => controller.climb(),
                                             onSidebarChange: setFormSidebar,
                                         };
-                                        if (form === 'write') {
-                                            return <ReflectionFlowBody from="reflections" {...shared} />;
-                                        }
-                                        if (form === 'explain-absence') {
-                                            return <NoShowFlowBody {...shared} />;
-                                        }
-                                        if (form === 'report') {
-                                            return <ReportFlowBody {...shared} />;
-                                        }
-                                        if (form === 'view') {
-                                            return (
-                                                <ReflectionFlowBody
-                                                    from="reflections"
-                                                    readOnly
-                                                    initialScreen="students"
-                                                    initialAnswers={SUBMITTED_REFLECTION_ANSWERS}
-                                                    {...shared}
-                                                />
-                                            );
-                                        }
+                                        const formView = (() => {
+                                            if (form === 'write') {
+                                                return <ReflectionFlowBody from="reflections" {...shared} />;
+                                            }
+                                            if (form === 'explain-absence') {
+                                                return <NoShowFlowBody {...shared} />;
+                                            }
+                                            if (form === 'report') {
+                                                return <ReportFlowBody {...shared} />;
+                                            }
+                                            if (form === 'view') {
+                                                return (
+                                                    <ReflectionFlowBody
+                                                        from="reflections"
+                                                        readOnly
+                                                        initialScreen="students"
+                                                        initialAnswers={SUBMITTED_REFLECTION_ANSWERS}
+                                                        {...shared}
+                                                    />
+                                                );
+                                            }
+                                            return null;
+                                        })();
+
+                                        return (
+                                            <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
+                                                {formView}
+                                            </div>
+                                        );
                                     }
+
                                     return (
                                         <ReflectionsPageBody
                                             state={reflectionsState}
                                             view={reflectionsView}
                                             onViewChange={setReflectionsView}
-                                            onOpen={(row, actionId) => {
+                                            onOpen={(row, action) => {
                                                 const fromElement = rootRef.current?.querySelector(`[data-drill-row="${CSS.escape(String(row.id))}"]`);
                                                 controller.drill(
-                                                    { key: 'form', form: actionId, row },
+                                                    { key: 'form', form: action, row },
                                                     { fromElement, originId: row.id }
                                                 );
                                             }}
@@ -396,27 +537,32 @@ const AppFlow = ({
 };
 
 AppFlow.propTypes = {
-    /** The user's role: tutor. */
-    role: PropTypes.oneOf(['tutor']),
+    /** The user's role: tutor or supervisor. */
+    role: PropTypes.oneOf(['tutor', 'supervisor']),
     /** Whether agreements were previously accepted. */
     hasAccepted: PropTypes.bool,
     /** Whether the app starts in the signed-in state. */
     initialSignedIn: PropTypes.bool,
     /** Initial area when signed in. */
-    initialArea: PropTypes.oneOf(['reflections', 'lessons']),
-    /** Initial screen for LoginFlow. */
+    initialArea: PropTypes.oneOf(['reflections', 'lessons', 'tutors']),
+    /** Initial screen for LoginFlow when not signed in. */
     initialScreen: PropTypes.oneOf(['login', 'before-you-start', 'demo']),
+    /** Initial screen for Tutors area when starting on a tutor record. */
+    initialTutorsScreen: PropTypes.oneOf(['list', 'record']),
     /** Initial notice banner for LoginFlow. */
     initialNotice: PropTypes.oneOf(['none', 'logged-out', 'session-ended']),
     /** Contact help href on Log in. */
     contactHref: PropTypes.string,
     /** Called when login journey completes. */
     onDone: PropTypes.func,
+    /** Called when sign out completes. */
+    onSignOut: PropTypes.func,
     /** Account details for Sidebar. */
     account: PropTypes.shape({
         id: PropTypes.string,
         name: PropTypes.string,
         role: PropTypes.string,
+        firstName: PropTypes.string,
     }),
     /** Lessons catalog for LessonsPage and Sidebar badge derivation. */
     lessons: PropTypes.array,
@@ -446,6 +592,36 @@ AppFlow.propTypes = {
     inboxCount: PropTypes.number,
     /** Notifications bell click handler. */
     onInbox: PropTypes.func,
+    /** Tutors roster list. */
+    tutors: PropTypes.arrayOf(PropTypes.object),
+    /** Map of tutor identifier to detailed record. */
+    records: PropTypes.objectOf(PropTypes.object),
+    /** Initial active tutor ID when drilled into record. */
+    initialActiveTutorId: PropTypes.string,
+    /** Callback when a tutor record is opened. */
+    onOpenTutor: PropTypes.func,
+    /** Callback when returning from record to list. */
+    onBackToList: PropTypes.func,
+    /** Callback when a single tutor is reminded. */
+    onRemind: PropTypes.func,
+    /** Callback when selected tutors are reminded. */
+    onRemindSelected: PropTypes.func,
+    /** Callback when an export is triggered. */
+    onExport: PropTypes.func,
+    /** Callback when profile changes are saved. */
+    onSaveProfile: PropTypes.func,
+    /** Callback when a tutor is removed. */
+    onRemoveTutor: PropTypes.func,
+    /** Callback when a new tutor is added. */
+    onAddTutorsSuccess: PropTypes.func,
+    /** Callback when multiple tutors are imported. */
+    onImportTutorsSuccess: PropTypes.func,
+    /** Outcome when saving profile. */
+    saveProfileOutcome: PropTypes.oneOf(['success', 'failure', 'fail-first']),
+    /** Outcome when removing tutor. */
+    removeOutcome: PropTypes.oneOf(['success', 'failure', 'fail-first']),
+    /** Outcome when reminding tutors. */
+    remindOutcome: PropTypes.oneOf(['sent', 'failed', 'fail-first']),
 };
 
 export default AppFlow;
