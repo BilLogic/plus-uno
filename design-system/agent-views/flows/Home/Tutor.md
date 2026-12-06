@@ -6,20 +6,20 @@ A Flow in Home: one user story as a series of Screens built from Core.
 
 Flows › Home › Tutor: the tutor's landing page after logging in. Shows the greeting and the Today card (next session countdown, day timeline with Now, primary action, and Next 5 days).
 
-**Summary:** main template `Frame`; patterns the Flow declares: Indicators (`ds guide indicators`), Navigation (`ds guide navigation`), Filtering (`ds guide filtering`), Common actions (`ds guide common-actions`), Notifications (`ds guide notifications`); 0 Screens.
+**Summary:** main template `Frame`; patterns the Flow declares: Indicators (`ds guide indicators`), Navigation (`ds guide navigation`), Filtering (`ds guide filtering`), Common actions (`ds guide common-actions`), Notifications (`ds guide notifications`), Loading (`ds guide loading`), Errors (`ds guide errors`); 0 Screens.
 
 **Storybook:** `Flows/Home/Tutor` (the whole flow) and `Flows/Home/Tutor/<Screen>` (one Screen each)
 
 **Source:** `design-system/src/flows/home/`
 
-**Stories:** `design-system/src/flows/home/Home.stories.jsx` — Tutor, TestWriteReflectionClimbBack, TestStartLessonClimbBack
+**Stories:** `design-system/src/flows/home/Home.stories.jsx` — Tutor, TutorLoading, TutorError, TestTryAgainLoadsCard, TestWriteReflectionClimbBack, TestStartLessonClimbBack
 
 ## Flow frame
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/home/HomePage.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Card`, `Frame`, `Page`, `Section`
-- **Components:** `Avatar`, `Button`, `EmptyState`, `Heading`, `Icon`, `LinkButton`, `ProgressBar`, `ProgressRing`, `SectionMessage`, `Select`, `Sidebar`, `Tabs`, `Tile`, `Tooltip`
+- **Components:** `Avatar`, `Button`, `EmptyState`, `Heading`, `Icon`, `LinkButton`, `ProgressBar`, `ProgressRing`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `Tabs`, `Tile`, `Tooltip`, `VisuallyHidden`
 
 ## Screens
 

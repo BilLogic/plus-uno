@@ -64,6 +64,9 @@ export const DEFAULT_NEXT_DAYS = [
     { day: 'Wed 25', time: '—', status: 'Free', isFree: true },
 ];
 
+/** As of timestamp for Next 5 days when sessions fail to load: as drawn on the board. */
+export const DEFAULT_AS_OF = 'As of 2:40';
+
 /** Default session fixture: Lincoln Middle, Ms. Whitaker, 3:30 to 4:30. */
 export const HOME_SESSION_DEFAULT = {
     id: 'lincoln-middle-thu-nov-19',

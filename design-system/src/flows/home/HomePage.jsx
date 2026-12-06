@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Sidebar } from '@/components';
+import { Sidebar, VisuallyHidden } from '@/components';
 import { Frame, Page } from '@/templates';
 import { REFLECTIONS_SIDEBAR_GROUPS } from '../toolkit/reflections/ReflectionsPage.jsx';
 
 import {
+    DEFAULT_AS_OF,
     DEFAULT_CLIPS,
     DEFAULT_NOW,
     DEFAULT_STUDENTS,
@@ -26,7 +27,7 @@ import SemesterMap from './SemesterMap.jsx';
 import Clips from './Clips.jsx';
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
-export const FLOW_PATTERNS = ['Indicators', 'Navigation', 'Filtering', 'Common actions', 'Notifications'];
+export const FLOW_PATTERNS = ['Indicators', 'Navigation', 'Filtering', 'Common actions', 'Notifications', 'Loading', 'Errors'];
 
 /** The groups the tutor Sidebar draws on Home: shared with Reflections. */
 export const HOME_SIDEBAR_GROUPS = REFLECTIONS_SIDEBAR_GROUPS;
@@ -102,9 +103,35 @@ export const HomePageBody = ({
     clips = DEFAULT_CLIPS,
     onSeeAllClips,
     onSelectClip,
+    status = 'ready',
+    sessionsStatus,
+    onRetry,
+    isReflectionsOwed,
+    asOf,
 }) => {
     const greeting = deriveGreeting(now, account?.name);
     const dateLine = deriveDateLine(now);
+
+    const [retried, setRetried] = useState(false);
+    const prevSessionsStatusRef = useRef(sessionsStatus);
+
+    useEffect(() => {
+        if (prevSessionsStatusRef.current !== sessionsStatus) {
+            setRetried(false);
+            prevSessionsStatusRef.current = sessionsStatus;
+        }
+    }, [sessionsStatus]);
+
+    const activeSessionsStatus = retried
+        ? 'ready'
+        : (sessionsStatus !== undefined ? sessionsStatus : status);
+
+    const isPageLoading = status === 'loading' || activeSessionsStatus === 'loading';
+
+    const handleRetry = () => {
+        setRetried(true);
+        onRetry?.('sessions');
+    };
 
     const [dismissedNotices, setDismissedNotices] = useState(() => new Set());
     const noticeKey = notice ? (typeof notice === 'string' ? notice : notice.id) : null;
@@ -132,6 +159,9 @@ export const HomePageBody = ({
         <Page
             header={(
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                    <VisuallyHidden role="status" aria-live="polite">
+                        {isPageLoading ? 'Loading Home…' : ''}
+                    </VisuallyHidden>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                         <h1 className="plus-template-page-title">{greeting}</h1>
                         <p style={{ margin: 0, font: 'var(--body-default)', color: 'var(--ds-text-subtle)' }}>
@@ -176,6 +206,9 @@ export const HomePageBody = ({
                         onJoinZoom={onJoinZoom}
                         onBackToSession={onBackToSession}
                         onSelectSession={onSelectSession}
+                        status={activeSessionsStatus}
+                        onRetry={handleRetry}
+                        asOf={asOf ?? (activeSessionsStatus === 'error' ? DEFAULT_AS_OF : undefined)}
                     />
                     <ToDo
                         items={todoItems}
@@ -185,16 +218,20 @@ export const HomePageBody = ({
                         onStartLesson={onStartLesson}
                         onAction={onTodoAction}
                         onSeeAllSessions={onSeeAllSessions}
+                        isReflectionsOwed={isReflectionsOwed ?? (activeSessionsStatus === 'error')}
+                        status={status}
                     />
                     <SemesterMap
                         data={semesterData}
                         semester={activeSemester}
                         onSemesterChange={handleSemesterChange}
+                        status={status}
                     />
                     <Clips
                         clips={clips}
                         onSeeAll={onSeeAllClips}
                         onSelectClip={onSelectClip}
+                        status={status}
                     />
                 </div>
 
@@ -208,7 +245,11 @@ export const HomePageBody = ({
                         alignSelf: 'start',
                     }}
                 >
-                    <Next5DaysCard session={session} />
+                    <Next5DaysCard
+                        session={session}
+                        status={status}
+                        asOf={asOf ?? (activeSessionsStatus === 'error' ? DEFAULT_AS_OF : undefined)}
+                    />
                     <StudentsCard
                         title={studentsTitle || (students.length === 0 ? 'Student progress' : DEFAULT_STUDENTS_TITLE)}
                         moreCount={studentsMoreCount ?? (students.length > 0 ? DEFAULT_STUDENTS_MORE_COUNT : 0)}
@@ -216,6 +257,7 @@ export const HomePageBody = ({
                         onAllStudents={onAllStudents}
                         onMoreGroup={onMoreGroup}
                         onSelectStudent={onSelectStudent}
+                        status={status}
                     />
                 </div>
             </div>
@@ -224,6 +266,16 @@ export const HomePageBody = ({
 };
 
 HomePageBody.propTypes = {
+    /** Page status: 'ready' or 'loading'. */
+    status: PropTypes.oneOf(['ready', 'loading']),
+    /** Status of the sessions card: 'ready', 'loading', or 'error'. */
+    sessionsStatus: PropTypes.oneOf(['ready', 'loading', 'error']),
+    /** Handler called when a card retries. */
+    onRetry: PropTypes.func,
+    /** Whether reflection items in To do are owed (promotes first action to primary). */
+    isReflectionsOwed: PropTypes.bool,
+    /** As of note displayed at the right of Next 5 days heading in error state. */
+    asOf: PropTypes.string,
     /** Fixed reference now (Date object or ISO string). */
     now: PropTypes.oneOfType([PropTypes.instanceOf(Date), PropTypes.string]),
     /** Session fixture object. */
@@ -321,6 +373,11 @@ const HomePage = ({
     clips,
     onSeeAllClips,
     onSelectClip,
+    status,
+    sessionsStatus,
+    onRetry,
+    isReflectionsOwed,
+    asOf,
 }) => (
     <Frame
         sidebarDocked
@@ -364,6 +421,11 @@ const HomePage = ({
             clips={clips}
             onSeeAllClips={onSeeAllClips}
             onSelectClip={onSelectClip}
+            status={status}
+            sessionsStatus={sessionsStatus}
+            onRetry={onRetry}
+            isReflectionsOwed={isReflectionsOwed}
+            asOf={asOf}
         />
     </Frame>
 );
