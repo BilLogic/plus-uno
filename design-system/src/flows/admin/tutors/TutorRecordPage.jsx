@@ -25,7 +25,7 @@ import {
     Tabs,
     TextField,
 } from '@/components';
-import { Card, Frame, Modal, Page, Section } from '@/templates';
+import { Card, Frame, Modal, Page, Section, SlideViews } from '@/templates';
 
 import AttendanceStrip from './AttendanceStrip.jsx';
 import {
@@ -35,6 +35,8 @@ import {
 
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Forms', 'Notifications', 'Common actions', 'Navigation', 'Loading', 'Errors'];
+
+export const RECORD_TABS = ['profile', 'status', 'schedule'];
 
 const statusTagAppearance = (status) => {
     switch (status) {
@@ -425,13 +427,6 @@ export const TutorRecordPageBody = ({
                     </ButtonItem>
                 </DropdownMenu>
             )}
-            bottomBar={(
-                <Tabs activeKey={activeTab} onSelect={handleTabChange} aria-label="Tutor record views">
-                    <Tabs.Tab eventKey="profile">Profile</Tabs.Tab>
-                    <Tabs.Tab eventKey="status">Status</Tabs.Tab>
-                    <Tabs.Tab eventKey="schedule">Schedule</Tabs.Tab>
-                </Tabs>
-            )}
         />
     );
 
@@ -453,7 +448,12 @@ export const TutorRecordPageBody = ({
             )}
 
             <Page header={pageHeader}>
-                {/* Split section: main column (span 8) beside AI coach review card (span 4) */}
+                <Tabs activeKey={activeTab} onSelect={handleTabChange} aria-label="Tutor record views">
+                    <Tabs.Tab eventKey="profile">Profile</Tabs.Tab>
+                    <Tabs.Tab eventKey="status">Status</Tabs.Tab>
+                    <Tabs.Tab eventKey="schedule">Schedule</Tabs.Tab>
+
+                    {/* Split section: main column (span 8) beside AI coach review card (span 4) */}
                     <Section
                         layout="split"
                         side={(
@@ -533,167 +533,176 @@ export const TutorRecordPageBody = ({
                             </Card>
 
                             {/* Tab Panel Content: Profile, Status, or Schedule */}
-                            {activeTab === 'profile' && (
-                                isEditing ? (
-                                    <Section
-                                        title="Profile"
-                                        footer={(
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-md)', width: '100%' }}>
-                                                {hasSaveFailed && (
-                                                    <SectionMessage
-                                                        appearance="danger"
-                                                        title="Profile didn’t save"
-                                                        dismissible={false}
-                                                    >
-                                                        Your changes are kept. Check your connection, then Try again.
-                                                    </SectionMessage>
+                            <SlideViews activeKey={activeTab} keys={RECORD_TABS} size="page">
+                                {activeTab === 'profile' && (
+                                    <Tabs.Panel eventKey="profile">
+                                        {isEditing ? (
+                                            <Section
+                                                title="Profile"
+                                                footer={(
+                                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-md)', width: '100%' }}>
+                                                        {hasSaveFailed && (
+                                                            <SectionMessage
+                                                                appearance="danger"
+                                                                title="Profile didn’t save"
+                                                                dismissible={false}
+                                                            >
+                                                                Your changes are kept. Check your connection, then Try again.
+                                                            </SectionMessage>
+                                                        )}
+                                                        <FooterActions>
+                                                            <Button
+                                                                appearance="primary"
+                                                                text={hasSaveFailed ? 'Try again' : 'Save and update'}
+                                                                onClick={handleSaveProfile}
+                                                                isLoading={isSaving}
+                                                            />
+                                                            <Button
+                                                                appearance="default"
+                                                                text="Cancel"
+                                                                onClick={handleCancelEdit}
+                                                            />
+                                                        </FooterActions>
+                                                    </div>
                                                 )}
-                                                <FooterActions>
-                                                    <Button
-                                                        appearance="primary"
-                                                        text={hasSaveFailed ? 'Try again' : 'Save and update'}
-                                                        onClick={handleSaveProfile}
-                                                        isLoading={isSaving}
-                                                    />
-                                                    <Button
-                                                        appearance="default"
-                                                        text="Cancel"
-                                                        onClick={handleCancelEdit}
-                                                    />
-                                                </FooterActions>
-                                            </div>
-                                        )}
-                                    >
-                                        <Fieldset>
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                                                <TextField
-                                                    name="firstName"
-                                                    label="First name"
-                                                    value={formValues.firstName}
-                                                    onChange={(e) => handleFieldChange('firstName', e.target.value)}
-                                                />
-                                                <TextField
-                                                    name="lastName"
-                                                    label="Last name"
-                                                    value={formValues.lastName}
-                                                    onChange={(e) => handleFieldChange('lastName', e.target.value)}
-                                                />
-                                                <TextField
-                                                    name="preferredName"
-                                                    label="Preferred name"
-                                                    value={formValues.preferredName}
-                                                    onChange={(e) => handleFieldChange('preferredName', e.target.value)}
-                                                />
-                                                <TextField
-                                                    name="pronouns"
-                                                    label="Pronouns"
-                                                    value={formValues.pronouns}
-                                                    onChange={(e) => handleFieldChange('pronouns', e.target.value)}
-                                                />
-                                                <TextField
-                                                    name="plusEmail"
-                                                    label="PLUS email"
-                                                    value={formValues.plusEmail}
-                                                    onChange={(e) => handleFieldChange('plusEmail', e.target.value)}
-                                                />
-                                                <TextField
-                                                    name="slackEmail"
-                                                    label="Slack email"
-                                                    value={formValues.slackEmail}
-                                                    onChange={(e) => handleFieldChange('slackEmail', e.target.value)}
-                                                />
-                                                <TextField
-                                                    name="university"
-                                                    label="University"
-                                                    value={formValues.university}
-                                                    onChange={(e) => handleFieldChange('university', e.target.value)}
-                                                />
-                                                <TextField
-                                                    name="graduates"
-                                                    label="Graduates"
-                                                    value={formValues.graduates}
-                                                    onChange={(e) => handleFieldChange('graduates', e.target.value)}
-                                                />
-                                                <TextField
-                                                    name="languages"
-                                                    label="Languages"
-                                                    value={formValues.languages}
-                                                    onChange={(e) => handleFieldChange('languages', e.target.value)}
-                                                />
-                                                <TextField
-                                                    name="year"
-                                                    label="Year"
-                                                    value={formValues.year}
-                                                    onChange={(e) => handleFieldChange('year', e.target.value)}
-                                                />
-                                            </div>
-                                        </Fieldset>
-                                    </Section>
-                                ) : (
-                                    <Section
-                                        title="Profile"
-                                        actions={(
-                                            <Button
-                                                appearance="subtle"
-                                                spacing="compact"
-                                                text="Edit"
-                                                onClick={handleStartEdit}
-                                            />
-                                        )}
-                                    >
-                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
-                                            <Facts items={profileLeftFacts} />
-                                            <Facts items={profileRightFacts} />
-                                        </div>
-                                    </Section>
-                                )
-                            )}
-
-                            {activeTab === 'status' && (
-                                <Section title="Status">
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
-                                        <Facts items={statusLeftFacts} />
-                                        <Facts items={statusRightFacts} />
-                                    </div>
-                                </Section>
-                            )}
-
-                            {activeTab === 'schedule' && (
-                                <Section title="Schedule">
-                                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                                        {tutor.schedule.map((slot, index) => (
-                                            <div
-                                                key={slot.id || index}
-                                                style={{
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'space-between',
-                                                    paddingBlock: 'var(--stack-md)',
-                                                    ...(index < tutor.schedule.length - 1 ? { borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)' } : {}),
-                                                }}
                                             >
-                                                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                                                    <span className="heading-xs" style={{ color: 'var(--ds-text)' }}>
-                                                        {slot.time}
-                                                    </span>
-                                                    <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                                                        {slot.location}
-                                                    </span>
+                                                <Fieldset>
+                                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                                                        <TextField
+                                                            name="firstName"
+                                                            label="First name"
+                                                            value={formValues.firstName}
+                                                            onChange={(e) => handleFieldChange('firstName', e.target.value)}
+                                                        />
+                                                        <TextField
+                                                            name="lastName"
+                                                            label="Last name"
+                                                            value={formValues.lastName}
+                                                            onChange={(e) => handleFieldChange('lastName', e.target.value)}
+                                                        />
+                                                        <TextField
+                                                            name="preferredName"
+                                                            label="Preferred name"
+                                                            value={formValues.preferredName}
+                                                            onChange={(e) => handleFieldChange('preferredName', e.target.value)}
+                                                        />
+                                                        <TextField
+                                                            name="pronouns"
+                                                            label="Pronouns"
+                                                            value={formValues.pronouns}
+                                                            onChange={(e) => handleFieldChange('pronouns', e.target.value)}
+                                                        />
+                                                        <TextField
+                                                            name="plusEmail"
+                                                            label="PLUS email"
+                                                            value={formValues.plusEmail}
+                                                            onChange={(e) => handleFieldChange('plusEmail', e.target.value)}
+                                                        />
+                                                        <TextField
+                                                            name="slackEmail"
+                                                            label="Slack email"
+                                                            value={formValues.slackEmail}
+                                                            onChange={(e) => handleFieldChange('slackEmail', e.target.value)}
+                                                        />
+                                                        <TextField
+                                                            name="university"
+                                                            label="University"
+                                                            value={formValues.university}
+                                                            onChange={(e) => handleFieldChange('university', e.target.value)}
+                                                        />
+                                                        <TextField
+                                                            name="graduates"
+                                                            label="Graduates"
+                                                            value={formValues.graduates}
+                                                            onChange={(e) => handleFieldChange('graduates', e.target.value)}
+                                                        />
+                                                        <TextField
+                                                            name="languages"
+                                                            label="Languages"
+                                                            value={formValues.languages}
+                                                            onChange={(e) => handleFieldChange('languages', e.target.value)}
+                                                        />
+                                                        <TextField
+                                                            name="year"
+                                                            label="Year"
+                                                            value={formValues.year}
+                                                            onChange={(e) => handleFieldChange('year', e.target.value)}
+                                                        />
+                                                    </div>
+                                                </Fieldset>
+                                            </Section>
+                                        ) : (
+                                            <Section
+                                                title="Profile"
+                                                actions={(
+                                                    <Button
+                                                        appearance="subtle"
+                                                        spacing="compact"
+                                                        text="Edit"
+                                                        onClick={handleStartEdit}
+                                                    />
+                                                )}
+                                            >
+                                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
+                                                    <Facts items={profileLeftFacts} />
+                                                    <Facts items={profileRightFacts} />
                                                 </div>
-                                                <span
-                                                    className="body-sm"
-                                                    style={{ color: 'var(--ds-text)' }}
-                                                >
-                                                    {`${slot.signedUp} of ${slot.needed} tutors`}
-                                                </span>
+                                            </Section>
+                                        )}
+                                    </Tabs.Panel>
+                                )}
+
+                                {activeTab === 'status' && (
+                                    <Tabs.Panel eventKey="status">
+                                        <Section title="Status">
+                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
+                                                <Facts items={statusLeftFacts} />
+                                                <Facts items={statusRightFacts} />
                                             </div>
-                                        ))}
-                                    </div>
-                                </Section>
-                            )}
+                                        </Section>
+                                    </Tabs.Panel>
+                                )}
+
+                                {activeTab === 'schedule' && (
+                                    <Tabs.Panel eventKey="schedule">
+                                        <Section title="Schedule">
+                                            <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                                {tutor.schedule.map((slot, index) => (
+                                                    <div
+                                                        key={slot.id || index}
+                                                        style={{
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            justifyContent: 'space-between',
+                                                            paddingBlock: 'var(--stack-md)',
+                                                            ...(index < tutor.schedule.length - 1 ? { borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)' } : {}),
+                                                        }}
+                                                    >
+                                                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                                            <span className="heading-xs" style={{ color: 'var(--ds-text)' }}>
+                                                                {slot.time}
+                                                            </span>
+                                                            <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                                                                {slot.location}
+                                                            </span>
+                                                        </div>
+                                                        <span
+                                                            className="body-sm"
+                                                            style={{ color: 'var(--ds-text)' }}
+                                                        >
+                                                            {`${slot.signedUp} of ${slot.needed} tutors`}
+                                                        </span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </Section>
+                                    </Tabs.Panel>
+                                )}
+                            </SlideViews>
                         </div>
                     </Section>
-                </Page>
+                </Tabs>
+            </Page>
 
             {/* Remove Tutor Confirmation Modal */}
             {isModalOpen && (

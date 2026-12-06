@@ -12,7 +12,7 @@ Flows › App › App journey: the connected app hosting the built Flows under o
 
 **Source:** `design-system/src/flows/app/`
 
-**Stories:** `design-system/src/flows/app/AppFlow.stories.jsx` — WholeApp, TestLogInLandReflections, TestChangeAreaLessonsAndBack, TestUnbuiltRowDoesNothing, TestLogOutReturnsToLogIn, TestDrillWriteAndWaysOut, TestDrillReflectionSteps, TestDrillDueBanner, TestDrillExplainAbsenceAndWaysOut, TestDrillReportAndWaysOut, TestDrillViewAndReturn, TestDrillThenAreaChange, TestDrillReducedMotion, TestDrillLessonResumeToFinish, TestDrillLessonDoneReadOnly, TestDrillLessonReducedMotion
+**Stories:** `design-system/src/flows/app/AppFlow.stories.jsx` — WholeApp, TestLogInLandReflections, TestChangeAreaLessonsAndBack, TestUnbuiltRowDoesNothing, TestLogOutReturnsToLogIn, TestDrillWriteAndWaysOut, TestDrillReflectionSteps, TestDrillDueBanner, TestDrillExplainAbsenceAndWaysOut, TestDrillReportAndWaysOut, TestDrillViewAndReturn, TestDrillThenAreaChange, TestDrillReducedMotion, TestDrillLessonResumeToFinish, TestDrillLessonDoneReadOnly, TestDrillLessonReducedMotion, WholeAppSupervisor, TestSupervisorLogIn, TestSupervisorRecordJourney, TestSupervisorReducedMotion
 
 ## Flow frame
 
