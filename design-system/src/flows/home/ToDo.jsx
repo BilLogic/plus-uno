@@ -247,6 +247,7 @@ const ToDo = ({
                 {/* More reflections note in Busiest state */}
                 {moreCount > 0 && (
                     <div
+                        role="listitem"
                         style={{
                             display: 'flex',
                             alignItems: 'center',
