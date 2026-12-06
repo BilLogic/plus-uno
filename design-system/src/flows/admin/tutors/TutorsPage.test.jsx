@@ -576,6 +576,91 @@ describe('Flows › Admin › Tutors', () => {
             expect(mainContent).toBeInTheDocument();
             expect(mainContent).toHaveAttribute('aria-hidden', 'true');
         });
+
+        it('opens Add tutors modal from "Add tutors" button, calls onAddTutors, and marks background inert', async () => {
+            const onAddTutors = vi.fn();
+            render(<TutorsPage tutors={MY_TUTORS} onAddTutors={onAddTutors} />);
+
+            const addBtn = screen.getByRole('button', { name: 'Add tutors' });
+            fireEvent.click(addBtn);
+
+            expect(onAddTutors).toHaveBeenCalledTimes(1);
+            const dialog = await screen.findByRole('dialog', { name: 'Add a new tutor' });
+            expect(dialog).toBeInTheDocument();
+
+            const mainContent = document.querySelector('[inert]');
+            expect(mainContent).toBeInTheDocument();
+            expect(mainContent).toHaveAttribute('aria-hidden', 'true');
+        });
+
+        it('closes Add tutors modal on "Not now" and returns focus to "Add tutors" button', async () => {
+            render(<TutorsPage tutors={MY_TUTORS} />);
+
+            const addBtn = screen.getByRole('button', { name: 'Add tutors' });
+            fireEvent.click(addBtn);
+
+            const dialog = await screen.findByRole('dialog', { name: 'Add a new tutor' });
+            const notNowBtn = within(dialog).getByRole('button', { name: 'Not now' });
+            fireEvent.click(notNowBtn);
+
+            await waitFor(() => {
+                expect(screen.queryByRole('dialog', { name: 'Add a new tutor' })).toBeNull();
+            });
+            await waitFor(() => {
+                expect(addBtn).toHaveFocus();
+            });
+        });
+
+        it('closes Add tutors modal on Close button and returns focus to "Add tutors" button', async () => {
+            render(<TutorsPage tutors={MY_TUTORS} />);
+
+            const addBtn = screen.getByRole('button', { name: 'Add tutors' });
+            fireEvent.click(addBtn);
+
+            const dialog = await screen.findByRole('dialog', { name: 'Add a new tutor' });
+            const closeBtn = within(dialog).getByRole('button', { name: 'Close' });
+            fireEvent.click(closeBtn);
+
+            await waitFor(() => {
+                expect(screen.queryByRole('dialog', { name: 'Add a new tutor' })).toBeNull();
+            });
+            await waitFor(() => {
+                expect(addBtn).toHaveFocus();
+            });
+        });
+
+        it('shows Done Flag when importing tutors from CSV with action "Download skipped rows"', async () => {
+            const onDownloadSkippedRows = vi.fn();
+            const onDismissAddResult = vi.fn();
+
+            render(
+                <TutorsPage
+                    tutors={MY_TUTORS}
+                    addResult={{
+                        status: 'success',
+                        type: 'multiple',
+                        title: '21 tutors added, 3 rows skipped',
+                        body: 'Download the 3 skipped rows to fix and import them again.',
+                        addedCount: 21,
+                        skippedCount: 3,
+                    }}
+                    onDownloadSkippedRows={onDownloadSkippedRows}
+                    onDismissAddResult={onDismissAddResult}
+                />
+            );
+
+            expect(screen.getByText('21 tutors added, 3 rows skipped')).toBeInTheDocument();
+            expect(screen.getByText('Download the 3 skipped rows to fix and import them again.')).toBeInTheDocument();
+
+            const downloadAction = screen.getByRole('button', { name: 'Download skipped rows' });
+            expect(downloadAction).toBeInTheDocument();
+            fireEvent.click(downloadAction);
+            expect(onDownloadSkippedRows).toHaveBeenCalledTimes(1);
+
+            const dismissBtn = screen.getByRole('button', { name: /Dismiss/ });
+            fireEvent.click(dismissBtn);
+            expect(onDismissAddResult).toHaveBeenCalledTimes(1);
+        });
     });
 
     describe('Storybook plays', () => {
