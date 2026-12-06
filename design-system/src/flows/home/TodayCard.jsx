@@ -201,6 +201,14 @@ const TodayCard = ({
                     ...(showNextDays ? { flex: '2 1 var(--width-3000)', minInlineSize: 'var(--width-2000)' } : { inlineSize: '100%' }),
                 }}
             >
+                <style>{`
+                    [data-testid="next-session-card"] .plus-section-message {
+                        align-items: center;
+                    }
+                    [data-testid="next-session-card"] .plus-section-message-text {
+                        inline-size: 100%;
+                    }
+                `}</style>
                 <SectionMessage appearance="warning" dismissible={false}>
                     <div
                         style={{
@@ -211,7 +219,7 @@ const TodayCard = ({
                             inlineSize: '100%',
                         }}
                     >
-                        <span>
+                        <span style={{ flex: 1 }}>
                             <strong>Sessions didn&apos;t load.</strong> Your Zoom link is also in Slack.
                         </span>
                         <Button
