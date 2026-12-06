@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Select } from '@/components';
+import { Select, Skeleton } from '@/components';
 import { Card, Section } from '@/templates';
 import { SEMESTER_ACTIVITY, SEMESTER_OPTIONS } from './fixtures.js';
 
@@ -23,7 +23,23 @@ const SemesterMap = ({
     semester,
     options = SEMESTER_OPTIONS,
     onSemesterChange,
+    status = 'ready',
 }) => {
+    if (status === 'loading') {
+        return (
+            <div data-testid="home-semester-map">
+                <Card surface="sunken" data-testid="semester-map-card" aria-busy="true">
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                        <Skeleton shape="rect" width="100%" height={120} radius="element-radius-md" />
+                        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                            <Skeleton shape="text" width={80} height={12} />
+                        </div>
+                    </div>
+                </Card>
+            </div>
+        );
+    }
+
     const resolvedData = data || (semester ? SEMESTER_ACTIVITY[semester] : undefined) || SEMESTER_ACTIVITY['2026-fall'];
     const resolvedSemester = semester || (data ? data.id : undefined) || '2026-fall';
 
@@ -215,6 +231,8 @@ const SemesterMap = ({
 };
 
 SemesterMap.propTypes = {
+    /** Status of the semester map: 'ready' or 'loading'. */
+    status: PropTypes.oneOf(['ready', 'loading']),
     /** Semester activity data object. */
     data: PropTypes.shape({
         heading: PropTypes.string.isRequired,

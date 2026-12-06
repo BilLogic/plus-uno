@@ -523,4 +523,143 @@ describe('HomePageBody', () => {
             expect(onSelectClip).toHaveBeenCalledTimes(3);
         });
     });
+
+    describe('Loading and failure states (HM-Tutor__loading and HM-Tutor__error)', () => {
+        it('TodayCard renders skeleton when status="loading"', () => {
+            const { container } = render(
+                <TodayCard
+                    now={DEFAULT_NOW}
+                    session={HOME_SESSION_DEFAULT}
+                    status="loading"
+                    showNextDays={false}
+                />
+            );
+
+            expect(container.querySelector('[data-testid="next-session-card"][aria-busy="true"]')).toBeInTheDocument();
+            const skeletons = container.querySelectorAll('.plus-skeleton');
+            expect(skeletons.length).toBeGreaterThan(0);
+            expect(screen.queryByText('Next session')).toBeNull();
+        });
+
+        it('TodayCard renders warning SectionMessage with Try again button when status="error"', async () => {
+            const user = userEvent.setup();
+            const onRetry = vi.fn();
+            render(
+                <TodayCard
+                    now={DEFAULT_NOW}
+                    session={HOME_SESSION_DEFAULT}
+                    status="error"
+                    onRetry={onRetry}
+                    showNextDays={false}
+                />
+            );
+
+            const card = screen.getByTestId('next-session-card');
+            expect(card).toBeInTheDocument();
+            const alert = within(card).getByRole('alert');
+            expect(alert).toHaveClass('warning');
+            expect(alert).not.toHaveClass('danger');
+            expect(within(card).getByText("Sessions didn't load. Your Zoom link is also in Slack.")).toBeInTheDocument();
+
+            const retryBtn = within(card).getByRole('button', { name: 'Try again' });
+            expect(retryBtn).toBeInTheDocument();
+            expect(retryBtn.querySelector('svg, .plus-icon')).toBeNull();
+
+            await user.click(retryBtn);
+            expect(onRetry).toHaveBeenCalledTimes(1);
+        });
+
+        it('ToDo hides tabs and renders skeletons when status="loading"', () => {
+            const { container } = render(<ToDo status="loading" />);
+
+            expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
+            expect(screen.queryByRole('tab', { name: /All/ })).toBeNull();
+            expect(screen.queryByRole('tab', { name: /To do/ })).toBeNull();
+            expect(screen.queryByRole('tab', { name: /Done/ })).toBeNull();
+
+            const skeletons = container.querySelectorAll('.plus-skeleton');
+            expect(skeletons.length).toBeGreaterThan(0);
+        });
+
+        it('HomePageBody loading shows headings, skeletons, no To do tabs, and screen reader text', () => {
+            const { container } = render(
+                <HomePageBody
+                    now={DEFAULT_NOW}
+                    session={HOME_SESSION_DEFAULT}
+                    account={TUTOR}
+                    status="loading"
+                />
+            );
+
+            expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+            expect(screen.getByText('Thursday, Nov 19')).toBeInTheDocument();
+            expect(screen.getByText('Loading Home…')).toBeInTheDocument();
+
+            expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { level: 2, name: 'Clips' })).toBeInTheDocument();
+
+            expect(screen.queryByRole('tab', { name: /All/ })).toBeNull();
+
+            const skeletons = container.querySelectorAll('.plus-skeleton');
+            expect(skeletons.length).toBeGreaterThan(0);
+        });
+
+        it('HomePageBody failed session card shows warning and Try again while other cards stay loaded', () => {
+            render(
+                <HomePageBody
+                    now={DEFAULT_NOW}
+                    session={HOME_SESSION_DEFAULT}
+                    account={TUTOR}
+                    sessionStatus="error"
+                />
+            );
+
+            // Warning on session card
+            const sessionCard = screen.getByTestId('next-session-card');
+            const alert = within(sessionCard).getByRole('alert');
+            expect(alert).toHaveClass('warning');
+            expect(within(sessionCard).getByText("Sessions didn't load. Your Zoom link is also in Slack.")).toBeInTheDocument();
+            expect(within(sessionCard).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+
+            // Other cards stay loaded
+            expect(screen.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+            expect(screen.getByTestId('day-tile-today')).toHaveTextContent('Thu 19');
+
+            expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
+            expect(screen.getByRole('tab', { name: /All/ })).toBeInTheDocument();
+
+            const studentsCard = screen.getByTestId('students-card');
+            expect(within(studentsCard).getByRole('heading', { level: 2, name: '6 students in your group' })).toBeInTheDocument();
+
+            expect(screen.getByRole('heading', { level: 2, name: '58 sessions tutored so far' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { level: 2, name: 'Clips' })).toBeInTheDocument();
+        });
+
+        it('Try again reloads session card in-memory when uncontrolled', async () => {
+            const user = userEvent.setup();
+            const onRetry = vi.fn();
+            render(
+                <HomePageBody
+                    now={DEFAULT_NOW}
+                    session={HOME_SESSION_DEFAULT}
+                    account={TUTOR}
+                    initialSessionStatus="error"
+                    onRetry={onRetry}
+                />
+            );
+
+            const sessionCard = screen.getByTestId('next-session-card');
+            expect(within(sessionCard).getByRole('alert')).toBeInTheDocument();
+
+            const retryBtn = within(sessionCard).getByRole('button', { name: 'Try again' });
+            await user.click(retryBtn);
+
+            expect(within(sessionCard).getByText('Next session')).toBeInTheDocument();
+            expect(within(sessionCard).getByTestId('countdown')).toHaveTextContent('in 35 min');
+            expect(within(sessionCard).getByRole('button', { name: 'Open session' })).toBeInTheDocument();
+            expect(within(sessionCard).queryByRole('alert')).toBeNull();
+            expect(onRetry).toHaveBeenCalledWith('sessions');
+        });
+    });
 });

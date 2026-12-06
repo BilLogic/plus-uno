@@ -40,7 +40,8 @@
           "Avatar",
           "EmptyState",
           "LinkButton",
-          "ProgressBar"
+          "ProgressBar",
+          "Skeleton"
         ],
         "templates": [
           "Card"
@@ -72,6 +73,7 @@
           "Icon",
           "LinkButton",
           "ProgressRing",
+          "Skeleton",
           "Tabs",
           "Tile"
         ],
@@ -106,6 +108,8 @@
           "Button",
           "Heading",
           "Icon",
+          "SectionMessage",
+          "Skeleton",
           "Tooltip"
         ],
         "templates": [
@@ -126,7 +130,9 @@
         "TwoSessionsToday",
         "FreeDay",
         "TodayCanceled",
-        "SemesterOver"
+        "SemesterOver",
+        "Loading",
+        "SessionsDidntLoad"
       ]
     }
   },

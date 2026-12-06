@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Heading, Icon, LinkButton, ProgressRing, Tabs, Tile } from '@/components';
+import { Button, Heading, Icon, LinkButton, ProgressRing, Skeleton, Tabs, Tile } from '@/components';
 import { Section } from '@/templates';
 import { DEFAULT_TODO_ITEMS } from './fixtures.js';
 
@@ -33,7 +33,53 @@ const ToDo = ({
     isReflectionsOwed = false,
     moreCount = 0,
     onSeeAllSessions,
+    status = 'ready',
 }) => {
+    if (status === 'loading') {
+        return (
+            <Section title="To do">
+                <div
+                    data-testid="home-todo-list"
+                    aria-busy="true"
+                    style={{
+                        backgroundColor: 'var(--ds-surface-sunken)',
+                        borderRadius: 'var(--radius-xl)',
+                        padding: 'var(--pad-y-md) var(--pad-x-md)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 'var(--stack-md)',
+                    }}
+                >
+                    {[0, 1, 2].map((i) => (
+                        <div
+                            key={i}
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: 'var(--inline-md)',
+                                paddingBlock: 'var(--pad-y-sm)',
+                            }}
+                        >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                                <Skeleton shape="rect" width={24} height={24} radius="element-radius-md" />
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                    <Skeleton shape="text" width={220} height={16} />
+                                    <Skeleton shape="text" width={160} height={14} />
+                                </div>
+                            </div>
+                            <Skeleton shape="rect" width={100} height={32} radius="element-radius-md" />
+                        </div>
+                    ))}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', paddingBlockStart: 'var(--stack-sm)' }}>
+                        <Skeleton shape="text" width={260} height={14} />
+                        <Skeleton shape="text" width={180} height={14} />
+                    </div>
+                </div>
+            </Section>
+        );
+    }
+
     const isControlled = activeFilterProp !== undefined;
     const [internalFilter, setInternalFilter] = useState(defaultFilter);
     const activeFilter = isControlled ? activeFilterProp : internalFilter;
@@ -271,6 +317,8 @@ const ToDo = ({
 };
 
 ToDo.propTypes = {
+    /** Status of the To do section: 'ready' or 'loading'. */
+    status: PropTypes.oneOf(['ready', 'loading']),
     /** Controlled active view tab. */
     activeFilter: PropTypes.oneOf(['all', 'todo', 'done']),
     /** Uncontrolled initial active view tab. */

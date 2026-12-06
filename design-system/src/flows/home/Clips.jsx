@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Icon, LinkButton } from '@/components';
+import { Icon, LinkButton, Skeleton } from '@/components';
 import { Card, Section } from '@/templates';
 import { DEFAULT_CLIPS } from './fixtures.js';
 
@@ -12,7 +12,35 @@ const Clips = ({
     clips = DEFAULT_CLIPS,
     onSeeAll,
     onSelectClip,
+    status = 'ready',
 }) => {
+    if (status === 'loading') {
+        return (
+            <div data-testid="home-clips-section">
+                <Section title="Clips">
+                    <div
+                        aria-busy="true"
+                        style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr))',
+                            gap: 'var(--inline-md)',
+                        }}
+                    >
+                        {[0, 1, 2].map((i) => (
+                            <Card key={i} surface="sunken">
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                    <Skeleton shape="rect" width="100%" height={88} radius="element-radius-sm" />
+                                    <Skeleton shape="text" width="70%" height={14} />
+                                    <Skeleton shape="text" width="30%" height={12} />
+                                </div>
+                            </Card>
+                        ))}
+                    </div>
+                </Section>
+            </div>
+        );
+    }
+
     return (
         <div data-testid="home-clips-section">
             <Section
@@ -112,6 +140,8 @@ const Clips = ({
 };
 
 Clips.propTypes = {
+    /** Status of the clips section: 'ready' or 'loading'. */
+    status: PropTypes.oneOf(['ready', 'loading']),
     /** Array of clip objects. */
     clips: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,

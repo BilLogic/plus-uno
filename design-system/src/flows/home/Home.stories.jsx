@@ -90,6 +90,133 @@ export const Tutor = {
 };
 
 /**
+ * HM-Tutor__loading: The tutor Home loading state.
+ * Real section headings stay, content is skeleton shaped as drawn,
+ * and the To do tabs are hidden until loaded.
+ */
+export const TutorLoading = {
+    name: 'Tutor loading',
+    args: {
+        status: 'loading',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        // Real page heading and date line stay
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+        await expect(canvas.getByText('Thursday, Nov 19')).toBeInTheDocument();
+
+        // Screen reader announcement
+        await expect(canvas.getByText('Loading Home…')).toBeInTheDocument();
+
+        // Real section headings stay
+        await expect(canvas.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Clips' })).toBeInTheDocument();
+
+        // To do tabs are hidden until loaded
+        await expect(canvas.queryByRole('tab', { name: /All/ })).toBeNull();
+        await expect(canvas.queryByRole('tab', { name: /To do/ })).toBeNull();
+        await expect(canvas.queryByRole('tab', { name: /Done/ })).toBeNull();
+
+        // Skeletons are drawn across cards
+        const skeletons = canvasElement.querySelectorAll('.plus-skeleton');
+        await expect(skeletons.length).toBeGreaterThan(0);
+    },
+};
+
+/**
+ * HM-Tutor__error: The tutor Home error state when sessions do not load.
+ * The session card keeps its frame, hugs a warning message with the board's copy
+ * and Try again (no icon), while every other card stays loaded and usable.
+ */
+export const TutorError = {
+    name: 'Tutor error',
+    args: {
+        initialSessionStatus: 'error',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        // Real page heading and date line stay
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+        await expect(canvas.getByText('Thursday, Nov 19')).toBeInTheDocument();
+
+        // Next session card keeps its frame and hugs warning message
+        const sessionCard = canvas.getByTestId('next-session-card');
+        await expect(sessionCard).toBeInTheDocument();
+
+        // Warning message with board copy
+        const alert = within(sessionCard).getByRole('alert');
+        await expect(alert).toBeInTheDocument();
+        await expect(alert).toHaveClass('warning');
+        await expect(alert).not.toHaveClass('danger');
+        await expect(within(sessionCard).getByText("Sessions didn't load. Your Zoom link is also in Slack.")).toBeInTheDocument();
+
+        // Try again action with no icon
+        const tryAgainBtn = within(sessionCard).getByRole('button', { name: 'Try again' });
+        await expect(tryAgainBtn).toBeInTheDocument();
+        await expect(tryAgainBtn.querySelector('svg, .plus-icon')).toBeNull();
+
+        // Other cards stay loaded and usable as drawn
+        // Next 5 days
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+        const todayTile = canvas.getByTestId('day-tile-today');
+        await expect(todayTile).toHaveTextContent('Thu 19');
+        await expect(todayTile).toHaveTextContent('3:30');
+
+        // To do
+        await expect(canvas.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
+        await expect(canvas.getByRole('tab', { name: /All/ })).toBeInTheDocument();
+        await expect(canvas.getByText("Reflection for Tuesday's session")).toBeInTheDocument();
+
+        // Students card
+        const studentsCard = canvas.getByTestId('students-card');
+        await expect(within(studentsCard).getByRole('heading', { level: 2, name: '6 students in your group' })).toBeInTheDocument();
+
+        // Semester map
+        await expect(canvas.getByRole('heading', { level: 2, name: '58 sessions tutored so far' })).toBeInTheDocument();
+
+        // Clips
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Clips' })).toBeInTheDocument();
+    },
+};
+
+/**
+ * Test story: Try again on a failed session card reloads the card in-memory.
+ */
+export const TestTryAgainLoadsCard = {
+    name: 'Test › Try again loads the card',
+    args: {
+        initialSessionStatus: 'error',
+        onRetry: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+
+        // Starts in error state
+        const sessionCard = canvas.getByTestId('next-session-card');
+        await expect(within(sessionCard).getByRole('alert')).toBeInTheDocument();
+        await expect(within(sessionCard).getByText("Sessions didn't load. Your Zoom link is also in Slack.")).toBeInTheDocument();
+
+        const retryBtn = within(sessionCard).getByRole('button', { name: 'Try again' });
+        await expect(retryBtn).toBeInTheDocument();
+
+        // Click Try again
+        await userEvent.click(retryBtn);
+
+        // Sessions card reloads: Next session, in 35 min, Open session are back
+        await expect(await within(sessionCard).findByText('Next session')).toBeInTheDocument();
+        await expect(within(sessionCard).getByTestId('countdown')).toHaveTextContent('in 35 min');
+        await expect(within(sessionCard).getByRole('button', { name: 'Open session' })).toBeInTheDocument();
+        await expect(within(sessionCard).queryByRole('alert')).toBeNull();
+
+        // onRetry callback was called
+        await expect(args.onRetry).toHaveBeenCalled();
+    },
+};
+
+/**
  * Test story: Write reflection drills from Home into the form, and climbing back
  * lands on Home with focus on the opener row's button.
  */

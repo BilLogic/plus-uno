@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Avatar, EmptyState, LinkButton, ProgressBar } from '@/components';
+import { Avatar, EmptyState, LinkButton, ProgressBar, Skeleton } from '@/components';
 import { Card } from '@/templates';
 
 export const PART_PATTERNS = ['Empty', 'Overflow'];
@@ -20,7 +20,36 @@ const StudentsCard = ({
     onAllStudents,
     onMoreGroup,
     onSelectStudent,
+    status = 'ready',
 }) => {
+    if (status === 'loading') {
+        return (
+            <Card
+                surface="sunken"
+                data-testid="students-card"
+                aria-busy="true"
+            >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                            <Skeleton shape="text" width={160} height={18} />
+                            <Skeleton shape="text" width={90} height={14} />
+                        </div>
+                        <Skeleton shape="rect" width={70} height={18} radius="element-radius-sm" />
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                        {[0, 1, 2, 3].map((i) => (
+                            <Skeleton key={i} shape="rect" width="100%" height={56} radius="element-radius-md" />
+                        ))}
+                    </div>
+
+                    <Skeleton shape="text" width={120} height={14} />
+                </div>
+            </Card>
+        );
+    }
+
     const hasStudents = students && students.length > 0;
 
     const description = (caption || isLikely) ? (
@@ -185,6 +214,8 @@ const StudentsCard = ({
 };
 
 StudentsCard.propTypes = {
+    /** Status of the students card: 'ready' or 'loading'. */
+    status: PropTypes.oneOf(['ready', 'loading']),
     /** Card heading text. */
     title: PropTypes.string,
     /** Caption text under title. */

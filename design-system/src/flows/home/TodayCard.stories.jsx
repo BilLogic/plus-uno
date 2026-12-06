@@ -194,3 +194,20 @@ export const SemesterOver = {
     },
     render: (args) => <TodayCard {...args} />,
 };
+
+export const Loading = {
+    name: 'Loading',
+    args: {
+        status: 'loading',
+    },
+    render: (args) => <TodayCard {...args} />,
+};
+
+export const SessionsDidntLoad = {
+    name: "Sessions didn't load",
+    args: {
+        status: 'error',
+        onRetry: fn(),
+    },
+    render: (args) => <TodayCard {...args} />,
+};
