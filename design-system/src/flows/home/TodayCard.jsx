@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Button as BaseButton } from '@base-ui/react/button';
 
-import { Button, Heading, Icon, Tooltip } from '@/components';
+import { Button, Heading, Icon, SectionMessage, Skeleton, Tooltip } from '@/components';
 import { Card } from '@/templates';
 
 import {
+    DEFAULT_AS_OF,
     DEFAULT_NEXT_DAYS,
     DEFAULT_NOW,
     HOME_SESSION_DEFAULT,
@@ -14,6 +15,25 @@ import {
 
 /** Hours on the day timeline track: 8 am to 5 pm. */
 const TIMELINE_HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+
+/** Helper for the repeated today-card wrapper container. */
+function renderTodayCardWrapper(leftCard, rightCard) {
+    return (
+        <div
+            data-testid="today-card"
+            style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: 'var(--inline-lg)',
+                inlineSize: '100%',
+                boxSizing: 'border-box',
+            }}
+        >
+            {leftCard}
+            {rightCard}
+        </div>
+    );
+}
 
 /** Formats an hour number into 12-hour format string (e.g. 8 -> '8 am', 13 -> '1 pm'). */
 function formatHour(h) {
@@ -64,13 +84,27 @@ const TodayCard = ({
     onBackToSession,
     onSelectSession,
     showNextDays = true,
+    status = 'ready',
+    onRetry,
+    asOf,
 }) => {
     const nowDate = toDate(now);
 
-    // Uncontrolled session selection for multi-session days
+    // Hooks first: no early return before hooks
     const isControlled = selectedSessionId !== undefined || selectedSession !== undefined;
     const initialSessionId = session.sessions?.find((s) => s.isSelected)?.id || session.sessions?.[0]?.id;
     const [internalSelectedId, setInternalSelectedId] = useState(initialSessionId);
+
+    const prevStatusRef = useRef(status);
+
+    useEffect(() => {
+        if (prevStatusRef.current === 'error' && status === 'ready') {
+            const primaryBtn = document.querySelector('[data-testid="next-session-card"] .plus-btn--primary')
+                || document.querySelector('[data-testid="next-session-card"] button');
+            primaryBtn?.focus();
+        }
+        prevStatusRef.current = status;
+    }, [status]);
 
     const activeSelectedId = selectedSessionId !== undefined
         ? selectedSessionId
@@ -84,6 +118,131 @@ const TodayCard = ({
         }
         onSelectSession?.(sess.id, sess);
     };
+
+    if (status === 'loading') {
+        const loadingSessionCard = (
+            <Card
+                data-testid="next-session-card"
+                surface="raised"
+                aria-busy="true"
+                style={showNextDays ? { flex: '2 1 var(--width-3000)', minInlineSize: 'var(--width-2000)' } : { inlineSize: '100%' }}
+            >
+                <div
+                    style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 'var(--stack-md)',
+                        blockSize: '100%',
+                    }}
+                >
+                    <div
+                        style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'flex-start',
+                            gap: 'var(--inline-md)',
+                            flexWrap: 'wrap',
+                        }}
+                    >
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                            <Skeleton shape="text" width="var(--width-1000)" height="var(--height-100)" />
+                            <Skeleton shape="text" width="var(--width-1400)" height="var(--height-200)" />
+                        </div>
+                        <Skeleton shape="rect" width="var(--width-1000)" height="var(--control-md)" radius="element-radius-md" />
+                    </div>
+
+                    <Skeleton shape="text" width="var(--width-1500)" height="var(--height-100)" />
+
+                    <div
+                        style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 'var(--stack-sm)',
+                            marginBlockStart: 'auto',
+                            paddingBlockStart: 'var(--stack-lg)',
+                        }}
+                    >
+                        <div
+                            style={{
+                                position: 'relative',
+                                marginInline: 'var(--inline-md)',
+                                paddingBlockStart: 'var(--stack-md)',
+                                paddingBlockEnd: 'var(--stack-lg)',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: 'var(--stack-sm)',
+                            }}
+                        >
+                            <Skeleton shape="rect" width="100%" height="var(--height-100)" radius="element-radius-full" />
+                            <Skeleton shape="rect" width="100%" height="var(--height-100)" radius="element-radius-full" />
+                        </div>
+                    </div>
+                </div>
+            </Card>
+        );
+
+        if (!showNextDays) {
+            return loadingSessionCard;
+        }
+
+        return renderTodayCardWrapper(
+            loadingSessionCard,
+            <Next5DaysCard session={session} status={status} style={{ flex: '1 1 var(--width-2000)' }} />
+        );
+    }
+
+    if (status === 'error') {
+        const errorSessionCard = (
+            <Card
+                data-testid="next-session-card"
+                surface="raised"
+                style={{
+                    alignSelf: 'start',
+                    ...(showNextDays ? { flex: '2 1 var(--width-3000)', minInlineSize: 'var(--width-2000)' } : { inlineSize: '100%' }),
+                }}
+            >
+                <style>{`
+                    [data-testid="next-session-card"] .plus-section-message {
+                        align-items: center;
+                    }
+                    [data-testid="next-session-card"] .plus-section-message-text {
+                        inline-size: 100%;
+                    }
+                `}</style>
+                <SectionMessage appearance="warning" dismissible={false}>
+                    <div
+                        style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 'var(--inline-md)',
+                            inlineSize: '100%',
+                        }}
+                    >
+                        <span style={{ flex: 1 }}>
+                            <strong>Sessions didn&apos;t load.</strong> Your Zoom link is also in Slack.
+                        </span>
+                        <Button
+                            appearance="default"
+                            onClick={() => onRetry?.()}
+                            style={{ flexShrink: 0 }}
+                        >
+                            Try again
+                        </Button>
+                    </div>
+                </SectionMessage>
+            </Card>
+        );
+
+        if (!showNextDays) {
+            return errorSessionCard;
+        }
+
+        return renderTodayCardWrapper(
+            errorSessionCard,
+            <Next5DaysCard session={session} asOf={asOf ?? DEFAULT_AS_OF} style={{ flex: '1 1 var(--width-2000)' }} />
+        );
+    }
 
     // Parse active session start/end time
     const startHourFraction = parseHourFraction(activeSession.startTime || session.startTime);
@@ -544,20 +703,9 @@ const TodayCard = ({
         return sessionCard;
     }
 
-    return (
-        <div
-            data-testid="today-card"
-            style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: 'var(--inline-lg)',
-                inlineSize: '100%',
-                boxSizing: 'border-box',
-            }}
-        >
-            {sessionCard}
-            <Next5DaysCard days={nextDays} style={{ flex: '1 1 var(--width-2000)' }} />
-        </div>
+    return renderTodayCardWrapper(
+        sessionCard,
+        <Next5DaysCard days={nextDays} asOf={asOf} style={{ flex: '1 1 var(--width-2000)' }} />
     );
 };
 
@@ -568,7 +716,51 @@ export const Next5DaysCard = ({
     days,
     session,
     style,
+    status = 'ready',
+    asOf,
 }) => {
+    if (status === 'loading') {
+        return (
+            <Card
+                data-testid="next-5-days"
+                surface="sunken"
+                aria-busy="true"
+                style={{ minInlineSize: 'var(--width-1400)', ...style }}
+            >
+                <div
+                    style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 'var(--stack-md)',
+                    }}
+                >
+                    <Heading as="h2" size="sm">
+                        Next 5 days
+                    </Heading>
+
+                    <div
+                        style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(5, 1fr)',
+                            gap: 'var(--inline-sm)',
+                            alignItems: 'start',
+                        }}
+                    >
+                        {[0, 1, 2, 3, 4].map((i) => (
+                            <Skeleton
+                                key={i}
+                                shape="rect"
+                                width="100%"
+                                height="var(--height-500)"
+                                radius="element-radius-md"
+                            />
+                        ))}
+                    </div>
+                </div>
+            </Card>
+        );
+    }
+
     const nextDays = days || session?.days || DEFAULT_NEXT_DAYS;
 
     return (
@@ -584,9 +776,16 @@ export const Next5DaysCard = ({
                     gap: 'var(--stack-md)',
                 }}
             >
-                <Heading as="h2" size="sm">
-                    Next 5 days
-                </Heading>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                    <Heading as="h2" size="sm">
+                        Next 5 days
+                    </Heading>
+                    {asOf && (
+                        <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>
+                            {asOf}
+                        </span>
+                    )}
+                </div>
 
                 {/* 5-day grid */}
                 <div
@@ -747,9 +946,18 @@ Next5DaysCard.propTypes = {
     days: PropTypes.array,
     session: PropTypes.object,
     style: PropTypes.object,
+    status: PropTypes.oneOf(['ready', 'loading']),
+    /** As of note displayed at the right of the heading in error state. */
+    asOf: PropTypes.string,
 };
 
 TodayCard.propTypes = {
+    /** Status of the session card: 'ready', 'loading', or 'error'. */
+    status: PropTypes.oneOf(['ready', 'loading', 'error']),
+    /** As of note for Next 5 days when in error. */
+    asOf: PropTypes.string,
+    /** Called when Try again is clicked on error. */
+    onRetry: PropTypes.func,
     /** Whether to show the Next 5 days card beside the next session card. */
     showNextDays: PropTypes.bool,
     /** Fixed reference time string (ISO) or Date. */

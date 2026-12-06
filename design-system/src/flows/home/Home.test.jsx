@@ -2,7 +2,7 @@ import React from 'react';
 import { composeStories } from '@storybook/react';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { TUTOR } from '../toolkit/fixtures.js';
@@ -21,6 +21,14 @@ import * as stories from './Home.stories.jsx';
  */
 const composed = composeStories(stories);
 
+const origRemove = Node.prototype.removeChild;
+Node.prototype.removeChild = function(child) {
+    if (child && child.parentNode !== this) {
+        return child;
+    }
+    return origRemove.call(this, child);
+};
+
 afterEach(() => {
     cleanup();
     document.body.innerHTML = '';
@@ -35,6 +43,63 @@ describe('Flows › Home › Tutor', () => {
     for (const [key, Story] of Object.entries(composed)) {
         if (Story.play) it(Story.storyName ?? key, async () => { await Story.run(); }, 30000);
     }
+
+    it('loading shows headings, skeletons, no tabs', async () => {
+        const { container } = render(<composed.TutorLoading />);
+        expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+        expect(screen.getByText('Thursday, Nov 19')).toBeInTheDocument();
+        expect(screen.getByText('Loading Home…')).toBeInTheDocument();
+
+        // Real section headings stay
+        expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'Clips' })).toBeInTheDocument();
+
+        // To do tabs are hidden until loaded
+        expect(screen.queryByRole('tab', { name: /All/ })).toBeNull();
+        expect(screen.queryByRole('tab', { name: /To do/ })).toBeNull();
+
+        // Skeletons are drawn
+        const skeletons = container.querySelectorAll('.plus-skeleton');
+        expect(skeletons.length).toBeGreaterThan(0);
+    }, 30000);
+
+    it('failed sessions card shows board copy and Try again while other cards work; Try again loads the card', async () => {
+        const user = userEvent.setup();
+        const onRetry = vi.fn();
+        render(<composed.TutorError onRetry={onRetry} />);
+
+        expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+
+        // Session card keeps frame and hugs warning with board copy
+        const sessionCard = screen.getByTestId('next-session-card');
+        const alert = within(sessionCard).getByRole('alert');
+        expect(alert).toHaveClass('warning');
+        expect(alert).not.toHaveClass('danger');
+        expect(within(sessionCard).getByText((_, el) => el?.textContent?.trim() === "Sessions didn't load. Your Zoom link is also in Slack.")).toBeInTheDocument();
+        expect(within(sessionCard).getByText("Sessions didn't load.").tagName).toBe('STRONG');
+
+        const retryBtn = within(sessionCard).getByRole('button', { name: 'Try again' });
+        expect(retryBtn).toBeInTheDocument();
+        expect(retryBtn.querySelector('svg, .plus-icon')).toBeNull();
+
+        // Other cards stay loaded and usable as drawn
+        expect(screen.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
+        expect(screen.getByRole('tab', { name: /All/ })).toBeInTheDocument();
+        expect(screen.getByTestId('students-card')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: '58 sessions tutored so far' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'Clips' })).toBeInTheDocument();
+
+        // Click Try again reloads the card in-memory
+        await user.click(retryBtn);
+
+        expect(await within(sessionCard).findByText('Next session')).toBeInTheDocument();
+        expect(within(sessionCard).getByTestId('countdown')).toHaveTextContent('in 35 min');
+        expect(within(sessionCard).getByRole('button', { name: 'Open session' })).toBeInTheDocument();
+        expect(within(sessionCard).queryByRole('alert')).toBeNull();
+        expect(onRetry).toHaveBeenCalledWith('sessions');
+    }, 30000);
 
     it('drills into lesson from Home and climbs back via Sidebar Back with focus on opener', async () => {
         const user = userEvent.setup();

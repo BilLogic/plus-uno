@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Heading, Icon, LinkButton, ProgressRing, Tabs, Tile } from '@/components';
+import { Button, Heading, Icon, LinkButton, ProgressRing, Skeleton, Tabs, Tile } from '@/components';
 import { Section } from '@/templates';
 import { DEFAULT_TODO_ITEMS } from './fixtures.js';
 
@@ -33,7 +33,9 @@ const ToDo = ({
     isReflectionsOwed = false,
     moreCount = 0,
     onSeeAllSessions,
+    status = 'ready',
 }) => {
+    // Hooks first: no early return before hooks
     const isControlled = activeFilterProp !== undefined;
     const [internalFilter, setInternalFilter] = useState(defaultFilter);
     const activeFilter = isControlled ? activeFilterProp : internalFilter;
@@ -44,6 +46,54 @@ const ToDo = ({
         }
         onFilterChange?.(key);
     };
+
+    if (status === 'loading') {
+        return (
+            <Section title="To do">
+                <div
+                    data-testid="home-todo-list"
+                    aria-busy="true"
+                    style={{
+                        backgroundColor: 'var(--ds-surface-sunken)',
+                        borderRadius: 'var(--radius-xl)',
+                        padding: 'var(--pad-y-md) var(--pad-x-md)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                    }}
+                >
+                    {[0, 1, 2].map((i) => (
+                        <React.Fragment key={i}>
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    gap: 'var(--inline-md)',
+                                    paddingBlock: 'var(--pad-y-sm)',
+                                }}
+                            >
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                                    <Skeleton shape="rect" width="var(--control-sm)" height="var(--control-sm)" radius="element-radius-md" />
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                        <Skeleton shape="text" width="var(--width-1400)" height="var(--height-100)" />
+                                        <Skeleton shape="text" width="var(--width-1000)" height="var(--height-100)" />
+                                    </div>
+                                </div>
+                                <Skeleton shape="rect" width="var(--width-1000)" height="var(--control-md)" radius="element-radius-md" />
+                            </div>
+                            {i < 2 && (
+                                <div
+                                    style={{
+                                        borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)',
+                                    }}
+                                />
+                            )}
+                        </React.Fragment>
+                    ))}
+                </div>
+            </Section>
+        );
+    }
 
     const counts = {
         all: items.length + moreCount,
@@ -272,6 +322,8 @@ const ToDo = ({
 };
 
 ToDo.propTypes = {
+    /** Status of the To do section: 'ready' or 'loading'. */
+    status: PropTypes.oneOf(['ready', 'loading']),
     /** Controlled active view tab. */
     activeFilter: PropTypes.oneOf(['all', 'todo', 'done']),
     /** Uncontrolled initial active view tab. */
