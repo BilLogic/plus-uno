@@ -21,6 +21,7 @@ import {
     DRAWN_FEEDBACK_1,
     JOURNEY_LESSON_CONTENT,
 } from '../training/lessons/lessonFixtures.js';
+import { walkSupervisor, walkTutor } from './AppFlow.play.js';
 import AppFlow from './AppFlow.jsx';
 
 /**
@@ -960,3 +961,78 @@ export const TestSupervisorReducedMotion = {
         await waitFor(() => expect(within(main).getByRole('button', { name: 'Ben Carter' })).toHaveFocus(), { timeout: 4000 });
     },
 };
+
+/**
+ * Test walk: tutor walks the whole app.
+ * Continuous story from Log in to Sign out through Reflections and Lessons.
+ */
+export const TestTutorWalksTheWholeApp = {
+    name: 'Test: tutor walks the whole app',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+    },
+    play: async ({ canvasElement }) => {
+        await walkTutor(canvasElement, { reduced: false });
+    },
+};
+
+/**
+ * Test walk: supervisor walks the whole app.
+ * Continuous story from Log in to Sign out through Tutors, record tabs, and session tabs.
+ */
+export const TestSupervisorWalksTheWholeApp = {
+    name: 'Test: supervisor walks the whole app',
+    tags: TEST,
+    args: {
+        role: 'supervisor',
+        account: SUPERVISOR_ACCOUNT,
+    },
+    play: async ({ canvasElement }) => {
+        await walkSupervisor(canvasElement, { reduced: false });
+    },
+};
+
+/**
+ * Test walk: tutor walks the whole app under reduced motion.
+ */
+export const TestTutorWalksReducedMotion = {
+    name: 'Test: tutor walks the whole app under reduced motion',
+    tags: TEST,
+    decorators: [
+        (Story) => (
+            <MotionPreferenceContext.Provider value={true}>
+                <Story />
+            </MotionPreferenceContext.Provider>
+        ),
+    ],
+    args: {
+        hasAccepted: true,
+    },
+    play: async ({ canvasElement }) => {
+        await walkTutor(canvasElement, { reduced: true });
+    },
+};
+
+/**
+ * Test walk: supervisor walks the whole app under reduced motion.
+ */
+export const TestSupervisorWalksReducedMotion = {
+    name: 'Test: supervisor walks the whole app under reduced motion',
+    tags: TEST,
+    decorators: [
+        (Story) => (
+            <MotionPreferenceContext.Provider value={true}>
+                <Story />
+            </MotionPreferenceContext.Provider>
+        ),
+    ],
+    args: {
+        role: 'supervisor',
+        account: SUPERVISOR_ACCOUNT,
+    },
+    play: async ({ canvasElement }) => {
+        await walkSupervisor(canvasElement, { reduced: true });
+    },
+};
+
