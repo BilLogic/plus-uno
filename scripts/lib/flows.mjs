@@ -337,6 +337,14 @@ export const flowArtifacts = (root, opts) => flowArtifactsOf(buildFlows(root, op
  * worst of a brief that got its flow (0.12), as measured with five flows.
  */
 export const FLOW_FIT = 0.1;
+/**
+ * The share of the brief's answerable words a flow must answer to be a worked example: a brief whose
+ * words are split between flows gets no flow. Set on `scripts/bench/ds-find/flows.json`, between the two
+ * roster briefs labeled for no flow (0.41 and 0.44) and the lowest right pick (0.54), as measured with
+ * eleven flows. The margin is thin, each new flow can only add answerable words and so lower a pick's share,
+ * so re-measure this bar when a flow is added; a pick that falls under it is a missed example, never a wrong one.
+ */
+export const FLOW_WORDS_SHARE = 0.5;
 /** How the brief's words weigh a flow's area and name, its purpose, and what it is built from. */
 const FLOW_WORDS = { name: 5, summary: 2, usage: 1 };
 /**
@@ -354,7 +362,8 @@ const FLOW_WORDS_NEAR = 0.9;
  * The flow nearest a brief, as a worked example, or null when none is near
  * enough. Two readings: flows whose words come within `FLOW_WORDS_NEAR` of
  * the best are candidates, the two readings multiplied pick among them, and
- * the pick must reach `FLOW_FIT`, or `FLOW_WORDS_ALONE` on its words:
+ * the pick must reach `FLOW_FIT`, or `FLOW_WORDS_ALONE` on its words, and
+ * at least `FLOW_WORDS_SHARE` of what the flows can answer:
  *
  * - **Words**: the brief against each flow's area, name, purpose, Screens, parts and
  *   declared patterns, ranked as the lookup ranks pages. This is what tells one
@@ -364,6 +373,8 @@ const FLOW_WORDS_NEAR = 0.9;
  *   components and templates, plus patterns (the kit's leading ones, the flow's
  *   declared ones), each weighing less the more flows draw it. Alone it favors
  *   whichever flow the kit's noisier picks happen to land in.
+ * - **Share**: the pick's share of the brief's words that any flow answers,
+ *   so a brief whose words are split between flows gets no flow.
  *
  * @param {{brief: string, parts: string[], patterns: string[]}} kit the brief's words, component and template names, and pattern names
  * @param {ReturnType<typeof flowIndexEntries>} flows
@@ -402,11 +413,17 @@ export function nearestFlow(kit, flows) {
     const shares = kitNames.filter((n) => names.has(n));
     const built = shares.reduce((sum, n) => sum + weight(n) ** 2, 0) / (kitLength * (length([...names]) || 1));
     const wordShare = words.get(flow.name) ?? 0;
-    return { flow, shares: shares.map((n) => n.replace(/^pattern:/, '')), wordShare, answered: briefWords.filter((word) => said[at].has(word)).length, score: built * wordShare };
+    return { at, flow, shares: shares.map((n) => n.replace(/^pattern:/, '')), wordShare, answered: briefWords.filter((word) => said[at].has(word)).length, score: built * wordShare };
   });
   // The words choose: only flows whose words come close to the best are candidates, and among those the
   // product picks. The kit's noisier parts would otherwise hand a brief to a sibling flow that draws them.
   const best = Math.max(...scored.map((s) => s.wordShare));
   const near = scored.filter((s) => s.wordShare >= best * FLOW_WORDS_NEAR).sort((a, b) => b.score - a.score || a.flow.name.localeCompare(b.flow.name));
-  return near[0].score >= FLOW_FIT || (near[0].wordShare >= FLOW_WORDS_ALONE && near[0].answered >= FLOW_WORDS_ALONE_COUNT) ? near[0] : null;
+  const answerable = briefWords.filter((word) => said.some((set) => set.has(word)));
+  const answerableWeight = answerable.reduce((sum, word) => sum + rarity(word), 0);
+  const pickSaid = said[near[0].at];
+  delete near[0].at;
+  const pickWords = answerable.filter((word) => pickSaid.has(word));
+  const share = answerableWeight ? pickWords.reduce((sum, word) => sum + rarity(word), 0) / answerableWeight : 0;
+  return (near[0].score >= FLOW_FIT || (near[0].wordShare >= FLOW_WORDS_ALONE && near[0].answered >= FLOW_WORDS_ALONE_COUNT)) && share >= FLOW_WORDS_SHARE ? near[0] : null;
 }

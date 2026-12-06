@@ -96,12 +96,12 @@
    "Training/Lessons"
   ],
   "authored": {
-   "right": 22,
-   "wrong": 2
+   "right": 25,
+   "wrong": 1
   },
   "heldout": {
    "right": 35,
-   "wrong": 1
+   "wrong": 0
   }
  }
 }
