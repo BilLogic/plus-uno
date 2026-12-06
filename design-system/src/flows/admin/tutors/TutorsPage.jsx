@@ -24,6 +24,7 @@ import {
     VisuallyHidden,
 } from '@/components';
 import { Frame, Modal, Page, Section, Table } from '@/templates';
+import AddTutorsModal from './AddTutorsModal.jsx';
 
 import {
     ALL_FILTERS,
@@ -141,7 +142,7 @@ const getRemindFlagDescription = (result, tutorsList) => {
  * onboarding or inactive, who has work missing and whom to remind, for the
  * supervisor's own tutors, the ones onboarding, or every tutor in the program.
  */
-const TutorsPage = ({
+export const TutorsPageBody = ({
     tutors = [],
     status = 'ready',
     account = SUPERVISOR_ACCOUNT,
@@ -149,12 +150,23 @@ const TutorsPage = ({
     view: viewProp,
     defaultView = 'my-tutors',
     onViewChange,
+    filters: filtersProp,
     defaultFilters,
+    onFilterChange,
+    search: searchProp,
     defaultSearch = '',
+    onSearchChange,
+    sortKey: sortKeyProp,
+    sortOrder: sortOrderProp,
+    defaultSortKey,
+    defaultSortOrder,
     onSort,
+    page: pageProp,
+    defaultPage = 1,
     onPageChange,
-    onSelectionChange,
+    selectedRowKeys: selectedRowKeysProp,
     defaultSelectedRowKeys = [],
+    onSelectionChange,
     onOpenTutor,
     onRemind,
     onRemindSelected,
@@ -166,12 +178,78 @@ const TutorsPage = ({
     onResetFilters,
     onAddTutors,
     onInbox = () => {},
+    defaultAddTutorsModal,
+    addResult: addResultProp,
+    onAddTutorsSuccess,
+    onImportTutorsSuccess,
+    onDismissAddResult,
+    onDownloadSkippedRows,
+    onDownloadTemplate,
 }) => {
     const listboxId = useId();
     const openerRef = useRef(null);
     const moreButtonRef = useRef(null);
+    const addTutorsButtonRef = useRef(null);
     const tableRef = useRef(null);
     const modalWrapperRef = useRef(null);
+
+    // Add tutors modal state
+    const [addTutorsModal, setAddTutorsModal] = useState({
+        isOpen: defaultAddTutorsModal?.isOpen ?? false,
+        defaultActiveTab: defaultAddTutorsModal?.defaultActiveTab ?? defaultAddTutorsModal?.initialTab ?? 'individual',
+        defaultStep: defaultAddTutorsModal?.defaultStep ?? defaultAddTutorsModal?.step ?? 'upload',
+        defaultFailed: defaultAddTutorsModal?.defaultFailed ?? defaultAddTutorsModal?.failed ?? false,
+        defaultTried: defaultAddTutorsModal?.defaultTried ?? defaultAddTutorsModal?.tried ?? false,
+        initialValues: defaultAddTutorsModal?.initialValues ?? null,
+    });
+    const isAddTutorsOpen = addTutorsModal.isOpen;
+
+    const [internalAddResult, setInternalAddResult] = useState(null);
+    const addResult = addResultProp !== undefined ? addResultProp : internalAddResult;
+
+    const handleOpenAddTutors = () => {
+        onAddTutors?.();
+        setAddTutorsModal((prev) => ({ ...prev, isOpen: true }));
+    };
+
+    const handleCloseAddTutors = () => {
+        setAddTutorsModal((prev) => ({ ...prev, isOpen: false }));
+    };
+
+    const handleAddTutorSuccess = (data) => {
+        setInternalAddResult({
+            type: 'single',
+            status: 'success',
+            title: `Added ${data.firstName} ${data.lastName}`,
+            body: 'Invite sent to set a password.',
+        });
+        onAddTutorsSuccess?.(data);
+        handleCloseAddTutors();
+    };
+
+    const handleImportTutorsSuccess = (data) => {
+        const skippedCount = data.skippedCount ?? 0;
+        const addedCount = data.addedCount ?? 0;
+        const skippedText = `${skippedCount} ${skippedCount === 1 ? 'row' : 'rows'} skipped`;
+        setInternalAddResult({
+            type: 'multiple',
+            status: 'success',
+            title: `${addedCount} tutors added, ${skippedText}`,
+            body: `Download the ${skippedCount} skipped ${skippedCount === 1 ? 'row' : 'rows'} to fix and import ${skippedCount === 1 ? 'it' : 'them'} again.`,
+            addedCount,
+            skippedCount,
+        });
+        onImportTutorsSuccess?.(data);
+        handleCloseAddTutors();
+    };
+
+    const wasAddTutorsModalOpen = useRef(isAddTutorsOpen);
+    useEffect(() => {
+        if (wasAddTutorsModalOpen.current && !isAddTutorsOpen) {
+            addTutorsButtonRef.current?.focus();
+        }
+        wasAddTutorsModalOpen.current = isAddTutorsOpen;
+    }, [isAddTutorsOpen]);
 
     // View state
     const isViewControlled = viewProp !== undefined;
@@ -181,22 +259,40 @@ const TutorsPage = ({
     const viewLabel = VIEW_OPTIONS.find((opt) => opt.value === currentView)?.label ?? 'My tutors';
 
     // Filters state
-    const [filters, setFilters] = useState({
+    const isFiltersControlled = filtersProp !== undefined;
+    const [ownFilters, setOwnFilters] = useState(() => ({
         ...ALL_FILTERS,
         ...defaultFilters,
-    });
+    }));
+    const filters = isFiltersControlled ? filtersProp : ownFilters;
 
     // Search state
-    const [search, setSearch] = useState(defaultSearch);
+    const isSearchControlled = searchProp !== undefined;
+    const [ownSearch, setOwnSearch] = useState(defaultSearch);
+    const search = isSearchControlled ? searchProp : ownSearch;
+
+    // Sort state
+    const isSortKeyControlled = sortKeyProp !== undefined;
+    const isSortOrderControlled = sortOrderProp !== undefined;
+    const [ownSortKey, setOwnSortKey] = useState(defaultSortKey);
+    const [ownSortOrder, setOwnSortOrder] = useState(defaultSortOrder);
+    const currentSortKey = isSortKeyControlled ? sortKeyProp : ownSortKey;
+    const currentSortOrder = isSortOrderControlled ? sortOrderProp : ownSortOrder;
 
     // Pagination state
-    const [currentPage, setCurrentPage] = useState(1);
+    const isPageControlled = pageProp !== undefined;
+    const [ownPage, setOwnPage] = useState(defaultPage);
+    const currentPage = isPageControlled ? pageProp : ownPage;
 
     // Selection state
-    const [selectedRowKeys, setSelectedRowKeys] = useState(defaultSelectedRowKeys ?? []);
+    const isSelectionControlled = selectedRowKeysProp !== undefined;
+    const [ownSelectedRowKeys, setOwnSelectedRowKeys] = useState(defaultSelectedRowKeys ?? []);
+    const selectedRowKeys = isSelectionControlled ? selectedRowKeysProp : ownSelectedRowKeys;
 
     const handleSelectionChange = (nextKeys) => {
-        setSelectedRowKeys(nextKeys);
+        if (!isSelectionControlled) {
+            setOwnSelectedRowKeys(nextKeys);
+        }
         onSelectionChange?.(nextKeys);
     };
 
@@ -275,34 +371,45 @@ const TutorsPage = ({
     const handleViewChange = (nextView) => {
         const normalized = normalizeViewKey(nextView);
         if (!isViewControlled) setOwnView(normalized);
-        setCurrentPage(1);
+        if (!isPageControlled) setOwnPage(1);
         onViewChange?.(normalized);
         onPageChange?.(1);
     };
 
     const handleFilterChange = (key, value) => {
-        setFilters((prev) => ({ ...prev, [key]: value }));
-        setCurrentPage(1);
+        const nextFilters = { ...filters, [key]: value };
+        if (!isFiltersControlled) setOwnFilters(nextFilters);
+        if (!isPageControlled) setOwnPage(1);
+        onFilterChange?.(nextFilters);
         onPageChange?.(1);
     };
 
     const handleSearchChange = (nextSearch) => {
-        setSearch(nextSearch);
-        setCurrentPage(1);
+        if (!isSearchControlled) setOwnSearch(nextSearch);
+        if (!isPageControlled) setOwnPage(1);
+        onSearchChange?.(nextSearch);
         onPageChange?.(1);
     };
 
     const handleResetFilters = () => {
-        setFilters(ALL_FILTERS);
-        setSearch('');
-        setCurrentPage(1);
+        if (!isFiltersControlled) setOwnFilters(ALL_FILTERS);
+        if (!isSearchControlled) setOwnSearch('');
+        if (!isPageControlled) setOwnPage(1);
         onResetFilters?.();
+        onFilterChange?.(ALL_FILTERS);
+        onSearchChange?.('');
         onPageChange?.(1);
     };
 
     const handlePageChange = (nextPage) => {
-        setCurrentPage(nextPage);
+        if (!isPageControlled) setOwnPage(nextPage);
         onPageChange?.(nextPage);
+    };
+
+    const handleSort = (sortEvent) => {
+        if (!isSortKeyControlled) setOwnSortKey(sortEvent.key);
+        if (!isSortOrderControlled) setOwnSortOrder(sortEvent.sortOrder);
+        onSort?.(sortEvent);
     };
 
     // Base scope of tutors according to the active view
@@ -425,7 +532,12 @@ const TutorsPage = ({
                         content: (
                             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
                                 <Avatar initials={tutor.initials} size={24} />
-                                <Button appearance="link" text={tutor.name} onClick={() => onOpenTutor?.(tutor.id)} />
+                                <Button
+                                    appearance="link"
+                                    data-drill-row={tutor.id}
+                                    text={tutor.name}
+                                    onClick={() => onOpenTutor?.(tutor.id)}
+                                />
                             </div>
                         ),
                     },
@@ -667,18 +779,16 @@ const TutorsPage = ({
         handleCloseExportModal();
     };
 
-    const covered = isExportModalOpen;
+    const covered = isExportModalOpen || isAddTutorsOpen;
 
     return (
-        /* Sidebar's user="supervisor" config does not provide the board's items (Training needs Clips; Toolkit needs Reflections and Feedback; Admin has Coaching instead of Compliance), so we keep explicit groups. */
         <div style={{ position: 'relative', blockSize: '100%' }}>
             <div
                 inert={covered ? true : undefined}
                 aria-hidden={covered ? true : undefined}
                 style={{ blockSize: '100%' }}
             >
-                <Frame sidebar={<Sidebar storageKey={null} groups={SUPERVISOR_SIDEBAR_GROUPS} activeId="tutors" account={account} inboxCount={inboxCount} onInbox={onInbox} />}>
-                    <Page title="Tutors">
+                <Page title="Tutors">
                         {remindResult && remindResult.status && (
                             <FlagGroup position="top-end" containerPosition="absolute">
                                 <Flag
@@ -700,6 +810,35 @@ const TutorsPage = ({
                                 </Flag>
                             </FlagGroup>
                         )}
+                        {addResult && addResult.status && (
+                            <FlagGroup position="top-end" containerPosition="absolute">
+                                <Flag
+                                    id="tutors-add-flag"
+                                    appearance="normal"
+                                    icon={<Icon name="circle-check" color="success" />}
+                                    title={addResult.title}
+                                    autohide={false}
+                                    actions={
+                                        addResult.type === 'multiple' && (addResult.skippedCount ?? 0) > 0
+                                            ? [
+                                                {
+                                                    text: 'Download skipped rows',
+                                                    onClick: () => {
+                                                        onDownloadSkippedRows?.();
+                                                    },
+                                                },
+                                            ]
+                                            : undefined
+                                    }
+                                    onDismiss={() => {
+                                        setInternalAddResult(null);
+                                        onDismissAddResult?.();
+                                    }}
+                                >
+                                    {addResult.body}
+                                </Flag>
+                            </FlagGroup>
+                        )}
                         <Section
                             title="Tutor list"
                             isLoading={status === 'loading'}
@@ -718,7 +857,13 @@ const TutorsPage = ({
                                     >
                                         <ButtonItem onClick={handleOpenExportFromMenu}>Export this list</ButtonItem>
                                     </DropdownMenu>
-                                    <Button appearance="primary" iconBefore="user-plus" text="Add tutors" onClick={onAddTutors} />
+                                    <Button
+                                        ref={addTutorsButtonRef}
+                                        appearance="primary"
+                                        iconBefore="user-plus"
+                                        text="Add tutors"
+                                        onClick={handleOpenAddTutors}
+                                    />
                                 </div>
                             )}
                             search={toolbarRow}
@@ -738,9 +883,11 @@ const TutorsPage = ({
                                         rowsPerPage={status === 'loading' ? undefined : 25}
                                         page={currentPage}
                                         onSetPage={handlePageChange}
+                                        sortKey={currentSortKey}
+                                        sortOrder={currentSortOrder}
                                         defaultSortKey={currentView === 'all-tutors' ? 'name' : undefined}
                                         defaultSortOrder={currentView === 'all-tutors' ? 'ascending' : undefined}
-                                        onSort={onSort}
+                                        onSort={handleSort}
                                         state={
                                             status === 'error'
                                                 ? 'error'
@@ -759,9 +906,8 @@ const TutorsPage = ({
                             )}
                         </Section>
                     </Page>
-                </Frame>
             </div>
-            {covered && (
+            {covered && isExportModalOpen && (
                 <div
                     ref={modalWrapperRef}
                     style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}
@@ -792,11 +938,33 @@ const TutorsPage = ({
                     </Modal>
                 </div>
             )}
+            {covered && isAddTutorsOpen && (
+                <div
+                    style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}
+                >
+                    <AddTutorsModal
+                        show
+                        inline
+                        screenWidth="100%"
+                        screenHeight="100%"
+                        onClose={handleCloseAddTutors}
+                        defaultActiveTab={addTutorsModal.defaultActiveTab}
+                        defaultStep={addTutorsModal.defaultStep}
+                        defaultFailed={addTutorsModal.defaultFailed}
+                        defaultTried={addTutorsModal.defaultTried}
+                        initialValues={addTutorsModal.initialValues}
+                        onSuccess={handleAddTutorSuccess}
+                        onImport={handleImportTutorsSuccess}
+                        onOpenTutor={onOpenTutor}
+                        onDownloadTemplate={onDownloadTemplate}
+                    />
+                </div>
+            )}
         </div>
     );
 };
 
-TutorsPage.propTypes = {
+TutorsPageBody.propTypes = {
     /** The tutors array. Stories pass fixtures; never defaults to fixtures. */
     tutors: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,
@@ -829,14 +997,36 @@ TutorsPage.propTypes = {
     defaultView: PropTypes.string,
     /** Called when the view switch changes. */
     onViewChange: PropTypes.func,
+    /** Controlled active filters. */
+    filters: PropTypes.object,
     /** Uncontrolled default filters. */
     defaultFilters: PropTypes.object,
+    /** Called when filters change. */
+    onFilterChange: PropTypes.func,
+    /** Controlled search query. */
+    search: PropTypes.string,
     /** Uncontrolled default search query. */
     defaultSearch: PropTypes.string,
+    /** Called when search query changes. */
+    onSearchChange: PropTypes.func,
+    /** Controlled sort key. */
+    sortKey: PropTypes.string,
+    /** Controlled sort order. */
+    sortOrder: PropTypes.oneOf(['ascending', 'descending', 'none']),
+    /** Uncontrolled default sort key. */
+    defaultSortKey: PropTypes.string,
+    /** Uncontrolled default sort order. */
+    defaultSortOrder: PropTypes.oneOf(['ascending', 'descending', 'none']),
     /** Called when a sort header is clicked. */
     onSort: PropTypes.func,
+    /** Controlled current page. */
+    page: PropTypes.number,
+    /** Uncontrolled default page. */
+    defaultPage: PropTypes.number,
     /** Called when page changes. */
     onPageChange: PropTypes.func,
+    /** Controlled selected row keys. */
+    selectedRowKeys: PropTypes.arrayOf(PropTypes.string),
     /** Called when row selection changes. */
     onSelectionChange: PropTypes.func,
     /** Default selected row keys when uncontrolled. */
@@ -869,6 +1059,58 @@ TutorsPage.propTypes = {
     onAddTutors: PropTypes.func,
     /** Called when sidebar Inbox bell is clicked. */
     onInbox: PropTypes.func,
+    /** Default Add tutors modal state: { isOpen: bool, initialTab, step, failed, tried, initialValues }. */
+    defaultAddTutorsModal: PropTypes.shape({
+        isOpen: PropTypes.bool,
+        initialTab: PropTypes.oneOf(['individual', 'multiple']),
+        step: PropTypes.oneOf(['upload', 'parsing', 'rows']),
+        failed: PropTypes.bool,
+        tried: PropTypes.bool,
+        initialValues: PropTypes.shape({
+            firstName: PropTypes.string,
+            lastName: PropTypes.string,
+            university: PropTypes.string,
+            email: PropTypes.string,
+        }),
+    }),
+    /** Result of adding tutors: { status: string, type: 'single' | 'multiple', title: string, body: string, addedCount?: number, skippedCount?: number }. */
+    addResult: PropTypes.shape({
+        status: PropTypes.string,
+        type: PropTypes.oneOf(['single', 'multiple']),
+        title: PropTypes.string,
+        body: PropTypes.string,
+        addedCount: PropTypes.number,
+        skippedCount: PropTypes.number,
+    }),
+    /** Called when an individual tutor is added successfully. */
+    onAddTutorsSuccess: PropTypes.func,
+    /** Called when tutors are imported from CSV. */
+    onImportTutorsSuccess: PropTypes.func,
+    /** Called when the add result Flag is dismissed. */
+    onDismissAddResult: PropTypes.func,
+    /** Called when "Download skipped rows" is clicked on the Done Flag. */
+    onDownloadSkippedRows: PropTypes.func,
+    /** Called when "Download template" is clicked in the Add tutors modal. */
+    onDownloadTemplate: PropTypes.func,
 };
+
+const TutorsPage = ({ onInbox = () => {}, ...props }) => (
+    <Frame
+        sidebar={(
+            <Sidebar
+                storageKey={null}
+                groups={SUPERVISOR_SIDEBAR_GROUPS}
+                activeId="tutors"
+                account={props.account ?? SUPERVISOR_ACCOUNT}
+                inboxCount={props.inboxCount ?? INBOX_COUNT}
+                onInbox={onInbox}
+            />
+        )}
+    >
+        <TutorsPageBody onInbox={onInbox} {...props} />
+    </Frame>
+);
+
+TutorsPage.propTypes = TutorsPageBody.propTypes;
 
 export default TutorsPage;

@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import TutorsPage from './TutorsPage.jsx';
-import { ALL_TUTORS, MY_TUTORS } from './fixtures.js';
+import { ALL_TUTORS, MY_TUTORS, SAMPLE_DUPLICATE_TUTOR, SAMPLE_FAILED_TUTOR } from './fixtures.js';
 
 const TEST = ['!dev'];
 
@@ -38,6 +38,11 @@ export default {
         onResetFilters: fn(),
         onAddTutors: fn(),
         onInbox: fn(),
+        onAddTutorsSuccess: fn(),
+        onImportTutorsSuccess: fn(),
+        onDismissAddResult: fn(),
+        onDownloadSkippedRows: fn(),
+        onDownloadTemplate: fn(),
     },
 };
 
@@ -610,3 +615,449 @@ export const TestDismissFlag = {
         });
     },
 };
+
+/** Board: Add one tutor (Individual tutor tab with empty fields, supervisor rule preview). */
+export const AddOneTutor = {
+    name: 'Add one tutor',
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        defaultAddTutorsModal: {
+            isOpen: true,
+            defaultActiveTab: 'individual',
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const body = within(canvasElement.ownerDocument.body);
+        const dialog = await body.findByRole('dialog', { name: 'Add a new tutor' });
+        await expect(dialog).toBeInTheDocument();
+
+        const indTab = await within(dialog).findByRole('tab', { name: 'Individual tutor' });
+        await expect(indTab).toHaveAttribute('aria-selected', 'true');
+
+        const firstNameInput = within(dialog).getByRole('textbox', { name: 'First name' });
+        const lastNameInput = within(dialog).getByRole('textbox', { name: 'Last name' });
+        const supervisorInput = within(dialog).getByRole('textbox', { name: 'Assigned supervisor' });
+
+        await expect(firstNameInput).toHaveValue('');
+        await expect(lastNameInput).toHaveValue('');
+        await expect(supervisorInput).toHaveValue('');
+
+        const addBtn = within(dialog).getByRole('button', { name: 'Add tutor' });
+        await expect(addBtn).toBeEnabled();
+    },
+};
+
+/** Board: Field errors (Empty field errors in Individual tab). */
+export const FieldErrors = {
+    name: 'Field errors',
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        defaultAddTutorsModal: {
+            isOpen: true,
+            defaultActiveTab: 'individual',
+            defaultTried: true,
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const body = within(canvasElement.ownerDocument.body);
+        const dialog = await body.findByRole('dialog', { name: 'Add a new tutor' });
+        await expect(dialog).toBeInTheDocument();
+
+        await expect(within(dialog).getByText('Enter a first name')).toBeInTheDocument();
+        await expect(within(dialog).getByText('Enter a last name')).toBeInTheDocument();
+        await expect(within(dialog).getByText('Enter an email')).toBeInTheDocument();
+
+        const addBtn = within(dialog).getByRole('button', { name: 'Add tutor' });
+        await expect(addBtn).toBeEnabled();
+    },
+};
+
+/** Board: Duplicate email (Duplicate email error with link to profile). */
+export const DuplicateEmail = {
+    name: 'Duplicate email',
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        defaultAddTutorsModal: {
+            isOpen: true,
+            defaultActiveTab: 'individual',
+            initialValues: SAMPLE_DUPLICATE_TUTOR,
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const body = within(canvasElement.ownerDocument.body);
+        const dialog = await body.findByRole('dialog', { name: 'Add a new tutor' });
+        await expect(dialog).toBeInTheDocument();
+
+        await expect(within(dialog).getByRole('textbox', { name: 'First name' })).toHaveValue('Marcus');
+        await expect(within(dialog).getByRole('textbox', { name: 'Last name' })).toHaveValue('Chen');
+        await expect(within(dialog).getByRole('textbox', { name: 'Assigned supervisor' })).toHaveValue('Sam Rivera · last names A to K');
+
+        await expect(within(dialog).getByText(/Use a different email, or/)).toBeInTheDocument();
+        await expect(within(dialog).getByRole('link', { name: 'open Marcus Chen’s profile' })).toBeInTheDocument();
+
+        const addBtn = within(dialog).getByRole('button', { name: 'Add tutor' });
+        await expect(addBtn).toBeEnabled();
+    },
+};
+
+/** Board: Add didn't work (SectionMessage danger on add failure, keeping fields). */
+export const AddDidntWork = {
+    name: "Add didn't work",
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        defaultAddTutorsModal: {
+            isOpen: true,
+            defaultActiveTab: 'individual',
+            defaultFailed: true,
+            initialValues: SAMPLE_FAILED_TUTOR,
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const body = within(canvasElement.ownerDocument.body);
+        const dialog = await body.findByRole('dialog', { name: 'Add a new tutor' });
+        await expect(dialog).toBeInTheDocument();
+
+        await expect(within(dialog).getByText('Tutor wasn’t added')).toBeInTheDocument();
+        await expect(within(dialog).getByText('Your entries are kept. Check your connection, then Try again.')).toBeInTheDocument();
+
+        await expect(within(dialog).getByRole('textbox', { name: 'First name' })).toHaveValue('Tessa');
+        await expect(within(dialog).getByRole('textbox', { name: 'Last name' })).toHaveValue('Whitlock');
+        await expect(within(dialog).getByRole('textbox', { name: 'Assigned supervisor' })).toHaveValue('Dana Morris · last names L to Z');
+
+        const tryAgainBtn = within(dialog).getByRole('button', { name: 'Try again' });
+        await expect(tryAgainBtn).toBeEnabled();
+    },
+};
+
+/** Board: Choose a CSV (Multiple tutors tab step 1 download and step 2 upload drop zone). */
+export const ChooseACSV = {
+    name: 'Choose a CSV',
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        defaultAddTutorsModal: {
+            isOpen: true,
+            defaultActiveTab: 'multiple',
+            defaultStep: 'upload',
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const body = within(canvasElement.ownerDocument.body);
+        const dialog = await body.findByRole('dialog', { name: 'Add a new tutor' });
+        await expect(dialog).toBeInTheDocument();
+
+        await expect(within(dialog).getByRole('heading', { name: 'Get the template' })).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Download template' })).toBeInTheDocument();
+
+        const preview = within(dialog).getByLabelText('CSV template columns');
+        await expect(within(preview).getByText('Amelia')).toBeInTheDocument();
+        await expect(within(preview).getByText('Blue')).toBeInTheDocument();
+
+        await expect(within(dialog).getByRole('heading', { name: 'Upload your CSV' })).toBeInTheDocument();
+        await expect(within(dialog).getByText('CSV file, up to 200 rows')).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Choose file' })).toBeInTheDocument();
+
+        const importBtn = within(dialog).getByRole('button', { name: 'Import tutors' });
+        await expect(importBtn).toBeInTheDocument();
+        await expect(importBtn).toBeDisabled();
+    },
+};
+
+/** Board: Reading the file (Parsing progress bar and percent). */
+export const ReadingTheFile = {
+    name: 'Reading the file',
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        defaultAddTutorsModal: {
+            isOpen: true,
+            defaultActiveTab: 'multiple',
+            defaultStep: 'parsing',
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const body = within(canvasElement.ownerDocument.body);
+        const dialog = await body.findByRole('dialog', { name: 'Add a new tutor' });
+        await expect(dialog).toBeInTheDocument();
+
+        await expect(within(dialog).getByText('fall-2026-tutors.csv')).toBeInTheDocument();
+        await expect(within(dialog).getByText('68%')).toBeInTheDocument();
+        const pbar = within(dialog).getByRole('progressbar', { name: 'Checking 24 rows' });
+        await expect(pbar).toHaveAttribute('aria-valuenow', '68');
+        await expect(within(dialog).getByText('Checking 24 rows against universities and current tutors…')).toBeInTheDocument();
+
+        const importBtn = within(dialog).getByRole('button', { name: 'Import tutors' });
+        await expect(importBtn).toBeInTheDocument();
+        await expect(importBtn).toBeDisabled();
+    },
+};
+
+/** Board: Rows need attention (Review table with Leah, Jae Min, Sofia fixes and summary). */
+export const RowsNeedAttention = {
+    name: 'Rows need attention',
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        defaultAddTutorsModal: {
+            isOpen: true,
+            defaultActiveTab: 'multiple',
+            defaultStep: 'rows',
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const body = within(canvasElement.ownerDocument.body);
+        const dialog = await body.findByRole('dialog', { name: 'Add a new tutor' });
+        await expect(dialog).toBeInTheDocument();
+
+        await expect(within(dialog).getByText('3 rows need attention')).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Download 3 rows' })).toBeInTheDocument();
+
+        await expect(within(dialog).getByText('Leah Park')).toBeInTheDocument();
+        await expect(within(dialog).getByText('Jae Min Cho')).toBeInTheDocument();
+        await expect(within(dialog).getByText('Sofia Reyes')).toBeInTheDocument();
+
+        await expect(within(dialog).getByText('21 tutors ready to import')).toBeInTheDocument();
+        await expect(within(dialog).getByText(/12 Carnegie Mellon, 6 Pitt, 3 Duquesne/)).toBeInTheDocument();
+        const importBtn = within(dialog).getByRole('button', { name: 'Import 21 tutors' });
+        await expect(importBtn).toBeEnabled();
+    },
+};
+
+/** Board: Done (Modal closed, Done Flag on Tutors list with counts and Download skipped rows action). */
+export const Done = {
+    name: 'Done',
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        addResult: {
+            type: 'multiple',
+            status: 'success',
+            title: '21 tutors added, 3 rows skipped',
+            body: 'Download the 3 skipped rows to fix and import them again.',
+            addedCount: 21,
+            skippedCount: 3,
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const body = within(canvasElement.ownerDocument.body);
+        await expect(body.queryByRole('dialog', { name: 'Add a new tutor' })).toBeNull();
+
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByText('21 tutors added, 3 rows skipped')).toBeInTheDocument();
+        await expect(canvas.getByText('Download the 3 skipped rows to fix and import them again.')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Download skipped rows' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Dismiss flag' })).toBeInTheDocument();
+    },
+};
+
+/** Walk: add one tutor through to its Flag. */
+export const TestAddOneTutorFlow = {
+    name: 'Test: add one tutor through to its Flag',
+    tags: TEST,
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        defaultAddTutorsModal: {
+            isOpen: true,
+            defaultActiveTab: 'individual',
+        },
+    },
+    play: async ({ canvasElement, args }) => {
+        const body = within(canvasElement.ownerDocument.body);
+        const dialog = await body.findByRole('dialog', { name: 'Add a new tutor' });
+        await expect(dialog).toBeInTheDocument();
+
+        const firstNameInput = within(dialog).getByRole('textbox', { name: 'First name' });
+        const lastNameInput = within(dialog).getByRole('textbox', { name: 'Last name' });
+        const emailInput = within(dialog).getByRole('textbox', { name: 'PLUS account email' });
+        const supervisorInput = within(dialog).getByRole('textbox', { name: 'Assigned supervisor' });
+
+        await userEvent.type(firstNameInput, 'Alex');
+        await userEvent.type(lastNameInput, 'Chen');
+        await expect(supervisorInput).toHaveValue('Sam Rivera · last names A to K');
+        await userEvent.type(emailInput, 'alex.chen@example.edu');
+
+        const addBtn = within(dialog).getByRole('button', { name: 'Add tutor' });
+        await userEvent.click(addBtn);
+
+        await waitFor(async () => {
+            await expect(body.queryByRole('dialog', { name: 'Add a new tutor' })).toBeNull();
+        });
+
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByText('Added Alex Chen')).toBeInTheDocument();
+        await expect(canvas.getByText('Invite sent to set a password.')).toBeInTheDocument();
+        await expect(args.onAddTutorsSuccess).toHaveBeenCalledWith(
+            expect.objectContaining({
+                firstName: 'Alex',
+                lastName: 'Chen',
+                email: 'alex.chen@example.edu',
+                supervisor: 'Sam Rivera · last names A to K',
+            })
+        );
+    },
+};
+
+/** Walk: fix each of the three rows and watch the counts and labels. */
+export const TestFixAttentionRows = {
+    name: 'Test: fix each of the three rows and watch the counts and labels',
+    tags: TEST,
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        defaultAddTutorsModal: {
+            isOpen: true,
+            defaultActiveTab: 'multiple',
+            defaultStep: 'rows',
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const body = within(canvasElement.ownerDocument.body);
+        const dialog = await body.findByRole('dialog', { name: 'Add a new tutor' });
+        await expect(dialog).toBeInTheDocument();
+
+        await expect(within(dialog).getByText('3 rows need attention')).toBeInTheDocument();
+        await expect(within(dialog).getByText('21 tutors ready to import')).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Import 21 tutors' })).toBeInTheDocument();
+
+        // 1. Fix Sofia
+        const useCmuBtn = within(dialog).getByRole('button', { name: 'Use Carnegie Mellon' });
+        await userEvent.click(useCmuBtn);
+        await expect(within(dialog).getByText('2 rows need attention')).toBeInTheDocument();
+        await expect(within(dialog).getByText('22 tutors ready to import')).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Import 22 tutors' })).toBeInTheDocument();
+
+        // 2. Fix Jae Min
+        const jaeMinInput = within(dialog).getByRole('textbox', { name: 'Email for Jae Min Cho' });
+        await userEvent.clear(jaeMinInput);
+        await userEvent.type(jaeMinInput, 'jae.cho@example.edu{Enter}');
+        await expect(within(dialog).getByText('1 row needs attention')).toBeInTheDocument();
+        await expect(within(dialog).getByText('23 tutors ready to import')).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Import 23 tutors' })).toBeInTheDocument();
+
+        // 3. Skip Leah
+        const skipBtn = within(dialog).getByRole('button', { name: 'Skip duplicate' });
+        await userEvent.click(skipBtn);
+        await expect(within(dialog).queryByText(/rows? need attention/)).toBeNull();
+        await expect(within(dialog).getByText('23 tutors ready to import')).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Import 23 tutors' })).toBeInTheDocument();
+    },
+};
+
+/** Walk: choose a file through reading to rows. */
+export const TestChooseFileFlow = {
+    name: 'Test: choose a file through reading to rows',
+    tags: TEST,
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        defaultAddTutorsModal: {
+            isOpen: true,
+            defaultActiveTab: 'multiple',
+            defaultStep: 'upload',
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const body = within(canvasElement.ownerDocument.body);
+        const dialog = await body.findByRole('dialog', { name: 'Add a new tutor' });
+        await expect(dialog).toBeInTheDocument();
+
+        const fileInput = dialog.querySelector('input[type="file"]');
+        const testFile = new File(['name,surname\nAmelia,Blue'], 'fall-2026-tutors.csv', { type: 'text/csv' });
+        await userEvent.setup({ pointerEventsCheck: 0 }).upload(fileInput, testFile);
+
+        // Reading the file appears
+        await expect(await within(dialog).findByText('fall-2026-tutors.csv')).toBeInTheDocument();
+        await expect(within(dialog).getByText('68%')).toBeInTheDocument();
+
+        // Simulated reading completes to rows
+        await expect(await within(dialog).findByText('3 rows need attention', {}, { timeout: 3000 })).toBeInTheDocument();
+        await expect(within(dialog).getByText('21 tutors ready to import')).toBeInTheDocument();
+    },
+};
+
+/** Walk: import through to the Done Flag and its "Download skipped rows" action. */
+export const TestImportFlow = {
+    name: 'Test: import through to the Done Flag and its "Download skipped rows" action',
+    tags: TEST,
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        defaultAddTutorsModal: {
+            isOpen: true,
+            defaultActiveTab: 'multiple',
+            defaultStep: 'rows',
+        },
+    },
+    play: async ({ canvasElement, args }) => {
+        const body = within(canvasElement.ownerDocument.body);
+        const dialog = await body.findByRole('dialog', { name: 'Add a new tutor' });
+        await expect(dialog).toBeInTheDocument();
+
+        const importBtn = within(dialog).getByRole('button', { name: 'Import 21 tutors' });
+        await userEvent.click(importBtn);
+
+        await waitFor(async () => {
+            await expect(body.queryByRole('dialog', { name: 'Add a new tutor' })).toBeNull();
+        });
+
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByText('21 tutors added, 3 rows skipped')).toBeInTheDocument();
+        const downloadSkippedBtn = canvas.getByRole('button', { name: 'Download skipped rows' });
+        await userEvent.click(downloadSkippedBtn);
+        await expect(args.onDownloadSkippedRows).toHaveBeenCalledTimes(1);
+        await expect(args.onImportTutorsSuccess).toHaveBeenCalledWith(
+            expect.objectContaining({
+                addedCount: 21,
+                skippedCount: 3,
+            })
+        );
+    },
+};
+
+/** Walk: "Not now" and Close return focus to "Add tutors". */
+export const TestAddTutorsDismissAndFocus = {
+    name: 'Test: "Not now" and Close return focus to "Add tutors"',
+    tags: TEST,
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+
+        const addTutorsBtn = canvas.getByRole('button', { name: 'Add tutors' });
+        await userEvent.click(addTutorsBtn);
+
+        const dialog = await body.findByRole('dialog', { name: 'Add a new tutor' });
+        await expect(dialog).toBeInTheDocument();
+
+        // 1. Not now button closes and returns focus
+        const notNowBtn = within(dialog).getByRole('button', { name: 'Not now' });
+        await userEvent.click(notNowBtn);
+
+        await waitFor(async () => {
+            await expect(body.queryByRole('dialog', { name: 'Add a new tutor' })).toBeNull();
+        });
+        await expect(addTutorsBtn).toHaveFocus();
+
+        // 2. Open again and test Close button
+        await userEvent.click(addTutorsBtn);
+        const dialog2 = await body.findByRole('dialog', { name: 'Add a new tutor' });
+        await expect(dialog2).toBeInTheDocument();
+
+        const closeBtn = within(dialog2).getByRole('button', { name: 'Close' });
+        await userEvent.click(closeBtn);
+
+        await waitFor(async () => {
+            await expect(body.queryByRole('dialog', { name: 'Add a new tutor' })).toBeNull();
+        });
+        await expect(addTutorsBtn).toHaveFocus();
+    },
+};
+

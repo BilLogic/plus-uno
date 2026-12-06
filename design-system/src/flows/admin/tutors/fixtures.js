@@ -145,21 +145,39 @@ const MISSING_MAP = {
     'Jordan Diaz': '2 lessons',
 };
 
-const makeTutor = ([name, university, role, status, unexcused, onboardingSteps, attendance, nextSession]) => {
-    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+export function toIdSlug(name) {
+    return (name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}
+
+export const makeTutor = ([name, university, role, status, unexcused, onboardingSteps, attendance, nextSession]) => {
+    const id = toIdSlug(name);
+    const firstName = name.split(' ')[0];
+    const surname = name.split(' ').pop();
     const initials = name
         .split(' ')
         .map((part) => part[0])
         .join('')
         .slice(0, 2)
         .toUpperCase();
-    const surname = name.split(' ').pop();
     const missing = MISSING_MAP[name] || '—';
+    const emailPrefix = `${firstName.toLowerCase()}.${surname.toLowerCase()}`.replace(/[^a-z0-9.]/g, '');
+    const slackPrefix = `${firstName[0].toLowerCase()}${surname.toLowerCase()}`.replace(/[^a-z0-9]/g, '');
 
     return {
         id,
         name,
         surname,
+        firstName,
+        lastName: surname,
+        preferredName: firstName,
+        pronouns: 'they/them',
+        plusEmail: `${emailPrefix}@example.edu`,
+        slackEmail: `${slackPrefix}@example.edu`,
+        graduates: 'Spring 2027',
+        languages: 'English',
+        year: 'Junior',
+        tutoringSince: 'Sep 14',
+        clearances: 'All on file',
         initials,
         university,
         role,
@@ -254,13 +272,27 @@ function buildAllTutors() {
         const university = universities[baseList.length % universities.length];
         const role = roles[baseList.length % roles.length];
         const school = schools[baseList.length % schools.length];
+        const firstName = name.split(' ')[0];
         const surname = name.split(' ').pop();
         const initials = name.split(' ').map((p) => p[0]).join('').slice(0, 2);
+        const emailPrefix = `${firstName.toLowerCase()}.${surname.toLowerCase()}`.replace(/[^a-z0-9.]/g, '');
+        const slackPrefix = `${firstName[0].toLowerCase()}${surname.toLowerCase()}`.replace(/[^a-z0-9]/g, '');
 
         baseList.push({
             id: uniqueId,
             name,
             surname,
+            firstName,
+            lastName: surname,
+            preferredName: firstName,
+            pronouns: 'they/them',
+            plusEmail: `${emailPrefix}@example.edu`,
+            slackEmail: `${slackPrefix}@example.edu`,
+            graduates: 'Spring 2027',
+            languages: 'English',
+            year: 'Junior',
+            tutoringSince: 'Sep 14',
+            clearances: 'All on file',
             initials,
             university,
             role,
@@ -420,4 +452,106 @@ export const BEN_CARTER_SAVED_RECORD = {
     ...BEN_CARTER_RECORD,
     preferredName: 'Ben C.',
 };
+
+/**
+ * Tutors that have a drawn record board. Keyed by tutor id.
+ */
+export const DRAWN_TUTOR_RECORDS = {
+    [BEN_CARTER_RECORD.id]: BEN_CARTER_RECORD,
+};
+export const DRAWN_RECORDS = DRAWN_TUTOR_RECORDS;
+
+/**
+ * Fixtures and helpers for the Add tutors modal.
+ */
+export const CSV_TEMPLATE_COLUMNS = [
+    { name: 'first name', sample: 'Amelia' },
+    { name: 'last name', sample: 'Blue' },
+    { name: 'university', sample: 'Carnegie Mellon' },
+    { name: 'PLUS account email', sample: 'amelia.blue@example.edu' },
+];
+
+export const CSV_SAMPLE_FILENAME = 'fall-2026-tutors.csv';
+export const CSV_PARSED_FILENAME = 'fall-2026-new-tutors.csv';
+
+export const DUPLICATE_EMAIL = 'marcus.chen@example.edu';
+
+export const CSV_INITIAL_ATTENTION_ROWS = [
+    {
+        id: 'leah-park',
+        name: 'Leah Park',
+        issue: 'Already a tutor since Sep 14',
+        issueTone: 'subtle',
+        fixType: 'skip',
+        fixLabel: 'Skip duplicate',
+        university: 'Carnegie Mellon',
+    },
+    {
+        id: 'jae-min-cho',
+        name: 'Jae Min Cho',
+        issue: 'Add the domain, like @example.edu',
+        issueTone: 'danger',
+        fixType: 'email',
+        fixLabel: 'Enter email',
+        initialValue: 'jae.cho@example',
+        suggestedValue: 'jae.cho@example.edu',
+        university: 'Carnegie Mellon',
+    },
+    {
+        id: 'sofia-reyes',
+        name: 'Sofia Reyes',
+        issue: 'University “Carnegie Melon” isn’t one we know',
+        issueTone: 'subtle',
+        fixType: 'replace-university',
+        fixLabel: 'Use Carnegie Mellon',
+        suggestedValue: 'Carnegie Mellon',
+        university: 'Carnegie Mellon',
+    },
+];
+
+export const CSV_INITIAL_SUMMARY = {
+    totalRows: 24,
+    readyCount: 21,
+    attentionCount: 3,
+    breakdown: {
+        'Carnegie Mellon': 12,
+        Pitt: 6,
+        Duquesne: 3,
+    },
+    supervisorNotice: 'New tutors go to the supervisor for their university and last name: 7 of these 21 are yours (CMU, A to K).',
+};
+
+export const SAMPLE_FAILED_TUTOR = {
+    firstName: 'Tessa',
+    lastName: 'Whitlock',
+    university: 'Carnegie Mellon',
+    email: 'tessa.whitlock@example.edu',
+};
+
+export const SAMPLE_DUPLICATE_TUTOR = {
+    firstName: 'Marcus',
+    lastName: 'Chen',
+    university: 'Carnegie Mellon',
+    email: DUPLICATE_EMAIL,
+};
+
+/**
+ * Computes the assigned supervisor by rule for the tutor's university and last name.
+ * Carnegie Mellon + surname A-K -> Sam Rivera
+ * Carnegie Mellon + surname L-Z -> Dana Morris
+ * Otherwise empty.
+ */
+export function getAssignedSupervisor(university, lastName) {
+    if (university !== 'Carnegie Mellon' || !lastName || !lastName.trim()) {
+        return '';
+    }
+    const firstLetter = lastName.trim().charAt(0).toUpperCase();
+    if (firstLetter >= 'A' && firstLetter <= 'K') {
+        return 'Sam Rivera · last names A to K';
+    }
+    if (firstLetter >= 'L' && firstLetter <= 'Z') {
+        return 'Dana Morris · last names L to Z';
+    }
+    return '';
+}
 

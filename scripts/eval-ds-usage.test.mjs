@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11y, a11ySummary, confined, reachedCheckout, readSet, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
+import { compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, render, renderProbe, rerender, confined, reachedCheckout, readSet, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
 import { headLinks } from './lib/registry.mjs';
 import { toClaudeStream } from './lib/gemini-agent.mjs';
 import { spawnSync } from 'node:child_process';
@@ -198,9 +198,42 @@ test('a11ySummary: violations counted by affected node, by rule id', () => {
   assert.deepEqual(a11ySummary({ violations: [] }), { count: 0, by_rule: {} });
 });
 
-test('a11y: a missing browser or server is recorded as a11y_error, never thrown', async () => {
-  const out = await a11y({ folder: '/nowhere', load: async () => { throw new Error('no playwright'); } });
-  assert.deepEqual(out, { a11y_violations: null, a11y_error: 'no playwright' });
+/** A build folder sitting in a repo copy, as the render step finds it during a run: served where it is, not staged. Removed when test `t` ends. */
+const inCopy = (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-copy-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, 'design-system/src'), { recursive: true });
+  const folder = path.join(root, 'prototypes/eval-page-from-prd');
+  fs.mkdirSync(folder, { recursive: true });
+  return folder;
+};
+
+test('render: a missing browser or server is recorded as render_error and a11y_error, never thrown', async (t) => {
+  const out = await render({ folder: inCopy(t), load: async () => { throw new Error('no playwright'); } });
+  assert.deepEqual(out, { screenshot: null, render_findings: null, render_error: 'no playwright', a11y_violations: null, a11y_error: 'no playwright' });
+});
+
+test('render: a kept build that cannot be staged leaves no temporary folder behind', async () => {
+  const stages = () => fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith('ds-eval-shot-')).sort();
+  const before = stages();
+  const out = await render({ folder: path.join(os.tmpdir(), 'ds-eval-no-such-kept-build'), load: async () => assert.fail('nothing loads before staging') });
+  assert.match(out.render_error, /ENOENT/);
+  assert.deepEqual(stages(), before);
+});
+
+test('browserMissing: null when Chromium is installed; otherwise one message naming the install command', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-browser-'));
+  try {
+    const exe = path.join(dir, 'chrome');
+    fs.writeFileSync(exe, '');
+    assert.equal(await browserMissing(async () => ({ chromium: { executablePath: () => exe } })), null);
+    const gone = await browserMissing(async () => ({ chromium: { executablePath: () => path.join(dir, 'gone') } }));
+    assert.ok(gone.includes(INSTALL_BROWSER), gone);
+    const unloaded = await browserMissing(async () => { throw new Error('Cannot find package playwright'); });
+    assert.ok(unloaded.includes(INSTALL_BROWSER) && unloaded.includes('Cannot find package playwright'), unloaded);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('options: the default run is small; one arm and a model are taken as given', () => {
@@ -705,10 +738,11 @@ test('reach: deterministically scores opened and ds-guided template/pattern page
   assert.deepEqual(r.patterns.before_first_write, ['design-system/agent-views/patterns/Filtering.md']);
 });
 
-test('a11y: captures screenshot.png at 1440x960 after fonts load', async () => {
+test('render: captures screenshot.png at 1440x960 after fonts load, then reads render findings, then runs axe', async (t) => {
   const events = [];
-  const out = await a11y({
-    folder: '/fake',
+  const finding = { kind: 'clipped-text', text: 'Reflection due', selector: 'span.tag', scroll_width: 87, client_width: 66 };
+  const out = await render({
+    folder: inCopy(t),
     screenshotPath: '/fake/screenshot.png',
     load: async () => ({
       axePath: '/fake/axe.min.js',
@@ -726,7 +760,11 @@ test('a11y: captures screenshot.png at 1440x960 after fonts load', async () => {
             return {
               setViewportSize: async (vp) => events.push(['viewport', vp]),
               goto: async (url) => events.push(['goto', url]),
-              evaluate: async (fn) => {
+              evaluate: async (fn, arg) => {
+                if (fn === renderProbe) {
+                  events.push(['probe', arg]);
+                  return [finding];
+                }
                 events.push(['evaluate', String(fn).includes('fonts') ? 'fonts' : 'axe']);
                 return { violations: [] };
               },
@@ -739,13 +777,162 @@ test('a11y: captures screenshot.png at 1440x960 after fonts load', async () => {
       },
     }),
   });
-  assert.deepEqual(out, { a11y_violations: { count: 0, by_rule: {} }, a11y_error: null });
+  assert.deepEqual(out, { screenshot: '/fake/screenshot.png', render_findings: [finding], render_error: null, a11y_violations: { count: 0, by_rule: {} }, a11y_error: null });
   assert.deepEqual(events[0], ['newPage', { viewport: { width: 1440, height: 960 } }]);
   const fontIdx = events.findIndex((e) => e[0] === 'evaluate' && e[1] === 'fonts');
   const shotIdx = events.findIndex((e) => e[0] === 'screenshot');
+  const probeIdx = events.findIndex((e) => e[0] === 'probe');
   const axeIdx = events.findIndex((e) => e[0] === 'axeScript');
-  assert.ok(fontIdx !== -1 && shotIdx > fontIdx && axeIdx > shotIdx, 'waits for fonts, then screenshots before injecting axe');
+  assert.ok(fontIdx !== -1 && shotIdx > fontIdx && probeIdx > shotIdx && axeIdx > probeIdx, 'waits for fonts, screenshots, reads the findings, then injects axe');
+  assert.equal(events[probeIdx][1].share, LOPSIDED_SHARE);
   assert.deepEqual(events[shotIdx][1], { path: '/fake/screenshot.png' });
+});
+
+// The render findings run in a real page; a machine without Chromium (CI) skips them and says why.
+const noBrowser = await browserMissing();
+const probe = async (body) => {
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+    await page.setContent(`<!doctype html><html><head><style>
+      body { font: 14px sans-serif; margin: 0; }
+      table { width: 1000px; border-collapse: collapse; table-layout: fixed; }
+      th, td { padding: 4px; text-align: left; }
+      .tag { display: inline-block; max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    </style></head><body>${body}</body></html>`);
+    return await page.evaluate(renderProbe, { share: LOPSIDED_SHARE, slack: 1 });
+  } finally {
+    await browser.close();
+  }
+};
+const table = ({ dateWidth, status }) =>
+  `<table><thead><tr><th style="width: ${dateWidth}px">Date<span class="sr-only">, sorted descending</span></th><th>Student</th><th>Status</th></tr></thead>` +
+  `<tbody><tr><td>Dec 4, 2026</td><td>Maya Rodriguez</td><td>${status}</td></tr></tbody></table>`;
+
+test('renderProbe: a clipped tag and a lopsided table are flagged, with the text, a selector, the widths and the shares', { skip: noBrowser ? `needs a browser: ${noBrowser}` : false }, async () => {
+  const findings = await probe(table({ dateWidth: 700, status: '<span class="tag">Reflection due</span>' }));
+  const [clip] = findings.filter((f) => f.kind === 'clipped-text');
+  assert.equal(findings.filter((f) => f.kind === 'clipped-text').length, 1, JSON.stringify(findings));
+  assert.equal(clip.text, 'Reflection due');
+  assert.match(clip.selector, /span\.tag$/);
+  assert.ok(clip.scroll_width > clip.client_width && clip.client_width === 60, JSON.stringify(clip));
+  const [lopsided] = findings.filter((f) => f.kind === 'lopsided-columns');
+  assert.ok(lopsided, JSON.stringify(findings));
+  assert.equal(lopsided.widest.column, 'Date', 'the header as seen, screen-reader text left out');
+  assert.ok(lopsided.widest.share > LOPSIDED_SHARE && lopsided.widest.share <= 0.71, JSON.stringify(lopsided));
+  assert.deepEqual(Object.keys(lopsided.shares), ['Date', 'Student', 'Status']);
+  assert.deepEqual(lopsided.clipped_columns, ['Status']);
+});
+
+test('renderProbe: text cut by a line clamp is flagged with its heights', { skip: noBrowser ? `needs a browser: ${noBrowser}` : false }, async () => {
+  const findings = await probe('<p style="width: 120px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden">A summary much longer than one line of this narrow box</p>');
+  assert.equal(findings.length, 1, JSON.stringify(findings));
+  assert.ok(findings[0].scroll_height > findings[0].client_height, JSON.stringify(findings[0]));
+});
+
+test('renderProbe: a clipped cell under a widest column within the share is clipped text, not lopsided columns', { skip: noBrowser ? `needs a browser: ${noBrowser}` : false }, async () => {
+  const findings = await probe(table({ dateWidth: 400, status: '<span class="tag">Reflection due</span>' }));
+  assert.deepEqual(findings.map((f) => f.kind), ['clipped-text'], JSON.stringify(findings));
+});
+
+test('renderProbe: an ellipsis with overflow visible cuts nothing and stays quiet; the same box with overflow hidden is flagged', { skip: noBrowser ? `needs a browser: ${noBrowser}` : false }, async () => {
+  const box = (overflow) => `<span style="display: inline-block; width: 60px; white-space: nowrap; text-overflow: ellipsis; overflow: ${overflow}">Reflection due</span>`;
+  assert.deepEqual(await probe(box('visible')), []);
+  assert.deepEqual((await probe(box('hidden'))).map((f) => f.text), ['Reflection due']);
+});
+
+test('renderProbe: a page that fits stays quiet, and so does a table with one wide column and nothing clipped', { skip: noBrowser ? `needs a browser: ${noBrowser}` : false }, async () => {
+  assert.deepEqual(await probe(table({ dateWidth: 300, status: '<span class="tag" style="max-width: none">Reflection due</span>' })), []);
+  assert.deepEqual(await probe(table({ dateWidth: 700, status: 'Reflected' })), [], 'a wide column alone is a choice, not a fault');
+  assert.deepEqual(
+    await probe(
+      '<span class="sr-only">Screen-reader text far longer than one pixel of width</span>' +
+        '<input style="width: 80px" placeholder="Search students by name or group">' +
+        '<div style="width: 200px; overflow: hidden"><div style="width: 400px">A layout box wider than its clipping parent</div></div>',
+    ),
+    [],
+    'screen-reader text, a placeholder and a layout container are not clipped text',
+  );
+});
+
+test('rerender: re-renders one run kept builds in place; other fields, other runs and missing folders stay as recorded', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-rerender-'));
+  try {
+    const kept = (name) => {
+      fs.mkdirSync(path.join(dir, name), { recursive: true });
+      return path.join(dir, name);
+    };
+    const base = { harness_commit: 'abc1234', model: 'gemini-3.8-flash', escapes: 0, fit_score: { score: 0.88 }, scored_at: 'old', screenshot: null, a11y_violations: null, a11y_error: 'browserType.launch: Executable missing' };
+    const rows = [
+      { ...base, task: 'page-from-prd', output: kept('ok') },
+      { ...base, task: 'form-states', output: kept('broken') },
+      { ...base, task: 'session-review-queue', agent_error: true, output: kept('errored-no-render') },
+      { ...base, task: 'two-page-flow', agent_error: true, output: kept('errored-renders') },
+      { ...base, task: 'form-states', output: path.join(dir, 'gone') },
+      { ...base, harness_commit: 'other99', task: 'page-from-prd', output: kept('other') },
+    ];
+    const rendered = [];
+    const finding = { kind: 'clipped-text', text: 'Reflection due', selector: 'span.tag', scroll_width: 87, client_width: 66 };
+    const renderFn = async ({ folder, screenshotPath }) => {
+      rendered.push(path.basename(folder));
+      if (/broken|no-render/.test(folder)) return { screenshot: null, render_findings: null, render_error: 'vite: build failed', a11y_violations: null, a11y_error: 'vite: build failed' };
+      return { screenshot: screenshotPath, render_findings: [finding], render_error: null, a11y_violations: { count: 1, by_rule: { region: 1 } }, a11y_error: null };
+    };
+    const { rows: out, counts } = await rerender(rows, { commit: 'abc1234', renderer: 'new5678', renderFn, missingFn: async () => null, log: () => {} });
+    assert.deepEqual(rendered, ['ok', 'broken', 'errored-no-render', 'errored-renders'], 'one run only, one build at a time, gone folders not attempted');
+    assert.deepEqual(counts, { rendered: 2, render_errors: 1, folder_gone: 1, errored_not_rendered: 1 });
+    assert.deepEqual(out[0], {
+      ...rows[0],
+      screenshot: path.join(dir, 'ok', 'screenshot.png'),
+      a11y_violations: { count: 1, by_rule: { region: 1 } },
+      a11y_error: null,
+      render_findings: [finding],
+      render_error: null,
+      rendered_at: 'new5678',
+    });
+    assert.equal(out[0].scored_at, 'old', 'rerender recomputes no escape, warning or fit, so scored_at stays as recorded');
+    const RENDER_FIELDS = ['screenshot', 'a11y_violations', 'a11y_error', 'render_findings', 'render_error', 'rendered_at'];
+    for (const key of Object.keys(rows[0]).filter((k) => !RENDER_FIELDS.includes(k))) assert.equal(JSON.stringify(out[0][key]), JSON.stringify(rows[0][key]), `${key} byte-identical`);
+    assert.deepEqual(Object.keys(out[0]).slice(0, Object.keys(rows[0]).length), Object.keys(rows[0]), 'recorded fields keep their order');
+    assert.equal(out[1].render_error, 'vite: build failed', 'a completed build that fails to render says so');
+    assert.equal(out[2], rows[2], 'an errored build that does not render is left untouched');
+    assert.equal(out[3].render_findings.length, 1, 'an errored build that renders is measured');
+    assert.equal(out[4], rows[4]);
+    assert.equal(out[5], rows[5]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('rerender: needs --commit, refuses a commit no row ran at, and stops on a missing browser before rendering', async () => {
+  const rows = [{ harness_commit: 'abc1234', output: '/nowhere' }];
+  const renderFn = async () => assert.fail('nothing renders');
+  await assert.rejects(rerender(rows, { renderFn }), /needs --commit/);
+  await assert.rejects(rerender(rows, { commit: 'fff0000', renderFn }), /rerender --commit fff0000: no ledger row ran at that commit; nothing rewritten/);
+  await assert.rejects(rerender(rows, { commit: 'abc1234', renderFn, missingFn: async () => `no Chromium; install it with \`${INSTALL_BROWSER}\`` }), new RegExp(INSTALL_BROWSER));
+});
+
+test('summarize: render findings per rendered build, by kind, and the builds each kind flagged; a render error is counted apart', () => {
+  const row = (extra) => ({ arm: 'current', task: 'page-from-prd', model: 'gemini-3.8-flash', escapes: 0, by_rule: {}, judge: {}, agent_error: false, ...extra });
+  const clip = { kind: 'clipped-text' };
+  const s = summarize([
+    row({ render_findings: [clip, clip, { kind: 'lopsided-columns' }] }),
+    row({ render_findings: [clip] }),
+    row({ render_findings: [] }),
+    row({ render_error: 'vite: build failed' }),
+    row({}),
+    row({ agent_error: true, render_findings: [clip] }),
+  ]);
+  assert.deepEqual(s.current['gemini-3.8-flash'].render, {
+    measured: 3,
+    errors: 1,
+    findings_per_run: 1.33,
+    by_kind: { 'clipped-text': 3, 'lopsided-columns': 1 },
+    builds_flagged: { 'clipped-text': '2/3', 'lopsided-columns': '1/3' },
+  });
+  assert.equal(summarize([row({})]).current['gemini-3.8-flash'].render, null, 'a row from before the field leaves it empty');
 });
 
 test('rejudge: writes reach, screenshot and per-item fit as new rows marked rejudge, and fit is null where no answer key exists', async () => {

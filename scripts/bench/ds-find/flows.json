@@ -30,5 +30,7 @@
   {"q": "build the whole lessons journey: wire the catalog and a lesson together with state so starting or resuming opens a lesson and finishing returns", "want": "Lessons journey"},
   {"q": "build an end-to-end training flow connecting the lessons catalog to an interactive lesson with save and exit", "want": "Lessons journey"},
   {"q": "build the whole app journey: log in, move between reflections and lessons from the sidebar, and log out", "want": "App journey"},
-  {"q": "build an end-to-end connected app prototype: log in, move between areas from the sidebar, and log out", "want": "App journey"}
+  {"q": "build an end-to-end connected app prototype: log in, move between areas from the sidebar, and log out", "want": "App journey"},
+  {"q": "build the whole tutors journey: a supervisor finds a tutor in the list, opens the record, edits or removes, adds tutors, and comes back", "want": "Tutors journey"},
+  {"q": "build an end-to-end connected tutors prototype: a supervisor finds a tutor in the list, opens the record, edits or removes, adds tutors, and comes back", "want": "Tutors journey"}
 ]

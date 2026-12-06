@@ -62,10 +62,10 @@ const getInitialFormValues = (tutor) => ({
 });
 
 /**
- * TutorRecordPage: Controlled page displaying a tutor's detailed record.
+ * TutorRecordPageBody: Controlled page displaying a tutor's detailed record.
  * Includes header, summary cards, and tabs for Profile, Status, and Schedule.
  */
-const TutorRecordPage = ({
+export const TutorRecordPageBody = ({
     tutor,
     account = SUPERVISOR_ACCOUNT,
     inboxCount = 4,
@@ -239,101 +239,86 @@ const TutorRecordPage = ({
     if (loadStatus === 'loading') {
         return (
             <div style={{ position: 'relative', blockSize: '100%' }}>
-                <Frame
-                    sidebar={(
-                        <Sidebar
-                            storageKey={null}
-                            groups={SUPERVISOR_SIDEBAR_GROUPS}
-                            tabs={sidebarTabs}
-                            activeId={tutor?.id}
-                            account={account}
-                            inboxCount={inboxCount}
-                            onInbox={onInbox}
-                            onCloseTab={handleCloseTab}
-                        />
-                    )}
-                >
-                    <Page>
-                        <div role="region" aria-busy="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)' }}>
-                            <div role="status" className="visually-hidden">Loading tutor…</div>
-                            <Breadcrumb items={breadcrumbItems} style={{ inlineSize: '100%' }} />
-                            {/* Header skeleton */}
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)' }}>
-                                <Skeleton shape="circle" width={40} height={40} />
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                    <Skeleton width={180} height={28} />
-                                    <Skeleton width={320} height={16} />
-                                </div>
+                <Page>
+                    <div role="region" aria-busy="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)' }}>
+                        <div role="status" className="visually-hidden">Loading tutor…</div>
+                        <Breadcrumb items={breadcrumbItems} style={{ inlineSize: '100%' }} />
+                        {/* Header skeleton */}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)' }}>
+                            <Skeleton shape="circle" width={40} height={40} />
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                <Skeleton width={180} height={28} />
+                                <Skeleton width={320} height={16} />
                             </div>
-                            {/* Tabs skeleton */}
-                            <div style={{ display: 'flex', gap: 'var(--inline-md)' }}>
-                                <Skeleton width={80} height={32} />
-                                <Skeleton width={80} height={32} />
-                                <Skeleton width={80} height={32} />
-                            </div>
-                            {/* Split layout skeleton */}
-                            <Section
-                                layout="split"
-                                side={(
-                                    <Card title="AI coach review">
+                        </div>
+                        {/* Tabs skeleton */}
+                        <div style={{ display: 'flex', gap: 'var(--inline-md)' }}>
+                            <Skeleton width={80} height={32} />
+                            <Skeleton width={80} height={32} />
+                            <Skeleton width={80} height={32} />
+                        </div>
+                        {/* Split layout skeleton */}
+                        <Section
+                            layout="split"
+                            side={(
+                                <Card title="AI coach review">
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                        <Skeleton width={120} height={20} />
+                                        <Skeleton width={200} height={16} />
+                                    </div>
+                                </Card>
+                            )}
+                        >
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-lg)' }}>
+                                {/* Summary card skeleton: 4 stat columns of three bars */}
+                                <Card surface="default">
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--card-inline-lg)' }}>
                                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                            <Skeleton width={120} height={20} />
-                                            <Skeleton width={200} height={16} />
+                                            <Skeleton width={100} height={14} />
+                                            <Skeleton width={80} height={24} />
+                                            <Skeleton width={120} height={16} />
                                         </div>
-                                    </Card>
-                                )}
-                            >
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-lg)' }}>
-                                    {/* Summary card skeleton: 4 stat columns of three bars */}
-                                    <Card surface="default">
-                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--card-inline-lg)' }}>
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                                <Skeleton width={100} height={14} />
-                                                <Skeleton width={80} height={24} />
-                                                <Skeleton width={120} height={16} />
-                                            </div>
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                                <Skeleton width={100} height={14} />
-                                                <Skeleton width={40} height={24} />
-                                                <Skeleton width={140} height={16} />
-                                            </div>
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                                <Skeleton width={110} height={14} />
-                                                <Skeleton width={40} height={24} />
-                                                <Skeleton width={120} height={16} />
-                                            </div>
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                                <Skeleton width={80} height={14} />
-                                                <Skeleton width={70} height={24} />
-                                                <Skeleton width={130} height={16} />
-                                            </div>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                            <Skeleton width={100} height={14} />
+                                            <Skeleton width={40} height={24} />
+                                            <Skeleton width={140} height={16} />
                                         </div>
-                                    </Card>
-                                    {/* Tab body skeleton: no Card, title bar + 2 columns of field bars */}
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                                        <Skeleton width={60} height={20} />
-                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                                                <Skeleton width={140} height={16} />
-                                                <Skeleton width={140} height={16} />
-                                                <Skeleton width={140} height={16} />
-                                                <Skeleton width={140} height={16} />
-                                                <Skeleton width={140} height={16} />
-                                            </div>
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                                                <Skeleton width={140} height={16} />
-                                                <Skeleton width={140} height={16} />
-                                                <Skeleton width={140} height={16} />
-                                                <Skeleton width={140} height={16} />
-                                                <Skeleton width={140} height={16} />
-                                            </div>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                            <Skeleton width={110} height={14} />
+                                            <Skeleton width={40} height={24} />
+                                            <Skeleton width={120} height={16} />
+                                        </div>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                            <Skeleton width={80} height={14} />
+                                            <Skeleton width={70} height={24} />
+                                            <Skeleton width={130} height={16} />
+                                        </div>
+                                    </div>
+                                </Card>
+                                {/* Tab body skeleton: no Card, title bar + 2 columns of field bars */}
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                                    <Skeleton width={60} height={20} />
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                                            <Skeleton width={140} height={16} />
+                                            <Skeleton width={140} height={16} />
+                                            <Skeleton width={140} height={16} />
+                                            <Skeleton width={140} height={16} />
+                                            <Skeleton width={140} height={16} />
+                                        </div>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                                            <Skeleton width={140} height={16} />
+                                            <Skeleton width={140} height={16} />
+                                            <Skeleton width={140} height={16} />
+                                            <Skeleton width={140} height={16} />
+                                            <Skeleton width={140} height={16} />
                                         </div>
                                     </div>
                                 </div>
-                            </Section>
-                        </div>
-                    </Page>
-                </Frame>
+                            </div>
+                        </Section>
+                    </div>
+                </Page>
             </div>
         );
     }
@@ -342,32 +327,17 @@ const TutorRecordPage = ({
     if (loadStatus === 'failed') {
         return (
             <div style={{ position: 'relative', blockSize: '100%' }}>
-                <Frame
-                    sidebar={(
-                        <Sidebar
-                            storageKey={null}
-                            groups={SUPERVISOR_SIDEBAR_GROUPS}
-                            tabs={sidebarTabs}
-                            activeId={tutor?.id}
-                            account={account}
-                            inboxCount={inboxCount}
-                            onInbox={onInbox}
-                            onCloseTab={handleCloseTab}
+                <Page>
+                    <Breadcrumb items={breadcrumbItems} style={{ inlineSize: '100%' }} />
+                    <div style={{ marginBlockStart: 'var(--stack-xl)' }}>
+                        <EmptyState
+                            spacing="compact"
+                            header="Tutor record didn’t load"
+                            description="The record timed out. Nothing was changed."
+                            primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
                         />
-                    )}
-                >
-                    <Page>
-                        <Breadcrumb items={breadcrumbItems} style={{ inlineSize: '100%' }} />
-                        <div style={{ marginBlockStart: 'var(--stack-xl)' }}>
-                            <EmptyState
-                                spacing="compact"
-                                header="Tutor record didn’t load"
-                                description="The record timed out. Nothing was changed."
-                                primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
-                            />
-                        </div>
-                    </Page>
-                </Frame>
+                    </div>
+                </Page>
             </div>
         );
     }
@@ -482,22 +452,8 @@ const TutorRecordPage = ({
                 </FlagGroup>
             )}
 
-            <Frame
-                sidebar={(
-                    <Sidebar
-                        storageKey={null}
-                        groups={SUPERVISOR_SIDEBAR_GROUPS}
-                        tabs={sidebarTabs}
-                        activeId={tutor.id}
-                        account={account}
-                        inboxCount={inboxCount}
-                        onInbox={onInbox}
-                        onCloseTab={handleCloseTab}
-                    />
-                )}
-            >
-                <Page header={pageHeader}>
-                    {/* Split section: main column (span 8) beside AI coach review card (span 4) */}
+            <Page header={pageHeader}>
+                {/* Split section: main column (span 8) beside AI coach review card (span 4) */}
                     <Section
                         layout="split"
                         side={(
@@ -738,7 +694,6 @@ const TutorRecordPage = ({
                         </div>
                     </Section>
                 </Page>
-            </Frame>
 
             {/* Remove Tutor Confirmation Modal */}
             {isModalOpen && (
@@ -790,8 +745,8 @@ const TutorRecordPage = ({
     );
 };
 
-TutorRecordPage.propTypes = {
-    /** The tutor record to display. Required. */
+TutorRecordPageBody.propTypes = {
+    /** The tutor record to display. Optional when loading or failed. */
     tutor: PropTypes.shape({
         id: PropTypes.string.isRequired,
         name: PropTypes.string.isRequired,
@@ -846,7 +801,7 @@ TutorRecordPage.propTypes = {
             needed: PropTypes.number.isRequired,
         })).isRequired,
         removeImpact: PropTypes.string.isRequired,
-    }).isRequired,
+    }),
     /** Supervisor account */
     account: PropTypes.object,
     /** Inbox notification count */
@@ -884,5 +839,40 @@ TutorRecordPage.propTypes = {
     /** Callback for breadcrumb link click */
     onBack: PropTypes.func,
 };
+
+const TutorRecordPage = ({ onClose = () => {}, onInbox = () => {}, ...props }) => {
+    const tutor = props.tutor;
+    const sidebarTabs = useMemo(() => (tutor?.id ? {
+        tutors: [
+            {
+                id: tutor.id,
+                label: tutor.name,
+                icon: 'user',
+                parentId: 'tutors',
+            },
+        ],
+    } : {}), [tutor?.id, tutor?.name]);
+
+    return (
+        <Frame
+            sidebar={(
+                <Sidebar
+                    storageKey={null}
+                    groups={SUPERVISOR_SIDEBAR_GROUPS}
+                    tabs={sidebarTabs}
+                    activeId={tutor?.id}
+                    account={props.account ?? SUPERVISOR_ACCOUNT}
+                    inboxCount={props.inboxCount ?? 4}
+                    onInbox={onInbox}
+                    onCloseTab={onClose}
+                />
+            )}
+        >
+            <TutorRecordPageBody onClose={onClose} onInbox={onInbox} {...props} />
+        </Frame>
+    );
+};
+
+TutorRecordPage.propTypes = TutorRecordPageBody.propTypes;
 
 export default TutorRecordPage;

@@ -18,7 +18,7 @@ Flows › Training › Lessons journey: wires the catalog and a lesson together 
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/training/lessons/LessonsFlow.jsx`), so what it draws belongs to every Screen below.
 
-- **Template:** `Card`, `Frame`, `FrameToggle`, `Page`, `Section`, `Table`
+- **Template:** `Card`, `Frame`, `FrameToggle`, `Page`, `Section`, `StepStage`, `Table`
 - **Components:** `AiIcon`, `Avatar`, `Button`, `DynamicTable`, `EmptyState`, `FeedbackRating`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `Link`, `LinkButton`, `PageHeader`, `Popup`, `ProgressBar`, `RadioGroup`, `SectionMessage`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `TextArea`, `Tile`, `VisuallyHidden`
 
 ## Screens

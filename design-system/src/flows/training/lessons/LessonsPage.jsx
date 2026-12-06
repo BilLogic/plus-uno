@@ -14,8 +14,10 @@ import { Card, Frame, Page, Section } from '@/templates';
 
 import AlsoAssignedTable from './AlsoAssignedTable';
 import { INBOX_COUNT, LESSONS_COUNT, SKILL_GROUPS, TUTOR } from './fixtures';
-import LessonsTopCard from './LessonsTopCard';
+import LessonsTopCard, { TOP_CARD } from './LessonsTopCard';
 import SkillGroup from './SkillGroup';
+
+export { TOP_CARD };
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Filtering', 'Empty', 'Indicators', 'Navigation'];
@@ -78,6 +80,7 @@ export const LessonsPageBody = ({
     status = 'ready',
     filter: controlledFilter,
     justCompleted = false,
+    onDismissFlag,
     groups = SKILL_GROUPS,
     onResume,
     onStart,
@@ -153,7 +156,10 @@ export const LessonsPageBody = ({
                         id="lesson-complete-flag"
                         appearance="success"
                         title="Lesson complete"
-                        onDismiss={() => setFlagVisible(false)}
+                        onDismiss={() => {
+                            setFlagVisible(false);
+                            onDismissFlag?.();
+                        }}
                     />
                 </FlagGroup>
             ) : null}
@@ -297,6 +303,7 @@ LessonsPageBody.propTypes = {
     status: PropTypes.oneOf(['ready', 'loading', 'error']),
     filter: PropTypes.oneOf(['all', 'todo', 'done']),
     justCompleted: PropTypes.bool,
+    onDismissFlag: PropTypes.func,
     groups: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,
         title: PropTypes.string.isRequired,
@@ -343,6 +350,7 @@ const LessonsPage = ({
     status = 'ready',
     filter: controlledFilter,
     justCompleted = false,
+    onDismissFlag,
     groups = SKILL_GROUPS,
     account = TUTOR,
     inboxCount = INBOX_COUNT,
@@ -380,6 +388,7 @@ const LessonsPage = ({
                 status={status}
                 filter={controlledFilter}
                 justCompleted={justCompleted}
+                onDismissFlag={onDismissFlag}
                 groups={groups}
                 onResume={onResume}
                 onStart={onStart}
