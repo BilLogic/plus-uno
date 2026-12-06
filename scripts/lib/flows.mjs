@@ -58,7 +58,22 @@ const posix = path.posix;
 /** A story, a test, or a file that only drives or feeds the Screens: not part of what a Screen is built from. */
 const NOT_SCREEN_SOURCE = /\.(stories|test|play|fixtures)\.jsx?$/;
 
-const titleOf = (src) => src.match(/export\s+default\s*\{[\s\S]*?\btitle:\s*(['"`])([^'"`]+)\1/)?.[2] ?? null;
+const strings = (src) => [...src.matchAll(/['"]([^'"]*)['"]/g)].map((m) => m[1]);
+
+const titleOf = (src) =>
+  src.match(/<Meta\b[^>]*?\btitle\s*=\s*(['"`])([^'"`]+)\1/)?.[2] ??
+  src.match(/export\s+default\s*\{[\s\S]*?\btitle:\s*(['"`])([^'"`]+)\1/)?.[2] ??
+  null;
+
+/** Whether a file is a documentation page (MDX or autodocs/docs story), not a Flow. */
+function isDocsPage(s) {
+  if (s.file.endsWith('.mdx')) return true;
+  const tags = strings(s.src.match(/\btags:\s*\[([^\]]*)\]/)?.[1] ?? '');
+  if (tags.includes('autodocs') && !tags.includes('!autodocs')) return true;
+  if (/\bdocs:\s*\{\s*page\b/.test(s.src)) return true;
+  return false;
+}
+
 const initialScreenOf = (src) => src.match(/\binitialScreen:\s*(['"`])([^'"`]+)\1/)?.[2] ?? null;
 const storyExportsOf = (src) => [...src.matchAll(/^export const ([A-Za-z0-9_]+)/gm)].map((m) => m[1]);
 
@@ -154,14 +169,14 @@ function stepOrder(root, dir) {
  * @param {{patternNames?: string[] | null}} [opts] the real pattern names a declaration is held to; null skips the check
  */
 export function buildFlows(root, { patternNames = null } = {}) {
-  const storyFiles = documents(FLOWS_ROOT, { root, ext: ['.stories.jsx'] });
+  const storyFiles = documents(FLOWS_ROOT, { root, ext: ['.stories.jsx', '.mdx'] });
   const stories = storyFiles.map((file) => {
     const src = text(file, { root });
     return { file, src, title: titleOf(src) };
   }).filter((s) => s.title?.startsWith('Flows/'));
 
   const flows = [];
-  for (const whole of stories.filter((s) => s.title.split('/').length === 3)) {
+  for (const whole of stories.filter((s) => s.title.split('/').length === 3 && !isDocsPage(s))) {
     const [, area, name] = whole.title.split('/');
     const dir = posix.dirname(whole.file);
     const problems = [];
@@ -171,7 +186,7 @@ export function buildFlows(root, { patternNames = null } = {}) {
 
     const sources = documents(dir, { root, ext: ['.jsx'] })
       .filter((f) => posix.dirname(f) === dir && !NOT_SCREEN_SOURCE.test(f) && f !== frameFile);
-    const screenStories = stories.filter((s) => s.title.startsWith(`${whole.title}/`) && s.title.split('/').length === 4);
+    const screenStories = stories.filter((s) => s.title.startsWith(`${whole.title}/`) && s.title.split('/').length === 4 && !isDocsPage(s));
     const sourceOf = new Map();
     // A Screen with no file of its own is one the Flow component draws itself: its story
     // opens the Flow's component, on the opening Screen (no id) or on an id the Flow names.

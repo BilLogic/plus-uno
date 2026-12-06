@@ -63,6 +63,7 @@
     "check:component-barrel": "node scripts/generate-component-barrel.mjs --check",
     "check:ds-index": "node scripts/generate-ds-index.mjs --check",
     "check:flow-views": "node scripts/generate-flow-views.mjs --check",
+    "check:flow-parts": "node scripts/generate-flow-parts.mjs --check",
     "check:icon-lists": "node scripts/generate-icon-lists.mjs --check",
     "check:brand-image": "node scripts/generate-brand-image.js --check",
     "check:kit-art": "node scripts/export-kit-art.mjs --check",

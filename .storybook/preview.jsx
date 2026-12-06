@@ -488,6 +488,23 @@ const preview = {
             ]
           ],
           "Flows",
+          [
+            "Login",
+            [
+              "Overview",
+              "Key flows",
+              "Journey",
+              "Log in",
+              "Before you start",
+              "Try a demo",
+              "Parts",
+              [
+                "Login shell",
+                "Log in card"
+              ]
+            ],
+            "*"
+          ],
           "Data visualizations",
           [
             "Color",

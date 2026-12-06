@@ -60,6 +60,7 @@ const GENERATORS = [
   'npm run generate:token-registry',
   'node scripts/generate-motion-library.mjs',
   'node scripts/generate-flow-views.mjs',
+  'node scripts/generate-flow-parts.mjs',
   'node scripts/generate-ds-index.mjs',
   'npm run generate:skill-surfaces',
   'npm run generate:check-registry',
