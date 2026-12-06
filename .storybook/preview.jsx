@@ -489,6 +489,12 @@ const preview = {
           ],
           "Flows",
           [
+            "App",
+            [
+              "Overview",
+              "Key flows",
+              "App journey"
+            ],
             "Login",
             [
               "Overview",

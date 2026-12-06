@@ -40,7 +40,7 @@ A Screen's template list includes the Flow frame's. Its components are the ones 
 - **Screen id:** none
 - **Story:** `Flows/Admin/Tutors/Tutor record` — Record, EditProfile, Saved, SaveDidntWork, Status, Schedule, RemoveTutor, RemoveDidntWork, Loading, CouldntLoad, TestEditAndSave, TestSaveFailureAndRetry, TestCancelEdit, TestTabSwitching, TestRemoveModalAndDismissal, TestDisabledMenuItems, TestSidebarClose
 - **Source:** `design-system/src/flows/admin/tutors/TutorRecordPage.jsx`
-- **Template:** `Card`, `Frame`, `Modal`, `Page`, `Section`, `Table`
+- **Template:** `Card`, `Frame`, `Modal`, `Page`, `Section`, `SlideViews`, `Table`
 - **Patterns:** not declared
 - **Components:** `Avatar`, `Breadcrumb`, `Button`, `ButtonItem`, `DropdownMenu`, `EmptyState`, `Facts`, `Fieldset`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `TextField`, `Tooltip`
 - **Plus the Flow frame:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FileUpload`, `FilterButton`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `PopupSelect`, `ProgressBar`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StaticTable`, `StatusTag`, `Tabs`, `Tag`, `TextField`, `Tooltip`, `VisuallyHidden` (see Flow frame above)

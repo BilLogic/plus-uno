@@ -8,6 +8,7 @@ import { answerStudents } from '../toolkit/reflection/StudentsStep.play.js';
 import { answerWrapUp } from '../toolkit/reflection/WrapUpStep.play.js';
 import { answerReport } from '../toolkit/report/ReportFlow.play.js';
 import { TUTOR } from '../toolkit/fixtures.js';
+import { MY_TUTORS, SUPERVISOR_ACCOUNT } from '../admin/tutors/fixtures.js';
 import {
     JOURNEY_ASSIGNED,
     JOURNEY_DONE_LESSONS,
@@ -20,6 +21,7 @@ import {
     DRAWN_FEEDBACK_1,
     JOURNEY_LESSON_CONTENT,
 } from '../training/lessons/lessonFixtures.js';
+import { walkSupervisor, walkTutor } from './AppFlow.play.js';
 import AppFlow from './AppFlow.jsx';
 
 /**
@@ -54,8 +56,19 @@ export default {
         onFeedbackError: fn(),
         reflectionsState: 'owed',
         inboxCount: 3,
+        tutors: MY_TUTORS,
         onDone: fn(),
         onInbox: fn(),
+        onSignOut: fn(),
+        onOpenTutor: fn(),
+        onBackToList: fn(),
+        onRemind: fn(),
+        onRemindSelected: fn(),
+        onExport: fn(),
+        onSaveProfile: fn(),
+        onRemoveTutor: fn(),
+        onAddTutorsSuccess: fn(),
+        onImportTutorsSuccess: fn(),
     },
 };
 
@@ -738,3 +751,288 @@ export const TestDrillLessonReducedMotion = {
         await waitFor(() => expect(restoredBtn).toHaveFocus());
     },
 };
+
+/**
+ * Whole connected app as a supervisor, resting at the Tutors roster.
+ */
+export const WholeAppSupervisor = {
+    name: 'Whole app as a supervisor',
+    render: (args) => <AppFlow {...args} />,
+    args: {
+        role: 'supervisor',
+        account: SUPERVISOR_ACCOUNT,
+        initialSignedIn: true,
+        initialArea: 'tutors',
+        tutors: MY_TUTORS,
+    },
+};
+
+/**
+ * Test walk: supervisor logs in and lands in Tutors.
+ */
+export const TestSupervisorLogIn = {
+    name: 'Test: supervisor logs in and lands in Tutors',
+    tags: TEST,
+    args: {
+        role: 'supervisor',
+        account: SUPERVISOR_ACCOUNT,
+        initialSignedIn: false,
+        initialScreen: 'login',
+        tutors: MY_TUTORS,
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const loginH1 = await canvas.findByRole('heading', { level: 1, name: 'Log in to PLUS' });
+        expect(loginH1).not.toHaveFocus();
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Continue with Google' }));
+
+        const tutorsH1 = await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
+        await waitFor(() => expect(tutorsH1).toHaveFocus());
+        await expect(args.onDone).toHaveBeenCalledWith('Home as a supervisor');
+
+        const nav = canvas.getByRole('navigation', { name: 'Main' });
+        expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
+        expect(canvas.getByRole('button', { name: /Sam Rivera.*account menu/i })).toBeInTheDocument();
+    },
+};
+
+/**
+ * Test walk: supervisor full walk from log in, open, switch tabs, climb back, reselect tab, close tab, and open two tutors.
+ */
+export const TestSupervisorRecordJourney = {
+    name: 'Test: supervisor walk from log in across record and tabs',
+    tags: TEST,
+    args: {
+        role: 'supervisor',
+        account: SUPERVISOR_ACCOUNT,
+        initialSignedIn: false,
+        initialScreen: 'login',
+        tutors: MY_TUTORS,
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+
+        // 1. Log in as supervisor
+        const loginH1 = await canvas.findByRole('heading', { level: 1, name: 'Log in to PLUS' });
+        expect(loginH1).not.toHaveFocus();
+        await userEvent.click(canvas.getByRole('button', { name: 'Continue with Google' }));
+
+        const tutorsH1 = await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
+        await waitFor(() => expect(tutorsH1).toHaveFocus(), { timeout: 4000 });
+        await expect(args.onDone).toHaveBeenCalledWith('Home as a supervisor');
+
+        const nav = canvas.getByRole('navigation', { name: 'Main' });
+        expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
+
+        // 2. Open a tutor (Ben Carter)
+        const benRowBtn = await canvas.findByRole('button', { name: 'Ben Carter' });
+        await userEvent.click(benRowBtn);
+
+        // Prove Drill: assert drill stage mode is 'grow'
+        const drillStage = canvasElement.querySelector('[data-drill-stage]');
+        await expect(drillStage).toBeInTheDocument();
+        await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-mode', 'grow'));
+
+        const recordH1 = await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });
+        await waitFor(() => expect(recordH1).toHaveFocus(), { timeout: 4000 });
+
+        const tutorTab = within(nav).getByRole('button', { name: 'Ben Carter' });
+        await expect(tutorTab).toBeInTheDocument();
+        await expect(tutorTab).toHaveAttribute('aria-current', 'page');
+
+        // 3. Switch tabs to Status
+        const statusTab = canvas.getByRole('tab', { name: 'Status' });
+        await userEvent.click(statusTab);
+
+        const slideStage = canvasElement.querySelector('[data-slide-views]');
+        await expect(slideStage).toBeInTheDocument();
+        await waitFor(() => expect(slideStage).toHaveAttribute('data-view-phase', 'settled'), { timeout: 4000 });
+        await expect(statusTab).toHaveAttribute('aria-selected', 'true');
+        await expect(await canvas.findByText('Clearances')).toBeInTheDocument();
+
+        // 4. Climb back by the Breadcrumb (focus on the row)
+        const breadcrumbBack = canvas.getByRole('link', { name: 'Tutors' });
+        await userEvent.click(breadcrumbBack);
+
+        await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
+        await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
+        const main = canvasElement.querySelector('main');
+        const benBtnAfter = within(main).getByRole('button', { name: 'Ben Carter' });
+        await waitFor(() => expect(benBtnAfter).toHaveFocus(), { timeout: 4000 });
+        await expect(args.onBackToList).toHaveBeenCalled();
+
+        // Session tabs stay while the supervisor is back on the list
+        const persistentTab = within(nav).getByRole('button', { name: 'Ben Carter' });
+        await expect(persistentTab).toBeInTheDocument();
+        await expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
+
+        // 5. Reselect the tab drills to that record
+        await userEvent.click(persistentTab);
+        await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
+        await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });
+        await expect(persistentTab).toHaveAttribute('aria-current', 'page');
+
+        // 6. Close the tab removes it and climbs back to list (assert where focus lands)
+        const closeBtn = within(nav).getByRole('button', { name: 'Close Ben Carter' });
+        await userEvent.click(closeBtn);
+
+        await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
+        const listH1 = await canvas.findByRole('heading', { level: 1, name: 'Tutors' }, { timeout: 4000 });
+        await expect(within(nav).queryByRole('button', { name: 'Ben Carter' })).toBeNull();
+        await expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
+        await waitFor(() => expect(document.activeElement).not.toBe(closeBtn), { timeout: 4000 });
+
+        // 7. Open two tutors and see two tabs
+        const benRowBtn2 = within(main).getByRole('button', { name: 'Ben Carter' });
+        await userEvent.click(benRowBtn2);
+        await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });
+
+        const breadcrumbBack2 = canvas.getByRole('link', { name: 'Tutors' });
+        await userEvent.click(breadcrumbBack2);
+        await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
+
+        const devRowBtn = within(main).getByRole('button', { name: 'Dev Kapoor' });
+        await userEvent.click(devRowBtn);
+        await canvas.findByRole('heading', { level: 1, name: 'Dev Kapoor' });
+
+        await expect(within(nav).getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
+        await expect(within(nav).getByRole('button', { name: 'Dev Kapoor' })).toBeInTheDocument();
+    },
+};
+
+/**
+ * Test walk: supervisor under reduced motion.
+ */
+export const TestSupervisorReducedMotion = {
+    name: 'Test: supervisor under reduced motion',
+    tags: TEST,
+    decorators: [
+        (Story) => (
+            <MotionPreferenceContext.Provider value={true}>
+                <Story />
+            </MotionPreferenceContext.Provider>
+        ),
+    ],
+    args: {
+        role: 'supervisor',
+        account: SUPERVISOR_ACCOUNT,
+        initialSignedIn: true,
+        initialArea: 'tutors',
+        tutors: MY_TUTORS,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const main = canvasElement.querySelector('main');
+
+        await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
+        const benBtn = within(main).getByRole('button', { name: 'Ben Carter' });
+        await userEvent.click(benBtn);
+
+        const drillStage = canvasElement.querySelector('[data-drill-stage]');
+        await expect(drillStage).toBeInTheDocument();
+        // Assert reduced mode is fade and no previous view element travels
+        await expect(drillStage).toHaveAttribute('data-drill-mode', 'fade');
+        await expect(drillStage.querySelector('[data-drill-shell]')).toBeNull();
+
+        const recordH1 = await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });
+        await waitFor(() => expect(recordH1).toHaveFocus(), { timeout: 4000 });
+
+        const statusTab = canvas.getByRole('tab', { name: 'Status' });
+        await userEvent.click(statusTab);
+
+        const slideStage = canvasElement.querySelector('[data-slide-views]');
+        await expect(slideStage).toBeInTheDocument();
+        // Under reduced motion: no previous view element travels, stable settle assertion
+        await expect(slideStage.querySelector('[data-view-role="previous"]')).toBeNull();
+        await waitFor(() => expect(slideStage).toHaveAttribute('data-view-phase', 'settled'), { timeout: 4000 });
+        await expect(slideStage.querySelector('[data-view-role="current"]')).toHaveAttribute('data-view-key', 'status');
+        await expect(statusTab).toHaveAttribute('aria-selected', 'true');
+        await expect(await canvas.findByText('Clearances')).toBeInTheDocument();
+
+        const breadcrumb = canvas.getByRole('link', { name: 'Tutors' });
+        await userEvent.click(breadcrumb);
+
+        // Climb back under reduced motion: mode is fade and no drill shell travels
+        await expect(drillStage).toHaveAttribute('data-drill-mode', 'fade');
+        await expect(drillStage.querySelector('[data-drill-shell]')).toBeNull();
+
+        await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
+        await waitFor(() => expect(within(main).getByRole('button', { name: 'Ben Carter' })).toHaveFocus(), { timeout: 4000 });
+    },
+};
+
+/**
+ * Test walk: tutor walks the whole app.
+ * Continuous story from Log in to Sign out through Reflections and Lessons.
+ */
+export const TestTutorWalksTheWholeApp = {
+    name: 'Test: tutor walks the whole app',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+    },
+    play: async ({ canvasElement }) => {
+        await walkTutor(canvasElement, { reduced: false });
+    },
+};
+
+/**
+ * Test walk: supervisor walks the whole app.
+ * Continuous story from Log in to Sign out through Tutors, record tabs, and session tabs.
+ */
+export const TestSupervisorWalksTheWholeApp = {
+    name: 'Test: supervisor walks the whole app',
+    tags: TEST,
+    args: {
+        role: 'supervisor',
+        account: SUPERVISOR_ACCOUNT,
+    },
+    play: async ({ canvasElement }) => {
+        await walkSupervisor(canvasElement, { reduced: false });
+    },
+};
+
+/**
+ * Test walk: tutor walks the whole app under reduced motion.
+ */
+export const TestTutorWalksReducedMotion = {
+    name: 'Test: tutor walks the whole app under reduced motion',
+    tags: TEST,
+    decorators: [
+        (Story) => (
+            <MotionPreferenceContext.Provider value={true}>
+                <Story />
+            </MotionPreferenceContext.Provider>
+        ),
+    ],
+    args: {
+        hasAccepted: true,
+    },
+    play: async ({ canvasElement }) => {
+        await walkTutor(canvasElement, { reduced: true });
+    },
+};
+
+/**
+ * Test walk: supervisor walks the whole app under reduced motion.
+ */
+export const TestSupervisorWalksReducedMotion = {
+    name: 'Test: supervisor walks the whole app under reduced motion',
+    tags: TEST,
+    decorators: [
+        (Story) => (
+            <MotionPreferenceContext.Provider value={true}>
+                <Story />
+            </MotionPreferenceContext.Provider>
+        ),
+    ],
+    args: {
+        role: 'supervisor',
+        account: SUPERVISOR_ACCOUNT,
+    },
+    play: async ({ canvasElement }) => {
+        await walkSupervisor(canvasElement, { reduced: true });
+    },
+};
+
