@@ -421,3 +421,97 @@ export const BEN_CARTER_SAVED_RECORD = {
     preferredName: 'Ben C.',
 };
 
+/**
+ * Fixtures and helpers for the Add tutors modal.
+ */
+export const CSV_TEMPLATE_COLUMNS = [
+    { name: 'first name', sample: 'Amelia' },
+    { name: 'last name', sample: 'Blue' },
+    { name: 'university', sample: 'Carnegie Mellon' },
+    { name: 'PLUS account email', sample: 'amelia.blue@example.edu' },
+];
+
+export const CSV_SAMPLE_FILENAME = 'fall-2026-tutors.csv';
+export const CSV_PARSED_FILENAME = 'fall-2026-new-tutors.csv';
+
+export const DUPLICATE_EMAIL = 'marcus.chen@example.edu';
+
+export const CSV_INITIAL_ATTENTION_ROWS = [
+    {
+        id: 'leah-park',
+        name: 'Leah Park',
+        issue: 'Already a tutor since Sep 14',
+        issueTone: 'subtle',
+        fixType: 'skip',
+        fixLabel: 'Skip duplicate',
+        university: 'Carnegie Mellon',
+    },
+    {
+        id: 'jae-min-cho',
+        name: 'Jae Min Cho',
+        issue: 'Add the domain, like @example.edu',
+        issueTone: 'danger',
+        fixType: 'email',
+        fixLabel: 'Enter email',
+        initialValue: 'jae.cho@example',
+        suggestedValue: 'jae.cho@example.edu',
+        university: 'Carnegie Mellon',
+    },
+    {
+        id: 'sofia-reyes',
+        name: 'Sofia Reyes',
+        issue: 'University “Carnegie Melon” isn’t one we know',
+        issueTone: 'subtle',
+        fixType: 'replace-university',
+        fixLabel: 'Use Carnegie Mellon',
+        suggestedValue: 'Carnegie Mellon',
+        university: 'Carnegie Mellon',
+    },
+];
+
+export const CSV_INITIAL_SUMMARY = {
+    totalRows: 24,
+    readyCount: 21,
+    attentionCount: 3,
+    breakdown: {
+        'Carnegie Mellon': 12,
+        Pitt: 6,
+        Duquesne: 3,
+    },
+    supervisorNotice: 'New tutors go to the supervisor for their university and last name: 7 of these 21 are yours (CMU, A to K).',
+};
+
+export const SAMPLE_FAILED_TUTOR = {
+    firstName: 'Tessa',
+    lastName: 'Whitlock',
+    university: 'Carnegie Mellon',
+    email: 'tessa.whitlock@example.edu',
+};
+
+export const SAMPLE_DUPLICATE_TUTOR = {
+    firstName: 'Marcus',
+    lastName: 'Chen',
+    university: 'Carnegie Mellon',
+    email: DUPLICATE_EMAIL,
+};
+
+/**
+ * Computes the assigned supervisor by rule for the tutor's university and last name.
+ * Carnegie Mellon + surname A-K -> Sam Rivera
+ * Carnegie Mellon + surname L-Z -> Dana Morris
+ * Otherwise empty.
+ */
+export function getAssignedSupervisor(university, lastName) {
+    if (university !== 'Carnegie Mellon' || !lastName || !lastName.trim()) {
+        return '';
+    }
+    const firstLetter = lastName.trim().charAt(0).toUpperCase();
+    if (firstLetter >= 'A' && firstLetter <= 'K') {
+        return 'Sam Rivera · last names A to K';
+    }
+    if (firstLetter >= 'L' && firstLetter <= 'Z') {
+        return 'Dana Morris · last names L to Z';
+    }
+    return '';
+}
+
