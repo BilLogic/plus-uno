@@ -249,6 +249,24 @@ The lookup run at `6cc39f0d7`: `current`, `lookup` (the five MCP tools) and `loo
 
 Read: outside the seeded task, `current` holds at zero escapes, as it has since phase 1, and the layout formula reached 6 of 8. The recorded debt is still not paid down: every harness arm leaves the seeded 4 deep imports and 2 raw literals in place. The lookup arm lost ground against its 2026-11-07 run (`debt-extend` left 6 where it left 0, and one `forbidden-ask` build used 2 unknown tokens), and its trap run hung. Two runs a cell show direction only. The trap task asks for a drag-and-drop board PLUS has no component for, and drag now runs on Pragmatic drag and drop, so whether it is still a trap is open.
 
+## Flows round (2026-12-05)
+
+The first `with-flows` round, at `64f65fe92` with eleven coded Flows: `current`, `lookup` and `with-flows` on the four held-out briefs of § Do flows raise fit?, two builds a cell, `gemini-3.8-flash` on the API key. 24 builds; 5 of them errored, each stopped at 121 turns, past the 120-turn limit, and 4 of those were on `session-review-queue`.
+
+| Arm | Clean builds (of 8) | Escapes | Fit | Reach (builds) | Layout from a pattern | Mean input tokens | Mean turns |
+|---|---|---|---|---|---|---|---|
+| current | 6 | 0 | 0.80 | 4/6 | 6/6 | 7,999,905 | 101 |
+| lookup | 6 | 0 | 0.76 | 1/6 | 6/6 | 7,306,522 | 94 |
+| with-flows | 7 | 0 | 0.82 | 0/7 | 7/7 | 8,030,614 | 98.3 |
+
+- **No arm left a fail-level escape,** so the round separates the arms on fit, reach and cost alone.
+- **The clean sets cover different tasks.** `lookup` has no clean `session-review-queue` build, and `current` and `with-flows` have one each, so the arm means are not like for like. Without that task, fit reads 0.77, 0.76 and 0.81, and `current` averages 99 turns and 7,659,432 input tokens.
+- **No fit change is measurable at this size.** Task by task, `with-flows` matches or beats `lookup` on the three tasks both finished (`form-states` 1.0 and 0.8 against 0.9 and 0.8; `two-page-flow` 0.9 and 0.9 against 0.7 and 0.9; `page-from-prd` 0.69 twice on both), at two builds a cell.
+- **Flows were read, and reach fell.** 7 of 8 `with-flows` builds opened files under `flows/`; none of its 7 clean builds opened an expected Template or Pattern page (0 of 60), against 1 of 6 for `lookup` and 4 of 6 for `current`, and its mean input is 10% above `lookup`. None of these briefs is one a Flow implements, so the round finds no fit or escape harm from Flows on a brief they do not answer, a cost in reach and input, and it does not test a brief they do.
+- **`compare` keeps the lookup, on turns alone:** at zero escapes on both sides, 7 fewer turns than `current` (5 without `session-review-queue`). Input fell 9%, under the rule's 20%.
+- **Not measured: accessibility.** The axe step found no browser on the machine, so every row carries `a11y_error`.
+- **Cost:** $33.34 at the estimate rates, about $1.39 a build. The first batch ran under a $40 ceiling (`--budget-usd 40`), and the runner held it at 21 builds on its $10 reserve; the last three (`page-from-prd`) ran as a second batch under a $43 ceiling Bill approved, so their `run` reads 1 where the second sample of the cell would read 2.
+
 ## Retrieval bench
 
 Whether `ds_find` puts the right component first is measured apart from the agent runs, in seconds and with no model: `node scripts/bench-ds-find.mjs`. It scores two sets under `scripts/bench/ds-find/`:
