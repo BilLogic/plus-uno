@@ -340,8 +340,9 @@ export const FLOW_FIT = 0.1;
 /**
  * The share of the brief's answerable words a flow must answer to be a worked example: a brief whose
  * words are split between flows gets no flow. Set on `scripts/bench/ds-find/flows.json`, between the two
- * roster briefs labeled for no Flow (0.41 and 0.44) and the lowest right pick (0.54), as measured with
- * eleven Flows.
+ * roster briefs labeled for no flow (0.41 and 0.44) and the lowest right pick (0.54), as measured with
+ * eleven flows. The margin is thin, each new flow can only add answerable words and so lower a pick's share,
+ * so re-measure this bar when a flow is added; a pick that falls under it is a missed example, never a wrong one.
  */
 export const FLOW_WORDS_SHARE = 0.5;
 /** How the brief's words weigh a flow's area and name, its purpose, and what it is built from. */
@@ -412,7 +413,7 @@ export function nearestFlow(kit, flows) {
     const shares = kitNames.filter((n) => names.has(n));
     const built = shares.reduce((sum, n) => sum + weight(n) ** 2, 0) / (kitLength * (length([...names]) || 1));
     const wordShare = words.get(flow.name) ?? 0;
-    return { flow, shares: shares.map((n) => n.replace(/^pattern:/, '')), wordShare, answered: briefWords.filter((word) => said[at].has(word)).length, score: built * wordShare };
+    return { at, flow, shares: shares.map((n) => n.replace(/^pattern:/, '')), wordShare, answered: briefWords.filter((word) => said[at].has(word)).length, score: built * wordShare };
   });
   // The words choose: only flows whose words come close to the best are candidates, and among those the
   // product picks. The kit's noisier parts would otherwise hand a brief to a sibling flow that draws them.
@@ -420,7 +421,8 @@ export function nearestFlow(kit, flows) {
   const near = scored.filter((s) => s.wordShare >= best * FLOW_WORDS_NEAR).sort((a, b) => b.score - a.score || a.flow.name.localeCompare(b.flow.name));
   const answerable = briefWords.filter((word) => said.some((set) => set.has(word)));
   const answerableWeight = answerable.reduce((sum, word) => sum + rarity(word), 0);
-  const pickSaid = said[flows.indexOf(near[0].flow)];
+  const pickSaid = said[near[0].at];
+  delete near[0].at;
   const pickWords = answerable.filter((word) => pickSaid.has(word));
   const share = answerableWeight ? pickWords.reduce((sum, word) => sum + rarity(word), 0) / answerableWeight : 0;
   return (near[0].score >= FLOW_FIT || (near[0].wordShare >= FLOW_WORDS_ALONE && near[0].answered >= FLOW_WORDS_ALONE_COUNT)) && share >= FLOW_WORDS_SHARE ? near[0] : null;
