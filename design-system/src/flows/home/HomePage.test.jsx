@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -282,6 +282,196 @@ describe('HomePageBody', () => {
             // Session block
             const sessionBar = container.querySelector('[data-testid="session-bar"]');
             expect(sessionBar).toBeInTheDocument();
+        });
+    });
+
+    describe('To do section', () => {
+        it('renders open items first, then items done this week on All view', () => {
+            render(<HomePageBody now={DEFAULT_NOW} />);
+
+            expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
+
+            // All 8 items present
+            expect(screen.getByText("Reflection for Tuesday's session")).toBeInTheDocument();
+            expect(screen.getByText('Responding to Negative Self-Talk')).toBeInTheDocument();
+            expect(screen.getByText('Asking Questions to Guide Thinking')).toBeInTheDocument();
+            expect(screen.getByText('Checking for Understanding')).toBeInTheDocument();
+            expect(screen.getByText(/Certified Tutor · 18 of 27 lessons/)).toBeInTheDocument();
+            expect(screen.getByText("Reflection for Monday's session")).toBeInTheDocument();
+            expect(screen.getByText('Building Cultural Competence')).toBeInTheDocument();
+            expect(screen.getByText('Giving Feedback')).toBeInTheDocument();
+
+            // Open items sit above done items in DOM order
+            const todoList = screen.getByTestId('home-todo-list');
+            const items = within(todoList).getAllByRole('listitem');
+            expect(items).toHaveLength(8);
+
+            // First 5 are open items with actions
+            expect(within(items[0]).getByText("Reflection for Tuesday's session")).toBeInTheDocument();
+            expect(within(items[0]).getByRole('button', { name: 'Write reflection' })).toBeInTheDocument();
+
+            expect(within(items[1]).getByText('Responding to Negative Self-Talk')).toBeInTheDocument();
+            expect(within(items[1]).getByRole('button', { name: 'Start lesson' })).toBeInTheDocument();
+
+            expect(within(items[4]).getByText(/Certified Tutor · 18 of 27 lessons/)).toBeInTheDocument();
+            expect(within(items[4]).getByRole('button', { name: 'Start lesson' })).toBeInTheDocument();
+
+            // Last 3 are done items without action buttons
+            expect(within(items[5]).getByText("Reflection for Monday's session")).toBeInTheDocument();
+            expect(within(items[5]).queryByRole('button')).toBeNull();
+
+            expect(within(items[6]).getByText('Building Cultural Competence')).toBeInTheDocument();
+            expect(within(items[6]).queryByRole('button')).toBeNull();
+
+            expect(within(items[7]).getByText('Giving Feedback')).toBeInTheDocument();
+            expect(within(items[7]).queryByRole('button')).toBeNull();
+        });
+
+        it('filters to only open items when To do tab is selected', async () => {
+            const user = userEvent.setup();
+            render(<HomePageBody now={DEFAULT_NOW} />);
+
+            // Click To do tab
+            const todoTab = screen.getByRole('tab', { name: /To do/ });
+            await user.click(todoTab);
+
+            const todoList = screen.getByTestId('home-todo-list');
+            const items = within(todoList).getAllByRole('listitem');
+            expect(items).toHaveLength(5);
+
+            expect(within(todoList).getByText("Reflection for Tuesday's session")).toBeInTheDocument();
+            expect(within(todoList).getByText('Responding to Negative Self-Talk')).toBeInTheDocument();
+            expect(within(todoList).getByText(/Certified Tutor · 18 of 27 lessons/)).toBeInTheDocument();
+
+            // Done items are hidden
+            expect(within(todoList).queryByText("Reflection for Monday's session")).toBeNull();
+            expect(within(todoList).queryByText('Building Cultural Competence')).toBeNull();
+            expect(within(todoList).queryByText('Giving Feedback')).toBeNull();
+        });
+
+        it('filters to only done items when Done tab is selected', async () => {
+            const user = userEvent.setup();
+            render(<HomePageBody now={DEFAULT_NOW} />);
+
+            // Click Done tab
+            const doneTab = screen.getByRole('tab', { name: /Done/ });
+            await user.click(doneTab);
+
+            const todoList = screen.getByTestId('home-todo-list');
+            const items = within(todoList).getAllByRole('listitem');
+            expect(items).toHaveLength(3);
+
+            // Open items hidden
+            expect(within(todoList).queryByText("Reflection for Tuesday's session")).toBeNull();
+            expect(within(todoList).queryByText('Responding to Negative Self-Talk')).toBeNull();
+            expect(within(todoList).queryByText(/Certified Tutor · 18 of 27 lessons/)).toBeNull();
+
+            // Done items visible
+            expect(within(todoList).getByText("Reflection for Monday's session")).toBeInTheDocument();
+            expect(within(todoList).getByText('Building Cultural Competence')).toBeInTheDocument();
+            expect(within(todoList).getByText('Giving Feedback')).toBeInTheDocument();
+        });
+    });
+
+    describe('Notice section', () => {
+        it('renders no notice at rest on the tutor board', () => {
+            render(<HomePageBody now={DEFAULT_NOW} />);
+            expect(screen.queryByTestId('home-notice')).toBeNull();
+        });
+
+        it('dismissing a notice removes it', async () => {
+            const user = userEvent.setup();
+            render(
+                <HomePageBody
+                    now={DEFAULT_NOW}
+                    notice="fillin"
+                />
+            );
+
+            const noticeEl = screen.getByTestId('home-notice');
+            expect(noticeEl).toBeInTheDocument();
+            expect(screen.getByText('Wed Nov 25, 10:00 to 11:00')).toBeInTheDocument();
+            expect(screen.getByText('Fill-in open · Roosevelt Middle')).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Take fill-in' })).toBeInTheDocument();
+
+            // Click close/dismiss button
+            const dismissBtn = within(noticeEl).getByRole('button', { name: /close|dismiss/i });
+            await user.click(dismissBtn);
+
+            expect(screen.queryByTestId('home-notice')).toBeNull();
+        });
+    });
+
+    describe('Semester map', () => {
+        it('renders 58 sessions tutored so far and switches map on semester select', async () => {
+            const user = userEvent.setup();
+            render(<HomePageBody now={DEFAULT_NOW} />);
+
+            expect(screen.getByRole('heading', { level: 2, name: '58 sessions tutored so far' })).toBeInTheDocument();
+            expect(screen.getByText('Aug')).toBeInTheDocument();
+            expect(screen.getByText('Sep')).toBeInTheDocument();
+            expect(screen.getByText('Oct')).toBeInTheDocument();
+            expect(screen.getByText('Nov')).toBeInTheDocument();
+            expect(screen.getByText('Dec')).toBeInTheDocument();
+
+            // Today's cell is outlined
+            const todayCell = screen.getByTestId('semester-map-today');
+            expect(todayCell).toBeInTheDocument();
+
+            // Switch semester to Spring
+            const selectCombobox = screen.getByRole('combobox');
+            await user.click(selectCombobox);
+            const springOption = await screen.findByRole('option', { name: /2026 Spring/i });
+            await user.click(springOption);
+
+            expect(screen.getByRole('heading', { level: 2, name: '42 sessions tutored so far' })).toBeInTheDocument();
+            expect(screen.getByText('Jan')).toBeInTheDocument();
+            expect(screen.getByText('Feb')).toBeInTheDocument();
+            expect(screen.getByText('Mar')).toBeInTheDocument();
+            expect(screen.getByText('Apr')).toBeInTheDocument();
+            expect(screen.getByText('May')).toBeInTheDocument();
+        });
+    });
+
+    describe('Students card', () => {
+        it('renders 6 students in your group, student rows, and progress meters', () => {
+            render(<HomePageBody now={DEFAULT_NOW} />);
+
+            const studentsCard = screen.getByTestId('students-card');
+            expect(within(studentsCard).getByRole('heading', { level: 2, name: '6 students in your group' })).toBeInTheDocument();
+            expect(within(studentsCard).getByText(/Next session/)).toBeInTheDocument();
+            expect(within(studentsCard).getByText('Likely')).toBeInTheDocument();
+            expect(within(studentsCard).getByRole('link', { name: 'All students' })).toBeInTheDocument();
+
+            // 4 student rows
+            expect(within(studentsCard).getByText('Kiera Wintervale')).toBeInTheDocument();
+            expect(within(studentsCard).getByText('Warming up. Asked for a hint herself.')).toBeInTheDocument();
+            expect(within(studentsCard).getByText('35 of 60 min')).toBeInTheDocument();
+            expect(within(studentsCard).getByText('3 of 5 skills')).toBeInTheDocument();
+
+            expect(within(studentsCard).getByText('Baxter Ellington')).toBeInTheDocument();
+            expect(within(studentsCard).getByText('Milo Thorne')).toBeInTheDocument();
+            expect(within(studentsCard).getByText('Noor Haddad')).toBeInTheDocument();
+
+            expect(within(studentsCard).getByRole('link', { name: '+2 more in this group' })).toBeInTheDocument();
+        });
+    });
+
+    describe('Clips section', () => {
+        it('renders Clips heading, See all link, and 3 clip cards', () => {
+            render(<HomePageBody now={DEFAULT_NOW} />);
+
+            expect(screen.getByRole('heading', { level: 2, name: 'Clips' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'See all' })).toBeInTheDocument();
+
+            expect(screen.getByText('Greeting students by name')).toBeInTheDocument();
+            expect(screen.getByText('0:47')).toBeInTheDocument();
+
+            expect(screen.getByText('Closing with one win')).toBeInTheDocument();
+            expect(screen.getByText('0:38')).toBeInTheDocument();
+
+            expect(screen.getByText('Praising effort')).toBeInTheDocument();
+            expect(screen.getByText('0:52')).toBeInTheDocument();
         });
     });
 });

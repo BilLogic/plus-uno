@@ -1,0 +1,72 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+
+import { SectionMessage } from '@/components';
+import { HOME_NOTICES } from './fixtures.js';
+
+export const PART_PATTERNS = ['Notifications'];
+
+/**
+ * Notice: the SectionMessage under the greeting, one at a time.
+ */
+const Notice = ({
+    notice = HOME_NOTICES.fillin,
+    onDismiss,
+    onAction,
+}) => {
+    if (!notice) return null;
+
+    const resolved = typeof notice === 'string' ? HOME_NOTICES[notice] : notice;
+    if (!resolved) return null;
+
+    const actions = resolved.actionText
+        ? [
+            {
+                text: resolved.actionText,
+                href: resolved.actionHref || '#',
+                onClick: (e) => {
+                    e.preventDefault();
+                    onAction?.(resolved);
+                },
+            },
+        ]
+        : undefined;
+
+    return (
+        <div data-testid="home-notice" style={{ inlineSize: '100%' }}>
+            <SectionMessage
+                appearance={resolved.appearance}
+                title={resolved.title}
+                icon={resolved.icon}
+                actions={actions}
+                dismissible={resolved.dismissible !== false}
+                onDismiss={() => onDismiss?.(resolved)}
+            >
+                {resolved.description}
+            </SectionMessage>
+        </div>
+    );
+};
+
+Notice.propTypes = {
+    /** Notice data object or key in HOME_NOTICES. */
+    notice: PropTypes.oneOfType([
+        PropTypes.string,
+        PropTypes.shape({
+            id: PropTypes.string,
+            appearance: PropTypes.string,
+            icon: PropTypes.oneOfType([PropTypes.string, PropTypes.bool]),
+            title: PropTypes.string,
+            description: PropTypes.node,
+            actionText: PropTypes.string,
+            actionHref: PropTypes.string,
+            dismissible: PropTypes.bool,
+        }),
+    ]),
+    /** Called when the notice is dismissed. */
+    onDismiss: PropTypes.func,
+    /** Called when the notice action is clicked. */
+    onAction: PropTypes.func,
+};
+
+export default Notice;

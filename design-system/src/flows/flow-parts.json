@@ -1,5 +1,102 @@
 {
   "Home": {
+    "Notice": {
+      "name": "Notice",
+      "componentName": "Notice",
+      "flow": "Home",
+      "description": "Notice: the SectionMessage under the greeting, one at a time.",
+      "source": "design-system/src/flows/home/Notice.jsx",
+      "storyFile": "design-system/src/flows/home/Notice.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "SectionMessage"
+        ],
+        "templates": [],
+        "patterns": [
+          "Notifications"
+        ]
+      },
+      "whereUsed": [
+        "Tutor"
+      ],
+      "states": [
+        "FillInOpen",
+        "FillInTaken",
+        "FillInsThisWeek",
+        "FeedbackReady",
+        "NewClip",
+        "AfterCancellation"
+      ]
+    },
+    "StudentsCard": {
+      "name": "Students card",
+      "componentName": "StudentsCard",
+      "flow": "Home",
+      "description": "Students card: the group card in the side column of tutor Home: who is in the tutor's group and how each is doing this session.",
+      "source": "design-system/src/flows/home/StudentsCard.jsx",
+      "storyFile": "design-system/src/flows/home/StudentsCard.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "EmptyState",
+          "Heading",
+          "LinkButton",
+          "ProgressBar",
+          "Tooltip"
+        ],
+        "templates": [
+          "Card"
+        ],
+        "patterns": [
+          "Indicators",
+          "Navigation"
+        ]
+      },
+      "whereUsed": [
+        "Tutor"
+      ],
+      "states": [
+        "Default",
+        "DuringTheSession",
+        "NoStudentHistory"
+      ]
+    },
+    "ToDo": {
+      "name": "To do",
+      "componentName": "ToDo",
+      "flow": "Home",
+      "description": "To do: the tutor To do list: open items first, then items done this week with a check.",
+      "source": "design-system/src/flows/home/ToDo.jsx",
+      "storyFile": "design-system/src/flows/home/ToDo.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "Icon",
+          "LinkButton",
+          "ProgressRing",
+          "Tabs",
+          "Tile"
+        ],
+        "templates": [
+          "Section"
+        ],
+        "patterns": [
+          "Common actions",
+          "Filtering"
+        ]
+      },
+      "whereUsed": [
+        "Tutor"
+      ],
+      "states": [
+        "Default",
+        "ToDoView",
+        "DoneView",
+        "ReflectionsOwed",
+        "Busiest",
+        "AllCaughtUp"
+      ]
+    },
     "TodayCard": {
       "name": "Today card",
       "componentName": "TodayCard",
