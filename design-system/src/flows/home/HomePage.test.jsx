@@ -388,6 +388,28 @@ describe('HomePageBody', () => {
             expect(screen.getByText('17 more reflections, oldest first')).toBeInTheDocument();
             expect(screen.getByRole('link', { name: 'See all in Sessions' })).toBeInTheDocument();
         });
+
+        it('asserts every direct child of the list has the listitem role, including in the Busiest fixture', () => {
+            const { unmount } = render(<ToDo />);
+            const defaultList = screen.getByTestId('home-todo-list');
+            expect(defaultList.children.length).toBeGreaterThan(0);
+            for (const child of defaultList.children) {
+                expect(child).toHaveAttribute('role', 'listitem');
+            }
+            unmount();
+
+            render(
+                <ToDo
+                    items={BUSIEST_TODO_ITEMS}
+                    moreCount={17}
+                />
+            );
+            const busiestList = screen.getByTestId('home-todo-list');
+            expect(busiestList.children.length).toBeGreaterThan(0);
+            for (const child of busiestList.children) {
+                expect(child).toHaveAttribute('role', 'listitem');
+            }
+        });
     });
 
     describe('Notice section', () => {
