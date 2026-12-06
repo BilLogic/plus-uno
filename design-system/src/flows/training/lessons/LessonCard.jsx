@@ -26,6 +26,7 @@ export const LessonCard = ({ lesson, character = 'mastering-content', color = 't
 
     return (
         <Card
+            data-drill-row={lesson.id}
             surface="sunken"
             role="button"
             tabIndex={0}

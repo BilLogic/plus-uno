@@ -33,6 +33,7 @@ export const AlsoAssignedTable = ({ assigned = [], onStart }) => {
 
         return {
             key: row.id,
+            'data-drill-row': row.id,
             cells: [
                 {
                     key: row.title,

@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -12,6 +12,7 @@ import {
     Skeleton,
     VisuallyHidden,
 } from '@/components';
+import { StepStage } from '@/templates';
 
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
@@ -30,13 +31,9 @@ export const FLOW_PATTERNS = [
 ];
 
 /**
- * The Lesson View: Frame with the Sidebar in inner mode listing the lesson's
- * sections (done, current, to-do marks) and a back arrow to Lessons; the page
- * at reading width with the lesson title, section meta, section heading,
- * scenario with student chat, question with TextArea / locked answer, feedback
- * block, and the footer group with Save and exit, Saved status, Back and Next.
+ * The body of the Lesson View: sections, scenario, question, feedback and actions.
  */
-const LessonView = ({
+export const LessonViewBody = ({
     lesson,
     question,
     answer,
@@ -62,6 +59,8 @@ const LessonView = ({
     onExitToLessons,
     onOpenSection,
     onRetry,
+    onSidebarChange,
+    hasOwnFrame = false,
 }) => {
     const root = useRef(null);
     const h1Ref = useRef(null);
@@ -110,10 +109,10 @@ const LessonView = ({
         }
     }, [feedbackStatus]);
 
-    const handleSelectSection = (sectionId) => {
+    const handleSelectSection = useCallback((sectionId) => {
         setInternalSectionId(sectionId);
         onOpenSection?.(sectionId);
-    };
+    }, [onOpenSection]);
 
     // Answer tracking
     const [draftAnswer, setDraftAnswer] = useState(defaultAnswer ?? '');
@@ -202,21 +201,28 @@ const LessonView = ({
     const student = question?.student;
 
     // Inner mode Sidebar (empty section rows on loading/error)
+    const sidebarInner = useMemo(() => ({
+        areaLabel: 'Lessons',
+        label: 'Lesson sections',
+        rows: isReady ? (lesson?.sections || []).map((sec) => ({
+            id: sec.id,
+            text: sec.title || sec.text || '',
+            done: Boolean(sec.done),
+            disabled: Boolean(sec.disabled),
+        })) : [],
+    }), [isReady, lesson?.sections]);
+
+    useEffect(() => {
+        onSidebarChange?.(sidebarInner);
+        return () => onSidebarChange?.(null);
+    }, [onSidebarChange, sidebarInner]);
+
     const sidebarContent = (
         <Sidebar
             user="tutor"
             storageKey={null}
             activeId={isReady ? activeSectionId : undefined}
-            inner={{
-                areaLabel: 'Lessons',
-                label: 'Lesson sections',
-                rows: isReady ? (lesson?.sections || []).map((sec) => ({
-                    id: sec.id,
-                    text: sec.title || sec.text || '',
-                    done: Boolean(sec.done),
-                    disabled: Boolean(sec.disabled),
-                })) : [],
-            }}
+            inner={sidebarInner}
             onBack={onExitToLessons}
             onSelect={handleSelectSection}
         />
@@ -237,6 +243,7 @@ const LessonView = ({
         return (
             <FlowShell
                 ref={root}
+                hasOwnFrame={hasOwnFrame}
                 sidebar={sidebarContent}
                 header={<Skeleton shape="text" width="60%" height={32} />}
             >
@@ -267,6 +274,7 @@ const LessonView = ({
         return (
             <FlowShell
                 ref={root}
+                hasOwnFrame={hasOwnFrame}
                 sidebar={sidebarContent}
                 header={(
                     <VisuallyHidden>
@@ -289,9 +297,12 @@ const LessonView = ({
         );
     }
 
+    const sectionIndex = Math.max(0, (lesson?.sections || []).findIndex((s) => s.id === activeSectionId));
+
     return (
         <FlowShell
             ref={root}
+            hasOwnFrame={hasOwnFrame}
             sidebar={sidebarContent}
             header={pageHeader}
             actionsLabel="Lesson steps"
@@ -327,102 +338,107 @@ const LessonView = ({
                 {liveAnnouncement}
             </VisuallyHidden>
 
-            <div
-                style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 'var(--stack-2xl)',
-                }}
+            <StepStage
+                step={sectionIndex}
+                axis="down"
             >
                 <div
                     style={{
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: 'var(--stack-sm)',
+                        gap: 'var(--stack-2xl)',
                     }}
                 >
-                    {sectionMeta ? (
-                        <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                            {sectionMeta}
-                        </div>
+                    <div
+                        style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 'var(--stack-sm)',
+                        }}
+                    >
+                        {sectionMeta ? (
+                            <div className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                                {sectionMeta}
+                            </div>
+                        ) : null}
+                        {sectionTitle ? (
+                            <Heading as="h2" size="lg">
+                                {sectionTitle}
+                            </Heading>
+                        ) : null}
+                    </div>
+
+                    {scenarioText || student ? (
+                        <ScenarioBlock
+                            scenario={scenarioText}
+                            student={student}
+                        />
                     ) : null}
-                    {sectionTitle ? (
-                        <Heading as="h2" size="lg">
-                            {sectionTitle}
-                        </Heading>
+
+                    {question ? (
+                        <QuestionBlock
+                            kind={kind}
+                            question={question}
+                            answer={currentAnswer}
+                            onChange={handleAnswerChange}
+                            showError={hasError}
+                            feedbackStatus={feedbackStatus}
+                            feedback={feedback}
+                            feedbackUsed={feedbackUsed}
+                            feedbackMax={feedbackMax}
+                            rating={rating}
+                            isReadOnly={isReadOnly}
+                            onGetFeedback={handleGetFeedback}
+                            onSubmitRating={onSubmitRating}
+                            onRevise={onRevise}
+                            headingRef={feedbackHeadingRef}
+                            readingStatusRef={readingStatusRef}
+                            textareaRef={textareaRef}
+                        >
+                            {children}
+                        </QuestionBlock>
+                    ) : (
+                        (currentSection?.reading || currentSection?.text) ? (
+                            <p className="body-md" style={{ margin: 0, color: 'var(--ds-text)' }}>
+                                {currentSection.reading || currentSection.text}
+                            </p>
+                        ) : children
+                    )}
+
+                    {saveFailed && !isReadOnly ? (
+                        <SectionMessage
+                            appearance="warning"
+                            title="Couldn't save your answer."
+                            dismissible={false}
+                        >
+                            Check your connection, then choose Save and exit again.
+                        </SectionMessage>
                     ) : null}
+
+                    {isNextBlockedByFeedback && (
+                        <VisuallyHidden id={nextReasonId}>
+                            Rate the AI feedback on this answer
+                        </VisuallyHidden>
+                    )}
+
+                    <Popup
+                        anchor={nextButtonRef}
+                        show={isNextBlockedByFeedback}
+                        triggerType="manual"
+                        placement="top"
+                        title="Before you go on"
+                    >
+                        <ul style={{ margin: 0, paddingInlineStart: 'var(--inline-lg)' }}>
+                            <li>Rate the AI feedback on this answer</li>
+                        </ul>
+                    </Popup>
                 </div>
-
-                {scenarioText || student ? (
-                    <ScenarioBlock
-                        scenario={scenarioText}
-                        student={student}
-                    />
-                ) : null}
-
-                {question ? (
-                    <QuestionBlock
-                        kind={kind}
-                        question={question}
-                        answer={currentAnswer}
-                        onChange={handleAnswerChange}
-                        showError={hasError}
-                        feedbackStatus={feedbackStatus}
-                        feedback={feedback}
-                        feedbackUsed={feedbackUsed}
-                        feedbackMax={feedbackMax}
-                        rating={rating}
-                        isReadOnly={isReadOnly}
-                        onGetFeedback={handleGetFeedback}
-                        onSubmitRating={onSubmitRating}
-                        onRevise={onRevise}
-                        headingRef={feedbackHeadingRef}
-                        readingStatusRef={readingStatusRef}
-                        textareaRef={textareaRef}
-                    >
-                        {children}
-                    </QuestionBlock>
-                ) : (
-                    (currentSection?.reading || currentSection?.text) ? (
-                        <p className="body-md" style={{ margin: 0, color: 'var(--ds-text)' }}>
-                            {currentSection.reading || currentSection.text}
-                        </p>
-                    ) : children
-                )}
-
-                {saveFailed && !isReadOnly ? (
-                    <SectionMessage
-                        appearance="warning"
-                        title="Couldn't save your answer."
-                        dismissible={false}
-                    >
-                        Check your connection, then choose Save and exit again.
-                    </SectionMessage>
-                ) : null}
-
-                {isNextBlockedByFeedback && (
-                    <VisuallyHidden id={nextReasonId}>
-                        Rate the AI feedback on this answer
-                    </VisuallyHidden>
-                )}
-
-                <Popup
-                    anchor={nextButtonRef}
-                    show={isNextBlockedByFeedback}
-                    triggerType="manual"
-                    placement="top"
-                    title="Before you go on"
-                >
-                    <ul style={{ margin: 0, paddingInlineStart: 'var(--inline-lg)' }}>
-                        <li>Rate the AI feedback on this answer</li>
-                    </ul>
-                </Popup>
-            </div>
+            </StepStage>
         </FlowShell>
     );
 };
 
-LessonView.propTypes = {
+LessonViewBody.propTypes = {
     /** The lesson model: title, sections, current section id. */
     lesson: PropTypes.shape({
         id: PropTypes.string,
@@ -507,6 +523,29 @@ LessonView.propTypes = {
     onOpenSection: PropTypes.func,
     /** Handler called by Try again in the error state. */
     onRetry: PropTypes.func,
+    /** Callback when the inner Sidebar configuration changes. */
+    onSidebarChange: PropTypes.func,
+    /** When false, skips rendering Frame around the view so the host app Frame can be used. */
+    hasOwnFrame: PropTypes.bool,
 };
+
+/**
+ * The Lesson View: Frame with the Sidebar in inner mode listing the lesson's
+ * sections (done, current, to-do marks) and a back arrow to Lessons; the page
+ * at reading width with the lesson title, section meta, section heading,
+ * scenario with student chat, question with TextArea / locked answer, feedback
+ * block, and the footer group with Save and exit, Saved status, Back and Next.
+ */
+const LessonView = (props) => (
+    <LessonViewBody {...props} hasOwnFrame={true} />
+);
+
+const {
+    hasOwnFrame: _unusedHasOwnFrame,
+    onSidebarChange: _unusedOnSidebarChange,
+    ...lessonViewPropTypes
+} = LessonViewBody.propTypes;
+
+LessonView.propTypes = lessonViewPropTypes;
 
 export default LessonView;

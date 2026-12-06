@@ -8,7 +8,18 @@ import { answerStudents } from '../toolkit/reflection/StudentsStep.play.js';
 import { answerWrapUp } from '../toolkit/reflection/WrapUpStep.play.js';
 import { answerReport } from '../toolkit/report/ReportFlow.play.js';
 import { TUTOR } from '../toolkit/fixtures.js';
-import { RETURNING_ASSIGNED, RETURNING_LESSONS } from '../training/lessons/fixtures.js';
+import {
+    JOURNEY_ASSIGNED,
+    JOURNEY_DONE_LESSONS,
+    JOURNEY_LESSONS,
+    RETURNING_ASSIGNED,
+    RETURNING_LESSONS,
+} from '../training/lessons/fixtures.js';
+import {
+    DRAWN_ANSWER,
+    DRAWN_FEEDBACK_1,
+    JOURNEY_LESSON_CONTENT,
+} from '../training/lessons/lessonFixtures.js';
 import AppFlow from './AppFlow.jsx';
 
 /**
@@ -31,8 +42,16 @@ export default {
         initialScreen: 'login',
         initialNotice: 'none',
         account: TUTOR,
-        lessons: RETURNING_LESSONS,
-        assigned: RETURNING_ASSIGNED,
+        lessons: JOURNEY_LESSONS,
+        assigned: JOURNEY_ASSIGNED,
+        lessonContent: JOURNEY_LESSON_CONTENT,
+        defaultAnswer: DRAWN_ANSWER,
+        getFeedback: fn(async () => DRAWN_FEEDBACK_1),
+        saveOutcome: 'success',
+        onLessonUnavailable: fn(),
+        onLessonDone: fn(),
+        onLessonExit: fn(),
+        onFeedbackError: fn(),
         reflectionsState: 'owed',
         inboxCount: 3,
         onDone: fn(),
@@ -72,6 +91,7 @@ export const TestLogInLandReflections = {
 
         const beforeH1 = await canvas.findByRole('heading', { level: 1, name: 'Before you start' });
         await waitFor(() => expect(beforeH1).toHaveFocus());
+        expect(canvas.getByText(/Welcome, Jordan\./)).toBeInTheDocument();
 
         const acceptBox = canvas.getByRole('checkbox', { name: /I accept the Terms of use and tutor agreements/i });
         await userEvent.click(acceptBox);
@@ -510,6 +530,9 @@ export const TestDrillReducedMotion = {
         // Drill into form under reduced motion
         await userEvent.click(canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' }));
 
+        const stage = canvasElement.querySelector('[data-drill-stage]');
+        expect(stage).toHaveAttribute('data-drill-mode', 'fade');
+
         const step1H1 = await canvas.findByRole('heading', { level: 1, name: 'Session information' });
         expect(step1H1).toBeInTheDocument();
         await waitFor(() => expect(step1H1).toHaveFocus());
@@ -524,7 +547,194 @@ export const TestDrillReducedMotion = {
         // Leave via Save and exit and assert focus lands correctly on opener
         await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        expect(stage).toHaveAttribute('data-drill-mode', 'fade');
         const restoredBtn = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+        await waitFor(() => expect(restoredBtn).toHaveFocus());
+    },
+};
+
+/** Test walk: Resume an assigned lesson, request and rate AI feedback, step through sections, finish and return with focus on Lessons h1. */
+export const TestDrillLessonResumeToFinish = {
+    name: 'Test: resume a lesson and finish it',
+    tags: TEST,
+    args: {
+        role: 'tutor',
+        hasAccepted: true,
+        initialSignedIn: true,
+        initialArea: 'lessons',
+        lessons: JOURNEY_LESSONS,
+        assigned: JOURNEY_ASSIGNED,
+        onLessonDone: fn(),
+        onLessonExit: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+
+        // 1. Initial screen: Lessons
+        await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
+        await expect(canvas.getByText('18 of 27 done')).toBeInTheDocument();
+        const resumeBtn = canvas.getByRole('button', { name: 'Resume' });
+        await expect(resumeBtn).toBeInTheDocument();
+
+        // 2. Click Resume -> lands in lesson with focus on h1
+        await userEvent.click(resumeBtn);
+
+        const lessonH1 = await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+        await waitFor(() => expect(lessonH1).toHaveFocus());
+
+        // 3. Request feedback
+        const getFeedbackBtn = canvas.getByRole('button', { name: 'Get feedback' });
+        await userEvent.click(getFeedbackBtn);
+
+        await waitFor(() => {
+            expect(args.getFeedback).toHaveBeenCalledWith(DRAWN_ANSWER);
+        });
+        await canvas.findByText('Feedback 1 of 3');
+
+        // 4. Rate feedback
+        const helpfulBtn = canvas.getByRole('button', { name: 'Helpful' });
+        await userEvent.click(helpfulBtn);
+        await waitFor(() => expect(helpfulBtn).toHaveAttribute('aria-pressed', 'true'));
+        await canvas.findByRole('button', { name: /Revise/ });
+
+        // 5. Next through the sections
+        const nextBtn = canvas.getByRole('button', { name: 'Next' });
+        await waitFor(() => expect(nextBtn).toBeEnabled());
+        await userEvent.click(nextBtn);
+
+        await canvas.findByRole('heading', { level: 2, name: 'Try it: a student who gives up' });
+        const nextBtn2 = await canvas.findByRole('button', { name: 'Next' });
+        await waitFor(() => expect(nextBtn2).toBeEnabled());
+        await userEvent.click(nextBtn2);
+
+        await canvas.findByRole('heading', { level: 2, name: 'Wrap-up' });
+        const finishBtn = await canvas.findByRole('button', { name: 'Finish' });
+        await userEvent.click(finishBtn);
+
+        // 6. Back on Lessons screen: focus on Lessons h1
+        const lessonsH1 = await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
+        await waitFor(() => expect(lessonsH1).toHaveFocus());
+
+        // Catalog count one higher
+        await expect(canvas.getByText('19 of 27 done')).toBeInTheDocument();
+
+        // Flag has title only, no body and no Undo
+        const flag = canvas.getByText('Lesson complete');
+        await expect(flag).toBeInTheDocument();
+        const flagAlert = canvas.getByRole('status');
+        await expect(within(flagAlert).queryByRole('button', { name: /Undo/i })).toBeNull();
+
+        // Finished lesson shows Done in catalog
+        const finishedCard = canvas.getByRole('button', { name: /Using Motivational Strategies/ });
+        await expect(within(finishedCard).getByText('Done')).toBeInTheDocument();
+
+        await waitFor(() => {
+            expect(args.onLessonDone).toHaveBeenCalledWith('using-motivational-strategies');
+        });
+    },
+};
+
+/** Test walk: Open a Done lesson read-only, advance sections, Next leaves and focus returns to opener card. */
+export const TestDrillLessonDoneReadOnly = {
+    name: 'Test: open a Done lesson read-only',
+    tags: TEST,
+    args: {
+        role: 'tutor',
+        hasAccepted: true,
+        initialSignedIn: true,
+        initialArea: 'lessons',
+        lessons: JOURNEY_DONE_LESSONS,
+        assigned: JOURNEY_ASSIGNED,
+        onLessonDone: fn(),
+        onLessonExit: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+
+        await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
+        const doneCard = canvas.getByRole('button', { name: /Using Motivational Strategies/ });
+        await userEvent.click(doneCard);
+
+        const lessonH1 = await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+        await waitFor(() => expect(lessonH1).toHaveFocus());
+
+        // Footer has Back and Next only, no Save and exit
+        await expect(canvas.getByRole('button', { name: 'Back' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeInTheDocument();
+        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+
+        // Read-only asserts
+        await expect(canvas.queryByRole('textbox')).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Get feedback' })).toBeNull();
+        await expect(canvas.getByText('Rating submitted: Helpful')).toBeInTheDocument();
+
+        // Advance to last section
+        const nextBtn = canvas.getByRole('button', { name: 'Next' });
+        await userEvent.click(nextBtn);
+
+        await canvas.findByRole('heading', { level: 2, name: 'Try it: a student who gives up' });
+        const nextBtn2 = await canvas.findByRole('button', { name: 'Next' });
+        await userEvent.click(nextBtn2);
+
+        await canvas.findByRole('heading', { level: 2, name: 'Wrap-up' });
+
+        // On the last section the button still reads Next and leaves to Lessons
+        const lastNextBtn = canvas.getByRole('button', { name: 'Next' });
+        await expect(canvas.queryByRole('button', { name: 'Finish' })).toBeNull();
+        await userEvent.click(lastNextBtn);
+
+        // Returns to Lessons with no Flag, count unchanged, focus on opener card
+        await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
+        await waitFor(() => expect(canvas.getByRole('button', { name: /Using Motivational Strategies/ })).toHaveFocus());
+        await expect(canvas.getByText('19 of 27 done')).toBeInTheDocument();
+        await expect(canvas.queryByText('Lesson complete')).toBeNull();
+        expect(args.onLessonDone).not.toHaveBeenCalled();
+    },
+};
+
+/** Test walk: Under reduced motion nothing travels; lesson drill and section step complete. */
+export const TestDrillLessonReducedMotion = {
+    name: 'Test: lesson drill and step under reduced motion',
+    tags: TEST,
+    decorators: [(Story) => <MotionPreferenceContext.Provider value={true}><Story /></MotionPreferenceContext.Provider>],
+    args: {
+        role: 'tutor',
+        hasAccepted: true,
+        initialSignedIn: true,
+        initialArea: 'lessons',
+        lessons: JOURNEY_LESSONS,
+        assigned: JOURNEY_ASSIGNED,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
+
+        // Drill into lesson under reduced motion
+        await userEvent.click(canvas.getByRole('button', { name: 'Resume' }));
+
+        const stage = canvasElement.querySelector('[data-drill-stage]');
+        expect(stage).toHaveAttribute('data-drill-mode', 'fade');
+
+        const lessonH1 = await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+        expect(lessonH1).toBeInTheDocument();
+        await waitFor(() => expect(lessonH1).toHaveFocus());
+
+        // Step change completes under reduced motion
+        const nextBtn = canvas.getByRole('button', { name: 'Next' });
+        await waitFor(() => expect(nextBtn).toBeEnabled());
+        await userEvent.click(nextBtn);
+
+        const stepStage = canvasElement.querySelector('[data-step-stage]');
+        expect(stepStage).toBeInTheDocument();
+
+        const sec2H2 = await canvas.findByRole('heading', { level: 2, name: 'Try it: a student who gives up' });
+        expect(sec2H2).toBeInTheDocument();
+
+        // Leave via Save and exit and assert focus lands correctly on opener
+        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
+        expect(stage).toHaveAttribute('data-drill-mode', 'fade');
+        const restoredBtn = canvas.getByRole('button', { name: 'Resume' });
         await waitFor(() => expect(restoredBtn).toHaveFocus());
     },
 };
