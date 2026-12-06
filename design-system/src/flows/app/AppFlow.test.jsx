@@ -1,11 +1,22 @@
 import React from 'react';
 import { composeStories } from '@storybook/react';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TUTOR } from '../toolkit/fixtures.js';
-import { RETURNING_ASSIGNED, RETURNING_LESSONS } from '../training/lessons/fixtures.js';
+import {
+    JOURNEY_ASSIGNED,
+    JOURNEY_DONE_LESSONS,
+    JOURNEY_LESSONS,
+    RETURNING_ASSIGNED,
+    RETURNING_LESSONS,
+} from '../training/lessons/fixtures.js';
+import {
+    DRAWN_ANSWER,
+    DRAWN_FEEDBACK_1,
+    JOURNEY_LESSON_CONTENT,
+} from '../training/lessons/lessonFixtures.js';
 import AppFlow, { FLOW_PATTERNS } from './AppFlow.jsx';
 import * as stories from './AppFlow.stories.jsx';
 
@@ -86,6 +97,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             const beforeH1 = await screen.findByRole('heading', { level: 1, name: 'Before you start' });
             expect(beforeH1).toBeInTheDocument();
             await waitFor(() => expect(beforeH1).toHaveFocus());
+            expect(screen.getByText(/Welcome, Jordan\./)).toBeInTheDocument();
 
             const checkbox = screen.getByRole('checkbox', { name: /I accept the Terms of use and tutor agreements/i });
             await user.click(checkbox);
@@ -448,6 +460,396 @@ describe('Flows › App › App journey (AppFlow)', () => {
             const lessonsH1 = await screen.findByRole('heading', { level: 1, name: 'Lessons' });
             expect(lessonsH1).toBeInTheDocument();
             await waitFor(() => expect(lessonsH1).toHaveFocus());
+        });
+    });
+
+    describe('Drill into lessons from Lessons and return', () => {
+        const journeyProps = {
+            ...defaultProps,
+            initialSignedIn: true,
+            initialArea: 'lessons',
+            lessons: JOURNEY_LESSONS,
+            assigned: JOURNEY_ASSIGNED,
+            lessonContent: JOURNEY_LESSON_CONTENT,
+            defaultAnswer: DRAWN_ANSWER,
+            getFeedback: vi.fn(async () => DRAWN_FEEDBACK_1),
+        };
+
+        it('opens a drawn lesson with Drill and climbs back on Save and exit with focus on opener', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...journeyProps} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            const resumeBtn = screen.getByRole('button', { name: 'Resume' });
+            await user.click(resumeBtn);
+
+            const lessonH1 = await screen.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+            expect(lessonH1).toBeInTheDocument();
+            await waitFor(() => expect(lessonH1).toHaveFocus());
+
+            const saveAndExit = screen.getByRole('link', { name: 'Save and exit' });
+            await user.click(saveAndExit);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            const restoredResumeBtn = screen.getByRole('button', { name: 'Resume' });
+            await waitFor(() => expect(restoredResumeBtn).toHaveFocus());
+        });
+
+        it('opens a drawn lesson with Drill and climbs back via Sidebar back arrow with focus on opener', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...journeyProps} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            const resumeBtn = screen.getByRole('button', { name: 'Resume' });
+            await user.click(resumeBtn);
+
+            const lessonH1 = await screen.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+            expect(lessonH1).toBeInTheDocument();
+
+            const sidebar = screen.getByRole('navigation', { name: 'Main' });
+            const backBtn = within(sidebar).getByRole('button', { name: 'Lessons' });
+            await user.click(backBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            const restoredResumeBtn = screen.getByRole('button', { name: 'Resume' });
+            await waitFor(() => expect(restoredResumeBtn).toHaveFocus());
+        });
+
+        it('completes a lesson to Finish, marks it done, shows Lesson complete flag, and focus lands on Lessons h1', async () => {
+            const user = userEvent.setup();
+            const onLessonDone = vi.fn();
+            render(<AppFlow {...journeyProps} onLessonDone={onLessonDone} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            expect(screen.getByText('18 of 27 done')).toBeInTheDocument();
+
+            const resumeBtn = screen.getByRole('button', { name: 'Resume' });
+            await user.click(resumeBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+
+            // Request feedback
+            const getFeedbackBtn = screen.getByRole('button', { name: 'Get feedback' });
+            await user.click(getFeedbackBtn);
+            await screen.findByText('Feedback 1 of 3');
+
+            // Rate feedback
+            const helpfulBtn = screen.getByRole('button', { name: 'Helpful' });
+            await user.click(helpfulBtn);
+
+            // Advance through sections
+            const nextBtn = screen.getByRole('button', { name: 'Next' });
+            await user.click(nextBtn);
+
+            await screen.findByRole('heading', { level: 2, name: 'Try it: a student who gives up' });
+            const nextBtn2 = screen.getByRole('button', { name: 'Next' });
+            await user.click(nextBtn2);
+
+            await screen.findByRole('heading', { level: 2, name: 'Wrap-up' });
+            const finishBtn = screen.getByRole('button', { name: 'Finish' });
+            await user.click(finishBtn);
+
+            // Focus returns to Lessons h1
+            const lessonsH1 = await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            await waitFor(() => expect(lessonsH1).toHaveFocus());
+
+            // Completed count increments
+            expect(screen.getByText('19 of 27 done')).toBeInTheDocument();
+
+            // Flag shown
+            expect(screen.getByText('Lesson complete')).toBeInTheDocument();
+
+            // Done tag in catalog
+            const finishedCard = screen.getByRole('button', { name: /Using Motivational Strategies/ });
+            expect(within(finishedCard).getByText('Done')).toBeInTheDocument();
+
+            expect(onLessonDone).toHaveBeenCalledWith('using-motivational-strategies');
+        });
+
+        it('opens a Done lesson read-only with Drill, Next on last section returns with focus on the Done card', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...journeyProps} lessons={JOURNEY_DONE_LESSONS} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            const doneCard = screen.getByRole('button', { name: /Using Motivational Strategies/ });
+            await user.click(doneCard);
+
+            await screen.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+
+            // Read-only state
+            expect(screen.queryByRole('textbox')).toBeNull();
+            expect(screen.queryByRole('button', { name: 'Get feedback' })).toBeNull();
+            expect(screen.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+            expect(screen.getByText('Rating submitted: Helpful')).toBeInTheDocument();
+
+            // Next through sections
+            const nextBtn = screen.getByRole('button', { name: 'Next' });
+            await user.click(nextBtn);
+
+            await screen.findByRole('heading', { level: 2, name: 'Try it: a student who gives up' });
+            const nextBtn2 = screen.getByRole('button', { name: 'Next' });
+            await user.click(nextBtn2);
+
+            await screen.findByRole('heading', { level: 2, name: 'Wrap-up' });
+            const lastNextBtn = screen.getByRole('button', { name: 'Next' });
+            expect(screen.queryByRole('button', { name: 'Finish' })).toBeNull();
+            await user.click(lastNextBtn);
+
+            // Returns to Lessons with focus on opener card
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            const restoredDoneCard = screen.getByRole('button', { name: /Using Motivational Strategies/ });
+            await waitFor(() => expect(restoredDoneCard).toHaveFocus());
+            expect(screen.queryByText('Lesson complete')).toBeNull();
+        });
+
+        it('unmapped lesson identifier does not open and calls onLessonUnavailable', async () => {
+            const user = userEvent.setup();
+            const onLessonUnavailable = vi.fn();
+            render(<AppFlow {...journeyProps} onLessonUnavailable={onLessonUnavailable} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+
+            // An unmapped lesson card in catalog
+            const unmappedCard = screen.getByRole('button', { name: /Responding to Negative Self-Talk/ });
+            await user.click(unmappedCard);
+
+            expect(onLessonUnavailable).toHaveBeenCalledWith('responding-to-negative-self-talk');
+            // Remained on Lessons
+            expect(screen.getByRole('heading', { level: 1, name: 'Lessons' })).toBeInTheDocument();
+        });
+
+        it('preserves the single Sidebar instance throughout lesson drill and return', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...journeyProps} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            const sidebarBefore = screen.getByRole('navigation', { name: 'Main' });
+
+            const resumeBtn = screen.getByRole('button', { name: 'Resume' });
+            await user.click(resumeBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+            const sidebarDuring = screen.getByRole('navigation', { name: 'Main' });
+            expect(sidebarDuring).toBe(sidebarBefore);
+
+            const saveAndExit = screen.getByRole('link', { name: 'Save and exit' });
+            await user.click(saveAndExit);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            const sidebarAfter = screen.getByRole('navigation', { name: 'Main' });
+            expect(sidebarAfter).toBe(sidebarBefore);
+        });
+
+        it('area change to Reflections still works after returning from a lesson drill', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...journeyProps} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+
+            const resumeBtn = screen.getByRole('button', { name: 'Resume' });
+            await user.click(resumeBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+
+            const saveAndExit = screen.getByRole('link', { name: 'Save and exit' });
+            await user.click(saveAndExit);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+            await user.click(within(nav).getByRole('button', { name: 'Reflections' }));
+
+            const reflectionsH1 = await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+            expect(reflectionsH1).toBeInTheDocument();
+            await waitFor(() => expect(reflectionsH1).toHaveFocus());
+        });
+
+        it('opens a drawn lesson inside the Drill stage and steps between sections inside the Step stage', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...journeyProps} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            const resumeBtn = screen.getByRole('button', { name: 'Resume' });
+            await user.click(resumeBtn);
+
+            // Lesson opens inside Drill stage
+            const drillStage = document.querySelector('[data-drill-stage]');
+            expect(drillStage).toBeInTheDocument();
+            const drillContent = drillStage.querySelector('[data-drill-content]');
+            expect(drillContent).toBeInTheDocument();
+            const lessonH1 = within(drillContent).getByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+            expect(lessonH1).toBeInTheDocument();
+
+            // Section change happens inside Step stage (in-progress lesson starts on section index 2)
+            const stepStage = drillContent.querySelector('[data-step-stage]');
+            expect(stepStage).toBeInTheDocument();
+            expect(stepStage.querySelector('[data-step-role="current"][data-step-index="2"]')).toBeInTheDocument();
+
+            const nextBtn = within(drillContent).getByRole('button', { name: 'Next' });
+            await user.click(nextBtn);
+
+            await within(stepStage).findByRole('heading', { level: 2, name: 'Try it: a student who gives up' });
+            expect(stepStage.querySelector('[data-step-role="current"][data-step-index="3"]')).toBeInTheDocument();
+        });
+
+        it('grows drill from Also assigned row and returns focus to the row on Save and exit', async () => {
+            const user = userEvent.setup();
+            const contentWithAssigned = {
+                ...JOURNEY_LESSON_CONTENT,
+                'asking-questions-to-guide-thinking': JOURNEY_LESSON_CONTENT['using-motivational-strategies'],
+            };
+            render(<AppFlow {...journeyProps} lessonContent={contentWithAssigned} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            const tableRow = document.querySelector('[data-drill-row="asking-questions-to-guide-thinking"]');
+            expect(tableRow).toBeInTheDocument();
+            const startBtn = within(tableRow).getByRole('button', { name: 'Start' });
+            await user.click(startBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+
+            const saveAndExit = screen.getByRole('link', { name: 'Save and exit' });
+            await user.click(saveAndExit);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            const restoredRow = document.querySelector('[data-drill-row="asking-questions-to-guide-thinking"]');
+            const restoredBtn = within(restoredRow).getByRole('button', { name: 'Start' });
+            await waitFor(() => expect(restoredBtn).toHaveFocus());
+        });
+
+        it('shows completion Flag once per completion: clears when dismissed', async () => {
+            vi.useFakeTimers({ shouldAdvanceTime: true });
+            try {
+                const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+                render(<AppFlow {...journeyProps} />);
+
+                await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+                const resumeBtn = screen.getByRole('button', { name: 'Resume' });
+                await user.click(resumeBtn);
+
+                // Advance to finish
+                const getFeedbackBtn = screen.getByRole('button', { name: 'Get feedback' });
+                await user.click(getFeedbackBtn);
+                await screen.findByText('Feedback 1 of 3');
+
+                const helpfulBtn = screen.getByRole('button', { name: 'Helpful' });
+                await user.click(helpfulBtn);
+
+                const nextBtn = screen.getByRole('button', { name: 'Next' });
+                await user.click(nextBtn);
+                await screen.findByRole('heading', { level: 2, name: 'Try it: a student who gives up' });
+
+                const nextBtn2 = screen.getByRole('button', { name: 'Next' });
+                await user.click(nextBtn2);
+                await screen.findByRole('heading', { level: 2, name: 'Wrap-up' });
+
+                const finishBtn = screen.getByRole('button', { name: 'Finish' });
+                await user.click(finishBtn);
+
+                await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+                expect(screen.getByText('Lesson complete')).toBeInTheDocument();
+
+                // Advance timer past auto-dismiss
+                act(() => {
+                    vi.advanceTimersByTime(9000);
+                });
+
+                expect(screen.queryByText('Lesson complete')).toBeNull();
+
+                // Switch to Reflections and back
+                const nav = screen.getByRole('navigation', { name: 'Main' });
+                await user.click(within(nav).getByRole('button', { name: 'Reflections' }));
+                await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+
+                await user.click(within(nav).getByRole('button', { name: /Lessons/ }));
+                await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+
+                // Flag is NOT shown again
+                expect(screen.queryByText('Lesson complete')).toBeNull();
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+
+        it('shows completion Flag once per completion: clears when area changes', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...journeyProps} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            const resumeBtn = screen.getByRole('button', { name: 'Resume' });
+            await user.click(resumeBtn);
+
+            // Advance to finish
+            const getFeedbackBtn = screen.getByRole('button', { name: 'Get feedback' });
+            await user.click(getFeedbackBtn);
+            await screen.findByText('Feedback 1 of 3');
+
+            const helpfulBtn = screen.getByRole('button', { name: 'Helpful' });
+            await user.click(helpfulBtn);
+
+            const nextBtn = screen.getByRole('button', { name: 'Next' });
+            await user.click(nextBtn);
+            await screen.findByRole('heading', { level: 2, name: 'Try it: a student who gives up' });
+
+            const nextBtn2 = screen.getByRole('button', { name: 'Next' });
+            await user.click(nextBtn2);
+            await screen.findByRole('heading', { level: 2, name: 'Wrap-up' });
+
+            const finishBtn = screen.getByRole('button', { name: 'Finish' });
+            await user.click(finishBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            expect(screen.getByText('Lesson complete')).toBeInTheDocument();
+
+            // Switch to Reflections without dismissing the flag
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+            await user.click(within(nav).getByRole('button', { name: 'Reflections' }));
+            await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+
+            await user.click(within(nav).getByRole('button', { name: /Lessons/ }));
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+
+            // Flag is cleared and NOT shown again
+            expect(screen.queryByText('Lesson complete')).toBeNull();
+        });
+
+        it('marks feedback failed and calls onFeedbackError when no getFeedback is passed', async () => {
+            const user = userEvent.setup();
+            const onFeedbackError = vi.fn();
+            const { getFeedback: _omitted, ...noFeedbackProps } = journeyProps;
+            render(<AppFlow {...noFeedbackProps} onFeedbackError={onFeedbackError} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            const resumeBtn = screen.getByRole('button', { name: 'Resume' });
+            await user.click(resumeBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+            const getFeedbackBtn = screen.getByRole('button', { name: 'Get feedback' });
+            await user.click(getFeedbackBtn);
+
+            expect(screen.getByText('Feedback didn’t come through.')).toBeInTheDocument();
+            expect(screen.getByText('Your answer is saved and nothing was used.')).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+            expect(onFeedbackError).toHaveBeenCalled();
+        });
+
+        it('Sidebar back arrow inside a lesson leaves the lesson the way Save and exit does', async () => {
+            const user = userEvent.setup();
+            const onLessonExit = vi.fn();
+            render(<AppFlow {...journeyProps} onLessonExit={onLessonExit} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            const resumeBtn = screen.getByRole('button', { name: 'Resume' });
+            await user.click(resumeBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+
+            const sidebar = screen.getByRole('navigation', { name: 'Main' });
+            const backBtn = within(sidebar).getByRole('button', { name: 'Lessons' });
+            await user.click(backBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            expect(onLessonExit).toHaveBeenCalled();
         });
     });
 

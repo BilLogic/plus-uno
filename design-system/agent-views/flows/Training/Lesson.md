@@ -18,7 +18,7 @@ Training › Lesson: the single-lesson view for tutors working through an assign
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/training/lessons/LessonView.jsx`), so what it draws belongs to every Screen below.
 
-- **Template:** `Frame`, `FrameToggle`, `Page`
+- **Template:** `Frame`, `FrameToggle`, `Page`, `StepStage`
 - **Components:** `AiIcon`, `Avatar`, `Button`, `EmptyState`, `FeedbackRating`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `LinkButton`, `PageHeader`, `Popup`, `RadioGroup`, `SectionMessage`, `Sidebar`, `Skeleton`, `TextArea`, `VisuallyHidden`
 
 ## Screens
