@@ -142,7 +142,7 @@ const getRemindFlagDescription = (result, tutorsList) => {
  * onboarding or inactive, who has work missing and whom to remind, for the
  * supervisor's own tutors, the ones onboarding, or every tutor in the program.
  */
-const TutorsPage = ({
+export const TutorsPageBody = ({
     tutors = [],
     status = 'ready',
     account = SUPERVISOR_ACCOUNT,
@@ -150,12 +150,23 @@ const TutorsPage = ({
     view: viewProp,
     defaultView = 'my-tutors',
     onViewChange,
+    filters: filtersProp,
     defaultFilters,
+    onFilterChange,
+    search: searchProp,
     defaultSearch = '',
+    onSearchChange,
+    sortKey: sortKeyProp,
+    sortOrder: sortOrderProp,
+    defaultSortKey,
+    defaultSortOrder,
     onSort,
+    page: pageProp,
+    defaultPage = 1,
     onPageChange,
-    onSelectionChange,
+    selectedRowKeys: selectedRowKeysProp,
     defaultSelectedRowKeys = [],
+    onSelectionChange,
     onOpenTutor,
     onRemind,
     onRemindSelected,
@@ -248,22 +259,40 @@ const TutorsPage = ({
     const viewLabel = VIEW_OPTIONS.find((opt) => opt.value === currentView)?.label ?? 'My tutors';
 
     // Filters state
-    const [filters, setFilters] = useState({
+    const isFiltersControlled = filtersProp !== undefined;
+    const [ownFilters, setOwnFilters] = useState(() => ({
         ...ALL_FILTERS,
         ...defaultFilters,
-    });
+    }));
+    const filters = isFiltersControlled ? filtersProp : ownFilters;
 
     // Search state
-    const [search, setSearch] = useState(defaultSearch);
+    const isSearchControlled = searchProp !== undefined;
+    const [ownSearch, setOwnSearch] = useState(defaultSearch);
+    const search = isSearchControlled ? searchProp : ownSearch;
+
+    // Sort state
+    const isSortKeyControlled = sortKeyProp !== undefined;
+    const isSortOrderControlled = sortOrderProp !== undefined;
+    const [ownSortKey, setOwnSortKey] = useState(defaultSortKey);
+    const [ownSortOrder, setOwnSortOrder] = useState(defaultSortOrder);
+    const currentSortKey = isSortKeyControlled ? sortKeyProp : ownSortKey;
+    const currentSortOrder = isSortOrderControlled ? sortOrderProp : ownSortOrder;
 
     // Pagination state
-    const [currentPage, setCurrentPage] = useState(1);
+    const isPageControlled = pageProp !== undefined;
+    const [ownPage, setOwnPage] = useState(defaultPage);
+    const currentPage = isPageControlled ? pageProp : ownPage;
 
     // Selection state
-    const [selectedRowKeys, setSelectedRowKeys] = useState(defaultSelectedRowKeys ?? []);
+    const isSelectionControlled = selectedRowKeysProp !== undefined;
+    const [ownSelectedRowKeys, setOwnSelectedRowKeys] = useState(defaultSelectedRowKeys ?? []);
+    const selectedRowKeys = isSelectionControlled ? selectedRowKeysProp : ownSelectedRowKeys;
 
     const handleSelectionChange = (nextKeys) => {
-        setSelectedRowKeys(nextKeys);
+        if (!isSelectionControlled) {
+            setOwnSelectedRowKeys(nextKeys);
+        }
         onSelectionChange?.(nextKeys);
     };
 
@@ -342,34 +371,45 @@ const TutorsPage = ({
     const handleViewChange = (nextView) => {
         const normalized = normalizeViewKey(nextView);
         if (!isViewControlled) setOwnView(normalized);
-        setCurrentPage(1);
+        if (!isPageControlled) setOwnPage(1);
         onViewChange?.(normalized);
         onPageChange?.(1);
     };
 
     const handleFilterChange = (key, value) => {
-        setFilters((prev) => ({ ...prev, [key]: value }));
-        setCurrentPage(1);
+        const nextFilters = { ...filters, [key]: value };
+        if (!isFiltersControlled) setOwnFilters(nextFilters);
+        if (!isPageControlled) setOwnPage(1);
+        onFilterChange?.(nextFilters);
         onPageChange?.(1);
     };
 
     const handleSearchChange = (nextSearch) => {
-        setSearch(nextSearch);
-        setCurrentPage(1);
+        if (!isSearchControlled) setOwnSearch(nextSearch);
+        if (!isPageControlled) setOwnPage(1);
+        onSearchChange?.(nextSearch);
         onPageChange?.(1);
     };
 
     const handleResetFilters = () => {
-        setFilters(ALL_FILTERS);
-        setSearch('');
-        setCurrentPage(1);
+        if (!isFiltersControlled) setOwnFilters(ALL_FILTERS);
+        if (!isSearchControlled) setOwnSearch('');
+        if (!isPageControlled) setOwnPage(1);
         onResetFilters?.();
+        onFilterChange?.(ALL_FILTERS);
+        onSearchChange?.('');
         onPageChange?.(1);
     };
 
     const handlePageChange = (nextPage) => {
-        setCurrentPage(nextPage);
+        if (!isPageControlled) setOwnPage(nextPage);
         onPageChange?.(nextPage);
+    };
+
+    const handleSort = (sortEvent) => {
+        if (!isSortKeyControlled) setOwnSortKey(sortEvent.key);
+        if (!isSortOrderControlled) setOwnSortOrder(sortEvent.sortOrder);
+        onSort?.(sortEvent);
     };
 
     // Base scope of tutors according to the active view
@@ -492,7 +532,12 @@ const TutorsPage = ({
                         content: (
                             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
                                 <Avatar initials={tutor.initials} size={24} />
-                                <Button appearance="link" text={tutor.name} onClick={() => onOpenTutor?.(tutor.id)} />
+                                <Button
+                                    appearance="link"
+                                    data-drill-row={tutor.id}
+                                    text={tutor.name}
+                                    onClick={() => onOpenTutor?.(tutor.id)}
+                                />
                             </div>
                         ),
                     },
@@ -737,15 +782,13 @@ const TutorsPage = ({
     const covered = isExportModalOpen || isAddTutorsOpen;
 
     return (
-        /* Sidebar's user="supervisor" config does not provide the board's items (Training needs Clips; Toolkit needs Reflections and Feedback; Admin has Coaching instead of Compliance), so we keep explicit groups. */
         <div style={{ position: 'relative', blockSize: '100%' }}>
             <div
                 inert={covered ? true : undefined}
                 aria-hidden={covered ? true : undefined}
                 style={{ blockSize: '100%' }}
             >
-                <Frame sidebar={<Sidebar storageKey={null} groups={SUPERVISOR_SIDEBAR_GROUPS} activeId="tutors" account={account} inboxCount={inboxCount} onInbox={onInbox} />}>
-                    <Page title="Tutors">
+                <Page title="Tutors">
                         {remindResult && remindResult.status && (
                             <FlagGroup position="top-end" containerPosition="absolute">
                                 <Flag
@@ -840,9 +883,11 @@ const TutorsPage = ({
                                         rowsPerPage={status === 'loading' ? undefined : 25}
                                         page={currentPage}
                                         onSetPage={handlePageChange}
+                                        sortKey={currentSortKey}
+                                        sortOrder={currentSortOrder}
                                         defaultSortKey={currentView === 'all-tutors' ? 'name' : undefined}
                                         defaultSortOrder={currentView === 'all-tutors' ? 'ascending' : undefined}
-                                        onSort={onSort}
+                                        onSort={handleSort}
                                         state={
                                             status === 'error'
                                                 ? 'error'
@@ -861,7 +906,6 @@ const TutorsPage = ({
                             )}
                         </Section>
                     </Page>
-                </Frame>
             </div>
             {covered && isExportModalOpen && (
                 <div
@@ -920,7 +964,7 @@ const TutorsPage = ({
     );
 };
 
-TutorsPage.propTypes = {
+TutorsPageBody.propTypes = {
     /** The tutors array. Stories pass fixtures; never defaults to fixtures. */
     tutors: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,
@@ -953,14 +997,36 @@ TutorsPage.propTypes = {
     defaultView: PropTypes.string,
     /** Called when the view switch changes. */
     onViewChange: PropTypes.func,
+    /** Controlled active filters. */
+    filters: PropTypes.object,
     /** Uncontrolled default filters. */
     defaultFilters: PropTypes.object,
+    /** Called when filters change. */
+    onFilterChange: PropTypes.func,
+    /** Controlled search query. */
+    search: PropTypes.string,
     /** Uncontrolled default search query. */
     defaultSearch: PropTypes.string,
+    /** Called when search query changes. */
+    onSearchChange: PropTypes.func,
+    /** Controlled sort key. */
+    sortKey: PropTypes.string,
+    /** Controlled sort order. */
+    sortOrder: PropTypes.oneOf(['ascending', 'descending', 'none']),
+    /** Uncontrolled default sort key. */
+    defaultSortKey: PropTypes.string,
+    /** Uncontrolled default sort order. */
+    defaultSortOrder: PropTypes.oneOf(['ascending', 'descending', 'none']),
     /** Called when a sort header is clicked. */
     onSort: PropTypes.func,
+    /** Controlled current page. */
+    page: PropTypes.number,
+    /** Uncontrolled default page. */
+    defaultPage: PropTypes.number,
     /** Called when page changes. */
     onPageChange: PropTypes.func,
+    /** Controlled selected row keys. */
+    selectedRowKeys: PropTypes.arrayOf(PropTypes.string),
     /** Called when row selection changes. */
     onSelectionChange: PropTypes.func,
     /** Default selected row keys when uncontrolled. */
@@ -1027,5 +1093,24 @@ TutorsPage.propTypes = {
     /** Called when "Download template" is clicked in the Add tutors modal. */
     onDownloadTemplate: PropTypes.func,
 };
+
+const TutorsPage = ({ onInbox = () => {}, ...props }) => (
+    <Frame
+        sidebar={(
+            <Sidebar
+                storageKey={null}
+                groups={SUPERVISOR_SIDEBAR_GROUPS}
+                activeId="tutors"
+                account={props.account ?? SUPERVISOR_ACCOUNT}
+                inboxCount={props.inboxCount ?? INBOX_COUNT}
+                onInbox={onInbox}
+            />
+        )}
+    >
+        <TutorsPageBody onInbox={onInbox} {...props} />
+    </Frame>
+);
+
+TutorsPage.propTypes = TutorsPageBody.propTypes;
 
 export default TutorsPage;

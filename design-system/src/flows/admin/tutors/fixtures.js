@@ -145,21 +145,39 @@ const MISSING_MAP = {
     'Jordan Diaz': '2 lessons',
 };
 
-const makeTutor = ([name, university, role, status, unexcused, onboardingSteps, attendance, nextSession]) => {
-    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+export function toIdSlug(name) {
+    return (name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}
+
+export const makeTutor = ([name, university, role, status, unexcused, onboardingSteps, attendance, nextSession]) => {
+    const id = toIdSlug(name);
+    const firstName = name.split(' ')[0];
+    const surname = name.split(' ').pop();
     const initials = name
         .split(' ')
         .map((part) => part[0])
         .join('')
         .slice(0, 2)
         .toUpperCase();
-    const surname = name.split(' ').pop();
     const missing = MISSING_MAP[name] || '—';
+    const emailPrefix = `${firstName.toLowerCase()}.${surname.toLowerCase()}`.replace(/[^a-z0-9.]/g, '');
+    const slackPrefix = `${firstName[0].toLowerCase()}${surname.toLowerCase()}`.replace(/[^a-z0-9]/g, '');
 
     return {
         id,
         name,
         surname,
+        firstName,
+        lastName: surname,
+        preferredName: firstName,
+        pronouns: 'they/them',
+        plusEmail: `${emailPrefix}@example.edu`,
+        slackEmail: `${slackPrefix}@example.edu`,
+        graduates: 'Spring 2027',
+        languages: 'English',
+        year: 'Junior',
+        tutoringSince: 'Sep 14',
+        clearances: 'All on file',
         initials,
         university,
         role,
@@ -254,13 +272,27 @@ function buildAllTutors() {
         const university = universities[baseList.length % universities.length];
         const role = roles[baseList.length % roles.length];
         const school = schools[baseList.length % schools.length];
+        const firstName = name.split(' ')[0];
         const surname = name.split(' ').pop();
         const initials = name.split(' ').map((p) => p[0]).join('').slice(0, 2);
+        const emailPrefix = `${firstName.toLowerCase()}.${surname.toLowerCase()}`.replace(/[^a-z0-9.]/g, '');
+        const slackPrefix = `${firstName[0].toLowerCase()}${surname.toLowerCase()}`.replace(/[^a-z0-9]/g, '');
 
         baseList.push({
             id: uniqueId,
             name,
             surname,
+            firstName,
+            lastName: surname,
+            preferredName: firstName,
+            pronouns: 'they/them',
+            plusEmail: `${emailPrefix}@example.edu`,
+            slackEmail: `${slackPrefix}@example.edu`,
+            graduates: 'Spring 2027',
+            languages: 'English',
+            year: 'Junior',
+            tutoringSince: 'Sep 14',
+            clearances: 'All on file',
             initials,
             university,
             role,
@@ -420,6 +452,14 @@ export const BEN_CARTER_SAVED_RECORD = {
     ...BEN_CARTER_RECORD,
     preferredName: 'Ben C.',
 };
+
+/**
+ * Tutors that have a drawn record board. Keyed by tutor id.
+ */
+export const DRAWN_TUTOR_RECORDS = {
+    [BEN_CARTER_RECORD.id]: BEN_CARTER_RECORD,
+};
+export const DRAWN_RECORDS = DRAWN_TUTOR_RECORDS;
 
 /**
  * Fixtures and helpers for the Add tutors modal.

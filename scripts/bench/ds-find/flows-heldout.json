@@ -50,5 +50,7 @@
   {"q": "prototype the complete training experience from selecting an assigned module through completing practice exercises and returning to the course list", "want": "Lessons journey"},
   {"q": "create an end-to-end learning walkthrough where learners open a tutorial, work through the sections, and exit back to their training overview", "want": "Lessons journey"},
   {"q": "prototype the complete application experience: sign in, navigate between different workspace sections from the side menu, and sign out", "want": "App journey"},
-  {"q": "create a unified product walkthrough where users authenticate, switch between sections using the left rail, and exit the session", "want": "App journey"}
+  {"q": "create a unified product walkthrough where users authenticate, switch between sections using the left rail, and exit the session", "want": "App journey"},
+  {"q": "prototype the complete instructor management experience: a team manager looks up an instructor in the directory, pulls up their profile to update info or delete the account, invites new educators, and returns to the main directory", "want": "Tutors journey"},
+  {"q": "create a unified educator walkthrough where a lead searches for a teacher in the table, opens their details to modify settings or remove them, registers new staff members, and heads back to the overview", "want": "Tutors journey"}
 ]
