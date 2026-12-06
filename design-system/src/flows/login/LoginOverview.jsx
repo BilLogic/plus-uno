@@ -3,12 +3,33 @@ import React from 'react';
 import { Heading, Tag } from '@/components';
 import { Card } from '@/templates';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
+import dsIndex from '../../../agent-views/ds-index.json';
 
 /**
  * Login flow Overview: introduces the Login journey, its screens, flow-local parts,
  * declared patterns, and key flows.
  */
 export const LoginOverview = () => {
+    // Read screens and declared patterns from the computed flow data
+    const loginFlows = (dsIndex.flows || []).filter((f) => f.title?.startsWith('Flows/Login/'));
+    const screenOrder = ['Log in', 'Before you start', 'Try a demo'];
+    const screens = screenOrder.map((screenName) => {
+        const flow = loginFlows.find((f) => f.name === screenName);
+        const description = flow?.purpose
+            ? flow.purpose.replace(/^Flows\s*›\s*Login\s*›\s*[^:]+:\s*/i, '').trim()
+            : '';
+        return { name: screenName, description };
+    });
+
+    // Read flow-local parts from flow-parts.json
+    const parts = Object.values(FLOW_PARTS_DATA.Login || {}).sort((a, b) =>
+        a.name.localeCompare(b.name),
+    );
+
+    // Read patterns union across all login flows
+    const patternNames = [...new Set(loginFlows.flatMap((f) => f.patterns || []))].sort();
+
     return (
         <article
             className="sb-ds-component-docs not-prose"
@@ -37,30 +58,18 @@ export const LoginOverview = () => {
             <section aria-labelledby="heading-screens">
                 <Heading id="heading-screens" as="h2" size="md">Screens</Heading>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr))', gap: 'var(--stack-lg)' }}>
-                    <Card surface="raised" gap="md">
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                            <Heading as="h3" size="sm">Log in</Heading>
-                            <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                                The first screen a visitor reaches, offering Google, Clever, or a demo. Covers each message the Card can open with and in-flight loading spinners.
-                            </p>
-                        </div>
-                    </Card>
-                    <Card surface="raised" gap="md">
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                            <Heading as="h3" size="sm">Before you start</Heading>
-                            <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                                The agreement step a tutor sees at first login. Covers the one required box, its validation, and the saving states.
-                            </p>
-                        </div>
-                    </Card>
-                    <Card surface="raised" gap="md">
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                            <Heading as="h3" size="sm">Try a demo</Heading>
-                            <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                                Visitors choose between Supervisor and Tutor demo views. Covers the two illustrated choice tiles, validation, and continuing with a choice.
-                            </p>
-                        </div>
-                    </Card>
+                    {screens.map((screen) => (
+                        <Card key={screen.name} surface="raised" gap="md">
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                <Heading as="h3" size="sm">{screen.name}</Heading>
+                                {screen.description && (
+                                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
+                                        {screen.description}
+                                    </p>
+                                )}
+                            </div>
+                        </Card>
+                    ))}
                 </div>
             </section>
 
@@ -68,25 +77,21 @@ export const LoginOverview = () => {
             <section aria-labelledby="heading-parts">
                 <Heading id="heading-parts" as="h2" size="md">Flow-local parts</Heading>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr))', gap: 'var(--stack-lg)' }}>
-                    <Card surface="raised" gap="md">
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                <Heading as="h3" size="sm">Login shell</Heading>
-                                <Tag text="Flow-local" color="blue" />
+                    {parts.map((part) => (
+                        <Card key={part.componentName} surface="raised" gap="md">
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                    <Heading as="h3" size="sm">{part.name}</Heading>
+                                    <Tag text="Flow-local" color="blue" />
+                                </div>
+                                {part.description && (
+                                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
+                                        {part.description}
+                                    </p>
+                                )}
                             </div>
-                        </div>
-                    </Card>
-                    <Card surface="raised" gap="md">
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                <Heading as="h3" size="sm">Log in card</Heading>
-                                <Tag text="Flow-local" color="blue" />
-                            </div>
-                            <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                                The one primary card of the view; holds only the ways in
-                            </p>
-                        </div>
-                    </Card>
+                        </Card>
+                    ))}
                 </div>
             </section>
 
@@ -94,11 +99,9 @@ export const LoginOverview = () => {
             <section aria-labelledby="heading-patterns">
                 <Heading id="heading-patterns" as="h2" size="md">Patterns</Heading>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-sm)' }}>
-                    <Tag text="Forms" color="teal" />
-                    <Tag text="Errors" color="teal" />
-                    <Tag text="Notifications" color="teal" />
-                    <Tag text="Navigation" color="teal" />
-                    <Tag text="Loading" color="teal" />
+                    {patternNames.map((pat) => (
+                        <Tag key={pat} text={pat} color="teal" />
+                    ))}
                 </div>
             </section>
         </article>

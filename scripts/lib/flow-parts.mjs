@@ -1,7 +1,6 @@
 /**
  * Flows Parts, read from source: what each flow-local Part is, what it is built
- * from, which screens of the flow use it, the states its stories declare, and
- * its propTypes.
+ * from, which screens of the flow use it, and the states its stories declare.
  *
  * The computed data is written to `design-system/src/flows/flow-parts.json` by
  * `node scripts/generate-flow-parts.mjs`, and guarded by `check:flow-parts` in
@@ -13,10 +12,22 @@ import path from 'node:path';
 
 import { documents, text } from './corpus.mjs';
 import { blankComments, importsOf, jsxElementsOf } from './jsx-scan.mjs';
+import {
+  buildFlows,
+  builtFrom,
+  declared,
+  FLOWS_ROOT,
+  NOT_SCREEN_SOURCE,
+  purposeOf,
+  resolveLocal,
+  STEP_PATTERNS,
+  storyExportsOf,
+  titleOf,
+} from './flows.mjs';
 
+const posix = path.posix;
 const TEMPLATES = '@/templates';
 const COMPONENTS = '@/components';
-const posix = path.posix;
 
 /**
  * Computes components and templates drawn as JSX in `src` that are imported
@@ -53,191 +64,195 @@ export function partBuiltFrom(src) {
 }
 
 /**
- * Parses propTypes from component source text, extracting name, type, required flag,
- * and JSDoc description.
+ * Checks if a screen source file's import graph reaches the target component file.
  */
-export function parsePropTypes(src) {
-  const match = src.match(/([A-Za-z0-9_]+)\.propTypes\s*=\s*\{([\s\S]*?)\n\s*\};/);
-  if (!match) return [];
-  const body = match[2];
+export function screenReachesPart(root, screenSource, targetFile, flowDir) {
+  if (!screenSource || !targetFile) return false;
+  const area = posix.dirname(flowDir);
+  const inReach = (rel) =>
+    rel.startsWith(`${flowDir}/`) ||
+    posix.dirname(rel) === area ||
+    rel.startsWith(`${FLOWS_ROOT}/shared/`);
 
-  const props = [];
-  // Match JSDoc comment followed by prop definition
-  const propRegex = /(?:\/\*\*([\s\S]*?)\*\/\s*)?([A-Za-z0-9_]+)\s*:\s*PropTypes\.([A-Za-z0-9_]+(?:\([^)]*\))?)(\.isRequired)?/g;
-  let m;
-  // Extract the function signature parameter block
-  const sigMatch = src.match(/(?:const|function)\s+[A-Za-z0-9_]+\s*=?\s*(?:\(\s*\{|\(\{)([\s\S]*?)\}\s*\)/);
-  const paramBlock = sigMatch ? sigMatch[1] : '';
+  const seen = new Set();
+  const visit = (rel) => {
+    if (rel === targetFile) return true;
+    if (seen.has(rel) || NOT_SCREEN_SOURCE.test(rel) || !inReach(rel)) return false;
+    seen.add(rel);
+    const full = path.join(root, rel);
+    if (!fs.existsSync(full)) return false;
+    const src = blankComments(text(rel, { root }));
+    for (const imp of importsOf(src)) {
+      const local = resolveLocal(root, rel, imp.source);
+      if (local && visit(local)) return true;
+    }
+    const REEXPORT = /\bexport\s+(?:\*|\{[^}]*\})\s+from\s+(['"])([^'"\n]+)\1/g;
+    for (const m of src.matchAll(REEXPORT)) {
+      const local = resolveLocal(root, rel, m[2]);
+      if (local && visit(local)) return true;
+    }
+    return false;
+  };
 
-  while ((m = propRegex.exec(body)) !== null) {
-    const rawComment = m[1] ?? '';
-    const name = m[2];
-    const type = m[3].trim();
-    const required = Boolean(m[4]);
-
-    const description = rawComment
-      .split('\n')
-      .map((line) => line.replace(/^\s*\*\s?/, '').trim())
-      .filter(Boolean)
-      .join(' ')
-      .trim();
-
-    // Look for default parameter in function signature: scalar literal defaults
-    const defaultRegex = new RegExp(`\\b${name}\\s*=\\s*(['"][^'"]*['"]|true|false|\\d+|null)`);
-    const defaultMatch = paramBlock.match(defaultRegex);
-    const defaultValue = defaultMatch ? defaultMatch[1].replace(/^['"]|['"]$/g, '') : null;
-
-    props.push({
-      name,
-      type,
-      required,
-      defaultValue: defaultValue && defaultValue !== 'undefined' ? defaultValue.replace(/^['"]|['"]$/g, '') : null,
-      description,
-    });
-  }
-
-  return props;
+  return visit(screenSource);
 }
 
 /**
- * Discovers which screens in `flowDir` render the given part component.
+ * Finds screens that use a Part by checking whose import graph reaches the Part's component file.
  */
-export function partWhereUsed(root, flowDir, partComponentName, screenStories = []) {
-  const screens = [];
-  // Screen definitions in this flow (exclude tests, stories, parts, flow frames, fixtures)
-  const files = fs.readdirSync(path.join(root, flowDir))
-    .filter((f) => f.endsWith('.jsx')
-      && !f.includes('.stories.')
-      && !f.includes('.test.')
-      && !f.includes('Shell')
-      && !f.includes('Card')
-      && !f.includes('Overview')
-      && !f.endsWith('Flow.jsx')
-    );
+export function partWhereUsed(root, flow, partComponentFile, allFlows = []) {
+  if (!partComponentFile) return [];
+  const used = [];
 
-  for (const file of files) {
-    const rel = posix.join(flowDir, file);
-    const src = fs.readFileSync(path.join(root, rel), 'utf8');
-    const clean = blankComments(src);
-    const tags = jsxElementsOf(clean).map((el) => el.name);
-    const imports = importsOf(clean);
-
-    const importsPart = imports.some((imp) =>
-      imp.default === partComponentName || imp.named.some((n) => n.local === partComponentName)
-    );
-
-    if (importsPart && tags.includes(partComponentName)) {
-      // Map file to screen title
-      let screenName = file.replace(/(?:Page|Step)\.jsx$/, '');
-      if (screenName === 'Login') screenName = 'Log in';
-      else if (screenName === 'BeforeYouStart') screenName = 'Before you start';
-      else if (screenName === 'Demo') screenName = 'Try a demo';
-      else {
-        // Sentence case
-        screenName = screenName.replace(/([A-Z])/g, ' $1').trim().toLowerCase();
-        screenName = screenName.charAt(0).toUpperCase() + screenName.slice(1);
+  // Check screens defined in the flow's own screens
+  if (flow?.screens?.length) {
+    for (const screen of flow.screens) {
+      if (screenReachesPart(root, screen.source, partComponentFile, flow.source)) {
+        if (!used.includes(screen.name)) used.push(screen.name);
       }
-      screens.push(screenName);
     }
   }
 
-  return [...new Set(screens)].sort();
+  // Also check related single-screen flows sharing the same directory or area
+  const dir = flow?.source;
+  if (dir) {
+    const siblingFlows = allFlows.filter((f) => f.source === dir);
+    for (const sib of siblingFlows) {
+      if (sib.name === 'Journey' || sib.title.endsWith('/Journey')) continue;
+      if (sib.screens.length === 0 && sib.frame?.file) {
+        if (screenReachesPart(root, sib.frame.file, partComponentFile, sib.source)) {
+          if (!used.includes(sib.name)) used.push(sib.name);
+        }
+      }
+    }
+  }
+
+  return used;
 }
 
 /**
- * Extracts states declared in a Part's story file.
+ * Extracts declared state stories for a Part in story order.
  */
-export function partStates(root, storyFile) {
-  if (!storyFile || !fs.existsSync(path.join(root, storyFile))) return [];
-  const src = fs.readFileSync(path.join(root, storyFile), 'utf8');
-  // Match exported const stories
-  const exports = [...src.matchAll(/^export\s+const\s+([A-Za-z0-9_]+)/gm)].map((m) => m[1]);
-  // Exclude non-state exports like ANATOMY, RULES, PartPageStory, etc.
-  return exports.filter((name) =>
-    !['ANATOMY', 'RULES', 'PartPageStory', 'LoginShellPart', 'ThePart', 'Docs'].includes(name)
-  );
+export function partStates(root, storyFile, storySrc) {
+  if (!storySrc) return [];
+  const clean = blankComments(storySrc);
+  const exports = storyExportsOf(storySrc);
+
+  // Read excluded stories from meta if declared
+  const excludedMatch = clean.match(/excludeStories:\s*\[([^\]]*)\]/);
+  const excludedFromMeta = excludedMatch
+    ? [...excludedMatch[1].matchAll(/['"`]([^'"`]+)['"`]/g)].map((m) => m[1])
+    : [];
+
+  return exports.filter((name) => {
+    if (excludedFromMeta.includes(name)) return false;
+    if (name === 'PartPageStory') return false;
+    // Check if the export defines or renders PartPage
+    const regex = new RegExp(`export\\s+const\\s+${name}\\s*=\\s*\\{[\\s\\S]*?render:\\s*(?:\\(\\)\\s*=>\\s*)?<PartPage\\b`);
+    if (regex.test(clean)) return false;
+    return true;
+  });
+}
+
+export const PART_PATTERNS = /\bpatterns:\s*\[([^\]]*)\]|\b(?:PART_PATTERNS|SCREEN_PATTERNS|FLOW_PATTERNS)\s*=\s*\[([^\]]*)\]/;
+
+/**
+ * The first paragraph of the JSDoc directly above the component declaration or export default.
+ */
+export function partPurpose(src) {
+  if (!src) return null;
+  const match =
+    src.match(/\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*(?:export\s+default|const\s+[A-Za-z_$][\w$]*\s*=|function\s+[A-Za-z_$][\w$]*)/)?.[1];
+  if (!match) return null;
+  const body = match.split('\n').map((line) => line.replace(/^\s*\*\s?/, '')).join('\n').trim();
+  const first = body.split(/\n\s*\n/).find((p) => p.trim() && !/^Run:/.test(p.trim()));
+  return first ? first.replace(/\s*\n\s*/g, ' ').trim() : null;
 }
 
 /**
- * Discovers all flow-local Parts and computes their Built from, Where used, states, and props.
+ * Discovers and builds flow-local Parts data for all flows.
  */
 export function buildFlowParts(repoRoot) {
-  const result = {};
+  const allFlows = buildFlows(repoRoot);
+  const storyFiles = documents(FLOWS_ROOT, { root: repoRoot, ext: ['.stories.jsx'] });
 
-  // For Login flow:
-  const loginDir = 'design-system/src/flows/login';
-  const loginAbs = path.join(repoRoot, loginDir);
+  const data = {};
 
-  if (fs.existsSync(loginAbs)) {
-    // Flow patterns from LoginFlow.jsx and screen files
-    const flowPatterns = new Set();
-    const loginFlowFile = path.join(loginAbs, 'LoginFlow.jsx');
-    if (fs.existsSync(loginFlowFile)) {
-      const match = fs.readFileSync(loginFlowFile, 'utf8').match(/FLOW_PATTERNS\s*=\s*\[([^\]]*)\]/);
-      if (match) {
-        for (const p of match[1].matchAll(/['"]([^'"]+)['"]/g)) flowPatterns.add(p[1]);
-      }
-    }
-    const loginPageFile = path.join(loginAbs, 'LoginPage.jsx');
-    if (fs.existsSync(loginPageFile)) {
-      const match = fs.readFileSync(loginPageFile, 'utf8').match(/FLOW_PATTERNS\s*=\s*\[([^\]]*)\]/);
-      if (match) {
-        for (const p of match[1].matchAll(/['"]([^'"]+)['"]/g)) flowPatterns.add(p[1]);
-      }
-    }
+  for (const storyFile of storyFiles) {
+    const src = text(storyFile, { root: repoRoot });
+    const title = titleOf(src);
+    if (!title) continue;
 
-    const patterns = [...flowPatterns].sort();
+    // A Part is a story file whose title is Flows/<Area>/Parts/<Part> or Flows/<Area>/<Flow>/Parts/<Part>
+    const match = title.match(/^Flows\/(.+)\/Parts\/(.+)$/);
+    if (!match) continue;
 
-    const parts = {};
+    const flowArea = match[1];
+    const partTitle = match[2];
 
-    // 1. LoginCard
-    const cardFile = path.join(loginAbs, 'LoginCard.jsx');
-    if (fs.existsSync(cardFile)) {
-      const cardSrc = fs.readFileSync(cardFile, 'utf8');
-      const built = partBuiltFrom(cardSrc);
-      const storyRel = posix.join(loginDir, 'LoginCard.stories.jsx');
-      parts.LoginCard = {
-        name: 'Log in card',
-        componentName: 'LoginCard',
-        flow: 'Login',
-        source: posix.join(loginDir, 'LoginCard.jsx'),
-        storyFile: storyRel,
-        builtFrom: {
-          components: built.components,
-          templates: built.templates,
-          patterns,
-        },
-        whereUsed: partWhereUsed(repoRoot, loginDir, 'LoginCard'),
-        states: partStates(repoRoot, storyRel),
-        props: parsePropTypes(cardSrc),
-      };
-    }
+    // Meta component
+    const clean = blankComments(src);
+    const compName = clean.match(/export\s+default\s*\{[\s\S]*?\bcomponent:\s*([A-Za-z_$][\w$]*)/)?.[1];
+    if (!compName) continue;
 
-    // 2. LoginShell
-    const shellFile = path.join(loginAbs, 'LoginShell.jsx');
-    if (fs.existsSync(shellFile)) {
-      const shellSrc = fs.readFileSync(shellFile, 'utf8');
-      const built = partBuiltFrom(shellSrc);
-      const storyRel = posix.join(loginDir, 'LoginShell.stories.jsx');
-      parts.LoginShell = {
-        name: 'Login shell',
-        componentName: 'LoginShell',
-        flow: 'Login',
-        source: posix.join(loginDir, 'LoginShell.jsx'),
-        storyFile: storyRel,
-        builtFrom: {
-          components: built.components,
-          templates: built.templates,
-          patterns,
-        },
-        whereUsed: partWhereUsed(repoRoot, loginDir, 'LoginShell'),
-        states: partStates(repoRoot, storyRel),
-        props: parsePropTypes(shellSrc),
-      };
+    const imp = importsOf(clean).find((i) => i.default === compName || i.named.some((n) => n.local === compName));
+    const compFile = imp ? resolveLocal(repoRoot, storyFile, imp.source) : null;
+    if (!compFile) continue;
+
+    // Find the matching flow
+    const flow =
+      allFlows.find((f) => storyFile.startsWith(`${f.source}/`)) ||
+      allFlows.find((f) => f.title === `Flows/${flowArea}` || f.name === flowArea || f.area === flowArea) ||
+      allFlows.find((f) => flowArea.endsWith(`/${f.name}`) || flowArea === f.name);
+
+    const flowKey = flowArea.includes('/') ? flowArea.split('/').pop() : flowArea;
+
+    // Built from: reuse flows.mjs builtFrom for components & templates
+    const flowSourceDir = flow?.source || posix.dirname(storyFile);
+    const { components, templates } = builtFrom(repoRoot, compFile, flowSourceDir);
+
+    // Compute patterns from what the Part itself declares
+    const compSrc = text(compFile, { root: repoRoot });
+    const declaredPatterns = declared(compSrc, PART_PATTERNS) || [];
+
+    // Description from JSDoc above component or in story
+    const compPurpose = partPurpose(compSrc) || partPurpose(src);
+
+    // Where used from screens whose import graph reaches the component file
+    const whereUsed = partWhereUsed(repoRoot, flow, compFile, allFlows);
+
+    // States from story exports
+    const states = partStates(repoRoot, storyFile, src);
+
+    if (!data[flowKey]) {
+      data[flowKey] = {};
     }
 
-    result.Login = parts;
+    data[flowKey][compName] = {
+      name: partTitle,
+      componentName: compName,
+      flow: flowKey,
+      description: compPurpose,
+      source: compFile,
+      storyFile,
+      builtFrom: {
+        components: [...components].sort(),
+        templates: [...templates].sort(),
+        patterns: [...declaredPatterns].sort(),
+      },
+      whereUsed,
+      states,
+    };
   }
 
-  return result;
+  // Sort keys alphabetically
+  const sorted = {};
+  for (const flowKey of Object.keys(data).sort()) {
+    sorted[flowKey] = {};
+    for (const partKey of Object.keys(data[flowKey]).sort()) {
+      sorted[flowKey][partKey] = data[flowKey][partKey];
+    }
+  }
+
+  return sorted;
 }

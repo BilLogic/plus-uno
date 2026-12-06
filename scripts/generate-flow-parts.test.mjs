@@ -17,14 +17,23 @@ test('run() returns drift findings when generated flow-parts file is missing or 
   }
 });
 
-test('write() writes valid JSON matching FLOW_PARTS_FILE', () => {
+test('write() writes valid JSON matching FLOW_PARTS_FILE with Login Part keys', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'flow-parts-'));
   try {
+    const loginSrc = path.join(process.cwd(), 'design-system/src/flows/login');
+    const loginDest = path.join(root, 'design-system/src/flows/login');
+    fs.mkdirSync(loginDest, { recursive: true });
+    for (const f of fs.readdirSync(loginSrc)) {
+      fs.copyFileSync(path.join(loginSrc, f), path.join(loginDest, f));
+    }
     write(root);
     const target = path.join(root, FLOW_PARTS_FILE);
     assert.ok(fs.existsSync(target));
     const content = JSON.parse(fs.readFileSync(target, 'utf8'));
     assert.ok(typeof content === 'object');
+    assert.ok(content.Login, 'has Login flow');
+    assert.ok(content.Login.LoginCard, 'has LoginCard part key');
+    assert.ok(content.Login.LoginShell, 'has LoginShell part key');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

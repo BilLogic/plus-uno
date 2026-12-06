@@ -1,17 +1,20 @@
 import React from 'react';
-import { expect, fn, within } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
+import { markersLevelWithParts } from '@/storybook-docs/lib/anatomy-asserts.js';
 import LoginCard from './LoginCard.jsx';
 import { LOGIN_USER } from './fixtures.js';
+import * as stories from './LoginCard.stories.jsx';
 
 export const ANATOMY = [
-    { label: 'Card', selector: '[data-testid="login-card"]', component: 'Card, surface raised', description: 'The one primary card of the view; holds only the ways in' },
-    { label: 'Google', selector: '[data-testid="login-google"]', component: 'Button, default, shouldFitContainer', description: "The multicolor G on a neutral fill, as Google's button rules ask" },
-    { label: 'Clever', selector: '[data-testid="login-clever"]', component: 'Button, default, shouldFitContainer', description: "Clever's mark from its official button art" },
-    { label: 'Or rule', selector: '[data-testid="login-or-rule"]', component: 'Page-specific', description: '"or" in body small, subtle; only before the demo' },
-    { label: 'Try a demo', selector: '[data-testid="login-demo"]', component: 'Button, default, shouldFitContainer', description: 'Opens the demo picker' },
+    { label: 'Card', selector: '[data-testid="login-card"]', component: 'Card, surface raised', description: 'The one primary card of the view; holds only the ways in', side: 'top', at: 'start', holds: true },
+    { label: 'Google', selector: '[data-testid="login-google"]', component: 'Button, default, shouldFitContainer', description: "The multicolor G on a neutral fill, as Google's button rules ask", side: 'start', at: 'middle' },
+    { label: 'Clever', selector: '[data-testid="login-clever"]', component: 'Button, default, shouldFitContainer', description: "Clever's mark from its official button art", side: 'end', at: 'middle' },
+    { label: 'Or rule', selector: '[data-testid="login-or-rule"]', component: 'Page-specific', description: '"or" in body small, subtle; only before the demo', side: 'start', at: 'middle' },
+    { label: 'Try a demo', selector: '[data-testid="login-demo"]', component: 'Button, default, shouldFitContainer', description: 'Opens the demo picker', side: 'end', at: 'middle' },
 ];
+ANATOMY.width = 480;
 
 export const RULES = [
     'Google and Clever are equal Default buttons; the card has no Primary.',
@@ -22,15 +25,17 @@ export const RULES = [
     'The words are "Log in" and "Log out", never "Sign in" or "Sign out"; Google\'s own button keeps "Continue with Google".',
 ];
 
-const STATE_RENDERS = {
-    Default: <LoginCard />,
-    'No invitation for this Google account': <LoginCard notice="no-invite" email={LOGIN_USER.email} />,
-    'Logged out': <LoginCard notice="logged-out" />,
-    'Session ended': <LoginCard notice="session-ended" />,
-    'Login failed': <LoginCard notice="failed" />,
-    'Google pending': <LoginCard pending="google" />,
-    'Clever pending': <LoginCard pending="clever" />,
-};
+const renderPage = () => (
+    <PartPage
+        part="LoginCard"
+        flow="Login"
+        component={LoginCard}
+        stories={stories}
+        anatomy={ANATOMY}
+        anatomyWidth={480}
+        rules={RULES}
+    />
+);
 
 export default {
     title: 'Flows/Login/Parts/Log in card',
@@ -40,16 +45,7 @@ export default {
     parameters: {
         layout: 'padded',
         docs: {
-            page: () => (
-                <PartPage
-                    part="LoginCard"
-                    flow="Login"
-                    component={LoginCard}
-                    anatomy={ANATOMY}
-                    rules={RULES}
-                    stateRenders={STATE_RENDERS}
-                />
-            ),
+            page: renderPage,
         },
     },
     args: {
@@ -66,16 +62,7 @@ export default {
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
     name: 'Log in card',
-    render: () => (
-        <PartPage
-            part="LoginCard"
-            flow="Login"
-            component={LoginCard}
-            anatomy={ANATOMY}
-            rules={RULES}
-            stateRenders={STATE_RENDERS}
-        />
-    ),
+    render: renderPage,
     play: async ({ canvasElement }) => {
         const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [data-testid="login-card"]');
         expect(livePart).not.toBeNull();
@@ -83,13 +70,18 @@ export const PartPageStory = {
         expect(partBox.width).toBeGreaterThan(0);
         expect(partBox.height).toBeGreaterThan(0);
 
-        for (const item of ANATOMY) {
-            const target = canvasElement.querySelector(`section[aria-labelledby="heading-anatomy"] ${item.selector}`);
-            expect(target, `${item.label}: element exists`).not.toBeNull();
-            const box = target.getBoundingClientRect();
-            expect(box.width, `${item.label}: has non-zero width`).toBeGreaterThan(0);
-            expect(box.height, `${item.label}: has non-zero height`).toBeGreaterThan(0);
-        }
+        const anatomyLivePart = canvasElement.querySelector('section[aria-labelledby="heading-anatomy"] [data-testid="login-card"]');
+        expect(anatomyLivePart).not.toBeNull();
+        expect(anatomyLivePart.getBoundingClientRect().width).toBeGreaterThanOrEqual(100);
+
+        const propsBlock = canvasElement.querySelector('[data-testid="part-properties"]');
+        expect(propsBlock).not.toBeNull();
+        const hasRow = propsBlock.querySelector('tbody tr, tr');
+        const hasGapRow = propsBlock.querySelector('.plus-docs-gap-row');
+        expect(hasRow || hasGapRow, 'Properties block has either a row or the gap row').toBeTruthy();
+
+        const anatomySection = canvasElement.querySelector('section[aria-labelledby="heading-anatomy"]');
+        await markersLevelWithParts(anatomySection || canvasElement, ANATOMY);
     },
 };
 

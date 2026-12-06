@@ -4,6 +4,7 @@
       "name": "Log in card",
       "componentName": "LoginCard",
       "flow": "Login",
+      "description": "The log-in Card: one primary raised Card with the ways in (Google, Clever, Try a demo), notice messages at the top, and in-flight pending spinners.",
       "source": "design-system/src/flows/login/LoginCard.jsx",
       "storyFile": "design-system/src/flows/login/LoginCard.stories.jsx",
       "builtFrom": {
@@ -15,13 +16,7 @@
         "templates": [
           "Card"
         ],
-        "patterns": [
-          "Errors",
-          "Forms",
-          "Loading",
-          "Navigation",
-          "Notifications"
-        ]
+        "patterns": []
       },
       "whereUsed": [
         "Log in"
@@ -34,84 +29,13 @@
         "LoginFailed",
         "GooglePending",
         "CleverPending"
-      ],
-      "props": [
-        {
-          "name": "notice",
-          "type": "oneOf(['none', 'logged-out', 'session-ended', 'failed', 'no-invite'])",
-          "required": false,
-          "defaultValue": "none",
-          "description": "Notice banner to show above the sign-in options."
-        },
-        {
-          "name": "pending",
-          "type": "oneOf(['none', 'google', 'clever'])",
-          "required": false,
-          "defaultValue": "none",
-          "description": "Which login provider is currently pending."
-        },
-        {
-          "name": "email",
-          "type": "string",
-          "required": false,
-          "defaultValue": null,
-          "description": "The Google address the no-invitation message names."
-        },
-        {
-          "name": "onGoogle",
-          "type": "func",
-          "required": false,
-          "defaultValue": null,
-          "description": "Handler called when \"Continue with Google\" is clicked."
-        },
-        {
-          "name": "onClever",
-          "type": "func",
-          "required": false,
-          "defaultValue": null,
-          "description": "Handler called when \"Log in with Clever\" is clicked."
-        },
-        {
-          "name": "onDemo",
-          "type": "func",
-          "required": false,
-          "defaultValue": null,
-          "description": "Handler called when \"Try a demo\" is clicked."
-        },
-        {
-          "name": "contactHref",
-          "type": "string",
-          "required": false,
-          "defaultValue": "#contact",
-          "description": "Where \"Contact us\" and the no-invitation message's \"contact us\" go."
-        },
-        {
-          "name": "onDismissNotice",
-          "type": "func",
-          "required": false,
-          "defaultValue": null,
-          "description": "Handler called when a dismissible notice is dismissed."
-        },
-        {
-          "name": "className",
-          "type": "string",
-          "required": false,
-          "defaultValue": null,
-          "description": "Optional class name."
-        },
-        {
-          "name": "style",
-          "type": "object",
-          "required": false,
-          "defaultValue": null,
-          "description": "Optional inline styles."
-        }
       ]
     },
     "LoginShell": {
       "name": "Login shell",
       "componentName": "LoginShell",
       "flow": "Login",
+      "description": "The shell login screens share: a centered column capped at --field-width-xl, the PLUS mark, one h1 with its supporting description line, the screen's primary content, and the \"Need help? Contact us\" footer.",
       "source": "design-system/src/flows/login/LoginShell.jsx",
       "storyFile": "design-system/src/flows/login/LoginShell.stories.jsx",
       "builtFrom": {
@@ -123,64 +47,14 @@
         "templates": [
           "Page"
         ],
-        "patterns": [
-          "Errors",
-          "Forms",
-          "Loading",
-          "Navigation",
-          "Notifications"
-        ]
+        "patterns": []
       },
       "whereUsed": [
         "Before you start",
         "Log in",
         "Try a demo"
       ],
-      "states": [],
-      "props": [
-        {
-          "name": "title",
-          "type": "node",
-          "required": true,
-          "defaultValue": null,
-          "description": "The page's main title, rendered as a size lg h1 Heading."
-        },
-        {
-          "name": "description",
-          "type": "node",
-          "required": false,
-          "defaultValue": null,
-          "description": "Supporting description line below the title."
-        },
-        {
-          "name": "contactHref",
-          "type": "string",
-          "required": false,
-          "defaultValue": "#contact",
-          "description": "Where \"Contact us\" goes."
-        },
-        {
-          "name": "children",
-          "type": "node",
-          "required": false,
-          "defaultValue": null,
-          "description": "Screen content placed inside the centered column."
-        },
-        {
-          "name": "className",
-          "type": "string",
-          "required": false,
-          "defaultValue": null,
-          "description": ""
-        },
-        {
-          "name": "style",
-          "type": "object",
-          "required": false,
-          "defaultValue": null,
-          "description": ""
-        }
-      ]
+      "states": []
     }
   }
 }

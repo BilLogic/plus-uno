@@ -34,6 +34,7 @@
     "generate:knowledge-components": "node scripts/generate-knowledge-components.js",
     "generate:component-docs": "node scripts/generate-component-docs.mjs",
     "generate:flow-views": "node scripts/generate-flow-views.mjs",
+    "generate:flow-parts": "node scripts/generate-flow-parts.mjs",
     "generate:component-barrel": "node scripts/generate-component-barrel.mjs",
     "generate:index": "node scripts/generate-index.mjs",
     "report:doc-identifiers": "node scripts/check-doc-identifiers.mjs --report --stats",

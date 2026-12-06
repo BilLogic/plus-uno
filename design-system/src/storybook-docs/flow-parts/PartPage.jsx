@@ -1,18 +1,18 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 
 import { Heading, Tag } from '@/components';
 import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
+import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
+import { LiveAnatomy } from '@/storybook-docs/lib/template-page.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 /**
  * A gap row for an empty block ("No states declared").
+ * Static placeholder: must not carry role="status".
  */
 export const GapRow = ({ message }) => (
     <div
-        role="status"
         className="plus-docs-gap-row"
         style={{
             padding: 'var(--pad-y-md) var(--pad-x-lg)',
@@ -33,174 +33,117 @@ GapRow.propTypes = {
 };
 
 /**
- * Live anatomy figure with reachable, accessible markers and a numbered legend.
+ * Extracts declared props from component __docgenInfo, propTypes, or story meta.
  */
-export const PartAnatomy = ({ items = [], children }) => {
-    const rootRef = useRef(null);
-    const [positions, setPositions] = useState([]);
+function extractProps(Component, stories, defaultProps = {}) {
+    if (!Component) return [];
+    const docgenProps = Component.__docgenInfo?.props || {};
+    const propTypesKeys = Component.propTypes ? Object.keys(Component.propTypes) : [];
+    const storyArgTypes = stories?.default?.argTypes || {};
 
-    useIsomorphicLayoutEffect(() => {
-        const root = rootRef.current;
-        if (!root || !items.length) return;
+    const allPropNames = Array.from(new Set([
+        ...Object.keys(docgenProps),
+        ...propTypesKeys,
+        ...Object.keys(storyArgTypes),
+    ]));
 
-        const measure = () => {
-            const rootRect = root.getBoundingClientRect();
-            const computed = items.map((item) => {
-                const el = item.selector ? root.querySelector(item.selector) : null;
-                if (!el) return null;
-                const r = el.getBoundingClientRect();
-                return {
-                    top: Math.max(0, r.top - rootRect.top + (item.offsetY ?? 0)),
-                    left: Math.max(0, r.left - rootRect.left + (item.offsetX ?? 0)),
-                };
-            });
-            setPositions(computed);
-        };
+    if (allPropNames.length === 0) return [];
 
-        measure();
-        let observer;
-        if (typeof ResizeObserver !== 'undefined') {
-            observer = new ResizeObserver(measure);
-            observer.observe(root);
+    return allPropNames.map((name) => {
+        const docgen = docgenProps[name] || {};
+        const storyArgType = storyArgTypes[name] || {};
+
+        let typeStr = '';
+        if (storyArgType.table?.type?.summary) {
+            typeStr = storyArgType.table.type.summary;
+        } else if (docgen.type) {
+            if (docgen.type.name === 'enum' && Array.isArray(docgen.type.value)) {
+                typeStr = docgen.type.value.map((v) => (typeof v === 'object' ? v.value : String(v))).join(' | ');
+            } else if (docgen.type.name === 'func') {
+                typeStr = 'function';
+            } else {
+                typeStr = docgen.type.name || '';
+            }
+        } else if (typeof storyArgType.type === 'string') {
+            typeStr = storyArgType.type;
+        } else if (storyArgType.type?.name) {
+            typeStr = storyArgType.type.name;
         }
-        window.addEventListener('resize', measure);
-        return () => {
-            observer?.disconnect();
-            window.removeEventListener('resize', measure);
+
+        let defaultStr = '';
+        if (docgen.defaultValue?.value !== undefined) {
+            defaultStr = String(docgen.defaultValue.value);
+        } else if (storyArgType.table?.defaultValue?.summary !== undefined) {
+            defaultStr = storyArgType.table.defaultValue.summary;
+        } else if (Component.defaultProps?.[name] !== undefined) {
+            defaultStr = typeof Component.defaultProps[name] === 'string'
+                ? `'${Component.defaultProps[name]}'`
+                : String(Component.defaultProps[name]);
+        } else if (defaultProps[name] !== undefined) {
+            defaultStr = typeof defaultProps[name] === 'string'
+                ? `'${defaultProps[name]}'`
+                : typeof defaultProps[name] === 'object'
+                ? ''
+                : String(defaultProps[name]);
+        }
+
+        const description = docgen.description || storyArgType.description || '';
+
+        return {
+            name,
+            type: typeStr || '—',
+            defaultValue: defaultStr || '—',
+            description: description || '—',
         };
-    }, [items]);
+    });
+}
+
+/**
+ * Props table for a Part, displaying name, type, default, and description.
+ * Shows GapRow when no properties are declared.
+ */
+const PartProperties = ({ component: Component, stories, defaultProps }) => {
+    const propsList = extractProps(Component, stories, defaultProps);
+    if (propsList.length === 0) {
+        return <GapRow message="No properties declared" />;
+    }
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
-            <div
-                ref={rootRef}
-                style={{
-                    position: 'relative',
-                    padding: 'var(--pad-y-lg) var(--pad-x-lg)',
-                    backgroundColor: 'var(--ds-surface-sunken)',
-                    border: 'var(--border-width-default) solid var(--ds-border)',
-                    borderRadius: 'var(--card-radius, var(--radius-md))',
-                    overflow: 'visible',
-                }}
-            >
-                {children}
-                {items.map((item, idx) => {
-                    const pos = positions[idx];
-                    const num = idx + 1;
-                    return (
-                        <span
-                            key={idx}
-                            tabIndex={0}
-                            role="img"
-                            aria-label={`Marker ${num}: ${item.label}`}
-                            aria-describedby={`anatomy-legend-${num}`}
-                            data-anatomy-marker={num}
-                            style={{
-                                position: 'absolute',
-                                top: pos ? `${pos.top}px` : 'var(--stack-sm)',
-                                left: pos ? `${pos.left}px` : `calc(var(--inline-sm) + ${idx} * var(--control-sm))`,
-                                width: 'var(--control-sm)',
-                                height: 'var(--control-sm)',
-                                minInlineSize: 'var(--control-sm)',
-                                minBlockSize: 'var(--control-sm)',
-                                borderRadius: 'var(--radius-full)',
-                                backgroundColor: 'var(--ds-background-brand-bold)',
-                                color: 'var(--ds-text-inverse)',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                ...typeStyle('body-sm'),
-                                fontWeight: 'var(--type-weight-medium)',
-                                boxShadow: '0 0 0 var(--border-width-default) var(--ds-surface)',
-                                zIndex: 10,
-                                cursor: 'default',
-                            }}
-                        >
-                            {num}
-                        </span>
-                    );
-                })}
-            </div>
-            <ol
-                className="plus-anatomy-legend"
-                aria-label="Anatomy legend"
-                style={{
-                    margin: 0,
-                    padding: 0,
-                    listStyle: 'none',
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr))',
-                    gap: 'var(--stack-md)',
-                }}
-            >
-                {items.map((item, idx) => {
-                    const num = idx + 1;
-                    return (
-                        <li
-                            key={idx}
-                            id={`anatomy-legend-${num}`}
-                            tabIndex={0}
-                            style={{
-                                display: 'flex',
-                                alignItems: 'flex-start',
-                                gap: 'var(--stack-sm)',
-                                padding: 'var(--pad-y-sm) var(--pad-x-md)',
-                                backgroundColor: 'var(--ds-surface)',
-                                border: 'var(--border-width-default) solid var(--ds-border)',
-                                borderRadius: 'var(--radius-sm)',
-                            }}
-                        >
-                            <span
-                                aria-hidden="true"
-                                style={{
-                                    width: 'var(--control-sm)',
-                                    height: 'var(--control-sm)',
-                                    minInlineSize: 'var(--control-sm)',
-                                    borderRadius: 'var(--radius-full)',
-                                    backgroundColor: 'var(--ds-background-brand-bold)',
-                                    color: 'var(--ds-text-inverse)',
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    ...typeStyle('code-xs'),
-                                    marginTop: 'var(--border-width-default)',
-                                }}
-                            >
-                                {num}
-                            </span>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                <div style={{ ...typeStyle('body-default'), fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
-                                    {item.label}
-                                    {item.component && (
-                                        <span style={{ fontWeight: 'normal', color: 'var(--ds-text-subtle)' }}>
-                                            : {item.component}
-                                        </span>
-                                    )}
-                                </div>
-                                {item.description && (
-                                    <div style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                                        {item.description}
-                                    </div>
-                                )}
-                            </div>
-                        </li>
-                    );
-                })}
-            </ol>
-        </div>
+        <DocsTable className="sbdocs">
+            <thead>
+                <tr>
+                    <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Name</th>
+                    <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Type</th>
+                    <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Default</th>
+                    <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                {propsList.map((p) => (
+                    <tr key={p.name}>
+                        <td style={{ ...typeStyle('code-sm'), fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
+                            {p.name}
+                        </td>
+                        <td style={{ ...typeStyle('code-sm'), color: 'var(--ds-text-subtle)' }}>
+                            {p.type}
+                        </td>
+                        <td style={{ ...typeStyle('code-sm'), color: 'var(--ds-text-subtle)' }}>
+                            {p.defaultValue}
+                        </td>
+                        <td style={{ ...typeStyle('body-sm'), color: 'var(--ds-text)' }}>
+                            {p.description}
+                        </td>
+                    </tr>
+                ))}
+            </tbody>
+        </DocsTable>
     );
 };
 
-PartAnatomy.propTypes = {
-    items: PropTypes.arrayOf(PropTypes.shape({
-        label: PropTypes.string.isRequired,
-        selector: PropTypes.string,
-        component: PropTypes.string,
-        description: PropTypes.string,
-        offsetX: PropTypes.number,
-        offsetY: PropTypes.number,
-    })),
-    children: PropTypes.node,
+PartProperties.propTypes = {
+    component: PropTypes.any,
+    stories: PropTypes.object,
+    defaultProps: PropTypes.object,
 };
 
 /**
@@ -209,32 +152,41 @@ PartAnatomy.propTypes = {
  */
 export const PartPage = ({
     part: partKey,
-    flow: flowKey = 'Login',
+    flow: flowKey,
     component: Component,
+    stories,
     defaultProps = {},
     anatomy = [],
+    anatomyWidth,
     rules = [],
-    stateRenders = {},
+    stateRenders,
     customData,
 }) => {
-    const computed = customData ?? FLOW_PARTS_DATA[flowKey]?.[partKey] ?? {};
+    // Flow comes from data; do not default flowKey to 'Login'
+    const flowEntry = flowKey
+        ? FLOW_PARTS_DATA[flowKey]
+        : Object.values(FLOW_PARTS_DATA).find((f) => f[partKey]);
+    const computed = customData ?? flowEntry?.[partKey] ?? {};
+    const flow = flowKey ?? computed.flow;
+
     const {
         name = partKey,
         builtFrom = { components: [], templates: [], patterns: [] },
         whereUsed = [],
         states = [],
-        props: propList = [],
     } = computed;
 
     const defaultElement = Component ? <Component {...defaultProps} /> : null;
-    const hasAnatomy = Array.isArray(anatomy) && anatomy.length > 0;
+    const anatomyParts = Array.isArray(anatomy) ? anatomy : (anatomy?.parts ?? []);
+    const resolvedAnatomyWidth = anatomyWidth ?? anatomy?.width;
+    const hasAnatomy = anatomyParts.length > 0;
     const hasRules = Array.isArray(rules) && rules.length > 0;
-    const hasBuiltFrom = (builtFrom.components?.length > 0)
-        || (builtFrom.templates?.length > 0)
-        || (builtFrom.patterns?.length > 0);
+    const hasBuiltFrom =
+        (builtFrom.components?.length > 0) ||
+        (builtFrom.templates?.length > 0) ||
+        (builtFrom.patterns?.length > 0);
     const hasWhereUsed = Array.isArray(whereUsed) && whereUsed.length > 0;
-    const hasStates = (Array.isArray(states) && states.length > 0)
-        || (stateRenders && Object.keys(stateRenders).length > 0);
+    const hasStates = Array.isArray(states) && states.length > 0;
 
     return (
         <article
@@ -250,7 +202,7 @@ export const PartPage = ({
             {/* Header */}
             <header style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                 <span style={{ ...typeStyle('label-eyebrow'), color: 'var(--ds-text-subtle)' }}>
-                    Flow Part · {flowKey}
+                    Flow Part{flow ? ` · ${flow}` : ''}
                 </span>
                 <Heading as="h1" size="xl">
                     {name}
@@ -264,6 +216,7 @@ export const PartPage = ({
                     <Tag text="Flow-local" color="blue" />
                 </div>
                 <div
+                    data-part-live
                     style={{
                         padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                         backgroundColor: 'var(--ds-surface-sunken)',
@@ -271,6 +224,7 @@ export const PartPage = ({
                         borderRadius: 'var(--card-radius, var(--radius-md))',
                         display: 'flex',
                         justifyContent: 'center',
+                        overflow: 'hidden',
                     }}
                 >
                     {defaultElement}
@@ -281,11 +235,96 @@ export const PartPage = ({
             <section aria-labelledby="heading-anatomy">
                 <Heading id="heading-anatomy" as="h2" size="md">Anatomy</Heading>
                 {hasAnatomy ? (
-                    <PartAnatomy items={anatomy}>
-                        <div style={{ display: 'flex', justifyContent: 'center' }}>
-                            {defaultElement}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
+                        <div
+                            style={{
+                                padding: 'var(--pad-y-lg) var(--pad-x-lg)',
+                                backgroundColor: 'var(--ds-surface-sunken)',
+                                border: 'var(--border-width-default) solid var(--ds-border)',
+                                borderRadius: 'var(--card-radius, var(--radius-md))',
+                                display: 'flex',
+                                justifyContent: 'center',
+                                overflow: 'visible',
+                            }}
+                        >
+                            <LiveAnatomy
+                                live
+                                scrollable={Boolean(resolvedAnatomyWidth)}
+                                width={resolvedAnatomyWidth}
+                                title={`A ${name} with its parts numbered`}
+                                parts={anatomyParts}
+                            >
+                                <div style={{ display: 'flex', justifyContent: 'center', width: resolvedAnatomyWidth ? '100%' : undefined }}>
+                                    {defaultElement}
+                                </div>
+                            </LiveAnatomy>
                         </div>
-                    </PartAnatomy>
+                        <ol
+                            className="plus-anatomy-legend not-prose"
+                            aria-label="Anatomy legend"
+                            style={{
+                                margin: 0,
+                                padding: 0,
+                                listStyle: 'none',
+                                display: 'grid',
+                                gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr))',
+                                gap: 'var(--stack-md)',
+                            }}
+                        >
+                            {anatomyParts.map((item, idx) => {
+                                const num = idx + 1;
+                                return (
+                                    <li
+                                        key={idx}
+                                        id={`anatomy-legend-${num}`}
+                                        style={{
+                                            display: 'flex',
+                                            alignItems: 'flex-start',
+                                            gap: 'var(--stack-sm)',
+                                            padding: 'var(--pad-y-sm) var(--pad-x-md)',
+                                            backgroundColor: 'var(--ds-surface)',
+                                            border: 'var(--border-width-default) solid var(--ds-border)',
+                                            borderRadius: 'var(--radius-sm)',
+                                        }}
+                                    >
+                                        <span
+                                            aria-hidden="true"
+                                            style={{
+                                                width: 'var(--control-sm)',
+                                                height: 'var(--control-sm)',
+                                                minInlineSize: 'var(--control-sm)',
+                                                borderRadius: 'var(--radius-full)',
+                                                backgroundColor: 'var(--ds-background-brand-bold)',
+                                                color: 'var(--ds-text-inverse)',
+                                                display: 'inline-flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                ...typeStyle('code-sm'),
+                                                marginTop: 'var(--border-width-default)',
+                                            }}
+                                        >
+                                            {num}
+                                        </span>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                            <div style={{ ...typeStyle('heading-xs'), color: 'var(--ds-text)' }}>
+                                                {item.label}
+                                                {item.component && (
+                                                    <span style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)' }}>
+                                                        : {item.component}
+                                                    </span>
+                                                )}
+                                            </div>
+                                            {item.description && (
+                                                <div style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
+                                                    {item.description}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                    </div>
                 ) : (
                     <GapRow message="No anatomy declared" />
                 )}
@@ -298,7 +337,7 @@ export const PartPage = ({
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                         {builtFrom.templates?.length > 0 && (
                             <div>
-                                <div style={{ ...typeStyle('body-sm'), fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text-subtle)', marginBottom: 'var(--stack-sm)' }}>
+                                <div style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)', marginBottom: 'var(--stack-sm)' }}>
                                     Templates
                                 </div>
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-sm)' }}>
@@ -310,7 +349,7 @@ export const PartPage = ({
                         )}
                         {builtFrom.components?.length > 0 && (
                             <div>
-                                <div style={{ ...typeStyle('body-sm'), fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text-subtle)', marginBottom: 'var(--stack-sm)' }}>
+                                <div style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)', marginBottom: 'var(--stack-sm)' }}>
                                     Core components
                                 </div>
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-sm)' }}>
@@ -322,7 +361,7 @@ export const PartPage = ({
                         )}
                         {builtFrom.patterns?.length > 0 && (
                             <div>
-                                <div style={{ ...typeStyle('body-sm'), fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text-subtle)', marginBottom: 'var(--stack-sm)' }}>
+                                <div style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)', marginBottom: 'var(--stack-sm)' }}>
                                     Patterns
                                 </div>
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-sm)' }}>
@@ -357,77 +396,56 @@ export const PartPage = ({
                 <Heading id="heading-states" as="h2" size="md">States</Heading>
                 {hasStates ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', marginBottom: 'var(--stack-xl)' }}>
-                        {Object.entries(stateRenders).map(([stateName, renderEl]) => (
-                            <div
-                                key={stateName}
-                                style={{
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    gap: 'var(--stack-sm)',
-                                }}
-                            >
-                                <div style={{ ...typeStyle('body-default'), fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
-                                    {stateName}
-                                </div>
+                        {states.map((stateItem) => {
+                            const stateKey = typeof stateItem === 'string' ? stateItem : stateItem.exportName || stateItem.name;
+                            const story = stories?.[stateKey] || (stateRenders && stateRenders[stateKey]);
+                            const stateName = (typeof stateItem === 'object' && stateItem.name) || story?.name || stateKey;
+                            const renderEl =
+                                typeof story?.render === 'function'
+                                    ? story.render({ ...defaultProps, ...(story?.args || {}) })
+                                    : React.isValidElement(story)
+                                    ? story
+                                    : Component
+                                    ? <Component {...defaultProps} {...(story?.args || {})} />
+                                    : null;
+                            return (
                                 <div
+                                    key={stateKey}
                                     style={{
-                                        padding: 'var(--pad-y-lg) var(--pad-x-lg)',
-                                        backgroundColor: 'var(--ds-surface-sunken)',
-                                        border: 'var(--border-width-default) solid var(--ds-border)',
-                                        borderRadius: 'var(--card-radius, var(--radius-md))',
                                         display: 'flex',
-                                        justifyContent: 'center',
+                                        flexDirection: 'column',
+                                        gap: 'var(--stack-sm)',
                                     }}
                                 >
-                                    {renderEl}
+                                    <div style={{ ...typeStyle('heading-xs'), color: 'var(--ds-text)' }}>
+                                        {stateName}
+                                    </div>
+                                    <div
+                                        style={{
+                                            padding: 'var(--pad-y-lg) var(--pad-x-lg)',
+                                            backgroundColor: 'var(--ds-surface-sunken)',
+                                            border: 'var(--border-width-default) solid var(--ds-border)',
+                                            borderRadius: 'var(--card-radius, var(--radius-md))',
+                                            display: 'flex',
+                                            justifyContent: 'center',
+                                        }}
+                                    >
+                                        {renderEl}
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 ) : (
                     <GapRow message="No states declared" />
                 )}
 
                 {/* Props table */}
-                <div style={{ marginTop: 'var(--stack-lg)' }}>
-                    <div style={{ ...typeStyle('body-default'), fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)', marginBottom: 'var(--stack-sm)' }}>
+                <div data-testid="part-properties" style={{ marginTop: 'var(--stack-lg)' }}>
+                    <div style={{ ...typeStyle('heading-xs'), color: 'var(--ds-text)', marginBottom: 'var(--stack-sm)' }}>
                         Properties
                     </div>
-                    {propList.length > 0 ? (
-                        <div style={{ overflowX: 'auto', border: 'var(--border-width-default) solid var(--ds-border)', borderRadius: 'var(--radius-sm)' }}>
-                            <table style={{ inlineSize: '100%', borderCollapse: 'collapse', textAlign: 'left', ...typeStyle('body-sm') }}>
-                                <thead>
-                                    <tr style={{ backgroundColor: 'var(--ds-surface-sunken)', borderBottom: 'var(--border-width-default) solid var(--ds-border)' }}>
-                                        <th style={{ padding: 'var(--pad-y-sm) var(--pad-x-md)', fontWeight: 'var(--type-weight-medium)' }}>Name</th>
-                                        <th style={{ padding: 'var(--pad-y-sm) var(--pad-x-md)', fontWeight: 'var(--type-weight-medium)' }}>Type</th>
-                                        <th style={{ padding: 'var(--pad-y-sm) var(--pad-x-md)', fontWeight: 'var(--type-weight-medium)' }}>Default</th>
-                                        <th style={{ padding: 'var(--pad-y-sm) var(--pad-x-md)', fontWeight: 'var(--type-weight-medium)' }}>Description</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {propList.map((p, idx) => (
-                                        <tr key={idx} style={{ borderBottom: idx < propList.length - 1 ? 'var(--border-width-default) solid var(--ds-border)' : undefined }}>
-                                            <td style={{ padding: 'var(--pad-y-sm) var(--pad-x-md)', fontFamily: 'monospace', fontWeight: 'var(--type-weight-medium)' }}>
-                                                {p.name}
-                                                {p.required && <span style={{ color: 'var(--ds-text-danger)' }}> *</span>}
-                                            </td>
-                                            <td style={{ padding: 'var(--pad-y-sm) var(--pad-x-md)', fontFamily: 'monospace', color: 'var(--ds-text-subtle)' }}>
-                                                {p.type}
-                                            </td>
-                                            <td style={{ padding: 'var(--pad-y-sm) var(--pad-x-md)', fontFamily: 'monospace', color: 'var(--ds-text-subtle)' }}>
-                                                {p.defaultValue ?? '—'}
-                                            </td>
-                                            <td style={{ padding: 'var(--pad-y-sm) var(--pad-x-md)', color: 'var(--ds-text)' }}>
-                                                {p.description || '—'}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    ) : (
-                        <div style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>No props declared.</div>
-                    )}
+                    <PartProperties component={Component} stories={stories} defaultProps={defaultProps} />
                 </div>
             </section>
 
@@ -454,13 +472,24 @@ PartPage.propTypes = {
     part: PropTypes.string.isRequired,
     flow: PropTypes.string,
     component: PropTypes.elementType,
+    stories: PropTypes.object,
     defaultProps: PropTypes.object,
-    anatomy: PropTypes.arrayOf(PropTypes.shape({
-        label: PropTypes.string.isRequired,
-        selector: PropTypes.string,
-        component: PropTypes.string,
-        description: PropTypes.string,
-    })),
+    anatomy: PropTypes.oneOfType([
+        PropTypes.arrayOf(PropTypes.shape({
+            label: PropTypes.string.isRequired,
+            selector: PropTypes.string,
+            component: PropTypes.string,
+            description: PropTypes.string,
+            side: PropTypes.oneOf(['start', 'top', 'end']),
+            at: PropTypes.oneOf(['start', 'middle', 'end']),
+            holds: PropTypes.bool,
+        })),
+        PropTypes.shape({
+            parts: PropTypes.array,
+            width: PropTypes.number,
+        }),
+    ]),
+    anatomyWidth: PropTypes.number,
     rules: PropTypes.arrayOf(PropTypes.string),
     stateRenders: PropTypes.objectOf(PropTypes.node),
     customData: PropTypes.object,

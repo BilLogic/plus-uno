@@ -55,12 +55,11 @@ const COMPONENTS = '@/components';
 const exists = (root, rel) => fs.existsSync(path.join(root, rel)) && fs.statSync(path.join(root, rel)).isFile();
 const posix = path.posix;
 
-/** A story, a test, or a file that only drives or feeds the Screens: not part of what a Screen is built from. */
-const NOT_SCREEN_SOURCE = /\.(stories|test|play|fixtures)\.jsx?$/;
+export const NOT_SCREEN_SOURCE = /\.(stories|test|play|fixtures)\.jsx?$/;
 
 const strings = (src) => [...src.matchAll(/['"]([^'"]*)['"]/g)].map((m) => m[1]);
 
-const titleOf = (src) =>
+export const titleOf = (src) =>
   src.match(/<Meta\b[^>]*?\btitle\s*=\s*(['"`])([^'"`]+)\1/)?.[2] ??
   src.match(/export\s+default\s*\{[\s\S]*?\btitle:\s*(['"`])([^'"`]+)\1/)?.[2] ??
   null;
@@ -75,7 +74,7 @@ function isDocsPage(s) {
 }
 
 const initialScreenOf = (src) => src.match(/\binitialScreen:\s*(['"`])([^'"`]+)\1/)?.[2] ?? null;
-const storyExportsOf = (src) => [...src.matchAll(/^export const ([A-Za-z0-9_]+)/gm)].map((m) => m[1]);
+export const storyExportsOf = (src) => [...src.matchAll(/^\s*export const ([A-Za-z0-9_]+)/gm)].map((m) => m[1]);
 
 /** The first paragraph of the JSDoc directly above `export default`, flattened to one line. */
 export function purposeOf(src) {
@@ -87,19 +86,19 @@ export function purposeOf(src) {
 }
 
 /** The static string literals of the first match's list, or null when nothing is declared. */
-function declared(src, pattern) {
+export function declared(src, pattern) {
   const m = blankComments(src).match(pattern);
   if (!m) return null;
   const list = m[1] ?? m[2] ?? '';
   return [...list.matchAll(/(['"`])((?:(?!\1).)*)\1/g)].map((x) => x[2]);
 }
-const STEP_PATTERNS = /\bpatterns:\s*\[([^\]]*)\]|\bSCREEN_PATTERNS\s*=\s*\[([^\]]*)\]/;
-const FLOW_PATTERNS = /\bFLOW_PATTERNS\s*=\s*\[([^\]]*)\]/;
+export const STEP_PATTERNS = /\bpatterns:\s*\[([^\]]*)\]|\bSCREEN_PATTERNS\s*=\s*\[([^\]]*)\]/;
+export const FLOW_PATTERNS = /\bFLOW_PATTERNS\s*=\s*\[([^\]]*)\]/;
 
 const REEXPORT = /\bexport\s+(?:\*|\{[^}]*\})\s+from\s+(['"])([^'"\n]+)\1/g;
 
 /** The file a relative import points at, if it is a source file. */
-function resolveLocal(root, fromFile, specifier) {
+export function resolveLocal(root, fromFile, specifier) {
   if (!specifier.startsWith('.')) return null;
   const base = posix.join(posix.dirname(fromFile), specifier);
   for (const candidate of [base, `${base}.jsx`, `${base}.js`]) {
@@ -114,7 +113,7 @@ function resolveLocal(root, fromFile, specifier) {
  * stay inside `dir`, and never into `skip`: the Flow's Frame imports each
  * Screen's body, which is that Screen's, not the Frame's.
  */
-function builtFrom(root, file, dir, skip = new Set()) {
+export function builtFrom(root, file, dir, skip = new Set()) {
   const area = posix.dirname(dir);
   /** Inside the flow's own folder, a file its area shares (`<area>/...`), or a file flows share (`flows/shared/...`); never another flow's folder. */
   const inReach = (rel) => rel.startsWith(`${dir}/`) || posix.dirname(rel) === area || rel.startsWith(`${FLOWS_ROOT}/shared/`);

@@ -9,9 +9,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { buildFlowParts, parsePropTypes, partBuiltFrom, partWhereUsed } from './flow-parts.mjs';
+import { buildFlowParts, partBuiltFrom, partWhereUsed } from './flow-parts.mjs';
 
-test('buildFlowParts discovers Login flow Parts and computes Built from, Where used, states, and props', () => {
+test('buildFlowParts discovers Login flow Parts and computes Built from, Where used, and states', () => {
   const repoRoot = process.cwd();
   const data = buildFlowParts(repoRoot);
 
@@ -22,23 +22,18 @@ test('buildFlowParts discovers Login flow Parts and computes Built from, Where u
   assert.equal(LoginCard.name, 'Log in card');
   assert.deepEqual(LoginCard.builtFrom.components, ['Button', 'Link', 'SectionMessage']);
   assert.deepEqual(LoginCard.builtFrom.templates, ['Card']);
-  assert.ok(LoginCard.builtFrom.patterns.includes('Notifications'));
+  assert.deepEqual(LoginCard.builtFrom.patterns, []);
   assert.deepEqual(LoginCard.whereUsed, ['Log in']);
   assert.ok(Array.isArray(LoginCard.states));
-  assert.ok(Array.isArray(LoginCard.props));
-  const noticeProp = LoginCard.props.find((p) => p.name === 'notice');
-  assert.ok(noticeProp, 'has notice prop');
-  assert.equal(noticeProp.required, false);
+  assert.equal(LoginCard.states.length, 7);
 
   assert.ok(LoginShell, 'LoginShell is discovered');
   assert.equal(LoginShell.name, 'Login shell');
   assert.deepEqual(LoginShell.builtFrom.components, ['Heading', 'Link', 'Logo']);
   assert.deepEqual(LoginShell.builtFrom.templates, ['Page']);
+  assert.deepEqual(LoginShell.builtFrom.patterns, []);
   assert.deepEqual(LoginShell.whereUsed, ['Before you start', 'Log in', 'Try a demo']);
   assert.deepEqual(LoginShell.states, []);
-  assert.ok(Array.isArray(LoginShell.props));
-  const titleProp = LoginShell.props.find((p) => p.name === 'title');
-  assert.ok(titleProp, 'has title prop');
 });
 
 test('partBuiltFrom extracts components and templates drawn as JSX in source', () => {
@@ -59,31 +54,76 @@ test('partBuiltFrom extracts components and templates drawn as JSX in source', (
   assert.deepEqual(built.templates, ['Card']);
 });
 
-test('parsePropTypes parses prop names, types, requirements and JSDoc descriptions', () => {
-  const src = `
-    Component.propTypes = {
-      /** The title of the modal. */
-      title: PropTypes.string.isRequired,
-      /** Optional theme mode. */
-      theme: PropTypes.oneOf(['light', 'dark']),
-      /** Click callback. */
-      onClick: PropTypes.func,
+test('buildFlowParts discovers a second Flow and Part on a fixture tree with no Login-specific code', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'flow-parts-fixture-'));
+  try {
+    const dir = 'design-system/src/flows/area/checkout';
+    const files = {
+      [`${dir}/Checkout.stories.jsx`]: `
+        import CheckoutFlow from './CheckoutFlow.jsx';
+        export default { title: 'Flows/Area/Checkout', component: CheckoutFlow };
+        export const WholeFlow = {};
+      `,
+      [`${dir}/CheckoutFlow.jsx`]: `
+        import React from 'react';
+        import { Frame } from '@/templates';
+        export default () => <Frame />;
+      `,
+      [`${dir}/Review.stories.jsx`]: `
+        import CheckoutFlow from './CheckoutFlow.jsx';
+        export default { title: 'Flows/Area/Checkout/Review', component: CheckoutFlow, args: { initialScreen: 'review' } };
+        export const Default = {};
+      `,
+      [`${dir}/ReviewStep.jsx`]: `
+        import React from 'react';
+        import CheckoutSummary from './CheckoutSummary.jsx';
+        export default { id: 'review', Screen: () => <CheckoutSummary /> };
+      `,
+      [`${dir}/CheckoutSummary.jsx`]: `
+        import React from 'react';
+        import { Button } from '@/components';
+        import { Card } from '@/templates';
+        export const PART_PATTERNS = ['Forms'];
+        export default function CheckoutSummary() {
+          return <Card><Button text="Confirm" /></Card>;
+        }
+      `,
+      [`${dir}/CheckoutSummary.stories.jsx`]: `
+        import React from 'react';
+        import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
+        import CheckoutSummary from './CheckoutSummary.jsx';
+        export default {
+          title: 'Flows/Area/Checkout/Parts/Checkout summary',
+          component: CheckoutSummary,
+          excludeStories: ['ANATOMY', 'RULES'],
+        };
+        export const ANATOMY = [];
+        export const RULES = [];
+        export const PartPageStory = { render: () => <PartPage part="CheckoutSummary" /> };
+        export const Default = { name: 'Default', render: () => <CheckoutSummary /> };
+        export const Processing = { name: 'Processing state', render: () => <CheckoutSummary /> };
+      `,
     };
-  `;
-  const props = parsePropTypes(src);
-  assert.equal(props.length, 3);
-  assert.deepEqual(props[0], {
-    name: 'title',
-    type: 'string',
-    required: true,
-    defaultValue: null,
-    description: 'The title of the modal.',
-  });
-  assert.deepEqual(props[1], {
-    name: 'theme',
-    type: "oneOf(['light', 'dark'])",
-    required: false,
-    defaultValue: null,
-    description: 'Optional theme mode.',
-  });
+
+    for (const [rel, src] of Object.entries(files)) {
+      const full = path.join(root, rel);
+      fs.mkdirSync(path.dirname(full), { recursive: true });
+      fs.writeFileSync(full, src);
+    }
+
+    const data = buildFlowParts(root);
+    assert.ok(data.Checkout || data['Area/Checkout'], 'discovers Checkout flow');
+    const flowData = data.Checkout || data['Area/Checkout'];
+    const part = flowData.CheckoutSummary;
+    assert.ok(part, 'discovers CheckoutSummary part');
+    assert.equal(part.name, 'Checkout summary');
+    assert.equal(part.componentName, 'CheckoutSummary');
+    assert.deepEqual(part.whereUsed, ['Review']);
+    assert.deepEqual(part.builtFrom.components, ['Button']);
+    assert.deepEqual(part.builtFrom.templates, ['Card']);
+    assert.deepEqual(part.builtFrom.patterns, ['Forms']);
+    assert.deepEqual(part.states, ['Default', 'Processing']);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

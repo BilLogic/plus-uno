@@ -17,8 +17,6 @@ const LoginCard = ({
     onDemo,
     contactHref = '#contact',
     onDismissNotice,
-    className,
-    style,
 }) => {
     const [dismissedNotice, setDismissedNotice] = useState(null);
     const actionsRef = useRef(null);
@@ -80,11 +78,9 @@ const LoginCard = ({
             surface="raised"
             gap="md"
             data-testid="login-card"
-            className={className}
             style={{
                 inlineSize: '100%',
                 maxInlineSize: 'var(--field-width-xl)',
-                ...style,
             }}
         >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
@@ -153,7 +149,7 @@ const LoginCard = ({
 };
 
 LoginCard.propTypes = {
-    /** Notice banner to show above the sign-in options. */
+    /** Notice banner to show above the log-in options. */
     notice: PropTypes.oneOf(['none', 'logged-out', 'session-ended', 'failed', 'no-invite']),
     /** Which login provider is currently pending. */
     pending: PropTypes.oneOf(['none', 'google', 'clever']),
@@ -165,14 +161,10 @@ LoginCard.propTypes = {
     onClever: PropTypes.func,
     /** Handler called when "Try a demo" is clicked. */
     onDemo: PropTypes.func,
-    /** Where "Contact us" and the no-invitation message's "contact us" go. */
+    /** Where the no-invitation message's "contact us" link goes. */
     contactHref: PropTypes.string,
     /** Handler called when a dismissible notice is dismissed. */
     onDismissNotice: PropTypes.func,
-    /** Optional class name. */
-    className: PropTypes.string,
-    /** Optional inline styles. */
-    style: PropTypes.object,
 };
 
 export default LoginCard;
