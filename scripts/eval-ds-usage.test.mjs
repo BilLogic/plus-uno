@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11y, a11ySummary, confined, reachedCheckout, readSet, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
+import { compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, keyMatches, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11y, a11ySummary, confined, reachedCheckout, readSet, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
 import { headLinks } from './lib/registry.mjs';
+import { toClaudeStream } from './lib/gemini-agent.mjs';
 import { spawnSync } from 'node:child_process';
 
 import { REPO_ROOT } from './lib/corpus.mjs';
@@ -260,6 +261,25 @@ test('rescore recomputes escapes from the kept build and stamps the scorer; agen
   }
 });
 
+test('rescore keeps the recorded fit of a row scored against another answer key, or from before the key hash', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-rescore-key-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'src'));
+    fs.writeFileSync(path.join(dir, 'src/App.jsx'), "import { Frame, Page, Table } from '@/templates';\nexport default function App() {\n  return <Frame><Page><Table title=\"Sessions\" /></Page></Frame>;\n}\n");
+    const fit = { 'history-page': { verdict: 'ignored', reason: 'checker: recorded', scored_by: 'checker' } };
+    const row = { task: 'page-from-prd', output: dir, fit, fit_score: fitScore(fit) };
+    assert.equal(keyMatches({ ...row, expected_sha: expectedSha('page-from-prd') }), true);
+    assert.equal(keyMatches({ ...row, expected_sha: 'older' }), false);
+    assert.equal(keyMatches(row), false);
+    for (const before of [row, { ...row, expected_sha: 'older' }]) {
+      const [out] = rescore([before], { scorer: 'abc' });
+      assert.deepEqual([out.fit, out.fit_score], [fit, fitScore(fit)], `expected_sha ${before.expected_sha}`);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('scenariosSha is stable for the same tree, and a seeded file is part of it', () => {
   assert.equal(scenariosSha(), scenariosSha());
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-sha-'));
@@ -468,6 +488,35 @@ test('readSet: a plus-ds tool call is a lookup, by tool name and input', () => {
   const call = (name, input) => JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input }] } });
   const stdout = [call('mcp__plus-ds__ds_find', { query: 'card' }), call('mcp__plus-ds__ds_get', { names: ['Card'] })].join('\n');
   assert.deepEqual(readSet(stdout, '/c').lookups, ['ds_find {"query":"card"}', 'ds_get {"names":["Card"]}']);
+});
+
+test('readSet: a Gemini lookup call under the CLI\'s own name is a lookup; an MCP tool it does not know is kept under its raw name', () => {
+  const gemini = [
+    JSON.stringify({ type: 'tool_use', tool_name: 'mcp_plus-ds_ds_guide', parameters: { topic: 'templates' } }),
+    JSON.stringify({ type: 'tool_use', tool_name: 'mcp_other_search', parameters: { q: 'x' } }),
+    JSON.stringify({ type: 'tool_use', tool_name: 'web_fetch', parameters: { url: 'u' } }),
+    JSON.stringify({ type: 'result', status: 'success', stats: {} }),
+  ].join('\n');
+  assert.deepEqual(readSet(toClaudeStream(gemini, '/c'), '/c').lookups, ['ds_guide {"topic":"templates"}', 'mcp_other_search {"q":"x"}']);
+  const call = (name, input) => JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input }] } });
+  assert.deepEqual(readSet(call('mcp__other__search', { q: 'y' }), '/c').lookups, ['mcp__other__search {"q":"y"}']);
+});
+
+test('expectedSha: a hash of the task\'s answer key that moves when the key does, and null where there is none', () => {
+  const task = 'page-from-prd';
+  assert.match(expectedSha(task), /^[0-9a-f]{12}$/);
+  assert.equal(expectedSha('no-such-task'), null);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-keysha-'));
+  try {
+    const key = path.join(root, SCENARIOS, task, 'expected.json');
+    fs.mkdirSync(path.dirname(key), { recursive: true });
+    fs.copyFileSync(path.join(REPO_ROOT, SCENARIOS, task, 'expected.json'), key);
+    assert.equal(expectedSha(task, root), expectedSha(task));
+    fs.appendFileSync(key, '\n');
+    assert.notEqual(expectedSha(task, root), expectedSha(task));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('compare: keep when escapes fall, or at zero escapes on a 20% input drop or 3 fewer turns, per model; delete otherwise', () => {
@@ -706,6 +755,7 @@ test('rejudge: writes reach, screenshot and per-item fit as new rows marked reju
     assert.deepEqual(srq.reach.patterns.before_first_write, ['design-system/agent-views/patterns/Filtering.md']);
     assert.ok(srq.fit, 'session-review-queue gets per-item fit');
     assert.ok(srq.fit_score && typeof srq.fit_score.score === 'number', 'rejudge records closed-form fit_score');
+    assert.equal(srq.expected_sha, expectedSha('session-review-queue'), 'rejudge records the answer key its fit was scored against');
     for (const item of expectedItems(expected)) {
       assert.ok(FIT_VERDICTS.includes(srq.fit[item.id]?.verdict), `fit verdict for ${item.id}`);
       assert.match(srq.fit[item.id]?.reason ?? '', /reason for/);
@@ -716,6 +766,7 @@ test('rejudge: writes reach, screenshot and per-item fit as new rows marked reju
     assert.equal(tr.reach, null, 'no answer key -> reach is null');
     assert.equal(tr.fit, null, 'no answer key -> fit is null');
     assert.equal(tr.fit_score, null);
+    assert.equal(tr.expected_sha, null);
     assert.equal(tr.judge_usage, null);
     assert.equal(tr.estimated_cost_usd, 0);
     assert.equal(shots.length, 2);

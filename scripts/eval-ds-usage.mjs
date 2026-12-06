@@ -213,6 +213,20 @@ export function scenariosSha(repoRoot = REPO_ROOT) {
 }
 
 /**
+ * Hash of a task's answer key (`expected.json`), or null where it has none.
+ * `scenariosSha` leaves the key out, so a row carries this to say which key
+ * its checker-scored fit was scored against.
+ */
+export function expectedSha(task, repoRoot = REPO_ROOT) {
+  const file = path.join(repoRoot, SCENARIOS, String(task ?? ''), 'expected.json');
+  if (!task || !fs.existsSync(file)) return null;
+  return sha256(fs.readFileSync(file)).slice(0, 12);
+}
+
+/** True when a row was scored against the answer key this checkout holds; a row from before `expected_sha` never is. */
+export const keyMatches = (row, repoRoot = REPO_ROOT) => row?.expected_sha != null && row.expected_sha === expectedSha(row.task, repoRoot);
+
+/**
  * Inject the shared font and Font Awesome Free `<link>` tags from
  * `.storybook/preview-head.html` into an HTML document's `<head>`.
  */
@@ -571,8 +585,9 @@ export function readSet(stdout, root) {
       const entry = `Bash ${String(input.command ?? '').slice(0, 160)}`;
       lookups.push(entry);
       if (wrote) afterLookups.push(entry);
-    } else if (name.startsWith('mcp__plus-ds__')) {
-      const entry = `${name.slice('mcp__plus-ds__'.length)} ${JSON.stringify(input).slice(0, 160)}`;
+    } else if (name.startsWith('mcp_')) {
+      // A lookup tool by its own name; any other MCP tool under its raw name, so a call no mapping knows is kept, not dropped.
+      const entry = `${name.startsWith('mcp__plus-ds__') ? name.slice('mcp__plus-ds__'.length) : name} ${JSON.stringify(input).slice(0, 160)}`;
       lookups.push(entry);
       if (wrote) afterLookups.push(entry);
     }
@@ -733,7 +748,7 @@ function agent({ cwd, prompt, model, readOnly = false, deny = [], mcp = lookupWi
   const out = isGemini(model)
     ? runGemini({ cwd, prompt, model, readOnly, disallowed: DISALLOWED, deny, mcp, spawn: spawnSync })
     : spawnSync('claude', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 45 * 60 * 1000 });
-  return { result: resultOf(out), reached: reachedCheckout(out.stdout), read: readSet(out.stdout, cwd), wallMs: Date.now() - started };
+  return { result: resultOf(out), reached: reachedCheckout(out.stdout), read: readSet(out.stdout, cwd), wallMs: Date.now() - started, cliVersion: out.cliVersion ?? null, transcript: out.transcript ?? null };
 }
 
 /**
@@ -1207,6 +1222,7 @@ export async function rejudge(
       screenshot: shotPath,
       fit,
       fit_score: fitSummary,
+      expected_sha: expectedSha(row.task, repoRoot),
       judge_usage: usage,
       ...(isGemini(row.model) ? { estimated_cost_usd: judgeCost } : {}),
     });
@@ -1520,6 +1536,8 @@ async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, scratc
     fs.rmSync(kept, { recursive: true, force: true });
     copyDir(folder, kept);
     fs.writeFileSync(path.join(kept, 'agent-result.json'), JSON.stringify(build.result, null, 2));
+    // The build's raw event stream, secrets already redacted by the runner (a Gemini run's only record of what it did).
+    if (build.transcript != null) fs.writeFileSync(path.join(kept, 'transcript.jsonl'), build.transcript);
     const expected = expectedFor(task);
     const { fit, fit_score: fitSummary, usage: fitUsage } = !failed && expected ? fitJudge({ folder, expected, model: opts.model }) : { fit: null, fit_score: null, usage: null };
     const shotPath = path.join(kept, 'screenshot.png');
@@ -1531,6 +1549,7 @@ async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, scratc
       model: opts.model,
       harness_commit: commit,
       scenarios_sha: scenarios,
+      expected_sha: expectedSha(task),
       arm,
       task,
       run: n,
@@ -1547,7 +1566,7 @@ async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, scratc
       fit,
       fit_score: fitSummary,
       ...buildUsage,
-      ...(isGemini(opts.model) ? { judge_usage: judgeUsage, fit_judge_usage: fitUsage, estimated_cost_usd: buildEstimate == null ? null : Number((buildEstimate + judgeEstimate).toFixed(8)), vertex_price: GEMINI_PRICE, gemini_auth: geminiAuth(process.env), protocol: 'gemini-r1-isolated-v1' } : {}),
+      ...(isGemini(opts.model) ? { judge_usage: judgeUsage, fit_judge_usage: fitUsage, estimated_cost_usd: buildEstimate == null ? null : Number((buildEstimate + judgeEstimate).toFixed(8)), vertex_price: GEMINI_PRICE, gemini_auth: geminiAuth(process.env), gemini_cli_version: build.cliVersion, protocol: 'gemini-r1-isolated-v1' } : {}),
       wall_ms: build.wallMs,
       agent_error: failed,
       reached_checkout: build.reached,
