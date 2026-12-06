@@ -257,6 +257,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
     describe('Drill into forms from Reflections and return', () => {
         it('lays out the page body directly in the Frame content grid without extra containers', async () => {
+            const user = userEvent.setup();
             render(<AppFlow {...defaultProps} initialSignedIn={true} />);
             const page = await screen.findByRole('heading', { level: 1, name: 'Reflections' });
             const pageRoot = page.closest('.plus-template-page');
@@ -277,6 +278,69 @@ describe('Flows › App › App journey (AppFlow)', () => {
                 expect(isTransitionPart).toBe(true);
                 expect(el.style.display).not.toBe('contents');
             }
+
+            // Drill into a form and assert parent chain for drilled form body
+            const writeBtn = screen.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+            await user.click(writeBtn);
+
+            const formH1 = await screen.findByRole('heading', { level: 1, name: 'Session information' });
+            const formRoot = formH1.closest('[data-reflection-flow]');
+            expect(formRoot).not.toBeNull();
+            expect(content.contains(formRoot)).toBe(true);
+
+            let formCurr = formRoot.parentElement;
+            const formChain = [];
+            while (formCurr && formCurr !== content) {
+                formChain.push(formCurr);
+                formCurr = formCurr.parentElement;
+            }
+            for (const el of formChain) {
+                const isTransitionPart = el.hasAttribute('data-drill-content') || el.hasAttribute('data-drill-stage');
+                expect(isTransitionPart).toBe(true);
+                expect(el.style.display).not.toBe('contents');
+            }
+        });
+
+        it('keeps the selected filter pill after drill into form and return', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+
+            const submittedTab = screen.getByRole('tab', { name: 'Submitted' });
+            await user.click(submittedTab);
+            expect(submittedTab).toHaveAttribute('aria-selected', 'true');
+
+            const viewBtn = screen.getByRole('button', { name: 'View the reflection for Tue, Nov 17' });
+            await user.click(viewBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'How did each student do?' });
+
+            const sidebar = screen.getByRole('navigation', { name: 'Main' });
+            const backBtn = within(sidebar).getByRole('button', { name: 'Reflections' });
+            await user.click(backBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+
+            const restoredSubmittedTab = screen.getByRole('tab', { name: 'Submitted' });
+            expect(restoredSubmittedTab).toHaveAttribute('aria-selected', 'true');
+        });
+
+        it('shows exactly one Sidebar toggle on a drilled form when the Sidebar is collapsed', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+
+            const writeBtn = screen.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+            await user.click(writeBtn);
+            await screen.findByRole('heading', { level: 1, name: 'Session information' });
+
+            const closeSidebarBtn = screen.getByRole('button', { name: /Close sidebar/i });
+            await user.click(closeSidebarBtn);
+
+            const openToggles = screen.getAllByRole('button', { name: /Open sidebar/i });
+            expect(openToggles).toHaveLength(1);
         });
 
         it('a row Write button opens Reflection form with Drill and Sidebar back returns with focus on opener', async () => {

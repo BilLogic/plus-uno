@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, Heading, LinkButton, PageHeader, Select, Sidebar, TextArea } from '@/components';
@@ -46,18 +46,6 @@ SaveAndExit.propTypes = {
 };
 
 /**
- * The No-show flow: the short form a tutor who was not marked present for a
- * session sends their supervisor in place of a reflection. Reason is
- * required; Other adds the required "What happened?"; "Anything to add?" is
- * optional. Submit with a blank required field keeps the tutor on the form and
- * marks each blank field in place. A complete Submit opens the sent
- * confirmation, which names the supervisor as the one who decides whether the
- * absence is excused and goes back to Reflections.
- *
- * Everything is in memory: nothing changes the URL and nothing is kept, so a
- * reload starts over.
- */
-/**
  * The body of the No-show flow (everything inside the Frame):
  * the reason select, what happened text area, notes and footer actions.
  */
@@ -79,7 +67,7 @@ export const NoShowFlowBody = ({
     const root = useRef(null);
 
     const supervisor = session.supervisor?.name ?? 'your supervisor';
-    const leave = () => onLeave?.();
+    const leave = useCallback(() => onLeave?.(), [onLeave]);
     const set = (change) => setAnswers((all) => ({ ...all, ...change }));
 
     const gaps = tried ? gapsOf(answers) : [];
@@ -116,9 +104,12 @@ export const NoShowFlowBody = ({
         />
     );
 
-    const sessions = TUTOR_SESSIONS.some((s) => s.id === session.id) ? TUTOR_SESSIONS : [...TUTOR_SESSIONS, session];
+    const sessions = useMemo(
+        () => (TUTOR_SESSIONS.some((s) => s.id === session.id) ? TUTOR_SESSIONS : [...TUTOR_SESSIONS, session]),
+        [session]
+    );
 
-    const sidebarInner = {
+    const sidebarInner = useMemo(() => ({
         areaLabel: 'Reflections',
         label: 'Session stages',
         rows: SESSION_STAGES,
@@ -127,12 +118,12 @@ export const NoShowFlowBody = ({
             value: session.id,
             options: sessions.map((s) => ({ id: s.id, text: `${s.school} · ${s.teacher} · ${s.startLabel}` })),
         },
-    };
+    }), [session.id, sessions]);
 
     useEffect(() => {
-        onSidebarChange?.({ inner: sidebarInner, onBack: leave });
+        onSidebarChange?.(sidebarInner);
         return () => onSidebarChange?.(null);
-    }, [session.id]);
+    }, [onSidebarChange, sidebarInner]);
 
     const sidebar = (
         <Sidebar
@@ -147,7 +138,7 @@ export const NoShowFlowBody = ({
     return (
         <FlowShell
             ref={root}
-            hasFrame={hasOwnFrame}
+            hasOwnFrame={hasOwnFrame}
             sidebar={sidebar}
             context="Reflect"
             header={pageHeader}
@@ -220,12 +211,36 @@ NoShowFlowBody.propTypes = {
 };
 
 /**
- * The No-show flow in its own Frame.
+ * The No-show flow: the short form a tutor who was not marked present for a
+ * session sends their supervisor in place of a reflection. Reason is
+ * required; Other adds the required "What happened?"; "Anything to add?" is
+ * optional. Submit with a blank required field keeps the tutor on the form and
+ * marks each blank field in place. A complete Submit opens the sent
+ * confirmation, which names the supervisor as the one who decides whether the
+ * absence is excused and goes back to Reflections.
+ *
+ * Everything is in memory: nothing changes the URL and nothing is kept, so a
+ * reload starts over.
  */
 const NoShowFlow = (props) => (
     <NoShowFlowBody {...props} hasOwnFrame={true} />
 );
 
-NoShowFlow.propTypes = NoShowFlowBody.propTypes;
+NoShowFlow.propTypes = {
+    /** The missed session; defaults to the Toolkit fixture. Names the supervisor the form goes to. */
+    session: PropTypes.object,
+    /** The screen the flow opens on: `form`, or `sent` for the confirmation over the form. */
+    initialScreen: PropTypes.oneOf(NO_SHOW_SCREENS),
+    /** Answers to start from: `reason`, `other` (What happened?) and `notes` (Anything to add?). */
+    initialAnswers: PropTypes.shape({
+        reason: PropTypes.oneOf(['', ...NO_SHOW_REASONS]),
+        other: PropTypes.string,
+        notes: PropTypes.string,
+    }),
+    /** Opens as if Submit had been pressed with gaps: every blank required field is marked, and stays marked until filled. A drawn error state's story. */
+    initialTried: PropTypes.bool,
+    /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's Back to reflections. */
+    onLeave: PropTypes.func,
+};
 
 export default NoShowFlow;

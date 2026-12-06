@@ -5,7 +5,6 @@ import { Sidebar } from '@/components';
 import { AreaStage, DrillStack, Frame, useDrillStack } from '@/templates';
 
 import LoginFlow from '../login/LoginFlow.jsx';
-import { REFLECTIONS_PAGE } from '../toolkit/fixtures.js';
 import { BANNER, ReflectionsPageBody, REFLECTIONS_SIDEBAR_GROUPS, REFLECTIONS_SIDEBAR_TABS } from '../toolkit/reflections/ReflectionsPage.jsx';
 import { ReflectionFlowBody } from '../toolkit/reflection/ReflectionFlow.jsx';
 import { SUBMITTED_REFLECTION_ANSWERS } from '../toolkit/reflection/ReflectionFlow.fixtures.js';
@@ -49,6 +48,7 @@ const AppFlow = ({
     const [area, setArea] = useState(initialArea);
     const [hasLoggedOut, setHasLoggedOut] = useState(false);
     const [formSidebar, setFormSidebar] = useState(null);
+    const [reflectionsView, setReflectionsView] = useState('all');
 
     const drillController = useDrillStack({ key: 'reflections' });
 
@@ -116,6 +116,7 @@ const AppFlow = ({
         setHasLoggedOut(true);
         setSignedIn(false);
         setArea('reflections');
+        setReflectionsView('all');
     };
 
     const handleSelect = (rowId) => {
@@ -140,6 +141,7 @@ const AppFlow = ({
                     <Frame
                         areaKey={area}
                         sidebarDocked
+                        toggleInPage={isDrilled && (drillController.current?.form === 'write' || drillController.current?.form === 'view')}
                         sidebar={(
                             <Sidebar
                                 user="tutor"
@@ -153,7 +155,7 @@ const AppFlow = ({
                                 tabs={REFLECTIONS_SIDEBAR_TABS}
                                 onSelect={handleSelect}
                                 onSignOut={handleSignOut}
-                                inner={isDrilled ? formSidebar?.inner : undefined}
+                                inner={isDrilled ? (formSidebar?.inner ?? formSidebar) : undefined}
                                 onBack={isDrilled ? () => drillController.climb() : undefined}
                             />
                         )}
@@ -198,6 +200,8 @@ const AppFlow = ({
                                     return (
                                         <ReflectionsPageBody
                                             state={reflectionsState}
+                                            view={reflectionsView}
+                                            onViewChange={setReflectionsView}
                                             onOpen={(row, actionId) => {
                                                 const fromElement = rootRef.current?.querySelector(`[data-drill-row="${CSS.escape(String(row.id))}"]`);
                                                 controller.drill(
@@ -205,9 +209,7 @@ const AppFlow = ({
                                                     { fromElement, originId: row.id }
                                                 );
                                             }}
-                                            onWriteReflection={() => {
-                                                const pageData = REFLECTIONS_PAGE[reflectionsState ?? 'owed'];
-                                                const firstOwed = pageData.reflections.find((r) => r.owed);
+                                            onWriteReflection={(firstOwed) => {
                                                 if (!firstOwed) return;
                                                 const fromElement = rootRef.current?.querySelector(`[data-drill-row="${CSS.escape(BANNER)}"]`);
                                                 controller.drill(

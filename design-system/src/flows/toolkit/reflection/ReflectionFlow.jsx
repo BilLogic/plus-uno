@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, Heading, Link, PageHeader, ProgressTracker, SectionMessage, Sidebar } from '@/components';
@@ -28,18 +28,6 @@ const startAnswers = (session, given = {}) => Object.fromEntries(
 
 const indexOfStep = (id) => REFLECTION_STEPS.findIndex((step) => step.id === id);
 
-/**
- * The Reflection flow's shell: one session's Reflect form in the Frame. The
- * Sidebar's inner mode lists the session's stages; the page header holds the
- * step's title with the due line and the ProgressTracker under it; the step's
- * page body follows, then Save and exit, Back and Next along the foot. Submit
- * on the last step opens the confirmation.
- *
- * It owns where the tutor is, every answer and which steps show their gaps,
- * all in memory; each step's page body is the step's own (`steps.js` holds
- * the contract). Nothing changes the URL and nothing is kept, so a reload
- * starts over.
- */
 /**
  * The body of the Reflection flow (everything inside the Frame):
  * session information, students, wrap-up and escalations steps, with the
@@ -76,7 +64,7 @@ export const ReflectionFlowBody = ({
     const viewing = inView && Boolean(step.View);
     const isLast = at === lastStep;
     const saved = !submitted && (reopened || JSON.stringify(answers) !== JSON.stringify(start));
-    const leave = () => onLeave?.();
+    const leave = useCallback(() => onLeave?.(), [onLeave]);
 
     const gapsOf = (s) => s.validate(answers[s.id], { session, flowAnswers: answers });
     const ownGaps = (s) => gapsOf(s).filter((gap) => (gap.step ?? s.id) === s.id);
@@ -142,9 +130,12 @@ export const ReflectionFlowBody = ({
     );
 
     // The switcher lists today's sessions, and this session if it is not among them.
-    const sessions = TUTOR_SESSIONS.some((s) => s.id === session.id) ? TUTOR_SESSIONS : [...TUTOR_SESSIONS, session];
+    const sessions = useMemo(
+        () => (TUTOR_SESSIONS.some((s) => s.id === session.id) ? TUTOR_SESSIONS : [...TUTOR_SESSIONS, session]),
+        [session]
+    );
 
-    const sidebarInner = {
+    const sidebarInner = useMemo(() => ({
         areaLabel: entry.backLabel,
         label: 'Session stages',
         rows: SESSION_STAGES.map((stage) => ({ ...stage, done: stage.id !== 'reflect' || submitted || reopened })),
@@ -153,12 +144,12 @@ export const ReflectionFlowBody = ({
             value: session.id,
             options: sessions.map((s) => ({ id: s.id, text: `${s.school} · ${s.teacher} · ${s.startLabel}` })),
         },
-    };
+    }), [entry.backLabel, reopened, session.id, sessions, submitted]);
 
     useEffect(() => {
-        onSidebarChange?.({ inner: sidebarInner, onBack: leave });
+        onSidebarChange?.(sidebarInner);
         return () => onSidebarChange?.(null);
-    }, [submitted, reopened, viewing, session.id, entry.backLabel]);
+    }, [onSidebarChange, sidebarInner]);
 
     const sidebar = (
         <Sidebar
@@ -176,7 +167,7 @@ export const ReflectionFlowBody = ({
         <FlowShell
             ref={root}
             data-reflection-flow
-            hasFrame={hasOwnFrame}
+            hasOwnFrame={hasOwnFrame}
             sidebar={sidebar}
             context={`Reflect${submitted || reopened ? '' : ` · due ${session.due}`}`}
             trailing={<ProgressTracker items={stepItems} spacing="compact" label="Reflection steps" />}
@@ -278,12 +269,40 @@ ReflectionFlowBody.propTypes = {
 };
 
 /**
- * The Reflection flow: one session's Reflect form in its own Frame.
+ * The Reflection flow's shell: one session's Reflect form in the Frame. The
+ * Sidebar's inner mode lists the session's stages; the page header holds the
+ * step's title with the due line and the ProgressTracker under it; the step's
+ * page body follows, then Save and exit, Back and Next along the foot. Submit
+ * on the last step opens the confirmation.
+ *
+ * It owns where the tutor is, every answer and which steps show their gaps,
+ * all in memory; each step's page body is the step's own (`steps.js` holds
+ * the contract). Nothing changes the URL and nothing is kept, so a reload
+ * starts over.
  */
 const ReflectionFlow = (props) => (
     <ReflectionFlowBody {...props} hasOwnFrame={true} />
 );
 
-ReflectionFlow.propTypes = ReflectionFlowBody.propTypes;
+ReflectionFlow.propTypes = {
+    /** The session the reflection is for; defaults to the Toolkit fixture. */
+    session: PropTypes.object,
+    /** The screen the flow opens on: a step's id, or `submitted` for the confirmation. */
+    initialScreen: PropTypes.oneOf(REFLECTION_SCREENS),
+    /** Answers to start from, by step id; a step left out starts from its own `initialAnswers`. */
+    initialAnswers: PropTypes.object,
+    /** Step ids that open with their gaps already marked, as if Next had been pressed: a drawn error state's story. */
+    initialTried: PropTypes.arrayOf(PropTypes.oneOf(REFLECTION_STEPS.map((step) => step.id))),
+    /** Where Reflect was opened from: the area the Sidebar's Back names, and the confirmation's way back. */
+    from: PropTypes.oneOf(Object.keys(ENTRIES)),
+    /**
+     * Opens a submitted reflection read-only on `initialScreen`, with Edit
+     * reflection to change it. Only a step with a read-only `View` (Students)
+     * opens this way; on any other step it does nothing.
+     */
+    readOnly: PropTypes.bool,
+    /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's way back. */
+    onLeave: PropTypes.func,
+};
 
 export default ReflectionFlow;

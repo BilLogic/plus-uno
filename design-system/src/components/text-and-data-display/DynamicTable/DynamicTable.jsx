@@ -408,7 +408,7 @@ const DynamicTable = ({
                                     highlighted.includes(start + rowIndex) && 'plus-dynamic-table-row--highlighted'
                                 )}
                                 onClick={row.onClick}
-                                data-drill-row={row['data-drill-row'] ?? (typeof row.key === 'string' || typeof row.key === 'number' ? row.key : undefined)}
+                                data-drill-row={row['data-drill-row']}
                             >
                                 {isSelectable && (
                                     <td
@@ -476,6 +476,8 @@ DynamicTable.propTypes = {
         key: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
         cells: PropTypes.arrayOf(PropTypes.object).isRequired,
         onClick: PropTypes.func,
+        /** Marks the row a Drill grows from. */
+        'data-drill-row': PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     })),
     /** A visible caption that names the table. */
     caption: PropTypes.node,

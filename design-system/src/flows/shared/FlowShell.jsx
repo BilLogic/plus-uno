@@ -137,7 +137,7 @@ const FlowShell = ({
     actions,
     overlay,
     children,
-    hasFrame = true,
+    hasOwnFrame = true,
     ...rest
 }) => {
     const covered = Boolean(overlay);
@@ -156,7 +156,7 @@ const FlowShell = ({
         </FlowShellBody>
     );
 
-    if (!hasFrame) {
+    if (!hasOwnFrame) {
         return (
             <div ref={ref} {...rest} style={{ position: 'relative', blockSize: '100%', minBlockSize: 0, display: 'flex', flexDirection: 'column', flex: '1 1 auto' }}>
                 <div inert={covered ? true : undefined} aria-hidden={covered ? true : undefined} style={{ blockSize: '100%', minBlockSize: 0, display: 'flex', flexDirection: 'column', flex: '1 1 auto' }}>
@@ -200,6 +200,8 @@ FlowShell.propTypes = {
     overlay: PropTypes.node,
     /** The page body, under the header. */
     children: PropTypes.node,
+    /** Whether the shell renders its own Frame (default true). False renders the body alone for hosting inside an outer Frame. */
+    hasOwnFrame: PropTypes.bool,
 };
 
 export default FlowShell;

@@ -34,7 +34,7 @@ export default {
     component: ReflectionsPage,
     tags: ['!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },
-    args: { state: 'owed', onOpen: fn(), onWriteReflection: fn(), onInbox: fn() },
+    args: { state: 'owed', onOpen: fn(), onWriteReflection: fn(), onInbox: fn(), onViewChange: fn() },
     render: (args) => (
         <div style={{ blockSize: '100vh' }}>
             <ReflectionsPage {...args} />
