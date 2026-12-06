@@ -895,6 +895,7 @@ export const TestSupervisorRecordJourney = {
         const devRowBtn = within(main).getByRole('button', { name: 'Dev Kapoor' });
         await userEvent.click(devRowBtn);
         await canvas.findByRole('heading', { level: 1, name: 'Dev Kapoor' });
+        await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
 
         await expect(within(nav).getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
         await expect(within(nav).getByRole('button', { name: 'Dev Kapoor' })).toBeInTheDocument();
@@ -958,6 +959,7 @@ export const TestSupervisorReducedMotion = {
         await expect(drillStage.querySelector('[data-drill-shell]')).toBeNull();
 
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
+        await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
         await waitFor(() => expect(within(main).getByRole('button', { name: 'Ben Carter' })).toHaveFocus(), { timeout: 4000 });
     },
 };

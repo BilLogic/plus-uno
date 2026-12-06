@@ -209,6 +209,8 @@ export const TestTutorList = {
         await userEvent.click(breadcrumbBack);
 
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
+        const drillStage = canvasElement.querySelector('[data-drill-stage]');
+        await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
         await waitFor(() => expect(within(main).getByRole('button', { name: 'Ben Carter' })).toHaveFocus());
         await expect(args.onBackToList).toHaveBeenCalled();
 
@@ -400,6 +402,8 @@ export const TestTutorRecord = {
         // Back on list: Ben Carter is removed, focus lands on list h1
         const listH1 = await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
         await waitFor(() => expect(listH1).toHaveFocus());
+        const drillStage = canvasElement.querySelector('[data-drill-stage]');
+        await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
         await expect(canvas.queryByRole('button', { name: 'Ben Carter' })).not.toBeInTheDocument();
         await expect(args.onRemoveTutor).toHaveBeenCalledWith('ben-carter');
     },
