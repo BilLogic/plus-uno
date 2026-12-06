@@ -183,7 +183,7 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) 
                     {...sectionProps(SECTION_IDS.session)}
                     eventKey={SECTION_IDS.session}
                     answers={a}
-                    onAnswersChange={onAnswersChange}
+                    onAnswersChange={change}
                     onFinish={() => setOpen(SECTION_IDS.you)}
                     supervisor={supervisor}
                     showErrors={showErrors}
@@ -240,7 +240,7 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) 
             {session.formFeedbackDue ? (
                 <FormFeedbackSection
                     formFeedback={a.formFeedback}
-                    onAnswersChange={onAnswersChange}
+                    onAnswersChange={change}
                     isMissing={showErrors && formFeedbackLeft(a, session) > 0}
                 />
             ) : null}

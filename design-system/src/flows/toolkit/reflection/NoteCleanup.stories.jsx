@@ -9,19 +9,14 @@ import * as stories from './NoteCleanup.stories.jsx';
 export const ANATOMY = [
     { label: 'Label', selector: '.plus-ai-note__label', component: 'Page-specific', description: 'Names the field', side: 'start', at: 'middle' },
     { label: 'Note time', selector: '.plus-ai-note__time', component: 'Page-specific', description: 'When the note was written in the session', side: 'start', at: 'middle' },
-    { label: 'Note field', selector: '.plus-ai-note textarea', component: 'TextArea', description: "The tutor's own words, editable", side: 'top', at: 'start' },
-    { label: 'Tidy up', selector: '.plus-ai-note button', component: 'Button, subtle, compact, AiIcon', description: 'Inside the field, bottom right. Asks AI to fix wording only', side: 'end', at: 'middle' },
     { label: 'Suggested change', selector: '.plus-ai-note__change', component: 'Page-specific', description: 'Each change is highlighted where it happens', side: 'start', at: 'middle' },
     { label: 'Change count', selector: '.plus-ai-note__count', component: 'Page-specific', description: 'How many changes are left to decide', side: 'end', at: 'middle' },
-    { label: 'Undo all', selector: '.plus-ai-note__actions button:first-of-type', component: 'Button, subtle, compact', description: 'Restores the note to how it was before Tidy up', side: 'end', at: 'middle' },
-    { label: 'Keep all', selector: '.plus-ai-note__actions button:last-of-type', component: 'Button, subtle, compact', description: 'Keeps every suggested change', side: 'end', at: 'middle' },
+    { label: 'Undo all', selector: '.plus-ai-note__actions button:first-of-type', component: 'Button, subtle, compact', description: 'Drops every remaining change', side: 'end', at: 'middle' },
+    { label: 'Keep all', selector: '.plus-ai-note__actions button:last-of-type', component: 'Button, primary, compact', description: 'Keeps every remaining change', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [
-    'Tidy up suggests wording fixes only, never adds or changes facts.',
-    'The tutor decides every change: Keep all, Undo all, or one by one.',
-    'The original words are preserved in each change popup (Was ...) so nothing is lost.',
-    'Undo all restores the note exactly as it was when Tidy up was clicked.',
+    'Every change can be decided on its own inline, with no separate summary line below the field. (Bill 16 Nov)',
 ];
 
 const sampleNote = 'iris quiet in wrd probs. paper?? got all 3 rt i think. needs more w/ 2 step';

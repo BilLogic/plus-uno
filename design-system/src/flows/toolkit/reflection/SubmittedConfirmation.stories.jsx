@@ -41,7 +41,7 @@ const defaultProps = {
 };
 
 const FramedSubmittedConfirmation = (props) => (
-    <div style={{ position: 'relative', minHeight: 'var(--size-4000)', width: '100%' }}>
+    <div inert style={{ position: 'relative', minHeight: 'var(--size-4000)', width: '100%' }}>
         <SubmittedConfirmation {...props} />
     </div>
 );
@@ -92,7 +92,7 @@ export const Submitted = {
         onLeave: fn(),
     },
     render: (args) => (
-        <div style={{ position: 'relative', minHeight: 'var(--size-4000)' }}>
+        <div inert style={{ position: 'relative', minHeight: 'var(--size-4000)' }}>
             <SubmittedConfirmation {...args} />
         </div>
     ),
@@ -114,7 +114,7 @@ export const WithAnEscalation = {
         onLeave: fn(),
     },
     render: (args) => (
-        <div style={{ position: 'relative', minHeight: 'var(--size-4000)' }}>
+        <div inert style={{ position: 'relative', minHeight: 'var(--size-4000)' }}>
             <SubmittedConfirmation {...args} />
         </div>
     ),
@@ -130,7 +130,7 @@ export const FromReflections = {
         onLeave: fn(),
     },
     render: (args) => (
-        <div style={{ position: 'relative', minHeight: 'var(--size-4000)' }}>
+        <div inert style={{ position: 'relative', minHeight: 'var(--size-4000)' }}>
             <SubmittedConfirmation {...args} />
         </div>
     ),

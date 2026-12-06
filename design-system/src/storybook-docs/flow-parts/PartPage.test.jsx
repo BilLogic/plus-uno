@@ -308,7 +308,7 @@ describe('PartPage template', () => {
         expect(liveFrameDefault).toHaveStyle({ display: 'flex', justifyContent: 'center' });
     });
 
-    it('applies docs isolation classes (docs-story not-prose sb-unstyled) to live part and state frames', () => {
+    it('applies docs isolation classes (docs-story not-prose sb-unstyled) to live part, anatomy, and state frames', () => {
         const stories = {
             Default: {
                 name: 'Default',
@@ -325,12 +325,17 @@ describe('PartPage template', () => {
                     name: 'Test Part',
                     states: ['Default'],
                 }}
+                anatomy={[{ label: 'Part', selector: '[data-testid="live-element"]' }]}
                 stories={stories}
             />,
         );
 
         const liveFrame = container.querySelector('[data-part-live]');
         expect(liveFrame).toHaveClass('docs-story', 'not-prose', 'sb-unstyled');
+
+        const anatomySection = container.querySelector('section[aria-labelledby="heading-anatomy"]');
+        const anatomyFrame = anatomySection.querySelector('.docs-story');
+        expect(anatomyFrame).toHaveClass('docs-story', 'not-prose', 'sb-unstyled');
 
         const stateSection = container.querySelector('section[aria-labelledby="heading-states"]');
         const stateFrame = stateSection.querySelector('.docs-story');

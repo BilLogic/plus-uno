@@ -287,6 +287,7 @@ export const PartPage = ({
                 {hasAnatomy ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
                         <div
+                            className="docs-story not-prose sb-unstyled"
                             style={{
                                 padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                                 backgroundColor: 'var(--ds-surface-sunken)',

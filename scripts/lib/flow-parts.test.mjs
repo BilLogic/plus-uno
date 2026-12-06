@@ -9,7 +9,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { buildFlowParts, partBuiltFrom, partWhereUsed } from './flow-parts.mjs';
+import {
+  buildFlowParts,
+  partBuiltFrom,
+  partWhereUsed,
+  resolveComponentFile,
+  screenImportsComponent,
+  screenReachesPart,
+} from './flow-parts.mjs';
 
 test('buildFlowParts discovers Login flow Parts and computes Built from, Where used, and states', () => {
   const repoRoot = process.cwd();
@@ -126,4 +133,32 @@ test('buildFlowParts discovers a second Flow and Part on a fixture tree with no 
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('resolveComponentFile resolves a Core component from @/components barrel', () => {
+  const repoRoot = process.cwd();
+  const buttonFile = resolveComponentFile(repoRoot, 'Button');
+  assert.equal(buttonFile, 'design-system/src/components/forms-and-inputs/Button/Button.jsx');
+
+  const missing = resolveComponentFile(repoRoot, 'NonExistentComponent123');
+  assert.equal(missing, null);
+});
+
+test('screenImportsComponent checks if screen source imports a Core component', () => {
+  const repoRoot = process.cwd();
+  const importsButton = screenImportsComponent(
+    repoRoot,
+    'design-system/src/flows/login/LoginCard.jsx',
+    'Button',
+    'design-system/src/flows/login',
+  );
+  assert.equal(importsButton, true);
+
+  const importsAvatar = screenImportsComponent(
+    repoRoot,
+    'design-system/src/flows/login/LoginCard.jsx',
+    'Avatar',
+    'design-system/src/flows/login',
+  );
+  assert.equal(importsAvatar, false);
 });

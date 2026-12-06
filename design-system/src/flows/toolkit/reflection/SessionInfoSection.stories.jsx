@@ -10,7 +10,7 @@ import * as stories from './SessionInfoSection.stories.jsx';
 export const ANATOMY = [
     { label: 'Section', selector: '[data-testid="session-info-section"]', component: 'Card', description: 'Holds who was in this session and how they engaged', side: 'top', at: 'start', holds: true },
     { label: 'Section icon', selector: '[data-testid="session-info-icon"]', component: 'Tile', description: 'Marks a section about the session', side: 'start', at: 'middle' },
-    { label: 'Title', selector: '[data-testid="session-info-title"]', component: 'Heading', description: '"Students" in heading 2', side: 'start', at: 'middle' },
+    { label: 'Title', selector: '[data-testid="session-info-title"]', component: 'Heading', description: '"Students" in heading 4', side: 'start', at: 'middle' },
     { label: 'Count', selector: '[data-testid="session-info-count"]', component: 'Page-specific', description: 'Present, late and absent; updates with each edit (12/16, --ds-text-subtle)', side: 'end', at: 'middle' },
     { label: 'Column labels', selector: '[data-testid="session-info-columns"]', component: 'Page-specific', description: 'Student, Attendance and Engagement (12/16, --ds-text-subtle)', side: 'start', at: 'middle' },
     { label: 'Student', selector: '[data-testid="session-info-student"]', component: 'Avatar', description: 'Avatar and truncated student name (--ds-text) for each student on the roster', side: 'start', at: 'middle', holds: true },

@@ -64,10 +64,10 @@ export function partBuiltFrom(src) {
 }
 
 /**
- * Checks if a screen source file's import graph reaches the target component file.
+ * Checks if a screen source file's import graph reaches the target component file or imports a component.
  */
-export function screenReachesPart(root, screenSource, targetFile, flowDir) {
-  if (!screenSource || !targetFile) return false;
+export function screenReachesPart(root, screenSource, targetFile, flowDir, compName = null) {
+  if (!screenSource || (!targetFile && !compName)) return false;
   const area = posix.dirname(flowDir);
   const inReach = (rel) =>
     rel.startsWith(`${flowDir}/`) ||
@@ -76,13 +76,16 @@ export function screenReachesPart(root, screenSource, targetFile, flowDir) {
 
   const seen = new Set();
   const visit = (rel) => {
-    if (rel === targetFile) return true;
+    if (targetFile && rel === targetFile) return true;
     if (seen.has(rel) || NOT_SCREEN_SOURCE.test(rel) || !inReach(rel)) return false;
     seen.add(rel);
     const full = path.join(root, rel);
     if (!fs.existsSync(full)) return false;
     const src = blankComments(text(rel, { root }));
     for (const imp of importsOf(src)) {
+      if (compName && imp.source === COMPONENTS && imp.named.some((n) => n.imported === compName || n.local === compName)) {
+        return true;
+      }
       const local = resolveLocal(root, rel, imp.source);
       if (local && visit(local)) return true;
     }
@@ -100,7 +103,7 @@ export function screenReachesPart(root, screenSource, targetFile, flowDir) {
 /**
  * Resolves a Core component declared in @/components barrel to its source file.
  */
-function resolveComponentFile(repoRoot, compName) {
+export function resolveComponentFile(repoRoot, compName) {
   const barrelFile = 'design-system/src/components/index.js';
   const barrelSrc = text(barrelFile, { root: repoRoot });
   if (!barrelSrc) return null;
@@ -127,37 +130,8 @@ function resolveComponentFile(repoRoot, compName) {
 /**
  * Checks if a screen source file imports a Core component from @/components.
  */
-function screenImportsComponent(root, screenSource, compName, flowDir) {
-  if (!screenSource || !compName) return false;
-  const area = posix.dirname(flowDir);
-  const inReach = (rel) =>
-    rel.startsWith(`${flowDir}/`) ||
-    posix.dirname(rel) === area ||
-    rel.startsWith(`${FLOWS_ROOT}/shared/`);
-
-  const seen = new Set();
-  const visit = (rel) => {
-    if (seen.has(rel) || NOT_SCREEN_SOURCE.test(rel) || !inReach(rel)) return false;
-    seen.add(rel);
-    const full = path.join(root, rel);
-    if (!fs.existsSync(full)) return false;
-    const src = blankComments(text(rel, { root }));
-    for (const imp of importsOf(src)) {
-      if (imp.source === COMPONENTS && imp.named.some((n) => n.imported === compName || n.local === compName)) {
-        return true;
-      }
-      const local = resolveLocal(root, rel, imp.source);
-      if (local && visit(local)) return true;
-    }
-    const REEXPORT = /\bexport\s+(?:\*|\{[^}]*\})\s+from\s+(['"])([^'"\n]+)\1/g;
-    for (const m of src.matchAll(REEXPORT)) {
-      const local = resolveLocal(root, rel, m[2]);
-      if (local && visit(local)) return true;
-    }
-    return false;
-  };
-
-  return visit(screenSource);
+export function screenImportsComponent(root, screenSource, compName, flowDir) {
+  return screenReachesPart(root, screenSource, null, flowDir, compName);
 }
 
 /**

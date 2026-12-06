@@ -184,7 +184,7 @@
         "Wrap-up"
       ],
       "states": [
-        "Untouched",
+        "Empty",
         "RatedOnly",
         "RatedWithComments",
         "UnansweredOnSubmit"
@@ -225,7 +225,7 @@
       "name": "Recording upload",
       "componentName": "RecordingUpload",
       "flow": "Toolkit",
-      "description": "The Zoom recording on Session information: one folder in, every file listed with its own status.",
+      "description": "The Zoom folder upload group: the file field (pick or drop), anything the caller puts between the field and the list (`children`, such as Session information's \"I did not record this session\"), then every file with its own status. Session information and Report what happened both draw it.",
       "source": "design-system/src/flows/toolkit/reflection/RecordingUpload.jsx",
       "storyFile": "design-system/src/flows/toolkit/reflection/RecordingUpload.stories.jsx",
       "builtFrom": {
@@ -455,14 +455,11 @@
       ],
       "states": [
         "Open",
-        "Rating1Tough",
-        "Rating2AIFollowUp",
-        "Rating3OK",
-        "Rating4Good",
-        "Rating5Great",
-        "ConcernChosen",
         "UnansweredOnSubmit",
-        "Done"
+        "Rated2",
+        "Rated3",
+        "Rated5",
+        "RatedFollowUpUnansweredOnSubmit"
       ]
     }
   }

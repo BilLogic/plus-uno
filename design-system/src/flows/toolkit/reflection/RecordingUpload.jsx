@@ -21,7 +21,18 @@ const fileRows = (files, recording) => {
 };
 
 /**
- * The Zoom recording on Session information: one folder in, every file listed with its own status.
+ * The Zoom folder upload group: the file field (pick or drop), anything the
+ * caller puts between the field and the list (`children`, such as Session
+ * information's "I did not record this session"), then every file with its
+ * own status. Session information and Report what happened both draw it.
+ *
+ * The recording's answer is `{ state, percent }`: `state` is `none`,
+ * `uploading`, `failed` (one file stopped), `uploaded`, or a caller's own
+ * state the group shows no files for (`not-recorded`); `percent` is the
+ * overall upload percent. The upload is simulated: a pick walks the
+ * fixture's percents to done, and an upload left mid-way picks up again when
+ * the group shows. Remove on any file takes the whole recording out; Retry
+ * finishes it.
  */
 const RecordingUpload = ({
     id,

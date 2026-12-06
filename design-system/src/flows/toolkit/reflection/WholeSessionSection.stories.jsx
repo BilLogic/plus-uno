@@ -88,81 +88,6 @@ export const Open = {
     render: (args) => <WholeSessionSection {...args} />,
 };
 
-export const Rating1Tough = {
-    name: 'Rating 1, Tough',
-    args: {
-        answers: { rating: 1, worked: [], better: ['Pacing'], aiAnswer: '', concern: { choices: ['No'], description: '' } },
-        isOpen: true,
-        showErrors: false,
-        inAccordion: false,
-    },
-    render: (args) => <WholeSessionSection {...args} />,
-};
-
-export const Rating2AIFollowUp = {
-    name: 'Rating 2, AI follow-up',
-    args: {
-        answers: { rating: 2, better: ['Tech friction'], worked: [], aiAnswer: '', concern: { choices: ['No'], description: '' } },
-        isOpen: true,
-        showErrors: false,
-        inAccordion: false,
-    },
-    render: (args) => <WholeSessionSection {...args} />,
-};
-
-export const Rating3OK = {
-    name: 'Rating 3, OK',
-    args: {
-        answers: { rating: 3, better: ['Pacing'], worked: ['Good pacing'], aiAnswer: '', concern: { choices: ['No'], description: '' } },
-        isOpen: true,
-        showErrors: false,
-        inAccordion: false,
-    },
-    render: (args) => <WholeSessionSection {...args} />,
-};
-
-export const Rating4Good = {
-    name: 'Rating 4, Good',
-    args: {
-        answers: { rating: 4, better: [], worked: ['Clear structure', 'Good pacing'], aiAnswer: '', concern: { choices: ['No'], description: '' } },
-        isOpen: true,
-        showErrors: false,
-        inAccordion: false,
-    },
-    render: (args) => <WholeSessionSection {...args} />,
-};
-
-export const Rating5Great = {
-    name: 'Rating 5, Great',
-    args: {
-        answers: { rating: 5, better: [], worked: ['Clear structure', 'Great pacing'], aiAnswer: '', concern: { choices: ['No'], description: '' } },
-        isOpen: true,
-        showErrors: false,
-        inAccordion: false,
-    },
-    render: (args) => <WholeSessionSection {...args} />,
-};
-
-export const ConcernChosen = {
-    name: 'Concern chosen',
-    args: {
-        answers: {
-            rating: 2,
-            better: ['Tech friction'],
-            worked: [],
-            aiAnswer: '',
-            concern: {
-                choices: ['School staff behavior'],
-                description: 'School staff interrupted twice to ask about attendance records from last week.',
-            },
-        },
-        isOpen: true,
-        showErrors: false,
-        inAccordion: false,
-    },
-    render: (args) => <WholeSessionSection {...args} />,
-};
-
 export const UnansweredOnSubmit = {
     name: 'Unanswered on submit',
     args: {
@@ -174,12 +99,45 @@ export const UnansweredOnSubmit = {
     render: (args) => <WholeSessionSection {...args} />,
 };
 
-export const Done = {
-    name: 'Done',
+export const Rated2 = {
+    name: 'Rated 2',
     args: {
-        answers: { rating: 4, better: [], worked: ['Student engagement'], aiAnswer: '', concern: { choices: ['No'], description: '' } },
-        isOpen: false,
+        answers: { rating: 2, better: ['Tech friction'], worked: [], aiAnswer: '', concern: { choices: ['No'], description: '' } },
+        isOpen: true,
         showErrors: false,
+        inAccordion: false,
+    },
+    render: (args) => <WholeSessionSection {...args} />,
+};
+
+export const Rated3 = {
+    name: 'Rated 3',
+    args: {
+        answers: { rating: 3, better: ['Pacing'], worked: ['Good pacing'], aiAnswer: '', concern: { choices: ['No'], description: '' } },
+        isOpen: true,
+        showErrors: false,
+        inAccordion: false,
+    },
+    render: (args) => <WholeSessionSection {...args} />,
+};
+
+export const Rated5 = {
+    name: 'Rated 5',
+    args: {
+        answers: { rating: 5, better: [], worked: ['Clear structure', 'Good pacing'], aiAnswer: '', concern: { choices: ['No'], description: '' } },
+        isOpen: true,
+        showErrors: false,
+        inAccordion: false,
+    },
+    render: (args) => <WholeSessionSection {...args} />,
+};
+
+export const RatedFollowUpUnansweredOnSubmit = {
+    name: 'Rated, follow-up unanswered on submit',
+    args: {
+        answers: { rating: 4, better: [], worked: [], aiAnswer: '', concern: { choices: [], description: '' } },
+        isOpen: true,
+        showErrors: true,
         inAccordion: false,
     },
     render: (args) => <WholeSessionSection {...args} />,

@@ -271,10 +271,7 @@ export const StudentsScreen = ({ session, answers: given, onAnswersChange, flowA
                             summary={summary}
                             onNoteChange={(text) => update('notes', id, text)}
                             onTidy={() => startTidy(student)}
-                            onResolveTidy={(text) => {
-                                update('notes', id, text);
-                                setTidy((all) => ({ ...all, [id]: { status: 'idle', step: 0 } }));
-                            }}
+                            onResolveTidy={() => setTidy((all) => ({ ...all, [id]: { status: 'idle', step: 0 } }))}
                             onProgressChoose={(choice) => pick('progress', id, { ...progress, choice })}
                             onProgressOther={(other) => update('progress', id, { ...latest.current.progress?.[id], other })}
                             onEffortChoose={(choice) => pick('effort', id, { ...effort, choice })}

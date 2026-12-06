@@ -20,12 +20,13 @@ export const ANATOMY = [
     { label: 'Question', selector: '[data-testid="student-questions-item"] .plus-fieldset-legend', component: 'Page-specific', description: 'Group legend naming each answer group', side: 'start', at: 'middle' },
     { label: 'Answers', selector: '[data-testid="student-questions-options"]', component: 'RadioGroup, soft appearance', description: 'Single select: Goal progress (Ahead of goal, On track, Needs support, Other) and Effort (Went above and beyond, Consistent, Gave up quickly, Other). Selected option takes the selected fill and a trailing check', side: 'end', at: 'middle' },
     { label: 'Supervisor question', selector: '[data-testid="student-questions-supervisor"]', component: 'CheckboxGroup, soft, inline', description: 'Asked for every student: "Anything your supervisor should know about Iris?" Multi-select (No, Behavioral concern, Well-being concern, Other concern); No clears the others', side: 'start', at: 'middle' },
+    { label: 'AI follow-up question', selector: '.plus-ai-question', component: 'Page-specific', description: 'Optional question written for this student, after Goal progress and Effort', side: 'start', at: 'middle' },
 ];
 
 export const RULES = [
-    'One section is open at a time; finishing one opens the next.',
-    'Single-select questions use soft RadioGroup rows, not dropdowns, so all choices stay visible.',
-    'The "session did not happen" report never appears in a student section: it replaces the whole reflection from Session information when attendance is missing.',
+    'One section is open at a time. Finishing one opens the next. (Bill 16 Nov)',
+    'Single-select questions use soft RadioGroup rows. (Bill 19 Nov)',
+    'The "session did not happen" report never appears in a student section. (Bill 16 Nov)',
 ];
 
 const defaultProps = {
