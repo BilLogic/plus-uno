@@ -47,17 +47,17 @@ export async function logIn(canvasElement, { role = 'tutor', via = 'google', onD
             await waitFor(() => expect(onDone).toHaveBeenCalledWith('Home as a supervisor'), { timeout: 4000 });
         }
     } else {
-        const reflectionsH1 = await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        await waitFor(() => expect(reflectionsH1).toHaveFocus(), { timeout: 4000 });
+        const homeH1 = await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+        await waitFor(() => expect(homeH1).toHaveFocus(), { timeout: 4000 });
         if (outerStage) {
             await waitFor(() => expect(outerStage).toHaveAttribute('data-area-key', 'signed-in'), { timeout: 4000 });
         }
         if (pageStage) {
-            await waitFor(() => expect(pageStage).toHaveAttribute('data-area-key', 'reflections'), { timeout: 4000 });
+            await waitFor(() => expect(pageStage).toHaveAttribute('data-area-key', 'home'), { timeout: 4000 });
             await waitFor(() => expect(pageStage).toHaveAttribute('data-area-phase', 'settled'), { timeout: 4000 });
         }
         const nav = canvas.getByRole('navigation', { name: 'Main' });
-        expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
+        expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
         if (onDone) {
             await waitFor(() => expect(onDone).toHaveBeenCalledWith('Home'), { timeout: 4000 });
         }
@@ -93,8 +93,19 @@ export async function logOut(canvasElement, { onSignOut } = {}) {
 export async function walkTutor(canvasElement, { reduced = false, onDone, onSignOut } = {}) {
     const canvas = within(canvasElement);
 
-    // 1. Log in as a tutor
+    // 1. Log in as a tutor (lands on Home)
     await logIn(canvasElement, { role: 'tutor', onDone });
+
+    // Switch to Reflections via the Sidebar
+    const nav = canvas.getByRole('navigation', { name: 'Main' });
+    const pageStage = canvasElement.querySelector('.plus-frame__surface [data-area-stage]');
+    await userEvent.click(within(nav).getByRole('button', { name: 'Reflections' }));
+
+    const reflectionsH1 = await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+    await waitFor(() => expect(pageStage).toHaveAttribute('data-area-key', 'reflections'), { timeout: 4000 });
+    await waitFor(() => expect(pageStage).toHaveAttribute('data-area-phase', 'settled'), { timeout: 4000 });
+    await waitFor(() => expect(reflectionsH1).toHaveFocus(), { timeout: 4000 });
+    expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
 
     // 2. Open a reflection row (Drill into)
     const writeBtn = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
@@ -151,8 +162,6 @@ export async function walkTutor(canvasElement, { reduced = false, onDone, onSign
     await waitFor(() => expect(restoredWrite).toHaveFocus(), { timeout: 4000 });
 
     // 5. Go to Lessons by the Sidebar (Go to)
-    const nav = canvas.getByRole('navigation', { name: 'Main' });
-    const pageStage = canvasElement.querySelector('.plus-frame__surface [data-area-stage]');
     await userEvent.click(within(nav).getByRole('button', { name: /Lessons/ }));
 
     const lessonsH1 = await canvas.findByRole('heading', { level: 1, name: 'Lessons' });

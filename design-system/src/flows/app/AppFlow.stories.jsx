@@ -27,8 +27,8 @@ import AppFlow from './AppFlow.jsx';
 /**
  * Flows › App › App journey: the connected app hosting the built Flows under
  * one Frame. State is in memory: reload starts at Log in, the URL never
- * changes. Log in leads into the app; a tutor lands in Reflections; the
- * Sidebar moves between Reflections and Lessons with Go to another area fade;
+ * changes. Log in leads into the app; a tutor lands on Home; the
+ * Sidebar moves between Home, Reflections and Lessons with Go to another area fade;
  * rows for unbuilt areas do nothing; Log out returns to Log in.
  */
 export default {
@@ -87,9 +87,9 @@ export const WholeApp = {
     },
 };
 
-/** Test walk: first-time tutor logs in and lands in Reflections. */
-export const TestLogInLandReflections = {
-    name: 'Test: log in then land in Reflections',
+/** Test walk: first-time tutor logs in and lands on Home. */
+export const TestLogInLandHome = {
+    name: 'Test: log in then land on Home',
     tags: TEST,
     args: {
         role: 'tutor',
@@ -110,13 +110,15 @@ export const TestLogInLandReflections = {
         await userEvent.click(acceptBox);
         await userEvent.click(canvas.getByRole('button', { name: 'Continue to PLUS' }));
 
-        const reflectionsH1 = await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        await waitFor(() => expect(reflectionsH1).toHaveFocus());
+        const homeH1 = await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+        await waitFor(() => expect(homeH1).toHaveFocus());
 
         const sidebarBefore = canvas.getByRole('navigation', { name: 'Main' });
         expect(sidebarBefore).not.toBeNull();
 
         const nav = canvas.getByRole('navigation', { name: 'Main' });
+        expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+
         await userEvent.click(within(nav).getByRole('button', { name: /Lessons/ }));
 
         const lessonsH1 = await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
@@ -166,6 +168,7 @@ export const TestUnbuiltRowDoesNothing = {
         role: 'tutor',
         hasAccepted: true,
         initialSignedIn: true,
+        initialArea: 'reflections',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -182,8 +185,8 @@ export const TestUnbuiltRowDoesNothing = {
         expect(canvas.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
         expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
 
-        // Click Home row (unbuilt area)
-        await userEvent.click(within(nav).getByRole('button', { name: 'Home' }));
+        // Click Clips row (unbuilt area)
+        await userEvent.click(within(nav).getByRole('button', { name: 'Clips' }));
         expect(canvas.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
         expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
 

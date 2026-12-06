@@ -1,4 +1,41 @@
 {
+  "Home": {
+    "TodayCard": {
+      "name": "Today card",
+      "componentName": "TodayCard",
+      "flow": "Home",
+      "description": "Today card: the top row of tutor Home, showing the next session card (with countdown, day timeline, and primary action) beside the Next 5 days card.",
+      "source": "design-system/src/flows/home/TodayCard.jsx",
+      "storyFile": "design-system/src/flows/home/TodayCard.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "Heading",
+          "Icon",
+          "Tooltip"
+        ],
+        "templates": [
+          "Card"
+        ],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Tutor"
+      ],
+      "states": [
+        "BeforeTheSession",
+        "StartsSoon",
+        "StartingNow",
+        "Live",
+        "EndingSoon",
+        "Ended",
+        "TwoSessionsToday",
+        "FreeDay",
+        "TodayCanceled",
+        "SemesterOver"
+      ]
+    }
+  },
   "Login": {
     "LoginCard": {
       "name": "Log in card",

@@ -1,0 +1,780 @@
+import React, { useState } from 'react';
+import PropTypes from 'prop-types';
+import { Button as BaseButton } from '@base-ui/react/button';
+
+import { Button, Heading, Icon, Tooltip } from '@/components';
+import { Card } from '@/templates';
+
+import {
+    DEFAULT_NEXT_DAYS,
+    DEFAULT_NOW,
+    HOME_SESSION_DEFAULT,
+    toDate,
+} from './fixtures.js';
+
+/** Hours on the day timeline track: 8 am to 5 pm. */
+const TIMELINE_HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+
+/** Formats an hour number into 12-hour format string (e.g. 8 -> '8 am', 13 -> '1 pm'). */
+function formatHour(h) {
+    if (h === 12) return '12 pm';
+    if (h > 12) return `${h - 12} pm`;
+    return `${h} am`;
+}
+
+/** Parses 'HH:MM' time string into fractional hour (e.g. '15:30' -> 15.5). */
+function parseHourFraction(timeStr) {
+    if (!timeStr) return 0;
+    const [h, m] = timeStr.split(':').map(Number);
+    return h + (m || 0) / 60;
+}
+
+/** Formats countdown string with colored numerals. */
+function renderCountdown(countdownText, isEndingSoon) {
+    if (!countdownText) return null;
+    const match = countdownText.match(/^(\D*)(\d+)(\D*)$/);
+    if (!match) {
+        return countdownText;
+    }
+    const [, prefix, num, suffix] = match;
+    const isWarning = isEndingSoon || (suffix.includes('min left') && Number(num) <= 15);
+    const numColor = isWarning ? 'var(--ds-text-warning)' : 'var(--ds-text-brand)';
+    return (
+        <>
+            {prefix}
+            <span style={{ color: numColor }}>{num}</span>
+            {suffix}
+        </>
+    );
+}
+
+/**
+ * Today card: the top row of tutor Home, showing the next session card
+ * (with countdown, day timeline, and primary action) beside the Next 5 days card.
+ *
+ * Flow-local Part, tokens only.
+ */
+const TodayCard = ({
+    now = DEFAULT_NOW,
+    session = HOME_SESSION_DEFAULT,
+    selectedSessionId,
+    selectedSession,
+    onOpenSession,
+    onJoinZoom,
+    onBackToSession,
+    onSelectSession,
+}) => {
+    const nowDate = toDate(now);
+
+    // Uncontrolled session selection for multi-session days
+    const isControlled = selectedSessionId !== undefined || selectedSession !== undefined;
+    const initialSessionId = session.sessions?.find((s) => s.isSelected)?.id || session.sessions?.[0]?.id;
+    const [internalSelectedId, setInternalSelectedId] = useState(initialSessionId);
+
+    const activeSelectedId = selectedSessionId !== undefined
+        ? selectedSessionId
+        : (selectedSession?.id !== undefined ? selectedSession.id : internalSelectedId);
+
+    const activeSession = (session.sessions && session.sessions.find((s) => s.id === activeSelectedId)) || session;
+
+    const handleSessionClick = (sess) => {
+        if (!isControlled) {
+            setInternalSelectedId(sess.id);
+        }
+        onSelectSession?.(sess.id, sess);
+    };
+
+    // Parse active session start/end time
+    const startHourFraction = parseHourFraction(activeSession.startTime || session.startTime);
+    const endHourFraction = parseHourFraction(activeSession.endTime || session.endTime);
+
+    // Reference time in minutes from midnight
+    const nowMinutes = nowDate.getHours() * 60 + nowDate.getMinutes();
+    const startMinutes = Math.round(startHourFraction * 60);
+    const endMinutes = Math.round(endHourFraction * 60);
+
+    const diffStartMin = startMinutes - nowMinutes;
+    const diffEndMin = endMinutes - nowMinutes;
+
+    // Determine state
+    let state = 'before';
+    if (session.isSemesterOver) {
+        state = 'semester-over';
+    } else if (session.isTodayCanceled) {
+        state = 'today-canceled';
+    } else if (session.isFreeDay) {
+        state = 'free-day';
+    } else if (session.sessions && session.sessions.length > 1) {
+        state = 'two-sessions';
+    } else if (nowMinutes >= endMinutes) {
+        state = 'ended';
+    } else if (nowMinutes > startMinutes) {
+        if (diffEndMin <= 5) {
+            state = 'ending-soon';
+        } else {
+            state = 'live';
+        }
+    } else if (diffStartMin <= 0) {
+        state = 'starting-now';
+    } else if (diffStartMin <= 15) {
+        state = 'starts-soon';
+    } else {
+        state = 'before';
+    }
+
+    // Now marker position (fraction of 8 am -> 5 pm, i.e. 9 hours)
+    const nowHourFraction = nowDate.getHours() + nowDate.getMinutes() / 60;
+    const nowPct = Math.max(0, Math.min(100, ((nowHourFraction - 8) / 9) * 100));
+
+    // Session bar position
+    const sessionStartPct = Math.max(0, Math.min(100, ((startHourFraction - 8) / 9) * 100));
+    const sessionDurationPct = Math.max(0, Math.min(100 - sessionStartPct, ((endHourFraction - startHourFraction) / 9) * 100));
+
+    // Dynamic strings and actions based on state
+    let label = 'Next session';
+    let iconName = 'calendar-days';
+    let countdown = `in ${diffStartMin} min`;
+    let actions = [];
+    let showNowMarker = true;
+
+    switch (state) {
+        case 'before':
+            label = 'Next session';
+            iconName = 'calendar-days';
+            countdown = activeSession.countdown || `in ${diffStartMin} min`;
+            actions = [
+                { id: 'open', text: 'Open session', appearance: 'primary', onClick: onOpenSession },
+            ];
+            showNowMarker = true;
+            break;
+
+        case 'starts-soon':
+            label = 'Next session';
+            iconName = 'calendar-days';
+            countdown = activeSession.countdown || `in ${diffStartMin} min`;
+            actions = [
+                { id: 'open', text: 'Open session', appearance: 'default', onClick: onOpenSession },
+                { id: 'zoom', text: 'Join Zoom', appearance: 'primary', onClick: onJoinZoom },
+            ];
+            showNowMarker = true;
+            break;
+
+        case 'starting-now':
+            label = 'Live now';
+            iconName = 'circle-dot';
+            countdown = activeSession.countdown || 'Starting now';
+            actions = [
+                { id: 'open', text: 'Open session', appearance: 'default', onClick: onOpenSession },
+                { id: 'zoom', text: 'Join Zoom', appearance: 'primary', onClick: onJoinZoom },
+            ];
+            showNowMarker = true;
+            break;
+
+        case 'live':
+            label = 'Live now';
+            iconName = 'circle-dot';
+            countdown = activeSession.countdown || `${diffEndMin} min left`;
+            actions = [
+                { id: 'back', text: 'Back to the session', appearance: 'primary', onClick: onBackToSession },
+                { id: 'zoom', text: 'Join Zoom', appearance: 'default', onClick: onJoinZoom },
+            ];
+            showNowMarker = true;
+            break;
+
+        case 'ending-soon':
+            label = 'Ending soon';
+            iconName = 'clock';
+            countdown = activeSession.countdown || `${diffEndMin} min left`;
+            actions = [
+                { id: 'back', text: 'Back to the session', appearance: 'primary', onClick: onBackToSession },
+                { id: 'zoom', text: 'Join Zoom', appearance: 'default', onClick: onJoinZoom },
+            ];
+            showNowMarker = true;
+            break;
+
+        case 'ended':
+            label = 'Session ended';
+            iconName = 'calendar-days';
+            countdown = 'Done for today';
+            actions = [
+                { id: 'open', text: 'Open session', appearance: 'default', onClick: onOpenSession },
+            ];
+            showNowMarker = true;
+            break;
+
+        case 'two-sessions':
+            label = 'Next session';
+            iconName = 'calendar-days';
+            countdown = activeSession.countdown || `in ${diffStartMin} min`;
+            actions = [
+                { id: 'open', text: 'Open session', appearance: 'primary', onClick: onOpenSession },
+            ];
+            showNowMarker = true;
+            break;
+
+        case 'free-day':
+            label = session.dateLabel || '';
+            iconName = 'calendar-days';
+            countdown = session.countdown || 'in 4 days';
+            actions = [
+                { id: 'open', text: 'Open session', appearance: 'default', onClick: onOpenSession },
+            ];
+            showNowMarker = false;
+            break;
+
+        case 'today-canceled':
+            label = session.dateLabel || '';
+            iconName = 'calendar-days';
+            countdown = session.countdown || 'tomorrow';
+            actions = [
+                { id: 'open', text: 'Open session', appearance: 'default', onClick: onOpenSession },
+            ];
+            showNowMarker = false;
+            break;
+
+        case 'semester-over':
+            label = session.dateLabel || '';
+            iconName = 'calendar-days';
+            countdown = session.countdown || 'No session';
+            actions = [];
+            showNowMarker = false;
+            break;
+
+        default:
+            break;
+    }
+
+    const nextDays = session.days || DEFAULT_NEXT_DAYS;
+
+    const displaySchool = activeSession.school || session.school || '';
+    const displayTeacher = activeSession.teacher || session.teacher || '';
+    const displayPlace = displaySchool && displayTeacher ? `${displaySchool}, ${displayTeacher}` : (displaySchool || displayTeacher);
+    const displayTime = activeSession.time || session.time || '';
+
+    return (
+        <div
+            data-testid="today-card"
+            style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: 'var(--inline-lg)',
+                inlineSize: '100%',
+                boxSizing: 'border-box',
+            }}
+        >
+            {/* Next session card */}
+            <Card
+                data-testid="next-session-card"
+                surface="raised"
+                style={{ flex: '2 1 var(--width-3000)', minInlineSize: 'var(--width-2000)' }}
+            >
+                <div
+                    style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 'var(--stack-md)',
+                        blockSize: '100%',
+                    }}
+                >
+                    {/* Header: Label + Countdown on the left, Actions on the top right */}
+                    <div
+                        style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'flex-start',
+                            gap: 'var(--inline-md)',
+                            flexWrap: 'wrap',
+                        }}
+                    >
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                            <div
+                                style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: 'var(--inline-sm)',
+                                    color: 'var(--ds-text-subtle)',
+                                }}
+                            >
+                                <Icon name={iconName} size={16} />
+                                <Heading as="h2" size="sm">
+                                    {label}
+                                </Heading>
+                            </div>
+                            <div
+                                data-testid="countdown"
+                                style={{
+                                    font: 'var(--heading-xl)',
+                                    letterSpacing: 'var(--heading-xl-tracking)',
+                                    fontVariantNumeric: 'tabular-nums',
+                                    color: 'var(--ds-text)',
+                                }}
+                            >
+                                {renderCountdown(countdown, state === 'ending-soon')}
+                            </div>
+                        </div>
+
+                        {/* Actions */}
+                        {actions.length > 0 && (
+                            <div style={{ display: 'flex', gap: 'var(--inline-sm)', flexWrap: 'wrap' }}>
+                                {actions.map((act) => (
+                                    <Tooltip key={act.id} text={act.text}>
+                                        <Button
+                                            appearance={act.appearance}
+                                            text={act.text}
+                                            onClick={act.onClick}
+                                        />
+                                    </Tooltip>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Place and time */}
+                    {state === 'semester-over' ? (
+                        <p style={{ margin: 0, font: 'var(--body-default)', color: 'var(--ds-text-subtle)' }}>
+                            {session.subtext}
+                        </p>
+                    ) : (
+                        <div
+                            style={{
+                                display: 'flex',
+                                alignItems: 'baseline',
+                                gap: 'var(--inline-sm)',
+                                flexWrap: 'wrap',
+                            }}
+                        >
+                            <span
+                                style={{
+                                    font: 'var(--body-default)',
+                                    fontWeight: 'var(--type-weight-medium)',
+                                    color: 'var(--ds-text)',
+                                }}
+                            >
+                                {displayPlace}
+                            </span>
+                            {displayTime && (
+                                <span
+                                    style={{
+                                        font: 'var(--body-default)',
+                                        color: 'var(--ds-text-subtle)',
+                                    }}
+                                >
+                                    {displayTime}
+                                </span>
+                            )}
+                        </div>
+                    )}
+
+                    {/* Day timeline */}
+                    {state !== 'semester-over' && (
+                        <div
+                            data-testid="day-timeline"
+                            style={{
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: 'var(--stack-sm)',
+                                marginBlockStart: 'auto',
+                                paddingBlockStart: 'var(--stack-lg)',
+                            }}
+                        >
+                            {/* Track container with horizontal inset to keep hour labels inside card padding */}
+                            <div
+                                style={{
+                                    position: 'relative',
+                                    marginInline: 'var(--inline-md)',
+                                    paddingBlockStart: 'var(--stack-md)',
+                                    paddingBlockEnd: 'var(--stack-lg)',
+                                }}
+                            >
+                                {/* Sunken track */}
+                                <div
+                                    data-testid="timeline-track"
+                                    style={{
+                                        position: 'relative',
+                                        inlineSize: '100%',
+                                        blockSize: 'var(--control-sm)',
+                                        borderRadius: 'var(--radius-full)',
+                                        backgroundColor: 'var(--ds-surface-sunken)',
+                                    }}
+                                >
+                                    {/* Session bar or multi-session pills */}
+                                    {session.sessions && session.sessions.length > 1 ? (
+                                        session.sessions.map((sess) => {
+                                            const sStart = parseHourFraction(sess.startTime);
+                                            const sEnd = parseHourFraction(sess.endTime);
+                                            const sStartPct = Math.max(0, Math.min(100, ((sStart - 8) / 9) * 100));
+                                            const sDurPct = Math.max(0, Math.min(100 - sStartPct, ((sEnd - sStart) / 9) * 100));
+                                            const isSel = sess.id === activeSelectedId;
+                                            const pillName = sess.pillLabel || sess.teacher?.replace(/^(Mr\.|Ms\.|Mrs\.|Dr\.)\s*/, '') || sess.teacher;
+
+                                            return (
+                                                <Tooltip key={sess.id} text={`${sess.teacher}: ${sess.time}`}>
+                                                    <BaseButton
+                                                        data-testid={`session-bar-${sess.id}`}
+                                                        onClick={() => handleSessionClick(sess)}
+                                                        style={{
+                                                            position: 'absolute',
+                                                            left: `${sStartPct}%`,
+                                                            inlineSize: `${sDurPct}%`,
+                                                            top: 0,
+                                                            bottom: 0,
+                                                            paddingInline: 'var(--pad-x-xs)',
+                                                            borderRadius: 'var(--radius-full)',
+                                                            backgroundColor: isSel
+                                                                ? 'var(--ds-background-brand-bold)'
+                                                                : 'var(--ds-background-input)',
+                                                            border: isSel
+                                                                ? 'var(--border-width-default) solid var(--ds-border-selected)'
+                                                                : 'var(--border-width-default) solid var(--ds-border)',
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            justifyContent: 'center',
+                                                            overflow: 'hidden',
+                                                            cursor: 'pointer',
+                                                        }}
+                                                    >
+                                                        <span
+                                                            style={{
+                                                                font: 'var(--body-sm)',
+                                                                color: isSel ? 'var(--ds-text-inverse)' : 'var(--ds-text)',
+                                                                whiteSpace: 'nowrap',
+                                                                textOverflow: 'ellipsis',
+                                                                overflow: 'hidden',
+                                                            }}
+                                                        >
+                                                            {pillName}
+                                                        </span>
+                                                    </BaseButton>
+                                                </Tooltip>
+                                            );
+                                        })
+                                    ) : (
+                                        <Tooltip text={`${displayPlace}: ${displayTime}`}>
+                                            <div
+                                                data-testid="session-bar"
+                                                style={{
+                                                    position: 'absolute',
+                                                    left: `${sessionStartPct}%`,
+                                                    inlineSize: `${sessionDurationPct}%`,
+                                                    top: 0,
+                                                    bottom: 0,
+                                                    borderRadius: 'var(--radius-full)',
+                                                    backgroundColor: state === 'ended'
+                                                        ? 'var(--ds-background-neutral-subtle)'
+                                                        : 'var(--ds-background-brand-bold)',
+                                                }}
+                                            />
+                                        </Tooltip>
+                                    )}
+
+                                    {/* Now Marker */}
+                                    {showNowMarker && (
+                                        <div
+                                            data-testid="now-marker"
+                                            style={{
+                                                position: 'absolute',
+                                                left: `${nowPct}%`,
+                                                top: 0,
+                                                bottom: 0,
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                alignItems: 'center',
+                                                pointerEvents: 'none',
+                                                zIndex: 2,
+                                                transform: 'translateX(-50%)',
+                                            }}
+                                        >
+                                            {/* Now Pill Label */}
+                                            <div
+                                                style={{
+                                                    position: 'absolute',
+                                                    bottom: '100%',
+                                                    marginBlockEnd: 'var(--border-width-default)',
+                                                    paddingInline: 'var(--pad-x-xs)',
+                                                    paddingBlock: 'var(--border-width-default)',
+                                                    borderRadius: 'var(--radius-full)',
+                                                    backgroundColor: 'var(--ds-text)',
+                                                    color: 'var(--ds-text-inverse)',
+                                                    font: 'var(--body-sm)',
+                                                    fontWeight: 'var(--type-weight-medium)',
+                                                    whiteSpace: 'nowrap',
+                                                }}
+                                            >
+                                                Now
+                                            </div>
+                                            {/* Vertical line through track */}
+                                            <div
+                                                style={{
+                                                    inlineSize: 'var(--border-width-selected)',
+                                                    blockSize: '100%',
+                                                    backgroundColor: 'var(--ds-text)',
+                                                }}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Hour ticks and labels */}
+                                {TIMELINE_HOURS.map((h) => {
+                                    const pct = ((h - 8) / 9) * 100;
+                                    return (
+                                        <div
+                                            key={h}
+                                            style={{
+                                                position: 'absolute',
+                                                left: `${pct}%`,
+                                                top: 'calc(var(--stack-md) + var(--control-sm))',
+                                                transform: 'translateX(-50%)',
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                alignItems: 'center',
+                                                paddingBlockStart: 'var(--stack-sm)',
+                                            }}
+                                        >
+                                            <span
+                                                style={{
+                                                    font: 'var(--body-sm)',
+                                                    color: 'var(--ds-text-subtle)',
+                                                    whiteSpace: 'nowrap',
+                                                }}
+                                            >
+                                                {formatHour(h)}
+                                            </span>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </Card>
+
+            {/* Next 5 days card */}
+            <Card
+                data-testid="next-5-days"
+                surface="sunken"
+                style={{ flex: '1 1 var(--width-2000)', minInlineSize: 'var(--width-1400)' }}
+            >
+                <div
+                    style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 'var(--stack-md)',
+                        blockSize: '100%',
+                    }}
+                >
+                    <Heading as="h2" size="sm">
+                        Next 5 days
+                    </Heading>
+
+                    {/* 5-day grid */}
+                    <div
+                        style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(5, 1fr)',
+                            gap: 'var(--inline-sm)',
+                            alignItems: 'start',
+                        }}
+                    >
+                        {nextDays.map((tile) => {
+                            const isToday = tile.isToday;
+                            const isCanceled = tile.isCanceled;
+                            const isFree = tile.isFree;
+                            const hasFilledTile = !isCanceled && !isFree && tile.time !== '—' && tile.time !== 'Break';
+
+                            return (
+                                <Tooltip
+                                    key={tile.day}
+                                    text={`${tile.day}: ${tile.time}${tile.status ? ` · ${tile.status}` : ''}`}
+                                >
+                                    <div
+                                        data-testid={isToday ? 'day-tile-today' : `day-tile-${tile.day.toLowerCase().replace(/\s+/g, '-')}`}
+                                        data-today={isToday ? 'true' : undefined}
+                                        style={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            alignItems: 'center',
+                                            gap: 'var(--stack-sm)',
+                                        }}
+                                    >
+                                        {/* Day label sits above each tile */}
+                                        <span
+                                            style={{
+                                                font: 'var(--body-sm)',
+                                                color: isToday ? 'var(--ds-text-brand)' : 'var(--ds-text-subtle)',
+                                                fontWeight: isToday ? 'var(--type-weight-medium)' : 'normal',
+                                            }}
+                                        >
+                                            {tile.day}
+                                        </span>
+
+                                        {/* Tile or text-only */}
+                                        {isToday ? (
+                                            <div
+                                                style={{
+                                                    inlineSize: '100%',
+                                                    minBlockSize: 'var(--height-750)',
+                                                    display: 'flex',
+                                                    flexDirection: 'column',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    padding: 'var(--pad-y-md) var(--pad-x-xs)',
+                                                    borderRadius: 'var(--radius-md)',
+                                                    textAlign: 'center',
+                                                    backgroundColor: 'var(--ds-background-neutral)',
+                                                    border: 'var(--border-width-selected) solid var(--ds-border-selected)',
+                                                    boxSizing: 'border-box',
+                                                }}
+                                            >
+                                                <span
+                                                    style={{
+                                                        font: 'var(--body-default)',
+                                                        fontWeight: 'var(--type-weight-medium)',
+                                                        color: 'var(--ds-text)',
+                                                    }}
+                                                >
+                                                    {tile.time}
+                                                </span>
+                                                <span
+                                                    style={{
+                                                        font: 'var(--body-sm)',
+                                                        color: 'var(--ds-text-brand)',
+                                                    }}
+                                                >
+                                                    {tile.status}
+                                                </span>
+                                            </div>
+                                        ) : hasFilledTile ? (
+                                            <div
+                                                style={{
+                                                    inlineSize: '100%',
+                                                    minBlockSize: 'var(--height-750)',
+                                                    display: 'flex',
+                                                    flexDirection: 'column',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    padding: 'var(--pad-y-md) var(--pad-x-xs)',
+                                                    borderRadius: 'var(--radius-md)',
+                                                    textAlign: 'center',
+                                                    backgroundColor: 'var(--ds-background-neutral)',
+                                                    boxSizing: 'border-box',
+                                                }}
+                                            >
+                                                <span
+                                                    style={{
+                                                        font: 'var(--body-default)',
+                                                        fontWeight: 'var(--type-weight-medium)',
+                                                        color: 'var(--ds-text)',
+                                                    }}
+                                                >
+                                                    {tile.time}
+                                                </span>
+                                                <span
+                                                    style={{
+                                                        font: 'var(--body-sm)',
+                                                        color: 'var(--ds-text-subtle)',
+                                                    }}
+                                                >
+                                                    {tile.status}
+                                                </span>
+                                            </div>
+                                        ) : (
+                                            /* Canceled and free days: text only, as drawn */
+                                            <div
+                                                style={{
+                                                    inlineSize: '100%',
+                                                    minBlockSize: 'var(--height-750)',
+                                                    display: 'flex',
+                                                    flexDirection: 'column',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    padding: 'var(--pad-y-md) var(--pad-x-xs)',
+                                                    textAlign: 'center',
+                                                    boxSizing: 'border-box',
+                                                }}
+                                            >
+                                                <span
+                                                    style={{
+                                                        font: 'var(--body-default)',
+                                                        fontWeight: 'var(--type-weight-medium)',
+                                                        color: 'var(--ds-text-subtle)',
+                                                    }}
+                                                >
+                                                    {tile.time}
+                                                </span>
+                                                <span
+                                                    style={{
+                                                        font: 'var(--body-sm)',
+                                                        color: 'var(--ds-text-subtle)',
+                                                    }}
+                                                >
+                                                    {tile.status}
+                                                </span>
+                                            </div>
+                                        )}
+                                    </div>
+                                </Tooltip>
+                            );
+                        })}
+                    </div>
+                </div>
+            </Card>
+        </div>
+    );
+};
+
+TodayCard.propTypes = {
+    /** Fixed reference time string (ISO) or Date. */
+    now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
+    /** Called when Back to the session is selected while a session is live. */
+    onBackToSession: PropTypes.func,
+    /** Called when Join Zoom is selected. */
+    onJoinZoom: PropTypes.func,
+    /** Called when Open session is selected. */
+    onOpenSession: PropTypes.func,
+    /** Called when a session pill is selected on a multi-session day. */
+    onSelectSession: PropTypes.func,
+    /** Controlled selected session object. */
+    selectedSession: PropTypes.object,
+    /** Controlled selected session ID on multi-session days. */
+    selectedSessionId: PropTypes.string,
+    /** Session fixture object. */
+    session: PropTypes.shape({
+        id: PropTypes.string,
+        school: PropTypes.string,
+        teacher: PropTypes.string,
+        date: PropTypes.string,
+        dateLabel: PropTypes.string,
+        time: PropTypes.string,
+        startTime: PropTypes.string,
+        endTime: PropTypes.string,
+        countdown: PropTypes.string,
+        subtext: PropTypes.string,
+        isFreeDay: PropTypes.bool,
+        isTodayCanceled: PropTypes.bool,
+        isSemesterOver: PropTypes.bool,
+        sessions: PropTypes.arrayOf(
+            PropTypes.shape({
+                id: PropTypes.string.isRequired,
+                teacher: PropTypes.string.isRequired,
+                school: PropTypes.string,
+                startTime: PropTypes.string.isRequired,
+                endTime: PropTypes.string.isRequired,
+                time: PropTypes.string,
+                isSelected: PropTypes.bool,
+            })
+        ),
+        days: PropTypes.arrayOf(
+            PropTypes.shape({
+                day: PropTypes.string.isRequired,
+                time: PropTypes.string.isRequired,
+                status: PropTypes.string.isRequired,
+                isToday: PropTypes.bool,
+                isCanceled: PropTypes.bool,
+                isFree: PropTypes.bool,
+            })
+        ),
+    }),
+};
+
+export default TodayCard;
