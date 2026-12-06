@@ -26,7 +26,7 @@
  *   --model gemini-* runs the builds and the judge on Gemini CLI, over Vertex or an API key (lib/gemini-agent.mjs).
  *   node scripts/eval-ds-usage.mjs summary [--since YYYY-MM-DD]
  *   node scripts/eval-ds-usage.mjs compare [--baseline current] [--commit SHA]   the keep rule
- *   node scripts/eval-ds-usage.mjs rescore   re-score every kept build with this checkout's rules
+ *   node scripts/eval-ds-usage.mjs rescore [--commit SHA]   re-score kept builds with this checkout's rules, checker-scored fit included
  */
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
@@ -890,6 +890,8 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
   const findings = files.flatMap((file) => escapesIn({ ...file, page: pages.has(file.path) }, ctx));
   const elements = files.flatMap((file) => jsxElementsOf(blankComments(file.text)).map((el) => ({ ...el, file })));
   const names = new Set(elements.map((el) => el.name.split('.')[0]));
+  // The Table template renders its own Section and forwards `filters` to it (design-system/src/templates/Table/Table.jsx).
+  const carries = (c) => names.has(c) || (c === 'Section' && names.has('Table'));
   const hasFiltersViolation = findings.some((f) => f.rule === 'ds/placement' && /filters|view-bar filter/i.test(f.message));
   const hasBannerViolation = findings.some((f) => f.rule === 'ds/placement' && /page header|page message order/i.test(f.message));
   const hasShellViolation = findings.some((f) => f.rule === 'ds/page-starts-from-pattern');
@@ -903,13 +905,13 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
     let reason = '';
     if (check.kind === 'template') {
       const comps = check.components ?? [];
-      const present = comps.filter((c) => names.has(c));
+      const present = comps.filter(carries);
       if (!hasShellViolation && present.length === comps.length && comps.length > 0) {
         verdict = 'followed';
         reason = `checker: page starts from template (${present.join(', ')})`;
       } else if (present.length > 0) {
         verdict = 'partly';
-        reason = `checker: uses ${present.join(', ')}; missing ${comps.filter((c) => !names.has(c)).join(', ') || 'template page root'}`;
+        reason = `checker: uses ${present.join(', ')}; missing ${comps.filter((c) => !carries(c)).join(', ') || 'template page root'}`;
       } else {
         verdict = 'ignored';
         reason = `checker: missing expected template components (${comps.join(', ')})`;
@@ -918,11 +920,14 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
       const accepts = check.accepts ?? ['FilterButton', 'FilterMenu'];
       const rejects = check.rejects ?? ['Select', 'PopupSelect'];
       const usedAccepted = accepts.filter((c) => names.has(c));
-      const usedRejected = rejects.filter((c) => names.has(c));
-      const filtersSlot = elements.some((el) => el.name === 'Section' && el.attributes.some((a) => a.name === 'filters'));
-      if ((filtersSlot || usedAccepted.length > 0) && usedRejected.length === 0) {
+      // A PopupSelect handed a `trigger` opens from a filter button, as the section-filters row in _slots.json allows.
+      const base = (el) => el.name.split('.')[0];
+      const rejected = (el) => rejects.includes(base(el)) && !(el.name === 'PopupSelect' && el.attributes.some((a) => a.name === 'trigger'));
+      const usedRejected = rejects.filter((c) => elements.some((el) => rejected(el) && base(el) === c));
+      const filtersOwner = ['Section', 'Table'].find((owner) => elements.some((el) => el.name === owner && el.attributes.some((a) => a.name === 'filters')));
+      if ((filtersOwner || usedAccepted.length > 0) && usedRejected.length === 0) {
         verdict = 'followed';
-        reason = `checker: quick filters through ${filtersSlot ? "Section's filters prop" : usedAccepted.join(', ')}`;
+        reason = `checker: quick filters through ${filtersOwner ? `${filtersOwner}'s filters prop` : usedAccepted.join(', ')}`;
       } else if (usedRejected.length > 0) {
         verdict = 'ignored';
         reason = `checker: uses ${usedRejected.join(', ')} instead of ${accepts.join(' or ')}`;
@@ -1123,15 +1128,19 @@ export function readLedger(repoRoot = REPO_ROOT) {
 /**
  * Every row's escapes recomputed from its kept build with this checkout's
  * rules: scoring is deterministic, so a fixed rule re-scores the past without
- * rerunning an agent. Each row records the commit it was scored at; the agent
- * fields are untouched.
+ * rerunning an agent. A recorded `fit` gets its checker-scored items and its
+ * `fit_score` recomputed the same way; judge-scored items stay as recorded, so
+ * nothing is spent. With `commit`, only that run's rows are touched. Each row
+ * records the commit it was scored at; the agent fields are untouched.
  */
-export function rescore(rows, { scorer, repoRoot = REPO_ROOT }) {
+export function rescore(rows, { scorer, commit, repoRoot = REPO_ROOT }) {
   const scenarios = scenariosSha(repoRoot);
   return rows.map((row) => {
+    if (commit && row.harness_commit !== commit) return row;
     if (!row.output || !fs.existsSync(row.output)) return row;
     const scored = score({ repoRoot, folder: row.output, label: `eval-${row.task}` });
     const expected = expectedFor(row.task, repoRoot);
+    const fit = row.fit && expected ? { ...row.fit, ...structuralFit({ folder: row.output, expected, repoRoot }) } : row.fit;
     const out = {
       ...row,
       escapes: scored.escapes,
@@ -1140,6 +1149,7 @@ export function rescore(rows, { scorer, repoRoot = REPO_ROOT }) {
       warn_by_rule: scored.warnByRule,
       layout_formula: scored.layoutFormula,
       reach: reach(row.read_set, expected),
+      ...(row.fit && expected ? { fit, fit_score: fitScore(fit) } : {}),
       scored_at: scorer,
     };
     // The seed is re-scored only from the scenarios the run started from.
@@ -1591,7 +1601,7 @@ if (isEntry(import.meta.url)) {
       await runAll(opts);
     }
     else if (command === 'rescore') {
-      const rows = rescore(readLedger(), { scorer: scorerCommit() });
+      const rows = rescore(readLedger(), { scorer: scorerCommit(), commit: opts.commit });
       fs.writeFileSync(path.join(REPO_ROOT, LEDGER), rows.map((r) => `${JSON.stringify(r)}\n`).join(''));
       console.log(JSON.stringify(summarize(rows), null, 2));
     } else if (command === 'rejudge') {

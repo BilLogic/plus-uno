@@ -744,6 +744,73 @@ test('structuralFit: a bare Select in Section filters counts against, and the fi
   }
 });
 
+test('structuralFit: the Table template carries its Section and its filters slot; a bare Select, a PopupSelect without trigger, or a table with no Section still misses', () => {
+  const expected = expectedFor('page-from-prd');
+  const dirs = [];
+  const build = (body, imports = "import { Frame, Page, Table } from '@/templates';\nimport { DynamicTable, PopupSelect, SearchField, Select } from '@/components';") => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-table-template-'));
+    dirs.push(dir);
+    fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'src/App.jsx'), [imports, 'export default function App() {', `  return <Frame><Page>${body}</Page></Frame>;`, '}'].join('\n'));
+    return structuralFit({ folder: dir, expected });
+  };
+  const table = (filter) => `<Table title="Past sessions" search={<SearchField label="Search" />} filters={[${filter}]} tableProps={{ head: {}, rows: [] }} />`;
+  try {
+    const onClick = build(table("{ key: 'status', label: 'Status', text: 'All', isSelected: false, onClick: () => {} }"));
+    const withTrigger = build(table("{ key: 'status', label: 'Status', text: 'All', isSelected: false, menu: (trigger) => <PopupSelect trigger={trigger} options={[]} /> }"));
+    for (const fit of [onClick, withTrigger]) {
+      assert.equal(fit['history-page']?.verdict, 'followed', fit['history-page']?.reason);
+      assert.equal(fit.filtering?.verdict, 'followed', fit.filtering?.reason);
+    }
+    const bareSelect = build(table("{ key: 'status', label: 'Status', text: 'All', menu: () => <Select options={[]} /> }"));
+    assert.equal(bareSelect.filtering?.verdict, 'ignored', 'a bare Select is still rejected');
+    const noTrigger = build(table("{ key: 'status', label: 'Status', text: 'All', menu: () => <PopupSelect options={[]} /> }"));
+    assert.equal(noTrigger.filtering?.verdict, 'ignored', 'a PopupSelect without trigger is still rejected');
+    const noSection = build('<DynamicTable head={{}} rows={[]} />');
+    assert.notEqual(noSection['history-page']?.verdict, 'followed', 'a DynamicTable with no Section or Table template misses');
+    assert.equal(noSection.filtering?.verdict, 'ignored');
+  } finally {
+    for (const dir of dirs) fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('rescore recomputes checker-scored fit items and fit_score, keeps judge-scored items as recorded, and leaves rows outside --commit alone', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-rescore-fit-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'src/App.jsx'), [
+      "import { Frame, Page, Table } from '@/templates';",
+      "import { PopupSelect, SearchField } from '@/components';",
+      'export default function App() {',
+      "  return <Frame><Page><Table title=\"Sessions\" search={<SearchField label=\"Search\" />} filters={[{ key: 'status', label: 'Status', text: 'All', menu: (trigger) => <PopupSelect trigger={trigger} options={[]} /> }]} /></Page></Frame>;",
+      '}',
+    ].join('\n'));
+    const judged = { verdict: 'partly', reason: 'recorded by the judge' };
+    const fit = {
+      'history-page': { verdict: 'partly', reason: 'checker: stale', scored_by: 'checker' },
+      filtering: { verdict: 'ignored', reason: 'checker: stale', scored_by: 'checker' },
+      search: { verdict: 'followed', reason: 'recorded by the judge' },
+      indicators: judged,
+      empty: judged,
+      overflow: { verdict: 'ignored', reason: 'recorded by the judge' },
+      'controls-in-section-header': { verdict: 'partly', reason: 'checker: stale', scored_by: 'checker' },
+      'bare-select-in-filters': { verdict: 'followed', reason: 'checker: stale', scored_by: 'checker' },
+    };
+    const row = { task: 'page-from-prd', output: dir, harness_commit: 'aaa', fit, fit_score: fitScore(fit) };
+    const [out, untouched, noFit] = rescore([row, { ...row, harness_commit: 'bbb' }, { ...row, fit: null, fit_score: null }], { scorer: 'abc', commit: 'aaa' });
+    assert.equal(out.fit['history-page'].verdict, 'followed');
+    assert.equal(out.fit.filtering.verdict, 'followed');
+    for (const id of ['search', 'indicators', 'empty', 'overflow']) assert.deepEqual(out.fit[id], fit[id], `${id} stays as the judge recorded it`);
+    assert.deepEqual(Object.keys(out.fit), Object.keys(fit));
+    assert.deepEqual(out.fit_score, fitScore(out.fit));
+    assert.ok(out.fit_score.score > row.fit_score.score);
+    assert.deepEqual(untouched, { ...row, harness_commit: 'bbb' }, 'a row outside --commit is not rescored');
+    assert.equal(noFit.fit, null, 'a row with no recorded fit gets none');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('structuralFit: a table inside a Card counts against, a table straight in its Section does not, and an unknown check kind is refused', () => {
   const expected = expectedFor('table-states');
   const build = (body) => {
