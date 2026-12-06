@@ -36,7 +36,7 @@ function computeUnbuiltAreas(role, customGroups, connectedIds) {
     );
 }
 
-const TUTOR_UNBUILT = computeUnbuiltAreas('tutor', REFLECTIONS_SIDEBAR_GROUPS, ['toolkit-reflections', 'lessons']);
+const TUTOR_UNBUILT = computeUnbuiltAreas('tutor', REFLECTIONS_SIDEBAR_GROUPS, ['home', 'toolkit-reflections', 'lessons']);
 const SUPERVISOR_UNBUILT = computeUnbuiltAreas('supervisor', SUPERVISOR_SIDEBAR_GROUPS, ['tutors']);
 
 const RECORD_TABS_TEXT = RECORD_TABS.map(
@@ -89,9 +89,12 @@ export const AppOverview = () => {
                                 <Tag text="Tutor" color="blue" />
                             </div>
                             <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text)' }}>
-                                A tutor connects to Reflections and Lessons.
+                                A tutor connects to Home, Reflections and Lessons.
                             </p>
                             <ul style={{ margin: 0, paddingLeft: 'var(--inline-lg)', ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
+                                <li>
+                                    <strong>Home:</strong> Displays the greeting, date line, and the Today card with the next session countdown, day timeline, and Next 5 days.
+                                </li>
                                 <li>
                                     <strong>Reflections:</strong> Lists reflection rows with forms to Reflect (Session information, Students, and Wrap-up steps), View submitted reflections read-only, Explain absence, and Report what happened.
                                 </li>

@@ -48,7 +48,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
         it('renders the page heading inside the main landmark', () => {
             render(<AppFlow {...defaultProps} initialSignedIn={true} />);
             const main = screen.getByRole('main');
-            const h1 = within(main).getByRole('heading', { level: 1, name: 'Reflections' });
+            const h1 = within(main).getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
             expect(h1).toBeInTheDocument();
         });
 
@@ -61,7 +61,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
         it('does not focus h1 on the first mount when starting signed in', () => {
             render(<AppFlow {...defaultProps} initialSignedIn={true} />);
-            const h1 = screen.getByRole('heading', { level: 1, name: 'Reflections' });
+            const h1 = screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
             expect(h1).toBeInTheDocument();
             expect(h1).not.toHaveFocus();
         });
@@ -73,6 +73,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             render(
                 <AppFlow
                     initialSignedIn={true}
+                    initialArea="reflections"
                     account={customAccount}
                     lessons={[]}
                     assigned={[]}
@@ -87,7 +88,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
     });
 
     describe('Navigation state', () => {
-        it('first-time tutor sees Before you start first before landing in Reflections', async () => {
+        it('first-time tutor sees Before you start first before landing on Home', async () => {
             const user = userEvent.setup();
             const onDone = vi.fn();
             render(<AppFlow {...defaultProps} role="tutor" hasAccepted={false} onDone={onDone} />);
@@ -105,13 +106,13 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(checkbox);
             await user.click(screen.getByRole('button', { name: 'Continue to PLUS' }));
 
-            const reflectionsH1 = await screen.findByRole('heading', { level: 1, name: 'Reflections' });
-            expect(reflectionsH1).toBeInTheDocument();
-            await waitFor(() => expect(reflectionsH1).toHaveFocus());
+            const homeH1 = await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            expect(homeH1).toBeInTheDocument();
+            await waitFor(() => expect(homeH1).toHaveFocus());
             expect(onDone).toHaveBeenCalled();
         });
 
-        it('returning tutor lands directly in Reflections after Log in', async () => {
+        it('returning tutor lands directly on Home after Log in', async () => {
             const user = userEvent.setup();
             const onDone = vi.fn();
             render(<AppFlow {...defaultProps} role="tutor" hasAccepted={true} onDone={onDone} />);
@@ -120,21 +121,28 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             await user.click(screen.getByRole('button', { name: 'Continue with Google' }));
 
-            const reflectionsH1 = await screen.findByRole('heading', { level: 1, name: 'Reflections' });
-            expect(reflectionsH1).toBeInTheDocument();
-            await waitFor(() => expect(reflectionsH1).toHaveFocus());
+            const homeH1 = await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            expect(homeH1).toBeInTheDocument();
+            await waitFor(() => expect(homeH1).toHaveFocus());
             expect(onDone).toHaveBeenCalled();
         });
 
-        it('Sidebar click moves between Reflections and Lessons with focus on h1', async () => {
+        it('Sidebar click moves between Home, Reflections and Lessons with focus on h1', async () => {
             const user = userEvent.setup();
             render(<AppFlow {...defaultProps} initialSignedIn={true} />);
 
-            const reflectionsH1 = await screen.findByRole('heading', { level: 1, name: 'Reflections' });
-            expect(reflectionsH1).toBeInTheDocument();
-            expect(reflectionsH1).not.toHaveFocus();
+            const homeH1 = await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            expect(homeH1).toBeInTheDocument();
+            expect(homeH1).not.toHaveFocus();
 
             const nav = screen.getByRole('navigation', { name: 'Main' });
+            await user.click(within(nav).getByRole('button', { name: 'Reflections' }));
+
+            const reflectionsH1 = await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+            expect(reflectionsH1).toBeInTheDocument();
+            await waitFor(() => expect(reflectionsH1).toHaveFocus());
+            expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
+
             await user.click(within(nav).getByRole('button', { name: /Lessons/ }));
 
             const lessonsH1 = await screen.findByRole('heading', { level: 1, name: 'Lessons' });
@@ -142,13 +150,60 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await waitFor(() => expect(lessonsH1).toHaveFocus());
             expect(within(nav).getByRole('button', { name: /Lessons/ })).toHaveAttribute('aria-current', 'page');
 
-            await user.click(within(nav).getByRole('button', { name: 'Reflections' }));
+            await user.click(within(nav).getByRole('button', { name: 'Home' }));
 
-            const backReflectionsH1 = await screen.findByRole('heading', { level: 1, name: 'Reflections' });
-            expect(backReflectionsH1).toBeInTheDocument();
-            await waitFor(() => expect(backReflectionsH1).toHaveFocus());
-            expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
+            const backHomeH1 = await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            expect(backHomeH1).toBeInTheDocument();
+            await waitFor(() => expect(backHomeH1).toHaveFocus());
+            expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
         });
+
+        it('Sidebar Home row selects Home from Reflections and Lessons; Sign out resets Home state', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="reflections" hasAccepted={true} />);
+
+            const reflectionsH1 = await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+            expect(reflectionsH1).toBeInTheDocument();
+
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+
+            // Return to Home from Reflections via Sidebar Home row
+            await user.click(within(nav).getByRole('button', { name: 'Home' }));
+            const homeH1 = await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            expect(homeH1).toBeInTheDocument();
+            await waitFor(() => expect(homeH1).toHaveFocus());
+            expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+
+            // Move to Lessons via Sidebar
+            await user.click(within(nav).getByRole('button', { name: /Lessons/ }));
+            const lessonsH1 = await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            expect(lessonsH1).toBeInTheDocument();
+            await waitFor(() => expect(lessonsH1).toHaveFocus());
+            expect(within(nav).getByRole('button', { name: /Lessons/ })).toHaveAttribute('aria-current', 'page');
+
+            // Return to Home from Lessons via Sidebar Home row
+            await user.click(within(nav).getByRole('button', { name: 'Home' }));
+            const homeH1Again = await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            expect(homeH1Again).toBeInTheDocument();
+            await waitFor(() => expect(homeH1Again).toHaveFocus());
+            expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+
+            // Sign out
+            await user.click(screen.getByRole('button', { name: /account menu/i }));
+            const signOut = await screen.findByRole('menuitem', { name: 'Sign out' });
+            await user.click(signOut);
+
+            const loginH1 = await screen.findByRole('heading', { level: 1, name: 'Log in to PLUS' });
+            expect(loginH1).toBeInTheDocument();
+
+            // Log back in with Google -> lands on Home again
+            await user.click(screen.getByRole('button', { name: 'Continue with Google' }));
+            const landHomeH1 = await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            expect(landHomeH1).toBeInTheDocument();
+            await waitFor(() => expect(landHomeH1).toHaveFocus());
+            const navAfterLogin = screen.getByRole('navigation', { name: 'Main' });
+            expect(within(navAfterLogin).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+        }, 30_000);
 
         it('renders inside React.StrictMode without focusing h1 on mount, and focuses h1 after an area change', async () => {
             const user = userEvent.setup();
@@ -158,9 +213,9 @@ describe('Flows › App › App journey (AppFlow)', () => {
                 </React.StrictMode>
             );
 
-            const reflectionsH1 = screen.getByRole('heading', { level: 1, name: 'Reflections' });
-            expect(reflectionsH1).toBeInTheDocument();
-            expect(reflectionsH1).not.toHaveFocus();
+            const homeH1 = screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            expect(homeH1).toBeInTheDocument();
+            expect(homeH1).not.toHaveFocus();
 
             const nav = screen.getByRole('navigation', { name: 'Main' });
             await user.click(within(nav).getByRole('button', { name: /Lessons/ }));
@@ -174,34 +229,26 @@ describe('Flows › App › App journey (AppFlow)', () => {
             const user = userEvent.setup();
             render(<AppFlow {...defaultProps} initialSignedIn={true} />);
 
-            await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
 
             const nav = screen.getByRole('navigation', { name: 'Main' });
 
             // Click unbuilt areas
             await user.click(within(nav).getByRole('button', { name: 'Sessions' }));
-            expect(screen.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
-            expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
-
-            await user.click(within(nav).getByRole('button', { name: 'Home' }));
-            expect(screen.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
-            expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
+            expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+            expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
 
             await user.click(within(nav).getByRole('button', { name: 'Students' }));
-            expect(screen.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
-            expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
+            expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+            expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
 
             await user.click(within(nav).getByRole('button', { name: /Feedback/ }));
-            expect(screen.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
-            expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
+            expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+            expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
 
             await user.click(within(nav).getByRole('button', { name: 'Clips' }));
-            expect(screen.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
-            expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
-
-            await user.click(within(nav).getByRole('button', { name: '3:30 · Whitaker' }));
-            expect(screen.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
-            expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
+            expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+            expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
         });
 
         it('the Reflections row returns from Lessons', async () => {
@@ -226,7 +273,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             const user = userEvent.setup();
             render(<AppFlow {...defaultProps} initialSignedIn={true} />);
 
-            await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
 
             // Open account menu
             await user.click(screen.getByRole('button', { name: /account menu/i }));
@@ -253,8 +300,8 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(checkbox);
             await user.click(screen.getByRole('button', { name: 'Continue to PLUS' }));
 
-            const reflectionsH1 = await screen.findByRole('heading', { level: 1, name: 'Reflections' });
-            expect(reflectionsH1).toBeInTheDocument();
+            const homeH1 = await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            expect(homeH1).toBeInTheDocument();
 
             // Open account menu and Sign out
             await user.click(screen.getByRole('button', { name: /account menu/i }));
@@ -338,7 +385,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
     describe('Drill into forms from Reflections and return', () => {
         it('lays out the page body directly in the Frame content grid without extra containers', async () => {
             const user = userEvent.setup();
-            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="reflections" />);
             const page = await screen.findByRole('heading', { level: 1, name: 'Reflections' });
             const pageRoot = page.closest('.plus-template-page');
             expect(pageRoot).not.toBeNull();
@@ -383,7 +430,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
         it('keeps the selected filter pill after drill into form and return', async () => {
             const user = userEvent.setup();
-            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="reflections" />);
 
             await screen.findByRole('heading', { level: 1, name: 'Reflections' });
 
@@ -408,7 +455,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
         it('shows exactly one Sidebar toggle on a drilled form when the Sidebar is collapsed', async () => {
             const user = userEvent.setup();
-            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="reflections" />);
 
             await screen.findByRole('heading', { level: 1, name: 'Reflections' });
 
@@ -425,7 +472,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
         it('a row Write button opens Reflection form with Drill and Sidebar back returns with focus on opener', async () => {
             const user = userEvent.setup();
-            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="reflections" />);
 
             const h1 = await screen.findByRole('heading', { level: 1, name: 'Reflections' });
             expect(h1).toBeInTheDocument();
@@ -448,7 +495,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
         it('a row Write button opens Reflection form, Save and exit returns with focus on opener', async () => {
             const user = userEvent.setup();
-            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="reflections" />);
 
             await screen.findByRole('heading', { level: 1, name: 'Reflections' });
 
@@ -467,7 +514,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
         it('Due banner Write reflection opens form and Save and exit returns focus to the banner button', async () => {
             const user = userEvent.setup();
-            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="reflections" />);
 
             await screen.findByRole('heading', { level: 1, name: 'Reflections' });
 
@@ -486,7 +533,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
         it('preserves the single Sidebar instance throughout drill and return', async () => {
             const user = userEvent.setup();
-            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="reflections" />);
 
             await screen.findByRole('heading', { level: 1, name: 'Reflections' });
             const sidebarBefore = screen.getByRole('navigation', { name: 'Main' });
@@ -508,7 +555,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
         it('area change to Lessons still works after returning from a drill', async () => {
             const user = userEvent.setup();
-            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="reflections" />);
 
             await screen.findByRole('heading', { level: 1, name: 'Reflections' });
 
@@ -1061,7 +1108,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(tutorRadio).toBeChecked();
             await user.click(screen.getByRole('button', { name: 'Continue' }));
 
-            expect(await screen.findByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
+            expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
             unmount();
 
             render(<AppFlow initialSignedIn={false} initialScreen="demo" />);
@@ -1101,9 +1148,9 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(tutorRadio).toBeChecked();
             await user.click(screen.getByRole('button', { name: 'Continue' }));
 
-            expect(await screen.findByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
+            expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
             const nav = screen.getByRole('navigation', { name: 'Main' });
-            expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
+            expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
         });
 
         it('list state (search text, a filter, a selected row) intact after climbing back', async () => {
@@ -1319,7 +1366,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(tutorRadio).toBeChecked();
             await user.click(screen.getByRole('button', { name: 'Continue' }));
 
-            expect(await screen.findByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
+            expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
             const nav = screen.getByRole('navigation', { name: 'Main' });
             await user.click(within(nav).getByRole('button', { name: /Lessons/ }));
 
@@ -1389,7 +1436,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(tutorRadio).toBeChecked();
             await user.click(screen.getByRole('button', { name: 'Continue' }));
 
-            expect(await screen.findByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
+            expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
             const nav = screen.getByRole('navigation', { name: 'Main' });
             await user.click(within(nav).getByRole('button', { name: /Lessons/ }));
 

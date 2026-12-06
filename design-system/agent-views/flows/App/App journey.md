@@ -4,7 +4,7 @@
 
 A Flow in App: one user story as a series of Screens built from Core.
 
-Flows › App › App journey: the connected app hosting the built Flows under one Frame. State is in memory: reload starts at Log in, the URL never changes. Log in leads into the app; a tutor lands in Reflections; the Sidebar moves between Reflections and Lessons with Go to another area fade; rows for unbuilt areas do nothing; Log out returns to Log in.
+Flows › App › App journey: the connected app hosting the built Flows under one Frame. State is in memory: reload starts at Log in, the URL never changes. Log in leads into the app; a tutor lands on Home; the Sidebar moves between Home, Reflections and Lessons with Go to another area fade; rows for unbuilt areas do nothing; Log out returns to Log in.
 
 **Summary:** main template `Frame`; patterns the Flow declares: Navigation (`ds guide navigation`); 0 Screens.
 
@@ -12,7 +12,7 @@ Flows › App › App journey: the connected app hosting the built Flows under o
 
 **Source:** `design-system/src/flows/app/`
 
-**Stories:** `design-system/src/flows/app/AppFlow.stories.jsx` — WholeApp, TestLogInLandReflections, TestChangeAreaLessonsAndBack, TestUnbuiltRowDoesNothing, TestLogOutReturnsToLogIn, TestDrillWriteAndWaysOut, TestDrillReflectionSteps, TestDrillDueBanner, TestDrillExplainAbsenceAndWaysOut, TestDrillReportAndWaysOut, TestDrillViewAndReturn, TestDrillThenAreaChange, TestDrillReducedMotion, TestDrillLessonResumeToFinish, TestDrillLessonDoneReadOnly, TestDrillLessonReducedMotion, WholeAppSupervisor, TestSupervisorLogIn, TestSupervisorRecordJourney, TestSupervisorReducedMotion, TestTutorWalksTheWholeApp, TestSupervisorWalksTheWholeApp, TestTutorWalksReducedMotion, TestSupervisorWalksReducedMotion
+**Stories:** `design-system/src/flows/app/AppFlow.stories.jsx` — WholeApp, TestLogInLandHome, TestChangeAreaLessonsAndBack, TestUnbuiltRowDoesNothing, TestLogOutReturnsToLogIn, TestDrillWriteAndWaysOut, TestDrillReflectionSteps, TestDrillDueBanner, TestDrillExplainAbsenceAndWaysOut, TestDrillReportAndWaysOut, TestDrillViewAndReturn, TestDrillThenAreaChange, TestDrillReducedMotion, TestDrillLessonResumeToFinish, TestDrillLessonDoneReadOnly, TestDrillLessonReducedMotion, WholeAppSupervisor, TestSupervisorLogIn, TestSupervisorRecordJourney, TestSupervisorReducedMotion, TestTutorWalksTheWholeApp, TestSupervisorWalksTheWholeApp, TestTutorWalksReducedMotion, TestSupervisorWalksReducedMotion
 
 ## Flow frame
 

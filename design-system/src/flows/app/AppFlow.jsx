@@ -18,6 +18,9 @@ import { SKILL_GROUPS } from '../training/lessons/fixtures.js';
 import { DRAWN_ANSWER, JOURNEY_LESSON_CONTENT } from '../training/lessons/lessonFixtures.js';
 import useLessonSession from '../training/lessons/useLessonSession.js';
 
+import { HomePageBody } from '../home/HomePage.jsx';
+import { DEFAULT_NOW, HOME_SESSION_DEFAULT } from '../home/fixtures.js';
+
 import { INBOX_COUNT, MY_TUTORS, SUPERVISOR_ACCOUNT, SUPERVISOR_SIDEBAR_GROUPS } from '../admin/tutors/fixtures.js';
 import useTutorsSession from '../admin/tutors/useTutorsSession.js';
 import TutorsViews from '../admin/tutors/TutorsViews.jsx';
@@ -29,7 +32,7 @@ export const FLOW_PATTERNS = ['Navigation'];
  * Connected app: hosts the built Flows under a single Frame.
  *
  * Runs LoginFlow unchanged first; when LoginFlow completes with onDone,
- * enters the app. A tutor lands on Reflections; a supervisor lands in Tutors.
+ * enters the app. A tutor lands on Home; a supervisor lands in Tutors.
  *
  * Inside the app there is exactly one Frame and one Sidebar, owned by AppFlow,
  * which stay mounted across area changes. Moving between areas uses the Go to
@@ -50,6 +53,11 @@ const AppFlow = ({
     onDone,
     onSignOut,
     account,
+    now = DEFAULT_NOW,
+    homeSession = HOME_SESSION_DEFAULT,
+    onOpenSession,
+    onJoinZoom,
+    onBackToSession,
     lessons = [],
     assigned = [],
     groups = SKILL_GROUPS,
@@ -82,7 +90,7 @@ const AppFlow = ({
 }) => {
     const [currentRole, setCurrentRole] = useState(role);
 
-    const defaultInitialArea = currentRole === 'supervisor' ? 'tutors' : 'reflections';
+    const defaultInitialArea = currentRole === 'supervisor' ? 'tutors' : 'home';
     const [signedIn, setSignedIn] = useState(initialSignedIn);
     const [area, setArea] = useState(initialArea ?? defaultInitialArea);
     const [hasLoggedOut, setHasLoggedOut] = useState(false);
@@ -235,7 +243,7 @@ const AppFlow = ({
         setSignedIn(true);
         const nextRole = dest === 'Home as a supervisor' ? 'supervisor' : 'tutor';
         setCurrentRole(nextRole);
-        setArea(nextRole === 'supervisor' ? 'tutors' : 'reflections');
+        setArea(nextRole === 'supervisor' ? 'tutors' : 'home');
         onDone?.(dest);
     };
 
@@ -249,6 +257,7 @@ const AppFlow = ({
         setHasLoggedOut(true);
         setSignedIn(false);
         setReflectionsView('all');
+        setArea(currentRole === 'supervisor' ? 'tutors' : 'home');
         onSignOut?.();
     };
 
@@ -271,7 +280,10 @@ const AppFlow = ({
             }
             return;
         }
-        if (rowId === 'toolkit-reflections') {
+        if (rowId === 'home') {
+            setCompletionFlag(false);
+            setArea('home');
+        } else if (rowId === 'toolkit-reflections') {
             setCompletionFlag(false);
             setArea('reflections');
         } else if (rowId === 'lessons') {
@@ -332,7 +344,7 @@ const AppFlow = ({
         ? tutorsSession.sidebarActiveId
         : (isDrilled
             ? (area === 'lessons' ? session.activeSectionId : 'toolkit-reflections')
-            : (area === 'lessons' ? 'lessons' : 'toolkit-reflections'));
+            : (area === 'lessons' ? 'lessons' : (area === 'reflections' ? 'toolkit-reflections' : 'home')));
 
     const userFirstName = currentAccount?.firstName
         ?? (currentAccount?.name === LOGIN_USER.name ? LOGIN_USER.firstName : currentAccount?.name?.split(' ')[0])
@@ -367,6 +379,12 @@ const AppFlow = ({
                                 onInbox={onInbox}
                                 groups={sidebarGroups}
                                 tabs={sidebarTabs}
+                                onHome={() => {
+                                    if (currentRole === 'tutor') {
+                                        setCompletionFlag(false);
+                                        setArea('home');
+                                    }
+                                }}
                                 onSelect={handleSelect}
                                 onOpenTabSelect={handleOpenTabSelect}
                                 onCloseTab={handleCloseTab}
@@ -453,6 +471,15 @@ const AppFlow = ({
                                         {children}
                                     </div>
                                 )}
+                            />
+                        ) : area === 'home' ? (
+                            <HomePageBody
+                                now={now}
+                                session={homeSession}
+                                account={currentAccount}
+                                onOpenSession={onOpenSession}
+                                onJoinZoom={onJoinZoom}
+                                onBackToSession={onBackToSession}
                             />
                         ) : (
                             <DrillStack
@@ -546,7 +573,15 @@ AppFlow.propTypes = {
     /** Whether the app starts in the signed-in state. */
     initialSignedIn: PropTypes.bool,
     /** Initial area when signed in. */
-    initialArea: PropTypes.oneOf(['reflections', 'lessons', 'tutors']),
+    initialArea: PropTypes.oneOf(['home', 'reflections', 'lessons', 'tutors']),
+    /** Fixed reference now (Date object or ISO string). */
+    now: PropTypes.oneOfType([PropTypes.instanceOf(Date), PropTypes.string]),
+    /** Session fixture object for Home. */
+    homeSession: PropTypes.object,
+    /** Handlers for Today card actions. */
+    onOpenSession: PropTypes.func,
+    onJoinZoom: PropTypes.func,
+    onBackToSession: PropTypes.func,
     /** Initial screen for LoginFlow when not signed in. */
     initialScreen: PropTypes.oneOf(['login', 'before-you-start', 'demo']),
     /** Initial screen for Tutors area when starting on a tutor record. */

@@ -14,7 +14,8 @@ const APP_KEY_FLOWS = [
         description:
             'Complete walk for a tutor from Log in to Sign out across Reflections, reflection form stepping, and Lessons.',
         steps: [
-            { label: 'Log in with Google, landing in Reflections', transition: 'Go to' },
+            { label: 'Log in with Google, landing on Home', transition: 'Go to' },
+            { label: 'Switch to Reflections via the Sidebar', transition: 'Go to' },
             { label: 'Open a reflection row from the list', transition: 'Drill in, Climb out' },
             { label: 'Step forward from Session information to Students in the reflection form', transition: 'Step' },
             { label: 'Step back to Session information', transition: 'Step' },
