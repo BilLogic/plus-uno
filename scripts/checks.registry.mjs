@@ -173,6 +173,14 @@ export const CHECKS = [
     guards: 'design-system/agent-views/flows/ against the flow source it is built from; a flow changed under its view, or a hand edit, shows as drift.',
   },
   {
+    name: 'check:flow-parts',
+    script: 'node scripts/generate-flow-parts.mjs --check',
+    pkg: 'root',
+    trigger: 'pull_request',
+    module: 'scripts/generate-flow-parts.mjs',
+    guards: 'design-system/src/flows/flow-parts.json against the flow parts source it is built from; a part changed under its data, or a hand edit, shows as drift.',
+  },
+  {
     name: 'check:icon-lists',
     script: 'node scripts/generate-icon-lists.mjs --check',
     pkg: 'root',

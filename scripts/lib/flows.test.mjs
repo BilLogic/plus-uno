@@ -237,6 +237,21 @@ test('no flows folder means no flows', (t) => {
   assert.deepEqual(buildFlows(fixture(t, {}), { patternNames: PATTERNS }), []);
 });
 
+test('a docs page under Flows/<Area>/ is never indexed as a Flow', (t) => {
+  const root = fixture(t, {
+    ...FILES,
+    [`${DIR}/Overview.mdx`]: "import { Meta } from '@storybook/addon-docs/blocks';\n<Meta title=\"Flows/Area/Overview\" />\n# Overview\n",
+    [`${DIR}/KeyFlows.mdx`]: "import { Meta } from '@storybook/addon-docs/blocks';\n<Meta title=\"Flows/Area/Key flows\" />\n# Key flows\n",
+    [`${DIR}/DocStory.stories.jsx`]: "export default { title: 'Flows/Area/DocStory', tags: ['autodocs'], parameters: { docs: { page: () => null } } };\nexport const Doc = {};\n",
+  });
+  const flows = buildFlows(root, { patternNames: PATTERNS });
+  const titles = flows.map((f) => f.title);
+  assert.deepEqual(titles, ['Flows/Area/Demo']);
+  assert.equal(titles.includes('Flows/Area/Overview'), false);
+  assert.equal(titles.includes('Flows/Area/Key flows'), false);
+  assert.equal(titles.includes('Flows/Area/DocStory'), false);
+});
+
 test('the view leads with a summary, shows patterns with their guide pointer, and points each Screen at the Flow frame', (t) => {
   const [flow] = build(t);
   const view = renderFlowView(flow);
