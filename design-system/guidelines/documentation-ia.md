@@ -29,6 +29,14 @@ and regenerate rather than touching the literal.
 - **Tech stack:** Overview · Base UI · Font Awesome · Highcharts · Motion. One short page per package PLUS builds on: what it is for, which component wraps it and what not to do. Source lives in `design-system/src/storybook-docs/tech-stack/`. Overview is one table of packages and versions read from `package.json`.
 - **Data viz** lives in `design-system/src/dataviz/<purpose>/` — comparison, correlation, distribution, flow-and-relationships, part-to-whole, temporal.
 - **Flows:** one **Flow** per user story, a series of screens built from Core, titled `Flows/<Area>/<Flow>` with each screen nested under its flow (`Flows/<Area>/<Flow>/<Screen>`). Title Case area names as the product groups them (Toolkit, Admin, Login and Home, Training); sentence-case flow and screen names. Sources live at `flows/<area>/<flow>/` under `design-system/src/`, beside `templates`: one folder per flow inside its area folder, and no other folder holds a Flows page. There is no Specs root: Flows replaced the Specs set, and the retired code is on the `archive/legacy-ds` branch (`prototypes/README.md` points there).
+  A Flow's Storybook folder reads: `Overview`, `Key flows`, the Screen stories, then `Parts/<Part>` docs pages. Each Part page has six blocks, in this order:
+  1. **The part**: the Part rendered live in its default state, with a "Flow-local" tag.
+  2. **Anatomy**: the live Part with numbered markers and a numbered legend. Marker targets and labels are authored beside the Part.
+  3. **Built from**: the Core components, templates and patterns the Part uses. Computed from its imports and the Flow's declared patterns.
+  4. **Where used**: the Screens of the Flow that render the Part. Computed.
+  5. **States**: one live render per state the Part's stories declare, plus its props table. Computed from stories and prop types.
+  6. **Rules**: short authored rules for the Part.
+  A block with nothing to show prints a gap row ("No states declared") rather than disappearing. No Do/Don't block. No third-party design system named. Computed data is written to `design-system/src/flows/flow-parts.json` by `npm run generate:flow-parts` and guarded by `check:flow-parts` in `check:harness`.
 - **Naming:** sentence-case display names in titles ("Button group"), using the display name people say ("Text field" for `TextField`); the label family keeps its own names (Status, Count, Tag, Tag group, Suggestion). PascalCase code exports never change with the display name. A flow composes core components; a local organism reached from 2+ areas gets promoted into `components/` instead of being re-implemented.
 
 ## The benchmark: Atlassian

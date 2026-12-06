@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, Link, PageHeader, SectionMessage, Sidebar } from '@/components';
@@ -30,17 +30,17 @@ const startAnswers = (given = {}) => ({
 });
 
 /**
- * Report what happened: the form a tutor sends, from Reflections, for a
- * session that did not happen and has no attendance recorded. It sits in the
- * Frame like Reflect, with its own page title and no step tracker; the
- * Sidebar's inner mode lists the session's stages and its Back returns to
- * Reflections. Submit with questions left marks each in place under a
- * summary; a complete Submit opens the Report sent Modal.
- *
- * Every answer lives in memory: nothing changes the URL and nothing is kept,
- * so a reload starts over.
+ * The body of the Report flow (everything inside the Frame):
+ * the report form with reason checkboxes, text areas, recording picker and footer actions.
  */
-const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initialAnswers, onLeave }) => {
+export const ReportFlowBody = ({
+    session = REPORT_SESSION,
+    initialScreen = 'report',
+    initialAnswers,
+    onLeave,
+    onSidebarChange,
+    hasOwnFrame = false,
+}) => {
     const [answers, setAnswers] = useState(() => startAnswers(initialAnswers));
     const [sent, setSent] = useState(initialScreen === 'sent');
     const [tried, setTried] = useState(false);
@@ -48,7 +48,7 @@ const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initia
     const [focusId, setFocusId] = useState(null);
     const root = useRef(null);
 
-    const leave = () => onLeave?.();
+    const leave = useCallback(() => onLeave?.(), [onLeave]);
     // Saved shows whenever any answer exists, as the board draws it, including answers the screen opened with.
     const saved = !sent && anyAnswer(answers);
     const left = questionsLeft(answers);
@@ -76,26 +76,37 @@ const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initia
     };
 
     // The switcher lists today's sessions, as the board does, and this session if it is not among them; this session is selected.
-    const sessions = TUTOR_SESSIONS.some((s) => s.id === session.id) ? TUTOR_SESSIONS : [...TUTOR_SESSIONS, session];
+    const sessions = useMemo(
+        () => (TUTOR_SESSIONS.some((s) => s.id === session.id) ? TUTOR_SESSIONS : [...TUTOR_SESSIONS, session]),
+        [session]
+    );
+
+    const sidebarInner = useMemo(() => ({
+        areaLabel: 'Reflections',
+        label: 'Session stages',
+        // Nothing was worked in a session that did not happen: only Get ready carries a check.
+        rows: SESSION_STAGES.map((stage) => ({
+            ...stage,
+            done: stage.id === 'get-ready' || (stage.id === 'reflect' && sent),
+        })),
+        switcher: {
+            label: 'Switch session',
+            value: session.id,
+            options: sessions.map((s) => ({ id: s.id, text: `${s.school} · ${s.teacher} · ${s.startLabel}` })),
+        },
+    }), [sent, session.id, sessions]);
+
+    useEffect(() => {
+        onSidebarChange?.(sidebarInner);
+        return () => onSidebarChange?.(null);
+    }, [onSidebarChange, sidebarInner]);
+
     const sidebar = (
         <Sidebar
             user="tutor"
             storageKey={null}
             activeId="reflect"
-            inner={{
-                areaLabel: 'Reflections',
-                label: 'Session stages',
-                // Nothing was worked in a session that did not happen: only Get ready carries a check.
-                rows: SESSION_STAGES.map((stage) => ({
-                    ...stage,
-                    done: stage.id === 'get-ready' || (stage.id === 'reflect' && sent),
-                })),
-                switcher: {
-                    label: 'Switch session',
-                    value: session.id,
-                    options: sessions.map((s) => ({ id: s.id, text: `${s.school} · ${s.teacher} · ${s.startLabel}` })),
-                },
-            }}
+            inner={sidebarInner}
             onBack={leave}
         />
     );
@@ -104,6 +115,7 @@ const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initia
         <FlowShell
             ref={root}
             data-report-flow
+            hasOwnFrame={hasOwnFrame}
             sidebar={sidebar}
             context={`Reflect${sent ? '' : ` · due ${session.due}`}`}
             header={<PageHeader title="Report what happened" />}
@@ -147,6 +159,36 @@ const ReportFlow = ({ session = REPORT_SESSION, initialScreen = 'report', initia
         </FlowShell>
     );
 };
+
+ReportFlowBody.propTypes = {
+    /** The session reported on; defaults to the Toolkit fixture. */
+    session: PropTypes.object,
+    /** The screen the flow opens on: the form, or `sent` for the Report sent Modal. */
+    initialScreen: PropTypes.oneOf(REPORT_SCREENS),
+    /** Answers to start from: `reasons`, `whatHappened`, `anythingToAdd`, `hasRecording`, `recording`. */
+    initialAnswers: PropTypes.object,
+    /** Called by every way out: the Sidebar's Back to Reflections, Save and exit, and the Modal's Back to reflections. */
+    onLeave: PropTypes.func,
+    /** Optional: called with the flow's inner Sidebar config when hosted in an outer Frame. */
+    onSidebarChange: PropTypes.func,
+    /** Whether the flow renders its own Frame (default false for body). */
+    hasOwnFrame: PropTypes.bool,
+};
+
+/**
+ * Report what happened: the form a tutor sends, from Reflections, for a
+ * session that did not happen and has no attendance recorded. It sits in the
+ * Frame like Reflect, with its own page title and no step tracker; the
+ * Sidebar's inner mode lists the session's stages and its Back returns to
+ * Reflections. Submit with questions left marks each in place under a
+ * summary; a complete Submit opens the Report sent Modal.
+ *
+ * Every answer lives in memory: nothing changes the URL and nothing is kept,
+ * so a reload starts over.
+ */
+const ReportFlow = (props) => (
+    <ReportFlowBody {...props} hasOwnFrame={true} />
+);
 
 ReportFlow.propTypes = {
     /** The session reported on; defaults to the Toolkit fixture. */

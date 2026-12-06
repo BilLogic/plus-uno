@@ -298,8 +298,8 @@ A set scores `right` (the row got the Flow its label names, or none where it nam
 
 | Set | Briefs that want a Flow | Briefs that want none | Wrong Flow |
 |---|---|---|---|
-| `flows.json` | 20 of 23 found | 7 of 7 get none | 1 |
-| `flows-heldout.json` | 13 of 29 found | 21 of 21 get none | 0 |
+| `flows.json` | 22 of 25 found | 7 of 7 get none | 1 |
+| `flows-heldout.json` | 13 of 31 found | 21 of 21 get none | 0 |
 
 The matcher is sure when it speaks and often silent: it reads words, so a held-out brief that says "consent" where its Flow says "agreement" gets the kit alone. The one wrong pick is a sibling: a Log in brief (a login page with email and password) gets the Login Journey. A Flow is found by its name, its area and the purpose its whole-flow story states, so a story without that comment is found by its name and parts alone.
 
