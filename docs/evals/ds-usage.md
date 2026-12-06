@@ -298,10 +298,10 @@ A set scores `right` (the row got the Flow its label names, or none where it nam
 
 | Set | Briefs that want a Flow | Briefs that want none | Wrong Flow |
 |---|---|---|---|
-| `flows.json` | 22 of 25 found | 7 of 7 get none | 1 |
-| `flows-heldout.json` | 13 of 31 found | 21 of 21 get none | 0 |
+| `flows.json` | 24 of 27 found | 7 of 7 get none | 1 |
+| `flows-heldout.json` | 13 of 33 found | 21 of 21 get none | 1 |
 
-The matcher is sure when it speaks and often silent: it reads words, so a held-out brief that says "consent" where its Flow says "agreement" gets the kit alone. The one wrong pick is a sibling: a Log in brief (a login page with email and password) gets the Login Journey. A Flow is found by its name, its area and the purpose its whole-flow story states, so a story without that comment is found by its name and parts alone.
+The matcher is sure when it speaks and often silent: it reads words, so a held-out brief that says "consent" where its Flow says "agreement" gets the kit alone. The one wrong pick is a sibling: a Log in brief (a login page with email and password) gets the Login Journey. The held-out wrong pick is a sibling too, and arrived with the Tutors journey: a No-show brief (a missed session form with one reason dropdown) gets Report what happened. The Tutors journey is found by both of its tuning briefs and by neither held-out one, which say "instructor" and "educator" where the Flow says "tutor". A Flow is found by its name, its area and the purpose its whole-flow story states, so a story without that comment is found by its name and parts alone.
 
 `FLOW_WORDS_SHARE` exists because a brief whose words are split between Flows was handed the Flow that answered its generic words. The held-out roster row is what showed it, so that row is no longer blind, and the bar was set on the two `flows.json` rows. A known limit remains: a student-roster brief that Reflection answers more than half of (for example "build a student roster for a supervisor with each student's tutor and session times") still gets Reflection. The margin is thin (the lowest right pick answers 0.54 against a bar of 0.5), and a new Flow can only add answerable words, so the bar is measured again whenever a Flow is added; a pick that drops under it is a missed example, not a wrong one.
 
