@@ -191,19 +191,31 @@ export const TestTutorList = {
         });
 
         // 8. Open tutor record by name, verify focus on h1, climb back out with focus returning to opener
-        const benButton = canvas.getByRole('button', { name: 'Ben Carter' });
+        const main = canvas.getByRole('main');
+        const nav = canvas.getByRole('navigation', { name: 'Main' });
+        const benButton = within(main).getByRole('button', { name: 'Ben Carter' });
         await userEvent.click(benButton);
         await expect(args.onOpenTutor).toHaveBeenCalledWith('ben-carter');
 
         const recordH1 = await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });
         await waitFor(() => expect(recordH1).toHaveFocus());
 
+        // Session tab appears in Sidebar
+        const sessionTab = within(nav).getByRole('button', { name: 'Ben Carter' });
+        await expect(sessionTab).toBeInTheDocument();
+        await expect(sessionTab).toHaveAttribute('aria-current', 'page');
+
         const breadcrumbBack = canvas.getByRole('link', { name: 'Tutors' });
         await userEvent.click(breadcrumbBack);
 
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
-        await waitFor(() => expect(canvas.getByRole('button', { name: 'Ben Carter' })).toHaveFocus());
+        await waitFor(() => expect(within(main).getByRole('button', { name: 'Ben Carter' })).toHaveFocus());
         await expect(args.onBackToList).toHaveBeenCalled();
+
+        // Session tab remains under Tutors in Sidebar after climb back
+        const persistentTab = within(nav).getByRole('button', { name: 'Ben Carter' });
+        await expect(persistentTab).toBeInTheDocument();
+        await expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
     },
 };
 

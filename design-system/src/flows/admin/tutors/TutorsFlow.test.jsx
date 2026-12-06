@@ -116,9 +116,223 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             // 4. View is still Onboarding and opener row has focus
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
             expect(screen.getByRole('button', { name: 'View: Onboarding' })).toBeInTheDocument();
+            const main = screen.getByRole('main');
             await waitFor(() => {
-                expect(screen.getByRole('button', { name: 'Caleb Fox' })).toHaveFocus();
+                expect(within(main).getByRole('button', { name: 'Caleb Fox' })).toHaveFocus();
             });
+
+            // Session tab stays under Tutors in Sidebar
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+            expect(within(nav).getByRole('button', { name: 'Caleb Fox' })).toBeInTheDocument();
+        }, 30_000);
+    });
+
+    describe('Sidebar session tabs', { timeout: 20_000 }, () => {
+        it('no opened tutor shows no tabs', async () => {
+            render(
+                <TutorsFlow
+                    tutors={MY_TUTORS}
+                    account={SUPERVISOR_ACCOUNT}
+                />,
+            );
+
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+            const tutorsBtn = within(nav).getByRole('button', { name: 'Tutors' });
+            expect(tutorsBtn).toHaveAttribute('aria-current', 'page');
+            expect(within(nav).queryByRole('button', { name: 'Ben Carter' })).not.toBeInTheDocument();
+            expect(within(nav).queryByRole('button', { name: 'Amelia Blue' })).not.toBeInTheDocument();
+            expect(within(nav).queryByRole('button', { name: 'Caleb Fox' })).not.toBeInTheDocument();
+        });
+
+        it('tab stays after climb back', async () => {
+            const user = userEvent.setup();
+            const onOpenTutor = vi.fn();
+            const onBackToList = vi.fn();
+
+            render(
+                <TutorsFlow
+                    tutors={MY_TUTORS}
+                    account={SUPERVISOR_ACCOUNT}
+                    onOpenTutor={onOpenTutor}
+                    onBackToList={onBackToList}
+                />,
+            );
+
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            const main = screen.getByRole('main');
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+
+            // Open Ben Carter
+            const benRowBtn = within(main).getByRole('button', { name: 'Ben Carter' });
+            await user.click(benRowBtn);
+            expect(onOpenTutor).toHaveBeenCalledWith('ben-carter');
+
+            // On record: h1 is Ben Carter, sidebar tab for Ben Carter is active
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+            const sessionTab = within(nav).getByRole('button', { name: 'Ben Carter' });
+            expect(sessionTab).toBeInTheDocument();
+            expect(sessionTab).toHaveAttribute('aria-current', 'page');
+
+            // Climb back to list via breadcrumb
+            const breadcrumbBack = screen.getByRole('link', { name: 'Tutors' });
+            await user.click(breadcrumbBack);
+
+            // List is displayed, focus returns to opener
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            expect(onBackToList).toHaveBeenCalled();
+
+            // Session tab stays under Tutors in Sidebar, Tutors row is active
+            const persistentTab = within(nav).getByRole('button', { name: 'Ben Carter' });
+            expect(persistentTab).toBeInTheDocument();
+            expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
+        });
+
+        it('select tab from list opens record', async () => {
+            const user = userEvent.setup();
+
+            render(
+                <TutorsFlow
+                    tutors={MY_TUTORS}
+                    account={SUPERVISOR_ACCOUNT}
+                />,
+            );
+
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            const main = screen.getByRole('main');
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+
+            // Open Ben Carter and climb back to list
+            const benRowBtn = within(main).getByRole('button', { name: 'Ben Carter' });
+            await user.click(benRowBtn);
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+
+            const breadcrumbBack = screen.getByRole('link', { name: 'Tutors' });
+            await user.click(breadcrumbBack);
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            // Click the persistent session tab in Sidebar from the list
+            const sessionTab = within(nav).getByRole('button', { name: 'Ben Carter' });
+            await user.click(sessionTab);
+
+            // Should drill into Ben Carter's record
+            const recordH1 = await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+            expect(recordH1).toBeInTheDocument();
+            expect(within(nav).getByRole('button', { name: 'Ben Carter' })).toHaveAttribute('aria-current', 'page');
+        });
+
+        it('close tab on list stays on list', async () => {
+            const user = userEvent.setup();
+
+            render(
+                <TutorsFlow
+                    tutors={MY_TUTORS}
+                    account={SUPERVISOR_ACCOUNT}
+                />,
+            );
+
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            const main = screen.getByRole('main');
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+
+            // Open Ben Carter and climb back to list
+            await user.click(within(main).getByRole('button', { name: 'Ben Carter' }));
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+
+            await user.click(screen.getByRole('link', { name: 'Tutors' }));
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            // Session tab is present
+            expect(within(nav).getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
+
+            // Close the session tab from the list
+            const closeBtn = within(nav).getByRole('button', { name: 'Close Ben Carter' });
+            await user.click(closeBtn);
+
+            // Tab is removed from Sidebar
+            expect(within(nav).queryByRole('button', { name: 'Ben Carter' })).not.toBeInTheDocument();
+            // Stays on list
+            expect(screen.getByRole('heading', { level: 1, name: 'Tutors' })).toBeInTheDocument();
+            expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
+        });
+
+        it('two opened tutors keep two tabs', async () => {
+            const user = userEvent.setup();
+
+            render(
+                <TutorsFlow
+                    tutors={MY_TUTORS}
+                    account={SUPERVISOR_ACCOUNT}
+                />,
+            );
+
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            const main = screen.getByRole('main');
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+
+            // 1. Open Ben Carter, climb back
+            await user.click(within(main).getByRole('button', { name: 'Ben Carter' }));
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+            await user.click(screen.getByRole('link', { name: 'Tutors' }));
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            // 2. Open Caleb Fox, climb back
+            await user.click(within(main).getByRole('button', { name: 'Caleb Fox' }));
+            await screen.findByRole('heading', { level: 1, name: 'Caleb Fox' });
+            await user.click(screen.getByRole('link', { name: 'Tutors' }));
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            // Both tabs are present in Sidebar
+            expect(within(nav).getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
+            expect(within(nav).getByRole('button', { name: 'Caleb Fox' })).toBeInTheDocument();
+            expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
+
+            // Selecting Ben Carter opens Ben Carter's record
+            await user.click(within(nav).getByRole('button', { name: 'Ben Carter' }));
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+            expect(within(nav).getByRole('button', { name: 'Ben Carter' })).toHaveAttribute('aria-current', 'page');
+
+            // Selecting Caleb Fox tab from Ben's record opens Caleb Fox's record
+            await user.click(within(nav).getByRole('button', { name: 'Caleb Fox' }));
+            await screen.findByRole('heading', { level: 1, name: 'Caleb Fox' });
+            expect(within(nav).getByRole('button', { name: 'Caleb Fox' })).toHaveAttribute('aria-current', 'page');
+        });
+
+        it('with a record open, selecting the Tutors row in the Sidebar returns to the list, keeps the tab, and calls onBackToList', async () => {
+            const user = userEvent.setup();
+            const onBackToList = vi.fn();
+
+            render(
+                <TutorsFlow
+                    tutors={MY_TUTORS}
+                    account={SUPERVISOR_ACCOUNT}
+                    onBackToList={onBackToList}
+                />,
+            );
+
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            const main = screen.getByRole('main');
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+
+            // Open Ben Carter
+            const benRowBtn = within(main).getByRole('button', { name: 'Ben Carter' });
+            await user.click(benRowBtn);
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+
+            // Selecting the Tutors row in the Sidebar
+            const tutorsSidebarBtn = within(nav).getByRole('button', { name: 'Tutors' });
+            await user.click(tutorsSidebarBtn);
+
+            // Returns to the list
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            // Keeps the tab
+            const sessionTab = within(nav).getByRole('button', { name: 'Ben Carter' });
+            expect(sessionTab).toBeInTheDocument();
+            expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
+
+            // Calls onBackToList
+            expect(onBackToList).toHaveBeenCalledTimes(1);
         });
     });
 

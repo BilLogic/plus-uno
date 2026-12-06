@@ -110,6 +110,12 @@ const TutorsFlow = ({
         prevDepthRef.current = session.drillController.depth;
     }, [session.drillController.depth]);
 
+    const handleSelect = (rowId) => {
+        if (rowId === 'tutors') {
+            session.handleBackToList();
+        }
+    };
+
     return (
         <div ref={rootRef} style={{ inlineSize: '100%', minBlockSize: '100%' }}>
             <Frame
@@ -118,11 +124,12 @@ const TutorsFlow = ({
                     <Sidebar
                         storageKey={null}
                         groups={SUPERVISOR_SIDEBAR_GROUPS}
-                        tabs={session.drillController.depth > 0 ? session.sidebarTabs : undefined}
+                        tabs={session.sidebarTabs}
                         activeId={session.sidebarActiveId}
                         account={account}
                         inboxCount={inboxCount}
                         onInbox={onInbox}
+                        onSelect={handleSelect}
                         onSelectTab={session.handleSelectTab}
                         onCloseTab={session.handleCloseTab}
                     />

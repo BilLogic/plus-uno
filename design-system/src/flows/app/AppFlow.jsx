@@ -253,10 +253,7 @@ const AppFlow = ({
     const handleSelect = (rowId) => {
         if (currentRole === 'supervisor') {
             if (rowId === 'tutors') {
-                if (tutorsSession.drillController.depth > 0) {
-                    tutorsSession.drillController.climbTo(0);
-                    onBackToList?.();
-                }
+                tutorsSession.handleBackToList();
                 setArea('tutors');
             }
             // Unbuilt areas do nothing
