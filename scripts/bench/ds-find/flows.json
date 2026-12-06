@@ -15,6 +15,8 @@
   {"q": "build a calendar page to schedule sessions with drag and drop", "want": null},
   {"q": "build a profile page with an avatar upload and editable fields", "want": null},
   {"q": "build a chat panel where a tutor asks the AI assistant a question", "want": null},
+  {"q": "build a student roster page where a supervisor assigns students to tutors' sessions", "want": null},
+  {"q": "build a board where a supervisor moves students between tutors and sessions", "want": null},
   {"q": "build an agreement step with one required checkbox and a continue button", "want": "Before you start"},
   {"q": "build a terms acceptance screen shown at first login", "want": "Before you start"},
   {"q": "build a lessons page with a table of training lessons, tabs and progress bars", "want": "Lessons"},
