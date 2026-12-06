@@ -57,12 +57,18 @@ SaveAndExit.propTypes = {
  * Everything is in memory: nothing changes the URL and nothing is kept, so a
  * reload starts over.
  */
-const NoShowFlow = ({
+/**
+ * The body of the No-show flow (everything inside the Frame):
+ * the reason select, what happened text area, notes and footer actions.
+ */
+export const NoShowFlowBody = ({
     session = MISSED_SESSION,
     initialScreen = NO_SHOW_SCREENS[0],
     initialAnswers,
     initialTried = false,
     onLeave,
+    onSidebarChange,
+    hasOwnFrame = false,
 }) => {
     const [answers, setAnswers] = useState(() => ({ ...EMPTY, ...initialAnswers }));
     // After the first Submit with gaps, every blank required field stays marked as it is now:
@@ -112,21 +118,28 @@ const NoShowFlow = ({
 
     const sessions = TUTOR_SESSIONS.some((s) => s.id === session.id) ? TUTOR_SESSIONS : [...TUTOR_SESSIONS, session];
 
+    const sidebarInner = {
+        areaLabel: 'Reflections',
+        label: 'Session stages',
+        rows: SESSION_STAGES,
+        switcher: {
+            label: 'Switch session',
+            value: session.id,
+            options: sessions.map((s) => ({ id: s.id, text: `${s.school} · ${s.teacher} · ${s.startLabel}` })),
+        },
+    };
+
+    useEffect(() => {
+        onSidebarChange?.({ inner: sidebarInner, onBack: leave });
+        return () => onSidebarChange?.(null);
+    }, [session.id]);
+
     const sidebar = (
         <Sidebar
             user="tutor"
             storageKey={null}
             activeId="reflect"
-            inner={{
-                areaLabel: 'Reflections',
-                label: 'Session stages',
-                rows: SESSION_STAGES,
-                switcher: {
-                    label: 'Switch session',
-                    value: session.id,
-                    options: sessions.map((s) => ({ id: s.id, text: `${s.school} · ${s.teacher} · ${s.startLabel}` })),
-                },
-            }}
+            inner={sidebarInner}
             onBack={leave}
         />
     );
@@ -134,6 +147,7 @@ const NoShowFlow = ({
     return (
         <FlowShell
             ref={root}
+            hasFrame={hasOwnFrame}
             sidebar={sidebar}
             context="Reflect"
             header={pageHeader}
@@ -184,7 +198,7 @@ const NoShowFlow = ({
     );
 };
 
-NoShowFlow.propTypes = {
+NoShowFlowBody.propTypes = {
     /** The missed session; defaults to the Toolkit fixture. Names the supervisor the form goes to. */
     session: PropTypes.object,
     /** The screen the flow opens on: `form`, or `sent` for the confirmation over the form. */
@@ -199,6 +213,19 @@ NoShowFlow.propTypes = {
     initialTried: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's Back to reflections. */
     onLeave: PropTypes.func,
+    /** Optional: called with the flow's inner Sidebar config when hosted in an outer Frame. */
+    onSidebarChange: PropTypes.func,
+    /** Whether the flow renders its own Frame (default false for body). */
+    hasOwnFrame: PropTypes.bool,
 };
+
+/**
+ * The No-show flow in its own Frame.
+ */
+const NoShowFlow = (props) => (
+    <NoShowFlowBody {...props} hasOwnFrame={true} />
+);
+
+NoShowFlow.propTypes = NoShowFlowBody.propTypes;
 
 export default NoShowFlow;

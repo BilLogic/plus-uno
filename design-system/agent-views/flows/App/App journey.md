@@ -12,13 +12,13 @@ Flows › App › App journey: the connected app hosting the built Flows under o
 
 **Source:** `design-system/src/flows/app/`
 
-**Stories:** `design-system/src/flows/app/AppFlow.stories.jsx` — WholeApp, TestLogInLandReflections, TestChangeAreaLessonsAndBack, TestUnbuiltRowDoesNothing, TestLogOutReturnsToLogIn
+**Stories:** `design-system/src/flows/app/AppFlow.stories.jsx` — WholeApp, TestLogInLandReflections, TestChangeAreaLessonsAndBack, TestUnbuiltRowDoesNothing, TestLogOutReturnsToLogIn, TestDrillWriteAndWaysOut, TestDrillReflectionSteps, TestDrillDueBanner, TestDrillExplainAbsenceAndWaysOut, TestDrillReportAndWaysOut, TestDrillViewAndReturn, TestDrillThenAreaChange
 
 ## Flow frame
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/app/AppFlow.jsx`), so what it draws belongs to every Screen below.
 
-- **Template:** `AreaStage`, `Frame`
+- **Template:** `AreaStage`, `DrillStack`, `Frame`
 - **Components:** `Sidebar`
 
 ## Screens

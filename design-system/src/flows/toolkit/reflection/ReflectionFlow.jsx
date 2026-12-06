@@ -40,7 +40,12 @@ const indexOfStep = (id) => REFLECTION_STEPS.findIndex((step) => step.id === id)
  * the contract). Nothing changes the URL and nothing is kept, so a reload
  * starts over.
  */
-const ReflectionFlow = ({
+/**
+ * The body of the Reflection flow (everything inside the Frame):
+ * session information, students, wrap-up and escalations steps, with the
+ * step tracker in the band and Save and exit in the footer.
+ */
+export const ReflectionFlowBody = ({
     session = REFLECTION_SESSION,
     initialScreen = REFLECTION_SCREENS[0],
     initialAnswers,
@@ -48,6 +53,8 @@ const ReflectionFlow = ({
     from = 'sessions',
     readOnly = false,
     onLeave,
+    onSidebarChange,
+    hasOwnFrame = false,
 }) => {
     const lastStep = REFLECTION_STEPS.length - 1;
     const startAt = Math.min(REFLECTION_SCREENS.indexOf(initialScreen), lastStep);
@@ -137,21 +144,28 @@ const ReflectionFlow = ({
     // The switcher lists today's sessions, and this session if it is not among them.
     const sessions = TUTOR_SESSIONS.some((s) => s.id === session.id) ? TUTOR_SESSIONS : [...TUTOR_SESSIONS, session];
 
+    const sidebarInner = {
+        areaLabel: entry.backLabel,
+        label: 'Session stages',
+        rows: SESSION_STAGES.map((stage) => ({ ...stage, done: stage.id !== 'reflect' || submitted || reopened })),
+        switcher: {
+            label: 'Switch session',
+            value: session.id,
+            options: sessions.map((s) => ({ id: s.id, text: `${s.school} · ${s.teacher} · ${s.startLabel}` })),
+        },
+    };
+
+    useEffect(() => {
+        onSidebarChange?.({ inner: sidebarInner, onBack: leave });
+        return () => onSidebarChange?.(null);
+    }, [submitted, reopened, viewing, session.id, entry.backLabel]);
+
     const sidebar = (
         <Sidebar
             user="tutor"
             storageKey={null}
             activeId="reflect"
-            inner={{
-                areaLabel: entry.backLabel,
-                label: 'Session stages',
-                rows: SESSION_STAGES.map((stage) => ({ ...stage, done: stage.id !== 'reflect' || submitted || reopened })),
-                switcher: {
-                    label: 'Switch session',
-                    value: session.id,
-                    options: sessions.map((s) => ({ id: s.id, text: `${s.school} · ${s.teacher} · ${s.startLabel}` })),
-                },
-            }}
+            inner={sidebarInner}
             onBack={leave}
         />
     );
@@ -162,6 +176,7 @@ const ReflectionFlow = ({
         <FlowShell
             ref={root}
             data-reflection-flow
+            hasFrame={hasOwnFrame}
             sidebar={sidebar}
             context={`Reflect${submitted || reopened ? '' : ` · due ${session.due}`}`}
             trailing={<ProgressTracker items={stepItems} spacing="compact" label="Reflection steps" />}
@@ -237,7 +252,7 @@ const ReflectionFlow = ({
     );
 };
 
-ReflectionFlow.propTypes = {
+ReflectionFlowBody.propTypes = {
     /** The session the reflection is for; defaults to the Toolkit fixture. */
     session: PropTypes.object,
     /** The screen the flow opens on: a step's id, or `submitted` for the confirmation. */
@@ -256,6 +271,19 @@ ReflectionFlow.propTypes = {
     readOnly: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's way back. */
     onLeave: PropTypes.func,
+    /** Optional: called with the flow's inner Sidebar config when hosted in an outer Frame. */
+    onSidebarChange: PropTypes.func,
+    /** Whether the flow renders its own Frame (default false for body). */
+    hasOwnFrame: PropTypes.bool,
 };
+
+/**
+ * The Reflection flow: one session's Reflect form in its own Frame.
+ */
+const ReflectionFlow = (props) => (
+    <ReflectionFlowBody {...props} hasOwnFrame={true} />
+);
+
+ReflectionFlow.propTypes = ReflectionFlowBody.propTypes;
 
 export default ReflectionFlow;

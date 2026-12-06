@@ -48667,10 +48667,12 @@
 			"source": "design-system/src/flows/app",
 			"templates": [
 				"AreaStage",
+				"DrillStack",
 				"Frame"
 			],
 			"parts": [
 				"AreaStage",
+				"DrillStack",
 				"Frame",
 				"Sidebar"
 			],
@@ -48694,13 +48696,13 @@
 					"\n",
 					"**Source:** `design-system/src/flows/app/`\n",
 					"\n",
-					"**Stories:** `design-system/src/flows/app/AppFlow.stories.jsx` — WholeApp, TestLogInLandReflections, TestChangeAreaLessonsAndBack, TestUnbuiltRowDoesNothing, TestLogOutReturnsToLogIn\n",
+					"**Stories:** `design-system/src/flows/app/AppFlow.stories.jsx` — WholeApp, TestLogInLandReflections, TestChangeAreaLessonsAndBack, TestUnbuiltRowDoesNothing, TestLogOutReturnsToLogIn, TestDrillWriteAndWaysOut, TestDrillReflectionSteps, TestDrillDueBanner, TestDrillExplainAbsenceAndWaysOut, TestDrillReportAndWaysOut, TestDrillViewAndReturn, TestDrillThenAreaChange\n",
 					"\n",
 					"## Flow frame\n",
 					"\n",
 					"Each Screen sits in the Flow's Frame (`design-system/src/flows/app/AppFlow.jsx`), so what it draws belongs to every Screen below.\n",
 					"\n",
-					"- **Template:** `AreaStage`, `Frame`\n",
+					"- **Template:** `AreaStage`, `DrillStack`, `Frame`\n",
 					"- **Components:** `Sidebar`\n",
 					"\n",
 					"## Screens\n",

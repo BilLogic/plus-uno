@@ -1,6 +1,11 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { chooseReason } from '../toolkit/no-show/NoShowFlow.play.js';
+import { answerSessionInformation } from '../toolkit/reflection/SessionInformationStep.play.js';
+import { answerStudents } from '../toolkit/reflection/StudentsStep.play.js';
+import { answerWrapUp } from '../toolkit/reflection/WrapUpStep.play.js';
+import { answerReport } from '../toolkit/report/ReportFlow.play.js';
 import { TUTOR } from '../toolkit/fixtures.js';
 import { RETURNING_ASSIGNED, RETURNING_LESSONS } from '../training/lessons/fixtures.js';
 import AppFlow from './AppFlow.jsx';
@@ -215,5 +220,256 @@ export const TestLogOutReturnsToLogIn = {
         await waitFor(() => expect(loginH1).toHaveFocus());
         await waitFor(() => expect(outerStage).toHaveAttribute('data-area-key', 'signed-out'));
         await waitFor(() => expect(canvas.getByText('You have been logged out.')).toBeInTheDocument());
+    },
+};
+
+/** Test walk: Write reflection opens with Drill, returns by Sidebar back arrow, Save and exit, and submit confirmation. */
+export const TestDrillWriteAndWaysOut = {
+    name: 'Test: drill into Write reflection and return by each way out',
+    tags: TEST,
+    args: {
+        role: 'tutor',
+        hasAccepted: true,
+        initialSignedIn: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const sidebarBefore = canvas.getByRole('navigation', { name: 'Main' });
+
+        // 1. Open Write from row and return by Sidebar back arrow
+        await userEvent.click(canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' }));
+        const formH1 = await canvas.findByRole('heading', { level: 1, name: 'Session information' });
+        await waitFor(() => expect(formH1).toHaveFocus());
+        expect(canvas.getByRole('navigation', { name: 'Main' })).toBe(sidebarBefore);
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const restoredWrite1 = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+        await waitFor(() => expect(restoredWrite1).toHaveFocus());
+        expect(canvas.getByRole('navigation', { name: 'Main' })).toBe(sidebarBefore);
+
+        // 2. Open Write from row again and return by Save and exit
+        await userEvent.click(restoredWrite1);
+        await canvas.findByRole('heading', { level: 1, name: 'Session information' });
+        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const restoredWrite2 = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+        await waitFor(() => expect(restoredWrite2).toHaveFocus());
+
+        // 3. Open Write, answer all steps, submit, and return by Back to reflections on confirmation
+        await userEvent.click(restoredWrite2);
+        await canvas.findByRole('heading', { level: 1, name: 'Session information' });
+        await answerSessionInformation(canvas);
+        await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
+        await canvas.findByRole('heading', { level: 1, name: 'How did each student do?' });
+        await answerStudents(canvas);
+        await userEvent.click(canvas.getByRole('button', { name: 'Next: Wrap-up' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Wrap-up' });
+        await answerWrapUp(canvas);
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+
+        const confirmation = await canvas.findByRole('dialog', { name: 'Reflection submitted' });
+        const backToReflections = within(confirmation).getByRole('button', { name: 'Back to reflections' });
+        await waitFor(() => expect(backToReflections).toHaveFocus());
+        await userEvent.click(backToReflections);
+
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const restoredWrite3 = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+        await waitFor(() => expect(restoredWrite3).toHaveFocus());
+    },
+};
+
+/** Test walk: steps forward and back inside Reflection form using Step along the axis. */
+export const TestDrillReflectionSteps = {
+    name: 'Test: step forward and back inside Reflection form',
+    tags: TEST,
+    args: {
+        role: 'tutor',
+        hasAccepted: true,
+        initialSignedIn: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Session information' });
+
+        // Answer Step 0 and advance to Step 1
+        await answerSessionInformation(canvas);
+        await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
+
+        const studentsH1 = await canvas.findByRole('heading', { level: 1, name: 'How did each student do?' });
+        expect(studentsH1).toBeInTheDocument();
+
+        // Step back to Step 0
+        await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
+        const infoH1 = await canvas.findByRole('heading', { level: 1, name: 'Session information' });
+        expect(infoH1).toBeInTheDocument();
+
+        // Leave via Save and exit
+        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const restoredBtn = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+        await waitFor(() => expect(restoredBtn).toHaveFocus());
+    },
+};
+
+/** Test walk: Due banner Write reflection opens form with Drill, returns with focus on opener. */
+export const TestDrillDueBanner = {
+    name: 'Test: Due banner opens form and returns with focus on opener',
+    tags: TEST,
+    args: {
+        role: 'tutor',
+        hasAccepted: true,
+        initialSignedIn: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+
+        const bannerBtn = canvas.getByRole('button', { name: 'Write reflection' });
+        await userEvent.click(bannerBtn);
+
+        await canvas.findByRole('heading', { level: 1, name: 'Session information' });
+        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const restoredBannerBtn = canvas.getByRole('button', { name: 'Write reflection' });
+        await waitFor(() => expect(restoredBannerBtn).toHaveFocus());
+    },
+};
+
+/** Test walk: Explain absence opens No-show form, returns by Save and exit and sent confirmation. */
+export const TestDrillExplainAbsenceAndWaysOut = {
+    name: 'Test: Explain absence opens No-show form and returns by each way out',
+    tags: TEST,
+    args: {
+        role: 'tutor',
+        hasAccepted: true,
+        initialSignedIn: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+
+        // 1. Open and return via Save and exit
+        await userEvent.click(canvas.getByRole('button', { name: 'Explain absence for Thu, Nov 5' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Missed session' });
+        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const restoredBtn1 = canvas.getByRole('button', { name: 'Explain absence for Thu, Nov 5' });
+        await waitFor(() => expect(restoredBtn1).toHaveFocus());
+
+        // 2. Open again, submit with reason, return via sent confirmation
+        await userEvent.click(restoredBtn1);
+        await canvas.findByRole('heading', { level: 1, name: 'Missed session' });
+        await chooseReason(canvasElement, 'Illness');
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+
+        const sentDialog = await canvas.findByRole('dialog', { name: 'Sent to Sam R.' });
+        const backToReflections = within(sentDialog).getByRole('button', { name: 'Back to reflections' });
+        await waitFor(() => expect(backToReflections).toHaveFocus());
+        await userEvent.click(backToReflections);
+
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const restoredBtn2 = canvas.getByRole('button', { name: 'Explain absence for Thu, Nov 5' });
+        await waitFor(() => expect(restoredBtn2).toHaveFocus());
+    },
+};
+
+/** Test walk: Report what happened opens Report form, returns by Sidebar back and submit confirmation. */
+export const TestDrillReportAndWaysOut = {
+    name: 'Test: Report what happened opens Report form and returns by each way out',
+    tags: TEST,
+    args: {
+        role: 'tutor',
+        hasAccepted: true,
+        initialSignedIn: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+
+        // 1. Open and return via Sidebar back arrow
+        await userEvent.click(canvas.getByRole('button', { name: 'Report what happened for Mon, Nov 9' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Report what happened' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
+
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const restoredBtn1 = canvas.getByRole('button', { name: 'Report what happened for Mon, Nov 9' });
+        await waitFor(() => expect(restoredBtn1).toHaveFocus());
+
+        // 2. Open again, fill report, submit, return via Report sent modal
+        await userEvent.click(restoredBtn1);
+        await canvas.findByRole('heading', { level: 1, name: 'Report what happened' });
+        await answerReport(canvas, { reason: 'Technical difficulties', whatHappened: 'Zoom failed to connect.', recording: 'No' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+
+        const sentDialog = await canvas.findByRole('dialog', { name: 'Report sent' });
+        const backToReflections = within(sentDialog).getByRole('button', { name: 'Back to reflections' });
+        await waitFor(() => expect(backToReflections).toHaveFocus());
+        await userEvent.click(backToReflections);
+
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const restoredBtn2 = canvas.getByRole('button', { name: 'Report what happened for Mon, Nov 9' });
+        await waitFor(() => expect(restoredBtn2).toHaveFocus());
+    },
+};
+
+/** Test walk: View on a submitted row opens read-only reflection, returns via Sidebar back arrow. */
+export const TestDrillViewAndReturn = {
+    name: 'Test: View opens submitted reflection read-only and returns with focus on opener',
+    tags: TEST,
+    args: {
+        role: 'tutor',
+        hasAccepted: true,
+        initialSignedIn: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+
+        await userEvent.click(canvas.getByRole('button', { name: 'View the reflection for Tue, Nov 17' }));
+        await canvas.findByRole('heading', { level: 1, name: 'How did each student do?' });
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const restoredViewBtn = canvas.getByRole('button', { name: 'View the reflection for Tue, Nov 17' });
+        await waitFor(() => expect(restoredViewBtn).toHaveFocus());
+    },
+};
+
+/** Test walk: Area change to Lessons still works after drill into form and return. */
+export const TestDrillThenAreaChange = {
+    name: 'Test: area change to Lessons still works after a drill',
+    tags: TEST,
+    args: {
+        role: 'tutor',
+        hasAccepted: true,
+        initialSignedIn: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const sidebarBefore = canvas.getByRole('navigation', { name: 'Main' });
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Session information' });
+        expect(canvas.getByRole('navigation', { name: 'Main' })).toBe(sidebarBefore);
+
+        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        expect(canvas.getByRole('navigation', { name: 'Main' })).toBe(sidebarBefore);
+
+        // Area change to Lessons works normally after drill
+        const nav = canvas.getByRole('navigation', { name: 'Main' });
+        await userEvent.click(within(nav).getByRole('button', { name: /Lessons/ }));
+
+        const lessonsH1 = await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
+        await waitFor(() => expect(lessonsH1).toHaveFocus());
+        expect(canvas.getByRole('navigation', { name: 'Main' })).toBe(sidebarBefore);
     },
 };

@@ -408,6 +408,7 @@ const DynamicTable = ({
                                     highlighted.includes(start + rowIndex) && 'plus-dynamic-table-row--highlighted'
                                 )}
                                 onClick={row.onClick}
+                                data-drill-row={row['data-drill-row'] ?? (typeof row.key === 'string' || typeof row.key === 'number' ? row.key : undefined)}
                             >
                                 {isSelectable && (
                                     <td

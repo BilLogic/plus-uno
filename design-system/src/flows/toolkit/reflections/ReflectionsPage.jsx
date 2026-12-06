@@ -140,6 +140,7 @@ OnTimeMeter.propTypes = {
  */
 const DueBanner = ({ owedCount, oldestOwed, onTime, onWriteReflection, buttonRef }) => (
     <Card
+        data-drill-row={BANNER}
         surface="raised"
         title={owedCount ? `${owedCount} reflection${owedCount === 1 ? '' : 's'} to write` : "You're caught up"}
         description={oldestOwed ? `The oldest is from ${oldestOwed.date} at ${oldestOwed.school}.` : 'No reflections to write.'}
@@ -354,6 +355,7 @@ const tableRow = (row, onOpen, actionRef) => {
     const actionId = row.owed ?? 'view';
     return {
         key: row.id,
+        'data-drill-row': row.id,
         cells: [
             { key: row.sortDate, content: <span style={{ fontWeight: 'var(--type-weight-medium)' }}>{row.date}</span> },
             { key: row.sortTime, content: row.time },

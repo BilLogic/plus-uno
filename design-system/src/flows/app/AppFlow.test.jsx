@@ -255,6 +255,138 @@ describe('Flows › App › App journey (AppFlow)', () => {
         });
     });
 
+    describe('Drill into forms from Reflections and return', () => {
+        it('lays out the page body directly in the Frame content grid without extra containers', async () => {
+            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+            const page = await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+            const pageRoot = page.closest('.plus-template-page');
+            expect(pageRoot).not.toBeNull();
+
+            const content = document.querySelector('.plus-frame__content');
+            expect(content).not.toBeNull();
+            expect(content.contains(pageRoot)).toBe(true);
+
+            let curr = pageRoot.parentElement;
+            const chain = [];
+            while (curr && curr !== content) {
+                chain.push(curr);
+                curr = curr.parentElement;
+            }
+            for (const el of chain) {
+                const isTransitionPart = el.hasAttribute('data-drill-content') || el.hasAttribute('data-drill-stage');
+                expect(isTransitionPart).toBe(true);
+                expect(el.style.display).not.toBe('contents');
+            }
+        });
+
+        it('a row Write button opens Reflection form with Drill and Sidebar back returns with focus on opener', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+
+            const h1 = await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+            expect(h1).toBeInTheDocument();
+
+            const writeBtn = screen.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+            await user.click(writeBtn);
+
+            const formH1 = await screen.findByRole('heading', { level: 1, name: 'Session information' });
+            expect(formH1).toBeInTheDocument();
+            await waitFor(() => expect(formH1).toHaveFocus(), { timeout: 4000 });
+
+            const sidebar = screen.getByRole('navigation', { name: 'Main' });
+            const backBtn = within(sidebar).getByRole('button', { name: 'Reflections' });
+            await user.click(backBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+            const restoredBtn = screen.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+            await waitFor(() => expect(restoredBtn).toHaveFocus());
+        });
+
+        it('a row Write button opens Reflection form, Save and exit returns with focus on opener', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+
+            const writeBtn = screen.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+            await user.click(writeBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Session information' });
+
+            const saveAndExit = screen.getByRole('link', { name: 'Save and exit' });
+            await user.click(saveAndExit);
+
+            await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+            const restoredBtn = screen.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+            await waitFor(() => expect(restoredBtn).toHaveFocus());
+        });
+
+        it('Due banner Write reflection opens form and Save and exit returns focus to the banner button', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+
+            const bannerBtn = screen.getByRole('button', { name: 'Write reflection' });
+            await user.click(bannerBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Session information' });
+
+            const saveAndExit = screen.getByRole('link', { name: 'Save and exit' });
+            await user.click(saveAndExit);
+
+            await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+            const restoredBtn = screen.getByRole('button', { name: 'Write reflection' });
+            await waitFor(() => expect(restoredBtn).toHaveFocus());
+        });
+
+        it('preserves the single Sidebar instance throughout drill and return', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+            const sidebarBefore = screen.getByRole('navigation', { name: 'Main' });
+
+            const writeBtn = screen.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+            await user.click(writeBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Session information' });
+            const sidebarDuring = screen.getByRole('navigation', { name: 'Main' });
+            expect(sidebarDuring).toBe(sidebarBefore);
+
+            const saveAndExit = screen.getByRole('link', { name: 'Save and exit' });
+            await user.click(saveAndExit);
+
+            await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+            const sidebarAfter = screen.getByRole('navigation', { name: 'Main' });
+            expect(sidebarAfter).toBe(sidebarBefore);
+        });
+
+        it('area change to Lessons still works after returning from a drill', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+
+            const writeBtn = screen.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+            await user.click(writeBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Session information' });
+
+            const saveAndExit = screen.getByRole('link', { name: 'Save and exit' });
+            await user.click(saveAndExit);
+
+            await screen.findByRole('heading', { level: 1, name: 'Reflections' });
+
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+            await user.click(within(nav).getByRole('button', { name: /Lessons/ }));
+
+            const lessonsH1 = await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            expect(lessonsH1).toBeInTheDocument();
+            await waitFor(() => expect(lessonsH1).toHaveFocus());
+        });
+    });
+
     describe('Story play loop', () => {
         for (const [key, Story] of Object.entries(composed)) {
             if (Story.play) {

@@ -2,10 +2,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { Sidebar } from '@/components';
-import { AreaStage, Frame } from '@/templates';
+import { AreaStage, DrillStack, Frame, useDrillStack } from '@/templates';
 
 import LoginFlow from '../login/LoginFlow.jsx';
-import { ReflectionsPageBody, REFLECTIONS_SIDEBAR_GROUPS, REFLECTIONS_SIDEBAR_TABS } from '../toolkit/reflections/ReflectionsPage.jsx';
+import { REFLECTIONS_PAGE } from '../toolkit/fixtures.js';
+import { BANNER, ReflectionsPageBody, REFLECTIONS_SIDEBAR_GROUPS, REFLECTIONS_SIDEBAR_TABS } from '../toolkit/reflections/ReflectionsPage.jsx';
+import { ReflectionFlowBody } from '../toolkit/reflection/ReflectionFlow.jsx';
+import { SUBMITTED_REFLECTION_ANSWERS } from '../toolkit/reflection/ReflectionFlow.fixtures.js';
+import { NoShowFlowBody } from '../toolkit/no-show/NoShowFlow.jsx';
+import { ReportFlowBody } from '../toolkit/report/ReportFlow.jsx';
 import { deriveLessonsCount, LessonsPageBody } from '../training/lessons/LessonsPage.jsx';
 
 /** The patterns the Connected App follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -43,12 +48,29 @@ const AppFlow = ({
     const [signedIn, setSignedIn] = useState(initialSignedIn);
     const [area, setArea] = useState(initialArea);
     const [hasLoggedOut, setHasLoggedOut] = useState(false);
+    const [formSidebar, setFormSidebar] = useState(null);
+
+    const drillController = useDrillStack({ key: 'reflections' });
 
     const rootRef = useRef(null);
     const stageKey = signedIn ? area : 'signed-out';
     const prevScreenRef = useRef(stageKey);
+    const prevDepthRef = useRef(drillController.depth);
 
     const lessonsLeft = deriveLessonsCount({ lessons, assigned });
+
+    useEffect(() => {
+        if (prevDepthRef.current === drillController.depth) return;
+        prevDepthRef.current = drillController.depth;
+
+        if (drillController.depth > 0) {
+            const formH1 = rootRef.current?.querySelector('[data-drill-content] h1');
+            if (formH1) {
+                formH1.tabIndex = -1;
+                formH1.focus({ preventScroll: true });
+            }
+        }
+    }, [drillController.depth]);
 
     useEffect(() => {
         if (prevScreenRef.current === stageKey) return;
@@ -88,6 +110,9 @@ const AppFlow = ({
     };
 
     const handleSignOut = () => {
+        if (drillController.depth > 0) {
+            drillController.climbTo(0);
+        }
         setHasLoggedOut(true);
         setSignedIn(false);
         setArea('reflections');
@@ -97,11 +122,15 @@ const AppFlow = ({
         if (rowId === 'toolkit-reflections') {
             setArea('reflections');
         } else if (rowId === 'lessons') {
+            if (drillController.depth > 0) {
+                drillController.climbTo(0);
+            }
             setArea('lessons');
         }
         // Unbuilt areas do nothing
     };
 
+    const isDrilled = drillController.depth > 0;
     const activeId = area === 'lessons' ? 'lessons' : 'toolkit-reflections';
 
     return (
@@ -124,6 +153,8 @@ const AppFlow = ({
                                 tabs={REFLECTIONS_SIDEBAR_TABS}
                                 onSelect={handleSelect}
                                 onSignOut={handleSignOut}
+                                inner={isDrilled ? formSidebar?.inner : undefined}
+                                onBack={isDrilled ? () => drillController.climb() : undefined}
                             />
                         )}
                     >
@@ -133,7 +164,61 @@ const AppFlow = ({
                                 assigned={assigned}
                             />
                         ) : (
-                            <ReflectionsPageBody state={reflectionsState} />
+                            <DrillStack
+                                controller={drillController}
+                                renderView={(entry, controller) => {
+                                    if (entry.key === 'form') {
+                                        const { form, row } = entry;
+                                        const shared = {
+                                            session: row.session,
+                                            onLeave: () => controller.climb(),
+                                            onSidebarChange: setFormSidebar,
+                                        };
+                                        if (form === 'write') {
+                                            return <ReflectionFlowBody from="reflections" {...shared} />;
+                                        }
+                                        if (form === 'explain-absence') {
+                                            return <NoShowFlowBody {...shared} />;
+                                        }
+                                        if (form === 'report') {
+                                            return <ReportFlowBody {...shared} />;
+                                        }
+                                        if (form === 'view') {
+                                            return (
+                                                <ReflectionFlowBody
+                                                    from="reflections"
+                                                    readOnly
+                                                    initialScreen="students"
+                                                    initialAnswers={SUBMITTED_REFLECTION_ANSWERS}
+                                                    {...shared}
+                                                />
+                                            );
+                                        }
+                                    }
+                                    return (
+                                        <ReflectionsPageBody
+                                            state={reflectionsState}
+                                            onOpen={(row, actionId) => {
+                                                const fromElement = rootRef.current?.querySelector(`[data-drill-row="${CSS.escape(String(row.id))}"]`);
+                                                controller.drill(
+                                                    { key: 'form', form: actionId, row },
+                                                    { fromElement, originId: row.id }
+                                                );
+                                            }}
+                                            onWriteReflection={() => {
+                                                const pageData = REFLECTIONS_PAGE[reflectionsState ?? 'owed'];
+                                                const firstOwed = pageData.reflections.find((r) => r.owed);
+                                                if (!firstOwed) return;
+                                                const fromElement = rootRef.current?.querySelector(`[data-drill-row="${CSS.escape(BANNER)}"]`);
+                                                controller.drill(
+                                                    { key: 'form', form: firstOwed.owed, row: firstOwed },
+                                                    { fromElement, originId: BANNER }
+                                                );
+                                            }}
+                                        />
+                                    );
+                                }}
+                            />
                         )}
                     </Frame>
                 ) : (
