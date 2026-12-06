@@ -65,6 +65,27 @@ describe('PartPage template', () => {
         expect(screen.getByText('A rule for testing.')).toBeInTheDocument();
     });
 
+    it('marks a Core Part as "Core component" rather than "Flow-local"', () => {
+        render(
+            <PartPage
+                part="TestCorePart"
+                flow="Toolkit"
+                component={() => <div>Core Part Component</div>}
+                customData={{
+                    name: 'Test Core Part',
+                    isCore: true,
+                    builtFrom: { components: ['TestCorePart'], templates: [], patterns: [] },
+                    whereUsed: ['Students'],
+                    states: [],
+                }}
+            />,
+        );
+
+        expect(screen.getByText('Core component')).toBeInTheDocument();
+        expect(screen.queryByText('Flow-local')).toBeNull();
+        expect(screen.getByText('TestCorePart')).toBeInTheDocument();
+    });
+
     it('renders States block from computed list in order by story name, and adds new states without other edits', () => {
         const stories = {
             Default: {

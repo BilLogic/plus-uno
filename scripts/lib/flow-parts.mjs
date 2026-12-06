@@ -274,8 +274,10 @@ export function buildFlowParts(repoRoot) {
     // Built from: reuse flows.mjs builtFrom for components & templates
     const isCore = compFile.startsWith('design-system/src/components/');
     const flowSourceDir = flow?.source || posix.dirname(storyFile);
+    const coreName =
+      (imp?.source === COMPONENTS && imp.named.find((n) => n.local === compName)?.imported) || compName;
     const { components, templates } = isCore
-      ? { components: [], templates: [] }
+      ? { components: [coreName], templates: [] }
       : builtFrom(repoRoot, compFile, flowSourceDir);
 
     // Compute patterns from what the Part itself declares
@@ -304,6 +306,7 @@ export function buildFlowParts(repoRoot) {
       description: compPurpose,
       source: compFile,
       storyFile,
+      ...(isCore ? { isCore: true } : {}),
       builtFrom: {
         components: [...components].sort(),
         templates: [...templates].sort(),

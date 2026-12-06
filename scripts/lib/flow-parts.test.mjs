@@ -162,3 +162,35 @@ test('screenImportsComponent checks if screen source imports a Core component', 
   );
   assert.equal(importsAvatar, false);
 });
+
+test('buildFlowParts marks Core Part with isCore and lists its own component name in builtFrom.components', () => {
+  const repoRoot = process.cwd();
+  const data = buildFlowParts(repoRoot);
+
+  assert.ok(data.Toolkit, 'has Toolkit flow entry');
+  const { AiNoteCleanup, AiQuestionBlock } = data.Toolkit;
+
+  assert.ok(AiNoteCleanup, 'AiNoteCleanup is discovered');
+  assert.equal(AiNoteCleanup.isCore, true);
+  assert.deepEqual(AiNoteCleanup.builtFrom.components, ['AiNoteCleanup']);
+  assert.deepEqual(AiNoteCleanup.builtFrom.templates, []);
+
+  assert.ok(AiQuestionBlock, 'AiQuestionBlock is discovered');
+  assert.equal(AiQuestionBlock.isCore, true);
+  assert.deepEqual(AiQuestionBlock.builtFrom.components, ['AiQuestionBlock']);
+  assert.deepEqual(AiQuestionBlock.builtFrom.templates, []);
+});
+
+test('buildFlowParts computes Flow-local Part without isCore and with imported components in builtFrom', () => {
+  const repoRoot = process.cwd();
+  const data = buildFlowParts(repoRoot);
+
+  assert.ok(data.Toolkit, 'has Toolkit flow entry');
+  const { DueBanner } = data.Toolkit;
+
+  assert.ok(DueBanner, 'DueBanner is discovered');
+  assert.equal(DueBanner.isCore, undefined);
+  assert.deepEqual(DueBanner.builtFrom.components, ['Button']);
+  assert.deepEqual(DueBanner.builtFrom.templates, ['Card']);
+});
+

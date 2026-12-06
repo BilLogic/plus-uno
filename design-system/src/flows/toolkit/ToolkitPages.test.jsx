@@ -237,8 +237,12 @@ describe('Flows › Toolkit › Parts', () => {
 
         const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
         expect(thePart.querySelector('.plus-ai-note')).toBeInTheDocument();
+        expect(within(thePart).getByText('Core component')).toBeInTheDocument();
 
         assertAnatomySelectors(NoteCleanupAnatomy);
+
+        const builtFromSection = document.querySelector('section[aria-labelledby="heading-built-from"]');
+        expect(within(builtFromSection).getByText('AiNoteCleanup')).toBeInTheDocument();
 
         const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
         expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);
@@ -249,8 +253,12 @@ describe('Flows › Toolkit › Parts', () => {
 
         const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
         expect(thePart.querySelector('.plus-ai-question')).toBeInTheDocument();
+        expect(within(thePart).getByText('Core component')).toBeInTheDocument();
 
         assertAnatomySelectors(AIFollowUpAnatomy);
+
+        const builtFromSection = document.querySelector('section[aria-labelledby="heading-built-from"]');
+        expect(within(builtFromSection).getByText('AiQuestionBlock')).toBeInTheDocument();
 
         const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
         expect(within(rulesSection).getByText('No rules declared')).toBeInTheDocument();
