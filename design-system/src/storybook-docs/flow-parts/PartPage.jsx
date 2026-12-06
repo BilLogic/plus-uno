@@ -223,6 +223,7 @@ export const PartPage = ({
         whereUsed = [],
         states = [],
     } = computed;
+    const isCore = Boolean(computed.isCore);
 
     const isFill = partWidth === 'fill';
     const defaultElement = Component ? <Component {...defaultProps} /> : null;
@@ -262,7 +263,7 @@ export const PartPage = ({
             <section aria-labelledby="heading-the-part">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--stack-md)', marginBottom: 'var(--stack-md)' }}>
                     <Heading id="heading-the-part" as="h2" size="md">The part</Heading>
-                    <Tag text="Flow-local" color="blue" />
+                    <Tag text={isCore ? 'Core component' : 'Flow-local'} color="blue" />
                 </div>
                 <div
                     data-part-live

@@ -65,8 +65,11 @@
       "description": "The session note in a student's section. Tidy up suggests wording fixes inside the note, and the tutor keeps or undoes each one.",
       "source": "design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.jsx",
       "storyFile": "design-system/src/flows/toolkit/reflection/NoteCleanup.stories.jsx",
+      "isCore": true,
       "builtFrom": {
-        "components": [],
+        "components": [
+          "AiNoteCleanup"
+        ],
         "templates": [],
         "patterns": []
       },
@@ -87,8 +90,11 @@
       "description": "One question written for this student or session. It reads the tutor's notes and past sessions, shows what it read, then asks the tutor to interpret what happened.",
       "source": "design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.jsx",
       "storyFile": "design-system/src/flows/toolkit/reflection/AIFollowUp.stories.jsx",
+      "isCore": true,
       "builtFrom": {
-        "components": [],
+        "components": [
+          "AiQuestionBlock"
+        ],
         "templates": [],
         "patterns": []
       },
