@@ -1,0 +1,137 @@
+import React from 'react';
+import { expect, fn } from 'storybook/test';
+
+import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
+import SubmittedConfirmation from './SubmittedConfirmation.jsx';
+import { REFLECTION_SESSION } from '../fixtures.js';
+import * as stories from './SubmittedConfirmation.stories.jsx';
+
+export const ANATOMY = [
+    { label: 'Modal', selector: '[role="dialog"]', component: 'Modal, Active, 4 columns', description: 'Centered over the Blanket', side: 'top', at: 'start', holds: true },
+    { label: 'Title', selector: '.plus-dialog-title', component: 'Heading (as="h3")', description: 'Says the reflection is in', side: 'start', at: 'middle' },
+    { label: 'Body', selector: '.plus-dialog-body', component: 'Page-specific', description: 'Body copy using --ds-text-subtle; what to know next, with the escalation first if there is one', side: 'start', at: 'middle' },
+    { label: 'Edit reflection', selector: '.plus-footer-actions button:first-child', component: 'Button, default', description: 'Closes the modal and returns to the form', side: 'end', at: 'middle' },
+    { label: 'Back to Sessions / Reflections', selector: '.plus-footer-actions button:last-child', component: 'Button, primary', description: 'Returns to where the tutor came from', side: 'end', at: 'middle' },
+];
+
+export const RULES = [
+    'The body never repeats the title.',
+    'Answers stay editable after submitting.',
+    'The Blanket is static so a stray click cannot close the modal.',
+    'On enter, it scales from 96% and fades in, or fades in with no scale under reduced motion.',
+];
+
+const escalationConcern = {
+    choices: ['Well-being concern'],
+    description: "Said she hasn't been sleeping because it's loud at home; head down most of the session.",
+};
+
+const defaultProps = {
+    session: REFLECTION_SESSION,
+    flowAnswers: {
+        students: {
+            concerns: {
+                'iris-calloway': escalationConcern,
+            },
+        },
+    },
+    leaveLabel: 'Back to Sessions',
+    onEdit: fn(),
+    onLeave: fn(),
+};
+
+const FramedSubmittedConfirmation = (props) => (
+    <div inert style={{ position: 'relative', minHeight: 'var(--size-4000)', width: '100%' }}>
+        <SubmittedConfirmation {...props} />
+    </div>
+);
+FramedSubmittedConfirmation.propTypes = SubmittedConfirmation.propTypes;
+
+const renderPage = () => (
+    <PartPage
+        part="SubmittedConfirmation"
+        flow="Toolkit"
+        component={FramedSubmittedConfirmation}
+        stories={stories}
+        partWidth="fill"
+        defaultProps={defaultProps}
+        anatomy={ANATOMY}
+        rules={RULES}
+    />
+);
+
+export default {
+    title: 'Flows/Toolkit/Parts/Submitted modal',
+    component: SubmittedConfirmation,
+    excludeStories: ['ANATOMY', 'RULES'],
+    tags: ['autodocs'],
+    parameters: {
+        layout: 'padded',
+        docs: {
+            page: renderPage,
+        },
+    },
+};
+
+export const PartPageStory = {
+    name: 'Part page',
+    render: renderPage,
+    play: async ({ canvasElement }) => {
+        const title = canvasElement.querySelector('#heading-the-part');
+        await expect(title).toBeInTheDocument();
+    },
+};
+
+export const Submitted = {
+    name: 'Submitted',
+    args: {
+        session: REFLECTION_SESSION,
+        flowAnswers: {},
+        leaveLabel: 'Back to Sessions',
+        onEdit: fn(),
+        onLeave: fn(),
+    },
+    render: (args) => (
+        <div inert style={{ position: 'relative', minHeight: 'var(--size-4000)' }}>
+            <SubmittedConfirmation {...args} />
+        </div>
+    ),
+};
+
+export const WithAnEscalation = {
+    name: 'With an escalation',
+    args: {
+        session: REFLECTION_SESSION,
+        flowAnswers: {
+            students: {
+                concerns: {
+                    'iris-calloway': escalationConcern,
+                },
+            },
+        },
+        leaveLabel: 'Back to Sessions',
+        onEdit: fn(),
+        onLeave: fn(),
+    },
+    render: (args) => (
+        <div inert style={{ position: 'relative', minHeight: 'var(--size-4000)' }}>
+            <SubmittedConfirmation {...args} />
+        </div>
+    ),
+};
+
+export const FromReflections = {
+    name: 'From Reflections',
+    args: {
+        session: REFLECTION_SESSION,
+        flowAnswers: {},
+        leaveLabel: 'Back to Reflections',
+        onEdit: fn(),
+        onLeave: fn(),
+    },
+    render: (args) => (
+        <div inert style={{ position: 'relative', minHeight: 'var(--size-4000)' }}>
+            <SubmittedConfirmation {...args} />
+        </div>
+    ),
+};

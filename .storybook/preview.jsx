@@ -509,6 +509,32 @@ const preview = {
                 "Log in card"
               ]
             ],
+            "Toolkit",
+            [
+              "Overview",
+              "Key flows",
+              "Reflections",
+              "Reflection",
+              "No-show",
+              "Report what happened",
+              "Parts",
+              [
+                "Due banner",
+                "Charts",
+                "Reflections table",
+                "No-show",
+                "Report what happened",
+                "Session information",
+                "Recording upload",
+                "Student questions",
+                "AI note cleanup",
+                "AI follow-up question",
+                "Whole session questions",
+                "Form feedback",
+                "Roster changes you sent",
+                "Submitted modal"
+              ]
+            ],
             "*"
           ],
           "Data visualizations",
