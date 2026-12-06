@@ -24,8 +24,8 @@ import {
 const TEST = ['!dev'];
 
 /**
- * Training › Lessons: the tutor's training catalog on one page. The Continue
- * card resumes the lesson in progress, Also assigned to you lists the lessons a
+ * Training › Lessons: the tutor's training catalog on one page. Continue
+ * resumes the unfinished lesson, Also assigned to you lists the lessons a
  * supervisor assigned, and All lessons groups every lesson by skill, with tabs
  * for the ones to do and the ones done.
  *
