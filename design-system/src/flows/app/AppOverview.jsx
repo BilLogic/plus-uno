@@ -229,7 +229,7 @@ export const AppOverview = () => {
                             <ul style={{ margin: 0, paddingLeft: 'var(--inline-lg)', ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
                                 <li>Session tabs: Opened tutor records in the supervisor Sidebar stay while signed in.</li>
                                 <li>Tutors table state: Search queries, active filters, sort order, and selected row keys persist across climbs back from records.</li>
-                                <li>Lesson answers: Answers typed into training lessons persist while signed in (reflection form answers are lost when the form is left and do not stay in memory).</li>
+                                <li>Lesson progress: Answers typed into a training lesson stay while the lesson remains open, but opening a lesson again resets answers; completed lessons and assigned progress persist while signed in (reflection form answers are lost when the form is left and do not stay in memory).</li>
                                 <li>Current area and drill depth: The active area and drill position persist until changed, climbed, or signed out.</li>
                             </ul>
                         </div>
@@ -238,13 +238,19 @@ export const AppOverview = () => {
                     <Card surface="raised" gap="md">
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                             <Heading as="h3" size="sm">What Sign out resets</Heading>
+                            <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text)' }}>
+                                Sign out resets everything: the next Log in starts as a first Log in.
+                            </p>
                             <ul style={{ margin: 0, paddingLeft: 'var(--inline-lg)', ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
                                 <li>Clears session tabs in the supervisor Sidebar.</li>
                                 <li>Resets Tutors search, filters, and selection to defaults.</li>
+                                <li>Resets Tutors list edits (added, removed and edited tutors go back to the starting list).</li>
                                 <li>Resets the Reflections view to All.</li>
                                 <li>Resets the drill depth across areas (climbing back to the list level).</li>
                                 <li>Shows the Log in screen with the "You have been logged out." notice.</li>
-                                <li>Does not reset the Lessons filter, lesson answers, or the Tutors view.</li>
+                                <li>Resets the Lessons filter to All.</li>
+                                <li>Resets completed lessons and assigned progress to defaults.</li>
+                                <li>Resets the Tutors view to My tutors.</li>
                             </ul>
                         </div>
                     </Card>
