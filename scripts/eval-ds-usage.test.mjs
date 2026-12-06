@@ -911,6 +911,13 @@ test('structuralFit: a Section slot is met by the same prop on the Table templat
   try {
     const onTable = build(`<Sessions title="Past sessions" search={${search}} />`);
     assert.equal(onTable['controls-in-section-header']?.verdict, 'followed', onTable['controls-in-section-header']?.reason);
+    assert.match(onTable['controls-in-section-header'].reason, /Table\.search \(forwarded to its Section\)/, 'the reason names the template the slot was met through');
+    // A Table that is not the design system's template (home-made here) does not forward to a Section, so it earns no slot.
+    const homeMade = build(`<Table title="Past sessions" search={${search}} />`, "import { Frame, Page } from '@/templates';\nimport { SearchField } from '@/components';\nconst Table = (props) => <div {...props} />;");
+    assert.equal(homeMade['controls-in-section-header']?.verdict, 'partly', homeMade['controls-in-section-header']?.reason);
+    // The owner keeps its bare-name reading, as before.
+    const bareSection = build(`<Section title="Past sessions" search={${search}} />`, "import { Frame, Page } from '@/templates';\nimport { SearchField } from '@/components';\nconst Section = (props) => <section {...props} />;");
+    assert.equal(bareSection['controls-in-section-header']?.verdict, 'followed', bareSection['controls-in-section-header']?.reason);
     const onSection = build(`<Section title="Past sessions" search={${search}} />`);
     assert.equal(onSection['controls-in-section-header']?.verdict, 'followed', onSection['controls-in-section-header']?.reason);
     const inBody = build(`<Sessions title="Past sessions">${search}</Sessions>`);
@@ -921,6 +928,10 @@ test('structuralFit: a Section slot is met by the same prop on the Table templat
     assert.equal(ownFooter.footer?.verdict, 'partly', 'the Table template does not forward footer to its Section');
     const sectionFooter = build(`<Section title="Past sessions" footer={${search}} />`, undefined, footerKey);
     assert.equal(sectionFooter.footer?.verdict, 'followed', sectionFooter.footer?.reason);
+    // A Section prop Table's own prop table does not describe still reaches the Section through its rest spread.
+    const menuKey = { ...footerKey, required_placements: [{ id: 'menu', scoring: 'checker', check: { kind: 'slot-use', owner: 'Section', prop: 'filterMenu', components: ['FilterMenu'] } }] };
+    const menu = build('<Sessions title="Past sessions" filterMenu={<FilterMenu categories={[]} />} />', "import { Frame, Page, Section, Table as Sessions } from '@/templates';\nimport { FilterMenu } from '@/components';", menuKey);
+    assert.equal(menu.menu?.verdict, 'followed', menu.menu?.reason);
 
     const filters = (menu) => `<Sessions title="Past sessions" filters={[{ key: 'status', label: 'Status', text: 'All', menu: ${menu} }]} />`;
     assert.equal(build(filters('() => <Select options={[]} />'))['bare-select-in-filters']?.verdict, 'ignored', "a bare Select in a Table's filters counts against");
