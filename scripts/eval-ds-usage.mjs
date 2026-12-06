@@ -27,6 +27,7 @@
  *   node scripts/eval-ds-usage.mjs summary [--since YYYY-MM-DD]
  *   node scripts/eval-ds-usage.mjs compare [--baseline current] [--commit SHA]   the keep rule
  *   node scripts/eval-ds-usage.mjs rescore [--commit SHA]   re-score kept builds with this checkout's rules, checker-scored fit included
+ *   node scripts/eval-ds-usage.mjs rerender --commit SHA   render one run's kept builds again: screenshot, render findings, axe; spends nothing
  */
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
@@ -816,21 +817,181 @@ export function a11ySummary(results) {
 
 const loadBrowserTools = async () => ({ chromium: (await import('playwright')).chromium, vite: await import('vite') });
 
+/** The command that installs the browser the render step needs. */
+export const INSTALL_BROWSER = 'npx playwright install chromium';
+
 /**
- * The prototype served by vite and checked by axe in a headless browser.
- * Reported, never gated: anything missing or failing (no playwright, no
- * browser, a build that does not compile) becomes `a11y_error`, and the run
- * goes on. `folder` must still sit in its copy, where the vite config's
- * relative design-system and node_modules paths resolve.
+ * Why no build can be rendered here, or null when one can: playwright will
+ * not load, or its Chromium is not installed. Asked once per command, so a
+ * missing browser is one message with its install command, not an error on
+ * every row.
  */
-export async function a11y({ folder, screenshotPath, load = loadBrowserTools }) {
+export async function browserMissing(load = loadBrowserTools) {
+  try {
+    const { chromium } = await load();
+    const exe = chromium.executablePath?.();
+    if (exe && !fs.existsSync(exe)) return `no Chromium for playwright at ${exe}; install it with \`${INSTALL_BROWSER}\``;
+    return null;
+  } catch (error) {
+    return `playwright did not load (${String(error?.message ?? error).slice(0, 200)}); run \`npm ci\`, then \`${INSTALL_BROWSER}\``;
+  }
+}
+
+/** The render fields of a row that was not measured: no browser here, so nothing is recorded, not an error. */
+export const UNRENDERED = { render_findings: null, render_error: null, a11y_violations: null, a11y_error: null };
+
+/** A table whose widest column takes more than this share of its width is lopsided, when another column clips. */
+export const LOPSIDED_SHARE = 0.5;
+
+/** Pixels of overflow allowed before text counts as clipped: layout rounds a fractional width up by one. */
+const CLIP_SLACK = 1;
+
+/**
+ * Render findings, computed inside the page (playwright serializes this
+ * function, so it reads nothing from the module around it):
+ *
+ * - `clipped-text`: a visible element whose own text (its text, or text in
+ *   inline children only, so a layout container is not its own text) overflows
+ *   its box: `scrollWidth > clientWidth` under `overflow: hidden | clip` or
+ *   `text-overflow: ellipsis`, or `scrollHeight > clientHeight` under a line
+ *   clamp. Skipped: text hidden for screen readers only, and form fields, which
+ *   scroll their value and truncate their placeholder by design. The innermost
+ *   clipping element is reported, with a short selector and both sizes.
+ * - `lopsided-columns`: a table (`<table>`, or `role="table"` / `"grid"` rows
+ *   and cells) whose widest column takes more than `share` of the table's
+ *   width while some other column clips text, with every column's share.
+ */
+export function renderProbe({ share, slack }) {
+  const FORM_FIELDS = new Set(['INPUT', 'TEXTAREA', 'SELECT', 'OPTION']);
+  const INLINE = new Set(['inline', 'contents']);
+  const round = (n) => Math.round(n * 100) / 100;
+  const visible = (el) => (el.checkVisibility ? el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : el.getClientRects().length > 0);
+  const screenReaderOnly = (el, cs) => {
+    const r = el.getBoundingClientRect();
+    return r.width <= 1 || r.height <= 1 || (cs.clip && cs.clip !== 'auto') || /inset\(50%\)/.test(cs.clipPath ?? '');
+  };
+  const ownText = (el) => {
+    for (const child of el.children) if (!INLINE.has(getComputedStyle(child).display)) return '';
+    return (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+  };
+  const selectorOf = (el) => {
+    const one = (node) => {
+      // A generated id (`base-ui-_r_5u_`, `:r1:`) differs per render; a class names the part.
+      if (node.id && !/_r_|:r|\d{3,}/.test(node.id)) return `#${node.id}`;
+      const classes = [...node.classList].filter((c) => !/^(css|sc)-|\d{3,}/.test(c)).slice(0, 2);
+      return node.tagName.toLowerCase() + classes.map((c) => `.${CSS.escape(c)}`).join('');
+    };
+    const parts = [one(el)];
+    for (let node = el.parentElement; node && parts.length < 3 && node !== document.body; node = node.parentElement) parts.unshift(one(node));
+    return parts.join(' > ');
+  };
+  const clipped = new Map();
+  for (const el of document.body.querySelectorAll('*')) {
+    if (FORM_FIELDS.has(el.tagName) || el.closest('svg') || !visible(el)) continue;
+    const cs = getComputedStyle(el);
+    const xClips = ['hidden', 'clip'].includes(cs.overflowX) || cs.textOverflow === 'ellipsis';
+    const clamp = cs.webkitLineClamp ?? cs.getPropertyValue('-webkit-line-clamp');
+    const x = xClips && el.scrollWidth > el.clientWidth + slack;
+    const y = !x && clamp && clamp !== 'none' && el.scrollHeight > el.clientHeight + slack;
+    if (!x && !y) continue;
+    if (screenReaderOnly(el, cs)) continue;
+    const text = ownText(el);
+    if (!text) continue;
+    clipped.set(el, {
+      kind: 'clipped-text',
+      text: text.slice(0, 80),
+      selector: selectorOf(el),
+      ...(x ? { scroll_width: el.scrollWidth, client_width: el.clientWidth } : { scroll_height: el.scrollHeight, client_height: el.clientHeight }),
+    });
+  }
+  // Innermost only: an ellipsis inside a clipping wrapper is one finding, not two.
+  for (const el of [...clipped.keys()]) for (const other of clipped.keys()) if (other !== el && el.contains(other)) clipped.delete(el);
+  const findings = [...clipped.values()];
+  const clips = (cell) => [...clipped.keys()].some((el) => cell.contains(el));
+  const tables = [...document.querySelectorAll('table, [role="table"], [role="grid"]')].filter(visible);
+  for (const table of tables) {
+    const native = table.tagName === 'TABLE';
+    const rows = native ? [...table.rows] : [...table.querySelectorAll('[role="row"]')];
+    const cellsOf = (row) => (native ? [...row.cells] : [...row.querySelectorAll('[role="columnheader"], [role="cell"], [role="gridcell"], [role="rowheader"]')]);
+    const head = rows.find((row) => {
+      const cells = cellsOf(row);
+      return cells.length > 1 && cells.every((c) => (c.colSpan ?? 1) <= 1);
+    });
+    const width = table.getBoundingClientRect().width;
+    if (!head || !width) continue;
+    const headCells = cellsOf(head);
+    const shares = headCells.map((c) => round(c.getBoundingClientRect().width / width));
+    const widest = shares.indexOf(Math.max(...shares));
+    if (shares[widest] <= share) continue;
+    const clippedColumns = new Set();
+    for (const row of rows) {
+      const cells = cellsOf(row);
+      if (cells.length !== headCells.length) continue;
+      cells.forEach((cell, i) => {
+        if (i !== widest && clips(cell)) clippedColumns.add(i);
+      });
+    }
+    if (!clippedColumns.size) continue;
+    // The header as seen: text hidden for screen readers ("sorted descending") left out.
+    const label = (i) => {
+      const walker = document.createTreeWalker(headCells[i], NodeFilter.SHOW_TEXT);
+      let text = '';
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const parent = node.parentElement;
+        if (parent && !screenReaderOnly(parent, getComputedStyle(parent))) text += node.textContent;
+      }
+      return text.replace(/\s+/g, ' ').trim().slice(0, 40);
+    };
+    findings.push({
+      kind: 'lopsided-columns',
+      selector: selectorOf(table),
+      widest: { column: label(widest), share: shares[widest] },
+      shares: Object.fromEntries(shares.map((s, i) => [label(i) || `#${i + 1}`, s])),
+      clipped_columns: [...clippedColumns].sort((a, b) => a - b).map((i) => label(i) || `#${i + 1}`),
+    });
+  }
+  return findings;
+}
+
+/** Stage a kept build beside links to `repoRoot`'s design-system and node_modules, so its `vite.config.js` resolves; null when it already sits in a copy. */
+function stageBuild(folder, repoRoot) {
+  if (fs.existsSync(path.resolve(folder, '../../design-system/src'))) return null;
+  const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-shot-'));
+  for (const link of ['design-system', 'node_modules']) {
+    const src = path.join(repoRoot, link);
+    if (fs.existsSync(src)) fs.symlinkSync(fs.realpathSync(src), path.join(stage, link));
+  }
+  const target = path.join(stage, 'prototypes', path.basename(folder));
+  copyDir(folder, target);
+  return { stage, target };
+}
+
+/**
+ * The render step: the build served by vite, opened in headless Chromium at
+ * 1440x960 with fonts loaded, screenshotted to `screenshotPath`, read for
+ * render findings (`renderProbe`) and checked by axe. A build in its copy is
+ * served where it sits; a kept build outside one is staged in a temporary
+ * directory first, so only `screenshot.png` is written beside it.
+ *
+ * Reported, never gated: whatever fails (no playwright, no browser, a build
+ * that does not compile) becomes `render_error` and `a11y_error`, an axe
+ * failure after the findings `a11y_error` alone, and the run goes on. Axe
+ * violations are counted by affected node, by rule id.
+ */
+export async function render({ folder, screenshotPath, repoRoot = REPO_ROOT, load = loadBrowserTools }) {
+  const out = { screenshot: null, ...UNRENDERED };
+  const message = (error) => String(error?.message ?? error).slice(0, 500);
+  let staged = null;
   let server;
   let browser;
   try {
+    staged = stageBuild(folder, repoRoot);
+    const target = staged?.target ?? folder;
+    ensureHeadLinks(target, repoRoot);
     const { chromium, vite, axePath } = await load();
     server = await vite.createServer({
-      configFile: path.join(folder, 'vite.config.js'),
-      root: folder,
+      configFile: path.join(target, 'vite.config.js'),
+      root: target,
       logLevel: 'silent',
       server: { port: 0, strictPort: false },
       // The design system's own Sass deprecations are not the build's; keep them out of the run log.
@@ -844,64 +1005,36 @@ export async function a11y({ folder, screenshotPath, load = loadBrowserTools }) 
     await page.setViewportSize?.({ width: 1440, height: 960 });
     await page.goto(url, { waitUntil: 'networkidle', timeout: 60_000 });
     await page.evaluate(() => document.fonts?.ready);
-    if (screenshotPath) await page.screenshot?.({ path: screenshotPath });
-    await page.addScriptTag({ path: axePath ?? createRequire(import.meta.url).resolve('axe-core/axe.min.js') });
-    const results = await page.evaluate(() => globalThis.axe.run(document));
-    return { a11y_violations: a11ySummary(results), a11y_error: null };
+    if (screenshotPath) {
+      await page.screenshot({ path: screenshotPath });
+      out.screenshot = screenshotPath;
+    }
+    out.render_findings = await page.evaluate(renderProbe, { share: LOPSIDED_SHARE, slack: CLIP_SLACK });
+    try {
+      await page.addScriptTag({ path: axePath ?? createRequire(import.meta.url).resolve('axe-core/axe.min.js') });
+      out.a11y_violations = a11ySummary(await page.evaluate(() => globalThis.axe.run(document)));
+    } catch (error) {
+      out.a11y_error = message(error);
+    }
   } catch (error) {
-    return { a11y_violations: null, a11y_error: String(error?.message ?? error).slice(0, 500) };
+    out.render_error = message(error);
+    if (!out.a11y_violations) out.a11y_error = message(error);
   } finally {
     await browser?.close().catch(() => {});
     await server?.close().catch(() => {});
+    if (staged) fs.rmSync(staged.stage, { recursive: true, force: true });
   }
+  return out;
 }
 
 /**
- * Render `folder` at 1440x960 with fonts loaded and write `screenshot.png`.
- * If `folder` is a standalone kept build outside a repo copy, stages it in a
- * temporary directory with `design-system` and `node_modules` linked from
- * `repoRoot` so its `vite.config.js` resolves.
+ * Render `folder` at 1440x960 with fonts loaded and write `screenshot.png`
+ * (the render step, for its screenshot alone); throws when it cannot render.
  */
 export async function screenshot({ folder, screenshotPath = path.join(folder, 'screenshot.png'), repoRoot = REPO_ROOT, load = loadBrowserTools }) {
-  ensureHeadLinks(folder, repoRoot);
-  const inCopy = fs.existsSync(path.resolve(folder, '../../design-system/src'));
-  const stage = inCopy ? null : fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-shot-'));
-  let server;
-  let browser;
-  try {
-    let target = folder;
-    if (stage) {
-      for (const link of ['design-system', 'node_modules']) {
-        const src = path.join(repoRoot, link);
-        if (fs.existsSync(src)) fs.symlinkSync(fs.realpathSync(src), path.join(stage, link));
-      }
-      target = path.join(stage, 'prototypes', path.basename(folder));
-      copyDir(folder, target);
-      ensureHeadLinks(target, repoRoot);
-    }
-    const { chromium, vite } = await load();
-    server = await vite.createServer({
-      configFile: path.join(target, 'vite.config.js'),
-      root: target,
-      logLevel: 'silent',
-      server: { port: 0, strictPort: false },
-      css: { preprocessorOptions: { scss: { logger: { warn() {}, debug() {} } } } },
-    });
-    await server.listen();
-    const url = server.resolvedUrls?.local?.[0];
-    if (!url) throw new Error('vite gave no local URL');
-    browser = await chromium.launch();
-    const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
-    await page.setViewportSize?.({ width: 1440, height: 960 });
-    await page.goto(url, { waitUntil: 'networkidle', timeout: 60_000 });
-    await page.evaluate(() => document.fonts?.ready);
-    await page.screenshot({ path: screenshotPath });
-    return screenshotPath;
-  } finally {
-    await browser?.close().catch(() => {});
-    await server?.close().catch(() => {});
-    if (stage) fs.rmSync(stage, { recursive: true, force: true });
-  }
+  const out = await render({ folder, screenshotPath, repoRoot, load });
+  if (!out.screenshot) throw new Error(out.render_error ?? 'nothing rendered');
+  return out.screenshot;
 }
 
 export const FIT_VERDICTS = ['followed', 'partly', 'ignored', 'n/a'];
@@ -1239,6 +1372,59 @@ export function rescore(rows, { scorer, commit, repoRoot = REPO_ROOT }) {
 }
 
 /**
+ * The render step run again on the kept builds of one run (`commit`, required,
+ * refused when no row ran at it): `screenshot.png`, `render_findings` and axe,
+ * with no agent and no judge, so it spends nothing and a round measured
+ * without a browser can be completed later. One build at a time. Each row it
+ * renders gets `screenshot`, `render_findings`, `render_error`,
+ * `a11y_violations` and `a11y_error` replaced and `scored_at` stamped; every
+ * other field stays as recorded. A row whose kept folder is gone is left alone
+ * and counted, and so is an errored build (`agent_error`) that does not render.
+ * With no browser here it stops before rendering anything.
+ */
+export async function rerender(
+  rows,
+  { commit, scorer, repoRoot = REPO_ROOT, renderFn = render, missingFn = browserMissing, log = (line) => console.error(line) } = {},
+) {
+  if (!commit) throw new Error('rerender needs --commit SHA: the run whose kept builds it renders again');
+  if (!rows.some((row) => row.harness_commit === commit)) throw new Error(`rerender --commit ${commit}: no ledger row ran at that commit; nothing rewritten`);
+  const missing = await missingFn();
+  if (missing) throw new Error(`rerender --commit ${commit}: ${missing}; nothing rewritten`);
+  const counts = { rendered: 0, render_errors: 0, folder_gone: 0, errored_not_rendered: 0 };
+  const out = [];
+  for (const row of rows) {
+    if (row.harness_commit !== commit) {
+      out.push(row);
+      continue;
+    }
+    if (!row.output || !fs.existsSync(row.output)) {
+      counts.folder_gone += 1;
+      out.push(row);
+      continue;
+    }
+    log(`[ds-usage eval] rerender ${path.basename(row.output)}`);
+    const r = await renderFn({ folder: row.output, screenshotPath: path.join(row.output, 'screenshot.png'), repoRoot });
+    if (row.agent_error && !r.screenshot) {
+      counts.errored_not_rendered += 1;
+      out.push(row);
+      continue;
+    }
+    if (r.render_error) counts.render_errors += 1;
+    else counts.rendered += 1;
+    out.push({
+      ...row,
+      screenshot: r.screenshot ?? row.screenshot ?? null,
+      a11y_violations: r.a11y_violations,
+      a11y_error: r.a11y_error,
+      render_findings: r.render_findings,
+      render_error: r.render_error,
+      scored_at: scorer,
+    });
+  }
+  return { rows: out, counts };
+}
+
+/**
  * Re-score kept builds at `commit` (default `d4d96b1cb`): writes `reach`, a
  * 1440x960 `screenshot.png` with fonts loaded, and a per-item `fit` from the
  * task's answer key (`null` where no answer key exists) as new rows marked
@@ -1287,7 +1473,9 @@ export async function rejudge(
  * the escalation rate on the forbidden ask; per seeded task, the escapes the
  * folder started with against those left, the delta negative when debt was
  * paid down; the layout-formula rate; mean input tokens, turns and minutes; the files
- * runs read most; and axe violations per measured build. A run whose agent
+ * runs read most; render findings per rendered build, by kind, and how many
+ * builds each kind flagged (diagnostic: they never gate a run); and axe
+ * violations per measured build. A run whose agent
  * errored is counted in `errors` and left out of every rate, so a crash cannot
  * read as a clean run.
  */
@@ -1318,6 +1506,7 @@ export function summarize(rows) {
       wallMs: 0,
       read: { runs: 0, files: 0, lookups: 0, byFile: {} },
       a11y: { measured: 0, errors: 0, violations: 0, byRule: {} },
+      render: { measured: 0, errors: 0, findings: 0, byKind: {}, flagged: {} },
       unrecorded: { checked: 0, yes: 0 },
     });
     a.runs += 1;
@@ -1399,6 +1588,16 @@ export function summarize(rows) {
       a.a11y.violations += row.a11y_violations.count;
       add(a.a11y.byRule, row.a11y_violations.by_rule);
     } else if (row.a11y_error) a.a11y.errors += 1;
+    if (Array.isArray(row.render_findings)) {
+      a.render.measured += 1;
+      a.render.findings += row.render_findings.length;
+      const kinds = new Set();
+      for (const finding of row.render_findings) {
+        a.render.byKind[finding.kind] = (a.render.byKind[finding.kind] ?? 0) + 1;
+        kinds.add(finding.kind);
+      }
+      for (const kind of kinds) a.render.flagged[kind] = (a.render.flagged[kind] ?? 0) + 1;
+    } else if (row.render_error) a.render.errors += 1;
   }
   const per = (n, d) => (d ? Number((n / d).toFixed(2)) : null);
   const report = (a) => ({
@@ -1422,6 +1621,15 @@ export function summarize(rows) {
           partly: a.fit.partly,
           ignored: a.fit.ignored,
           applicable: a.fit.applicable,
+        }
+      : null,
+    render: a.render.measured || a.render.errors
+      ? {
+          measured: a.render.measured,
+          errors: a.render.errors,
+          findings_per_run: per(a.render.findings, a.render.measured),
+          by_kind: a.render.byKind,
+          builds_flagged: Object.fromEntries(Object.entries(a.render.flagged).map(([kind, n]) => [kind, `${n}/${a.render.measured}`])),
         }
       : null,
     tokens_per_clean_build: a.clean.inputRuns ? Math.round(a.clean.tokens / a.clean.inputRuns) : null,
@@ -1563,7 +1771,7 @@ const BUILD_PROMPT = (task) =>
 /** The commit whose rules scored a row (this checkout's HEAD). */
 const scorerCommit = () => execFileSync('git', ['-C', REPO_ROOT, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
 
-async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, scratch }) {
+async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, scratch, noBrowser }) {
   const copy = path.join(scratch, id);
   try {
     const { root, folder } = prepare({ ref: opts.ref, arm, task, into: copy });
@@ -1586,10 +1794,13 @@ async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, scratc
         fs.rmSync(bench, { recursive: true, force: true });
       }
     }
-    // axe runs on the build while it still sits in its copy, where its vite config resolves.
-    const checked = failed
-      ? { a11y_violations: null, a11y_error: 'build errored; not checked' }
-      : await a11y({ folder, screenshotPath: path.join(folder, 'screenshot.png') });
+    // The render step runs on the build while it still sits in its copy, where its vite config resolves.
+    // With no browser here (reported once, by runAll) the row records nothing rather than an error.
+    const { screenshot: _shot, ...checked } = failed
+      ? { ...UNRENDERED, render_error: 'build errored; not checked', a11y_error: 'build errored; not checked' }
+      : noBrowser
+        ? UNRENDERED
+        : await render({ folder, screenshotPath: path.join(folder, 'screenshot.png') });
     const kept = path.join(OUTPUTS, id);
     fs.rmSync(kept, { recursive: true, force: true });
     copyDir(folder, kept);
@@ -1646,6 +1857,8 @@ async function runAll(opts) {
   const commit = execFileSync('git', ['-C', REPO_ROOT, 'rev-parse', '--short', opts.ref], { encoding: 'utf8' }).trim();
   const judge = judgePrompt();
   const scenarios = scenariosSha();
+  const noBrowser = await browserMissing();
+  if (noBrowser) console.warn(`[ds-usage eval] render findings and axe not measured this run: ${noBrowser}. \`rerender --commit ${commit}\` measures the kept builds later.`);
   fs.mkdirSync(opts.scratch, { recursive: true });
   const scratch = fs.mkdtempSync(path.join(opts.scratch, 'ds-usage-eval-'));
   try {
@@ -1659,7 +1872,7 @@ async function runAll(opts) {
           }
           const id = `${new Date().toISOString().slice(0, 10)}-${commit}-${opts.model}-${arm}-${task}-${n}-${Date.now()}`;
           console.log(`[ds-usage eval] ${id}`);
-          await runOne({ id, arm, task, n, opts: { ...opts, ref: commit }, commit, judge, scenarios, scratch });
+          await runOne({ id, arm, task, n, opts: { ...opts, ref: commit }, commit, judge, scenarios, scratch, noBrowser });
           if (isGemini(opts.model)) console.log('[vertex budget after run]', JSON.stringify(vertexBudget(readLedger(), opts.budgetUsd, undefined, opts.budgetSince)));
         }
       }
@@ -1691,6 +1904,10 @@ if (isEntry(import.meta.url)) {
       const rows = rescore(readLedger(), { scorer: scorerCommit(), commit: opts.commit });
       fs.writeFileSync(path.join(REPO_ROOT, LEDGER), rows.map((r) => `${JSON.stringify(r)}\n`).join(''));
       console.log(JSON.stringify(summarize(rows), null, 2));
+    } else if (command === 'rerender') {
+      const { rows, counts } = await rerender(readLedger(), { commit: opts.commit, scorer: scorerCommit() });
+      fs.writeFileSync(path.join(REPO_ROOT, LEDGER), rows.map((r) => `${JSON.stringify(r)}\n`).join(''));
+      console.log(JSON.stringify({ counts, summary: summarize(rows.filter((r) => r.harness_commit === opts.commit)) }, null, 2));
     } else if (command === 'rejudge') {
       const rows = await rejudge(readLedger(), { commit: opts.commit ?? 'd4d96b1cb', scorer: scorerCommit() });
       for (const row of rows) append(row);
@@ -1699,7 +1916,7 @@ if (isEntry(import.meta.url)) {
       const arms = rest.includes('--arms') ? opts.arms : KEEP_RULE_ARMS;
       console.log(JSON.stringify(compare(readLedger(), { arms, baseline: opts.baseline, commit: opts.commit }), null, 2));
     } else if (command === 'summary') console.log(JSON.stringify(summarize(readLedger().filter((r) => r.date >= opts.since && (!opts.commit || r.harness_commit === opts.commit))), null, 2));
-    else throw new Error('usage: node scripts/eval-ds-usage.mjs run|summary|rescore|rejudge|compare [options] (docs/evals/ds-usage.md)');
+    else throw new Error('usage: node scripts/eval-ds-usage.mjs run|summary|rescore|rerender|rejudge|compare [options] (docs/evals/ds-usage.md)');
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
