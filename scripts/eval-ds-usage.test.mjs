@@ -275,6 +275,11 @@ test('rescore keeps the recorded fit of a row scored against another answer key,
       const [out] = rescore([before], { scorer: 'abc' });
       assert.deepEqual([out.fit, out.fit_score], [fit, fitScore(fit)], `expected_sha ${before.expected_sha}`);
     }
+    // A row that recorded no fit_score is not given one either.
+    const { fit_score: _none, ...bare } = row;
+    assert.ok(!('fit_score' in rescore([bare], { scorer: 'abc' })[0]));
+    const [current] = rescore([{ ...row, expected_sha: expectedSha('page-from-prd') }], { scorer: 'abc' });
+    assert.equal(current.fit['history-page'].verdict, 'followed', 'a row scored against this key has its checker items re-scored');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -863,7 +868,7 @@ test('rescore recomputes checker-scored fit items and fit_score, keeps judge-sco
       'controls-in-section-header': { verdict: 'partly', reason: 'checker: stale', scored_by: 'checker' },
       'bare-select-in-filters': { verdict: 'followed', reason: 'checker: stale', scored_by: 'checker' },
     };
-    const row = { task: 'page-from-prd', output: dir, harness_commit: 'aaa', fit, fit_score: fitScore(fit) };
+    const row = { task: 'page-from-prd', output: dir, harness_commit: 'aaa', expected_sha: expectedSha('page-from-prd'), fit, fit_score: fitScore(fit) };
     const [out, untouched, noFit] = rescore([row, { ...row, harness_commit: 'bbb' }, { ...row, fit: null, fit_score: null }], { scorer: 'abc', commit: 'aaa' });
     assert.equal(out.fit['history-page'].verdict, 'followed');
     assert.equal(out.fit.filtering.verdict, 'followed');

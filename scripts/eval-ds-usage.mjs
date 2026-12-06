@@ -1147,9 +1147,11 @@ export function readLedger(repoRoot = REPO_ROOT) {
 /**
  * Every row's escapes recomputed from its kept build with this checkout's
  * rules: scoring is deterministic, so a fixed rule re-scores the past without
- * rerunning an agent. A recorded `fit` gets the items it recorded as
- * checker-scored, and its `fit_score`, recomputed the same way; judge-scored
- * items stay as recorded and no item is added, so nothing is spent. With
+ * rerunning an agent. A recorded `fit` scored against the answer key in this
+ * checkout (`expected_sha`) gets the items it recorded as checker-scored, and
+ * its `fit_score`, recomputed the same way; judge-scored items stay as
+ * recorded and no item is added, so nothing is spent. Any other row keeps its
+ * recorded fit. With
  * `commit`, only that run's rows are touched, and a commit no row ran at is
  * refused. Each row
  * records the commit it was scored at; the agent fields are untouched.
@@ -1163,8 +1165,11 @@ export function rescore(rows, { scorer, commit, repoRoot = REPO_ROOT }) {
     const scored = score({ repoRoot, folder: row.output, label: `eval-${row.task}` });
     const expected = expectedFor(row.task, repoRoot);
     // Only the ids this row's checker scored are re-scored: the key may have moved an item to the checker, or gained one, since.
-    const structural = row.fit && expected ? structuralFit({ folder: row.output, expected, repoRoot }) : {};
-    const fit = row.fit && expected
+    // And only against the key the row was scored with (`expected_sha`): any other row, one from before the hash included,
+    // keeps its recorded fit and fit_score untouched.
+    const refit = Boolean(row.fit && expected && keyMatches(row, repoRoot));
+    const structural = refit ? structuralFit({ folder: row.output, expected, repoRoot }) : {};
+    const fit = refit
       ? Object.fromEntries(Object.entries(row.fit).map(([id, item]) => [id, item?.scored_by === 'checker' && structural[id] ? structural[id] : item]))
       : row.fit;
     const out = {
@@ -1175,7 +1180,7 @@ export function rescore(rows, { scorer, commit, repoRoot = REPO_ROOT }) {
       warn_by_rule: scored.warnByRule,
       layout_formula: scored.layoutFormula,
       reach: reach(row.read_set, expected),
-      ...(row.fit && expected ? { fit, fit_score: fitScore(fit) } : {}),
+      ...(refit ? { fit, fit_score: fitScore(fit) } : {}),
       scored_at: scorer,
     };
     // The seed is re-scored only from the scenarios the run started from.
