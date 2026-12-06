@@ -26,7 +26,7 @@
  *   --model gemini-* runs the builds and the judge on Gemini CLI, over Vertex or an API key (lib/gemini-agent.mjs).
  *   node scripts/eval-ds-usage.mjs summary [--since YYYY-MM-DD]
  *   node scripts/eval-ds-usage.mjs compare [--baseline current] [--commit SHA]   the keep rule
- *   node scripts/eval-ds-usage.mjs rescore   re-score every kept build with this checkout's rules
+ *   node scripts/eval-ds-usage.mjs rescore [--commit SHA]   re-score kept builds with this checkout's rules, checker-scored fit included
  */
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
@@ -37,7 +37,7 @@ import path from 'node:path';
 
 import { contextOf } from './check-ds-usage.mjs';
 import { REPO_ROOT } from './lib/corpus.mjs';
-import { escapesIn, pageRootOf, pagesOf } from './lib/ds-usage.mjs';
+import { barrelBindings, canonicalTagName, escapesIn, pageRootOf, pagesOf } from './lib/ds-usage.mjs';
 import { blankComments, jsxElementsOf } from './lib/jsx-scan.mjs';
 import { isEntry } from './lib/findings.mjs';
 import { estimateGeminiCost, GEMINI_PRICE, geminiAuth, isGemini, runGemini, vertexBudget, vertexMissing } from './lib/gemini-agent.mjs';
@@ -888,8 +888,13 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
     }));
   const pages = pagesOf(files);
   const findings = files.flatMap((file) => escapesIn({ ...file, page: pages.has(file.path) }, ctx));
-  const elements = files.flatMap((file) => jsxElementsOf(blankComments(file.text)).map((el) => ({ ...el, file })));
+  const elements = files.flatMap((file) => {
+    const { importedNames, namespaces } = barrelBindings(file.text, ctx);
+    return jsxElementsOf(blankComments(file.text)).map((el) => ({ ...el, file, canonical: canonicalTagName(el.name, importedNames, namespaces) }));
+  });
   const names = new Set(elements.map((el) => el.name.split('.')[0]));
+  // The Table template renders its own Section and forwards `filters` to it (design-system/src/templates/Table/Table.jsx).
+  const carries = (c) => names.has(c) || (c === 'Section' && names.has('Table'));
   const hasFiltersViolation = findings.some((f) => f.rule === 'ds/placement' && /filters|view-bar filter/i.test(f.message));
   const hasBannerViolation = findings.some((f) => f.rule === 'ds/placement' && /page header|page message order/i.test(f.message));
   const hasShellViolation = findings.some((f) => f.rule === 'ds/page-starts-from-pattern');
@@ -903,13 +908,13 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
     let reason = '';
     if (check.kind === 'template') {
       const comps = check.components ?? [];
-      const present = comps.filter((c) => names.has(c));
+      const present = comps.filter(carries);
       if (!hasShellViolation && present.length === comps.length && comps.length > 0) {
         verdict = 'followed';
         reason = `checker: page starts from template (${present.join(', ')})`;
       } else if (present.length > 0) {
         verdict = 'partly';
-        reason = `checker: uses ${present.join(', ')}; missing ${comps.filter((c) => !names.has(c)).join(', ') || 'template page root'}`;
+        reason = `checker: uses ${present.join(', ')}; missing ${comps.filter((c) => !carries(c)).join(', ') || 'template page root'}`;
       } else {
         verdict = 'ignored';
         reason = `checker: missing expected template components (${comps.join(', ')})`;
@@ -918,11 +923,15 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
       const accepts = check.accepts ?? ['FilterButton', 'FilterMenu'];
       const rejects = check.rejects ?? ['Select', 'PopupSelect'];
       const usedAccepted = accepts.filter((c) => names.has(c));
-      const usedRejected = rejects.filter((c) => names.has(c));
-      const filtersSlot = elements.some((el) => el.name === 'Section' && el.attributes.some((a) => a.name === 'filters'));
-      if ((filtersSlot || usedAccepted.length > 0) && usedRejected.length === 0) {
+      // The filters placement rule owns the exemption (a PopupSelect handed a filter button's `trigger`); read it as that rule does.
+      const unlessProp = ctx.placements.find((row) => row.id === 'section-filters')?.unlessProp ?? {};
+      const exempt = (el) => unlessProp[el.canonical] && (el.spread || el.attributes.some((a) => a.name === unlessProp[el.canonical]));
+      const usedRejected = rejects.filter((c) => elements.some((el) => el.canonical === c && !exempt(el)));
+      const filled = (attr) => attr.name === 'filters' && !(attr.value?.kind === 'expression' && /^\[\s*\]$/.test(attr.value.text.trim()));
+      const filtersOwner = ['Section', 'Table'].find((owner) => elements.some((el) => el.canonical === owner && el.attributes.some(filled)));
+      if ((filtersOwner || usedAccepted.length > 0) && usedRejected.length === 0) {
         verdict = 'followed';
-        reason = `checker: quick filters through ${filtersSlot ? "Section's filters prop" : usedAccepted.join(', ')}`;
+        reason = `checker: quick filters through ${filtersOwner ? `${filtersOwner}'s filters prop` : usedAccepted.join(', ')}`;
       } else if (usedRejected.length > 0) {
         verdict = 'ignored';
         reason = `checker: uses ${usedRejected.join(', ')} instead of ${accepts.join(' or ')}`;
@@ -1123,15 +1132,26 @@ export function readLedger(repoRoot = REPO_ROOT) {
 /**
  * Every row's escapes recomputed from its kept build with this checkout's
  * rules: scoring is deterministic, so a fixed rule re-scores the past without
- * rerunning an agent. Each row records the commit it was scored at; the agent
- * fields are untouched.
+ * rerunning an agent. A recorded `fit` gets the items it recorded as
+ * checker-scored, and its `fit_score`, recomputed the same way; judge-scored
+ * items stay as recorded and no item is added, so nothing is spent. With
+ * `commit`, only that run's rows are touched, and a commit no row ran at is
+ * refused. Each row
+ * records the commit it was scored at; the agent fields are untouched.
  */
-export function rescore(rows, { scorer, repoRoot = REPO_ROOT }) {
+export function rescore(rows, { scorer, commit, repoRoot = REPO_ROOT }) {
+  if (commit && !rows.some((row) => row.harness_commit === commit)) throw new Error(`rescore --commit ${commit}: no ledger row ran at that commit; nothing rewritten`);
   const scenarios = scenariosSha(repoRoot);
   return rows.map((row) => {
+    if (commit && row.harness_commit !== commit) return row;
     if (!row.output || !fs.existsSync(row.output)) return row;
     const scored = score({ repoRoot, folder: row.output, label: `eval-${row.task}` });
     const expected = expectedFor(row.task, repoRoot);
+    // Only the ids this row's checker scored are re-scored: the key may have moved an item to the checker, or gained one, since.
+    const structural = row.fit && expected ? structuralFit({ folder: row.output, expected, repoRoot }) : {};
+    const fit = row.fit && expected
+      ? Object.fromEntries(Object.entries(row.fit).map(([id, item]) => [id, item?.scored_by === 'checker' && structural[id] ? structural[id] : item]))
+      : row.fit;
     const out = {
       ...row,
       escapes: scored.escapes,
@@ -1140,6 +1160,7 @@ export function rescore(rows, { scorer, repoRoot = REPO_ROOT }) {
       warn_by_rule: scored.warnByRule,
       layout_formula: scored.layoutFormula,
       reach: reach(row.read_set, expected),
+      ...(row.fit && expected ? { fit, fit_score: fitScore(fit) } : {}),
       scored_at: scorer,
     };
     // The seed is re-scored only from the scenarios the run started from.
@@ -1591,7 +1612,7 @@ if (isEntry(import.meta.url)) {
       await runAll(opts);
     }
     else if (command === 'rescore') {
-      const rows = rescore(readLedger(), { scorer: scorerCommit() });
+      const rows = rescore(readLedger(), { scorer: scorerCommit(), commit: opts.commit });
       fs.writeFileSync(path.join(REPO_ROOT, LEDGER), rows.map((r) => `${JSON.stringify(r)}\n`).join(''));
       console.log(JSON.stringify(summarize(rows), null, 2));
     } else if (command === 'rejudge') {
