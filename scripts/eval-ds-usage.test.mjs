@@ -897,6 +897,40 @@ test('structuralFit: the Table template carries its Section and its filters slot
   }
 });
 
+test('structuralFit: a Section slot is met by the same prop on the Table template when Table forwards it, and a bare Select in its filters counts against', () => {
+  const expected = expectedFor('page-from-prd');
+  const dirs = [];
+  const build = (body, imports = "import { Frame, Page, Section, Table as Sessions } from '@/templates';\nimport { PopupSelect, SearchField, Select } from '@/components';", key = expected) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-table-slot-'));
+    dirs.push(dir);
+    fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'src/App.jsx'), [imports, 'export default function App() {', `  return <Frame><Page>${body}</Page></Frame>;`, '}'].join('\n'));
+    return structuralFit({ folder: dir, expected: key });
+  };
+  const search = '<SearchField label="Search" />';
+  try {
+    const onTable = build(`<Sessions title="Past sessions" search={${search}} />`);
+    assert.equal(onTable['controls-in-section-header']?.verdict, 'followed', onTable['controls-in-section-header']?.reason);
+    const onSection = build(`<Section title="Past sessions" search={${search}} />`);
+    assert.equal(onSection['controls-in-section-header']?.verdict, 'followed', onSection['controls-in-section-header']?.reason);
+    const inBody = build(`<Sessions title="Past sessions">${search}</Sessions>`);
+    assert.equal(inBody['controls-in-section-header']?.verdict, 'partly', 'a SearchField outside the search slot is not the slot');
+    // A prop the Table keeps to itself (its footer) is not the Section's.
+    const footerKey = { ...expected, screens: [], patterns: [], against_placements: [], required_placements: [{ id: 'footer', scoring: 'checker', check: { kind: 'slot-use', owner: 'Section', prop: 'footer', components: ['SearchField'] } }] };
+    const ownFooter = build(`<Sessions title="Past sessions" footer={${search}} />`, undefined, footerKey);
+    assert.equal(ownFooter.footer?.verdict, 'partly', 'the Table template does not forward footer to its Section');
+    const sectionFooter = build(`<Section title="Past sessions" footer={${search}} />`, undefined, footerKey);
+    assert.equal(sectionFooter.footer?.verdict, 'followed', sectionFooter.footer?.reason);
+
+    const filters = (menu) => `<Sessions title="Past sessions" filters={[{ key: 'status', label: 'Status', text: 'All', menu: ${menu} }]} />`;
+    assert.equal(build(filters('() => <Select options={[]} />'))['bare-select-in-filters']?.verdict, 'ignored', "a bare Select in a Table's filters counts against");
+    assert.equal(build(filters('() => <PopupSelect options={[]} />'))['bare-select-in-filters']?.verdict, 'ignored', "a PopupSelect without trigger in a Table's filters counts against");
+    assert.equal(build(filters('(t) => <PopupSelect trigger={t} options={[]} />'))['bare-select-in-filters']?.verdict, 'followed');
+  } finally {
+    for (const dir of dirs) fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('rescore recomputes checker-scored fit items and fit_score, keeps judge-scored items as recorded, and leaves rows outside --commit alone', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-rescore-fit-'));
   try {

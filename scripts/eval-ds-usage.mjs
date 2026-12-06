@@ -38,6 +38,7 @@ import path from 'node:path';
 import { contextOf } from './check-ds-usage.mjs';
 import { REPO_ROOT } from './lib/corpus.mjs';
 import { barrelBindings, canonicalTagName, escapesIn, pageRootOf, pagesOf } from './lib/ds-usage.mjs';
+import { forwardedProps } from './lib/ds-placements.mjs';
 import { blankComments, jsxElementsOf } from './lib/jsx-scan.mjs';
 import { isEntry } from './lib/findings.mjs';
 import { estimateGeminiCost, GEMINI_PRICE, geminiAuth, isGemini, redactSecrets, runGemini, vertexBudget, vertexMissing } from './lib/gemini-agent.mjs';
@@ -1028,7 +1029,9 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
     } else if (check.kind === 'slot-use') {
       const owner = check.owner;
       const prop = check.prop;
-      const hasSlot = elements.some((el) => el.name === owner && el.attributes.some((a) => a.name === prop))
+      // A template that forwards the prop to the owner (the Table template's header props, to its Section) fills the same slot.
+      const holders = [owner, ...(owner === 'Section' && forwardedProps(ctx.components.get('Table'), 'Section').includes(prop) ? ['Table'] : [])];
+      const hasSlot = elements.some((el) => holders.includes(el.canonical ?? el.name) && el.attributes.some((a) => a.name === prop))
         || (owner === 'Frame' && prop === 'panel' && files.some((f) => /\busePanelControl\b/.test(f.text)));
       const comps = check.components ?? [];
       const hasComp = !comps.length || comps.some((c) => names.has(c));
