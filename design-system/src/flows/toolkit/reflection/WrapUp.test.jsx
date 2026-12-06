@@ -1,7 +1,10 @@
 import { composeStories } from '@storybook/react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { REFLECTION_SESSION } from '../fixtures.js';
+import ReflectionFlow from './ReflectionFlow.jsx';
 import * as stories from './WrapUp.stories.jsx';
 
 /**
@@ -25,4 +28,58 @@ describe('Flows › Toolkit › Reflection › Wrap-up', () => {
     for (const [key, Story] of Object.entries(composed)) {
         if (Story.play) it(Story.storyName ?? key, async () => { await Story.run(); }, 20000);
     }
+
+    it.each([
+        ['rating, then You, then Form feedback', ['rating', 'you', 'feedback']],
+        ['Form feedback, then You, then rating', ['feedback', 'you', 'rating']],
+        ['You, then rating, then Form feedback', ['you', 'rating', 'feedback']],
+    ])('answers survive regardless of answering order: %s', async (_, order) => {
+        const user = userEvent.setup();
+        render(<ReflectionFlow session={{ ...REFLECTION_SESSION, formFeedbackDue: true }} initialScreen="wrap-up" />);
+        expect(await screen.findByRole('heading', { level: 1, name: 'Wrap-up' })).toBeInTheDocument();
+
+        const actions = {
+            rating: async () => {
+                const wholeSessionHeader = screen.getByRole('button', { name: /Whole session/ });
+                if (wholeSessionHeader.getAttribute('aria-expanded') !== 'true') {
+                    await user.click(wholeSessionHeader);
+                }
+                await user.click(await screen.findByRole('radio', { name: 'Rate 4' }));
+            },
+            you: async () => {
+                const youHeader = screen.getByRole('button', { name: /You/ });
+                if (youHeader.getAttribute('aria-expanded') !== 'true') {
+                    await user.click(youHeader);
+                }
+                const checkbox = await screen.findByRole('checkbox', { name: 'Time management' });
+                await user.click(checkbox);
+            },
+            feedback: async () => {
+                const feedbackSection = screen.getByTestId('form-feedback-section');
+                const radio4 = within(feedbackSection).getByRole('radio', { name: '4' });
+                await user.click(radio4);
+            },
+        };
+
+        for (const step of order) {
+            await actions[step]();
+        }
+
+        // Assert all three answers survived:
+        // 1. Rating 4 is checked
+        const wholeSessionHeader = screen.getByRole('button', { name: /Whole session/ });
+        if (wholeSessionHeader.getAttribute('aria-expanded') !== 'true') {
+            await user.click(wholeSessionHeader);
+        }
+        expect(screen.getByRole('radio', { name: 'Rate 4' })).toBeChecked();
+        // 2. You answer (Time management) is checked
+        const youHeader = screen.getByRole('button', { name: /You/ });
+        if (youHeader.getAttribute('aria-expanded') !== 'true') {
+            await user.click(youHeader);
+        }
+        expect(screen.getByRole('checkbox', { name: 'Time management' })).toBeChecked();
+        // 3. Form feedback rating 4 is checked
+        const feedbackSection = screen.getByTestId('form-feedback-section');
+        expect(within(feedbackSection).getByRole('radio', { name: '4' })).toBeChecked();
+    });
 });

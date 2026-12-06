@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { REFLECTION_SESSION } from '../fixtures.js';
 import { escalationsOf } from './escalations.js';
+import StudentsStep from './StudentsStep.jsx';
 import * as stories from './Students.stories.jsx';
 
 /**
@@ -185,6 +186,27 @@ describe('Flows › Toolkit › Reflection › Students', () => {
         expect(answer).toHaveValue('');
         await user.click(mateo.getByRole('radio', { name: 'Ahead of goal' }));
         expect(block().getByRole('textbox', { name: /What helped Mateo pull ahead this week\?/ })).toHaveValue('');
+    });
+
+    it('commits note changes only once when resolving Tidy up', async () => {
+        const user = userEvent.setup();
+        const onAnswersChange = vi.fn();
+        render(
+            <StudentsStep.Screen
+                session={REFLECTION_SESSION}
+                answers={{}}
+                flowAnswers={{}}
+                onAnswersChange={onAnswersChange}
+            />,
+        );
+        const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
+        await user.click(iris.getByRole('button', { name: 'Tidy up' }));
+        await iris.findByRole('group', { name: 'Session note, suggested changes' }, { timeout: 5000 });
+
+        onAnswersChange.mockClear();
+        await user.click(iris.getByRole('button', { name: 'Undo all' }));
+
+        expect(onAnswersChange).toHaveBeenCalledTimes(1);
     });
 });
 

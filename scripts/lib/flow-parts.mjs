@@ -64,10 +64,10 @@ export function partBuiltFrom(src) {
 }
 
 /**
- * Checks if a screen source file's import graph reaches the target component file.
+ * Checks if a screen source file's import graph reaches the target component file or imports a component.
  */
-export function screenReachesPart(root, screenSource, targetFile, flowDir) {
-  if (!screenSource || !targetFile) return false;
+export function screenReachesPart(root, screenSource, targetFile, flowDir, compName = null) {
+  if (!screenSource || (!targetFile && !compName)) return false;
   const area = posix.dirname(flowDir);
   const inReach = (rel) =>
     rel.startsWith(`${flowDir}/`) ||
@@ -76,13 +76,16 @@ export function screenReachesPart(root, screenSource, targetFile, flowDir) {
 
   const seen = new Set();
   const visit = (rel) => {
-    if (rel === targetFile) return true;
+    if (targetFile && rel === targetFile) return true;
     if (seen.has(rel) || NOT_SCREEN_SOURCE.test(rel) || !inReach(rel)) return false;
     seen.add(rel);
     const full = path.join(root, rel);
     if (!fs.existsSync(full)) return false;
     const src = blankComments(text(rel, { root }));
     for (const imp of importsOf(src)) {
+      if (compName && imp.source === COMPONENTS && imp.named.some((n) => n.imported === compName || n.local === compName)) {
+        return true;
+      }
       const local = resolveLocal(root, rel, imp.source);
       if (local && visit(local)) return true;
     }
@@ -98,16 +101,58 @@ export function screenReachesPart(root, screenSource, targetFile, flowDir) {
 }
 
 /**
+ * Resolves a Core component declared in @/components barrel to its source file.
+ */
+export function resolveComponentFile(repoRoot, compName) {
+  const barrelFile = 'design-system/src/components/index.js';
+  const barrelSrc = text(barrelFile, { root: repoRoot });
+  if (!barrelSrc) return null;
+  const regex = new RegExp(`export\\s+\\{[^}]*\\bdefault\\s+as\\s+${compName}\\b[^}]*\\}\\s+from\\s+['"]([^'"]+)['"]`);
+  const match = barrelSrc.match(regex);
+  if (!match) return null;
+  const spec = match[1];
+  const subPath = spec.replace(/^@\//, 'design-system/src/');
+  for (const candidate of [
+    `${subPath}/${compName}.jsx`,
+    `${subPath}/${compName}.js`,
+    `${subPath}.jsx`,
+    `${subPath}.js`,
+    `${subPath}/index.jsx`,
+    `${subPath}/index.js`,
+  ]) {
+    if (fs.existsSync(path.join(repoRoot, candidate))) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+/**
+ * Checks if a screen source file imports a Core component from @/components.
+ */
+export function screenImportsComponent(root, screenSource, compName, flowDir) {
+  return screenReachesPart(root, screenSource, null, flowDir, compName);
+}
+
+/**
  * Finds screens that use a Part by checking whose import graph reaches the Part's component file.
  */
-export function partWhereUsed(root, flow, partComponentFile, allFlows = []) {
+export function partWhereUsed(root, flow, partComponentFile, allFlows = [], compName = null) {
   if (!partComponentFile) return [];
   const used = [];
+
+  const isCoreComponent = partComponentFile.startsWith('design-system/src/components/');
+  const reaches = (screenSrc, fSource) => {
+    if (isCoreComponent && compName) {
+      return screenImportsComponent(root, screenSrc, compName, fSource);
+    }
+    return screenReachesPart(root, screenSrc, partComponentFile, fSource);
+  };
 
   // Check screens defined in the flow's own screens
   if (flow?.screens?.length) {
     for (const screen of flow.screens) {
-      if (screenReachesPart(root, screen.source, partComponentFile, flow.source)) {
+      if (reaches(screen.source, flow.source)) {
         if (!used.includes(screen.name)) used.push(screen.name);
       }
     }
@@ -120,7 +165,7 @@ export function partWhereUsed(root, flow, partComponentFile, allFlows = []) {
     for (const sib of siblingFlows) {
       if (sib.name === 'Journey' || sib.title.endsWith('/Journey')) continue;
       if (sib.screens.length === 0 && sib.frame?.file) {
-        if (screenReachesPart(root, sib.frame.file, partComponentFile, sib.source)) {
+        if (reaches(sib.frame.file, sib.source)) {
           if (!used.includes(sib.name)) used.push(sib.name);
         }
       }
@@ -159,10 +204,26 @@ export const PART_PATTERNS = /\bpatterns:\s*\[([^\]]*)\]|\b(?:PART_PATTERNS|SCRE
 /**
  * The first paragraph of the JSDoc directly above the component declaration or export default.
  */
-export function partPurpose(src) {
+export function partPurpose(src, compName = null) {
   if (!src) return null;
-  const match =
-    src.match(/\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*(?:export\s+default|const\s+[A-Za-z_$][\w$]*\s*=|function\s+[A-Za-z_$][\w$]*)/)?.[1];
+  let match = null;
+  if (compName) {
+    const compRegex = new RegExp(
+      `/\\*\\*((?:(?!\\*\\/)[\\s\\S])*)\\*\\/\\s*(?:export\\s+(?:default\\s+)?)?(?:const|function|class)\\s+${compName}\\b`
+    );
+    match = src.match(compRegex)?.[1];
+    if (!match) {
+      const exportRegex = new RegExp(
+        `/\\*\\*((?:(?!\\*\\/)[\\s\\S])*)\\*\\/\\s*export\\s+default\\s+${compName}\\b`
+      );
+      match = src.match(exportRegex)?.[1];
+    }
+  }
+  if (!match) {
+    match = src.match(
+      /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*(?:export\s+default(?:\s*\{|\s+function|\s+class|\s+[A-Za-z_$])|const\s+[A-Za-z_$][\w$]*\s*=|function\s+[A-Za-z_$][\w$]*)/
+    )?.[1];
+  }
   if (!match) return null;
   const body = match.split('\n').map((line) => line.replace(/^\s*\*\s?/, '')).join('\n').trim();
   const first = body.split(/\n\s*\n/).find((p) => p.trim() && !/^Run:/.test(p.trim()));
@@ -196,7 +257,10 @@ export function buildFlowParts(repoRoot) {
     if (!compName) continue;
 
     const imp = importsOf(clean).find((i) => i.default === compName || i.named.some((n) => n.local === compName));
-    const compFile = imp ? resolveLocal(repoRoot, storyFile, imp.source) : null;
+    let compFile = imp ? resolveLocal(repoRoot, storyFile, imp.source) : null;
+    if (!compFile && imp?.source === COMPONENTS) {
+      compFile = resolveComponentFile(repoRoot, compName);
+    }
     if (!compFile) continue;
 
     // Find the matching flow
@@ -208,18 +272,25 @@ export function buildFlowParts(repoRoot) {
     const flowKey = flowArea.includes('/') ? flowArea.split('/').pop() : flowArea;
 
     // Built from: reuse flows.mjs builtFrom for components & templates
+    const isCore = compFile.startsWith('design-system/src/components/');
     const flowSourceDir = flow?.source || posix.dirname(storyFile);
-    const { components, templates } = builtFrom(repoRoot, compFile, flowSourceDir);
+    const coreName =
+      (imp?.source === COMPONENTS && imp.named.find((n) => n.local === compName)?.imported) || compName;
+    const { components, templates } = isCore
+      ? { components: [coreName], templates: [] }
+      : builtFrom(repoRoot, compFile, flowSourceDir);
 
     // Compute patterns from what the Part itself declares
     const compSrc = text(compFile, { root: repoRoot });
     const declaredPatterns = declared(compSrc, PART_PATTERNS) || [];
 
     // Description from JSDoc above component or in story
-    const compPurpose = partPurpose(compSrc) || partPurpose(src);
+    const compPurpose = isCore
+      ? (partPurpose(src) || partPurpose(compSrc, compName))
+      : (partPurpose(compSrc, compName) || partPurpose(src));
 
     // Where used from screens whose import graph reaches the component file
-    const whereUsed = partWhereUsed(repoRoot, flow, compFile, allFlows);
+    const whereUsed = partWhereUsed(repoRoot, flow, compFile, allFlows, compName);
 
     // States from story exports
     const states = partStates(repoRoot, storyFile, src);
@@ -235,6 +306,7 @@ export function buildFlowParts(repoRoot) {
       description: compPurpose,
       source: compFile,
       storyFile,
+      ...(isCore ? { isCore: true } : {}),
       builtFrom: {
         components: [...components].sort(),
         templates: [...templates].sort(),

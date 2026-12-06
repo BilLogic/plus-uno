@@ -1,0 +1,144 @@
+import React from 'react';
+import { expect, fn } from 'storybook/test';
+
+import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
+import ReportForm, { EMPTY_ANSWERS } from './ReportForm.jsx';
+import ReportSent from './ReportSent.jsx';
+import { REPORT_SESSION } from '../fixtures.js';
+import * as stories from './ReportForm.stories.jsx';
+
+export const ANATOMY = [
+    { label: 'Reason question', selector: '#report-reasons .plus-fieldset-legend', component: 'Page-specific', description: 'Group legend "Why didn\'t it happen?" with "Select all that apply."', side: 'start', at: 'middle' },
+    { label: 'Reason options', selector: '#report-reasons', component: 'CheckboxGroup, inline', description: 'Multi-select reasons; each option shows an example in its Tooltip', side: 'start', at: 'end', holds: true },
+    { label: 'What happened?', selector: '#report-what-happened', component: 'TextArea', description: 'Required explanation with placeholder "Say what happened"', side: 'end', at: 'middle' },
+    { label: 'Anything to add?', selector: '#report-anything-to-add', component: 'TextArea', description: 'Optional follow-up note marked "(optional)"', side: 'end', at: 'middle' },
+    { label: 'Is there a recording?', selector: '#report-has-recording', component: 'RadioGroup, soft, inline', description: 'Single-select question asking whether a Zoom recording exists: Yes or No', side: 'end', at: 'end' },
+];
+
+export const RULES = [
+    'This form lives only in Reflections: it opens from Session information when no attendance was recorded, and from a "Report what happened" row in the Reflections table. It has its own page title and no step tracker, and never appears alongside student reflections.',
+    '"What happened?" is required for every reason and "Anything to add?" is marked "(optional)", marking only the minority case.',
+    '"Is there a recording?" is asked for every reason.',
+    'After Submit the same confirmation Modal as Reflection opens.',
+    'Canceled or called-off sessions appear as read-only rows on the schedule and do not owe a reflection or use this form.',
+    'The footer holds Save and exit and Submit only. There is no Back: the Sidebar back arrow returns to Reflections.',
+];
+
+const renderPage = () => (
+    <PartPage
+        part="ReportForm"
+        flow="Toolkit"
+        component={ReportForm}
+        stories={stories}
+        partWidth="fill"
+        defaultProps={{
+            session: REPORT_SESSION,
+            answers: EMPTY_ANSWERS,
+            onAnswersChange: fn(),
+            showErrors: false,
+            showRecordingError: false,
+        }}
+        anatomy={ANATOMY}
+        rules={RULES}
+    />
+);
+
+export default {
+    title: 'Flows/Toolkit/Parts/Report what happened',
+    component: ReportForm,
+    tags: ['autodocs'],
+    parameters: {
+        layout: 'padded',
+        docs: {
+            page: renderPage,
+        },
+    },
+    excludeStories: ['ANATOMY', 'RULES'],
+    args: {
+        session: REPORT_SESSION,
+        answers: EMPTY_ANSWERS,
+        onAnswersChange: fn(),
+        showErrors: false,
+        showRecordingError: false,
+    },
+};
+
+/** The full Part page with the six blocks. */
+export const PartPageStory = {
+    name: 'Report what happened',
+    render: renderPage,
+    play: async ({ canvasElement }) => {
+        const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [data-testid="report-form"]');
+        expect(livePart).not.toBeNull();
+        expect(livePart.getBoundingClientRect().width).toBeGreaterThanOrEqual(100);
+
+        const propsBlock = canvasElement.querySelector('[data-testid="part-properties"]');
+        expect(propsBlock).not.toBeNull();
+        const hasRow = propsBlock.querySelector('tbody tr, tr');
+        const hasGapRow = propsBlock.querySelector('.plus-docs-gap-row');
+        expect(hasRow || hasGapRow, 'Properties block has either a row or the gap row').toBeTruthy();
+    },
+};
+
+/* ---------- Declared state stories for the Part ---------- */
+
+export const Empty = {
+    name: 'Empty',
+    args: {
+        session: REPORT_SESSION,
+        answers: EMPTY_ANSWERS,
+        showErrors: false,
+        showRecordingError: false,
+    },
+    render: (args) => <ReportForm {...args} />,
+};
+
+export const RecordingNo = {
+    name: 'Recording: No',
+    args: {
+        session: REPORT_SESSION,
+        answers: {
+            ...EMPTY_ANSWERS,
+            reasons: ['Technical difficulties'],
+            whatHappened: 'School closed early for an assembly; no students joined Zoom after 3:30.',
+            hasRecording: 'no',
+        },
+        showErrors: false,
+    },
+    render: (args) => <ReportForm {...args} />,
+};
+
+export const RecordingYes = {
+    name: 'Recording: Yes',
+    args: {
+        session: REPORT_SESSION,
+        answers: {
+            ...EMPTY_ANSWERS,
+            reasons: ['Participant absence'],
+            whatHappened: 'Waited 20 minutes in Zoom; no students joined.',
+            hasRecording: 'yes',
+        },
+        showErrors: false,
+    },
+    render: (args) => <ReportForm {...args} />,
+};
+
+export const SubmitWithGaps = {
+    name: 'Submit with gaps',
+    args: {
+        session: REPORT_SESSION,
+        answers: EMPTY_ANSWERS,
+        showErrors: true,
+    },
+    render: (args) => <ReportForm {...args} />,
+};
+
+export const Sent = {
+    name: 'Sent',
+    render: () => (
+        <div style={{ position: 'relative', minHeight: 'var(--size-3000)' }}>
+            <ReportForm session={REPORT_SESSION} answers={EMPTY_ANSWERS} onAnswersChange={fn()} />
+            <ReportSent session={REPORT_SESSION} onLeave={fn()} />
+        </div>
+    ),
+};

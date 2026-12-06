@@ -1,0 +1,138 @@
+import React from 'react';
+import { expect, fn } from 'storybook/test';
+
+import { Toggle } from '@/components';
+import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
+import RecordingUpload from './RecordingUpload.jsx';
+import { RECORDING_FILES } from '../fixtures.js';
+import * as stories from './RecordingUpload.stories.jsx';
+
+export const ANATOMY = [
+    { label: 'Helper text', selector: '[data-testid="recording-upload"] .plus-file-upload-description', component: 'Page-specific', description: 'Explains that Zoom saves the folder after the meeting ends and asks for the whole Zoom folder', side: 'start', at: 'middle' },
+    { label: 'Upload folder', selector: '[data-testid="recording-upload"] .plus-file-upload-button-container button:first-of-type', component: 'Button, default', description: 'Opens the folder picker. The section also takes a dropped folder', side: 'end', at: 'middle' },
+    { label: 'Choose files', selector: '[data-testid="recording-upload"] .plus-file-upload-button-container button:last-of-type', component: 'Button, default', description: 'Opens the file picker', side: 'end', at: 'middle' },
+    { label: 'I did not record', selector: '[data-testid="recording-upload"] .plus-toggle', component: 'Toggle', description: 'Removes the requirement and turns the buttons off', side: 'start', at: 'middle' },
+    { label: 'File type or progress', selector: '[data-testid="recording-upload"] .plus-file-item__start', component: 'Icon or ProgressRing', description: 'Video, audio or text. The ring replaces it while uploading', side: 'start', at: 'middle' },
+    { label: 'File name', selector: '[data-testid="recording-upload"] .plus-file-item__name', component: 'FileItem', description: 'Keeps the date and file type visible when space is tight', side: 'start', at: 'middle' },
+    { label: 'Size or status', selector: '[data-testid="recording-upload"] .plus-file-item__description', component: 'FileItem', description: 'Size when done, upload percent while uploading, or the failure', side: 'end', at: 'middle' },
+    { label: 'Remove', selector: '[data-testid="recording-upload"] .plus-file-item__end button', component: 'IconButton', description: 'Takes this file out', side: 'end', at: 'middle' },
+];
+
+export const RULES = [
+    'One drag takes the whole Zoom folder (FileUpload component).',
+    'File names truncate in the middle, never at the end (Overflow pattern).',
+    'A recording is required unless the tutor says they did not record.',
+];
+
+const defaultProps = {
+    id: 'recording-upload-demo',
+    files: RECORDING_FILES,
+    recording: { state: 'uploaded', percent: 100 },
+    onChange: fn(),
+    children: <Toggle label="I did not record this session" isChecked={false} onChange={fn()} />,
+};
+
+const renderPage = () => (
+    <PartPage
+        part="RecordingUpload"
+        flow="Toolkit"
+        component={RecordingUpload}
+        stories={stories}
+        defaultProps={defaultProps}
+        anatomy={ANATOMY}
+        rules={RULES}
+    />
+);
+
+export default {
+    title: 'Flows/Toolkit/Parts/Recording upload',
+    component: RecordingUpload,
+    excludeStories: ['ANATOMY', 'RULES'],
+    parameters: {
+        layout: 'fullscreen',
+    },
+};
+
+export const PartPageStory = {
+    name: 'Part page',
+    render: renderPage,
+    play: async ({ canvasElement }) => {
+        const title = canvasElement.querySelector('#heading-the-part');
+        await expect(title).toBeInTheDocument();
+    },
+};
+
+export const Empty = {
+    name: 'Empty',
+    args: {
+        id: 'recording-upload-empty',
+        files: RECORDING_FILES,
+        recording: { state: 'none', percent: 0 },
+        onChange: fn(),
+        children: <Toggle label="I did not record this session" isChecked={false} onChange={fn()} />,
+    },
+    render: (args) => <RecordingUpload {...args} />,
+};
+
+export const Uploading = {
+    name: 'Uploading',
+    args: {
+        id: 'recording-upload-uploading',
+        files: RECORDING_FILES,
+        recording: { state: 'uploading', percent: 50 },
+        onChange: fn(),
+        children: <Toggle label="I did not record this session" isChecked={false} onChange={fn()} />,
+    },
+    render: (args) => <RecordingUpload {...args} />,
+};
+
+export const Failed = {
+    name: 'Failed',
+    args: {
+        id: 'recording-upload-failed',
+        files: RECORDING_FILES,
+        recording: { state: 'failed', percent: 40 },
+        onChange: fn(),
+        children: <Toggle label="I did not record this session" isChecked={false} onChange={fn()} />,
+    },
+    render: (args) => <RecordingUpload {...args} />,
+};
+
+export const Uploaded = {
+    name: 'Uploaded',
+    args: {
+        id: 'recording-upload-uploaded',
+        files: RECORDING_FILES,
+        recording: { state: 'uploaded', percent: 100 },
+        onChange: fn(),
+        children: <Toggle label="I did not record this session" isChecked={false} onChange={fn()} />,
+    },
+    render: (args) => <RecordingUpload {...args} />,
+};
+
+export const MissingOnNext = {
+    name: 'Missing on Next',
+    args: {
+        id: 'recording-upload-missing',
+        files: RECORDING_FILES,
+        recording: { state: 'none', percent: 0 },
+        validation: 'invalid',
+        validationMessage: 'Add the Zoom folder, or say you did not record.',
+        onChange: fn(),
+        children: <Toggle label="I did not record this session" isChecked={false} onChange={fn()} />,
+    },
+    render: (args) => <RecordingUpload {...args} />,
+};
+
+export const DidNotRecord = {
+    name: 'Did not record',
+    args: {
+        id: 'recording-upload-did-not-record',
+        files: RECORDING_FILES,
+        recording: { state: 'not-recorded', percent: 0 },
+        isDisabled: true,
+        onChange: fn(),
+        children: <Toggle label="I did not record this session" isChecked onChange={fn()} />,
+    },
+    render: (args) => <RecordingUpload {...args} />,
+};

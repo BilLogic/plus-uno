@@ -69,7 +69,7 @@ const RecordingUpload = ({
     const hasFiles = ['uploading', 'failed', 'uploaded'].includes(state);
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
+        <div data-testid="recording-upload" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
             <FileUpload
                 {...fieldProps}
                 id={id}

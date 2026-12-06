@@ -1,0 +1,139 @@
+import React from 'react';
+import { expect, fn } from 'storybook/test';
+
+import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
+import NoShowForm, { EMPTY_NO_SHOW_ANSWERS, REASON_ID, WHAT_HAPPENED_ID } from './NoShowForm.jsx';
+import { MISSED_SESSION } from '../fixtures.js';
+import * as stories from './NoShowForm.stories.jsx';
+
+export const ANATOMY = [
+    { label: 'Title and session meta', selector: '[data-testid="no-show-title"]', component: 'Heading and Page-specific', description: '"Missed session" over the school, teacher, date, and session time', side: 'top', at: 'start', holds: true },
+    { label: 'Prompt', selector: '[data-testid="no-show-prompt"]', component: 'Page-specific', description: "Tells the tutor they were not marked present and names their supervisor", side: 'start', at: 'middle' },
+    { label: 'Reason', selector: '#no-show-reason', component: 'Select', description: 'Single-select dropdown with canned reasons plus "Other"', side: 'start', at: 'middle' },
+    { label: 'Anything to add?', selector: '#no-show-notes', component: 'TextArea', description: 'Optional open notes field', side: 'start', at: 'middle' },
+];
+
+export const RULES = [
+    'A tutor who was not marked present sees this short explanation form instead of the full reflection, and submits it to their supervisor.',
+    "The tutor's supervisor reviews the submission and decides whether it is Excused or Unexcused.",
+    'Only the optional field is marked "(optional)"; required fields carry no asterisks.',
+    'Submitting with a required field blank keeps the tutor on the form and marks each blank field in place.',
+];
+
+const renderPage = () => (
+    <PartPage
+        part="NoShowForm"
+        flow="Toolkit"
+        component={NoShowForm}
+        stories={stories}
+        partWidth="fill"
+        defaultProps={{
+            session: MISSED_SESSION,
+            supervisor: 'Sam R.',
+            answers: EMPTY_NO_SHOW_ANSWERS,
+            onAnswersChange: fn(),
+            gaps: [],
+            sent: false,
+            onLeave: fn(),
+            showHeader: true,
+        }}
+        anatomy={ANATOMY}
+        rules={RULES}
+    />
+);
+
+export default {
+    title: 'Flows/Toolkit/Parts/No-show',
+    component: NoShowForm,
+    excludeStories: ['ANATOMY', 'RULES'],
+    tags: ['autodocs'],
+    parameters: {
+        layout: 'padded',
+        docs: {
+            page: renderPage,
+        },
+    },
+};
+
+export const PartPageStory = {
+    name: 'Part page',
+    render: renderPage,
+    play: async ({ canvasElement }) => {
+        const title = canvasElement.querySelector('#heading-the-part');
+        await expect(title).toBeInTheDocument();
+    },
+};
+
+export const Form = {
+    name: 'Form',
+    args: {
+        session: MISSED_SESSION,
+        supervisor: 'Sam R.',
+        answers: EMPTY_NO_SHOW_ANSWERS,
+        gaps: [],
+        sent: false,
+        showHeader: false,
+    },
+    render: (args) => <NoShowForm {...args} />,
+};
+
+export const ReasonOpen = {
+    name: 'Reason open',
+    args: {
+        session: MISSED_SESSION,
+        supervisor: 'Sam R.',
+        answers: EMPTY_NO_SHOW_ANSWERS,
+        gaps: [],
+        sent: false,
+        showHeader: false,
+        reasonOpen: true,
+    },
+    render: (args) => <NoShowForm {...args} />,
+};
+
+export const Other = {
+    name: 'Other',
+    args: {
+        session: MISSED_SESSION,
+        supervisor: 'Sam R.',
+        answers: {
+            reason: 'Other',
+            other: 'Arrived 10 minutes late due to traffic; student had already been reassigned by the time I entered the room.',
+            notes: '',
+        },
+        gaps: [],
+        sent: false,
+        showHeader: false,
+    },
+    render: (args) => <NoShowForm {...args} />,
+};
+
+export const Error = {
+    name: 'Error',
+    args: {
+        session: MISSED_SESSION,
+        supervisor: 'Sam R.',
+        answers: EMPTY_NO_SHOW_ANSWERS,
+        gaps: [REASON_ID],
+        sent: false,
+        showHeader: false,
+    },
+    render: (args) => <NoShowForm {...args} />,
+};
+
+export const Sent = {
+    name: 'Sent',
+    args: {
+        session: MISSED_SESSION,
+        supervisor: 'Sam R.',
+        answers: { reason: 'Schedule conflict', other: '', notes: '' },
+        gaps: [],
+        sent: true,
+        showHeader: false,
+    },
+    render: (args) => (
+        <div style={{ position: 'relative', minHeight: 'var(--size-3000)' }}>
+            <NoShowForm {...args} />
+        </div>
+    ),
+};

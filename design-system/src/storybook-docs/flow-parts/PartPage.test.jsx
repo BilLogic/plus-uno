@@ -65,6 +65,27 @@ describe('PartPage template', () => {
         expect(screen.getByText('A rule for testing.')).toBeInTheDocument();
     });
 
+    it('marks a Core Part as "Core component" rather than "Flow-local"', () => {
+        render(
+            <PartPage
+                part="TestCorePart"
+                flow="Toolkit"
+                component={() => <div>Core Part Component</div>}
+                customData={{
+                    name: 'Test Core Part',
+                    isCore: true,
+                    builtFrom: { components: ['TestCorePart'], templates: [], patterns: [] },
+                    whereUsed: ['Students'],
+                    states: [],
+                }}
+            />,
+        );
+
+        expect(screen.getByText('Core component')).toBeInTheDocument();
+        expect(screen.queryByText('Flow-local')).toBeNull();
+        expect(screen.getByText('TestCorePart')).toBeInTheDocument();
+    });
+
     it('renders States block from computed list in order by story name, and adds new states without other edits', () => {
         const stories = {
             Default: {
@@ -173,5 +194,172 @@ describe('PartPage template', () => {
         expect(screen.getByText('The title string')).toBeInTheDocument();
         expect(screen.getByText('count')).toBeInTheDocument();
         expect(screen.getByText('Total count')).toBeInTheDocument();
+    });
+
+    it('shows a dash when a prop default is a function, matching props with no default', () => {
+        const MockWithFunctionDefault = () => <div>Mock</div>;
+        MockWithFunctionDefault.propTypes = {
+            onAction: () => {},
+            noDefaultProp: () => {},
+        };
+        MockWithFunctionDefault.__docgenInfo = {
+            props: {
+                onAction: { type: { name: 'func' }, description: 'Action callback' },
+                noDefaultProp: { type: { name: 'string' }, description: 'No default prop' },
+            },
+        };
+
+        render(
+            <PartPage
+                part="TestPart"
+                flow="Login"
+                component={MockWithFunctionDefault}
+                defaultProps={{
+                    onAction: () => {},
+                }}
+                customData={{
+                    name: 'Test Part',
+                    states: [],
+                }}
+            />,
+        );
+
+        const propsBlock = screen.getByTestId('part-properties');
+        expect(propsBlock).toBeInTheDocument();
+        const rows = propsBlock.querySelectorAll('tbody tr');
+        expect(rows).toHaveLength(2);
+        const actionRow = Array.from(rows).find((r) => r.textContent.includes('onAction'));
+        const noDefaultRow = Array.from(rows).find((r) => r.textContent.includes('noDefaultProp'));
+        const actionDefault = actionRow.querySelectorAll('td')[2].textContent;
+        const noDefault = noDefaultRow.querySelectorAll('td')[2].textContent;
+        expect(actionDefault).toBe('—');
+        expect(noDefault).toBe('—');
+    });
+
+    it('shows a dash when a prop default is an object or shape, matching function defaults', () => {
+        const MockWithObjectDefault = () => <div>Mock</div>;
+        MockWithObjectDefault.propTypes = {
+            session: () => {},
+            data: () => {},
+        };
+        MockWithObjectDefault.__docgenInfo = {
+            props: {
+                session: { type: { name: 'shape' }, description: 'Session shape', defaultValue: { value: '{ id: 1 }' } },
+                data: { type: { name: 'object' }, description: 'Data object', defaultValue: { value: 'DATA_OBJ' } },
+            },
+        };
+
+        render(
+            <PartPage
+                part="TestPart"
+                flow="Login"
+                component={MockWithObjectDefault}
+                defaultProps={{
+                    session: { id: 1 },
+                    data: {},
+                }}
+                customData={{
+                    name: 'Test Part',
+                    states: [],
+                }}
+            />,
+        );
+
+        const propsBlock = screen.getByTestId('part-properties');
+        expect(propsBlock).toBeInTheDocument();
+        const rows = propsBlock.querySelectorAll('tbody tr');
+        expect(rows).toHaveLength(2);
+        const sessionRow = Array.from(rows).find((r) => r.textContent.includes('session'));
+        const dataRow = Array.from(rows).find((r) => r.textContent.includes('data'));
+        expect(sessionRow.querySelectorAll('td')[2].textContent).toBe('—');
+        expect(dataRow.querySelectorAll('td')[2].textContent).toBe('—');
+    });
+
+    it('applies fill styling across The part, Anatomy and States when partWidth="fill"', () => {
+        const stories = {
+            Default: {
+                name: 'Default',
+                render: () => <div data-testid="state-element">State render</div>,
+            },
+        };
+
+        const { rerender, container } = render(
+            <PartPage
+                part="TestPart"
+                flow="Login"
+                component={() => <div data-testid="live-element">Mock Component</div>}
+                partWidth="fill"
+                anatomy={[{ label: 'Main container', selector: '[data-testid="live-element"]', component: 'Card' }]}
+                customData={{
+                    name: 'Test Part',
+                    states: ['Default'],
+                }}
+                stories={stories}
+            />,
+        );
+
+        const liveFrame = container.querySelector('[data-part-live]');
+        expect(liveFrame).toHaveStyle({ display: 'block' });
+        expect(liveFrame.firstElementChild).toHaveStyle({ width: '100%' });
+
+        const anatomySection = container.querySelector('section[aria-labelledby="heading-anatomy"]');
+        const anatomyFrame = anatomySection.querySelector('div[style*="background-color: var(--ds-surface-sunken)"]');
+        expect(anatomyFrame).toHaveStyle({ display: 'block' });
+
+        const stateSection = container.querySelector('section[aria-labelledby="heading-states"]');
+        const stateFrame = stateSection.querySelector('div[style*="background-color: var(--ds-surface-sunken)"]');
+        expect(stateFrame).toHaveStyle({ display: 'block' });
+        expect(stateFrame.firstElementChild).toHaveStyle({ width: '100%' });
+
+        // When partWidth is omitted, frame defaults to shrink-to-fit center
+        rerender(
+            <PartPage
+                part="TestPart"
+                flow="Login"
+                component={() => <div data-testid="live-element">Mock Component</div>}
+                customData={{
+                    name: 'Test Part',
+                    states: ['Default'],
+                }}
+                stories={stories}
+            />,
+        );
+
+        const liveFrameDefault = container.querySelector('[data-part-live]');
+        expect(liveFrameDefault).toHaveStyle({ display: 'flex', justifyContent: 'center' });
+    });
+
+    it('applies docs isolation classes (docs-story not-prose sb-unstyled) to live part, anatomy, and state frames', () => {
+        const stories = {
+            Default: {
+                name: 'Default',
+                render: () => <div data-testid="state-element">State render</div>,
+            },
+        };
+
+        const { container } = render(
+            <PartPage
+                part="TestPart"
+                flow="Login"
+                component={() => <div data-testid="live-element">Mock Component</div>}
+                customData={{
+                    name: 'Test Part',
+                    states: ['Default'],
+                }}
+                anatomy={[{ label: 'Part', selector: '[data-testid="live-element"]' }]}
+                stories={stories}
+            />,
+        );
+
+        const liveFrame = container.querySelector('[data-part-live]');
+        expect(liveFrame).toHaveClass('docs-story', 'not-prose', 'sb-unstyled');
+
+        const anatomySection = container.querySelector('section[aria-labelledby="heading-anatomy"]');
+        const anatomyFrame = anatomySection.querySelector('.docs-story');
+        expect(anatomyFrame).toHaveClass('docs-story', 'not-prose', 'sb-unstyled');
+
+        const stateSection = container.querySelector('section[aria-labelledby="heading-states"]');
+        const stateFrame = stateSection.querySelector('.docs-story');
+        expect(stateFrame).toHaveClass('docs-story', 'not-prose', 'sb-unstyled');
     });
 });

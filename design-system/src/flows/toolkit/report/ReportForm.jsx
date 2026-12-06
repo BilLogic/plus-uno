@@ -106,6 +106,10 @@ const reasonsLegend = (
 
 const RECORDING_OPTIONS = [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }];
 
+/**
+ * The form opened when no attendance was recorded and the session did not happen:
+ * why it missed, what happened, and whether there is a recording to upload.
+ */
 const ReportForm = ({ session, answers, onAnswersChange, showErrors, showRecordingError }) => {
     const [reasonOption, tipHandlers] = useReasonTips();
     const change = (patch) => onAnswersChange({ ...answers, ...patch });
@@ -113,6 +117,7 @@ const ReportForm = ({ session, answers, onAnswersChange, showErrors, showRecordi
 
     return (
         <Card
+            data-testid="report-form"
             surface="default"
             header={(
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)' }}>

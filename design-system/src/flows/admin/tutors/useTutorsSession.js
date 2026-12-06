@@ -452,8 +452,16 @@ export function useTutorsSession({
     };
 
     const resetSession = () => {
+        setTutorsList(tutors);
+        setRecordsMap({ ...records });
+        recordsCacheRef.current = {};
+        singleRemindAttemptsRef.current = 0;
+        bulkRemindAttemptsRef.current = 0;
+        saveAttemptsRef.current = 0;
+        removeAttemptsRef.current = 0;
         setOpenedTutorIds([]);
-        setSearch('');
+        setSearch(defaultSearch);
+        setView(initialView);
         setFilters({ ...ALL_FILTERS, ...defaultFilters });
         setSort({
             key: initialView === 'all-tutors' ? 'name' : undefined,
@@ -461,13 +469,12 @@ export function useTutorsSession({
         });
         setSelectedRowKeys(defaultSelectedRowKeys);
         setPage(1);
+        setListStatus(initialListStatus);
         setRemindResult(null);
         setRecordTab(initialRecordTab);
         setProfileStatus(initialProfileStatus);
         setRemoveStatus(initialRemoveStatus);
         setRecordLoadStatus(initialRecordLoadStatus);
-        saveAttemptsRef.current = 0;
-        removeAttemptsRef.current = 0;
         if (drillController.depth > 0) {
             drillController.climbTo(0);
         }
