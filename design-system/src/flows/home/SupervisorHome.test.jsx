@@ -43,22 +43,27 @@ afterEach(() => {
 
 describe('Flows › Home › Supervisor', () => {
     it('opens on its own', async () => {
-        render(<composed.Supervisor />);
+        const { unmount } = render(<composed.Supervisor />);
         expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();
         expect(screen.getByText(/Thursday, Nov 19, 1:52 pm · Your 28 tutors: CMU, surnames A to K/)).toBeInTheDocument();
-    });
+        unmount();
+    }, 30000);
 
     for (const [key, Story] of Object.entries(composed)) {
         if (Story.play) {
             it(Story.storyName ?? key, async () => {
                 await Story.run();
+                const openTrigger = document.querySelector('[aria-haspopup="menu"][aria-expanded="true"]');
+                if (openTrigger) {
+                    await userEvent.click(openTrigger);
+                }
             }, 30000);
         }
     }
 
     it('Kind filter narrows To do and shows a count per kind', async () => {
         const user = userEvent.setup();
-        render(
+        const { unmount } = render(
             <SupervisorHomePage
                 now={SUPERVISOR_DEFAULT_NOW}
                 account={SUPERVISOR_ACCOUNT}
@@ -79,7 +84,12 @@ describe('Flows › Home › Supervisor', () => {
         await user.click(filterBtn);
 
         // Menu has All (7), Coaching (2), Training (1), Session management (3), Tutors (1)
-        const coachingOption = await within(document.body).findByRole('menuitem', { name: /Coaching/ });
+        await waitFor(() => {
+            expect(filterBtn).toHaveAttribute('aria-controls');
+        });
+        const menuId = filterBtn.getAttribute('aria-controls');
+        const menu = document.getElementById(menuId);
+        const coachingOption = await within(menu).findByRole('menuitem', { name: /Coaching/ });
         await user.click(coachingOption);
 
         // Filter is applied: button text updates, count text is shown
@@ -92,11 +102,16 @@ describe('Flows › Home › Supervisor', () => {
         expect(within(todoList).getAllByRole('listitem')).toHaveLength(2);
         expect(within(todoList).getByText("Prep Thursday's lead debrief")).toBeInTheDocument();
         expect(within(todoList).getByText('Review flags and follow-ups')).toBeInTheDocument();
-    });
+
+        await waitFor(() => {
+            expect(screen.queryByRole('menuitem', { name: /Coaching/ })).toBeNull();
+        });
+        unmount();
+    }, 30000);
 
     it('asserts the Kind menu options and counts (7, 2, 1, 3, 1)', async () => {
         const user = userEvent.setup();
-        render(
+        const { unmount } = render(
             <SupervisorHomePage
                 now={SUPERVISOR_DEFAULT_NOW}
                 account={SUPERVISOR_ACCOUNT}
@@ -107,7 +122,11 @@ describe('Flows › Home › Supervisor', () => {
         const filterBtn = screen.getByRole('button', { name: /Kind: All/ });
         await user.click(filterBtn);
 
-        const menu = await within(document.body).findByRole('menu');
+        await waitFor(() => {
+            expect(filterBtn).toHaveAttribute('aria-controls');
+        });
+        const menuId = filterBtn.getAttribute('aria-controls');
+        const menu = document.getElementById(menuId);
         const items = within(menu).getAllByRole('menuitem');
         expect(items).toHaveLength(5);
         expect(items[0]).toHaveTextContent(/All.*7/);
@@ -115,7 +134,13 @@ describe('Flows › Home › Supervisor', () => {
         expect(items[2]).toHaveTextContent(/Training.*1/);
         expect(items[3]).toHaveTextContent(/Session management.*3/);
         expect(items[4]).toHaveTextContent(/Tutors.*1/);
-    });
+
+        await user.click(filterBtn);
+        await waitFor(() => {
+            expect(screen.queryByRole('menuitem', { name: /Coaching/ })).toBeNull();
+        });
+        unmount();
+    }, 30000);
 
     it('loading state shows headings, skeletons and no Kind filter', async () => {
         render(
@@ -263,7 +288,7 @@ describe('Flows › Home › Supervisor', () => {
 
     it('in the app: Sign out then Log in as supervisor lands on Home', async () => {
         const user = userEvent.setup();
-        render(
+        const { unmount } = render(
             <MotionPreferenceContext.Provider value={true}>
                 <AppFlow
                     role="supervisor"
@@ -294,5 +319,6 @@ describe('Flows › Home › Supervisor', () => {
 
         // Lands on Home
         expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();
+        unmount();
     }, 30000);
 });
