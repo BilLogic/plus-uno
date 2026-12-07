@@ -33,7 +33,7 @@ export async function logIn(canvasElement, { role = 'tutor', via = 'google', onD
     const pageStage = canvasElement.querySelector('.plus-frame__surface [data-area-stage]');
     if (role === 'supervisor') {
         const homeH1 = await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' });
-        await waitFor(() => expect(homeH1).toBeInTheDocument(), { timeout: 4000 });
+        await waitFor(() => expect(homeH1).toHaveFocus(), { timeout: 4000 });
         if (outerStage) {
             await waitFor(() => expect(outerStage).toHaveAttribute('data-area-key', 'signed-in'), { timeout: 4000 });
         }

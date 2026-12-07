@@ -791,7 +791,7 @@ export const TestSupervisorLogIn = {
         await userEvent.click(canvas.getByRole('button', { name: 'Continue with Google' }));
 
         const homeH1 = await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' });
-        await waitFor(() => expect(homeH1).toBeInTheDocument());
+        await waitFor(() => expect(homeH1).toHaveFocus());
         await expect(args.onDone).toHaveBeenCalledWith('Home as a supervisor');
 
         const nav = canvas.getByRole('navigation', { name: 'Main' });

@@ -1,10 +1,14 @@
 import React from 'react';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import SupervisorToDo from './SupervisorToDo.jsx';
 import * as stories from './SupervisorToDo.stories.jsx';
-import { DEFAULT_SUPERVISOR_TODO_ITEMS } from './fixtures.js';
+import {
+    DEFAULT_SUPERVISOR_TODO_ITEMS,
+    SUPERVISOR_TODO_BUSIEST_ITEMS,
+    SUPERVISOR_TODO_QUIET_ITEMS,
+} from './fixtures.js';
 
 export const ANATOMY = [
     { label: 'Section', selector: '.plus-section', component: 'Section', description: 'A span of the page under one heading', side: 'top', at: 'start', holds: true },
@@ -17,12 +21,12 @@ export const ANATOMY = [
     { label: 'Detail line', selector: '[data-testid="supervisor-todo-list"] [role="listitem"] p', component: 'Page-specific', description: 'Small subtle text: the cause and what follows', side: 'start', at: 'middle' },
     { label: 'Decision', selector: '[data-testid="supervisor-todo-list"] .plus-btn', component: 'Button, default', description: 'Excuse and Unexcused, or Approve and Decline: two separate buttons, not a group', side: 'end', at: 'top' },
     { label: 'Primary action', selector: '[data-testid="supervisor-todo-list"] .plus-btn--primary', component: 'Button, primary', description: 'Prep debrief, the one job that takes the primary', side: 'end', at: 'middle' },
-    { label: 'Remind on Slack', selector: '.plus-split-btn', component: 'SplitButton', description: 'Other ways to remind sit in its menu', side: 'end', at: 'bottom' },
-    { label: 'Due date', selector: '.plus-datetag', component: 'DateTag', description: 'Outlined; near dates take the warning appearance', side: 'end', at: 'top' },
+    { label: 'Remind on Slack', selector: '[data-testid="supervisor-todo-row-reflections-remind-tutors"] .plus-btn', component: 'Button, default', description: 'Reminds on Slack; menu waits on drawn items', side: 'end', at: 'bottom' },
+    { label: 'Due date', selector: '.plus-date-tag', component: 'DateTag', description: 'Outlined; near dates take the warning appearance', side: 'end', at: 'top' },
 ];
 
 export const RULES = [
-    'Each row ends in the action that settles it: two decision buttons, one button, or a split button.',
+    'Each row ends in the action that settles it: two decision buttons or one button.',
     'A call-off row shows unexcused late call-offs this term, and its decision says what it counts: Excuse adds none, Unexcused adds one.',
     'Due dates are DateTags, so urgency does not rest on color alone.',
     'Only one row takes the primary button (Common actions pattern).',
@@ -84,4 +88,45 @@ export const KindCoaching = {
 export const CallOffsFailed = {
     name: 'Call-offs failed to load',
     render: (args) => <SupervisorToDo {...args} callOffsStatus="failed" />,
+};
+
+export const KindMenuOpen = {
+    name: 'Kind menu open',
+    args: {
+        defaultFilterOpen: false,
+    },
+    render: (args) => <SupervisorToDo {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const filterBtn = canvas.getByRole('button', { name: /Kind/i });
+        await userEvent.click(filterBtn);
+
+        const body = within(document.body);
+        const items = await body.findAllByRole('menuitem');
+        expect(items).toHaveLength(5);
+        expect(items[0]).toHaveTextContent(/All.*7/);
+        expect(items[1]).toHaveTextContent(/Coaching.*2/);
+        expect(items[2]).toHaveTextContent(/Training.*1/);
+        expect(items[3]).toHaveTextContent(/Session management.*3/);
+        expect(items[4]).toHaveTextContent(/Tutors.*1/);
+    },
+};
+
+export const QuietDay = {
+    name: 'Quiet day',
+    args: {
+        items: SUPERVISOR_TODO_QUIET_ITEMS,
+    },
+    render: (args) => <SupervisorToDo {...args} />,
+};
+
+export const Busiest = {
+    name: 'Busiest',
+    args: {
+        items: SUPERVISOR_TODO_BUSIEST_ITEMS,
+        moreNotice: '2 more, each before its session',
+        seeAllLabel: 'See all 9',
+        onSeeAll: fn(),
+    },
+    render: (args) => <SupervisorToDo {...args} />,
 };

@@ -55,7 +55,7 @@ export const Supervisor = {
 
         // Today session hero
         await expect(canvas.getByText('Today · 16 sessions at 11 schools')).toBeInTheDocument();
-        await expect(canvas.getByText('2 live now')).toBeInTheDocument();
+        await expect(canvas.getByText((_, el) => el?.textContent === '2 live now')).toBeInTheDocument();
         await expect(canvas.getByText(/Hawthorne 1:40 and Lincoln 1:40/)).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Open schedule' })).toBeInTheDocument();
         await expect(canvas.getByTestId('day-timeline')).toBeInTheDocument();
@@ -83,7 +83,7 @@ export const Supervisor = {
 
         // Are tutors keeping up?
         await expect(canvas.getByRole('heading', { level: 2, name: 'Are tutors keeping up?' })).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Coaching' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Coaching' })).toBeInTheDocument();
         await expect(canvas.getByText('Sessions attended')).toBeInTheDocument();
         await expect(canvas.getByText('90% · goal 95%')).toBeInTheDocument();
         await expect(canvas.getByText('Reflections on time')).toBeInTheDocument();
@@ -192,6 +192,7 @@ export const TestKindFilterNarrowsAndCounts = {
 
         // Menu is open
         const coachingItem = await within(document.body).findByRole('menuitem', { name: /Coaching/ });
+        await waitFor(() => expect(window.getComputedStyle(coachingItem).pointerEvents).not.toBe('none'));
         await userEvent.click(coachingItem);
 
         // Filter is applied: button text updates, count text is shown
@@ -209,6 +210,7 @@ export const TestKindFilterNarrowsAndCounts = {
         const coachingFilterBtn = canvas.getByRole('button', { name: /Kind: Coaching/ });
         await userEvent.click(coachingFilterBtn);
         const allItem = await within(document.body).findByRole('menuitem', { name: /All/ });
+        await waitFor(() => expect(window.getComputedStyle(allItem).pointerEvents).not.toBe('none'));
         await userEvent.click(allItem);
 
         await waitFor(() => {

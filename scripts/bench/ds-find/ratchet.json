@@ -86,6 +86,7 @@
    "Admin/Tutors",
    "Admin/Tutors journey",
    "App/App journey",
+   "Home/Supervisor",
    "Home/Tutor",
    "Login/Before you start",
    "Login/Journey",
@@ -100,11 +101,11 @@
    "Training/Lessons journey"
   ],
   "authored": {
-   "right": 32,
+   "right": 33,
    "wrong": 1
   },
   "heldout": {
-   "right": 35,
+   "right": 36,
    "wrong": 1
   }
  }

@@ -94,6 +94,29 @@ describe('Flows › Home › Supervisor', () => {
         expect(within(todoList).getByText('Review flags and follow-ups')).toBeInTheDocument();
     });
 
+    it('asserts the Kind menu options and counts (7, 2, 1, 3, 1)', async () => {
+        const user = userEvent.setup();
+        render(
+            <SupervisorHomePage
+                now={SUPERVISOR_DEFAULT_NOW}
+                account={SUPERVISOR_ACCOUNT}
+                todoItems={DEFAULT_SUPERVISOR_TODO_ITEMS}
+            />
+        );
+
+        const filterBtn = screen.getByRole('button', { name: /Kind: All/ });
+        await user.click(filterBtn);
+
+        const menu = await within(document.body).findByRole('menu');
+        const items = within(menu).getAllByRole('menuitem');
+        expect(items).toHaveLength(5);
+        expect(items[0]).toHaveTextContent(/All.*7/);
+        expect(items[1]).toHaveTextContent(/Coaching.*2/);
+        expect(items[2]).toHaveTextContent(/Training.*1/);
+        expect(items[3]).toHaveTextContent(/Session management.*3/);
+        expect(items[4]).toHaveTextContent(/Tutors.*1/);
+    });
+
     it('loading state shows headings, skeletons and no Kind filter', async () => {
         render(
             <SupervisorHomePage
@@ -106,14 +129,26 @@ describe('Flows › Home › Supervisor', () => {
         expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();
         expect(screen.getByText(/Thursday, Nov 19, 1:52 pm · Your 28 tutors: CMU, surnames A to K/)).toBeInTheDocument();
 
-        // Real section headings stay
+        // Real section headings stay visible
         expect(screen.getByRole('heading', { level: 2, name: 'Fill-ins needed today' })).toBeInTheDocument();
-        expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
+        const todoHeading = screen.getByRole('heading', { level: 2, name: 'To do' });
+        expect(todoHeading).toBeInTheDocument();
+        expect(todoHeading.closest('.visually-hidden')).toBeNull();
         expect(screen.getByRole('heading', { level: 2, name: 'Are tutors keeping up?' })).toBeInTheDocument();
 
-        // Kind filter is hidden
+        // Hero eyebrow is accessible via VisuallyHidden while skeleton is rendered
+        const hero = screen.getByTestId('today-sessions-hero');
+        const heroHeading = within(hero).getByRole('heading', { level: 2 });
+        expect(heroHeading).toHaveTextContent('Today · 16 sessions at 11 schools');
+        expect(within(heroHeading).getByText('Today · 16 sessions at 11 schools').closest('.visually-hidden')).not.toBeNull();
+
+        // Kind filter is hidden, filter skeleton is shown
         expect(screen.queryByRole('button', { name: /Kind:/ })).toBeNull();
-    });
+        expect(screen.getByTestId('todo-loading-filter-skeleton')).toBeInTheDocument();
+
+        // VisuallyHidden status announcement for screen readers
+        expect(screen.getByText('Loading Home…')).toBeInTheDocument();
+    }, 30000);
 
     it('call-offs failure shows the board warning copy above loaded rows with Try again', async () => {
         const user = userEvent.setup();
@@ -171,7 +206,8 @@ describe('Flows › Home › Supervisor', () => {
         await user.click(continueBtn);
 
         // Lands on Home
-        expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();
+        const homeH1 = await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' });
+        await waitFor(() => expect(homeH1).toHaveFocus());
         const nav = screen.getByRole('navigation', { name: 'Main' });
         expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
     }, 30000);

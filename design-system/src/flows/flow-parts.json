@@ -74,13 +74,8 @@
           "ButtonItem",
           "DateTag",
           "DropdownMenu",
-          "FilterButton",
-          "Heading",
-          "Icon",
-          "IconButton",
           "SectionMessage",
           "Skeleton",
-          "SplitButton",
           "Tag",
           "Tile"
         ],
@@ -98,7 +93,10 @@
       "states": [
         "Default",
         "KindCoaching",
-        "CallOffsFailed"
+        "CallOffsFailed",
+        "KindMenuOpen",
+        "QuietDay",
+        "Busiest"
       ]
     },
     "ToDo": {

@@ -8,12 +8,9 @@ import {
     DateTag,
     DropdownMenu,
     FilterButton,
-    Heading,
     Icon,
-    IconButton,
     SectionMessage,
     Skeleton,
-    SplitButton,
     Tag,
     Tile,
 } from '@/components';
@@ -43,6 +40,9 @@ const SupervisorToDo = ({
     isFilterOpen: isFilterOpenProp,
     defaultFilterOpen = false,
     onFilterOpenChange,
+    moreNotice,
+    seeAllLabel,
+    onSeeAll,
 }) => {
     const isControlled = activeKindProp !== undefined;
     const [internalKind, setInternalKind] = useState(defaultKind);
@@ -70,17 +70,17 @@ const SupervisorToDo = ({
         onRetry?.();
     };
 
-    const counts = {
-        all: items.length,
-        coaching: items.filter((i) => i.kind === 'coaching').length,
-        training: items.filter((i) => i.kind === 'training').length,
-        'session-management': items.filter((i) => i.kind === 'session-management').length,
-        tutors: items.filter((i) => i.kind === 'tutors').length,
-    };
-
     const visibleItems = callOffsStatus === 'failed'
-        ? items.filter((i) => !i.isCallOff)
+        ? items.filter((item) => item.type !== 'Call-off' && !item.dependsOnCallOffs && !item.isCallOff)
         : items;
+
+    const counts = {
+        all: visibleItems.length,
+        coaching: visibleItems.filter((i) => i.kind === 'coaching').length,
+        training: visibleItems.filter((i) => i.kind === 'training').length,
+        'session-management': visibleItems.filter((i) => i.kind === 'session-management').length,
+        tutors: visibleItems.filter((i) => i.kind === 'tutors').length,
+    };
 
     const filteredItems = activeKind === 'all'
         ? visibleItems
@@ -95,6 +95,7 @@ const SupervisorToDo = ({
                 <Avatar
                     initials={item.avatar.initials}
                     name={item.avatar.name}
+                    color={item.avatar.color || 'blue'}
                     size={32}
                 />
             );
@@ -112,44 +113,21 @@ const SupervisorToDo = ({
     };
 
     const renderActions = (item) => {
-        if (item.isSplit) {
-            return (
-                <SplitButton>
-                    <Button
-                        appearance="default"
-                        onClick={() => onAction?.(item.splitAction.value, item)}
-                    >
-                        {item.splitAction.label}
-                    </Button>
-                    <DropdownMenu
-                        trigger={(
-                            <IconButton
-                                icon={<Icon name="angle-down" size={12} />}
-                                label="More reminder options"
-                                appearance="default"
-                            />
-                        )}
-                    >
-                        <ButtonItem onClick={() => onAction?.('remind-email', item)}>
-                            Remind by email
-                        </ButtonItem>
-                    </DropdownMenu>
-                </SplitButton>
-            );
-        }
-
         if (item.actions && item.actions.length > 0) {
             return (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
-                    {item.actions.map((act) => (
-                        <Button
-                            key={act.value}
-                            appearance={act.appearance || 'default'}
-                            onClick={() => onAction?.(act.value, item)}
-                        >
-                            {act.label}
-                        </Button>
-                    ))}
+                    {item.actions.map((act) => {
+                        // Menu waits on its drawn items.
+                        return (
+                            <Button
+                                key={act.value}
+                                appearance={act.appearance || 'default'}
+                                onClick={() => onAction?.(act.value, item)}
+                            >
+                                {act.label}
+                            </Button>
+                        );
+                    })}
                 </div>
             );
         }
@@ -157,56 +135,46 @@ const SupervisorToDo = ({
         return null;
     };
 
-    return (
-        <Section
-            header={(
-                <div
-                    style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 'var(--inline-md)',
-                        inlineSize: '100%',
-                    }}
+    const sectionFilters = isLoading ? undefined : [
+        {
+            key: 'kind',
+            label: 'Kind',
+            text: activeKindLabel,
+            isSelected: activeKind !== 'all',
+            menu: (trigger) => (
+                <DropdownMenu
+                    {...filterMenuProps}
+                    placement="bottom-start"
+                    trigger={trigger}
                 >
-                    <Heading as="h2">To do</Heading>
-                    {!isLoading && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-                            {activeKind !== 'all' && (
+                    {SUPERVISOR_TODO_KINDS.map((kind) => (
+                        <ButtonItem
+                            key={kind.id}
+                            isSelected={activeKind === kind.id}
+                            onClick={() => handleKindSelect(kind.id)}
+                            elemAfter={(
                                 <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>
-                                    {`${filteredItems.length} of ${items.length} items`}
+                                    {counts[kind.id] ?? 0}
                                 </span>
                             )}
-                            <DropdownMenu
-                                {...filterMenuProps}
-                                placement="bottom-start"
-                                trigger={(
-                                    <FilterButton
-                                        label="Kind"
-                                        text={activeKindLabel}
-                                        aria-label={`Kind: ${activeKindLabel}`}
-                                    />
-                                )}
-                            >
-                                {SUPERVISOR_TODO_KINDS.map((kind) => (
-                                    <ButtonItem
-                                        key={kind.id}
-                                        isSelected={activeKind === kind.id}
-                                        onClick={() => handleKindSelect(kind.id)}
-                                        elemAfter={(
-                                            <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>
-                                                {counts[kind.id] ?? 0}
-                                            </span>
-                                        )}
-                                    >
-                                        {kind.label}
-                                    </ButtonItem>
-                                ))}
-                            </DropdownMenu>
-                        </div>
-                    )}
-                </div>
-            )}
+                        >
+                            {kind.label}
+                        </ButtonItem>
+                    ))}
+                </DropdownMenu>
+            ),
+        },
+    ];
+
+    const sectionCount = activeKind !== 'all'
+        ? `${filteredItems.length} of ${visibleItems.length} items`
+        : undefined;
+
+    return (
+        <Section
+            title="To do"
+            filters={sectionFilters}
+            count={sectionCount}
         >
             <div
                 style={{
@@ -215,6 +183,30 @@ const SupervisorToDo = ({
                     gap: 'var(--stack-md)',
                 }}
             >
+                {isLoading && (
+                    <div
+                        data-testid="todo-loading-filter-skeleton"
+                        style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 'var(--inline-md)',
+                        }}
+                    >
+                        <Skeleton
+                            shape="rect"
+                            width="var(--width-1000)"
+                            height="var(--control-md)"
+                            radius="element-radius-md"
+                        />
+                        <Skeleton
+                            shape="rect"
+                            width="var(--width-500)"
+                            height="var(--control-sm)"
+                            radius="element-radius-full"
+                        />
+                    </div>
+                )}
+
                 {callOffsStatus === 'failed' && (
                     <SectionMessage
                         appearance="warning"
@@ -237,11 +229,11 @@ const SupervisorToDo = ({
                         backgroundColor: 'var(--ds-surface-sunken)',
                         borderRadius: 'var(--radius-xl)',
                         paddingInline: 'var(--pad-x-lg)',
-                        border: 'var(--border-width-default) solid var(--ds-border)',
+                        border: 'none',
                     }}
                 >
                     {isLoading ? (
-                        Array.from({ length: 4 }).map((_, idx) => (
+                        Array.from({ length: 5 }).map((_, idx) => (
                             <div
                                 key={idx}
                                 role="listitem"
@@ -250,7 +242,7 @@ const SupervisorToDo = ({
                                     alignItems: 'center',
                                     justifyContent: 'space-between',
                                     paddingBlock: 'var(--pad-y-md)',
-                                    borderBlockEnd: idx < 3 ? 'var(--border-width-default) solid var(--ds-border)' : 'none',
+                                    borderBlockEnd: idx < 4 ? 'var(--border-width-default) solid var(--ds-border)' : 'none',
                                     gap: 'var(--inline-md)',
                                 }}
                             >
@@ -312,7 +304,7 @@ const SupervisorToDo = ({
                                                     flexWrap: 'wrap',
                                                 }}
                                             >
-                                                <Tag text={item.type} />
+                                                <Tag color="gray">{item.type}</Tag>
                                                 <span
                                                     style={{
                                                         font: 'var(--body-default)',
@@ -355,6 +347,28 @@ const SupervisorToDo = ({
                         })
                     )}
                 </div>
+
+                {(moreNotice || seeAllLabel) && !isLoading && (
+                    <div
+                        style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 'var(--inline-sm)',
+                            font: 'var(--body-sm)',
+                            color: 'var(--ds-text-subtle)',
+                        }}
+                    >
+                        {moreNotice && <span>{moreNotice}</span>}
+                        {seeAllLabel && (
+                            <Button
+                                appearance="link"
+                                onClick={onSeeAll}
+                            >
+                                {seeAllLabel}
+                            </Button>
+                        )}
+                    </div>
+                )}
             </div>
         </Section>
     );
@@ -374,6 +388,7 @@ SupervisorToDo.propTypes = {
             avatar: PropTypes.shape({
                 initials: PropTypes.string,
                 name: PropTypes.string,
+                color: PropTypes.string,
             }),
             tile: PropTypes.shape({
                 icon: PropTypes.string,
@@ -385,11 +400,7 @@ SupervisorToDo.propTypes = {
                     appearance: PropTypes.string,
                 }),
             ),
-            isSplit: PropTypes.bool,
-            splitAction: PropTypes.shape({
-                label: PropTypes.string,
-                value: PropTypes.string,
-            }),
+            dependsOnCallOffs: PropTypes.bool,
             isCallOff: PropTypes.bool,
         }),
     ),
@@ -415,6 +426,12 @@ SupervisorToDo.propTypes = {
     defaultFilterOpen: PropTypes.bool,
     /** Called when filter menu open state changes. */
     onFilterOpenChange: PropTypes.func,
+    /** Text shown when additional items exist beyond the visible list. */
+    moreNotice: PropTypes.string,
+    /** Label for the see-all link. */
+    seeAllLabel: PropTypes.string,
+    /** Callback when see-all link is clicked. */
+    onSeeAll: PropTypes.func,
 };
 
 export default SupervisorToDo;

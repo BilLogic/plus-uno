@@ -4,7 +4,7 @@
 
 A Flow in Home: one user story as a series of Screens built from Core.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Indicators (`ds guide indicators`), Navigation (`ds guide navigation`), Filtering (`ds guide filtering`), Common actions (`ds guide common-actions`), Notifications (`ds guide notifications`); 0 Screens.
+**Summary:** main template `Frame`; patterns the Flow declares: Indicators (`ds guide indicators`), Navigation (`ds guide navigation`), Filtering (`ds guide filtering`), Common actions (`ds guide common-actions`), Notifications (`ds guide notifications`), Loading (`ds guide loading`), Errors (`ds guide errors`); 0 Screens.
 
 **Storybook:** `Flows/Home/Supervisor` (the whole flow) and `Flows/Home/Supervisor/<Screen>` (one Screen each)
 
@@ -17,7 +17,7 @@ A Flow in Home: one user story as a series of Screens built from Core.
 Each Screen sits in the Flow's Frame (`design-system/src/flows/home/SupervisorHomePage.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Card`, `Frame`, `Page`, `Section`
-- **Components:** `Avatar`, `Button`, `ButtonItem`, `DateTag`, `DropdownMenu`, `FilterButton`, `Heading`, `Icon`, `IconButton`, `LinkButton`, `ProgressBar`, `SectionMessage`, `Sidebar`, `Skeleton`, `SplitButton`, `StatusTag`, `Tag`, `Tile`
+- **Components:** `Avatar`, `Button`, `ButtonItem`, `DateTag`, `DropdownMenu`, `Heading`, `Icon`, `ProgressBar`, `SectionMessage`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `Tile`, `VisuallyHidden`
 
 ## Screens
 
