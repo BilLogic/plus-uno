@@ -1039,10 +1039,10 @@ describe('HomePageBody', () => {
             expect(todayTile).toHaveTextContent('3:30');
 
             // Sidebar: no count on Lessons and none on Feedback
-            const lessonsLink = screen.getByRole('link', { name: /^Lessons/ });
-            expect(lessonsLink.textContent.trim()).toBe('Lessons');
-            const feedbackLink = screen.getByRole('link', { name: /^Feedback/ });
-            expect(feedbackLink.textContent.trim()).toBe('Feedback');
+            const lessonsRow = screen.getByRole('button', { name: /^Lessons/ });
+            expect(lessonsRow.textContent.trim()).toBe('Lessons');
+            const feedbackRow = screen.getByRole('button', { name: /^Feedback/ });
+            expect(feedbackRow.textContent.trim()).toBe('Feedback');
 
             // To do (2 items, no tabs)
             expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
@@ -1099,14 +1099,6 @@ describe('HomePageBody', () => {
 
             expect(within(sessionCard).getByText((_, el) => el?.textContent?.trim() === "Sessions didn't load. Your Zoom link is also in Slack.")).toBeInTheDocument();
 
-            // Try again action with no icon
-            const tryAgainBtn = within(sessionCard).getByRole('button', { name: 'Try again' });
-            expect(tryAgainBtn).toBeInTheDocument();
-            expect(tryAgainBtn.querySelector('svg, .plus-icon')).toBeNull();
-
-            await user.click(tryAgainBtn);
-            expect(onRetry).toHaveBeenCalledWith('sessions');
-
             // Next 5 days shows As of 2:35
             expect(screen.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
             expect(screen.getByText('As of 2:35')).toBeInTheDocument();
@@ -1116,6 +1108,14 @@ describe('HomePageBody', () => {
             expect(screen.getByTestId('students-card')).toBeInTheDocument();
             expect(screen.getByTestId('tutor-roster-card')).toBeInTheDocument();
             expect(screen.getByRole('heading', { level: 2, name: '37 sessions tutored so far' })).toBeInTheDocument();
+
+            // Try again action with no icon
+            const tryAgainBtn = within(sessionCard).getByRole('button', { name: 'Try again' });
+            expect(tryAgainBtn).toBeInTheDocument();
+            expect(tryAgainBtn.querySelector('svg, .plus-icon')).toBeNull();
+
+            await user.click(tryAgainBtn);
+            expect(onRetry).toHaveBeenCalledWith('sessions');
         }, 15000);
 
         it('the plain tutor still shows no lead pieces', async () => {

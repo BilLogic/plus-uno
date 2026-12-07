@@ -1156,6 +1156,7 @@ export const LEAD_DEFAULTS = {
     inboxCount: 1,
     lessonsLeft: 0,
     sidebarGroups: STAGE_SIDEBAR_GROUPS,
+    failureAsOf: LEAD_AS_OF,
     isLead: true,
 };
 
@@ -1168,6 +1169,7 @@ export const STAGE_DEFAULTS = {
         modulesLeft: 0,
         inboxCount: 3,
         sidebarGroups: HOME_SIDEBAR_GROUPS,
+        failureAsOf: DEFAULT_AS_OF,
     },
     new: {
         now: NOW_NEW_TUTOR,
@@ -1222,6 +1224,7 @@ export function resolveStageDefaults(stage = 'established', props = {}) {
         semesterData: props.semesterData !== undefined ? props.semesterData : base.semesterData,
         tutorRoster: props.tutorRoster !== undefined ? props.tutorRoster : base.tutorRoster,
         asOf: props.asOf !== undefined ? props.asOf : base.asOf,
+        failureAsOf: props.failureAsOf !== undefined ? props.failureAsOf : base.failureAsOf ?? DEFAULT_AS_OF,
     };
 }
 
