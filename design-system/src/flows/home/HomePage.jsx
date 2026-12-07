@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Sidebar, VisuallyHidden } from '@/components';
-import { Frame, Page } from '@/templates';
+import { Button, Heading, Icon, ProgressRing, Sidebar, Tile, VisuallyHidden } from '@/components';
+import { Card, Frame, Page, Section } from '@/templates';
 import { REFLECTIONS_SIDEBAR_GROUPS } from '../toolkit/reflections/ReflectionsPage.jsx';
 
 import {
+    ANA_SOTO,
     DEFAULT_AS_OF,
     DEFAULT_CLIPS,
     DEFAULT_NOW,
@@ -16,8 +17,18 @@ import {
     deriveDateLine,
     deriveGreeting,
     HOME_SESSION_DEFAULT,
+    NEW_TUTOR_OPTIONAL,
+    NEW_TUTOR_TODO,
+    NOW_NEW_TUTOR,
+    NOW_ONBOARDED,
+    NOW_WAITING,
+    ONBOARDED_FILL_IN,
+    ONBOARDED_TODO,
+    resolveStageDefaults,
     SEMESTER_ACTIVITY,
     TUTOR,
+    WAITING_FILL_IN,
+    WAITING_FIRST_SESSION,
 } from './fixtures.js';
 import TodayCard, { Next5DaysCard } from './TodayCard.jsx';
 import ToDo from './ToDo.jsx';
@@ -32,29 +43,161 @@ export const FLOW_PATTERNS = ['Indicators', 'Navigation', 'Filtering', 'Common a
 /** The groups the tutor Sidebar draws on Home: shared with Reflections. */
 export const HOME_SIDEBAR_GROUPS = REFLECTIONS_SIDEBAR_GROUPS;
 
+/** The groups the tutor Sidebar draws during onboarding / before establishment. */
+export const STAGE_SIDEBAR_GROUPS = [
+    {
+        id: 'training',
+        items: [
+            // The New tutor stage shows no count on Onboarding (the board draws none).
+            { id: 'onboarding', training: undefined },
+            { id: 'clips', text: 'Clips', icon: 'circle-play' },
+        ],
+    },
+    {
+        id: 'toolkit',
+        items: [
+            { id: 'toolkit-reflections', text: 'Reflections', icon: 'file-lines' },
+            { id: 'feedback', text: 'Feedback', icon: 'message' },
+        ],
+    },
+];
+
+// Core ProgressBar draws one continuous track; Home needs discrete segments per module or lesson.
+const HomeSegmentedMeter = ({ total, completed, label }) => (
+    <div
+        role="progressbar"
+        aria-valuenow={completed}
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-label={`${label}: ${completed} of ${total} done`}
+        style={{
+            display: 'flex',
+            gap: 'var(--inline-sm)',
+            inlineSize: '100%',
+        }}
+    >
+        {Array.from({ length: total }, (_, i) => {
+            const isFilled = i < completed;
+            return (
+                <div
+                    key={i}
+                    aria-hidden="true"
+                    style={{
+                        flex: 1,
+                        blockSize: 'var(--progress-bar-height)',
+                        borderRadius: 'var(--radius-full)',
+                        backgroundColor: isFilled ? 'var(--ds-background-brand-bold)' : 'var(--ds-background-neutral)',
+                    }}
+                />
+            );
+        })}
+    </div>
+);
+
+HomeSegmentedMeter.propTypes = {
+    completed: PropTypes.number.isRequired,
+    label: PropTypes.string.isRequired,
+    total: PropTypes.number.isRequired,
+};
+
+/**
+ * A repeated row in new-tutor stages: a leading Tile (or custom element),
+ * semibold title and subtle subtitle, and an optional trailing Button.
+ */
+const HomeStageRow = ({
+    icon,
+    elemBefore,
+    title,
+    subtitle,
+    actionLabel,
+    actionAppearance = 'default',
+    onAction,
+    elemAfter,
+    style,
+}) => {
+    const beforeNode = elemBefore || (icon ? (
+        <Tile content="icon" icon={icon} hasBorder appearance="subtle" size={32} />
+    ) : null);
+
+    const trailingNode = elemAfter || (actionLabel ? (
+        <Button appearance={actionAppearance} onClick={onAction}>
+            {actionLabel}
+        </Button>
+    ) : null);
+
+    return (
+        <div
+            style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 'var(--inline-md)',
+                ...style,
+            }}
+        >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', minInlineSize: 0 }}>
+                {beforeNode}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minInlineSize: 0 }}>
+                    <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-semibold)', color: 'var(--ds-text)' }}>
+                        {title}
+                    </span>
+                    {subtitle ? (
+                        <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>
+                            {subtitle}
+                        </span>
+                    ) : null}
+                </div>
+            </div>
+            {trailingNode}
+        </div>
+    );
+};
+
+HomeStageRow.propTypes = {
+    actionAppearance: PropTypes.oneOf(['default', 'primary']),
+    actionLabel: PropTypes.string,
+    elemAfter: PropTypes.node,
+    elemBefore: PropTypes.node,
+    icon: PropTypes.string,
+    onAction: PropTypes.func,
+    style: PropTypes.object,
+    subtitle: PropTypes.node,
+    title: PropTypes.node,
+};
+
 /**
  * Sidebar as drawn for a tutor on Home: Home is active, Training and Toolkit
  * groups match Reflections, with account notification count.
  */
 const HomeSidebar = ({
     onInbox,
-    lessonsLeft = 3,
+    lessonsLeft,
     modulesLeft,
-    inboxCount = 3,
-    account = TUTOR,
-}) => (
-    <Sidebar
-        user="tutor"
-        storageKey={null}
-        activeId="home"
-        lessonsLeft={lessonsLeft}
-        modulesLeft={modulesLeft}
-        account={account}
-        inboxCount={inboxCount}
-        onInbox={onInbox}
-        groups={HOME_SIDEBAR_GROUPS}
-    />
-);
+    inboxCount,
+    account,
+    onSelect,
+    stage = 'established',
+}) => {
+    const isEstablished = stage === 'established';
+    const groups = isEstablished ? HOME_SIDEBAR_GROUPS : STAGE_SIDEBAR_GROUPS;
+    const tabs = isEstablished ? undefined : {};
+
+    return (
+        <Sidebar
+            user="tutor"
+            storageKey={null}
+            activeId="home"
+            lessonsLeft={lessonsLeft}
+            modulesLeft={modulesLeft}
+            account={account}
+            inboxCount={inboxCount}
+            onInbox={onInbox}
+            onSelect={onSelect}
+            groups={groups}
+            tabs={tabs}
+        />
+    );
+};
 
 HomeSidebar.propTypes = {
     account: PropTypes.shape({
@@ -66,6 +209,8 @@ HomeSidebar.propTypes = {
     lessonsLeft: PropTypes.number,
     modulesLeft: PropTypes.number,
     onInbox: PropTypes.func,
+    onSelect: PropTypes.func,
+    stage: PropTypes.oneOf(['established', 'new', 'onboarded', 'waiting']),
 };
 
 /**
@@ -73,9 +218,9 @@ HomeSidebar.propTypes = {
  * To do, Semester map, Clips, Next 5 days, and Students card).
  */
 export const HomePageBody = ({
-    now = DEFAULT_NOW,
+    now,
     session = HOME_SESSION_DEFAULT,
-    account = TUTOR,
+    account,
     selectedSessionId,
     selectedSession,
     onOpenSession,
@@ -108,9 +253,28 @@ export const HomePageBody = ({
     onRetry,
     isReflectionsOwed,
     asOf,
+    stage = 'established',
+    onContinueModule,
+    onEditProfile,
+    onOpenSlack,
+    onSignUpSessions,
+    onTakeFillIn,
+    onSeeInSessions,
+    newTodo = NEW_TUTOR_TODO,
+    newOptional = NEW_TUTOR_OPTIONAL,
+    onboardedTodo = ONBOARDED_TODO,
+    onboardedFillIn = ONBOARDED_FILL_IN,
+    waitingFirstSession = WAITING_FIRST_SESSION,
+    waitingFillIn = WAITING_FILL_IN,
 }) => {
-    const greeting = deriveGreeting(now, account?.name);
-    const dateLine = deriveDateLine(now);
+    const isNew = stage === 'new';
+    const isOnboarded = stage === 'onboarded';
+    const isWaiting = stage === 'waiting';
+
+    const resolved = resolveStageDefaults(stage, { now, account });
+
+    const greeting = deriveGreeting(resolved.now, resolved.account?.name);
+    const dateLine = deriveDateLine(resolved.now);
 
     const [retried, setRetried] = useState(false);
     const prevSessionsStatusRef = useRef(sessionsStatus);
@@ -155,29 +319,259 @@ export const HomePageBody = ({
         onSemesterChange?.(newSemester);
     };
 
-    return (
-        <Page
-            header={(
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                    <VisuallyHidden role="status" aria-live="polite">
-                        {isPageLoading ? 'Loading Home…' : ''}
-                    </VisuallyHidden>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                        <h1 className="plus-template-page-title">{greeting}</h1>
-                        <p style={{ margin: 0, font: 'var(--body-default)', color: 'var(--ds-text-subtle)' }}>
-                            {dateLine}
-                        </p>
+    const renderStageContent = () => {
+        if (isNew) {
+            const lesson = newTodo.lessons.lesson ?? { id: newTodo.lessons.id, title: newTodo.lessons.currentTitle };
+            return (
+                <div
+                    data-testid="home-columns"
+                    style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'minmax(0, 2fr) minmax(var(--width-1400), 1fr)',
+                        gap: 'var(--inline-lg)',
+                        alignItems: 'start',
+                    }}
+                >
+                    {/* Left column */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', minInlineSize: 0 }}>
+                        <Section title="To do">
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                                <p style={{ margin: 0, font: 'var(--body-default)', color: 'var(--ds-text-subtle)' }}>
+                                    {newTodo.subtitle}
+                                </p>
+
+                                {/* Onboarding modules block */}
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--inline-md)' }}>
+                                        <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-semibold)', color: 'var(--ds-text)' }}>
+                                            {newTodo.modules.title}
+                                        </span>
+                                        <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>
+                                            {newTodo.modules.statusLabel}
+                                        </span>
+                                    </div>
+                                    <HomeSegmentedMeter
+                                        total={newTodo.modules.total}
+                                        completed={newTodo.modules.completed}
+                                        label={newTodo.modules.title}
+                                    />
+                                    <Card surface="sunken" gap="md">
+                                        <HomeStageRow
+                                            icon="book"
+                                            title={newTodo.modules.currentTitle}
+                                            subtitle={newTodo.modules.currentSubtitle}
+                                            actionLabel={newTodo.modules.actionLabel}
+                                            actionAppearance="primary"
+                                            onAction={onContinueModule}
+                                        />
+                                    </Card>
+                                </div>
+
+                                {/* Assigned lessons block */}
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--inline-md)' }}>
+                                        <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-semibold)', color: 'var(--ds-text)' }}>
+                                            {newTodo.lessons.title}
+                                        </span>
+                                        <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>
+                                            {newTodo.lessons.statusLabel}
+                                        </span>
+                                    </div>
+                                    <HomeSegmentedMeter
+                                        total={newTodo.lessons.total}
+                                        completed={newTodo.lessons.completed}
+                                        label={newTodo.lessons.title}
+                                    />
+                                    <Card surface="sunken" gap="md">
+                                        <HomeStageRow
+                                            icon="lightbulb"
+                                            title={newTodo.lessons.currentTitle}
+                                            subtitle={newTodo.lessons.currentSubtitle}
+                                            actionLabel={newTodo.lessons.actionLabel}
+                                            actionAppearance="default"
+                                            onAction={() => onStartLesson?.(lesson.id, lesson)}
+                                        />
+                                    </Card>
+                                </div>
+
+                                {/* Certified Tutor row */}
+                                <Card surface="sunken" gap="md">
+                                    <HomeStageRow
+                                        icon="lock"
+                                        title={newTodo.certified.title}
+                                        subtitle={newTodo.certified.subtitle}
+                                    />
+                                </Card>
+                            </div>
+                        </Section>
                     </div>
-                    {activeNotice && (
-                        <Notice
-                            notice={activeNotice}
-                            onDismiss={handleDismiss}
-                            onAction={onNoticeAction}
-                        />
-                    )}
+
+                    {/* Right column */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', minInlineSize: 0, alignSelf: 'start' }}>
+                        <Card surface="sunken" title={newOptional.title} gap="md">
+                            <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                <HomeStageRow
+                                    icon="user"
+                                    title={newOptional.profile.title}
+                                    subtitle={newOptional.profile.subtitle}
+                                    actionLabel={newOptional.profile.actionLabel}
+                                    actionAppearance="default"
+                                    onAction={onEditProfile}
+                                    style={{ paddingBlockEnd: 'var(--stack-md)' }}
+                                />
+                                <div style={{ inlineSize: '100%', blockSize: 'var(--border-width-default)', backgroundColor: 'var(--ds-border)' }} />
+                                <HomeStageRow
+                                    icon="fa-brands fa-slack"
+                                    title={newOptional.slack.title}
+                                    subtitle={newOptional.slack.subtitle}
+                                    actionLabel={newOptional.slack.actionLabel}
+                                    actionAppearance="default"
+                                    onAction={onOpenSlack}
+                                    style={{ paddingBlockStart: 'var(--stack-md)' }}
+                                />
+                            </div>
+                        </Card>
+                    </div>
                 </div>
-            )}
-        >
+            );
+        }
+
+        if (isOnboarded) {
+            const lesson = onboardedTodo.certified.lesson ?? { id: onboardedTodo.certified.id, title: onboardedTodo.certified.title };
+            return (
+                <div
+                    data-testid="home-columns"
+                    style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'minmax(0, 2fr) minmax(var(--width-1400), 1fr)',
+                        gap: 'var(--inline-lg)',
+                        alignItems: 'start',
+                    }}
+                >
+                    {/* Left column */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', minInlineSize: 0 }}>
+                        <Section title="To do">
+                            <Card surface="sunken" gap="md">
+                                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                    <HomeStageRow
+                                        icon="calendar"
+                                        title={onboardedTodo.weeklySessions.title}
+                                        subtitle={onboardedTodo.weeklySessions.subtitle}
+                                        actionLabel={onboardedTodo.weeklySessions.actionLabel}
+                                        actionAppearance="primary"
+                                        onAction={onSignUpSessions}
+                                        style={{ paddingBlockEnd: 'var(--stack-md)' }}
+                                    />
+                                    <div style={{ inlineSize: '100%', blockSize: 'var(--border-width-default)', backgroundColor: 'var(--ds-border)' }} />
+                                    <HomeStageRow
+                                        elemBefore={(
+                                            <div style={{ position: 'relative', inlineSize: 'var(--control-md)', blockSize: 'var(--control-md)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                                <ProgressRing
+                                                    value={Math.round((onboardedTodo.certified.completed / onboardedTodo.certified.total) * 100)}
+                                                    size={24}
+                                                    label={`Certified Tutor progress: ${onboardedTodo.certified.completed} of ${onboardedTodo.certified.total} lessons`}
+                                                />
+                                                <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                    <Icon name="graduation-cap" size={16} color="subtle" />
+                                                </div>
+                                            </div>
+                                        )}
+                                        title={onboardedTodo.certified.title}
+                                        subtitle={onboardedTodo.certified.subtitle}
+                                        actionLabel={onboardedTodo.certified.actionLabel}
+                                        actionAppearance="default"
+                                        onAction={() => onStartLesson?.(lesson.id, lesson)}
+                                        style={{ paddingBlockStart: 'var(--stack-md)' }}
+                                    />
+                                </div>
+                            </Card>
+                        </Section>
+                    </div>
+
+                    {/* Right column */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', minInlineSize: 0, alignSelf: 'start' }}>
+                        <Card surface="sunken" title={onboardedFillIn.title} gap="md">
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                    <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-semibold)', color: 'var(--ds-text)' }}>
+                                        {onboardedFillIn.time}
+                                    </span>
+                                    <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>
+                                        {onboardedFillIn.school}
+                                    </span>
+                                </div>
+                                <div>
+                                    <Button appearance="default" onClick={onTakeFillIn}>
+                                        {onboardedFillIn.actionLabel}
+                                    </Button>
+                                </div>
+                            </div>
+                        </Card>
+                    </div>
+                </div>
+            );
+        }
+
+        if (isWaiting) {
+            return (
+                <div
+                    data-testid="home-columns"
+                    style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'minmax(0, 2fr) minmax(var(--width-1400), 1fr)',
+                        gap: 'var(--inline-lg)',
+                        alignItems: 'start',
+                    }}
+                >
+                    {/* Left column */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', minInlineSize: 0 }}>
+                        <Card
+                            surface="raised"
+                            header={(
+                                <div className="plus-template-card-heading">
+                                    <Heading size="lg" as="h2">
+                                        {waitingFirstSession.title}
+                                    </Heading>
+                                    <p className="plus-template-card-description">
+                                        {waitingFirstSession.description}
+                                    </p>
+                                </div>
+                            )}
+                            gap="md"
+                        >
+                            <div>
+                                <Button appearance="default" onClick={onSeeInSessions}>
+                                    {waitingFirstSession.actionLabel}
+                                </Button>
+                            </div>
+                        </Card>
+                    </div>
+
+                    {/* Right column */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', minInlineSize: 0, alignSelf: 'start' }}>
+                        <Card surface="sunken" title={waitingFillIn.title} gap="md">
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                    <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-semibold)', color: 'var(--ds-text)' }}>
+                                        {waitingFillIn.time}
+                                    </span>
+                                    <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>
+                                        {waitingFillIn.school}
+                                    </span>
+                                </div>
+                                <div>
+                                    <Button appearance="default" onClick={onTakeFillIn}>
+                                        {waitingFillIn.actionLabel}
+                                    </Button>
+                                </div>
+                            </div>
+                        </Card>
+                    </div>
+                </div>
+            );
+        }
+
+        return (
             <div
                 data-testid="home-columns"
                 style={{
@@ -261,6 +655,33 @@ export const HomePageBody = ({
                     />
                 </div>
             </div>
+        );
+    };
+
+    return (
+        <Page
+            header={(
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                    <VisuallyHidden role="status" aria-live="polite">
+                        {isPageLoading ? 'Loading Home…' : ''}
+                    </VisuallyHidden>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                        <h1 className="plus-template-page-title">{greeting}</h1>
+                        <p style={{ margin: 0, font: 'var(--body-default)', color: 'var(--ds-text-subtle)' }}>
+                            {dateLine}
+                        </p>
+                    </div>
+                    {activeNotice && (
+                        <Notice
+                            notice={activeNotice}
+                            onDismiss={handleDismiss}
+                            onAction={onNoticeAction}
+                        />
+                    )}
+                </div>
+            )}
+        >
+            {renderStageContent()}
         </Page>
     );
 };
@@ -333,6 +754,27 @@ HomePageBody.propTypes = {
     onSeeAllClips: PropTypes.func,
     /** Called when a clip card is clicked. */
     onSelectClip: PropTypes.func,
+    /** Tutor stage: 'established', 'new', 'onboarded', or 'waiting'. */
+    stage: PropTypes.oneOf(['established', 'new', 'onboarded', 'waiting']),
+    /** Called when Continue is clicked on New tutor onboarding module. */
+    onContinueModule: PropTypes.func,
+    /** Called when Edit is clicked on New tutor profile. */
+    onEditProfile: PropTypes.func,
+    /** Called when Open is clicked on New tutor Slack. */
+    onOpenSlack: PropTypes.func,
+    /** Called when Sign up for sessions is clicked. */
+    onSignUpSessions: PropTypes.func,
+    /** Called when Take fill-in is clicked. */
+    onTakeFillIn: PropTypes.func,
+    /** Called when See it in Sessions is clicked. */
+    onSeeInSessions: PropTypes.func,
+    /** Stage data fixtures. */
+    newTodo: PropTypes.object,
+    newOptional: PropTypes.object,
+    onboardedTodo: PropTypes.object,
+    onboardedFillIn: PropTypes.object,
+    waitingFirstSession: PropTypes.object,
+    waitingFillIn: PropTypes.object,
 };
 
 /**
@@ -340,18 +782,21 @@ HomePageBody.propTypes = {
  * The greeting, date line, and the full Home layout.
  */
 const HomePage = ({
-    now = DEFAULT_NOW,
+    stage = 'established',
+    now,
     session = HOME_SESSION_DEFAULT,
-    account = TUTOR,
+    account,
     selectedSessionId,
     selectedSession,
-    lessonsLeft = 3,
-    inboxCount = 3,
+    lessonsLeft,
+    modulesLeft,
+    inboxCount,
     onInbox = () => {},
     onOpenSession,
     onJoinZoom,
     onBackToSession,
     onSelectSession,
+    onSelectSidebarItem,
     todoItems,
     todoFilter,
     onTodoFilterChange,
@@ -378,63 +823,97 @@ const HomePage = ({
     onRetry,
     isReflectionsOwed,
     asOf,
-}) => (
-    <Frame
-        sidebarDocked
-        sidebar={(
-            <HomeSidebar
-                onInbox={onInbox}
-                account={account}
-                lessonsLeft={lessonsLeft}
-                inboxCount={inboxCount}
+    onContinueModule,
+    onEditProfile,
+    onOpenSlack,
+    onSignUpSessions,
+    onTakeFillIn,
+    onSeeInSessions,
+    newTodo,
+    newOptional,
+    onboardedTodo,
+    onboardedFillIn,
+    waitingFirstSession,
+    waitingFillIn,
+}) => {
+    const resolved = resolveStageDefaults(stage, { now, account, lessonsLeft, modulesLeft, inboxCount });
+
+    return (
+        <Frame
+            sidebarDocked
+            sidebar={(
+                <HomeSidebar
+                    onInbox={onInbox}
+                    account={resolved.account}
+                    lessonsLeft={resolved.lessonsLeft}
+                    modulesLeft={resolved.modulesLeft}
+                    inboxCount={resolved.inboxCount}
+                    onSelect={onSelectSidebarItem}
+                    stage={stage}
+                />
+            )}
+        >
+            <HomePageBody
+                now={resolved.now}
+                session={session}
+                account={resolved.account}
+                selectedSessionId={selectedSessionId}
+                selectedSession={selectedSession}
+                onOpenSession={onOpenSession}
+                onJoinZoom={onJoinZoom}
+                onBackToSession={onBackToSession}
+                onSelectSession={onSelectSession}
+                todoItems={todoItems}
+                todoFilter={todoFilter}
+                onTodoFilterChange={onTodoFilterChange}
+                onWriteReflection={onWriteReflection}
+                onStartLesson={onStartLesson}
+                onTodoAction={onTodoAction}
+                onSeeAllSessions={onSeeAllSessions}
+                students={students}
+                studentsTitle={studentsTitle}
+                studentsMoreCount={studentsMoreCount}
+                onAllStudents={onAllStudents}
+                onMoreGroup={onMoreGroup}
+                onSelectStudent={onSelectStudent}
+                notice={notice}
+                onDismissNotice={onDismissNotice}
+                onNoticeAction={onNoticeAction}
+                semester={semester}
+                onSemesterChange={onSemesterChange}
+                clips={clips}
+                onSeeAllClips={onSeeAllClips}
+                onSelectClip={onSelectClip}
+                status={status}
+                sessionsStatus={sessionsStatus}
+                onRetry={onRetry}
+                isReflectionsOwed={isReflectionsOwed}
+                asOf={asOf}
+                stage={stage}
+                onContinueModule={onContinueModule}
+                onEditProfile={onEditProfile}
+                onOpenSlack={onOpenSlack}
+                onSignUpSessions={onSignUpSessions}
+                onTakeFillIn={onTakeFillIn}
+                onSeeInSessions={onSeeInSessions}
+                newTodo={newTodo}
+                newOptional={newOptional}
+                onboardedTodo={onboardedTodo}
+                onboardedFillIn={onboardedFillIn}
+                waitingFirstSession={waitingFirstSession}
+                waitingFillIn={waitingFillIn}
             />
-        )}
-    >
-        <HomePageBody
-            now={now}
-            session={session}
-            account={account}
-            selectedSessionId={selectedSessionId}
-            selectedSession={selectedSession}
-            onOpenSession={onOpenSession}
-            onJoinZoom={onJoinZoom}
-            onBackToSession={onBackToSession}
-            onSelectSession={onSelectSession}
-            todoItems={todoItems}
-            todoFilter={todoFilter}
-            onTodoFilterChange={onTodoFilterChange}
-            onWriteReflection={onWriteReflection}
-            onStartLesson={onStartLesson}
-            onTodoAction={onTodoAction}
-            onSeeAllSessions={onSeeAllSessions}
-            students={students}
-            studentsTitle={studentsTitle}
-            studentsMoreCount={studentsMoreCount}
-            onAllStudents={onAllStudents}
-            onMoreGroup={onMoreGroup}
-            onSelectStudent={onSelectStudent}
-            notice={notice}
-            onDismissNotice={onDismissNotice}
-            onNoticeAction={onNoticeAction}
-            semester={semester}
-            onSemesterChange={onSemesterChange}
-            clips={clips}
-            onSeeAllClips={onSeeAllClips}
-            onSelectClip={onSelectClip}
-            status={status}
-            sessionsStatus={sessionsStatus}
-            onRetry={onRetry}
-            isReflectionsOwed={isReflectionsOwed}
-            asOf={asOf}
-        />
-    </Frame>
-);
+        </Frame>
+    );
+};
 
 HomePage.propTypes = {
     ...HomePageBody.propTypes,
     inboxCount: PropTypes.number,
     lessonsLeft: PropTypes.number,
+    modulesLeft: PropTypes.number,
     onInbox: PropTypes.func,
+    onSelectSidebarItem: PropTypes.func,
 };
 
 export default HomePage;

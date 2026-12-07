@@ -3,10 +3,11 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { HomePageBody } from './HomePage.jsx';
+import HomePage, { HomePageBody } from './HomePage.jsx';
 import TodayCard from './TodayCard.jsx';
 import ToDo from './ToDo.jsx';
 import {
+    ANA_SOTO,
     BUSIEST_TODO_ITEMS,
     DEFAULT_NOW,
     HOME_SESSION_DEFAULT,
@@ -14,8 +15,11 @@ import {
     NOW_ENDED,
     NOW_ENDING_SOON,
     NOW_LIVE,
+    NOW_NEW_TUTOR,
+    NOW_ONBOARDED,
     NOW_STARTING_NOW,
     NOW_STARTS_SOON,
+    NOW_WAITING,
     TUTOR,
 } from './fixtures.js';
 
@@ -796,6 +800,213 @@ describe('HomePageBody', () => {
             expect(() => {
                 rerenderTodo(<ToDo status="ready" />);
             }).not.toThrow();
+        }, 15000);
+    });
+
+    describe('Tutor stages', () => {
+        it('New tutor renders key strings and omits established sections', () => {
+            render(<HomePage stage="new" />);
+
+            // Key strings for new tutor stage
+            expect(screen.getByRole('heading', { level: 1, name: 'Good morning, Ana' })).toBeInTheDocument();
+            expect(screen.getByText('Monday, Nov 16')).toBeInTheDocument();
+            expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
+            expect(screen.getByText('9 left before you can sign up for sessions')).toBeInTheDocument();
+            expect(screen.getByText('Onboarding modules')).toBeInTheDocument();
+            expect(screen.getByText('4 of 10 done')).toBeInTheDocument();
+            expect(screen.getByText('Module 5: Helping Students')).toBeInTheDocument();
+            expect(screen.getByText('Reflection next')).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument();
+            expect(screen.getByText('Assigned lessons')).toBeInTheDocument();
+            expect(screen.getByText('2 of 5 done')).toBeInTheDocument();
+            expect(screen.getByText('Using Motivational Strategies')).toBeInTheDocument();
+            expect(screen.getByText('12 min')).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Start lesson' })).toBeInTheDocument();
+            expect(screen.getByText('Certified Tutor')).toBeInTheDocument();
+            expect(screen.getByText('Finish all 27 lessons to earn it')).toBeInTheDocument();
+            expect(screen.getByText('Optional')).toBeInTheDocument();
+            expect(screen.getByText('Profile')).toBeInTheDocument();
+            expect(screen.getByText('Graduation year, languages')).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+            expect(screen.getByText('Tutor Slack')).toBeInTheDocument();
+            expect(screen.getByText('Invite is in your email')).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Open' })).toBeInTheDocument();
+
+            // Omits established sections
+            expect(screen.queryByText('Next session')).toBeNull();
+            expect(screen.queryByText('Next 5 days')).toBeNull();
+            expect(screen.queryByText(/students in your group/)).toBeNull();
+            expect(screen.queryByText(/sessions tutored so far/)).toBeNull();
+            expect(screen.queryByRole('heading', { level: 2, name: 'Clips' })).toBeNull();
+            expect(screen.queryByRole('tab', { name: /All/ })).toBeNull();
+        }, 15000);
+
+        it('Onboarded renders key strings and omits established sections', () => {
+            render(<HomePage stage="onboarded" />);
+
+            // Key strings for onboarded tutor stage
+            expect(screen.getByRole('heading', { level: 1, name: 'Good morning, Ana' })).toBeInTheDocument();
+            expect(screen.getByText('Monday, Nov 23')).toBeInTheDocument();
+            expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
+            expect(screen.getByText('Pick your weekly sessions')).toBeInTheDocument();
+            expect(screen.getByText('One slot a week, all semester')).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Sign up for sessions' })).toBeInTheDocument();
+            expect(screen.getByText('Certified Tutor · 5 of 27 lessons')).toBeInTheDocument();
+            expect(screen.getByText('Next: Building Cultural Competence · 12 min')).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Start lesson' })).toBeInTheDocument();
+            expect(screen.getByText('Or start with a fill-in')).toBeInTheDocument();
+            expect(screen.getByText('Wed Nov 25, 10:00 to 11:00')).toBeInTheDocument();
+            expect(screen.getByText('Roosevelt Middle')).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Take fill-in' })).toBeInTheDocument();
+
+            // Omits established sections
+            expect(screen.queryByText('Next session')).toBeNull();
+            expect(screen.queryByText('Next 5 days')).toBeNull();
+            expect(screen.queryByText(/students in your group/)).toBeNull();
+            expect(screen.queryByText(/sessions tutored so far/)).toBeNull();
+            expect(screen.queryByRole('heading', { level: 2, name: 'Clips' })).toBeNull();
+            expect(screen.queryByRole('tab', { name: /All/ })).toBeNull();
+        }, 15000);
+
+        it('Waiting renders key strings, omits established sections, and lacks To do heading', () => {
+            render(<HomePage stage="waiting" />);
+
+            // Key strings for waiting tutor stage
+            expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Ana' })).toBeInTheDocument();
+            expect(screen.getByText('Tuesday, Nov 24')).toBeInTheDocument();
+            expect(screen.getByText('Your first session is Tue Dec 1 at 3:30')).toBeInTheDocument();
+            expect(screen.getByText('Lincoln Middle, Ms. Whitaker. Its Zoom link shows here on the day.')).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'See it in Sessions' })).toBeInTheDocument();
+            expect(screen.getByText('Before then: a fill-in')).toBeInTheDocument();
+            expect(screen.getByText('Wed Nov 25, 10:00 to 11:00')).toBeInTheDocument();
+            expect(screen.getByText('Roosevelt Middle')).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Take fill-in' })).toBeInTheDocument();
+
+            // Omits To do and established sections
+            expect(screen.queryByRole('heading', { level: 2, name: 'To do' })).toBeNull();
+            expect(screen.queryByText('Next session')).toBeNull();
+            expect(screen.queryByText('Next 5 days')).toBeNull();
+            expect(screen.queryByText(/students in your group/)).toBeNull();
+            expect(screen.queryByText(/sessions tutored so far/)).toBeNull();
+            expect(screen.queryByRole('heading', { level: 2, name: 'Clips' })).toBeNull();
+        }, 15000);
+
+        it('locked Toolkit rows cannot be selected by click or keyboard on New tutor stage', async () => {
+            const user = userEvent.setup();
+            const onSelect = vi.fn();
+            render(<HomePage stage="new" onSelectSidebarItem={onSelect} />);
+
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+            const sessionsRow = within(nav).getByRole('button', { name: /^Sessions/ });
+            expect(sessionsRow).toBeDefined();
+            expect(sessionsRow).toHaveAttribute('aria-disabled', 'true');
+
+            // Click does not trigger selection
+            await user.click(sessionsRow);
+            expect(onSelect).not.toHaveBeenCalled();
+
+            // Keyboard (Enter and Space) does not trigger selection
+            sessionsRow.focus();
+            await user.keyboard('{Enter}');
+            expect(onSelect).not.toHaveBeenCalled();
+            await user.keyboard(' ');
+            expect(onSelect).not.toHaveBeenCalled();
+        }, 15000);
+
+        it('inert actions do not throw without handlers, and call handlers when provided', async () => {
+            const user = userEvent.setup();
+
+            // Without handlers
+            const { unmount } = render(<HomePage stage="new" />);
+            await expect(user.click(screen.getByRole('button', { name: 'Continue' }))).resolves.not.toThrow();
+            await expect(user.click(screen.getByRole('button', { name: 'Start lesson' }))).resolves.not.toThrow();
+            await expect(user.click(screen.getByRole('button', { name: 'Edit' }))).resolves.not.toThrow();
+            await expect(user.click(screen.getByRole('button', { name: 'Open' }))).resolves.not.toThrow();
+            unmount();
+
+            // With handlers
+            const onContinueModule = vi.fn();
+            const onStartLesson = vi.fn();
+            const onEditProfile = vi.fn();
+            const onOpenSlack = vi.fn();
+
+            render(
+                <HomePage
+                    stage="new"
+                    onContinueModule={onContinueModule}
+                    onStartLesson={onStartLesson}
+                    onEditProfile={onEditProfile}
+                    onOpenSlack={onOpenSlack}
+                />
+            );
+
+            await user.click(screen.getByRole('button', { name: 'Continue' }));
+            expect(onContinueModule).toHaveBeenCalledTimes(1);
+
+            await user.click(screen.getByRole('button', { name: 'Start lesson' }));
+            expect(onStartLesson).toHaveBeenCalledTimes(1);
+
+            await user.click(screen.getByRole('button', { name: 'Edit' }));
+            expect(onEditProfile).toHaveBeenCalledTimes(1);
+
+            await user.click(screen.getByRole('button', { name: 'Open' }));
+            expect(onOpenSlack).toHaveBeenCalledTimes(1);
+        }, 15000);
+
+        it('onboarded inert actions do not throw without handlers, and call handlers when provided', async () => {
+            const user = userEvent.setup();
+
+            // Without handlers
+            const { unmount } = render(<HomePage stage="onboarded" />);
+            await expect(user.click(screen.getByRole('button', { name: 'Sign up for sessions' }))).resolves.not.toThrow();
+            await expect(user.click(screen.getByRole('button', { name: 'Take fill-in' }))).resolves.not.toThrow();
+            unmount();
+
+            // With handlers
+            const onSignUpSessions = vi.fn();
+            const onTakeFillIn = vi.fn();
+
+            render(
+                <HomePage
+                    stage="onboarded"
+                    onSignUpSessions={onSignUpSessions}
+                    onTakeFillIn={onTakeFillIn}
+                />
+            );
+
+            await user.click(screen.getByRole('button', { name: 'Sign up for sessions' }));
+            expect(onSignUpSessions).toHaveBeenCalledTimes(1);
+
+            await user.click(screen.getByRole('button', { name: 'Take fill-in' }));
+            expect(onTakeFillIn).toHaveBeenCalledTimes(1);
+        }, 15000);
+
+        it('waiting inert actions do not throw without handlers, and call handlers when provided', async () => {
+            const user = userEvent.setup();
+
+            // Without handlers
+            const { unmount } = render(<HomePage stage="waiting" />);
+            await expect(user.click(screen.getByRole('button', { name: 'See it in Sessions' }))).resolves.not.toThrow();
+            await expect(user.click(screen.getByRole('button', { name: 'Take fill-in' }))).resolves.not.toThrow();
+            unmount();
+
+            // With handlers
+            const onSeeInSessions = vi.fn();
+            const onTakeFillIn = vi.fn();
+
+            render(
+                <HomePage
+                    stage="waiting"
+                    onSeeInSessions={onSeeInSessions}
+                    onTakeFillIn={onTakeFillIn}
+                />
+            );
+
+            await user.click(screen.getByRole('button', { name: 'See it in Sessions' }));
+            expect(onSeeInSessions).toHaveBeenCalledTimes(1);
+
+            await user.click(screen.getByRole('button', { name: 'Take fill-in' }));
+            expect(onTakeFillIn).toHaveBeenCalledTimes(1);
         }, 15000);
     });
 });

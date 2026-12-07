@@ -49007,7 +49007,7 @@
 					"\n",
 					"**Source:** `design-system/src/flows/home/`\n",
 					"\n",
-					"**Stories:** `design-system/src/flows/home/Home.stories.jsx` — Tutor, TutorLoading, TutorError, TestTryAgainLoadsCard, TestWriteReflectionClimbBack, TestStartLessonClimbBack\n",
+					"**Stories:** `design-system/src/flows/home/Home.stories.jsx` — Tutor, TutorLoading, TutorError, TestTryAgainLoadsCard, TestWriteReflectionClimbBack, TestStartLessonClimbBack, NewTutor, Onboarded, Waiting, TestLockedToolkitRow\n",
 					"\n",
 					"## Flow frame\n",
 					"\n",

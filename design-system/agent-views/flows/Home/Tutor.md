@@ -12,7 +12,7 @@ Flows › Home › Tutor: the tutor's landing page after logging in. Shows the g
 
 **Source:** `design-system/src/flows/home/`
 
-**Stories:** `design-system/src/flows/home/Home.stories.jsx` — Tutor, TutorLoading, TutorError, TestTryAgainLoadsCard, TestWriteReflectionClimbBack, TestStartLessonClimbBack
+**Stories:** `design-system/src/flows/home/Home.stories.jsx` — Tutor, TutorLoading, TutorError, TestTryAgainLoadsCard, TestWriteReflectionClimbBack, TestStartLessonClimbBack, NewTutor, Onboarded, Waiting, TestLockedToolkitRow
 
 ## Flow frame
 
