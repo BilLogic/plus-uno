@@ -39,6 +39,15 @@ export const NOW_WAITING = '2026-11-24T14:30:00';
 /** Shared account for the new, onboarded, and waiting tutor. */
 export const ANA_SOTO = { id: 'ana-soto', name: 'Ana Soto', role: 'Tutor' };
 
+/** Lead tutor account: Maya R. */
+export const LEAD_ACCOUNT = { id: 'maya-r', name: 'Maya R.', role: 'Lead tutor' };
+
+/** Fixed reference time for Lead tutor (50 min before 3:30 pm): 2:40 pm. */
+export const LEAD_DEFAULT_NOW = '2026-11-19T14:40:00';
+
+/** As of note displayed for Lead error state. */
+export const LEAD_AS_OF = 'As of 2:35';
+
 /** Parses Date or ISO string into a Date object; falls back to DEFAULT_NOW. */
 export function toDate(val) {
     if (val instanceof Date) return val;
@@ -936,6 +945,197 @@ export const WAITING_FILL_IN = {
     actionLabel: 'Take fill-in',
 };
 
+/** Default session fixture for Lead tutor: Lincoln Middle, Ms. Whitaker, 3:30 to 4:30. */
+export const LEAD_HOME_SESSION = {
+    id: 'lincoln-thu-nov-19-lead',
+    school: 'Lincoln Middle',
+    teacher: 'Ms. Whitaker',
+    date: '2026-11-19',
+    dateLabel: 'Thursday, Nov 19',
+    time: '3:30 to 4:30',
+    startTime: '15:30',
+    endTime: '16:30',
+    isLead: true,
+    countdown: 'in 50 min',
+    days: [
+        { day: 'Thu 19', time: '3:30', status: 'Today', isToday: true },
+        { day: 'Fri 20', time: '—', status: 'Free', isFree: true },
+        { day: 'Mon 23', time: '—', status: 'Free', isFree: true },
+        { day: 'Tue 24', time: '3:30', status: 'Whitaker' },
+        { day: 'Wed 25', time: '—', status: 'Free', isFree: true },
+    ],
+};
+
+/** Lead tutor session fixture when there is no session today. */
+export const LEAD_SESSION_NO_SESSION_TODAY = {
+    id: 'lincoln-tue-nov-24-lead',
+    school: 'Lincoln Middle',
+    teacher: 'Ms. Whitaker',
+    date: '2026-11-24',
+    dateLabel: 'Tuesday, Nov 24',
+    time: '3:30 to 4:30',
+    startTime: '15:30',
+    endTime: '16:30',
+    isFreeDay: true,
+    isLead: true,
+    countdown: 'in 5 days',
+    days: [
+        { day: 'Thu 19', time: '—', status: 'Today', isToday: true, isFree: true },
+        { day: 'Fri 20', time: '—', status: 'Free', isFree: true },
+        { day: 'Mon 23', time: '—', status: 'Free', isFree: true },
+        { day: 'Tue 24', time: '3:30', status: 'Whitaker' },
+        { day: 'Wed 25', time: '—', status: 'Free', isFree: true },
+    ],
+};
+
+/** Default To do items for Lead tutor: 2 open items. */
+export const LEAD_TODO_ITEMS = [
+    {
+        id: 'checking-for-understanding',
+        kind: 'lesson',
+        title: 'Checking for Understanding',
+        detail: 'From the research team · 10 min',
+        actionText: 'Start lesson',
+        actionKind: 'lesson',
+        lessonId: 'checking-for-understanding',
+        status: 'todo',
+    },
+    {
+        id: 'certified-tutor-progress',
+        kind: 'certified-tutor',
+        title: 'Certified Tutor · 18 of 27 lessons',
+        detail: 'Next: Using Motivational Strategies · 12 min',
+        actionText: 'Start lesson',
+        actionKind: 'lesson',
+        lessonId: 'using-motivational-strategies',
+        completedLessons: 18,
+        totalLessons: 27,
+        status: 'todo',
+    },
+];
+
+/** Default students in Lead tutor's group (4 shown, +1 more). */
+export const LEAD_STUDENTS = [
+    {
+        id: 'ro',
+        initials: 'RO',
+        name: 'Rio Okoye',
+        color: 'blue',
+        note: 'Give one first step.',
+        minutesDone: 10,
+        minutesGoal: 60,
+        skillsDone: 1,
+        skillsGoal: 5,
+    },
+    {
+        id: 'ta',
+        initials: 'TA',
+        name: 'Tariq Aziz',
+        color: 'green',
+        note: 'Works fast, skips checking.',
+        minutesDone: 15,
+        minutesGoal: 60,
+        skillsDone: 1,
+        skillsGoal: 4,
+    },
+    {
+        id: 'mt',
+        initials: 'MT',
+        name: 'Milo Thorne',
+        color: 'purple',
+        note: 'Start with a worked example.',
+        minutesDone: 25,
+        minutesGoal: 60,
+        skillsDone: 1,
+        skillsGoal: 4,
+    },
+    {
+        id: 'nh',
+        initials: 'NH',
+        name: 'Noor Haddad',
+        color: 'yellow',
+        note: 'Working on unlike denominators.',
+        minutesDone: 40,
+        minutesGoal: 60,
+        skillsDone: 2,
+        skillsGoal: 5,
+    },
+];
+
+/** Semester activity for Lead tutor: 37 sessions tutored so far. */
+export const LEAD_SEMESTER_ACTIVITY = {
+    '2026-fall': {
+        id: '2026-fall',
+        label: 'Semester: 2026 Fall',
+        heading: '37 sessions tutored so far',
+        totalSessions: 37,
+        months: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        todayWeekIndex: 15,
+        todayDayIndex: 3,
+        weeks: [
+            [1, 0, 1, 0, 1],
+            [0, 1, 0, 1, 0],
+            [1, 1, 1, 0, 0],
+            [0, 1, 0, 1, 0],
+            [1, 0, 1, 0, 1],
+            [1, 1, 0, 0, 0],
+            [0, 1, 1, 0, 0],
+            [1, 0, 1, 0, 0],
+            [1, 1, 0, 1, 0],
+            [1, 0, 1, 0, 0],
+            [0, 1, 1, 0, 0],
+            [1, 1, 0, 0, 1],
+            [0, 0, 1, 0, 0],
+            [1, 0, 0, 1, 0],
+            [0, 1, 1, 0, 0],
+            [1, 0, 0, 1, 0],
+            [0, 1, 0, 0, 0],
+            [1, 0, 1, 0, 0],
+            [0, 1, 0, 0, 0],
+            [0, 0, 0, 0, 0],
+        ],
+    },
+};
+
+/** Default Tutor roster for Lead tutor: 2 of 3 seats filled. */
+export const LEAD_TUTOR_ROSTER = {
+    title: 'Tutor roster',
+    filledCount: 2,
+    totalCount: 3,
+    tutors: [
+        {
+            id: 'leah-park',
+            initials: 'LP',
+            name: 'Leah Park',
+            isFillIn: true,
+            color: 'purple',
+        },
+        {
+            id: 'hannah-brown',
+            initials: 'HB',
+            name: 'Hannah Brown',
+            isFillIn: false,
+            color: 'blue',
+        },
+    ],
+};
+
+/** Lead tutor defaults for established stage. */
+export const LEAD_DEFAULTS = {
+    now: LEAD_DEFAULT_NOW,
+    account: LEAD_ACCOUNT,
+    session: LEAD_HOME_SESSION,
+    todoItems: LEAD_TODO_ITEMS,
+    students: LEAD_STUDENTS,
+    studentsTitle: '5 students in your group',
+    studentsMoreCount: 1,
+    semesterData: LEAD_SEMESTER_ACTIVITY,
+    tutorRoster: LEAD_TUTOR_ROSTER,
+    inboxCount: 1,
+    asOf: LEAD_AS_OF,
+    isLead: true,
+};
+
 /** Stage defaults lookup table: stage -> defaults. */
 export const STAGE_DEFAULTS = {
     established: {
@@ -973,13 +1173,32 @@ export const STAGE_DEFAULTS = {
  * when undefined, the stage's default from STAGE_DEFAULTS applies.
  */
 export function resolveStageDefaults(stage = 'established', props = {}) {
-    const defaults = STAGE_DEFAULTS[stage] ?? STAGE_DEFAULTS.established;
+    const isLead = Boolean(
+        props.isLead ||
+        props.sessionRole === 'lead' ||
+        props.account?.role === 'Lead tutor' ||
+        props.account?.role === 'Lead'
+    );
+    const stageKey = stage in STAGE_DEFAULTS ? stage : 'established';
+    const base = isLead && stageKey === 'established'
+        ? { ...STAGE_DEFAULTS.established, ...LEAD_DEFAULTS }
+        : STAGE_DEFAULTS[stageKey];
+
     return {
-        now: props.now !== undefined ? props.now : defaults.now,
-        account: props.account !== undefined ? props.account : defaults.account,
-        lessonsLeft: props.lessonsLeft !== undefined ? props.lessonsLeft : defaults.lessonsLeft,
-        modulesLeft: props.modulesLeft !== undefined ? props.modulesLeft : defaults.modulesLeft,
-        inboxCount: props.inboxCount !== undefined ? props.inboxCount : defaults.inboxCount,
+        isLead,
+        now: props.now !== undefined ? props.now : base.now,
+        account: props.account !== undefined ? props.account : base.account,
+        lessonsLeft: props.lessonsLeft !== undefined ? props.lessonsLeft : base.lessonsLeft,
+        modulesLeft: props.modulesLeft !== undefined ? props.modulesLeft : base.modulesLeft,
+        inboxCount: props.inboxCount !== undefined ? props.inboxCount : base.inboxCount,
+        session: props.session !== undefined ? props.session : base.session ?? HOME_SESSION_DEFAULT,
+        todoItems: props.todoItems !== undefined ? props.todoItems : base.todoItems ?? DEFAULT_TODO_ITEMS,
+        students: props.students !== undefined ? props.students : base.students ?? DEFAULT_STUDENTS,
+        studentsTitle: props.studentsTitle !== undefined ? props.studentsTitle : base.studentsTitle,
+        studentsMoreCount: props.studentsMoreCount !== undefined ? props.studentsMoreCount : base.studentsMoreCount,
+        semesterData: props.semesterData !== undefined ? props.semesterData : base.semesterData,
+        tutorRoster: props.tutorRoster !== undefined ? props.tutorRoster : base.tutorRoster,
+        asOf: props.asOf !== undefined ? props.asOf : base.asOf,
     };
 }
 

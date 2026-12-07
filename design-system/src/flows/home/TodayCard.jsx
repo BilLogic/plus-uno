@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Button as BaseButton } from '@base-ui/react/button';
 
-import { Button, Heading, Icon, SectionMessage, Skeleton, Tooltip } from '@/components';
+import { Button, Heading, Icon, SectionMessage, Skeleton, StatusTag, Tooltip } from '@/components';
 import { Card } from '@/templates';
 
 import {
@@ -87,6 +87,7 @@ const TodayCard = ({
     status = 'ready',
     onRetry,
     asOf,
+    isLead = false,
 }) => {
     const nowDate = toDate(now);
 
@@ -510,6 +511,11 @@ const TodayCard = ({
                                 >
                                     {displayTime}
                                 </span>
+                            )}
+                            {(isLead || session.isLead) && (
+                                <StatusTag appearance="info" data-testid="you-lead-tag">
+                                    You lead
+                                </StatusTag>
                             )}
                         </div>
                     )}
@@ -1011,6 +1017,15 @@ TodayCard.propTypes = {
             })
         ),
     }),
+    /** Whether the viewer leads the session. */
+    isLead: PropTypes.bool,
 };
+
+/**
+ * Today card, lead tutor: the top row of lead tutor Home: the session the lead runs with its countdown and day timeline, beside Next 5 days.
+ */
+export const TodayLeadCard = (props) => <TodayCard isLead {...props} />;
+
+TodayLeadCard.propTypes = TodayCard.propTypes;
 
 export default TodayCard;

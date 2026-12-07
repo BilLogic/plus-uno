@@ -34,6 +34,7 @@ const ToDo = ({
     moreCount = 0,
     onSeeAllSessions,
     status = 'ready',
+    hasTabs = true,
 }) => {
     // Hooks first: no early return before hooks
     const isControlled = activeFilterProp !== undefined;
@@ -121,7 +122,7 @@ const ToDo = ({
     return (
         <Section
             title="To do"
-            views={(
+            views={hasTabs ? (
                 <Tabs
                     appearance="pill"
                     activeKey={activeFilter}
@@ -138,7 +139,7 @@ const ToDo = ({
                         Done <span style={{ color: 'var(--ds-text-subtle)' }}>{counts.done}</span>
                     </Tabs.Tab>
                 </Tabs>
-            )}
+            ) : undefined}
         >
             <div
                 data-testid="home-todo-list"
@@ -356,6 +357,8 @@ ToDo.propTypes = {
     moreCount: PropTypes.number,
     /** Called when See all in Sessions link is clicked. */
     onSeeAllSessions: PropTypes.func,
+    /** Whether view tabs are shown above the list. */
+    hasTabs: PropTypes.bool,
 };
 
 export default ToDo;
