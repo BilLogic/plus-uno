@@ -37,7 +37,7 @@ function computeUnbuiltAreas(role, customGroups, connectedIds) {
 }
 
 const TUTOR_UNBUILT = computeUnbuiltAreas('tutor', REFLECTIONS_SIDEBAR_GROUPS, ['home', 'toolkit-reflections', 'lessons']);
-const SUPERVISOR_UNBUILT = computeUnbuiltAreas('supervisor', SUPERVISOR_SIDEBAR_GROUPS, ['tutors']);
+const SUPERVISOR_UNBUILT = computeUnbuiltAreas('supervisor', SUPERVISOR_SIDEBAR_GROUPS, ['home', 'tutors']);
 
 const RECORD_TABS_TEXT = RECORD_TABS.map(
     (tab) => tab.charAt(0).toUpperCase() + tab.slice(1)
@@ -112,9 +112,12 @@ export const AppOverview = () => {
                                 <Tag text="Supervisor" color="purple" />
                             </div>
                             <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text)' }}>
-                                A supervisor connects to Tutors.
+                                A supervisor lands on Home and connects to Tutors.
                             </p>
                             <ul style={{ margin: 0, paddingLeft: 'var(--inline-lg)', ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
+                                <li>
+                                    <strong>Home:</strong> Landing page with today's session hero and needs-a-fix tags, fill-ins needed, a filterable To do list of decisions and jobs, and coaching metrics.
+                                </li>
                                 <li>
                                     <strong>Tutors:</strong> Displays the tutor directory table with search, filters, and batch actions, opening the Tutor record with tabs for {RECORD_TABS_TEXT}.
                                 </li>

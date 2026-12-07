@@ -20,7 +20,8 @@ import { DRAWN_ANSWER, JOURNEY_LESSON_CONTENT } from '../training/lessons/lesson
 import useLessonSession from '../training/lessons/useLessonSession.js';
 
 import { HomePageBody } from '../home/HomePage.jsx';
-import { DEFAULT_NOW, HOME_SESSION_DEFAULT } from '../home/fixtures.js';
+import { SupervisorHomePageBody } from '../home/SupervisorHomePage.jsx';
+import { DEFAULT_NOW, HOME_SESSION_DEFAULT, SUPERVISOR_DEFAULT_NOW } from '../home/fixtures.js';
 
 import { INBOX_COUNT, MY_TUTORS, SUPERVISOR_ACCOUNT, SUPERVISOR_SIDEBAR_GROUPS } from '../admin/tutors/fixtures.js';
 import useTutorsSession from '../admin/tutors/useTutorsSession.js';
@@ -33,7 +34,7 @@ export const FLOW_PATTERNS = ['Navigation'];
  * Connected app: hosts the built Flows under a single Frame.
  *
  * Runs LoginFlow unchanged first; when LoginFlow completes with onDone,
- * enters the app. A tutor lands on Home; a supervisor lands in Tutors.
+ * enters the app. A tutor lands on Home; a supervisor lands on Home.
  *
  * Inside the app there is exactly one Frame and one Sidebar, owned by AppFlow,
  * which stay mounted across area changes. Moving between areas uses the Go to
@@ -88,10 +89,13 @@ const AppFlow = ({
     saveProfileOutcome = 'success',
     removeOutcome = 'success',
     remindOutcome = 'sent',
+    onCoaching,
+    onOpenSchedule,
+    onAction,
 }) => {
     const [currentRole, setCurrentRole] = useState(role);
 
-    const defaultInitialArea = currentRole === 'supervisor' ? 'tutors' : 'home';
+    const defaultInitialArea = 'home';
     const [signedIn, setSignedIn] = useState(initialSignedIn);
     const [area, setArea] = useState(initialArea ?? defaultInitialArea);
     const [hasLoggedOut, setHasLoggedOut] = useState(false);
@@ -250,7 +254,7 @@ const AppFlow = ({
         setSignedIn(true);
         const nextRole = dest === 'Home as a supervisor' ? 'supervisor' : 'tutor';
         setCurrentRole(nextRole);
-        setArea(nextRole === 'supervisor' ? 'tutors' : 'home');
+        setArea('home');
         onDone?.(dest);
     };
 
@@ -270,7 +274,9 @@ const AppFlow = ({
 
     const handleSelect = (rowId) => {
         if (currentRole === 'supervisor') {
-            if (rowId === 'tutors') {
+            if (rowId === 'home') {
+                setArea('home');
+            } else if (rowId === 'tutors') {
                 tutorsSession.handleBackToList();
                 setArea('tutors');
             }
@@ -347,7 +353,7 @@ const AppFlow = ({
     const isDrilledLesson = isDrilled && (area === 'lessons' || (area === 'home' && currentDrillController.current?.screen === 'lesson'));
 
     const activeId = currentRole === 'supervisor'
-        ? tutorsSession.sidebarActiveId
+        ? (area === 'home' ? 'home' : tutorsSession.sidebarActiveId)
         : (isDrilled
             ? (isDrilledLesson ? session.activeSectionId : 'toolkit-reflections')
             : (area === 'lessons' ? 'lessons' : (area === 'reflections' ? 'toolkit-reflections' : 'home')));
@@ -473,81 +479,91 @@ const AppFlow = ({
                                 )}
                             />
                         ) : area === 'home' ? (
-                            <DrillStack
-                                controller={homeDrillController}
-                                renderView={(entry, controller) => {
-                                    if (entry.key === 'form') {
-                                        const { row } = entry;
-                                        return (
-                                            <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
-                                                <ReflectionFlowBody
-                                                    from="home"
-                                                    session={row.session}
-                                                    onLeave={() => controller.climb()}
-                                                    onSidebarChange={setFormSidebar}
-                                                />
-                                            </div>
-                                        );
-                                    }
+                            currentRole === 'supervisor' ? (
+                                <SupervisorHomePageBody
+                                    now={now === DEFAULT_NOW ? SUPERVISOR_DEFAULT_NOW : now}
+                                    account={currentAccount}
+                                    onCoaching={onCoaching}
+                                    onOpenSchedule={onOpenSchedule}
+                                    onAction={onAction}
+                                />
+                            ) : (
+                                <DrillStack
+                                    controller={homeDrillController}
+                                    renderView={(entry, controller) => {
+                                        if (entry.key === 'form') {
+                                            const { row } = entry;
+                                            return (
+                                                <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
+                                                    <ReflectionFlowBody
+                                                        from="home"
+                                                        session={row.session}
+                                                        onLeave={() => controller.climb()}
+                                                        onSidebarChange={setFormSidebar}
+                                                    />
+                                                </div>
+                                            );
+                                        }
 
-                                    if (entry.screen === 'lesson' && session.currentLesson) {
-                                        return (
-                                            <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
-                                                <LessonViewBody
-                                                    hasOwnFrame={false}
-                                                    lesson={session.currentLesson}
-                                                    question={session.currentQuestion}
-                                                    answer={session.currentAnswer}
-                                                    feedbackStatus={session.currentFeedbackStatus}
-                                                    feedback={session.currentFeedback}
-                                                    feedbackUsed={session.currentFeedbackUsed}
-                                                    rating={session.currentRating}
-                                                    isReadOnly={session.isReadOnly}
-                                                    saved={!session.saveFailed}
-                                                    saveFailed={session.saveFailed}
-                                                    onSidebarChange={setFormSidebar}
-                                                    onAnswerChange={session.handleAnswerChange}
-                                                    onGetFeedback={session.handleGetFeedback}
-                                                    onSubmitRating={session.handleSubmitRating}
-                                                    onRevise={session.handleRevise}
-                                                    onNext={session.handleNext}
-                                                    onBack={session.handleBack}
-                                                    onOpenSection={session.handleOpenSection}
-                                                    onSaveAndExit={session.handleSaveAndExit}
-                                                    onExitToLessons={session.handleExitToLessons}
-                                                />
-                                            </div>
-                                        );
-                                    }
+                                        if (entry.screen === 'lesson' && session.currentLesson) {
+                                            return (
+                                                <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
+                                                    <LessonViewBody
+                                                        hasOwnFrame={false}
+                                                        lesson={session.currentLesson}
+                                                        question={session.currentQuestion}
+                                                        answer={session.currentAnswer}
+                                                        feedbackStatus={session.currentFeedbackStatus}
+                                                        feedback={session.currentFeedback}
+                                                        feedbackUsed={session.currentFeedbackUsed}
+                                                        rating={session.currentRating}
+                                                        isReadOnly={session.isReadOnly}
+                                                        saved={!session.saveFailed}
+                                                        saveFailed={session.saveFailed}
+                                                        onSidebarChange={setFormSidebar}
+                                                        onAnswerChange={session.handleAnswerChange}
+                                                        onGetFeedback={session.handleGetFeedback}
+                                                        onSubmitRating={session.handleSubmitRating}
+                                                        onRevise={session.handleRevise}
+                                                        onNext={session.handleNext}
+                                                        onBack={session.handleBack}
+                                                        onOpenSection={session.handleOpenSection}
+                                                        onSaveAndExit={session.handleSaveAndExit}
+                                                        onExitToLessons={session.handleExitToLessons}
+                                                    />
+                                                </div>
+                                            );
+                                        }
 
-                                    return (
-                                        <HomePageBody
-                                            now={now}
-                                            session={homeSession}
-                                            account={currentAccount}
-                                            onOpenSession={onOpenSession}
-                                            onJoinZoom={onJoinZoom}
-                                            onBackToSession={onBackToSession}
-                                            onWriteReflection={(item) => {
-                                                const fromElement = rootRef.current?.querySelector(`[data-drill-row="${CSS.escape(String(item.id))}"]`);
-                                                controller.drill(
-                                                    { key: 'form', form: 'write', row: item },
-                                                    { fromElement, originId: item.id }
-                                                );
-                                            }}
-                                            onStartLesson={(lessonId, item) => {
-                                                const opened = session.openLesson(lessonId);
-                                                if (!opened) return;
-                                                const fromElement = rootRef.current?.querySelector(`[data-drill-row="${CSS.escape(String(item.id))}"]`);
-                                                controller.drill(
-                                                    { screen: 'lesson', lessonId },
-                                                    { fromElement, originId: item.id }
-                                                );
-                                            }}
-                                        />
-                                    );
-                                }}
-                            />
+                                        return (
+                                            <HomePageBody
+                                                now={now}
+                                                session={homeSession}
+                                                account={currentAccount}
+                                                onOpenSession={onOpenSession}
+                                                onJoinZoom={onJoinZoom}
+                                                onBackToSession={onBackToSession}
+                                                onWriteReflection={(item) => {
+                                                    const fromElement = rootRef.current?.querySelector(`[data-drill-row="${CSS.escape(String(item.id))}"]`);
+                                                    controller.drill(
+                                                        { key: 'form', form: 'write', row: item },
+                                                        { fromElement, originId: item.id }
+                                                    );
+                                                }}
+                                                onStartLesson={(lessonId, item) => {
+                                                    const opened = session.openLesson(lessonId);
+                                                    if (!opened) return;
+                                                    const fromElement = rootRef.current?.querySelector(`[data-drill-row="${CSS.escape(String(item.id))}"]`);
+                                                    controller.drill(
+                                                        { screen: 'lesson', lessonId },
+                                                        { fromElement, originId: item.id }
+                                                    );
+                                                }}
+                                            />
+                                        );
+                                    }}
+                                />
+                            )
                         ) : (
                             <DrillStack
                                 controller={reflectionsDrillController}
@@ -726,6 +742,12 @@ AppFlow.propTypes = {
     removeOutcome: PropTypes.oneOf(['success', 'failure', 'fail-first']),
     /** Outcome when reminding tutors. */
     remindOutcome: PropTypes.oneOf(['sent', 'failed', 'fail-first']),
+    /** Callback when Coaching is opened in supervisor Home. */
+    onCoaching: PropTypes.func,
+    /** Callback when Open schedule is clicked in supervisor Home. */
+    onOpenSchedule: PropTypes.func,
+    /** Callback when an action is triggered in supervisor To do. */
+    onAction: PropTypes.func,
 };
 
 export default AppFlow;

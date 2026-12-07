@@ -1,6 +1,7 @@
+import { SUPERVISOR_ACCOUNT } from '../admin/tutors/fixtures.js';
 import { REFLECTION_SESSION, TUTOR } from '../toolkit/fixtures.js';
 
-export { TUTOR, REFLECTION_SESSION };
+export { TUTOR, REFLECTION_SESSION, SUPERVISOR_ACCOUNT };
 
 /** Fixed reference date for the boards: Thursday, Nov 19, 2026. */
 export const DEFAULT_DATE = '2026-11-19';
@@ -627,3 +628,211 @@ export const DEFAULT_CLIPS = [
         duration: '0:52',
     },
 ];
+
+/** Fixed reference time for supervisor Home board: 1:52 pm, Thursday, Nov 19, 2026. */
+export const SUPERVISOR_DEFAULT_NOW = '2026-11-19T13:52:00';
+
+/** Formats the supervisor date line as drawn on the board. */
+export function deriveSupervisorDateLine(now, tutorSubtitle = 'Your 28 tutors: CMU, surnames A to K') {
+    const baseDate = deriveDateLine(now);
+    const d = toDate(now);
+    let hours = d.getHours();
+    const minutes = d.getMinutes();
+    const ampm = hours >= 12 ? 'pm' : 'am';
+    hours = hours % 12;
+    hours = hours ? hours : 12;
+    const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
+    const timeStr = `${hours}:${formattedMinutes} ${ampm}`;
+    return `${baseDate}, ${timeStr} · ${tutorSubtitle}`;
+}
+
+/** Supervisor today session hero data. */
+export const SUPERVISOR_TODAY_HERO = {
+    title: 'Today · 16 sessions at 11 schools',
+    liveCount: '2 live now',
+    liveLocations: 'Hawthorne 1:40 and Lincoln 1:40',
+    nextSession: 'Next: Garfield 2:10 in 18 min',
+    liveDetail: 'Hawthorne 1:40 and Lincoln 1:40\n·\nNext: Garfield 2:10 in 18 min',
+    scheduleActionLabel: 'Open schedule',
+    timelineHours: [8, 10, 12, 14, 16],
+    timelineHourLabels: ['8 am', '10 am', '12 pm', '2 pm', '4 pm'],
+    timelineSessions: [
+        { time: '8:00', duration: 60, status: 'completed' },
+        { time: '8:30', duration: 60, status: 'completed' },
+        { time: '8:30', duration: 60, status: 'completed' },
+        { time: '10:00', duration: 60, status: 'completed' },
+        { time: '10:00', duration: 60, status: 'completed' },
+        { time: '10:30', duration: 60, status: 'completed' },
+        { time: '11:30', duration: 60, status: 'completed' },
+        { time: '11:30', duration: 60, status: 'completed' },
+        { time: '13:00', duration: 60, status: 'completed' },
+        { time: '13:00', duration: 60, status: 'completed' },
+        { time: '13:40', duration: 60, status: 'live' },
+        { time: '13:40', duration: 70, status: 'live' },
+        { time: '14:10', duration: 60, status: 'upcoming', needsFix: true },
+        { time: '14:30', duration: 60, status: 'upcoming' },
+        { time: '15:30', duration: 60, status: 'upcoming', needsFix: true },
+        { time: '16:00', duration: 60, status: 'upcoming' },
+    ],
+    needsFix: [
+        { id: 'fix-1', tag: 'No lead', appearance: 'warning', text: 'Garfield 2:10' },
+        { id: 'fix-2', tag: 'Call-off', appearance: 'warning', text: 'Lincoln 3:30' },
+    ],
+};
+
+/** Fill-ins needed today data. */
+export const SUPERVISOR_FILL_INS = {
+    title: 'Fill-ins needed today',
+    count: 1,
+    countSubtitle: "of today's 16 sessions still looking",
+    items: [
+        {
+            id: 'fill-in-garfield',
+            schoolTime: 'Garfield Middle, 2:10',
+            detail: 'Amelia Blue called off 7:40 am',
+        },
+    ],
+};
+
+/** Default supervisor To do items. */
+export const DEFAULT_SUPERVISOR_TODO_ITEMS = [
+    {
+        id: 'calloff-amelia-blue',
+        kind: 'session-management',
+        type: 'Call-off',
+        title: 'Amelia Blue · Thu 2:10, Garfield',
+        detail: 'Called off 7:40 am · Kofi Mensah can lead · 0 unexcused late call-offs this term',
+        due: 'Due 2:10',
+        dueAppearance: 'warning',
+        avatar: { initials: 'AB', name: 'Amelia Blue', color: 'blue' },
+        actions: [
+            { label: 'Excuse', value: 'excuse' },
+            { label: 'Unexcused', value: 'unexcused' },
+        ],
+        dependsOnCallOffs: true,
+    },
+    {
+        id: 'debrief-thursday',
+        kind: 'coaching',
+        type: 'Debrief',
+        title: "Prep Thursday's lead debrief",
+        detail: 'Coaching › Debrief · 2 agenda items, 1 open action',
+        due: 'Thu 3:00',
+        dueAppearance: 'neutral',
+        tile: { icon: 'comment' },
+        actions: [
+            { label: 'Prep debrief', value: 'prep-debrief', appearance: 'primary' },
+        ],
+    },
+    {
+        id: 'calloff-nina-becker',
+        kind: 'session-management',
+        type: 'Call-off',
+        title: 'Nina Becker · Thu 3:30, Lincoln',
+        detail: 'Ms. Whitaker · called off 9:05 am · Leah Park fills in · 1 unexcused late call-off this term',
+        due: 'Due 3:30',
+        dueAppearance: 'warning',
+        avatar: { initials: 'NB', name: 'Nina Becker', color: 'purple' },
+        actions: [
+            { label: 'Excuse', value: 'excuse' },
+            { label: 'Unexcused', value: 'unexcused' },
+        ],
+        dependsOnCallOffs: true,
+    },
+    {
+        id: 'change-diego-alvarez',
+        kind: 'session-management',
+        type: 'Weekly change',
+        title: 'Diego Alvarez · Fri 1:40, Carver',
+        detail: 'From Nov 27 · 5 of 6 seats if approved',
+        due: 'Before Nov 26',
+        dueAppearance: 'neutral',
+        avatar: { initials: 'DA', name: 'Diego Alvarez', color: 'green' },
+        actions: [
+            { label: 'Approve', value: 'approve' },
+            { label: 'Decline', value: 'decline' },
+        ],
+        dependsOnCallOffs: true,
+    },
+    {
+        id: 'onboarding-new-tutors',
+        kind: 'training',
+        type: 'Onboarding',
+        title: 'New tutors not done with onboarding',
+        detail: '2 of your tutors · 26 of 28 finished',
+        due: 'Before Mon',
+        dueAppearance: 'neutral',
+        tile: { icon: 'graduation-cap' },
+        actions: [
+            { label: 'See who', value: 'see-who' },
+        ],
+    },
+    {
+        id: 'reflections-remind-tutors',
+        kind: 'tutors',
+        type: 'Reflections',
+        title: 'Remind 3 tutors who owe reflections',
+        detail: '3 or more each · 15 owed, oldest Sep 10',
+        due: 'This week',
+        dueAppearance: 'neutral',
+        tile: { icon: 'bell' },
+        actions: [
+            { label: 'Remind on Slack', value: 'remind-slack' },
+        ],
+    },
+    {
+        id: 'flags-review',
+        kind: 'coaching',
+        type: 'Flags',
+        title: 'Review flags and follow-ups',
+        detail: 'Coaching › Flags · 14 open, 2 follow-ups due',
+        due: 'This week',
+        dueAppearance: 'neutral',
+        tile: { icon: 'flag' },
+        actions: [
+            { label: 'Review flags', value: 'review-flags' },
+        ],
+    },
+];
+
+/** Quiet day To do items: two jobs (Debrief, Onboarding). */
+export const SUPERVISOR_TODO_QUIET_ITEMS = [
+    DEFAULT_SUPERVISOR_TODO_ITEMS[1],
+    DEFAULT_SUPERVISOR_TODO_ITEMS[4],
+];
+
+/** Busiest day To do items: seven rows. */
+export const SUPERVISOR_TODO_BUSIEST_ITEMS = DEFAULT_SUPERVISOR_TODO_ITEMS;
+
+/** Supervisor metrics for "Are tutors keeping up?". */
+export const SUPERVISOR_KEEPING_UP = {
+    title: 'Are tutors keeping up?',
+    linkText: 'Coaching',
+    metrics: [
+        {
+            id: 'sessions-attended',
+            label: 'Sessions attended',
+            value: 90,
+            goal: 95,
+            labelValue: '90% · goal 95%',
+        },
+        {
+            id: 'reflections-on-time',
+            label: 'Reflections on time',
+            value: 86,
+            goal: 90,
+            labelValue: '86% · goal 90%',
+        },
+    ],
+    footerNote: 'Since Aug 15 · on time is within 24 h',
+};
+
+/** Kinds available in the supervisor To do filter. */
+export const SUPERVISOR_TODO_KINDS = [
+    { id: 'all', label: 'All' },
+    { id: 'coaching', label: 'Coaching' },
+    { id: 'training', label: 'Training' },
+    { id: 'session-management', label: 'Session management' },
+    { id: 'tutors', label: 'Tutors' },
+];
+

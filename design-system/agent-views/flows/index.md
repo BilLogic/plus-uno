@@ -7,6 +7,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Tutors](Admin/Tutors.md) — Admin; 2 Screens: Attendance strip, Tutor record
 - [Tutors journey](Admin/Tutors journey.md) — Admin; one page
 - [App journey](App/App journey.md) — App; one page
+- [Supervisor](Home/Supervisor.md) — Home; one page
 - [Tutor](Home/Tutor.md) — Home; one page
 - [Before you start](Login/Before you start.md) — Login; one page
 - [Journey](Login/Journey.md) — Login; one page

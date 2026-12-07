@@ -32,17 +32,17 @@ export async function logIn(canvasElement, { role = 'tutor', via = 'google', onD
 
     const pageStage = canvasElement.querySelector('.plus-frame__surface [data-area-stage]');
     if (role === 'supervisor') {
-        const tutorsH1 = await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
-        await waitFor(() => expect(tutorsH1).toHaveFocus(), { timeout: 4000 });
+        const homeH1 = await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' });
+        await waitFor(() => expect(homeH1).toHaveFocus(), { timeout: 4000 });
         if (outerStage) {
             await waitFor(() => expect(outerStage).toHaveAttribute('data-area-key', 'signed-in'), { timeout: 4000 });
         }
         if (pageStage) {
-            await waitFor(() => expect(pageStage).toHaveAttribute('data-area-key', 'tutors'), { timeout: 4000 });
+            await waitFor(() => expect(pageStage).toHaveAttribute('data-area-key', 'home'), { timeout: 4000 });
             await waitFor(() => expect(pageStage).toHaveAttribute('data-area-phase', 'settled'), { timeout: 4000 });
         }
         const nav = canvas.getByRole('navigation', { name: 'Main' });
-        expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
+        expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
         if (onDone) {
             await waitFor(() => expect(onDone).toHaveBeenCalledWith('Home as a supervisor'), { timeout: 4000 });
         }
@@ -230,6 +230,22 @@ export async function walkSupervisor(canvasElement, { reduced = false, onDone, o
     // 1. Log in as a supervisor
     await logIn(canvasElement, { role: 'supervisor', onDone });
 
+    // Lands on Home
+    await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' });
+
+    // Navigate to Tutors via Sidebar
+    const nav = canvas.getByRole('navigation', { name: 'Main' });
+    const tutorsNavBtn = within(nav).getByRole('button', { name: 'Tutors' });
+    await userEvent.click(tutorsNavBtn);
+
+    const tutorsH1 = await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
+    const pageStage = canvasElement.querySelector('.plus-frame__surface [data-area-stage]');
+    if (pageStage) {
+        await waitFor(() => expect(pageStage).toHaveAttribute('data-area-key', 'tutors'), { timeout: 4000 });
+        await waitFor(() => expect(pageStage).toHaveAttribute('data-area-phase', 'settled'), { timeout: 4000 });
+    }
+    await waitFor(() => expect(tutorsH1).toHaveFocus(), { timeout: 4000 });
+
     // 2. Open a tutor (Ben Carter) (Drill into)
     const benRowBtn = within(canvasElement.querySelector('main')).getByRole('button', { name: 'Ben Carter' });
     await userEvent.click(benRowBtn);
@@ -243,7 +259,6 @@ export async function walkSupervisor(canvasElement, { reduced = false, onDone, o
     }
     await waitFor(() => expect(recordH1).toHaveFocus(), { timeout: 4000 });
 
-    const nav = canvas.getByRole('navigation', { name: 'Main' });
     expect(within(nav).getByRole('button', { name: 'Ben Carter' })).toHaveAttribute('aria-current', 'page');
 
     // 3. Switch record tabs (Switch views)

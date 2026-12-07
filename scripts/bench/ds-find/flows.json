@@ -35,5 +35,7 @@
   {"q": "build an end-to-end connected tutors prototype: a supervisor finds a tutor in the list, opens the record, edits or removes, adds tutors, and comes back", "want": "Tutors journey"},
   {"q": "build tutor home page with next session countdown, schedule timeline, week ahead, tasks, students, clips", "want": "Tutor"},
   {"q": "build tutor dashboard with countdown, day timeline, 5 days, to-do list, group students, clips", "want": "Tutor"},
-  {"q": "build a standalone countdown timer component", "want": null}
+  {"q": "build a standalone countdown timer component", "want": null},
+  {"q": "build supervisor home page with today sessions needing a fix, fill-ins, filterable to-do list, tutor progress", "want": "Supervisor"},
+  {"q": "build supervisor dashboard showing daily sessions, open fill-ins, decisions to-do with kind filter, keeping up metrics", "want": "Supervisor"}
 ]
