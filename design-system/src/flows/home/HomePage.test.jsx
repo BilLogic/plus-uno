@@ -1031,11 +1031,18 @@ describe('HomePageBody', () => {
             const openBtn = within(sessionCard).getByRole('button', { name: 'Open session' });
             expect(openBtn).toHaveClass('plus-btn--primary');
 
-            // Next 5 days
+            // Next 5 days (no As of at rest)
             expect(screen.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+            expect(screen.queryByText('As of 2:35')).toBeNull();
             const todayTile = screen.getByTestId('day-tile-today');
             expect(todayTile).toHaveTextContent('Thu 19');
             expect(todayTile).toHaveTextContent('3:30');
+
+            // Sidebar: no count on Lessons and none on Feedback
+            const lessonsLink = screen.getByRole('link', { name: /^Lessons/ });
+            expect(lessonsLink.textContent.trim()).toBe('Lessons');
+            const feedbackLink = screen.getByRole('link', { name: /^Feedback/ });
+            expect(feedbackLink.textContent.trim()).toBe('Feedback');
 
             // To do (2 items, no tabs)
             expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
@@ -1125,5 +1132,47 @@ describe('HomePageBody', () => {
             expect(screen.queryByTestId('tutor-roster-card')).toBeNull();
             expect(screen.queryByRole('heading', { level: 2, name: 'Tutor roster' })).toBeNull();
         }, 15000);
+
+        it('an account with role "Lead" and no isLead renders the plain tutor Home', async () => {
+            render(<HomePage account={{ id: 'maya-lead', name: 'Maya R.', role: 'Lead' }} />);
+
+            // Plain tutor session card has no "You lead"
+            const sessionCard = screen.getByTestId('next-session-card');
+            expect(within(sessionCard).queryByTestId('you-lead-tag')).toBeNull();
+            expect(within(sessionCard).queryByText('You lead')).toBeNull();
+
+            // Plain tutor has no Tutor roster card
+            expect(screen.queryByTestId('tutor-roster-card')).toBeNull();
+            expect(screen.queryByRole('heading', { level: 2, name: 'Tutor roster' })).toBeNull();
+
+            // Plain tutor has To do tabs
+            expect(screen.getByRole('tab', { name: /All/ })).toBeInTheDocument();
+        }, 15000);
+
+        it('an account with role "Lead tutor" and no isLead renders the plain tutor Home', async () => {
+            render(<HomePage account={{ id: 'maya-lead', name: 'Maya R.', role: 'Lead tutor' }} />);
+
+            const sessionCard = screen.getByTestId('next-session-card');
+            expect(within(sessionCard).queryByTestId('you-lead-tag')).toBeNull();
+            expect(screen.queryByTestId('tutor-roster-card')).toBeNull();
+            expect(screen.getByRole('tab', { name: /All/ })).toBeInTheDocument();
+        }, 15000);
+
+        it('derives countdown from injected now in lead mode', async () => {
+            render(<HomePage isLead now={NOW_LIVE} />);
+            const sessionCard = screen.getByTestId('next-session-card');
+            expect(within(sessionCard).getByTestId('countdown')).toHaveTextContent('34 min left');
+            expect(within(sessionCard).getByTestId('you-lead-tag')).toHaveTextContent('You lead');
+        }, 15000);
+
+        it('ToDo with hasTabs={false} ignores any activeFilter and shows all items', () => {
+            const items = [
+                { id: 'item-1', title: 'Open Lesson', status: 'todo' },
+                { id: 'item-2', title: 'Done Lesson', status: 'done' },
+            ];
+            render(<ToDo items={items} hasTabs={false} activeFilter="todo" />);
+            expect(screen.getByText('Open Lesson')).toBeInTheDocument();
+            expect(screen.getByText('Done Lesson')).toBeInTheDocument();
+        });
     });
 });

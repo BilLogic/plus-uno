@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 
 import { Button, Heading, Icon, ProgressRing, Sidebar, Tile, VisuallyHidden } from '@/components';
 import { Card, Frame, Page, Section } from '@/templates';
-import { REFLECTIONS_SIDEBAR_GROUPS } from '../toolkit/reflections/ReflectionsPage.jsx';
 
 import {
     ANA_SOTO,
@@ -17,6 +16,7 @@ import {
     deriveDateLine,
     deriveGreeting,
     HOME_SESSION_DEFAULT,
+    HOME_SIDEBAR_GROUPS,
     LEAD_AS_OF,
     LEAD_SEMESTER_ACTIVITY,
     LEAD_TUTOR_ROSTER,
@@ -29,6 +29,7 @@ import {
     ONBOARDED_TODO,
     resolveStageDefaults,
     SEMESTER_ACTIVITY,
+    STAGE_SIDEBAR_GROUPS,
     TUTOR,
     WAITING_FILL_IN,
     WAITING_FIRST_SESSION,
@@ -44,27 +45,7 @@ import Clips from './Clips.jsx';
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Indicators', 'Navigation', 'Filtering', 'Common actions', 'Notifications', 'Loading', 'Errors'];
 
-/** The groups the tutor Sidebar draws on Home: shared with Reflections. */
-export const HOME_SIDEBAR_GROUPS = REFLECTIONS_SIDEBAR_GROUPS;
-
-/** The groups the tutor Sidebar draws during onboarding / before establishment. */
-export const STAGE_SIDEBAR_GROUPS = [
-    {
-        id: 'training',
-        items: [
-            // The New tutor stage shows no count on Onboarding (the board draws none).
-            { id: 'onboarding', training: undefined },
-            { id: 'clips', text: 'Clips', icon: 'circle-play' },
-        ],
-    },
-    {
-        id: 'toolkit',
-        items: [
-            { id: 'toolkit-reflections', text: 'Reflections', icon: 'file-lines' },
-            { id: 'feedback', text: 'Feedback', icon: 'message' },
-        ],
-    },
-];
+export { HOME_SIDEBAR_GROUPS, STAGE_SIDEBAR_GROUPS };
 
 // Core ProgressBar draws one continuous track; Home needs discrete segments per module or lesson.
 const HomeSegmentedMeter = ({ total, completed, label }) => (
@@ -181,9 +162,10 @@ const HomeSidebar = ({
     account,
     onSelect,
     stage = 'established',
+    groups,
 }) => {
     const isEstablished = stage === 'established';
-    const groups = isEstablished ? HOME_SIDEBAR_GROUPS : STAGE_SIDEBAR_GROUPS;
+    const resolvedGroups = groups !== undefined ? groups : (isEstablished ? HOME_SIDEBAR_GROUPS : STAGE_SIDEBAR_GROUPS);
     const tabs = isEstablished ? undefined : {};
 
     return (
@@ -197,7 +179,7 @@ const HomeSidebar = ({
             inboxCount={inboxCount}
             onInbox={onInbox}
             onSelect={onSelect}
-            groups={groups}
+            groups={resolvedGroups}
             tabs={tabs}
         />
     );
@@ -209,6 +191,7 @@ HomeSidebar.propTypes = {
         name: PropTypes.string,
         role: PropTypes.string,
     }),
+    groups: PropTypes.array,
     inboxCount: PropTypes.number,
     lessonsLeft: PropTypes.number,
     modulesLeft: PropTypes.number,
@@ -259,7 +242,6 @@ export const HomePageBody = ({
     asOf,
     stage = 'established',
     isLead,
-    sessionRole,
     tutorRoster,
     semesterData: customSemesterData,
     onContinueModule,
@@ -283,7 +265,6 @@ export const HomePageBody = ({
         now,
         account,
         isLead,
-        sessionRole,
         session,
         todoItems,
         students,
@@ -332,9 +313,7 @@ export const HomePageBody = ({
     const [internalSemester, setInternalSemester] = useState('2026-fall');
     const activeSemester = semester !== undefined ? semester : internalSemester;
     const defaultActivity = resolved.isLead ? LEAD_SEMESTER_ACTIVITY : SEMESTER_ACTIVITY;
-    const semesterData = resolved.semesterData?.heading
-        ? resolved.semesterData
-        : (resolved.semesterData?.[activeSemester] || defaultActivity[activeSemester] || defaultActivity['2026-fall']);
+    const semesterData = resolved.semesterData?.[activeSemester] || defaultActivity[activeSemester] || defaultActivity['2026-fall'];
 
     const handleSemesterChange = (newSemester) => {
         if (semester === undefined) {
@@ -681,10 +660,10 @@ export const HomePageBody = ({
                     />
                     {resolved.isLead && (
                         <TutorRoster
-                            title={resolved.tutorRoster?.title || 'Tutor roster'}
-                            filledCount={resolved.tutorRoster?.filledCount ?? 2}
-                            totalCount={resolved.tutorRoster?.totalCount ?? 3}
-                            tutors={resolved.tutorRoster?.tutors ?? LEAD_TUTOR_ROSTER.tutors}
+                            title={resolved.tutorRoster?.title}
+                            filledCount={resolved.tutorRoster?.filledCount}
+                            totalCount={resolved.tutorRoster?.totalCount}
+                            tutors={resolved.tutorRoster?.tutors}
                             status={status}
                         />
                     )}
@@ -812,12 +791,19 @@ HomePageBody.propTypes = {
     waitingFillIn: PropTypes.object,
     /** Whether the viewer is a lead tutor. */
     isLead: PropTypes.bool,
-    /** Session role: 'lead' or 'tutor'. */
-    sessionRole: PropTypes.string,
     /** Tutor roster data for lead tutor. */
     tutorRoster: PropTypes.object,
-    /** Semester map activity data override. */
-    semesterData: PropTypes.object,
+    /** Semester map activity data override (per-semester map). */
+    semesterData: PropTypes.objectOf(
+        PropTypes.shape({
+            heading: PropTypes.string.isRequired,
+            months: PropTypes.arrayOf(PropTypes.string).isRequired,
+            weeks: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.number)).isRequired,
+            todayWeekIndex: PropTypes.number,
+            todayDayIndex: PropTypes.number,
+            totalSessions: PropTypes.number,
+        })
+    ),
 };
 
 /**
@@ -867,7 +853,6 @@ const HomePage = ({
     isReflectionsOwed,
     asOf,
     isLead,
-    sessionRole,
     tutorRoster,
     semesterData,
     onContinueModule,
@@ -890,7 +875,6 @@ const HomePage = ({
         modulesLeft,
         inboxCount,
         isLead,
-        sessionRole,
         session,
         todoItems,
         students,
@@ -913,6 +897,7 @@ const HomePage = ({
                     inboxCount={resolved.inboxCount}
                     onSelect={onSelectSidebarItem}
                     stage={stage}
+                    groups={resolved.sidebarGroups}
                 />
             )}
         >
@@ -954,7 +939,6 @@ const HomePage = ({
                 asOf={asOf}
                 stage={stage}
                 isLead={resolved.isLead}
-                sessionRole={sessionRole}
                 tutorRoster={resolved.tutorRoster}
                 semesterData={resolved.semesterData}
                 onContinueModule={onContinueModule}

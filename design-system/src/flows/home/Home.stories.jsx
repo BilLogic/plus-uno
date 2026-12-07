@@ -535,6 +535,7 @@ export const Lead = {
         account: LEAD_ACCOUNT,
         session: LEAD_HOME_SESSION,
         inboxCount: 1,
+        lessonsLeft: 0,
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -555,8 +556,9 @@ export const Lead = {
         const openBtn = within(sessionCard).getByRole('button', { name: 'Open session' });
         await expect(openBtn).toHaveClass('plus-btn--primary');
 
-        // Next 5 days
+        // Next 5 days (no As of at rest)
         await expect(canvas.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+        await expect(canvas.queryByText('As of 2:35')).toBeNull();
         const todayTile = canvas.getByTestId('day-tile-today');
         await expect(todayTile).toHaveTextContent('Thu 19');
         await expect(todayTile).toHaveTextContent('3:30');
@@ -598,6 +600,11 @@ export const Lead = {
 
         const hannahRow = within(rosterCard).getByTestId('tutor-row-hannah-brown');
         await expect(within(hannahRow).getByText('Hannah Brown')).toBeInTheDocument();
+
+        // Sidebar Lessons row shows no count
+        const nav = canvas.getByRole('navigation', { name: 'Main' });
+        const lessonsRow = within(nav).getByRole('button', { name: /^Lessons/ });
+        await expect(lessonsRow.querySelector('.plus-count')).toBeNull();
     },
 };
 
@@ -616,6 +623,7 @@ export const LeadError = {
         inboxCount: 1,
         sessionsStatus: 'error',
         asOf: LEAD_AS_OF,
+        lessonsLeft: 0,
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -666,6 +674,11 @@ export const LeadError = {
         // Semester map & Clips
         await expect(canvas.getByRole('heading', { level: 2, name: '37 sessions tutored so far' })).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'Clips' })).toBeInTheDocument();
+
+        // Sidebar Lessons row shows no count
+        const nav = canvas.getByRole('navigation', { name: 'Main' });
+        const lessonsRow = within(nav).getByRole('button', { name: /^Lessons/ });
+        await expect(lessonsRow.querySelector('.plus-count')).toBeNull();
     },
 };
 

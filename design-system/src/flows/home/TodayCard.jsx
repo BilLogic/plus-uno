@@ -1022,7 +1022,7 @@ TodayCard.propTypes = {
 };
 
 /**
- * Today card, lead tutor: the top row of lead tutor Home: the session the lead runs with its countdown and day timeline, beside Next 5 days.
+ * Today card, lead tutor: the top row of lead tutor Home — the session the lead runs with its countdown and day timeline, beside Next 5 days.
  */
 export const TodayLeadCard = (props) => <TodayCard isLead {...props} />;
 

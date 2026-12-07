@@ -103,13 +103,14 @@ const ToDo = ({
     };
 
     const filteredItems = items.filter((item) => {
+        if (!hasTabs) return true;
         if (activeFilter === 'todo') return item.status !== 'done';
         if (activeFilter === 'done') return item.status === 'done';
         return true;
     });
 
-    // In 'all' view, open items sit above done items
-    const sortedItems = activeFilter === 'all'
+    // In 'all' view (or when hasTabs is false), open items sit above done items
+    const sortedItems = (!hasTabs || activeFilter === 'all')
         ? [...filteredItems].sort((a, b) => {
             const aDone = a.status === 'done' ? 1 : 0;
             const bDone = b.status === 'done' ? 1 : 0;

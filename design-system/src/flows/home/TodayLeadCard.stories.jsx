@@ -10,6 +10,7 @@ import {
     LEAD_SESSION_NO_SESSION_TODAY,
     NOW_ENDED,
     NOW_LIVE,
+    NOW_STARTS_SOON,
 } from './fixtures.js';
 
 export const ANATOMY = [
@@ -21,10 +22,11 @@ export const ANATOMY = [
     { label: 'Action', selector: '[data-testid="next-session-card"] .plus-btn', component: 'Button, primary or default', description: 'Open session is primary before and after a session today, and default when there is no session today; when Join Zoom opens it takes primary and Open session becomes default; while live, Back to the session takes primary', side: 'end', at: 'middle' },
     { label: 'Day timeline', selector: '[data-testid="timeline-track"]', component: 'Page-specific', description: 'A track from 8 am to 5 pm with hour labels under it', side: 'bottom', at: 'start' },
     { label: 'Now marker', selector: '[data-testid="now-marker"]', component: 'Page-specific', description: 'A label and a line at the current time; absent on another day', side: 'bottom', at: 'middle' },
-    { label: 'Session bar', selector: '[data-testid="session-bar"]', component: 'Page-specific', description: 'The lead’s session; mute when done', side: 'bottom', at: 'middle' },
+    { label: 'Session bar', selector: '[data-testid="session-bar"]', component: 'Page-specific', description: 'The lead’s session; muted once it is done', side: 'bottom', at: 'middle' },
     { label: 'Next 5 days card', selector: '[data-testid="next-5-days"]', component: 'Card', description: 'Raised card with its title inside', side: 'top', at: 'end', holds: true },
     { label: 'Title', selector: '[data-testid="next-5-days"] h2', component: 'Heading', description: '"Next 5 days"', side: 'start', at: 'top' },
-    { label: 'Day', selector: '[data-testid="day-tile-today"]', component: 'Page-specific', description: 'Day label over a tile: the time and teacher, or Free, Canceled or Break; today is marked', side: 'bottom', at: 'middle' },
+    { label: 'Day', selector: '[data-testid="day-tile-today"]', component: 'Page-specific', description: 'Day label over a tile: the time and teacher, or Free; today is marked', side: 'bottom', at: 'middle' },
+    { label: 'Join Zoom', selector: '[data-testid="next-session-card"] .plus-btn', component: 'Button, primary or default', description: 'Beside Open session once the join window is open (primary before start, default while live)', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [
@@ -81,6 +83,15 @@ export const PartPageStory = {
         const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [data-testid="today-card"]');
         expect(livePart).not.toBeNull();
     },
+};
+
+export const LeadJoinOpens = {
+    name: 'Lead: join opens',
+    args: {
+        now: NOW_STARTS_SOON,
+        session: LEAD_HOME_SESSION,
+    },
+    render: (args) => <TodayLeadCard {...args} />,
 };
 
 export const LeadLive = {

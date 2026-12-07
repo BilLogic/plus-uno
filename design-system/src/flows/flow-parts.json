@@ -179,7 +179,7 @@
       "name": "Today card, lead tutor",
       "componentName": "TodayLeadCard",
       "flow": "Home",
-      "description": "Today card, lead tutor: the top row of lead tutor Home: the session the lead runs with its countdown and day timeline, beside Next 5 days.",
+      "description": "Today card, lead tutor: the top row of lead tutor Home — the session the lead runs with its countdown and day timeline, beside Next 5 days.",
       "source": "design-system/src/flows/home/TodayCard.jsx",
       "storyFile": "design-system/src/flows/home/TodayLeadCard.stories.jsx",
       "builtFrom": {
@@ -201,6 +201,7 @@
         "Tutor"
       ],
       "states": [
+        "LeadJoinOpens",
         "LeadLive",
         "LeadDoneEarlierToday",
         "LeadNoSessionToday",

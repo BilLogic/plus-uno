@@ -10,11 +10,14 @@ import { Card } from '@/templates';
  */
 const TutorRoster = ({
     title = 'Tutor roster',
-    filledCount = 2,
-    totalCount = 3,
+    filledCount,
+    totalCount,
     tutors = [],
     status = 'ready',
 }) => {
+    const resolvedFilled = filledCount ?? tutors.length;
+    const resolvedTotal = totalCount ?? tutors.length;
+
     if (status === 'loading') {
         return (
             <Card
@@ -44,33 +47,37 @@ const TutorRoster = ({
     }
 
     const seatsMeter = (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
+        <div
+            role="img"
+            aria-label={`${resolvedFilled} of ${resolvedTotal} tutors`}
+            data-testid="roster-seats-meter"
+            style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}
+        >
             <div
-                role="img"
-                aria-label={`${filledCount} of ${totalCount} tutors`}
-                data-testid="roster-seats-meter"
+                aria-hidden="true"
                 style={{
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 'var(--inline-sm)',
                 }}
             >
-                {Array.from({ length: totalCount }, (_, i) => (
+                {Array.from({ length: resolvedTotal }, (_, i) => (
                     <Icon
                         key={i}
                         name="user"
-                        iconStyle={i < filledCount ? 'solid' : 'regular'}
-                        color={i < filledCount ? 'brand' : 'subtle'}
+                        iconStyle={i < resolvedFilled ? 'solid' : 'regular'}
+                        color={i < resolvedFilled ? 'brand' : 'subtle'}
                     />
                 ))}
             </div>
             <span
+                aria-hidden="true"
                 style={{
                     font: 'var(--body-default)',
                     color: 'var(--ds-text-subtle)',
                 }}
             >
-                {`${filledCount} of ${totalCount}`}
+                {`${resolvedFilled} of ${resolvedTotal}`}
             </span>
         </div>
     );

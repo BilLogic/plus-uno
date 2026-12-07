@@ -1,7 +1,30 @@
 import { SUPERVISOR_ACCOUNT } from '../admin/tutors/fixtures.js';
 import { REFLECTION_SESSION, TUTOR } from '../toolkit/fixtures.js';
+import { REFLECTIONS_SIDEBAR_GROUPS } from '../toolkit/reflections/ReflectionsPage.jsx';
 
 export { TUTOR, REFLECTION_SESSION, SUPERVISOR_ACCOUNT };
+
+/** The groups the tutor Sidebar draws on Home: shared with Reflections. */
+export const HOME_SIDEBAR_GROUPS = REFLECTIONS_SIDEBAR_GROUPS;
+
+/** The groups the tutor Sidebar draws during onboarding / before establishment and for lead tutor. */
+export const STAGE_SIDEBAR_GROUPS = [
+    {
+        id: 'training',
+        items: [
+            // The New tutor stage shows no count on Onboarding (the board draws none).
+            { id: 'onboarding', training: undefined },
+            { id: 'clips', text: 'Clips', icon: 'circle-play' },
+        ],
+    },
+    {
+        id: 'toolkit',
+        items: [
+            { id: 'toolkit-reflections', text: 'Reflections', icon: 'file-lines' },
+            { id: 'feedback', text: 'Feedback', icon: 'message' },
+        ],
+    },
+];
 
 /** Fixed reference date for the boards: Thursday, Nov 19, 2026. */
 export const DEFAULT_DATE = '2026-11-19';
@@ -956,7 +979,6 @@ export const LEAD_HOME_SESSION = {
     startTime: '15:30',
     endTime: '16:30',
     isLead: true,
-    countdown: 'in 50 min',
     days: [
         { day: 'Thu 19', time: '3:30', status: 'Today', isToday: true },
         { day: 'Fri 20', time: '—', status: 'Free', isFree: true },
@@ -1031,7 +1053,7 @@ export const LEAD_STUDENTS = [
         id: 'ta',
         initials: 'TA',
         name: 'Tariq Aziz',
-        color: 'green',
+        color: 'purple',
         note: 'Works fast, skips checking.',
         minutesDone: 15,
         minutesGoal: 60,
@@ -1070,28 +1092,28 @@ export const LEAD_SEMESTER_ACTIVITY = {
         heading: '37 sessions tutored so far',
         totalSessions: 37,
         months: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-        todayWeekIndex: 15,
+        todayWeekIndex: 13,
         todayDayIndex: 3,
         weeks: [
-            [1, 0, 1, 0, 1],
-            [0, 1, 0, 1, 0],
-            [1, 1, 1, 0, 0],
-            [0, 1, 0, 1, 0],
-            [1, 0, 1, 0, 1],
-            [1, 1, 0, 0, 0],
-            [0, 1, 1, 0, 0],
-            [1, 0, 1, 0, 0],
-            [1, 1, 0, 1, 0],
-            [1, 0, 1, 0, 0],
-            [0, 1, 1, 0, 0],
-            [1, 1, 0, 0, 1],
-            [0, 0, 1, 0, 0],
-            [1, 0, 0, 1, 0],
-            [0, 1, 1, 0, 0],
-            [1, 0, 0, 1, 0],
-            [0, 1, 0, 0, 0],
-            [1, 0, 1, 0, 0],
-            [0, 1, 0, 0, 0],
+            [0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0],
+            [0, 2, 0, 1, 0],
+            [0, 2, 0, 1, 0],
+            [0, 2, 0, 1, 0],
+            [0, 2, 0, 2, 0],
+            [0, 2, 0, 1, 0],
+            [0, 2, 0, 1, 0],
+            [0, 0, 0, 2, 0],
+            [0, 2, 0, 2, 0],
+            [0, 1, 0, 2, 0],
+            [0, 2, 0, 1, 0],
+            [0, 2, 0, 1, 0],
+            [0, 2, 0, 1, 0],
+            [0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0],
             [0, 0, 0, 0, 0],
         ],
     },
@@ -1108,7 +1130,7 @@ export const LEAD_TUTOR_ROSTER = {
             initials: 'LP',
             name: 'Leah Park',
             isFillIn: true,
-            color: 'purple',
+            color: 'magenta',
         },
         {
             id: 'hannah-brown',
@@ -1132,7 +1154,8 @@ export const LEAD_DEFAULTS = {
     semesterData: LEAD_SEMESTER_ACTIVITY,
     tutorRoster: LEAD_TUTOR_ROSTER,
     inboxCount: 1,
-    asOf: LEAD_AS_OF,
+    lessonsLeft: 0,
+    sidebarGroups: STAGE_SIDEBAR_GROUPS,
     isLead: true,
 };
 
@@ -1144,6 +1167,7 @@ export const STAGE_DEFAULTS = {
         lessonsLeft: 3,
         modulesLeft: 0,
         inboxCount: 3,
+        sidebarGroups: HOME_SIDEBAR_GROUPS,
     },
     new: {
         now: NOW_NEW_TUTOR,
@@ -1151,6 +1175,7 @@ export const STAGE_DEFAULTS = {
         lessonsLeft: 3,
         modulesLeft: 6,
         inboxCount: 1,
+        sidebarGroups: STAGE_SIDEBAR_GROUPS,
     },
     onboarded: {
         now: NOW_ONBOARDED,
@@ -1158,6 +1183,7 @@ export const STAGE_DEFAULTS = {
         lessonsLeft: 0,
         modulesLeft: 0,
         inboxCount: 1,
+        sidebarGroups: STAGE_SIDEBAR_GROUPS,
     },
     waiting: {
         now: NOW_WAITING,
@@ -1165,6 +1191,7 @@ export const STAGE_DEFAULTS = {
         lessonsLeft: 0,
         modulesLeft: 0,
         inboxCount: 1,
+        sidebarGroups: STAGE_SIDEBAR_GROUPS,
     },
 };
 
@@ -1173,12 +1200,7 @@ export const STAGE_DEFAULTS = {
  * when undefined, the stage's default from STAGE_DEFAULTS applies.
  */
 export function resolveStageDefaults(stage = 'established', props = {}) {
-    const isLead = Boolean(
-        props.isLead ||
-        props.sessionRole === 'lead' ||
-        props.account?.role === 'Lead tutor' ||
-        props.account?.role === 'Lead'
-    );
+    const isLead = Boolean(props.isLead);
     const stageKey = stage in STAGE_DEFAULTS ? stage : 'established';
     const base = isLead && stageKey === 'established'
         ? { ...STAGE_DEFAULTS.established, ...LEAD_DEFAULTS }
@@ -1191,6 +1213,7 @@ export function resolveStageDefaults(stage = 'established', props = {}) {
         lessonsLeft: props.lessonsLeft !== undefined ? props.lessonsLeft : base.lessonsLeft,
         modulesLeft: props.modulesLeft !== undefined ? props.modulesLeft : base.modulesLeft,
         inboxCount: props.inboxCount !== undefined ? props.inboxCount : base.inboxCount,
+        sidebarGroups: props.sidebarGroups !== undefined ? props.sidebarGroups : base.sidebarGroups,
         session: props.session !== undefined ? props.session : base.session ?? HOME_SESSION_DEFAULT,
         todoItems: props.todoItems !== undefined ? props.todoItems : base.todoItems ?? DEFAULT_TODO_ITEMS,
         students: props.students !== undefined ? props.students : base.students ?? DEFAULT_STUDENTS,
