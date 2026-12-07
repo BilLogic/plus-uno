@@ -10,7 +10,14 @@ import {
 import { JOURNEY_LESSON_CONTENT } from '../training/lessons/lessonFixtures.js';
 import AppFlow from '../app/AppFlow.jsx';
 import HomePage from './HomePage.jsx';
-import { DEFAULT_NOW, HOME_SESSION_DEFAULT } from './fixtures.js';
+import {
+    ANA_SOTO,
+    DEFAULT_NOW,
+    HOME_SESSION_DEFAULT,
+    NOW_NEW_TUTOR,
+    NOW_ONBOARDED,
+    NOW_WAITING,
+} from './fixtures.js';
 
 /**
  * Flows › Home › Tutor: the tutor's landing page after logging in.
@@ -312,3 +319,199 @@ export const TestStartLessonClimbBack = {
         await waitFor(() => expect(restoredBtn).toHaveFocus(), { timeout: 10000 });
     },
 };
+
+/**
+ * New tutor stage.
+ * Shows what is left before signing up for sessions, with Toolkit rows locked in the Sidebar.
+ */
+export const NewTutor = {
+    name: 'New tutor',
+    args: {
+        stage: 'new',
+        now: NOW_NEW_TUTOR,
+        account: ANA_SOTO,
+        inboxCount: 1,
+        modulesLeft: 6,
+        lessonsLeft: 3,
+        onContinueModule: fn(),
+        onStartLesson: fn(),
+        onEditProfile: fn(),
+        onOpenSlack: fn(),
+        onSelectSidebarItem: fn(),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good morning, Ana' })).toBeInTheDocument();
+        await expect(canvas.getByText('Monday, Nov 16')).toBeInTheDocument();
+
+        // To do section
+        await expect(canvas.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
+        await expect(canvas.getByText('9 left before you can sign up for sessions')).toBeInTheDocument();
+
+        // Onboarding modules
+        await expect(canvas.getByText('Onboarding modules')).toBeInTheDocument();
+        await expect(canvas.getByText('4 of 10 done')).toBeInTheDocument();
+        await expect(canvas.getByText('Module 5: Helping Students')).toBeInTheDocument();
+        await expect(canvas.getByText('Reflection next')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Continue' })).toBeInTheDocument();
+
+        // Assigned lessons
+        await expect(canvas.getByText('Assigned lessons')).toBeInTheDocument();
+        await expect(canvas.getByText('2 of 5 done')).toBeInTheDocument();
+        await expect(canvas.getByText('Using Motivational Strategies')).toBeInTheDocument();
+        await expect(canvas.getByText('12 min')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Start lesson' })).toBeInTheDocument();
+
+        // Certified tutor row
+        await expect(canvas.getByText('Certified Tutor')).toBeInTheDocument();
+        await expect(canvas.getByText('Finish all 27 lessons to earn it')).toBeInTheDocument();
+
+        // Optional card
+        await expect(canvas.getByText('Optional')).toBeInTheDocument();
+        await expect(canvas.getByText('Profile')).toBeInTheDocument();
+        await expect(canvas.getByText('Graduation year, languages')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+        await expect(canvas.getByText('Tutor Slack')).toBeInTheDocument();
+        await expect(canvas.getByText('Invite is in your email')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Open' })).toBeInTheDocument();
+
+        // Locked Toolkit rows in Sidebar
+        const nav = canvas.getByRole('navigation', { name: 'Main' });
+        const toolkitItems = within(nav).getAllByRole('button');
+        const sessionsRow = toolkitItems.find((btn) => btn.textContent?.includes('Sessions'));
+        await expect(sessionsRow).toHaveAttribute('aria-disabled', 'true');
+
+        // Omits established sections
+        expect(canvas.queryByText('Next session')).toBeNull();
+        expect(canvas.queryByText('Next 5 days')).toBeNull();
+        expect(canvas.queryByText(/students in your group/)).toBeNull();
+        expect(canvas.queryByText(/sessions tutored so far/)).toBeNull();
+        expect(canvas.queryByRole('heading', { level: 2, name: 'Clips' })).toBeNull();
+    },
+};
+
+/**
+ * Onboarded stage.
+ * Onboarding done: the Sign up for sessions card as drawn.
+ */
+export const Onboarded = {
+    name: 'Onboarded',
+    args: {
+        stage: 'onboarded',
+        now: NOW_ONBOARDED,
+        account: ANA_SOTO,
+        inboxCount: 1,
+        modulesLeft: 0,
+        lessonsLeft: 0,
+        onSignUpSessions: fn(),
+        onStartLesson: fn(),
+        onTakeFillIn: fn(),
+        onSelectSidebarItem: fn(),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good morning, Ana' })).toBeInTheDocument();
+        await expect(canvas.getByText('Monday, Nov 23')).toBeInTheDocument();
+
+        // To do
+        await expect(canvas.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
+        await expect(canvas.getByText('Pick your weekly sessions')).toBeInTheDocument();
+        await expect(canvas.getByText('One slot a week, all semester')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Sign up for sessions' })).toBeInTheDocument();
+        await expect(canvas.getByText('Certified Tutor · 5 of 27 lessons')).toBeInTheDocument();
+        await expect(canvas.getByText('Next: Building Cultural Competence · 12 min')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Start lesson' })).toBeInTheDocument();
+
+        // Fill-in
+        await expect(canvas.getByText('Or start with a fill-in')).toBeInTheDocument();
+        await expect(canvas.getByText('Wed Nov 25, 10:00 to 11:00')).toBeInTheDocument();
+        await expect(canvas.getByText('Roosevelt Middle')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Take fill-in' })).toBeInTheDocument();
+
+        // Omits established sections
+        expect(canvas.queryByText('Next session')).toBeNull();
+        expect(canvas.queryByText('Next 5 days')).toBeNull();
+        expect(canvas.queryByText(/students in your group/)).toBeNull();
+        expect(canvas.queryByText(/sessions tutored so far/)).toBeNull();
+        expect(canvas.queryByRole('heading', { level: 2, name: 'Clips' })).toBeNull();
+    },
+};
+
+/**
+ * Waiting stage.
+ * Signed up, waiting for the first session: first session line, Zoom line, and fill-in card, nothing else.
+ */
+export const Waiting = {
+    name: 'Waiting',
+    args: {
+        stage: 'waiting',
+        now: NOW_WAITING,
+        account: ANA_SOTO,
+        inboxCount: 1,
+        modulesLeft: 0,
+        lessonsLeft: 0,
+        onSeeInSessions: fn(),
+        onTakeFillIn: fn(),
+        onSelectSidebarItem: fn(),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Ana' })).toBeInTheDocument();
+        await expect(canvas.getByText('Tuesday, Nov 24')).toBeInTheDocument();
+
+        // First session line and Zoom line
+        await expect(canvas.getByText('Your first session is Tue Dec 1 at 3:30')).toBeInTheDocument();
+        await expect(canvas.getByText('Lincoln Middle, Ms. Whitaker. Its Zoom link shows here on the day.')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'See it in Sessions' })).toBeInTheDocument();
+
+        // Fill-in card
+        await expect(canvas.getByText('Before then: a fill-in')).toBeInTheDocument();
+        await expect(canvas.getByText('Wed Nov 25, 10:00 to 11:00')).toBeInTheDocument();
+        await expect(canvas.getByText('Roosevelt Middle')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Take fill-in' })).toBeInTheDocument();
+
+        // Omits To do and established sections
+        expect(canvas.queryByRole('heading', { level: 2, name: 'To do' })).toBeNull();
+        expect(canvas.queryByText('Next session')).toBeNull();
+        expect(canvas.queryByText('Next 5 days')).toBeNull();
+        expect(canvas.queryByText(/students in your group/)).toBeNull();
+        expect(canvas.queryByText(/sessions tutored so far/)).toBeNull();
+        expect(canvas.queryByRole('heading', { level: 2, name: 'Clips' })).toBeNull();
+    },
+};
+
+/**
+ * Test story: A locked Toolkit row cannot be selected by click or keyboard.
+ */
+export const TestLockedToolkitRow = {
+    name: 'Test › Locked Toolkit row cannot be selected',
+    args: {
+        stage: 'new',
+        now: NOW_NEW_TUTOR,
+        account: ANA_SOTO,
+        inboxCount: 1,
+        modulesLeft: 6,
+        lessonsLeft: 3,
+        onSelectSidebarItem: fn(),
+    },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        const nav = canvas.getByRole('navigation', { name: 'Main' });
+        const toolkitItems = within(nav).getAllByRole('button');
+        const sessionsRow = toolkitItems.find((btn) => btn.textContent?.includes('Sessions'));
+        await expect(sessionsRow).toBeDefined();
+        await expect(sessionsRow).toHaveAttribute('aria-disabled', 'true');
+
+        // Click does not call onSelectSidebarItem
+        await userEvent.click(sessionsRow);
+        expect(args.onSelectSidebarItem).not.toHaveBeenCalled();
+
+        // Keyboard does not call onSelectSidebarItem
+        sessionsRow.focus();
+        await userEvent.keyboard('{Enter}');
+        expect(args.onSelectSidebarItem).not.toHaveBeenCalled();
+        await userEvent.keyboard(' ');
+        expect(args.onSelectSidebarItem).not.toHaveBeenCalled();
+    },
+};
+

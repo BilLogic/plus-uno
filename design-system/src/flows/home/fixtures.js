@@ -27,6 +27,18 @@ export const NOW_ENDED = '2026-11-19T16:45:00';
 /** Fixed time for Semester over (Friday, Dec 18, 2026): matching its board. */
 export const NOW_SEMESTER_OVER = '2026-12-18T14:55:00';
 
+/** Fixed reference time for New tutor: Monday, Nov 16, 2026 at 9:30 am. */
+export const NOW_NEW_TUTOR = '2026-11-16T09:30:00';
+
+/** Fixed reference time for Onboarded tutor: Monday, Nov 23, 2026 at 9:30 am. */
+export const NOW_ONBOARDED = '2026-11-23T09:30:00';
+
+/** Fixed reference time for Waiting tutor: Tuesday, Nov 24, 2026 at 2:30 pm. */
+export const NOW_WAITING = '2026-11-24T14:30:00';
+
+/** Shared account for the new, onboarded, and waiting tutor. */
+export const ANA_SOTO = { id: 'ana-soto', name: 'Ana Soto', role: 'Tutor' };
+
 /** Parses Date or ISO string into a Date object; falls back to DEFAULT_NOW. */
 export function toDate(val) {
     if (val instanceof Date) return val;
@@ -835,4 +847,83 @@ export const SUPERVISOR_TODO_KINDS = [
     { id: 'session-management', label: 'Session management' },
     { id: 'tutors', label: 'Tutors' },
 ];
+
+/** Fixtures for the New tutor stage. */
+export const NEW_TUTOR_TODO = {
+    subtitle: '9 left before you can sign up for sessions',
+    modules: {
+        title: 'Onboarding modules',
+        completed: 4,
+        total: 10,
+        statusLabel: '4 of 10 done',
+        currentTitle: 'Module 5: Helping Students',
+        currentSubtitle: 'Reflection next',
+        actionLabel: 'Continue',
+    },
+    lessons: {
+        title: 'Assigned lessons',
+        completed: 2,
+        total: 5,
+        statusLabel: '2 of 5 done',
+        currentTitle: 'Using Motivational Strategies',
+        currentSubtitle: '12 min',
+        actionLabel: 'Start lesson',
+    },
+    certified: {
+        title: 'Certified Tutor',
+        subtitle: 'Finish all 27 lessons to earn it',
+    },
+};
+
+export const NEW_TUTOR_OPTIONAL = {
+    title: 'Optional',
+    profile: {
+        title: 'Profile',
+        subtitle: 'Graduation year, languages',
+        actionLabel: 'Edit',
+    },
+    slack: {
+        title: 'Tutor Slack',
+        subtitle: 'Invite is in your email',
+        actionLabel: 'Open',
+    },
+};
+
+/** Fixtures for the Onboarded stage. */
+export const ONBOARDED_TODO = {
+    weeklySessions: {
+        title: 'Pick your weekly sessions',
+        subtitle: 'One slot a week, all semester',
+        actionLabel: 'Sign up for sessions',
+    },
+    certified: {
+        completed: 5,
+        total: 27,
+        title: 'Certified Tutor · 5 of 27 lessons',
+        subtitle: 'Next: Building Cultural Competence · 12 min',
+        actionLabel: 'Start lesson',
+    },
+};
+
+export const ONBOARDED_FILL_IN = {
+    title: 'Or start with a fill-in',
+    time: 'Wed Nov 25, 10:00 to 11:00',
+    school: 'Roosevelt Middle',
+    actionLabel: 'Take fill-in',
+};
+
+/** Fixtures for the Waiting stage. */
+export const WAITING_FIRST_SESSION = {
+    title: 'Your first session is Tue Dec 1 at 3:30',
+    description: 'Lincoln Middle, Ms. Whitaker. Its Zoom link shows here on the day.',
+    actionLabel: 'See it in Sessions',
+};
+
+export const WAITING_FILL_IN = {
+    title: 'Before then: a fill-in',
+    time: 'Wed Nov 25, 10:00 to 11:00',
+    school: 'Roosevelt Middle',
+    actionLabel: 'Take fill-in',
+};
+
 
