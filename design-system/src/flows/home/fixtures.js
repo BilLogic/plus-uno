@@ -1,8 +1,19 @@
-import { SUPERVISOR_ACCOUNT } from '../admin/tutors/fixtures.js';
-import { REFLECTION_SESSION, TUTOR } from '../toolkit/fixtures.js';
+import { SUPERVISOR_ACCOUNT as RAW_SUPERVISOR_ACCOUNT } from '../admin/tutors/fixtures.js';
+import { REFLECTION_SESSION, TUTOR as RAW_TUTOR } from '../toolkit/fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS } from '../toolkit/reflections/ReflectionsPage.jsx';
 
-export { TUTOR, REFLECTION_SESSION, SUPERVISOR_ACCOUNT };
+export const TUTOR = {
+    ...RAW_TUTOR,
+    preferredName: 'Jordan Diaz',
+};
+
+export const SUPERVISOR_ACCOUNT = {
+    ...RAW_SUPERVISOR_ACCOUNT,
+    preferredName: 'Sam Rivera',
+    role: 'Supervisor',
+};
+
+export { REFLECTION_SESSION };
 
 /** The groups the tutor Sidebar draws on Home: shared with Reflections. */
 export const HOME_SIDEBAR_GROUPS = REFLECTIONS_SIDEBAR_GROUPS;
@@ -60,10 +71,171 @@ export const NOW_ONBOARDED = '2026-11-23T09:30:00';
 export const NOW_WAITING = '2026-11-24T14:30:00';
 
 /** Shared account for the new, onboarded, and waiting tutor. */
-export const ANA_SOTO = { id: 'ana-soto', name: 'Ana Soto', role: 'Tutor' };
+export const ANA_SOTO = { id: 'ana-soto', name: 'Ana Soto', preferredName: 'Ana Soto', role: 'Tutor' };
 
 /** Lead tutor account: Maya R. */
-export const LEAD_ACCOUNT = { id: 'maya-r', name: 'Maya R.', role: 'Lead tutor' };
+export const LEAD_ACCOUNT = { id: 'maya-r', name: 'Maya R.', preferredName: 'Maya R.', role: 'Lead tutor' };
+
+/** Inbox notifications for established tutor (HM-Part-Inbox, HM-Tutor__inbox). */
+export const INBOX_ITEMS_TUTOR = [
+    {
+        id: 'fillin-open',
+        day: 'Today',
+        kind: 'system',
+        icon: 'user-plus',
+        color: 'blue',
+        title: 'A fill-in is open: Wed Nov 25 at Roosevelt Middle',
+        meta: 'Fill-ins · 8:12 am',
+        unread: true,
+    },
+    {
+        id: 'reflection-sub',
+        day: 'Yesterday',
+        kind: 'system',
+        icon: 'circle-check',
+        color: 'green',
+        title: "Reflection submitted for Monday's session",
+        meta: 'Reflections · 4:41 pm',
+        unread: false,
+    },
+    {
+        id: 'sam-r-lesson',
+        day: 'Earlier this week',
+        kind: 'person',
+        name: 'Sam R.',
+        initials: 'SR',
+        color: 'purple',
+        title: 'Sam R. assigned a lesson: Asking Questions to Guide Thinking',
+        meta: 'Lessons · Tue Nov 17',
+        unread: true,
+    },
+    {
+        id: 'feedback-ready',
+        day: 'Earlier this week',
+        kind: 'system',
+        icon: 'wand-magic-sparkles',
+        color: 'teal',
+        title: 'Your feedback for Nov 2 to 13 is ready',
+        meta: 'Feedback · Mon Nov 16',
+        unread: true,
+    },
+];
+
+/** Inbox notifications for lead tutor (HM-Part-Inbox, HM-Lead__inbox). */
+export const INBOX_ITEMS_LEAD = [
+    {
+        id: 'leah-fillin',
+        day: 'Today',
+        kind: 'person',
+        name: 'Leah Park',
+        initials: 'LP',
+        color: 'magenta',
+        title: "Leah Park took Nina Becker's fill-in, Ms. Whitaker 3:30",
+        meta: 'Fill-ins · 11:40 am',
+        unread: true,
+    },
+    {
+        id: 'nina-calloff',
+        day: 'Today',
+        kind: 'person',
+        name: 'Nina Becker',
+        initials: 'NB',
+        color: 'amber',
+        title: 'Nina Becker called off your 3:30 with Ms. Whitaker',
+        meta: 'Sessions · 9:05 am',
+        unread: false,
+    },
+    {
+        id: 'hannah-join',
+        day: 'Yesterday',
+        kind: 'person',
+        name: 'Hannah Brown',
+        initials: 'HB',
+        color: 'blue',
+        title: 'Hannah Brown joins your Thursday session with Ms. Whitaker',
+        meta: 'Sessions · 2:10 pm',
+        unread: false,
+    },
+];
+
+/** Inbox notifications for supervisor (HM-Part-Inbox, HM-Admin__inbox). */
+export const INBOX_ITEMS_SUPERVISOR = [
+    {
+        id: 'ben-calloff',
+        day: 'Today',
+        kind: 'person',
+        name: 'Ben Carter',
+        initials: 'BC',
+        color: 'gray',
+        title: 'Ben Carter called off Fri 9:10, 20 hours before: approved automatically',
+        meta: 'Call-offs · nothing to decide · 1:02 pm',
+        unread: false,
+    },
+    {
+        id: 'nina-calloff-sup',
+        day: 'Today',
+        kind: 'person',
+        name: 'Nina Becker',
+        initials: 'NB',
+        color: 'amber',
+        title: 'Nina Becker called off Thu 3:30 at Lincoln, 6 hours before',
+        meta: 'Call-offs · 9:05 am',
+        unread: true,
+    },
+    {
+        id: 'amelia-calloff-sup',
+        day: 'Today',
+        kind: 'person',
+        name: 'Amelia Blue',
+        initials: 'AB',
+        color: 'blue',
+        title: 'Amelia Blue called off Thu 2:10 at Garfield, 6 hours before',
+        meta: 'Call-offs · 7:40 am',
+        unread: true,
+    },
+    {
+        id: 'jalen-escalation',
+        day: 'Yesterday',
+        kind: 'system',
+        icon: 'triangle-exclamation',
+        color: 'red',
+        title: 'New high escalation: Jalen T., well-being, Carver Wed 2:10',
+        meta: 'Escalations · raised by Grace Kim, Wed 3:12 pm · due today',
+        unread: true,
+    },
+    {
+        id: 'maya-added-student',
+        day: 'Earlier this week',
+        kind: 'person',
+        name: 'Maya R.',
+        initials: 'MR',
+        color: 'purple',
+        title: 'Maya R. added Mateo Ruiz to Lincoln Tue 3:30',
+        meta: 'Students · missing grade and group · Tue',
+        unread: true,
+    },
+    {
+        id: 'hannah-calloff-sup',
+        day: 'Earlier this week',
+        kind: 'person',
+        name: 'Hannah Brown',
+        initials: 'HB',
+        color: 'teal',
+        title: 'Hannah Brown called off Tue Dec 1, 14 days ahead: approved',
+        meta: 'Call-offs · nothing to decide · Tue',
+        unread: false,
+    },
+    {
+        id: 'ai-feedback-draft',
+        day: 'Earlier this week',
+        kind: 'system',
+        icon: 'wand-magic-sparkles',
+        color: 'blue',
+        title: 'AI drafted feedback for 26 tutors',
+        meta: 'Feedback · Mon',
+        unread: false,
+    },
+];
 
 /** Fixed reference time for Lead tutor (50 min before 3:30 pm): 2:40 pm. */
 export const LEAD_DEFAULT_NOW = '2026-11-19T14:40:00';

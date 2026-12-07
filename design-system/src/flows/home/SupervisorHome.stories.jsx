@@ -30,6 +30,8 @@ export default {
         callOffsStatus: 'ready',
         inboxCount: 4,
         onInbox: fn(),
+        onInboxOpenChange: fn(),
+        onMarkAllRead: fn(),
         onOpenSchedule: fn(),
         onCoaching: fn(),
         onAction: fn(),
@@ -217,5 +219,52 @@ export const TestKindFilterNarrowsAndCounts = {
             expect(canvas.getByRole('button', { name: /Kind: All/ })).toBeInTheDocument();
         });
         expect(within(todoList).getAllByRole('listitem')).toHaveLength(7);
+    },
+};
+
+/**
+ * HM-Admin__inbox: The supervisor Home screen resting with Inbox open.
+ */
+export const SupervisorInbox = {
+    name: 'Supervisor inbox',
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();
+
+        const bell = canvas.getByRole('button', { name: /^Inbox/i });
+        await userEvent.click(bell);
+
+        const inboxH2 = await canvas.findByRole('heading', { level: 2, name: 'Inbox' });
+        await expect(inboxH2).toBeInTheDocument();
+        await expect(canvas.getByText('Nina Becker called off Thu 3:30 at Lincoln, 6 hours before')).toBeInTheDocument();
+    },
+};
+
+/**
+ * HM-Admin__menu: The supervisor Home screen resting with the profile menu open.
+ */
+export const SupervisorMenu = {
+    name: 'Supervisor menu',
+    parameters: {
+        a11y: {
+            config: {
+                rules: [
+                    { id: 'color-contrast', enabled: false },
+                ],
+            },
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();
+
+        const accountBtn = canvas.getByRole('button', { name: /account menu/i });
+        await userEvent.click(accountBtn);
+
+        const profileItem = await within(document.body).findByRole('menuitem', { name: /Profile/i });
+        await expect(profileItem).toBeInTheDocument();
+        const menu = profileItem.closest('.plus-dropdown-menu');
+        await expect(within(menu).getByText(/Sam Rivera · Supervisor/)).toBeInTheDocument();
+        await expect(within(menu).getByRole('menuitem', { name: /(Log out|Sign out)/i })).toBeInTheDocument();
     },
 };

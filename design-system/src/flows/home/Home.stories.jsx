@@ -43,6 +43,8 @@ export default {
         lessonsLeft: 3,
         inboxCount: 3,
         onInbox: fn(),
+        onInboxOpenChange: fn(),
+        onMarkAllRead: fn(),
         onOpenSession: fn(),
         onJoinZoom: fn(),
         onBackToSession: fn(),
@@ -679,6 +681,118 @@ export const LeadError = {
         const nav = canvas.getByRole('navigation', { name: 'Main' });
         const lessonsRow = within(nav).getByRole('button', { name: /^Lessons/ });
         await expect(lessonsRow.querySelector('.plus-count')).toBeNull();
+    },
+};
+
+/**
+ * HM-Tutor__inbox: The tutor Home screen resting with Inbox open.
+ */
+export const TutorInbox = {
+    name: 'Tutor inbox',
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+
+        const bell = canvas.getByRole('button', { name: /^Inbox/i });
+        await userEvent.click(bell);
+
+        const inboxH2 = await canvas.findByRole('heading', { level: 2, name: 'Inbox' });
+        await expect(inboxH2).toBeInTheDocument();
+        await expect(canvas.getByRole('tab', { name: /Unread/ })).toBeInTheDocument();
+        await expect(canvas.getByRole('tab', { name: 'All' })).toBeInTheDocument();
+        await expect(canvas.getByText('A fill-in is open: Wed Nov 25 at Roosevelt Middle')).toBeInTheDocument();
+    },
+};
+
+/**
+ * HM-Lead__inbox: The lead tutor Home screen resting with Inbox open.
+ */
+export const LeadInbox = {
+    name: 'Lead inbox',
+    args: {
+        isLead: true,
+        now: LEAD_DEFAULT_NOW,
+        account: LEAD_ACCOUNT,
+        session: LEAD_HOME_SESSION,
+        inboxCount: 1,
+        lessonsLeft: 0,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Maya' })).toBeInTheDocument();
+
+        const bell = canvas.getByRole('button', { name: /^Inbox/i });
+        await userEvent.click(bell);
+
+        const inboxH2 = await canvas.findByRole('heading', { level: 2, name: 'Inbox' });
+        await expect(inboxH2).toBeInTheDocument();
+        await expect(canvas.getByText("Leah Park took Nina Becker's fill-in, Ms. Whitaker 3:30")).toBeInTheDocument();
+    },
+};
+
+/**
+ * HM-Tutor__menu: The tutor Home screen resting with the profile menu open.
+ */
+export const TutorMenu = {
+    name: 'Tutor menu',
+    parameters: {
+        a11y: {
+            config: {
+                rules: [
+                    { id: 'color-contrast', enabled: false },
+                ],
+            },
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+
+        const accountBtn = canvas.getByRole('button', { name: /account menu/i });
+        await userEvent.click(accountBtn);
+
+        const profileItem = await within(document.body).findByRole('menuitem', { name: /Profile/i });
+        await expect(profileItem).toBeInTheDocument();
+        const menu = profileItem.closest('.plus-dropdown-menu');
+        await expect(within(menu).getByText(/Jordan Diaz · Tutor/)).toBeInTheDocument();
+        await expect(within(menu).getByRole('menuitem', { name: /(Log out|Sign out)/i })).toBeInTheDocument();
+    },
+};
+
+/**
+ * HM-Lead__menu: The lead tutor Home screen resting with the profile menu open.
+ */
+export const LeadMenu = {
+    name: 'Lead menu',
+    parameters: {
+        a11y: {
+            config: {
+                rules: [
+                    { id: 'color-contrast', enabled: false },
+                ],
+            },
+        },
+    },
+    args: {
+        isLead: true,
+        now: LEAD_DEFAULT_NOW,
+        account: LEAD_ACCOUNT,
+        session: LEAD_HOME_SESSION,
+        inboxCount: 1,
+        lessonsLeft: 0,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Maya' })).toBeInTheDocument();
+
+        const accountBtn = canvas.getByRole('button', { name: /account menu/i });
+        await userEvent.click(accountBtn);
+
+        const profileItem = await within(document.body).findByRole('menuitem', { name: /Profile/i });
+        await expect(profileItem).toBeInTheDocument();
+        const menu = profileItem.closest('.plus-dropdown-menu');
+        await expect(within(menu).getByText(/Maya R. · Lead tutor/)).toBeInTheDocument();
+        await expect(within(menu).getByRole('menuitem', { name: /(Log out|Sign out)/i })).toBeInTheDocument();
     },
 };
 

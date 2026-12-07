@@ -96,6 +96,21 @@ export async function walkTutor(canvasElement, { reduced = false, onDone, onSign
     // 1. Log in as a tutor (lands on Home)
     await logIn(canvasElement, { role: 'tutor', onDone });
 
+    // Open Inbox from Sidebar bell, mark all as read, and close it
+    const bell = canvas.getByRole('button', { name: /^Inbox/i });
+    await userEvent.click(bell);
+    const inboxHeading = await canvas.findByRole('heading', { level: 2, name: 'Inbox' });
+    await waitFor(() => expect(inboxHeading).toBeInTheDocument());
+
+    const markAllBtn = await canvas.findByRole('button', { name: 'Mark all as read' });
+    await userEvent.click(markAllBtn);
+    await waitFor(() => expect(bell).not.toHaveTextContent('3'));
+
+    const closeInboxBtn = canvas.getByRole('button', { name: 'Close' });
+    await userEvent.click(closeInboxBtn);
+    await waitFor(() => expect(canvas.queryByRole('heading', { level: 2, name: 'Inbox' })).toBeNull());
+    await waitFor(() => expect(bell).toHaveFocus());
+
     // Switch to Reflections via the Sidebar
     const nav = canvas.getByRole('navigation', { name: 'Main' });
     const pageStage = canvasElement.querySelector('.plus-frame__surface [data-area-stage]');

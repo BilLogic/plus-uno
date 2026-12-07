@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { Sidebar } from '@/components';
-import { AreaStage, DrillStack, Frame, useDrillStack } from '@/templates';
+import { AreaStage, DrillStack, Frame, PanelOverlay, useDrillStack } from '@/templates';
 
 import { LOGIN_USER } from '../login/fixtures.js';
 import LoginFlow from '../login/LoginFlow.jsx';
@@ -21,9 +21,10 @@ import useLessonSession from '../training/lessons/useLessonSession.js';
 
 import { HomePageBody } from '../home/HomePage.jsx';
 import { SupervisorHomePageBody } from '../home/SupervisorHomePage.jsx';
-import { DEFAULT_NOW, HOME_SESSION_DEFAULT, SUPERVISOR_DEFAULT_NOW } from '../home/fixtures.js';
+import { DEFAULT_NOW, HOME_SESSION_DEFAULT, INBOX_ITEMS_SUPERVISOR, INBOX_ITEMS_TUTOR, SUPERVISOR_ACCOUNT, SUPERVISOR_DEFAULT_NOW, TUTOR } from '../home/fixtures.js';
+import Inbox from '../home/Inbox.jsx';
 
-import { INBOX_COUNT, MY_TUTORS, SUPERVISOR_ACCOUNT, SUPERVISOR_SIDEBAR_GROUPS } from '../admin/tutors/fixtures.js';
+import { INBOX_COUNT, MY_TUTORS, SUPERVISOR_SIDEBAR_GROUPS } from '../admin/tutors/fixtures.js';
 import useTutorsSession from '../admin/tutors/useTutorsSession.js';
 import TutorsViews from '../admin/tutors/TutorsViews.jsx';
 
@@ -106,7 +107,32 @@ const AppFlow = ({
 
     const rootRef = useRef(null);
 
-    const currentAccount = account ?? (currentRole === 'supervisor' ? SUPERVISOR_ACCOUNT : undefined);
+    const currentAccount = account ?? (currentRole === 'supervisor' ? SUPERVISOR_ACCOUNT : TUTOR);
+
+    const [isInboxOpen, setIsInboxOpen] = useState(false);
+    const [inboxCountCleared, setInboxCountCleared] = useState(false);
+    const [inboxItemsState, setInboxItemsState] = useState(() => (
+        currentRole === 'supervisor' ? INBOX_ITEMS_SUPERVISOR : INBOX_ITEMS_TUTOR
+    ));
+
+    const [host, setHost] = useState(null);
+    const bellRef = useMemo(() => ({
+        get current() { return host?.querySelector('.plus-sidebar-account__bell') ?? null; },
+    }), [host]);
+
+    const handleInboxToggle = () => {
+        setIsInboxOpen((prev) => !prev);
+        onInbox?.();
+    };
+
+    const handleInboxClose = () => {
+        setIsInboxOpen(false);
+    };
+
+    const handleMarkAllRead = () => {
+        setInboxItemsState((prev) => prev.map((item) => ({ ...item, unread: false })));
+        setInboxCountCleared(true);
+    };
 
     const homeDrillController = useDrillStack({ key: 'home' });
     const reflectionsDrillController = useDrillStack({ key: 'reflections' });
@@ -254,6 +280,9 @@ const AppFlow = ({
         setSignedIn(true);
         const nextRole = dest === 'Home as a supervisor' ? 'supervisor' : 'tutor';
         setCurrentRole(nextRole);
+        setInboxItemsState(nextRole === 'supervisor' ? INBOX_ITEMS_SUPERVISOR : INBOX_ITEMS_TUTOR);
+        setInboxCountCleared(false);
+        setIsInboxOpen(false);
         setArea('home');
         onDone?.(dest);
     };
@@ -268,6 +297,8 @@ const AppFlow = ({
         setCompletionFlag(false);
         setHasLoggedOut(true);
         setSignedIn(false);
+        setIsInboxOpen(false);
+        setInboxCountCleared(false);
         setReflectionsView('all');
         onSignOut?.();
     };
@@ -370,31 +401,38 @@ const AppFlow = ({
         ? tutorsSession.sidebarTabs
         : REFLECTIONS_SIDEBAR_TABS;
 
-    const effectiveInboxCount = currentRole === 'supervisor' ? (inboxCount ?? INBOX_COUNT) : inboxCount;
+    const unreadInboxCount = inboxItemsState.filter((i) => i.unread).length;
+    const effectiveInboxCount = inboxCountCleared
+        ? 0
+        : (inboxCount !== undefined
+            ? inboxCount
+            : (currentRole === 'supervisor' ? (INBOX_COUNT ?? unreadInboxCount) : unreadInboxCount));
 
     return (
-        <div ref={rootRef} style={{ blockSize: '100%' }}>
+        <div ref={(el) => { rootRef.current = el; setHost(el); }} style={{ blockSize: '100%', position: 'relative' }}>
             <AreaStage areaKey={signedIn ? 'signed-in' : 'signed-out'}>
                 {signedIn ? (
-                    <Frame
-                        areaKey={area}
-                        sidebarDocked
-                        toggleInPage={isDrilled && (currentDrillController.current?.form === 'write' || currentDrillController.current?.form === 'view')}
-                        sidebar={(
-                            <Sidebar
-                                user={currentRole === 'supervisor' ? 'supervisor' : 'tutor'}
-                                storageKey={null}
-                                activeId={activeId}
-                                lessonsLeft={lessonsLeft}
-                                account={currentAccount}
-                                inboxCount={effectiveInboxCount}
-                                onInbox={onInbox}
-                                groups={sidebarGroups}
-                                tabs={sidebarTabs}
-                                onSelect={handleSelect}
-                                onOpenTabSelect={handleOpenTabSelect}
-                                onCloseTab={handleCloseTab}
-                                onSignOut={handleSignOut}
+                    <>
+                        <Frame
+                            areaKey={area}
+                            sidebarDocked
+                            toggleInPage={isDrilled && (currentDrillController.current?.form === 'write' || currentDrillController.current?.form === 'view')}
+                            sidebar={(
+                                <Sidebar
+                                    user={currentRole === 'supervisor' ? 'supervisor' : 'tutor'}
+                                    storageKey={null}
+                                    activeId={activeId}
+                                    lessonsLeft={lessonsLeft}
+                                    account={currentAccount}
+                                    inboxCount={effectiveInboxCount}
+                                    isInboxOpen={isInboxOpen}
+                                    onInbox={handleInboxToggle}
+                                    groups={sidebarGroups}
+                                    tabs={sidebarTabs}
+                                    onSelect={handleSelect}
+                                    onOpenTabSelect={handleOpenTabSelect}
+                                    onCloseTab={handleCloseTab}
+                                    onSignOut={handleSignOut}
                                 inner={isDrilled ? (formSidebar?.inner ?? formSidebar) : undefined}
                                 onBack={
                                     isDrilled
@@ -632,6 +670,23 @@ const AppFlow = ({
                             />
                         )}
                     </Frame>
+                    {host ? (
+                        <PanelOverlay
+                            isOpen={isInboxOpen}
+                            onOpenChange={setIsInboxOpen}
+                            placement="start"
+                            label="Inbox"
+                            container={host}
+                            triggerRef={bellRef}
+                        >
+                            <Inbox
+                                items={inboxItemsState}
+                                onMarkAllRead={handleMarkAllRead}
+                                onClose={handleInboxClose}
+                            />
+                        </PanelOverlay>
+                    ) : null}
+                </>
                 ) : (
                     <LoginFlow
                         role={role}

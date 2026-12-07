@@ -10,14 +10,14 @@ A Flow in Home: one user story as a series of Screens built from Core.
 
 **Source:** `design-system/src/flows/home/`
 
-**Stories:** `design-system/src/flows/home/SupervisorHome.stories.jsx` — Supervisor, SupervisorFilter, SupervisorLoading, SupervisorError, TestKindFilterNarrowsAndCounts
+**Stories:** `design-system/src/flows/home/SupervisorHome.stories.jsx` — Supervisor, SupervisorFilter, SupervisorLoading, SupervisorError, TestKindFilterNarrowsAndCounts, SupervisorInbox, SupervisorMenu
 
 ## Flow frame
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/home/SupervisorHomePage.jsx`), so what it draws belongs to every Screen below.
 
-- **Template:** `Card`, `Frame`, `Page`, `Section`
-- **Components:** `Avatar`, `Button`, `ButtonItem`, `DateTag`, `DropdownMenu`, `Heading`, `Icon`, `ProgressBar`, `SectionMessage`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `Tile`, `VisuallyHidden`
+- **Template:** `Card`, `Frame`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelHeader`, `PanelOverlay`, `Section`
+- **Components:** `Avatar`, `Button`, `ButtonItem`, `CountTag`, `DateTag`, `DropdownMenu`, `EmptyState`, `Heading`, `HeadingContextProvider`, `Icon`, `IconButton`, `NotificationItem`, `ProgressBar`, `SectionMessage`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tag`, `Tile`, `VisuallyHidden`
 
 ## Screens
 
