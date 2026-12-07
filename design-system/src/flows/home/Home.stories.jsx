@@ -377,8 +377,7 @@ export const NewTutor = {
 
         // Locked Toolkit rows in Sidebar
         const nav = canvas.getByRole('navigation', { name: 'Main' });
-        const toolkitItems = within(nav).getAllByRole('button');
-        const sessionsRow = toolkitItems.find((btn) => btn.textContent?.includes('Sessions'));
+        const sessionsRow = within(nav).getByRole('button', { name: /^Sessions/ });
         await expect(sessionsRow).toHaveAttribute('aria-disabled', 'true');
 
         // Omits established sections
@@ -497,8 +496,7 @@ export const TestLockedToolkitRow = {
     play: async ({ args, canvasElement }) => {
         const canvas = within(canvasElement);
         const nav = canvas.getByRole('navigation', { name: 'Main' });
-        const toolkitItems = within(nav).getAllByRole('button');
-        const sessionsRow = toolkitItems.find((btn) => btn.textContent?.includes('Sessions'));
+        const sessionsRow = within(nav).getByRole('button', { name: /^Sessions/ });
         await expect(sessionsRow).toBeDefined();
         await expect(sessionsRow).toHaveAttribute('aria-disabled', 'true');
 
@@ -512,6 +510,10 @@ export const TestLockedToolkitRow = {
         expect(args.onSelectSidebarItem).not.toHaveBeenCalled();
         await userEvent.keyboard(' ');
         expect(args.onSelectSidebarItem).not.toHaveBeenCalled();
+
+        // Unhover sessionsRow and blur so any tooltip settles before play ends
+        await userEvent.unhover(sessionsRow);
+        sessionsRow.blur();
     },
 };
 

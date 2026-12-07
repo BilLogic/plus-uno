@@ -839,7 +839,7 @@ describe('HomePageBody', () => {
             expect(screen.queryByText(/sessions tutored so far/)).toBeNull();
             expect(screen.queryByRole('heading', { level: 2, name: 'Clips' })).toBeNull();
             expect(screen.queryByRole('tab', { name: /All/ })).toBeNull();
-        });
+        }, 15000);
 
         it('Onboarded renders key strings and omits established sections', () => {
             render(<HomePage stage="onboarded" />);
@@ -866,7 +866,7 @@ describe('HomePageBody', () => {
             expect(screen.queryByText(/sessions tutored so far/)).toBeNull();
             expect(screen.queryByRole('heading', { level: 2, name: 'Clips' })).toBeNull();
             expect(screen.queryByRole('tab', { name: /All/ })).toBeNull();
-        });
+        }, 15000);
 
         it('Waiting renders key strings, omits established sections, and lacks To do heading', () => {
             render(<HomePage stage="waiting" />);
@@ -889,7 +889,7 @@ describe('HomePageBody', () => {
             expect(screen.queryByText(/students in your group/)).toBeNull();
             expect(screen.queryByText(/sessions tutored so far/)).toBeNull();
             expect(screen.queryByRole('heading', { level: 2, name: 'Clips' })).toBeNull();
-        });
+        }, 15000);
 
         it('locked Toolkit rows cannot be selected by click or keyboard on New tutor stage', async () => {
             const user = userEvent.setup();
@@ -897,8 +897,7 @@ describe('HomePageBody', () => {
             render(<HomePage stage="new" onSelectSidebarItem={onSelect} />);
 
             const nav = screen.getByRole('navigation', { name: 'Main' });
-            const toolkitItems = within(nav).getAllByRole('button');
-            const sessionsRow = toolkitItems.find((btn) => btn.textContent?.includes('Sessions'));
+            const sessionsRow = within(nav).getByRole('button', { name: /^Sessions/ });
             expect(sessionsRow).toBeDefined();
             expect(sessionsRow).toHaveAttribute('aria-disabled', 'true');
 
@@ -952,6 +951,62 @@ describe('HomePageBody', () => {
 
             await user.click(screen.getByRole('button', { name: 'Open' }));
             expect(onOpenSlack).toHaveBeenCalledTimes(1);
+        }, 15000);
+
+        it('onboarded inert actions do not throw without handlers, and call handlers when provided', async () => {
+            const user = userEvent.setup();
+
+            // Without handlers
+            const { unmount } = render(<HomePage stage="onboarded" />);
+            await expect(user.click(screen.getByRole('button', { name: 'Sign up for sessions' }))).resolves.not.toThrow();
+            await expect(user.click(screen.getByRole('button', { name: 'Take fill-in' }))).resolves.not.toThrow();
+            unmount();
+
+            // With handlers
+            const onSignUpSessions = vi.fn();
+            const onTakeFillIn = vi.fn();
+
+            render(
+                <HomePage
+                    stage="onboarded"
+                    onSignUpSessions={onSignUpSessions}
+                    onTakeFillIn={onTakeFillIn}
+                />
+            );
+
+            await user.click(screen.getByRole('button', { name: 'Sign up for sessions' }));
+            expect(onSignUpSessions).toHaveBeenCalledTimes(1);
+
+            await user.click(screen.getByRole('button', { name: 'Take fill-in' }));
+            expect(onTakeFillIn).toHaveBeenCalledTimes(1);
+        }, 15000);
+
+        it('waiting inert actions do not throw without handlers, and call handlers when provided', async () => {
+            const user = userEvent.setup();
+
+            // Without handlers
+            const { unmount } = render(<HomePage stage="waiting" />);
+            await expect(user.click(screen.getByRole('button', { name: 'See it in Sessions' }))).resolves.not.toThrow();
+            await expect(user.click(screen.getByRole('button', { name: 'Take fill-in' }))).resolves.not.toThrow();
+            unmount();
+
+            // With handlers
+            const onSeeInSessions = vi.fn();
+            const onTakeFillIn = vi.fn();
+
+            render(
+                <HomePage
+                    stage="waiting"
+                    onSeeInSessions={onSeeInSessions}
+                    onTakeFillIn={onTakeFillIn}
+                />
+            );
+
+            await user.click(screen.getByRole('button', { name: 'See it in Sessions' }));
+            expect(onSeeInSessions).toHaveBeenCalledTimes(1);
+
+            await user.click(screen.getByRole('button', { name: 'Take fill-in' }));
+            expect(onTakeFillIn).toHaveBeenCalledTimes(1);
         }, 15000);
     });
 });

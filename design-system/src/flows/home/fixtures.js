@@ -861,6 +861,7 @@ export const NEW_TUTOR_TODO = {
         actionLabel: 'Continue',
     },
     lessons: {
+        id: 'using-motivational-strategies',
         title: 'Assigned lessons',
         completed: 2,
         total: 5,
@@ -868,6 +869,10 @@ export const NEW_TUTOR_TODO = {
         currentTitle: 'Using Motivational Strategies',
         currentSubtitle: '12 min',
         actionLabel: 'Start lesson',
+        lesson: {
+            id: 'using-motivational-strategies',
+            title: 'Using Motivational Strategies',
+        },
     },
     certified: {
         title: 'Certified Tutor',
@@ -897,11 +902,16 @@ export const ONBOARDED_TODO = {
         actionLabel: 'Sign up for sessions',
     },
     certified: {
+        id: 'building-cultural-competence',
         completed: 5,
         total: 27,
         title: 'Certified Tutor · 5 of 27 lessons',
         subtitle: 'Next: Building Cultural Competence · 12 min',
         actionLabel: 'Start lesson',
+        lesson: {
+            id: 'building-cultural-competence',
+            title: 'Building Cultural Competence',
+        },
     },
 };
 
@@ -925,5 +935,52 @@ export const WAITING_FILL_IN = {
     school: 'Roosevelt Middle',
     actionLabel: 'Take fill-in',
 };
+
+/** Stage defaults lookup table: stage -> defaults. */
+export const STAGE_DEFAULTS = {
+    established: {
+        now: DEFAULT_NOW,
+        account: TUTOR,
+        lessonsLeft: 3,
+        modulesLeft: 0,
+        inboxCount: 3,
+    },
+    new: {
+        now: NOW_NEW_TUTOR,
+        account: ANA_SOTO,
+        lessonsLeft: 3,
+        modulesLeft: 6,
+        inboxCount: 1,
+    },
+    onboarded: {
+        now: NOW_ONBOARDED,
+        account: ANA_SOTO,
+        lessonsLeft: 0,
+        modulesLeft: 0,
+        inboxCount: 1,
+    },
+    waiting: {
+        now: NOW_WAITING,
+        account: ANA_SOTO,
+        lessonsLeft: 0,
+        modulesLeft: 0,
+        inboxCount: 1,
+    },
+};
+
+/**
+ * Resolves stage values: a caller's passed value always wins;
+ * when undefined, the stage's default from STAGE_DEFAULTS applies.
+ */
+export function resolveStageDefaults(stage = 'established', props = {}) {
+    const defaults = STAGE_DEFAULTS[stage] ?? STAGE_DEFAULTS.established;
+    return {
+        now: props.now !== undefined ? props.now : defaults.now,
+        account: props.account !== undefined ? props.account : defaults.account,
+        lessonsLeft: props.lessonsLeft !== undefined ? props.lessonsLeft : defaults.lessonsLeft,
+        modulesLeft: props.modulesLeft !== undefined ? props.modulesLeft : defaults.modulesLeft,
+        inboxCount: props.inboxCount !== undefined ? props.inboxCount : defaults.inboxCount,
+    };
+}
 
 
