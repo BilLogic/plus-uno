@@ -14,6 +14,10 @@ import {
     ANA_SOTO,
     DEFAULT_NOW,
     HOME_SESSION_DEFAULT,
+    LEAD_ACCOUNT,
+    LEAD_AS_OF,
+    LEAD_DEFAULT_NOW,
+    LEAD_HOME_SESSION,
     NOW_NEW_TUTOR,
     NOW_ONBOARDED,
     NOW_WAITING,
@@ -514,6 +518,167 @@ export const TestLockedToolkitRow = {
         // Unhover sessionsRow and blur so any tooltip settles before play ends
         await userEvent.unhover(sessionsRow);
         sessionsRow.blur();
+    },
+};
+
+/**
+ * Lead tutor Home at rest (HM-Lead).
+ * Shows greeting "Good afternoon, Maya", Next session card tagged "You lead"
+ * with countdown "in 50 min", Next 5 days, To do (2 lessons, no tabs),
+ * 37 sessions tutored so far, Clips, 5 students in your group, and Tutor roster.
+ */
+export const Lead = {
+    name: 'Lead',
+    args: {
+        isLead: true,
+        now: LEAD_DEFAULT_NOW,
+        account: LEAD_ACCOUNT,
+        session: LEAD_HOME_SESSION,
+        inboxCount: 1,
+        lessonsLeft: 0,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        // Greeting and date line
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Maya' })).toBeInTheDocument();
+        await expect(canvas.getByText('Thursday, Nov 19')).toBeInTheDocument();
+
+        // Next session card tagged "You lead"
+        const sessionCard = canvas.getByTestId('next-session-card');
+        await expect(within(sessionCard).getByRole('heading', { level: 2, name: 'Next session' })).toBeInTheDocument();
+        await expect(within(sessionCard).getByTestId('countdown')).toHaveTextContent('in 50 min');
+        await expect(within(sessionCard).getByText('Lincoln Middle, Ms. Whitaker')).toBeInTheDocument();
+        await expect(within(sessionCard).getByText('3:30 to 4:30')).toBeInTheDocument();
+        await expect(within(sessionCard).getByTestId('you-lead-tag')).toHaveTextContent('You lead');
+
+        // Primary action
+        const openBtn = within(sessionCard).getByRole('button', { name: 'Open session' });
+        await expect(openBtn).toHaveClass('plus-btn--primary');
+
+        // Next 5 days (no As of at rest)
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+        await expect(canvas.queryByText('As of 2:35')).toBeNull();
+        const todayTile = canvas.getByTestId('day-tile-today');
+        await expect(todayTile).toHaveTextContent('Thu 19');
+        await expect(todayTile).toHaveTextContent('3:30');
+
+        // To do (2 items, no tabs)
+        await expect(canvas.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
+        await expect(canvas.queryByRole('tab', { name: /All/ })).toBeNull();
+        await expect(canvas.getByText('Checking for Understanding')).toBeInTheDocument();
+        await expect(canvas.getByText('Certified Tutor · 18 of 27 lessons')).toBeInTheDocument();
+
+        // Semester map
+        await expect(canvas.getByRole('heading', { level: 2, name: '37 sessions tutored so far' })).toBeInTheDocument();
+
+        // Clips
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Clips' })).toBeInTheDocument();
+        await expect(canvas.getByText('Greeting students by name')).toBeInTheDocument();
+        await expect(canvas.getByText('Closing with one win')).toBeInTheDocument();
+        await expect(canvas.getByText('Praising effort')).toBeInTheDocument();
+
+        // Students card
+        const studentsCard = canvas.getByTestId('students-card');
+        await expect(within(studentsCard).getByRole('heading', { level: 2, name: '5 students in your group' })).toBeInTheDocument();
+        await expect(within(studentsCard).getByText('Rio Okoye')).toBeInTheDocument();
+        await expect(within(studentsCard).getByText('Tariq Aziz')).toBeInTheDocument();
+        await expect(within(studentsCard).getByText('Milo Thorne')).toBeInTheDocument();
+        await expect(within(studentsCard).getByText('Noor Haddad')).toBeInTheDocument();
+        await expect(within(studentsCard).getByRole('link', { name: '+1 more in this group' })).toBeInTheDocument();
+
+        // Tutor roster card
+        const rosterCard = canvas.getByTestId('tutor-roster-card');
+        await expect(within(rosterCard).getByRole('heading', { level: 2, name: 'Tutor roster' })).toBeInTheDocument();
+        await expect(within(rosterCard).getByTestId('roster-seats-meter')).toHaveAttribute('aria-label', '2 of 3 tutors');
+        await expect(within(rosterCard).getByText('2 of 3')).toBeInTheDocument();
+
+        // Roster members: Leah Park with Fill-in, Hannah Brown
+        const leahRow = within(rosterCard).getByTestId('tutor-row-leah-park');
+        await expect(within(leahRow).getByText('Leah Park')).toBeInTheDocument();
+        await expect(within(leahRow).getByText('Fill-in')).toBeInTheDocument();
+
+        const hannahRow = within(rosterCard).getByTestId('tutor-row-hannah-brown');
+        await expect(within(hannahRow).getByText('Hannah Brown')).toBeInTheDocument();
+
+        // Sidebar Lessons row shows no count
+        const nav = canvas.getByRole('navigation', { name: 'Main' });
+        const lessonsRow = within(nav).getByRole('button', { name: /^Lessons/ });
+        await expect(lessonsRow.querySelector('.plus-count')).toBeNull();
+    },
+};
+
+/**
+ * Lead tutor Home error state (HM-Lead__error).
+ * Sessions fail to load: warning SectionMessage with Try again button (no icon),
+ * Next 5 days with "As of 2:35", while all other cards stay live and interactive.
+ */
+export const LeadError = {
+    name: 'Lead error',
+    args: {
+        isLead: true,
+        now: LEAD_DEFAULT_NOW,
+        account: LEAD_ACCOUNT,
+        session: LEAD_HOME_SESSION,
+        inboxCount: 1,
+        sessionsStatus: 'error',
+        asOf: LEAD_AS_OF,
+        lessonsLeft: 0,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        // Heading and date line stay
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Maya' })).toBeInTheDocument();
+        await expect(canvas.getByText('Thursday, Nov 19')).toBeInTheDocument();
+
+        // Next session card keeps its frame and hugs warning message
+        const sessionCard = canvas.getByTestId('next-session-card');
+        await expect(sessionCard).toBeInTheDocument();
+
+        await waitFor(async () => {
+            const alert = within(sessionCard).getByRole('alert');
+            await expect(alert).toBeInTheDocument();
+            await expect(alert).toHaveClass('warning');
+            await expect(alert).not.toHaveClass('danger');
+        });
+        await expect(within(sessionCard).getByText((_, el) => el?.textContent?.trim() === "Sessions didn't load. Your Zoom link is also in Slack.")).toBeInTheDocument();
+        await expect(within(sessionCard).getByText("Sessions didn't load.").tagName).toBe('STRONG');
+
+        // Try again action with no icon
+        const tryAgainBtn = within(sessionCard).getByRole('button', { name: 'Try again' });
+        await expect(tryAgainBtn).toBeInTheDocument();
+        await expect(tryAgainBtn.querySelector('svg, .plus-icon')).toBeNull();
+
+        // Next 5 days shows As of 2:35
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+        await expect(canvas.getByText('As of 2:35')).toBeInTheDocument();
+
+        // Other cards stay loaded and usable as drawn
+        // To do
+        await expect(canvas.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
+        await expect(canvas.getByText('Checking for Understanding')).toBeInTheDocument();
+        await expect(canvas.getByText('Certified Tutor · 18 of 27 lessons')).toBeInTheDocument();
+
+        // Students card
+        const studentsCard = canvas.getByTestId('students-card');
+        await expect(within(studentsCard).getByRole('heading', { level: 2, name: '5 students in your group' })).toBeInTheDocument();
+
+        // Tutor roster card stays live
+        const rosterCard = canvas.getByTestId('tutor-roster-card');
+        await expect(within(rosterCard).getByRole('heading', { level: 2, name: 'Tutor roster' })).toBeInTheDocument();
+        await expect(within(rosterCard).getByText('Leah Park')).toBeInTheDocument();
+        await expect(within(rosterCard).getByText('Fill-in')).toBeInTheDocument();
+        await expect(within(rosterCard).getByText('Hannah Brown')).toBeInTheDocument();
+
+        // Semester map & Clips
+        await expect(canvas.getByRole('heading', { level: 2, name: '37 sessions tutored so far' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Clips' })).toBeInTheDocument();
+
+        // Sidebar Lessons row shows no count
+        const nav = canvas.getByRole('navigation', { name: 'Main' });
+        const lessonsRow = within(nav).getByRole('button', { name: /^Lessons/ });
+        await expect(lessonsRow.querySelector('.plus-count')).toBeNull();
     },
 };
 

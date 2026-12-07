@@ -3,11 +3,9 @@ import PropTypes from 'prop-types';
 
 import { Button, Heading, Icon, ProgressRing, Sidebar, Tile, VisuallyHidden } from '@/components';
 import { Card, Frame, Page, Section } from '@/templates';
-import { REFLECTIONS_SIDEBAR_GROUPS } from '../toolkit/reflections/ReflectionsPage.jsx';
 
 import {
     ANA_SOTO,
-    DEFAULT_AS_OF,
     DEFAULT_CLIPS,
     DEFAULT_NOW,
     DEFAULT_STUDENTS,
@@ -17,6 +15,9 @@ import {
     deriveDateLine,
     deriveGreeting,
     HOME_SESSION_DEFAULT,
+    HOME_SIDEBAR_GROUPS,
+    LEAD_SEMESTER_ACTIVITY,
+    LEAD_TUTOR_ROSTER,
     NEW_TUTOR_OPTIONAL,
     NEW_TUTOR_TODO,
     NOW_NEW_TUTOR,
@@ -26,6 +27,7 @@ import {
     ONBOARDED_TODO,
     resolveStageDefaults,
     SEMESTER_ACTIVITY,
+    STAGE_SIDEBAR_GROUPS,
     TUTOR,
     WAITING_FILL_IN,
     WAITING_FIRST_SESSION,
@@ -33,6 +35,7 @@ import {
 import TodayCard, { Next5DaysCard } from './TodayCard.jsx';
 import ToDo from './ToDo.jsx';
 import StudentsCard from './StudentsCard.jsx';
+import TutorRoster from './TutorRoster.jsx';
 import Notice from './Notice.jsx';
 import SemesterMap from './SemesterMap.jsx';
 import Clips from './Clips.jsx';
@@ -40,27 +43,7 @@ import Clips from './Clips.jsx';
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Indicators', 'Navigation', 'Filtering', 'Common actions', 'Notifications', 'Loading', 'Errors'];
 
-/** The groups the tutor Sidebar draws on Home: shared with Reflections. */
-export const HOME_SIDEBAR_GROUPS = REFLECTIONS_SIDEBAR_GROUPS;
-
-/** The groups the tutor Sidebar draws during onboarding / before establishment. */
-export const STAGE_SIDEBAR_GROUPS = [
-    {
-        id: 'training',
-        items: [
-            // The New tutor stage shows no count on Onboarding (the board draws none).
-            { id: 'onboarding', training: undefined },
-            { id: 'clips', text: 'Clips', icon: 'circle-play' },
-        ],
-    },
-    {
-        id: 'toolkit',
-        items: [
-            { id: 'toolkit-reflections', text: 'Reflections', icon: 'file-lines' },
-            { id: 'feedback', text: 'Feedback', icon: 'message' },
-        ],
-    },
-];
+export { HOME_SIDEBAR_GROUPS, STAGE_SIDEBAR_GROUPS };
 
 // Core ProgressBar draws one continuous track; Home needs discrete segments per module or lesson.
 const HomeSegmentedMeter = ({ total, completed, label }) => (
@@ -177,9 +160,10 @@ const HomeSidebar = ({
     account,
     onSelect,
     stage = 'established',
+    groups,
 }) => {
     const isEstablished = stage === 'established';
-    const groups = isEstablished ? HOME_SIDEBAR_GROUPS : STAGE_SIDEBAR_GROUPS;
+    const resolvedGroups = groups !== undefined ? groups : (isEstablished ? HOME_SIDEBAR_GROUPS : STAGE_SIDEBAR_GROUPS);
     const tabs = isEstablished ? undefined : {};
 
     return (
@@ -193,7 +177,7 @@ const HomeSidebar = ({
             inboxCount={inboxCount}
             onInbox={onInbox}
             onSelect={onSelect}
-            groups={groups}
+            groups={resolvedGroups}
             tabs={tabs}
         />
     );
@@ -205,6 +189,7 @@ HomeSidebar.propTypes = {
         name: PropTypes.string,
         role: PropTypes.string,
     }),
+    groups: PropTypes.array,
     inboxCount: PropTypes.number,
     lessonsLeft: PropTypes.number,
     modulesLeft: PropTypes.number,
@@ -219,7 +204,7 @@ HomeSidebar.propTypes = {
  */
 export const HomePageBody = ({
     now,
-    session = HOME_SESSION_DEFAULT,
+    session,
     account,
     selectedSessionId,
     selectedSession,
@@ -227,14 +212,14 @@ export const HomePageBody = ({
     onJoinZoom,
     onBackToSession,
     onSelectSession,
-    todoItems = DEFAULT_TODO_ITEMS,
+    todoItems,
     todoFilter,
     onTodoFilterChange,
     onWriteReflection,
     onStartLesson,
     onTodoAction,
     onSeeAllSessions,
-    students = DEFAULT_STUDENTS,
+    students,
     studentsTitle,
     studentsMoreCount,
     onAllStudents,
@@ -253,7 +238,11 @@ export const HomePageBody = ({
     onRetry,
     isReflectionsOwed,
     asOf,
+    failureAsOf,
     stage = 'established',
+    isLead,
+    tutorRoster,
+    semesterData: customSemesterData,
     onContinueModule,
     onEditProfile,
     onOpenSlack,
@@ -271,7 +260,20 @@ export const HomePageBody = ({
     const isOnboarded = stage === 'onboarded';
     const isWaiting = stage === 'waiting';
 
-    const resolved = resolveStageDefaults(stage, { now, account });
+    const resolved = resolveStageDefaults(stage, {
+        now,
+        account,
+        isLead,
+        session,
+        todoItems,
+        students,
+        studentsTitle,
+        studentsMoreCount,
+        semesterData: customSemesterData,
+        tutorRoster,
+        asOf,
+        failureAsOf,
+    });
 
     const greeting = deriveGreeting(resolved.now, resolved.account?.name);
     const dateLine = deriveDateLine(resolved.now);
@@ -310,7 +312,8 @@ export const HomePageBody = ({
 
     const [internalSemester, setInternalSemester] = useState('2026-fall');
     const activeSemester = semester !== undefined ? semester : internalSemester;
-    const semesterData = SEMESTER_ACTIVITY[activeSemester] || SEMESTER_ACTIVITY['2026-fall'];
+    const defaultActivity = resolved.isLead ? LEAD_SEMESTER_ACTIVITY : SEMESTER_ACTIVITY;
+    const semesterData = resolved.semesterData?.[activeSemester] || defaultActivity[activeSemester] || defaultActivity['2026-fall'];
 
     const handleSemesterChange = (newSemester) => {
         if (semester === undefined) {
@@ -592,8 +595,8 @@ export const HomePageBody = ({
                 >
                     <TodayCard
                         showNextDays={false}
-                        now={now}
-                        session={session}
+                        now={resolved.now}
+                        session={resolved.session}
                         selectedSessionId={selectedSessionId}
                         selectedSession={selectedSession}
                         onOpenSession={onOpenSession}
@@ -602,10 +605,11 @@ export const HomePageBody = ({
                         onSelectSession={onSelectSession}
                         status={activeSessionsStatus}
                         onRetry={handleRetry}
-                        asOf={asOf ?? (activeSessionsStatus === 'error' ? DEFAULT_AS_OF : undefined)}
+                        asOf={resolved.asOf ?? (activeSessionsStatus === 'error' ? resolved.failureAsOf : undefined)}
+                        isLead={resolved.isLead}
                     />
                     <ToDo
-                        items={todoItems}
+                        items={resolved.todoItems}
                         activeFilter={todoFilter}
                         onFilterChange={onTodoFilterChange}
                         onWriteReflection={onWriteReflection}
@@ -614,6 +618,7 @@ export const HomePageBody = ({
                         onSeeAllSessions={onSeeAllSessions}
                         isReflectionsOwed={isReflectionsOwed ?? (activeSessionsStatus === 'error')}
                         status={status}
+                        hasTabs={!resolved.isLead}
                     />
                     <SemesterMap
                         data={semesterData}
@@ -640,19 +645,28 @@ export const HomePageBody = ({
                     }}
                 >
                     <Next5DaysCard
-                        session={session}
+                        session={resolved.session}
                         status={status}
-                        asOf={asOf ?? (activeSessionsStatus === 'error' ? DEFAULT_AS_OF : undefined)}
+                        asOf={resolved.asOf ?? (activeSessionsStatus === 'error' ? resolved.failureAsOf : undefined)}
                     />
                     <StudentsCard
-                        title={studentsTitle || (students.length === 0 ? 'Student progress' : DEFAULT_STUDENTS_TITLE)}
-                        moreCount={studentsMoreCount ?? (students.length > 0 ? DEFAULT_STUDENTS_MORE_COUNT : 0)}
-                        students={students}
+                        title={resolved.studentsTitle || (resolved.students.length === 0 ? 'Student progress' : DEFAULT_STUDENTS_TITLE)}
+                        moreCount={resolved.studentsMoreCount ?? (resolved.students.length > 0 ? DEFAULT_STUDENTS_MORE_COUNT : 0)}
+                        students={resolved.students}
                         onAllStudents={onAllStudents}
                         onMoreGroup={onMoreGroup}
                         onSelectStudent={onSelectStudent}
                         status={status}
                     />
+                    {resolved.isLead && (
+                        <TutorRoster
+                            title={resolved.tutorRoster?.title}
+                            filledCount={resolved.tutorRoster?.filledCount}
+                            totalCount={resolved.tutorRoster?.totalCount}
+                            tutors={resolved.tutorRoster?.tutors}
+                            status={status}
+                        />
+                    )}
                 </div>
             </div>
         );
@@ -697,6 +711,8 @@ HomePageBody.propTypes = {
     isReflectionsOwed: PropTypes.bool,
     /** As of note displayed at the right of Next 5 days heading in error state. */
     asOf: PropTypes.string,
+    /** As of note displayed when sessions fail to load, if asOf override is not provided. */
+    failureAsOf: PropTypes.string,
     /** Fixed reference now (Date object or ISO string). */
     now: PropTypes.oneOfType([PropTypes.instanceOf(Date), PropTypes.string]),
     /** Session fixture object. */
@@ -775,6 +791,21 @@ HomePageBody.propTypes = {
     onboardedFillIn: PropTypes.object,
     waitingFirstSession: PropTypes.object,
     waitingFillIn: PropTypes.object,
+    /** Whether the viewer is a lead tutor. */
+    isLead: PropTypes.bool,
+    /** Tutor roster data for lead tutor. */
+    tutorRoster: PropTypes.object,
+    /** Semester map activity data override (per-semester map). */
+    semesterData: PropTypes.objectOf(
+        PropTypes.shape({
+            heading: PropTypes.string.isRequired,
+            months: PropTypes.arrayOf(PropTypes.string).isRequired,
+            weeks: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.number)).isRequired,
+            todayWeekIndex: PropTypes.number,
+            todayDayIndex: PropTypes.number,
+            totalSessions: PropTypes.number,
+        })
+    ),
 };
 
 /**
@@ -784,7 +815,7 @@ HomePageBody.propTypes = {
 const HomePage = ({
     stage = 'established',
     now,
-    session = HOME_SESSION_DEFAULT,
+    session,
     account,
     selectedSessionId,
     selectedSession,
@@ -823,6 +854,10 @@ const HomePage = ({
     onRetry,
     isReflectionsOwed,
     asOf,
+    failureAsOf,
+    isLead,
+    tutorRoster,
+    semesterData,
     onContinueModule,
     onEditProfile,
     onOpenSlack,
@@ -836,7 +871,23 @@ const HomePage = ({
     waitingFirstSession,
     waitingFillIn,
 }) => {
-    const resolved = resolveStageDefaults(stage, { now, account, lessonsLeft, modulesLeft, inboxCount });
+    const resolved = resolveStageDefaults(stage, {
+        now,
+        account,
+        lessonsLeft,
+        modulesLeft,
+        inboxCount,
+        isLead,
+        session,
+        todoItems,
+        students,
+        studentsTitle,
+        studentsMoreCount,
+        semesterData,
+        tutorRoster,
+        asOf,
+        failureAsOf,
+    });
 
     return (
         <Frame
@@ -850,12 +901,13 @@ const HomePage = ({
                     inboxCount={resolved.inboxCount}
                     onSelect={onSelectSidebarItem}
                     stage={stage}
+                    groups={resolved.sidebarGroups}
                 />
             )}
         >
             <HomePageBody
                 now={resolved.now}
-                session={session}
+                session={resolved.session}
                 account={resolved.account}
                 selectedSessionId={selectedSessionId}
                 selectedSession={selectedSession}
@@ -863,16 +915,16 @@ const HomePage = ({
                 onJoinZoom={onJoinZoom}
                 onBackToSession={onBackToSession}
                 onSelectSession={onSelectSession}
-                todoItems={todoItems}
+                todoItems={resolved.todoItems}
                 todoFilter={todoFilter}
                 onTodoFilterChange={onTodoFilterChange}
                 onWriteReflection={onWriteReflection}
                 onStartLesson={onStartLesson}
                 onTodoAction={onTodoAction}
                 onSeeAllSessions={onSeeAllSessions}
-                students={students}
-                studentsTitle={studentsTitle}
-                studentsMoreCount={studentsMoreCount}
+                students={resolved.students}
+                studentsTitle={resolved.studentsTitle}
+                studentsMoreCount={resolved.studentsMoreCount}
                 onAllStudents={onAllStudents}
                 onMoreGroup={onMoreGroup}
                 onSelectStudent={onSelectStudent}
@@ -889,7 +941,11 @@ const HomePage = ({
                 onRetry={onRetry}
                 isReflectionsOwed={isReflectionsOwed}
                 asOf={asOf}
+                failureAsOf={resolved.failureAsOf}
                 stage={stage}
+                isLead={resolved.isLead}
+                tutorRoster={resolved.tutorRoster}
+                semesterData={resolved.semesterData}
                 onContinueModule={onContinueModule}
                 onEditProfile={onEditProfile}
                 onOpenSlack={onOpenSlack}

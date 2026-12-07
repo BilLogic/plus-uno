@@ -12,14 +12,14 @@ Flows › Home › Tutor: the tutor's landing page after logging in. Shows the g
 
 **Source:** `design-system/src/flows/home/`
 
-**Stories:** `design-system/src/flows/home/Home.stories.jsx` — Tutor, TutorLoading, TutorError, TestTryAgainLoadsCard, TestWriteReflectionClimbBack, TestStartLessonClimbBack, NewTutor, Onboarded, Waiting, TestLockedToolkitRow
+**Stories:** `design-system/src/flows/home/Home.stories.jsx` — Tutor, TutorLoading, TutorError, TestTryAgainLoadsCard, TestWriteReflectionClimbBack, TestStartLessonClimbBack, NewTutor, Onboarded, Waiting, TestLockedToolkitRow, Lead, LeadError
 
 ## Flow frame
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/home/HomePage.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Card`, `Frame`, `Page`, `Section`
-- **Components:** `Avatar`, `Button`, `EmptyState`, `Heading`, `Icon`, `LinkButton`, `ProgressBar`, `ProgressRing`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `Tabs`, `Tile`, `Tooltip`, `VisuallyHidden`
+- **Components:** `Avatar`, `Button`, `EmptyState`, `Heading`, `Icon`, `LinkButton`, `ProgressBar`, `ProgressRing`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`, `Tooltip`, `VisuallyHidden`
 
 ## Screens
 

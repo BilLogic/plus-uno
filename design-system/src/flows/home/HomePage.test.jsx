@@ -1009,4 +1009,170 @@ describe('HomePageBody', () => {
             expect(onTakeFillIn).toHaveBeenCalledTimes(1);
         }, 15000);
     });
+
+    describe('Lead tutor variant', () => {
+        it('the lead card shows "You lead", Next 5 days, To do without tabs, semester map, clips', async () => {
+            render(<HomePage isLead />);
+
+            // Greeting and date line
+            expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Maya' })).toBeInTheDocument();
+            expect(screen.getByText('Thursday, Nov 19')).toBeInTheDocument();
+
+            // Next session card shows You lead
+            const sessionCard = screen.getByTestId('next-session-card');
+            expect(within(sessionCard).getByRole('heading', { level: 2, name: 'Next session' })).toBeInTheDocument();
+            expect(within(sessionCard).getByTestId('countdown')).toHaveTextContent('in 50 min');
+            expect(within(sessionCard).getByText('Lincoln Middle, Ms. Whitaker')).toBeInTheDocument();
+            expect(within(sessionCard).getByText('3:30 to 4:30')).toBeInTheDocument();
+            const youLeadTag = within(sessionCard).getByTestId('you-lead-tag');
+            expect(youLeadTag).toHaveTextContent('You lead');
+
+            // Open session is primary
+            const openBtn = within(sessionCard).getByRole('button', { name: 'Open session' });
+            expect(openBtn).toHaveClass('plus-btn--primary');
+
+            // Next 5 days (no As of at rest)
+            expect(screen.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+            expect(screen.queryByText('As of 2:35')).toBeNull();
+            const todayTile = screen.getByTestId('day-tile-today');
+            expect(todayTile).toHaveTextContent('Thu 19');
+            expect(todayTile).toHaveTextContent('3:30');
+
+            // Sidebar: no count on Lessons and none on Feedback
+            const lessonsRow = screen.getByRole('button', { name: /^Lessons/ });
+            expect(lessonsRow.textContent.trim()).toBe('Lessons');
+            const feedbackRow = screen.getByRole('button', { name: /^Feedback/ });
+            expect(feedbackRow.textContent.trim()).toBe('Feedback');
+
+            // To do (2 items, no tabs)
+            expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
+            expect(screen.queryByRole('tab', { name: /All/ })).toBeNull();
+            expect(screen.getByText('Checking for Understanding')).toBeInTheDocument();
+            expect(screen.getByText('Certified Tutor · 18 of 27 lessons')).toBeInTheDocument();
+
+            // Semester map
+            expect(screen.getByRole('heading', { level: 2, name: '37 sessions tutored so far' })).toBeInTheDocument();
+
+            // Clips
+            expect(screen.getByRole('heading', { level: 2, name: 'Clips' })).toBeInTheDocument();
+
+            // Students card
+            const studentsCard = screen.getByTestId('students-card');
+            expect(within(studentsCard).getByRole('heading', { level: 2, name: '5 students in your group' })).toBeInTheDocument();
+            expect(within(studentsCard).getByText('Rio Okoye')).toBeInTheDocument();
+            expect(within(studentsCard).getByText('Tariq Aziz')).toBeInTheDocument();
+            expect(within(studentsCard).getByText('Milo Thorne')).toBeInTheDocument();
+            expect(within(studentsCard).getByText('Noor Haddad')).toBeInTheDocument();
+            expect(within(studentsCard).getByRole('link', { name: '+1 more in this group' })).toBeInTheDocument();
+        }, 15000);
+
+        it('the roster shows "2 of 3" with person icons and the "Fill-in" tag', async () => {
+            render(<HomePage isLead />);
+
+            const rosterCard = screen.getByTestId('tutor-roster-card');
+            expect(within(rosterCard).getByRole('heading', { level: 2, name: 'Tutor roster' })).toBeInTheDocument();
+            const meter = within(rosterCard).getByTestId('roster-seats-meter');
+            expect(meter).toHaveAttribute('aria-label', '2 of 3 tutors');
+            expect(within(rosterCard).getByText('2 of 3')).toBeInTheDocument();
+
+            const leahRow = within(rosterCard).getByTestId('tutor-row-leah-park');
+            expect(within(leahRow).getByText('Leah Park')).toBeInTheDocument();
+            expect(within(leahRow).getByText('Fill-in')).toBeInTheDocument();
+
+            const hannahRow = within(rosterCard).getByTestId('tutor-row-hannah-brown');
+            expect(within(hannahRow).getByText('Hannah Brown')).toBeInTheDocument();
+        }, 15000);
+
+        it('sessions failure shows board copy, warning tone, Try again calls onRetry, and other cards still render', async () => {
+            const user = userEvent.setup();
+            const onRetry = vi.fn();
+
+            render(<HomePage isLead sessionsStatus="error" onRetry={onRetry} />);
+
+            expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Maya' })).toBeInTheDocument();
+            expect(screen.getByText('Thursday, Nov 19')).toBeInTheDocument();
+
+            const sessionCard = screen.getByTestId('next-session-card');
+            const alert = within(sessionCard).getByRole('alert');
+            expect(alert).toHaveClass('warning');
+            expect(alert).not.toHaveClass('danger');
+
+            expect(within(sessionCard).getByText((_, el) => el?.textContent?.trim() === "Sessions didn't load. Your Zoom link is also in Slack.")).toBeInTheDocument();
+
+            // Next 5 days shows As of 2:35
+            expect(screen.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+            expect(screen.getByText('As of 2:35')).toBeInTheDocument();
+
+            // Other cards stay loaded and usable
+            expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
+            expect(screen.getByTestId('students-card')).toBeInTheDocument();
+            expect(screen.getByTestId('tutor-roster-card')).toBeInTheDocument();
+            expect(screen.getByRole('heading', { level: 2, name: '37 sessions tutored so far' })).toBeInTheDocument();
+
+            // Try again action with no icon
+            const tryAgainBtn = within(sessionCard).getByRole('button', { name: 'Try again' });
+            expect(tryAgainBtn).toBeInTheDocument();
+            expect(tryAgainBtn.querySelector('svg, .plus-icon')).toBeNull();
+
+            await user.click(tryAgainBtn);
+            expect(onRetry).toHaveBeenCalledWith('sessions');
+        }, 15000);
+
+        it('the plain tutor still shows no lead pieces', async () => {
+            render(<HomePage />);
+
+            expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+
+            // Plain tutor session card has no "You lead"
+            const sessionCard = screen.getByTestId('next-session-card');
+            expect(within(sessionCard).queryByTestId('you-lead-tag')).toBeNull();
+            expect(within(sessionCard).queryByText('You lead')).toBeNull();
+
+            // Plain tutor has no Tutor roster card
+            expect(screen.queryByTestId('tutor-roster-card')).toBeNull();
+            expect(screen.queryByRole('heading', { level: 2, name: 'Tutor roster' })).toBeNull();
+        }, 15000);
+
+        it('an account with role "Lead" and no isLead renders the plain tutor Home', async () => {
+            render(<HomePage account={{ id: 'maya-lead', name: 'Maya R.', role: 'Lead' }} />);
+
+            // Plain tutor session card has no "You lead"
+            const sessionCard = screen.getByTestId('next-session-card');
+            expect(within(sessionCard).queryByTestId('you-lead-tag')).toBeNull();
+            expect(within(sessionCard).queryByText('You lead')).toBeNull();
+
+            // Plain tutor has no Tutor roster card
+            expect(screen.queryByTestId('tutor-roster-card')).toBeNull();
+            expect(screen.queryByRole('heading', { level: 2, name: 'Tutor roster' })).toBeNull();
+
+            // Plain tutor has To do tabs
+            expect(screen.getByRole('tab', { name: /All/ })).toBeInTheDocument();
+        }, 15000);
+
+        it('an account with role "Lead tutor" and no isLead renders the plain tutor Home', async () => {
+            render(<HomePage account={{ id: 'maya-lead', name: 'Maya R.', role: 'Lead tutor' }} />);
+
+            const sessionCard = screen.getByTestId('next-session-card');
+            expect(within(sessionCard).queryByTestId('you-lead-tag')).toBeNull();
+            expect(screen.queryByTestId('tutor-roster-card')).toBeNull();
+            expect(screen.getByRole('tab', { name: /All/ })).toBeInTheDocument();
+        }, 15000);
+
+        it('derives countdown from injected now in lead mode', async () => {
+            render(<HomePage isLead now={NOW_LIVE} />);
+            const sessionCard = screen.getByTestId('next-session-card');
+            expect(within(sessionCard).getByTestId('countdown')).toHaveTextContent('34 min left');
+            expect(within(sessionCard).getByTestId('you-lead-tag')).toHaveTextContent('You lead');
+        }, 15000);
+
+        it('ToDo with hasTabs={false} ignores any activeFilter and shows all items', () => {
+            const items = [
+                { id: 'item-1', title: 'Open Lesson', status: 'todo' },
+                { id: 'item-2', title: 'Done Lesson', status: 'done' },
+            ];
+            render(<ToDo items={items} hasTabs={false} activeFilter="todo" />);
+            expect(screen.getByText('Open Lesson')).toBeInTheDocument();
+            expect(screen.getByText('Done Lesson')).toBeInTheDocument();
+        });
+    });
 });
