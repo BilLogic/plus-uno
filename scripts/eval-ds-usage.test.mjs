@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { claudeGate, CLAUDE_SETTING_SOURCES, readClaudeAuth, rowAuth, compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, render, renderProbe, rerender, confined, reachedCheckout, readSet, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
+import { claudeArgs, claudeGate, CLAUDE_SETTING_SOURCES, readClaudeAuth, rowAuth, compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, render, renderProbe, rerender, confined, reachedCheckout, readSet, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
 import { headLinks } from './lib/registry.mjs';
 import { toClaudeStream } from './lib/gemini-agent.mjs';
 import { spawnSync } from 'node:child_process';
@@ -537,12 +537,25 @@ test('claudeGate: an auth status it cannot read stops the run rather than assume
   assert.throws(() => gate(null, { allowMetered: true, readStatus: () => { throw new Error('exit 1'); } }), /could not read/i);
 });
 
+test('claudeGate: a stored key beside a subscription login is named as overriding it, with the remedy', () => {
+  assert.throws(() => gate({ ...SUBSCRIPTION, apiKeySource: '/login managed key' }), (e) => /overrides the subscription login/.test(e.message) && /claude \/logout/.test(e.message) && /unset/.test(e.message) && !/Sign in with the subscription/.test(e.message));
+  assert.throws(() => gate(CONSOLE_LOGIN), /Sign in with the subscription/);
+});
+
+test('claudeGate: a value outside the known lists reaches no message or row', () => {
+  assert.equal(gate({ ...CONSOLE_LOGIN, apiKeySource: 'sk-ant-looks-like-a-key' }, { allowMetered: true }), 'metered: api_key via other');
+  assert.equal(gate({ ...SUBSCRIPTION, subscriptionType: 'something-new' }), 'subscription: claude.ai (other)');
+  assert.equal(gate({ ...SUBSCRIPTION, authMethod: 'brand-new' }, { allowMetered: true }), 'metered: other');
+  assert.equal(gate({ ...SUBSCRIPTION, apiProvider: 'elsewhere' }, { allowMetered: true }), 'metered: claude.ai on other');
+});
+
 test('readClaudeAuth: asks the CLI with the setting sources the builds run with, and refuses output it cannot parse', () => {
   const calls = [];
   const fake = (stdout, status = 0) => (cmd, args) => { calls.push([cmd, ...args]); return { status, stdout, stderr: '' }; };
   assert.deepEqual(readClaudeAuth({ spawn: fake(JSON.stringify(SUBSCRIPTION)) }), SUBSCRIPTION);
   assert.deepEqual(calls[0], ['claude', '--setting-sources', CLAUDE_SETTING_SOURCES, 'auth', 'status', '--json']);
-  assert.equal(CLAUDE_SETTING_SOURCES, 'project,local');
+  const build = claudeArgs({ prompt: 'p', model: 'sonnet', mcp: { mcpConfig: '{}', allowed: [] } });
+  assert.equal(build[build.indexOf('--setting-sources') + 1], CLAUDE_SETTING_SOURCES, 'the builds run with the sources the check reads');
   assert.throws(() => readClaudeAuth({ spawn: fake('not json') }), /not JSON/);
   assert.throws(() => readClaudeAuth({ spawn: fake('', 1) }), /exited 1/);
   assert.throws(() => readClaudeAuth({ spawn: () => ({ error: new Error('spawn claude ENOENT') }) }), /ENOENT/);
@@ -553,6 +566,26 @@ test('rowAuth: a Claude row records the sign-in the run chose; a Gemini row keep
   const gemini = rowAuth({ model: 'gemini-3-flash', claudeAuth: null, cliVersion: '0.72.0', buildUsage: { input_tokens: 0, output_tokens: 0 }, judgeUsage: null, fitUsage: null, env: { GEMINI_API_KEY: 'fake-key-for-test-0000' } });
   assert.equal(gemini.gemini_auth, 'gemini-api-key');
   assert.equal('claude_auth' in gemini, false);
+});
+
+test('rejudge: a Claude row is judged only after the sign-in check, and records the sign-in that check found', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rejudge-auth-'));
+  try {
+    const rows = [{ model: 'sonnet', harness_commit: 'abc1234', arm: 'current', task: 'session-review-queue', run: 1, read_set: { files: [], lookups: [] }, output: dir, claude_auth: 'subscription: claude.ai (old row)' }];
+    const judged = [];
+    const base = { commit: 'abc1234', scorer: 't', screenshotFn: async () => {}, judgeFn: async () => { judged.push(1); return { fit: null, usage: null }; } };
+    await assert.rejects(rejudge(rows, { ...base, gateFn: () => { throw new Error('metered: api_key via /login managed key; pass --allow-metered'); } }), /--allow-metered/);
+    assert.equal(judged.length, 0);
+    const seen = [];
+    const [row] = await rejudge(rows, { ...base, allowMetered: true, gateFn: (o) => { seen.push(o.allowMetered); return 'metered: api_key via /login managed key'; } });
+    assert.deepEqual(seen, [true], 'the override is passed through');
+    assert.equal(judged.length, 1);
+    assert.equal(row.claude_auth, 'metered: api_key via /login managed key', 'never inherited from the old row');
+    const gemini = await rejudge([{ ...rows[0], model: 'gemini-3.8-flash', claude_auth: undefined }], { ...base, gateFn: () => { throw new Error('a Gemini rejudge never runs the Claude check'); } });
+    assert.equal('claude_auth' in gemini[0] && gemini[0].claude_auth !== undefined, false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('lookup arm: the copy\'s plus-ds server through --mcp-config, all five tools; other arms get none', () => {

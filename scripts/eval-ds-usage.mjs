@@ -130,10 +130,24 @@ export function meteredIn(env) {
   return METERED.filter((name) => env[name]);
 }
 
-/** The setting sources every build runs with; the sign-in check reads the CLI's auth status with the same ones. */
+/**
+ * The setting sources every build and judge runs with. The sign-in check reads
+ * the CLI's auth status with the same sources, read from this checkout: its
+ * project settings are the copies' when it sits at `--ref`, and its local
+ * settings, which the copies lack, can only add a key, so the check errs
+ * toward stopping.
+ */
 export const CLAUDE_SETTING_SOURCES = 'project,local';
 /** The `authMethod` values of a subscription login (`claude /login`, or a `claude setup-token` token). */
 const SUBSCRIPTION_METHODS = ['claude.ai', 'oauth_token'];
+/** The values the check names; anything else reaches a message or a row as `other`. */
+const KNOWN = {
+  authMethod: [...SUBSCRIPTION_METHODS, 'api_key', 'none'],
+  apiKeySource: ['ANTHROPIC_API_KEY', 'apiKeyHelper', '/login managed key', 'none'],
+  apiProvider: ['firstParty', 'bedrock', 'vertex', 'foundry'],
+  subscriptionType: ['pro', 'max', 'team', 'enterprise'],
+};
+const known = (field, value) => (KNOWN[field].includes(value) ? value : 'other');
 
 /**
  * The CLI's own account of how it signs in (`claude auth status`), read with
@@ -152,9 +166,9 @@ export function readClaudeAuth({ spawn = spawnSync, cwd = REPO_ROOT } = {}) {
 }
 
 /**
- * Before the first build of a Claude run: the sign-in the builds will bill.
+ * Before the first `claude -p` of a run or a rejudge: the sign-in it will bill.
  * A subscription login passes; an API key (variable, key helper or Console
- * login), a cloud provider or a metered variable stops the run unless
+ * login), a cloud provider or a metered variable stops it unless
  * `allowMetered`; a status it cannot read stops it too. Returns the sign-in,
  * to print and record on each row.
  */
@@ -168,16 +182,22 @@ export function claudeGate({ allowMetered = false, env = process.env, readStatus
   if (!status || typeof status.authMethod !== 'string') throw new Error('Could not read how the Claude CLI signs in: claude auth status gave no authMethod. The run stops rather than assume the subscription.');
   if (status.loggedIn !== true) throw new Error('The Claude CLI is not signed in (claude auth status); sign in with `claude /login`.');
   const vars = meteredIn(env);
-  const source = status.apiKeySource && status.apiKeySource !== 'none' ? status.apiKeySource : null;
-  const provider = status.apiProvider ?? 'firstParty';
-  if (!vars.length && !source && provider === 'firstParty' && SUBSCRIPTION_METHODS.includes(status.authMethod)) {
-    return `subscription: ${status.authMethod}${status.subscriptionType ? ` (${status.subscriptionType})` : ''}`;
+  const method = known('authMethod', status.authMethod);
+  const source = status.apiKeySource && status.apiKeySource !== 'none' ? known('apiKeySource', status.apiKeySource) : null;
+  const provider = known('apiProvider', status.apiProvider ?? 'firstParty');
+  const subscription = SUBSCRIPTION_METHODS.includes(method) && provider === 'firstParty';
+  if (subscription && !vars.length && !source) {
+    return `subscription: ${method}${status.subscriptionType ? ` (${known('subscriptionType', status.subscriptionType)})` : ''}`;
   }
-  const signIn = `metered: ${vars.length ? vars.join(', ') : `${status.authMethod}${source ? ` via ${source}` : ''}${provider === 'firstParty' ? '' : ` on ${provider}`}`}`;
+  const signIn = vars.length ? vars.join(', ') : `${method}${source ? ` via ${source}` : ''}${provider === 'firstParty' ? '' : ` on ${provider}`}`;
   if (!allowMetered) {
-    throw new Error(`The Claude CLI signs in with ${signIn.slice('metered: '.length)}: this run would bill per token. Sign in with the subscription (docs/evals/ds-usage.md § Run it), or pass --allow-metered.`);
+    const remedy =
+      subscription && !vars.length
+        ? `a stored key (${source}) overrides the subscription login: remove it (\`claude /logout\` for a Console login, or unset the key or its apiKeyHelper)`
+        : 'Sign in with the subscription (docs/evals/ds-usage.md § Run it)';
+    throw new Error(`The Claude CLI signs in with ${signIn}: this run would bill per token. ${remedy}, or pass --allow-metered.`);
   }
-  return signIn;
+  return `metered: ${signIn}`;
 }
 /** Durable copies of what each agent built, beside the ledger row that scores it. */
 export const OUTPUTS = path.join(os.homedir(), 'Documents/Claude/Projects/PLUS/evals/ds-usage');
@@ -812,9 +832,9 @@ export function lookupWiring(arm, root) {
   };
 }
 
-/** One headless agent run in `cwd`; returns its result (tokens, turns, cost), any reach into the checkout, and wall time. */
-function agent({ cwd, prompt, model, readOnly = false, deny = [], mcp = lookupWiring('none', cwd) }) {
-  const args = [
+/** The `claude -p` arguments of one build or judge, with the setting sources the sign-in check reads. */
+export function claudeArgs({ prompt, model, readOnly = false, deny = [], mcp }) {
+  return [
     '-p',
     prompt,
     '--output-format',
@@ -835,6 +855,11 @@ function agent({ cwd, prompt, model, readOnly = false, deny = [], mcp = lookupWi
     '--disallowedTools',
     ...(readOnly ? [...DISALLOWED, 'Write', 'Edit', 'NotebookEdit', 'Bash'] : DISALLOWED),
   ];
+}
+
+/** One headless agent run in `cwd`; returns its result (tokens, turns, cost), any reach into the checkout, and wall time. */
+function agent({ cwd, prompt, model, readOnly = false, deny = [], mcp = lookupWiring('none', cwd) }) {
+  const args = claudeArgs({ prompt, model, readOnly, deny, mcp });
   const started = Date.now();
   const out = isGemini(model)
     ? runGemini({ cwd, prompt, model, readOnly, disallowed: DISALLOWED, deny, mcp, spawn: spawnSync })
@@ -1513,9 +1538,12 @@ export async function rerender(
  */
 export async function rejudge(
   rows,
-  { commit = 'd4d96b1cb', scorer = scorerCommit(), repoRoot = REPO_ROOT, judgeFn = fitJudge, screenshotFn = screenshot } = {},
+  { commit = 'd4d96b1cb', scorer = scorerCommit(), repoRoot = REPO_ROOT, judgeFn = fitJudge, screenshotFn = screenshot, allowMetered = false, gateFn = claudeGate } = {},
 ) {
   const targets = rows.filter((r) => r.harness_commit === commit && !r.rejudge && r.output && fs.existsSync(r.output));
+  // The judge bills like a build, so a Claude rejudge passes the same sign-in check first.
+  const claudeAuth = targets.some((r) => !isGemini(r.model)) ? gateFn({ allowMetered }) : null;
+  if (claudeAuth) console.log(`[claude sign-in] ${claudeAuth}`);
   const out = [];
   for (const row of targets) {
     const scored = score({ repoRoot, folder: row.output, label: `eval-${row.task}` });
@@ -1542,7 +1570,7 @@ export async function rejudge(
       fit_score: fitSummary,
       expected_sha: expectedSha(row.task, repoRoot),
       judge_usage: usage,
-      ...(isGemini(row.model) ? { estimated_cost_usd: judgeCost } : {}),
+      ...(isGemini(row.model) ? { estimated_cost_usd: judgeCost } : { claude_auth: claudeAuth }),
     });
   }
   return out;
@@ -1988,7 +2016,7 @@ if (isEntry(import.meta.url)) {
       fs.writeFileSync(path.join(REPO_ROOT, LEDGER), rows.map((r) => `${JSON.stringify(r)}\n`).join(''));
       console.log(JSON.stringify({ counts, summary: summarize(rows.filter((r) => r.harness_commit === opts.commit)) }, null, 2));
     } else if (command === 'rejudge') {
-      const rows = await rejudge(readLedger(), { commit: opts.commit ?? 'd4d96b1cb', scorer: scorerCommit() });
+      const rows = await rejudge(readLedger(), { commit: opts.commit ?? 'd4d96b1cb', scorer: scorerCommit(), allowMetered: opts.allowMetered });
       for (const row of rows) append(row);
       console.log(JSON.stringify(rows, null, 2));
     } else if (command === 'compare') {
