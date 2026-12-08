@@ -1099,14 +1099,12 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
     if (check.kind === 'template') {
       const comps = check.components ?? [];
       const present = comps.filter(carries);
-      // `match: "any"` is for a screen any one of the listed hosts can carry (a form on a Page, in a Section or in a Card); the default needs them all.
-      const enough = check.match === 'any' ? present.length > 0 : present.length === comps.length && comps.length > 0;
-      if (!hasShellViolation && enough) {
+      if (!hasShellViolation && present.length === comps.length && comps.length > 0) {
         verdict = 'followed';
         reason = `checker: page starts from template (${present.join(', ')})`;
       } else if (present.length > 0) {
         verdict = 'partly';
-        reason = `checker: uses ${present.join(', ')}; missing ${(enough ? '' : comps.filter((c) => !carries(c)).join(', ')) || 'template page root'}`;
+        reason = `checker: uses ${present.join(', ')}; missing ${comps.filter((c) => !carries(c)).join(', ') || 'template page root'}`;
       } else {
         verdict = 'ignored';
         reason = `checker: missing expected template components (${comps.join(', ')})`;

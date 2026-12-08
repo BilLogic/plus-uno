@@ -1179,25 +1179,6 @@ test('rescore recomputes checker-scored fit items and fit_score, keeps judge-sco
   }
 });
 
-test('structuralFit: a template check that takes any one host is followed by a form on a Page and a Section, and ignored with no host', () => {
-  const expected = expectedFor('form-states');
-  const build = (body, imports) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-form-host-'));
-    fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
-    fs.writeFileSync(path.join(dir, 'src/App.jsx'), [`import { ${imports} } from '@/templates';`, 'export default function App() {', `  return ${body};`, '}'].join('\n'));
-    return dir;
-  };
-  const onPage = build('<Page title="Availability"><Section title="Add availability"><form /></Section></Page>', 'Page, Section');
-  const bare = build('<main><form /></main>', 'Frame');
-  try {
-    assert.equal(structuralFit({ folder: onPage, expected })['availability-form']?.verdict, 'followed');
-    assert.equal(structuralFit({ folder: bare, expected })['availability-form']?.verdict, 'ignored');
-  } finally {
-    fs.rmSync(onPage, { recursive: true, force: true });
-    fs.rmSync(bare, { recursive: true, force: true });
-  }
-});
-
 test('structuralFit: a table inside a Card counts against, a table straight in its Section does not, and an unknown check kind is refused', () => {
   const expected = expectedFor('table-states');
   const build = (body) => {
