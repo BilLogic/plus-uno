@@ -24,7 +24,7 @@ export default {
         }
     },
     argTypes: {
-        head: { control: 'object', description: 'One `{ key, content, width, align }` per column', table: { category: 'Content' } },
+        head: { control: 'object', description: 'An object, not a list: `{ cells }`, one `{ key, content, width, align }` cell per column. Write `head={{ cells: [...] }}`', table: { category: 'Content' } },
         items: { control: 'object', description: 'One `{ id, cells, children, hasChildren, count }` per row', table: { category: 'Content' } },
         label: { control: 'text', table: { category: 'Content' } },
         emptyMessage: { control: 'text', table: { category: 'Content' } },

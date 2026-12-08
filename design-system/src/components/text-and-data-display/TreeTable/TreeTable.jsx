@@ -317,7 +317,7 @@ const itemShape = {
 itemShape.children = PropTypes.arrayOf(PropTypes.shape(itemShape));
 
 TreeTable.propTypes = {
-    /** The head row: one `{ key, content, width, align }` per column. */
+    /** The head row: one object, `{ cells }`, never a list, with one `{ key, content, width, align }` cell per column (`head={{ cells: [...] }}`). */
     head: PropTypes.shape({
         cells: PropTypes.arrayOf(PropTypes.shape({
             key: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),

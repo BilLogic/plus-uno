@@ -77,8 +77,9 @@ const useNarrow = () => {
  * sortable `HeadCell`s in the head row and the shared `TableRow` and
  * `TableCell` parts in the body.
  *
- * - **Data.** `head.cells` is one `{ key, content, isSortable, width, align }`
- *   per column; `rows` is `{ key, cells, onClick }` with one `{ key, content }`
+ * - **Data.** `head` is one object, `{ cells }`, never a list:
+ *   `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, align }`
+ *   cell per column. `rows` is `{ key, cells, onClick }` with one `{ key, content }`
  *   per column. A column sorts by its cells' `key`.
  * - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as
  *   the column's header for assistive technology and draws nothing, for a
@@ -458,7 +459,7 @@ const DynamicTable = ({
 const cellAlign = PropTypes.oneOf(['text', 'number', 'icon']);
 
 DynamicTable.propTypes = {
-    /** The head row: one cell per column. `key` names the column for sorting; `isLabelHidden` keeps `content` as the column's header for assistive technology without drawing it. */
+    /** The head row: one object, `{ cells }`, never a list, with one cell per column (`head={{ cells: [...] }}`). `key` names the column for sorting; `isLabelHidden` keeps `content` as the column's header for assistive technology without drawing it. */
     head: PropTypes.shape({
         cells: PropTypes.arrayOf(PropTypes.shape({
             key: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),

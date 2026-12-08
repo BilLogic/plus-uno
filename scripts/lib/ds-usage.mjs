@@ -17,7 +17,7 @@ import { placementsFromSlots } from './ds-placements.mjs';
 import { SHARED_UI_ROOTS } from './ds-facts.mjs';
 import { TOKEN_NAME, varReferencePattern } from '../../design-system/src/lib/tokens.mjs';
 import { EXTERNAL, isInterpolated } from '../undefined-tokens.mjs';
-import { blankComments, closeOf, importsOf, jsxElementsOf, literalOf, positionAt, styleObjectsOf } from './jsx-scan.mjs';
+import { blankComments, closeOf, importsOf, jsxElementsOf, literalOf, positionAt, styleObjectsOf, topLevelParts } from './jsx-scan.mjs';
 
 export const RULES_DOC = 'docs/engineering/ds-usage-rules.md';
 
@@ -38,6 +38,7 @@ export const RULES = {
   'ds/page-starts-from-pattern': { level: 'fail' },
   'ds/placement': { level: 'fail' },
   'ds/no-raw-control': { level: 'fail' },
+  'ds/table-head-shape': { level: 'fail' },
 };
 
 /** The rule's section in the rules doc, as a link a terminal can open. */
@@ -417,6 +418,7 @@ function scriptEscapes(text, ctx, add, fragment = false) {
 
   placementEscapes(text, elements, importedNames, namespaces, ctx.placements ?? [], add);
   rawControlEscapes(imports, elements, add);
+  tableHeadEscapes(text, elements, importedNames, namespaces, declared, add);
 
   for (const obj of styleObjectsOf(text)) {
     for (const { key, value, index } of obj.properties) {
@@ -494,6 +496,86 @@ function rawControlEscapes(imports, elements, add) {
         'click handler on a raw `<div>` is not an accessible control',
         'use `Button`, `IconButton`, `Card` (with `onClick`), or a Base UI part (`@base-ui/react`)',
       );
+    }
+  }
+}
+
+/** The tables whose `head` is one `{ cells }` object, and the Table template kinds that draw them. */
+const CELLS_HEAD_TABLES = new Set(['DynamicTable', 'TreeTable']);
+const CELLS_HEAD_KINDS = new Set(['dynamic', 'tree']);
+const HEAD_FIX = 'write `head={{ cells: [...] }}`: one object whose `cells` hold one cell per column';
+
+/** A value without the parentheses that wrap the whole of it. */
+function unwrapped(value) {
+  let v = value.trim();
+  while (v.startsWith('(') && closeOf(v, 0) === v.length) v = v.slice(1, -1).trim();
+  return v;
+}
+
+/** Where a name is bound other than by `const|let|var NAME =`: a parameter or a destructured binding. */
+const PARAMETER_LISTS = [
+  /\b(?:const|let|var)\s*[[{]([^=]*?)[\]}]\s*=/g, // const { A, B: C } = …
+  /\(\s*\{([^()]*?)\}\s*(?::[^)]*)?\)/g, // ({ A, B }) parameters
+  /\bfunction\s*[\w$]*\s*\(([^()]*)\)/g, // function f(A, B)
+  /\(([^()]*)\)\s*=>/g, // (A, B) =>
+  /([A-Za-z_$][\w$]*)\s*=>/g, // A =>
+];
+const boundAsParameter = (text, name) =>
+  PARAMETER_LISTS.some((re) => [...text.matchAll(re)].some((m) => [...m[1].matchAll(/[A-Za-z_$][\w$]*/g)].some((id) => id[0] === name)));
+
+/**
+ * Whether a `head` value is a list of columns: an array literal, or a name
+ * the file binds only to array literals and never binds or assigns any other
+ * way. Anything it cannot read is not judged.
+ */
+function headIsList(text, value, attributeAt) {
+  const v = unwrapped(value);
+  if (v.startsWith('[')) return true;
+  if (!/^[A-Za-z_$][\w$]*$/.test(v)) return false;
+  const name = v.replace(/\$/g, '\\$');
+  const declarations = [...text.matchAll(new RegExp(`\\b(?:const|let|var)\\s+${name}\\s*(?::[^=;]+)?=\\s*(\\S)`, 'g'))];
+  if (!declarations.length || !declarations.every((m) => m[1] === '[')) return false;
+  if (boundAsParameter(text, v)) return false;
+  // Any `NAME =` beyond the declarations (and a JSX attribute of that name) is a reassignment.
+  const assignments = [...text.matchAll(new RegExp(`(?<![\\w$.])${name}\\s*=(?![=>])`, 'g'))].filter((m) => !attributeAt.has(m.index));
+  return assignments.length === declarations.length;
+}
+
+const headFix = (value) => {
+  const v = unwrapped(value);
+  return /^[A-Za-z_$][\w$]*$/.test(v) ? `${HEAD_FIX} (here \`head={{ cells: ${v} }}\`)` : HEAD_FIX;
+};
+
+function tableHeadEscapes(text, elements, importedNames, namespaces, declared, add) {
+  const attributeAt = new Set(elements.flatMap((el) => el.attributes.map((a) => a.index)));
+  const isList = (value) => headIsList(text, value, attributeAt);
+  for (const el of elements) {
+    // A barrel binding, or a bare name the file neither imports nor declares (a snippet); never a local or another library's table.
+    const name = canonicalTagName(el.name, importedNames, namespaces)
+      ?? (isUnboundComponent(el.name, declared, importedNames) ? el.name : null);
+    if (CELLS_HEAD_TABLES.has(name)) {
+      const head = el.attributes.find((a) => a.name === 'head');
+      if (head?.value.kind === 'expression' && isList(head.value.text)) {
+        add('ds/table-head-shape', head.index, `\`${name}.head\` is a list of columns; the table reads \`head.cells\``, headFix(head.value.text));
+      }
+    } else if (name === 'Table') {
+      const kind = el.attributes.find((a) => a.name === 'kind');
+      const props = el.attributes.find((a) => a.name === 'tableProps');
+      if (!CELLS_HEAD_KINDS.has(kind?.value.text) || props?.end === undefined) continue;
+      const open = text.indexOf('{', text.indexOf('{', props.index) + 1);
+      if (open === -1 || open >= props.end || text.slice(text.indexOf('{', props.index) + 1, open).trim()) continue;
+      const close = closeOf(text, open);
+      if (close === -1) continue;
+      for (const part of topLevelParts(text.slice(open + 1, close - 1), open + 1)) {
+        const m = part.text.match(/^(\s*)(?:(['"])head\2|head)\s*(?::\s*([\s\S]*?))?\s*$/);
+        if (!m) continue;
+        const value = m[3] ?? 'head';
+        if (isList(value)) {
+          add('ds/table-head-shape', part.index + m[1].length,
+            `\`tableProps.head\` for a ${kind.value.text} Table is a list of columns; the table reads \`head.cells\``,
+            headFix(value));
+        }
+      }
     }
   }
 }

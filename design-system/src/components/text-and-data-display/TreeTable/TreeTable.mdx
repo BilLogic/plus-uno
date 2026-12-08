@@ -122,6 +122,26 @@ Records that nest, up to three levels. `TreeTable` indents each level one step a
 Use `TreeTable` for records that nest up to three levels: a curriculum of units
 and lessons, a folder of sessions.
 
+`head` is one object with `cells`, never a list of columns:
+
+```jsx
+<TreeTable
+    label="Schools"
+    head={{
+        cells: [
+            { key: 'name', content: 'Name' },
+            { key: 'students', content: 'Students', align: 'number' },
+        ],
+    }}
+    items={[
+        {
+            id: 'lincoln',
+            cells: [{ content: 'Lincoln Middle' }, { content: '412' }],
+        },
+    ]}
+/>
+```
+
 </div>
 
 <div className="sb-ds-doc-section">

@@ -188,7 +188,7 @@ function tagAt(text, index, name) {
 }
 
 /** Split at depth-0 commas, keeping each part's offset. */
-function topLevelParts(text, base) {
+export function topLevelParts(text, base) {
   const parts = [];
   let start = 0;
   for (let i = 0; i < text.length; i += 1) {
