@@ -28,7 +28,7 @@ import { fileURLToPath } from 'url';
 
 import { documents } from './lib/corpus.mjs';
 import { AUTHORED_SECTIONS, coverageOf } from './lib/authored-coverage.mjs';
-import { GENERATED_HEADER, componentFacts, docPathOf, renderComponent } from './lib/component-render.mjs';
+import { GENERATED_HEADER, componentFacts, docPathOf, prettyType, renderComponent } from './lib/component-render.mjs';
 import { createPageFinder, readDocsPage, sectionText } from './lib/docs-page.mjs';
 import { resolveNamedOneOf } from './doc-identifiers.mjs';
 import { varReferencePattern } from '../design-system/src/lib/tokens.mjs';
@@ -233,25 +233,6 @@ function parsePropTypes(source, name) {
     });
   }
   return props;
-}
-
-function prettyType(raw) {
-  // A union is read first: `oneOfType([string, oneOf([false])])` holds an
-  // inline oneOf but is not an enum.
-  if (/^PropTypes\.oneOfType/.test(raw)) {
-    const inner = [...raw.matchAll(/PropTypes\.(\w+)/g)]
-      .map((m) => m[1])
-      .filter((t) => t !== 'oneOfType')
-      .map((t) => (t === 'oneOf' ? 'enum' : t));
-    return [...new Set(inner)].join(' or ');
-  }
-  // Only the prop's own `oneOf`: a shape can hold an enum field without being an enum.
-  if (/^PropTypes\.oneOf\(\[/.test(raw)) return 'enum';
-  const simple = raw.match(/PropTypes\.(\w+)/);
-  let t = simple ? simple[1] : raw;
-  // Only the prop's own `.isRequired`: a field inside a shape can carry one without the shape being required.
-  if (/\.isRequired\s*$/.test(raw)) t += ' (required)';
-  return t;
 }
 
 /** Defaults from the destructured signature: `style = 'primary',`. */

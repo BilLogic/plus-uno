@@ -161,7 +161,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `icon` | string or node | — | A Font Awesome Free glyph name (`trash`) or a node. |
+| `icon` | string or node (required) | — | A Font Awesome Free glyph name (`trash`) or a node. |
 | `label` | string (required) | — | The accessible name and tooltip. Sentence case; name the object acted on ("Edit page"). |
 | `trailingMetric` | number or string | — | The count of filters applied, drawn after the icon; the accessible name becomes "Filters, 2 applied". Zero or absent draws no count, and a count above zero draws the selected fill by itself. |
 | `appearance` | enum | `'default'` | The visual style. `default` suits most actions, `subtle` low-emphasis toolbar actions, `primary` the main action and `discovery` something new. |

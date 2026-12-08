@@ -108,8 +108,8 @@ Same group: `Avatar` · `Icon` · `Illustration` · `Image` · `Object` · `Tile
 |------|------|---------|-------------|
 | `children` | node | — | `Avatar` elements. |
 | `max` | number | `5` | The most avatars on the row, counting the `+n`. Default 5. |
-| `size` | oneOf | `32` | One size for the whole row; it overrides each avatar's own. |
-| `shape` | oneOf | `'circle'` | One shape for the whole row. |
+| `size` | enum | `32` | One size for the whole row; it overrides each avatar's own. |
+| `shape` | enum | `'circle'` | One shape for the whole row. |
 | `label` | string | — | Names the group for assistive technology: "Session attendees". |
 | `overflowLabel` | func | — | Formats the overflow's visible text. Defaults to `+n`. |
 | `className` | string | `''` | Extra class names added to the group element beside the component's own. |

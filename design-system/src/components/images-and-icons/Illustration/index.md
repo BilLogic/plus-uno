@@ -103,7 +103,7 @@ Illustrations.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `character` | oneOf | `'mastering-content'` | Which character. The first five are the competency areas; the rest are math characters. |
+| `character` | enum | `'mastering-content'` | Which character. The first five are the competency areas; the rest are math characters. |
 | `size` | number | `96` | The frame's width and height in pixels: 48, 96, 160 or 240, or any number. Limbs reach past it. |
 | `title` | string | — | Makes the character an image with this name. Without it the character is decorative and hidden. |
 | `className` | string | `''` | Extra class names added to the character's frame element beside the component's own. |

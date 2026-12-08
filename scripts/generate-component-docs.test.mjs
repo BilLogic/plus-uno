@@ -15,7 +15,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { namedEnumValues, resolveNamedOneOf } from './doc-identifiers.mjs';
-import { componentFacts, docPathOf, renderComponent } from './lib/component-render.mjs';
+import { componentFacts, docPathOf, prettyType, renderComponent } from './lib/component-render.mjs';
 import { readDocsPage } from './lib/docs-page.mjs';
 
 test('a plain array of strings is read in order', () => {
@@ -240,4 +240,25 @@ test('a shape prop with an enum field inside it reads as a shape, not an enum', 
   const head = treeTable.props.find((p) => p.name === 'head');
   assert.equal(head.type, 'shape');
   assert.equal(head.required, true);
+});
+
+test('prettyType: a prop is an enum only by its own oneOf, and required only by its own isRequired', () => {
+  const forms = [
+    ["PropTypes.oneOf(['a', 'b'])", 'enum'],
+    ['PropTypes.oneOf(SIZES)', 'enum'],
+    ["PropTypes.oneOfType([PropTypes.string, PropTypes.oneOf([false])])", 'string or enum'],
+    ["PropTypes.arrayOf(PropTypes.oneOf(['a', 'b']))", 'arrayOf'],
+    ["PropTypes.shape({ align: PropTypes.oneOf(['a', 'b']).isRequired })", 'shape'],
+  ];
+  for (const [raw, label] of forms) {
+    assert.equal(prettyType(raw), label, raw);
+    assert.equal(prettyType(`${raw}.isRequired`), `${label} (required)`, `${raw}.isRequired`);
+  }
+});
+
+test('a prop that carries enum values reads as an enum, even when its list is named in another file', async () => {
+  const fs = await import('node:fs');
+  const { components } = JSON.parse(fs.readFileSync('design-system/agent-views/components.json', 'utf8'));
+  const mislabeled = components.flatMap((c) => (c.props ?? []).filter((p) => p.values && p.type !== 'enum').map((p) => `${c.name}.${p.name}: ${p.type}`));
+  assert.deepEqual(mislabeled, []);
 });

@@ -42,7 +42,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `keepEditViewOpenOnBlur` | bool | — | — |
 | `startWithEditViewOpen` | bool | — | — |
 | `hideActionButtons` | bool | — | — |
-| `spacing` | oneOf | `'default'` | Field and button height: `default` (40) or `compact` (32). |
+| `spacing` | enum | `'default'` | Field and button height: `default` (40) or `compact` (32). |
 | `readViewFitContainerWidth` | bool | — | — |
 | `editLabel` | string | — | — |
 | `confirmLabel` | string | — | — |
