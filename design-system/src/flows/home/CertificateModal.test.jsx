@@ -73,8 +73,11 @@ describe('Home: Certificate earned', { timeout: 15_000 }, () => {
             render(<CertificateModal show name={TUTOR.name} certificate={CERTIFIED_TUTOR_CERTIFICATE} onCopyLink={onCopyLink} />);
 
             const dialog = screen.getByRole('dialog', { name: 'You earned your certificate' });
+            const copy = within(dialog).getByRole('button', { name: 'Copy link' });
+            await user.hover(copy);
+            expect(await screen.findByRole('tooltip')).toHaveTextContent('Copy link');
             expect(screen.queryByText('Copied')).toBeNull();
-            await user.click(within(dialog).getByRole('button', { name: 'Copy link' }));
+            await user.click(copy);
 
             expect(await screen.findByText('Copied')).toBeInTheDocument();
             expect(await navigator.clipboard.readText()).toBe(CERTIFIED_TUTOR_CERTIFICATE.link);

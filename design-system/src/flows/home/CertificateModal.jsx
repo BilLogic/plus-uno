@@ -19,7 +19,8 @@ import { CERTIFIED_TUTOR_CERTIFICATE } from './fixtures.js';
  * certificate on close. Open, it
  * focuses Add to LinkedIn, and Escape closes it.
  *
- * Copy puts the link on the clipboard and says "Copied" once it is there.
+ * Copy puts the link on the clipboard and says "Copied" once it is there;
+ * until then its tooltip names the button.
  * Download and Add to LinkedIn leave the app, so each is a callback the host
  * wires; the Modal itself downloads and posts nothing.
  */
@@ -107,9 +108,9 @@ const CertificateModal = ({
                         <span style={{ font: 'var(--heading-lg)', color: 'var(--ds-text)' }}>{certificate.title}</span>
                         <span style={{ font: 'var(--body-lg)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>{name}</span>
                         <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtlest)' }}>{certificate.issuedLine}</span>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--inline-sm)', maxInlineSize: '100%' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--card-inline-sm)', maxInlineSize: '100%' }}>
                             <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text)', overflowWrap: 'anywhere' }}>{certificate.link}</span>
-                            <Tooltip text="Copied" placement="top" show={copied ? true : undefined}>
+                            <Tooltip text={copied ? 'Copied' : 'Copy link'} placement="top" show={copied ? true : undefined}>
                                 <IconButton icon="copy" label="Copy link" appearance="subtle" isTooltipDisabled onClick={handleCopy} />
                             </Tooltip>
                         </div>

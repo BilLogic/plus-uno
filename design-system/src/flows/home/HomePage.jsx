@@ -1059,6 +1059,7 @@ HomePage.propTypes = {
         program: PropTypes.string,
         title: PropTypes.string,
         issuedLine: PropTypes.string,
+        link: PropTypes.string,
     }),
     /** Called when Claim certificate is chosen on the To do row; the modal opens either way. */
     onClaimCertificate: PropTypes.func,
