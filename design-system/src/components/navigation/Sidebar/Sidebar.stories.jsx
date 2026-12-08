@@ -334,7 +334,7 @@ export const KeyboardDisclosure = {
         account.focus();
         await userEvent.keyboard('{Enter}');
         await expect(account).toHaveAttribute('aria-expanded', 'true');
-        await waitFor(() => expect(within(document.body).getByRole('menuitem', { name: 'Sign out' })).toBeVisible());
+        await waitFor(() => expect(within(document.body).getByRole('menuitem', { name: 'Log out' })).toBeVisible());
         await userEvent.keyboard('{Escape}');
     },
 };
@@ -679,7 +679,7 @@ export const AccountHug = {
     },
 };
 
-/** Initials avatar, first name · role, the menu (Profile, Help Center, Sign out) and the Inbox bell with its count. */
+/** Initials avatar, first name · role, the menu (Profile, Help Center, Log out) and the Inbox bell with its count. */
 export const AccountRow = {
     args: { onProfile: fn(), onSignOut: fn(), onInbox: fn(), inboxCount: 3, account: { id: 'story-long', name: 'Maria-Guadalupe Fernández-Castellanos', role: 'Admin' } },
     play: async ({ canvasElement, args }) => {
@@ -698,7 +698,7 @@ export const AccountRow = {
         await userEvent.keyboard('{Enter}');
         await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
         await expect(getComputedStyle(trigger).backgroundColor, 'menu open: the selected fill').toBe(tokenColor(canvasElement, '--ds-background-selected'));
-        const signOut = await within(document.body).findByRole('menuitem', { name: 'Sign out' });
+        const signOut = await within(document.body).findByRole('menuitem', { name: 'Log out' });
         await expect(signOut.closest('.plus-dropdown-menu')).toHaveTextContent('Maria-Guadalupe Fernández-Castellanos · Admin');
         const helpItem = within(document.body).getByRole('menuitem', { name: /Help Center/ });
         await expect(helpItem, 'Help Center is in the account menu').toHaveAttribute('href', 'https://www.notion.so/');

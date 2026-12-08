@@ -128,8 +128,8 @@ export const TypeProfileMenu = {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
         const layer = await holdsInStage(canvasElement, '.plus-dropdown-menu');
-        const signOut = within(layer).getByRole('menuitem', { name: 'Sign out' });
-        await expect(signOut, 'Sign out closes the menu').toBeInTheDocument();
+        const signOut = within(layer).getByRole('menuitem', { name: 'Log out' });
+        await expect(signOut, 'Log out closes the menu').toBeInTheDocument();
         signOut.focus();
         await expect(signOut).toHaveFocus();
     },

@@ -118,7 +118,7 @@ A task with several steps runs in the Sidebar's inner mode on a default Frame. A
 
 <ComponentExample of={FrameStories.LayoutMultiStepTask} title="Five steps, in the inner sidebar" description="The steps are the rows. Done steps tick and stay pressable; steps past your answers are off. Save and exit is a link at the left edge; Back and Next sit in the right half of the footer, as FooterActions' filled buttons." />
 
-1. **Back.** The inner sidebar's first row names the area the task came from and returns to the main Sidebar. The inner sidebar has no account row, so Profile, Help Center, Sign out and the Inbox bell wait behind Back.
+1. **Back.** The inner sidebar's first row names the area the task came from and returns to the main Sidebar. The inner sidebar has no account row, so Profile, Help Center, Log out and the Inbox bell wait behind Back.
 2. **Steps.** Text-only rows, one noun each. The current step is marked, answered steps carry a tick, and steps past your answers are disabled with the reason in a tooltip.
 3. **Page.** The task's name as the page's one h1, then the step's body at reading width, 864, centered.
 4. **Footer**, fixed along the bottom, 52 high under its hairline (`--frame-footer-height`). Save and exit is a link at the left edge. Back (Default), then Next (Primary; Finish on the last step) take the right half. Both are FooterActions' filled buttons at default spacing, 32 high (`--control-md`), not the 48 of a Modal or Panel footer, on the footer rule from <DocsLink id="patterns-common-actions">Common actions</DocsLink>. Back on the first step is disabled and needs no reason.

@@ -286,7 +286,7 @@ describe('Flows › Home › Supervisor', () => {
         expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
     }, 30000);
 
-    it('in the app: Sign out then Log in as supervisor lands on Home', async () => {
+    it('in the app: Log out then Log in as supervisor lands on Home', async () => {
         const user = userEvent.setup();
         const { unmount } = render(
             <MotionPreferenceContext.Provider value={true}>
@@ -306,8 +306,8 @@ describe('Flows › Home › Supervisor', () => {
         const accountBtn = screen.getByRole('button', { name: /Sam Rivera.*account menu/i });
         await user.click(accountBtn);
 
-        // Click Sign out
-        const signOutBtn = await screen.findByRole('menuitem', { name: 'Sign out' });
+        // Click Log out
+        const signOutBtn = await screen.findByRole('menuitem', { name: 'Log out' });
         await user.click(signOutBtn);
 
         // Back on Login screen

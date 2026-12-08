@@ -80,7 +80,7 @@ describe('Sidebar disclosures', () => {
         trigger.focus();
         await user.keyboard('{Enter}');
         expect(trigger).toHaveAttribute('aria-expanded', 'true');
-        expect(await screen.findByRole('menuitem', { name: 'Sign out' })).toBeInTheDocument();
+        expect(await screen.findByRole('menuitem', { name: 'Log out' })).toBeInTheDocument();
     });
 });
 
