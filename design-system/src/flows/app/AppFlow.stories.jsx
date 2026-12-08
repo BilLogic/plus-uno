@@ -229,7 +229,7 @@ export const TestLogOutReturnsToLogIn = {
 
         const nav = canvas.getByRole('navigation', { name: 'Main' });
 
-        // Area change to Lessons before logout
+        // Area change to Lessons before Log out
         await userEvent.click(within(nav).getByRole('button', { name: /Lessons/ }));
         const lessonsH1 = await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
         await waitFor(() => expect(lessonsH1).toHaveFocus());
@@ -239,7 +239,7 @@ export const TestLogOutReturnsToLogIn = {
         await waitFor(() => expect(pageStage).toHaveAttribute('data-area-key', 'lessons'));
         expect(pageStage.contains(sidebarBefore)).toBe(false);
 
-        // Return to Reflections before logout
+        // Return to Reflections before Log out
         await userEvent.click(within(nav).getByRole('button', { name: 'Reflections' }));
         const backH1 = await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
         await waitFor(() => expect(backH1).toHaveFocus());

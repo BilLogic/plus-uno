@@ -4,6 +4,8 @@
 
 A Flow in Home: one user story as a series of Screens built from Core.
 
+Flows › Home › Supervisor: the supervisor's landing page after logging in. Shows today's sessions, fill-ins needed today, the To do list, and the "Are tutors keeping up?" metrics.
+
 **Summary:** main template `Frame`; patterns the Flow declares: Indicators (`ds guide indicators`), Navigation (`ds guide navigation`), Filtering (`ds guide filtering`), Common actions (`ds guide common-actions`), Notifications (`ds guide notifications`), Loading (`ds guide loading`), Errors (`ds guide errors`); 0 Screens.
 
 **Storybook:** `Flows/Home/Supervisor` (the whole flow) and `Flows/Home/Supervisor/<Screen>` (one Screen each)
