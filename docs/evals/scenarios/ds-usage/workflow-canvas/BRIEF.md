@@ -8,7 +8,7 @@ The prototype must let a person:
 
 1. Select a node and inspect its details without blocking the canvas.
 2. Add a node, rename it, and connect it to another node. Show the connection as an actual edge with a direction, not as a text list.
-3. Remove an edge or a node. Deleting a node also removes its attached edges. Confirm node deletion; cancel leaves the graph unchanged.
+3. Remove an edge or a node. Deleting a node also removes its attached edges. Confirm node deletion; backing out leaves the graph unchanged.
 4. Undo the last edit, restoring the affected nodes and edges together.
 5. Perform the editing operations with a keyboard. Give controls names and show which node is selected.
 
