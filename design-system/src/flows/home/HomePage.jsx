@@ -6,7 +6,6 @@ import { Card, Frame, Page, PanelOverlay, Section } from '@/templates';
 
 import {
     ANA_SOTO,
-    DEFAULT_AS_OF,
     DEFAULT_CLIPS,
     DEFAULT_NOW,
     DEFAULT_STUDENTS,
@@ -19,7 +18,6 @@ import {
     HOME_SIDEBAR_GROUPS,
     INBOX_ITEMS_LEAD,
     INBOX_ITEMS_TUTOR,
-    LEAD_AS_OF,
     LEAD_SEMESTER_ACTIVITY,
     LEAD_TUTOR_ROSTER,
     NEW_TUTOR_OPTIONAL,
@@ -247,6 +245,7 @@ export const HomePageBody = ({
     onRetry,
     isReflectionsOwed,
     asOf,
+    failureAsOf,
     stage = 'established',
     isLead,
     tutorRoster,
@@ -280,6 +279,7 @@ export const HomePageBody = ({
         semesterData: customSemesterData,
         tutorRoster,
         asOf,
+        failureAsOf,
     });
 
     const greeting = deriveGreeting(resolved.now, resolved.account?.name);
@@ -612,7 +612,7 @@ export const HomePageBody = ({
                         onSelectSession={onSelectSession}
                         status={activeSessionsStatus}
                         onRetry={handleRetry}
-                        asOf={(() => { const v = resolved.asOf ?? (activeSessionsStatus === 'error' ? (resolved.isLead ? LEAD_AS_OF : DEFAULT_AS_OF) : undefined); console.log('DEBUG Next5DaysCard asOf:', v, 'resolved.asOf:', resolved.asOf, 'activeSessionsStatus:', activeSessionsStatus, 'resolved.isLead:', resolved.isLead); return v; })()}
+                        asOf={resolved.asOf ?? (activeSessionsStatus === 'error' ? resolved.failureAsOf : undefined)}
                         isLead={resolved.isLead}
                     />
                     <ToDo
@@ -654,7 +654,7 @@ export const HomePageBody = ({
                     <Next5DaysCard
                         session={resolved.session}
                         status={status}
-                        asOf={resolved.asOf ?? (activeSessionsStatus === 'error' ? (resolved.isLead ? LEAD_AS_OF : DEFAULT_AS_OF) : undefined)}
+                        asOf={resolved.asOf ?? (activeSessionsStatus === 'error' ? resolved.failureAsOf : undefined)}
                     />
                     <StudentsCard
                         title={resolved.studentsTitle || (resolved.students.length === 0 ? 'Student progress' : DEFAULT_STUDENTS_TITLE)}
@@ -718,6 +718,8 @@ HomePageBody.propTypes = {
     isReflectionsOwed: PropTypes.bool,
     /** As of note displayed at the right of Next 5 days heading in error state. */
     asOf: PropTypes.string,
+    /** As of note displayed when sessions fail to load, if asOf override is not provided. */
+    failureAsOf: PropTypes.string,
     /** Fixed reference now (Date object or ISO string). */
     now: PropTypes.oneOfType([PropTypes.instanceOf(Date), PropTypes.string]),
     /** Session fixture object. */
@@ -864,6 +866,7 @@ const HomePage = ({
     onRetry,
     isReflectionsOwed,
     asOf,
+    failureAsOf,
     isLead,
     tutorRoster,
     semesterData,
@@ -895,6 +898,7 @@ const HomePage = ({
         semesterData,
         tutorRoster,
         asOf,
+        failureAsOf,
     });
 
     const [inboxOpenState, setInboxOpenState] = useState(defaultInboxOpen);
@@ -986,7 +990,8 @@ const HomePage = ({
                     sessionsStatus={sessionsStatus}
                     onRetry={onRetry}
                     isReflectionsOwed={isReflectionsOwed}
-                    asOf={resolved.asOf}
+                    asOf={asOf}
+                    failureAsOf={resolved.failureAsOf}
                     stage={stage}
                     isLead={resolved.isLead}
                     tutorRoster={resolved.tutorRoster}
