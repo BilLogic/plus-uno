@@ -216,7 +216,7 @@ Implemented as `PaginationNavigator`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `direction` | enum | — | `previous` draws a left caret and `next` a right caret. |
+| `direction` | enum (required) | — | `previous` draws a left caret and `next` a right caret. |
 | `navigator` | enum | — | `icon` shows a caret named by `label`; `text` shows `label` as visible text. |
 | `label` | string (required) | — | The control's name: its accessible name with `icon`, its visible text with `text`. |
 | `isDisabled` | bool | — | Keeps the control in the tab order with `aria-disabled`, and pressing it does nothing. |

@@ -118,7 +118,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 |------|------|---------|-------------|
 | `name` | string (required) | — | File or folder display name. Truncates in the middle so the extension stays visible, with the full name in a tooltip. |
 | `meta` | node | — | Secondary metadata such as file size (`"14.2 MB"`), folder item count (`"6 files"`), or saved date (`"Added Nov 12"`). |
-| `status` | enum | — | Current upload lifecycle state of the item. |
+| `status` | enum (required) | — | Current upload lifecycle state of the item. |
 | `progress` | number | — | Upload percent from 0 to 100 while `status` is `uploading`. |
 | `error` | node | — | One-sentence cause and fix shown on `status="error"`. |
 | `kind` | enum | `'file'` | `file` (default) or `folder` (uses the folder icon when done and shows file count in `meta`). |

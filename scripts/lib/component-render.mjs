@@ -72,6 +72,29 @@ export function componentFacts(manifest, name, aliasRows = {}) {
   return { ...record, related, aliases: [...(aliasRows[name] ?? [])] };
 }
 
+/**
+ * The type a props table shows for a prop's PropTypes expression, read here so
+ * it can be tested: the generator runs on import.
+ */
+export function prettyType(raw) {
+  // Only the prop's own `.isRequired`: a field inside a shape can carry one without the shape being required.
+  const required = /\.isRequired\s*$/.test(raw) ? ' (required)' : '';
+  // A union is read first: `oneOfType([string, oneOf([false])])` holds an
+  // inline oneOf but is not an enum.
+  if (/^PropTypes\.oneOfType/.test(raw)) {
+    const inner = [...raw.matchAll(/PropTypes\.(\w+)/g)]
+      .map((m) => m[1])
+      .filter((t) => t !== 'oneOfType')
+      .map((t) => (t === 'oneOf' ? 'enum' : t));
+    return [...new Set(inner)].join(' or ') + required;
+  }
+  // Only the prop's own `oneOf`, written inline or named (`oneOf(SIZES)`): a
+  // shape can hold an enum field without being an enum.
+  if (/^PropTypes\.oneOf\(/.test(raw)) return `enum${required}`;
+  const simple = raw.match(/PropTypes\.(\w+)/);
+  return (simple ? simple[1] : raw) + required;
+}
+
 /** `<dir>/index.md` for a component in a folder of its own name, `<dir>/<Name>.md` for one filed flat. */
 export function docPathOf({ name, source }) {
   const dir = path.posix.dirname(source);

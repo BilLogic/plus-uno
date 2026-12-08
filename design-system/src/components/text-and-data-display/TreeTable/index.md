@@ -128,7 +128,7 @@ Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `head` | enum | — | An object, not a list: `{ cells }`, one `{ key, content, width, align }` cell per column. Write `head={{ cells: [...] }}` |
+| `head` | shape (required) | — | An object, not a list: `{ cells }`, one `{ key, content, width, align }` cell per column. Write `head={{ cells: [...] }}` |
 | `items` | arrayOf | `[]` | One `{ id, cells, children, hasChildren, count }` per row |
 | `label` | string | — | The treegrid's accessible name. |
 | `loadChildren` | func | — | Returns a row's children, or a promise of them, the first time it opens. |

@@ -143,11 +143,11 @@ A link icon button has no disabled or loading state.
 | `href` | string (required) | — | — |
 | `target` | string | — | — |
 | `rel` | string | — | — |
-| `icon` | string or node | — | — |
+| `icon` | string or node (required) | — | — |
 | `label` | string (required) | — | The accessible name and tooltip. Say where the link goes ("Open Help Center"). |
-| `appearance` | oneOf | — | — |
+| `appearance` | enum | — | — |
 | `spacing` | enum | — | — |
-| `shape` | oneOf | — | — |
+| `shape` | enum | — | — |
 | `isSelected` | bool | — | — |
 | `onClick` | func | — | — |
 | `className` | string | — | — |
