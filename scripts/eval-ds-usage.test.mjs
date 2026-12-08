@@ -213,6 +213,14 @@ test('render: a missing browser or server is recorded as render_error and a11y_e
   assert.deepEqual(out, { screenshot: null, render_findings: null, render_error: 'no playwright', page_errors: null, a11y_violations: null, a11y_error: 'no playwright' });
 });
 
+test('render: a render_error carrying a local path and a require stack reaches the row cleaned like a page error', async (t) => {
+  const failure = "Cannot find module '/Users/bill/plus/node_modules/vite/dist/index.js'\nRequire stack:\n- /Users/bill/plus/scripts/eval.mjs\n- /home/bill/x.js";
+  const out = await render({ folder: inCopy(t), load: async () => { throw new Error(failure); } });
+  assert.equal(out.render_error, "Cannot find module '<path>");
+  assert.equal(out.a11y_error, out.render_error, 'the same failure is recorded the same way for a11y');
+  assert.doesNotMatch(`${out.render_error}${out.a11y_error}`, /bill|Users|home|Require stack/);
+});
+
 test('render: a kept build that cannot be staged leaves no temporary folder behind', async () => {
   const stages = () => fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith('ds-eval-shot-')).sort();
   const before = stages();

@@ -934,14 +934,23 @@ export const PAGE_ERROR_LENGTH = 200;
  * and a closing tag stay.
  */
 export function pageErrorLine(error) {
-  const first = `${error?.name || 'Error'}: ${error?.message ?? error}`.split('\n')[0];
-  return first
+  return publicErrorLine(`${error?.name || 'Error'}: ${error?.message ?? error}`, PAGE_ERROR_LENGTH);
+}
+
+/**
+ * The first line of `text`, cleaned as `pageErrorLine` cleans it (URLs to
+ * `<url>`, local paths to `<path>`, no stack) and cut to `length`: every
+ * error message a row records goes through it, since the ledger is public.
+ */
+function publicErrorLine(text, length) {
+  return String(text)
+    .split('\n')[0]
     .replace(/\b[a-z][\w+.-]*:\/\/\S+/gi, '<url>')
     .replace(/(?<![\w.-])(?:~|\/Users|\/home|[A-Za-z]:[\\/]Users)[\\/].*$/, '<path>')
     .replace(/(?<![\w.-])[A-Za-z]:[\\/][^\s'"`()[\]{},]*/g, '<path>')
     .replace(/(?<![\w.-])(?:\/[^\s/'"`()[\]{},]+){2,}\/?/g, '<path>')
     .trim()
-    .slice(0, PAGE_ERROR_LENGTH);
+    .slice(0, length);
 }
 
 /** A table whose widest column takes more than this share of its width is lopsided, when another column clips. */
@@ -1102,14 +1111,15 @@ function stageBuild(folder, repoRoot) {
  *
  * Reported, never gated: whatever fails (no playwright, no browser, a build
  * that does not compile) becomes `render_error` and `a11y_error`, an axe
- * failure after the findings `a11y_error` alone, and the run goes on. Axe
+ * failure after the findings `a11y_error` alone, each its message's first
+ * line with paths and URLs replaced as in `pageErrorLine`, and the run goes on. Axe
  * violations are counted by affected node, by rule id. Uncaught page errors
  * from navigation until the probe runs become `page_errors` (`pageErrorLine`,
  * distinct, at most `PAGE_ERROR_CAP`); null when no page opened.
  */
 export async function render({ folder, screenshotPath, repoRoot = REPO_ROOT, load = loadBrowserTools }) {
   const out = { screenshot: null, ...UNRENDERED };
-  const message = (error) => String(error?.message ?? error).slice(0, 500);
+  const message = (error) => publicErrorLine(error?.message ?? error, 500);
   let staged = null;
   let server;
   let browser;
