@@ -11,6 +11,11 @@ import {
     SUPERVISOR_TODAY_HERO,
 } from './fixtures.js';
 
+/**
+ * Flows › Home › Supervisor: the supervisor's landing page after logging in.
+ * Shows today's sessions, fill-ins needed today, the To do list, and
+ * the Are tutors keeping up? metrics.
+ */
 export default {
     title: 'Flows/Home/Supervisor',
     component: SupervisorHomePage,
