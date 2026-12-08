@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.jsx';
 import { useLayerMount, STUDENTS, StudentsTable } from '@/storybook-docs/lib/view-bar.jsx';
-import { DynamicTable, Pagination, SectionMessage, StatusTag, Tag, TagGroup } from '@/components';
+import { DynamicTable, SectionMessage, StatusTag, Tag, TagGroup } from '@/components';
 import { Section } from '@/templates';
 
 /**
@@ -127,19 +127,11 @@ const PAGED_STUDENTS = [
 
 const PAGE_SIZE = 4;
 
-/** A table that pages in its Section's footer instead of growing. */
-export const PagedTable = ({ page: initialPage = 1 }) => {
-    const [page, setPage] = useState(initialPage);
-    const totalPages = Math.ceil(PAGED_STUDENTS.length / PAGE_SIZE);
-    const slice = PAGED_STUDENTS.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-    return (
-        <div style={frame}>
-            <Section
-                title="Students"
-                footer={<Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />}
-            >
-                <StudentsTable rows={slice} />
-            </Section>
-        </div>
-    );
-};
+/** A table that pages in its own footer instead of growing: a Dynamic table with a page size draws the range and the pager. */
+export const PagedTable = ({ page = 1 }) => (
+    <div style={frame}>
+        <Section title="Students">
+            <StudentsTable rows={PAGED_STUDENTS} rowsPerPage={PAGE_SIZE} defaultPage={page} noun="students" />
+        </Section>
+    </div>
+);

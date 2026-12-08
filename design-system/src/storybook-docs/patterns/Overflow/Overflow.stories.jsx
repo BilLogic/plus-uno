@@ -175,16 +175,20 @@ export const FoldedTagGroup = {
 
 /* ------------------------------------------------------------------- page */
 
-/** A table pages in its Section's footer, at the end, instead of growing. */
+/** A Dynamic table pages in its own footer, the pager at the end, instead of growing. */
 export const PagedInFooter = {
     name: 'Page: a table',
     render: () => staged(<PagedTable />, TABLE_STAGE),
     play: async ({ canvas, canvasElement }) => {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
-        const footer = canvasElement.querySelector('.plus-template-section-footer');
-        const pager = within(footer).getByRole('navigation', { name: 'Page navigation' });
-        await expect(rect(pager).right, 'the pager sits at the end of the footer').toBeCloseTo(rect(footer).right, -1);
+        const footer = canvasElement.querySelector('.plus-table-footer');
+        const pager = within(footer).getByRole('navigation', { name: 'Students pages' });
+        await expect(canvasElement.querySelector('.plus-template-section-footer'), 'the Section holds no footer of its own').toBeNull();
+        await expect(within(footer).getByText('1–4 of 8 students')).toBeVisible();
+        // The footer pads its own end, so the pager ends where that padding starts.
+        const footerEnd = rect(footer).right - parseFloat(getComputedStyle(footer).paddingRight);
+        await expect(rect(pager).right, 'the pager sits at the end of the footer').toBeCloseTo(footerEnd, -1);
         await expect(canvas.getAllByRole('row').length, 'the rows stay at one page').toBe(5);
         await expect(canvas.getByText('Ava Thompson')).toBeVisible();
         await fitsCanvas(canvasElement);

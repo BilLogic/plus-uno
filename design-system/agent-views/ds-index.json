@@ -35254,6 +35254,8 @@
 					"\n",
 					"**Used in:** Table (`ds guide table`)\n",
 					"\n",
+					"**Governed by:** Overflow (`ds guide overflow`)\n",
+					"\n",
 					"**Source:** `design-system/src/components/text-and-data-display/StaticTable/StaticTable.jsx`\n",
 					"\n",
 					"**Stories:** `design-system/src/components/text-and-data-display/StaticTable/StaticTable.stories.jsx` — Overview, Striped, Bordered, Sizes, FramedAndLines, Cells, RowStates, Summary, Static, HeadCells, Rest, Hovered, Pressed, Focused, Disabled, Invalid, Interactive, Overflow, OverflowWrappedHeader\n",
@@ -44981,7 +44983,7 @@
 					"- **Wrap.** Titles, headers, labels, errors and notifications take more lines. They never end in an ellipsis.\n",
 					"- **Truncate with a Tooltip.** A cell ends in an ellipsis on one line. Its full text opens on hover and focus, only while it is clipped.\n",
 					"- **Fold a list.** A Tag group keeps one line and folds the rest behind +n. For other lists, \"Show n more\" and \"Show less\" are built from a Button; no component carries them.\n",
-					"- **Page a table.** A table pages instead of growing: the pager sits at the end of the Section footer.\n",
+					"- **Page a table.** A table pages instead of growing. A Dynamic table draws its own pager; a Static table takes a Pagination in its footer.\n",
 					"\n",
 					"## Key cases\n",
 					"\n",
@@ -45106,13 +45108,13 @@
 					"| Cell | Dynamic table | A cell's `overflow` is `truncate` by default; `wrap` takes more lines. |\n",
 					"| File name | File item | Keeps the start and the extension, and opens the full name in a Tooltip while clipped. |\n",
 					"| Trail | Breadcrumb | Five or more levels fold the middle into a \"…\" menu. |\n",
-					"| Pager | Pagination | Fills the Section's footer slot, aligned to the end. |\n",
+					"| Pager | Pagination | Fills a Static table's footer, aligned to the end; a Dynamic table draws its own pager. |\n",
 					"\n",
 					"## Related\n",
 					"\n",
 					"- Navigation: use for the breadcrumb and the Sidebar's open items.\n",
 					"- Indicators: use for tags that clip.\n",
-					"- Section: use for the footer a table pages in."
+					"- Table: use for the footer a table pages in."
 				]
 			},
 			"slots": "",
@@ -45168,6 +45170,7 @@
 				"SettingRow",
 				"Sidebar",
 				"SplitButton",
+				"StaticTable",
 				"StatusTag",
 				"Table",
 				"Tabs",
@@ -48401,7 +48404,9 @@
 			"usedIn": [
 				"Table"
 			],
-			"governedBy": []
+			"governedBy": [
+				"Overflow"
+			]
 		},
 		"StatusTag": {
 			"usedIn": [
@@ -65947,7 +65952,7 @@
 				"- **Wrap.** Titles, headers, labels, errors and notifications take more lines. They never end in an ellipsis.\n",
 				"- **Truncate with a Tooltip.** A cell ends in an ellipsis on one line. Its full text opens on hover and focus, only while it is clipped.\n",
 				"- **Fold a list.** A Tag group keeps one line and folds the rest behind +n. For other lists, \"Show n more\" and \"Show less\" are built from a Button; no component carries them.\n",
-				"- **Page a table.** A table pages instead of growing: the pager sits at the end of the Section footer.\n",
+				"- **Page a table.** A table pages instead of growing. A Dynamic table draws its own pager; a Static table takes a Pagination in its footer.\n",
 				"\n",
 				"## Key cases\n",
 				"\n",
@@ -66029,13 +66034,13 @@
 				"| Cell | Dynamic table | A cell's `overflow` is `truncate` by default; `wrap` takes more lines. |\n",
 				"| File name | File item | Keeps the start and the extension, and opens the full name in a Tooltip while clipped. |\n",
 				"| Trail | Breadcrumb | Five or more levels fold the middle into a \"…\" menu. |\n",
-				"| Pager | Pagination | Fills the Section's footer slot, aligned to the end. |\n",
+				"| Pager | Pagination | Fills a Static table's footer, aligned to the end; a Dynamic table draws its own pager. |\n",
 				"\n",
 				"## Related\n",
 				"\n",
 				"- Navigation: use for the breadcrumb and the Sidebar's open items.\n",
 				"- Indicators: use for tags that clip.\n",
-				"- Section: use for the footer a table pages in.\n",
+				"- Table: use for the footer a table pages in.\n",
 				"\n",
 				"## Motion\n",
 				"\n",
