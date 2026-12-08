@@ -7429,7 +7429,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Sidebar content. Without it there is no Sidebar and no toggle.",
+          "description": "The Sidebar, `<Sidebar user activeId />`: every default Frame passes one. Without it there is no Sidebar and no toggle (the bare type).",
           "deprecated": null
         },
         {

@@ -145,11 +145,11 @@ test('the real facts hold patterns: invented name, wrong prop and wrong value fa
   const ctx = contextOf(REPO_ROOT);
   const rules = (text) => escapesIn({ path: 'prototypes/x/src/App.jsx', text }, ctx).map((f) => f.rule);
   const head = "import { Frame, Card, Section } from '@/templates';\n";
-  assert.deepEqual(rules(head + '<Frame width="reading"><Section><Card title="x" gap="md" /></Section></Frame>'), []);
+  assert.deepEqual(rules(head + '<Frame sidebar={nav} width="reading"><Section><Card title="x" gap="md" /></Section></Frame>'), []);
   assert.deepEqual(rules("import { Cardd } from '@/templates';"), ['ds/no-unknown-component']);
   assert.deepEqual(rules(head + '<Card heading="x" />'), ['ds/no-unknown-prop']);
   assert.deepEqual(rules(head + '<Card padding="xl" />'), ['ds/no-unknown-prop']);
-  assert.deepEqual(rules(head + '<Frame width="wide" />'), ['ds/no-unknown-prop']);
+  assert.deepEqual(rules(head + '<Frame sidebar={nav} width="wide" />'), ['ds/no-unknown-prop']);
 });
 
 test('a banner before the header and a hand-styled page are caught with actionable fixes', () => {

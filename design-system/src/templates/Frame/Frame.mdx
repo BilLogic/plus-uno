@@ -222,7 +222,7 @@ Lengths are in pixels. Where the layout mode changes a value, the columns read M
 <tr><th>Slot or prop</th><th>Holds</th></tr>
 </thead>
 <tbody>
-<tr><td><code>sidebar</code></td><td>The Sidebar. Without it there is no Sidebar and no toggle.</td></tr>
+<tr><td><code>sidebar</code></td><td>The Sidebar, with <code>user</code> and <code>activeId</code>: every default Frame passes one. Without it there is no Sidebar and no toggle (the bare type).</td></tr>
 <tr><td><code>header</code></td><td>The Page's header row: the breadcrumb.</td></tr>
 <tr><td><code>children</code></td><td>The content: Sections in a 12-column grid. <code>width</code> sets the Page type: <code>default</code> caps it at 1232, <code>full</code> has no cap, <code>reading</code> caps it at 864.</td></tr>
 <tr><td><code>panel</code> · <code>panelKind</code> · <code>panelLabel</code> · <code>panelOpen</code></td><td>The Panel area at the right, named for its content, filled with the Panel parts. <code>panelKind</code> is <code>'details'</code> (default, always floats over the Page with no Blanket) or <code>'ai'</code> (opts in to dock where there is room).</td></tr>
@@ -248,6 +248,17 @@ Lengths are in pixels. Where the layout mode changes a value, the columns read M
 ## Usage
 
 Use Frame for every page of the app. It owns the frame sizes and the Sidebar's behavior, so a page only supplies its Sidebar, its breadcrumb and its content.
+
+Every default Frame passes `sidebar={<Sidebar user activeId />}`. The Sidebar brings the app's navigation itself, so a brief that names none still gets it. `user` is `tutor` or `supervisor`; `activeId` is the row of the page's area. Only the bare type has no Sidebar.
+
+```jsx
+import { PageHeader, Sidebar } from '@/components';
+import { Frame, Page } from '@/templates';
+
+<Frame sidebar={<Sidebar user="supervisor" activeId="admin-sessions" />}>
+    <Page header={<PageHeader title="Sessions" />} />
+</Frame>
+```
 
 The Frame decides what docks from its own width, not the window's, through one layout resolver, so the content never drops under 720:
 

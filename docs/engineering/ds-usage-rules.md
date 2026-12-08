@@ -111,3 +111,9 @@ Use the PLUS component the fix names (`Button`, `IconButton`, `CloseButton`, `Te
 
 Write `head={{ cells: [...] }}`: one object whose `cells` hold one cell per column. A list already bound to a name goes inside it: `head={{ cells: HEAD }}`.
 
+## ds/frame-sidebar
+
+**fail.** A design-system `Frame` with no `sidebar`: the page renders with no navigation. The bare type (`surfaceDirect`), a spread prop, and a `Frame` the file declares or imports from elsewhere are not judged.
+
+Pass `sidebar={<Sidebar user="tutor" activeId="home" />}`: the Sidebar brings the app's navigation itself. See `ds guide frame`.
+

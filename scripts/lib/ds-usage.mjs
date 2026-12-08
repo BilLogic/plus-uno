@@ -39,6 +39,7 @@ export const RULES = {
   'ds/placement': { level: 'fail' },
   'ds/no-raw-control': { level: 'fail' },
   'ds/table-head-shape': { level: 'fail' },
+  'ds/frame-sidebar': { level: 'fail' },
 };
 
 /** The rule's section in the rules doc, as a link a terminal can open. */
@@ -419,6 +420,7 @@ function scriptEscapes(text, ctx, add, fragment = false) {
   placementEscapes(text, elements, importedNames, namespaces, ctx.placements ?? [], add);
   rawControlEscapes(imports, elements, add);
   tableHeadEscapes(text, elements, importedNames, namespaces, declared, add);
+  frameSidebarEscapes(elements, importedNames, namespaces, declared, add);
 
   for (const obj of styleObjectsOf(text)) {
     for (const { key, value, index } of obj.properties) {
@@ -577,6 +579,24 @@ function tableHeadEscapes(text, elements, importedNames, namespaces, declared, a
         }
       }
     }
+  }
+}
+
+const SIDEBAR_FIX = 'pass `sidebar={<Sidebar user="tutor" activeId="home" />}`: the Sidebar brings the app\'s navigation itself (`user` is `tutor` or `supervisor`; `activeId` is the row of the area the page belongs to)';
+
+/**
+ * A default Frame with no `sidebar`. The bare type (`surfaceDirect`, one
+ * column with no Sidebar) and a Frame with a spread, which may carry the
+ * Sidebar, are not judged.
+ */
+function frameSidebarEscapes(elements, importedNames, namespaces, declared, add) {
+  for (const el of elements) {
+    // A barrel binding, or a bare name the file neither imports nor declares (a snippet); never a local or another library's Frame.
+    const name = canonicalTagName(el.name, importedNames, namespaces)
+      ?? (isUnboundComponent(el.name, declared, importedNames) ? el.name : null);
+    if (name !== 'Frame' || el.spread) continue;
+    if (el.attributes.some((a) => a.name === 'sidebar' || a.name === 'surfaceDirect')) continue;
+    add('ds/frame-sidebar', el.index + 1, 'a default `Frame` has no `sidebar`, so the page renders with no navigation', SIDEBAR_FIX);
   }
 }
 
