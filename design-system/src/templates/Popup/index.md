@@ -134,7 +134,7 @@ Same group: `Tooltip`
 Each type composes the Popup component, which handles placement, outside clicks and Escape.
 
 - **Menu.** Actions from a More button, at auto width. Applies on pick.
-- **Profile menu.** From the account row: who is signed in, then links and Sign out. The 3-col width is Planned: today the menu hugs its rows.
+- **Profile menu.** From the account row: who is signed in, then links and Log out. The 3-col width is Planned: today the menu hugs its rows.
 - **Select list.** One list that applies as you pick: radios for one choice, checkboxes for several.
 - **Content.** A preview or a short explanation. Anything wider is a Panel or a Modal.
 - **Filter menu.** Two or three categories, held until Apply. Clear and Apply sit compact at the end.

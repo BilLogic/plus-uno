@@ -27,7 +27,23 @@ One banner at a time, scrolling with its content. The Frame tier is system news 
 
 ## Severity
 
+- **Four statuses, the words first.** Information, success, warning, danger. The fill and icon show it; the words say it, because the icon is hidden from screen readers. Each component names an appearance in its own word: Flag says error where SectionMessage and Banner say danger.
+
 ## Key cases
+
+- **A stack of Flags.** Newest on top, each one its own message. A stack is all default flags, each with its ×.
+
+- **A Flag with an action.** Up to two verbs: Undo and View sessions. It keeps autohide only when the action is optional.
+
+- **Undo with a timer.** A Flag with a countdown bar and Undo first; pressing Undo swaps it for the plain Session restored Flag. The change commits when the timer ends.
+
+- **A message that must stay.** A SectionMessage with dismiss turned off, placed by the action it informs.
+
+- **Something to answer first.** A Modal of the Acknowledge type, for the one message the person must accept before going on.
+
+- **A Flag on the page.** The person has moved on to another page; the Flag finds them at the top right.
+
+- **All caught up in the Inbox.** When every unread update has been cleared, the Unread tab renders a compact EmptyState saying "You are all caught up." while All preserves the history.
 
 ## Usage
 

@@ -158,7 +158,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
         }, 30_000);
 
-        it('Sidebar Home row selects Home from Reflections and Lessons; Sign out resets Home state', async () => {
+        it('Sidebar Home row selects Home from Reflections and Lessons; Log out resets Home state', async () => {
             const user = userEvent.setup();
             render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="reflections" hasAccepted={true} />);
 
@@ -188,9 +188,9 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await waitFor(() => expect(homeH1Again).toHaveFocus());
             expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
 
-            // Sign out
+            // Log out
             await user.click(screen.getByRole('button', { name: /account menu/i }));
-            const signOut = await screen.findByRole('menuitem', { name: 'Sign out' });
+            const signOut = await screen.findByRole('menuitem', { name: 'Log out' });
             await user.click(signOut);
 
             const loginH1 = await screen.findByRole('heading', { level: 1, name: 'Log in to PLUS' });
@@ -282,8 +282,8 @@ describe('Flows › App › App journey (AppFlow)', () => {
             // Open account menu
             await user.click(screen.getByRole('button', { name: /account menu/i }));
 
-            // Click Sign out
-            const signOut = await screen.findByRole('menuitem', { name: 'Sign out' });
+            // Click Log out
+            const signOut = await screen.findByRole('menuitem', { name: 'Log out' });
             await user.click(signOut);
 
             // Returns to Log in
@@ -307,9 +307,9 @@ describe('Flows › App › App journey (AppFlow)', () => {
             const homeH1 = await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
             expect(homeH1).toBeInTheDocument();
 
-            // Open account menu and Sign out
+            // Open account menu and Log out
             await user.click(screen.getByRole('button', { name: /account menu/i }));
-            const signOut = await screen.findByRole('menuitem', { name: 'Sign out' });
+            const signOut = await screen.findByRole('menuitem', { name: 'Log out' });
             await user.click(signOut);
 
             // Must land on Log in to PLUS, not before-you-start
@@ -1139,7 +1139,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             const accountBtn = screen.getByRole('button', { name: /account menu/i });
             await user.click(accountBtn);
-            const signOutBtn = await screen.findByRole('menuitem', { name: /Sign out/i });
+            const signOutBtn = await screen.findByRole('menuitem', { name: /Log out/i });
             await user.click(signOutBtn);
 
             expect(await screen.findByRole('heading', { level: 1, name: 'Log in to PLUS' })).toBeInTheDocument();
@@ -1228,7 +1228,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
         });
     });
 
-    describe('Sign out resets the session', { timeout: 30_000 }, () => {
+    describe('Log out resets the session', { timeout: 30_000 }, () => {
         it('session tabs and filters gone after log out and log in again', async () => {
             const user = userEvent.setup();
             render(<AppFlow role="supervisor" initialSignedIn={true} initialArea="tutors" tutors={MY_TUTORS} />);
@@ -1249,7 +1249,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             const accountBtn = screen.getByRole('button', { name: /account menu/i });
             await user.click(accountBtn);
-            const signOutBtn = await screen.findByRole('menuitem', { name: /Sign out/i });
+            const signOutBtn = await screen.findByRole('menuitem', { name: /Log out/i });
             await user.click(signOutBtn);
 
             expect(await screen.findByRole('heading', { level: 1, name: 'Log in to PLUS' })).toBeInTheDocument();
@@ -1297,7 +1297,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             const accountBtn = screen.getByRole('button', { name: /account menu/i });
             await user.click(accountBtn);
-            const signOutBtn = await screen.findByRole('menuitem', { name: /Sign out/i });
+            const signOutBtn = await screen.findByRole('menuitem', { name: /Log out/i });
             await user.click(signOutBtn);
 
             expect(await screen.findByRole('heading', { level: 1, name: 'Log in to PLUS' })).toBeInTheDocument();
@@ -1332,7 +1332,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             const accountBtn = screen.getByRole('button', { name: /account menu/i });
             await user.click(accountBtn);
-            const signOutBtn = await screen.findByRole('menuitem', { name: /Sign out/i });
+            const signOutBtn = await screen.findByRole('menuitem', { name: /Log out/i });
             await user.click(signOutBtn);
 
             expect(await screen.findByRole('heading', { level: 1, name: 'Log in to PLUS' })).toBeInTheDocument();
@@ -1365,7 +1365,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             const accountBtn = screen.getByRole('button', { name: /account menu/i });
             await user.click(accountBtn);
-            const signOutBtn = await screen.findByRole('menuitem', { name: /Sign out/i });
+            const signOutBtn = await screen.findByRole('menuitem', { name: /Log out/i });
             await user.click(signOutBtn);
 
             expect(await screen.findByRole('heading', { level: 1, name: 'Log in to PLUS' })).toBeInTheDocument();
@@ -1435,7 +1435,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             const accountBtn = screen.getByRole('button', { name: /account menu/i });
             await user.click(accountBtn);
-            const signOutBtn = await screen.findByRole('menuitem', { name: /Sign out/i });
+            const signOutBtn = await screen.findByRole('menuitem', { name: /Log out/i });
             await user.click(signOutBtn);
 
             expect(await screen.findByRole('heading', { level: 1, name: 'Log in to PLUS' })).toBeInTheDocument();

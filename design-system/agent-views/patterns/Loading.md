@@ -19,7 +19,25 @@ Four kinds of wait. Each has its own shape in the 1 to 10 s band; the time bands
 
 ## Across time
 
+- Pick what is loading and scrub the time, or press Play. Under 1 s nothing new appears; from 1 to 10 s the shape above; past 10 s a Flag says so, or a labeled progress bar for a long job. Under reduced motion the shimmer holds still and Play steps a band at a time.
+
 ## Key cases
+
+- **A list or cards.**
+
+- **A button action.** Click Cancel to stop the in-flight save.
+
+- **A whole page.**
+
+- **A menu.**
+
+- **Under 1 s.** Click a column header to sort the existing rows.
+
+- **Past 10 s, a Flag.**
+
+- **A long job.**
+
+- **A menu that could not load.** Click Retry in the menu to load the options.
 
 ## Usage
 

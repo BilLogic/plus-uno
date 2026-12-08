@@ -112,7 +112,7 @@ export const FilterMenuLayer = ({ mount, categories = SIDE_BY_SIDE, defaultValue
     <FilterMenu isOpen onOpenChange={noop} container={mount} categories={categories} defaultValue={defaultValue} {...props} />
 );
 
-/** Profile menu: who is signed in, then links and Sign out. */
+/** Profile menu: who is signed in, then links and Log out. */
 export const ProfileMenu = ({ mount, ...props }) => (
     <DropdownMenu
         isOpen
@@ -126,7 +126,7 @@ export const ProfileMenu = ({ mount, ...props }) => (
         <Section title="Maya Chen · Tutor">
             <ButtonItem elemBefore={<Icon name="user" />}>Profile</ButtonItem>
             <LinkItem href="#help" elemBefore={<Icon name="circle-question" />}>Help Center</LinkItem>
-            <ButtonItem elemBefore={<Icon name="arrow-right-from-bracket" />}>Sign out</ButtonItem>
+            <ButtonItem elemBefore={<Icon name="arrow-right-from-bracket" />}>Log out</ButtonItem>
         </Section>
     </DropdownMenu>
 );

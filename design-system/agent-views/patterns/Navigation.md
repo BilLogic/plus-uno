@@ -19,6 +19,14 @@ Four tiers, from the whole app down to one record. A quick look is a layer, not 
 
 ## Key cases
 
+- **Page tabs.** Views of one record, at the bottom of the page header. Only the selected indicator glides; content swaps in place.
+
+- **One tab system per page.** Under page tabs a Section has no views row. A switch such as Status is a quick filter after Search ("Status: Upcoming").
+
+- **An area page.** Nothing to climb out of, so no breadcrumb. The collection's add action is the Primary in its Section's title row.
+
+- **A multi-step task.** A long task swaps the Sidebar's rows for its steps: Back at the top returns, no breadcrumb. Its layout is on Frame.
+
 ## Usage
 
 Choose the navigation tier first; it sets the control, placement and motion. Navigation belongs in the Sidebar and page. There is no global search.
@@ -131,7 +139,7 @@ Expand the row, then Section detail, then the Details Panel, then a Modal, then 
 
 **Checked:** Automatic
 
-The steps replace the Sidebar's rows and Back returns to them; no breadcrumb. The inner sidebar has no account row, so Profile, Help Center, Sign out and the Inbox bell wait behind Back. How the steps, the page and the footer sit is on Frame.
+The steps replace the Sidebar's rows and Back returns to them; no breadcrumb. The inner sidebar has no account row, so Profile, Help Center, Log out and the Inbox bell wait behind Back. How the steps, the page and the footer sit is on Frame.
 
 ### Name an open item by when and who. {#name-an-open-item-by-when-and-who}
 

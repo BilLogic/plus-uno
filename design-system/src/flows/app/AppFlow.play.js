@@ -65,14 +65,14 @@ export async function logIn(canvasElement, { role = 'tutor', via = 'google', onD
 }
 
 /**
- * Sign out of PLUS via the account menu.
+ * Log out of PLUS via the account menu.
  */
 export async function logOut(canvasElement, { onSignOut } = {}) {
     const canvas = within(canvasElement);
     const outerStage = canvasElement.querySelector('[data-area-stage]');
     const accountBtn = canvas.getByRole('button', { name: /account menu/i });
     await userEvent.click(accountBtn);
-    const signOutItem = await within(document.body).findByRole('menuitem', { name: /Sign out/i });
+    const signOutItem = await within(document.body).findByRole('menuitem', { name: /Log out/i });
     await userEvent.click(signOutItem);
 
     const postLoginH1 = await canvas.findByRole('heading', { level: 1, name: 'Log in to PLUS' });
@@ -88,7 +88,7 @@ export async function logOut(canvasElement, { onSignOut } = {}) {
 }
 
 /**
- * Walk tutor: complete journey from Log in to Sign out.
+ * Walk tutor: complete journey from Log in to Log out.
  */
 export async function walkTutor(canvasElement, { reduced = false, onDone, onSignOut } = {}) {
     const canvas = within(canvasElement);
@@ -237,7 +237,7 @@ export async function walkTutor(canvasElement, { reduced = false, onDone, onSign
 }
 
 /**
- * Walk supervisor: complete journey from Log in to Sign out.
+ * Walk supervisor: complete journey from Log in to Log out.
  */
 export async function walkSupervisor(canvasElement, { reduced = false, onDone, onBackToList, onSignOut } = {}) {
     const canvas = within(canvasElement);

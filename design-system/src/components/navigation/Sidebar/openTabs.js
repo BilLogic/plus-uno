@@ -12,7 +12,7 @@ import { createContext, createElement, useContext, useSyncExternalStore } from '
  * - **Selection.** Opening selects the tab. Closing the selected tab, or closing
  *   all of a parent's tabs while one of them is selected, selects the parent.
  * - **Session-scoped.** The state lives in `sessionStorage`: it survives a reload
- *   and is gone when the browser session ends. Sign-out calls `clearOpenTabs()`.
+ *   and is gone when the browser session ends. Logging out calls `clearOpenTabs()`.
  * - **No routing.** Nothing here reads or writes the URL or the history. Each
  *   record keeps its own route in `href`, and the tab only links to it.
  *
@@ -149,7 +149,7 @@ export function createOpenTabsStore({ key = OPEN_TABS_STORAGE_KEY, storage } = {
             commit({ ...state, selectedId: id ?? null });
         },
 
-        /** Close everything and forget it: call at sign-out. */
+        /** Close everything and forget it: call it at log out. */
         clear() {
             commit(EMPTY);
         },
@@ -163,7 +163,7 @@ export const getOpenTabsStore = () => {
     return defaultStore;
 };
 
-/** Close every open tab and clear the stored copy. Call it when a person signs out. */
+/** Close every open tab and clear the stored copy. Call it when a person logs out. */
 export const clearOpenTabs = () => getOpenTabsStore().clear();
 
 const OpenTabsContext = createContext(null);

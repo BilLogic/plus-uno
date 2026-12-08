@@ -248,8 +248,8 @@ export const TestLogOutReturnsToLogIn = {
         // Open account menu in Sidebar
         await userEvent.click(canvas.getByRole('button', { name: /account menu/i }));
 
-        // Click Sign out / Log out
-        const signOut = await within(document.body).findByRole('menuitem', { name: 'Sign out' });
+        // Click Log out
+        const signOut = await within(document.body).findByRole('menuitem', { name: 'Log out' });
         await userEvent.click(signOut);
 
         // Verify return to Log in with focus on h1 and outer stage's key changes on Log out
@@ -977,7 +977,7 @@ export const TestSupervisorReducedMotion = {
 
 /**
  * Test walk: tutor walks the whole app.
- * Continuous story from Log in to Sign out through Reflections and Lessons.
+ * Continuous story from Log in to Log out through Reflections and Lessons.
  */
 export const TestTutorWalksTheWholeApp = {
     name: 'Test: tutor walks the whole app',
@@ -992,7 +992,7 @@ export const TestTutorWalksTheWholeApp = {
 
 /**
  * Test walk: supervisor walks the whole app.
- * Continuous story from Log in to Sign out through Tutors, record tabs, and session tabs.
+ * Continuous story from Log in to Log out through Tutors, record tabs, and session tabs.
  */
 export const TestSupervisorWalksTheWholeApp = {
     name: 'Test: supervisor walks the whole app',

@@ -45,7 +45,7 @@ const RECORD_TABS_TEXT = RECORD_TABS.map(
 
 /**
  * App Flow Overview: introduces the Connected App, its connected areas by role,
- * transitions per move, unbuilt areas, patterns, and memory and sign out lifecycle.
+ * transitions per move, unbuilt areas, patterns, and memory and log out lifecycle.
  */
 export const AppOverview = () => {
     const appFlows = (dsIndex.flows || []).filter((f) => f.title?.startsWith('Flows/App/'));
@@ -225,9 +225,9 @@ export const AppOverview = () => {
                 </div>
             </section>
 
-            {/* Memory and Sign out */}
+            {/* Memory and Log out */}
             <section aria-labelledby="heading-memory">
-                <Heading id="heading-memory" as="h2" size="md">Memory and Sign out</Heading>
+                <Heading id="heading-memory" as="h2" size="md">Memory and Log out</Heading>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr))', gap: 'var(--stack-lg)' }}>
                     <Card surface="raised" gap="md">
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
@@ -236,16 +236,16 @@ export const AppOverview = () => {
                                 <li>Session tabs: Opened tutor records in the supervisor Sidebar stay while signed in.</li>
                                 <li>Tutors table state: Search queries, active filters, sort order, and selected row keys persist across climbs back from records.</li>
                                 <li>Lesson progress: Answers typed into a training lesson stay while the lesson remains open, but opening a lesson again resets answers; completed lessons and assigned progress persist while signed in (reflection form answers are lost when the form is left and do not stay in memory).</li>
-                                <li>Current area and drill depth: The active area and drill position persist until changed, climbed, or signed out.</li>
+                                <li>Current area and drill depth: The active area and drill position persist until changed, climbed, or logged out.</li>
                             </ul>
                         </div>
                     </Card>
 
                     <Card surface="raised" gap="md">
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                            <Heading as="h3" size="sm">What Sign out resets</Heading>
+                            <Heading as="h3" size="sm">What Log out resets</Heading>
                             <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text)' }}>
-                                Sign out resets everything: the next Log in starts as a first Log in.
+                                Log out resets everything: the next Log in starts as a first Log in.
                             </p>
                             <ul style={{ margin: 0, paddingLeft: 'var(--inline-lg)', ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
                                 <li>Clears session tabs in the supervisor Sidebar.</li>

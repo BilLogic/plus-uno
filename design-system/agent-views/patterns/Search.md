@@ -30,6 +30,10 @@ The field alone. Typing runs nothing; Enter runs the search and a results page t
 
 ## Scope filter and placement
 
+- **Scope filter.** A select before the field, with &quot;All&quot; first and selected. Add one when the search covers more than one kind of record.
+
+- **In a page body.** A search in a page body takes default spacing and stays open. The Section header takes compact.
+
 ## Usage
 
 Use Search when a person knows what a record is called, to narrow the Section they are in. There is no global search. Search finds by name; Filtering narrows by attribute, so the two keep separate controls and separate counts.

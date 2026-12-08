@@ -102,7 +102,7 @@ const writeCollapsed = (key, value) => {
  *   an optional full-width context dropdown (`inner.switcher`), then text-only
  *   rows (`inner.rows`: a record's stages, or a task's steps). The container
  *   and logo row stay still; only the content swaps. The inner view draws no
- *   account row or divider, so Profile, Help Center, Sign out and the Inbox bell
+ *   account row or divider, so Profile, Help Center, Log out and the Inbox bell
  *   are reachable only through Back. The old
  *   content leaves at once and the new enters as one block, sliding 12 on
  *   `spatial.fast` from the end going in and from the start going back, and
@@ -110,7 +110,7 @@ const writeCollapsed = (key, value) => {
  *   the fade. Back shows the main Sidebar, where what was left sits as one open
  *   row (`tabs`) under its area.
  * - **Account row**: `SidebarAccount`, under a divider: the account menu (Profile,
- *   Help Center, Sign out) and, at the end, the Inbox bell with its unread count.
+ *   Help Center, Log out) and, at the end, the Inbox bell with its unread count.
  *   The main Sidebar only; the inner sidebar draws none.
  *
  * Content is data. Nothing here changes the URL.
@@ -947,7 +947,7 @@ Sidebar.propTypes = {
     }),
     /** The account menu's Profile */
     onProfile: PropTypes.func,
-    /** The account menu's Sign out, after open tabs are cleared when using `useOpenTabs()` */
+    /** The account menu's Log out, after open tabs are cleared when using `useOpenTabs()` */
     onSignOut: PropTypes.func,
     /** Help Center, a row in the account menu, opened in a new tab */
     helpHref: PropTypes.string,
