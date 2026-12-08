@@ -75,7 +75,6 @@ export function closeOf(text, start) {
   for (let i = start; i < text.length; i += 1) {
     const ch = text[i];
     if (ch === '"' || ch === "'") {
-      // A quote that never closes on its line is an apostrophe in JSX text, not a string.
       const end = endOfString(text, i);
       if (end !== -1) i = end - 1;
     } else if (ch === '`') {

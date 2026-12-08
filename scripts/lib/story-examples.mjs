@@ -15,7 +15,14 @@ export function storyExamples(root) {
     for (const match of text.matchAll(/export const (\w+)\s*=\s*\{/g)) {
       const start = match.index + match[0].length - 1;
       const end = closeOf(text, start);
-      if (end === -1) continue; // unreadable to this scanner; reading on would borrow a later story's tags
+      if (end === -1) {
+        // Unreadable to this scanner. Reading on would borrow later stories, so skip it, but never drop an example silently.
+        const next = text.indexOf('\nexport const ', start);
+        if (/['"](?:pattern|reference):/.test(text.slice(start, next === -1 ? undefined : next))) {
+          throw new Error(`${page.file}#${match[1]}: a tagged example must be readable to its closing brace`);
+        }
+        continue;
+      }
       const story = text.slice(start, end);
       const tags = [...(story.match(/\btags:\s*\[([^\]]*)\]/)?.[1] ?? '').matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]);
       const patterns = tags.filter((t) => t.startsWith('pattern:')).map((t) => t.slice(8));
