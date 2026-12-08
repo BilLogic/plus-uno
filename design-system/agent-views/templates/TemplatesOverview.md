@@ -32,7 +32,7 @@ The step up from a quick look to its own page is under Opening a record, below. 
 
 ### Frame, Screen, Flow
 
-- **Frame:** the template. Sidebar, Page and the AI panel slot, in its default and bare types; a multi-step task runs in its inner sidebar.
+- **Frame:** the template. Sidebar, Page and the AI panel slot, in its default and bare types; a multi-step task runs in its inner sidebar. Every default Frame passes `sidebar={<Sidebar user activeId />}`, which brings the app's navigation itself: see Frame.
 - **Screen:** a Frame with its slots filled for one page. Screens are documented under Flows in Figma.
 - **Flow:** Screens in order, fulfilling one user story. Flows are documented under Flows in Figma as well.
 

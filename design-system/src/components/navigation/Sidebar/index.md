@@ -26,7 +26,8 @@ Use `Sidebar` for the app's main areas. `Sidebar` (`@/components`) fills the
 rail from the role's config (`user`), and a prototype passes `groups` to add
 or override its own areas by `id` while keeping the role's navigation. The
 Frame decides whether it docks, collapses or floats; this page covers what is
-inside it.
+inside it. Every default Frame passes one, `sidebar={<Sidebar user activeId />}`,
+even when the brief names no navigation: see Frame.
 
 A record with stages (a session) or a multi-step task swaps the Sidebar's
 content for an **inner sidebar**: pass `inner` (`areaLabel`, `rows`, and an

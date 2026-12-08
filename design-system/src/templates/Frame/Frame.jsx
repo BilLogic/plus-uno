@@ -762,7 +762,7 @@ Frame.propTypes = {
      * @ds-context Used in: Frame.header (ds guide frame)
      */
     header: PropTypes.node,
-    /** Sidebar content. Without it there is no Sidebar and no toggle.
+    /** The Sidebar, `<Sidebar user activeId />`: every default Frame passes one. Without it there is no Sidebar and no toggle (the bare type).
      * @ds-context Used in: Frame.sidebar (ds guide frame)
      */
     sidebar: PropTypes.node,

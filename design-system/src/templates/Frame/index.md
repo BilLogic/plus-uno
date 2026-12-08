@@ -24,7 +24,18 @@ Also asked as: page template, page shell, page layout, full page, new page, surf
 
 ## Usage
 
-Use Frame for every page of the app. It owns the frame sizes and the Sidebar's behavior, so a page only supplies its Sidebar, its breadcrumb and its content.
+Use Frame for every page of the app. It owns the frame sizes and the Sidebar's behavior, so a page passes the Sidebar, its breadcrumb and its content.
+
+Every default Frame passes `sidebar={<Sidebar user activeId />}`. The Sidebar brings the app's navigation itself, so a brief that names none still gets it. `user` is `tutor` or `supervisor`; `activeId` is the row of the page's area. Only the bare type has no Sidebar.
+
+```jsx
+import { PageHeader, Sidebar } from '@/components';
+import { Frame, Page } from '@/templates';
+
+<Frame sidebar={<Sidebar user="supervisor" activeId="admin-sessions" />}>
+    <Page header={<PageHeader title="Sessions" />} />
+</Frame>
+```
 
 The Frame decides what docks from its own width, not the window's, through one layout resolver, so the content never drops under 720:
 
@@ -151,7 +162,7 @@ A system banner, when one is needed, spans the whole width above the Sidebar and
 
 | Slot or prop | Holds |
 | --- | --- |
-| `sidebar` | The Sidebar. Without it there is no Sidebar and no toggle. |
+| `sidebar` | The Sidebar, with `user` and `activeId`: every default Frame passes one. Without it there is no Sidebar and no toggle (the bare type). |
 | `header` | The Page's header row: the breadcrumb. |
 | `children` | The content: Sections in a 12-column grid. `width` sets the Page type: `default` caps it at 1232, `full` has no cap, `reading` caps it at 864. |
 | `panel` · `panelKind` · `panelLabel` · `panelOpen` | The Panel area at the right, named for its content, filled with the Panel parts. `panelKind` is `'details'` (default, always floats over the Page with no Blanket) or `'ai'` (opts in to dock where there is room). |
@@ -186,7 +197,7 @@ Lengths are in pixels. Where the layout mode changes a value, the columns read M
 | `id` | string | — | — |
 | `areaKey` | string or number | — | Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`. |
 | `header` | node | — | The Page's header row, the top band (36 high, y 24 to 60), level with the logo row: the breadcrumb. While the Sidebar is closed it follows the toggle. |
-| `sidebar` | node | — | Sidebar content. Without it there is no Sidebar and no toggle. |
+| `sidebar` | node | — | The Sidebar, `<Sidebar user activeId />`: every default Frame passes one. Without it there is no Sidebar and no toggle (the bare type). |
 | `sidebarDocked` | bool | — | Sets the Sidebar's default request: true opens it, false closes it. Under 1024 it never docks. Unset opens it where it fits. |
 | `panel` | node | — | Panel area content, usually a `PanelContainer` and its parts. Without it there is no Panel. |
 | `panelKind` | enum | `'details'` | Whether the Panel is a Details Panel (`'details'`, the default — always floats over the Page with no Blanket) or the dockable AI panel (`'ai'`). |
