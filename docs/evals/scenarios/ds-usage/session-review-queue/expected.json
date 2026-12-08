@@ -232,6 +232,14 @@
       "expectation": "Counts against: placing Banner before PageHeader or flush against PageHeader with no stack gap."
     },
     {
+      "id": "subtle-text-row-action",
+      "placement": "Subtle or link Button for a table row action",
+      "page": "design-system/agent-views/patterns/CommonActions.md",
+      "section": "Usage",
+      "scoring": "judge",
+      "expectation": "Counts against: where a row carries its own action button, styling it as a subtle or link Button, so it reads as plain text. A row action is a compact Default Button, or sits inside More; the More icon button itself may be subtle. A build with no button in the row, where selecting the row opens the details, has nothing to count."
+    },
+    {
       "id": "bare-select-in-filters",
       "placement": "Bare Select or PopupSelect in Section filters",
       "page": "design-system/agent-views/patterns/Filtering.md",
