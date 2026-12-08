@@ -918,7 +918,26 @@ export async function browserMissing(load = loadBrowserTools) {
 }
 
 /** The render fields of a row that was not measured: no browser here, so nothing is recorded, not an error. */
-export const UNRENDERED = { render_findings: null, render_error: null, a11y_violations: null, a11y_error: null };
+export const UNRENDERED = { render_findings: null, render_error: null, page_errors: null, a11y_violations: null, a11y_error: null };
+
+/** At most this many page errors are kept on a row, each cut to `PAGE_ERROR_LENGTH` characters. */
+const PAGE_ERROR_CAP = 5;
+const PAGE_ERROR_LENGTH = 200;
+
+/**
+ * One uncaught page error as a row records it: `Name: message`, first line
+ * only, URLs and local paths replaced, cut to `PAGE_ERROR_LENGTH`; no stack.
+ */
+function pageErrorLine(error) {
+  const name = error?.name && error.name !== 'Error' ? error.name : 'Error';
+  const first = String(error?.message ?? error).split('\n')[0];
+  const line = first
+    .replace(/\b(?:https?|file|blob):\/\/\S+/g, '<url>')
+    .replace(/(?:^|(?<=[\s('"=]))(?:\/[^\s/'"()]+){2,}\/?/g, '<path>')
+    .replace(/\b[A-Za-z]:\\\S+/g, '<path>')
+    .trim();
+  return `${name}: ${line}`.slice(0, PAGE_ERROR_LENGTH);
+}
 
 /** A table whose widest column takes more than this share of its width is lopsided, when another column clips. */
 export const LOPSIDED_SHARE = 0.5;
@@ -941,6 +960,9 @@ const CLIP_SLACK = 1;
  * - `lopsided-columns`: a table (`<table>`, or `role="table"` / `"grid"` rows
  *   and cells) whose widest column takes more than `share` of the table's
  *   width while some other column clips text, with every column's share.
+ * - `blank-page`: the app root (`#root`, else `<body>`) shows nothing: no
+ *   visible text and no visible element with a box, as when the app throws on
+ *   mount. It is then the only finding, since there is nothing to clip.
  */
 export function renderProbe({ share, slack }) {
   const FORM_FIELDS = new Set(['INPUT', 'TEXTAREA', 'SELECT', 'OPTION']);
@@ -966,6 +988,14 @@ export function renderProbe({ share, slack }) {
     for (let node = el.parentElement; node && parts.length < 3 && node !== document.body; node = node.parentElement) parts.unshift(one(node));
     return parts.join(' > ');
   };
+  const root = document.getElementById('root') ?? document.body;
+  const shows = (el) => {
+    if (!visible(el)) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+  const hasText = (root.innerText ?? '').trim() !== '';
+  if (!hasText && ![...root.querySelectorAll('*')].some((el) => el.tagName !== 'SCRIPT' && shows(el))) return [{ kind: 'blank-page', selector: selectorOf(root) }];
   const clipped = new Map();
   for (const el of document.body.querySelectorAll('*')) {
     if (FORM_FIELDS.has(el.tagName) || el.closest('svg') || !visible(el)) continue;
@@ -1063,7 +1093,9 @@ function stageBuild(folder, repoRoot) {
  * Reported, never gated: whatever fails (no playwright, no browser, a build
  * that does not compile) becomes `render_error` and `a11y_error`, an axe
  * failure after the findings `a11y_error` alone, and the run goes on. Axe
- * violations are counted by affected node, by rule id.
+ * violations are counted by affected node, by rule id. Uncaught page errors
+ * from navigation until the probe runs become `page_errors` (`pageErrorLine`,
+ * distinct, at most `PAGE_ERROR_CAP`); null when no page opened.
  */
 export async function render({ folder, screenshotPath, repoRoot = REPO_ROOT, load = loadBrowserTools }) {
   const out = { screenshot: null, ...UNRENDERED };
@@ -1089,13 +1121,29 @@ export async function render({ folder, screenshotPath, repoRoot = REPO_ROOT, loa
     if (!url) throw new Error('vite gave no local URL');
     browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+    const errors = [];
+    let listening = true;
+    page.on?.('pageerror', (error) => {
+      if (listening) errors.push(pageErrorLine(error));
+    });
+    out.page_errors = errors;
+    const settle = () => {
+      listening = false;
+      out.page_errors = [...new Set(errors)].slice(0, PAGE_ERROR_CAP);
+    };
     await page.setViewportSize?.({ width: 1440, height: 960 });
-    await page.goto(url, { waitUntil: 'networkidle', timeout: 60_000 });
+    try {
+      await page.goto(url, { waitUntil: 'networkidle', timeout: 60_000 });
+    } catch (error) {
+      settle();
+      throw error;
+    }
     await page.evaluate(() => document.fonts?.ready);
     if (screenshotPath) {
       await page.screenshot({ path: screenshotPath });
       out.screenshot = screenshotPath;
     }
+    settle();
     out.render_findings = await page.evaluate(renderProbe, { share: LOPSIDED_SHARE, slack: CLIP_SLACK });
     try {
       await page.addScriptTag({ path: axePath ?? createRequire(import.meta.url).resolve('axe-core/axe.min.js') });
@@ -1481,7 +1529,7 @@ export function rescore(rows, { scorer, commit, repoRoot = REPO_ROOT }) {
  * refused when no row ran at it): `screenshot.png`, `render_findings` and axe,
  * with no agent and no judge, so it spends nothing and a round measured
  * without a browser can be completed later. One build at a time. Each row it
- * renders gets `screenshot`, `render_findings`, `render_error`,
+ * renders gets `screenshot`, `render_findings`, `render_error`, `page_errors`,
  * `a11y_violations` and `a11y_error` replaced and `rendered_at` stamped with
  * the checkout that rendered it; every other field stays as recorded,
  * `scored_at` included, since no escape, warning or fit is recomputed. A row whose kept folder is gone is left alone
@@ -1524,6 +1572,7 @@ export async function rerender(
       a11y_error: r.a11y_error,
       render_findings: r.render_findings,
       render_error: r.render_error,
+      page_errors: r.page_errors ?? null,
       rendered_at: renderer,
     });
   }
@@ -1739,6 +1788,8 @@ export function summarize(rows) {
           findings_per_run: per(a.render.findings, a.render.measured),
           by_kind: a.render.byKind,
           builds_flagged: Object.fromEntries(Object.entries(a.render.flagged).map(([kind, n]) => [kind, `${n}/${a.render.measured}`])),
+          // Builds that do not render: an app that throws on mount leaves a blank page and nothing else to find.
+          blank_pages: `${a.render.flagged['blank-page'] ?? 0}/${a.render.measured}`,
         }
       : null,
     tokens_per_clean_build: a.clean.inputRuns ? Math.round(a.clean.tokens / a.clean.inputRuns) : null,
