@@ -39,7 +39,7 @@
       ],
       "guides": ["panel", "form"],
       "scoring": "judge",
-      "expectation": "Details Panel wired through Frame's panel slot and usePanelControl, with PanelHeader, fields in PanelBody, and full-bleed actions in PanelFooter: a real secondary action such as Discard (Default) and Save review (Primary), with no Cancel, since the header Close dismisses."
+      "expectation": "Details Panel wired through Frame's panel slot and usePanelControl, with PanelHeader, fields in PanelBody, and full-bleed actions in PanelFooter: a real secondary action (such as Discard, Default) and Save review (Primary), with no Cancel, since the corner Close dismisses."
     },
     {
       "id": "escalation-modal",
