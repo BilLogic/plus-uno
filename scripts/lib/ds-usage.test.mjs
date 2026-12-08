@@ -649,4 +649,23 @@ test('ds/table-head-shape: a list of columns as a table head fails; `{ cells }` 
     "const head = { cells: [] };\n<Table title=\"Queue\" kind=\"dynamic\" tableProps={{ head, rows: [] }} />",
     "const headers = ['Name'];\n<Table title=\"Queue\" kind=\"static\" tableProps={{ head: headers }} />",
   ]) assert.deepEqual(shape(code), [], code);
+
+  // Wrapping parentheses do not hide a list.
+  assert.equal(shape("<DynamicTable label=\"Queue\" head={([{ key: 'name', content: 'Name' }])} rows={[]} />").length, 1);
+
+  // A name that is also a parameter, a destructured binding or reassigned is not judged: the check cannot tell which one the table gets.
+  for (const code of [
+    "const head = ['Name', 'Date'];\nfunction Queue({ head }) { return <DynamicTable label=\"Queue\" head={head} rows={[]} />; }",
+    "const head = ['Name', 'Date'];\nconst Queue = (head) => <DynamicTable label=\"Queue\" head={head} rows={[]} />;",
+    "const head = ['Name', 'Date'];\nconst Queue = head => <DynamicTable label=\"Queue\" head={head} rows={[]} />;",
+    "const head = ['Name', 'Date'];\nfunction Queue(props) { const { head } = props; return <DynamicTable label=\"Queue\" head={head} rows={[]} />; }",
+    "let HEAD = [{ key: 'name', content: 'Name' }];\nHEAD = { cells: HEAD };\n<DynamicTable label=\"Queue\" head={HEAD} rows={[]} />",
+  ]) assert.deepEqual(shape(code), [], code);
+
+  // The tag is a design-system table only when the file binds it to the barrel, or neither imports nor declares it.
+  const bare = (code) => escapesIn({ path: 'p/src/Queue.jsx', text: code, page: false }, realCtx).filter((f) => f.rule === 'ds/table-head-shape');
+  assert.equal(bare("<DynamicTable label=\"Queue\" head={[{ key: 'name', content: 'Name' }]} rows={[]} />").length, 1);
+  assert.deepEqual(bare("function DynamicTable({ head }) { return head.length; }\n<DynamicTable head={[{ key: 'name', content: 'Name' }]} />"), []);
+  assert.deepEqual(bare("import { DynamicTable } from 'other-table-lib';\n<DynamicTable head={[{ key: 'name', content: 'Name' }]} />"), []);
+  assert.deepEqual(bare("import { Table } from 'other-table-lib';\n<Table kind=\"dynamic\" tableProps={{ head: [{ key: 'name', content: 'Name' }] }} />"), []);
 });

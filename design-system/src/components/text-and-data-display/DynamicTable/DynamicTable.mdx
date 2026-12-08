@@ -184,8 +184,21 @@ or split a long result across numbered pages. It holds its own sort and page unt
 ```jsx
 <DynamicTable
     label="Sessions"
-    head={{ cells: [{ key: 'student', content: 'Student', isSortable: true }, { key: 'date', content: 'Date', isSortable: true }] }}
-    rows={[{ key: 'ava', cells: [{ key: 'Ava Thompson', content: 'Ava Thompson' }, { key: 20261102, content: 'Nov 2' }] }]}
+    head={{
+        cells: [
+            { key: 'student', content: 'Student', isSortable: true },
+            { key: 'date', content: 'Date', isSortable: true },
+        ],
+    }}
+    rows={[
+        {
+            key: 'ava',
+            cells: [
+                { key: 'Ava Thompson', content: 'Ava Thompson' },
+                { key: 20261102, content: 'Nov 2' },
+            ],
+        },
+    ]}
 />
 ```
 

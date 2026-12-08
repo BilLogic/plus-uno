@@ -28,8 +28,18 @@ and lessons, a folder of sessions.
 ```jsx
 <TreeTable
     label="Schools"
-    head={{ cells: [{ key: 'name', content: 'Name' }, { key: 'students', content: 'Students', align: 'number' }] }}
-    items={[{ id: 'lincoln', cells: [{ content: 'Lincoln Middle' }, { content: '412' }] }]}
+    head={{
+        cells: [
+            { key: 'name', content: 'Name' },
+            { key: 'students', content: 'Students', align: 'number' },
+        ],
+    }}
+    items={[
+        {
+            id: 'lincoln',
+            cells: [{ content: 'Lincoln Middle' }, { content: '412' }],
+        },
+    ]}
 />
 ```
 
