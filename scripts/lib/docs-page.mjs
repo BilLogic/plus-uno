@@ -503,19 +503,18 @@ function inKeyStates(s, j) {
   return heads ? /^##\s+Key states\s*$/.test(heads[heads.length - 1]) : false;
 }
 
-/**
- * Is the position `j` inside a `##` section that holds nothing but examples:
- * between its heading and the next, only example elements (`EXAMPLES`) and the
- * `div` wrappers around a section. Such a section's words live in its examples'
- * titles and descriptions, so dropping them would leave a bare heading. A
- * component page is left alone: its props and Key states carry what its
- * example-only sections show.
- */
 /** The kind of the page being read, for the rules that differ by kind. */
 let kindInRead = null;
 
 const EXAMPLES = new Set(['ComponentExample', 'DocsInteractivePlayground']);
 
+/**
+ * Is the position `j` inside a `##` section that holds nothing but examples:
+ * between its heading and the next, only example elements (`EXAMPLES`). Such a
+ * section's words live in its examples' titles and descriptions, so dropping
+ * them would leave a bare heading. A component page is left alone: its props
+ * and Key states carry what its example-only sections show.
+ */
 function inExamplesOnlySection(s, j) {
   if (kindInRead === 'component') return false;
   const at = s.lastIndexOf('\n## ', j);
@@ -527,7 +526,6 @@ function inExamplesOnlySection(s, j) {
   let k = start === -1 ? end : start;
   while (k < end) {
     if (/\s/.test(s[k])) k++;
-    else if (/^<\/?div\b[^>]*>/.test(s.slice(k, k + 200))) k += s.slice(k).match(/^<\/?div\b[^>]*>/)[0].length;
     else if (isTagStart(s, k)) {
       const el = readElement(s, k);
       if (!EXAMPLES.has(el.name)) return false;
