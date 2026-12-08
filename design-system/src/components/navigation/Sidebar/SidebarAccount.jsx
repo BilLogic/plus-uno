@@ -10,7 +10,10 @@ import CountTag from '../../labels/CountTag';
 export const ACCOUNT_ROLES = ['Tutor', 'Lead', 'Admin'];
 
 /** The role in full, for the accessible name and the menu header. */
-const ROLE_IN_FULL = { Tutor: 'Tutor', Lead: 'Lead tutor', Admin: 'Admin' };
+const ROLE_IN_FULL = { Tutor: 'Tutor', Lead: 'Lead tutor', Admin: 'Supervisor' };
+
+/** The one word the row shows for each role. */
+const ROLE_WORD = { Tutor: 'Tutor', Lead: 'Lead', Admin: 'Supervisor' };
 
 /**
  * The Sidebar's account row, at its foot under a divider: a 24 avatar with the
@@ -52,7 +55,7 @@ const SidebarAccount = ({
             <Avatar initials={initialsOf(name)} size={24} />
             <span className="plus-sidebar-account__who">
                 <span className="plus-sidebar-account__name">{first}</span>
-                <span className="plus-sidebar-account__role">· {role}</span>
+                <span className="plus-sidebar-account__role">· {ROLE_WORD[role] ?? role}</span>
             </span>
         </button>
     );
@@ -118,7 +121,7 @@ SidebarAccount.propTypes = {
     name: PropTypes.string.isRequired,
     /** The name the row shows; the first name when unset */
     preferredName: PropTypes.string,
-    /** One word: Tutor, Lead or Admin */
+    /** Tutor, Lead or Admin; the row and the menu call an Admin a Supervisor */
     role: PropTypes.oneOf(ACCOUNT_ROLES).isRequired,
     /** The menu's Profile */
     onProfile: PropTypes.func,

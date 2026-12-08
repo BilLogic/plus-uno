@@ -10,7 +10,6 @@ export const TUTOR = {
 export const SUPERVISOR_ACCOUNT = {
     ...RAW_SUPERVISOR_ACCOUNT,
     preferredName: 'Sam Rivera',
-    role: 'Supervisor',
 };
 
 export { REFLECTION_SESSION };
@@ -76,7 +75,7 @@ export const ANA_SOTO = { id: 'ana-soto', name: 'Ana Soto', preferredName: 'Ana 
 /** Lead tutor account: Maya R. */
 export const LEAD_ACCOUNT = { id: 'maya-r', name: 'Maya R.', preferredName: 'Maya R.', role: 'Lead tutor' };
 
-/** Inbox notifications for established tutor (HM-Part-Inbox, HM-Tutor__inbox). */
+/** Inbox notifications for established tutor. */
 export const INBOX_ITEMS_TUTOR = [
     {
         id: 'fillin-open',
@@ -85,6 +84,7 @@ export const INBOX_ITEMS_TUTOR = [
         icon: 'user-plus',
         title: 'A fill-in is open: Wed Nov 25 at Roosevelt Middle',
         meta: 'Fill-ins · 8:12 am',
+        area: 'sessions',
         unread: true,
     },
     {
@@ -94,6 +94,7 @@ export const INBOX_ITEMS_TUTOR = [
         icon: 'circle-check',
         title: "Reflection submitted for Monday's session",
         meta: 'Reflections · 4:41 pm',
+        area: 'toolkit-reflections',
         unread: false,
     },
     {
@@ -105,6 +106,7 @@ export const INBOX_ITEMS_TUTOR = [
         color: 'purple',
         title: 'Sam R. assigned a lesson: Asking Questions to Guide Thinking',
         meta: 'Lessons · Tue Nov 17',
+        area: 'lessons',
         unread: true,
     },
     {
@@ -114,11 +116,12 @@ export const INBOX_ITEMS_TUTOR = [
         icon: 'wand-magic-sparkles',
         title: 'Your feedback for Nov 2 to 13 is ready',
         meta: 'Feedback · Mon Nov 16',
+        area: 'feedback',
         unread: true,
     },
 ];
 
-/** Inbox notifications for lead tutor (HM-Part-Inbox, HM-Lead__inbox). */
+/** Inbox notifications for lead tutor. */
 export const INBOX_ITEMS_LEAD = [
     {
         id: 'leah-fillin',
@@ -129,6 +132,7 @@ export const INBOX_ITEMS_LEAD = [
         color: 'magenta',
         title: "Leah Park took Nina Becker's fill-in, Ms. Whitaker 3:30",
         meta: 'Fill-ins · 11:40 am',
+        area: 'sessions',
         unread: true,
     },
     {
@@ -137,9 +141,10 @@ export const INBOX_ITEMS_LEAD = [
         kind: 'person',
         name: 'Nina Becker',
         initials: 'NB',
-        color: 'amber',
+        color: 'yellow',
         title: 'Nina Becker called off your 3:30 with Ms. Whitaker',
         meta: 'Sessions · 9:05 am',
+        area: 'sessions',
         unread: false,
     },
     {
@@ -151,11 +156,12 @@ export const INBOX_ITEMS_LEAD = [
         color: 'blue',
         title: 'Hannah Brown joins your Thursday session with Ms. Whitaker',
         meta: 'Sessions · 2:10 pm',
+        area: 'sessions',
         unread: false,
     },
 ];
 
-/** Inbox notifications for supervisor (HM-Part-Inbox, HM-Admin__inbox). */
+/** Inbox notifications for supervisor. */
 export const INBOX_ITEMS_SUPERVISOR = [
     {
         id: 'ben-calloff',
@@ -166,6 +172,7 @@ export const INBOX_ITEMS_SUPERVISOR = [
         color: 'gray',
         title: 'Ben Carter called off Fri 9:10, 20 hours before: approved automatically',
         meta: 'Call-offs · nothing to decide · 1:02 pm',
+        area: 'admin-sessions',
         unread: false,
     },
     {
@@ -174,9 +181,10 @@ export const INBOX_ITEMS_SUPERVISOR = [
         kind: 'person',
         name: 'Nina Becker',
         initials: 'NB',
-        color: 'amber',
+        color: 'yellow',
         title: 'Nina Becker called off Thu 3:30 at Lincoln, 6 hours before',
         meta: 'Call-offs · 9:05 am',
+        area: 'admin-sessions',
         unread: true,
     },
     {
@@ -188,6 +196,7 @@ export const INBOX_ITEMS_SUPERVISOR = [
         color: 'blue',
         title: 'Amelia Blue called off Thu 2:10 at Garfield, 6 hours before',
         meta: 'Call-offs · 7:40 am',
+        area: 'admin-sessions',
         unread: true,
     },
     {
@@ -197,6 +206,7 @@ export const INBOX_ITEMS_SUPERVISOR = [
         icon: 'triangle-exclamation',
         title: 'New high escalation: Jalen T., well-being, Carver Wed 2:10',
         meta: 'Escalations · raised by Grace Kim, Wed 3:12 pm · due today',
+        area: 'admin-sessions',
         unread: true,
     },
     {
@@ -208,6 +218,7 @@ export const INBOX_ITEMS_SUPERVISOR = [
         color: 'purple',
         title: 'Maya R. added Mateo Ruiz to Lincoln Tue 3:30',
         meta: 'Students · missing grade and group · Tue',
+        area: 'admin-students',
         unread: true,
     },
     {
@@ -216,9 +227,10 @@ export const INBOX_ITEMS_SUPERVISOR = [
         kind: 'person',
         name: 'Hannah Brown',
         initials: 'HB',
-        color: 'teal',
+        color: 'blue',
         title: 'Hannah Brown called off Tue Dec 1, 14 days ahead: approved',
         meta: 'Call-offs · nothing to decide · Tue',
+        area: 'admin-sessions',
         unread: false,
     },
     {
@@ -228,6 +240,7 @@ export const INBOX_ITEMS_SUPERVISOR = [
         icon: 'wand-magic-sparkles',
         title: 'AI drafted feedback for 26 tutors',
         meta: 'Feedback · Mon',
+        area: 'coaching',
         unread: false,
     },
 ];
@@ -693,7 +706,7 @@ export const DEFAULT_STUDENTS = [
     },
 ];
 
-/** The six named notice presets from HM-Part-Notice. */
+/** The six named notice presets. */
 export const HOME_NOTICES = {
     fillin: {
         id: 'fillin',

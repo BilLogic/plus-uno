@@ -28,6 +28,7 @@ import {
 } from './fixtures.js';
 import SupervisorToDo from './SupervisorToDo.jsx';
 import Inbox from './Inbox.jsx';
+import useInbox from './useInbox.js';
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = [
@@ -713,41 +714,27 @@ const SupervisorHomePage = ({
     inboxItems: controlledInboxItems,
     onMarkAllRead,
 }) => {
-    const [inboxOpenState, setInboxOpenState] = useState(defaultInboxOpen);
-    const isInboxOpen = controlledInboxOpen !== undefined ? controlledInboxOpen : inboxOpenState;
-
-    const [inboxItemsState, setInboxItemsState] = useState(() => (
-        controlledInboxItems ?? INBOX_ITEMS_SUPERVISOR
-    ));
-    const currentInboxItems = controlledInboxItems !== undefined ? controlledInboxItems : inboxItemsState;
-    const unreadCount = currentInboxItems.filter((i) => i.unread).length;
-    const effectiveInboxCount = inboxCount !== undefined ? inboxCount : unreadCount;
-
-    const [host, setHost] = useState(null);
-    const bellRef = useMemo(() => ({
-        get current() { return host?.querySelector('.plus-sidebar-account__bell') ?? null; },
-    }), [host]);
-
-    const handleInboxToggle = () => {
-        const next = !isInboxOpen;
-        if (controlledInboxOpen === undefined) {
-            setInboxOpenState(next);
-        }
-        onInboxOpenChange?.(next);
-        onInbox?.();
-    };
-
-    const handleInboxClose = () => {
-        if (controlledInboxOpen === undefined) {
-            setInboxOpenState(false);
-        }
-        onInboxOpenChange?.(false);
-    };
-
-    const handleMarkAllRead = () => {
-        setInboxItemsState((prev) => prev.map((item) => ({ ...item, unread: false })));
-        onMarkAllRead?.();
-    };
+    const {
+        isOpen: isInboxOpen,
+        items: currentInboxItems,
+        inboxCount: effectiveInboxCount,
+        host,
+        setHost,
+        bellRef,
+        handleToggle: handleInboxToggle,
+        handleClose: handleInboxClose,
+        handleOpenChange: handleInboxOpenChange,
+        handleMarkAllRead: handleMarkAllReadLocal,
+    } = useInbox({
+        isOpen: controlledInboxOpen,
+        defaultOpen: defaultInboxOpen,
+        onOpenChange: onInboxOpenChange,
+        onInbox,
+        items: controlledInboxItems,
+        defaultItems: INBOX_ITEMS_SUPERVISOR,
+        onMarkAllRead,
+        inboxCount,
+    });
 
     return (
         <div ref={setHost} style={{ position: 'relative' }}>
@@ -788,10 +775,7 @@ const SupervisorHomePage = ({
             {host ? (
                 <PanelOverlay
                     isOpen={isInboxOpen}
-                    onOpenChange={(next) => {
-                        if (controlledInboxOpen === undefined) setInboxOpenState(next);
-                        onInboxOpenChange?.(next);
-                    }}
+                    onOpenChange={handleInboxOpenChange}
                     placement="start"
                     label="Inbox"
                     container={host}
@@ -799,8 +783,12 @@ const SupervisorHomePage = ({
                 >
                     <Inbox
                         items={currentInboxItems}
-                        onMarkAllRead={handleMarkAllRead}
+                        onMarkAllRead={handleMarkAllReadLocal}
                         onClose={handleInboxClose}
+                        onOpenItem={(item) => {
+                            handleInboxClose();
+                            onSelectSidebar?.(item.area);
+                        }}
                     />
                 </PanelOverlay>
             ) : null}

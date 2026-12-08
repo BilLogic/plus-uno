@@ -9,11 +9,7 @@ import SupervisorHomePage from './SupervisorHomePage.jsx';
 import Inbox from './Inbox.jsx';
 import ProfileMenu from './ProfileMenu.jsx';
 import {
-    ANA_SOTO,
-    DEFAULT_NOW,
-    HOME_SESSION_DEFAULT,
     INBOX_ITEMS_LEAD,
-    INBOX_ITEMS_SUPERVISOR,
     INBOX_ITEMS_TUTOR,
     LEAD_ACCOUNT,
     SUPERVISOR_ACCOUNT,
@@ -31,19 +27,15 @@ describe('Home: Inbox Panel and Profile menu', () => {
             const user = userEvent.setup();
             render(<HomePage />);
 
-            const bell = screen.getByRole('button', { name: /^Inbox/i });
+            const bell = screen.getByRole('button', { name: 'Inbox, 3 unread notifications' });
             expect(bell).toBeInTheDocument();
-            expect(screen.queryByRole('heading', { level: 2, name: 'Inbox' })).toBeNull();
+            expect(screen.queryByRole('complementary', { name: 'Inbox' })).toBeNull();
 
             // Click bell to open
             await user.click(bell);
 
-            const inboxHeading = await screen.findByRole('heading', { level: 2, name: 'Inbox' });
-            expect(inboxHeading).toBeInTheDocument();
-
-            // Focus moved into the Panel
-            const panel = inboxHeading.closest('section');
-            expect(panel).not.toBeNull();
+            const panel = await screen.findByRole('complementary', { name: 'Inbox' });
+            expect(panel).toBeInTheDocument();
             expect(panel.contains(document.activeElement)).toBe(true);
 
             // Close button inside panel
@@ -52,7 +44,7 @@ describe('Home: Inbox Panel and Profile menu', () => {
 
             // Panel closes
             await waitFor(() => {
-                expect(screen.queryByRole('heading', { level: 2, name: 'Inbox' })).toBeNull();
+                expect(screen.queryByRole('complementary', { name: 'Inbox' })).toBeNull();
             });
 
             // Focus returns to the bell
@@ -63,16 +55,16 @@ describe('Home: Inbox Panel and Profile menu', () => {
             const user = userEvent.setup();
             render(<HomePage />);
 
-            const bell = screen.getByRole('button', { name: /^Inbox/i });
+            const bell = screen.getByRole('button', { name: 'Inbox, 3 unread notifications' });
             await user.click(bell);
 
-            const inboxHeading = await screen.findByRole('heading', { level: 2, name: 'Inbox' });
-            expect(inboxHeading).toBeInTheDocument();
+            const panel = await screen.findByRole('complementary', { name: 'Inbox' });
+            expect(panel).toBeInTheDocument();
 
             await user.keyboard('{Escape}');
 
             await waitFor(() => {
-                expect(screen.queryByRole('heading', { level: 2, name: 'Inbox' })).toBeNull();
+                expect(screen.queryByRole('complementary', { name: 'Inbox' })).toBeNull();
             });
 
             expect(bell).toHaveFocus();
@@ -82,15 +74,33 @@ describe('Home: Inbox Panel and Profile menu', () => {
             const user = userEvent.setup();
             render(<HomePage />);
 
-            const bell = screen.getByRole('button', { name: /^Inbox/i });
+            const bell = screen.getByRole('button', { name: 'Inbox, 3 unread notifications' });
             await user.click(bell);
 
-            await screen.findByRole('heading', { level: 2, name: 'Inbox' });
+            expect(await screen.findByRole('complementary', { name: 'Inbox' })).toBeInTheDocument();
 
             await user.click(bell);
 
             await waitFor(() => {
-                expect(screen.queryByRole('heading', { level: 2, name: 'Inbox' })).toBeNull();
+                expect(screen.queryByRole('complementary', { name: 'Inbox' })).toBeNull();
+            });
+        });
+
+        it('closes on a press outside the Panel (on the page heading)', async () => {
+            const user = userEvent.setup();
+            render(<HomePage />);
+
+            const bell = screen.getByRole('button', { name: 'Inbox, 3 unread notifications' });
+            await user.click(bell);
+
+            const panel = await screen.findByRole('complementary', { name: 'Inbox' });
+            expect(panel).toBeInTheDocument();
+
+            const heading = screen.getByRole('heading', { level: 1, name: /Good afternoon, Jordan/i });
+            await user.click(heading);
+
+            await waitFor(() => {
+                expect(screen.queryByRole('complementary', { name: 'Inbox' })).toBeNull();
             });
         });
     });
@@ -152,6 +162,26 @@ describe('Home: Inbox Panel and Profile menu', () => {
             expect(screen.getByText('You are all caught up.')).toBeInTheDocument();
             expect(screen.getByText('Switch to All to see earlier updates.')).toBeInTheDocument();
         });
+
+        it('the Empty unread view still shows Mark all as read', () => {
+            const readItems = INBOX_ITEMS_TUTOR.map((i) => ({ ...i, unread: false }));
+            render(<Inbox items={readItems} defaultTab="unread" />);
+
+            expect(screen.getByRole('button', { name: 'Mark all as read' })).toBeInTheDocument();
+            expect(screen.getByText('You are all caught up.')).toBeInTheDocument();
+        });
+    });
+
+    describe('Inbox: rows are links', () => {
+        it('every row is a link, and a press hands the row to the page', async () => {
+            const user = userEvent.setup();
+            const onOpenItem = vi.fn();
+            render(<Inbox items={INBOX_ITEMS_TUTOR} onOpenItem={onOpenItem} />);
+
+            expect(screen.getAllByRole('link')).toHaveLength(INBOX_ITEMS_TUTOR.length);
+            await user.click(screen.getByRole('link', { name: /Your feedback for Nov 2 to 13 is ready/ }));
+            expect(onOpenItem).toHaveBeenCalledWith(expect.objectContaining({ area: 'feedback' }));
+        });
     });
 
     describe('Inbox: Mark all as read', { timeout: 15_000 }, () => {
@@ -159,33 +189,46 @@ describe('Home: Inbox Panel and Profile menu', () => {
             const user = userEvent.setup();
             render(<HomePage />);
 
-            const bell = screen.getByRole('button', { name: /^Inbox/i });
-            // Starts with count 3
-            expect(bell).toHaveTextContent('3');
+            const bell = screen.getByRole('button', { name: 'Inbox, 3 unread notifications' });
+            expect(bell).toBeInTheDocument();
 
             await user.click(bell);
 
-            const markAllBtn = await screen.findByRole('button', { name: 'Mark all as read' });
+            const panel = screen.getByRole('complementary', { name: 'Inbox' });
+            const markAllBtn = within(panel).getByRole('button', { name: 'Mark all as read' });
             await user.click(markAllBtn);
 
             // Unread count cleared from bell
             await waitFor(() => {
-                expect(bell).not.toHaveTextContent('3');
+                expect(screen.getByRole('button', { name: 'Inbox, no unread notifications' })).toBeInTheDocument();
             });
 
             // Switch to Unread tab: empty state shows
-            await user.click(screen.getByRole('tab', { name: /^Unread/i }));
-            expect(screen.getByText('You are all caught up.')).toBeInTheDocument();
+            await user.click(within(panel).getByRole('tab', { name: /^Unread/i }));
+            expect(within(panel).getByText('You are all caught up.')).toBeInTheDocument();
 
             // Switch to All tab: rows are still there but without unread dot/styling
-            await user.click(screen.getByRole('tab', { name: 'All' }));
-            const inboxHeading = screen.getByRole('heading', { level: 2, name: 'Inbox' });
-            const panel = inboxHeading.closest('section');
+            await user.click(within(panel).getByRole('tab', { name: 'All' }));
             const items = within(panel).getAllByRole('listitem');
             expect(items.length).toBe(4);
             items.forEach((item) => {
-                expect(item.querySelector('.plus-notification-item--unread')).toBeNull();
-                expect(item.querySelector('.plus-notification-item__dot')).toBeNull();
+                expect(within(item).queryByText('Unread')).toBeNull();
+            });
+        });
+
+        it('on Home, with inboxCount not passed, Mark all as read changes the bell accessible name to "Inbox, no unread notifications"', async () => {
+            const user = userEvent.setup();
+            render(<HomePage />);
+
+            const bell = screen.getByRole('button', { name: 'Inbox, 3 unread notifications' });
+            await user.click(bell);
+
+            const panel = screen.getByRole('complementary', { name: 'Inbox' });
+            const markAllBtn = within(panel).getByRole('button', { name: 'Mark all as read' });
+            await user.click(markAllBtn);
+
+            await waitFor(() => {
+                expect(screen.getByRole('button', { name: 'Inbox, no unread notifications' })).toBeInTheDocument();
             });
         });
     });
@@ -241,7 +284,7 @@ describe('Home: Inbox Panel and Profile menu', () => {
     });
 
     describe('Profile menu: Profile is inert and Log out calls handler', { timeout: 15_000 }, () => {
-        it('Profile menu item is inert (does not error or navigate)', async () => {
+        it('fires the Profile handler on click', async () => {
             const user = userEvent.setup();
             const onProfile = vi.fn();
             render(<ProfileMenu account={TUTOR} onProfile={onProfile} defaultOpen />);
@@ -265,16 +308,34 @@ describe('Home: Inbox Panel and Profile menu', () => {
     });
 
     describe('AppFlow integration: Log out and bell from other areas', { timeout: 30_000 }, () => {
-        it('Log out from the menu returns to Log in and a new Log in starts clean', async () => {
+        it('open Inbox, Mark all as read, close, Log out, Log in again, then bell reads original unread count and Inbox is closed', async () => {
             const user = userEvent.setup();
             render(<AppFlow role="tutor" initialSignedIn={true} hasAccepted={true} initialArea="home" />);
 
             await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
 
+            const bell = screen.getByRole('button', { name: 'Inbox, 3 unread notifications' });
+            await user.click(bell);
+
+            const panel = await screen.findByRole('complementary', { name: 'Inbox' });
+            const markAllBtn = within(panel).getByRole('button', { name: 'Mark all as read' });
+            await user.click(markAllBtn);
+
+            await waitFor(() => {
+                expect(screen.getByRole('button', { name: 'Inbox, no unread notifications' })).toBeInTheDocument();
+            });
+
+            const closeBtn = within(panel).getByRole('button', { name: 'Close' });
+            await user.click(closeBtn);
+
+            await waitFor(() => {
+                expect(screen.queryByRole('complementary', { name: 'Inbox' })).toBeNull();
+            });
+
             const accountBtn = screen.getByRole('button', { name: /account menu/i });
             await user.click(accountBtn);
 
-            const signOutBtn = await screen.findByRole('menuitem', { name: /Log out/i });
+            const signOutBtn = await within(document.body).findByRole('menuitem', { name: /Log out/i });
             await user.click(signOutBtn);
 
             // Returns to LoginFlow
@@ -283,6 +344,9 @@ describe('Home: Inbox Panel and Profile menu', () => {
             // Log in again starts clean
             await user.click(screen.getByRole('button', { name: 'Continue with Google' }));
             expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+
+            expect(screen.getByRole('button', { name: 'Inbox, 3 unread notifications' })).toBeInTheDocument();
+            expect(screen.queryByRole('complementary', { name: 'Inbox' })).toBeNull();
         });
 
         it('the bell works from another area (Lessons)', async () => {
@@ -301,20 +365,38 @@ describe('Home: Inbox Panel and Profile menu', () => {
             await user.click(bell);
 
             // Inbox panel opens
-            const inboxHeading = await screen.findByRole('heading', { level: 2, name: 'Inbox' });
-            expect(inboxHeading).toBeInTheDocument();
+            const panel = await screen.findByRole('complementary', { name: 'Inbox' });
+            expect(panel).toBeInTheDocument();
 
             // Close inbox
-            const closeBtn = screen.getByRole('button', { name: 'Close' });
+            const closeBtn = within(panel).getByRole('button', { name: 'Close' });
             await user.click(closeBtn);
 
             await waitFor(() => {
-                expect(screen.queryByRole('heading', { level: 2, name: 'Inbox' })).toBeNull();
+                expect(screen.queryByRole('complementary', { name: 'Inbox' })).toBeNull();
             });
 
             // Focus returns to bell and Lessons area is still there
             expect(bell).toHaveFocus();
             expect(screen.getByRole('heading', { level: 1, name: 'Lessons' })).toBeInTheDocument();
+        });
+
+        it('a row is a link to its area: in the app, the lesson row closes the Inbox and opens Lessons', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow role="tutor" initialSignedIn={true} initialArea="home" />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            await user.click(screen.getByRole('button', { name: /^Inbox/i }));
+            const panel = await screen.findByRole('complementary', { name: 'Inbox' });
+
+            const row = within(panel).getByRole('link', { name: /Sam R\. assigned a lesson/ });
+            expect(row).toHaveAttribute('href', '#lessons');
+            await user.click(row);
+
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+            await waitFor(() => {
+                expect(screen.queryByRole('complementary', { name: 'Inbox' })).toBeNull();
+            });
         });
     });
 });

@@ -19,9 +19,9 @@ const ProfileMenu = ({
 }) => {
     return (
         <SidebarAccount
-            name={account?.name}
-            preferredName={account?.preferredName}
-            role={account?.role}
+            name={account.name}
+            preferredName={account.preferredName}
+            role={account.role}
             onProfile={onProfile}
             onSignOut={onLogOut}
             defaultMenuOpen={defaultOpen}
@@ -37,7 +37,7 @@ ProfileMenu.propTypes = {
         name: PropTypes.string,
         preferredName: PropTypes.string,
         role: PropTypes.string,
-    }),
+    }).isRequired,
     /** Callback when Profile item is clicked. */
     onProfile: PropTypes.func,
     /** Callback when Log out item is clicked. */

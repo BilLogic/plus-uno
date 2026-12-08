@@ -684,7 +684,7 @@ export const AccountRow = {
     args: { onProfile: fn(), onSignOut: fn(), onInbox: fn(), inboxCount: 3, account: { id: 'story-long', name: 'Maria-Guadalupe Fernández-Castellanos', role: 'Admin' } },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        const trigger = canvas.getByRole('button', { name: /Maria-Guadalupe Fernández-Castellanos, Admin: account menu/ });
+        const trigger = canvas.getByRole('button', { name: /Maria-Guadalupe Fernández-Castellanos, Supervisor: account menu/ });
         await expect(trigger).toHaveTextContent('MF');
         const name = trigger.querySelector('.plus-sidebar-account__name');
         const role = trigger.querySelector('.plus-sidebar-account__role');
@@ -699,7 +699,7 @@ export const AccountRow = {
         await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
         await expect(getComputedStyle(trigger).backgroundColor, 'menu open: the selected fill').toBe(tokenColor(canvasElement, '--ds-background-selected'));
         const signOut = await within(document.body).findByRole('menuitem', { name: 'Log out' });
-        await expect(signOut.closest('.plus-dropdown-menu')).toHaveTextContent('Maria-Guadalupe Fernández-Castellanos · Admin');
+        await expect(signOut.closest('.plus-dropdown-menu')).toHaveTextContent('Maria-Guadalupe Fernández-Castellanos · Supervisor');
         const helpItem = within(document.body).getByRole('menuitem', { name: /Help Center/ });
         await expect(helpItem, 'Help Center is in the account menu').toHaveAttribute('href', 'https://www.notion.so/');
         await expect(helpItem).toHaveAttribute('target', '_blank');

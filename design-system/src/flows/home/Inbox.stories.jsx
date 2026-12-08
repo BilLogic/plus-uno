@@ -42,7 +42,6 @@ const renderPage = () => (
         defaultProps={{
             items: INBOX_ITEMS_TUTOR,
             defaultTab: 'all',
-            onMarkRead: fn(),
             onMarkAllRead: fn(),
             onClose: fn(),
             onSettings: fn(),
@@ -58,14 +57,16 @@ export default {
     title: 'Flows/Home/Parts/Inbox',
     component: Inbox,
     excludeStories: ['ANATOMY', 'RULES'],
+    tags: ['autodocs'],
     parameters: {
-        layout: 'fullscreen',
-        fullPage: true,
+        layout: 'padded',
+        docs: {
+            page: renderPage,
+        },
     },
     args: {
         items: INBOX_ITEMS_TUTOR,
         defaultTab: 'all',
-        onMarkRead: fn(),
         onMarkAllRead: fn(),
         onClose: fn(),
         onSettings: fn(),
@@ -75,6 +76,10 @@ export default {
 export const PartPageStory = {
     name: 'Inbox',
     render: renderPage,
+    play: async ({ canvasElement }) => {
+        const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [data-testid="home-inbox"]');
+        expect(livePart).not.toBeNull();
+    },
 };
 
 export const LeadTutor = {
@@ -103,10 +108,6 @@ export const Tutor = {
 
 export const AllTab = {
     name: 'All tab',
-    args: {
-        items: INBOX_ITEMS_TUTOR,
-        defaultTab: 'all',
-    },
 };
 
 export const EmptyUnread = {

@@ -23,8 +23,9 @@ import { HomePageBody } from '../home/HomePage.jsx';
 import { SupervisorHomePageBody } from '../home/SupervisorHomePage.jsx';
 import { DEFAULT_NOW, HOME_SESSION_DEFAULT, INBOX_ITEMS_SUPERVISOR, INBOX_ITEMS_TUTOR, SUPERVISOR_ACCOUNT, SUPERVISOR_DEFAULT_NOW, TUTOR } from '../home/fixtures.js';
 import Inbox from '../home/Inbox.jsx';
+import useInbox from '../home/useInbox.js';
 
-import { INBOX_COUNT, MY_TUTORS, SUPERVISOR_SIDEBAR_GROUPS } from '../admin/tutors/fixtures.js';
+import { MY_TUTORS, SUPERVISOR_SIDEBAR_GROUPS } from '../admin/tutors/fixtures.js';
 import useTutorsSession from '../admin/tutors/useTutorsSession.js';
 import TutorsViews from '../admin/tutors/TutorsViews.jsx';
 
@@ -109,30 +110,23 @@ const AppFlow = ({
 
     const currentAccount = account ?? (currentRole === 'supervisor' ? SUPERVISOR_ACCOUNT : TUTOR);
 
-    const [isInboxOpen, setIsInboxOpen] = useState(false);
-    const [inboxCountCleared, setInboxCountCleared] = useState(false);
-    const [inboxItemsState, setInboxItemsState] = useState(() => (
-        currentRole === 'supervisor' ? INBOX_ITEMS_SUPERVISOR : INBOX_ITEMS_TUTOR
-    ));
-
-    const [host, setHost] = useState(null);
-    const bellRef = useMemo(() => ({
-        get current() { return host?.querySelector('.plus-sidebar-account__bell') ?? null; },
-    }), [host]);
-
-    const handleInboxToggle = () => {
-        setIsInboxOpen((prev) => !prev);
-        onInbox?.();
-    };
-
-    const handleInboxClose = () => {
-        setIsInboxOpen(false);
-    };
-
-    const handleMarkAllRead = () => {
-        setInboxItemsState((prev) => prev.map((item) => ({ ...item, unread: false })));
-        setInboxCountCleared(true);
-    };
+    const {
+        isOpen: isInboxOpen,
+        items: inboxItemsState,
+        inboxCount: effectiveInboxCount,
+        host,
+        setHost,
+        bellRef,
+        handleToggle: handleInboxToggle,
+        handleClose: handleInboxClose,
+        handleOpenChange: handleInboxOpenChange,
+        handleMarkAllRead: handleInboxMarkAllRead,
+        resetInbox,
+    } = useInbox({
+        onInbox,
+        defaultItems: currentRole === 'supervisor' ? INBOX_ITEMS_SUPERVISOR : INBOX_ITEMS_TUTOR,
+        inboxCount,
+    });
 
     const homeDrillController = useDrillStack({ key: 'home' });
     const reflectionsDrillController = useDrillStack({ key: 'reflections' });
@@ -280,9 +274,7 @@ const AppFlow = ({
         setSignedIn(true);
         const nextRole = dest === 'Home as a supervisor' ? 'supervisor' : 'tutor';
         setCurrentRole(nextRole);
-        setInboxItemsState(nextRole === 'supervisor' ? INBOX_ITEMS_SUPERVISOR : INBOX_ITEMS_TUTOR);
-        setInboxCountCleared(false);
-        setIsInboxOpen(false);
+        resetInbox(nextRole === 'supervisor' ? INBOX_ITEMS_SUPERVISOR : INBOX_ITEMS_TUTOR);
         setArea('home');
         onDone?.(dest);
     };
@@ -297,8 +289,7 @@ const AppFlow = ({
         setCompletionFlag(false);
         setHasLoggedOut(true);
         setSignedIn(false);
-        setIsInboxOpen(false);
-        setInboxCountCleared(false);
+        handleInboxClose();
         setReflectionsView('all');
         onSignOut?.();
     };
@@ -400,13 +391,6 @@ const AppFlow = ({
     const sidebarTabs = currentRole === 'supervisor'
         ? tutorsSession.sidebarTabs
         : REFLECTIONS_SIDEBAR_TABS;
-
-    const unreadInboxCount = inboxItemsState.filter((i) => i.unread).length;
-    const effectiveInboxCount = inboxCountCleared
-        ? 0
-        : (inboxCount !== undefined
-            ? inboxCount
-            : (currentRole === 'supervisor' ? (INBOX_COUNT ?? unreadInboxCount) : unreadInboxCount));
 
     return (
         <div ref={(el) => { rootRef.current = el; setHost(el); }} style={{ blockSize: '100%', position: 'relative' }}>
@@ -673,7 +657,7 @@ const AppFlow = ({
                     {host ? (
                         <PanelOverlay
                             isOpen={isInboxOpen}
-                            onOpenChange={setIsInboxOpen}
+                            onOpenChange={handleInboxOpenChange}
                             placement="start"
                             label="Inbox"
                             container={host}
@@ -681,8 +665,12 @@ const AppFlow = ({
                         >
                             <Inbox
                                 items={inboxItemsState}
-                                onMarkAllRead={handleMarkAllRead}
+                                onMarkAllRead={handleInboxMarkAllRead}
                                 onClose={handleInboxClose}
+                                onOpenItem={(item) => {
+                                    handleInboxClose();
+                                    handleSelect(item.area);
+                                }}
                             />
                         </PanelOverlay>
                     ) : null}

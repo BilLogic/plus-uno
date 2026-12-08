@@ -44,37 +44,24 @@ const actorFor = (item) => {
  */
 const Inbox = ({
     items = INBOX_ITEMS_TUTOR,
-    onMarkRead,
     onMarkAllRead,
     onClose,
     onSettings,
-    tab: controlledTab,
+    onOpenItem,
     defaultTab = 'all',
-    onTabChange,
-    title = 'Inbox',
     className = '',
     testId = 'home-inbox',
 }) => {
-    const [tabState, setTabState] = useState(defaultTab);
-    const activeTab = controlledTab !== undefined ? controlledTab : tabState;
+    const [activeTab, setActiveTab] = useState(defaultTab);
 
     const unreadItems = items.filter((item) => item.unread);
     const unreadCount = unreadItems.length;
 
-    const handleTabSelect = (nextKey) => {
-        if (controlledTab === undefined) {
-            setTabState(nextKey);
-        }
-        onTabChange?.(nextKey);
-    };
-
     const actions = (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--panel-inline-sm)' }}>
-            {unreadCount > 0 ? (
-                <Button appearance="subtle" spacing="compact" onClick={onMarkAllRead}>
-                    Mark all as read
-                </Button>
-            ) : null}
+        <>
+            <Button appearance="subtle" spacing="compact" onClick={onMarkAllRead}>
+                Mark all as read
+            </Button>
             <IconButton
                 appearance="subtle"
                 spacing="compact"
@@ -84,7 +71,7 @@ const Inbox = ({
                 onClick={onSettings}
             />
             <PanelCloseAction onClick={onClose} />
-        </div>
+        </>
     );
 
     const renderList = (itemList) => {
@@ -93,7 +80,6 @@ const Inbox = ({
             return (
                 <EmptyState
                     spacing="compact"
-                    icon="circle-check"
                     header="You are all caught up."
                     description="Switch to All to see earlier updates."
                 />
@@ -115,9 +101,11 @@ const Inbox = ({
                                         title={item.title}
                                         meta={item.meta}
                                         unread={item.unread}
-                                        href={item.href ?? null}
-                                        onMarkRead={onMarkRead ? () => onMarkRead(item.id) : undefined}
-                                        onClick={item.onClick}
+                                        href={`#${item.area}`}
+                                        onClick={(event) => {
+                                            event.preventDefault();
+                                            onOpenItem?.(item);
+                                        }}
                                     />
                                 </li>
                             ))}
@@ -130,15 +118,15 @@ const Inbox = ({
 
     return (
         <div data-testid={testId} style={{ display: 'flex', height: '100%', width: '100%' }}>
-            <PanelContainer className={className} style={{ width: 'var(--inbox-width)', height: '100%' }}>
+            <PanelContainer width="var(--inbox-width)" className={className} style={{ height: '100%' }}>
                 <HeadingContextProvider value={2}>
-                    <PanelHeader title={title} actions={actions} />
+                    <PanelHeader title="Inbox" actions={actions} />
                 </HeadingContextProvider>
                 <div style={{ paddingInline: 'var(--pad-x-md)', paddingTop: 'var(--pad-y-sm)' }}>
                     <Tabs
                         appearance="pill"
                         activeKey={activeTab}
-                        onSelect={handleTabSelect}
+                        onSelect={setActiveTab}
                         style={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minHeight: 0, width: '100%' }}
                     >
                         <Tabs.Tab eventKey="unread">
@@ -181,26 +169,19 @@ Inbox.propTypes = {
             title: PropTypes.string.isRequired,
             meta: PropTypes.string.isRequired,
             unread: PropTypes.bool,
-            href: PropTypes.string,
-            onClick: PropTypes.func,
+            area: PropTypes.string.isRequired,
         })
     ),
-    /** Callback when a single item is marked read. */
-    onMarkRead: PropTypes.func,
     /** Callback when Mark all as read is clicked. */
     onMarkAllRead: PropTypes.func,
     /** Callback when close button is clicked. */
     onClose: PropTypes.func,
     /** Callback for notification settings. */
     onSettings: PropTypes.func,
-    /** Controlled active tab ('unread' | 'all'). */
-    tab: PropTypes.oneOf(['unread', 'all']),
+    /** Called with the row's item when a row is pressed: the page goes to `item.area`. */
+    onOpenItem: PropTypes.func,
     /** Default tab when uncontrolled. */
     defaultTab: PropTypes.oneOf(['unread', 'all']),
-    /** Callback when active tab changes. */
-    onTabChange: PropTypes.func,
-    /** Panel title text. */
-    title: PropTypes.string,
     className: PropTypes.string,
     testId: PropTypes.string,
 };

@@ -64,9 +64,12 @@ export default {
     title: 'Flows/Home/Parts/Profile menu',
     component: ProfileMenu,
     excludeStories: ['ANATOMY', 'RULES'],
+    tags: ['autodocs'],
     parameters: {
-        layout: 'fullscreen',
-        fullPage: true,
+        layout: 'padded',
+        docs: {
+            page: renderPage,
+        },
     },
     render: (args) => <WithRoom {...args} />,
     args: {
@@ -80,10 +83,6 @@ export default {
 export const PartPageStory = {
     name: 'Profile menu',
     render: renderPage,
-    args: {
-        account: TUTOR,
-        defaultOpen: true,
-    },
     play: async ({ canvasElement }) => {
         await assertOpenMenu(canvasElement, /Jordan Diaz · Tutor/);
     },

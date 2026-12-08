@@ -41,7 +41,6 @@ export default {
         session: HOME_SESSION_DEFAULT,
         account: TUTOR,
         lessonsLeft: 3,
-        inboxCount: 3,
         onInbox: fn(),
         onInboxOpenChange: fn(),
         onMarkAllRead: fn(),
@@ -524,7 +523,7 @@ export const TestLockedToolkitRow = {
 };
 
 /**
- * Lead tutor Home at rest (HM-Lead).
+ * Lead tutor Home at rest.
  * Shows greeting "Good afternoon, Maya", Next session card tagged "You lead"
  * with countdown "in 50 min", Next 5 days, To do (2 lessons, no tabs),
  * 37 sessions tutored so far, Clips, 5 students in your group, and Tutor roster.
@@ -536,7 +535,6 @@ export const Lead = {
         now: LEAD_DEFAULT_NOW,
         account: LEAD_ACCOUNT,
         session: LEAD_HOME_SESSION,
-        inboxCount: 1,
         lessonsLeft: 0,
     },
     play: async ({ canvasElement }) => {
@@ -611,7 +609,7 @@ export const Lead = {
 };
 
 /**
- * Lead tutor Home error state (HM-Lead__error).
+ * Lead tutor Home error state.
  * Sessions fail to load: warning SectionMessage with Try again button (no icon),
  * Next 5 days with "As of 2:35", while all other cards stay live and interactive.
  */
@@ -622,7 +620,6 @@ export const LeadError = {
         now: LEAD_DEFAULT_NOW,
         account: LEAD_ACCOUNT,
         session: LEAD_HOME_SESSION,
-        inboxCount: 1,
         sessionsStatus: 'error',
         asOf: LEAD_AS_OF,
         lessonsLeft: 0,
@@ -685,7 +682,7 @@ export const LeadError = {
 };
 
 /**
- * HM-Tutor__inbox: The tutor Home screen resting with Inbox open.
+ * The tutor Home screen resting with Inbox open.
  */
 export const TutorInbox = {
     name: 'Tutor inbox',
@@ -696,16 +693,27 @@ export const TutorInbox = {
         const bell = canvas.getByRole('button', { name: /^Inbox/i });
         await userEvent.click(bell);
 
-        const inboxH2 = await canvas.findByRole('heading', { level: 2, name: 'Inbox' });
-        await expect(inboxH2).toBeInTheDocument();
-        await expect(canvas.getByRole('tab', { name: /Unread/ })).toBeInTheDocument();
-        await expect(canvas.getByRole('tab', { name: 'All' })).toBeInTheDocument();
-        await expect(canvas.getByText('A fill-in is open: Wed Nov 25 at Roosevelt Middle')).toBeInTheDocument();
+        const panel = await canvas.findByRole('complementary', { name: 'Inbox' });
+        await waitFor(() => {
+            expect(panel).toBeVisible();
+            const running = (panel.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running');
+            expect(running).toHaveLength(0);
+        });
+
+        const allTab = within(panel).getByRole('tab', { name: 'All' });
+        expect(allTab).toHaveAttribute('aria-selected', 'true');
+        expect(panel.contains(document.activeElement)).toBe(true);
+
+        const inboxH2 = within(panel).getByRole('heading', { level: 2, name: 'Inbox' });
+        expect(inboxH2).toBeInTheDocument();
+        expect(within(panel).getByRole('tab', { name: /Unread/ })).toBeInTheDocument();
+        expect(allTab).toBeInTheDocument();
+        expect(canvas.getByText('A fill-in is open: Wed Nov 25 at Roosevelt Middle')).toBeInTheDocument();
     },
 };
 
 /**
- * HM-Lead__inbox: The lead tutor Home screen resting with Inbox open.
+ * The lead tutor Home screen resting with Inbox open.
  */
 export const LeadInbox = {
     name: 'Lead inbox',
@@ -714,7 +722,6 @@ export const LeadInbox = {
         now: LEAD_DEFAULT_NOW,
         account: LEAD_ACCOUNT,
         session: LEAD_HOME_SESSION,
-        inboxCount: 1,
         lessonsLeft: 0,
     },
     play: async ({ canvasElement }) => {
@@ -724,26 +731,28 @@ export const LeadInbox = {
         const bell = canvas.getByRole('button', { name: /^Inbox/i });
         await userEvent.click(bell);
 
-        const inboxH2 = await canvas.findByRole('heading', { level: 2, name: 'Inbox' });
-        await expect(inboxH2).toBeInTheDocument();
-        await expect(canvas.getByText("Leah Park took Nina Becker's fill-in, Ms. Whitaker 3:30")).toBeInTheDocument();
+        const panel = await canvas.findByRole('complementary', { name: 'Inbox' });
+        await waitFor(() => {
+            expect(panel).toBeVisible();
+            const running = (panel.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running');
+            expect(running).toHaveLength(0);
+        });
+
+        const allTab = within(panel).getByRole('tab', { name: 'All' });
+        expect(allTab).toHaveAttribute('aria-selected', 'true');
+        expect(panel.contains(document.activeElement)).toBe(true);
+
+        const inboxH2 = within(panel).getByRole('heading', { level: 2, name: 'Inbox' });
+        expect(inboxH2).toBeInTheDocument();
+        expect(canvas.getByText("Leah Park took Nina Becker's fill-in, Ms. Whitaker 3:30")).toBeInTheDocument();
     },
 };
 
 /**
- * HM-Tutor__menu: The tutor Home screen resting with the profile menu open.
+ * The tutor Home screen resting with the profile menu open.
  */
 export const TutorMenu = {
     name: 'Tutor menu',
-    parameters: {
-        a11y: {
-            config: {
-                rules: [
-                    { id: 'color-contrast', enabled: false },
-                ],
-            },
-        },
-    },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
@@ -752,33 +761,29 @@ export const TutorMenu = {
         await userEvent.click(accountBtn);
 
         const profileItem = await within(document.body).findByRole('menuitem', { name: /Profile/i });
-        await expect(profileItem).toBeInTheDocument();
         const menu = profileItem.closest('.plus-dropdown-menu');
-        await expect(within(menu).getByText(/Jordan Diaz · Tutor/)).toBeInTheDocument();
-        await expect(within(menu).getByRole('menuitem', { name: /Log out/i })).toBeInTheDocument();
+        await waitFor(() => {
+            expect(menu).toBeVisible();
+            const running = (menu.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running');
+            expect(running).toHaveLength(0);
+        });
+
+        expect(profileItem).toBeInTheDocument();
+        expect(within(menu).getByText(/Jordan Diaz · Tutor/)).toBeInTheDocument();
+        expect(within(menu).getByRole('menuitem', { name: /Log out/i })).toBeInTheDocument();
     },
 };
 
 /**
- * HM-Lead__menu: The lead tutor Home screen resting with the profile menu open.
+ * The lead tutor Home screen resting with the profile menu open.
  */
 export const LeadMenu = {
     name: 'Lead menu',
-    parameters: {
-        a11y: {
-            config: {
-                rules: [
-                    { id: 'color-contrast', enabled: false },
-                ],
-            },
-        },
-    },
     args: {
         isLead: true,
         now: LEAD_DEFAULT_NOW,
         account: LEAD_ACCOUNT,
         session: LEAD_HOME_SESSION,
-        inboxCount: 1,
         lessonsLeft: 0,
     },
     play: async ({ canvasElement }) => {
@@ -789,10 +794,16 @@ export const LeadMenu = {
         await userEvent.click(accountBtn);
 
         const profileItem = await within(document.body).findByRole('menuitem', { name: /Profile/i });
-        await expect(profileItem).toBeInTheDocument();
         const menu = profileItem.closest('.plus-dropdown-menu');
-        await expect(within(menu).getByText(/Maya R. · Lead tutor/)).toBeInTheDocument();
-        await expect(within(menu).getByRole('menuitem', { name: /Log out/i })).toBeInTheDocument();
+        await waitFor(() => {
+            expect(menu).toBeVisible();
+            const running = (menu.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running');
+            expect(running).toHaveLength(0);
+        });
+
+        expect(profileItem).toBeInTheDocument();
+        expect(within(menu).getByText(/Maya R. · Lead tutor/)).toBeInTheDocument();
+        expect(within(menu).getByRole('menuitem', { name: /Log out/i })).toBeInTheDocument();
     },
 };
 
