@@ -47,7 +47,7 @@
     {
       "id": "forms",
       "pattern": "Forms",
-      "variant": "In a Modal · Reason selection + conditional field",
+      "variant": "Hosted in a Modal · Reason selection + conditional field",
       "page": "design-system/agent-views/patterns/Forms.md",
       "section": "The kinds of form",
       "guide": "forms",

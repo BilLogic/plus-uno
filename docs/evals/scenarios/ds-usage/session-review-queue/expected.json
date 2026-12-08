@@ -107,7 +107,7 @@
     {
       "id": "common-actions",
       "pattern": "Common actions",
-      "variant": "In a Panel / In a Modal",
+      "variant": "Modal and Panel footers",
       "page": "design-system/agent-views/patterns/CommonActions.md",
       "section": "Footers",
       "guide": "common-actions",
