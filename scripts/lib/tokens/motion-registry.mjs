@@ -146,8 +146,8 @@ export const MOTION_REGISTRY = [
       blocked: { transition: 'Call attention', spatial: 'spatial.fast', note: 'A blocked submit shakes the Modal, or the field with its own button, once. Never bigger on repeat; never in Reduced mode.' },
       failed: { transition: 'Call attention', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'When the system failed, a message makes room at the top of the Modal or form, then fades in. No shake: the person did nothing wrong. A page-level error is a one-line summary that makes room at the top; focus goes to the first error.', sound: { token: 'error', when: 'the person\'s own submit was rejected (a danger SectionMessage)' } },
       steps: { transition: 'Step to the next or previous', appearance: 'appearance.fast', note: 'Step states change in place.' },
-      saving: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The button keeps its width: its label fades out, a Spinner fades in, and the same button confirms when done.' },
-      success: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The same button confirms: its Spinner fades out and the done label fades in, at the same width.', sound: { token: 'commit', when: 'a sign-up is confirmed: one-time, recurring or fill-in' } },
+      saving: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The button keeps its width: its label fades out, a Spinner fades in, and the done label follows in the same button.' },
+      success: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'In the same button, the Spinner fades out and the done label fades in, at the same width. A Flag carries the confirmation.', sound: { token: 'commit', when: 'a sign-up is confirmed: one-time, recurring or fill-in' } },
     },
   },
   {
