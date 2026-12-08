@@ -174,6 +174,12 @@ Up to five choices: `RadioGroup` or checkboxes, visible at once. Six or more: `S
 
 The form's title is the page, Panel or Modal heading, never a generic "Form". Groups take a `Fieldset` legend, two or three words, a noun phrase. Labels are sentence case, one to three words, naming the field rather than what to do.
 
+### Put a page form straight under the page-level Section header. {#put-a-page-form-straight-under-the-page-level-section-header}
+
+**Checked:** Review
+
+On a page, the page-level Section (`level="page"`) carries the form's title and holds the fields in a `Fieldset`, with no second Section around them. A long settings page splits its groups into subsections. A Modal and a Panel hold theirs in the body.
+
 ### Keep a form to one column. {#keep-a-form-to-one-column}
 
 **Checked:** Review
@@ -203,17 +209,34 @@ Don't: The same short edit in a Modal that covers the rows.
 From `design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx#Forms`.
 
 ```jsx
-import { useState } from 'react';
-import { Button, TextField } from '@/components';
+import { useRef, useState } from 'react';
+import { Button, Fieldset, TextField } from '@/components';
+import { Section } from '@/templates';
 
 function FormExample() {
     const [name, setName] = useState('');
+    const [error, setError] = useState(null);
+    const input = useRef(null);
+    const check = (value) => (value.trim() ? null : 'Enter the student’s name.');
+    const submit = (event) => {
+        event.preventDefault();
+        const problem = check(name);
+        setError(problem);
+        if (problem) input.current?.focus();
+    };
     return (
-        <form onSubmit={(event) => event.preventDefault()}>
-            <TextField label="Student name" value={name} onChange={(event) => setName(event.target.value)}
-                caption="Use the name the student goes by." />
-            <Button text="Add student" appearance="primary" type="submit" />
-        </form>
+        <Section level="page" title="Add a student">
+            <form noValidate onSubmit={submit}>
+                <Fieldset legend="Student details">
+                    <TextField label="Student name" value={name} inputRef={input} isRequired
+                        isInvalid={Boolean(error)} errorMessage={error}
+                        onChange={(event) => { setName(event.target.value); if (error) setError(check(event.target.value)); }}
+                        onBlur={() => setError(check(name))}
+                        caption="Use the name the student goes by." />
+                </Fieldset>
+                <Button text="Add student" appearance="primary" type="submit" />
+            </form>
+        </Section>
     );
 }
 ```

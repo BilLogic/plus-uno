@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
-    Breadcrumb, Button, EmptyState, Flag, FlagGroup,
+    Breadcrumb, Button, EmptyState, Fieldset, Flag, FlagGroup,
     SearchField, Select, Skeleton, StaticTable, StatusTag, TextField,
 } from '@/components';
 import { Card, Section, Table } from '@/templates';
@@ -69,12 +69,28 @@ export const Forms = {
     tags: ['pattern:Forms'],
     render: function FormExample() {
         const [name, setName] = useState('');
+        const [error, setError] = useState(null);
+        const input = useRef(null);
+        const check = (value) => (value.trim() ? null : 'Enter the student’s name.');
+        const submit = (event) => {
+            event.preventDefault();
+            const problem = check(name);
+            setError(problem);
+            if (problem) input.current?.focus();
+        };
         return (
-            <form onSubmit={(event) => event.preventDefault()}>
-                <TextField label="Student name" value={name} onChange={(event) => setName(event.target.value)}
-                    caption="Use the name the student goes by." />
-                <Button text="Add student" appearance="primary" type="submit" />
-            </form>
+            <Section level="page" title="Add a student">
+                <form noValidate onSubmit={submit}>
+                    <Fieldset legend="Student details">
+                        <TextField label="Student name" value={name} inputRef={input} isRequired
+                            isInvalid={Boolean(error)} errorMessage={error}
+                            onChange={(event) => { setName(event.target.value); if (error) setError(check(event.target.value)); }}
+                            onBlur={() => setError(check(name))}
+                            caption="Use the name the student goes by." />
+                    </Fieldset>
+                    <Button text="Add student" appearance="primary" type="submit" />
+                </form>
+            </Section>
         );
     },
 };
