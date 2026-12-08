@@ -35,6 +35,14 @@ The place sets the alignment: a page form's buttons start under the fields; a la
 
 ## Small actions
 
+- **Reset.** Reset clears choices without applying them; Clear empties one field. They are never merged.
+
+- **Copy.** An icon button beside the value. Press it and a &quot;Copied&quot; tooltip confirms; it leaves on its own.
+
+- **Edit one value.** Press the value, change it and press Enter. The read view is one button; the pencil shows on hover and focus.
+
+- **Edit the whole record.** Edit sits in the More menu, beside Remove from group. Remove takes something out of a group and can be undone, so it is Default.
+
 ## Destructive tiers
 
 Three tiers, picked by whether the change can be undone. No danger-outline combinations.
@@ -45,7 +53,11 @@ Three tiers, picked by whether the change can be undone. No danger-outline combi
 
 ## Acting on many rows
 
+- **The bulk bar.** The Dynamic table's head row becomes the bulk bar: the part-ticked select-all, &quot;2 selected&quot;, then the actions, left-aligned. No Cancel; the checkboxes clear it. Remove from group sits here and in the row's More menu; Delete never does.
+
 ## Key cases
+
+- **Sending.** After Save session is pressed the button swaps its label for a spinner in place and keeps its width; Discard stays live and the footer does not move.
 
 ## Usage
 

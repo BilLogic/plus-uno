@@ -19,6 +19,14 @@ Four tiers, from the whole app down to one record. A quick look is a layer, not 
 
 ## Key cases
 
+- **Page tabs.** Views of one record, at the bottom of the page header. Only the selected indicator glides; content swaps in place.
+
+- **One tab system per page.** Under page tabs a Section has no views row. A switch such as Status is a quick filter after Search ("Status: Upcoming").
+
+- **An area page.** Nothing to climb out of, so no breadcrumb. The collection's add action is the Primary in its Section's title row.
+
+- **A multi-step task.** A long task swaps the Sidebar's rows for its steps: Back at the top returns, no breadcrumb. Its layout is on Frame.
+
 ## Usage
 
 Choose the navigation tier first; it sets the control, placement and motion. Navigation belongs in the Sidebar and page. There is no global search.

@@ -21,6 +21,20 @@ Give each failure one home near its cause. Key cases shows the two submit failur
 
 ## Key cases
 
+- **Blocked submit.** Missing fields keep the Modal open and focus the first error. Fill Student and Site, then click Save session to clear them. A single shake is Planned .
+
+- **Rejected submit.** A server refusal sits in a danger SectionMessage above the fields. Edit and click Save session to retry. Scrolling it into view is Planned .
+
+- **A Section that could not load.** Click Try again or switch view tabs; the rest of the page stays live.
+
+- **No access.**
+
+- **A failed save in the background.** Click Try again on the Flag to finish the save.
+
+- **The whole page.**
+
+- **A menu's options.** Click Retry in the menu to load the options.
+
 ## Usage
 
 Use Errors whenever something failed and the person needs to know. Put the message where the cause is, say what happened and what to do, and leave the rest of the page working. Severity comes from the component that carries the message, not from louder words.
