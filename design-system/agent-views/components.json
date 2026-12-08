@@ -7429,7 +7429,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Sidebar content. Without it there is no Sidebar and no toggle.",
+          "description": "The Sidebar, `<Sidebar user activeId />`: every default Frame passes one. Without it there is no Sidebar and no toggle (the bare type).",
           "deprecated": null
         },
         {
@@ -16411,6 +16411,15 @@
           "default": null,
           "values": null,
           "description": "Runs when \"Reset filters\" is pressed; the button shows once a filter is applied; passed to the Section",
+          "deprecated": null
+        },
+        {
+          "name": "hasNoMatches",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Hides the header's \"Reset filters\" while the empty state shows its own; passed to the Section",
           "deprecated": null
         },
         {

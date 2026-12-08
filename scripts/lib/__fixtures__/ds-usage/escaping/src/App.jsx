@@ -2,7 +2,7 @@
 import { Buton } from '@/components';
 import StatusTag from '@/components/labels/StatusTag';
 import { Button, DynamicTable, Image, Select } from '@/components';
-import { Section } from '@/templates';
+import { Frame, Section } from '@/templates';
 
 export default function App() {
   return (
@@ -15,6 +15,7 @@ export default function App() {
       <button type="button">Raw</button>
       <Image src="/a.png" alt="" size="cover" />
       <DynamicTable label="Queue" head={[{ key: 'name', content: 'Name' }]} rows={[]} />
+      <Frame>Queue</Frame>
     </div>
   );
 }

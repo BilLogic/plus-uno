@@ -92,7 +92,7 @@ const patternCtx = contextFrom({
         name: 'Frame',
         kind: 'pattern',
         import: "import { Frame } from '@/templates';",
-        props: [{ name: 'width', values: ['content', 'reading'], deprecated: null }],
+        props: [{ name: 'width', values: ['content', 'reading'], deprecated: null }, { name: 'sidebar', values: null, deprecated: null }],
       },
     ],
   },
@@ -104,7 +104,7 @@ const patternRules = (text) => escapesIn({ path: 'p/App.jsx', text }, patternCtx
 const PATTERNS = "import { Card, useOpenTabs } from '@/templates';\nimport { Frame } from '@/templates';\n";
 
 test('patterns: a valid Frame and pattern use passes', () => {
-  assert.deepEqual(patternRules(PATTERNS + '<Frame width="reading"><Card title="x" padding="md" /></Frame>'), []);
+  assert.deepEqual(patternRules(PATTERNS + '<Frame sidebar={nav} width="reading"><Card title="x" padding="md" /></Frame>'), []);
   assert.deepEqual(patternRules("import { Card } from '@plus-ds/patterns';\n<Card padding=\"lg\" />"), []);
 });
 
@@ -125,8 +125,8 @@ test('patterns: a template imported from a barrel that does not export it fails,
 test('patterns: a wrong prop or a wrong value on Card or Frame fails', () => {
   assert.deepEqual(patternRules(PATTERNS + '<Card heading="x" />'), ['ds/no-unknown-prop']);
   assert.deepEqual(patternRules(PATTERNS + '<Card padding="xl" />'), ['ds/no-unknown-prop']);
-  assert.deepEqual(patternRules(PATTERNS + '<Frame width="wide" />'), ['ds/no-unknown-prop']);
-  assert.deepEqual(patternRules(PATTERNS + '<Frame layout="focused" />'), ['ds/no-unknown-prop']);
+  assert.deepEqual(patternRules(PATTERNS + '<Frame sidebar={nav} width="wide" />'), ['ds/no-unknown-prop']);
+  assert.deepEqual(patternRules(PATTERNS + '<Frame sidebar={nav} layout="focused" />'), ['ds/no-unknown-prop']);
 });
 
 test('patterns: a namespace import of @/templates holds its members too', () => {
@@ -253,7 +253,7 @@ test('ds/page-starts-from-pattern: a page whose outer element is a hand-styled c
 });
 
 test('ds/page-starts-from-pattern: a Frame or pattern root passes, through a fragment or a provider', () => {
-  const layout = PATTERNS + 'export default function App() {\n  return (\n    <Frame width="reading">\n      <div style={{ display: \'flex\' }} />\n    </Frame>\n  );\n}\n';
+  const layout = PATTERNS + 'export default function App() {\n  return (\n    <Frame sidebar={nav} width="reading">\n      <div style={{ display: \'flex\' }} />\n    </Frame>\n  );\n}\n';
   assert.deepEqual(pageRules('p/src/App.jsx', layout), []);
   const card = PATTERNS + 'export default function Home() {\n  return (\n    <>\n      <Card title="x" />\n    </>\n  );\n}\n';
   assert.deepEqual(pageRules('p/pages/Home/Home.jsx', card), []);
@@ -495,7 +495,7 @@ test('patterns: importing template and pattern motion helpers from @/templates p
     '  const drill = useDrillStack();',
     '  const spring = SPRINGS["spatial.default"].productive;',
     '  return (',
-    '    <Frame>',
+    '    <Frame sidebar={nav}>',
     '      <AreaStage areaKey="main">',
     '        <LoadThenReveal loading={false}>',
     '          <LoadRevealSlot>',
@@ -668,4 +668,43 @@ test('ds/table-head-shape: a list of columns as a table head fails; `{ cells }` 
   assert.deepEqual(bare("function DynamicTable({ head }) { return head.length; }\n<DynamicTable head={[{ key: 'name', content: 'Name' }]} />"), []);
   assert.deepEqual(bare("import { DynamicTable } from 'other-table-lib';\n<DynamicTable head={[{ key: 'name', content: 'Name' }]} />"), []);
   assert.deepEqual(bare("import { Table } from 'other-table-lib';\n<Table kind=\"dynamic\" tableProps={{ head: [{ key: 'name', content: 'Name' }] }} />"), []);
+});
+
+test('ds/frame-sidebar: a default Frame with no sidebar is flagged; a sidebar, a spread, the bare type and another Frame pass', () => {
+  const facts = loadFacts(REPO_ROOT);
+  const realCtx = contextFrom({
+    components: facts.manifests.components,
+    tokens: facts.manifests.tokens,
+    exported: facts.importable,
+    barrels: facts.barrels,
+  });
+  const imports = "import { PageHeader, Sidebar } from '@/components';\nimport { Frame as AppFrame, Frame } from '@/templates';\n";
+  const frame = (code) => escapesIn({ path: 'p/src/Queue.jsx', text: imports + code, page: false }, realCtx)
+    .filter((f) => f.rule === 'ds/frame-sidebar');
+
+  const missing = frame('<Frame>\n  <PageHeader title="Sessions" />\n</Frame>');
+  assert.deepEqual(missing.map((f) => [f.rule, f.level, f.line]), [['ds/frame-sidebar', RULES['ds/frame-sidebar'].level, 3]]);
+  assert.match(missing[0].message, /Frame/);
+  assert.match(missing[0].fix, /sidebar=\{<Sidebar user="tutor" activeId="home" \/>\}/);
+  // Through an alias, and with other props set.
+  assert.equal(frame('<AppFrame width="full" header={<PageHeader title="Sessions" />}>x</AppFrame>').length, 1);
+  // `surfaceDirect={false}` is the default type.
+  assert.equal(frame('<Frame surfaceDirect={false}>x</Frame>').length, 1);
+
+  for (const code of [
+    '<Frame sidebar={<Sidebar user="supervisor" activeId="admin-sessions" />}>x</Frame>',
+    'const nav = <Sidebar user="tutor" activeId="home" />;\n<Frame sidebar={nav}>x</Frame>',
+    '<Frame {...frameProps}>x</Frame>',
+    // `surfaceDirect` (a bare column or a full-bleed view) is not judged.
+    '<Frame surfaceDirect>\n  <PageHeader title="Sign in" />\n</Frame>',
+    '<Frame surfaceDirect={true}>x</Frame>',
+    '<Frame surfaceDirect={isBare}>x</Frame>',
+  ]) assert.deepEqual(frame(code), [], code);
+
+  // The tag is the design-system Frame only when the file binds it to the barrel, or neither imports nor declares it.
+  const bare = (code) => escapesIn({ path: 'p/src/Queue.jsx', text: code, page: false }, realCtx).filter((f) => f.rule === 'ds/frame-sidebar');
+  assert.equal(bare('<Frame>x</Frame>').length, 1);
+  assert.deepEqual(bare('function Frame({ children }) { return children; }\n<Frame>x</Frame>'), []);
+  assert.deepEqual(bare("import { Frame } from 'other-frame-lib';\n<Frame>x</Frame>"), []);
+  assert.deepEqual(bare("import Frame from './Frame';\n<Frame>x</Frame>"), []);
 });
