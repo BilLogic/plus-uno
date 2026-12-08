@@ -921,22 +921,27 @@ export async function browserMissing(load = loadBrowserTools) {
 export const UNRENDERED = { render_findings: null, render_error: null, page_errors: null, a11y_violations: null, a11y_error: null };
 
 /** At most this many page errors are kept on a row, each cut to `PAGE_ERROR_LENGTH` characters. */
-const PAGE_ERROR_CAP = 5;
-const PAGE_ERROR_LENGTH = 200;
+export const PAGE_ERROR_CAP = 5;
+export const PAGE_ERROR_LENGTH = 200;
 
 /**
- * One uncaught page error as a row records it: `Name: message`, first line
- * only, URLs and local paths replaced, cut to `PAGE_ERROR_LENGTH`; no stack.
+ * One uncaught page error as a row records it (the ledger is public): the
+ * first line of `Name: message`, name included since a page sets its own, with
+ * a URL of any scheme replaced by `<url>` and a local path by `<path>`, cut to
+ * `PAGE_ERROR_LENGTH`; no stack. A path from a home folder (`/Users/`,
+ * `/home/`, `~/`, `C:\Users\`) takes the rest of the line with it, so a
+ * folder name with a space leaves nothing behind. A relative path (`a/b/c`)
+ * and a closing tag stay.
  */
-function pageErrorLine(error) {
-  const name = error?.name && error.name !== 'Error' ? error.name : 'Error';
-  const first = String(error?.message ?? error).split('\n')[0];
-  const line = first
-    .replace(/\b(?:https?|file|blob):\/\/\S+/g, '<url>')
-    .replace(/(?:^|(?<=[\s('"=]))(?:\/[^\s/'"()]+){2,}\/?/g, '<path>')
-    .replace(/\b[A-Za-z]:\\\S+/g, '<path>')
-    .trim();
-  return `${name}: ${line}`.slice(0, PAGE_ERROR_LENGTH);
+export function pageErrorLine(error) {
+  const first = `${error?.name || 'Error'}: ${error?.message ?? error}`.split('\n')[0];
+  return first
+    .replace(/\b[a-z][\w+.-]*:\/\/\S+/gi, '<url>')
+    .replace(/(?<![\w.-])(?:~|\/Users|\/home|[A-Za-z]:[\\/]Users)[\\/].*$/, '<path>')
+    .replace(/(?<![\w.-])[A-Za-z]:[\\/][^\s'"`()[\]{},]*/g, '<path>')
+    .replace(/(?<![\w.-])(?:\/[^\s/'"`()[\]{},]+){2,}\/?/g, '<path>')
+    .trim()
+    .slice(0, PAGE_ERROR_LENGTH);
 }
 
 /** A table whose widest column takes more than this share of its width is lopsided, when another column clips. */
@@ -960,9 +965,11 @@ const CLIP_SLACK = 1;
  * - `lopsided-columns`: a table (`<table>`, or `role="table"` / `"grid"` rows
  *   and cells) whose widest column takes more than `share` of the table's
  *   width while some other column clips text, with every column's share.
- * - `blank-page`: the app root (`#root`, else `<body>`) shows nothing: no
+ * - `blank-page`: the app root (`#root`, else `<body>`) shows nothing (no
  *   visible text and no visible element with a box, as when the app throws on
- *   mount. It is then the only finding, since there is nothing to clip.
+ *   mount) and neither does the rest of `<body>`, where an overlay open on
+ *   load is portaled. It is then the only finding, since there is nothing to
+ *   clip.
  */
 export function renderProbe({ share, slack }) {
   const FORM_FIELDS = new Set(['INPUT', 'TEXTAREA', 'SELECT', 'OPTION']);
@@ -994,8 +1001,11 @@ export function renderProbe({ share, slack }) {
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
   };
-  const hasText = (root.innerText ?? '').trim() !== '';
-  if (!hasText && ![...root.querySelectorAll('*')].some((el) => el.tagName !== 'SCRIPT' && shows(el))) return [{ kind: 'blank-page', selector: selectorOf(root) }];
+  const UNSEEN = new Set(['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE', 'NOSCRIPT']);
+  // Empty when it holds no visible text and no visible element with a box; `skip` leaves out the root, already read.
+  const empty = (scope, skip = () => false) =>
+    (scope.innerText ?? '').trim() === '' && ![...scope.querySelectorAll('*')].some((el) => !UNSEEN.has(el.tagName) && !skip(el) && shows(el));
+  if (empty(root) && (root === document.body || empty(document.body, (el) => root.contains(el)))) return [{ kind: 'blank-page', selector: selectorOf(root) }];
   const clipped = new Map();
   for (const el of document.body.querySelectorAll('*')) {
     if (FORM_FIELDS.has(el.tagName) || el.closest('svg') || !visible(el)) continue;
@@ -1131,19 +1141,17 @@ export async function render({ folder, screenshotPath, repoRoot = REPO_ROOT, loa
       listening = false;
       out.page_errors = [...new Set(errors)].slice(0, PAGE_ERROR_CAP);
     };
-    await page.setViewportSize?.({ width: 1440, height: 960 });
     try {
+      await page.setViewportSize?.({ width: 1440, height: 960 });
       await page.goto(url, { waitUntil: 'networkidle', timeout: 60_000 });
-    } catch (error) {
+      await page.evaluate(() => document.fonts?.ready);
+      if (screenshotPath) {
+        await page.screenshot({ path: screenshotPath });
+        out.screenshot = screenshotPath;
+      }
+    } finally {
       settle();
-      throw error;
     }
-    await page.evaluate(() => document.fonts?.ready);
-    if (screenshotPath) {
-      await page.screenshot({ path: screenshotPath });
-      out.screenshot = screenshotPath;
-    }
-    settle();
     out.render_findings = await page.evaluate(renderProbe, { share: LOPSIDED_SHARE, slack: CLIP_SLACK });
     try {
       await page.addScriptTag({ path: axePath ?? createRequire(import.meta.url).resolve('axe-core/axe.min.js') });
@@ -1664,7 +1672,7 @@ export function summarize(rows) {
       wallMs: 0,
       read: { runs: 0, files: 0, lookups: 0, byFile: {} },
       a11y: { measured: 0, errors: 0, violations: 0, byRule: {} },
-      render: { measured: 0, errors: 0, findings: 0, byKind: {}, flagged: {} },
+      render: { measured: 0, errors: 0, blank: 0, drawn: 0, findings: 0, byKind: {}, flagged: {} },
       unrecorded: { checked: 0, yes: 0 },
     });
     a.runs += 1;
@@ -1746,8 +1754,13 @@ export function summarize(rows) {
       a.a11y.violations += row.a11y_violations.count;
       add(a.a11y.byRule, row.a11y_violations.by_rule);
     } else if (row.a11y_error) a.a11y.errors += 1;
-    if (Array.isArray(row.render_findings)) {
+    if (Array.isArray(row.render_findings) && row.render_findings.some((f) => f.kind === 'blank-page')) {
+      // A blank page cannot clip, so it is counted apart and leaves the per-build ratios below.
       a.render.measured += 1;
+      a.render.blank += 1;
+    } else if (Array.isArray(row.render_findings)) {
+      a.render.measured += 1;
+      a.render.drawn += 1;
       a.render.findings += row.render_findings.length;
       const kinds = new Set();
       for (const finding of row.render_findings) {
@@ -1785,11 +1798,11 @@ export function summarize(rows) {
       ? {
           measured: a.render.measured,
           errors: a.render.errors,
-          findings_per_run: per(a.render.findings, a.render.measured),
+          findings_per_run: per(a.render.findings, a.render.drawn),
           by_kind: a.render.byKind,
-          builds_flagged: Object.fromEntries(Object.entries(a.render.flagged).map(([kind, n]) => [kind, `${n}/${a.render.measured}`])),
+          builds_flagged: Object.fromEntries(Object.entries(a.render.flagged).map(([kind, n]) => [kind, `${n}/${a.render.drawn}`])),
           // Builds that do not render: an app that throws on mount leaves a blank page and nothing else to find.
-          blank_pages: `${a.render.flagged['blank-page'] ?? 0}/${a.render.measured}`,
+          blank_pages: `${a.render.blank}/${a.render.measured}`,
         }
       : null,
     tokens_per_clean_build: a.clean.inputRuns ? Math.round(a.clean.tokens / a.clean.inputRuns) : null,
