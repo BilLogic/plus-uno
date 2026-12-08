@@ -129,6 +129,56 @@ export const METERED = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'CLAUDE_COD
 export function meteredIn(env) {
   return METERED.filter((name) => env[name]);
 }
+
+/** The setting sources every build runs with; the sign-in check reads the CLI's auth status with the same ones. */
+export const CLAUDE_SETTING_SOURCES = 'project,local';
+/** The `authMethod` values of a subscription login (`claude /login`, or a `claude setup-token` token). */
+const SUBSCRIPTION_METHODS = ['claude.ai', 'oauth_token'];
+
+/**
+ * The CLI's own account of how it signs in (`claude auth status`), read with
+ * the builds' setting sources. Throws when the status cannot be read. The
+ * output names the account, so it is parsed, never printed.
+ */
+export function readClaudeAuth({ spawn = spawnSync, cwd = REPO_ROOT } = {}) {
+  const out = spawn('claude', ['--setting-sources', CLAUDE_SETTING_SOURCES, 'auth', 'status', '--json'], { cwd, encoding: 'utf8', timeout: 60 * 1000 });
+  if (out.error) throw out.error;
+  if (out.status !== 0) throw new Error(`claude auth status exited ${out.status}`);
+  try {
+    return JSON.parse(out.stdout);
+  } catch {
+    throw new Error('claude auth status printed something that is not JSON');
+  }
+}
+
+/**
+ * Before the first build of a Claude run: the sign-in the builds will bill.
+ * A subscription login passes; an API key (variable, key helper or Console
+ * login), a cloud provider or a metered variable stops the run unless
+ * `allowMetered`; a status it cannot read stops it too. Returns the sign-in,
+ * to print and record on each row.
+ */
+export function claudeGate({ allowMetered = false, env = process.env, readStatus = readClaudeAuth } = {}) {
+  let status;
+  try {
+    status = readStatus();
+  } catch (error) {
+    throw new Error(`Could not read how the Claude CLI signs in (claude auth status): ${error.message}. The run stops rather than assume the subscription.`);
+  }
+  if (!status || typeof status.authMethod !== 'string') throw new Error('Could not read how the Claude CLI signs in: claude auth status gave no authMethod. The run stops rather than assume the subscription.');
+  if (status.loggedIn !== true) throw new Error('The Claude CLI is not signed in (claude auth status); sign in with `claude /login`.');
+  const vars = meteredIn(env);
+  const source = status.apiKeySource && status.apiKeySource !== 'none' ? status.apiKeySource : null;
+  const provider = status.apiProvider ?? 'firstParty';
+  if (!vars.length && !source && provider === 'firstParty' && SUBSCRIPTION_METHODS.includes(status.authMethod)) {
+    return `subscription: ${status.authMethod}${status.subscriptionType ? ` (${status.subscriptionType})` : ''}`;
+  }
+  const signIn = `metered: ${vars.length ? vars.join(', ') : `${status.authMethod}${source ? ` via ${source}` : ''}${provider === 'firstParty' ? '' : ` on ${provider}`}`}`;
+  if (!allowMetered) {
+    throw new Error(`The Claude CLI signs in with ${signIn.slice('metered: '.length)}: this run would bill per token. Sign in with the subscription (docs/evals/ds-usage.md § Run it), or pass --allow-metered.`);
+  }
+  return signIn;
+}
 /** Durable copies of what each agent built, beside the ledger row that scores it. */
 export const OUTPUTS = path.join(os.homedir(), 'Documents/Claude/Projects/PLUS/evals/ds-usage');
 
@@ -633,6 +683,11 @@ export function geminiRowFields({ cliVersion, buildUsage, judgeUsage, fitUsage, 
   };
 }
 
+/** A row's sign-in: a Claude row records the one `claudeGate` chose; a Gemini row carries `geminiRowFields`. */
+export function rowAuth({ model, claudeAuth, ...gemini }) {
+  return isGemini(model) ? geminiRowFields(gemini) : { claude_auth: claudeAuth ?? null };
+}
+
 const normPage = (p = '') =>
   String(p)
     .replace(/^\/+/, '')
@@ -772,7 +827,7 @@ function agent({ cwd, prompt, model, readOnly = false, deny = [], mcp = lookupWi
     '--settings',
     confined(REPO_ROOT, deny),
     '--setting-sources',
-    'project,local',
+    CLAUDE_SETTING_SOURCES,
     '--strict-mcp-config',
     '--mcp-config',
     mcp.mcpConfig,
@@ -1859,7 +1914,7 @@ async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, scratc
       fit,
       fit_score: fitSummary,
       ...buildUsage,
-      ...(isGemini(opts.model) ? geminiRowFields({ cliVersion: build.cliVersion, buildUsage, judgeUsage, fitUsage }) : {}),
+      ...rowAuth({ model: opts.model, claudeAuth: opts.claudeAuth, cliVersion: build.cliVersion, buildUsage, judgeUsage, fitUsage }),
       wall_ms: build.wallMs,
       agent_error: failed,
       reached_checkout: build.reached,
@@ -1919,10 +1974,8 @@ if (isEntry(import.meta.url)) {
         if (!opts.allowMetered) throw new Error('A Gemini run bills per token; pass --allow-metered.');
         console.log(`[gemini sign-in] ${geminiAuth(process.env)}`);
       } else {
-        const metered = meteredIn(process.env);
-        if (metered.length && !opts.allowMetered) {
-          throw new Error(`${metered.join(', ')} set: this run would bill per token. Unset it to run on the subscription login, or pass --allow-metered.`);
-        }
+        opts.claudeAuth = claudeGate({ allowMetered: opts.allowMetered });
+        console.log(`[claude sign-in] ${opts.claudeAuth}`);
       }
       await runAll(opts);
     }

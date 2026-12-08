@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, render, renderProbe, rerender, confined, reachedCheckout, readSet, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
+import { claudeGate, CLAUDE_SETTING_SOURCES, readClaudeAuth, rowAuth, compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, render, renderProbe, rerender, confined, reachedCheckout, readSet, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
 import { headLinks } from './lib/registry.mjs';
 import { toClaudeStream } from './lib/gemini-agent.mjs';
 import { spawnSync } from 'node:child_process';
@@ -500,6 +500,59 @@ test('the judge no longer scores layout', () => {
 test('meteredIn: names the variables that would bill per token', () => {
   assert.deepEqual(meteredIn({}), []);
   assert.deepEqual(meteredIn({ ANTHROPIC_API_KEY: 'k', CLAUDE_CODE_USE_VERTEX: '1', HOME: '/x' }), ['ANTHROPIC_API_KEY', 'CLAUDE_CODE_USE_VERTEX']);
+});
+
+// The shape `claude auth status` prints (JSON by default); the fields the check reads, nothing secret.
+const SUBSCRIPTION = { loggedIn: true, authMethod: 'claude.ai', apiProvider: 'firstParty', subscriptionType: 'max' };
+const CONSOLE_LOGIN = { loggedIn: true, authMethod: 'api_key', apiProvider: 'firstParty', apiKeySource: '/login managed key' };
+const KEY_HELPER = { loggedIn: true, authMethod: 'none', apiProvider: 'firstParty', apiKeySource: 'apiKeyHelper' };
+const ENV_KEY = { loggedIn: true, authMethod: 'api_key', apiProvider: 'firstParty', apiKeySource: 'ANTHROPIC_API_KEY' };
+const gate = (status, extra = {}) => claudeGate({ env: {}, readStatus: () => status, ...extra });
+
+test('claudeGate: an API-key sign-in stops the run before any build, naming the sign-in', () => {
+  assert.throws(() => gate(ENV_KEY), /ANTHROPIC_API_KEY.*--allow-metered/s);
+  assert.throws(() => gate(KEY_HELPER), /apiKeyHelper.*--allow-metered/s);
+  assert.throws(() => gate(CONSOLE_LOGIN), /\/login managed key.*--allow-metered/s);
+  assert.throws(() => gate({ ...SUBSCRIPTION, apiProvider: 'bedrock' }), /bedrock.*--allow-metered/s);
+});
+
+test('claudeGate: a variable the auth status does not report still stops the run', () => {
+  assert.throws(() => gate(SUBSCRIPTION, { env: { ANTHROPIC_AUTH_TOKEN: 'x' } }), /ANTHROPIC_AUTH_TOKEN.*--allow-metered/s);
+  assert.throws(() => gate(SUBSCRIPTION, { env: { CLAUDE_CODE_USE_VERTEX: '1' } }), /CLAUDE_CODE_USE_VERTEX/);
+});
+
+test('claudeGate: a subscription login starts without the flag, and the sign-in comes back to print and record', () => {
+  assert.equal(gate(SUBSCRIPTION), 'subscription: claude.ai (max)');
+});
+
+test('claudeGate: --allow-metered lets a metered sign-in through and still names it', () => {
+  assert.equal(gate(CONSOLE_LOGIN, { allowMetered: true }), 'metered: api_key via /login managed key');
+  assert.equal(gate(SUBSCRIPTION, { allowMetered: true, env: { ANTHROPIC_AUTH_TOKEN: 'x' } }), 'metered: ANTHROPIC_AUTH_TOKEN');
+});
+
+test('claudeGate: an auth status it cannot read stops the run rather than assume the subscription', () => {
+  assert.throws(() => gate(null, { readStatus: () => { throw new Error('spawn claude ENOENT'); } }), /could not read.*ENOENT/is);
+  assert.throws(() => gate({}), /could not read/i);
+  assert.throws(() => gate({ loggedIn: false, authMethod: 'none', apiProvider: 'firstParty' }), /not signed in/i);
+  assert.throws(() => gate(null, { allowMetered: true, readStatus: () => { throw new Error('exit 1'); } }), /could not read/i);
+});
+
+test('readClaudeAuth: asks the CLI with the setting sources the builds run with, and refuses output it cannot parse', () => {
+  const calls = [];
+  const fake = (stdout, status = 0) => (cmd, args) => { calls.push([cmd, ...args]); return { status, stdout, stderr: '' }; };
+  assert.deepEqual(readClaudeAuth({ spawn: fake(JSON.stringify(SUBSCRIPTION)) }), SUBSCRIPTION);
+  assert.deepEqual(calls[0], ['claude', '--setting-sources', CLAUDE_SETTING_SOURCES, 'auth', 'status', '--json']);
+  assert.equal(CLAUDE_SETTING_SOURCES, 'project,local');
+  assert.throws(() => readClaudeAuth({ spawn: fake('not json') }), /not JSON/);
+  assert.throws(() => readClaudeAuth({ spawn: fake('', 1) }), /exited 1/);
+  assert.throws(() => readClaudeAuth({ spawn: () => ({ error: new Error('spawn claude ENOENT') }) }), /ENOENT/);
+});
+
+test('rowAuth: a Claude row records the sign-in the run chose; a Gemini row keeps gemini_auth', () => {
+  assert.deepEqual(rowAuth({ model: 'sonnet', claudeAuth: 'subscription: claude.ai (max)' }), { claude_auth: 'subscription: claude.ai (max)' });
+  const gemini = rowAuth({ model: 'gemini-3-flash', claudeAuth: null, cliVersion: '0.72.0', buildUsage: { input_tokens: 0, output_tokens: 0 }, judgeUsage: null, fitUsage: null, env: { GEMINI_API_KEY: 'fake-key-for-test-0000' } });
+  assert.equal(gemini.gemini_auth, 'gemini-api-key');
+  assert.equal('claude_auth' in gemini, false);
 });
 
 test('lookup arm: the copy\'s plus-ds server through --mcp-config, all five tools; other arms get none', () => {
