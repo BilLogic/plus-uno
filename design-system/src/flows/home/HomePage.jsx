@@ -6,6 +6,7 @@ import { Card, Frame, Page, PanelOverlay, Section } from '@/templates';
 
 import {
     ANA_SOTO,
+    CERTIFIED_TUTOR_CERTIFICATE,
     DEFAULT_CLIPS,
     DEFAULT_NOW,
     DEFAULT_STUDENTS,
@@ -43,6 +44,8 @@ import SemesterMap from './SemesterMap.jsx';
 import Clips from './Clips.jsx';
 import Inbox from './Inbox.jsx';
 import useInbox from './useInbox.js';
+import CertificateModal from './CertificateModal.jsx';
+import useCertificateModal from './useCertificateModal.js';
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Indicators', 'Navigation', 'Filtering', 'Common actions', 'Notifications', 'Loading', 'Errors'];
@@ -263,6 +266,7 @@ export const HomePageBody = ({
     onboardedFillIn = ONBOARDED_FILL_IN,
     waitingFirstSession = WAITING_FIRST_SESSION,
     waitingFillIn = WAITING_FILL_IN,
+    onClaimCertificate,
 }) => {
     const isNew = stage === 'new';
     const isOnboarded = stage === 'onboarded';
@@ -622,6 +626,7 @@ export const HomePageBody = ({
                         onFilterChange={onTodoFilterChange}
                         onWriteReflection={onWriteReflection}
                         onStartLesson={onStartLesson}
+                        onClaimCertificate={onClaimCertificate}
                         onAction={onTodoAction}
                         onSeeAllSessions={onSeeAllSessions}
                         isReflectionsOwed={isReflectionsOwed ?? (activeSessionsStatus === 'error')}
@@ -799,6 +804,8 @@ HomePageBody.propTypes = {
     onboardedFillIn: PropTypes.object,
     waitingFirstSession: PropTypes.object,
     waitingFillIn: PropTypes.object,
+    /** Called when Claim certificate is chosen on the To do row; the host that owns the Frame opens the certificate modal over it. */
+    onClaimCertificate: PropTypes.func,
     /** Whether the viewer is a lead tutor. */
     isLead: PropTypes.bool,
     /** Tutor roster data for lead tutor. */
@@ -883,7 +890,14 @@ const HomePage = ({
     onboardedFillIn,
     waitingFirstSession,
     waitingFillIn,
+    certificate = CERTIFIED_TUTOR_CERTIFICATE,
+    onClaimCertificate,
+    onCopyCertificateLink,
+    onDownloadCertificate,
+    onAddCertificateToLinkedIn,
 }) => {
+    const certificateModal = useCertificateModal({ onClaimCertificate });
+
     const resolved = resolveStageDefaults(stage, {
         now,
         account,
@@ -926,77 +940,93 @@ const HomePage = ({
 
     return (
         <div ref={setHost} style={{ position: 'relative' }}>
-            <Frame
-                sidebarDocked
-                sidebar={(
-                    <HomeSidebar
-                        onInbox={handleInboxToggle}
-                        isInboxOpen={isInboxOpen}
-                        account={resolved.account}
-                        lessonsLeft={resolved.lessonsLeft}
-                        modulesLeft={resolved.modulesLeft}
-                        inboxCount={effectiveInboxCount}
-                        onSelect={onSelectSidebarItem}
-                        stage={stage}
-                        groups={resolved.sidebarGroups}
-                    />
-                )}
+            {/* The certificate modal covers the whole Frame: the Sidebar and page behind it are inert and hidden from assistive tech. */}
+            <div
+                inert={certificateModal.isOpen ? true : undefined}
+                aria-hidden={certificateModal.isOpen ? true : undefined}
             >
-                <HomePageBody
-                    now={resolved.now}
-                    session={resolved.session}
-                    account={resolved.account}
-                    selectedSessionId={selectedSessionId}
-                    selectedSession={selectedSession}
-                    onOpenSession={onOpenSession}
-                    onJoinZoom={onJoinZoom}
-                    onBackToSession={onBackToSession}
-                    onSelectSession={onSelectSession}
-                    todoItems={resolved.todoItems}
-                    todoFilter={todoFilter}
-                    onTodoFilterChange={onTodoFilterChange}
-                    onWriteReflection={onWriteReflection}
-                    onStartLesson={onStartLesson}
-                    onTodoAction={onTodoAction}
-                    onSeeAllSessions={onSeeAllSessions}
-                    students={resolved.students}
-                    studentsTitle={resolved.studentsTitle}
-                    studentsMoreCount={resolved.studentsMoreCount}
-                    onAllStudents={onAllStudents}
-                    onMoreGroup={onMoreGroup}
-                    onSelectStudent={onSelectStudent}
-                    notice={notice}
-                    onDismissNotice={onDismissNotice}
-                    onNoticeAction={onNoticeAction}
-                    semester={semester}
-                    onSemesterChange={onSemesterChange}
-                    clips={clips}
-                    onSeeAllClips={onSeeAllClips}
-                    onSelectClip={onSelectClip}
-                    status={status}
-                    sessionsStatus={sessionsStatus}
-                    onRetry={onRetry}
-                    isReflectionsOwed={isReflectionsOwed}
-                    asOf={asOf}
-                    failureAsOf={resolved.failureAsOf}
-                    stage={stage}
-                    isLead={resolved.isLead}
-                    tutorRoster={resolved.tutorRoster}
-                    semesterData={resolved.semesterData}
-                    onContinueModule={onContinueModule}
-                    onEditProfile={onEditProfile}
-                    onOpenSlack={onOpenSlack}
-                    onSignUpSessions={onSignUpSessions}
-                    onTakeFillIn={onTakeFillIn}
-                    onSeeInSessions={onSeeInSessions}
-                    newTodo={newTodo}
-                    newOptional={newOptional}
-                    onboardedTodo={onboardedTodo}
-                    onboardedFillIn={onboardedFillIn}
-                    waitingFirstSession={waitingFirstSession}
-                    waitingFillIn={waitingFillIn}
-                />
-            </Frame>
+                <Frame
+                    sidebarDocked
+                    sidebar={(
+                        <HomeSidebar
+                            onInbox={handleInboxToggle}
+                            isInboxOpen={isInboxOpen}
+                            account={resolved.account}
+                            lessonsLeft={resolved.lessonsLeft}
+                            modulesLeft={resolved.modulesLeft}
+                            inboxCount={effectiveInboxCount}
+                            onSelect={onSelectSidebarItem}
+                            stage={stage}
+                            groups={resolved.sidebarGroups}
+                        />
+                    )}
+                >
+                    <HomePageBody
+                        now={resolved.now}
+                        session={resolved.session}
+                        account={resolved.account}
+                        selectedSessionId={selectedSessionId}
+                        selectedSession={selectedSession}
+                        onOpenSession={onOpenSession}
+                        onJoinZoom={onJoinZoom}
+                        onBackToSession={onBackToSession}
+                        onSelectSession={onSelectSession}
+                        todoItems={resolved.todoItems}
+                        todoFilter={todoFilter}
+                        onTodoFilterChange={onTodoFilterChange}
+                        onWriteReflection={onWriteReflection}
+                        onStartLesson={onStartLesson}
+                        onTodoAction={onTodoAction}
+                        onSeeAllSessions={onSeeAllSessions}
+                        students={resolved.students}
+                        studentsTitle={resolved.studentsTitle}
+                        studentsMoreCount={resolved.studentsMoreCount}
+                        onAllStudents={onAllStudents}
+                        onMoreGroup={onMoreGroup}
+                        onSelectStudent={onSelectStudent}
+                        notice={notice}
+                        onDismissNotice={onDismissNotice}
+                        onNoticeAction={onNoticeAction}
+                        semester={semester}
+                        onSemesterChange={onSemesterChange}
+                        clips={clips}
+                        onSeeAllClips={onSeeAllClips}
+                        onSelectClip={onSelectClip}
+                        status={status}
+                        sessionsStatus={sessionsStatus}
+                        onRetry={onRetry}
+                        isReflectionsOwed={isReflectionsOwed}
+                        asOf={asOf}
+                        failureAsOf={resolved.failureAsOf}
+                        stage={stage}
+                        isLead={resolved.isLead}
+                        tutorRoster={resolved.tutorRoster}
+                        semesterData={resolved.semesterData}
+                        onContinueModule={onContinueModule}
+                        onEditProfile={onEditProfile}
+                        onOpenSlack={onOpenSlack}
+                        onSignUpSessions={onSignUpSessions}
+                        onTakeFillIn={onTakeFillIn}
+                        onSeeInSessions={onSeeInSessions}
+                        newTodo={newTodo}
+                        newOptional={newOptional}
+                        onboardedTodo={onboardedTodo}
+                        onboardedFillIn={onboardedFillIn}
+                        waitingFirstSession={waitingFirstSession}
+                        waitingFillIn={waitingFillIn}
+                        onClaimCertificate={certificateModal.claim}
+                    />
+                </Frame>
+            </div>
+            <CertificateModal
+                show={certificateModal.isOpen}
+                name={resolved.account?.name}
+                certificate={certificate}
+                onClose={certificateModal.close}
+                onCopyLink={onCopyCertificateLink}
+                onDownload={onDownloadCertificate}
+                onAddToLinkedIn={onAddCertificateToLinkedIn}
+            />
             {host ? (
                 <PanelOverlay
                     isOpen={isInboxOpen}
@@ -1023,6 +1053,21 @@ const HomePage = ({
 
 HomePage.propTypes = {
     ...HomePageBody.propTypes,
+    /** The Certified Tutor certificate the Certificate earned modal shows. */
+    certificate: PropTypes.shape({
+        id: PropTypes.string,
+        program: PropTypes.string,
+        title: PropTypes.string,
+        issuedLine: PropTypes.string,
+    }),
+    /** Called when Claim certificate is chosen on the To do row; the modal opens either way. */
+    onClaimCertificate: PropTypes.func,
+    /** Copy link in the Certificate earned modal. */
+    onCopyCertificateLink: PropTypes.func,
+    /** Download in the Certificate earned modal. */
+    onDownloadCertificate: PropTypes.func,
+    /** Add to LinkedIn, the modal's one primary. */
+    onAddCertificateToLinkedIn: PropTypes.func,
     inboxCount: PropTypes.number,
     inboxItems: PropTypes.array,
     inboxOpen: PropTypes.bool,

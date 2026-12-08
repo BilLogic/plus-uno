@@ -12,6 +12,7 @@ import AppFlow from '../app/AppFlow.jsx';
 import HomePage from './HomePage.jsx';
 import {
     ANA_SOTO,
+    CERTIFICATE_EARNED_TODO_ITEMS,
     DEFAULT_NOW,
     HOME_SESSION_DEFAULT,
     LEAD_ACCOUNT,
@@ -709,6 +710,58 @@ export const TutorInbox = {
         expect(within(panel).getByRole('tab', { name: /Unread/ })).toBeInTheDocument();
         expect(allTab).toBeInTheDocument();
         expect(canvas.getByText('A fill-in is open: Wed Nov 25 at Roosevelt Middle')).toBeInTheDocument();
+    },
+};
+
+/**
+ * Certificate earned: every Certified Tutor lesson is done, so the To do row
+ * reads 27 of 27 with Claim certificate as the To do list's one primary. Claiming
+ * opens the certificate Modal over Home, with Copy link, Download and
+ * Add to LinkedIn (the one primary). The story ends once the Modal has settled.
+ */
+export const CertificateEarned = {
+    name: 'Certificate earned',
+    args: {
+        lessonsLeft: 0,
+        todoItems: CERTIFICATE_EARNED_TODO_ITEMS,
+        onClaimCertificate: fn(),
+        onCopyCertificateLink: fn(),
+        onDownloadCertificate: fn(),
+        onAddCertificateToLinkedIn: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+
+        await expect(canvas.getByRole('tab', { name: /All.*5/ })).toBeInTheDocument();
+        await expect(canvas.getByRole('tab', { name: /To do.*2/ })).toBeInTheDocument();
+        await expect(canvas.getByRole('tab', { name: /Done.*3/ })).toBeInTheDocument();
+
+        const list = canvas.getByTestId('home-todo-list');
+        await expect(within(list).getByText('Certified Tutor · 27 of 27 lessons')).toBeInTheDocument();
+        await expect(within(list).getByText('All 27 lessons done')).toBeInTheDocument();
+        const claim = within(list).getByRole('button', { name: 'Claim certificate' });
+        await expect(claim).toHaveClass('plus-btn--primary');
+        await userEvent.click(claim);
+        await expect(args.onClaimCertificate).toHaveBeenCalledTimes(1);
+
+        const dialog = await canvas.findByRole('dialog', { name: 'You earned your certificate' });
+        await waitFor(() => {
+            expect(dialog).toBeVisible();
+            const running = (canvasElement.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running');
+            expect(running).toHaveLength(0);
+        });
+
+        await expect(within(dialog).getByText('Share it on LinkedIn or download a copy.')).toBeInTheDocument();
+        await expect(within(dialog).getByText('Certified Tutor')).toBeInTheDocument();
+        await expect(within(dialog).getByText('Jordan Diaz')).toBeInTheDocument();
+        await expect(within(dialog).getByText('Issued through Accredible · Nov 19, 2026')).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Download' })).toBeInTheDocument();
+        const linkedIn = within(dialog).getByRole('button', { name: 'Add to LinkedIn' });
+        await expect(linkedIn).toHaveClass('plus-btn--primary');
+        await expect(linkedIn).toHaveFocus();
+        await expect(dialog.querySelectorAll('.plus-btn--primary')).toHaveLength(1);
     },
 };
 

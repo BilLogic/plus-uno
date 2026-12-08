@@ -655,6 +655,36 @@ export const CAUGHT_UP_TODO_ITEMS = [
     },
 ];
 
+/**
+ * To do items once every Certified Tutor lesson is done: the owed reflection,
+ * then the finished Certified Tutor row, whose Claim certificate is the To do
+ * list's one primary, then the rows done this week.
+ */
+export const CERTIFICATE_EARNED_TODO_ITEMS = [
+    DEFAULT_TODO_ITEMS[0],
+    {
+        id: 'certified-tutor-progress',
+        kind: 'certified-tutor',
+        title: 'Certified Tutor · 27 of 27 lessons',
+        detail: 'All 27 lessons done',
+        actionText: 'Claim certificate',
+        actionKind: 'certificate',
+        isPrimary: true,
+        completedLessons: 27,
+        totalLessons: 27,
+        status: 'todo',
+    },
+    ...DEFAULT_TODO_ITEMS.filter((item) => item.status === 'done'),
+];
+
+/** The Certified Tutor certificate the modal shows once it is earned. */
+export const CERTIFIED_TUTOR_CERTIFICATE = {
+    id: 'certified-tutor',
+    program: 'PLUS Tutoring',
+    title: 'Certified Tutor',
+    issuedLine: 'Issued through Accredible · Nov 19, 2026',
+};
+
 export const DEFAULT_STUDENTS_TITLE = '6 students in your group';
 export const DEFAULT_STUDENTS_MORE_COUNT = 2;
 

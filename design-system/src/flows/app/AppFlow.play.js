@@ -88,6 +88,25 @@ export async function logOut(canvasElement, { onSignOut } = {}) {
 }
 
 /**
+ * Go back to Home from another area via the Sidebar (Go to): the page fades
+ * to Home, the greeting takes focus and Home is the current row.
+ */
+export async function goHome(canvasElement, { greeting }) {
+    const canvas = within(canvasElement);
+    const nav = canvas.getByRole('navigation', { name: 'Main' });
+    const pageStage = canvasElement.querySelector('.plus-frame__surface [data-area-stage]');
+    await userEvent.click(within(nav).getByRole('button', { name: 'Home' }));
+
+    const homeH1 = await canvas.findByRole('heading', { level: 1, name: greeting });
+    if (pageStage) {
+        await waitFor(() => expect(pageStage).toHaveAttribute('data-area-key', 'home'), { timeout: 4000 });
+        await waitFor(() => expect(pageStage).toHaveAttribute('data-area-phase', 'settled'), { timeout: 4000 });
+    }
+    await waitFor(() => expect(homeH1).toHaveFocus(), { timeout: 4000 });
+    expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+}
+
+/**
  * Walk tutor: complete journey from Log in to Log out.
  */
 export async function walkTutor(canvasElement, { reduced = false, onDone, onSignOut } = {}) {
@@ -232,7 +251,10 @@ export async function walkTutor(canvasElement, { reduced = false, onDone, onSign
     expect(canvas.getByRole('heading', { level: 1, name: 'Lessons' })).toBeInTheDocument();
     expect(within(nav).getByRole('button', { name: /Lessons/ })).toHaveAttribute('aria-current', 'page');
 
-    // 10. Log out, see Log in
+    // 10. Go back to Home via the Sidebar
+    await goHome(canvasElement, { greeting: 'Good afternoon, Jordan' });
+
+    // 11. Log out, see Log in
     await logOut(canvasElement, { onSignOut });
 }
 
@@ -356,6 +378,9 @@ export async function walkSupervisor(canvasElement, { reduced = false, onDone, o
     const restoredRowAfterClose = within(canvasElement.querySelector('main')).getByRole('button', { name: 'Dev Kapoor' });
     await waitFor(() => expect(restoredRowAfterClose).toHaveFocus(), { timeout: 4000 });
 
-    // 9. Log out, see Log in
+    // 9. Go back to Home via the Sidebar
+    await goHome(canvasElement, { greeting: 'Good afternoon, Sam' });
+
+    // 10. Log out, see Log in
     await logOut(canvasElement, { onSignOut });
 }

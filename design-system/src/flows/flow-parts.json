@@ -195,7 +195,8 @@
         "DoneView",
         "ReflectionsOwed",
         "Busiest",
-        "AllCaughtUp"
+        "AllCaughtUp",
+        "CertificateEarned"
       ]
     },
     "TodayCard": {

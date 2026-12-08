@@ -21,7 +21,8 @@ import {
     DRAWN_FEEDBACK_1,
     JOURNEY_LESSON_CONTENT,
 } from '../training/lessons/lessonFixtures.js';
-import { walkSupervisor, walkTutor } from './AppFlow.play.js';
+import { CERTIFICATE_EARNED_TODO_ITEMS } from '../home/fixtures.js';
+import { logIn, walkSupervisor, walkTutor } from './AppFlow.play.js';
 import AppFlow from './AppFlow.jsx';
 
 /**
@@ -987,6 +988,38 @@ export const TestTutorWalksTheWholeApp = {
     },
     play: async ({ canvasElement }) => {
         await walkTutor(canvasElement, { reduced: false });
+    },
+};
+
+/**
+ * Test walk: a tutor who has earned Certified Tutor logs in, lands on Home and
+ * claims the certificate; the story ends on the open certificate modal once
+ * every animation has settled.
+ */
+export const TestClaimCertificateFromHome = {
+    name: 'Test: claim the certificate from Home',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+        homeTodoItems: CERTIFICATE_EARNED_TODO_ITEMS,
+    },
+    play: async ({ canvasElement, args }) => {
+        await logIn(canvasElement, { role: 'tutor', onDone: args.onDone });
+
+        const canvas = within(canvasElement);
+        const claim = canvas.getByRole('button', { name: 'Claim certificate' });
+        await expect(claim).toHaveClass('plus-btn--primary');
+        await userEvent.click(claim);
+
+        const dialog = await canvas.findByRole('dialog', { name: 'You earned your certificate' });
+        await waitFor(() => {
+            expect(dialog).toBeVisible();
+            const running = (canvasElement.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running');
+            expect(running).toHaveLength(0);
+        }, { timeout: 4000 });
+        await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Add to LinkedIn' })).toHaveFocus());
+        const nav = canvas.getByRole('navigation', { name: 'Main', hidden: true });
+        await expect(nav.closest('[inert]')).toHaveAttribute('aria-hidden', 'true');
     },
 };
 
