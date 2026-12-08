@@ -79,16 +79,18 @@ export const Forms = {
             if (problem) input.current?.focus();
         };
         return (
-            <form noValidate onSubmit={submit}>
-                <Fieldset legend="Student details">
-                    <TextField label="Student name" value={name} inputRef={input} isRequired
-                        isInvalid={Boolean(error)} errorMessage={error}
-                        onChange={(event) => { setName(event.target.value); if (error) setError(check(event.target.value)); }}
-                        onBlur={() => setError(check(name))}
-                        caption="Use the name the student goes by." />
-                </Fieldset>
-                <Button text="Add student" appearance="primary" type="submit" />
-            </form>
+            <Section level="page" title="Add a student">
+                <form noValidate onSubmit={submit}>
+                    <Fieldset legend="Student details">
+                        <TextField label="Student name" value={name} inputRef={input} isRequired
+                            isInvalid={Boolean(error)} errorMessage={error}
+                            onChange={(event) => { setName(event.target.value); if (error) setError(check(event.target.value)); }}
+                            onBlur={() => setError(check(name))}
+                            caption="Use the name the student goes by." />
+                    </Fieldset>
+                    <Button text="Add student" appearance="primary" type="submit" />
+                </form>
+            </Section>
         );
     },
 };
