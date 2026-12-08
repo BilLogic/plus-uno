@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
-import { Button, DynamicTable, EmptyState, HeadCell, StaticTable } from '@/components';
+import { Button, DynamicTable, EmptyState, HeadCell, StaticTable, StatusTag } from '@/components';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { Section } from '@/templates';
 import { HeadingLevelContext } from '@/lib/headingLevel';
@@ -399,11 +399,65 @@ export const Widths = {
         const narrow = scroll(480);
         await expect(narrow.scrollWidth, 'at 480 the table scrolls sideways').toBeGreaterThan(narrow.clientWidth);
         await expect(px(getComputedStyle(narrow.querySelector('table')).minWidth)).toBe(tokenLength(canvasElement, '--content-min-width'));
+        const name = scroll(768).querySelector('tbody td .plus-table-cell-text');
+        await expect(name.scrollWidth, 'at 768 the long name is clipped').toBeGreaterThan(name.clientWidth);
+        await expect(getComputedStyle(name).textOverflow).toBe('ellipsis');
         const wide = scroll(1920);
         await expect(wide.scrollWidth, 'at 1920 nothing scrolls').toBeLessThanOrEqual(wide.clientWidth);
         const [first, ...rest] = within(wide).getAllByRole('columnheader');
         for (const other of rest) {
             await expect(first.offsetWidth, 'the first column fills').toBeGreaterThan(other.offsetWidth);
+        }
+    }
+};
+
+const TUTOR_STATUS = [
+    ['Priya Nair', 'priya.nair@example.org', 'Lincoln Middle', 12, ['Reflection due', 'warning']],
+    ['Daniel Kim', 'daniel.kim@example.org', 'Roosevelt K-8', 9, ['Active', 'success']],
+    ['Grace Okafor', 'grace.okafor@example.org', 'Lincoln Middle', 15, ['Reflection due', 'warning']],
+    ['Marcus Lee', 'marcus.lee@example.org', 'Hamilton High', 4, ['Inactive', 'neutral']]
+];
+
+/** The main text column first, a Status column after it, and no widths: every column but the first sizes to its content. */
+export const ColumnsSizeToContent = {
+    render: (args) => (
+        <div data-testid="fit-stage" style={{ width: '1232px' /* demo frame */ }}>
+            <DynamicTable {...args} />
+        </div>
+    ),
+    args: {
+        label: 'Tutors',
+        head: {
+            cells: [
+                { key: 'name', content: 'Name' },
+                { key: 'email', content: 'Email' },
+                { key: 'school', content: 'School' },
+                { key: 'sessions', content: 'Sessions', align: 'number' },
+                { key: 'status', content: 'Status' }
+            ]
+        },
+        rows: TUTOR_STATUS.map(([name, email, school, sessions, [status, appearance]]) => ({
+            key: name,
+            cells: [
+                { content: name },
+                { content: email },
+                { content: school },
+                { content: String(sessions) },
+                { content: <StatusTag appearance={appearance}>{status}</StatusTag> }
+            ]
+        }))
+    },
+    parameters: { docs: { description: { story: 'With no widths set, the first column fills the room and the rest size to their content, so a Status tag shows its whole label.' } } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const labels = canvasElement.querySelectorAll('.plus-status__label');
+        await expect(labels).toHaveLength(TUTOR_STATUS.length);
+        for (const label of labels) {
+            await expect(label.scrollWidth, `"${label.textContent}" is not clipped`).toBeLessThanOrEqual(label.clientWidth);
+        }
+        const [first, ...rest] = canvas.getAllByRole('columnheader');
+        for (const other of rest) {
+            await expect(first.offsetWidth, 'the first column is still the widest').toBeGreaterThan(other.offsetWidth);
         }
     }
 };

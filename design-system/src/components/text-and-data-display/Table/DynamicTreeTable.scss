@@ -44,6 +44,12 @@
         white-space: nowrap;
     }
 
+    // Their cells drop the truncate cap, so a column is as wide as its
+    // content, not its head label.
+    tbody td.plus-dynamic-table-col--fit {
+        --plus-table-cell-max-width: none;
+    }
+
     // Under the bulk bar the column heads stay in a sizer row at no height:
     // they still size their columns, but take no room and show nothing.
     thead tr.plus-dynamic-table-sizer > th {

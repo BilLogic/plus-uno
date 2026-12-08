@@ -47,6 +47,16 @@ describe('TreeTable', () => {
         expect(row('Lincoln Middle')).toHaveAttribute('aria-setsize', '2');
     });
 
+    it('lets the first column fill and the rest size to their content, head and body alike', () => {
+        render(<TreeTable head={head} items={items} label="Schools" />);
+        const [nameHead, typeHead] = screen.getAllByRole('columnheader');
+        const [nameCell, typeCell] = within(row('Lincoln Middle')).getAllByRole('gridcell');
+        expect(nameHead).not.toHaveClass('plus-dynamic-table-col--fit');
+        expect(nameCell).not.toHaveClass('plus-dynamic-table-col--fit');
+        expect(typeHead).toHaveClass('plus-dynamic-table-col--fit');
+        expect(typeCell).toHaveClass('plus-dynamic-table-col--fit');
+    });
+
     it('expands and collapses from the chevron, and levels follow depth', () => {
         render(<TreeTable head={head} items={items} defaultExpandedIds={['lincoln']} />);
         expect(row('Lincoln Middle')).toHaveAttribute('aria-expanded', 'true');

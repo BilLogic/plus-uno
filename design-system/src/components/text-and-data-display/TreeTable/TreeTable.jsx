@@ -192,6 +192,8 @@ const TreeTable = ({
     };
 
     const columnCount = head.cells.length;
+    // With no width set, every column after the first sizes to its content.
+    const fits = (index) => index > 0 && !head.cells.some((c) => c.width);
 
     return (
         <div className={classes('plus-tree-table', className)} data-testid={testId} {...props}>
@@ -210,7 +212,7 @@ const TreeTable = ({
                                 label={cell.content}
                                 align={cell.align}
                                 width={cell.width}
-                                className={classes(index > 0 && !head.cells.some((c) => c.width) && 'plus-dynamic-table-col--fit')}
+                                className={classes(fits(index) && 'plus-dynamic-table-col--fit')}
                             />
                         ))}
                     </tr>
@@ -255,10 +257,10 @@ const TreeTable = ({
                                 onClick={onRowClick(row)}
                             >
                                 {item.cells.map((cell, cellIndex) => {
-                                    const { content, key, ...rest } = cell || {};
+                                    const { content, key, className: cellClassName, ...rest } = cell || {};
                                     if (cellIndex > 0) {
                                         return (
-                                            <TableCell key={cellIndex} role="gridcell" align={head.cells[cellIndex]?.align} {...rest}>
+                                            <TableCell key={cellIndex} role="gridcell" align={head.cells[cellIndex]?.align} className={classes(fits(cellIndex) && 'plus-dynamic-table-col--fit', cellClassName)} {...rest}>
                                                 {content}
                                             </TableCell>
                                         );
@@ -268,6 +270,7 @@ const TreeTable = ({
                                             key={cellIndex}
                                             role="gridcell"
                                             emphasis="title"
+                                            className={cellClassName}
                                             {...rest}
                                             elemBefore={(
                                                 <>

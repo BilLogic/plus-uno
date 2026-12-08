@@ -262,6 +262,17 @@ describe('DynamicTable', () => {
         const [first, second] = screen.getAllByRole('columnheader');
         expect(first).not.toHaveClass('plus-dynamic-table-col--fit');
         expect(second).toHaveClass('plus-dynamic-table-col--fit');
+        const [firstCell, secondCell] = within(screen.getAllByRole('row')[1]).getAllByRole('cell');
+        expect(firstCell).not.toHaveClass('plus-dynamic-table-col--fit');
+        expect(secondCell).toHaveClass('plus-dynamic-table-col--fit');
+    });
+
+    it('sizes no column to its content once a head cell sets a width, or with isFixedSize', () => {
+        const widths = { cells: head.cells.map((cell, i) => (i === 1 ? { ...cell, width: '120px' } : cell)) };
+        const { container, rerender } = render(<DynamicTable head={widths} rows={rows} />);
+        expect(container.querySelector('.plus-dynamic-table-col--fit')).toBeNull();
+        rerender(<DynamicTable head={head} rows={rows} isFixedSize />);
+        expect(container.querySelector('.plus-dynamic-table-col--fit')).toBeNull();
     });
 });
 

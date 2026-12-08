@@ -117,7 +117,7 @@ const useNarrow = () => {
  * - **Width.** Under the content minimum the table scrolls sideways instead of
  *   squeezing. The first column fills the room and the rest size to their
  *   content, unless a head cell sets `width`; `isFixedSize` holds every column
- *   to its set width.
+ *   to its set width. Put the main text column first: it takes the room.
  */
 const DynamicTable = ({
     head,
@@ -284,6 +284,8 @@ const DynamicTable = ({
     ) : null;
 
     const anyWidth = head.cells.some((cell) => cell.width);
+    // With no width set, every column after the first sizes to its content.
+    const fits = (index) => !isFixedSize && !anyWidth && index > 0;
     const columnCount = head.cells.length + (isSelectable ? 1 : 0);
 
     const headCells = head.cells.map((cell, index) => (
@@ -299,9 +301,7 @@ const DynamicTable = ({
             shouldTruncate={cell.shouldTruncate ?? false}
             // A hidden label is read, not drawn; a type icon or a sort arrow still shows.
             isIconOnlyHeader={Boolean(cell.isLabelHidden)}
-            className={classes(
-                !isFixedSize && !anyWidth && index > 0 && 'plus-dynamic-table-col--fit'
-            )}
+            className={classes(fits(index) && 'plus-dynamic-table-col--fit')}
         />
     ));
 
@@ -345,7 +345,7 @@ const DynamicTable = ({
                     {head.cells.map((cell, index) => (
                         <col
                             key={cell.key ?? index}
-                            className={!isFixedSize && !anyWidth && index > 0 ? 'plus-dynamic-table-col--fit' : undefined}
+                            className={fits(index) ? 'plus-dynamic-table-col--fit' : undefined}
                             style={cell.width ? { width: cell.width } : undefined}
                         />
                     ))}
@@ -425,13 +425,14 @@ const DynamicTable = ({
                                     </td>
                                 )}
                                 {row.cells.map((cell, cellIndex) => {
-                                    const { key, content, ...rest } = cell || {};
+                                    const { key, content, className: cellClassName, ...rest } = cell || {};
                                     return (
                                         <TableCell
                                             key={cellIndex}
                                             align={head.cells[cellIndex]?.align}
                                             emphasis={cellIndex === 0 ? 'title' : 'default'}
                                             overflow={wrap ? 'wrap' : 'truncate'}
+                                            className={classes(fits(cellIndex) && 'plus-dynamic-table-col--fit', cellClassName)}
                                             {...rest}
                                         >
                                             {content}
