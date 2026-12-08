@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -11,13 +11,14 @@ import {
     StatusTag,
     VisuallyHidden,
 } from '@/components';
-import { Card, Frame, Page } from '@/templates';
+import { Card, Frame, Page, PanelOverlay } from '@/templates';
 import { SUPERVISOR_SIDEBAR_GROUPS } from '../admin/tutors/fixtures.js';
 
 import {
     DEFAULT_SUPERVISOR_TODO_ITEMS,
     deriveGreeting,
     deriveSupervisorDateLine,
+    INBOX_ITEMS_SUPERVISOR,
     SUPERVISOR_ACCOUNT,
     SUPERVISOR_DEFAULT_NOW,
     SUPERVISOR_FILL_INS,
@@ -26,6 +27,8 @@ import {
     toDate,
 } from './fixtures.js';
 import SupervisorToDo from './SupervisorToDo.jsx';
+import Inbox from './Inbox.jsx';
+import useInbox from './useInbox.js';
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = [
@@ -44,6 +47,7 @@ export const FLOW_PATTERNS = [
  */
 const SupervisorHomeSidebar = ({
     onInbox,
+    isInboxOpen = false,
     inboxCount = 4,
     account = SUPERVISOR_ACCOUNT,
     onSelect,
@@ -53,6 +57,7 @@ const SupervisorHomeSidebar = ({
         activeId="home"
         account={account}
         inboxCount={inboxCount}
+        isInboxOpen={isInboxOpen}
         onInbox={onInbox}
         onSelect={onSelect}
         groups={SUPERVISOR_SIDEBAR_GROUPS}
@@ -62,6 +67,7 @@ const SupervisorHomeSidebar = ({
 SupervisorHomeSidebar.propTypes = {
     account: PropTypes.object,
     inboxCount: PropTypes.number,
+    isInboxOpen: PropTypes.bool,
     onInbox: PropTypes.func,
     onSelect: PropTypes.func,
 };
@@ -701,42 +707,94 @@ const SupervisorHomePage = ({
     onFilterOpenChange,
     onInbox,
     onSelectSidebar,
-    inboxCount = 4,
-}) => (
-    <Frame
-        sidebarDocked
-        sidebar={(
-            <SupervisorHomeSidebar
-                account={account}
-                inboxCount={inboxCount}
-                onInbox={onInbox}
-                onSelect={onSelectSidebar}
-            />
-        )}
-    >
-        <SupervisorHomePageBody
-            now={now}
-            account={account}
-            todayHero={todayHero}
-            fillIns={fillIns}
-            todoItems={todoItems}
-            keepingUp={keepingUp}
-            status={status}
-            callOffsStatus={callOffsStatus}
-            defaultCallOffsStatus={defaultCallOffsStatus}
-            onRetry={onRetry}
-            onOpenSchedule={onOpenSchedule}
-            onCoaching={onCoaching}
-            onAction={onAction}
-            onKindChange={onKindChange}
-            activeKind={activeKind}
-            defaultKind={defaultKind}
-            isFilterOpen={isFilterOpen}
-            defaultFilterOpen={defaultFilterOpen}
-            onFilterOpenChange={onFilterOpenChange}
-        />
-    </Frame>
-);
+    inboxCount,
+    inboxOpen: controlledInboxOpen,
+    defaultInboxOpen = false,
+    onInboxOpenChange,
+    inboxItems: controlledInboxItems,
+    onMarkAllRead,
+}) => {
+    const {
+        isOpen: isInboxOpen,
+        items: currentInboxItems,
+        inboxCount: effectiveInboxCount,
+        host,
+        setHost,
+        bellRef,
+        handleToggle: handleInboxToggle,
+        handleClose: handleInboxClose,
+        handleOpenChange: handleInboxOpenChange,
+        handleMarkAllRead: handleMarkAllReadLocal,
+    } = useInbox({
+        isOpen: controlledInboxOpen,
+        defaultOpen: defaultInboxOpen,
+        onOpenChange: onInboxOpenChange,
+        onInbox,
+        items: controlledInboxItems,
+        defaultItems: INBOX_ITEMS_SUPERVISOR,
+        onMarkAllRead,
+        inboxCount,
+    });
+
+    return (
+        <div ref={setHost} style={{ position: 'relative' }}>
+            <Frame
+                sidebarDocked
+                sidebar={(
+                    <SupervisorHomeSidebar
+                        account={account}
+                        inboxCount={effectiveInboxCount}
+                        isInboxOpen={isInboxOpen}
+                        onInbox={handleInboxToggle}
+                        onSelect={onSelectSidebar}
+                    />
+                )}
+            >
+                <SupervisorHomePageBody
+                    now={now}
+                    account={account}
+                    todayHero={todayHero}
+                    fillIns={fillIns}
+                    todoItems={todoItems}
+                    keepingUp={keepingUp}
+                    status={status}
+                    callOffsStatus={callOffsStatus}
+                    defaultCallOffsStatus={defaultCallOffsStatus}
+                    onRetry={onRetry}
+                    onOpenSchedule={onOpenSchedule}
+                    onCoaching={onCoaching}
+                    onAction={onAction}
+                    onKindChange={onKindChange}
+                    activeKind={activeKind}
+                    defaultKind={defaultKind}
+                    isFilterOpen={isFilterOpen}
+                    defaultFilterOpen={defaultFilterOpen}
+                    onFilterOpenChange={onFilterOpenChange}
+                />
+            </Frame>
+            {host ? (
+                <PanelOverlay
+                    isOpen={isInboxOpen}
+                    onOpenChange={handleInboxOpenChange}
+                    placement="start"
+                    label="Inbox"
+                    container={host}
+                    triggerRef={bellRef}
+                >
+                    <Inbox
+                        items={currentInboxItems}
+                        onMarkAllRead={handleMarkAllReadLocal}
+                        onClose={handleInboxClose}
+                        onOpenItem={(item) => {
+                            handleInboxClose();
+                            onSelectSidebar?.(item.area);
+                        }}
+                    />
+                </PanelOverlay>
+            ) : null}
+        </div>
+    );
+};
 
 SupervisorHomePage.propTypes = {
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
@@ -761,6 +819,11 @@ SupervisorHomePage.propTypes = {
     onInbox: PropTypes.func,
     onSelectSidebar: PropTypes.func,
     inboxCount: PropTypes.number,
+    inboxItems: PropTypes.array,
+    inboxOpen: PropTypes.bool,
+    defaultInboxOpen: PropTypes.bool,
+    onInboxOpenChange: PropTypes.func,
+    onMarkAllRead: PropTypes.func,
 };
 
 export default SupervisorHomePage;

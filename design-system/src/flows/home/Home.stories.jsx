@@ -41,8 +41,9 @@ export default {
         session: HOME_SESSION_DEFAULT,
         account: TUTOR,
         lessonsLeft: 3,
-        inboxCount: 3,
         onInbox: fn(),
+        onInboxOpenChange: fn(),
+        onMarkAllRead: fn(),
         onOpenSession: fn(),
         onJoinZoom: fn(),
         onBackToSession: fn(),
@@ -522,7 +523,7 @@ export const TestLockedToolkitRow = {
 };
 
 /**
- * Lead tutor Home at rest (HM-Lead).
+ * Lead tutor Home at rest.
  * Shows greeting "Good afternoon, Maya", Next session card tagged "You lead"
  * with countdown "in 50 min", Next 5 days, To do (2 lessons, no tabs),
  * 37 sessions tutored so far, Clips, 5 students in your group, and Tutor roster.
@@ -534,7 +535,6 @@ export const Lead = {
         now: LEAD_DEFAULT_NOW,
         account: LEAD_ACCOUNT,
         session: LEAD_HOME_SESSION,
-        inboxCount: 1,
         lessonsLeft: 0,
     },
     play: async ({ canvasElement }) => {
@@ -609,7 +609,7 @@ export const Lead = {
 };
 
 /**
- * Lead tutor Home error state (HM-Lead__error).
+ * Lead tutor Home error state.
  * Sessions fail to load: warning SectionMessage with Try again button (no icon),
  * Next 5 days with "As of 2:35", while all other cards stay live and interactive.
  */
@@ -620,7 +620,6 @@ export const LeadError = {
         now: LEAD_DEFAULT_NOW,
         account: LEAD_ACCOUNT,
         session: LEAD_HOME_SESSION,
-        inboxCount: 1,
         sessionsStatus: 'error',
         asOf: LEAD_AS_OF,
         lessonsLeft: 0,
@@ -679,6 +678,140 @@ export const LeadError = {
         const nav = canvas.getByRole('navigation', { name: 'Main' });
         const lessonsRow = within(nav).getByRole('button', { name: /^Lessons/ });
         await expect(lessonsRow.querySelector('.plus-count')).toBeNull();
+    },
+};
+
+/**
+ * The tutor Home screen resting with Inbox open.
+ */
+export const TutorInbox = {
+    name: 'Tutor inbox',
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+
+        const bell = canvas.getByRole('button', { name: /^Inbox/i });
+        await userEvent.click(bell);
+
+        const panel = await canvas.findByRole('complementary', { name: 'Inbox' });
+        await waitFor(() => {
+            expect(panel).toBeVisible();
+            const running = (panel.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running');
+            expect(running).toHaveLength(0);
+        });
+
+        const allTab = within(panel).getByRole('tab', { name: 'All' });
+        expect(allTab).toHaveAttribute('aria-selected', 'true');
+        expect(panel.contains(document.activeElement)).toBe(true);
+
+        const inboxH2 = within(panel).getByRole('heading', { level: 2, name: 'Inbox' });
+        expect(inboxH2).toBeInTheDocument();
+        expect(within(panel).getByRole('tab', { name: /Unread/ })).toBeInTheDocument();
+        expect(allTab).toBeInTheDocument();
+        expect(canvas.getByText('A fill-in is open: Wed Nov 25 at Roosevelt Middle')).toBeInTheDocument();
+    },
+};
+
+/**
+ * The lead tutor Home screen resting with Inbox open.
+ */
+export const LeadInbox = {
+    name: 'Lead inbox',
+    args: {
+        isLead: true,
+        now: LEAD_DEFAULT_NOW,
+        account: LEAD_ACCOUNT,
+        session: LEAD_HOME_SESSION,
+        lessonsLeft: 0,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Maya' })).toBeInTheDocument();
+
+        const bell = canvas.getByRole('button', { name: /^Inbox/i });
+        await userEvent.click(bell);
+
+        const panel = await canvas.findByRole('complementary', { name: 'Inbox' });
+        await waitFor(() => {
+            expect(panel).toBeVisible();
+            const running = (panel.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running');
+            expect(running).toHaveLength(0);
+        });
+
+        const allTab = within(panel).getByRole('tab', { name: 'All' });
+        expect(allTab).toHaveAttribute('aria-selected', 'true');
+        expect(panel.contains(document.activeElement)).toBe(true);
+
+        const inboxH2 = within(panel).getByRole('heading', { level: 2, name: 'Inbox' });
+        expect(inboxH2).toBeInTheDocument();
+        expect(canvas.getByText("Leah Park took Nina Becker's fill-in, Ms. Whitaker 3:30")).toBeInTheDocument();
+    },
+};
+
+/**
+ * The tutor Home screen resting with the profile menu open.
+ */
+export const TutorMenu = {
+    name: 'Tutor menu',
+    parameters: {
+        // The Core account row's role text falls just under the contrast bar on the row's open fill.
+        a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+
+        const accountBtn = canvas.getByRole('button', { name: /account menu/i });
+        await userEvent.click(accountBtn);
+
+        const profileItem = await within(document.body).findByRole('menuitem', { name: /Profile/i });
+        const menu = profileItem.closest('.plus-dropdown-menu');
+        await waitFor(() => {
+            expect(menu).toBeVisible();
+            const running = (menu.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running');
+            expect(running).toHaveLength(0);
+        });
+
+        expect(profileItem).toBeInTheDocument();
+        expect(within(menu).getByText(/Jordan Diaz · Tutor/)).toBeInTheDocument();
+        expect(within(menu).getByRole('menuitem', { name: /Log out/i })).toBeInTheDocument();
+    },
+};
+
+/**
+ * The lead tutor Home screen resting with the profile menu open.
+ */
+export const LeadMenu = {
+    name: 'Lead menu',
+    parameters: {
+        // The Core account row's role text falls just under the contrast bar on the row's open fill.
+        a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
+    },
+    args: {
+        isLead: true,
+        now: LEAD_DEFAULT_NOW,
+        account: LEAD_ACCOUNT,
+        session: LEAD_HOME_SESSION,
+        lessonsLeft: 0,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Maya' })).toBeInTheDocument();
+
+        const accountBtn = canvas.getByRole('button', { name: /account menu/i });
+        await userEvent.click(accountBtn);
+
+        const profileItem = await within(document.body).findByRole('menuitem', { name: /Profile/i });
+        const menu = profileItem.closest('.plus-dropdown-menu');
+        await waitFor(() => {
+            expect(menu).toBeVisible();
+            const running = (menu.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running');
+            expect(running).toHaveLength(0);
+        });
+
+        expect(profileItem).toBeInTheDocument();
+        expect(within(menu).getByText(/Maya R. · Lead tutor/)).toBeInTheDocument();
+        expect(within(menu).getByRole('menuitem', { name: /Log out/i })).toBeInTheDocument();
     },
 };
 

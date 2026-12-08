@@ -1,5 +1,47 @@
 {
   "Home": {
+    "Inbox": {
+      "name": "Inbox",
+      "componentName": "Inbox",
+      "flow": "Home",
+      "description": "Inbox: the Inbox Panel beside the Sidebar with updates grouped by day.",
+      "source": "design-system/src/flows/home/Inbox.jsx",
+      "storyFile": "design-system/src/flows/home/Inbox.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "CountTag",
+          "EmptyState",
+          "Heading",
+          "HeadingContextProvider",
+          "IconButton",
+          "NotificationItem",
+          "Tabs",
+          "Tile"
+        ],
+        "templates": [
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelHeader"
+        ],
+        "patterns": [
+          "Notifications"
+        ]
+      },
+      "whereUsed": [
+        "Supervisor",
+        "Tutor"
+      ],
+      "states": [
+        "LeadTutor",
+        "Supervisor",
+        "Tutor",
+        "AllTab",
+        "EmptyUnread"
+      ]
+    },
     "Notice": {
       "name": "Notice",
       "componentName": "Notice",
@@ -26,6 +68,27 @@
         "FeedbackReady",
         "NewClip",
         "AfterCancellation"
+      ]
+    },
+    "ProfileMenu": {
+      "name": "Profile menu",
+      "componentName": "ProfileMenu",
+      "flow": "Home",
+      "description": "ProfileMenu: the account menu from the Sidebar footer: who is logged in, Profile and Log out.",
+      "source": "design-system/src/flows/home/ProfileMenu.jsx",
+      "storyFile": "design-system/src/flows/home/ProfileMenu.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "SidebarAccount"
+        ],
+        "templates": [],
+        "patterns": []
+      },
+      "whereUsed": [],
+      "states": [
+        "LeadTutor",
+        "Supervisor",
+        "Tutor"
       ]
     },
     "StudentsCard": {

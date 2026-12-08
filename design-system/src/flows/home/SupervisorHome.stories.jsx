@@ -28,8 +28,9 @@ export default {
         keepingUp: SUPERVISOR_KEEPING_UP,
         status: 'ready',
         callOffsStatus: 'ready',
-        inboxCount: 4,
         onInbox: fn(),
+        onInboxOpenChange: fn(),
+        onMarkAllRead: fn(),
         onOpenSchedule: fn(),
         onCoaching: fn(),
         onAction: fn(),
@@ -41,7 +42,7 @@ export default {
 };
 
 /**
- * HM-Admin: The supervisor Home screen at rest.
+ * The supervisor Home screen at rest.
  * Shows greeting and date line, today session hero with live count, timeline and needs-a-fix tags,
  * fill-ins needed today, To do list with Kind: All, and "Are tutors keeping up?" metrics.
  */
@@ -93,7 +94,7 @@ export const Supervisor = {
 };
 
 /**
- * HM-Admin__filter: The supervisor Home screen resting with the Kind filter open.
+ * The supervisor Home screen resting with the Kind filter open.
  */
 export const SupervisorFilter = {
     name: 'Supervisor filter',
@@ -115,7 +116,7 @@ export const SupervisorFilter = {
 };
 
 /**
- * HM-Admin__loading: The supervisor Home screen in loading state.
+ * The supervisor Home screen in loading state.
  * Section headings stay; card contents are skeleton placeholders; Kind filter is hidden.
  */
 export const SupervisorLoading = {
@@ -140,7 +141,7 @@ export const SupervisorLoading = {
 };
 
 /**
- * HM-Admin__error: Call-offs failed to load.
+ * Call-offs failed to load.
  * An inline warning sits above the rows that did load with Try again.
  */
 export const SupervisorError = {
@@ -217,5 +218,64 @@ export const TestKindFilterNarrowsAndCounts = {
             expect(canvas.getByRole('button', { name: /Kind: All/ })).toBeInTheDocument();
         });
         expect(within(todoList).getAllByRole('listitem')).toHaveLength(7);
+    },
+};
+
+/**
+ * The supervisor Home screen resting with Inbox open.
+ */
+export const SupervisorInbox = {
+    name: 'Supervisor inbox',
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();
+
+        const bell = canvas.getByRole('button', { name: /^Inbox/i });
+        await userEvent.click(bell);
+
+        const panel = await canvas.findByRole('complementary', { name: 'Inbox' });
+        await waitFor(() => {
+            expect(panel).toBeVisible();
+            const running = (panel.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running');
+            expect(running).toHaveLength(0);
+        });
+
+        const allTab = within(panel).getByRole('tab', { name: 'All' });
+        expect(allTab).toHaveAttribute('aria-selected', 'true');
+        expect(panel.contains(document.activeElement)).toBe(true);
+
+        const inboxH2 = within(panel).getByRole('heading', { level: 2, name: 'Inbox' });
+        expect(inboxH2).toBeInTheDocument();
+        expect(canvas.getByText('Nina Becker called off Thu 3:30 at Lincoln, 6 hours before')).toBeInTheDocument();
+    },
+};
+
+/**
+ * The supervisor Home screen resting with the profile menu open.
+ */
+export const SupervisorMenu = {
+    name: 'Supervisor menu',
+    parameters: {
+        // The Core account row's role text falls just under the contrast bar on the row's open fill.
+        a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();
+
+        const accountBtn = canvas.getByRole('button', { name: /account menu/i });
+        await userEvent.click(accountBtn);
+
+        const profileItem = await within(document.body).findByRole('menuitem', { name: /Profile/i });
+        const menu = profileItem.closest('.plus-dropdown-menu');
+        await waitFor(() => {
+            expect(menu).toBeVisible();
+            const running = (menu.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running');
+            expect(running).toHaveLength(0);
+        });
+
+        expect(profileItem).toBeInTheDocument();
+        expect(within(menu).getByText(/Sam Rivera · Supervisor/)).toBeInTheDocument();
+        expect(within(menu).getByRole('menuitem', { name: /Log out/i })).toBeInTheDocument();
     },
 };

@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, Heading, Icon, ProgressRing, Sidebar, Tile, VisuallyHidden } from '@/components';
-import { Card, Frame, Page, Section } from '@/templates';
+import { Card, Frame, Page, PanelOverlay, Section } from '@/templates';
 
 import {
     ANA_SOTO,
@@ -16,6 +16,8 @@ import {
     deriveGreeting,
     HOME_SESSION_DEFAULT,
     HOME_SIDEBAR_GROUPS,
+    INBOX_ITEMS_LEAD,
+    INBOX_ITEMS_TUTOR,
     LEAD_SEMESTER_ACTIVITY,
     LEAD_TUTOR_ROSTER,
     NEW_TUTOR_OPTIONAL,
@@ -39,6 +41,8 @@ import TutorRoster from './TutorRoster.jsx';
 import Notice from './Notice.jsx';
 import SemesterMap from './SemesterMap.jsx';
 import Clips from './Clips.jsx';
+import Inbox from './Inbox.jsx';
+import useInbox from './useInbox.js';
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Indicators', 'Navigation', 'Filtering', 'Common actions', 'Notifications', 'Loading', 'Errors'];
@@ -154,6 +158,7 @@ HomeStageRow.propTypes = {
  */
 const HomeSidebar = ({
     onInbox,
+    isInboxOpen = false,
     lessonsLeft,
     modulesLeft,
     inboxCount,
@@ -175,6 +180,7 @@ const HomeSidebar = ({
             modulesLeft={modulesLeft}
             account={account}
             inboxCount={inboxCount}
+            isInboxOpen={isInboxOpen}
             onInbox={onInbox}
             onSelect={onSelect}
             groups={resolvedGroups}
@@ -187,10 +193,12 @@ HomeSidebar.propTypes = {
     account: PropTypes.shape({
         id: PropTypes.string,
         name: PropTypes.string,
+        preferredName: PropTypes.string,
         role: PropTypes.string,
     }),
     groups: PropTypes.array,
     inboxCount: PropTypes.number,
+    isInboxOpen: PropTypes.bool,
     lessonsLeft: PropTypes.number,
     modulesLeft: PropTypes.number,
     onInbox: PropTypes.func,
@@ -823,6 +831,11 @@ const HomePage = ({
     modulesLeft,
     inboxCount,
     onInbox = () => {},
+    inboxOpen: controlledInboxOpen,
+    defaultInboxOpen = false,
+    onInboxOpenChange,
+    inboxItems: controlledInboxItems,
+    onMarkAllRead,
     onOpenSession,
     onJoinZoom,
     onBackToSession,
@@ -889,83 +902,133 @@ const HomePage = ({
         failureAsOf,
     });
 
+    const {
+        isOpen: isInboxOpen,
+        items: currentInboxItems,
+        inboxCount: effectiveInboxCount,
+        host,
+        setHost,
+        bellRef,
+        handleToggle: handleInboxToggle,
+        handleClose: handleInboxClose,
+        handleOpenChange: handleInboxOpenChange,
+        handleMarkAllRead: handleMarkAllReadLocal,
+    } = useInbox({
+        isOpen: controlledInboxOpen,
+        defaultOpen: defaultInboxOpen,
+        onOpenChange: onInboxOpenChange,
+        onInbox,
+        items: controlledInboxItems,
+        defaultItems: resolved.isLead ? INBOX_ITEMS_LEAD : INBOX_ITEMS_TUTOR,
+        onMarkAllRead,
+        inboxCount,
+    });
+
     return (
-        <Frame
-            sidebarDocked
-            sidebar={(
-                <HomeSidebar
-                    onInbox={onInbox}
+        <div ref={setHost} style={{ position: 'relative' }}>
+            <Frame
+                sidebarDocked
+                sidebar={(
+                    <HomeSidebar
+                        onInbox={handleInboxToggle}
+                        isInboxOpen={isInboxOpen}
+                        account={resolved.account}
+                        lessonsLeft={resolved.lessonsLeft}
+                        modulesLeft={resolved.modulesLeft}
+                        inboxCount={effectiveInboxCount}
+                        onSelect={onSelectSidebarItem}
+                        stage={stage}
+                        groups={resolved.sidebarGroups}
+                    />
+                )}
+            >
+                <HomePageBody
+                    now={resolved.now}
+                    session={resolved.session}
                     account={resolved.account}
-                    lessonsLeft={resolved.lessonsLeft}
-                    modulesLeft={resolved.modulesLeft}
-                    inboxCount={resolved.inboxCount}
-                    onSelect={onSelectSidebarItem}
+                    selectedSessionId={selectedSessionId}
+                    selectedSession={selectedSession}
+                    onOpenSession={onOpenSession}
+                    onJoinZoom={onJoinZoom}
+                    onBackToSession={onBackToSession}
+                    onSelectSession={onSelectSession}
+                    todoItems={resolved.todoItems}
+                    todoFilter={todoFilter}
+                    onTodoFilterChange={onTodoFilterChange}
+                    onWriteReflection={onWriteReflection}
+                    onStartLesson={onStartLesson}
+                    onTodoAction={onTodoAction}
+                    onSeeAllSessions={onSeeAllSessions}
+                    students={resolved.students}
+                    studentsTitle={resolved.studentsTitle}
+                    studentsMoreCount={resolved.studentsMoreCount}
+                    onAllStudents={onAllStudents}
+                    onMoreGroup={onMoreGroup}
+                    onSelectStudent={onSelectStudent}
+                    notice={notice}
+                    onDismissNotice={onDismissNotice}
+                    onNoticeAction={onNoticeAction}
+                    semester={semester}
+                    onSemesterChange={onSemesterChange}
+                    clips={clips}
+                    onSeeAllClips={onSeeAllClips}
+                    onSelectClip={onSelectClip}
+                    status={status}
+                    sessionsStatus={sessionsStatus}
+                    onRetry={onRetry}
+                    isReflectionsOwed={isReflectionsOwed}
+                    asOf={asOf}
+                    failureAsOf={resolved.failureAsOf}
                     stage={stage}
-                    groups={resolved.sidebarGroups}
+                    isLead={resolved.isLead}
+                    tutorRoster={resolved.tutorRoster}
+                    semesterData={resolved.semesterData}
+                    onContinueModule={onContinueModule}
+                    onEditProfile={onEditProfile}
+                    onOpenSlack={onOpenSlack}
+                    onSignUpSessions={onSignUpSessions}
+                    onTakeFillIn={onTakeFillIn}
+                    onSeeInSessions={onSeeInSessions}
+                    newTodo={newTodo}
+                    newOptional={newOptional}
+                    onboardedTodo={onboardedTodo}
+                    onboardedFillIn={onboardedFillIn}
+                    waitingFirstSession={waitingFirstSession}
+                    waitingFillIn={waitingFillIn}
                 />
-            )}
-        >
-            <HomePageBody
-                now={resolved.now}
-                session={resolved.session}
-                account={resolved.account}
-                selectedSessionId={selectedSessionId}
-                selectedSession={selectedSession}
-                onOpenSession={onOpenSession}
-                onJoinZoom={onJoinZoom}
-                onBackToSession={onBackToSession}
-                onSelectSession={onSelectSession}
-                todoItems={resolved.todoItems}
-                todoFilter={todoFilter}
-                onTodoFilterChange={onTodoFilterChange}
-                onWriteReflection={onWriteReflection}
-                onStartLesson={onStartLesson}
-                onTodoAction={onTodoAction}
-                onSeeAllSessions={onSeeAllSessions}
-                students={resolved.students}
-                studentsTitle={resolved.studentsTitle}
-                studentsMoreCount={resolved.studentsMoreCount}
-                onAllStudents={onAllStudents}
-                onMoreGroup={onMoreGroup}
-                onSelectStudent={onSelectStudent}
-                notice={notice}
-                onDismissNotice={onDismissNotice}
-                onNoticeAction={onNoticeAction}
-                semester={semester}
-                onSemesterChange={onSemesterChange}
-                clips={clips}
-                onSeeAllClips={onSeeAllClips}
-                onSelectClip={onSelectClip}
-                status={status}
-                sessionsStatus={sessionsStatus}
-                onRetry={onRetry}
-                isReflectionsOwed={isReflectionsOwed}
-                asOf={asOf}
-                failureAsOf={resolved.failureAsOf}
-                stage={stage}
-                isLead={resolved.isLead}
-                tutorRoster={resolved.tutorRoster}
-                semesterData={resolved.semesterData}
-                onContinueModule={onContinueModule}
-                onEditProfile={onEditProfile}
-                onOpenSlack={onOpenSlack}
-                onSignUpSessions={onSignUpSessions}
-                onTakeFillIn={onTakeFillIn}
-                onSeeInSessions={onSeeInSessions}
-                newTodo={newTodo}
-                newOptional={newOptional}
-                onboardedTodo={onboardedTodo}
-                onboardedFillIn={onboardedFillIn}
-                waitingFirstSession={waitingFirstSession}
-                waitingFillIn={waitingFillIn}
-            />
-        </Frame>
+            </Frame>
+            {host ? (
+                <PanelOverlay
+                    isOpen={isInboxOpen}
+                    onOpenChange={handleInboxOpenChange}
+                    placement="start"
+                    label="Inbox"
+                    container={host}
+                    triggerRef={bellRef}
+                >
+                    <Inbox
+                        items={currentInboxItems}
+                        onMarkAllRead={handleMarkAllReadLocal}
+                        onClose={handleInboxClose}
+                        onOpenItem={(item) => {
+                            handleInboxClose();
+                            onSelectSidebarItem?.(item.area);
+                        }}
+                    />
+                </PanelOverlay>
+            ) : null}
+        </div>
     );
 };
 
 HomePage.propTypes = {
     ...HomePageBody.propTypes,
     inboxCount: PropTypes.number,
+    inboxItems: PropTypes.array,
+    inboxOpen: PropTypes.bool,
+    defaultInboxOpen: PropTypes.bool,
+    onInboxOpenChange: PropTypes.func,
+    onMarkAllRead: PropTypes.func,
     lessonsLeft: PropTypes.number,
     modulesLeft: PropTypes.number,
     onInbox: PropTypes.func,

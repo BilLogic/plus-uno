@@ -18,7 +18,7 @@ Flows › App › App journey: the connected app hosting the built Flows under o
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/app/AppFlow.jsx`), so what it draws belongs to every Screen below.
 
-- **Template:** `AreaStage`, `DrillStack`, `Frame`
+- **Template:** `AreaStage`, `DrillStack`, `Frame`, `PanelOverlay`
 - **Components:** `Sidebar`
 
 ## Screens
