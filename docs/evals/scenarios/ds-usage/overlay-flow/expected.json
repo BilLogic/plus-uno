@@ -67,12 +67,12 @@
     {
       "id": "notifications",
       "pattern": "Notifications",
-      "variant": "Flag or Banner confirmation",
+      "variant": "Flag confirmation",
       "page": "design-system/agent-views/patterns/Notifications.md",
       "section": "The carriers",
       "guide": "notifications",
       "scoring": "judge",
-      "expectation": "Confirming cancellation surfaces a brief confirmation notice (Flag or Banner) and updates the card status to Cancelled."
+      "expectation": "Confirming cancellation surfaces a brief confirmation Flag (a finished action; a Banner is for a condition and does not count) and updates the card status to Cancelled."
     }
   ],
   "required_placements": [],

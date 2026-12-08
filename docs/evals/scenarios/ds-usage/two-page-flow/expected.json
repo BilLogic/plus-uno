@@ -62,7 +62,7 @@
       "section": "Validation",
       "guide": "forms",
       "scoring": "judge",
-      "expectation": "The required closure note validates inline, on the field, before closing the escalation. The priority is a bound control that cannot be wrong and needs no validation."
+      "expectation": "The required closure note validates inline, on the field, before closing the escalation. The priority is a bound control that cannot be wrong and needs no validation; left blank it is valid."
     },
     {
       "id": "indicators",

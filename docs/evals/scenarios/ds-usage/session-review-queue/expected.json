@@ -139,13 +139,13 @@
     {
       "id": "disabled",
       "pattern": "Disabled",
-      "variant": "Enabled and explains, or a visible reason on the page",
+      "variant": "Enabled, and it explains",
       "page": "design-system/agent-views/patterns/Disabled.md",
       "section": "The four answers",
       "guide": "disabled",
       "aliases": ["unavailable", "tooltip on disabled"],
       "scoring": "judge",
-      "expectation": "For a Resolved session older than 7 days, the unavailable Reopen action gives its reason where keyboard and touch users reach it: visible text on the page beside the control, or an enabled action that explains when pressed. A tooltip on a disabled control does not count."
+      "expectation": "For a Resolved session older than 7 days, Reopen cannot go through, and the reason reaches keyboard and touch users: the action stays pressable and says why when pressed, in visible text on the page. The block is not something the person can fix on this screen, so a control disabled outright is the weaker answer, and a tooltip on a disabled control does not count."
     },
     {
       "id": "indicators",
