@@ -345,7 +345,7 @@ export const Tutor = {
     play: async ({ canvasElement }) => {
         const titles = [...nav(canvasElement).querySelectorAll('.plus-template-sidebar__title-text')].map((t) => t.textContent);
         await expect(titles).toEqual(['Training', 'Toolkit']);
-        await expect(within(canvasElement).getByText('· Tutor')).toBeVisible();
+        await expect(within(canvasElement).getByRole('button', { name: /, Tutor: account menu$/ }), 'the row names the person, not the role').not.toHaveTextContent('Tutor');
     },
 };
 
@@ -660,15 +660,16 @@ export const ClosingTabs = {
 
 /* ------------------------------------------------------------- account row */
 
-/** The account button hugs avatar · name · role: its hover fill ends within 8 of the role; the bell stays on x 208. */
+/** The account button hugs the avatar and the name: its hover fill ends within 8 of the name; the bell stays on x 208. */
 export const AccountHug = {
     args: { account: { id: 'story-hug', name: 'Maria Lopez', role: 'Tutor' } },
     play: async ({ canvasElement }) => {
         const trigger = within(canvasElement).getByRole('button', { name: /Maria Lopez, Tutor: account menu/ });
-        const role = trigger.querySelector('.plus-sidebar-account__role');
-        const gap = trigger.getBoundingClientRect().right - role.getBoundingClientRect().right;
+        const name = trigger.querySelector('.plus-sidebar-account__name');
+        await expect(name, 'the row shows the full name').toHaveTextContent(/^Maria Lopez$/);
+        const gap = trigger.getBoundingClientRect().right - name.getBoundingClientRect().right;
         const eight = tokenLength(canvasElement, '--stack-md');
-        await expect(gap, 'the fill ends 8 after the role').toBeLessThanOrEqual(eight + 1);
+        await expect(gap, 'the fill ends 8 after the name').toBeLessThanOrEqual(eight + 1);
         await expect(gap).toBeGreaterThanOrEqual(eight - 1);
         const avatar = trigger.querySelector('.plus-avatar');
         await expect(avatar.getBoundingClientRect().left - trigger.getBoundingClientRect().left, 'the avatar sits 8 in').toBeCloseTo(eight, 0);
@@ -679,7 +680,7 @@ export const AccountHug = {
     },
 };
 
-/** Initials avatar, first name · role, the menu (Profile, Help Center, Log out) and the Inbox bell with its count. */
+/** Initials avatar and full name, the menu (name and role, Profile, Help Center, Log out) and the Inbox bell with its count. */
 export const AccountRow = {
     args: { onProfile: fn(), onSignOut: fn(), onInbox: fn(), inboxCount: 3, account: { id: 'story-long', name: 'Maria-Guadalupe Fernández-Castellanos', role: 'Admin' } },
     play: async ({ canvasElement, args }) => {
@@ -687,10 +688,9 @@ export const AccountRow = {
         const trigger = canvas.getByRole('button', { name: /Maria-Guadalupe Fernández-Castellanos, Supervisor: account menu/ });
         await expect(trigger).toHaveTextContent('MF');
         const name = trigger.querySelector('.plus-sidebar-account__name');
-        const role = trigger.querySelector('.plus-sidebar-account__role');
+        await expect(name, 'the row shows the full name').toHaveTextContent(/^Maria-Guadalupe Fernández-Castellanos$/);
+        await expect(trigger, 'the row shows no role').not.toHaveTextContent('Supervisor');
         await expect(name.scrollWidth, 'the name truncates').toBeGreaterThan(name.clientWidth);
-        await expect(role.scrollWidth, 'the role never truncates').toBeLessThanOrEqual(role.clientWidth + 1);
-        await expect(getComputedStyle(role).color, 'menu closed: the role is the subtlest text').toBe(tokenColor(canvasElement, '--ds-text-subtlest'));
         await userEvent.hover(trigger);
         await new Promise((resolve) => { setTimeout(resolve, 600); });
         await expect(within(document.body).queryByRole('tooltip'), 'no tooltip on the account button').toBeNull();
@@ -699,9 +699,11 @@ export const AccountRow = {
         await userEvent.keyboard('{Enter}');
         await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
         await expect(getComputedStyle(trigger).backgroundColor, 'menu open: the selected fill').toBe(tokenColor(canvasElement, '--ds-background-selected'));
-        await expect(getComputedStyle(role).color, 'menu open: the role steps up to subtle text').toBe(tokenColor(canvasElement, '--ds-text-subtle'));
         const signOut = await within(document.body).findByRole('menuitem', { name: 'Log out' });
-        await expect(signOut.closest('.plus-dropdown-menu')).toHaveTextContent('Maria-Guadalupe Fernández-Castellanos · Supervisor');
+        const header = within(signOut.closest('.plus-dropdown-menu')).getByText('Maria-Guadalupe Fernández-Castellanos · Supervisor');
+        await expect(getComputedStyle(header).textTransform, 'the menu header keeps its sentence case').toBe('none');
+        await expect(getComputedStyle(header).color, 'the menu header is subtle text').toBe(tokenColor(canvasElement, '--ds-text-subtle'));
+        await expect(px(getComputedStyle(header).fontSize), 'the menu header is small text').toBeCloseTo(12, 0);
         const helpItem = within(document.body).getByRole('menuitem', { name: /Help Center/ });
         await expect(helpItem, 'Help Center is in the account menu').toHaveAttribute('href', 'https://www.notion.so/');
         await expect(helpItem).toHaveAttribute('target', '_blank');
