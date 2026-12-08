@@ -245,7 +245,8 @@ function prettyType(raw) {
       .map((t) => (t === 'oneOf' ? 'enum' : t));
     return [...new Set(inner)].join(' or ');
   }
-  if (/PropTypes\.oneOf\(\[/.test(raw)) return 'enum';
+  // Only the prop's own `oneOf`: a shape can hold an enum field without being an enum.
+  if (/^PropTypes\.oneOf\(\[/.test(raw)) return 'enum';
   const simple = raw.match(/PropTypes\.(\w+)/);
   let t = simple ? simple[1] : raw;
   // Only the prop's own `.isRequired`: a field inside a shape can carry one without the shape being required.

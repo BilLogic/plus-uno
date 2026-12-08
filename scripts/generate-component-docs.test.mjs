@@ -233,3 +233,11 @@ test('a shape prop is required only when the shape itself is, not when a field i
   assert.equal(inner.required, false);
   assert.equal(inner.type, 'shape');
 });
+
+test('a shape prop with an enum field inside it reads as a shape, not an enum', async () => {
+  const fs = await import('node:fs');
+  const treeTable = JSON.parse(fs.readFileSync('design-system/agent-views/components.json', 'utf8')).components.find((c) => c.name === 'TreeTable');
+  const head = treeTable.props.find((p) => p.name === 'head');
+  assert.equal(head.type, 'shape');
+  assert.equal(head.required, true);
+});
