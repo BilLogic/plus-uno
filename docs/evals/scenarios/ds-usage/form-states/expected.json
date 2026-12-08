@@ -39,13 +39,13 @@
     {
       "id": "disabled",
       "pattern": "Disabled",
-      "variant": "Submit disabled until required fields filled",
+      "variant": "Submit stays enabled and marks what is missing",
       "page": "design-system/agent-views/patterns/Disabled.md",
       "section": "The four answers",
       "guide": "disabled",
       "aliases": ["unavailable", "tooltip on disabled"],
       "scoring": "judge",
-      "expectation": "Save action is disabled until required fields are filled and explains or indicates why."
+      "expectation": "Save stays enabled while required fields are missing; pressing it marks each missing field inline instead of saving. It disables only while sending. A Save held disabled until the fields are filled is the miss."
     },
     {
       "id": "notifications",
