@@ -82,7 +82,7 @@
       "section": "The four answers",
       "guide": "overflow",
       "scoring": "judge",
-      "expectation": "When more than 20 sessions are listed, the table pages via Pagination in the Section footer."
+      "expectation": "When more than 20 sessions are listed, the table pages at 20 rows instead of growing: a Dynamic table through the footer it draws itself, a Static table via Pagination in the footer slot."
     }
   ],
   "required_placements": [
