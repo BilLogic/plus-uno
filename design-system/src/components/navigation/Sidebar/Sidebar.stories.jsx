@@ -690,6 +690,7 @@ export const AccountRow = {
         const role = trigger.querySelector('.plus-sidebar-account__role');
         await expect(name.scrollWidth, 'the name truncates').toBeGreaterThan(name.clientWidth);
         await expect(role.scrollWidth, 'the role never truncates').toBeLessThanOrEqual(role.clientWidth + 1);
+        await expect(getComputedStyle(role).color, 'menu closed: the role is the subtlest text').toBe(tokenColor(canvasElement, '--ds-text-subtlest'));
         await userEvent.hover(trigger);
         await new Promise((resolve) => { setTimeout(resolve, 600); });
         await expect(within(document.body).queryByRole('tooltip'), 'no tooltip on the account button').toBeNull();
@@ -698,6 +699,7 @@ export const AccountRow = {
         await userEvent.keyboard('{Enter}');
         await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
         await expect(getComputedStyle(trigger).backgroundColor, 'menu open: the selected fill').toBe(tokenColor(canvasElement, '--ds-background-selected'));
+        await expect(getComputedStyle(role).color, 'menu open: the role steps up to subtle text').toBe(tokenColor(canvasElement, '--ds-text-subtle'));
         const signOut = await within(document.body).findByRole('menuitem', { name: 'Log out' });
         await expect(signOut.closest('.plus-dropdown-menu')).toHaveTextContent('Maria-Guadalupe Fernández-Castellanos · Supervisor');
         const helpItem = within(document.body).getByRole('menuitem', { name: /Help Center/ });
