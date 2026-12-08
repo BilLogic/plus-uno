@@ -20,6 +20,7 @@
       "scoring": "checker",
       "check": {
         "kind": "template",
+        "match": "any",
         "components": ["Page", "Section", "Card"]
       },
       "expectation": "Form hosted on a Page, Section, or Card template with stacked fields and footer actions."
