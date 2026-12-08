@@ -92,7 +92,7 @@
       "guide": "navigation",
       "aliases": ["nav"],
       "scoring": "judge",
-      "expectation": "Selecting a table row opens the Details Panel beside the table via Frame's panel slot and usePanelControl while keeping the selected row highlighted."
+      "expectation": "Selecting a table row opens the Details Panel via Frame's panel slot and usePanelControl while keeping the selected row highlighted. A Details Panel floats over the Page at every width; floating is correct, not a miss."
     },
     {
       "id": "forms",
