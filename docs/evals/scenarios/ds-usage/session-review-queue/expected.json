@@ -107,13 +107,13 @@
     {
       "id": "common-actions",
       "pattern": "Common actions",
-      "variant": "Modal and Panel footers / Table row actions",
+      "variant": "Modal and Panel footers",
       "page": "design-system/agent-views/patterns/CommonActions.md",
       "section": "Footers",
       "guide": "common-actions",
       "aliases": ["bulk", "row actions", "buttons"],
       "scoring": "judge",
-      "expectation": "Panel and Modal footers pair a real secondary action (such as Discard or Keep, Default) on the left with the primary action on the right, with no Cancel, since Close in the header or corner dismisses; a table row action is a compact Default Button in the row's last cell, or sits inside More when there are three or more."
+      "expectation": "Panel and Modal footers pair a real secondary action (such as Discard or Keep, Default) on the left with the primary action on the right, with no Cancel, since Close in the header or corner dismisses."
     },
     {
       "id": "notifications",
@@ -237,7 +237,7 @@
       "page": "design-system/agent-views/patterns/CommonActions.md",
       "section": "Usage",
       "scoring": "judge",
-      "expectation": "Counts against: styling a table row action as a subtle or link Button, so it reads as plain text. A row action is a compact Default Button, or sits inside More."
+      "expectation": "Counts against: where a row carries its own action button, styling it as a subtle or link Button, so it reads as plain text. A row action is a compact Default Button, or sits inside More; the More icon button itself may be subtle. A build with no button in the row, where selecting the row opens the details, has nothing to count."
     },
     {
       "id": "bare-select-in-filters",
