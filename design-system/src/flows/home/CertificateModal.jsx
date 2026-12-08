@@ -1,7 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, FooterActions, Tile } from '@/components';
+import { Button, FooterActions, IconButton, Tile, Tooltip } from '@/components';
 import { Card, Modal } from '@/templates';
 
 import { CERTIFIED_TUTOR_CERTIFICATE } from './fixtures.js';
@@ -9,9 +9,9 @@ import { CERTIFIED_TUTOR_CERTIFICATE } from './fixtures.js';
 /**
  * Certificate earned: a Modal over Home once every Certified Tutor
  * lesson is done. It shows the certificate (program, title, the tutor's name
- * and where it was issued) and three ways to share it: Copy link in the
- * certificate's card, and Download and Add to LinkedIn, the one primary, in
- * the footer.
+ * and where it was issued) and three ways to share it: the certificate's
+ * link with a Copy icon button beside it, and Download and Add to LinkedIn,
+ * the one primary, in the footer.
  *
  * It draws in place (`inline`), so Home stays inside its story canvas, and
  * covers the whole Frame, Sidebar included; the host makes the Frame behind it
@@ -19,9 +19,13 @@ import { CERTIFIED_TUTOR_CERTIFICATE } from './fixtures.js';
  * certificate on close. Open, it
  * focuses Add to LinkedIn, and Escape closes it.
  *
- * The actions leave the app, so each is a callback the host wires; the Modal
- * itself copies, downloads and posts nothing.
+ * Copy puts the link on the clipboard and says "Copied" once it is there.
+ * Download and Add to LinkedIn leave the app, so each is a callback the host
+ * wires; the Modal itself downloads and posts nothing.
  */
+/** How long the "Copied" tooltip stays, in ms. */
+const COPIED_MS = 2000;
+
 const CertificateModal = ({
     show = false,
     name,
@@ -32,10 +36,31 @@ const CertificateModal = ({
     onAddToLinkedIn,
 }) => {
     const primaryButton = useRef(null);
+    const [copied, setCopied] = useState(false);
 
     useEffect(() => {
         if (show) primaryButton.current?.focus();
     }, [show]);
+
+    // "Copied" leaves on its own, and never outlives the Modal.
+    useEffect(() => {
+        if (!copied) return undefined;
+        const id = setTimeout(() => setCopied(false), COPIED_MS);
+        return () => clearTimeout(id);
+    }, [copied]);
+    useEffect(() => {
+        if (!show) setCopied(false);
+    }, [show]);
+
+    const handleCopy = async () => {
+        onCopyLink?.(certificate);
+        try {
+            await navigator.clipboard.writeText(certificate.link);
+            setCopied(true);
+        } catch {
+            // Nothing was copied, so nothing is claimed.
+        }
+    };
 
     if (!show) return null;
 
@@ -82,7 +107,12 @@ const CertificateModal = ({
                         <span style={{ font: 'var(--heading-lg)', color: 'var(--ds-text)' }}>{certificate.title}</span>
                         <span style={{ font: 'var(--body-lg)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>{name}</span>
                         <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtlest)' }}>{certificate.issuedLine}</span>
-                        <Button appearance="link" text="Copy link" onClick={() => onCopyLink?.(certificate)} />
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--inline-sm)', maxInlineSize: '100%' }}>
+                            <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text)', overflowWrap: 'anywhere' }}>{certificate.link}</span>
+                            <Tooltip text="Copied" placement="top" show={copied ? true : undefined}>
+                                <IconButton icon="copy" label="Copy link" appearance="subtle" isTooltipDisabled onClick={handleCopy} />
+                            </Tooltip>
+                        </div>
                     </div>
                 </Card>
             </Modal>
@@ -95,16 +125,17 @@ CertificateModal.propTypes = {
     show: PropTypes.bool,
     /** The tutor's name as printed on the certificate. */
     name: PropTypes.string.isRequired,
-    /** The certificate shown: program, title and the line saying where and when it was issued. */
+    /** The certificate shown: program, title, the line saying where and when it was issued, and its link. */
     certificate: PropTypes.shape({
         id: PropTypes.string,
         program: PropTypes.string.isRequired,
         title: PropTypes.string.isRequired,
         issuedLine: PropTypes.string.isRequired,
+        link: PropTypes.string.isRequired,
     }),
     /** Called when the modal asks to close: Close button, Escape or a press on the Blanket. */
     onClose: PropTypes.func,
-    /** Copy link: hands the certificate to the host, which copies its share link. */
+    /** Copy link: called with the certificate when the Copy button is pressed; the Modal copies the link itself. */
     onCopyLink: PropTypes.func,
     /** Download: hands the certificate to the host, which downloads a copy. */
     onDownload: PropTypes.func,

@@ -683,6 +683,7 @@ export const CERTIFIED_TUTOR_CERTIFICATE = {
     program: 'PLUS Tutoring',
     title: 'Certified Tutor',
     issuedLine: 'Issued through Accredible · Nov 19, 2026',
+    link: 'certificates.example.edu/certified-tutor/jordan-diaz',
 };
 
 export const DEFAULT_STUDENTS_TITLE = '6 students in your group';
