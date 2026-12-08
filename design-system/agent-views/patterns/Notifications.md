@@ -176,9 +176,20 @@ A Flag is for now; the Inbox is for later. The Inbox opens from the bell beside 
 From `design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx#Notifications`.
 
 ```jsx
-import { Banner } from '@/components';
+import { useState } from 'react';
+import { Button, Flag, FlagGroup } from '@/components';
 
 function NotificationExample() {
-    return <Banner appearance="announcement">Session reports will be available Friday.</Banner>;
+    const [logged, setLogged] = useState(false);
+    return (
+        <>
+            <Button text="Log session" appearance="primary" onClick={() => setLogged(true)} />
+            <FlagGroup>
+                <Flag icon="circle-check" title="Session logged" show={logged} onDismiss={() => setLogged(false)}>
+                    The supervisor will see it Friday.
+                </Flag>
+            </FlagGroup>
+        </>
+    );
 }
 ```
