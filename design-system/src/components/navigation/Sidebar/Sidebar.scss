@@ -614,6 +614,12 @@ button.plus-template-sidebar__title {
     &[aria-expanded='true'] {
         background-color: var(--ds-background-selected);
         color: var(--ds-text-selected);
+
+        // The role steps up one text level on the open fill, where the
+        // subtlest text falls under the contrast bar.
+        .plus-sidebar-account__role {
+            color: var(--ds-text-subtle);
+        }
     }
 
     .plus-avatar {
