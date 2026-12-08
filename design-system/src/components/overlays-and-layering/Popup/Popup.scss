@@ -51,7 +51,6 @@
     max-width: max(var(--popup-max-width), var(--anchor-width, 0px));
     padding: var(--popup-pad);
     box-sizing: border-box;
-    z-index: var(--layer-popup);
 
     // The overlay pair. Its shadow carries the 1px edge ring (firmer under
     // increased contrast), so the popup paints no border of its own; the
@@ -116,4 +115,10 @@
     cursor: pointer;
 
     @include plus-state((), $ring: true);
+}
+
+// The Positioner portals out of the page, so it carries the layer: a layer on
+// the surface inside it does nothing, and a docked Sidebar would cover it.
+.plus-popup-positioner {
+    z-index: var(--layer-popup);
 }

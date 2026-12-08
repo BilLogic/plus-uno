@@ -55,7 +55,7 @@ const Tooltip = ({
         >
             <BaseTooltip.Trigger render={floating.triggerProps.render} />
             <BaseTooltip.Portal container={floating.container}>
-                <BaseTooltip.Positioner {...floating.positionerProps}>
+                <BaseTooltip.Positioner className="plus-tooltip-positioner" {...floating.positionerProps}>
                     <BaseTooltip.Popup
                         data-reduced={reduced ? 'true' : undefined}
                         id={id}
