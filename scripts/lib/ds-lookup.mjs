@@ -957,7 +957,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const referenceRows = [];
     const exact = exactLane(c);
     const named = records.filter((r) => hasPhrase(c.ql, r.name.toLowerCase()));
-    const kitQuery = named.length >= 3 || (c.raw.length >= 6 && /\b(build|create|design|screen|dashboard|page|with)\b/.test(c.ql));
+    const kitQuery = named.length >= 3 || (c.raw.length >= 6 && /\b(build|create|design|screen|dashboard|page|with)\b/.test(c.ql)) || (c.raw.length >= 3 && /\bforms?\b/.test(c.ql));
     const situation = /\b(narrow|nothing|confirm|delet\w*|filter\w*|search|empty|loading|error\w*|disabled|overflow|navigation|notification\w*|ai (?:suggest\w*|propos\w*)|(?:accept\w*|dismiss\w*) (?:\w+ ){0,3}(?:suggest\w*|proposal\w*))\b/.test(c.ql) && !exact.length && !speaksTokens(q) && !c.raw.some((w) => ICON_WORDS.has(w)) && c.raw.length >= 2;
     const pages = contexts().pages;
     const pageRank = (kind) => pageRankerOf(kind).score(q.replace(/\byet\b/gi, '')).filter((r) => r.score > 0).map((r) => pages.find((p) => p.name === r.id && p.kind === kind));
@@ -1007,8 +1007,15 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const results = [...out.slice(0, FIND_LIMIT - guideRow.length - referenceRows.length), ...referenceRows, ...guideRow];
 
     let kit;
+    let hostUnnamed = false;
     if (kitQuery) {
-      const template = /\b(frame|screen|page|dashboard)\b/.test(c.ql) ? pages.find((p) => p.component === 'Frame') : pageRank('template')[0] ?? pages.find((p) => p.component === 'Frame');
+      const frame = pages.find((p) => p.component === 'Frame');
+      // A form's host is its template: the one the brief names (the Forms page's hosts), else the page, never the overlay text rank lands on.
+      const formBrief = hasPhrase(c.ql, 'form') || hasPhrase(c.ql, 'forms');
+      const formHost = formBrief ? [['Modal', 'modal', 'dialog'], ['Panel', 'panel', 'drawer']].filter(([, ...words]) => words.some((w) => hasPhrase(c.ql, w))).map(([name]) => pages.find((p) => p.kind === 'template' && p.name === name)).find(Boolean) : undefined;
+      const namesPage = /\b(frame|screen|page|dashboard)\b/.test(c.ql);
+      hostUnnamed = formBrief && !formHost && !namesPage;
+      const template = formHost ?? (namesPage || formBrief ? frame : pageRank('template')[0] ?? frame);
       const components = [...new Set([...named.map((r) => r.name), ...out.filter((r) => ['component', 'template'].includes(r.kind) && r.import).map((r) => r.name), ...(patternPages[0]?.components ?? [])])].slice(0, 16);
       const governing = components.flatMap((name) => contexts().edges[name]?.governedBy ?? []);
       const frequency = (page) => governing.filter((p) => p.name === page.name).length;
@@ -1027,7 +1034,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     }
     // A miss on one word that is a slip from a name: the names it was most likely meant to be.
     const near = kit || out.length ? [] : nearNames(q);
-    const next = kit ? `These fill ${kit.template.name}. Start from that template: ${kit.template.next}; ds_get for the components.` : out.length
+    const next = kit ? `These fill ${kit.template.name}. Start from that template: ${kit.template.next}; ${hostUnnamed ? 'ds_guide("forms") picks the form\'s host by its task; ' : ''}ds_get for the components.` : out.length
       ? 'Next: ds_get with the names you will use (section "props" first); ds_tokens for a styling role.'
       : near.length ? `Nothing matches "${q}". ${nearLine(near.map((n) => n.next))}`
       : `Nothing matches "${q}". Try one plain word (card, table, date); ds_tokens for a token role; ${topics.length ? `ds_guide(${topics.map((t) => `"${t}"`).join(', ')})` : 'ds_guide for a guideline topic'}.`;
