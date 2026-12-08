@@ -1197,7 +1197,8 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
     } else if (check.kind === 'component-present') {
       const comps = check.components ?? [];
       const present = comps.filter((c) => names.has(c));
-      if (present.length === comps.length && comps.length > 0) {
+      // `match: "any"` is for a need more than one component meets (a pager, or a Dynamic table that draws its own); the default needs them all.
+      if (check.match === 'any' ? present.length > 0 : present.length === comps.length && comps.length > 0) {
         verdict = 'followed';
         reason = `checker: uses ${present.join(', ')}`;
       } else if (present.length > 0) {
@@ -1206,6 +1207,23 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
       } else {
         verdict = 'ignored';
         reason = `checker: missing ${comps.join(', ')}`;
+      }
+    } else if (check.kind === 'pages') {
+      // A table pages through a Pagination the build places, or through a Dynamic table, which draws its own footer and pager
+      // once it has a page size (design-system/src/templates/Table/index.md). The Dynamic table is the element itself or the
+      // Table template with kind="dynamic"; its page size may sit in a props object, so `rowsPerPage` is read from the files.
+      const dynamic = elements.some((el) => el.name === 'DynamicTable'
+        || (el.name === 'Table' && el.attributes.some((a) => a.name === 'kind' && a.value?.text === 'dynamic')));
+      const sized = files.some((f) => /\browsPerPage\b/.test(f.text));
+      if (names.has('Pagination')) {
+        verdict = 'followed';
+        reason = 'checker: pages with Pagination';
+      } else if (dynamic && sized) {
+        verdict = 'followed';
+        reason = 'checker: pages through a Dynamic table with rowsPerPage';
+      } else {
+        verdict = 'ignored';
+        reason = dynamic ? 'checker: Dynamic table has no rowsPerPage, so it never pages' : 'checker: no Pagination and no Dynamic table that pages';
       }
     } else {
       // A kind nothing scores would read as ignored on every build, and pull the fit score down without a word.
