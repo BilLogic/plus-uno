@@ -1106,7 +1106,7 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
         reason = `checker: page starts from template (${present.join(', ')})`;
       } else if (present.length > 0) {
         verdict = 'partly';
-        reason = `checker: uses ${present.join(', ')}; missing ${comps.filter((c) => !carries(c)).join(', ') || 'template page root'}`;
+        reason = `checker: uses ${present.join(', ')}; missing ${(enough ? '' : comps.filter((c) => !carries(c)).join(', ')) || 'template page root'}`;
       } else {
         verdict = 'ignored';
         reason = `checker: missing expected template components (${comps.join(', ')})`;
