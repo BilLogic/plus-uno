@@ -62,7 +62,7 @@
       "section": "Footers",
       "guide": "common-actions",
       "scoring": "judge",
-      "expectation": "Modal footer pairs dismiss/cancel on the left with the confirm cancellation action on the right."
+      "expectation": "Modal footer pairs a real secondary action that keeps the session (Default) on the left with the confirm cancellation action on the right, with no Cancel button, since the corner Close dismisses."
     },
     {
       "id": "notifications",
