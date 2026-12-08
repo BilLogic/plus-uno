@@ -10,6 +10,8 @@ Also asked as: basic table.
 
 **Used in:** Table (`ds guide table`)
 
+**Governed by:** Overflow (`ds guide overflow`)
+
 **Source:** `design-system/src/components/text-and-data-display/StaticTable/StaticTable.jsx`
 
 **Stories:** `design-system/src/components/text-and-data-display/StaticTable/StaticTable.stories.jsx` — Overview, Striped, Bordered, Sizes, FramedAndLines, Cells, RowStates, Summary, Static, HeadCells, Rest, Hovered, Pressed, Focused, Disabled, Invalid, Interactive, Overflow, OverflowWrappedHeader

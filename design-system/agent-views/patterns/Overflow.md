@@ -15,7 +15,7 @@ Pick by what the text is. Wrap when it must be read whole; truncate when the roo
 - **Wrap.** Titles, headers, labels, errors and notifications take more lines. They never end in an ellipsis.
 - **Truncate with a Tooltip.** A cell ends in an ellipsis on one line. Its full text opens on hover and focus, only while it is clipped.
 - **Fold a list.** A Tag group keeps one line and folds the rest behind +n. For other lists, "Show n more" and "Show less" are built from a Button; no component carries them.
-- **Page a table.** A table pages instead of growing: the pager sits at the end of the Section footer.
+- **Page a table.** A table pages instead of growing. A Dynamic table draws its own footer, with the range and the pager at the end; a Static table takes a Pagination in its footer slot.
 
 ## Key cases
 
@@ -97,13 +97,13 @@ A field answers a value longer than its room with one of four rules, chosen by w
 | Cell | Dynamic table | A cell's `overflow` is `truncate` by default; `wrap` takes more lines. |
 | File name | File item | Keeps the start and the extension, and opens the full name in a Tooltip while clipped. |
 | Trail | Breadcrumb | Five or more levels fold the middle into a "…" menu. |
-| Pager | Pagination | Fills the Section's footer slot, aligned to the end. |
+| Pager | Pagination | A Dynamic table draws its own. Under a Static table, fills the footer slot, aligned to the end. |
 
 ## Related
 
 - Navigation: use for the breadcrumb and the Sidebar's open items.
 - Indicators: use for tags that clip.
-- Section: use for the footer a table pages in.
+- Section: use for the footer slot a Static table pages in.
 
 ## Motion
 
