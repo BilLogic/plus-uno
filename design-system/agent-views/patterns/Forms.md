@@ -99,6 +99,7 @@ Where the buttons sit and in which look is each host's footer, and Common action
 - Loading: use for a form that is sending.
 - Disabled: use for a submit that cannot run yet.
 - Errors: use for where a failed save shows.
+- Notifications: use for the Flag that confirms a save.
 
 ## Motion
 

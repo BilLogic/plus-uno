@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-    Banner, Breadcrumb, Button, EmptyState,
+    Breadcrumb, Button, EmptyState, Flag, FlagGroup,
     SearchField, Select, Skeleton, StaticTable, StatusTag, TextField,
 } from '@/components';
 import { Card, Section, Table } from '@/templates';
@@ -96,7 +96,17 @@ export const Indicators = {
 export const Notifications = {
     tags: ['pattern:Notifications'],
     render: function NotificationExample() {
-        return <Banner appearance="announcement">Session reports will be available Friday.</Banner>;
+        const [logged, setLogged] = useState(false);
+        return (
+            <>
+                <Button text="Log session" appearance="primary" onClick={() => setLogged(true)} />
+                <FlagGroup>
+                    <Flag icon="circle-check" title="Session logged" show={logged} onDismiss={() => setLogged(false)}>
+                        The supervisor will see it Friday.
+                    </Flag>
+                </FlagGroup>
+            </>
+        );
     },
 };
 

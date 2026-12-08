@@ -44295,7 +44295,8 @@
 					"- Modal, Panel, Frame: use for each host's layout and footer.\n",
 					"- Loading: use for a form that is sending.\n",
 					"- Disabled: use for a submit that cannot run yet.\n",
-					"- Errors: use for where a failed save shows."
+					"- Errors: use for where a failed save shows.\n",
+					"- Notifications: use for the Flag that confirms a save."
 				]
 			},
 			"slots": "",
@@ -65146,6 +65147,7 @@
 				"- Loading: use for a form that is sending.\n",
 				"- Disabled: use for a submit that cannot run yet.\n",
 				"- Errors: use for where a failed save shows.\n",
+				"- Notifications: use for the Flag that confirms a save.\n",
 				"\n",
 				"## Motion\n",
 				"\n",
@@ -65930,10 +65932,21 @@
 				"From `design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx#Notifications`.\n",
 				"\n",
 				"```jsx\n",
-				"import { Banner } from '@/components';\n",
+				"import { useState } from 'react';\n",
+				"import { Button, Flag, FlagGroup } from '@/components';\n",
 				"\n",
 				"function NotificationExample() {\n",
-				"    return <Banner appearance=\"announcement\">Session reports will be available Friday.</Banner>;\n",
+				"    const [logged, setLogged] = useState(false);\n",
+				"    return (\n",
+				"        <>\n",
+				"            <Button text=\"Log session\" appearance=\"primary\" onClick={() => setLogged(true)} />\n",
+				"            <FlagGroup>\n",
+				"                <Flag icon=\"circle-check\" title=\"Session logged\" show={logged} onDismiss={() => setLogged(false)}>\n",
+				"                    The supervisor will see it Friday.\n",
+				"                </Flag>\n",
+				"            </FlagGroup>\n",
+				"        </>\n",
+				"    );\n",
 				"}\n",
 				"```"
 			]
