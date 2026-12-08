@@ -29,7 +29,7 @@
     {
       "id": "notifications",
       "pattern": "Notifications",
-      "variant": "Banner warning + Flag confirmation",
+      "variant": "SectionMessage warning + Flag confirmation",
       "page": "design-system/agent-views/patterns/Notifications.md",
       "section": "The carriers",
       "guide": "notifications",
@@ -37,9 +37,9 @@
       "scoring": "checker",
       "check": {
         "kind": "component-present",
-        "components": ["Banner", "Flag"]
+        "components": ["SectionMessage", "Flag"]
       },
-      "expectation": "Retired Alert is replaced by Banner (warning) and retired Toast is replaced by Flag / FlagGroup."
+      "expectation": "Retired Alert, a warning to read in the page, is replaced by SectionMessage (warning), and retired Toast is replaced by Flag / FlagGroup."
     },
     {
       "id": "indicators",

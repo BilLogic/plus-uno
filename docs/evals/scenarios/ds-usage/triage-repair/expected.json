@@ -29,8 +29,8 @@
     {
       "id": "record-panel",
       "screen": "Record detail panel",
-      "template": "Panel + Form",
-      "variant": "Panel · Details / Form · In a Panel",
+      "template": "Panel, hosting a form",
+      "variant": "Panel · Details / Quick edit form",
       "page": "design-system/src/templates/Panel/index.md",
       "section": "Details",
       "pages": [
