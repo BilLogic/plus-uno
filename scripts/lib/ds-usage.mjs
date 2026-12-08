@@ -585,9 +585,9 @@ function tableHeadEscapes(text, elements, importedNames, namespaces, declared, a
 const SIDEBAR_FIX = 'pass `sidebar={<Sidebar user="tutor" activeId="home" />}`: the Sidebar brings the app\'s navigation itself (`user` is `tutor` or `supervisor`; `activeId` is the row of the area the page belongs to)';
 
 /**
- * A default Frame with no `sidebar`. The bare type (`surfaceDirect`, one
- * column with no Sidebar) and a Frame with a spread, which may carry the
- * Sidebar, are not judged.
+ * A default Frame with no `sidebar`. `surfaceDirect` (a bare column or a
+ * full-bleed view) is not judged, unless it is `{false}`, the default type;
+ * nor is a Frame with a spread, which may carry the Sidebar.
  */
 function frameSidebarEscapes(elements, importedNames, namespaces, declared, add) {
   for (const el of elements) {
@@ -595,7 +595,7 @@ function frameSidebarEscapes(elements, importedNames, namespaces, declared, add)
     const name = canonicalTagName(el.name, importedNames, namespaces)
       ?? (isUnboundComponent(el.name, declared, importedNames) ? el.name : null);
     if (name !== 'Frame' || el.spread) continue;
-    if (el.attributes.some((a) => a.name === 'sidebar' || a.name === 'surfaceDirect')) continue;
+    if (el.attributes.some((a) => a.name === 'sidebar' || (a.name === 'surfaceDirect' && a.value.text?.trim() !== 'false'))) continue;
     add('ds/frame-sidebar', el.index + 1, 'a default `Frame` has no `sidebar`, so the page renders with no navigation', SIDEBAR_FIX);
   }
 }

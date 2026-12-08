@@ -118,7 +118,7 @@ Hard rules:
 - Run ds_check once at the end.`;
 
 /** The line a kit in a default Frame carries: the Sidebar brings the app's navigation, so the builder supplies none. */
-const FRAME_SIDEBAR = 'every default Frame passes sidebar={<Sidebar user="tutor" activeId="home" />}; it brings the app\'s navigation, even when the brief names none. user: tutor or supervisor; activeId: the area\'s row. The bare type has none.';
+const FRAME_SIDEBAR = 'every default Frame passes sidebar={<Sidebar user="tutor" activeId="home" />}; it brings the app\'s navigation, even when the brief names none. user: tutor or supervisor; activeId: the row of the page\'s area. The bare type has none.';
 
 const FIND_LIMIT = 10;
 const PER_KIND = { token: 3, icon: 3 };

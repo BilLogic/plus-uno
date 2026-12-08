@@ -688,13 +688,17 @@ test('ds/frame-sidebar: a default Frame with no sidebar is flagged; a sidebar, a
   assert.match(missing[0].fix, /sidebar=\{<Sidebar user="tutor" activeId="home" \/>\}/);
   // Through an alias, and with other props set.
   assert.equal(frame('<AppFrame width="full" header={<PageHeader title="Sessions" />}>x</AppFrame>').length, 1);
+  // `surfaceDirect={false}` is the default type.
+  assert.equal(frame('<Frame surfaceDirect={false}>x</Frame>').length, 1);
 
   for (const code of [
     '<Frame sidebar={<Sidebar user="supervisor" activeId="admin-sessions" />}>x</Frame>',
     'const nav = <Sidebar user="tutor" activeId="home" />;\n<Frame sidebar={nav}>x</Frame>',
     '<Frame {...frameProps}>x</Frame>',
-    // The bare type: one column straight on the Page, with no Sidebar.
+    // `surfaceDirect` (a bare column or a full-bleed view) is not judged.
     '<Frame surfaceDirect>\n  <PageHeader title="Sign in" />\n</Frame>',
+    '<Frame surfaceDirect={true}>x</Frame>',
+    '<Frame surfaceDirect={isBare}>x</Frame>',
   ]) assert.deepEqual(frame(code), [], code);
 
   // The tag is the design-system Frame only when the file binds it to the barrel, or neither imports nor declares it.

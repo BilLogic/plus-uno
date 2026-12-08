@@ -24,7 +24,7 @@ Also asked as: page template, page shell, page layout, full page, new page, surf
 
 ## Usage
 
-Use Frame for every page of the app. It owns the frame sizes and the Sidebar's behavior, so a page only supplies its Sidebar, its breadcrumb and its content.
+Use Frame for every page of the app. It owns the frame sizes and the Sidebar's behavior, so a page passes the Sidebar, its breadcrumb and its content.
 
 Every default Frame passes `sidebar={<Sidebar user activeId />}`. The Sidebar brings the app's navigation itself, so a brief that names none still gets it. `user` is `tutor` or `supervisor`; `activeId` is the row of the page's area. Only the bare type has no Sidebar.
 

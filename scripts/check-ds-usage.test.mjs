@@ -198,6 +198,28 @@ test('promoted placements have repeated misses in the ledger and stay within fiv
   }
 });
 
+test('a story tagged as a reference screen (`reference:list`, `reference:detail`) is checked; an untagged story is not', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-reference-'));
+  const tagged = 'design-system/src/templates/Page/Reference.stories.jsx';
+  const plain = 'design-system/src/templates/Page/Plain.stories.jsx';
+  const body = `import { Frame } from '@/templates';
+export default { title: 'Reference' };
+export const Queue = {
+  name: 'Queue',
+  tags: [TAG],
+  render: function Queue() { return <Frame>Queue</Frame>; },
+};`;
+  try {
+    fs.mkdirSync(path.dirname(path.join(root, tagged)), { recursive: true });
+    fs.writeFileSync(path.join(root, tagged), body.replace('TAG', "'reference:list'"));
+    fs.writeFileSync(path.join(root, plain), body.replace('TAG', "'autodocs'"));
+    const found = escapes(root, [tagged, plain], ROOT).filter((f) => f.rule === 'ds/frame-sidebar');
+    assert.deepEqual(found.map((f) => [f.file, f.line]), [[tagged, 6]]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('every reference-screen render starts from a template', () => {
   const code = `export default { tags: ['reference-screen'] };
 export const Good = { render: () => <Page /> };

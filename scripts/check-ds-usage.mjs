@@ -14,7 +14,7 @@
  * WHAT IT READS. Consumer code under `prototypes/` and the coded Flows under
  * `design-system/src/flows/`, plus CSS/SCSS under
  * design-system/src/{components,patterns,templates} for the motion rule only.
- * MDX examples and stories tagged `reference-screen` are checked too; other
+ * MDX examples and reference-screen stories (tagged `reference:<kind>`) are checked too; other
  * stories and tests are skipped. The
  * facts come from the generated manifests
  * (`design-system/agent-views/components.json`, `tokens.json`), never from
@@ -170,6 +170,9 @@ function entriesBeside(repoRoot, files) {
   return [...entries].map((rel) => read(repoRoot, rel));
 }
 
+/** A story tagged as a reference screen: `reference:list`, `reference:detail`, or the older `reference-screen`. */
+const REFERENCE_TAG = /\btags\s*:\s*\[[^\]]*['"]reference(?:-screen|:[\w-]+)['"]/;
+
 /**
  * Every escape in the files, fail and warn. `factsRoot` is where the design-system facts live when
  * that is not `repoRoot`: the packaged `ds check` reads the consumer's files from their project
@@ -181,7 +184,7 @@ export function escapes(repoRoot, files, factsRoot = repoRoot) {
   const pages = pagesOf([...texts, ...entriesBeside(repoRoot, files)]);
   return texts.flatMap((file) => {
     if (docsPage(file.path)) return exampleEscapes(file, ctx);
-    if (docsStory(file.path) && !/\btags\s*:\s*\[[^\]]*['"]reference-screen['"]/.test(file.text)) return [];
+    if (docsStory(file.path) && !REFERENCE_TAG.test(file.text)) return [];
     return escapesIn({ ...file, page: docsStory(file.path) || pages.has(file.path) }, ctx);
   });
 }
