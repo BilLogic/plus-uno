@@ -89,7 +89,7 @@ describe('open tabs model', () => {
         expect(selectedId).toBe('sessions:s1');
     });
 
-    it('clear() empties the tabs and the stored copy, for sign-out', () => {
+    it('clear() empties the tabs and the stored copy, for log out', () => {
         store.open('sessions', session(1));
         store.clear();
         expect(store.getSnapshot().tabs).toEqual([]);

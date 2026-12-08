@@ -675,7 +675,7 @@ AppFlow.propTypes = {
     contactHref: PropTypes.string,
     /** Called when login journey completes. */
     onDone: PropTypes.func,
-    /** Called when sign out completes. */
+    /** Called when log out completes. */
     onSignOut: PropTypes.func,
     /** Account details for Sidebar. */
     account: PropTypes.shape({

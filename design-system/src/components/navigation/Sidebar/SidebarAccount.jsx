@@ -21,7 +21,7 @@ const ROLE_IN_FULL = { Tutor: 'Tutor', Lead: 'Lead tutor', Admin: 'Admin' };
  *   slot's 4) and 8 right, so its hover fill ends 8 after the role. It has no
  *   tooltip; the full name and role are its accessible name and the menu header.
  * - The name truncates with an ellipsis; the role never does.
- * - The row opens a menu with Profile, Help Center (a new tab) and Sign out.
+ * - The row opens a menu with Profile, Help Center (a new tab) and Log out.
  *   States: rest, hover, focus, and menu open (the selected fill).
  * - The bell opens the Inbox beside the Sidebar. Its unread count rides its
  *   top corner, and the bell takes the selected fill while the Inbox is open.
@@ -93,7 +93,7 @@ const SidebarAccount = ({
                             </LinkItem>
                         ) : null}
                         <ButtonItem elemBefore={<Icon name="arrow-right-from-bracket" />} onClick={onSignOut}>
-                            Sign out
+                            Log out
                         </ButtonItem>
                     </Section>
                 </DropdownMenu>
@@ -122,7 +122,7 @@ SidebarAccount.propTypes = {
     role: PropTypes.oneOf(ACCOUNT_ROLES).isRequired,
     /** The menu's Profile */
     onProfile: PropTypes.func,
-    /** The menu's Sign out */
+    /** The menu's Log out */
     onSignOut: PropTypes.func,
     /** Help Center's address: a row in the account menu, opened in a new tab */
     helpHref: PropTypes.string,
