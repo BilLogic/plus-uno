@@ -89,7 +89,7 @@ export const AppOverview = () => {
                                 <Tag text="Tutor" color="blue" />
                             </div>
                             <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text)' }}>
-                                A tutor connects to Home, Reflections and Lessons.
+                                A tutor lands on Home and connects to Reflections and Lessons.
                             </p>
                             <ul style={{ margin: 0, paddingLeft: 'var(--inline-lg)', ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
                                 <li>

@@ -4,7 +4,7 @@ import { expect, fn } from 'storybook/test';
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import ToDo from './ToDo.jsx';
 import * as stories from './ToDo.stories.jsx';
-import { BUSIEST_TODO_ITEMS, CAUGHT_UP_TODO_ITEMS, DEFAULT_TODO_ITEMS } from './fixtures.js';
+import { BUSIEST_TODO_ITEMS, CAUGHT_UP_TODO_ITEMS, CERTIFICATE_EARNED_TODO_ITEMS, DEFAULT_TODO_ITEMS } from './fixtures.js';
 
 export const ANATOMY = [
     { label: 'Section', selector: '.plus-section', component: 'Section', description: 'A span of the page under one heading', side: 'top', at: 'start', holds: true },
@@ -126,6 +126,16 @@ export const AllCaughtUp = {
     args: {
         items: CAUGHT_UP_TODO_ITEMS,
         activeFilter: 'all',
+    },
+    render: (args) => <ToDo {...args} />,
+};
+
+export const CertificateEarned = {
+    name: 'Certificate earned',
+    args: {
+        items: CERTIFICATE_EARNED_TODO_ITEMS,
+        activeFilter: 'all',
+        onClaimCertificate: fn(),
     },
     render: (args) => <ToDo {...args} />,
 };

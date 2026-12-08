@@ -30,6 +30,7 @@ const ToDo = ({
     onAction,
     onWriteReflection,
     onStartLesson,
+    onClaimCertificate,
     isReflectionsOwed = false,
     moreCount = 0,
     onSeeAllSessions,
@@ -118,6 +119,8 @@ const ToDo = ({
         })
         : filteredItems;
 
+    // One primary per list: a row marked isPrimary outranks the owed reflection.
+    const hasPrimaryRow = sortedItems.some((item) => item.isPrimary && item.status !== 'done');
     let firstOwedSeen = false;
 
     return (
@@ -157,7 +160,9 @@ const ToDo = ({
                     const isDone = item.status === 'done';
                     const isOwed = item.isOwed || item.kind === 'reflection';
                     let isPrimaryAction = false;
-                    if (isReflectionsOwed && isOwed && !isDone && !firstOwedSeen) {
+                    if (item.isPrimary && !isDone) {
+                        isPrimaryAction = true;
+                    } else if (isReflectionsOwed && !hasPrimaryRow && isOwed && !isDone && !firstOwedSeen) {
                         isPrimaryAction = true;
                         firstOwedSeen = true;
                     }
@@ -167,6 +172,8 @@ const ToDo = ({
                             onWriteReflection?.(item);
                         } else if (item.actionKind === 'lesson') {
                             onStartLesson?.(item.lessonId, item);
+                        } else if (item.actionKind === 'certificate') {
+                            onClaimCertificate?.(item);
                         }
                         onAction?.(item);
                     };
@@ -340,6 +347,8 @@ ToDo.propTypes = {
         actionKind: PropTypes.string,
         status: PropTypes.oneOf(['todo', 'done']),
         isOwed: PropTypes.bool,
+        /** The row's action is the To do list's one primary, such as Claim certificate once Certified Tutor is earned. */
+        isPrimary: PropTypes.bool,
         completedLessons: PropTypes.number,
         totalLessons: PropTypes.number,
         lessonId: PropTypes.string,
@@ -352,6 +361,8 @@ ToDo.propTypes = {
     onWriteReflection: PropTypes.func,
     /** Called when Start lesson is clicked. */
     onStartLesson: PropTypes.func,
+    /** Called when Claim certificate is clicked on the finished Certified Tutor row. */
+    onClaimCertificate: PropTypes.func,
     /** Whether first owed reflection gets primary button styling (Free day). */
     isReflectionsOwed: PropTypes.bool,
     /** Count of additional reflections shown as footnote. */

@@ -12,7 +12,7 @@ Flows › App › App journey: the connected app hosting the built Flows under o
 
 **Source:** `design-system/src/flows/app/`
 
-**Stories:** `design-system/src/flows/app/AppFlow.stories.jsx` — WholeApp, TestLogInLandHome, TestChangeAreaLessonsAndBack, TestUnbuiltRowDoesNothing, TestLogOutReturnsToLogIn, TestDrillWriteAndWaysOut, TestDrillReflectionSteps, TestDrillDueBanner, TestDrillExplainAbsenceAndWaysOut, TestDrillReportAndWaysOut, TestDrillViewAndReturn, TestDrillThenAreaChange, TestDrillReducedMotion, TestDrillLessonResumeToFinish, TestDrillLessonDoneReadOnly, TestDrillLessonReducedMotion, WholeAppSupervisor, TestSupervisorLogIn, TestSupervisorRecordJourney, TestSupervisorReducedMotion, TestTutorWalksTheWholeApp, TestSupervisorWalksTheWholeApp, TestTutorWalksReducedMotion, TestSupervisorWalksReducedMotion
+**Stories:** `design-system/src/flows/app/AppFlow.stories.jsx` — WholeApp, TestLogInLandHome, TestChangeAreaLessonsAndBack, TestUnbuiltRowDoesNothing, TestLogOutReturnsToLogIn, TestDrillWriteAndWaysOut, TestDrillReflectionSteps, TestDrillDueBanner, TestDrillExplainAbsenceAndWaysOut, TestDrillReportAndWaysOut, TestDrillViewAndReturn, TestDrillThenAreaChange, TestDrillReducedMotion, TestDrillLessonResumeToFinish, TestDrillLessonDoneReadOnly, TestDrillLessonReducedMotion, WholeAppSupervisor, TestSupervisorLogIn, TestSupervisorRecordJourney, TestSupervisorReducedMotion, TestTutorWalksTheWholeApp, TestClaimCertificateFromHome, TestSupervisorWalksTheWholeApp, TestTutorWalksReducedMotion, TestSupervisorWalksReducedMotion
 
 ## Flow frame
 

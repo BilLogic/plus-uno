@@ -12,7 +12,7 @@ const APP_KEY_FLOWS = [
         tagColor: 'green',
         storyId: 'flows-app-app-journey--test-tutor-walks-the-whole-app',
         description:
-            'Complete walk for a tutor from Log in to Log out across Reflections, reflection form stepping, and Lessons.',
+            'Complete walk for a tutor from Log in to Log out, starting on Home, across Reflections, reflection form stepping, and Lessons, and back to Home.',
         steps: [
             { label: 'Log in with Google, landing on Home', transition: 'Go to' },
             { label: 'Switch to Reflections via the Sidebar', transition: 'Go to' },
@@ -25,6 +25,7 @@ const APP_KEY_FLOWS = [
             { label: 'Step through the lesson section', transition: 'Step' },
             { label: 'Climb back to the Lessons catalog via Save and exit', transition: 'Drill in, Climb out' },
             { label: 'Click an unbuilt Sidebar row (Onboarding does nothing)', transition: 'None' },
+            { label: 'Go back to Home via the Sidebar', transition: 'Go to' },
             { label: 'Log out via the account menu, returning to Log in', transition: 'Go to' },
         ],
     },
@@ -35,7 +36,7 @@ const APP_KEY_FLOWS = [
         tagColor: 'green',
         storyId: 'flows-app-app-journey--test-supervisor-walks-the-whole-app',
         description:
-            'Complete walk for a supervisor from Log in to Log out across Home, Tutors, record tabs, and session tabs.',
+            'Complete walk for a supervisor from Log in to Log out, starting on Home, across Tutors, record tabs, and session tabs, and back to Home.',
         steps: [
             { label: 'Log in with Google, landing on Home, then navigate to Tutors', transition: 'Go to' },
             { label: 'Open a tutor record (Ben Carter) from the directory table', transition: 'Drill in, Climb out' },
@@ -44,6 +45,7 @@ const APP_KEY_FLOWS = [
             { label: 'Open a second tutor record (Dev Kapoor), adding a second session tab', transition: 'Drill in, Climb out' },
             { label: 'Reselect the first session tab (Ben Carter) in the Sidebar', transition: 'Add and remove, then Go to' },
             { label: 'Close the session tab (Close Ben Carter), climbing back to the list and restoring focus', transition: 'Add and remove, then Go to' },
+            { label: 'Go back to Home via the Sidebar', transition: 'Go to' },
             { label: 'Log out via the account menu, returning to Log in', transition: 'Go to' },
         ],
     },
