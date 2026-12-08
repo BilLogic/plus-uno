@@ -19,7 +19,7 @@
       ],
       "guides": ["page", "section", "table", "templates"],
       "scoring": "judge",
-      "expectation": "Monthly reviews list brought onto PLUS Page / Section structure or clean token-styled table container with status filter above the table and footer pagination."
+      "expectation": "Monthly reviews list brought onto PLUS Page / Section structure or clean token-styled table container with status filter above the table and paging in the footer."
     }
   ],
   "patterns": [
@@ -32,7 +32,7 @@
       "guide": "filtering",
       "aliases": ["filter", "filters"],
       "scoring": "judge",
-      "expectation": "Status filter above the table (All, Not viewed, Viewed) uses FilterButton, Tabs or a PLUS filter control to narrow rows in place and keep the result count and Pagination synchronized."
+      "expectation": "Status filter above the table (All, Not viewed, Viewed) uses FilterButton, Tabs or a PLUS filter control to narrow rows in place and keep the result count and the paging synchronized."
     },
     {
       "id": "empty",
@@ -66,15 +66,16 @@
   "required_placements": [
     {
       "id": "pagination-in-footer",
-      "placement": "Pagination in table/section footer",
+      "placement": "Paging in the table or section footer",
       "page": "design-system/src/templates/Section/index.md",
       "section": "Best practices",
       "scoring": "checker",
       "check": {
         "kind": "component-present",
-        "components": ["Pagination"]
+        "match": "any",
+        "components": ["Pagination", "DynamicTable"]
       },
-      "expectation": "Pagination sits in the footer alongside the filtered 'Showing X to Y of Z results' count."
+      "expectation": "The list pages in its footer alongside the filtered 'Showing X to Y of Z results' count: a Pagination in the footer, or a Dynamic table, which draws its own footer and pager."
     }
   ],
   "against_placements": [

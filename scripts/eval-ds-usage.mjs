@@ -1197,7 +1197,8 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
     } else if (check.kind === 'component-present') {
       const comps = check.components ?? [];
       const present = comps.filter((c) => names.has(c));
-      if (present.length === comps.length && comps.length > 0) {
+      // `match: "any"` is for a need more than one component meets (a pager, or a Dynamic table that draws its own); the default needs them all.
+      if (check.match === 'any' ? present.length > 0 : present.length === comps.length && comps.length > 0) {
         verdict = 'followed';
         reason = `checker: uses ${present.join(', ')}`;
       } else if (present.length > 0) {
