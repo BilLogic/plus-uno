@@ -186,7 +186,10 @@ const FORM_HOST_BRIEFS = [
   ['form with day select, start and end time, save button', 'Frame', true],
   ['create student form in a modal with name and grade', 'Modal', false],
   ['quick edit form in a panel for a session row with notes and status', 'Panel', false],
+  ['build a form in a dialog with name and email', 'Modal', false],
+  ['detail page with a modal form for editing a student', 'Modal', false],
   ['detail page with a form to close an escalation', 'Frame', false],
+  ['add availability form', 'Frame', true],
 ];
 
 test('a form brief gets the host it names as its template, and the page with the Forms host choice when it names none', () => {
@@ -196,6 +199,7 @@ test('a form brief gets the host it names as its template, and the page with the
     assert.ok(res.kit, `"${q}" returned no kit`);
     assert.equal(res.kit.template.name, host, `"${q}" got ${res.kit.template.name} as its template`);
     const next = render('find', res).split('\n').find((l) => l.startsWith('These fill'));
+    assert.ok(next, `"${q}" printed no closing kit line`);
     assert.equal(next.includes('ds_guide("forms")'), pointsAtForms, `"${q}" closing line: ${next}`);
   }
 });

@@ -957,7 +957,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const referenceRows = [];
     const exact = exactLane(c);
     const named = records.filter((r) => hasPhrase(c.ql, r.name.toLowerCase()));
-    const kitQuery = named.length >= 3 || (c.raw.length >= 6 && /\b(build|create|design|screen|dashboard|page|with)\b/.test(c.ql));
+    const kitQuery = named.length >= 3 || (c.raw.length >= 6 && /\b(build|create|design|screen|dashboard|page|with)\b/.test(c.ql)) || (c.raw.length >= 3 && /\bforms?\b/.test(c.ql));
     const situation = /\b(narrow|nothing|confirm|delet\w*|filter\w*|search|empty|loading|error\w*|disabled|overflow|navigation|notification\w*|ai (?:suggest\w*|propos\w*)|(?:accept\w*|dismiss\w*) (?:\w+ ){0,3}(?:suggest\w*|proposal\w*))\b/.test(c.ql) && !exact.length && !speaksTokens(q) && !c.raw.some((w) => ICON_WORDS.has(w)) && c.raw.length >= 2;
     const pages = contexts().pages;
     const pageRank = (kind) => pageRankerOf(kind).score(q.replace(/\byet\b/gi, '')).filter((r) => r.score > 0).map((r) => pages.find((p) => p.name === r.id && p.kind === kind));
@@ -1010,10 +1010,9 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     let hostUnnamed = false;
     if (kitQuery) {
       const frame = pages.find((p) => p.component === 'Frame');
-      // A form has no template of its own: its host is the template. The host the brief names wins; with none named the page does,
-      // since text rank lands a form on an overlay and the Forms page picks the host by the task.
-      const formBrief = /\bforms?\b/.test(c.ql);
-      const formHost = formBrief ? ['Modal', 'Panel'].filter((name) => new RegExp(`\\b${name.toLowerCase()}\\b`).test(c.ql)).map((name) => pages.find((p) => p.kind === 'template' && p.name === name)).find(Boolean) : undefined;
+      // A form's host is its template: the one the brief names (the Forms page's hosts), else the page, never the overlay text rank lands on.
+      const formBrief = hasPhrase(c.ql, 'form') || hasPhrase(c.ql, 'forms');
+      const formHost = formBrief ? [['Modal', 'modal', 'dialog'], ['Panel', 'panel', 'drawer']].filter(([, ...words]) => words.some((w) => hasPhrase(c.ql, w))).map(([name]) => pages.find((p) => p.kind === 'template' && p.name === name)).find(Boolean) : undefined;
       const namesPage = /\b(frame|screen|page|dashboard)\b/.test(c.ql);
       hostUnnamed = formBrief && !formHost && !namesPage;
       const template = formHost ?? (namesPage || formBrief ? frame : pageRank('template')[0] ?? frame);
