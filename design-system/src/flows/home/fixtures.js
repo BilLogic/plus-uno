@@ -37,28 +37,6 @@ export const STAGE_SIDEBAR_GROUPS = [
     },
 ];
 
-/** The groups the tutor Sidebar draws on Home: shared with Reflections. */
-export const HOME_SIDEBAR_GROUPS = REFLECTIONS_SIDEBAR_GROUPS;
-
-/** The groups the tutor Sidebar draws during onboarding / before establishment and for lead tutor. */
-export const STAGE_SIDEBAR_GROUPS = [
-    {
-        id: 'training',
-        items: [
-            // The New tutor stage shows no count on Onboarding (the board draws none).
-            { id: 'onboarding', training: undefined },
-            { id: 'clips', text: 'Clips', icon: 'circle-play' },
-        ],
-    },
-    {
-        id: 'toolkit',
-        items: [
-            { id: 'toolkit-reflections', text: 'Reflections', icon: 'file-lines' },
-            { id: 'feedback', text: 'Feedback', icon: 'message' },
-        ],
-    },
-];
-
 /** Fixed reference date for the boards: Thursday, Nov 19, 2026. */
 export const DEFAULT_DATE = '2026-11-19';
 
@@ -258,15 +236,6 @@ export const INBOX_ITEMS_SUPERVISOR = [
         unread: false,
     },
 ];
-
-/** Fixed reference time for Lead tutor (50 min before 3:30 pm): 2:40 pm. */
-export const LEAD_DEFAULT_NOW = '2026-11-19T14:40:00';
-
-/** As of note displayed for Lead error state. */
-export const LEAD_AS_OF = 'As of 2:35';
-
-/** Lead tutor account: Maya R. */
-export const LEAD_ACCOUNT = { id: 'maya-r', name: 'Maya R.', role: 'Lead tutor' };
 
 /** Fixed reference time for Lead tutor (50 min before 3:30 pm): 2:40 pm. */
 export const LEAD_DEFAULT_NOW = '2026-11-19T14:40:00';
