@@ -17,7 +17,7 @@ import { placementsFromSlots } from './ds-placements.mjs';
 import { SHARED_UI_ROOTS } from './ds-facts.mjs';
 import { TOKEN_NAME, varReferencePattern } from '../../design-system/src/lib/tokens.mjs';
 import { EXTERNAL, isInterpolated } from '../undefined-tokens.mjs';
-import { blankComments, closeOf, importsOf, jsxElementsOf, literalOf, positionAt, styleObjectsOf } from './jsx-scan.mjs';
+import { blankComments, closeOf, importsOf, jsxElementsOf, literalOf, positionAt, styleObjectsOf, topLevelParts } from './jsx-scan.mjs';
 
 export const RULES_DOC = 'docs/engineering/ds-usage-rules.md';
 
@@ -38,6 +38,7 @@ export const RULES = {
   'ds/page-starts-from-pattern': { level: 'fail' },
   'ds/placement': { level: 'fail' },
   'ds/no-raw-control': { level: 'fail' },
+  'ds/table-head-shape': { level: 'fail' },
 };
 
 /** The rule's section in the rules doc, as a link a terminal can open. */
@@ -417,6 +418,7 @@ function scriptEscapes(text, ctx, add, fragment = false) {
 
   placementEscapes(text, elements, importedNames, namespaces, ctx.placements ?? [], add);
   rawControlEscapes(imports, elements, add);
+  tableHeadEscapes(text, elements, importedNames, namespaces, add);
 
   for (const obj of styleObjectsOf(text)) {
     for (const { key, value, index } of obj.properties) {
@@ -494,6 +496,59 @@ function rawControlEscapes(imports, elements, add) {
         'click handler on a raw `<div>` is not an accessible control',
         'use `Button`, `IconButton`, `Card` (with `onClick`), or a Base UI part (`@base-ui/react`)',
       );
+    }
+  }
+}
+
+/** The tables whose `head` is one `{ cells }` object, and the Table template kinds that draw them. */
+const CELLS_HEAD_TABLES = new Set(['DynamicTable', 'TreeTable']);
+const CELLS_HEAD_KINDS = new Set(['dynamic', 'tree']);
+const HEAD_FIX = 'write `head={{ cells: [...] }}`: one object whose `cells` hold one cell per column';
+
+/**
+ * Whether a `head` value is a list of columns: an array literal, or a name
+ * the file binds only to array literals. Anything it cannot read is not judged.
+ */
+function headIsList(text, value) {
+  const v = value.trim();
+  if (v.startsWith('[')) return true;
+  if (!/^[A-Za-z_$][\w$]*$/.test(v)) return false;
+  const binding = new RegExp(`\\b(?:const|let|var)\\s+${v.replace(/\$/g, '\\$')}\\s*(?::[^=;]+)?=\\s*(\\S)`, 'g');
+  const starts = [...text.matchAll(binding)].map((m) => m[1]);
+  return starts.length > 0 && starts.every((ch) => ch === '[');
+}
+
+const headFix = (value) => {
+  const v = value.trim();
+  return /^[A-Za-z_$][\w$]*$/.test(v) ? `${HEAD_FIX} (here \`head={{ cells: ${v} }}\`)` : HEAD_FIX;
+};
+
+function tableHeadEscapes(text, elements, importedNames, namespaces, add) {
+  for (const el of elements) {
+    const name = canonicalTagName(el.name, importedNames, namespaces) ?? (el.name.includes('.') ? null : el.name);
+    if (CELLS_HEAD_TABLES.has(name)) {
+      const head = el.attributes.find((a) => a.name === 'head');
+      if (head?.value.kind === 'expression' && headIsList(text, head.value.text)) {
+        add('ds/table-head-shape', head.index, `\`${name}.head\` is a list of columns; the table reads \`head.cells\``, headFix(head.value.text));
+      }
+    } else if (name === 'Table') {
+      const kind = el.attributes.find((a) => a.name === 'kind');
+      const props = el.attributes.find((a) => a.name === 'tableProps');
+      if (!CELLS_HEAD_KINDS.has(kind?.value.text) || props?.end === undefined) continue;
+      const open = text.indexOf('{', text.indexOf('{', props.index) + 1);
+      if (open === -1 || open >= props.end || text.slice(text.indexOf('{', props.index) + 1, open).trim()) continue;
+      const close = closeOf(text, open);
+      if (close === -1) continue;
+      for (const part of topLevelParts(text.slice(open + 1, close - 1), open + 1)) {
+        const m = part.text.match(/^(\s*)(?:(['"])head\2|head)\s*(?::\s*([\s\S]*?))?\s*$/);
+        if (!m) continue;
+        const value = m[3] ?? 'head';
+        if (headIsList(text, value)) {
+          add('ds/table-head-shape', part.index + m[1].length,
+            `\`tableProps.head\` for a ${kind.value.text} Table is a list of columns; the table reads \`head.cells\``,
+            headFix(value));
+        }
+      }
     }
   }
 }

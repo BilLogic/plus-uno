@@ -179,6 +179,16 @@ Use `DynamicTable` for a table of sessions or records where people act on the
 data: sort a column, filter or search the rows, select some for a bulk action,
 or split a long result across numbered pages. It holds its own sort and page until the page passes `sortKey` or `page`.
 
+`head` is one object with `cells`, never a list of columns:
+
+```jsx
+<DynamicTable
+    label="Sessions"
+    head={{ cells: [{ key: 'student', content: 'Student', isSortable: true }, { key: 'date', content: 'Date', isSortable: true }] }}
+    rows={[{ key: 'ava', cells: [{ key: 'Ava Thompson', content: 'Ava Thompson' }, { key: 20261102, content: 'Nov 2' }] }]}
+/>
+```
+
 </div>
 
 <div className="sb-ds-doc-section">

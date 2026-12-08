@@ -105,3 +105,9 @@ Use the component the template names and read the guide the fix points to.
 
 Use the PLUS component the fix names (`Button`, `IconButton`, `CloseButton`, `TextField`, `SearchField`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Select`, `PopupSelect`, `FilterButton`, `FilterMenu`, `TextArea`, `Card`), or build new interactive behavior on `@base-ui/react`.
 
+## ds/table-head-shape
+
+**fail.** A `DynamicTable` or `TreeTable` whose `head` is a list of columns: an array literal (`head={[...]}`), or a name the same file binds only to an array literal (`const HEAD = [...]` with `head={HEAD}`). The Table template's `tableProps` is held the same way when its `kind` is `dynamic` or `tree`. Both tables read `head.cells`, so a list throws when the page mounts. A value the file does not bind, such as an import, a prop or a call, is not judged.
+
+Write `head={{ cells: [...] }}`: one object whose `cells` hold one cell per column. A list already bound to a name goes inside it: `head={{ cells: HEAD }}`.
+

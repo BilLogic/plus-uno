@@ -609,3 +609,44 @@ test('ds/no-unknown-component: a docs example owes no import line, and its props
 test('ds/no-unknown-component: text that merely says a name does not count as declaring it', () => {
   assert.equal(bare('<Button>Button</Button>')[0].rule, 'ds/no-unknown-component');
 });
+
+test('ds/table-head-shape: a list of columns as a table head fails; `{ cells }` and what it cannot resolve pass', () => {
+  const facts = loadFacts(REPO_ROOT);
+  const realCtx = contextFrom({
+    components: facts.manifests.components,
+    tokens: facts.manifests.tokens,
+    exported: facts.importable,
+    barrels: facts.barrels,
+  });
+  const imports = "import { DynamicTable, TreeTable as Tree } from '@/components';\nimport { Table } from '@/templates';\n";
+  const shape = (code) => escapesIn({ path: 'p/src/Queue.jsx', text: imports + code, page: false }, realCtx)
+    .filter((f) => f.rule === 'ds/table-head-shape');
+
+  const literal = shape("<DynamicTable label=\"Queue\" head={[{ key: 'name', content: 'Name' }]} rows={[]} />");
+  assert.deepEqual(literal.map((f) => [f.rule, f.level, f.line]), [['ds/table-head-shape', 'fail', 3]]);
+  assert.match(literal[0].message, /DynamicTable/);
+  assert.match(literal[0].fix, /head=\{\{ cells: \[\.\.\.\] \}\}/);
+
+  const bound = shape("const HEAD = [\n  { key: 'name', content: 'Name' },\n];\n<DynamicTable label=\"Queue\" head={HEAD} rows={[]} />");
+  assert.deepEqual(bound.map((f) => [f.rule, f.line]), [['ds/table-head-shape', 6]]);
+  assert.match(bound[0].fix, /head=\{\{ cells: \[\.\.\.\] \}\}/);
+  assert.match(bound[0].fix, /cells: HEAD/);
+
+  // A Tree table takes the same head, through an alias too.
+  assert.equal(shape("const head = [{ content: 'School' }];\n<Tree label=\"Schools\" head={head} items={[]} />").length, 1);
+  // The Table template hands `tableProps` to the Dynamic or Tree table it draws.
+  assert.equal(shape("const HEAD = [{ key: 'name', content: 'Name' }];\n<Table title=\"Queue\" kind=\"dynamic\" tableProps={{ head: HEAD, rows: [] }} />").length, 1);
+  assert.equal(shape("const head = [{ key: 'name', content: 'Name' }];\n<Table title=\"Queue\" kind=\"tree\" tableProps={{\n  head,\n  items: [],\n}} />").length, 1);
+  assert.equal(shape("<Table title=\"Queue\" kind=\"dynamic\" tableProps={{ head: [{ key: 'name', content: 'Name' }] }} />").length, 1);
+
+  for (const code of [
+    "<DynamicTable label=\"Queue\" head={{ cells: [{ key: 'name', content: 'Name' }] }} rows={[]} />",
+    "const head = { cells: [{ key: 'name', content: 'Name' }] };\n<DynamicTable label=\"Queue\" head={head} rows={[]} />",
+    "const COLUMNS = [{ key: 'name', content: 'Name' }];\n<DynamicTable label=\"Queue\" head={{ cells: COLUMNS }} rows={[]} />",
+    '<DynamicTable label="Queue" head={props.head} rows={[]} />',
+    '<DynamicTable label="Queue" head={useColumns()} rows={[]} />',
+    "import { HEAD } from './columns';\n<DynamicTable label=\"Queue\" head={HEAD} rows={[]} />",
+    "const head = { cells: [] };\n<Table title=\"Queue\" kind=\"dynamic\" tableProps={{ head, rows: [] }} />",
+    "const headers = ['Name'];\n<Table title=\"Queue\" kind=\"static\" tableProps={{ head: headers }} />",
+  ]) assert.deepEqual(shape(code), [], code);
+});
