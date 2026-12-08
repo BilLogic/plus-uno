@@ -621,7 +621,9 @@ export const StickyHeaderAndFrozenColumn = {
         const scroll = canvasElement.querySelector('.plus-table-shell-scroll');
         const head = canvasElement.querySelector('thead th');
         await expect(getComputedStyle(head).position).toBe('sticky');
-        const title = canvasElement.querySelector('tbody td:nth-child(2)');
+        const select = canvasElement.querySelector('tbody td.plus-dynamic-table-select');
+        await expect(select.getBoundingClientRect().width, 'the checkbox column keeps its width').toBe(tokenLength(select, '--plus-table-row-height'));
+        const title =canvasElement.querySelector('tbody td:nth-child(2)');
         await expect(getComputedStyle(title).position).toBe('sticky');
         await expect(getComputedStyle(title).backgroundColor, 'the frozen cell is opaque').not.toBe('rgba(0, 0, 0, 0)');
         await expect(getComputedStyle(title).boxShadow, 'no edge before a scroll').toBe('none');

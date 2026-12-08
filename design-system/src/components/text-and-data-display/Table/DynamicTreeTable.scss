@@ -124,6 +124,8 @@
 // The checkbox column is as wide as the row is tall, the box centered in it.
 .plus-table-shell-table.plus-dynamic-table-table :is(.plus-dynamic-table-select, .plus-dynamic-table-col--select) {
     width: var(--plus-table-row-height);
+    // Columns sized to their content cannot squeeze it.
+    min-width: var(--plus-table-row-height);
     padding: 0;
     text-align: center;
 }

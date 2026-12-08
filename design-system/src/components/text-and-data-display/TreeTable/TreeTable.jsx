@@ -192,8 +192,9 @@ const TreeTable = ({
     };
 
     const columnCount = head.cells.length;
+    const anyWidth = head.cells.some((cell) => cell.width);
     // With no width set, every column after the first sizes to its content.
-    const fits = (index) => index > 0 && !head.cells.some((c) => c.width);
+    const fits = (index) => !anyWidth && index > 0;
 
     return (
         <div className={classes('plus-tree-table', className)} data-testid={testId} {...props}>
@@ -260,7 +261,13 @@ const TreeTable = ({
                                     const { content, key, className: cellClassName, ...rest } = cell || {};
                                     if (cellIndex > 0) {
                                         return (
-                                            <TableCell key={cellIndex} role="gridcell" align={head.cells[cellIndex]?.align} className={classes(fits(cellIndex) && 'plus-dynamic-table-col--fit', cellClassName)} {...rest}>
+                                            <TableCell
+                                                key={cellIndex}
+                                                role="gridcell"
+                                                align={head.cells[cellIndex]?.align}
+                                                className={classes(fits(cellIndex) && 'plus-dynamic-table-col--fit', cellClassName)}
+                                                {...rest}
+                                            >
                                                 {content}
                                             </TableCell>
                                         );

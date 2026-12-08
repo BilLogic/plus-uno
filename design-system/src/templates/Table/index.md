@@ -40,7 +40,7 @@ Choose by what people do with the rows. Read the questions in order and stop at 
 | Can people act on the table: sort, filter, select, page, expand rows or use row actions? | Dynamic table |
 | Otherwise, people only read it. | Static table |
 
-Search, filters and actions sit in the Section header: `<Table title="Students" views={...} search={...} filters={[...]} count="340 students" kind="dynamic" tableProps={{ label: 'Students', head: { cells: [...] }, rows }} />`. A Dynamic or Tree table's `head` is one object with `cells`, never a list of columns, and its main text column goes first (Dynamic table, Width). Pass your own table as `children` instead of `kind`.
+Search, filters and actions sit in the Section header: `<Table title="Students" views={...} search={...} filters={[...]} count="340 students" kind="dynamic" tableProps={{ label: 'Students', head: { cells: [...] }, rows }} />`. A Dynamic or Tree table's `head` is one object with `cells`, never a list of columns, and its main text column goes first (Dynamic table, Width). Pass the table as `children` instead of `kind` when you build it yourself.
 
 ## Motion
 
