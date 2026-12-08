@@ -39,7 +39,7 @@
       ],
       "guides": ["panel", "form"],
       "scoring": "judge",
-      "expectation": "Details Panel wired through Frame's panel slot and usePanelControl, with PanelHeader, fields in PanelBody, and full-bleed Cancel (Default) and Save review (Primary) actions in PanelFooter."
+      "expectation": "Details Panel wired through Frame's panel slot and usePanelControl, with PanelHeader, fields in PanelBody, and full-bleed actions in PanelFooter: a real secondary action (such as Discard, Default) and Save review (Primary), with no Cancel, since the header Close dismisses."
     },
     {
       "id": "escalation-modal",
@@ -53,7 +53,7 @@
       ],
       "guides": ["modal"],
       "scoring": "judge",
-      "expectation": "Active confirmation Modal opened before committing an Escalate to lead review, with Cancel (Default) and confirm action in the footer."
+      "expectation": "Active confirmation Modal opened before committing an Escalate to lead review, with a real secondary action (such as Discard or Keep, Default) and the confirm action in the footer, and no Cancel, since the corner Close dismisses."
     }
   ],
   "patterns": [
@@ -113,7 +113,7 @@
       "guide": "common-actions",
       "aliases": ["bulk", "row actions", "buttons"],
       "scoring": "judge",
-      "expectation": "Panel and Modal footers pair Cancel (Default) on the left with the primary action on the right; table row actions use distinct button controls rather than plain subtle text."
+      "expectation": "Panel and Modal footers pair a real secondary action (such as Discard or Keep, Default) on the left with the primary action on the right, with no Cancel, since Close in the header or corner dismisses; table row actions use distinct button controls rather than plain subtle text."
     },
     {
       "id": "notifications",
