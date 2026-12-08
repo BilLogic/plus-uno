@@ -8,7 +8,7 @@ import Sidebar, {
     OpenTabsProvider,
     SIDEBAR_SECTIONS_STORAGE_KEY,
 } from './index';
-import { computedShadow, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
+import { computedShadow, onTop, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
@@ -700,6 +700,7 @@ export const AccountRow = {
         await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
         await expect(getComputedStyle(trigger).backgroundColor, 'menu open: the selected fill').toBe(tokenColor(canvasElement, '--ds-background-selected'));
         const signOut = await within(document.body).findByRole('menuitem', { name: 'Log out' });
+        await expect(onTop(signOut), 'the open menu shows over the docked Sidebar').toBe(true);
         const header = within(signOut.closest('.plus-dropdown-menu')).getByText('Maria-Guadalupe Fernández-Castellanos · Supervisor');
         await expect(getComputedStyle(header).textTransform, 'the menu header keeps its sentence case').toBe('none');
         await expect(getComputedStyle(header).color, 'the menu header is subtle text').toBe(tokenColor(canvasElement, '--ds-text-subtle'));
@@ -713,6 +714,10 @@ export const AccountRow = {
         await expect(bell.querySelector('.plus-count'), 'the count rides the bell').toHaveTextContent('3');
         await expect(canvas.queryByRole('link', { name: /Help Center/ }), 'no Help Center beside the account').toBeNull();
         await expect(bell, 'closed: not pressed').toHaveAttribute('aria-pressed', 'false');
+        await userEvent.hover(bell);
+        const tip = await within(document.body).findByRole('tooltip', { name: 'Inbox' });
+        await waitFor(() => expect(onTop(tip), 'the bell tooltip shows over the docked Sidebar').toBe(true));
+        await userEvent.unhover(bell);
         await userEvent.click(bell);
         await expect(args.onInbox).toHaveBeenCalledTimes(1);
         const divider = getComputedStyle(canvasElement.querySelector('.plus-sidebar-account'));

@@ -134,6 +134,7 @@ export const Spotlight = ({
                     sideOffset={8}
                     collisionBoundary={bounded?.collisionBoundary}
                     collisionAvoidance={bounded?.collisionAvoidance}
+                    className="plus-spotlight-positioner"
                 >
                     <Popover.Popup
                         className={clsx('plus-spotlight', className)}

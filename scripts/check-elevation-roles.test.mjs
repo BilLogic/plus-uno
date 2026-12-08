@@ -169,7 +169,9 @@ test('Tooltip.scss draws a flat label: neutral bold fill, no box-shadow', () => 
 
 test('Tooltip.scss sits on --layer-tooltip, above a Modal, and keeps an outline edge in forced colors', () => {
   const source = fs.readFileSync(path.join(REPO_ROOT, 'design-system/src/components/overlays-and-layering/Tooltip/Tooltip.scss'), 'utf8');
-  const start = source.indexOf('.plus-tooltip {');
+  // The layer sits on the Positioner: on the chip inside it, it would do nothing.
+  const start = source.indexOf('.plus-tooltip-positioner {');
+  assert.notEqual(start, -1, 'Tooltip.scss has no .plus-tooltip-positioner rule');
   const block = source.slice(start, source.indexOf('}', start));
   assert.match(block, /z-index:\s*var\(--layer-tooltip\)\s*;/, 'Tooltip is on --layer-tooltip so it opens over a Modal (--layer-modal)');
   const forced = /@media\s*\(forced-colors:\s*active\)\s*\{[^@]*?\.plus-tooltip\s*\{([^}]*)\}/.exec(source);

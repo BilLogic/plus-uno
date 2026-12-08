@@ -1,6 +1,12 @@
 @use '../../../styles/overlay-motion' as *;
 @use '../../../styles/state' as *;
 
+// The Positioner is the positioned element, so it carries the layer: a layer on
+// the surface inside it does nothing, and a docked Sidebar would cover it.
+.plus-spotlight-positioner {
+    z-index: var(--layer-spotlight);
+}
+
 .plus-spotlight {
     --plus-overlay-origin: center;
     @include overlay-motion(plus-overlay-scale-in, none, default, fast);

@@ -67,3 +67,13 @@ export const restingLabelFont = (host, block, spacing) => {
     tag.remove();
     return { fontSize, lineHeight, fontFamily, fontWeight };
 };
+
+/**
+ * Nothing covers the element: the point at its center hits it or something
+ * inside it. An element off the screen has no such point and reads as covered.
+ */
+export const onTop = (el) => {
+    const box = el.getBoundingClientRect();
+    const hit = el.ownerDocument.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return Boolean(hit) && (el === hit || el.contains(hit));
+};

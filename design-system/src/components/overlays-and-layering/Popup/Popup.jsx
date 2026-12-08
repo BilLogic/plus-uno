@@ -124,6 +124,7 @@ const Popup = ({
                 <BasePopover.Positioner
                     anchor={anchor}
                     {...floating.positionerProps}
+                    className="plus-popup-positioner"
                 >
                     <BasePopover.Popup
                         data-reduced={reduced ? 'true' : undefined}

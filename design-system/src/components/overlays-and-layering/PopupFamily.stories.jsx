@@ -152,11 +152,14 @@ PopupLayers.play = async ({ canvasElement }) => {
     });
     const z = (token) => probe(canvasElement, 'zIndex', `var(${token})`, { position: 'relative' });
     // On the popup layer (400) from the page, not above toasts.
-    await expect(getComputedStyle(page).zIndex, 'popup layer').toBe(z('--layer-popup'));
+    // The Positioner carries the layer; a layer on the surface inside it would do nothing.
+    const positionerOf = (popup) => popup.closest('.plus-popup-positioner');
+    await expect(getComputedStyle(positionerOf(page)).position, 'the layer sits on a positioned element').not.toBe('static');
+    await expect(getComputedStyle(positionerOf(page)).zIndex, 'popup layer').toBe(z('--layer-popup'));
     // Opened from a modal it mounts in the modal's blanket and so rides its layer (510).
     await expect(inModal.closest('.plus-modal-blanket'), 'mounted in the modal').not.toBeNull();
     await expect(getComputedStyle(inModal.closest('.plus-modal-blanket')).zIndex, 'modal layer').toBe(z('--layer-modal'));
-    await expect(getComputedStyle(inModal).zIndex, 'popup layer inside the modal').toBe(z('--layer-popup'));
+    await expect(getComputedStyle(positionerOf(inModal)).zIndex, 'popup layer inside the modal').toBe(z('--layer-popup'));
 };
 
 export const PopupKeepsOffTheScreenEdge = () => {

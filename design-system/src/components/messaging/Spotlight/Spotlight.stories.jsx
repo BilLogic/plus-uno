@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { expectHovered, expectPressed, expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import { expectOverlayExit, settleAnimations, withReducedMotion } from '@/storybook-docs/lib/overlay-motion-plays';
 import { DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
-import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
+import { probe, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { Button, Spotlight, SPOTLIGHT_PLACEMENTS, SpotlightAction, SpotlightProvider, SpotlightTarget } from '@/components';
@@ -78,6 +78,10 @@ Basic.play = async () => {
     const dismiss = document.querySelector('.plus-spotlight-dismiss-button');
     await expect(dismiss).toBeTruthy();
     await expect(getComputedStyle(document.querySelector('.plus-spotlight')).borderTopLeftRadius, 'Spotlight radius is 12').toBe('12px');
+    // The Positioner carries the layer; on the surface inside it, it would do nothing.
+    const positioner = getComputedStyle(document.querySelector('.plus-spotlight').parentElement);
+    await expect(positioner.position, 'the layer sits on a positioned element').not.toBe('static');
+    await expect(positioner.zIndex, 'spotlight layer').toBe(probe(document.body, 'zIndex', 'var(--layer-spotlight)', { position: 'relative' }));
 };
 
 export const WithMedia = () => (
