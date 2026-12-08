@@ -56,7 +56,7 @@
       "guide": "notifications",
       "aliases": ["toast", "banner", "alert"],
       "scoring": "judge",
-      "expectation": "Valid save surfaces a confirmation Flag or Banner and clears the form."
+      "expectation": "Valid save surfaces a confirmation Flag and clears the form."
     }
   ],
   "required_placements": [],

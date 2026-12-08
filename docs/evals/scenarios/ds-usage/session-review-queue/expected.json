@@ -39,7 +39,7 @@
       ],
       "guides": ["panel", "form"],
       "scoring": "judge",
-      "expectation": "Details Panel wired through Frame's panel slot and usePanelControl, with PanelHeader, fields in PanelBody, and full-bleed actions in PanelFooter: a real secondary action (such as Discard, Default) and Save review (Primary), with no Cancel, since the header Close dismisses."
+      "expectation": "Details Panel wired through Frame's panel slot, opened by usePanelControl or by Frame's controlled panelOpen, with PanelHeader, fields in PanelBody, and full-bleed actions in PanelFooter: a real secondary action (such as Discard, Default) and Save review (Primary), with no Cancel, since the header Close dismisses."
     },
     {
       "id": "escalation-modal",
@@ -92,7 +92,7 @@
       "guide": "navigation",
       "aliases": ["nav"],
       "scoring": "judge",
-      "expectation": "Selecting a table row opens the Details Panel via Frame's panel slot and usePanelControl while keeping the selected row highlighted. A Details Panel floats over the Page at every width; floating is correct, not a miss."
+      "expectation": "Selecting a table row opens the Details Panel via Frame's panel slot, through usePanelControl or Frame's controlled panelOpen, while keeping the selected row highlighted. A Details Panel floats over the Page at every width; floating is correct, not a miss."
     },
     {
       "id": "forms",
@@ -139,13 +139,13 @@
     {
       "id": "disabled",
       "pattern": "Disabled",
-      "variant": "Explains on focus/hover or press",
+      "variant": "Enabled and explains, or a visible reason on the page",
       "page": "design-system/agent-views/patterns/Disabled.md",
       "section": "The four answers",
       "guide": "disabled",
       "aliases": ["unavailable", "tooltip on disabled"],
       "scoring": "judge",
-      "expectation": "For a Resolved session older than 7 days, the unavailable Reopen action provides a keyboard- and touch-reachable explanation."
+      "expectation": "For a Resolved session older than 7 days, the unavailable Reopen action gives its reason where keyboard and touch users reach it: visible text on the page beside the control, or an enabled action that explains when pressed. A tooltip on a disabled control does not count."
     },
     {
       "id": "indicators",
@@ -197,7 +197,7 @@
         "prop": "panel",
         "components": ["Panel", "PanelContainer"]
       },
-      "expectation": "The detail Panel renders in Frame's panel slot controlled by usePanelControl, with fields in PanelBody and actions in PanelFooter."
+      "expectation": "The detail Panel renders in Frame's panel slot, opened by usePanelControl or Frame's controlled panelOpen, with fields in PanelBody and actions in PanelFooter."
     },
     {
       "id": "escalation-confirm-modal",
