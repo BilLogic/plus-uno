@@ -226,7 +226,7 @@ Implemented as `Tab`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `eventKey` | string or number | — | Identifies this tab; matched against the root's `activeKey`/`defaultActiveKey`. |
+| `eventKey` | string or number (required) | — | Identifies this tab; matched against the root's `activeKey`/`defaultActiveKey`. |
 | `children` | node | — | The tab's label. |
 | `isDisabled` | bool | — | Disables this tab: it cannot be selected. |
 | `className` | string | — | Extra class on the tab, beside `plus-tab`. |
@@ -237,7 +237,7 @@ Implemented as `Panel`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `eventKey` | string or number | — | Matches the `Tab` with the same `eventKey`. |
+| `eventKey` | string or number (required) | — | Matches the `Tab` with the same `eventKey`. |
 | `children` | node | — | The content shown while the matching tab is selected. |
 | `className` | string | — | Extra class on the panel, beside `plus-tabs-panel`. |
 

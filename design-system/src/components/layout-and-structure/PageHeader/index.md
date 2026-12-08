@@ -148,7 +148,7 @@ Same group: `Accordion` · `Carousel` · `ScrollBar`
 | `breadcrumbs` | node | — | A breadcrumb trail shown above the title row. Pass a `Breadcrumb`. |
 | `actions` | node | — | Controls shown at the end of the title row, such as a primary button or a menu. |
 | `bottomBar` | node | — | Content in a bar below the title row, such as tabs or filters. |
-| `titleAs` | oneOf | — | Overrides the HTML element the title's `Heading` renders as, e.g. `"h2"` when placed below another page title. A `Modal` or dialog body resets the heading level to 1, so a `PageHeader` inside one passes `titleAs="h2"`. |
+| `titleAs` | enum | — | Overrides the HTML element the title's `Heading` renders as, e.g. `"h2"` when placed below another page title. A `Modal` or dialog body resets the heading level to 1, so a `PageHeader` inside one passes `titleAs="h2"`. |
 | `disableTitleStyles` | bool | `false` | Renders the title as a plain node instead of a `Heading`, for a caller that styles it itself. |
 | `className` | string | — | Extra class names added to the header element beside the component's own. |
 

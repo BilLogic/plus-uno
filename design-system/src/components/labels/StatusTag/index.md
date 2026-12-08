@@ -198,7 +198,7 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Tag` �
 | `material` | enum | — | Colored material for a status over media or a material surface: bold or subtle, in the appearance's color. Not for neutral. |
 | `iconBefore` | string | — | One icon before the label: a Font Awesome Free name (`circle-check`). |
 | `trailingMetric` | number or string | — | A small count at the end of the tag, a 16 Count tag nested inside it. Hidden at 0. |
-| `trailingMetricAppearance` | oneOf | — | The Count tag's appearance. Defaults to the Status tag's own. |
+| `trailingMetricAppearance` | enum | — | The Count tag's appearance. Defaults to the Status tag's own. |
 | `maxWidth` | number or string | `200` | The widest the Status tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip. |
 | `menu` | node | — | The menu's rows, `ButtonItem`s from `@/components`, the current one `isSelected`. With it the tag is a button that opens the menu; without it the tag is a label. Name it with `aria-label`: "Attendance, Hermione Granger: Present". |
 | `isOpen` | bool | — | Controlled open state of the menu. Pair it with `onOpenChange`. The open tag is drawn as selected. |

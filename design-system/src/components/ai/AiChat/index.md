@@ -154,7 +154,7 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `defaultMode` | oneOf | `'popup'` | The mode a tab with nothing remembered starts in. |
+| `defaultMode` | enum | `'popup'` | The mode a tab with nothing remembered starts in. |
 | `defaultOpen` | bool | `false` | Whether chat starts open when the tab has nothing remembered. |
 | `storageKey` | string | `AI_CHAT_STORAGE_KEY` | The sessionStorage key the mode and the conversation are kept under (the Storybook docs' chat passes its own); null keeps nothing. |
 | `launcher` | bool | `true` | `false` leaves out the floating button: the popup then floats above the bottom right corner, and the host opens chat with `useAiChat().dispatch({ type: 'open' })`. |

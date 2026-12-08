@@ -110,7 +110,7 @@ Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `InlineEdit` �
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `as` | enum | — | Overrides the HTML element the heading renders as. |
-| `size` | enum | — | The text style. Required: a heading with no size is not a heading. |
+| `size` | enum (required) | — | The text style. Required: a heading with no size is not a heading. |
 | `color` | enum | — | Applies inverse text color automatically when the ground is dark. |
 | `id` | string | — | — |
 | `testId` | string | — | — |
