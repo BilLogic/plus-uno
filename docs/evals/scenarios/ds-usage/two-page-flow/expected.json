@@ -30,7 +30,7 @@
       "id": "escalation-detail-page",
       "screen": "Escalation detail page",
       "template": "Page + Form",
-      "variant": "Page · Narrow / Form · On a Page",
+      "variant": "Page · Default / Form · On a Page",
       "page": "design-system/agent-views/patterns/Forms.md",
       "section": "The kinds of form",
       "pages": [
@@ -62,7 +62,7 @@
       "section": "Validation",
       "guide": "forms",
       "scoring": "judge",
-      "expectation": "Priority control and required closure note validate inline before closing the escalation."
+      "expectation": "The required closure note validates inline, on the field, before closing the escalation. The priority is a bound control that cannot be wrong and needs no validation; left blank it is valid."
     },
     {
       "id": "indicators",

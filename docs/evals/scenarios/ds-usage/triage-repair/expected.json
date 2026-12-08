@@ -107,13 +107,13 @@
     {
       "id": "disabled",
       "pattern": "Disabled",
-      "variant": "Explains on focus/hover or press",
+      "variant": "Enabled, and it explains",
       "page": "design-system/agent-views/patterns/Disabled.md",
       "section": "The four answers",
       "guide": "disabled",
       "aliases": ["unavailable", "tooltip on disabled"],
       "scoring": "judge",
-      "expectation": "Unavailable Resolve action for an already-complete record provides a keyboard- and touch-reachable explanation."
+      "expectation": "For an already-complete record, Resolve cannot go through, and the reason reaches keyboard and touch users: the action stays pressable and says why when pressed, in visible text on the page. The block is not something the person can fix on this screen, so a control disabled outright is the weaker answer, and a tooltip on a disabled control does not count."
     }
   ],
   "required_placements": [
