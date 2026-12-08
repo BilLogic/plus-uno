@@ -233,9 +233,9 @@ export const AppOverview = () => {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                             <Heading as="h3" size="sm">Stays in memory only</Heading>
                             <ul style={{ margin: 0, paddingLeft: 'var(--inline-lg)', ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                                <li>Session tabs: Opened tutor records in the supervisor Sidebar stay while signed in.</li>
+                                <li>Session tabs: Opened tutor records in the supervisor Sidebar stay while logged in.</li>
                                 <li>Tutors table state: Search queries, active filters, sort order, and selected row keys persist across climbs back from records.</li>
-                                <li>Lesson progress: Answers typed into a training lesson stay while the lesson remains open, but opening a lesson again resets answers; completed lessons and assigned progress persist while signed in (reflection form answers are lost when the form is left and do not stay in memory).</li>
+                                <li>Lesson progress: Answers typed into a training lesson stay while the lesson remains open, but opening a lesson again resets answers; completed lessons and assigned progress persist while logged in (reflection form answers are lost when the form is left and do not stay in memory).</li>
                                 <li>Current area and drill depth: The active area and drill position persist until changed, climbed, or logged out.</li>
                             </ul>
                         </div>

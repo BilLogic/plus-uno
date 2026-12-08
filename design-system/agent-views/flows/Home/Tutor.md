@@ -4,7 +4,7 @@
 
 A Flow in Home: one user story as a series of Screens built from Core.
 
-Flows › Home › Tutor: the tutor's landing page after logging in. Shows the greeting and the Today card (next session countdown, day timeline with Now, primary action, and Next 5 days).
+Flows › Home › Tutor: the tutor's landing page after logging in. Shows the greeting and the Today card (next session countdown, day timeline with Now, primary action, and Next 5 days). The Lead stories draw the same page for a lead tutor.
 
 **Summary:** main template `Frame`; patterns the Flow declares: Indicators (`ds guide indicators`), Navigation (`ds guide navigation`), Filtering (`ds guide filtering`), Common actions (`ds guide common-actions`), Notifications (`ds guide notifications`), Loading (`ds guide loading`), Errors (`ds guide errors`); 0 Screens.
 

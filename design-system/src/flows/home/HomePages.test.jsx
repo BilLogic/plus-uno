@@ -3,7 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import HomeKeyFlows, { KEY_FLOWS, PART_LINKS } from './HomeKeyFlows.jsx';
-import HomeOverview, { SCENARIOS } from './HomeOverview.jsx';
+import HomeOverview from './HomeOverview.jsx';
 import * as tutorStories from './Home.stories.jsx';
 import * as supervisorStories from './SupervisorHome.stories.jsx';
 import * as todayCardStories from './TodayCard.stories.jsx';
@@ -47,13 +47,12 @@ const PART_STORY_IDS = new Set([
 const BOARD_WORDS = /\.dc\.html|HM-[A-Z]|Final, \d|\b\d{1,2} (Nov|Dec)\b/;
 
 describe('Flows › Home › Overview', () => {
-    it('renders scenarios for every role, what is not drawn, the parts and the patterns', () => {
+    it('renders the screens, the parts and the patterns, in the shape every Flow Overview shares', () => {
         render(<HomeOverview />);
 
         expect(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
-        for (const name of ['Tutor', 'Lead tutor', 'Supervisor', 'Every role', 'Not drawn', 'Flow-local parts', 'Patterns']) {
-            expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
-        }
+        expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent))
+            .toEqual(['Screens', 'Flow-local parts', 'Patterns']);
 
         const parts = document.querySelector('section[aria-labelledby="heading-parts"]');
         for (const name of ['Today card', 'Today card, lead tutor', 'Notice', 'To do', 'Supervisor To do', 'Students card', 'Inbox', 'Profile menu']) {
@@ -63,19 +62,15 @@ describe('Flows › Home › Overview', () => {
         expect(document.body.textContent).not.toMatch(BOARD_WORDS);
     });
 
-    it('links every scenario to a story that exists', () => {
-        const rows = SCENARIOS.flatMap((group) => group.rows);
-        for (const row of rows) {
-            expect(HOME_STORY_IDS.has(row.storyId), `${row.storyId} is not a Home story`).toBe(true);
-        }
-    });
-
-    it('names the certificate scenario with its story', () => {
+    it('describes each Home screen from the computed flow data', () => {
         render(<HomeOverview />);
-        const tutor = document.querySelector('section[aria-labelledby="heading-tutor"]');
-        expect(within(tutor).getByText(/Certificate earned: Accredible Certified Tutor modal over Home/)).toBeInTheDocument();
-        expect(within(tutor).getByRole('link', { name: 'Open the Certificate earned story' }))
-            .toHaveAttribute('href', './?path=/story/flows-home-tutor--certificate-earned');
+        const screens = document.querySelector('section[aria-labelledby="heading-screens"]');
+
+        expect(within(screens).getAllByRole('heading', { level: 3 }).map((h) => h.textContent))
+            .toEqual(['Tutor', 'Supervisor']);
+        expect(within(screens).getByText(/^The tutor's landing page after logging in\./)).toBeInTheDocument();
+        expect(within(screens).getByText(/^The supervisor's landing page after logging in\./)).toBeInTheDocument();
+        expect(screens.textContent).not.toMatch(/Flows ›/);
     });
 });
 
