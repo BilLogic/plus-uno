@@ -14,7 +14,7 @@ import {
 /**
  * Flows › Home › Supervisor: the supervisor's landing page after logging in.
  * Shows today's sessions, fill-ins needed today, the To do list, and
- * the Are tutors keeping up? metrics.
+ * the "Are tutors keeping up?" metrics.
  */
 export default {
     title: 'Flows/Home/Supervisor',
