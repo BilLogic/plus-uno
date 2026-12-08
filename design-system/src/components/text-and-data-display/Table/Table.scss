@@ -31,7 +31,7 @@
     --plus-table-row-height: var(--row-height-md);
     // A truncating cell stops growing here, so one long name cannot push the
     // other columns out of the table. A Dynamic or Tree table's columns
-    // sized to their content lift it.
+    // sized to their content take a wider cap.
     --plus-table-cell-max-width: var(--table-cell-max-width);
 
     width: 100%;

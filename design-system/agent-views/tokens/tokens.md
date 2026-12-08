@@ -253,6 +253,7 @@ Tokens one component owns, named for it.
 --spotlight-screen-pad  /* Minimum clearance between a Spotlight and the viewport edges. */
 --spotlight-width  /* Width of a Spotlight. */
 --table-cell-max-width  /* Maximum width of a table cell before its text truncates. */
+--table-fit-cell-max-width  /* Maximum width of a Dynamic or Tree table cell in a column sized to its content before its text truncates. */
 --table-message-gap  /* Vertical gap between parts of a Table empty or error message row. */
 --tag-dot-size  /* Size of the dot in a Tag. */
 --tag-gap  /* Horizontal gap between a Tag's parts with default spacing. */

@@ -44,10 +44,10 @@
         white-space: nowrap;
     }
 
-    // Their cells drop the truncate cap, so a column is as wide as its
-    // content, not its head label.
+    // Their cells take a wider truncate cap, so a column is as wide as its
+    // content, not its head label; longer text ends in an ellipsis.
     tbody td.plus-dynamic-table-col--fit {
-        --plus-table-cell-max-width: none;
+        --plus-table-cell-max-width: var(--table-fit-cell-max-width);
     }
 
     // Under the bulk bar the column heads stay in a sizer row at no height:

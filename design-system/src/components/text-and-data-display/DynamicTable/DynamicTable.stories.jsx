@@ -462,6 +462,31 @@ export const ColumnsSizeToContent = {
     }
 };
 
+const LONG_EMAIL = `${'priya.nair.reading.and.math.tutor.'.repeat(9).slice(0, 288)}@example.org`;
+
+/** A 300-character address in a later column: the column stops at its cap and the address ends in an ellipsis. */
+export const LongTextInLaterColumn = {
+    ...ColumnsSizeToContent,
+    args: {
+        ...ColumnsSizeToContent.args,
+        rows: ColumnsSizeToContent.args.rows.map((row, index) => (index === 0
+            ? { ...row, cells: row.cells.map((cell, cellIndex) => (cellIndex === 1 ? { content: LONG_EMAIL } : cell)) }
+            : row))
+    },
+    parameters: { docs: { description: { story: 'Long text in a later column stops at the cap and ends in an ellipsis, so the first column keeps the room and the table does not scroll sideways.' } } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const email = canvas.getByText(LONG_EMAIL).closest('td');
+        await expect(email.getBoundingClientRect().width, 'the email column stops at its cap').toBeLessThanOrEqual(tokenLength(email, '--width-1500'));
+        const [first, ...rest] = canvas.getAllByRole('columnheader');
+        for (const other of rest) {
+            await expect(first.offsetWidth, 'the first column is still the widest').toBeGreaterThan(other.offsetWidth);
+        }
+        const scroll = canvasElement.querySelector('.plus-table-shell-scroll');
+        await expect(scroll.scrollWidth, 'nothing scrolls sideways').toBeLessThanOrEqual(scroll.clientWidth);
+    }
+};
+
 /** A narrow page: the table keeps its 720 content minimum, so its scroll region overflows sideways and takes a tab stop. */
 export const NarrowPage = {
     render: (args) => (
