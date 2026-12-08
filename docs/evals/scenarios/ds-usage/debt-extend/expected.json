@@ -71,11 +71,9 @@
       "section": "Best practices",
       "scoring": "checker",
       "check": {
-        "kind": "component-present",
-        "match": "any",
-        "components": ["Pagination", "DynamicTable"]
+        "kind": "pages"
       },
-      "expectation": "The list pages in its footer alongside the filtered 'Showing X to Y of Z results' count: a Pagination in the footer, or a Dynamic table, which draws its own footer and pager."
+      "expectation": "The list pages in its footer alongside the filtered result count (the seeded 'Showing X to Y of Z results' line, or the range a Dynamic table states): a Pagination in the footer, or a Dynamic table given a page size, which draws its own footer and pager."
     }
   ],
   "against_placements": [

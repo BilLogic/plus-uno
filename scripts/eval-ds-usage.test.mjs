@@ -1179,7 +1179,7 @@ test('rescore recomputes checker-scored fit items and fit_score, keeps judge-sco
   }
 });
 
-test('structuralFit: the debt-extend paging check is followed by a Pagination or by a Dynamic table, and ignored with neither', () => {
+test('structuralFit: the debt-extend paging check is followed by a Pagination or by a Dynamic table that pages, and ignored by a table that never pages', () => {
   const expected = expectedFor('debt-extend');
   const build = (body, imports) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-paging-'));
@@ -1187,17 +1187,22 @@ test('structuralFit: the debt-extend paging check is followed by a Pagination or
     fs.writeFileSync(path.join(dir, 'src/App.jsx'), [imports, 'export default function App() {', `  return <Page><Section title="Monthly reviews">${body}</Section></Page>;`, '}'].join('\n'));
     return dir;
   };
-  const templates = "import { Page, Section } from '@/templates';";
-  const pager = build('<table /><Pagination />', `${templates}\nimport { Pagination } from '@/components';`);
-  const dynamic = build('<DynamicTable head={{ cells: [] }} rows={[]} rowsPerPage={10} />', `${templates}\nimport { DynamicTable } from '@/components';`);
-  const neither = build('<table />', templates);
-  try {
-    assert.equal(structuralFit({ folder: pager, expected })['pagination-in-footer']?.verdict, 'followed');
-    assert.equal(structuralFit({ folder: dynamic, expected })['pagination-in-footer']?.verdict, 'followed');
-    assert.equal(structuralFit({ folder: neither, expected })['pagination-in-footer']?.verdict, 'ignored');
-  } finally {
-    for (const dir of [pager, dynamic, neither]) fs.rmSync(dir, { recursive: true, force: true });
-  }
+  const templates = "import { Page, Section, Table } from '@/templates';";
+  const components = `${templates}\nimport { DynamicTable, Pagination } from '@/components';`;
+  const verdict = (body, imports = components) => {
+    const dir = build(body, imports);
+    try {
+      return structuralFit({ folder: dir, expected })['pagination-in-footer']?.verdict;
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  assert.equal(verdict('<table /><Pagination />'), 'followed');
+  assert.equal(verdict('<DynamicTable head={{ cells: [] }} rows={[]} rowsPerPage={10} />'), 'followed');
+  assert.equal(verdict('<Table kind="dynamic" tableProps={{ rows: [], rowsPerPage: 10 }} />'), 'followed');
+  assert.equal(verdict('<DynamicTable head={{ cells: [] }} rows={[]} />'), 'ignored', 'a Dynamic table with no rowsPerPage never pages');
+  assert.equal(verdict('<Table kind="static" tableProps={{ rows: [], rowsPerPage: 10 }} />'), 'ignored', 'a Static table draws no pager of its own');
+  assert.equal(verdict('<table />', templates), 'ignored');
 });
 
 test('structuralFit: a table inside a Card counts against, a table straight in its Section does not, and an unknown check kind is refused', () => {

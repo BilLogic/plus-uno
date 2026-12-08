@@ -1208,6 +1208,23 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
         verdict = 'ignored';
         reason = `checker: missing ${comps.join(', ')}`;
       }
+    } else if (check.kind === 'pages') {
+      // A table pages through a Pagination the build places, or through a Dynamic table, which draws its own footer and pager
+      // once it has a page size (design-system/src/templates/Table/index.md). The Dynamic table is the element itself or the
+      // Table template with kind="dynamic"; its page size may sit in a props object, so `rowsPerPage` is read from the files.
+      const dynamic = elements.some((el) => el.name === 'DynamicTable'
+        || (el.name === 'Table' && el.attributes.some((a) => a.name === 'kind' && a.value?.text === 'dynamic')));
+      const sized = files.some((f) => /\browsPerPage\b/.test(f.text));
+      if (names.has('Pagination')) {
+        verdict = 'followed';
+        reason = 'checker: pages with Pagination';
+      } else if (dynamic && sized) {
+        verdict = 'followed';
+        reason = 'checker: pages through a Dynamic table with rowsPerPage';
+      } else {
+        verdict = 'ignored';
+        reason = dynamic ? 'checker: Dynamic table has no rowsPerPage, so it never pages' : 'checker: no Pagination and no Dynamic table that pages';
+      }
     } else {
       // A kind nothing scores would read as ignored on every build, and pull the fit score down without a word.
       throw new Error(`${expected.task ?? 'expected.json'}: item ${item.id} asks for check kind "${check.kind}", which the checker does not score`);
