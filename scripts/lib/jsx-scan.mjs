@@ -65,7 +65,8 @@ export function importsOf(text) {
 
 /**
  * The offset just past the bracket that closes the one at `start`, skipping
- * strings and template literals; -1 if it never closes.
+ * strings and template literals; -1 if it never closes. A quote left open on
+ * its line is read as text, so an apostrophe in JSX text does not end the scan.
  */
 export function closeOf(text, start) {
   const open = text[start];
@@ -74,9 +75,9 @@ export function closeOf(text, start) {
   for (let i = start; i < text.length; i += 1) {
     const ch = text[i];
     if (ch === '"' || ch === "'") {
+      // A quote that never closes on its line is an apostrophe in JSX text, not a string.
       const end = endOfString(text, i);
-      if (end === -1) return -1;
-      i = end - 1;
+      if (end !== -1) i = end - 1;
     } else if (ch === '`') {
       const end = endOfTemplate(text, i);
       if (end === -1) return -1;

@@ -65944,7 +65944,7 @@
 				"            <Button text=\"Log session\" appearance=\"primary\" onClick={() => setLogged(true)} />\n",
 				"            <FlagGroup>\n",
 				"                <Flag icon=\"circle-check\" title=\"Session logged\" show={logged} onDismiss={() => setLogged(false)}>\n",
-				"                    The supervisor will see it Friday.\n",
+				"                    Maya's supervisor will see it Friday.\n",
 				"                </Flag>\n",
 				"            </FlagGroup>\n",
 				"        </>\n",

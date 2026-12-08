@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { blankComments, importsOf, jsxElementsOf, positionAt, styleObjectsOf } from './jsx-scan.mjs';
+import { blankComments, closeOf, importsOf, jsxElementsOf, positionAt, styleObjectsOf } from './jsx-scan.mjs';
 
 test('imports: default, named, renamed, namespace and side-effect, with positions', () => {
   const src = [
@@ -73,4 +73,21 @@ test('style objects: each property with its value text and position', () => {
     ],
   );
   assert.equal(src.slice(obj.properties[0].index, obj.properties[0].index + 7), 'padding');
+});
+
+test('closeOf: an apostrophe in JSX text is not the start of a string', () => {
+  const src = [
+    'const A = {',
+    "    render: () => <p>Maya's supervisor will see it Friday.</p>,",
+    '};',
+    'const B = { tags: [] };',
+  ].join('\n');
+  const end = closeOf(src, src.indexOf('{'));
+  assert.equal(src.slice(0, end).split('\n').at(-1), '}');
+  assert.ok(!src.slice(0, end).includes('const B'));
+});
+
+test('closeOf: strings still hide the brackets inside them', () => {
+  const src = "{ a: '}', b: \"}\", c: `}${'}'}` } tail";
+  assert.equal(src.slice(closeOf(src, 0)), ' tail');
 });

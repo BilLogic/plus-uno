@@ -14,7 +14,9 @@ export function storyExamples(root) {
     const text = blankComments(source);
     for (const match of text.matchAll(/export const (\w+)\s*=\s*\{/g)) {
       const start = match.index + match[0].length - 1;
-      const story = text.slice(start, closeOf(text, start));
+      const end = closeOf(text, start);
+      if (end === -1) continue; // unreadable to this scanner; reading on would borrow a later story's tags
+      const story = text.slice(start, end);
       const tags = [...(story.match(/\btags:\s*\[([^\]]*)\]/)?.[1] ?? '').matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]);
       const patterns = tags.filter((t) => t.startsWith('pattern:')).map((t) => t.slice(8));
       const reference = tags.find((t) => t.startsWith('reference:'))?.slice(10);
