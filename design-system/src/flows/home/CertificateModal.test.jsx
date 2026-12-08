@@ -15,7 +15,7 @@ afterEach(() => {
 
 describe('Home: Certificate earned', { timeout: 15_000 }, () => {
     describe('Certificate modal', () => {
-        it('shows the certificate with its three actions, Add to LinkedIn the one primary', () => {
+        it('shows the certificate and its link with a Copy icon button beside it, and Download and Add to LinkedIn, the one primary, in the footer', () => {
             render(<CertificateModal show name={TUTOR.name} certificate={CERTIFIED_TUTOR_CERTIFICATE} />);
 
             const dialog = screen.getByRole('dialog', { name: 'You earned your certificate' });
@@ -25,9 +25,13 @@ describe('Home: Certificate earned', { timeout: 15_000 }, () => {
             expect(within(dialog).getByText('Jordan Diaz')).toBeInTheDocument();
             expect(within(dialog).getByText('Issued through Accredible · Nov 19, 2026')).toBeInTheDocument();
 
-            const copy = within(dialog).getByRole('button', { name: 'Copy link' });
+            const card = within(dialog).getByTestId('home-certificate');
+            expect(within(card).getByText(CERTIFIED_TUTOR_CERTIFICATE.link)).toBeInTheDocument();
+            const copy = within(card).getByRole('button', { name: 'Copy link' });
             const download = within(dialog).getByRole('button', { name: 'Download' });
             const linkedIn = within(dialog).getByRole('button', { name: 'Add to LinkedIn' });
+            expect(card).not.toContainElement(download);
+            expect(card).not.toContainElement(linkedIn);
             expect(linkedIn).toHaveClass('plus-btn--primary');
             expect(download).not.toHaveClass('plus-btn--primary');
             expect(copy).not.toHaveClass('plus-btn--primary');
@@ -58,6 +62,25 @@ describe('Home: Certificate earned', { timeout: 15_000 }, () => {
             expect(onCopyLink).toHaveBeenCalledTimes(1);
             expect(onDownload).toHaveBeenCalledTimes(1);
             expect(onAddToLinkedIn).toHaveBeenCalledTimes(1);
+            expect(onCopyLink).toHaveBeenCalledWith(CERTIFIED_TUTOR_CERTIFICATE);
+        });
+    });
+
+    describe('Copy link', () => {
+        it('puts the link on the clipboard and says Copied', async () => {
+            const user = userEvent.setup();
+            const onCopyLink = vi.fn();
+            render(<CertificateModal show name={TUTOR.name} certificate={CERTIFIED_TUTOR_CERTIFICATE} onCopyLink={onCopyLink} />);
+
+            const dialog = screen.getByRole('dialog', { name: 'You earned your certificate' });
+            const copy = within(dialog).getByRole('button', { name: 'Copy link' });
+            await user.hover(copy);
+            expect(await screen.findByRole('tooltip')).toHaveTextContent('Copy link');
+            expect(screen.queryByText('Copied')).toBeNull();
+            await user.click(copy);
+
+            expect(await screen.findByText('Copied')).toBeInTheDocument();
+            expect(await navigator.clipboard.readText()).toBe(CERTIFIED_TUTOR_CERTIFICATE.link);
             expect(onCopyLink).toHaveBeenCalledWith(CERTIFIED_TUTOR_CERTIFICATE);
         });
     });
