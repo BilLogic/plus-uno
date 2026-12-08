@@ -57,7 +57,7 @@ const assertOpenMenu = async (canvasElement, expectedHeader) => {
     expect(within(menu).getByText(expectedHeader)).toBeInTheDocument();
     expect(within(menu).getByRole('menuitem', { name: /Profile/i })).toBeInTheDocument();
     const items = within(menu).getAllByRole('menuitem');
-    expect(items[items.length - 1]).toHaveTextContent(/(Log out|Sign out)/i);
+    expect(items[items.length - 1]).toHaveTextContent(/Log out/i);
 };
 
 export default {

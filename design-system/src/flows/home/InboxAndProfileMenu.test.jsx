@@ -202,7 +202,7 @@ describe('Home: Inbox Panel and Profile menu', () => {
             const menu = profileItem.closest('.plus-dropdown-menu');
             expect(within(menu).getByText(/Jordan Diaz · Tutor/)).toBeInTheDocument();
             expect(within(menu).getByRole('menuitem', { name: /Profile/i })).toBeInTheDocument();
-            expect(within(menu).getByRole('menuitem', { name: /(Log out|Sign out)/i })).toBeInTheDocument();
+            expect(within(menu).getByRole('menuitem', { name: /Log out/i })).toBeInTheDocument();
 
             await user.click(accountBtn);
         });
@@ -218,7 +218,7 @@ describe('Home: Inbox Panel and Profile menu', () => {
             const menu = profileItem.closest('.plus-dropdown-menu');
             expect(within(menu).getByText(/Maya R. · Lead tutor/)).toBeInTheDocument();
             expect(within(menu).getByRole('menuitem', { name: /Profile/i })).toBeInTheDocument();
-            expect(within(menu).getByRole('menuitem', { name: /(Log out|Sign out)/i })).toBeInTheDocument();
+            expect(within(menu).getByRole('menuitem', { name: /Log out/i })).toBeInTheDocument();
 
             await user.click(accountBtn);
         });
@@ -234,7 +234,7 @@ describe('Home: Inbox Panel and Profile menu', () => {
             const menu = profileItem.closest('.plus-dropdown-menu');
             expect(within(menu).getByText(/Sam Rivera · Supervisor/)).toBeInTheDocument();
             expect(within(menu).getByRole('menuitem', { name: /Profile/i })).toBeInTheDocument();
-            expect(within(menu).getByRole('menuitem', { name: /(Log out|Sign out)/i })).toBeInTheDocument();
+            expect(within(menu).getByRole('menuitem', { name: /Log out/i })).toBeInTheDocument();
 
             await user.click(accountBtn);
         });
@@ -257,7 +257,7 @@ describe('Home: Inbox Panel and Profile menu', () => {
             const onLogOut = vi.fn();
             render(<ProfileMenu account={TUTOR} onLogOut={onLogOut} defaultOpen />);
 
-            const logoutItem = screen.getByRole('menuitem', { name: /(Log out|Sign out)/i });
+            const logoutItem = screen.getByRole('menuitem', { name: /Log out/i });
             await user.click(logoutItem);
 
             expect(onLogOut).toHaveBeenCalled();
@@ -274,7 +274,7 @@ describe('Home: Inbox Panel and Profile menu', () => {
             const accountBtn = screen.getByRole('button', { name: /account menu/i });
             await user.click(accountBtn);
 
-            const signOutBtn = await screen.findByRole('menuitem', { name: /(Log out|Sign out)/i });
+            const signOutBtn = await screen.findByRole('menuitem', { name: /Log out/i });
             await user.click(signOutBtn);
 
             // Returns to LoginFlow

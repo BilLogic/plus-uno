@@ -755,7 +755,7 @@ export const TutorMenu = {
         await expect(profileItem).toBeInTheDocument();
         const menu = profileItem.closest('.plus-dropdown-menu');
         await expect(within(menu).getByText(/Jordan Diaz · Tutor/)).toBeInTheDocument();
-        await expect(within(menu).getByRole('menuitem', { name: /(Log out|Sign out)/i })).toBeInTheDocument();
+        await expect(within(menu).getByRole('menuitem', { name: /Log out/i })).toBeInTheDocument();
     },
 };
 
@@ -792,7 +792,7 @@ export const LeadMenu = {
         await expect(profileItem).toBeInTheDocument();
         const menu = profileItem.closest('.plus-dropdown-menu');
         await expect(within(menu).getByText(/Maya R. · Lead tutor/)).toBeInTheDocument();
-        await expect(within(menu).getByRole('menuitem', { name: /(Log out|Sign out)/i })).toBeInTheDocument();
+        await expect(within(menu).getByRole('menuitem', { name: /Log out/i })).toBeInTheDocument();
     },
 };
 

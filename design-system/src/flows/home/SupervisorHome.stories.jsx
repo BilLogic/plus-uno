@@ -265,6 +265,6 @@ export const SupervisorMenu = {
         await expect(profileItem).toBeInTheDocument();
         const menu = profileItem.closest('.plus-dropdown-menu');
         await expect(within(menu).getByText(/Sam Rivera · Supervisor/)).toBeInTheDocument();
-        await expect(within(menu).getByRole('menuitem', { name: /(Log out|Sign out)/i })).toBeInTheDocument();
+        await expect(within(menu).getByRole('menuitem', { name: /Log out/i })).toBeInTheDocument();
     },
 };
