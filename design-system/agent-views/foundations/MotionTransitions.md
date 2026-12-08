@@ -181,7 +181,7 @@ Closing reverses the reveal on the same token, with the detail fading first.
 | Content | opacity in, in place, in load order | `appearance.default` | Staggered: 20 ms apart, or 500 ms ÷ items if shorter |
 | Skeleton | opacity out under it | `appearance.fast` | As content arrives |
 
-A button that starts a load keeps its width: its label fades out, a Spinner fades in, and the same button confirms when done.
+A button that starts a load keeps its width: its label fades out, a Spinner fades in, and the done label follows in the same button.
 
 ## Above a place
 

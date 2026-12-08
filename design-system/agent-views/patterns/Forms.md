@@ -47,7 +47,7 @@ Use Forms when a page asks for input that is saved together: adding a student, l
 
 | The form… | Kind | Host |
 | --- | --- | --- |
-| is saved as a group on its own page: settings, a profile, a new record with five or more fields | Settings | Section page header on the Page |
+| is saved as a group on its own page: settings, a profile, a record | Settings | Section page header on the Page |
 | is rare and critical, with fewer than five fields | Create | Modal, 8-col |
 | is a short edit of a row, with the page still in view | Quick edit | Panel, Details |
 | is long, or has sections someone works through | In steps | Multi-step task on Frame |
@@ -112,8 +112,8 @@ Forms reads these motion tokens and no literal duration or curve.
 | blocked | Call attention | `--ds-motion-spatial-fast` | A blocked submit shakes the Modal, or the field with its own button, once. Never bigger on repeat; never in Reduced mode. |  |
 | failed | Call attention | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | When the system failed, a message makes room at the top of the Modal or form, then fades in. No shake: the person did nothing wrong. A page-level error is a one-line summary that makes room at the top; focus goes to the first error. | `sound.error` on land: the person's own submit was rejected (a danger SectionMessage) |
 | steps | Step to the next or previous | `--ds-motion-appearance-fast` | Step states change in place. |  |
-| saving | Update a value or state | `--ds-motion-appearance-fast` | The button keeps its width: its label fades out, a Spinner fades in, and the same button shows the done label when the save lands. |  |
-| success | Update a value or state | `--ds-motion-appearance-fast` | The same button settles: its Spinner fades out and the done label fades in, at the same width. A Flag carries the confirmation. | `sound.commit` on land: a sign-up is confirmed: one-time, recurring or fill-in |
+| saving | Update a value or state | `--ds-motion-appearance-fast` | The button keeps its width: its label fades out, a Spinner fades in, and the done label follows in the same button. |  |
+| success | Update a value or state | `--ds-motion-appearance-fast` | In the same button, the Spinner fades out and the done label fades in, at the same width. A Flag carries the confirmation. | `sound.commit` on land: a sign-up is confirmed: one-time, recurring or fill-in |
 
 ## Best practices
 
