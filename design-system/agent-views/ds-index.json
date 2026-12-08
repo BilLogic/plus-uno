@@ -33540,7 +33540,7 @@
 					"3. **Section title.** A full `--control-md` row in the subtlest text. On hover and focus the collapse angle shows after it.\n",
 					"4. **Row.** An icon slot, the label, and a trailing slot for a count, a dot, the external icon or Close.\n",
 					"5. **Open tabs.** Records a person opened, such as a session or a student, under their row on a thread. Three show, then Show n more.\n",
-					"6. **Account row.** The avatar, the name and the role, which open the account menu (Profile, Help Center, Log out), and the bell with its unread count, which opens the Inbox beside the Sidebar, under a divider. The main Sidebar only; the inner sidebar has none.\n",
+					"6. **Account row.** The avatar and the name, which open the account menu (the name and the role as its header, then Profile, Help Center, Log out), and the bell with its unread count, which opens the Inbox beside the Sidebar, under a divider. The main Sidebar only; the inner sidebar has none.\n",
 					"\n",
 					"Every part sits on one grid: icon centers on x `32`, labels start on x `48`, trailing slots center on x `208`, and section titles start on x `20`.\n",
 					"\n",

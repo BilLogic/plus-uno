@@ -6,26 +6,24 @@ import Icon from '../../images-and-icons/Icon';
 import IconButton from '../../forms-and-inputs/IconButton';
 import CountTag from '../../labels/CountTag';
 
-/** The one-word roles the account row shows. */
+/** The roles an account can hold. */
 export const ACCOUNT_ROLES = ['Tutor', 'Lead', 'Admin'];
 
 /** The role in full, for the accessible name and the menu header. */
 const ROLE_IN_FULL = { Tutor: 'Tutor', Lead: 'Lead tutor', Admin: 'Supervisor' };
 
-/** The one word the row shows for each role. */
-const ROLE_WORD = { Tutor: 'Tutor', Lead: 'Lead', Admin: 'Supervisor' };
-
 /**
  * The Sidebar's account row, at its foot under a divider: a 24 avatar with the
- * first and last initials, the preferred first name (14), a middle dot and the
- * one-word role (12, subtlest), then the Inbox bell on the trailing column.
+ * first and last initials and the person's name (14), then the Inbox bell on
+ * the trailing column. The row shows no role.
  *
- * - The button hugs avatar, name and role, padded 4 left (plus the avatar
- *   slot's 4) and 8 right, so its hover fill ends 8 after the role. It has no
- *   tooltip; the full name and role are its accessible name and the menu header.
- * - The name truncates with an ellipsis; the role never does.
- * - The row opens a menu with Profile, Help Center (a new tab) and Log out.
- *   States: rest, hover, focus, and menu open (the selected fill).
+ * - The button hugs avatar and name, padded 4 left (plus the avatar slot's 4)
+ *   and 8 right, so its hover fill ends 8 after the name. It has no tooltip;
+ *   the full name and role are its accessible name and the menu header.
+ * - The name truncates with an ellipsis.
+ * - The row opens a menu headed by the name and the role in full, in small
+ *   subtle text in sentence case, then Profile, Help Center (a new tab) and
+ *   Log out. States: rest, hover, focus, and menu open (the selected fill).
  * - The bell opens the Inbox beside the Sidebar. Its unread count rides its
  *   top corner, and the bell takes the selected fill while the Inbox is open.
  */
@@ -43,7 +41,7 @@ const SidebarAccount = ({
     className = '',
 }) => {
     const [open, setOpen] = useState(defaultMenuOpen);
-    const first = preferredName || name.trim().split(/\s+/)[0];
+    const shown = preferredName || name;
     const full = `${name} · ${ROLE_IN_FULL[role] ?? role}`;
 
     const trigger = (
@@ -53,10 +51,7 @@ const SidebarAccount = ({
             aria-label={`${name}, ${ROLE_IN_FULL[role] ?? role}: account menu`}
         >
             <Avatar initials={initialsOf(name)} size={24} />
-            <span className="plus-sidebar-account__who">
-                <span className="plus-sidebar-account__name">{first}</span>
-                <span className="plus-sidebar-account__role">· {ROLE_WORD[role] ?? role}</span>
-            </span>
+            <span className="plus-sidebar-account__name">{shown}</span>
         </button>
     );
 
@@ -80,7 +75,7 @@ const SidebarAccount = ({
                     placement="top-start"
                     spacing="compact"
                 >
-                    <Section title={full}>
+                    <Section title={full} className="plus-sidebar-account__menu">
                         <ButtonItem elemBefore={<Icon name="user" />} onClick={onProfile}>
                             Profile
                         </ButtonItem>
@@ -119,9 +114,9 @@ const SidebarAccount = ({
 SidebarAccount.propTypes = {
     /** Full name: the initials, the accessible name and the menu header */
     name: PropTypes.string.isRequired,
-    /** The name the row shows; the first name when unset */
+    /** The name the row shows; the full name when unset */
     preferredName: PropTypes.string,
-    /** Tutor, Lead or Admin; the row and the menu call an Admin a Supervisor */
+    /** Tutor, Lead or Admin; the menu calls a Lead a Lead tutor and an Admin a Supervisor */
     role: PropTypes.oneOf(ACCOUNT_ROLES).isRequired,
     /** The menu's Profile */
     onProfile: PropTypes.func,
