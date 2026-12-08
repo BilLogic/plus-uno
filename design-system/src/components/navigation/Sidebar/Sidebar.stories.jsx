@@ -8,7 +8,7 @@ import Sidebar, {
     OpenTabsProvider,
     SIDEBAR_SECTIONS_STORAGE_KEY,
 } from './index';
-import { computedShadow, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
+import { computedShadow, onTop, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
@@ -659,13 +659,6 @@ export const ClosingTabs = {
 };
 
 /* ------------------------------------------------------------- account row */
-
-/** Nothing covers the element: the point at its center hits it or something inside it. */
-const onTop = (el) => {
-    const box = el.getBoundingClientRect();
-    const hit = el.ownerDocument.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-    return el === hit || el.contains(hit);
-};
 
 /** The account button hugs the avatar and the name: its hover fill ends within 8 of the name; the bell stays on x 208. */
 export const AccountHug = {

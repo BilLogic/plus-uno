@@ -22,7 +22,7 @@
     text-align: left;
 }
 
-// The Positioner portals out of the page, so it carries the layer: a layer on
+// The Positioner is the positioned element, so it carries the layer: a layer on
 // the surface inside it does nothing, and a docked Sidebar would cover it.
 .plus-tooltip-positioner {
     z-index: var(--layer-tooltip);

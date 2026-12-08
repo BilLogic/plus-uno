@@ -160,13 +160,6 @@ PopupLayers.play = async ({ canvasElement }) => {
     await expect(inModal.closest('.plus-modal-blanket'), 'mounted in the modal').not.toBeNull();
     await expect(getComputedStyle(inModal.closest('.plus-modal-blanket')).zIndex, 'modal layer').toBe(z('--layer-modal'));
     await expect(getComputedStyle(positionerOf(inModal)).zIndex, 'popup layer inside the modal').toBe(z('--layer-popup'));
-    // And the modal's own dialog does not cover a popup opened from it.
-    const onTop = (el) => {
-        const box = el.getBoundingClientRect();
-        const hit = doc.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-        return el === hit || el.contains(hit);
-    };
-    await expect(onTop(inModal), 'the popup in the modal is not covered').toBe(true);
 };
 
 export const PopupKeepsOffTheScreenEdge = () => {

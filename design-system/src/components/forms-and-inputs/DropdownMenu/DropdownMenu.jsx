@@ -77,7 +77,7 @@ const DropdownMenu = ({
         <BaseMenu.Root open={open} onOpenChange={floating.onOpenChange} loopFocus modal={false}>
             <BaseMenu.Trigger {...floating.triggerProps} />
             <BaseMenu.Portal container={floating.container}>
-                <BaseMenu.Positioner className="plus-dropdown-menu-positioner" {...floating.positionerProps}>
+                <BaseMenu.Positioner {...floating.positionerProps} className="plus-dropdown-menu-positioner">
                     <BaseMenu.Popup
                         data-reduced={reduced ? 'true' : undefined}
                         id={id}
