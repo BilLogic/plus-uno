@@ -27,7 +27,7 @@ export default {
         }
     },
     argTypes: {
-        head: { control: 'object', description: 'One `{ key, content, isSortable, width, align, isLabelHidden }` per column', table: { category: 'Content' } },
+        head: { control: 'object', description: 'An object, not a list: `{ cells }`, one `{ key, content, isSortable, width, align, isLabelHidden }` cell per column. Write `head={{ cells: [...] }}`', table: { category: 'Content' } },
         rows: { control: 'object', description: 'One `{ key, cells, onClick }` per row; each cell `{ key, content }`', table: { category: 'Content' } },
         caption: { control: 'text', table: { category: 'Content' } },
         label: { control: 'text', table: { category: 'Content' } },

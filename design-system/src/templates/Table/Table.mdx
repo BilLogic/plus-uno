@@ -138,7 +138,7 @@ Choose by what people do with the rows. Read the questions in order and stop at 
 </tbody>
 </DocsTable>
 
-Search, filters and actions sit in the Section header: `<Table title="Students" views={...} search={...} filters={[...]} count="340 students" kind="dynamic" tableProps={...} />`. Pass the table as `children` instead of `kind` when you build it yourself.
+Search, filters and actions sit in the Section header: `<Table title="Students" views={...} search={...} filters={[...]} count="340 students" kind="dynamic" tableProps={{ label: 'Students', head: { cells: [...] }, rows }} />`. A Dynamic or Tree table's `head` is one object with `cells`, never a list of columns. Pass the table as `children` instead of `kind` when you build it yourself.
 
 </div>
 

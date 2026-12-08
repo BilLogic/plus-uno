@@ -1,7 +1,7 @@
 // A prototype that escapes the design system once per fail-level rule.
 import { Buton } from '@/components';
 import StatusTag from '@/components/labels/StatusTag';
-import { Button, Image, Select } from '@/components';
+import { Button, DynamicTable, Image, Select } from '@/components';
 import { Section } from '@/templates';
 
 export default function App() {
@@ -14,6 +14,7 @@ export default function App() {
       <Section title="Queue" filters={[{ text: 'All', menu: () => <Select options={[]} /> }]} />
       <button type="button">Raw</button>
       <Image src="/a.png" alt="" size="cover" />
+      <DynamicTable label="Queue" head={[{ key: 'name', content: 'Name' }]} rows={[]} />
     </div>
   );
 }

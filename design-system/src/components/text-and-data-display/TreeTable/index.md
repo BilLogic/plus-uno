@@ -23,6 +23,26 @@ Also asked as: table tree, nested table.
 Use `TreeTable` for records that nest up to three levels: a curriculum of units
 and lessons, a folder of sessions.
 
+`head` is one object with `cells`, never a list of columns:
+
+```jsx
+<TreeTable
+    label="Schools"
+    head={{
+        cells: [
+            { key: 'name', content: 'Name' },
+            { key: 'students', content: 'Students', align: 'number' },
+        ],
+    }}
+    items={[
+        {
+            id: 'lincoln',
+            cells: [{ content: 'Lincoln Middle' }, { content: '412' }],
+        },
+    ]}
+/>
+```
+
 ## Motion
 
 TreeTable reads these motion tokens and no literal duration or curve.
@@ -108,7 +128,7 @@ Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `head` | enum | — | One `{ key, content, width, align }` per column |
+| `head` | enum | — | An object, not a list: `{ cells }`, one `{ key, content, width, align }` cell per column. Write `head={{ cells: [...] }}` |
 | `items` | arrayOf | `[]` | One `{ id, cells, children, hasChildren, count }` per row |
 | `label` | string | — | The treegrid's accessible name. |
 | `loadChildren` | func | — | Returns a row's children, or a promise of them, the first time it opens. |
