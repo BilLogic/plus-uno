@@ -15,7 +15,7 @@ afterEach(() => {
 
 describe('Home: Certificate earned', { timeout: 15_000 }, () => {
     describe('Certificate modal', () => {
-        it('shows the certificate with its three actions, Add to LinkedIn the one primary', () => {
+        it('shows the certificate with Copy link in its card, and Download and Add to LinkedIn, the one primary, in the footer', () => {
             render(<CertificateModal show name={TUTOR.name} certificate={CERTIFIED_TUTOR_CERTIFICATE} />);
 
             const dialog = screen.getByRole('dialog', { name: 'You earned your certificate' });
@@ -25,9 +25,12 @@ describe('Home: Certificate earned', { timeout: 15_000 }, () => {
             expect(within(dialog).getByText('Jordan Diaz')).toBeInTheDocument();
             expect(within(dialog).getByText('Issued through Accredible · Nov 19, 2026')).toBeInTheDocument();
 
-            const copy = within(dialog).getByRole('button', { name: 'Copy link' });
+            const card = within(dialog).getByTestId('home-certificate');
+            const copy = within(card).getByRole('button', { name: 'Copy link' });
             const download = within(dialog).getByRole('button', { name: 'Download' });
             const linkedIn = within(dialog).getByRole('button', { name: 'Add to LinkedIn' });
+            expect(card).not.toContainElement(download);
+            expect(card).not.toContainElement(linkedIn);
             expect(linkedIn).toHaveClass('plus-btn--primary');
             expect(download).not.toHaveClass('plus-btn--primary');
             expect(copy).not.toHaveClass('plus-btn--primary');
