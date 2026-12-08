@@ -79,6 +79,7 @@ Choose a button's appearance by importance, placement by what it acts on, and la
 | Change one value on a record | Inline edit on hover | On the value | Pencil named "Edit" |
 | Change the whole record | Default, or Edit inside More | Title row or More menu | "Edit" |
 | Take something out of a group | Default, or inside More | Row's More menu, or the bulk bar | "Remove from group" |
+| Act on one row of a table | Default, compact, for one or two actions; three or more go inside More | The row's last cell | A verb: "Review"; the icon button is named "More" |
 | Destroy something | Danger, after a confirm | A Modal's footer | "Delete note"; "Delete group" with the name typed when it cannot be undone |
 | A change with a cost, not a delete | Warning | A Modal's footer | "Remove from this week" |
 | The call to try something new | Discovery | Where the new thing starts | "Try the new schedule view" |
