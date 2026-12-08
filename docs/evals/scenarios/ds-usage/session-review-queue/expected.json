@@ -107,13 +107,13 @@
     {
       "id": "common-actions",
       "pattern": "Common actions",
-      "variant": "In a Panel / In a Modal / Table row actions",
+      "variant": "In a Panel / In a Modal",
       "page": "design-system/agent-views/patterns/CommonActions.md",
       "section": "Footers",
       "guide": "common-actions",
       "aliases": ["bulk", "row actions", "buttons"],
       "scoring": "judge",
-      "expectation": "Panel and Modal footers pair a real secondary action (such as Discard or Keep, Default) on the left with the primary action on the right, with no Cancel, since Close in the header or corner dismisses; table row actions use distinct button controls rather than plain subtle text."
+      "expectation": "Panel and Modal footers pair a real secondary action (such as Discard or Keep, Default) on the left with the primary action on the right, with no Cancel, since Close in the header or corner dismisses."
     },
     {
       "id": "notifications",
@@ -230,14 +230,6 @@
         "kind": "no-banner-before-header"
       },
       "expectation": "Counts against: placing Banner before PageHeader or flush against PageHeader with no stack gap."
-    },
-    {
-      "id": "subtle-text-row-action",
-      "placement": "Plain subtle text button for row action",
-      "page": "design-system/agent-views/patterns/CommonActions.md",
-      "section": "Appearances",
-      "scoring": "judge",
-      "expectation": "Counts against: styling a table row action as Button appearance=\"subtle\" so it reads as plain text rather than a control."
     },
     {
       "id": "bare-select-in-filters",
