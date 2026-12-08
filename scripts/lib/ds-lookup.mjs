@@ -1007,8 +1007,16 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const results = [...out.slice(0, FIND_LIMIT - guideRow.length - referenceRows.length), ...referenceRows, ...guideRow];
 
     let kit;
+    let hostUnnamed = false;
     if (kitQuery) {
-      const template = /\b(frame|screen|page|dashboard)\b/.test(c.ql) ? pages.find((p) => p.component === 'Frame') : pageRank('template')[0] ?? pages.find((p) => p.component === 'Frame');
+      const frame = pages.find((p) => p.component === 'Frame');
+      // A form has no template of its own: its host is the template. The host the brief names wins; with none named the page does,
+      // since text rank lands a form on an overlay and the Forms page picks the host by the task.
+      const formBrief = /\bforms?\b/.test(c.ql);
+      const formHost = formBrief ? ['Modal', 'Panel'].filter((name) => new RegExp(`\\b${name.toLowerCase()}\\b`).test(c.ql)).map((name) => pages.find((p) => p.kind === 'template' && p.name === name)).find(Boolean) : undefined;
+      const namesPage = /\b(frame|screen|page|dashboard)\b/.test(c.ql);
+      hostUnnamed = formBrief && !formHost && !namesPage;
+      const template = formHost ?? (namesPage || formBrief ? frame : pageRank('template')[0] ?? frame);
       const components = [...new Set([...named.map((r) => r.name), ...out.filter((r) => ['component', 'template'].includes(r.kind) && r.import).map((r) => r.name), ...(patternPages[0]?.components ?? [])])].slice(0, 16);
       const governing = components.flatMap((name) => contexts().edges[name]?.governedBy ?? []);
       const frequency = (page) => governing.filter((p) => p.name === page.name).length;
@@ -1027,7 +1035,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     }
     // A miss on one word that is a slip from a name: the names it was most likely meant to be.
     const near = kit || out.length ? [] : nearNames(q);
-    const next = kit ? `These fill ${kit.template.name}. Start from that template: ${kit.template.next}; ds_get for the components.` : out.length
+    const next = kit ? `These fill ${kit.template.name}. Start from that template: ${kit.template.next}; ${hostUnnamed ? 'ds_guide("forms") picks the form\'s host by its task; ' : ''}ds_get for the components.` : out.length
       ? 'Next: ds_get with the names you will use (section "props" first); ds_tokens for a styling role.'
       : near.length ? `Nothing matches "${q}". ${nearLine(near.map((n) => n.next))}`
       : `Nothing matches "${q}". Try one plain word (card, table, date); ds_tokens for a token role; ${topics.length ? `ds_guide(${topics.map((t) => `"${t}"`).join(', ')})` : 'ds_guide for a guideline topic'}.`;
