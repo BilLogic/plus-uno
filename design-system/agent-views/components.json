@@ -16414,6 +16414,15 @@
           "deprecated": null
         },
         {
+          "name": "hasNoMatches",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Hides the header's \"Reset filters\" while the empty state shows its own; passed to the Section",
+          "deprecated": null
+        },
+        {
           "name": "isTitleHidden",
           "type": "bool",
           "required": false,

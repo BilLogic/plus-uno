@@ -36566,6 +36566,15 @@
 					"deprecated": null
 				},
 				{
+					"name": "hasNoMatches",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Hides the header's \"Reset filters\" while the empty state shows its own; passed to the Section",
+					"deprecated": null
+				},
+				{
 					"name": "isTitleHidden",
 					"type": "bool",
 					"required": false,
@@ -36776,6 +36785,7 @@
 					"| `filters` | arrayOf | — | The filter triggers in the Section header, one `{ key, label, text, isSelected, onClick, menu }` each; passed to the Section, which reads them as Section does |\n",
 					"| `count` | node | — | How many rows match, such as \"3 of 12\", once a filter is applied; passed to the Section |\n",
 					"| `onClearAll` | func | — | Runs when \"Reset filters\" is pressed; the button shows once a filter is applied; passed to the Section |\n",
+					"| `hasNoMatches` | bool | — | Hides the header's \"Reset filters\" while the empty state shows its own; passed to the Section |\n",
 					"| `isTitleHidden` | bool | — | Hides the title visually and keeps it as the Section's heading and accessible name; passed to the Section |\n",
 					"| `level` | enum | — | `page` makes the title the page's h1; by default it nests one level down; passed to the Section |\n",
 					"\n",
@@ -69223,6 +69233,7 @@
 				"| `filters` | arrayOf | — | The filter triggers in the Section header, one `{ key, label, text, isSelected, onClick, menu }` each; passed to the Section, which reads them as Section does |\n",
 				"| `count` | node | — | How many rows match, such as \"3 of 12\", once a filter is applied; passed to the Section |\n",
 				"| `onClearAll` | func | — | Runs when \"Reset filters\" is pressed; the button shows once a filter is applied; passed to the Section |\n",
+				"| `hasNoMatches` | bool | — | Hides the header's \"Reset filters\" while the empty state shows its own; passed to the Section |\n",
 				"| `isTitleHidden` | bool | — | Hides the title visually and keeps it as the Section's heading and accessible name; passed to the Section |\n",
 				"| `level` | enum | — | `page` makes the title the page's h1; by default it nests one level down; passed to the Section |\n",
 				"\n",

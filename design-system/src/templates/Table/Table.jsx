@@ -136,6 +136,8 @@ Table.propTypes = {
     count: PropTypes.node,
     /** Runs when "Reset filters" is pressed; the button shows once a filter is applied; passed to the Section */
     onClearAll: PropTypes.func,
+    /** Hides the header's "Reset filters" while the empty state shows its own; passed to the Section */
+    hasNoMatches: PropTypes.bool,
     /** Hides the title visually and keeps it as the Section's heading and accessible name; passed to the Section */
     isTitleHidden: PropTypes.bool,
     /** `page` makes the title the page's h1; by default it nests one level down; passed to the Section */
