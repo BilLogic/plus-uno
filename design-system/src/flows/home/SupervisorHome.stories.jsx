@@ -260,10 +260,6 @@ export const SupervisorInbox = {
  */
 export const SupervisorMenu = {
     name: 'Supervisor menu',
-    parameters: {
-        // The Core account row's role text falls just under the contrast bar on the row's open fill.
-        a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
-    },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();

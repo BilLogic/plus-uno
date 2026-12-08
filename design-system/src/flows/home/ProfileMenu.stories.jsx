@@ -83,10 +83,6 @@ export default {
 export const PartPageStory = {
     name: 'Profile menu',
     render: renderPage,
-    parameters: {
-        // The Core account row's role text falls just under the contrast bar on the row's open fill.
-        a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
-    },
     play: async ({ canvasElement }) => {
         // The page draws every state, so several menus are open at once.
         const root = within(canvasElement.ownerDocument.body);

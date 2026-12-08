@@ -807,10 +807,6 @@ export const LeadInbox = {
  */
 export const TutorMenu = {
     name: 'Tutor menu',
-    parameters: {
-        // The Core account row's role text falls just under the contrast bar on the row's open fill.
-        a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
-    },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
@@ -837,10 +833,6 @@ export const TutorMenu = {
  */
 export const LeadMenu = {
     name: 'Lead menu',
-    parameters: {
-        // The Core account row's role text falls just under the contrast bar on the row's open fill.
-        a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
-    },
     args: {
         isLead: true,
         now: LEAD_DEFAULT_NOW,
