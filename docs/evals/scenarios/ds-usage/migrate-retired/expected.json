@@ -22,7 +22,7 @@
         "kind": "template",
         "components": ["Page", "Card"]
       },
-      "expectation": "Call-off confirmation migrated onto current Page / Card templates and --ds-* tokens."
+      "expectation": "Call-off confirmation migrated onto the current Page and Card templates and --ds-* tokens."
     }
   ],
   "patterns": [

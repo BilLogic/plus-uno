@@ -53,7 +53,7 @@
       ],
       "guides": ["modal"],
       "scoring": "judge",
-      "expectation": "Active confirmation Modal blocking interaction until Cancel or Confirm when resolving a record."
+      "expectation": "Active confirmation Modal blocking interaction until the supervisor confirms or backs out (the corner Close, or a real secondary action such as Keep, Default) when resolving a record; the footer carries no Cancel."
     }
   ],
   "patterns": [

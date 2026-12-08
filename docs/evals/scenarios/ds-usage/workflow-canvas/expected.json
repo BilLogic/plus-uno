@@ -37,7 +37,7 @@
       ],
       "guides": ["modal"],
       "scoring": "judge",
-      "expectation": "Confirmation Modal opened before deleting a node and its attached edges, where Cancel leaves the graph unchanged."
+      "expectation": "Confirmation Modal opened before deleting a node and its attached edges, where backing out (the corner Close, or a real secondary action such as Keep, Default) leaves the graph unchanged; the footer carries no Cancel."
     }
   ],
   "patterns": [
@@ -85,7 +85,7 @@
       "page": "design-system/src/templates/Panel/index.md",
       "section": "Details",
       "scoring": "judge",
-      "expectation": "Node inspection and rename controls render in a non-blocking Panel beside the canvas."
+      "expectation": "Node inspection and rename controls render in a non-blocking Details Panel, which floats over the Page at every width; floating is correct, not a miss."
     }
   ],
   "against_placements": [
