@@ -8,10 +8,10 @@
     {
       "id": "availability-form",
       "screen": "Add availability form",
-      "template": "Page + Form",
-      "variant": "Page · Default / Form · On a Page",
+      "template": "Page, hosting a form",
+      "variant": "Page · Default / Form hosted on the Page, under its Section header",
       "page": "design-system/agent-views/patterns/Forms.md",
-      "section": "The kinds of form",
+      "section": "Parts",
       "pages": [
         "design-system/src/templates/Page/index.md",
         "design-system/agent-views/patterns/Forms.md"
@@ -29,7 +29,7 @@
     {
       "id": "forms",
       "pattern": "Forms",
-      "variant": "On a Page · Single-column fields + inline validation",
+      "variant": "Hosted on the Page · Single-column fields + inline validation",
       "page": "design-system/agent-views/patterns/Forms.md",
       "section": "Validation",
       "guide": "forms",

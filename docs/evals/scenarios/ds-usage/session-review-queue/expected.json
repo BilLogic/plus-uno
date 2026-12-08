@@ -29,8 +29,8 @@
     {
       "id": "review-panel",
       "screen": "Session review detail panel",
-      "template": "Panel + Form",
-      "variant": "Panel · Details / Form · In a Panel",
+      "template": "Panel, hosting a form",
+      "variant": "Panel · Details / Quick edit form",
       "page": "design-system/src/templates/Panel/index.md",
       "section": "Details",
       "pages": [
@@ -97,7 +97,7 @@
     {
       "id": "forms",
       "pattern": "Forms",
-      "variant": "In a Panel · Details",
+      "variant": "Quick edit · Panel, Details",
       "page": "design-system/agent-views/patterns/Forms.md",
       "section": "The kinds of form",
       "guide": "forms",
@@ -107,7 +107,7 @@
     {
       "id": "common-actions",
       "pattern": "Common actions",
-      "variant": "In a Panel / In a Modal",
+      "variant": "Modal and Panel footers",
       "page": "design-system/agent-views/patterns/CommonActions.md",
       "section": "Footers",
       "guide": "common-actions",
