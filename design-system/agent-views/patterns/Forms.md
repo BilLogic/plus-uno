@@ -19,11 +19,27 @@ There is no Form component or template. A form is a `Fieldset` of fields inside 
 
 ## Marks and help
 
+- **Minority marker and help.** Most fields here are required, so only Notes says &quot;(optional)&quot; in plain text; Student and Site set aria-required with no visible mark. Help sits under the field, where it stays after typing.
+
 ## Validation
+
+- **On blur.** Student was clicked into and left empty. The field checks itself when it loses focus; the error says what to fix and clears once the rule is met. Subject was not touched, so it is not marked.
+
+- **Submit stays enabled.** The Primary is pressable with fields missing. After the press every missing field is marked and focus moves to the first.
+
+- **Blocked submit in a Modal.** The Modal stays open, marks the field and says what to fix inline. Scrolling the body to it and a single shake are Planned . Never a second dialog.
+
+- **Rejected by the server.** A danger SectionMessage at the top of the form, plus the field errors it names. Scrolling it into view is Planned . Nothing shakes.
+
+- **Sending.** After Save session is pressed the button swaps its label for a spinner in place and keeps its width. Only that button disables; Discard stays live.
 
 ## Leaving with edits
 
+- Type a name and press Discard. The same Modal asks first; Back returns without losing anything typed. A form with no edits leaves at once.
+
 ## Bound inputs
+
+- **A control that cannot be wrong.** Radios for up to five choices, a Select for six or more, a date picker for a date, a number with min and max. A radio group starts unanswered.
 
 ## Usage
 

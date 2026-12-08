@@ -129,10 +129,12 @@ test('a docs table becomes one text line per row', () => {
   assert.match(usage, /^### Width guidance$/m);
 });
 
-test('a Key states section keeps each example as a line, and other sections drop theirs', () => {
+test('a Key states section keeps each example as a line, and a section with prose of its own drops its examples', () => {
   const page = readDocsPage(`<DocsTab tab="examples">
 
 ## Types
+
+Two types, picked by what the layer holds.
 
 <ComponentExample of={S.One} title="One" description="Dropped here." />
 
@@ -146,13 +148,73 @@ test('a Key states section keeps each example as a line, and other sections drop
 
 <ComponentExample of={S.Two} title="Two" description="Dropped too." />
 
+| Size | Use |
+| --- | --- |
+| Small | A short question. |
+
 </DocsTab>
 `);
   assert.equal(
     sectionText(page, 'Key states'),
     '- **Flipped.** With no room below, the layer opens above.\n\n- **Loading.** One row: Loading.',
   );
-  assert.equal(sectionText(page, 'Types'), '');
+  assert.equal(sectionText(page, 'Types'), 'Two types, picked by what the layer holds.');
+  assert.doesNotMatch(sectionText(page, 'Sizes'), /Dropped too/);
+});
+
+test('a section that holds nothing but examples keeps each as a line, so its heading never comes out empty', () => {
+  const page = readDocsPage(`<div className="sb-ds-doc-section">
+
+## Severity
+
+<ComponentExample of={S.Severity} title="Four statuses, the words first" description="The fill and icon show it; the words say it." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Validation
+
+<ComponentExample of={S.OnBlur} title="On blur" description="The field checks itself when it loses focus." />
+
+<ComponentExample of={S.Blocked} title="Blocked submit" description={<>The Modal stays open. A shake is Planned <PlannedTag />.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use it when a field can be wrong.
+
+<ComponentExample of={S.Usage} title="In use" description="Dropped: the section has its own words." />
+
+</div>
+`, { kind: 'foundation' });
+  assert.equal(sectionText(page, 'Severity'), '- **Four statuses, the words first.** The fill and icon show it; the words say it.');
+  assert.match(sectionText(page, 'Validation'), /^- \*\*On blur\.\*\* The field checks itself when it loses focus\.$/m);
+  assert.match(sectionText(page, 'Validation'), /^- \*\*Blocked submit\.\*\* The Modal stays open\./m);
+  assert.equal(sectionText(page, 'Usage'), 'Use it when a field can be wrong.');
+});
+
+test('an example with no title, or a playground, still gives its description in a section of examples alone', () => {
+  const page = readDocsPage(`## Leaving with edits
+
+<ComponentExample of={S.Leaving} description="Type a name and press Discard. The same Modal asks first." />
+
+## Across time
+
+<DocsInteractivePlayground of={S.Timeline} description="Under 1 s nothing new appears." />
+`, { kind: 'foundation' });
+  assert.equal(sectionText(page, 'Leaving with edits'), '- Type a name and press Discard. The same Modal asks first.');
+  assert.equal(sectionText(page, 'Across time'), '- Under 1 s nothing new appears.');
+});
+
+test('a component page still drops the examples of a section of examples alone', () => {
+  const page = readDocsPage(`## Sizes
+
+<ComponentExample of={S.Two} title="Two" description="Its props say this." />
+`);
   assert.equal(sectionText(page, 'Sizes'), '');
 });
 

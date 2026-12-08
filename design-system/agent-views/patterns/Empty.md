@@ -28,6 +28,28 @@ The place sets the spacing and the alignment. The words stay the same.
 
 ## Key cases
 
+- **First use.** Click Add students to fill the group.
+
+- **All done.**
+
+- **A full page.** Click Add students to populate the page.
+
+- **In a card.**
+
+- **In a Panel.** Click Back to sessions to return to the table.
+
+- **No matches in a table.** Click Reset filters or switch view tabs to bring back the rows.
+
+- **A load failure.** Click Try again or switch view tabs to retry loading.
+
+- **No access.**
+
+- **Empty box: nothing yet.** Sunken, card-rounded box with a default button repeating the title row's primary action.
+
+- **Empty box: hidden by a default filter.** The title and filter rows stay above the box; Reset filters clears the filter to reveal rows.
+
+- **Empty box: nothing to create.** Title and one line only when nothing can be created.
+
 ## Usage
 
 Use Empty when a list, table, card, Panel or page has no records to show, a search or filter returns nothing, a queue is finished, or the content exists but cannot be shown to this person. Show Loading instead while content is on its way, and leave one blank field blank.

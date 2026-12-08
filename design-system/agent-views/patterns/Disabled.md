@@ -19,6 +19,24 @@ Try these options in order; disable only when the earlier options do not fit.
 
 ## Key cases
 
+- **Enabled, and it explains.** Pressing Save session marks what is missing rather than disabling the button. Enter a student's name and click Save session to save, or Cancel to reset.
+
+- **A field that waits on another.** Group waits on School. The caption says &quot;Choose a school first&quot;; the field takes its disabled colors and leaves the tab order, and the caption stays at full contrast. Pick a school to enable Group.
+
+- **An option that cannot apply.** The option's description line carries the reason. The rest of the list is live.
+
+- **It blocks the main action.** When the prerequisite blocks the main action or several items, a warning SectionMessage above says how to turn it on. Click Add school to turn them on, or Remove school to reset.
+
+- **Self-evident.** Back on the first step, and the Danger button until the name matches: no reason needed beyond what is on screen.
+
+- **Sending.** The only time a button disables: it swaps its label for a spinner and Cancel stays live. Click Cancel to stop sending and Save session to try again.
+
+- **Read-only.** Neutral fill at full contrast, in the tab order so the time can be selected and copied.
+
+- **Hidden.** Open More to see only the actions a tutor can take.
+
+- **Locked, not hidden.** The Toolkit in the Sidebar during onboarding: the rows show, faded. The visible line that says what unlocks them is Planned .
+
 ## Usage
 
 Use Disabled when something on the page cannot be used right now. Reach for it last: an enabled action that explains is better than a dimmed one, read-only is better for content people must read, and hiding is right for what a role can never use.

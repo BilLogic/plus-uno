@@ -19,6 +19,18 @@ The third case is Disabled: the value waits on something fixable on this screen.
 
 ## Key cases
 
+- **A read-only field.** Neutral fill, full contrast, no hover change. It is in the tab order, the value can be selected and copied, and the caption says why. Tab into the field to select and copy the value.
+
+- **A Select and a date.** Select hides its angle and DatePicker its calendar button; the value reads as text on the neutral fill.
+
+- **Choices.** Checkbox, RadioGroup and Toggle keep their state at full contrast, ignore clicks, and report aria-readonly.
+
+- **A whole form someone else owns.** A tutor reads a session the supervisor set: the title is the page's h1 and the fields sit straight on the Page, every one read-only, one caption on the group, no Save.
+
+- **A long value.** A read-only value is shown whole. A TextArea does not size itself to its value yet, so set its rows to show all of it. Growing to fit is Planned .
+
+- **Plain text.** Static details sit in a definition list inside a details Section, with no input border or tab stop.
+
 ## Usage
 
 Use Read-only for a value someone could change but this person cannot right now: a session time the supervisor set, a field locked while a process runs, a record another person is editing. The common PLUS case is permission. Content that is never editable is plain text, not a read-only field.

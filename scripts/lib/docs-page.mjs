@@ -504,15 +504,50 @@ function inKeyStates(s, j) {
 }
 
 /**
- * A Key states example as one line, `- **Title.** what it shows`. A Key states
- * section is a run of live examples with nothing else to read, so without this
- * the heading comes out empty and every state is lost.
+ * Is the position `j` inside a `##` section that holds nothing but examples:
+ * between its heading and the next, only example elements (`EXAMPLES`) and the
+ * `div` wrappers around a section. Such a section's words live in its examples'
+ * titles and descriptions, so dropping them would leave a bare heading. A
+ * component page is left alone: its props and Key states carry what its
+ * example-only sections show.
+ */
+/** The kind of the page being read, for the rules that differ by kind. */
+let kindInRead = null;
+
+const EXAMPLES = new Set(['ComponentExample', 'DocsInteractivePlayground']);
+
+function inExamplesOnlySection(s, j) {
+  if (kindInRead === 'component') return false;
+  const at = s.lastIndexOf('\n## ', j);
+  const head = at !== -1 ? at + 1 : s.startsWith('## ') ? 0 : -1;
+  if (head === -1) return false;
+  const start = s.indexOf('\n', head);
+  const next = s.slice(j).search(/^## /m);
+  const end = next === -1 ? s.length : j + next;
+  let k = start === -1 ? end : start;
+  while (k < end) {
+    if (/\s/.test(s[k])) k++;
+    else if (/^<\/?div\b[^>]*>/.test(s.slice(k, k + 200))) k += s.slice(k).match(/^<\/?div\b[^>]*>/)[0].length;
+    else if (isTagStart(s, k)) {
+      const el = readElement(s, k);
+      if (!EXAMPLES.has(el.name)) return false;
+      k = el.end;
+    } else return false;
+  }
+  return true;
+}
+
+/**
+ * An example as one line, `- **Title.** what it shows`. A Key states section,
+ * or any section of examples alone, is a run of live examples with nothing
+ * else to read, so without this the heading comes out empty and every state
+ * is lost.
  */
 function keyStateText(el) {
   const attrs = attrsOf(el.attrs);
   const title = valueText(attrs.title);
   const line = inline(valueText(attrs.description));
-  if (!title) return '';
+  if (!title) return line ? `\n- ${line}\n` : '';
   return `\n- **${title}.** ${line}\n`;
 }
 
@@ -545,7 +580,7 @@ function convert(s) {
     } else if (isTagStart(s, j)) {
       flush(j);
       const el = readElement(s, j);
-      out += el.name === 'ComponentExample' && inKeyStates(s, j) ? keyStateText(el) : elementText(el);
+      out += (el.name === 'ComponentExample' && inKeyStates(s, j)) || (EXAMPLES.has(el.name) && inExamplesOnlySection(s, j)) ? keyStateText(el) : elementText(el);
       j = text = el.end;
     } else j++;
   }
@@ -667,12 +702,15 @@ export function readDocsPage(source, { kind, root, file } = {}) {
   const src = String(source ?? '');
   const pageKind = kind ?? (/<FoundationSection\b/.test(src) ? 'foundation' : 'component');
   const outer = scope;
+  const outerKind = kindInRead;
+  kindInRead = pageKind;
   scope = root && file ? importedConstants(root, file, src) : new Map();
   let md;
   try {
     md = tidy(convert(src));
   } finally {
     scope = outer;
+    kindInRead = outerKind;
   }
   const heads = headingsOf(md.split('\n'));
   const top = heads.some((h) => h.level === 2) ? 2 : heads.some((h) => h.level === 3) ? 3 : 2;
