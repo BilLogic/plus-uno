@@ -96,11 +96,21 @@ describe('Home: Inbox Panel and Profile menu', () => {
     });
 
     describe('Inbox: Unread and All tabs show the right rows', { timeout: 15_000 }, () => {
-        it('shows only unread rows on Unread tab and all rows on All tab for tutor', async () => {
-            const user = userEvent.setup();
+        it('defaults to the All tab showing all rows for tutor', () => {
             render(<Inbox items={INBOX_ITEMS_TUTOR} />);
 
-            // Unread tab is active by default; shows 3 unread rows
+            expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
+            expect(screen.getByText('A fill-in is open: Wed Nov 25 at Roosevelt Middle')).toBeInTheDocument();
+            expect(screen.getByText("Reflection submitted for Monday's session")).toBeInTheDocument();
+            expect(screen.getByText('Sam R. assigned a lesson: Asking Questions to Guide Thinking')).toBeInTheDocument();
+            expect(screen.getByText('Your feedback for Nov 2 to 13 is ready')).toBeInTheDocument();
+        });
+
+        it('shows only unread rows on Unread tab and all rows on All tab for tutor', async () => {
+            const user = userEvent.setup();
+            render(<Inbox items={INBOX_ITEMS_TUTOR} defaultTab="unread" />);
+
+            // Unread tab is active; shows 3 unread rows
             expect(screen.getByText('A fill-in is open: Wed Nov 25 at Roosevelt Middle')).toBeInTheDocument();
             expect(screen.getByText('Sam R. assigned a lesson: Asking Questions to Guide Thinking')).toBeInTheDocument();
             expect(screen.getByText('Your feedback for Nov 2 to 13 is ready')).toBeInTheDocument();
@@ -120,7 +130,7 @@ describe('Home: Inbox Panel and Profile menu', () => {
 
         it('shows only unread rows on Unread tab and all rows on All tab for lead tutor', async () => {
             const user = userEvent.setup();
-            render(<Inbox items={INBOX_ITEMS_LEAD} />);
+            render(<Inbox items={INBOX_ITEMS_LEAD} defaultTab="unread" />);
 
             // 1 unread row on Unread tab
             expect(screen.getByText("Leah Park took Nina Becker's fill-in, Ms. Whitaker 3:30")).toBeInTheDocument();
@@ -137,7 +147,7 @@ describe('Home: Inbox Panel and Profile menu', () => {
 
         it('shows empty unread state when all updates are read', () => {
             const readItems = INBOX_ITEMS_TUTOR.map((i) => ({ ...i, unread: false }));
-            render(<Inbox items={readItems} />);
+            render(<Inbox items={readItems} defaultTab="unread" />);
 
             expect(screen.getByText('You are all caught up.')).toBeInTheDocument();
             expect(screen.getByText('Switch to All to see earlier updates.')).toBeInTheDocument();
@@ -163,7 +173,8 @@ describe('Home: Inbox Panel and Profile menu', () => {
                 expect(bell).not.toHaveTextContent('3');
             });
 
-            // Empty state shows on Unread tab
+            // Switch to Unread tab: empty state shows
+            await user.click(screen.getByRole('tab', { name: /^Unread/i }));
             expect(screen.getByText('You are all caught up.')).toBeInTheDocument();
 
             // Switch to All tab: rows are still there but without unread dot/styling
@@ -246,7 +257,7 @@ describe('Home: Inbox Panel and Profile menu', () => {
             const onLogOut = vi.fn();
             render(<ProfileMenu account={TUTOR} onLogOut={onLogOut} defaultOpen />);
 
-            const logoutItem = screen.getByRole('menuitem', { name: /Log out/i });
+            const logoutItem = screen.getByRole('menuitem', { name: /(Log out|Sign out)/i });
             await user.click(logoutItem);
 
             expect(onLogOut).toHaveBeenCalled();

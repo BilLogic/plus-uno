@@ -35,7 +35,6 @@
         "Tutor"
       ],
       "states": [
-        "InboxPart",
         "LeadTutor",
         "Supervisor",
         "Tutor",
@@ -80,18 +79,13 @@
       "storyFile": "design-system/src/flows/home/ProfileMenu.stories.jsx",
       "builtFrom": {
         "components": [
-          "Avatar",
-          "Button",
-          "ButtonItem",
-          "DropdownMenu",
-          "Icon"
+          "SidebarAccount"
         ],
         "templates": [],
         "patterns": []
       },
       "whereUsed": [],
       "states": [
-        "ProfileMenuPart",
         "LeadTutor",
         "Supervisor",
         "Tutor"

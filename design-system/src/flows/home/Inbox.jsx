@@ -49,7 +49,7 @@ const Inbox = ({
     onClose,
     onSettings,
     tab: controlledTab,
-    defaultTab = 'unread',
+    defaultTab = 'all',
     onTabChange,
     title = 'Inbox',
     className = '',

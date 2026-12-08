@@ -41,6 +41,7 @@ const renderPage = () => (
         stories={stories}
         defaultProps={{
             items: INBOX_ITEMS_TUTOR,
+            defaultTab: 'all',
             onMarkRead: fn(),
             onMarkAllRead: fn(),
             onClose: fn(),
@@ -63,6 +64,7 @@ export default {
     },
     args: {
         items: INBOX_ITEMS_TUTOR,
+        defaultTab: 'all',
         onMarkRead: fn(),
         onMarkAllRead: fn(),
         onClose: fn(),
@@ -70,8 +72,8 @@ export default {
     },
 };
 
-export const InboxPart = {
-    name: 'Part',
+export const PartPageStory = {
+    name: 'Inbox',
     render: renderPage,
 };
 
@@ -79,7 +81,7 @@ export const LeadTutor = {
     name: 'Lead tutor',
     args: {
         items: INBOX_ITEMS_LEAD,
-        defaultTab: 'unread',
+        defaultTab: 'all',
     },
 };
 
@@ -87,7 +89,7 @@ export const Supervisor = {
     name: 'Supervisor',
     args: {
         items: INBOX_ITEMS_SUPERVISOR,
-        defaultTab: 'unread',
+        defaultTab: 'all',
     },
 };
 
