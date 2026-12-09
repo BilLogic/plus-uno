@@ -33,9 +33,10 @@
  * Everything but the agent and judge calls is deterministic: the copies, the
  * scoring, the ledger rows and the summary.
  *
- *   node scripts/eval-ds-usage.mjs run [--arms control,current] [--tasks a,b] [--runs 2] [--allow-metered] [--model sonnet] [--ref origin/main] [--scratch DIR] [--budget-usd 45] [--budget-since 2026-12-04]
+ *   node scripts/eval-ds-usage.mjs run [--arms control,current] [--tasks a,b] [--runs 2] [--allow-metered] [--codex-login] [--model sonnet] [--ref origin/main] [--scratch DIR] [--budget-usd 45] [--budget-since 2026-12-04]
  *   --model gemini-* runs the builds and the judge on Gemini CLI, over Vertex or an API key (lib/gemini-agent.mjs).
- *   --model gpt-* runs them on the OpenAI CLI (`codex`), over an API key (lib/codex-agent.mjs).
+ *   --model gpt-* runs them on the OpenAI CLI (`codex`), over an API key or, with --codex-login and no key set,
+ *   the operator's ChatGPT sign-in, which bills the subscription and needs no --allow-metered (lib/codex-agent.mjs).
  *   --judge-model <model> runs the judges on another model; by default they run on the build's.
  *   node scripts/eval-ds-usage.mjs summary [--since YYYY-MM-DD]
  *   node scripts/eval-ds-usage.mjs compare [--baseline current] [--commit SHA]   the keep rule
@@ -542,21 +543,25 @@ export function claudeGate({ allowMetered = false, env = process.env, readStatus
   }
   return `metered: ${signIn}`;
 }
-/** Why a Codex build or judge cannot start (no key, or a key without `allowMetered`), or null. */
-const codexRefusal = ({ allowMetered, env }) =>
-  !codexAuth(env)
-    ? 'A Codex run signs in with CODEX_API_KEY or OPENAI_API_KEY (docs/evals/ds-usage.md § Run it on the OpenAI CLI).'
-    : !allowMetered
-      ? 'A Codex run bills an API key per token; pass --allow-metered.'
-      : null;
+/**
+ * Why a Codex build or judge cannot start (no sign-in, or an API key without
+ * `allowMetered`), or null. The ChatGPT sign-in (`codexLogin`) bills the
+ * subscription, so, like a Claude subscription, it needs no `allowMetered`.
+ */
+const codexRefusal = ({ allowMetered, env, codexLogin = false }) => {
+  const auth = codexAuth(env, { login: codexLogin });
+  if (!auth) return 'A Codex run signs in with CODEX_API_KEY or OPENAI_API_KEY, or with the operator\'s ChatGPT sign-in when --codex-login is passed (docs/evals/ds-usage.md § Run it on the OpenAI CLI).';
+  return auth !== 'chatgpt-login' && !allowMetered ? 'A Codex run bills an API key per token; pass --allow-metered.' : null;
+};
 
 /**
  * Before the first build of a run: the sign-in of each engine the builds and
  * judges use (`model`, `judgeModel`). Claude passes `claudeGate`; Gemini and
- * Codex bill per token, so each needs its key and `allowMetered`. Returns the
+ * Codex bill per token, so each needs its key and `allowMetered` (a Codex
+ * ChatGPT sign-in, `codexLogin`, bills the subscription and needs neither). Returns the
  * lines to print and the Claude sign-in and CLI version a row records.
  */
-export function signIn({ model, judgeModel = model, allowMetered = false, env = process.env, gateFn = claudeGate, versionFn = readClaudeVersion }) {
+export function signIn({ model, judgeModel = model, allowMetered = false, codexLogin = false, env = process.env, gateFn = claudeGate, versionFn = readClaudeVersion }) {
   const notes = [];
   const out = { notes, claudeAuth: null, claudeCliVersion: null };
   for (const engine of new Set([engineOf(model), engineOf(judgeModel)])) {
@@ -565,9 +570,9 @@ export function signIn({ model, judgeModel = model, allowMetered = false, env = 
       if (!allowMetered) throw new Error('A Gemini run bills per token; pass --allow-metered.');
       notes.push(`[gemini sign-in] ${geminiAuth(env)}`);
     } else if (engine === 'codex') {
-      const refusal = codexRefusal({ allowMetered, env });
+      const refusal = codexRefusal({ allowMetered, env, codexLogin });
       if (refusal) throw new Error(refusal);
-      notes.push(`[codex sign-in] ${codexAuth(env)}`);
+      notes.push(`[codex sign-in] ${codexAuth(env, { login: codexLogin })}`);
     } else {
       out.claudeAuth = gateFn({ allowMetered, env });
       out.claudeCliVersion = versionFn();
@@ -1213,14 +1218,16 @@ export function geminiRowFields({ cliVersion, buildUsage, judgeUsage, fitUsage, 
  * the stated price (`CODEX_PRICE`), the sign-in and the CLI version. The
  * estimate counts the judges only when they ran on Codex too.
  */
-export function codexRowFields({ model, judgeModel = model, cliVersion, buildUsage, judgeUsage = null, fitUsage = null, env = process.env }) {
+export function codexRowFields({ model, judgeModel = model, cliVersion, buildUsage, judgeUsage = null, fitUsage = null, env = process.env, codexLogin = false }) {
+  const auth = codexAuth(env, { login: codexLogin });
   const judges = isCodex(judgeModel) ? [estimateFor(judgeModel, judgeUsage), estimateFor(judgeModel, fitUsage)] : [];
   return {
     judge_usage: judgeUsage,
     fit_judge_usage: fitUsage,
-    estimated_cost_usd: sumOrNull(estimateCodexCost(model, buildUsage), ...judges),
+    // A subscription run is billed no per-token price, so it has no estimate.
+    estimated_cost_usd: auth === 'chatgpt-login' ? null : sumOrNull(estimateCodexCost(model, buildUsage), ...judges),
     codex_price: CODEX_PRICE[model] ?? null,
-    codex_auth: codexAuth(env),
+    codex_auth: auth,
     codex_cli_version: cliVersion ?? null,
     protocol: 'codex-r1-isolated-v1',
   };
@@ -1233,19 +1240,19 @@ export function codexRowFields({ model, judgeModel = model, cliVersion, buildUsa
  * on another engine adds that engine's sign-in and its own estimate
  * (`judge_estimated_cost_usd`), kept apart from the build's.
  */
-export function rowAuth({ model, judgeModel = model, claudeAuth, claudeCliVersion, env = process.env, ...rest }) {
+export function rowAuth({ model, judgeModel = model, claudeAuth, claudeCliVersion, env = process.env, codexLogin = false, ...rest }) {
   const claude = { claude_auth: claudeAuth ?? null, claude_cli_version: claudeCliVersion ?? null };
   const engine = engineOf(model);
-  const build = engine === 'gemini' ? geminiRowFields({ ...rest, judgeModel, env }) : engine === 'codex' ? codexRowFields({ ...rest, model, judgeModel, env }) : claude;
+  const build = engine === 'gemini' ? geminiRowFields({ ...rest, judgeModel, env }) : engine === 'codex' ? codexRowFields({ ...rest, model, judgeModel, env, codexLogin }) : claude;
   const judgeEngine = engineOf(judgeModel);
   if (judgeEngine === engine) return build;
-  const judgeSignIn = judgeEngine === 'claude' ? claude : judgeEngine === 'gemini' ? { gemini_auth: geminiAuth(env) } : { codex_auth: codexAuth(env) };
+  const judgeSignIn = judgeEngine === 'claude' ? claude : judgeEngine === 'gemini' ? { gemini_auth: geminiAuth(env) } : { codex_auth: codexAuth(env, { login: codexLogin }) };
   return {
     ...build,
     ...judgeSignIn,
     judge_usage: rest.judgeUsage ?? null,
     fit_judge_usage: rest.fitUsage ?? null,
-    judge_estimated_cost_usd: sumOrNull(estimateFor(judgeModel, rest.judgeUsage), estimateFor(judgeModel, rest.fitUsage)),
+    judge_estimated_cost_usd: judgeEngine === 'codex' && judgeSignIn.codex_auth === 'chatgpt-login' ? null : sumOrNull(estimateFor(judgeModel, rest.judgeUsage), estimateFor(judgeModel, rest.fitUsage)),
   };
 }
 
@@ -1399,12 +1406,12 @@ export function claudeArgs({ prompt, model, readOnly = false, deny = [], mcp }) 
 }
 
 /** One headless agent run in `cwd`; returns its result (tokens, turns, cost), any reach into the checkout, and wall time. */
-function agent({ cwd, prompt, model, readOnly = false, deny = [], mcp = lookupWiring('none', cwd) }) {
+function agent({ cwd, prompt, model, readOnly = false, deny = [], mcp = lookupWiring('none', cwd), codexLogin = false }) {
   const args = claudeArgs({ prompt, model, readOnly, deny, mcp });
   const started = Date.now();
   const runner = { gemini: runGemini, codex: runCodex }[engineOf(model)];
   const out = runner
-    ? runner({ cwd, prompt, model, readOnly, disallowed: DISALLOWED, deny, mcp, spawn: spawnSync })
+    ? runner({ cwd, prompt, model, readOnly, disallowed: DISALLOWED, deny, mcp, spawn: spawnSync, ...(engineOf(model) === 'codex' ? { codexLogin } : {}) })
     : spawnSync('claude', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 45 * 60 * 1000 });
   // A judge (read-only) is held to its bench copy; a build to this checkout.
   const reached = readOnly ? judgeReach(out.stdout, cwd) : reachedCheckout(out.stdout);
@@ -2069,7 +2076,7 @@ export function parseFit(text, expected, structural = {}, failure = 'judge gave 
 }
 
 /** Judge a kept build folder against its task's answer key (`expected`): structural items by checker, semantic items by AI judge from source only. */
-export function fitJudge({ folder, expected, model, repoRoot = REPO_ROOT, runAgent = agent }) {
+export function fitJudge({ folder, expected, model, repoRoot = REPO_ROOT, runAgent = agent, codexLogin = false }) {
   if (!expected) return { fit: null, fit_score: null, usage: null };
   const structural = structuralFit({ folder, expected, repoRoot });
   const semanticItems = expectedItems(expected).filter((item) => item.scoring !== 'checker');
@@ -2084,7 +2091,7 @@ export function fitJudge({ folder, expected, model, repoRoot = REPO_ROOT, runAge
     fs.rmSync(path.join(bench, 'screenshot.png'), { force: true });
     fs.rmSync(path.join(bench, 'reference.png'), { force: true });
     writeJson(path.join(bench, 'expected.json'), expected);
-    const run = runAgent({ cwd: bench, prompt: fitPrompt(expected, { semanticOnly: true }), model, readOnly: true });
+    const run = runAgent({ cwd: bench, prompt: fitPrompt(expected, { semanticOnly: true }), model, readOnly: true, codexLogin });
     const reached = run.reached ?? [];
     // A judge that reached past its bench copy judged nothing: its items fail as an unreadable answer's do.
     const fit = reached.length ? parseFit('', expected, structural, `judge reached past its bench copy: ${reached[0]}`) : parseFit(run.result.result, expected, structural);
@@ -2242,13 +2249,13 @@ export async function rerender(
  */
 export async function rejudge(
   rows,
-  { commit = 'd4d96b1cb', scorer = scorerCommit(), repoRoot = REPO_ROOT, outputs = OUTPUTS, judgeFn = fitJudge, screenshotFn = screenshot, allowMetered = false, gateFn = claudeGate, env = process.env } = {},
+  { commit = 'd4d96b1cb', scorer = scorerCommit(), repoRoot = REPO_ROOT, outputs = OUTPUTS, judgeFn = fitJudge, screenshotFn = screenshot, allowMetered = false, codexLogin = false, gateFn = claudeGate, env = process.env } = {},
 ) {
   const targets = rows.filter((r) => r.harness_commit === commit && !r.rejudge && r.output && fs.existsSync(keptPath(r.output, outputs)));
   // A row is rejudged on the model that judged it.
   const judgeOf = (row) => row.judge_model ?? row.model;
   // The judge bills like a build, so a Claude rejudge passes the same sign-in check first, and a Codex one the same key check.
-  const codexStop = targets.some((r) => isCodex(judgeOf(r))) ? codexRefusal({ allowMetered, env }) : null;
+  const codexStop = targets.some((r) => isCodex(judgeOf(r))) ? codexRefusal({ allowMetered, env, codexLogin }) : null;
   if (codexStop) throw new Error(codexStop);
   const claudeAuth = targets.some((r) => engineOf(judgeOf(r)) === 'claude') ? gateFn({ allowMetered }) : null;
   if (claudeAuth) console.log(`[claude sign-in] ${claudeAuth}`);
@@ -2261,7 +2268,7 @@ export async function rejudge(
     const shotPath = path.join(folder, 'screenshot.png');
     await screenshotFn({ folder, screenshotPath: shotPath, repoRoot });
     const judgeModel = judgeOf(row);
-    const { fit, usage, reached: judgeReached = [] } = expected ? await judgeFn({ folder, expected, model: judgeModel, repoRoot }) : { fit: null, usage: null };
+    const { fit, usage, reached: judgeReached = [] } = expected ? await judgeFn({ folder, expected, model: judgeModel, repoRoot, codexLogin }) : { fit: null, usage: null };
     const fitSummary = fit ? fitScore(fit) : null;
     out.push({
       ...row,
@@ -2590,6 +2597,7 @@ export function options(argv) {
     arms: list('arms', DEFAULT_ARMS, ARMS),
     tasks: list('tasks', DEFAULT_TASKS, TASKS),
     allowMetered: argv.includes('--allow-metered'),
+    codexLogin: argv.includes('--codex-login'),
     runs,
     model,
     judgeModel,
@@ -2617,7 +2625,7 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
     const { root, folder } = prepare({ ref: opts.ref, arm, task, into: copy });
     // What the folder held before the agent: zero unless the task seeds code.
     const seed = score({ folder, label: `eval-${task}` });
-    const build = agent({ cwd: root, prompt: BUILD_PROMPT(task), model: opts.model, deny: armDenies(arm, root), mcp: lookupWiring(arm, root) });
+    const build = agent({ cwd: root, prompt: BUILD_PROMPT(task), model: opts.model, deny: armDenies(arm, root), mcp: lookupWiring(arm, root), codexLogin: opts.codexLogin });
     const failed = Boolean(build.result.is_error);
     const scored = score({ folder, label: `eval-${task}` });
     // The judge reads a copy of the build alone, so nothing beside it is in reach.
@@ -2628,7 +2636,7 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
     if (!failed) {
       try {
         copyDir(folder, bench);
-        const judging = agent({ cwd: bench, prompt: judge.text, model: opts.judgeModel ?? opts.model, readOnly: true });
+        const judging = agent({ cwd: bench, prompt: judge.text, model: opts.judgeModel ?? opts.model, readOnly: true, codexLogin: opts.codexLogin });
         judgeUsage = usageOf(judging.result);
         judgeReached = judging.reached;
         judged = failIfReached(parseJudge(judging.result.result), judgeReached);
@@ -2650,7 +2658,7 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
     const unrecorded = lookupUnrecorded(arm, build.read);
     if (unrecorded) console.warn(`[ds-usage eval] ${id}: a ${arm} run recorded no ds_* call; its lookup calls went unrecorded or never happened (lookup_unrecorded)`);
     const expected = expectedFor(task);
-    const { fit, fit_score: fitSummary, usage: fitUsage, reached: fitReached = [] } = !failed && expected ? fitJudge({ folder, expected, model: opts.judgeModel ?? opts.model }) : { fit: null, fit_score: null, usage: null };
+    const { fit, fit_score: fitSummary, usage: fitUsage, reached: fitReached = [] } = !failed && expected ? fitJudge({ folder, expected, model: opts.judgeModel ?? opts.model, codexLogin: opts.codexLogin }) : { fit: null, fit_score: null, usage: null };
     const shotPath = path.join(kept, 'screenshot.png');
     const buildUsage = usageOf(build.result);
     append({
@@ -2675,7 +2683,7 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
       fit,
       fit_score: fitSummary,
       ...buildUsage,
-      ...rowAuth({ model: opts.model, judgeModel: opts.judgeModel ?? opts.model, claudeAuth: opts.claudeAuth, claudeCliVersion: opts.claudeCliVersion, cliVersion: build.cliVersion, buildUsage, judgeUsage, fitUsage }),
+      ...rowAuth({ model: opts.model, judgeModel: opts.judgeModel ?? opts.model, claudeAuth: opts.claudeAuth, claudeCliVersion: opts.claudeCliVersion, codexLogin: opts.codexLogin, cliVersion: build.cliVersion, buildUsage, judgeUsage, fitUsage }),
       wall_ms: build.wallMs,
       agent_error: failed,
       reached_checkout: build.reached,
@@ -2752,7 +2760,7 @@ if (isEntry(import.meta.url)) {
       fs.writeFileSync(path.join(REPO_ROOT, LEDGER), rows.map((r) => `${JSON.stringify(r)}\n`).join(''));
       console.log(JSON.stringify({ rows: rows.length, rewritten: rows.filter((r, i) => JSON.stringify(r) !== JSON.stringify(before[i])).length }));
     } else if (command === 'rejudge') {
-      const rows = await rejudge(readLedger(), { commit: opts.commit ?? 'd4d96b1cb', scorer: scorerCommit(), allowMetered: opts.allowMetered });
+      const rows = await rejudge(readLedger(), { commit: opts.commit ?? 'd4d96b1cb', scorer: scorerCommit(), allowMetered: opts.allowMetered, codexLogin: opts.codexLogin });
       for (const row of rows) append(row);
       console.log(JSON.stringify(rows, null, 2));
     } else if (command === 'compare') {

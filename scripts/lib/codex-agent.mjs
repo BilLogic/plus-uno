@@ -4,9 +4,16 @@
  * scores, reads and flags a Codex run with the same code as a Claude one.
  *
  * A `gpt-` model runs here (`isCodex`); the CLI itself refuses a name it does
- * not know. The run signs in with an API key from the
- * caller's environment (`CODEX_API_KEY`, else `OPENAI_API_KEY`) and nothing
- * else, so every Codex run bills per token.
+ * not know. The run signs in with an API key from the caller's environment
+ * (`CODEX_API_KEY`, else `OPENAI_API_KEY`; billed per token) or, when neither
+ * is set and the run passes `--codex-login`, with the operator's ChatGPT
+ * sign-in (billed to the subscription). That sign-in is the operator's
+ * `auth.json`, reached through one symlink in the run's `CODEX_HOME`: a link,
+ * never a copy, because the CLI rewrites the file when it refreshes its token
+ * and a refreshed copy would sign the operator out. Deleting the run's home
+ * removes the link, never the file. The run stops, before any model call, when
+ * the file is missing or `codex login status` in the run's home does not
+ * report a ChatGPT sign-in.
  *
  * Isolation, each property with what enforces it:
  *
@@ -21,12 +28,15 @@
  *   exists (`SYSTEM_CONFIG`), or when a managed preferences file for the CLI
  *   (`com.openai.codex*`) sits anywhere under `/Library/Managed Preferences`
  *   (`managedPreferenceFiles`).
- * - No user or project skills. The CLI reads `.agents/skills` under the
- *   user's home and under the project, outside `CODEX_HOME`, and loads them
- *   even for an untrusted project. The run stops when `$HOME/.agents/skills`
- *   holds anything, or the copy has `.agents/skills`. `HOME` is not moved: the
- *   installed help does not show that the sandbox and the sign-in would still
- *   work from another one.
+ * - No user or project skills, shell profile or dotfile. The CLI reads
+ *   `.agents/skills` under the user's home and under the project, outside
+ *   `CODEX_HOME`, and loads them even for an untrusted project. `HOME` is
+ *   moved: every run gets a fresh empty folder as `HOME`, made and deleted with
+ *   its `CODEX_HOME`, so nothing of the operator's home reaches it (the sign-in
+ *   does not need it: a fresh `CODEX_HOME` holding only the linked `auth.json`
+ *   reports a ChatGPT sign-in with `HOME` elsewhere). The run still stops when
+ *   that `HOME`'s `.agents/skills` holds anything (empty by construction; the
+ *   check keeps it so) or the copy has `.agents/skills`.
  * - No project layer beyond AGENTS.md. A copy's `.codex/config.toml` or
  *   `.codex/rules` stops the run. Its `.codex/hooks.json` stays: the CLI runs
  *   a hook only once trusted, the fresh home trusts none, and the run passes

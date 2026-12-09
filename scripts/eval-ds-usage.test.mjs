@@ -259,6 +259,7 @@ test('options: the default run is small; one arm and a model are taken as given'
   assert.ok(DEFAULT_TASKS.includes('session-review-queue'), 'session-review-queue is in the default active task set');
   assert.deepEqual(options(['--tasks', 'forbidden-ask']).tasks, ['forbidden-ask']);
   assert.equal(options(['--allow-metered']).allowMetered, true);
+  assert.deepEqual([options([]).codexLogin, options(['--codex-login']).codexLogin], [false, true]);
   assert.equal(options(['--runs', '2']).runs, 2);
   const o = options(['run', '--arms', 'control', '--model', 'haiku']);
   assert.deepEqual([o.arms, o.model], [['control'], 'haiku']);
@@ -2605,6 +2606,26 @@ test('signIn: a Codex build or judge needs a key and --allow-metered; it never r
   assert.deepEqual(ok.notes, ['[codex sign-in] openai-api-key']);
   const mixed = signIn({ model: 'gpt-6-sol', judgeModel: 'sonnet', allowMetered: true, env: { OPENAI_API_KEY: 'k' }, gateFn: () => 'subscription: claude.ai (max)', versionFn: () => '9.9.9' });
   assert.deepEqual([mixed.claudeAuth, mixed.claudeCliVersion], ['subscription: claude.ai (max)', '9.9.9']);
+});
+
+test('signIn: --codex-login signs a Codex run in with ChatGPT, unmetered, only when no key is set; without the flag the stop names it', () => {
+  const noClaude = () => { throw new Error('the Claude check ran'); };
+  const ok = signIn({ model: 'gpt-6-sol', judgeModel: 'gpt-6-sol', allowMetered: false, codexLogin: true, env: {}, gateFn: noClaude });
+  assert.deepEqual(ok.notes, ['[codex sign-in] chatgpt-login']);
+  assert.throws(() => signIn({ model: 'gpt-6-sol', judgeModel: 'gpt-6-sol', allowMetered: true, codexLogin: false, env: {}, gateFn: noClaude }), /--codex-login/);
+  // A key still wins, and still needs --allow-metered.
+  assert.throws(() => signIn({ model: 'gpt-6-sol', judgeModel: 'gpt-6-sol', allowMetered: false, codexLogin: true, env: { OPENAI_API_KEY: 'k' }, gateFn: noClaude }), /bills an API key per token; pass --allow-metered/);
+  const mixed = signIn({ model: 'sonnet', judgeModel: 'gpt-6-sol', allowMetered: false, codexLogin: true, env: {}, gateFn: () => 'subscription: claude.ai (max)', versionFn: () => '9.9.9' });
+  assert.deepEqual(mixed.notes, ['[claude sign-in] subscription: claude.ai (max)', '[codex sign-in] chatgpt-login']);
+});
+
+test('a chatgpt-login row records its sign-in and a null cost estimate, even where a price row exists', () => {
+  const usage = { input_tokens: 1_000_000, cache_read_tokens: 0, cache_creation_tokens: 0, output_tokens: 0, cost_usd: null };
+  const fields = codexRowFields({ model: 'gpt-6-sol', cliVersion: 'codex-cli 0.160.0', buildUsage: usage, judgeUsage: usage, env: {}, codexLogin: true });
+  assert.deepEqual([fields.codex_auth, fields.estimated_cost_usd], ['chatgpt-login', null]);
+  const row = rowAuth({ model: 'sonnet', judgeModel: 'gpt-6-sol', claudeAuth: 'x', env: {}, codexLogin: true, judgeUsage: usage });
+  assert.equal(row.codex_auth, 'chatgpt-login');
+  assert.equal(rowAuth({ model: 'gpt-6-sol', cliVersion: 'v', buildUsage: usage, env: {}, codexLogin: true }).codex_auth, 'chatgpt-login');
 });
 
 test('signIn: a Claude run and a Gemini run pass the checks they passed before', () => {
