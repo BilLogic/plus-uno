@@ -414,6 +414,24 @@ test('a brief or three component names returns a screen kit in one answer', () =
   assert.equal(lookup.find('SearchField FilterButton').kit, undefined);
 });
 
+test('a kit whose template is Frame names the Sidebar line it passes; a kit in another template does not', () => {
+  for (const query of ['Build a student list screen with search and filters', 'add availability form']) {
+    const result = lookup.find(query);
+    assert.equal(result.kit.template.name, 'Frame', query);
+    assert.match(result.kit.template.sidebar, /sidebar=\{<Sidebar user="tutor" activeId="home" \/>\}/, query);
+    const text = render('find', result);
+    const at = text.split('\n').findIndex((l) => l.startsWith('Template: Frame'));
+    const sidebar = text.split('\n').slice(at).find((l) => l.trim().startsWith('Sidebar:'));
+    assert.ok(sidebar, `${query}: no Sidebar line under the Template line`);
+    assert.match(sidebar, /sidebar=\{<Sidebar user="tutor" activeId="home" \/>\}/);
+  }
+  const modal = lookup.find('create student form in a modal with name and grade');
+  assert.equal(modal.kit.template.name, 'Modal');
+  assert.equal(modal.kit.template.sidebar, undefined);
+  assert.doesNotMatch(render('find', modal), /^\s*Sidebar: /m);
+  assert.match(ORIENTATION, /sidebar=\{<Sidebar user activeId \/>\}/);
+});
+
 test('situation patterns lead their components and templates have their own result kind', () => {
   for (const [query, name] of [['narrow a list', 'Filtering'], ['nothing to show', 'Empty'], ['confirm before deleting', 'Common actions']]) {
     const first = lookup.find(query).results[0];

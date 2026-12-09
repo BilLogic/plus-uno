@@ -223,7 +223,7 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 | `text` | string | — | The label (alternative to children). |
 | `children` | node | — | The label (takes precedence over `text`). |
 | `color` | enum | `'gray'` | A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. On an avatar type the border is neutral and the color fills the avatar; gray agents fill discovery (the AI purple) and gray teams the lightest blue. |
-| `type` | oneOf | `'plain'` | What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round), `agent` (hexagon) and `team` (square) lead with a 16 avatar. |
+| `type` | enum | `'plain'` | What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round), `agent` (hexagon) and `team` (square) lead with a 16 avatar. |
 | `avatar` | string or node | — | The avatar of a person, agent or team tag: an image source, or a node. Missing or broken, it falls back to initials. Decorative. |
 | `trailingMetric` | number or string | — | Selectable tags only: a neutral Count tag after the label, such as a filter's result count. Ignored with a warning elsewhere. |
 | `elemBefore` | node | — | The leading icon slot, empty by default: an icon in front of the text, for when the icon carries meaning. Plain tags only: an avatar type leads with its avatar. Sits after `swatchBefore` when both are set. |

@@ -170,10 +170,10 @@ Same group: `ProgressBar` · `ProgressRing` · `Spinner`
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `shape` | enum | — | `rect` by default; `circle` for avatars and round counts; `text` is a 16-tall bar that can repeat as `lines`. The same three are also `preset` values, as Figma names them. A preset wins over it, with a warning when they disagree. |
-| `preset` | oneOf | — | Every value of Figma's `preset`. `rect`, `circle` and `text` name a shape and resize freely, exactly as `shape` does. The rest are sized to a label (`status`, `status-spacious`, `count`, `tag`, `tag-person`), a loading TagGroup (`tag-group`) or three lines of text (`paragraph`), set shape, height and corners together, and win over them. |
+| `preset` | enum | — | Every value of Figma's `preset`. `rect`, `circle` and `text` name a shape and resize freely, exactly as `shape` does. The rest are sized to a label (`status`, `status-spacious`, `count`, `tag`, `tag-person`), a loading TagGroup (`tag-group`) or three lines of text (`paragraph`), set shape, height and corners together, and win over them. |
 | `width` | number or string | — | Any CSS length, or a number of pixels. Text bars fill the line by default; a label preset has a stand-in width. Ignored by `count` and `tag-group`. A circle takes one size: `width`, or `height` when no width is given. |
 | `height` | number or string | — | Any CSS length, or a number of pixels. Ignored, with a warning, by presets and by several text `lines`, which are always 16 tall. |
-| `radius` | oneOf | — | A radius token name, such as `element-radius-md` or `card-radius-sm`. Ignored, with a warning, by presets, by `circle` (always round) and by several text `lines`, which keep the text bar's radius. |
+| `radius` | enum | — | A radius token name, such as `element-radius-md` or `card-radius-sm`. Ignored, with a warning, by presets, by `circle` (always round) and by several text `lines`, which keep the text bar's radius. |
 | `lines` | number | — | `text` (and `paragraph`) only: how many bars. The last of several is shorter. Ignored, with a warning, on any other shape or preset. |
 | `isShimmering` | bool | `true` | The shimmer sweep. Off, it is a flat fill, which is also what reduced motion gets. |
 | `className` | string | `''` | — |

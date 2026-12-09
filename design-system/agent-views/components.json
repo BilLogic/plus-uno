@@ -220,7 +220,7 @@
       "props": [
         {
           "name": "defaultMode",
-          "type": "oneOf",
+          "type": "enum",
           "required": false,
           "default": "'popup'",
           "values": [
@@ -426,7 +426,7 @@
       "props": [
         {
           "name": "name",
-          "type": "oneOf",
+          "type": "enum",
           "required": false,
           "default": "'generate'",
           "values": [
@@ -1296,7 +1296,7 @@
         },
         {
           "name": "size",
-          "type": "oneOf",
+          "type": "enum",
           "required": false,
           "default": "32",
           "values": [
@@ -1312,7 +1312,7 @@
         },
         {
           "name": "shape",
-          "type": "oneOf",
+          "type": "enum",
           "required": false,
           "default": "'circle'",
           "values": [
@@ -3843,7 +3843,7 @@
         {
           "name": "subject",
           "type": "enum",
-          "required": false,
+          "required": true,
           "default": null,
           "values": [
             "social-emotional",
@@ -5222,7 +5222,7 @@
         },
         {
           "name": "placement",
-          "type": "oneOf",
+          "type": "enum",
           "required": false,
           "default": "'bottom-start'",
           "values": [
@@ -6281,7 +6281,7 @@
         {
           "name": "status",
           "type": "enum",
-          "required": false,
+          "required": true,
           "default": null,
           "values": [
             "queued",
@@ -7431,7 +7431,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Sidebar content. Without it there is no Sidebar and no toggle.",
+          "description": "The Sidebar, `<Sidebar user activeId />`: every default Frame passes one. Without it there is no Sidebar and no toggle (the bare type).",
           "deprecated": null
         },
         {
@@ -7868,7 +7868,7 @@
         {
           "name": "size",
           "type": "enum",
-          "required": false,
+          "required": true,
           "default": null,
           "values": [
             "xxl",
@@ -8087,7 +8087,7 @@
         {
           "name": "icon",
           "type": "string or node",
-          "required": false,
+          "required": true,
           "default": null,
           "values": null,
           "description": "A Font Awesome Free glyph name (`trash`) or a node.",
@@ -8267,7 +8267,7 @@
       "props": [
         {
           "name": "character",
-          "type": "oneOf",
+          "type": "enum",
           "required": false,
           "default": "'mastering-content'",
           "values": [
@@ -8414,7 +8414,7 @@
         },
         {
           "name": "size",
-          "type": "oneOf",
+          "type": "enum",
           "required": false,
           "default": null,
           "values": null,
@@ -8814,7 +8814,7 @@
         },
         {
           "name": "spacing",
-          "type": "oneOf",
+          "type": "enum",
           "required": false,
           "default": "'default'",
           "values": [
@@ -9174,7 +9174,7 @@
         },
         {
           "name": "appearance",
-          "type": "oneOf",
+          "type": "enum",
           "required": false,
           "default": null,
           "values": [
@@ -9309,7 +9309,7 @@
         {
           "name": "icon",
           "type": "string or node",
-          "required": false,
+          "required": true,
           "default": null,
           "values": null,
           "description": null,
@@ -9326,7 +9326,7 @@
         },
         {
           "name": "appearance",
-          "type": "oneOf",
+          "type": "enum",
           "required": false,
           "default": null,
           "values": [
@@ -9352,7 +9352,7 @@
         },
         {
           "name": "shape",
-          "type": "oneOf",
+          "type": "enum",
           "required": false,
           "default": null,
           "values": [
@@ -10256,7 +10256,7 @@
         },
         {
           "name": "titleAs",
-          "type": "oneOf",
+          "type": "enum",
           "required": false,
           "default": null,
           "values": [
@@ -10512,7 +10512,7 @@
             {
               "name": "direction",
               "type": "enum",
-              "required": false,
+              "required": true,
               "default": null,
               "description": "`previous` draws a left caret and `next` a right caret."
             },
@@ -10686,7 +10686,7 @@
         },
         {
           "name": "placement",
-          "type": "oneOf",
+          "type": "enum",
           "required": false,
           "default": "'top'",
           "values": [
@@ -11400,8 +11400,8 @@
       "props": [
         {
           "name": "items",
-          "type": "enum",
-          "required": false,
+          "type": "arrayOf",
+          "required": true,
           "default": null,
           "values": null,
           "description": null,
@@ -15246,7 +15246,7 @@
         },
         {
           "name": "preset",
-          "type": "oneOf",
+          "type": "enum",
           "required": false,
           "default": null,
           "values": [
@@ -15284,7 +15284,7 @@
         },
         {
           "name": "radius",
-          "type": "oneOf",
+          "type": "enum",
           "required": false,
           "default": null,
           "values": [
@@ -15715,7 +15715,7 @@
         },
         {
           "name": "rows",
-          "type": "enum",
+          "type": "arrayOf",
           "required": false,
           "default": null,
           "values": null,
@@ -15785,7 +15785,7 @@
         },
         {
           "name": "rowStates",
-          "type": "enum",
+          "type": "arrayOf",
           "required": false,
           "default": null,
           "values": null,
@@ -15937,7 +15937,7 @@
         },
         {
           "name": "trailingMetricAppearance",
-          "type": "oneOf",
+          "type": "enum",
           "required": false,
           "default": null,
           "values": [
@@ -16416,6 +16416,15 @@
           "deprecated": null
         },
         {
+          "name": "hasNoMatches",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Hides the header's \"Reset filters\" while the empty state shows its own; passed to the Section",
+          "deprecated": null
+        },
+        {
           "name": "isTitleHidden",
           "type": "bool",
           "required": false,
@@ -16620,7 +16629,7 @@
             {
               "name": "eventKey",
               "type": "string or number",
-              "required": false,
+              "required": true,
               "default": null,
               "description": "Identifies this tab; matched against the root's `activeKey`/`defaultActiveKey`."
             },
@@ -16655,7 +16664,7 @@
             {
               "name": "eventKey",
               "type": "string or number",
-              "required": false,
+              "required": true,
               "default": null,
               "description": "Matches the `Tab` with the same `eventKey`."
             },
@@ -16725,7 +16734,7 @@
         },
         {
           "name": "type",
-          "type": "oneOf",
+          "type": "enum",
           "required": false,
           "default": "'plain'",
           "values": [
@@ -19123,8 +19132,8 @@
       "props": [
         {
           "name": "head",
-          "type": "enum",
-          "required": false,
+          "type": "shape",
+          "required": true,
           "default": null,
           "values": null,
           "description": "An object, not a list: `{ cells }`, one `{ key, content, width, align }` cell per column. Write `head={{ cells: [...] }}`",

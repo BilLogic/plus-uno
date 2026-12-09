@@ -121,7 +121,7 @@ Same group: `ChangeTag` · `CountTag` · `DateTag` · `StatusTag` · `Tag` · `T
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `subject` | enum | — | The competency area. Fixes the Tag color and the leading icon. |
+| `subject` | enum (required) | — | The competency area. Fixes the Tag color and the leading icon. |
 | `spacing` | enum | `'default'` | `default` (20) in rows, lists and sentences; `spacious` (32) beside a heading. |
 | `children` | node | — | The label (alternative to `text`). Defaults to the subject's own name. |
 | `text` | string | — | The label (alternative to `children`). Defaults to the subject's own name. |

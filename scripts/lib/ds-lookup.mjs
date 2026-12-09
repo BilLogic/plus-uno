@@ -114,8 +114,11 @@ Hard rules:
 - Props and values come from ds_get, never from memory.
 - Style with semantic, template or component tokens (ds_tokens); never a literal, never a primitive (--palette-*, --space-<n>).
 - Icons are Font Awesome Free: fa-solid, fa-regular, fa-brands.
-- A full page starts from a template: Frame with the PLUS Sidebar (ds_guide("templates")).
+- A full page starts from a template: Frame with the PLUS Sidebar, sidebar={<Sidebar user activeId />}, even when the brief names no navigation (ds_guide("frame")).
 - Run ds_check once at the end.`;
+
+/** The line a kit in a default Frame carries: the Sidebar brings the app's navigation, so the builder supplies none. */
+const FRAME_SIDEBAR = 'every default Frame passes sidebar={<Sidebar user="tutor" activeId="home" />}; it brings the app\'s navigation, even when the brief names none. user: tutor or supervisor; activeId: the row of the page\'s area. The bare type has none.';
 
 const FIND_LIMIT = 10;
 const PER_KIND = { token: 3, icon: 3 };
@@ -1024,7 +1027,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       const namedPatterns = patternPages.filter((p) => tokenize(p.name).every((w) => briefRoots.has(rootOf(w))));
       const patterns = [...new Map([...new Set([...namedPatterns, ...patternPages])].slice(0, 3).concat(governing.sort((a, b) => frequency(b) - frequency(a))).map((p) => [p.name, pageRow(p)])).values()].slice(0, 6);
       kit = {
-        template: pageRow(template), patterns,
+        template: { ...pageRow(template), ...(template === frame ? { sidebar: FRAME_SIDEBAR } : {}) }, patterns,
         components: components.map(brief),
         tokenRoles: ['stack', 'inline', 'pad', 'ds-text', 'ds-background', 'radius'].map((role) => ({ role, next: `ds_tokens("${role}")`, steps: tokens(role).steps.slice(0, 3) })),
       };
@@ -1308,6 +1311,7 @@ function renderFind(r) {
     ? [
         `Template: ${r.kit.template.name} → ${r.kit.template.next}`,
         ...(r.kit.template.slots?.length ? [`  Slots: ${r.kit.template.slots.join(', ')}`] : []),
+        ...(r.kit.template.sidebar ? [`  Sidebar: ${r.kit.template.sidebar}`] : []),
       ]
     : [];
   const patternLines = [];

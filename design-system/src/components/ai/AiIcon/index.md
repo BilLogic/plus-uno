@@ -89,7 +89,7 @@ Same group: `AiChat` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `name` | oneOf | `'generate'` | Which action the icon stands for. |
+| `name` | enum | `'generate'` | Which action the icon stands for. |
 | `size` | enum | `16` | The icon's size in px. 12 exists for generate and stop-generating only. |
 | `label` | string | — | An accessible name. Without it the icon is hidden from assistive technology. |
 | `className` | string | `''` | — |

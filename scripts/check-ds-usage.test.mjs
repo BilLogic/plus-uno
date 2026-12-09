@@ -145,11 +145,11 @@ test('the real facts hold patterns: invented name, wrong prop and wrong value fa
   const ctx = contextOf(REPO_ROOT);
   const rules = (text) => escapesIn({ path: 'prototypes/x/src/App.jsx', text }, ctx).map((f) => f.rule);
   const head = "import { Frame, Card, Section } from '@/templates';\n";
-  assert.deepEqual(rules(head + '<Frame width="reading"><Section><Card title="x" gap="md" /></Section></Frame>'), []);
+  assert.deepEqual(rules(head + '<Frame sidebar={nav} width="reading"><Section><Card title="x" gap="md" /></Section></Frame>'), []);
   assert.deepEqual(rules("import { Cardd } from '@/templates';"), ['ds/no-unknown-component']);
   assert.deepEqual(rules(head + '<Card heading="x" />'), ['ds/no-unknown-prop']);
   assert.deepEqual(rules(head + '<Card padding="xl" />'), ['ds/no-unknown-prop']);
-  assert.deepEqual(rules(head + '<Frame width="wide" />'), ['ds/no-unknown-prop']);
+  assert.deepEqual(rules(head + '<Frame sidebar={nav} width="wide" />'), ['ds/no-unknown-prop']);
 });
 
 test('a banner before the header and a hand-styled page are caught with actionable fixes', () => {
@@ -195,6 +195,28 @@ test('promoted placements have repeated misses in the ledger and stay within fiv
   for (const row of rows) {
     const misses = ledger.filter((r) => r.task === row.evidence.task && r.fit?.[row.evidence.item]?.verdict === 'ignored');
     assert.ok(misses.length >= 2, row.id);
+  }
+});
+
+test('a story tagged as a reference screen (`reference:list`, `reference:detail`) is checked; an untagged story is not', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-reference-'));
+  const tagged = 'design-system/src/templates/Page/Reference.stories.jsx';
+  const plain = 'design-system/src/templates/Page/Plain.stories.jsx';
+  const body = `import { Frame } from '@/templates';
+export default { title: 'Reference' };
+export const Queue = {
+  name: 'Queue',
+  tags: [TAG],
+  render: function Queue() { return <Frame>Queue</Frame>; },
+};`;
+  try {
+    fs.mkdirSync(path.dirname(path.join(root, tagged)), { recursive: true });
+    fs.writeFileSync(path.join(root, tagged), body.replace('TAG', "'reference:list'"));
+    fs.writeFileSync(path.join(root, plain), body.replace('TAG', "'autodocs'"));
+    const found = escapes(root, [tagged, plain], ROOT).filter((f) => f.rule === 'ds/frame-sidebar');
+    assert.deepEqual(found.map((f) => [f.file, f.line]), [[tagged, 6]]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });
 

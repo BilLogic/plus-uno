@@ -146,7 +146,7 @@ Same group: `ProgressIndicator`
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `items` | enum | — | — |
+| `items` | arrayOf (required) | — | — |
 | `spacing` | enum | `'default'` | — |
 | `orientation` | enum | `'horizontal'` | — |
 | `label` | string | `'Progress tracker'` | — |

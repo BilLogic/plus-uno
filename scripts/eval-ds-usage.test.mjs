@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { claudeArgs, claudeGate, CLAUDE_SETTING_SOURCES, readClaudeAuth, rowAuth, compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, render, renderProbe, rerender, confined, reachedCheckout, readSet, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
+import { claudeArgs, claudeGate, CLAUDE_SETTING_SOURCES, readClaudeAuth, rowAuth, compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, PAGE_ERROR_CAP, PAGE_ERROR_LENGTH, pageErrorLine, render, renderProbe, rerender, confined, reachedCheckout, readSet, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
 import { headLinks } from './lib/registry.mjs';
 import { toClaudeStream } from './lib/gemini-agent.mjs';
 import { spawnSync } from 'node:child_process';
@@ -210,7 +210,15 @@ const inCopy = (t) => {
 
 test('render: a missing browser or server is recorded as render_error and a11y_error, never thrown', async (t) => {
   const out = await render({ folder: inCopy(t), load: async () => { throw new Error('no playwright'); } });
-  assert.deepEqual(out, { screenshot: null, render_findings: null, render_error: 'no playwright', a11y_violations: null, a11y_error: 'no playwright' });
+  assert.deepEqual(out, { screenshot: null, render_findings: null, render_error: 'no playwright', page_errors: null, a11y_violations: null, a11y_error: 'no playwright' });
+});
+
+test('render: a render_error carrying a local path and a require stack reaches the row cleaned like a page error', async (t) => {
+  const failure = "Cannot find module '/Users/bill/plus/node_modules/vite/dist/index.js'\nRequire stack:\n- /Users/bill/plus/scripts/eval.mjs\n- /home/bill/x.js";
+  const out = await render({ folder: inCopy(t), load: async () => { throw new Error(failure); } });
+  assert.equal(out.render_error, "Cannot find module '<path>'");
+  assert.equal(out.a11y_error, out.render_error, 'the same failure is recorded the same way for a11y');
+  assert.doesNotMatch(`${out.render_error}${out.a11y_error}`, /bill|Users|home|Require stack/);
 });
 
 test('render: a kept build that cannot be staged leaves no temporary folder behind', async () => {
@@ -863,7 +871,7 @@ test('render: captures screenshot.png at 1440x960 after fonts load, then reads r
       },
     }),
   });
-  assert.deepEqual(out, { screenshot: '/fake/screenshot.png', render_findings: [finding], render_error: null, a11y_violations: { count: 0, by_rule: {} }, a11y_error: null });
+  assert.deepEqual(out, { screenshot: '/fake/screenshot.png', render_findings: [finding], render_error: null, page_errors: [], a11y_violations: { count: 0, by_rule: {} }, a11y_error: null });
   assert.deepEqual(events[0], ['newPage', { viewport: { width: 1440, height: 960 } }]);
   const fontIdx = events.findIndex((e) => e[0] === 'evaluate' && e[1] === 'fonts');
   const shotIdx = events.findIndex((e) => e[0] === 'screenshot');
@@ -872,6 +880,123 @@ test('render: captures screenshot.png at 1440x960 after fonts load, then reads r
   assert.ok(fontIdx !== -1 && shotIdx > fontIdx && probeIdx > shotIdx && axeIdx > probeIdx, 'waits for fonts, screenshots, reads the findings, then injects axe');
   assert.equal(events[probeIdx][1].share, LOPSIDED_SHARE);
   assert.deepEqual(events[shotIdx][1], { path: '/fake/screenshot.png' });
+});
+
+test('render: uncaught page errors from load until the probe are recorded as first lines, trimmed, deduplicated and capped, with no stack, URL or path', async (t) => {
+  const handlers = {};
+  const raise = (error) => handlers.pageerror?.(error);
+  const crash = new TypeError("Cannot read properties of undefined (reading 'map')");
+  crash.stack = `${crash.message}\n    at Queue (http://127.0.0.1:4173/src/App.jsx:12:3)`;
+  const out = await render({
+    folder: inCopy(t),
+    load: async () => ({
+      axePath: '/fake/axe.min.js',
+      vite: { createServer: async () => ({ listen: async () => {}, resolvedUrls: { local: ['http://127.0.0.1:4173/'] }, close: async () => {} }) },
+      chromium: {
+        launch: async () => ({
+          newPage: async () => ({
+            on: (event, handler) => {
+              handlers[event] = handler;
+            },
+            goto: async () => {
+              raise(crash);
+              raise(crash);
+              raise(new Error('Failed to fetch http://127.0.0.1:4173/src/data.json from /Users/someone/plus-uno/prototypes/x/src/data.js\nsecond line'));
+              raise(new Error('x'.repeat(500)));
+              for (let i = 0; i < 10; i += 1) raise(new Error(`extra ${i}`));
+            },
+            evaluate: async (fn) => {
+              if (fn === renderProbe) {
+                raise(new Error('after the probe'));
+                return [{ kind: 'blank-page', selector: '#root' }];
+              }
+              return { violations: [] };
+            },
+            addScriptTag: async () => {},
+          }),
+          close: async () => {},
+        }),
+      },
+    }),
+  });
+  assert.deepEqual(out.render_findings, [{ kind: 'blank-page', selector: '#root' }]);
+  assert.equal(out.page_errors.length, PAGE_ERROR_CAP, 'capped');
+  assert.equal(out.page_errors[0], "TypeError: Cannot read properties of undefined (reading 'map')", 'the first line, named, no stack');
+  assert.equal(out.page_errors[1], 'Error: Failed to fetch <url> from <path>', 'no URL, no local path, first line only');
+  assert.ok(out.page_errors[2].length <= PAGE_ERROR_LENGTH, 'trimmed');
+  assert.ok(!out.page_errors.includes('Error: after the probe'), 'errors after the probe runs are not the load');
+});
+
+test('pageErrorLine: no local path, home folder or URL of any scheme reaches the row, wherever it sits in the message or the name', () => {
+  const leaks = [
+    'boom at:/Users/bill/x.js',
+    'boom in `/Users/bill/x.js` here',
+    'boom [/Users/bill/x]',
+    'boom x,/Users/bill/a',
+    'boom {/home/bill/a}',
+    'boom ~/Desktop/x',
+    'boom C:/Users/bill/x',
+    'boom C:\\Users\\bill\\x.js',
+    'boom /Users/bill guo/plus/x.js',
+    'boom webpack:///Users/bill/x',
+    'boom ws://127.0.0.1:5173/x',
+    'boom chrome-extension://abcdef/bill.js',
+    'boom (/var/folders/bill/T/x.js:1:2)',
+  ];
+  for (const message of leaks) {
+    const line = pageErrorLine({ name: 'Error', message });
+    assert.doesNotMatch(line, /bill|Users|home|Desktop|:\/\/|127\.0|[A-Za-z]:[\\/]/, `${message} -> ${line}`);
+    assert.match(line, /^Error: boom /, `${message} keeps its words -> ${line}`);
+  }
+  assert.equal(pageErrorLine({ name: 'Error', message: 'boom /Users/bill guo/plus/x.js' }), 'Error: boom <path>', 'a home folder with a space leaves no name behind');
+  assert.doesNotMatch(pageErrorLine({ name: 'Error at /Users/bill/x.js', message: 'boom' }), /bill/, 'a page sets its own error name; it is cleaned too');
+  assert.equal(pageErrorLine({ name: 'Error', message: 'a/b/c is not </div>' }), 'Error: a/b/c is not </div>', 'a relative path and a closing tag stay');
+  assert.equal(pageErrorLine({ name: 'TypeError', message: 'x is undefined\n    at f (http://127.0.0.1/x.js)' }), 'TypeError: x is undefined');
+});
+
+test('pageErrorLine: a Windows network path or spaced path leaves no fragment; a quoted path keeps its quotes and the words after it', () => {
+  assert.equal(pageErrorLine({ name: 'Error', message: 'boom \\\\server\\share\\name\\a.js' }), 'Error: boom <path>', 'a network path');
+  assert.equal(pageErrorLine({ name: 'Error', message: 'boom C:\\Program Files\\plus\\a.js' }), 'Error: boom <path>', 'a spaced path outside Users');
+  assert.equal(pageErrorLine({ name: 'Error', message: 'boom src/components/x.js failed' }), 'Error: boom src/components/x.js failed', 'a relative path stays');
+  assert.equal(pageErrorLine({ name: 'Error', message: "Cannot find module '/Users/bill/x.js' from here" }), "Error: Cannot find module '<path>' from here", 'text after a quoted path stays');
+  assert.equal(pageErrorLine({ name: 'Error', message: 'Cannot read "/Users/bill guo/x.js" twice' }), 'Error: Cannot read "<path>" twice', 'a quoted home path with a space leaves no name behind');
+  assert.equal(pageErrorLine({ name: 'Error', message: "Cannot open 'C:\\Program Files\\x.js' now" }), "Error: Cannot open '<path>' now", 'a quoted spaced Windows path');
+});
+
+test('render: page errors are settled (distinct, capped) even when the screenshot fails after load', async (t) => {
+  const handlers = {};
+  const out = await render({
+    folder: inCopy(t),
+    screenshotPath: '/fake/screenshot.png',
+    load: async () => ({
+      vite: { createServer: async () => ({ listen: async () => {}, resolvedUrls: { local: ['http://127.0.0.1:4173/'] }, close: async () => {} }) },
+      chromium: {
+        launch: async () => ({
+          newPage: async () => ({
+            on: (event, handler) => {
+              handlers[event] = handler;
+            },
+            goto: async () => {
+              for (let i = 0; i < PAGE_ERROR_CAP + 3; i += 1) handlers.pageerror(new Error(`boom ${i}`));
+              handlers.pageerror(new Error('boom 0'));
+            },
+            evaluate: async () => {},
+            screenshot: async () => {
+              throw new Error('screenshot failed');
+            },
+          }),
+          close: async () => {},
+        }),
+      },
+    }),
+  });
+  assert.equal(out.render_error, 'screenshot failed');
+  assert.deepEqual(out.page_errors, Array.from({ length: PAGE_ERROR_CAP }, (_, i) => `Error: boom ${i}`));
+});
+
+test('render: a build that never loads a page records no page errors (null), not an empty list', async (t) => {
+  const out = await render({ folder: inCopy(t), load: async () => { throw new Error('no playwright'); } });
+  assert.equal(out.page_errors, null);
 });
 
 // The render findings run in a real page; a machine without Chromium (CI) skips them and says why.
@@ -889,6 +1014,21 @@ const probe = async (body) => {
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     </style></head><body>${body}</body></html>`);
     return await page.evaluate(renderProbe, { share: LOPSIDED_SHARE, slack: 1 });
+  } finally {
+    await browser.close();
+  }
+};
+/** A page built like a kept build (an empty `#root`, then a module script that mounts into it), rendered for real: its findings and its uncaught errors. */
+const mount = async (script) => {
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.setContent(`<!doctype html><html><body><div id="root"></div><script type="module">${script}</script></body></html>`);
+    await page.waitForLoadState('load');
+    return { findings: await page.evaluate(renderProbe, { share: LOPSIDED_SHARE, slack: 1 }), errors };
   } finally {
     await browser.close();
   }
@@ -943,6 +1083,46 @@ test('renderProbe: a page that fits stays quiet, and so does a table with one wi
   );
 });
 
+test('renderProbe: an app that throws on mount leaves its root empty: one blank-page finding, and the page error is seen', { skip: noBrowser ? `needs a browser: ${noBrowser}` : false }, async () => {
+  const { findings, errors } = await mount("const rows = undefined; document.getElementById('root').textContent = rows.map((r) => r).join();");
+  assert.deepEqual(findings, [{ kind: 'blank-page', selector: '#root' }]);
+  assert.match(errors.join('\n'), /Cannot read properties of undefined/);
+});
+
+test('renderProbe: an overlay portaled to <body> while #root is empty is not blank, and its content is still checked', { skip: noBrowser ? `needs a browser: ${noBrowser}` : false }, async () => {
+  const dialog = await mount("document.body.insertAdjacentHTML('beforeend', '<div role=\"dialog\">Edit goal</div>');");
+  assert.deepEqual(dialog.findings, []);
+  const clipped = await mount("document.body.insertAdjacentHTML('beforeend', '<div role=\"dialog\"><span style=\"display: inline-block; width: 60px; white-space: nowrap; overflow: hidden\">Reflection due today</span></div>');");
+  assert.deepEqual(clipped.findings.map((f) => f.kind), ['clipped-text'], JSON.stringify(clipped.findings));
+});
+
+test('render: a real page that throws from a module on mount comes back blank, with the error in page_errors', { skip: noBrowser ? `needs a browser: ${noBrowser}` : false }, async (t) => {
+  const folder = inCopy(t);
+  const page = (name, script) => {
+    const file = path.join(path.dirname(folder), `${name}.html`);
+    fs.writeFileSync(file, `<!doctype html><html><body><div id="root"></div><script type="module">${script}</script></body></html>`);
+    return `file://${file}`;
+  };
+  const { chromium } = await import('playwright');
+  const via = (url) => async () => ({ chromium, vite: { createServer: async () => ({ listen: async () => {}, resolvedUrls: { local: [url] }, close: async () => {} }) } });
+  const crash = await render({ folder, load: via(page('crash', "const rows = undefined; document.getElementById('root').textContent = rows.map((r) => r).join();")) });
+  assert.equal(crash.render_error, null);
+  assert.deepEqual(crash.render_findings, [{ kind: 'blank-page', selector: '#root' }]);
+  assert.equal(crash.page_errors.length, 1, JSON.stringify(crash.page_errors));
+  assert.match(crash.page_errors[0], /^TypeError: Cannot read properties of undefined/);
+  const fine = await render({ folder, load: via(page('fine', "document.getElementById('root').innerHTML = '<main><h1>Review queue</h1></main>';")) });
+  assert.deepEqual([fine.render_findings, fine.page_errors], [[], []]);
+});
+
+test('renderProbe: an app that mounts is not blank, and neither is a root holding only an image-like box', { skip: noBrowser ? `needs a browser: ${noBrowser}` : false }, async () => {
+  const ok = await mount("document.getElementById('root').innerHTML = '<main><h1>Review queue</h1></main>';");
+  assert.deepEqual(ok, { findings: [], errors: [] });
+  const box = await mount("document.getElementById('root').innerHTML = '<div style=\"width: 200px; height: 120px; background: gray\"></div>';");
+  assert.deepEqual(box.findings, [], 'a visible element with no text still rendered something');
+  const hidden = await mount("document.getElementById('root').innerHTML = '<div style=\"display: none\">Loading</div><div></div>';");
+  assert.deepEqual(hidden.findings, [{ kind: 'blank-page', selector: '#root' }], 'hidden text and an empty box are nothing on screen');
+});
+
 test('rerender: re-renders one run kept builds in place; other fields, other runs and missing folders stay as recorded', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-rerender-'));
   try {
@@ -964,7 +1144,7 @@ test('rerender: re-renders one run kept builds in place; other fields, other run
     const renderFn = async ({ folder, screenshotPath }) => {
       rendered.push(path.basename(folder));
       if (/broken|no-render/.test(folder)) return { screenshot: null, render_findings: null, render_error: 'vite: build failed', a11y_violations: null, a11y_error: 'vite: build failed' };
-      return { screenshot: screenshotPath, render_findings: [finding], render_error: null, a11y_violations: { count: 1, by_rule: { region: 1 } }, a11y_error: null };
+      return { screenshot: screenshotPath, render_findings: [finding], render_error: null, page_errors: ['TypeError: x is undefined'], a11y_violations: { count: 1, by_rule: { region: 1 } }, a11y_error: null };
     };
     const { rows: out, counts } = await rerender(rows, { commit: 'abc1234', renderer: 'new5678', renderFn, missingFn: async () => null, log: () => {} });
     assert.deepEqual(rendered, ['ok', 'broken', 'errored-no-render', 'errored-renders'], 'one run only, one build at a time, gone folders not attempted');
@@ -976,10 +1156,12 @@ test('rerender: re-renders one run kept builds in place; other fields, other run
       a11y_error: null,
       render_findings: [finding],
       render_error: null,
+      page_errors: ['TypeError: x is undefined'],
       rendered_at: 'new5678',
     });
     assert.equal(out[0].scored_at, 'old', 'rerender recomputes no escape, warning or fit, so scored_at stays as recorded');
-    const RENDER_FIELDS = ['screenshot', 'a11y_violations', 'a11y_error', 'render_findings', 'render_error', 'rendered_at'];
+    assert.equal(out[1].page_errors, null, 'a renderer that reports no page errors leaves the field null, not missing');
+    const RENDER_FIELDS = ['screenshot', 'a11y_violations', 'a11y_error', 'render_findings', 'render_error', 'page_errors', 'rendered_at'];
     for (const key of Object.keys(rows[0]).filter((k) => !RENDER_FIELDS.includes(k))) assert.equal(JSON.stringify(out[0][key]), JSON.stringify(rows[0][key]), `${key} byte-identical`);
     assert.deepEqual(Object.keys(out[0]).slice(0, Object.keys(rows[0]).length), Object.keys(rows[0]), 'recorded fields keep their order');
     assert.equal(out[1].render_error, 'vite: build failed', 'a completed build that fails to render says so');
@@ -1017,8 +1199,29 @@ test('summarize: render findings per rendered build, by kind, and the builds eac
     findings_per_run: 1.33,
     by_kind: { 'clipped-text': 3, 'lopsided-columns': 1 },
     builds_flagged: { 'clipped-text': '2/3', 'lopsided-columns': '1/3' },
+    blank_pages: '0/3',
   });
   assert.equal(summarize([row({})]).current['gemini-3.8-flash'].render, null, 'a row from before the field leaves it empty');
+});
+
+test('summarize: blank pages per arm, builds with a blank-page finding over builds rendered', () => {
+  const row = (arm, extra) => ({ arm, task: 'page-from-prd', model: 'sonnet', escapes: 0, by_rule: {}, judge: {}, agent_error: false, ...extra });
+  const blank = { kind: 'blank-page', selector: '#root' };
+  const s = summarize([
+    row('current', { render_findings: [blank], page_errors: ['TypeError: boom'] }),
+    row('current', { render_findings: [] }),
+    row('current', { render_findings: [{ kind: 'clipped-text' }] }),
+    row('lookup', { render_findings: [blank] }),
+    row('lookup', { render_findings: [blank] }),
+    row('with-flows', { render_findings: [] }),
+  ]);
+  assert.equal(s.current.sonnet.render.blank_pages, '1/3');
+  assert.equal(s.current.sonnet.render.measured, 3);
+  assert.deepEqual(s.current.sonnet.render.builds_flagged, { 'clipped-text': '1/2' }, 'a blank build cannot clip, so it leaves the per-build ratios');
+  assert.deepEqual(s.current.sonnet.render.by_kind, { 'clipped-text': 1 });
+  assert.equal(s.current.sonnet.render.findings_per_run, 0.5);
+  assert.equal(s.lookup.sonnet.render.blank_pages, '2/2');
+  assert.equal(s['with-flows'].sonnet.render.blank_pages, '0/1');
 });
 
 test('rejudge: writes reach, screenshot and per-item fit as new rows marked rejudge, and fit is null where no answer key exists', async () => {
