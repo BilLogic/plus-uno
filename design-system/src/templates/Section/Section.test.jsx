@@ -285,9 +285,10 @@ describe('Template docs live examples', () => {
         r6.unmount();
 
         const r7 = render(<Cases.SaveUnderFields />);
-        expect(screen.getByRole('heading', { name: 'Contact details' })).toBeInTheDocument();
-        expect(screen.getByRole('textbox', { name: 'Guardian name' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Add a guardian' })).toBeInTheDocument();
+        expect(screen.getByRole('group', { name: 'Guardian details' }).closest('form')).not.toBeNull();
+        expect(screen.getByRole('textbox', { name: /^Guardian name/ })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Add guardian' })).toHaveAttribute('type', 'submit');
         expect(screen.getByRole('button', { name: 'View all' })).toBeInTheDocument();
         r7.unmount();
 
