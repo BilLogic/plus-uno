@@ -198,7 +198,7 @@ test('promoted placements have repeated misses in the ledger and stay within fiv
   }
 });
 
-test('a story tagged as a reference screen (`reference:list`, `reference:detail`) is checked; an untagged story is not', () => {
+test('a story tagged as a reference screen (`reference:list`, `reference:detail`) is checked in full; an untagged story only for its Frame', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-reference-'));
   const tagged = 'design-system/src/templates/Page/Reference.stories.jsx';
   const plain = 'design-system/src/templates/Page/Plain.stories.jsx';
@@ -208,16 +208,49 @@ export const Queue = {
   name: 'Queue',
   tags: [TAG],
   render: function Queue() { return <Frame>Queue</Frame>; },
-};`;
+};
+export const Literal = { render: () => <div style={{ color: '#ff0000' }} /> };`;
   try {
     fs.mkdirSync(path.dirname(path.join(root, tagged)), { recursive: true });
     fs.writeFileSync(path.join(root, tagged), body.replace('TAG', "'reference:list'"));
     fs.writeFileSync(path.join(root, plain), body.replace('TAG', "'autodocs'"));
-    const found = escapes(root, [tagged, plain], ROOT).filter((f) => f.rule === 'ds/frame-sidebar');
-    assert.deepEqual(found.map((f) => [f.file, f.line]), [[tagged, 6]]);
+    const found = escapes(root, [tagged, plain], ROOT).filter((f) => f.level === 'fail');
+    assert.deepEqual(found.filter((f) => f.rule === 'ds/frame-sidebar').map((f) => [f.file, f.line]), [[tagged, 6], [plain, 6]]);
+    assert.ok(found.some((f) => f.file === tagged && f.rule !== 'ds/frame-sidebar'), 'the tagged story is held to every rule');
+    assert.deepEqual(found.filter((f) => f.file === plain && f.rule !== 'ds/frame-sidebar'), [], 'the untagged story is held to the Frame rule alone');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+/**
+ * The Page docs are what an agent copies a page shell from, so their Frames
+ * are held to the Frame rule. The checker reaches `Page.stories.jsx` itself (it
+ * holds every story to this rule); `pageDemo.jsx` is a non-story helper outside
+ * its reach, so this test reads both files directly. A Frame that may stay
+ * bare is named here by its component, with its reason: this list is where the
+ * rule's one recorded exception is held.
+ */
+const PAGE_SOURCES = ['design-system/src/templates/Page/Page.stories.jsx', 'design-system/src/templates/Page/pageDemo.jsx'];
+const PAGE_BARE_FRAMES = [
+  // `PageStage`: the width stage the type, anatomy and scenario stories measure the Page template in; its comment says why it has no Sidebar.
+  { file: 'design-system/src/templates/Page/pageDemo.jsx', within: 'PageStage' },
+];
+
+/** The name of the top-level `const X =` a line falls under. */
+const enclosingConst = (text, line) => text.split('\n').slice(0, line).reverse().map((l) => l.match(/^export const (\w+)|^const (\w+)/)).find(Boolean)?.slice(1).find(Boolean);
+
+test('the Page story sources pass the Sidebar to every Frame, the helper outside the checker included', () => {
+  const ctx = contextOf(ROOT);
+  const found = PAGE_SOURCES.flatMap((rel) => {
+    const text = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    return escapesIn({ path: rel, text, page: true }, ctx)
+      .filter((f) => f.rule === 'ds/frame-sidebar')
+      .map((f) => ({ file: rel, within: enclosingConst(text, f.line) }));
+  });
+  const named = (f) => PAGE_BARE_FRAMES.some((e) => e.file === f.file && e.within === f.within);
+  assert.deepEqual(found.filter((f) => !named(f)), [], 'a Frame in the Page docs with no Sidebar');
+  assert.deepEqual(found.filter(named), PAGE_BARE_FRAMES, 'each named exception is still there, once');
 });
 
 test('every reference-screen render starts from a template', () => {

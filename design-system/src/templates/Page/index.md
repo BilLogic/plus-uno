@@ -143,7 +143,7 @@ A record page one level down shows every header slot, with markers in the gutter
 
 ## Width behavior
 
-Drag the width control. Above the content cap, content centers at the cap; below it, content fills the available width. The header keeps one h1 at every width.
+Drag the width control. It sets the Frame's width, and the docked Sidebar takes 240 of it. From 1520 the content centers at its 1232 cap; below that, it fills the width beside the Sidebar. The header keeps one h1 at every width.
 
 ## Key states
 

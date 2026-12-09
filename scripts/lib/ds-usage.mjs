@@ -595,7 +595,9 @@ function frameSidebarEscapes(elements, importedNames, namespaces, declared, add)
     const name = canonicalTagName(el.name, importedNames, namespaces)
       ?? (isUnboundComponent(el.name, declared, importedNames) ? el.name : null);
     if (name !== 'Frame' || el.spread) continue;
-    if (el.attributes.some((a) => a.name === 'sidebar' || (a.name === 'surfaceDirect' && a.value.text?.trim() !== 'false'))) continue;
+    // A literal `sidebar={null}`, `{undefined}` or `{false}` passes no Sidebar.
+    const hasSidebar = (a) => a.name === 'sidebar' && !/^(?:null|undefined|false)$/.test(a.value.text?.trim() ?? '');
+    if (el.attributes.some((a) => hasSidebar(a) || (a.name === 'surfaceDirect' && a.value.text?.trim() !== 'false'))) continue;
     add('ds/frame-sidebar', el.index + 1, 'a default `Frame` has no `sidebar`, so the page renders with no navigation', SIDEBAR_FIX);
   }
 }
