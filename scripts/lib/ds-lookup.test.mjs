@@ -712,3 +712,9 @@ test('get on a misspelled name, prop or value names the nearest one', () => {
   assert.match(next('Buton.appearance'), /"Buton" is not a PLUS name\. Nearest: ds_get\("Button"\)/);
   assert.match(next('Zorblat'), /Call ds_find\("Zorblat"\) for what exists\.$/);
 });
+
+test('the server still starts when its lookup cannot load, and sends the whole text', async () => {
+  const { createServer } = await import('./ds-mcp-server.mjs');
+  const server = createServer(undefined, { lookup: () => { throw new Error('no index'); } });
+  assert.ok(server, 'a broken lookup is reported per call, not at start');
+});

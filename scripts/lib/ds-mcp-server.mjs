@@ -130,9 +130,16 @@ export function createServer(root = REPO_ROOT, { hosted = false, lookup: getLook
   let own;
   const lookupFor = getLookup ?? (() => (own ??= createLookup(root, { readPaths: !hosted })));
   // The text the server sends is built from what the lookup's index has, so a tree with cut docs is not pointed at them.
-  const first = lookupFor();
-  const tools = toolsFor(first.features, first.hasTopic);
-  const server = new Server({ name: 'plus-ds', version: '1.0.0' }, { capabilities: { tools: {} }, instructions: instructionsFor(first.features) });
+  // A lookup that cannot load must not stop the server from starting: it sends the whole text, and each call reports the failure.
+  let features = ALL_FEATURES;
+  let hasTopic = () => true;
+  try {
+    ({ features, hasTopic } = lookupFor());
+  } catch {
+    own = undefined;
+  }
+  const tools = toolsFor(features, hasTopic);
+  const server = new Server({ name: 'plus-ds', version: '1.0.0' }, { capabilities: { tools: {} }, instructions: instructionsFor(features) });
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: tools.map((tool) => (hosted ? hostedTool(tool) : { name: tool.name, description: tool.description, inputSchema: tool.inputSchema })),
   }));
