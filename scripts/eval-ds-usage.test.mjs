@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { claudeArgs, claudeGate, CLAUDE_SETTING_SOURCES, readClaudeAuth, rowAuth, compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, PAGE_ERROR_CAP, PAGE_ERROR_LENGTH, pageErrorLine, render, renderProbe, rerender, confined, reachedCheckout, readSet, readLedger, ledgerPath, keptPath, publicRow, publicReadEntry, homePaths, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
+import { BUILD_PROMPT, claudeArgs, claudeGate, CLAUDE_SETTING_SOURCES, readClaudeAuth, rowAuth, compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, PAGE_ERROR_CAP, PAGE_ERROR_LENGTH, pageErrorLine, render, renderProbe, rerender, confined, reachedCheckout, readSet, readLedger, ledgerPath, keptPath, publicRow, publicReadEntry, homePaths, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
 import { headLinks } from './lib/registry.mjs';
 import { toClaudeStream } from './lib/gemini-agent.mjs';
 import { spawnSync } from 'node:child_process';
@@ -1584,13 +1584,27 @@ test('structuralFit + fitJudge: structural items are scored by the checker while
   }
 });
 
+test('BUILD_PROMPT tells every arm alike not to start a dev server, since the page is rendered after it stops', () => {
+  const prompt = BUILD_PROMPT('form-states');
+  assert.match(prompt, /Do not start a dev server or run `vite`: the page is rendered after you stop\./, 'tells the agent not to start a preview, and why');
+  for (const arm of ARMS) assert.doesNotMatch(prompt, new RegExp(`\\b${arm}\\b`), `names no arm (${arm})`);
+  assert.doesNotMatch(prompt, /check:ds-usage|ds_check|plus-ds/, 'promises no check the control arm lacks');
+  for (const task of TASKS) assert.equal(BUILD_PROMPT(task), prompt.replaceAll('form-states', task), `${task} gets the same words`);
+});
+
 test('PRD-style briefs: active build briefs do not hand over template or component names', () => {
-  const srqBrief = fs.readFileSync(path.join(REPO_ROOT, SCENARIOS, 'session-review-queue/BRIEF.md'), 'utf8');
-  const trBrief = fs.readFileSync(path.join(REPO_ROOT, SCENARIOS, 'triage-repair/BRIEF.md'), 'utf8');
-  for (const name of ['Section', 'Table', 'PageHeader', 'FilterButton', 'FilterMenu', 'SearchField', 'StatusTag', 'RadioGroup', 'FlagGroup', 'EmptyState']) {
-    assert.doesNotMatch(srqBrief, new RegExp(`\\b${name}\\b`), `session-review-queue brief does not name ${name}`);
-    assert.doesNotMatch(trBrief, new RegExp(`\\b${name}\\b`), `triage-repair brief does not name ${name}`);
+  // Every name in the generated index, matched as code writes it: a capitalized whole word.
+  const names = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'design-system/agent-views/ds-index.json'), 'utf8')).entries.map((e) => e.name);
+  assert.ok(names.includes('Frame') && names.includes('TextField'), 'reads templates and components from the index');
+  for (const task of ['session-review-queue', 'triage-repair', 'form-states']) {
+    const brief = fs.readFileSync(path.join(REPO_ROOT, SCENARIOS, task, 'BRIEF.md'), 'utf8');
+    for (const name of names) assert.doesNotMatch(brief, new RegExp(`\\b${name}\\b`), `${task} brief does not name ${name}`);
   }
+});
+
+test('form-states key checks the app shell and the page-level Section that carries the form', () => {
+  const screen = expectedFor('form-states').screens.find((s) => s.check?.kind === 'template');
+  assert.deepEqual(screen.check.components, ['Frame', 'Page', 'Section']);
 });
 
 test('summarize reports tokens and turns per clean build next to escapes, reach and fit', () => {

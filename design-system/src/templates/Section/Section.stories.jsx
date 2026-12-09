@@ -6,7 +6,6 @@ import {
     Button,
     EmptyState,
     SearchField,
-    TextField,
     Toggle,
 } from '@/components';
 import {
@@ -750,18 +749,51 @@ export const TypeMainAndSide = {
     parameters: codeOf('MainAndSide'),
 };
 
-/** Form: fields under the Section header, with Save and Cancel at the start under the last field. */
+/**
+ * Form: a page-level Section holds a form on the Forms pattern. One Fieldset with
+ * its legend, one column, the required field checked on leaving it, and the
+ * submit named for its outcome, under the last field.
+ */
 export const TypeForm = {
     name: 'Type: Form',
-    render: () => (
-        <Section title="Contact details">
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--stack-lg) var(--inline-xl)' }}>
-                <TextField label="Guardian name" defaultValue="Dana Thompson" />
-                <TextField label="Phone" defaultValue="(412) 555-0148" />
-            </div>
-            {Example.formActions}
-        </Section>
-    ),
+    render: () => <Example.GuardianForm />,
+    parameters: codeOf('GuardianForm'),
+    play: async ({ canvasElement, step }) => {
+        const canvas = within(canvasElement);
+        const name = () => canvas.getByRole('textbox', { name: /^Guardian name/ });
+
+        await step('A page-level Section holds a form, and a Fieldset with its legend groups the fields', async () => {
+            await expect(canvas.getByRole('heading', { level: 1, name: 'Add a guardian' })).toBeInTheDocument();
+            const group = canvas.getByRole('group', { name: 'Guardian details' });
+            await expect(group.tagName, 'the group is a fieldset').toBe('FIELDSET');
+            await expect(group.closest('form'), 'inside a form').not.toBeNull();
+        });
+
+        await step('The one required field carries the visible "(required)" mark and aria-required', async () => {
+            await expect(name()).toHaveAttribute('aria-required', 'true');
+            const label = canvasElement.querySelector(`label[for="${name().id}"]`);
+            await expect(label).toHaveTextContent('Guardian name (required)');
+        });
+
+        await step('Leaving the required field empty shows the error; typing a name clears it', async () => {
+            await userEvent.click(name());
+            await userEvent.tab();
+            await waitFor(() => expect(name()).toHaveAttribute('aria-invalid', 'true'));
+            await expect(canvas.getByText('Enter the guardian’s name.')).toBeInTheDocument();
+            await userEvent.type(name(), 'Dana Thompson');
+            await waitFor(() => expect(name()).not.toHaveAttribute('aria-invalid', 'true'));
+            await waitFor(() => expect(canvas.queryByText('Enter the guardian’s name.'), 'the error goes once the name is in').toBeNull());
+        });
+
+        await step('The submit is named for its outcome; pressed with the required field empty, it moves focus there', async () => {
+            const submit = canvas.getByRole('button', { name: 'Add guardian' });
+            await expect(submit).toHaveAttribute('type', 'submit');
+            await userEvent.clear(name());
+            await userEvent.click(submit);
+            await waitFor(() => expect(name()).toHaveFocus());
+            await expect(name()).toHaveAttribute('aria-invalid', 'true');
+        });
+    },
 };
 
 /** Subsections: Sections nested one level, each an h3, for a long settings page. */

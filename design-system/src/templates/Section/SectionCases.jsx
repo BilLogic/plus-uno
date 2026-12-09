@@ -35,6 +35,7 @@ export const STORY_CODE = showCode(examplesSource, [
     'ListType',
     'ReflectionQueue',
     'MainAndSide',
+    'GuardianForm',
     'FullHeaderRows',
     'FiltersApplied',
     'NoViews',
