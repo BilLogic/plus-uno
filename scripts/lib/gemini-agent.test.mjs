@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { claudeToolUse, redactSecrets, estimateGeminiCost, excludesOf, geminiAuth, geminiSettings, isGemini, MAX_TURNS, runGemini, toClaudeStream, vertexBudget, vertexMissing } from './gemini-agent.mjs';
+import { claudeToolUse, keylessEnv, redactSecrets, SECRET_NAME, SECRET_SHELL_EXCLUDES, estimateGeminiCost, excludesOf, geminiAuth, geminiSettings, isGemini, MAX_TURNS, runGemini, toClaudeStream, vertexBudget, vertexMissing } from './gemini-agent.mjs';
 
 const line = (o) => JSON.stringify(o);
 
@@ -231,4 +231,21 @@ test('Vertex budget reserves the next run and stops on missing usage', () => {
   assert.equal(vertexBudget(rounds).can_start, false);
   assert.deepEqual(vertexBudget(rounds, 45, 10, '2026-12-04'), { spent: 2, remaining: 43, unknown: 0, can_start: true });
   assert.equal(vertexBudget([...rounds, { model: 'gemini-3.8-flash', estimated_cost_usd: 5 }], 45, 10, '2026-12-04').spent, 7);
+});
+
+test('redactSecrets knows an OpenAI key by its shape, whatever variable held it', () => {
+  const plain = `sk-${'a1B2'.repeat(6)}`;
+  const project = `sk-proj-${'x_Y-9'.repeat(8)}`;
+  const out = redactSecrets(`one ${plain} two ${project} three`, {});
+  assert.equal(out, 'one [redacted] two [redacted] three');
+  // Ordinary text that merely contains `sk-` or a short run is left alone.
+  assert.equal(redactSecrets('task-force sk-short and risk-assessment-notes-are-long-words', {}), 'task-force sk-short and risk-assessment-notes-are-long-words');
+});
+
+test('the secret-name pattern and the shell excludes are built from one list; the keyless environment drops every secret-named variable', () => {
+  for (const name of ['MY_KEY', 'A_TOKEN', 'SECRET_X', 'DB_PASSWORD', 'PASSWD', 'AUTH_URL', 'GH_CREDENTIAL', 'CREDS', 'PRIVATE_X', 'CERT_PATH', 'GH_PAT']) {
+    assert.ok(SECRET_NAME.test(name), name);
+    assert.ok(SECRET_SHELL_EXCLUDES.some((glob) => (glob.startsWith('*') && glob.endsWith('*') ? name.toUpperCase().includes(glob.slice(1, -1)) : name.toUpperCase().endsWith(glob.slice(1)))), `${name} has a shell exclude`);
+  }
+  assert.deepEqual(keylessEnv({ PATH: '/bin', OPENAI_API_KEY: 'k', SERVICE_CREDENTIALS: 'c', HOME: '/h' }), { PATH: '/bin', HOME: '/h' });
 });
