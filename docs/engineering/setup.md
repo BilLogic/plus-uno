@@ -340,6 +340,13 @@ The same workflow runs the design system's unit suite, `npm run
 test:design-system` (vitest on jsdom, no browser), as its own `design-system`
 job; its row's `reason` in `scripts/checks.registry.mjs` says why it lives there.
 
+**A story file that stops answering ends the run and names itself.**
+`check:storybook` runs under a stall watchdog, a Vitest reporter in the
+runner's own process: a started file that reports nothing for two minutes, or
+a run that goes quiet with files still unfinished, ends with exit code 3 and
+`stopped answering: <file>`. The mechanism and its limit are argued in
+`scripts/lib/storybook-watchdog.mjs`.
+
 Two kinds of failure, two mechanisms:
 
 - **`play` functions and render errors block outright.** There are none failing

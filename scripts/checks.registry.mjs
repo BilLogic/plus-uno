@@ -961,6 +961,15 @@ export const EXCLUDED = [
     reason: 'it needs `npm ci`, Playwright Chromium and about 130s, so it runs beside this gate as its own storybook-gate job.',
   },
   {
+    name: 'test:storybook-watchdog',
+    script: 'node --test scripts/lib/__fixtures__/stall-watchdog/run.test.mjs',
+    pkg: 'root',
+    trigger: 'storybook-gate',
+    kind: 'spawn',
+    spawnReason: '`node --test` over a real Vitest run of a fixture file that hangs; the result is that run\'s exit code.',
+    reason: 'it spawns the Vitest the root `npm ci` installs, which this gate skips, so it runs in the storybook job before check:storybook.',
+  },
+  {
     name: 'check:storybook-links',
     script: 'node scripts/check-storybook-links.mjs',
     pkg: 'root',
@@ -1040,6 +1049,17 @@ export const EXCLUDED = [
  *   env       environment the step needs, if any.
  */
 export const WORKFLOW_STEPS = [
+  {
+    workflow: ".github/workflows/storybook-gate.yml",
+    region: "storybook-checks",
+    name: "npm run test:storybook-watchdog",
+    note: [
+      "The stall watchdog check:storybook runs under, in a real Vitest run: a",
+      "fixture file that hangs must end the run fast, naming itself. Seconds,",
+      "and it needs this job's install, so it runs here, first.",
+    ],
+    runs: ["test:storybook-watchdog"],
+  },
   {
     workflow: ".github/workflows/storybook-gate.yml",
     region: "storybook-checks",
