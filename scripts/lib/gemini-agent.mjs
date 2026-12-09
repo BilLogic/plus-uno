@@ -167,7 +167,7 @@ export function unlistedServers({ servers, spawn, cwd, env }) {
 }
 
 /** Variable names whose values never leave the run: the CLI's own secret-name list, plus a `_PAT` suffix. */
-const SECRET_NAME = /KEY|TOKEN|SECRET|PASSWORD|PASSWD|AUTH|CREDENTIAL|CREDS|PRIVATE|CERT|_PAT$/i;
+export const SECRET_NAME = /KEY|TOKEN|SECRET|PASSWORD|PASSWD|AUTH|CREDENTIAL|CREDS|PRIVATE|CERT|_PAT$/i;
 /** Shorter values are left alone: they would match ordinary words in the stream. */
 const SECRET_MIN = 6;
 /** Secrets found by shape, whatever variable (if any) held them. */
