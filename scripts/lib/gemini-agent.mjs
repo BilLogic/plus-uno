@@ -185,6 +185,8 @@ const SECRET_VALUES = [
   [/([a-z][a-z0-9+.-]*:\/\/[^\s:/@"']+:)[^\s@/"']+@/gi, '$1[redacted]@'],
   // An OpenAI key (`sk-` or `sk-proj-`, then 20 or more key characters), wherever it appears.
   [/(?<![A-Za-z0-9])sk-(?:proj-)?[A-Za-z0-9_-]{20,}/g, '[redacted]'],
+  // A JWT (an access or ID token): three base64url parts joined by dots, the first starting `eyJ` (`{"`).
+  [/(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, '[redacted]'],
 ];
 
 /**

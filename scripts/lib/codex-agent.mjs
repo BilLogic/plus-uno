@@ -105,14 +105,21 @@ export function estimateCodexCost(model, usage) {
     usage.output_tokens * price.output) / price.per).toFixed(8));
 }
 
-/** How a Codex run signs in, read from the environment, or null when it cannot. */
-export const codexAuth = (env) => (env.CODEX_API_KEY ? 'codex-api-key' : env.OPENAI_API_KEY ? 'openai-api-key' : null);
+/**
+ * How a Codex run signs in: an API key from the environment, else (only with
+ * `login`, the run's `--codex-login`) the operator's ChatGPT sign-in, else null.
+ */
+export const codexAuth = (env, { login = false } = {}) =>
+  env.CODEX_API_KEY ? 'codex-api-key' : env.OPENAI_API_KEY ? 'openai-api-key' : login ? 'chatgpt-login' : null;
 
-/** The agent's environment: one key (the CLI refuses several), the run's own home, no access token. */
-export function codexEnv(env, home) {
-  const drop = ['CODEX_ACCESS_TOKEN', 'CODEX_HOME', 'CODEX_SQLITE_HOME', ...(env.CODEX_API_KEY ? ['OPENAI_API_KEY'] : [])];
-  return { ...Object.fromEntries(Object.entries(env).filter(([name]) => !drop.includes(name))), CODEX_HOME: home };
+/** The agent's environment: one key (the CLI refuses several), the run's own `CODEX_HOME` and `HOME`, no access token. */
+export function codexEnv(env, home, userHome) {
+  const drop = ['CODEX_ACCESS_TOKEN', 'CODEX_HOME', 'CODEX_SQLITE_HOME', 'HOME', ...(env.CODEX_API_KEY ? ['OPENAI_API_KEY'] : [])];
+  return { ...Object.fromEntries(Object.entries(env).filter(([name]) => !drop.includes(name))), CODEX_HOME: home, HOME: userHome };
 }
+
+/** The operator's stored ChatGPT sign-in: `$CODEX_HOME/auth.json`, else `~/.codex/auth.json`. */
+export const operatorAuthFile = (env) => path.join(env.CODEX_HOME || path.join(env.HOME || os.homedir(), '.codex'), 'auth.json');
 
 /** Config layers outside the run's home that the CLI would merge into it. */
 export const SYSTEM_CONFIG = ['/etc/codex/config.toml', '/etc/codex/managed_config.toml', '/etc/codex/requirements.toml'];
@@ -450,32 +457,43 @@ function listedServers({ spawn, cwd, env }) {
  * value in `env` redacted (`transcript`). Anything the run cannot hold
  * throws before the agent starts.
  */
-export function runCodex({ cwd, prompt, model, readOnly, disallowed, deny, mcp, spawn, env = process.env, exists = fs.existsSync, managedRoot = MANAGED_PREFERENCES, list = (dir) => fs.readdirSync(dir) }) {
-  if (!codexAuth(env)) throw new Error('A Codex run signs in with CODEX_API_KEY or OPENAI_API_KEY; a stored ChatGPT sign-in lives in the operator\'s own CODEX_HOME, which a run never reads (docs/evals/ds-usage.md § Run it on the OpenAI CLI).');
+export function runCodex({ cwd, prompt, model, readOnly, disallowed, deny, mcp, spawn, env = process.env, codexLogin = false, exists = fs.existsSync, managedRoot = MANAGED_PREFERENCES, list = (dir) => fs.readdirSync(dir) }) {
+  const auth = codexAuth(env, { login: codexLogin });
+  if (!auth) throw new Error('A Codex run signs in with CODEX_API_KEY or OPENAI_API_KEY, or, with --codex-login, with the operator\'s ChatGPT sign-in (docs/evals/ds-usage.md § Run it on the OpenAI CLI).');
   const layers = [...SYSTEM_CONFIG, ...PROJECT_CONFIG.map((rel) => path.join(cwd, rel))].filter((p) => exists(p)).concat(managedPreferenceFiles(managedRoot));
   if (layers.length) throw stop(`${layers.join(', ')} would reach the build`);
-  // The CLI reads user skills from `.agents/skills` in the user's home, outside CODEX_HOME.
-  const userSkills = path.join(env.HOME || os.homedir(), '.agents/skills');
-  let skills = [];
-  try {
-    skills = list(userSkills);
-  } catch {
-    // no such folder: no user skills
-  }
-  if (skills.length) throw stop(`${userSkills} holds a skill (${skills.length} entries) that would reach the build`);
+  const login = auth === 'chatgpt-login' ? operatorAuthFile(env) : null;
+  if (login && !fs.existsSync(login)) throw stop(`--codex-login found no ${login}; sign in with \`codex login\``);
   const { rules, refused } = codexDenials({ disallowed, deny, readOnly, exists });
   if (refused.length) throw stop(`Codex cannot enforce: ${refused.join('; ')}`);
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-codex-'));
+  const userHome = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-codex-home-'));
   try {
+    // The CLI reads user skills from `.agents/skills` under HOME, outside CODEX_HOME; the run's HOME is empty by construction, and this keeps that true.
+    const userSkills = path.join(userHome, '.agents/skills');
+    let skills = [];
+    try {
+      skills = list(userSkills);
+    } catch {
+      // no such folder: no user skills
+    }
+    if (skills.length) throw stop(`${userSkills} holds a skill (${skills.length} entries) that would reach the build`);
     const config = codexConfig({ mcpConfig: mcp.mcpConfig, readOnly });
     fs.writeFileSync(path.join(home, 'config.toml'), config);
     if (rules.length) {
       fs.mkdirSync(path.join(home, 'rules'));
       fs.writeFileSync(path.join(home, 'rules/default.rules'), rules.map((r) => `prefix_rule(pattern=[${r.map((t) => JSON.stringify(t)).join(', ')}], decision="forbidden")\n`).join(''));
     }
-    const runEnv = codexEnv(env, home);
+    // A link, never a copy: the CLI rewrites auth.json when it refreshes its token, and a copy would go stale and sign the operator out.
+    if (login) fs.symlinkSync(login, path.join(home, 'auth.json'));
+    const runEnv = codexEnv(env, home, userHome);
     // Reading the version and listing servers call no model, so they get no key.
     const keyless = keylessEnv(runEnv);
+    if (login) {
+      const status = spawn('codex', ['login', 'status'], { encoding: 'utf8', input: '', timeout: 60 * 1000, env: keyless });
+      const said = `${status?.stdout ?? ''}${status?.stderr ?? ''}`;
+      if (status?.error || status?.status !== 0 || !/logged in using chatgpt/i.test(said)) throw stop(`codex login status (status ${status?.status ?? null}) does not report a ChatGPT sign-in in this run's home`);
+    }
     const version = spawn('codex', ['--version'], { encoding: 'utf8', input: '', timeout: 60 * 1000, env: keyless });
     const cliVersion = String(version?.stdout ?? '').trim() || null;
     const expected = Object.keys(JSON.parse(mcp.mcpConfig).mcpServers ?? {}).sort();
@@ -485,6 +503,8 @@ export function runCodex({ cwd, prompt, model, readOnly, disallowed, deny, mcp, 
     const out = spawn('codex', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 45 * 60 * 1000, input: prompt, env: runEnv });
     return { ...out, stdout: toClaudeStream(out.stdout, cwd), cliVersion, transcript: redactSecrets(out.stdout, env) };
   } finally {
+    // rmSync removes a symlink itself, never what it points at.
     fs.rmSync(home, { recursive: true, force: true });
+    fs.rmSync(userHome, { recursive: true, force: true });
   }
 }
