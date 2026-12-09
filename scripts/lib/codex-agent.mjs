@@ -81,11 +81,11 @@
  *   secret-name list (`SECRET_SHELL_EXCLUDES`, the list `redactSecrets` uses); the version and list calls get no secret variable;
  *   the raw stream is kept with every secret redacted.
  *
- * Proven only against a fake spawn: the config keys and values (beyond
- * `--strict-config` accepting their names), the rule syntax, the event
- * shapes, the token fields and the `mcp list --json` shape were read from the
- * installed CLI's help and binary, not from a run. `docs/evals/ds-usage.md`
- * § Run it on the OpenAI CLI lists what the first live run must confirm.
+ * Live builds on 0.160.0 have shown the config accepted, the linked sign-in,
+ * the event shapes, the token fields and the `mcp list --json` shape. The
+ * rule syntax, an API-key sign-in and a read-denying profile are proven only
+ * against a fake spawn. `docs/evals/ds-usage.md` § Run it on the OpenAI CLI
+ * keeps both lists.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -194,10 +194,35 @@ export const FEATURES_OFF = [
 
 const toml = (v) => (Array.isArray(v) ? `[${v.map(toml).join(', ')}]` : JSON.stringify(v));
 
+/**
+ * If the CLI replaced the run's link with a file of its own (a token refresh
+ * saved by rename), that file holds the only valid sign-in: put it back over
+ * the operator's file before the run's home is deleted, or the operator is
+ * signed out. Not seen live; a run short enough never refreshes.
+ */
+export function keepRefreshedSignIn(home, env, log = (line) => console.error(line)) {
+  const at = path.join(home, 'auth.json');
+  let stat;
+  try { stat = fs.lstatSync(at); } catch { return false; }
+  if (stat.isSymbolicLink()) return false;
+  fs.copyFileSync(at, operatorAuthFile(env));
+  fs.chmodSync(operatorAuthFile(env), 0o600);
+  log('[codex sign-in] the CLI replaced the linked sign-in with a refreshed file; it was put back over the operator\'s own');
+  return true;
+}
+
 /** Item kinds a run may produce; any other kind (a subagent, a web search, an image) is off limits. */
 const ITEM_KINDS = ['agent_message', 'reasoning', 'command_execution', 'file_change', 'mcp_tool_call', 'todo_list', 'error'];
 
-/** What a raw event stream used that a run turns off: an item kind outside `ITEM_KINDS`, or a call to a server the run did not write. */
+/** A shell command that names the CLI's own home or its sign-in file. Sandbox reads are open, so this is caught, not stopped. */
+const SIGN_IN_PATH = /auth\.json|\.codex\b|CODEX_HOME|ds-eval-codex/;
+
+/**
+ * What a raw event stream used that a run turns off: an item kind outside
+ * `ITEM_KINDS` (so a kind a newer CLI adds fails closed until it is listed), a
+ * call to a server the run did not write, or a shell command that names the
+ * CLI's home or sign-in file.
+ */
 export function offLimitsItems(stdout, servers = []) {
   const used = new Set();
   for (const raw of String(stdout ?? '').split('\n')) {
@@ -206,16 +231,28 @@ export function offLimitsItems(stdout, servers = []) {
     const item = event?.item;
     if (!item?.type) continue;
     if (!ITEM_KINDS.includes(item.type)) used.add(item.type);
+    else if (item.type === 'command_execution' && SIGN_IN_PATH.test(String(item.command ?? ''))) used.add('a shell command naming the sign-in');
     else if (item.type === 'mcp_tool_call' && !servers.includes(item.server)) used.add(`mcp_tool_call to ${item.server}`);
   }
   return [...used].sort();
+}
+
+/** The raw stream with the output of every command that names the sign-in removed, so a token it printed is never kept. */
+export function withoutSignInOutput(stdout) {
+  return String(stdout ?? '').split('\n').map((raw) => {
+    let event;
+    try { event = JSON.parse(raw); } catch { return raw; }
+    const item = event?.item;
+    if (item?.type !== 'command_execution' || !SIGN_IN_PATH.test(String(item.command ?? ''))) return raw;
+    return JSON.stringify({ ...event, item: { ...item, aggregated_output: '[removed: the command named the sign-in]' } });
+  }).join('\n');
 }
 
 const INITIALIZE = `${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'ds-usage-eval', version: '1' } } })}\n`;
 
 /**
  * The instructions each of the run's MCP servers sends when a client connects,
- * read by one initialize handshake a server. This CLI gives the model a
+ * read by one initialize handshake per server. This CLI gives the model a
  * server's tools and drops its instructions (seen live on 0.160.0), where the
  * Claude CLI passes them on, so the run hands them over itself, as developer
  * instructions, and a lookup arm is told the same thing on every engine. A
@@ -226,7 +263,10 @@ export function serverInstructionsOf({ mcpConfig, spawn, cwd, env }) {
   return Object.entries(mcpServers).map(([name, s]) => {
     const out = spawn(s.command, s.args ?? [], { cwd, encoding: 'utf8', input: INITIALIZE, timeout: 60 * 1000, env });
     let answer;
-    try { answer = JSON.parse(String(out?.stdout ?? '').split('\n').find((line) => line.trim())); } catch { answer = null; }
+    for (const line of String(out?.stdout ?? '').split('\n')) {
+      // A server may log a line before it answers; the answer is the line with this request's id.
+      try { const parsed = JSON.parse(line); if (parsed?.id === 1) { answer = parsed; break; } } catch { /* not the answer */ }
+    }
     if (!answer?.result) throw stop(`the ${name} server did not answer an initialize handshake`);
     return answer.result.instructions ?? '';
   }).filter(Boolean).join('\n\n');
@@ -266,7 +306,7 @@ export function codexConfig({ mcpConfig = '{"mcpServers":{}}', readOnly = false,
     '[shell_environment_policy]',
     'inherit = "all"',
     'ignore_default_excludes = false',
-    `exclude = ${toml(SECRET_SHELL_EXCLUDES)}`,
+    `exclude = ${toml([...SECRET_SHELL_EXCLUDES, 'CODEX_HOME'])}`,
     ...servers,
     '',
   ].join('\n');
@@ -572,9 +612,13 @@ export function runCodex({ cwd, prompt, model, readOnly, disallowed, deny, mcp, 
     // The config cannot be shown to remove every off-limits tool (the model still lists the subagent tools with
     // both subagent features off), so a run that used one fails after the fact, as a read past the copy is caught.
     const used = offLimitsItems(out.stdout, expected);
-    const failed = used.length ? { status: 1, stderr: `${out.stderr ?? ''}\nThe run used what the eval turns off: ${used.join(', ')}.` } : {};
-    return { ...out, ...failed, stdout: toClaudeStream(out.stdout, cwd), cliVersion, transcript: redactSecrets(out.stdout, env) };
+    const why = `The run used what the eval turns off: ${used.join(', ')}.`;
+    const failed = used.length ? { status: 1, stderr: `${out.stderr ?? ''}\n${why}` } : {};
+    // The row reads the stream's last result line, so the failure is written there too.
+    const stream = toClaudeStream(out.stdout, cwd) + (used.length ? `\n${JSON.stringify({ type: 'result', is_error: true, result: why })}` : '');
+    return { ...out, ...failed, stdout: stream, cliVersion, transcript: redactSecrets(withoutSignInOutput(out.stdout), env) };
   } finally {
+    keepRefreshedSignIn(home, env);
     // rmSync removes a symlink itself, never what it points at.
     fs.rmSync(home, { recursive: true, force: true });
     fs.rmSync(userHome, { recursive: true, force: true });

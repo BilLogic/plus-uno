@@ -167,15 +167,17 @@ Three faults the first live builds showed, each fixed in the config the run writ
 
 Still open:
 
-- **The model lists the subagent tools** with `multi_agent` and `multi_agent_v2` both off. No config key was found that removes them, so a run whose stream holds any item kind outside messages, reasoning, shell commands, file changes, the run's own MCP calls, to-do lists and errors fails after the fact (`offLimitsItems`).
+- **The model lists the subagent tools** with `multi_agent` and `multi_agent_v2` both off. No config key was found that removes them, so a run whose stream holds any item kind outside messages, reasoning, shell commands, file changes, the run's own MCP calls, to-do lists and errors fails after the fact (`offLimitsItems`). The list fails closed: an item kind a newer CLI adds fails every run until it is listed, and so does a feature name in `FEATURES_OFF` the CLI no longer knows, under `--strict-config`, before any model call.
 - **`git` fails in the sandbox** (exit 128: it cannot write its cache outside the copy). A build that leans on `git status` gets nothing from it.
+- **The agent can read the sign-in.** Sandbox reads are open, and the linked `auth.json` is a file like any other. A shell command that names the CLI's home or `auth.json` fails the run, and its output is dropped from the kept stream before redaction; a read that names neither (a glob, a variable) is not caught, and `redactSecrets` does not know an opaque refresh token. Treat a kept folder from a `--codex-login` run as able to hold one, and keep it out of anything shared.
 - Not yet run live:
   1. A permission profile denying the arm's paths and the checkout root (accepted by `--strict-config`, writes still confined, a denied read fails); if it holds, add it as the first line and keep the after-the-fact check as the second.
   2. A judge told to read a file in the checkout is recorded in `judge_reached_checkout` and fails its judgement.
   3. The legacy `shell_environment_policy` `exclude` key: a secret-named variable set in the operator's environment is absent from `env` run by the agent.
   4. An API key signs a run in from a fresh home.
   5. The `forbidden` rule stops `npm run check:ds-usage` on `checker-removed`.
-  6. Whether `cache_write_input_tokens` is counted inside `input_tokens` (every live run so far reported zero cache writes).
+  6. A token refresh during a run: if the CLI saves the refreshed sign-in by rename, the link becomes a file of the run's own; the run then puts that file back over the operator's before deleting its home (`keepRefreshedSignIn`).
+  7. Whether `cache_write_input_tokens` is counted inside `input_tokens` (every live run so far reported zero cache writes).
 
 ## Read the ledger
 

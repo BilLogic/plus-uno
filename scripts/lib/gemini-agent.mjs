@@ -192,7 +192,9 @@ const SECRET_VALUES = [
 /**
  * `text` with every secret removed: the value of each secret-named variable in
  * `env` (as written and as escaped inside JSON), private-key blocks, and URL
- * passwords, each replaced by a `[redacted]` marker.
+ * passwords, OpenAI-shaped keys and JWT-shaped tokens, each replaced by a
+ * `[redacted]` marker. An opaque token under no secret-named variable is not
+ * caught.
  */
 export function redactSecrets(text, env = {}) {
   const values = Object.entries(env)

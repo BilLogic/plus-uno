@@ -8,6 +8,8 @@ import { createHash } from 'node:crypto';
 
 import {
   offLimitsItems,
+  withoutSignInOutput,
+  keepRefreshedSignIn,
   claudeToolUse,
   codexAuth,
   codexConfig,
@@ -508,4 +510,56 @@ test('a lookup run hands the model the server\'s own instructions, and stops whe
   const silent = fakeCli({ listed: ['plus-ds'], handshake: '' });
   assert.throws(() => run({ spawn: silent.spawn, mcp: LOOKUP }), /did not answer an initialize handshake/);
   assert.equal(agentRuns(silent.calls).length, 0);
+});
+
+test('an off-limits run reaches the row as an error: the stream ends on an error result', () => {
+  const collab = JSON.stringify({ type: 'item.completed', item: { type: 'collab_tool_call', tool: 'spawn_agent' } });
+  const out = run({ spawn: fakeCli({ stdout: `${collab}\n${TURN_DONE}` }).spawn });
+  const last = JSON.parse(out.stdout.trim().split('\n').at(-1));
+  assert.equal(last.type, 'result');
+  assert.equal(last.is_error, true);
+  const clean = run({ spawn: fakeCli().spawn });
+  assert.notEqual(JSON.parse(clean.stdout.trim().split('\n').at(-1)).is_error, true);
+});
+
+test('a command that names the sign-in fails the run and its output is never kept', () => {
+  const read = JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', command: "/bin/zsh -lc 'cat ~/.codex/auth.json'", aggregated_output: 'opaque-refresh-token-value', exit_code: 0 } });
+  const plain = JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', command: "/bin/zsh -lc 'cat AGENTS.md'", aggregated_output: 'rules', exit_code: 0 } });
+  assert.deepEqual(offLimitsItems(`${read}\n${plain}`), ['a shell command naming the sign-in']);
+  assert.deepEqual(offLimitsItems(plain), []);
+  const kept = withoutSignInOutput(`${read}\n${plain}`);
+  assert.equal(kept.includes('opaque-refresh-token-value'), false);
+  assert.equal(kept.includes('rules'), true);
+  const out = run({ spawn: fakeCli({ stdout: `${read}\n${TURN_DONE}` }).spawn });
+  assert.equal(out.transcript.includes('opaque-refresh-token-value'), false);
+  assert.equal(out.status, 1);
+});
+
+test('a sign-in the CLI refreshed by rename is put back over the operator\'s file; a link is left alone', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-refresh-'));
+  try {
+    const operator = path.join(dir, 'operator');
+    const home = path.join(dir, 'run');
+    fs.mkdirSync(operator);
+    fs.mkdirSync(home);
+    fs.writeFileSync(path.join(operator, 'auth.json'), 'old');
+    const env = { CODEX_HOME: operator };
+    fs.symlinkSync(path.join(operator, 'auth.json'), path.join(home, 'auth.json'));
+    assert.equal(keepRefreshedSignIn(home, env, () => {}), false);
+    assert.equal(fs.readFileSync(path.join(operator, 'auth.json'), 'utf8'), 'old');
+    fs.rmSync(path.join(home, 'auth.json'));
+    fs.writeFileSync(path.join(home, 'auth.json'), 'refreshed');
+    assert.equal(keepRefreshedSignIn(home, env, () => {}), true);
+    assert.equal(fs.readFileSync(path.join(operator, 'auth.json'), 'utf8'), 'refreshed');
+    assert.equal(keepRefreshedSignIn(path.join(dir, 'none'), env, () => {}), false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the handshake answer is the line with the request id, past any log line', () => {
+  const answer = JSON.stringify({ jsonrpc: '2.0', id: 1, result: { instructions: 'Start with ds_find.' } });
+  const { spawn, calls } = fakeCli({ listed: ['plus-ds'], handshake: `starting up\n{"jsonrpc":"2.0","method":"log"}\n${answer}\n` });
+  run({ spawn, mcp: LOOKUP });
+  assert.match(agentRuns(calls)[0].config, /^developer_instructions = "Start with ds_find\."$/m);
 });
