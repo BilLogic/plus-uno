@@ -212,7 +212,10 @@ export const TestKindFilterNarrowsAndCounts = {
         expect(within(todoList).getByText("Prep Thursday's lead debrief")).toBeInTheDocument();
         expect(within(todoList).getByText('Review flags and follow-ups')).toBeInTheDocument();
 
-        // Reset filter to All
+        // Reset filter to All. A row found while the last menu is still leaving can be gone by the click (docs/engineering/coding.md § Stories and tests).
+        await waitFor(() => {
+            expect(within(document.body).queryByRole('menuitem', { name: /Coaching/ })).toBeNull();
+        });
         const coachingFilterBtn = canvas.getByRole('button', { name: /Kind: Coaching/ });
         await userEvent.click(coachingFilterBtn);
         const allItem = await within(document.body).findByRole('menuitem', { name: /All/ });

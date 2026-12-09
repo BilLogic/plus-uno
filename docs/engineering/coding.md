@@ -29,7 +29,11 @@ with `waitFor` or `findBy*` for the end state; for an exit, wait until the
 surface has left the document (`expectOverlayExit` in
 `storybook-docs/lib/overlay-motion-plays.js`). Wait as well for anything still
 open that would take the action first, such as a menu that takes Escape
-before the surface around it.
+before the surface around it. A node found before a surface finishes leaving
+may be gone from the document by the time the play acts on it, and a click on
+it does nothing: before reopening a menu, wait for the old menu's rows to
+leave. Tutor record's "Test: remove modal confirmation and dismissal" story
+shows the case.
 
 When a play function needs a runner capability, use the adapter in
 `storybook-docs/lib/test-viewport.js`; it handles ordinary Storybook viewing
