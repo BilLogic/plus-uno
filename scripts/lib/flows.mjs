@@ -42,7 +42,7 @@ import path from 'node:path';
 
 import { contextLabel } from './component-context.mjs';
 import { documents, text } from './corpus.mjs';
-import { createRanker, tokenize } from './ds-rank.mjs';
+import { tokenize } from './ds-rank.mjs';
 import { blankComments, importsOf, jsxElementsOf } from './jsx-scan.mjs';
 
 export const FLOWS_ROOT = 'design-system/src/flows';
@@ -260,7 +260,32 @@ export function buildFlows(root, { patternNames = null } = {}) {
       problems,
     });
   }
+  const frames = new Set(flows.map((f) => f.frame.file).filter(Boolean));
+  for (const flow of flows) flow.journey = opensAnotherFrame(root, flow.frame.file, frames);
   return flows.sort((a, b) => a.title.localeCompare(b.title));
+}
+
+/**
+ * Whether a Flow's frame, or a file it reaches through relative imports, draws another Flow's frame as JSX: a
+ * journey strings other Flows together, so its pages are their pages. Borrowing a constant from one is not drawing it.
+ */
+function opensAnotherFrame(root, frameFile, frames) {
+  if (!frameFile) return false;
+  const seen = new Set([frameFile]);
+  const queue = [frameFile];
+  while (queue.length) {
+    const rel = queue.shift();
+    const src = blankComments(text(rel, { root }));
+    const drawn = new Set(jsxElementsOf(src).map((el) => el.name.split('.')[0]));
+    for (const imp of importsOf(src)) {
+      const local = resolveLocal(root, rel, imp.source);
+      if (!local || seen.has(local) || NOT_SCREEN_SOURCE.test(local) || !local.startsWith(`${FLOWS_ROOT}/`)) continue;
+      if (frames.has(local) && [imp.default, imp.namespace, ...imp.named.map((n) => n.local)].some((name) => name && drawn.has(name))) return true;
+      seen.add(local);
+      queue.push(local);
+    }
+  }
+  return false;
 }
 
 const code = (names) => names.map((n) => `\`${n}\``).join(', ');
@@ -327,10 +352,14 @@ export const flowIndexEntries = (flows) =>
     view: viewPathOf(f),
     source: f.source,
     templates: f.frame.templates,
+    components: f.frame.components,
     // Everything the flow draws, its frame and every Screen: what a brief's kit is matched against.
     parts: [...new Set([...f.frame.templates, ...f.frame.components, ...f.screens.flatMap((x) => [...x.templates, ...x.components])])].sort(),
     patterns: f.patterns,
-    screens: f.screens.map((s) => ({ name: s.name, id: s.id, templates: s.templates, patterns: s.patterns })),
+    // A journey strings its area's other Flows together; a brief that reads as well on one of them gets that one.
+    journey: f.journey,
+    // Each Screen on its own, so a brief is matched against the Screen nearest it rather than the whole flow.
+    screens: f.screens.map((s) => ({ name: s.name, id: s.id, templates: s.templates, components: s.components, patterns: s.patterns })),
     text: renderFlowView(f),
   }));
 
@@ -347,97 +376,144 @@ export const flowArtifacts = (root, opts) => flowArtifactsOf(buildFlows(root, op
 
 /**
  * The least a flow must score, in words times parts (each from 0 to 1), to be a brief's worked example. Set on
- * `scripts/bench/ds-find/flows.json`, between the best score of a brief labeled for no flow (0.08) and the
- * worst of a brief that got its flow (0.12), as measured with five flows.
+ * `scripts/bench/ds-find/flows.json`, between the best score of a brief labeled for no flow that leads its area
+ * (0.029, a countdown timer) and the lowest score of a right pick that is not standing on its words alone (0.038,
+ * a sign-in screen), as measured with sixteen flows.
  */
-export const FLOW_FIT = 0.1;
+export const FLOW_FIT = 0.033;
 /**
- * The share of the brief's answerable words a flow must answer to be a worked example: a brief whose
- * words are split between flows gets no flow. Set on `scripts/bench/ds-find/flows.json`, between the two
- * roster briefs labeled for no flow (0.41 and 0.44) and the lowest right pick (0.54), as measured with
- * eleven flows. The margin is thin, each new flow can only add answerable words and so lower a pick's share,
- * so re-measure this bar when a flow is added; a pick that falls under it is a missed example, never a wrong one.
+ * How far the pick's words must lead the best flow outside its area, as a ratio: a brief whose words reach as far
+ * into another area gets no flow. Set on the same briefs, between the best lead of a brief labeled for no flow that
+ * passes the other bars (1.09, a student roster) and the lowest lead of a right pick (1.58, a tutor roster), as
+ * measured with sixteen flows. Flows in the pick's own area are its siblings and never count
+ * against it: a sibling that outscores the pick takes the brief instead.
  */
-export const FLOW_WORDS_SHARE = 0.5;
-/** How the brief's words weigh a flow's area and name, its purpose, and what it is built from. */
-const FLOW_WORDS = { name: 5, summary: 2, usage: 1 };
+export const FLOW_LEAD = 1.4;
 /**
- * The words reading at which a flow stands on its words alone, whatever its parts: a brief that all but
- * names a flow can draw a kit that shares little with it. Set on the same briefs, halfway between the best
- * words reading of a brief labeled for no flow (0.35) and the one of those briefs this rescues (1.05).
+ * How close, as a share of the best words reading, a flow of the same area must read to be weighed against it: within
+ * it the most specific flow takes the brief, a flow that is not a journey before a journey, then the one with fewer
+ * Screens. Set on `flows.json`, where a journey and the flow it strings in read within 2 to 7 percent of each other
+ * on words.
  */
-const FLOW_WORDS_ALONE = 0.7;
-/** How many of the brief's words the flow must answer to stand on words alone: a short brief reads high on one shared word. */
+const FLOW_NEAR = 0.9;
+/** How many of the brief's words the flow must say: one shared word is not a named flow. */
+const FLOW_WORDS_COUNT = 2;
+/** How the brief's words weigh a flow's area and name, its purpose, and what it is built from, as a share of the name's. */
+const FLOW_WORDS = { name: 1, summary: 0.4, usage: 0.2 };
+/**
+ * The words reading at which a flow stands on its words alone, whatever its parts: a brief that all but names a
+ * flow can draw a kit that shares little with it. Set on the same briefs, above the best words reading of a brief
+ * labeled for no flow (0.30).
+ */
+const FLOW_WORDS_ALONE = 0.4;
+/** How many of the brief's words the flow must say to stand on words alone: a short brief reads high on two shared words. */
 const FLOW_WORDS_ALONE_COUNT = 3;
-/** How close to the best words reading a flow must come to stay a candidate. */
-const FLOW_WORDS_NEAR = 0.9;
+
+const idf = (k, n) => Math.log(1 + (n - k + 0.5) / (k + 0.5));
+const rarityCache = new WeakMap();
+/**
+ * How rare each part and word is, read from the lookup's own pages, never from the flows: a part weighs more the
+ * fewer Core pages draw it, a word the fewer lookup pages say it. With no corpus every part and word weighs the same.
+ */
+function rarityOf(corpus) {
+  if (!corpus) return { part: () => 1, word: () => 1 };
+  if (!rarityCache.has(corpus)) {
+    const pages = corpus.pages.map((names) => new Set(names));
+    const docs = corpus.docs.map((doc) => new Set(tokenize(doc)));
+    const memo = (count) => { const seen = new Map(); return (key) => (seen.has(key) ? seen.get(key) : seen.set(key, count(key)).get(key)); };
+    rarityCache.set(corpus, {
+      part: memo((name) => idf(pages.filter((p) => p.has(name)).length, pages.length)),
+      word: memo((word) => idf(docs.filter((d) => d.has(word)).length, docs.length)),
+    });
+  }
+  return rarityCache.get(corpus);
+}
 
 /**
- * The flow nearest a brief, as a worked example, or null when none is near
- * enough. Two readings: flows whose words come within `FLOW_WORDS_NEAR` of
- * the best are candidates, the two readings multiplied pick among them, and
- * the pick must reach `FLOW_FIT`, or `FLOW_WORDS_ALONE` on its words, and
- * at least `FLOW_WORDS_SHARE` of what the flows can answer:
+ * The corpus `nearestFlow` reads rarity from, built from the lookup index: the components each Core page (template
+ * or pattern) draws, and the text of each lookup page (a component's entry, a template's or a pattern's page).
+ */
+export const flowCorpusOf = (index) => ({
+  pages: (index.contextPages ?? []).map((p) => p.components ?? []),
+  docs: [
+    ...(index.entries ?? []).map((r) => [r.name, r.summary, ...(r.aliases ?? []), r.rankedText?.usage, r.rankedText?.best].filter(Boolean).join(' ')),
+    ...(index.contextPages ?? []).map((p) => [p.name, p.intro, p.text].filter(Boolean).join(' ')),
+  ],
+});
+
+/** Each Screen of a flow as the names it draws: its own, the Flow frame's, and the patterns both declare. A one-page flow is its own single Screen. */
+function screenNamesOf(flow) {
+  const pattern = (names) => (names ?? []).map((p) => `pattern:${p}`);
+  const frame = [...(flow.templates ?? []), ...(flow.components ?? []), ...pattern(flow.patterns)];
+  if (!flow.screens?.length) return [new Set([...(flow.parts ?? []), ...frame])];
+  return flow.screens.map((s) => new Set([...frame, ...(s.templates ?? []), ...(s.components ?? []), ...pattern(s.patterns)]));
+}
+
+/**
+ * The flow nearest a brief, as a worked example, or null when none is near enough. The words pick the flow; the
+ * pick must then reach `FLOW_FIT` on words times parts (or `FLOW_WORDS_ALONE` on its words), say at least
+ * `FLOW_WORDS_COUNT` of the brief's words, and lead every flow outside its area by `FLOW_LEAD`:
  *
- * - **Words**: the brief against each flow's area, name, purpose, Screens, parts and
- *   declared patterns, ranked as the lookup ranks pages. This is what tells one
- *   form flow from another. Alone it names a flow for any brief about tutors
- *   and sessions, which every brief here is.
- * - **Parts**: the kit against what the flow is built from, as a cosine: its
- *   components and templates, plus patterns (the kit's leading ones, the flow's
- *   declared ones), each weighing less the more flows draw it. Alone it favors
- *   whichever flow the kit's noisier picks happen to land in.
- * - **Share**: the pick's share of the brief's words that any flow answers,
- *   so a brief whose words are split between flows gets no flow.
+ * - **Words**: the share of the brief's weight the flow says, a word counting in full in its area and name, less in
+ *   its purpose, least in what it is built from and its Screens' names. A word weighs more the fewer lookup pages
+ *   say it, so a word every tutoring page says counts for less than one only a flow would.
+ * - **Parts**: the share of the kit's weight the flow's best Screen draws (its components and templates, the
+ *   Flow frame's, and the patterns declared on either), a part weighing more the fewer Core pages draw it. The
+ *   reading divides by the kit, never by the flow, and a flow reads as its best Screen, so a flow that gains a
+ *   Screen or a part never scores lower for a brief it answered.
+ * - **Lead**: the pick's words over the best words of a flow in another area, and no flow in another area may
+ *   say more of the brief than the pick does. A brief whose words are split between areas gets no flow.
+ *
+ * Rarity is read from `corpus` (`flowCorpusOf`), which flows never move: a flow added or grown changes no other
+ * flow's score, only whether it is outscored.
  *
  * @param {{brief: string, parts: string[], patterns: string[]}} kit the brief's words, component and template names, and pattern names
  * @param {ReturnType<typeof flowIndexEntries>} flows
+ * @param {ReturnType<typeof flowCorpusOf> | null} [corpus] where rarity is read from; with none, every part and word weighs the same
  * @returns {{flow: object, shares: string[], wordShare: number, answered: number, score: number} | null}
  */
-export function nearestFlow(kit, flows) {
+export function nearestFlow(kit, flows, corpus = null) {
   if (!flows?.length) return null;
-  const declaredBy = (flow) => [...new Set([...(flow.patterns ?? []), ...flow.screens.flatMap((s) => s.patterns ?? [])])];
-  const sides = flows.map((flow) => ({ flow, names: new Set([...(flow.parts ?? []), ...declaredBy(flow).map((p) => `pattern:${p}`)]) }));
-  const drawnBy = (name) => sides.filter((s) => s.names.has(name)).length;
-  const weight = (name) => {
-    const k = drawnBy(name);
-    return k ? Math.log(1 + (sides.length - k + 0.5) / (k + 0.5)) : 1;
-  };
-  const length = (names) => Math.sqrt(names.reduce((sum, n) => sum + weight(n) ** 2, 0));
-  // A pattern no flow declares says nothing about any flow, so it is left off the kit's side.
-  const kitNames = [...new Set([...kit.parts, ...kit.patterns.map((p) => `pattern:${p}`).filter(drawnBy)])];
-  const kitLength = length(kitNames);
-  if (!kitLength) return null;
-  // The brief's words, as the share of its weight a flow answers: the ranker's score over the most the
-  // brief could score, so the reading keeps its scale as flows are added and as briefs get longer.
+  const rarity = rarityOf(corpus);
+  const kitNames = [...new Set([...kit.parts, ...kit.patterns.map((p) => `pattern:${p}`)])];
+  const kitWeight = kitNames.reduce((sum, n) => sum + rarity.part(n), 0);
+  const briefWords = [...new Set(tokenize(kit.brief ?? ''))];
+  const most = briefWords.reduce((sum, word) => sum + rarity.word(word), 0);
+  if (!kitWeight || !most) return null;
   // A name is also read closed up, so "Log in" answers a brief that says "login".
   const closed = (name) => name.replace(/[\s-]+/g, '');
-  const text = (flow) => ({ name: [flow.area, flow.name, closed(flow.name) === flow.name ? '' : closed(flow.name)].filter(Boolean).join(' '), summary: flow.purpose ?? '', usage: [...(flow.parts ?? []), ...declaredBy(flow), ...flow.screens.map((s) => s.name)].join(' ') });
-  const said = flows.map((flow) => new Set(tokenize(Object.values(text(flow)).join(' '))));
-  const rarity = (word) => {
-    const k = said.filter((set) => set.has(word)).length;
-    return Math.log(1 + (flows.length - k + 0.5) / (k + 0.5));
-  };
-  const briefWords = [...new Set(tokenize(kit.brief ?? ''))];
-  const most = briefWords.reduce((sum, word) => sum + rarity(word), 0) || 1;
-  const words = new Map(
-    createRanker(flows.map((flow) => ({ id: flow.name, fields: text(flow) })), FLOW_WORDS).score(kit.brief ?? '').map((r) => [r.id, r.score / most]),
-  );
-  const scored = sides.map(({ flow, names }, at) => {
-    const shares = kitNames.filter((n) => names.has(n));
-    const built = shares.reduce((sum, n) => sum + weight(n) ** 2, 0) / (kitLength * (length([...names]) || 1));
-    const wordShare = words.get(flow.name) ?? 0;
-    return { at, flow, shares: shares.map((n) => n.replace(/^pattern:/, '')), wordShare, answered: briefWords.filter((word) => said[at].has(word)).length, score: built * wordShare };
+  const scored = flows.map((flow) => {
+    const declared = [...(flow.patterns ?? []), ...(flow.screens ?? []).flatMap((s) => s.patterns ?? [])];
+    const fields = [
+      [FLOW_WORDS.name, new Set(tokenize([flow.area, flow.name, closed(flow.name)].filter(Boolean).join(' ')))],
+      [FLOW_WORDS.summary, new Set(tokenize(flow.purpose ?? ''))],
+      [FLOW_WORDS.usage, new Set(tokenize([...(flow.parts ?? []), ...declared, ...(flow.screens ?? []).map((s) => s.name)].join(' ')))],
+    ];
+    const weightOf = (word) => fields.find(([, words]) => words.has(word))?.[0] ?? 0;
+    const said = briefWords.filter((word) => weightOf(word) > 0);
+    let best = { built: 0, shares: [] };
+    for (const names of screenNamesOf(flow)) {
+      const shares = kitNames.filter((n) => names.has(n));
+      const built = shares.reduce((sum, n) => sum + rarity.part(n), 0) / kitWeight;
+      if (built > best.built) best = { built, shares };
+    }
+    const wordShare = briefWords.reduce((sum, word) => sum + rarity.word(word) * weightOf(word), 0) / most;
+    const saidShare = said.reduce((sum, word) => sum + rarity.word(word), 0) / most;
+    return { flow, shares: best.shares.map((n) => n.replace(/^pattern:/, '')), wordShare, saidShare, answered: said.length, score: best.built * wordShare };
   });
-  // The words choose: only flows whose words come close to the best are candidates, and among those the
-  // product picks. The kit's noisier parts would otherwise hand a brief to a sibling flow that draws them.
-  const best = Math.max(...scored.map((s) => s.wordShare));
-  const near = scored.filter((s) => s.wordShare >= best * FLOW_WORDS_NEAR).sort((a, b) => b.score - a.score || a.flow.name.localeCompare(b.flow.name));
-  const answerable = briefWords.filter((word) => said.some((set) => set.has(word)));
-  const answerableWeight = answerable.reduce((sum, word) => sum + rarity(word), 0);
-  const pickSaid = said[near[0].at];
-  delete near[0].at;
-  const pickWords = answerable.filter((word) => pickSaid.has(word));
-  const share = answerableWeight ? pickWords.reduce((sum, word) => sum + rarity(word), 0) / answerableWeight : 0;
-  return (near[0].score >= FLOW_FIT || (near[0].wordShare >= FLOW_WORDS_ALONE && near[0].answered >= FLOW_WORDS_ALONE_COUNT)) && share >= FLOW_WORDS_SHARE ? near[0] : null;
+  const [best] = [...scored].sort((a, b) => b.wordShare - a.wordShare || b.score - a.score || a.flow.name.localeCompare(b.flow.name));
+  // A flow with no area is an area of its own.
+  const areaOf = (flow) => flow.area ?? flow.name;
+  // Among the best flow's area, those that read within FLOW_NEAR of it: the most specific one takes the brief, and
+  // of flows as specific as each other, the one that reads best.
+  const screensOf = (flow) => Math.max(1, flow.screens?.length ?? 0);
+  const [pick] = scored
+    .filter((s) => areaOf(s.flow) === areaOf(best.flow) && s.wordShare >= FLOW_NEAR * best.wordShare)
+    .sort((a, b) => Number(Boolean(a.flow.journey)) - Number(Boolean(b.flow.journey)) || screensOf(a.flow) - screensOf(b.flow) || b.wordShare - a.wordShare || b.score - a.score || a.flow.name.localeCompare(b.flow.name));
+  const rivals = scored.filter((s) => areaOf(s.flow) !== areaOf(pick.flow));
+  const leads = !rivals.length || (pick.wordShare >= FLOW_LEAD * Math.max(...rivals.map((s) => s.wordShare)) && pick.saidShare >= Math.max(...rivals.map((s) => s.saidShare)));
+  const fits = pick.score >= FLOW_FIT || (pick.wordShare >= FLOW_WORDS_ALONE && pick.answered >= FLOW_WORDS_ALONE_COUNT);
+  if (!fits || !leads || pick.answered < FLOW_WORDS_COUNT) return null;
+  const { saidShare, ...found } = pick;
+  return found;
 }

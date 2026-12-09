@@ -48742,6 +48742,36 @@
 				"Section",
 				"Table"
 			],
+			"components": [
+				"Avatar",
+				"Button",
+				"ButtonItem",
+				"DropdownMenu",
+				"DynamicTable",
+				"EmptyState",
+				"FileUpload",
+				"FilterButton",
+				"Flag",
+				"FlagGroup",
+				"FooterActions",
+				"Heading",
+				"Icon",
+				"IconButton",
+				"PopupSelect",
+				"ProgressBar",
+				"SearchField",
+				"SectionMessage",
+				"Select",
+				"Sidebar",
+				"Skeleton",
+				"StaticTable",
+				"StatusTag",
+				"Tabs",
+				"Tag",
+				"TextField",
+				"Tooltip",
+				"VisuallyHidden"
+			],
 			"parts": [
 				"Avatar",
 				"Breadcrumb",
@@ -48795,6 +48825,7 @@
 				"Notifications",
 				"Common actions"
 			],
+			"journey": false,
 			"screens": [
 				{
 					"name": "Attendance strip",
@@ -48805,6 +48836,9 @@
 						"Page",
 						"Section",
 						"Table"
+					],
+					"components": [
+						"Tooltip"
 					],
 					"patterns": null
 				},
@@ -48819,6 +48853,31 @@
 						"Section",
 						"SlideViews",
 						"Table"
+					],
+					"components": [
+						"Avatar",
+						"Breadcrumb",
+						"Button",
+						"ButtonItem",
+						"DropdownMenu",
+						"EmptyState",
+						"Facts",
+						"Fieldset",
+						"Flag",
+						"FlagGroup",
+						"FooterActions",
+						"Heading",
+						"Icon",
+						"IconButton",
+						"Link",
+						"PageHeader",
+						"SectionMessage",
+						"Sidebar",
+						"Skeleton",
+						"StatusTag",
+						"Tabs",
+						"TextField",
+						"Tooltip"
 					],
 					"patterns": null
 				}
@@ -48891,6 +48950,41 @@
 				"SlideViews",
 				"Table"
 			],
+			"components": [
+				"Avatar",
+				"Breadcrumb",
+				"Button",
+				"ButtonItem",
+				"DropdownMenu",
+				"DynamicTable",
+				"EmptyState",
+				"Facts",
+				"Fieldset",
+				"FileUpload",
+				"FilterButton",
+				"Flag",
+				"FlagGroup",
+				"FooterActions",
+				"Heading",
+				"Icon",
+				"IconButton",
+				"Link",
+				"PageHeader",
+				"PopupSelect",
+				"ProgressBar",
+				"SearchField",
+				"SectionMessage",
+				"Select",
+				"Sidebar",
+				"Skeleton",
+				"StaticTable",
+				"StatusTag",
+				"Tabs",
+				"Tag",
+				"TextField",
+				"Tooltip",
+				"VisuallyHidden"
+			],
 			"parts": [
 				"Avatar",
 				"Breadcrumb",
@@ -48938,6 +49032,7 @@
 				"Common actions",
 				"Navigation"
 			],
+			"journey": true,
 			"screens": [],
 			"text": {
 				"$lines": [
@@ -48985,6 +49080,9 @@
 				"Frame",
 				"PanelOverlay"
 			],
+			"components": [
+				"Sidebar"
+			],
 			"parts": [
 				"AreaStage",
 				"DrillStack",
@@ -48995,6 +49093,7 @@
 			"patterns": [
 				"Navigation"
 			],
+			"journey": true,
 			"screens": [],
 			"text": {
 				"$lines": [
@@ -49047,6 +49146,29 @@
 				"PanelOverlay",
 				"Section"
 			],
+			"components": [
+				"Avatar",
+				"Button",
+				"ButtonItem",
+				"CountTag",
+				"DateTag",
+				"DropdownMenu",
+				"EmptyState",
+				"Heading",
+				"HeadingContextProvider",
+				"Icon",
+				"IconButton",
+				"NotificationItem",
+				"ProgressBar",
+				"SectionMessage",
+				"Sidebar",
+				"Skeleton",
+				"StatusTag",
+				"Tabs",
+				"Tag",
+				"Tile",
+				"VisuallyHidden"
+			],
 			"parts": [
 				"Avatar",
 				"Button",
@@ -49088,6 +49210,7 @@
 				"Loading",
 				"Errors"
 			],
+			"journey": false,
 			"screens": [],
 			"text": {
 				"$lines": [
@@ -49141,6 +49264,30 @@
 				"PanelOverlay",
 				"Section"
 			],
+			"components": [
+				"Avatar",
+				"Button",
+				"CountTag",
+				"EmptyState",
+				"FooterActions",
+				"Heading",
+				"HeadingContextProvider",
+				"Icon",
+				"IconButton",
+				"LinkButton",
+				"NotificationItem",
+				"ProgressBar",
+				"ProgressRing",
+				"SectionMessage",
+				"Select",
+				"Sidebar",
+				"Skeleton",
+				"StatusTag",
+				"Tabs",
+				"Tile",
+				"Tooltip",
+				"VisuallyHidden"
+			],
 			"parts": [
 				"Avatar",
 				"Button",
@@ -49184,6 +49331,7 @@
 				"Loading",
 				"Errors"
 			],
+			"journey": false,
 			"screens": [],
 			"text": {
 				"$lines": [
@@ -49229,6 +49377,16 @@
 				"Card",
 				"Page"
 			],
+			"components": [
+				"Button",
+				"Checkbox",
+				"Fieldset",
+				"Heading",
+				"Link",
+				"Logo",
+				"SectionMessage",
+				"VisuallyHidden"
+			],
 			"parts": [
 				"Button",
 				"Card",
@@ -49246,6 +49404,7 @@
 				"Errors",
 				"Loading"
 			],
+			"journey": false,
 			"screens": [],
 			"text": {
 				"$lines": [
@@ -49291,6 +49450,18 @@
 				"Card",
 				"Page"
 			],
+			"components": [
+				"Button",
+				"Checkbox",
+				"Fieldset",
+				"Heading",
+				"Illustration",
+				"Link",
+				"Logo",
+				"RadioGroup",
+				"SectionMessage",
+				"VisuallyHidden"
+			],
 			"parts": [
 				"Button",
 				"Card",
@@ -49311,6 +49482,7 @@
 				"Notifications",
 				"Navigation"
 			],
+			"journey": true,
 			"screens": [],
 			"text": {
 				"$lines": [
@@ -49356,6 +49528,13 @@
 				"Card",
 				"Page"
 			],
+			"components": [
+				"Button",
+				"Heading",
+				"Link",
+				"Logo",
+				"SectionMessage"
+			],
 			"parts": [
 				"Button",
 				"Card",
@@ -49370,6 +49549,7 @@
 				"Errors",
 				"Loading"
 			],
+			"journey": false,
 			"screens": [],
 			"text": {
 				"$lines": [
@@ -49415,6 +49595,15 @@
 				"Card",
 				"Page"
 			],
+			"components": [
+				"Button",
+				"Heading",
+				"Illustration",
+				"Link",
+				"Logo",
+				"RadioGroup",
+				"VisuallyHidden"
+			],
 			"parts": [
 				"Button",
 				"Card",
@@ -49430,6 +49619,7 @@
 				"Forms",
 				"Errors"
 			],
+			"journey": false,
 			"screens": [],
 			"text": {
 				"$lines": [
@@ -49476,6 +49666,16 @@
 				"FrameToggle",
 				"Page"
 			],
+			"components": [
+				"Button",
+				"FooterActions",
+				"Heading",
+				"LinkButton",
+				"PageHeader",
+				"Select",
+				"Sidebar",
+				"TextArea"
+			],
 			"parts": [
 				"Button",
 				"FooterActions",
@@ -49496,6 +49696,7 @@
 				"Common actions",
 				"Navigation"
 			],
+			"journey": false,
 			"screens": [
 				{
 					"name": "Form",
@@ -49505,6 +49706,7 @@
 						"FrameToggle",
 						"Page"
 					],
+					"components": [],
 					"patterns": null
 				},
 				{
@@ -49515,6 +49717,10 @@
 						"FrameToggle",
 						"Modal",
 						"Page"
+					],
+					"components": [
+						"Button",
+						"FooterActions"
 					],
 					"patterns": []
 				}
@@ -49582,6 +49788,17 @@
 				"Page",
 				"StepStage"
 			],
+			"components": [
+				"Button",
+				"FooterActions",
+				"Heading",
+				"Link",
+				"LinkButton",
+				"PageHeader",
+				"ProgressTracker",
+				"SectionMessage",
+				"Sidebar"
+			],
 			"parts": [
 				"Accordion",
 				"AiNoteCleanup",
@@ -49625,6 +49842,7 @@
 				"Common actions",
 				"Navigation"
 			],
+			"journey": false,
 			"screens": [
 				{
 					"name": "Session information",
@@ -49636,6 +49854,17 @@
 						"Page",
 						"StepStage"
 					],
+					"components": [
+						"Avatar",
+						"Fieldset",
+						"FileItem",
+						"FileUpload",
+						"Heading",
+						"Icon",
+						"Select",
+						"Tile",
+						"Toggle"
+					],
 					"patterns": []
 				},
 				{
@@ -49646,6 +49875,19 @@
 						"FrameToggle",
 						"Page",
 						"StepStage"
+					],
+					"components": [
+						"Accordion",
+						"AiNoteCleanup",
+						"AiQuestionBlock",
+						"Avatar",
+						"CheckboxGroup",
+						"Facts",
+						"Icon",
+						"IconButton",
+						"RadioGroup",
+						"TextArea",
+						"Tooltip"
 					],
 					"patterns": [
 						"AI suggests, you decide",
@@ -49662,6 +49904,26 @@
 						"Page",
 						"StepStage"
 					],
+					"components": [
+						"Accordion",
+						"AiQuestionBlock",
+						"Avatar",
+						"Button",
+						"CheckboxGroup",
+						"Fieldset",
+						"FileItem",
+						"FileUpload",
+						"Heading",
+						"Icon",
+						"RadioGroup",
+						"Rating",
+						"Select",
+						"StatusTag",
+						"TextArea",
+						"Tile",
+						"Toggle",
+						"Tooltip"
+					],
 					"patterns": [
 						"AI suggests, you decide",
 						"Indicators"
@@ -49676,6 +49938,10 @@
 						"Modal",
 						"Page",
 						"StepStage"
+					],
+					"components": [
+						"Button",
+						"FooterActions"
 					],
 					"patterns": []
 				}
@@ -49765,6 +50031,18 @@
 				"Section",
 				"Table"
 			],
+			"components": [
+				"BarChart",
+				"Button",
+				"DynamicTable",
+				"EmptyState",
+				"LineChart",
+				"Sidebar",
+				"StackedBarChart",
+				"StatusTag",
+				"Tabs",
+				"Tooltip"
+			],
 			"parts": [
 				"BarChart",
 				"Button",
@@ -49788,6 +50066,7 @@
 				"Indicators",
 				"Navigation"
 			],
+			"journey": false,
 			"screens": [],
 			"text": {
 				"$lines": [
@@ -49836,6 +50115,21 @@
 				"Modal",
 				"Page"
 			],
+			"components": [
+				"Button",
+				"CheckboxGroup",
+				"FooterActions",
+				"Heading",
+				"Link",
+				"LinkButton",
+				"PageHeader",
+				"RadioGroup",
+				"SectionMessage",
+				"Sidebar",
+				"TextArea",
+				"Tile",
+				"Tooltip"
+			],
 			"parts": [
 				"Button",
 				"Card",
@@ -49863,6 +50157,7 @@
 				"Common actions",
 				"Navigation"
 			],
+			"journey": false,
 			"screens": [],
 			"text": {
 				"$lines": [
@@ -49910,6 +50205,26 @@
 				"Page",
 				"StepStage"
 			],
+			"components": [
+				"AiIcon",
+				"Avatar",
+				"Button",
+				"EmptyState",
+				"FeedbackRating",
+				"FooterActions",
+				"Heading",
+				"Icon",
+				"IconButton",
+				"LinkButton",
+				"PageHeader",
+				"Popup",
+				"RadioGroup",
+				"SectionMessage",
+				"Sidebar",
+				"Skeleton",
+				"TextArea",
+				"VisuallyHidden"
+			],
 			"parts": [
 				"AiIcon",
 				"Avatar",
@@ -49943,6 +50258,7 @@
 				"Navigation",
 				"Disabled"
 			],
+			"journey": false,
 			"screens": [],
 			"text": {
 				"$lines": [
@@ -49991,6 +50307,22 @@
 				"Section",
 				"Table"
 			],
+			"components": [
+				"Button",
+				"DynamicTable",
+				"EmptyState",
+				"Flag",
+				"FlagGroup",
+				"Icon",
+				"Illustration",
+				"Link",
+				"ProgressBar",
+				"Sidebar",
+				"Skeleton",
+				"StatusTag",
+				"Tabs",
+				"Tile"
+			],
 			"parts": [
 				"Button",
 				"Card",
@@ -50018,6 +50350,7 @@
 				"Indicators",
 				"Navigation"
 			],
+			"journey": false,
 			"screens": [],
 			"text": {
 				"$lines": [
@@ -50068,6 +50401,35 @@
 				"StepStage",
 				"Table"
 			],
+			"components": [
+				"AiIcon",
+				"Avatar",
+				"Button",
+				"DynamicTable",
+				"EmptyState",
+				"FeedbackRating",
+				"Flag",
+				"FlagGroup",
+				"FooterActions",
+				"Heading",
+				"Icon",
+				"IconButton",
+				"Illustration",
+				"Link",
+				"LinkButton",
+				"PageHeader",
+				"Popup",
+				"ProgressBar",
+				"RadioGroup",
+				"SectionMessage",
+				"Sidebar",
+				"Skeleton",
+				"StatusTag",
+				"Tabs",
+				"TextArea",
+				"Tile",
+				"VisuallyHidden"
+			],
 			"parts": [
 				"AiIcon",
 				"Avatar",
@@ -50108,6 +50470,7 @@
 				"Common actions",
 				"Navigation"
 			],
+			"journey": true,
 			"screens": [],
 			"text": {
 				"$lines": [

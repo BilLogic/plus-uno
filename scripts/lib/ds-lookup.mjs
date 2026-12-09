@@ -61,7 +61,7 @@ import { tokenMatchers } from './inventions.mjs';
 import { RULES, RULES_DOC, docLink, escapesIn, nearest } from './ds-usage.mjs';
 import { SECTION_ALIASES, SECTION_TITLES, componentFacts, docPathOf, governedByOf, governedNamesOf, renderComponent, sectionsOf } from './component-render.mjs';
 import { retiredRenames } from './tokens/plan.mjs';
-import { buildFlows, flowIndexEntries, nearestFlow } from './flows.mjs';
+import { buildFlows, flowCorpusOf, flowIndexEntries, nearestFlow } from './flows.mjs';
 
 export const DS_INDEX = 'design-system/agent-views/ds-index.json';
 
@@ -603,6 +603,8 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     ]),
   );
   const contexts = () => ({ pages: contextPages, edges: contextEdges });
+  /** Where the worked example reads a part's and a word's rarity: this index's own pages, which no Flow moves. */
+  let flowCorpus;
 
   const answer = (name, status, fields = {}) => ({
     name,
@@ -1032,7 +1034,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
         tokenRoles: ['stack', 'inline', 'pad', 'ds-text', 'ds-background', 'radius'].map((role) => ({ role, next: `ds_tokens("${role}")`, steps: tokens(role).steps.slice(0, 3) })),
       };
       // The nearest coded Flow, as a worked example of the kit put together; none when no flow answers both the brief's words and the kit's parts.
-      const near = nearestFlow({ brief: q, parts: [template.component ?? template.name, ...components], patterns: patterns.slice(0, 3).map((p) => p.name) }, index.flows);
+      const near = nearestFlow({ brief: q, parts: [template.component ?? template.name, ...components], patterns: patterns.slice(0, 3).map((p) => p.name) }, index.flows, (flowCorpus ??= flowCorpusOf(index)));
       if (near) kit.flow = { name: near.flow.name, area: near.flow.area, title: near.flow.title, view: near.flow.view, shares: near.shares, next: flowGuideCall(near.flow) };
     }
     // A miss on one word that is a slip from a name: the names it was most likely meant to be.

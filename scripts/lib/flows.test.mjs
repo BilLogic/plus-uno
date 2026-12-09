@@ -212,6 +212,39 @@ export default ({ children }) => <Frame><Page>{children}<FooterActions /></Page>
   assert.match(renderFlowView(flow), /main template `Frame`/);
 });
 
+test('a Flow whose frame draws another Flow\'s frame is a journey; one that only borrows its data is not', (t) => {
+  const WALK = 'design-system/src/flows/area/walk';
+  const NOTE = 'design-system/src/flows/area/note';
+  const flows = build(t, {
+    ...FILES,
+    [`${NOTE}/Note.stories.jsx`]: `import NoteFlow from './NoteFlow.jsx';
+export default { title: 'Flows/Area/Note', component: NoteFlow };
+export const WholeFlow = {};
+`,
+    [`${NOTE}/NoteFlow.jsx`]: `import { Page } from '@/templates';
+import { PATTERNS } from './fixtures.js';
+export default () => <Page>{PATTERNS.length}</Page>;
+`,
+    [`${NOTE}/fixtures.js`]: `import { FLOW_PATTERNS as PATTERNS } from '../demo/DemoFlow.jsx';
+export { PATTERNS };
+`,
+    [`${WALK}/Walk.stories.jsx`]: `import WalkFlow from './WalkFlow.jsx';
+export default { title: 'Flows/Area/Walk', component: WalkFlow };
+export const WholeFlow = {};
+`,
+    [`${WALK}/WalkFlow.jsx`]: `import Steps from './Steps.jsx';
+const WalkFlow = () => <Steps />;
+export default WalkFlow;
+`,
+    // Through a file of its own, as a journey that keeps its views in one place does.
+    [`${WALK}/Steps.jsx`]: `import DemoFlow from '../demo/DemoFlow.jsx';
+export default () => <DemoFlow />;
+`,
+  });
+  assert.deepEqual(flows.map((f) => [f.name, f.journey]), [['Demo', false], ['Note', false], ['Walk', true]]);
+  assert.deepEqual(flowIndexEntries(flows).map((e) => e.journey), [false, false, true]);
+});
+
 test('a Screen that draws nothing yet reads as not built', (t) => {
   const [flow] = build(t);
   assert.equal(screenNamed(flow, 'Stub').built, false);
@@ -270,7 +303,8 @@ test('the index entry carries the purpose and each Screen\'s templates and decla
   assert.equal(entries[0].purpose, 'Area › Demo: a two-Screen walk for the tests. Answers live in memory.');
   assert.deepEqual(entries[0].patterns, ['Errors']);
   assert.deepEqual(entries[0].templates, ['Frame', 'Page']);
-  assert.deepEqual(entries[0].screens[0], { name: 'One', id: 'one', templates: ['Frame', 'Page', 'Table'], patterns: ['Forms', 'AI suggests, you decide'] });
+  assert.deepEqual(entries[0].components, ['Button']);
+  assert.deepEqual(entries[0].screens[0], { name: 'One', id: 'one', templates: ['Frame', 'Page', 'Table'], components: ['TextField'], patterns: ['Forms', 'AI suggests, you decide'] });
   assert.equal(entries[0].view, 'design-system/agent-views/flows/Area/Demo.md');
 });
 
@@ -333,10 +367,20 @@ test('a brief whose words are split between flows gets no flow, even when the ki
   assert.equal(nearestFlow({ brief: 'a tutor answers a feedback survey', ...kit }, flows)?.flow?.name, 'Survey');
 });
 
-// The matcher these three tests describe reads rarity from the lookup's own pages and scores a Flow by its best
-// Screen. A matcher built that way held the tuning set and the null rule but handed held-out briefs more wrong
-// Flows than the ratchet allows, so it did not ship, and today's matcher fails all three.
-const WAITS = 'waits on a worked-example matcher that keeps its score as a Flow grows and stays within the bench ratchet';
+test('a brief that reads about as well on a Flow and the journey that strings it in gets the Flow, not the journey', () => {
+  const LOGIN = [...SHELL, 'TextField', 'Checkbox', 'Link'];
+  const logIn = { ...entry('Log in', 'A tutor logs in with an email.', LOGIN, ['Forms']), area: 'Login', screens: [{ name: 'Password' }], journey: false };
+  const journey = { ...entry('Journey', 'A tutor logs in with an email and a password, accepts the terms, or tries a demo.', [...LOGIN, 'Modal', 'Banner'], ['Forms']), area: 'Login', screens: [], journey: true };
+  const kit = { parts: ['Frame', 'Page', 'TextField', 'Checkbox'], patterns: ['Forms'] };
+  const brief = 'build a login page where a tutor enters an email and password';
+  assert.equal(nearestFlow({ brief, ...kit }, [journey, logIn])?.flow.name, 'Log in');
+  // Two Flows as specific as each other: the one that reads better keeps the brief, whatever their names.
+  const logInByWords = { ...logIn, purpose: 'A tutor logs in with an email and a password.', screens: [] };
+  const terms = { ...entry('Accept terms', 'A tutor sets a password and accepts the terms.', LOGIN, ['Forms']), area: 'Login', screens: [{ name: 'Email' }], journey: false };
+  assert.equal(nearestFlow({ brief, ...kit }, [terms, journey, logInByWords])?.flow.name, 'Log in');
+  // Read well ahead, the journey keeps the brief.
+  assert.equal(nearestFlow({ brief: 'build a login page where a tutor enters a password, accepts the terms, or tries a demo', ...kit }, [journey, logIn])?.flow.name, 'Journey');
+});
 
 // The lookup's own pages, in small: the corpus a part's and a word's rarity is read from, which Flows never move.
 const CORPUS = {
@@ -371,7 +415,7 @@ const twoScreens = (extra = []) => ({
 const SURVEY = { brief: 'build a survey a tutor answers in steps', ...STEPS_KIT };
 const others = FLOWS.slice(1);
 
-test('a Flow that grows keeps its score for a brief it answered: a new Screen, or new parts, never lowers it', { skip: WAITS }, () => {
+test('a Flow that grows keeps its score for a brief it answered: a new Screen, or new parts, never lowers it', () => {
   const before = nearestFlow(SURVEY, [twoScreens(), ...others], CORPUS);
   assert.equal(before?.flow.name, 'Steps');
   const done = { name: 'Done', templates: ['Frame', 'Modal'], components: ['Banner', 'Avatar', 'Heading', 'Link', 'Tooltip'], patterns: null };
@@ -385,7 +429,7 @@ test('a Flow that grows keeps its score for a brief it answered: a new Screen, o
   assert.ok(more.score >= onePage.score, `new parts lowered the score from ${onePage.score} to ${more.score}`);
 });
 
-test('an unrelated Flow added beside the others changes no existing Flow\'s score', { skip: WAITS }, () => {
+test('an unrelated Flow added beside the others changes no existing Flow\'s score', () => {
   const before = nearestFlow(SURVEY, FLOWS, CORPUS);
   const billing = { ...entry('Invoices', 'An admin pays invoices and downloads receipts.', [...SHELL, 'Table', 'Select', 'Modal']), area: 'Billing' };
   const after = nearestFlow(SURVEY, [...FLOWS, billing], CORPUS);
@@ -394,7 +438,7 @@ test('an unrelated Flow added beside the others changes no existing Flow\'s scor
   assert.equal(after.wordShare, before.wordShare);
 });
 
-test('a student-roster brief gets no Flow that only shares the word student', { skip: WAITS }, () => {
+test('a student-roster brief gets no Flow that only shares the word student', () => {
   // Only Reflection says "student" here, the case where a weight read from the Flows made that one word decide.
   const flows = [
     { ...entry('Reflection', "The tutor's three-step reflection form for one past session: session information, students, wrap-up.", [...SHELL, 'ProgressTracker', 'RadioGroup', 'TextArea', 'Avatar', 'Table'], ['Forms']), area: 'Toolkit' },
