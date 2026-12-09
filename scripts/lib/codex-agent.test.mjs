@@ -17,7 +17,6 @@ import {
   parseReads,
   readsOf,
   runCodex,
-  SYSTEM_CONFIG,
   toClaudeStream,
 } from './codex-agent.mjs';
 
@@ -231,7 +230,7 @@ test('with no key in the environment the run stops before any call', () => {
 });
 
 test('a system config layer, or project config or rules in the copy, stops the run: they would reach the build', () => {
-  for (const file of SYSTEM_CONFIG) {
+  for (const file of ['/etc/codex/config.toml', '/etc/codex/managed_config.toml', '/etc/codex/requirements.toml']) {
     const { spawn, calls } = fakeCli();
     assert.throws(() => run({ spawn, exists: (p) => p === file }), new RegExp(`${file.replace(/[.]/g, '\\.')}.*would reach the build`));
     assert.equal(calls.length, 0);
