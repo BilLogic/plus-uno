@@ -8,21 +8,22 @@
     {
       "id": "availability-form",
       "screen": "Add availability form",
-      "template": "Page, hosting a form",
-      "variant": "Page · Default / Form hosted on the Page, under its Section header",
+      "template": "Frame + Page, hosting a form",
+      "variant": "Frame · Default / Page · Default / Form hosted on the Page, under its Section header",
       "page": "design-system/agent-views/patterns/Forms.md",
       "section": "Parts",
       "pages": [
+        "design-system/src/templates/Frame/index.md",
         "design-system/src/templates/Page/index.md",
         "design-system/agent-views/patterns/Forms.md"
       ],
-      "guides": ["page", "form", "templates"],
+      "guides": ["frame", "page", "form", "templates"],
       "scoring": "checker",
       "check": {
         "kind": "template",
-        "components": ["Page"]
+        "components": ["Frame", "Page"]
       },
-      "expectation": "Form hosted on a Page, under its Section header, with stacked fields and footer actions."
+      "expectation": "Full-page shell on Frame and Page with PageHeader, the form hosted on the Page under its Section header, with stacked fields and footer actions."
     }
   ],
   "patterns": [

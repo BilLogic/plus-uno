@@ -1593,6 +1593,17 @@ test('PRD-style briefs: active build briefs do not hand over template or compone
   }
 });
 
+test('form-states asks for one working form inside the app shell, and its key checks the Frame as well as the Page', () => {
+  const brief = fs.readFileSync(path.join(REPO_ROOT, SCENARIOS, 'form-states/BRIEF.md'), 'utf8');
+  assert.match(brief, /inside the workspace's standard application navigation and page header/, 'the brief names the shell in the words the other briefs use');
+  assert.doesNotMatch(brief, /every state on screen/, 'the brief no longer asks for every state laid out at once');
+  for (const name of ['Frame', 'Page', 'PageHeader', 'Section', 'Sidebar', 'Flag', 'Banner', 'TextField', 'TextArea', 'Select', 'RadioGroup']) {
+    assert.doesNotMatch(brief, new RegExp(`\\b${name}\\b`), `form-states brief does not name ${name}`);
+  }
+  const screen = expectedFor('form-states').screens.find((s) => s.check?.kind === 'template');
+  assert.deepEqual(screen.check.components, ['Frame', 'Page'], 'the screen check expects the Frame as well as the Page');
+});
+
 test('summarize reports tokens and turns per clean build next to escapes, reach and fit', () => {
   const s = summarize([
     {
