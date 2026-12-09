@@ -18,6 +18,13 @@
  *   checker-removed  current without the checker (CHECKER_REMOVED); the
  *                    post-edit hook still runs, from this checkout.
  *   lookup           current plus the copy's own `plus-ds` MCP, all five tools.
+ *   core             a ladder rung between control and with-flows: the lookup arm with the
+ *                    template docs, the coded Flows and the pattern docs taken out
+ *                    (`stripTemplates`, `stripFlows`, `stripPatterns`).
+ *   templates-flows  core plus the template docs, the reference screens and the coded Flows;
+ *                    the pattern docs stay out.
+ *   with-flows       lookup plus the coded Flows: everything. The four rungs, control, core,
+ *                    templates-flows and with-flows, each add one layer to the one below.
  *
  * Everything but the agent and judge calls is deterministic: the copies, the
  * scoring, the ledger rows and the summary.
@@ -45,6 +52,7 @@ import { blankComments, jsxElementsOf } from './lib/jsx-scan.mjs';
 import { isEntry } from './lib/findings.mjs';
 import { estimateGeminiCost, GEMINI_PRICE, geminiAuth, isGemini, redactSecrets, runGemini, vertexBudget, vertexMissing } from './lib/gemini-agent.mjs';
 import { headLinks } from './lib/registry.mjs';
+import { parseDsIndex, serializeDsIndex } from './lib/ds-lookup.mjs';
 
 export const SCENARIOS = 'docs/evals/scenarios/ds-usage';
 export const LEDGER = 'docs/evals/ds-usage-ledger.jsonl';
@@ -70,17 +78,22 @@ export const TASKS = [
  * debt seeded.
  */
 export const SEEDED = ['debt-extend', 'migrate-retired', 'triage-repair'];
-export const ARMS = ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows'];
+export const ARMS = ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows', 'core', 'templates-flows'];
 /** The arms that add the design-system lookup to current, and the tools each serves (by `ds` subcommand). */
-export const LOOKUP_ARMS = ['lookup', 'with-flows'];
+export const LOOKUP_ARMS = ['lookup', 'with-flows', 'core', 'templates-flows'];
 /** The arms `compare` judges by the lookup's keep rule unless told otherwise. The flows question is one of fit, read from `summary`. */
 const KEEP_RULE_ARMS = ['lookup'];
 /**
- * The one arm that keeps the coded Flows: `lookup`, with the flows left in its
- * copy. Every other arm's copy has them taken out (`stripFlows`), so the only
- * difference between `with-flows` and `lookup` is whether a flow can be found.
+ * The arm that keeps everything: `lookup`, with the flows left in its copy.
+ * The only difference between `with-flows` and `lookup` is whether a flow can be found.
  */
 export const FLOWS_ARM = 'with-flows';
+/** The arms whose copy keeps the coded Flows; every other arm's copy has them taken out (`stripFlows`). */
+export const FLOW_ARMS = ['templates-flows', FLOWS_ARM];
+/** The arms whose copy has the template docs taken out (`stripTemplates`): the rung below `templates-flows`. */
+export const NO_TEMPLATE_DOC_ARMS = ['core'];
+/** The arms whose copy has the pattern docs taken out (`stripPatterns`): the rungs below `with-flows`. */
+export const NO_PATTERN_DOC_ARMS = ['core', 'templates-flows'];
 /** Where the flows live in a copy: their source and their generated agent views. */
 const FLOWS_MATERIAL = ['design-system/src/flows', 'design-system/agent-views/flows'];
 const DS_INDEX_FILE = 'design-system/agent-views/ds-index.json';
@@ -114,6 +127,186 @@ export function stripFlows(into) {
     fs.writeFileSync(file, cuts.reduce((text, cut) => text.replace(cut, ''), fs.readFileSync(file, 'utf8')));
   }
 }
+
+/**
+ * What a layer cut leaves behind is text that points at the layer: a line in a
+ * doc, a string in the lookup's index. A cut applies to every doc of a copy and
+ * to every string of its index, so a doc that gains a pointer is cut with no
+ * list to keep. A pointer a line-cut cannot reach is named in `LAYER_POINTERS`.
+ */
+const LINE = (label) => new RegExp(`^\\*\\*${label}:\\*\\*[^\\n]*\\n(?:\\n)?`, 'gm');
+/** A component's or template's "Used in" line names the templates that hold it. */
+const TEMPLATE_LINE_CUTS = [LINE('Used in')];
+/** Its "Governed by" line names the patterns that govern it. */
+const PATTERN_LINE_CUTS = [LINE('Governed by')];
+/**
+ * A Flow view names the patterns its Screens declare. In a copy without pattern
+ * docs those names point at pages that are gone, so each mention is cut the way
+ * `FLOW_POINTERS` cuts a flow pointer: the Summary clause, each Screen's line
+ * and the sentence that explains them.
+ */
+const FLOW_PATTERN_CUTS = [
+  /; patterns the Flow declares: [^\n]*?(?=; \d+ Screens?\.)/g,
+  /^- \*\*Patterns:\*\* [^\n]*\n/gm,
+  / Its patterns are the ones its step declares, on top of the Flow's\./g,
+];
+/**
+ * A pointer at a guide topic the copy's lookup no longer has, in the forms the
+ * docs and the generated data use: "; run `ds guide x`", " See `ds guide x`."
+ * and " Governed by Name (ds guide x).".
+ */
+const topicPointerCuts = (topics) => {
+  if (!topics.length) return [];
+  const any = topics.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  return [
+    new RegExp(`; run \`ds guide (?:${any})\``, 'g'),
+    new RegExp(` See \`ds guide (?:${any})\`\\.`, 'g'),
+    new RegExp(` Governed by [^(\\n"]*\\(ds guide (?:${any})\\)\\.?`, 'g'),
+  ];
+};
+/** Drops the array item a path cut left a comma behind in a JSON list of paths. */
+const TRAILING_COMMA = /,(?=\s*\n\s*\])/g;
+/** Doc-specific pointers, by layer, cut like `FLOW_POINTERS`. */
+const LAYER_POINTERS = {
+  templates: {
+    'INDEX.md': [/ → \[`design-system\/agent-views\/templates\/TemplatesOverview\.md`\]\([^)]*\)/],
+    'design-system/guidelines/overview.md': [/ · `ds guide templates` · \[`TemplatesOverview\.md`\]\([^)]*\)/],
+    'docs/conventions/design-system-glossary.md': [/ Which table type to use is `design-system\/src\/templates\/Table\/index\.md` § Type guidance\./],
+    'design-system/agent-views/README.md': [/^\| `templates\/<Name>\.md` \|[^\n]*\n/m, /^\| `_templates\.json` \|[^\n]*\n/m],
+    'skills/uno-review/references/storybook-component-docs.md': [/^- \*\*Templates \(`Templates\/<Name>`\):\*\*[^\n]*\n/m],
+    'skills/uno-research/references/patterns-index.json': [/\n\s*"design-system\/(?:agent-views|src\/storybook-docs)\/templates\/[^"]*",?(?=\n)/g, TRAILING_COMMA],
+  },
+  patterns: {
+    'design-system/guidelines/overview.md': [/ · `ds guide <pattern>` · \[`PatternsOverview\.md`\]\([^)]*\)/, /^\| A disabled state \|[^\n]*\n/m],
+    'design-system/agent-views/README.md': [/^\| `patterns\/<Name>\.md` \|[^\n]*\n/m],
+    'skills/uno-maintain/references/production-checklist.md': [/ \(explain on press: `design-system\/agent-views\/patterns\/Disabled\.md`\)/],
+    'skills/uno-review/references/catch-patterns.md': [/\n`design-system\/agent-views\/patterns\/Disabled\.md` \(explain on press\)\nand `docs\/engineering\/coding\.md`/],
+    'skills/uno-review/references/storybook-component-docs.md': [/^- \*\*Patterns \(`Patterns\/<Name>`\):\*\*[^\n]*\n/m, /`design-system\/agent-views\/patterns\/Disabled\.md`, `design-system\/agent-views\/patterns\/Forms\.md`, and /],
+    'skills/uno-research/references/patterns-index.json': [/\n\s*"design-system\/agent-views\/patterns\/[^"]*",?(?=\n)/g, TRAILING_COMMA],
+  },
+};
+
+/** The material of the template layer in a copy: its docs, hand-kept roster, reference screens and reference stories. */
+function templateMaterial(into) {
+  const dirs = ['design-system/agent-views/templates', 'design-system/src/storybook-docs/templates'];
+  const files = ['design-system/agent-views/_templates.json', 'design-system/agent-views/reference-screens.json', 'design-system/src/templates/Page/ReferenceScreens.stories.jsx'];
+  // Each template's generated doc and Storybook page sit beside its source; the source stays.
+  const root = path.join(into, 'design-system/src/templates');
+  if (fs.existsSync(root)) {
+    for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      for (const file of fs.readdirSync(path.join(root, entry.name))) {
+        if (file === 'index.md' || file.endsWith('.mdx')) files.push(`design-system/src/templates/${entry.name}/${file}`);
+      }
+    }
+  }
+  return { dirs, files };
+}
+
+/** The material of the pattern layer in a copy: its agent views and Storybook pages, and the AI suggestions page the index files as a pattern. */
+function patternMaterial() {
+  return {
+    dirs: ['design-system/agent-views/patterns', 'design-system/src/storybook-docs/patterns'],
+    files: ['design-system/agent-views/ai/AiSuggestions.md', 'design-system/src/storybook-docs/ai/AiSuggestions/AiSuggestions.mdx'],
+  };
+}
+
+/** Every `.md` doc and `.json` data file of a copy, `node_modules` and symlinks skipped; the lookup's own index is cut separately. */
+const docsUnder = (into) => filesUnder(into).filter((file) => /\.(?:md|json)$/.test(file) && path.basename(file) !== 'ds-index.json');
+
+/** `text` with each cut applied. */
+const cutText = (text, cuts) => cuts.reduce((out, cut) => out.replace(cut, ''), text);
+
+/** Every string of a parsed index through `fn`; the shape stays. */
+function mapStrings(value, fn) {
+  if (typeof value === 'string') return fn(value);
+  if (Array.isArray(value)) return value.map((v) => mapStrings(v, fn));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, mapStrings(v, fn)]));
+  return value;
+}
+
+/**
+ * Takes one layer's docs out of a copy and everything that points at them: the
+ * files, the pages the lookup files them as (`contextPages`, their guides and
+ * topics), the back-edges that name them, and the lines other docs and the
+ * index carry about them. Source code stays.
+ */
+function stripLayer(into, { kind, material, cuts, pointers, indexFields = {} }) {
+  // The topics the lookup loses are known once the index is read; their pointers join the cuts.
+  const doomed = [...material.dirs, ...material.files];
+  const index = path.join(into, DS_INDEX_FILE);
+  const gone = new Set();
+  const goneTopics = [];
+  if (fs.existsSync(index)) {
+    const parsed = parseDsIndex(fs.readFileSync(index, 'utf8'));
+    for (const page of parsed.contextPages ?? []) if (page.kind === kind) gone.add(page.doc);
+    parsed.contextPages = (parsed.contextPages ?? []).filter((page) => page.kind !== kind);
+    // Pages filed outside the layer's folders (a pattern's doc beside the AI components) go with it.
+    for (const rel of gone) doomed.push(rel);
+    const under = (rel) => doomed.some((d) => rel === d || rel.startsWith(`${d}/`));
+    for (const rel of Object.keys(parsed.guides ?? {})) if (under(rel)) delete parsed.guides[rel];
+    for (const [topic, rel] of Object.entries(parsed.topics ?? {})) if (under(rel)) { delete parsed.topics[topic]; goneTopics.push(topic); }
+    for (const edge of Object.values(parsed.backEdges ?? {})) edge[indexFields.edge] = [];
+    for (const key of indexFields.empty ?? []) if (key in parsed) parsed[key] = [];
+    indexFields.entries?.(parsed.entries ?? []);
+    for (const flow of parsed.flows ?? []) indexFields.flow?.(flow);
+    cuts = [...cuts, ...topicPointerCuts(goneTopics.sort((a, b) => b.length - a.length))];
+    fs.writeFileSync(index, serializeDsIndex(mapStrings(parsed, (text) => cutText(text, cuts))));
+  }
+  for (const rel of doomed) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
+  // `context-pages.json` is the hand-kept source of the pages' list: a removed page's row goes.
+  const pagesFile = path.join(into, 'design-system/agent-views/context-pages.json');
+  if (fs.existsSync(pagesFile)) {
+    const rows = JSON.parse(fs.readFileSync(pagesFile, 'utf8')).filter((row) => !doomed.some((d) => row.file === d || row.file.startsWith(`${d}/`)));
+    fs.writeFileSync(pagesFile, `${JSON.stringify(rows, null, 2)}\n`);
+  }
+  for (const file of docsUnder(into)) {
+    const text = fs.readFileSync(file, 'utf8');
+    const cut = cutText(text, cuts);
+    if (cut !== text) fs.writeFileSync(file, cut);
+  }
+  for (const [rel, list] of Object.entries(pointers)) {
+    const file = path.join(into, rel);
+    if (fs.existsSync(file)) fs.writeFileSync(file, cutText(fs.readFileSync(file, 'utf8'), list));
+  }
+}
+
+/** Takes the template docs out of a copy: the Templates pages, the roster, the reference screens, the lookup's template pages and kit, and the pointers at them. */
+export function stripTemplates(into) {
+  stripLayer(into, {
+    kind: 'template',
+    material: templateMaterial(into),
+    cuts: TEMPLATE_LINE_CUTS,
+    pointers: LAYER_POINTERS.templates,
+    indexFields: {
+      edge: 'usedIn',
+      empty: ['referenceScreens'],
+      // A template's own entry keeps its import, source and props; its generated doc is the page that goes.
+      entries: (entries) => {
+        for (const entry of entries) if (entry.kind === 'template') for (const key of ['text', 'doc', 'docs', 'rankedText']) delete entry[key];
+      },
+    },
+  });
+}
+
+/** Takes the pattern docs out of a copy: the Patterns pages, the lookup's pattern pages, and every "Governed by" and flow-view pattern line. */
+export function stripPatterns(into) {
+  stripLayer(into, {
+    kind: 'pattern',
+    material: patternMaterial(),
+    cuts: [...PATTERN_LINE_CUTS, ...FLOW_PATTERN_CUTS],
+    pointers: LAYER_POINTERS.patterns,
+    indexFields: {
+      edge: 'governedBy',
+      // A Flow's structured pattern lists name pages that are gone; its view's lines went with the cuts.
+      flow: (flow) => {
+        flow.patterns = [];
+        for (const screen of flow.screens ?? []) screen.patterns = [];
+      },
+    },
+  });
+}
+
 const LOOKUP_TOOLS = ['find', 'get', 'tokens', 'guide', 'check'];
 /**
  * The default run is small: three arms, four tasks, two runs, 24 builds. It
@@ -446,11 +639,19 @@ export function expectedFor(task, repoRoot = REPO_ROOT) {
 export const loadExpected = expectedFor;
 
 /**
- * The tasks the with-flows arm may not run: a brief a flow implements would be
+ * The tasks an arm that keeps the coded Flows (`FLOW_ARMS`) may not run: a brief a flow implements would be
  * answered by copying the flow, which measures nothing about briefs no flow covers.
  */
 export function notHeldOut(tasks, repoRoot = REPO_ROOT) {
   return tasks.filter((task) => expectedFor(task, repoRoot)?.flow != null);
+}
+
+/** Throws when an arm that keeps the coded Flows is asked to run a task a flow implements. */
+export function refuseCoveredTasks(arms, tasks, repoRoot = REPO_ROOT) {
+  const flowArms = arms.filter((arm) => FLOW_ARMS.includes(arm));
+  if (!flowArms.length) return;
+  const covered = notHeldOut(tasks, repoRoot);
+  if (covered.length) throw new Error(`${flowArms.join(', ')}: ${covered.join(', ')} ${covered.length === 1 ? 'is' : 'are'} implemented by a flow (\`flow\` in expected.json), so not held out; drop ${covered.length === 1 ? 'it' : 'them'} from --tasks`);
 }
 
 /** Every expected item in an answer key, in section order. */
@@ -554,8 +755,10 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
     const hook = path.join(repoRoot, '.cursor/hooks/ds-usage/post-edit.mjs');
     rewireDsHook(into, (h) => ({ ...h, command: `DS_USAGE_ROOT="$CLAUDE_PROJECT_DIR" node "${hook}"` }));
   }
-  // Flows are the one thing the with-flows arm adds; no other arm's copy has them.
-  if (arm !== FLOWS_ARM) stripFlows(into);
+  // Each layer is on the ladder from `core` up: Flows are kept by `templates-flows` and `with-flows` only; template docs by every arm but `core`; pattern docs by every arm but `core` and `templates-flows`.
+  if (!FLOW_ARMS.includes(arm)) stripFlows(into);
+  if (NO_TEMPLATE_DOC_ARMS.includes(arm)) stripTemplates(into);
+  if (NO_PATTERN_DOC_ARMS.includes(arm)) stripPatterns(into);
   // Eval implementation and tests are answer-key material in every arm.
   for (const rel of ['scripts/eval-ds-usage.mjs', 'scripts/eval-ds-usage.test.mjs', 'scripts/lib/gemini-agent.mjs', 'scripts/lib/gemini-agent.test.mjs']) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
   // The scenarios are the answer key's neighbors; neither arm sees them.
@@ -2215,15 +2418,12 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
 }
 
 async function runAll(opts) {
-  if (opts.arms.includes(FLOWS_ARM)) {
-    const covered = notHeldOut(opts.tasks);
-    if (covered.length) throw new Error(`${FLOWS_ARM}: ${covered.join(', ')} ${covered.length === 1 ? 'is' : 'are'} implemented by a flow (\`flow\` in expected.json), so not held out; drop ${covered.length === 1 ? 'it' : 'them'} from --tasks`);
-  }
+  refuseCoveredTasks(opts.arms, opts.tasks);
   const commit = execFileSync('git', ['-C', REPO_ROOT, 'rev-parse', '--short', opts.ref], { encoding: 'utf8' }).trim();
   const judge = judgePrompt();
   const scenarios = scenariosSha();
   const buildPrompt = buildPromptSha();
-  // The checkout running the eval, not `--ref`: the build prompt, the control arm's AGENTS.md and the flow cuts come from it.
+  // The checkout running the eval, not `--ref`: the build prompt, the control arm's AGENTS.md and the layer cuts come from it.
   const builtAt = scorerCommit();
   const noBrowser = await browserMissing();
   if (noBrowser) console.warn(`[ds-usage eval] render findings and axe not measured this run: ${noBrowser}. \`rerender --commit ${commit}\` measures the kept builds later.`);
