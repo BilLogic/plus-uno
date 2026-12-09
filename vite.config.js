@@ -179,24 +179,21 @@ export default defineConfig({
             // `window.__vitest_browser_runner__.commands.triggerCommand`, for
             // what the page cannot do to itself.
             commands: {
-              // There is deliberately no reduced-motion or forced-colors
-              // command. Emulating a media feature changes the whole page,
-              // which other story files share: a reduced-motion setting left on
-              // drew another file's timed bars full, and forced colors made
-              // later files fail axe color-contrast. Stories read those rules
-              // from the stylesheet instead (storybook-docs/lib/reduced-motion.js,
-              // and the Focus visibility stories for forced colors).
+              // There is deliberately no reduced-motion, color-scheme, contrast
+              // or forced-colors command. Emulating a media feature changes the
+              // whole page, which other story files share: a reduced-motion
+              // setting left on drew another file's timed bars full, and forced
+              // colors made later files fail axe color-contrast. Stories read
+              // those rules from the stylesheet instead
+              // (storybook-docs/lib/reduced-motion.js,
+              // storybook-docs/lib/color-preferences.js, and the Focus
+              // visibility stories for forced colors).
               // A real mouse drag between two CSS selectors in the story frame,
               // which is what native drag-and-drop needs (a synthetic pointer
               // sequence never starts one). MotionTransitions' reorder stories use it.
               dragAndDrop: async (context, from, to) => {
                 const frame = await context.frame();
                 await frame.dragAndDrop(from, to);
-              },
-              // The OS color scheme and contrast, for the `auto` color and
-              // contrast modes, for the whole page. Pass `null` for each to restore.
-              emulateColorPreferences: async ({ page }, colorScheme, contrast) => {
-                await page.emulateMedia({ colorScheme, contrast });
               }
             }
           },
