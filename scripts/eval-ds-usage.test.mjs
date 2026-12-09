@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 
-import { FLOW_ARMS, refuseCoveredTasks, stripPatterns, stripTemplates, BUILD_PROMPT, buildPromptSha, ranUnder, rowHashes, readClaudeVersion, claudeArgs, claudeGate, CLAUDE_SETTING_SOURCES, readClaudeAuth, rowAuth, compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, PAGE_ERROR_CAP, PAGE_ERROR_LENGTH, pageErrorLine, render, renderProbe, rerender, confined, reachedCheckout, readSet, readLedger, ledgerPath, keptPath, publicRow, publicReadEntry, homePaths, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
+import { FLOW_KEEPING_ARMS, refuseNotHeldOut, stripPatterns, stripTemplates, BUILD_PROMPT, buildPromptSha, ranUnder, rowHashes, readClaudeVersion, claudeArgs, claudeGate, CLAUDE_SETTING_SOURCES, readClaudeAuth, rowAuth, compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, PAGE_ERROR_CAP, PAGE_ERROR_LENGTH, pageErrorLine, render, renderProbe, rerender, confined, reachedCheckout, readSet, readLedger, ledgerPath, keptPath, publicRow, publicReadEntry, homePaths, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
 import { headLinks } from './lib/registry.mjs';
 import { toClaudeStream } from './lib/gemini-agent.mjs';
 import { spawnSync } from 'node:child_process';
@@ -108,7 +108,7 @@ test('armDenies: checker-removed denies the checker in the copy to Read and npm;
   for (const rel of CHECKER_REMOVED) assert.ok(deny.includes(`Read(//c/${rel})`), rel);
   assert.ok(deny.includes('Bash(npm run check:ds-usage:*)'));
   assert.ok(JSON.parse(confined('/r', deny)).permissions.deny.includes('Bash(npm run check:ds-usage:*)'));
-  assert.deepEqual(ARMS, ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows', 'core', 'templates-flows']);
+  assert.deepEqual(ARMS, ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows', 'essentials', 'templates-flows']);
   assert.deepEqual(armDenies('lookup', '/c'), []);
 });
 
@@ -598,7 +598,7 @@ test('rejudge: a Claude row is judged only after the sign-in check, and records 
 });
 
 test('lookup arm: the copy\'s plus-ds server through --mcp-config, all five tools; other arms get none', () => {
-  assert.deepEqual(LOOKUP_ARMS, ['lookup', 'with-flows', 'core', 'templates-flows']);
+  assert.deepEqual(LOOKUP_ARMS, ['lookup', 'with-flows', 'essentials', 'templates-flows']);
   for (const arm of LOOKUP_ARMS) assert.ok(ARMS.includes(arm), arm);
   assert.deepEqual(DEFAULT_ARMS, ['control', 'current', 'checker-removed']);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-lookup-'));
@@ -1712,7 +1712,7 @@ test('with-flows keeps the coded Flows and every other arm\'s copy has none: no 
 });
 
 
-// ── the ladder: control, core, templates-flows, with-flows ──────────────────
+// ── the ladder: control, essentials, templates-flows, with-flows ──────────────────
 
 /** Copies of the arms the ladder compares, made once and removed when the file's tests end. */
 const ladderCopies = (() => {
@@ -1721,7 +1721,7 @@ const ladderCopies = (() => {
     if (!made) {
       const into = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-ladder-'));
       const copy = (arm) => prepare({ ref: 'HEAD', arm, task: 'form-states', into: path.join(into, arm) }).root;
-      made = { into, ...Object.fromEntries(['lookup', 'core', 'templates-flows', 'with-flows'].map((arm) => [arm, copy(arm)])) };
+      made = { into, ...Object.fromEntries(['lookup', 'essentials', 'templates-flows', 'with-flows'].map((arm) => [arm, copy(arm)])) };
     }
     return made;
   };
@@ -1771,12 +1771,12 @@ test('each rung adds one layer: neighboring copies differ only by that layer\'s 
   const patterns = ladderDiff(c['with-flows'], c['templates-flows']);
   assert.deepEqual(patterns.added, [], 'templates-flows adds nothing with-flows lacks');
   assert.ok(patterns.missing.length > 20 && patterns.missing.every(PATTERN_DOC_FILES), `templates-flows lacks only pattern docs; saw ${patterns.missing.filter((f) => !PATTERN_DOC_FILES(f)).join(', ')}`);
-  const templates = ladderDiff(c['templates-flows'], c.core);
-  assert.deepEqual(templates.added, [], 'core adds nothing templates-flows lacks');
-  assert.ok(templates.missing.length > 8 && templates.missing.every((f) => FLOW_FILES.test(f) || TEMPLATE_DOC_FILES(f)), `core lacks only template docs and Flows; saw ${templates.missing.filter((f) => !FLOW_FILES.test(f) && !TEMPLATE_DOC_FILES(f)).join(', ')}`);
-  assert.ok(templates.missing.some(TEMPLATE_DOC_FILES) && templates.missing.some((f) => FLOW_FILES.test(f)), 'core lacks both layers templates-flows adds');
+  const templates = ladderDiff(c['templates-flows'], c.essentials);
+  assert.deepEqual(templates.added, [], 'essentials adds nothing templates-flows lacks');
+  assert.ok(templates.missing.length > 8 && templates.missing.every((f) => FLOW_FILES.test(f) || TEMPLATE_DOC_FILES(f)), `essentials lacks only template docs and Flows; saw ${templates.missing.filter((f) => !FLOW_FILES.test(f) && !TEMPLATE_DOC_FILES(f)).join(', ')}`);
+  assert.ok(templates.missing.some(TEMPLATE_DOC_FILES) && templates.missing.some((f) => FLOW_FILES.test(f)), 'essentials lacks both layers templates-flows adds');
   // Source code stays in every arm.
-  for (const arm of ['core', 'templates-flows']) {
+  for (const arm of ['essentials', 'templates-flows']) {
     for (const rel of ['design-system/src/templates/Frame/Frame.jsx', 'design-system/src/templates/Page/Page.jsx', 'design-system/src/components/index.js', 'design-system/src/components/forms-and-inputs/Select/Select.jsx']) {
       assert.ok(fs.existsSync(path.join(c[arm], rel)), `${arm}: ${rel} stays`);
     }
@@ -1824,27 +1824,27 @@ const unknownGuide = (lookup) => {
   return { ...rest, topics: undefined, next: undefined };
 };
 
-test('core: the template docs, the Flows and the pattern docs are gone from the copy, and the lookup in it answers about them as it does for a name that does not exist', async () => {
+test('essentials: the template docs, the Flows and the pattern docs are gone from the copy, and the lookup in it answers about them as it does for a name that does not exist', async () => {
   const { createLookup, render } = await import('./lib/ds-lookup.mjs');
   const c = ladderCopies();
   ladderCopies.made = c;
-  const index = await readIndex(c.core);
+  const index = await readIndex(c.essentials);
   assert.deepEqual(index.contextPages, [], 'no template or pattern page');
   assert.deepEqual(index.flows, []);
   assert.deepEqual(index.referenceScreens, []);
   assert.ok(Object.values(index.backEdges).every((e) => !e.usedIn.length && !e.governedBy.length), 'no back-edge');
-  for (const rel of Object.keys(index.guides)) assert.ok(fs.existsSync(path.join(c.core, rel)), `${rel} is a guide the copy still has`);
-  for (const [topic, rel] of Object.entries(index.topics)) assert.ok(fs.existsSync(path.join(c.core, rel)), `topic ${topic} points at ${rel}`);
+  for (const rel of Object.keys(index.guides)) assert.ok(fs.existsSync(path.join(c.essentials, rel)), `${rel} is a guide the copy still has`);
+  for (const [topic, rel] of Object.entries(index.topics)) assert.ok(fs.existsSync(path.join(c.essentials, rel)), `topic ${topic} points at ${rel}`);
   for (const entry of index.entries.filter((e) => e.kind === 'template')) {
     assert.ok(entry.import && entry.source && entry.props?.length, `${entry.name} keeps its import, source and props`);
     assert.equal(entry.text, undefined, `${entry.name} has no generated doc`);
-    assert.ok(fs.existsSync(path.join(c.core, entry.source)), `${entry.name}'s source stays`);
+    assert.ok(fs.existsSync(path.join(c.essentials, entry.source)), `${entry.name}'s source stays`);
   }
-  const { left, goneTopics } = await danglingPointers(c.core, c['with-flows']);
+  const { left, goneTopics } = await danglingPointers(c.essentials, c['with-flows']);
   assert.deepEqual(left, [], 'nothing in the copy points at a page that is not there');
   for (const t of ['templates', 'frame', 'patterns', 'forms', 'filtering', 'common-actions', 'ai-suggests-you-decide']) assert.ok(goneTopics.includes(t), t);
 
-  const lookup = createLookup(c.core);
+  const lookup = createLookup(c.essentials);
   const unknown = unknownGuide(lookup);
   for (const t of ['templates', 'frame', 'modal', 'patterns', 'forms', 'empty', 'common-actions']) {
     const answer = lookup.guide(t);
@@ -1914,29 +1914,29 @@ test('templates-flows: the template docs, the reference screens and the Flows st
 test('the strippers are idempotent and the copy\'s docs still parse: JSON stays JSON, the index round-trips', async () => {
   const c = ladderCopies();
   ladderCopies.made = c;
-  for (const arm of ['core', 'templates-flows']) {
+  for (const arm of ['essentials', 'templates-flows']) {
     for (const rel of listCopy(c[arm]).filter((f) => f.endsWith('.json') && !/\/(?:tsconfig|\.)/.test(f) && /^(?:design-system\/(?:agent-views|src\/templates)|skills)\//.test(f))) {
       assert.doesNotThrow(() => JSON.parse(fs.readFileSync(path.join(c[arm], rel), 'utf8')), `${arm}: ${rel}`);
     }
   }
-  const before = fs.readFileSync(path.join(c.core, 'design-system/agent-views/ds-index.json'), 'utf8');
-  stripTemplates(c.core);
-  stripPatterns(c.core);
-  assert.equal(fs.readFileSync(path.join(c.core, 'design-system/agent-views/ds-index.json'), 'utf8'), before, 'a second cut changes nothing');
+  const before = fs.readFileSync(path.join(c.essentials, 'design-system/agent-views/ds-index.json'), 'utf8');
+  stripTemplates(c.essentials);
+  stripPatterns(c.essentials);
+  assert.equal(fs.readFileSync(path.join(c.essentials, 'design-system/agent-views/ds-index.json'), 'utf8'), before, 'a second cut changes nothing');
 });
 
 test('a brief a flow implements is barred from every arm that keeps the Flows, and from no other', () => {
-  assert.deepEqual(FLOW_ARMS, ['templates-flows', 'with-flows']);
+  assert.deepEqual(FLOW_KEEPING_ARMS, ['templates-flows', 'with-flows']);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-barred-'));
   try {
     fs.mkdirSync(path.join(root, SCENARIOS, 'covered'), { recursive: true });
     fs.writeFileSync(path.join(root, SCENARIOS, 'covered', 'expected.json'), JSON.stringify({ flow: 'Reflection', screens: [], patterns: [], required_placements: [], against_placements: [] }));
     fs.mkdirSync(path.join(root, 'design-system/agent-views'), { recursive: true });
     fs.writeFileSync(path.join(root, 'design-system/agent-views/ds-index.json'), JSON.stringify({ flows: [{ name: 'Reflection' }] }));
-    for (const arm of FLOW_ARMS) assert.throws(() => refuseCoveredTasks([arm], ['covered'], root), new RegExp(`^Error: ${arm}: covered is implemented by a flow`), arm);
-    assert.throws(() => refuseCoveredTasks(['core', 'templates-flows', 'with-flows'], ['covered'], root), /templates-flows, with-flows: covered/);
-    for (const arm of ['control', 'current', 'lookup', 'core']) assert.doesNotThrow(() => refuseCoveredTasks([arm], ['covered'], root), arm);
-    assert.doesNotThrow(() => refuseCoveredTasks(FLOW_ARMS, [], root));
+    for (const arm of FLOW_KEEPING_ARMS) assert.throws(() => refuseNotHeldOut([arm], ['covered'], root), new RegExp(`^Error: ${arm}: covered is implemented by a flow`), arm);
+    assert.throws(() => refuseNotHeldOut(['essentials', 'templates-flows', 'with-flows'], ['covered'], root), /templates-flows, with-flows: covered/);
+    for (const arm of ['control', 'current', 'lookup', 'essentials']) assert.doesNotThrow(() => refuseNotHeldOut([arm], ['covered'], root), arm);
+    assert.doesNotThrow(() => refuseNotHeldOut(FLOW_KEEPING_ARMS, [], root));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 

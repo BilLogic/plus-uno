@@ -50,7 +50,7 @@ Under `scenarios/ds-usage/`, each a `BRIEF.md` (plus `frame.png` for the frame t
 - **lookup**: `current` plus the design-system lookup as an MCP server: the copy's own `scripts/ds-mcp.mjs`, wired in through the agent's `--mcp-config` as `plus-ds` (in place of the empty config every other arm gets), with its five tools allowed (`lookupWiring`). The server is the copy's, so it answers from the commit under test. The copy needs a `--ref` that has the lookup; a run on one without it stops before any agent starts.
 
   The `ds` command stays reachable, as in `current`: `npm run ds -- <tool> …` answers all five tools from a shell, `check` included.
-- **core** and **templates-flows** are two rungs of the ladder (§ What does each layer add?): `with-flows` with layers taken out. Both are lookup arms, with the copy's own `plus-ds` server and all five tools.
+- **essentials** and **templates-flows** are two rungs of the ladder (§ What does each layer add?): `with-flows` with layers taken out. Both are lookup arms, with the copy's own `plus-ds` server and all five tools.
 - **upgraded** is not an arm of its own: it is `current` run again on a later commit, and the ledger's `harness_commit` tells the two apart. So a comparison between arms holds only when both ran at the same `harness_commit`: when the harness moves, rerun `control` there too (`--arms control`).
 
 Every arm also loses `docs/evals/`, so no agent reads the scenarios or the judge.
@@ -156,22 +156,22 @@ Four arms form a ladder. Each rung is the one below it plus one layer of the har
 | Rung | Arm | The copy holds |
 |---|---|---|
 | 0 | `control` | code only |
-| 1 | `core` | the rules, the lookup, the checker, and the foundation and component docs. No template docs, no Flows, no pattern docs. |
+| 1 | `essentials` | the rules, the lookup, the checker, and the foundation and component docs. No template docs, no Flows, no pattern docs. |
 | 2 | `templates-flows` | rung 1 plus the template docs, the reference screens and the coded Flows. No pattern docs. |
 | 3 | `with-flows` | everything |
 
 Component and template source code (`design-system/src/components`, `design-system/src/templates`) stays in every arm, as it does in `control`: a repo without docs still has code. Each layer is cut by a stripper that works on the copy after it is made, and each takes out four things: the layer's pages, the lookup's index entries for them, the guide topics that answer for them, and the pointers other docs and the index carry at them.
 
-- **Template docs** (`stripTemplates`, `core` only): the Templates overview page and its agent view, each template's generated doc and Storybook page beside its source, the hand-kept template roster (`_templates.json`), the reference screens (`reference-screens.json` and their story), the lookup's template pages (`contextPages`), their guides and topics (`ds guide templates`, `frame`, `modal` and the rest), and every "Used in" line. A template's own index entry keeps its import, its source and its props from code; its generated doc is what goes.
+- **Template docs** (`stripTemplates`, `essentials` only): the Templates overview page and its agent view, each template's generated doc and Storybook page beside its source, the hand-kept template roster (`_templates.json`), the reference screens (`reference-screens.json` and their story), the lookup's template pages (`contextPages`), their guides and topics (`ds guide templates`, `frame`, `modal` and the rest), and every "Used in" line. A template's own index entry keeps its import, its source and its props from code; its generated doc is what goes.
 - **Flows** (`stripFlows`, every arm but `templates-flows` and `with-flows`): as in § Do flows raise fit?.
-- **Pattern docs** (`stripPatterns`, `core` and `templates-flows`): the Patterns overview and the pattern pages with their Storybook sources, the AI suggestions page the index files as a pattern, the lookup's pattern pages, guides and topics, every "Governed by" line, and the patterns a Flow view lists. In `templates-flows` each Flow view and index entry loses its pattern lines the way a flow pointer is cut, so no Flow names a pattern page that is gone.
+- **Pattern docs** (`stripPatterns`, `essentials` and `templates-flows`): the Patterns overview and the pattern pages with their Storybook sources, the AI suggestions page the index files as a pattern, the lookup's pattern pages, guides and topics, every "Governed by" line, and the patterns a Flow view lists. In `templates-flows` each Flow view and index entry loses its pattern lines the way a flow pointer is cut, so no Flow names a pattern page that is gone.
 
 In a stripped copy the lookup answers a question about a cut layer as it does for a name that does not exist: `ds_guide("patterns")` reads "No guideline", `ds_find` returns no page of that kind, and a screen kit names no template when the copy has none. The lookup's fixed orientation text (`ds_guide()` with no argument) still names the five stages, the way it does in an arm with no Flows: those lines are the lookup's code, which stays.
 
 The tests prove each stripper on a real copy (`prepare`, no model call): nothing left in the copy names a removed page, the copy's lookup starts and answers, and the file lists of neighboring rungs differ only by the layer's files. `with-flows` and every other existing arm are cut as before.
 
 ```bash
-node scripts/eval-ds-usage.mjs run --arms control,core,templates-flows,with-flows --tasks form-states,two-page-flow,session-review-queue,page-from-prd --runs 2 --model gemini-3.8-flash --allow-metered
+node scripts/eval-ds-usage.mjs run --arms control,essentials,templates-flows,with-flows --tasks form-states,two-page-flow,session-review-queue,page-from-prd --runs 2 --model gemini-3.8-flash --allow-metered
 node scripts/eval-ds-usage.mjs summary
 ```
 

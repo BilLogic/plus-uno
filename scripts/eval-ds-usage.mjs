@@ -18,12 +18,12 @@
  *   checker-removed  current without the checker (CHECKER_REMOVED); the
  *                    post-edit hook still runs, from this checkout.
  *   lookup           current plus the copy's own `plus-ds` MCP, all five tools.
- *   core             a ladder rung between control and with-flows: the lookup arm with the
+ *   essentials       a ladder rung between control and with-flows: the lookup arm with the
  *                    template docs, the coded Flows and the pattern docs taken out
  *                    (`stripTemplates`, `stripFlows`, `stripPatterns`).
- *   templates-flows  core plus the template docs, the reference screens and the coded Flows;
+ *   templates-flows  essentials plus the template docs, the reference screens and the coded Flows;
  *                    the pattern docs stay out.
- *   with-flows       lookup plus the coded Flows: everything. The four rungs, control, core,
+ *   with-flows       lookup plus the coded Flows: everything. The four rungs, control, essentials,
  *                    templates-flows and with-flows, each add one layer to the one below.
  *
  * Everything but the agent and judge calls is deterministic: the copies, the
@@ -78,9 +78,9 @@ export const TASKS = [
  * debt seeded.
  */
 export const SEEDED = ['debt-extend', 'migrate-retired', 'triage-repair'];
-export const ARMS = ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows', 'core', 'templates-flows'];
+export const ARMS = ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows', 'essentials', 'templates-flows'];
 /** The arms that add the design-system lookup to current, and the tools each serves (by `ds` subcommand). */
-export const LOOKUP_ARMS = ['lookup', 'with-flows', 'core', 'templates-flows'];
+export const LOOKUP_ARMS = ['lookup', 'with-flows', 'essentials', 'templates-flows'];
 /** The arms `compare` judges by the lookup's keep rule unless told otherwise. The flows question is one of fit, read from `summary`. */
 const KEEP_RULE_ARMS = ['lookup'];
 /**
@@ -89,11 +89,11 @@ const KEEP_RULE_ARMS = ['lookup'];
  */
 export const FLOWS_ARM = 'with-flows';
 /** The arms whose copy keeps the coded Flows; every other arm's copy has them taken out (`stripFlows`). */
-export const FLOW_ARMS = ['templates-flows', FLOWS_ARM];
+export const FLOW_KEEPING_ARMS = ['templates-flows', FLOWS_ARM];
 /** The arms whose copy has the template docs taken out (`stripTemplates`): the rung below `templates-flows`. */
-export const NO_TEMPLATE_DOC_ARMS = ['core'];
+export const NO_TEMPLATE_DOC_ARMS = ['essentials'];
 /** The arms whose copy has the pattern docs taken out (`stripPatterns`): the rungs below `with-flows`. */
-export const NO_PATTERN_DOC_ARMS = ['core', 'templates-flows'];
+export const NO_PATTERN_DOC_ARMS = ['essentials', 'templates-flows'];
 /** Where the flows live in a copy: their source and their generated agent views. */
 const FLOWS_MATERIAL = ['design-system/src/flows', 'design-system/agent-views/flows'];
 const DS_INDEX_FILE = 'design-system/agent-views/ds-index.json';
@@ -639,7 +639,7 @@ export function expectedFor(task, repoRoot = REPO_ROOT) {
 export const loadExpected = expectedFor;
 
 /**
- * The tasks an arm that keeps the coded Flows (`FLOW_ARMS`) may not run: a brief a flow implements would be
+ * The tasks an arm that keeps the coded Flows (`FLOW_KEEPING_ARMS`) may not run: a brief a flow implements would be
  * answered by copying the flow, which measures nothing about briefs no flow covers.
  */
 export function notHeldOut(tasks, repoRoot = REPO_ROOT) {
@@ -647,8 +647,8 @@ export function notHeldOut(tasks, repoRoot = REPO_ROOT) {
 }
 
 /** Throws when an arm that keeps the coded Flows is asked to run a task a flow implements. */
-export function refuseCoveredTasks(arms, tasks, repoRoot = REPO_ROOT) {
-  const flowArms = arms.filter((arm) => FLOW_ARMS.includes(arm));
+export function refuseNotHeldOut(arms, tasks, repoRoot = REPO_ROOT) {
+  const flowArms = arms.filter((arm) => FLOW_KEEPING_ARMS.includes(arm));
   if (!flowArms.length) return;
   const covered = notHeldOut(tasks, repoRoot);
   if (covered.length) throw new Error(`${flowArms.join(', ')}: ${covered.join(', ')} ${covered.length === 1 ? 'is' : 'are'} implemented by a flow (\`flow\` in expected.json), so not held out; drop ${covered.length === 1 ? 'it' : 'them'} from --tasks`);
@@ -755,8 +755,8 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
     const hook = path.join(repoRoot, '.cursor/hooks/ds-usage/post-edit.mjs');
     rewireDsHook(into, (h) => ({ ...h, command: `DS_USAGE_ROOT="$CLAUDE_PROJECT_DIR" node "${hook}"` }));
   }
-  // Each layer is on the ladder from `core` up: Flows are kept by `templates-flows` and `with-flows` only; template docs by every arm but `core`; pattern docs by every arm but `core` and `templates-flows`.
-  if (!FLOW_ARMS.includes(arm)) stripFlows(into);
+  // Each layer is on the ladder from `essentials` up: Flows are kept by `templates-flows` and `with-flows` only; template docs by every arm but `essentials`; pattern docs by every arm but `essentials` and `templates-flows`.
+  if (!FLOW_KEEPING_ARMS.includes(arm)) stripFlows(into);
   if (NO_TEMPLATE_DOC_ARMS.includes(arm)) stripTemplates(into);
   if (NO_PATTERN_DOC_ARMS.includes(arm)) stripPatterns(into);
   // Eval implementation and tests are answer-key material in every arm.
@@ -2418,7 +2418,7 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
 }
 
 async function runAll(opts) {
-  refuseCoveredTasks(opts.arms, opts.tasks);
+  refuseNotHeldOut(opts.arms, opts.tasks);
   const commit = execFileSync('git', ['-C', REPO_ROOT, 'rev-parse', '--short', opts.ref], { encoding: 'utf8' }).trim();
   const judge = judgePrompt();
   const scenarios = scenariosSha();
