@@ -15,6 +15,8 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
 import { REPO_ROOT } from './lib/corpus.mjs';
+import { usageFor } from './ds.mjs';
+import { createLookup } from './lib/ds-lookup.mjs';
 
 test('the ds command answers find with Card and its import', () => {
   const out = execFileSync(process.execPath, [path.join(REPO_ROOT, 'scripts/ds.mjs'), 'find', 'card'], { encoding: 'utf8' });
@@ -52,4 +54,13 @@ test('the ds command checks code passed with --code and exits 1 on an escape', (
   const good = run("import { Button } from '@/components';\nexport default () => <Button text=\"Save\" />;");
   assert.equal(good.status, 0, good.out);
   assert.doesNotMatch(good.out, /Pass code/);
+});
+
+test('the usage names Flows only when the index has them', () => {
+  const real = usageFor(createLookup(REPO_ROOT).features);
+  assert.match(real, /guide \[topic \| rule id \| flow <name>\]/);
+  assert.match(real, /"flows" lists the Flows/);
+  const without = usageFor({ flows: false });
+  assert.doesNotMatch(without, /flow/i);
+  assert.match(without, /guide \[topic \| rule id\]/);
 });

@@ -5,12 +5,17 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 
-import { BUILD_PROMPT, buildPromptSha, ranUnder, rowHashes, readClaudeVersion, claudeArgs, claudeGate, CLAUDE_SETTING_SOURCES, readClaudeAuth, rowAuth, compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, PAGE_ERROR_CAP, PAGE_ERROR_LENGTH, pageErrorLine, render, renderProbe, rerender, confined, reachedCheckout, readSet, readLedger, ledgerPath, keptPath, publicRow, publicReadEntry, homePaths, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
+import { FLOW_KEEPING_ARMS, FLOW_PATTERN_CUTS, LAYER_POINTERS, PATTERN_CUTS, TEMPLATE_CUTS, TEMPLATE_DOC_FILES, refuseNotHeldOut, relatedBulletCuts, stripPatterns, stripTemplates, templateDocPatternCuts, topicPointerCuts, BUILD_PROMPT, buildPromptSha, ranUnder, rowHashes, readClaudeVersion, claudeArgs, claudeGate, CLAUDE_SETTING_SOURCES, readClaudeAuth, rowAuth, compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, PAGE_ERROR_CAP, PAGE_ERROR_LENGTH, pageErrorLine, render, renderProbe, rerender, confined, reachedCheckout, readSet, readLedger, ledgerPath, keptPath, publicRow, publicReadEntry, homePaths, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
 import { headLinks } from './lib/registry.mjs';
+import { FLOW_FILES, danglingPointers, listCopy, readIndex } from './lib/eval-copy-scan.mjs';
+import { pathToFileURL } from 'node:url';
 import { toClaudeStream } from './lib/gemini-agent.mjs';
 import { spawnSync } from 'node:child_process';
 
 import { REPO_ROOT } from './lib/corpus.mjs';
+
+/** A Storybook docs link's prefix, joined here so the link checker does not read these fixtures as real links. */
+const DOCS_LINK = ['?path=', '/docs/'].join('');
 
 test('every task has a brief, and the template and judge exist', () => {
   for (const task of TASKS) assert.ok(fs.existsSync(path.join(REPO_ROOT, SCENARIOS, task, 'BRIEF.md')), task);
@@ -108,7 +113,7 @@ test('armDenies: checker-removed denies the checker in the copy to Read and npm;
   for (const rel of CHECKER_REMOVED) assert.ok(deny.includes(`Read(//c/${rel})`), rel);
   assert.ok(deny.includes('Bash(npm run check:ds-usage:*)'));
   assert.ok(JSON.parse(confined('/r', deny)).permissions.deny.includes('Bash(npm run check:ds-usage:*)'));
-  assert.deepEqual(ARMS, ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows']);
+  assert.deepEqual(ARMS, ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows', 'essentials', 'templates-flows', 'code-only']);
   assert.deepEqual(armDenies('lookup', '/c'), []);
 });
 
@@ -598,7 +603,7 @@ test('rejudge: a Claude row is judged only after the sign-in check, and records 
 });
 
 test('lookup arm: the copy\'s plus-ds server through --mcp-config, all five tools; other arms get none', () => {
-  assert.deepEqual(LOOKUP_ARMS, ['lookup', 'with-flows']);
+  assert.deepEqual(LOOKUP_ARMS, ['lookup', 'with-flows', 'essentials', 'templates-flows']);
   for (const arm of LOOKUP_ARMS) assert.ok(ARMS.includes(arm), arm);
   assert.deepEqual(DEFAULT_ARMS, ['control', 'current', 'checker-removed']);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-lookup-'));
@@ -1709,6 +1714,557 @@ test('with-flows keeps the coded Flows and every other arm\'s copy has none: no 
       assert.equal(lookup.guide('flow reflection').status, 'unknown', `${arm}: no flow by name`);
     }
   } finally { fs.rmSync(into, { recursive: true, force: true }); }
+});
+
+
+// ── the ladder: code-only, essentials, templates-flows, with-flows ──────────────────
+
+const LADDER_ARMS = ['control', 'code-only', 'lookup', 'essentials', 'templates-flows', 'with-flows'];
+/** Copies of the arms the ladder compares, made once and removed when the file's tests end; a `prepare` that throws leaves no folder behind. */
+let ladderMade;
+function ladderCopies() {
+  if (ladderMade) return ladderMade;
+  const into = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-ladder-'));
+  try {
+    const copies = { into };
+    for (const arm of LADDER_ARMS) copies[arm] = prepare({ ref: 'HEAD', arm, task: 'form-states', into: path.join(into, arm) }).root;
+    ladderMade = copies;
+  } catch (err) {
+    fs.rmSync(into, { recursive: true, force: true });
+    throw err;
+  }
+  return ladderMade;
+}
+test.after(() => {
+  if (ladderMade) fs.rmSync(ladderMade.into, { recursive: true, force: true });
+});
+
+const TEMPLATE_DOC_PATHS = (rel) =>
+  /^design-system\/(?:agent-views\/templates|src\/storybook-docs\/templates)\//.test(rel) ||
+  ['design-system/agent-views/_templates.json', 'design-system/agent-views/reference-screens.json', 'design-system/src/templates/Page/ReferenceScreens.stories.jsx'].includes(rel) ||
+  /^design-system\/src\/templates\/[^/]+\/(?:index\.md|[^/]+\.mdx)$/.test(rel);
+const PATTERN_DOC_PATHS = (rel) =>
+  /^design-system\/(?:agent-views\/patterns|src\/storybook-docs\/patterns)\//.test(rel) ||
+  ['design-system/agent-views/ai/AiSuggestions.md', 'design-system/src/storybook-docs/ai/AiSuggestions/AiSuggestions.mdx'].includes(rel);
+
+/** Files `upper` has that `lower` lacks, and files `lower` has that `upper` lacks. */
+function ladderDiff(upper, lower) {
+  const have = new Set(listCopy(lower));
+  const top = listCopy(upper);
+  const topSet = new Set(top);
+  return { missing: top.filter((f) => !have.has(f)), added: [...have].filter((f) => !topSet.has(f)) };
+}
+
+const copyFile = (root, rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+
+test('each rung adds one layer: neighboring copies differ only by that layer\'s files, and a lower rung holds nothing the upper lacks', () => {
+  const c = ladderCopies();
+  const flows = ladderDiff(c['with-flows'], c.lookup);
+  assert.deepEqual(flows.added, [], 'lookup holds nothing with-flows lacks');
+  assert.ok(flows.missing.length && flows.missing.every((f) => FLOW_FILES.test(f)), 'lookup lacks only the Flows');
+  const patterns = ladderDiff(c['with-flows'], c['templates-flows']);
+  assert.deepEqual(patterns.added, [], 'templates-flows adds nothing with-flows lacks');
+  assert.ok(patterns.missing.length > 20 && patterns.missing.every(PATTERN_DOC_PATHS), `templates-flows lacks only pattern docs; saw ${patterns.missing.filter((f) => !PATTERN_DOC_PATHS(f)).join(', ')}`);
+  const templates = ladderDiff(c['templates-flows'], c.essentials);
+  assert.deepEqual(templates.added, [], 'essentials adds nothing templates-flows lacks');
+  assert.ok(templates.missing.length > 8 && templates.missing.every((f) => FLOW_FILES.test(f) || TEMPLATE_DOC_PATHS(f)), `essentials lacks only template docs and Flows; saw ${templates.missing.filter((f) => !FLOW_FILES.test(f) && !TEMPLATE_DOC_PATHS(f)).join(', ')}`);
+  assert.ok(templates.missing.some(TEMPLATE_DOC_PATHS) && templates.missing.some((f) => FLOW_FILES.test(f)), 'essentials lacks both layers templates-flows adds');
+  // Source code stays in every arm.
+  for (const arm of ['essentials', 'templates-flows']) {
+    for (const rel of ['design-system/src/templates/Frame/Frame.jsx', 'design-system/src/templates/Page/Page.jsx', 'design-system/src/components/index.js', 'design-system/src/components/forms-and-inputs/Select/Select.jsx']) {
+      assert.ok(fs.existsSync(path.join(c[arm], rel)), `${arm}: ${rel} stays`);
+    }
+  }
+});
+
+test('control against essentials: control lacks the rules, the lookup\'s agent views, the checker and the foundation and component docs; it still carries the Storybook pages for templates and patterns', () => {
+  const c = ladderCopies();
+  const { missing, added } = ladderDiff(c.essentials, c.control);
+  const inControlRemoved = (f) => CONTROL_REMOVED.some((r) => f === r || f.startsWith(`${r}/`));
+  assert.ok(missing.length > 100, `control lacks ${missing.length} files essentials has`);
+  const unexplained = missing.filter((f) => !inControlRemoved(f));
+  assert.deepEqual(unexplained, [], 'every file control lacks is one CONTROL_REMOVED names');
+  for (const rel of [
+    'design-system/agent-views/ds-index.json', // the lookup's index
+    'design-system/agent-views/components/index.md', // the component docs
+    'design-system/guidelines/foundations/overview.md', // the foundation docs
+    'scripts/lib/ds-usage.mjs', // the checker
+    'skills/uno-prototype/SKILL.md', // the skills that carry the rules
+  ]) {
+    assert.ok(missing.includes(rel), `control lacks ${rel}`);
+  }
+  // The rules: control's AGENTS.md is the short one, essentials' is the constitution.
+  assert.notEqual(copyFile(c.control, 'AGENTS.md'), copyFile(c.essentials, 'AGENTS.md'));
+  assert.match(copyFile(c.essentials, 'AGENTS.md'), /design-system\/agent-views\/components\/index\.md/);
+  assert.doesNotMatch(copyFile(c.control, 'AGENTS.md'), /design-system\/agent-views/);
+  // The step is not purely additive: control keeps the Storybook pages and demos for patterns and templates, which essentials cuts.
+  assert.ok(added.length > 50, 'control holds files essentials lacks');
+  const unexplainedAdded = added.filter((f) => !(TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f)));
+  assert.deepEqual(unexplainedAdded, [], 'every file only control holds is a template or pattern page or demo');
+});
+
+/** Every replacement text the layer cuts can insert (a captured group they keep is not one); a line of a lower rung may hold these where the upper rung held the pointer. */
+function insertedByCuts() {
+  const lists = [TEMPLATE_CUTS, PATTERN_CUTS, FLOW_PATTERN_CUTS, templateDocPatternCuts([]), ...Object.values(LAYER_POINTERS).flatMap((layer) => Object.values(layer))];
+  const texts = lists.flat().filter((cut) => Array.isArray(cut) && typeof cut[1] === 'string').flatMap((cut) => cut[1].split(/\$\d/));
+  return [...new Set(texts.map((text) => text.trim()).filter(Boolean))].sort((a, b) => b.length - a.length);
+}
+
+/** Whether every character of `part` occurs in `whole`, in order. */
+function isSubsequence(part, whole) {
+  let at = 0;
+  for (const ch of part) {
+    at = whole.indexOf(ch, at);
+    if (at < 0) return false;
+    at += 1;
+  }
+  return true;
+}
+
+/** Whether `text` is something `from` could become by cutting: the characters left are in order, but for a replacement a cut inserts. */
+const derivesFrom = (text, from, inserted) => isSubsequence(inserted.reduce((rest, ins) => rest.split(ins).join(''), text), from);
+
+/** The changed stretches between two lists of lines, by their longest common run: each is the lines only `a` has and the lines only `b` has. */
+function hunksOf(a, b) {
+  const width = b.length + 1;
+  const table = new Uint32Array((a.length + 1) * width);
+  for (let i = a.length - 1; i >= 0; i -= 1) {
+    for (let j = b.length - 1; j >= 0; j -= 1) table[i * width + j] = a[i] === b[j] ? table[(i + 1) * width + j + 1] + 1 : Math.max(table[(i + 1) * width + j], table[i * width + j + 1]);
+  }
+  const out = [];
+  let i = 0;
+  let j = 0;
+  let hunk = null;
+  const close = () => { if (hunk) out.push(hunk); hunk = null; };
+  while (i < a.length || j < b.length) {
+    if (i < a.length && j < b.length && a[i] === b[j]) { close(); i += 1; j += 1; continue; }
+    hunk ??= { upper: [], lower: [] };
+    if (j >= b.length || (i < a.length && table[(i + 1) * width + j] >= table[i * width + j + 1])) { hunk.upper.push(a[i]); i += 1; } else { hunk.lower.push(b[j]); j += 1; }
+  }
+  close();
+  return out;
+}
+
+/** What `lower` holds that no cut could have made from `upper`, as stretches of lines: what a stretch of `lower` has must derive from the stretch of `upper` it replaced. */
+function unexplainedLines(upper, lower, inserted) {
+  return hunksOf(upper.split('\n'), lower.split('\n'))
+    .filter(({ upper: from, lower: to }) => to.join('\n').trim() && !derivesFrom(to.join('\n'), from.join('\n'), inserted))
+    .map(({ lower: to }) => to.join('\n'));
+}
+
+/** The same for parsed data: walk the two in step; a string of `lower` must be `upper`'s or derive from it, a key or element it has must be one `upper` has. */
+function unexplainedData(upper, lower, inserted, where = '') {
+  if (typeof lower === 'string') return typeof upper === 'string' && (upper === lower || derivesFrom(lower, upper, inserted)) ? [] : [`${where}: ${JSON.stringify(lower).slice(0, 120)}`];
+  if (Array.isArray(lower)) {
+    if (upper == null && lower.length === 0) return [];
+    if (!Array.isArray(upper)) return [`${where}: an array where the upper rung has none`];
+    const identity = (x) => (x && typeof x === 'object' ? x.name ?? x.doc ?? x.path ?? JSON.stringify(x).slice(0, 80) : x);
+    const out = [];
+    lower.forEach((item, i) => {
+      const matches = [upper[i], ...upper.filter((x) => identity(x) === identity(item)), ...(typeof item === 'string' ? upper : [])];
+      const fits = matches.some((x) => x !== undefined && unexplainedData(x, item, inserted, where).length === 0);
+      if (!fits) out.push(`${where}[${i}] has no source in the upper rung: ${JSON.stringify(item).slice(0, 120)}`);
+    });
+    return out;
+  }
+  if (lower && typeof lower === 'object') {
+    if (!upper || typeof upper !== 'object' || Array.isArray(upper)) return [`${where}: an object where the upper rung has none`];
+    return Object.entries(lower).flatMap(([key, value]) => (key in upper ? unexplainedData(upper[key], value, inserted, `${where}.${key}`) : [`${where}.${key} is new`]));
+  }
+  return upper === lower ? [] : [`${where}: ${lower}`];
+}
+
+const parseData = (text) => JSON.parse(text, (_k, v) => (v && typeof v === 'object' && !Array.isArray(v) && Array.isArray(v.$lines) && Object.keys(v).length === 1 ? v.$lines.join('') : v));
+
+/** Every file both rungs hold that differs, and what in it no cut could have made. */
+function contentDiff(upperRoot, lowerRoot, inserted) {
+  const lowerFiles = new Set(listCopy(lowerRoot));
+  const changed = [];
+  const unexplained = [];
+  for (const rel of listCopy(upperRoot)) {
+    if (!lowerFiles.has(rel)) continue;
+    const upper = copyFile(upperRoot, rel);
+    const lower = copyFile(lowerRoot, rel);
+    if (upper === lower) continue;
+    changed.push(rel);
+    const odd = rel.endsWith('.json') ? unexplainedData(parseData(upper), parseData(lower), inserted) : unexplainedLines(upper, lower, inserted);
+    for (const item of odd.slice(0, 3)) unexplained.push(`${rel}: ${item}`);
+  }
+  return { changed, unexplained };
+}
+
+/** The bottom step of the ladder: what `bottom` holds, `essentials` holds too, and what only `essentials` holds is the harness. */
+function bottomStep(bottom, essentials) {
+  const { missing, added } = ladderDiff(essentials, bottom);
+  const inControlRemoved = (f) => CONTROL_REMOVED.some((r) => f === r || f.startsWith(`${r}/`));
+  return { added, missing, unexplainedMissing: missing.filter((f) => !inControlRemoved(f)) };
+}
+
+test('code-only against essentials: no file is held by code-only alone, and what only essentials holds is the rules, the lookup, the checker and the foundation and component docs', () => {
+  const c = ladderCopies();
+  // The finding: control is not a rung. It holds pages and demos for templates and patterns that essentials cuts.
+  const fromControl = bottomStep(c.control, c.essentials);
+  assert.ok(fromControl.added.length > 50, `control holds ${fromControl.added.length} files essentials lacks`);
+  // code-only is the copy that makes the step additive.
+  const { added, missing, unexplainedMissing } = bottomStep(c['code-only'], c.essentials);
+  assert.deepEqual(added, [], 'no file is held by code-only alone');
+  assert.deepEqual(unexplainedMissing, [], 'every file only essentials holds is one CONTROL_REMOVED names');
+  for (const rel of [
+    'design-system/agent-views/ds-index.json',
+    'design-system/agent-views/components/index.md',
+    'design-system/guidelines/foundations/overview.md',
+    'scripts/lib/ds-usage.mjs',
+    'skills/uno-prototype/SKILL.md',
+  ]) assert.ok(missing.includes(rel), `code-only lacks ${rel}`);
+  // Source and tests stay in code-only; no Flow, template or pattern page does.
+  for (const rel of ['design-system/src/templates/Frame/Frame.jsx', 'design-system/src/components/index.js', 'design-system/src/components/forms-and-inputs/Select/Select.jsx']) assert.ok(fs.existsSync(path.join(c['code-only'], rel)), `code-only keeps ${rel}`);
+  const held = listCopy(c['code-only']);
+  assert.deepEqual(held.filter((f) => FLOW_FILES.test(f) || TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f)), [], 'code-only holds no Flow, template or pattern page');
+  // A file both hold differs only by a harness pointer: the rules file, the hooks, and the checker's script entry.
+  const { changed, unexplained } = contentDiff(c.essentials, c['code-only'], insertedByCuts());
+  const harnessPointers = ['AGENTS.md', '.claude/settings.json', 'package.json'];
+  assert.deepEqual(changed.filter((f) => !harnessPointers.includes(f)), [], 'only the harness pointers differ');
+  assert.deepEqual(unexplained.filter((l) => !harnessPointers.some((f) => l.startsWith(`${f}:`))), []);
+  assert.ok(!copyFile(c['code-only'], 'package.json').includes('check:ds-usage'), 'code-only has no checker script entry');
+  assert.notEqual(copyFile(c['code-only'], 'AGENTS.md'), copyFile(c.essentials, 'AGENTS.md'));
+  assert.doesNotMatch(copyFile(c['code-only'], 'AGENTS.md'), /design-system\/agent-views/);
+});
+
+test('code-only: nothing in the copy points at a template page, a pattern page or a Flow that is not there', () => {
+  // The scan applies to a copy without the harness docs: read against `control` (no index in either), the files it counts as removed are exactly the template and pattern pages, and the Storybook pages and docs code-only still holds must not link to them.
+  const c = ladderCopies();
+  const scan = danglingPointers(c['code-only'], c.control);
+  assert.deepEqual(scan.left, [], 'nothing in the copy points at a page that is not there');
+  assert.ok(scan.removed.length > 50 && scan.removed.every((f) => TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f)), 'the removed files are the two layers');
+  assert.ok(scan.ids.includes('templates-page') && scan.ids.includes('patterns-forms'), 'the Storybook ids of both layers are checked');
+});
+
+test('neighboring rungs differ in contents only where a cut took out that layer\'s pointer or text: nothing in a lower rung is new', () => {
+  const c = ladderCopies();
+  const inserted = insertedByCuts();
+  assert.ok(inserted.length > 3, 'the cuts insert a few replacement texts');
+  const kinds = [
+    ['with-flows', 'lookup', 'the Flows', /^(?:AGENTS\.md|design-system\/guidelines\/overview\.md|skills\/uno-prototype\/references\/deliverables\/coded-build\.md|design-system\/agent-views\/ds-index\.json)$/],
+    ['with-flows', 'templates-flows', 'the pattern docs', /\.(?:md|mdx|json)$/],
+    ['templates-flows', 'essentials', 'the template docs', /\.(?:md|mdx|json)$/],
+  ];
+  for (const [upper, lower, layer, shape] of kinds) {
+    const { changed, unexplained } = contentDiff(c[upper], c[lower], inserted);
+    assert.ok(changed.length > 0, `${lower} differs from ${upper} in ${layer}`);
+    assert.deepEqual(changed.filter((f) => !shape.test(f)), [], `${lower}: only documents differ from ${upper}`);
+    assert.deepEqual(unexplained, [], `${lower} holds text ${upper} does not, beyond a cut's replacement`);
+  }
+});
+
+test('the content check sees a lower rung that holds something new, and stays quiet on a cut', () => {
+  const inserted = insertedByCuts();
+  assert.deepEqual(unexplainedLines(`keep this\nSee [X](${DOCS_LINK}patterns-x--docs).\nand this`, 'keep this\nand this', inserted), []);
+  assert.deepEqual(unexplainedLines('a b c d', 'a b d', inserted), []);
+  assert.deepEqual(unexplainedLines('a b c d', 'a b e d', inserted), ['a b e d']);
+  assert.deepEqual(unexplainedData({ a: ['x y z', 'k'], b: 1 }, { a: ['x z'] }, inserted), []);
+  assert.equal(unexplainedData({ a: ['x y z'] }, { a: ['x q z'] }, inserted).length, 1);
+  assert.equal(unexplainedData({ a: 1 }, { a: 1, b: 2 }, inserted).length, 1);
+});
+
+/** What the lookup of a copy sends at connection: the orientation, the instructions and every tool's text. */
+async function lookupTexts(lookup) {
+  const { instructionsFor, toolsFor } = await import('./lib/ds-mcp-server.mjs');
+  return [
+    ['guide()', lookup.guide().text],
+    ['the instructions', instructionsFor(lookup.features)],
+    ...toolsFor(lookup.features, lookup.hasTopic).map((tool) => [`${tool.name}'s description and schema`, `${tool.description}\n${JSON.stringify(tool.inputSchema)}`]),
+  ];
+}
+
+/** What the lookup answers for a topic that is not a guideline at all, as the shape a gone layer must answer in. */
+const unknownGuide = (lookup) => {
+  const { topic, ...rest } = lookup.guide('zzz-nothing');
+  return { ...rest, topics: undefined, next: undefined };
+};
+
+test('essentials: the template docs, the Flows and the pattern docs are gone from the copy, and the lookup in it answers about them as it does for a name that does not exist', async () => {
+  const { createLookup, render } = await import('./lib/ds-lookup.mjs');
+  const c = ladderCopies();
+  const index = readIndex(c.essentials);
+  assert.deepEqual(index.contextPages, [], 'no template or pattern page');
+  assert.deepEqual(index.flows, []);
+  assert.deepEqual(index.referenceScreens, []);
+  assert.ok(Object.values(index.backEdges).every((e) => !e.usedIn.length && !e.governedBy.length), 'no back-edge');
+  for (const rel of Object.keys(index.guides)) assert.ok(fs.existsSync(path.join(c.essentials, rel)), `${rel} is a guide the copy still has`);
+  for (const [topic, rel] of Object.entries(index.topics)) assert.ok(fs.existsSync(path.join(c.essentials, rel)), `topic ${topic} points at ${rel}`);
+  const full = readIndex(c['with-flows']);
+  for (const entry of index.entries.filter((e) => e.kind === 'template')) {
+    assert.ok(entry.import && entry.source && entry.props?.length, `${entry.name} keeps its import, source and props`);
+    for (const key of ['summary', 'text', 'doc', 'docs', 'rankedText']) assert.equal(entry[key], undefined, `${entry.name} has no ${key}`);
+    assert.ok(fs.existsSync(path.join(c.essentials, entry.source)), `${entry.name}'s source stays`);
+  }
+  const scan = danglingPointers(c.essentials, c['with-flows']);
+  assert.deepEqual(scan.left, [], 'nothing in the copy points at a page that is not there');
+  for (const t of ['templates', 'frame', 'patterns', 'forms', 'filtering', 'common-actions', 'ai-suggests-you-decide']) assert.ok(scan.goneTopics.includes(t), t);
+  assert.ok(scan.ids.includes('templates-page') && scan.ids.includes('patterns-forms'), 'the Storybook ids of both layers are checked');
+
+  const lookup = createLookup(c.essentials);
+  // What the lookup sends names none of it: the guide with no argument, the instructions, each tool's text.
+  for (const [what, text] of await lookupTexts(lookup)) assert.deepEqual(scan.pointersIn(text), [], what);
+  assert.doesNotMatch(lookup.guide().text, /ds_guide\("(?:templates|patterns|frame)"\)|nearest Flow/);
+  const unknown = unknownGuide(lookup);
+  for (const t of ['templates', 'frame', 'modal', 'patterns', 'forms', 'empty', 'common-actions']) {
+    const answer = lookup.guide(t);
+    assert.equal(answer.text, null, t);
+    assert.equal(answer.path, null, t);
+    assert.deepEqual({ ...answer, topic: undefined, topics: undefined, next: undefined }, { ...unknown, topic: undefined }, t);
+    for (const gone of ['templates', 'patterns', 'frame', 'forms']) assert.ok(!answer.topics.includes(gone), `${t}: the topic list offers no ${gone}`);
+    assert.match(render('guide', answer), /^No guideline /, t);
+  }
+  assert.equal(lookup.guide('flow reflection').status, 'unknown');
+  const kit = lookup.find('Build a student list screen with search and filters').kit;
+  assert.equal(kit.template, undefined, 'the kit names no template');
+  assert.deepEqual(kit.patterns, [], 'the kit names no pattern');
+  assert.equal(kit.flow, undefined);
+  assert.ok(kit.components.length >= 3);
+  const found = lookup.find('Forms');
+  assert.ok(!found.results.some((r) => ['pattern', 'template', 'guide'].includes(r.kind)), 'find returns no page');
+  assert.equal(lookup.find('Frame').results.find((r) => r.name === 'Frame').kind, 'template', 'the template is still a name');
+  const frame = lookup.get('Frame').records[0];
+  assert.equal(frame.status, 'exists');
+  assert.ok(frame.props.length, 'the template\'s props come from its source');
+  // `ds get Frame` prints no template guidance: not the summary the full index has.
+  const frameSummary = full.entries.find((e) => e.name === 'Frame').summary;
+  assert.ok(frameSummary, 'the full index has a summary for Frame');
+  const printed = render('get', lookup.get('Frame'));
+  assert.ok(!printed.includes(frameSummary), 'no summary');
+  assert.doesNotMatch(printed, /Governed by|Used in/);
+  assert.doesNotMatch(render('get', lookup.get('Select')), /Governed by|Used in/);
+  assert.match(render('check', lookup.check({ code: "import { Button } from '@/components';\nexport const X = () => <Button>Save</Button>;" })), /Clean/);
+
+  // The build rules and the stage tables name no template and no pattern.
+  assert.doesNotMatch(copyFile(c.essentials, 'AGENTS.md'), /starts from a template|each choice from its pattern/);
+  const overview = copyFile(c.essentials, 'design-system/guidelines/overview.md');
+  assert.doesNotMatch(overview, /\*\*(?:\d\. )?(?:Template|Blocks)\*\*|Filtering, Search, Forms|governs each situation|ds guide templates|ds guide <pattern>/);
+  assert.match(overview, /\*\*Pieces\*\*/, 'the stages that stay are named');
+  const componentsIndex = copyFile(c.essentials, 'design-system/agent-views/components/index.md');
+  assert.doesNotMatch(componentsIndex, /^## Templates|governing pattern|Templates table|src\/templates\/[A-Za-z]+\/[A-Za-z]+\.mdx/m);
+});
+
+test('templates-flows: the template docs, the reference screens and the Flows stay, the pattern docs and every pointer at them are gone', async () => {
+  const { createLookup, render } = await import('./lib/ds-lookup.mjs');
+  const c = ladderCopies();
+  const index = readIndex(c['templates-flows']);
+  assert.ok(index.contextPages.length && index.contextPages.every((p) => p.kind === 'template'), 'template pages only');
+  assert.equal(index.referenceScreens.length, 2);
+  assert.ok(index.flows.length >= 10);
+  for (const flow of index.flows) {
+    assert.deepEqual(flow.patterns, [], flow.name);
+    assert.ok(flow.screens.every((s) => !s.patterns.length), flow.name);
+    assert.doesNotMatch(flow.text, /patterns the Flow declares|^- \*\*Patterns:\*\*|ds guide (?:forms|errors|filtering|navigation)/m, `${flow.name}'s view names no pattern`);
+  }
+  assert.ok(Object.values(index.backEdges).every((e) => !e.governedBy.length), 'no "governed by" edge');
+  assert.ok(Object.values(index.backEdges).some((e) => e.usedIn.length), 'the "used in" edges stay');
+  for (const rel of Object.keys(index.guides)) assert.ok(fs.existsSync(path.join(c['templates-flows'], rel)), `${rel} is a guide the copy still has`);
+  const scan = danglingPointers(c['templates-flows'], c['with-flows']);
+  assert.deepEqual(scan.left, [], 'nothing in the copy points at a page that is not there');
+  assert.ok(scan.goneTopics.includes('patterns') && scan.goneTopics.includes('forms') && !scan.goneTopics.includes('templates') && !scan.goneTopics.includes('frame'));
+  const flowView = copyFile(c['templates-flows'], 'design-system/agent-views/flows/Toolkit/Reflection.md');
+  assert.match(flowView, /main template `Frame`; 4 Screens\./);
+  assert.doesNotMatch(flowView, /[Pp]atterns/);
+
+  const lookup = createLookup(c['templates-flows']);
+  for (const [what, text] of await lookupTexts(lookup)) assert.deepEqual(scan.pointersIn(text), [], what);
+  assert.match(lookup.guide().text, /ds_guide\("templates"\)/, 'the templates stay in the orientation');
+  assert.match(lookup.guide().text, /nearest Flow/, 'and so do the Flows');
+  assert.doesNotMatch(lookup.guide().text, /ds_guide\("patterns"\)|<pattern>/);
+  const unknown = unknownGuide(lookup);
+  for (const t of ['patterns', 'forms', 'filtering', 'common-actions']) {
+    const answer = lookup.guide(t);
+    assert.equal(answer.text, null, t);
+    assert.deepEqual({ ...answer, topic: undefined, topics: undefined, next: undefined }, { ...unknown, topic: undefined }, t);
+    assert.match(render('guide', answer), /^No guideline /, t);
+  }
+  for (const t of ['templates', 'frame', 'modal']) assert.ok(lookup.guide(t).text, t);
+  const kit = lookup.find('Build a student list screen with search and filters').kit;
+  assert.equal(kit.template.name, 'Frame');
+  assert.deepEqual(kit.patterns, []);
+  const searchField = lookup.find('SearchField');
+  assert.ok(searchField.results.length > 0, 'SearchField is found');
+  assert.doesNotMatch(render('find', searchField), /Governed by/);
+  assert.equal(lookup.find(MULTI_STEP).kit.flow?.name, 'Reflection', 'a Flow is still a worked example');
+  assert.ok(lookup.guide('flow reflection').text, 'and a Flow still opens');
+  for (const query of ['List with filters', 'a list screen']) assert.ok(lookup.find(query).results.some((r) => r.kind === 'reference'), `the reference screen is still found by "${query}"`);
+
+  // The build rules keep the template and name no pattern.
+  const agents = copyFile(c['templates-flows'], 'AGENTS.md');
+  assert.match(agents, /a screen starts from a template, built in stages/);
+  assert.doesNotMatch(agents, /each choice from its pattern/);
+  const overview = copyFile(c['templates-flows'], 'design-system/guidelines/overview.md');
+  assert.match(overview, /\*\*Template\*\*/);
+  assert.doesNotMatch(overview, /\*\*(?:\d\. )?Blocks\*\*[^\n]*(?:Filtering, Search|governs)|ds guide <pattern>|PatternsOverview/);
+  const componentsIndex = copyFile(c['templates-flows'], 'design-system/agent-views/components/index.md');
+  assert.match(componentsIndex, /^## Templates: start a page/m, 'the Templates table stays');
+  assert.doesNotMatch(componentsIndex, /governing pattern/);
+
+  // The template docs name no pattern: not in the Templates overview, and not as a rule handed to one.
+  const docs = listCopy(c['templates-flows']).filter((rel) => TEMPLATE_DOC_FILES.test(rel));
+  assert.ok(docs.length > 14, `the template docs are there (${docs.length})`);
+  const overviewMd = copyFile(c['templates-flows'], 'design-system/agent-views/templates/TemplatesOverview.md');
+  assert.doesNotMatch(overviewMd, /^\| Scenario \| Template \| Patterns/m);
+  assert.match(overviewMd, /^\| Scenario \| Template \| Components \|/m);
+  assert.match(overviewMd, /^## Frame, Screen, Flow/m, 'the Frame, Screen, Flow part stays');
+  for (const rel of docs) {
+    const text = copyFile(c['templates-flows'], rel);
+    assert.doesNotMatch(text, /Templates and patterns|Use patterns to guide|by the \w+(?: \w+)? pattern|\bthe \w+(?: \w+)? pattern\b|listed in (?:the )?Patterns|Patterns overview|<th>Patterns<\/th>/, rel);
+  }
+  assert.ok(index.contextPages.every((p) => !/Templates and patterns|Patterns overview|\| Patterns \|/.test(p.text ?? '')), 'nor does the index\'s page of them');
+});
+
+test('the strippers are idempotent on a whole copy and its data still parses: JSON stays JSON, the index round-trips', async () => {
+  const { parseDsIndex, serializeDsIndex } = await import('./lib/ds-lookup.mjs');
+  const into = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-idem-'));
+  try {
+    const { root } = prepare({ ref: 'HEAD', arm: 'essentials', task: 'form-states', into });
+    const files = listCopy(root);
+    for (const rel of files.filter((f) => f.endsWith('.json') && !/\/(?:tsconfig|\.)/.test(f) && /^(?:design-system\/(?:agent-views|src\/templates)|skills)\//.test(f))) {
+      assert.doesNotThrow(() => JSON.parse(copyFile(root, rel)), rel);
+    }
+    const indexText = copyFile(root, 'design-system/agent-views/ds-index.json');
+    assert.equal(serializeDsIndex(parseDsIndex(indexText)), indexText, 'the index round-trips');
+    const hash = () => createHash('sha256').update(listCopy(root).map((f) => `${f}\0${copyFile(root, f)}`).join('\n')).digest('hex');
+    const before = hash();
+    stripTemplates(root);
+    stripPatterns(root);
+    assert.equal(hash(), before, 'a second cut changes nothing in the copy');
+  } finally { fs.rmSync(into, { recursive: true, force: true }); }
+});
+
+test('the dangling-pointer check fails on each kind of leak and stays quiet on clean text', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-scan-'));
+  try {
+    const write = (root, rel, text) => {
+      fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      fs.writeFileSync(path.join(root, rel), text);
+    };
+    const index = (topics) => JSON.stringify({ topics });
+    const full = path.join(dir, 'full');
+    const bare = path.join(dir, 'bare');
+    for (const root of [full, bare]) write(root, 'design-system/agent-views/ds-index.json', index(root === full ? { patterns: 'x', forms: 'y' } : {}));
+    write(full, 'design-system/agent-views/patterns/Forms.md', '# Forms');
+    write(full, 'design-system/src/storybook-docs/patterns/Forms/Forms.mdx', '<Meta title="Patterns/States/Read-only" />');
+    write(bare, 'docs/ok.md', `Nothing here points anywhere. See [the checker](../scripts/check.md) and [Button](${DOCS_LINK}components-button--docs).`);
+    write(full, 'scripts/check.md', 'checker');
+    write(bare, 'scripts/check.md', 'checker');
+    const scan = () => danglingPointers(bare, full);
+    assert.deepEqual(scan().left, [], 'clean copy: nothing left');
+    const cases = {
+      'a removed path': ['docs/a.md', 'Read `design-system/agent-views/patterns/Forms.md` first.'],
+      'a guide topic': ['agents/b.md', 'Run `ds guide forms` for the rules.'],
+      'a guide topic as a tool call': ['skills/c.json', '{"text": "ds_guide(\\"patterns\\")"}'],
+      'a Storybook doc id in a link': ['docs/d.md', 'See [it](?path=/docs/patterns-states-read-only--docs).'],
+      'a Storybook doc id in a DocsLink': ['prototypes/e.mdx', '<DocsLink id="patterns-states-read-only">Read-only</DocsLink>'],
+      'a markdown link to a removed file, from the folder that holds it': ['docs/engineering/f.md', 'See [forms](../../design-system/agent-views/patterns/Forms.md).'],
+    };
+    for (const [what, [rel, text]] of Object.entries(cases)) {
+      write(bare, rel, text);
+      assert.ok(scan().left.some((l) => l.startsWith(`${rel} `)), `${what} is found in ${rel}`);
+      fs.rmSync(path.join(bare, rel));
+    }
+    assert.deepEqual(scan().left, [], 'clean again');
+    assert.deepEqual(scan().pointersIn('Nothing to see.'), []);
+    assert.equal(scan().pointersIn('Run ds_guide("forms") first.').length, 1, 'the same check on any text');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+/** Every `.md`, `.mdx` and named JSON text of a copy, and the index's strings as lines: what the cuts run on. */
+function cutCorpus(root) {
+  const texts = listCopy(root).filter((rel) => /\.mdx?$/.test(rel) || /^design-system\/(?:agent-views\/(?:_placements|_slots|components)\.json|src\/templates\/[^/]+\/[^/]+\.slots\.json)$/.test(rel)).map((rel) => ({ rel, text: copyFile(root, rel) }));
+  const leaves = [];
+  const walk = (v) => (typeof v === 'string' ? leaves.push(v) : v && typeof v === 'object' && Object.values(v).forEach(walk));
+  walk(readIndex(root));
+  texts.push({ rel: 'design-system/agent-views/ds-index.json', text: leaves.join('\n') });
+  return texts;
+}
+const regexOf = (cut) => (Array.isArray(cut) ? cut[0] : cut);
+const applyCuts = (text, cuts) => cuts.reduce((out, cut) => (Array.isArray(cut) ? out.replace(cut[0], cut[1]) : out.replace(cut, '')), text);
+
+test('every pointer a layer cut looks for is found in a copy with nothing cut: a reworded doc fails here instead of leaking', () => {
+  const c = ladderCopies();
+  const root = c['with-flows'];
+  const corpus = cutCorpus(root);
+  const index = readIndex(root);
+  const names = (kind) => index.contextPages.filter((p) => p.kind === kind && p.name !== 'Overview').map((p) => p.name);
+  const missed = [];
+  /** Each cut of `list` must match some text, once the cuts before it have run (they do, in a copy). `within` narrows the texts. */
+  const check = (label, list, within = () => true) => {
+    list.forEach((cut, i) => {
+      const prior = list.slice(0, i);
+      const hit = corpus.some(({ rel, text }) => within(rel) && applyCuts(text, prior).search(regexOf(cut)) >= 0);
+      if (!hit) missed.push(`${label}[${i}] ${regexOf(cut)}`);
+    });
+  };
+  check('TEMPLATE_CUTS', TEMPLATE_CUTS);
+  check('PATTERN_CUTS', PATTERN_CUTS);
+  check('FLOW_PATTERN_CUTS', FLOW_PATTERN_CUTS);
+  check('relatedBulletCuts(templates)', relatedBulletCuts([...names('template'), 'Templates']));
+  check('relatedBulletCuts(patterns)', relatedBulletCuts([...names('pattern'), 'Patterns']));
+  // The pattern names in a template's own docs, after the pattern cuts and in the template docs only.
+  const afterPatternCuts = corpus.map(({ rel, text }) => ({ rel, text: applyCuts(text, [...PATTERN_CUTS, ...FLOW_PATTERN_CUTS, ...relatedBulletCuts([...names('pattern'), 'Patterns'])]) }));
+  templateDocPatternCuts(names('pattern')).forEach((cut, i, list) => {
+    const hit = afterPatternCuts.some(({ rel, text }) => TEMPLATE_DOC_FILES.test(rel) && applyCuts(text, list.slice(0, i)).search(regexOf(cut)) >= 0);
+    if (!hit) missed.push(`templateDocPatternCuts[${i}] ${regexOf(cut)}`);
+  });
+  for (const [layer, files] of Object.entries(LAYER_POINTERS)) {
+    for (const [rel, list] of Object.entries(files)) {
+      if (!fs.existsSync(path.join(root, rel))) { missed.push(`LAYER_POINTERS.${layer}: ${rel} is not in the copy`); continue; }
+      const text = copyFile(root, rel);
+      // The layer's global cuts have run on the file by the time its own list does.
+      const prior = applyCuts(text, layer === 'templates' ? TEMPLATE_CUTS : PATTERN_CUTS);
+      list.forEach((cut, i) => { if (applyCuts(prior, list.slice(0, i)).search(regexOf(cut)) < 0 && text.search(regexOf(cut)) < 0) missed.push(`LAYER_POINTERS.${layer}[${rel}][${i}] ${regexOf(cut)}`); });
+    }
+  }
+  // The topic pointers: each form is in the copy for a topic the layer takes.
+  const goneTopics = (isLayer) => Object.entries(index.topics).filter(([, rel]) => isLayer(rel)).map(([topic]) => topic);
+  for (const [layer, isLayer, forms] of [['templates', TEMPLATE_DOC_PATHS, ['run', 'see']], ['patterns', PATTERN_DOC_PATHS, ['run', 'governed']]]) {
+    topicPointerCuts(goneTopics(isLayer), forms).forEach((cut, i) => { if (!corpus.some(({ text }) => text.search(cut) >= 0)) missed.push(`topicPointerCuts(${layer})[${i}] ${cut}`); });
+  }
+  assert.deepEqual(missed, [], 'each cut matches somewhere in the unstripped copy');
+});
+
+// This test guards a change in flight: it compares this checkout's module with the one on main, so once the change is merged the two are the same module and it is vacuous. A shallow clone has neither ref; the test then skips, saying why.
+const mainRef = ['origin/main', 'main'].find((ref) => spawnSync('git', ['-C', REPO_ROOT, 'rev-parse', '--verify', '--quiet', ref], { encoding: 'utf8' }).status === 0);
+test('with-flows and every older arm are byte-identical to what the eval prepared before the ladder: the same archive, the previous module\'s strip', { skip: mainRef ? false : 'neither origin/main nor main resolves (a shallow clone), so there is no previous module to compare with' }, async () => {
+  const sh = (args) => spawnSync('git', ['-C', REPO_ROOT, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  const base = mainRef;
+  // The previous module, run in place of this one: its imports point at this checkout's lib, so only the strip differs.
+  const source = sh(['show', `${base}:scripts/eval-ds-usage.mjs`]);
+  assert.equal(source.status, 0, source.stderr);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-before-'));
+  try {
+    const lib = pathToFileURL(path.join(REPO_ROOT, 'scripts')).href;
+    const file = path.join(dir, 'before.mjs');
+    fs.writeFileSync(file, source.stdout.replace(/from '\.\//g, `from '${lib}/`));
+    const before = await import(pathToFileURL(file).href);
+    for (const arm of ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows']) {
+      const then = before.prepare({ repoRoot: REPO_ROOT, ref: 'HEAD', arm, task: 'form-states', into: path.join(dir, 'then', arm) }).root;
+      const now = prepare({ ref: 'HEAD', arm, task: 'form-states', into: path.join(dir, 'now', arm) }).root;
+      const files = listCopy(now);
+      assert.deepEqual(files, listCopy(then), `${arm}: the same files`);
+      const differing = files.filter((rel) => !fs.readFileSync(path.join(now, rel)).equals(fs.readFileSync(path.join(then, rel))));
+      assert.deepEqual(differing, [], `${arm}: the same bytes`);
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a brief a flow implements is barred from every arm that keeps the Flows, and from no other', () => {
+  assert.deepEqual(FLOW_KEEPING_ARMS, ['templates-flows', 'with-flows']);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-barred-'));
+  try {
+    fs.mkdirSync(path.join(root, SCENARIOS, 'covered'), { recursive: true });
+    fs.writeFileSync(path.join(root, SCENARIOS, 'covered', 'expected.json'), JSON.stringify({ flow: 'Reflection', screens: [], patterns: [], required_placements: [], against_placements: [] }));
+    fs.mkdirSync(path.join(root, 'design-system/agent-views'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'design-system/agent-views/ds-index.json'), JSON.stringify({ flows: [{ name: 'Reflection' }] }));
+    for (const arm of FLOW_KEEPING_ARMS) assert.throws(() => refuseNotHeldOut([arm], ['covered'], root), new RegExp(`^Error: ${arm}: covered is implemented by a flow`), arm);
+    assert.throws(() => refuseNotHeldOut(['essentials', 'templates-flows', 'with-flows'], ['covered'], root), /templates-flows, with-flows: covered/);
+    for (const arm of ['control', 'current', 'lookup', 'essentials']) assert.doesNotThrow(() => refuseNotHeldOut([arm], ['covered'], root), arm);
+    assert.doesNotThrow(() => refuseNotHeldOut(FLOW_KEEPING_ARMS, [], root));
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
 test('a brief a flow implements is not held out: its key names the flow, the flow must exist, and with-flows refuses it', () => {
