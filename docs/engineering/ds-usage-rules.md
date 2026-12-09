@@ -7,7 +7,7 @@ summary: The escape rules `check:ds-usage` holds consumer code to — one sectio
 
 An **escape** is one place where code in `prototypes/`, `src/` or a coded Flow (`design-system/src/flows/`) leaves the design system. `npm run check:ds-usage` finds them from the generated manifests (`design-system/agent-views/components.json`, `tokens.json`), so a rule here is only as current as `npm run generate:agent` left those files.
 
-The motion rule also checks component and template styles under `design-system/src/`. Positive MDX code blocks and stories tagged `reference-screen` use the same checker.
+The motion rule also checks component and template styles under `design-system/src/`. Positive MDX code blocks and stories tagged `reference:<kind>` (or the older `reference-screen`) are held to every rule. Every other story file is held to one rule, `ds/frame-sidebar`.
 
 Each finding reads `file:line:col  rule-id  message`, then `->` with what to write instead, then a link to its section below. Fix the escape the line names; the suggestion is the nearest real name in the manifest, and where it lists several tokens that hold the same value, pick the one named for the role.
 
@@ -113,7 +113,11 @@ Write `head={{ cells: [...] }}`: one object whose `cells` hold one cell per colu
 
 ## ds/frame-sidebar
 
-**fail.** A design-system `Frame` with no `sidebar`: the page renders with no navigation. `surfaceDirect` (a bare column or a full-bleed view), a spread prop, and a `Frame` the file declares or imports from elsewhere are not judged. It is the one rule an untagged story is held to: a docs demo is where an agent copies a page shell from.
+**fail.** A design-system `Frame` with no `sidebar`, or with a literal `sidebar={null}`, `{undefined}` or `{false}`: the page renders with no navigation. `surfaceDirect` (a bare column or a full-bleed view) and a `Frame` the file declares or imports from elsewhere are not judged. It is the one rule every story file is held to, tagged or not: a docs demo is where an agent copies a page shell from.
+
+Its reach ends at two places: a `Frame` rendered through a helper in a non-story file under `design-system/src`, which is outside the checker's scope, and a `Frame` whose props come through a spread, which may carry the Sidebar.
+
+One exception is recorded: the Page docs' width stage, `PageStage` in `design-system/src/templates/Page/pageDemo.jsx`, stays bare because it measures the Page template's own width. It is held by name, with its reason, in `scripts/check-ds-usage.test.mjs`, which runs this rule over the Page story sources and that helper directly.
 
 Pass `sidebar={<Sidebar user="tutor" activeId="home" />}`: the Sidebar brings the app's navigation itself. See `ds guide frame`.
 

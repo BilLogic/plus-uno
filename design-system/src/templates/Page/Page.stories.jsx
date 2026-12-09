@@ -16,7 +16,7 @@ import {
     ANATOMY_PARTS,
     PageActions,
     PageBanner,
-    PageStage,
+    PageStage, // A width stage, not a page shell: it has no Sidebar on purpose (see its comment).
     PageTabs,
     RecordTabSection,
     SessionSearch,
@@ -439,10 +439,17 @@ export const KeyBanner = {
     },
 };
 
-/** The Page's own width, as a control: drag through the content cap. The Sidebar docks beside it, so the cap shows from 1520. */
+/** The Frame width the content reaches its cap at: the docked Sidebar, the page pad on each side, and the cap. */
+const CAP_REACHED = FRAME_LAYOUT.contentCap + FRAME_LAYOUT.sidebarWidth + 2 * FRAME_LAYOUT.pagePad;
+
+/**
+ * The Frame's width, as a control: drag through the content cap. The docked
+ * Sidebar takes 240 of it, so the content reaches its cap at 1520; the story
+ * opens at 1600, with the content centered at the cap.
+ */
 export const ResponsiveWidth = {
     name: 'Width behavior',
-    args: { width: PAGE_STAGE },
+    args: { width: CAP_REACHED + 80 },
     parameters: { fullPage: true, controls: { include: ['width'] } },
     argTypes: {
         width: { control: { type: 'range', min: 1024, max: 1760, step: 8 }, description: "The frame's width, in px: the docked Sidebar takes 240 of it.", table: { category: 'Docs' } },
@@ -457,20 +464,22 @@ export const ResponsiveWidth = {
             </div>
         </ScrollStage>
     ),
-    play: async ({ canvasElement }) => {
+    play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
         const stage = canvasElement.querySelector('[data-probe="stage"]');
         const box = () => contentBox(canvasElement).getBoundingClientRect().width;
         await waitFor(() => expect(canvasElement.querySelector('.plus-frame__sidebar--docked'), 'the page sits beside the docked app Sidebar').not.toBeNull());
-        // The docked Sidebar takes its width from the stage before the page does.
-        const beside = FRAME_LAYOUT.sidebarWidth;
-        stage.style.inlineSize = `${FRAME_LAYOUT.contentCap + beside + 160}px`;
+        await waitFor(() => expect(box(), 'it opens past the cap, with the content stopped at it').toBe(FRAME_LAYOUT.contentCap));
+        stage.style.inlineSize = `${CAP_REACHED + 160}px`;
         await waitFor(() => expect(box(), 'past the cap the content stops at it').toBe(FRAME_LAYOUT.contentCap));
-        stage.style.inlineSize = `${FRAME_LAYOUT.contentCap + beside - 160}px`;
+        stage.style.inlineSize = `${CAP_REACHED - 160}px`;
         await waitFor(() => expect(box(), 'under the cap the content takes the width').toBeLessThan(FRAME_LAYOUT.contentCap));
         await expect(canvas.getAllByRole('heading', { level: 1 }), 'one h1 at every width').toHaveLength(1);
+        // Back to the opening width, so the story a reader opens shows the content centered at its cap.
+        stage.style.inlineSize = `${args.width}px`;
+        await waitFor(() => expect(box(), 'back at the opening width, at the cap').toBe(FRAME_LAYOUT.contentCap));
     },
 };
 

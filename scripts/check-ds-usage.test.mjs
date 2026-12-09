@@ -225,9 +225,11 @@ export const Literal = { render: () => <div style={{ color: '#ff0000' }} /> };`;
 
 /**
  * The Page docs are what an agent copies a page shell from, so their Frames
- * are held to the Frame rule even though the story skip leaves them unchecked:
- * the rule runs on each source directly. A Frame that may stay bare is named
- * here by its component, with its reason.
+ * are held to the Frame rule. The checker reaches `Page.stories.jsx` itself (it
+ * holds every story to this rule); `pageDemo.jsx` is a non-story helper outside
+ * its reach, so this test reads both files directly. A Frame that may stay
+ * bare is named here by its component, with its reason: this list is where the
+ * rule's one recorded exception is held.
  */
 const PAGE_SOURCES = ['design-system/src/templates/Page/Page.stories.jsx', 'design-system/src/templates/Page/pageDemo.jsx'];
 const PAGE_BARE_FRAMES = [
@@ -238,7 +240,7 @@ const PAGE_BARE_FRAMES = [
 /** The name of the top-level `const X =` a line falls under. */
 const enclosingConst = (text, line) => text.split('\n').slice(0, line).reverse().map((l) => l.match(/^export const (\w+)|^const (\w+)/)).find(Boolean)?.slice(1).find(Boolean);
 
-test('the Page story sources pass the Sidebar to every Frame, with the story skip lifted', () => {
+test('the Page story sources pass the Sidebar to every Frame, the helper outside the checker included', () => {
   const ctx = contextOf(ROOT);
   const found = PAGE_SOURCES.flatMap((rel) => {
     const text = fs.readFileSync(path.join(ROOT, rel), 'utf8');
