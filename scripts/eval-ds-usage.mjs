@@ -28,6 +28,7 @@
  *   node scripts/eval-ds-usage.mjs compare [--baseline current] [--commit SHA]   the keep rule
  *   node scripts/eval-ds-usage.mjs rescore [--commit SHA]   re-score kept builds with this checkout's rules, checker-scored fit included
  *   node scripts/eval-ds-usage.mjs rerender --commit SHA   render one run's kept builds again: screenshot, render findings, axe; spends nothing
+ *   node scripts/eval-ds-usage.mjs public-paths   rewrite rows so no path names the local account: kept paths relative to the outputs root, home paths in read sets as <path>
  */
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
@@ -206,11 +207,19 @@ export function claudeGate({ allowMetered = false, env = process.env, readStatus
  */
 export const OUTPUTS = path.join(os.homedir(), 'Documents/Claude/Projects/PLUS/evals/ds-usage');
 
-/** A kept path as a row records it: relative to `outputs` when it sits inside it, any other path as given. */
-export function ledgerPath(file, outputs = OUTPUTS) {
+/**
+ * A kept path as a row records it, never absolute: relative to `outputs` when
+ * it sits inside it; otherwise relative to the row's own kept `folder` when it
+ * sits in that; otherwise `<path>`. A relative path is kept as given.
+ */
+export function ledgerPath(file, outputs = OUTPUTS, folder = null) {
   if (file == null) return null;
-  const rel = path.relative(outputs, file);
-  return path.isAbsolute(file) && rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? rel : file;
+  if (!path.isAbsolute(file)) return file;
+  const within = (root) => {
+    const rel = path.relative(root, file);
+    return rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? rel : null;
+  };
+  return within(outputs) ?? (folder ? within(folder) : null) ?? '<path>';
 }
 
 /** A row's `output` or `screenshot` on disk: a relative path resolved against `outputs`; an older row's absolute path as recorded. */
@@ -656,8 +665,9 @@ export function readSet(stdout, root) {
   let wrote = false;
   // Every entry goes through `publicReadEntry`: a path outside the copy that names the account becomes `<path>`.
   const lookup = (entry) => {
-    lookups.push(publicReadEntry(entry));
-    if (wrote) afterLookups.push(publicReadEntry(entry));
+    const clean = publicReadEntry(entry);
+    lookups.push(clean);
+    if (wrote) afterLookups.push(clean);
   };
   for (const { name, input = {}, unmapped } of toolCalls(stdout)) {
     if (name === 'Write' || name === 'Edit' || name === 'NotebookEdit') {
@@ -954,30 +964,65 @@ export function pageErrorLine(error) {
   return publicErrorLine(`${error?.name || 'Error'}: ${error?.message ?? error}`, PAGE_ERROR_LENGTH);
 }
 
-/** The start of a path that names a local account: a home folder (`/Users/`, `/home/`, `~/`), a drive (`C:\`) or a network share (`\\server\`). */
-const LOCAL_ROOT = String.raw`(?:~[\\/]|\/Users[\\/]|\/home[\\/]|[A-Za-z]:[\\/]|\\\\[^\s\\'"\x60]+\\)`;
+/**
+ * The start of a POSIX path that names a local account, case-insensitive and
+ * with or without `file://` in front: one of three separate roots, a home
+ * folder (`/Users/`, `/home/`) or a tilde (`~/`, `~name`).
+ */
+const POSIX_ROOT = String.raw`(?:file:\/\/)?(?:\/(?:users|home)[\\/]|~(?=[\w.\\/-]))`;
+/** The start of a Windows path: a drive (`C:\`, `C:/`) or a network share (`\\server\`). A name in it may hold a space. */
+const WINDOWS_ROOT = String.raw`(?:[A-Za-z]:[\\/]|\\\\[^\s\\'"\x60]+\\)`;
+/** Either root: the start of a path that names a local account. */
+const LOCAL_ROOT = `(?:${POSIX_ROOT}|${WINDOWS_ROOT})`;
+
+/**
+ * A quoted local path replaced as `<path>` up to its closing quote, so the
+ * quotes and the words after them stay; `publicErrorLine` and
+ * `publicReadEntry` share it. With `unclosed`, a quote with no closing quote
+ * (a path cut at a length limit) takes the rest of the text with it.
+ */
+function quotedLocalPaths(text, { unclosed = false } = {}) {
+  const closed = String(text).replace(new RegExp(String.raw`(['"\x60])${LOCAL_ROOT}[^'"\x60]*\1`, 'gi'), '$1<path>$1');
+  return unclosed ? closed.replace(new RegExp(String.raw`(['"\x60])${LOCAL_ROOT}[^'"\x60]*$`, 'i'), '$1<path>') : closed;
+}
 
 /**
  * One `read_set` entry as a row records it (the ledger is public): a path
- * from a home folder, a drive or a network share becomes `<path>`, as
- * `publicErrorLine` cleans an error. A quoted one is replaced up to its
- * closing quote; an unquoted one up to the next space or quote, so the rest
- * of a command stays readable (the account name sits right after the root,
- * so a folder name with a space leaves only a later folder behind). Paths
- * in the copy are already relative; a temp path names no account and stays.
+ * that names a local account becomes `<path>`, as `publicErrorLine` cleans
+ * an error. A quoted one is replaced up to its closing quote, and an
+ * unclosed one to the end of the entry. An unquoted POSIX path runs to the
+ * next space, quote or shell punctuation (`;`, `|`, `&`, `<`, `>`, `)`), so
+ * the rest of a command stays readable; a backslash-escaped space continues
+ * it. A Windows path may hold a plain space, so it takes the rest of the
+ * entry. A Claude project folder named after one (`-Users-name-…`) is
+ * replaced to the end of its segment. Paths in the copy are already
+ * relative; a temp path names no account and stays.
  */
 export function publicReadEntry(text) {
-  return String(text)
-    .replace(new RegExp(String.raw`(['"\x60])${LOCAL_ROOT}[^'"\x60]*\1`, 'g'), '$1<path>$1')
-    .replace(new RegExp(String.raw`(?<![\w.-])${LOCAL_ROOT}[^\s'"\x60]*`, 'g'), '<path>');
+  return quotedLocalPaths(text, { unclosed: true })
+    .replace(new RegExp(String.raw`(?<![\w.-])${WINDOWS_ROOT}.*$`), '<path>')
+    .replace(new RegExp(String.raw`(?<![\w.-])${POSIX_ROOT}(?:\\\s|[^\s'"\x60;|&<>)])*`, 'gi'), '<path>')
+    .replace(/(?<![\w.-])-(?:users|home)-[^\s/\\'"`;|&<>)]*/gi, '<path>');
 }
 
-/** The fields of a row that name a local account (`output`, `screenshot`, each `read_set` entry): empty on a public row. */
+/**
+ * A home folder named anywhere in a string, written apart from the cleaner so
+ * the ledger test does not share its blind spots: `/Users/`, `/home/`,
+ * `C:\Users\`, `~/` or `~name`, and the dashed `-Users-` or `-home-` folder
+ * name, any case. Temp folders name no account and are not matched.
+ */
+const HOME_IN_TEXT = /(?<![a-z0-9_.-])(?:\/(?:users|home)\/|[a-z]:[\\/]+users[\\/]|~(?:[a-z_][a-z0-9_.-]*|\/)|-(?:users|home)-)/i;
+
+/** Every string in a row that names a home folder, by where it sits (`output`, `read_set.lookups[2]`, `judge.reason`): empty on a public row. */
 export function homePaths(row) {
-  const named = (text) => typeof text === 'string' && publicReadEntry(text) !== text;
-  const found = ['output', 'screenshot'].filter((key) => named(row[key]));
-  const lists = { files: row.read_set?.files, lookups: row.read_set?.lookups, 'after_write.files': row.read_set?.after_write?.files, 'after_write.lookups': row.read_set?.after_write?.lookups };
-  for (const [key, list] of Object.entries(lists)) (list ?? []).forEach((entry, i) => named(entry) && found.push(`read_set.${key}[${i}]`));
+  const found = [];
+  const walk = (value, at) => {
+    if (typeof value === 'string') {
+      if (HOME_IN_TEXT.test(value)) found.push(at);
+    } else if (Array.isArray(value)) value.forEach((v, i) => walk(v, `${at}[${i}]`));
+    else if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) walk(v, at ? `${at}.${k}` : k);
+  };
+  walk(row, '');
   return found;
 }
 
@@ -990,7 +1035,7 @@ export function homePaths(row) {
 export function publicRow(row, outputs = OUTPUTS) {
   const out = { ...row };
   if ('output' in row) out.output = ledgerPath(row.output, outputs);
-  if ('screenshot' in row) out.screenshot = ledgerPath(row.screenshot, outputs);
+  if ('screenshot' in row) out.screenshot = ledgerPath(row.screenshot, outputs, keptPath(row.output, outputs));
   if (row.read_set) {
     const clean = (list) => list.map(publicReadEntry);
     out.read_set = Object.fromEntries(
@@ -1011,12 +1056,8 @@ export function publicRow(row, outputs = OUTPUTS) {
  * stack or a call log, are dropped rather than cleaned.
  */
 function publicErrorLine(text, length) {
-  const root = LOCAL_ROOT;
-  return String(text)
-    .split('\n')[0]
-    .replace(/\b[a-z][\w+.-]*:\/\/\S+/gi, '<url>')
-    .replace(new RegExp(String.raw`(['"\x60])${root}[^'"\x60]*\1`, 'g'), '$1<path>$1')
-    .replace(new RegExp(String.raw`(?<![\w.-])${root}.*$`), '<path>')
+  return quotedLocalPaths(String(text).split('\n')[0].replace(/\b[a-z][\w+.-]*:\/\/\S+/gi, '<url>'))
+    .replace(new RegExp(String.raw`(?<![\w.-])${LOCAL_ROOT}.*$`, 'i'), '<path>')
     .replace(/(?<![\w.-])(?:\/[^\s/'"`()[\]{},]+){2,}\/?/g, '<path>')
     .trim()
     .slice(0, length);
@@ -1658,7 +1699,7 @@ export async function rerender(
     else counts.rendered += 1;
     out.push({
       ...row,
-      screenshot: ledgerPath(r.screenshot, outputs) ?? row.screenshot ?? null,
+      screenshot: ledgerPath(r.screenshot ?? row.screenshot ?? null, outputs, folder),
       a11y_violations: r.a11y_violations,
       a11y_error: r.a11y_error,
       render_findings: r.render_findings,
@@ -1706,7 +1747,7 @@ export async function rejudge(
       layout_formula: scored.layoutFormula,
       scored_at: scorer,
       reach: reachResult,
-      screenshot: ledgerPath(shotPath, outputs),
+      screenshot: ledgerPath(shotPath, outputs, folder),
       fit,
       fit_score: fitSummary,
       expected_sha: expectedSha(row.task, repoRoot),
@@ -2097,7 +2138,7 @@ async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, scratc
       read_set: build.read,
       ...(unrecorded === undefined ? {} : { lookup_unrecorded: unrecorded }),
       reach: reach(build.read, expected),
-      screenshot: fs.existsSync(shotPath) ? ledgerPath(shotPath) : null,
+      screenshot: fs.existsSync(shotPath) ? ledgerPath(shotPath, OUTPUTS, kept) : null,
       ...checked,
       output: ledgerPath(kept),
     });
