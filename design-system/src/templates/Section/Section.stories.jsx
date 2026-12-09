@@ -752,7 +752,7 @@ export const TypeMainAndSide = {
 /**
  * Form: a page-level Section holds a form on the Forms pattern. One Fieldset with
  * its legend, one column, the required field checked on leaving it, and the
- * submit named for its outcome, at the start under the last field.
+ * submit named for its outcome, under the last field.
  */
 export const TypeForm = {
     name: 'Type: Form',
@@ -785,8 +785,13 @@ export const TypeForm = {
             await waitFor(() => expect(canvas.queryByText('Enter the guardian’s name.'), 'the error goes once the name is in').toBeNull());
         });
 
-        await step('The submit button is named for its outcome', async () => {
-            await expect(canvas.getByRole('button', { name: 'Add guardian' })).toHaveAttribute('type', 'submit');
+        await step('The submit is named for its outcome; pressed with the required field empty, it moves focus there', async () => {
+            const submit = canvas.getByRole('button', { name: 'Add guardian' });
+            await expect(submit).toHaveAttribute('type', 'submit');
+            await userEvent.clear(name());
+            await userEvent.click(submit);
+            await waitFor(() => expect(name()).toHaveFocus());
+            await expect(name()).toHaveAttribute('aria-invalid', 'true');
         });
     },
 };

@@ -111,9 +111,9 @@ A **Section detail** is an inline expand: a row or card opens in place inside it
 
 **Checked:** Review
 
-A form's Save and Cancel sit at the start under its last field, Primary first. They never go in the Section footer, and never in a Card footer, which holds only a link or a compact pair with no Primary.
+A form's submit sits at the start under its last field. It never goes in the Section footer, and never in a Card footer, which holds only a link or a compact pair with no Primary.
 
-Do: Save and Cancel under the fields; the Section footer is for paging and "View all".
+Do: The submit under the last field; the Section footer is for paging and "View all".
 Don't: Cancel and Save in the Section footer, away from the fields they commit.
 
 ### Give a part a fill with a Card, not a Section. {#give-a-part-a-fill-with-a-card-not-a-section}
