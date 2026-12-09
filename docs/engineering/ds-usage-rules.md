@@ -113,7 +113,7 @@ Write `head={{ cells: [...] }}`: one object whose `cells` hold one cell per colu
 
 ## ds/frame-sidebar
 
-**fail.** A design-system `Frame` with no `sidebar`: the page renders with no navigation. `surfaceDirect` (a bare column or a full-bleed view), a spread prop, and a `Frame` the file declares or imports from elsewhere are not judged.
+**fail.** A design-system `Frame` with no `sidebar`: the page renders with no navigation. `surfaceDirect` (a bare column or a full-bleed view), a spread prop, and a `Frame` the file declares or imports from elsewhere are not judged. It is the one rule an untagged story is held to: a docs demo is where an agent copies a page shell from.
 
 Pass `sidebar={<Sidebar user="tutor" activeId="home" />}`: the Sidebar brings the app's navigation itself. See `ds guide frame`.
 
