@@ -96,26 +96,54 @@ export function parseDsIndex(text) {
 }
 export const TOOL_ORDER = ['ds_find', 'ds_get', 'ds_tokens', 'ds_guide', 'ds_check'];
 
-export const ORIENTATION = `PLUS design system: the React components, templates, patterns and tokens every PLUS prototype is built from. A name the lookup does not know does not exist here: propose it rather than write it.
+/**
+ * What a lookup's index has, as far as the fixed text it sends cares: a guide
+ * topic or a flow it lacks is left out of that text, so a tree whose docs were
+ * cut is not pointed at a page that is not there.
+ */
+export const ALL_FEATURES = Object.freeze({ templates: true, frame: true, patterns: true, motion: true, flows: true });
+
+/** The features an index has, read from its guide topics and its flows. */
+export function featuresOf(index) {
+  const topics = index.topics ?? {};
+  return { templates: !!topics.templates, frame: !!topics.frame, patterns: !!topics.patterns, motion: !!topics.motion, flows: (index.flows ?? []).length > 0 };
+}
+
+export const joinAnd = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0]);
+
+/** The orientation: what the system is, the barrels, the stages, the hard rules. A stage whose topic the index lacks is left out. */
+export function orientationFor(has = ALL_FEATURES) {
+  const kinds = ['components', ...(has.templates ? ['templates'] : []), ...(has.patterns ? ['patterns'] : []), 'tokens'];
+  const stages = [
+    has.templates && {
+      label: 'Template',
+      text: `Template — which template each screen sits in and what fills its slots: ds_find (a brief or component list returns the kit${has.flows ? ', and the nearest Flow as a worked example when one fits: ds_guide("flow <name>")' : ''}), ds_guide("templates")`,
+    },
+    has.patterns && { label: 'Blocks', text: 'Blocks — the Sections and Cards on the grid, and which pattern governs each situation: ds_guide("patterns"), then ds_guide("<pattern>")' },
+    { label: 'Pieces', text: 'Pieces — the components in each slot and their props: ds_find → ds_get' },
+    { label: 'Polish', text: 'Polish — spacing, type, color, radius and elevation tokens by role: ds_tokens("<role>")' },
+    has.motion && { label: 'Motion', text: 'Motion — which state changes animate and with which transition: ds_guide("motion")' },
+  ].filter(Boolean);
+  const order = stages.filter((s) => ['Template', 'Blocks', 'Pieces'].includes(s.label)).map((s) => s.label.toLowerCase());
+  const number = ['one', 'two', 'three', 'four', 'five'][stages.length - 1];
+  return `PLUS design system: the React ${joinAnd(kinds)} every PLUS prototype is built from. A name the lookup does not know does not exist here: propose it rather than write it.
 
 Barrels (import only from these):
-- ${BARRELS[1]}: the templates (Frame, which every full page starts from, Page, Section, Card, Table, overlays)
+- ${BARRELS[1]}: the templates (Frame, ${has.frame ? 'which every full page starts from, ' : ''}Page, Section, Card, Table, overlays)
 - ${BARRELS[0]}: the components (Button, TextField, SectionMessage...)
 
-Build in five stages:
-1. Template — which template each screen sits in and what fills its slots: ds_find (a brief or component list returns the kit, and the nearest Flow as a worked example when one fits: ds_guide("flow <name>")), ds_guide("templates")
-2. Blocks — the Sections and Cards on the grid, and which pattern governs each situation: ds_guide("patterns"), then ds_guide("<pattern>")
-3. Pieces — the components in each slot and their props: ds_find → ds_get
-4. Polish — spacing, type, color, radius and elevation tokens by role: ds_tokens("<role>")
-5. Motion — which state changes animate and with which transition: ds_guide("motion")
+Build in ${number} stages:
+${stages.map((s, i) => `${i + 1}. ${s.text}`).join('\n')}
 
 Hard rules:
-- Template, then blocks, then pieces; build new interactive behavior on @base-ui/react styled with tokens.
+- ${order.length > 1 ? `${order.join(', then ').replace(/^./, (c) => c.toUpperCase())}; build` : 'Build'} new interactive behavior on @base-ui/react styled with tokens.
 - Props and values come from ds_get, never from memory.
 - Style with semantic, template or component tokens (ds_tokens); never a literal, never a primitive (--palette-*, --space-<n>).
 - Icons are Font Awesome Free: fa-solid, fa-regular, fa-brands.
-- A full page starts from a template: Frame with the PLUS Sidebar, sidebar={<Sidebar user activeId />}, even when the brief names no navigation (ds_guide("frame")).
-- Run ds_check once at the end.`;
+${has.frame ? '- A full page starts from a template: Frame with the PLUS Sidebar, sidebar={<Sidebar user activeId />}, even when the brief names no navigation (ds_guide("frame")).\n' : ''}- Run ds_check once at the end.`;
+}
+
+export const ORIENTATION = orientationFor(ALL_FEATURES);
 
 /** The line a kit in a default Frame carries: the Sidebar brings the app's navigation, so the builder supplies none. */
 const FRAME_SIDEBAR = 'every default Frame passes sidebar={<Sidebar user="tutor" activeId="home" />}; it brings the app\'s navigation, even when the brief names none. user: tutor or supervisor; activeId: the row of the page\'s area. The bare type has none.';
@@ -580,6 +608,9 @@ function loadDsIndex(root, { buildIndex = false } = {}) {
  */
 export function createLookup(root, { readPaths = true, aliases = true, iconMetadata = null, consumerRoot = root, buildIndex = false } = {}) {
   const index = loadDsIndex(root, { buildIndex });
+  const features = featuresOf(index);
+  /** Whether a word an example call uses ("filter", "layout") resolves to a guide topic the index has. */
+  const hasTopic = (word) => !!index.topics?.[TOPIC_ALIASES[word] ?? word];
   const records = index.entries;
   const entriesByName = new Map(records.map((r) => [r.name, r]));
   const barrels = Object.fromEntries(BARRELS.map((spec) => [spec, new Set(index.barrels[spec] ?? [])]));
@@ -1205,7 +1236,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       wantSection = null;
     }
     const t = rawArg.toLowerCase();
-    if (!t) return { topic: null, path: null, text: ORIENTATION, next: 'Start with ds_find.' };
+    if (!t) return { topic: null, path: null, text: orientationFor(features), next: 'Start with ds_find.' };
     if (t === 'flows' || t === 'flow') return flowGuide(null);
     // "flow <name>" asks for a Flow; a name no flow has may still be a guideline in words ("flow layout"), so those go on to the topics.
     const flowAsk = t.match(/^flows?[\s:/]+(.+)$/)?.[1].trim();
@@ -1286,7 +1317,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
   /** What the glossary's design-system sections add to `find`: aliases per component, and what was left out. */
   const vocabulary = () => facts.vocabulary;
 
-  return { find, get, tokens, guide, check, vocabulary };
+  return { find, get, tokens, guide, check, vocabulary, features, hasTopic };
 }
 
 // ── text ──────────────────────────────────────────────────────────────────

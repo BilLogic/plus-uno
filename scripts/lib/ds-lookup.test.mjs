@@ -11,6 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { REPO_ROOT } from './corpus.mjs';
+import { INSTRUCTIONS, TOOLS, instructionsFor, toolsFor } from './ds-mcp-server.mjs';
 import { DS_INDEX, ORIENTATION, PATHS_REFUSAL, PathsRefused, createLookup, parseDsIndex, render, serializeDsIndex } from './ds-lookup.mjs';
 
 const lookup = createLookup(REPO_ROOT);
@@ -195,6 +196,56 @@ test('tokens returns steps with intent and leaves primitives out', () => {
   const primitives = lookup.tokens('palette');
   assert.deepEqual(primitives.steps, []);
   assert.match(primitives.next, /primitives/);
+});
+
+const ORIENTATION_FIXTURE = JSON.parse(fs.readFileSync(new URL('./__fixtures__/ds-orientation.json', import.meta.url), 'utf8'));
+
+/** A lookup over a tree whose index lacks a layer: its pages' topics, its pages, or its flows. */
+function lookupWithout(tmp, { templates = false, patterns = false, flows = false } = {}) {
+  const index = parseDsIndex(fs.readFileSync(path.join(REPO_ROOT, DS_INDEX), 'utf8'));
+  const gone = [templates && 'design-system/agent-views/templates/', templates && 'design-system/src/templates/', patterns && 'design-system/agent-views/patterns/'].filter(Boolean);
+  for (const [topic, rel] of Object.entries(index.topics)) if (gone.some((g) => rel.startsWith(g))) delete index.topics[topic];
+  index.contextPages = index.contextPages.filter((p) => !(templates && p.kind === 'template') && !(patterns && p.kind === 'pattern'));
+  if (patterns) for (const edge of Object.values(index.backEdges)) edge.governedBy = [];
+  if (templates) for (const edge of Object.values(index.backEdges)) edge.usedIn = [];
+  if (flows) index.flows = [];
+  fs.mkdirSync(path.join(tmp, path.dirname(DS_INDEX)), { recursive: true });
+  fs.writeFileSync(path.join(tmp, DS_INDEX), serializeDsIndex(index));
+  return createLookup(tmp);
+}
+
+test('on the real index the orientation, the instructions and the tool descriptions are byte-identical to what they were', () => {
+  assert.equal(lookup.guide().text, ORIENTATION_FIXTURE.orientation);
+  assert.equal(ORIENTATION, ORIENTATION_FIXTURE.orientation);
+  assert.equal(INSTRUCTIONS, ORIENTATION_FIXTURE.instructions);
+  assert.equal(instructionsFor(lookup.features), ORIENTATION_FIXTURE.instructions);
+  const tools = (list) => list.map(({ name, description, inputSchema }) => ({ name, description, inputSchema }));
+  assert.deepEqual(tools(TOOLS), ORIENTATION_FIXTURE.tools);
+  assert.deepEqual(tools(toolsFor(lookup.features, lookup.hasTopic)), ORIENTATION_FIXTURE.tools);
+});
+
+test('a tree without template pages, pattern pages or flows sends an orientation and tool descriptions that name none of them', () => {
+  const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'ds-orientation-'));
+  try {
+    const bare = lookupWithout(tmp, { templates: true, patterns: true, flows: true });
+    const text = [bare.guide().text, instructionsFor(bare.features), JSON.stringify(toolsFor(bare.features, bare.hasTopic))].join('\n');
+    assert.doesNotMatch(text, /ds_guide\("(?:templates|patterns|frame|flow)|<pattern>|Frame with the PLUS Sidebar|A screen starts from a template|"filter"|nearest Flow|"flow <name>"|"flows"/);
+    assert.doesNotMatch(bare.guide().text, /^1\. Template|^\d\. Blocks/m);
+    assert.match(bare.guide().text, /^Build in three stages:\n1\. Pieces/m, 'the stages are renumbered');
+    assert.match(bare.guide().text, /^- Build new interactive behavior on @base-ui\/react/m);
+    assert.match(bare.guide().text, /^1\. Pieces — .*\n2\. Polish — .*\n3\. Motion — /m);
+    assert.match(bare.guide().text, /^PLUS design system: the React components and tokens every/);
+    // A layer left in keeps its words: templates and Frame stay when only the patterns and flows go.
+    const some = lookupWithout(tmp, { patterns: true, flows: true });
+    assert.match(some.guide().text, /^1\. Template — .*\(a brief or component list returns the kit\), ds_guide\("templates"\)$/m);
+    assert.doesNotMatch(some.guide().text, /Blocks|nearest Flow/);
+    assert.match(some.guide().text, /Template, then pieces; build new/);
+    const noFlows = lookupWithout(tmp, { flows: true });
+    assert.doesNotMatch(noFlows.guide().text, /nearest Flow|flow <name>/);
+    assert.match(noFlows.guide().text, /ds_guide\("patterns"\)/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 test('guide returns the orientation, a guideline and a rule section', () => {
@@ -450,6 +501,22 @@ test('a tree whose index has no pattern pages names no pattern a component is go
     assert.equal(bare.get('SearchField').records[0].governedBy, undefined);
     assert.ok(lookup.find('forms').results.some((r) => r.kind === 'guide' && r.name === 'forms'), 'the real index points a topic word at its guide');
     assert.ok(!bare.find('forms').results.some((r) => r.kind === 'guide'), 'a topic the index has no page for is not offered');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('a form brief on a tree with no pattern pages gets no ds_guide("forms") next step, and on the real index it does', () => {
+  const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'ds-no-forms-'));
+  try {
+    for (const query of ['add availability form', 'a form to collect a reason']) {
+      assert.match(lookup.find(query).next, /ds_guide\("forms"\) picks the form's host/, query);
+      const bare = lookupWithout(tmp, { patterns: true });
+      const result = bare.find(query);
+      assert.ok(result.kit?.template, `${query}: still a kit with a template`);
+      assert.doesNotMatch(result.next, /ds_guide\("forms"\)/, query);
+      assert.match(result.next, /Start from that template/, query);
+    }
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
