@@ -35,12 +35,23 @@ it does nothing: before reopening a menu, wait for the old menu's rows to
 leave. Tutor record's "Test: remove modal confirmation and dismissal" story
 shows the case.
 
-A story proves reduced motion inside its own document and leaves the page-wide
+A story proves a media preference (reduced motion, the OS color scheme and
+contrast, forced colors) inside its own document and leaves the page-wide
 setting alone, because that setting reaches every story file running beside
-it. `storybook-docs/lib/reduced-motion.js` holds the three ways in: CSS motion
-through the document's own rules (`reduceMotionFor`), the OS setting read in
-script through a stubbed reduce query (`stubReducedMotionQuery`), and the
-in-app Reduced setting through the `withReducedMotion` decorator.
+it. `storybook-docs/lib/reduced-motion.js` holds the three ways in for motion:
+CSS motion through the document's own rules (`reduceMotionFor`), the OS setting
+read in script through a stubbed reduce query (`stubReducedMotionQuery`), and
+the in-app Reduced setting through the `withReducedMotion` decorator.
+`storybook-docs/lib/color-preferences.js` does the same for color scheme and
+contrast: the document's own rules (`colorPreferencesFor`) and a stubbed scheme
+query (`stubColorSchemeQuery`). `reduceMotionFor` and `colorPreferencesFor`
+fail unless a rule written for the element under test applies (the stubs and
+the decorator have no rule to check); `colorPreferencesFor(…, { expectRule: false })`
+asserts the opposite, for an OS that leaves the element on the base rules. What
+the two share, selector matching included, is `storybook-docs/lib/media-rules.js`.
+Forced colors has no helper; the Focus visibility
+stories read its rules from the stylesheet.
+`design-system/tests/story-media-emulation.test.js` bans the page-wide route.
 
 When a play function needs a runner capability, use the adapter in
 `storybook-docs/lib/test-viewport.js`; it handles ordinary Storybook viewing

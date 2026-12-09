@@ -22,6 +22,7 @@
 import React from 'react';
 import { expect } from 'storybook/test';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
+import { MATCHES, NEVER, appliedTo, conditionRules, setCondition, stubQuery, switchedOn } from './media-rules.js';
 
 /** The in-app Reduced setting, for this story only. */
 export const withReducedMotion = (Story) =>
@@ -38,93 +39,25 @@ const REDUCE_QUERY = '(prefers-reduced-motion: reduce)';
  * @returns {() => void} the restore, for `beforeEach` to return
  */
 export function stubReducedMotionQuery(doc) {
-    const win = doc.defaultView;
-    const original = win.matchMedia;
-    win.matchMedia = (query) => {
-        if (query !== REDUCE_QUERY) return original.call(win, query);
-        return {
-            matches: true,
-            media: query,
-            onchange: null,
-            addEventListener() {},
-            removeEventListener() {},
-            addListener() {},
-            removeListener() {},
-            dispatchEvent: () => false,
-        };
-    };
-    return () => {
-        win.matchMedia = original;
-    };
+    return stubQuery(doc.defaultView, REDUCE_QUERY, true);
 }
 
 const REDUCE = /\(\s*prefers-reduced-motion(?:\s*:\s*reduce)?\s*\)/g;
 const NO_PREFERENCE = /\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)/g;
-// Always true and always false for any rendered story frame.
-// docs-literal: media-query bounds, not a size in the layout; no token is a bound.
-const MATCHES = '(min-width: 0px)';
-// docs-literal: media-query bounds, not a size in the layout; no token is a bound.
-const NEVER = '(min-width: 1000000px)';
 
 const swapped = new WeakMap();
-
-// By constructor name: each story document has its own CSSOM constructors.
-const isMedia = (rule) => rule.constructor.name === 'CSSMediaRule';
-const isStyle = (rule) => rule.constructor.name === 'CSSStyleRule';
-
-function mediaRules(rules, out) {
-    for (const rule of rules) {
-        if (isMedia(rule)) out.push(rule);
-        if (rule.cssRules) mediaRules(rule.cssRules, out);
-    }
-    return out;
-}
-
-function styleRules(rules, out) {
-    for (const rule of rules) {
-        if (isStyle(rule)) out.push(rule);
-        if (rule.cssRules) styleRules(rule.cssRules, out);
-    }
-    return out;
-}
-
-/**
- * Whether a rule is written for this element: one of its selectors names a
- * class, id or attribute and matches it. The global `*` reset in main.scss
- * matches every element, so it would make any element look covered.
- */
-const writtenFor = (element, selectorText) =>
-    selectorText.split(',').some((selector) => {
-        if (!/[.#[]/.test(selector)) return false;
-        try {
-            return element.matches(selector);
-        } catch {
-            // A selector `matches` cannot take, such as one with a pseudo-element.
-            return false;
-        }
-    });
 
 /** Rewrites the document's conditions once; returns the media rules switched on for reduce. */
 function swap(doc) {
     if (swapped.has(doc)) return swapped.get(doc).on;
     const changed = [];
     const on = [];
-    for (const sheet of doc.styleSheets) {
-        let rules;
-        try {
-            rules = sheet.cssRules;
-        } catch {
-            continue;
-        }
-        for (const rule of mediaRules(rules, [])) {
-            const text = rule.media.mediaText;
-            const next = text.replace(REDUCE, MATCHES).replace(NO_PREFERENCE, NEVER);
-            if (next === text) continue;
-            changed.push([rule, text]);
-            if (REDUCE.test(text)) on.push(rule);
-            REDUCE.lastIndex = 0;
-            rule.media.mediaText = next;
-        }
+    for (const rule of conditionRules(doc, /prefers-reduced-motion/)) {
+        const text = rule.media.mediaText;
+        const next = text.replace(REDUCE, MATCHES).replace(NO_PREFERENCE, NEVER);
+        if (next === text) continue;
+        changed.push([rule, text]);
+        if (switchedOn(text, setCondition(rule, next))) on.push(rule);
     }
     swapped.set(doc, { changed, on });
     return on;
@@ -138,8 +71,7 @@ function swap(doc) {
  * @param {Element} element the element whose reduced-motion styles the story reads
  */
 export async function reduceMotionFor(element) {
-    const on = swap(element.ownerDocument);
-    const applied = on.flatMap((rule) => styleRules(rule.cssRules, [])).filter((rule) => writtenFor(element, rule.selectorText));
+    const applied = appliedTo(swap(element.ownerDocument), element);
     await expect(applied.length, `a reduced-motion rule applies to ${element.tagName.toLowerCase()}.${[...element.classList].join('.')}`).toBeGreaterThan(0);
 }
 
