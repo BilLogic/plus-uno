@@ -690,6 +690,10 @@ test('ds/frame-sidebar: a default Frame with no sidebar is flagged; a sidebar, a
   assert.equal(frame('<AppFrame width="full" header={<PageHeader title="Sessions" />}>x</AppFrame>').length, 1);
   // `surfaceDirect={false}` is the default type.
   assert.equal(frame('<Frame surfaceDirect={false}>x</Frame>').length, 1);
+  // A literal empty `sidebar` is no Sidebar.
+  for (const empty of ['null', 'undefined', 'false', ' null ']) {
+    assert.equal(frame(`<Frame sidebar={${empty}}>x</Frame>`).length, 1, `sidebar={${empty}}`);
+  }
 
   for (const code of [
     '<Frame sidebar={<Sidebar user="supervisor" activeId="admin-sessions" />}>x</Frame>',
