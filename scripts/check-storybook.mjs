@@ -276,12 +276,32 @@ export function recordFrom({ a11y, totals }) {
   return { stories, suite: { storyFiles: totals.files, tests: totals.tests } };
 }
 
-/** Write the run into the record: the one place this check writes a baseline. */
+/**
+ * Write the run into the record: the one place this check writes a baseline.
+ *
+ * The violations are written from every run, as before. The suite size is a
+ * floor, so `--update` refuses to lower it, the way the docs-tabs and Figma
+ * node-type floors refuse theirs: a short run would otherwise set the floor to
+ * its own size and every later short run would pass. A genuine removal of
+ * story files is recorded by hand in the record, with the reason in the commit.
+ *
+ * @returns {{refused: boolean}} whether the suite size was left as it stood
+ */
 export function writeBaseline({ stories, suite }, { a11y, totals }) {
   const found = recordFrom({ a11y, totals });
   const seed = { why: A11Y_WHY };
   stories.update(found.stories, { seed });
+  const refused = !suite.absent && suite.failures(found.suite).some((f) => f.kind === 'fell');
+  if (refused) {
+    console.error(
+      `[check-storybook] suite size not recorded: ${totals.files} story files and ${totals.tests} tests ` +
+        `are fewer than the current floor. If story files were genuinely removed, edit ${BASELINE} by hand ` +
+        'and say which in the commit.',
+    );
+    return { refused };
+  }
   suite.update(found.suite, { seed: { ...seed, 'sets.suite.direction': 'grow-only' } });
+  return { refused };
 }
 
 const splitKey = (key) => {
@@ -523,10 +543,11 @@ function main() {
   // The record is written before the lines are printed because one of those lines
   // announces the write; printing first would announce something that had not
   // happened yet if the write threw.
-  if (recorded) writeBaseline(baseline, recorded);
+  const { refused } = recorded ? writeBaseline(baseline, recorded) : { refused: false };
   for (const line of lines) (line.stream === 'err' ? console.error : console.log)(line.text);
 
-  return status;
+  // A refused floor is a failed --update: the record does not say what this run measured.
+  return refused ? 1 : status;
 }
 
 // Importing this module for its exports must not run a browser suite. The

@@ -3,7 +3,7 @@ import { expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/lab
 import { expect, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
-import { emulateReducedMotion } from '@/storybook-docs/lib/test-viewport.js';
+import { reduceMotionRules, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
 import Spinner, { SPINNER_APPEARANCES, SPINNER_SIZES } from './Spinner';
 import { Ground } from '@/storybook-docs/lib/ground.jsx';
 
@@ -117,14 +117,12 @@ export const Focused = {
 
 /** Reduced motion: the ring holds still and the label still names the wait. */
 export const ReducedMotion = () => <Spinner />;
-// Only this story touches the motion preference; the cleanup restores it even when the play fails.
-ReducedMotion.beforeEach = async () => async () => {
-    await emulateReducedMotion(null);
-};
+// The cleanup puts the stylesheet's motion rules back even when the play fails.
+ReducedMotion.beforeEach = ({ canvasElement }) => () => restoreMotionRules(canvasElement.ownerDocument);
 ReducedMotion.play = async ({ canvasElement }) => {
     const spinner = within(canvasElement).getByRole('status');
     await expect(getComputedStyle(spinner).animationName, 'turns at rest').toBe('plus-spinner-rotate');
-    if (!(await emulateReducedMotion('reduce'))) return;
+    await expect(reduceMotionRules(canvasElement.ownerDocument), 'reduced-motion rules found').toBeGreaterThan(0);
     await expect(getComputedStyle(spinner).animationName, 'still under reduced motion').toBe('none');
     await expect(spinner).toHaveTextContent('Loading');
 };

@@ -2,9 +2,9 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
 import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
-import { emulateReducedMotion } from '@/storybook-docs/lib/test-viewport.js';
+import { reduceMotionRules, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
 import Popup from './Popup';
-import { expectMenuFade } from '@/storybook-docs/lib/overlay-motion-plays';
+import { expectMenuFade, withReducedMotion } from '@/storybook-docs/lib/overlay-motion-plays';
 import { Button } from '@/components';
 import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.jsx';
 import { DemoLabel } from '@/storybook-docs/lib/template-demo';
@@ -452,12 +452,18 @@ export const OpensAndCloses = {
     },
 };
 
-/** Under reduced motion it still opens to visible, as the same fade. */
+/**
+ * Under reduced motion it still opens to visible, as the same fade. The OS
+ * setting reaches Popup twice, in script (`useMotionReduced`) and in its
+ * stylesheet, so the story sets both for itself alone: the decorator for the
+ * script and the stylesheet's own reduced-motion rules for the CSS.
+ */
 export const ReducedMotion = {
     render: () => <MotionStory id="popup-motion-reduced" />,
-    beforeEach: async () => async () => { await emulateReducedMotion(null); },
+    decorators: [withReducedMotion],
+    beforeEach: ({ canvasElement }) => () => restoreMotionRules(canvasElement.ownerDocument),
     play: async ({ canvasElement }) => {
-        if (!(await emulateReducedMotion('reduce'))) return;
+        await expect(reduceMotionRules(canvasElement.ownerDocument), 'reduced-motion rules found').toBeGreaterThan(0);
         const doc = canvasElement.ownerDocument;
         await userEvent.click(within(canvasElement).getByRole('button', { name: 'Details' }));
         const popup = await openedPopup(canvasElement, 'popup-motion-reduced');

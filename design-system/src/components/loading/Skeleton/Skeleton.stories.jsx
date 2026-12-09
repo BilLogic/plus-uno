@@ -4,7 +4,7 @@ import { expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/lab
 import { expect, spyOn, userEvent, waitFor, within } from 'storybook/test';
 
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
-import { emulateReducedMotion } from '@/storybook-docs/lib/test-viewport.js';
+import { reduceMotionRules, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
 import Skeleton, { SKELETON_PRESETS, SKELETON_RADII, SKELETON_SHAPES } from './Skeleton';
 
 /**
@@ -17,16 +17,6 @@ import Skeleton, { SKELETON_PRESETS, SKELETON_RADII, SKELETON_SHAPES } from './S
  * in the same story, which is what keeps the two from drifting.
  */
 
-/* ------------------------------------------------------------- the runner */
-
-// `emulateReducedMotion` (test-viewport.js) sets the page's
-// `prefers-reduced-motion` through the runner: a custom browser command in
-// vite.config.js calls Playwright's `page.emulateMedia`. It reaches Vitest's
-// PRIVATE handle, `window.__vitest_browser_runner__.commands` (checked against
-// Vitest 5.0.4), because the documented `vitest/browser` import throws outside
-// Browser Mode and this file also loads in plain Storybook. It resolves false
-// in plain Storybook and throws inside the runner if the handle has moved, so
-// the ReducedMotion story fails loudly rather than skipping.
 
 export default {
     title: 'Components/Loading/Skeleton',
@@ -332,9 +322,8 @@ Shimmer.play = async ({ canvasElement }) => {
 
 /**
  * Under `prefers-reduced-motion: reduce` the shimmer stops and the fill is
- * flat. The test runner really emulates the preference, through Playwright.
- * Opened in plain Storybook there is no runner to ask, so the play function
- * stops there: toggle the OS setting to see it.
+ * flat. The play applies the stylesheet's reduced-motion rules to this story's
+ * document only (`reduced-motion.js`); to see it by hand, turn on the OS setting.
  */
 export const ReducedMotion = () => (
     <div style={row}>
@@ -342,17 +331,8 @@ export const ReducedMotion = () => (
         <Skeleton shape="text" lines={2} width={160} data-testid="lines" />
     </div>
 );
-/*
- * Only this story touches the motion preference, so only it pays for the
- * runner round trip. Each `emulateReducedMotion` is a Playwright command over
- * the runner's RPC, which waits seconds while a full run is still importing
- * story files; run before every story in the file, those waits pushed the
- * first stories toward the timeout. The cleanup puts the preference back even
- * when the play function fails or times out.
- */
-ReducedMotion.beforeEach = async () => async () => {
-    await emulateReducedMotion(null);
-};
+// The cleanup puts the stylesheet's motion rules back even when the play fails.
+ReducedMotion.beforeEach = ({ canvasElement }) => () => restoreMotionRules(canvasElement.ownerDocument);
 ReducedMotion.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const shapes = [canvas.getByTestId('status'), ...canvas.getByTestId('lines').children];
@@ -361,9 +341,7 @@ ReducedMotion.play = async ({ canvasElement }) => {
         return { animation: s.animationName, image: s.backgroundImage, fill: s.backgroundColor };
     });
 
-    if (!(await emulateReducedMotion('reduce'))) return;
-    // The story's beforeEach cleanup puts the preference back, even if this times out.
-    await expect(window.matchMedia('(prefers-reduced-motion: reduce)').matches, 'the runner emulates the preference').toBe(true);
+    await expect(reduceMotionRules(canvasElement.ownerDocument), 'reduced-motion rules found').toBeGreaterThan(0);
     const reduced = measure();
 
     for (const s of reduced) {

@@ -245,8 +245,8 @@ export const Focused = {
 /**
  * Reduced motion: value changes step immediately with no stroke transition.
  * Reads `@media (prefers-reduced-motion: reduce)` from the loaded stylesheets
- * rather than calling `emulateReducedMotion`, which flips Playwright's page-wide
- * preference across concurrent story iframes.
+ * rather than setting the preference, which is page-wide and would reach the
+ * story files running beside this one.
  */
 export const ReducedMotion = () => <Subject />;
 ReducedMotion.play = async ({ canvasElement }) => {

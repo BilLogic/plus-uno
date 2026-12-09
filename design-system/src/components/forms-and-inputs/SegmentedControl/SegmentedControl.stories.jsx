@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { emulateReducedMotion } from '@/storybook-docs/lib/test-viewport.js';
+import { withReducedMotion } from '@/storybook-docs/lib/overlay-motion-plays';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import SegmentedControl from './SegmentedControl';
 import { Button } from '@/components';
@@ -193,18 +193,34 @@ export const SelectedLook = {
     },
 };
 
-/** The indicator glides on `spatial.fast` to a newly selected segment; under reduced motion it jumps straight there. */
+/** The indicator glides on `spatial.fast` to a newly selected segment. */
 export const Motion = {
     render: () => <Controlled label="Calendar range" options={RANGES} />,
-    beforeEach: async () => async () => { await emulateReducedMotion(null); },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const group = canvas.getByRole('group', { name: 'Calendar range' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Month' }));
+        await expect(canvas.getByRole('button', { name: 'Month' })).toHaveAttribute('aria-pressed', 'true');
+        await expectIndicatorUnder(group);
+    },
+};
+
+/**
+ * Under reduced motion the indicator jumps straight to the new segment. The
+ * component reads the preference in script, so the story sets it through the
+ * `withReducedMotion` decorator, which reaches this story only.
+ */
+export const MotionReduced = {
+    render: () => <Controlled label="Calendar range" options={RANGES} />,
+    decorators: [withReducedMotion],
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const group = canvas.getByRole('group', { name: 'Calendar range' });
         const indicator = group.querySelector('.plus-segmented-control__indicator');
+        // A first move, so the indicator has a place to move from.
         await userEvent.click(canvas.getByRole('button', { name: 'Month' }));
         await expect(canvas.getByRole('button', { name: 'Month' })).toHaveAttribute('aria-pressed', 'true');
         await expectIndicatorUnder(group);
-        if (!(await emulateReducedMotion('reduce'))) return;
         await userEvent.click(canvas.getByRole('button', { name: 'Day' }));
         const day = canvas.getByRole('button', { name: 'Day' });
         await expect(Math.abs(indicator.getBoundingClientRect().left - day.getBoundingClientRect().left), 'it jumps with no glide').toBeLessThanOrEqual(1);

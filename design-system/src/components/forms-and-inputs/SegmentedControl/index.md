@@ -10,7 +10,7 @@ Segmented control: switches how the same content is shown (Table / Cards, Day / 
 
 **Source:** `design-system/src/components/forms-and-inputs/SegmentedControl/SegmentedControl.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/SegmentedControl/SegmentedControl.stories.jsx` — Overview, SelectByClick, KeyboardArrows, WithIcons, IconOnly, Spacing, FitContainer, Disabled, SelectedLook, Motion, IndicatorFollowsResize, IndicatorFollowsOptions, Overflow, Interactive
+**Stories:** `design-system/src/components/forms-and-inputs/SegmentedControl/SegmentedControl.stories.jsx` — Overview, SelectByClick, KeyboardArrows, WithIcons, IconOnly, Spacing, FitContainer, Disabled, SelectedLook, Motion, MotionReduced, IndicatorFollowsResize, IndicatorFollowsOptions, Overflow, Interactive
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/SegmentedControl/SegmentedControl.mdx`
 

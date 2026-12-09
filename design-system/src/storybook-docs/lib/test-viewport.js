@@ -103,8 +103,9 @@ export const withTestViewport = async (width, height, run) => {
 /**
  * Runs one of the runner-side browser commands registered in vite.config.js
  * (`browser.commands`), for what a page cannot do to itself, such as set the
- * OS's motion, color-scheme or contrast preference. Each calls Playwright's
- * `page.emulateMedia` for the whole page; `null` restores a preference.
+ * OS's color-scheme or contrast preference, which `page.emulateMedia` sets
+ * for the whole page; `null` restores a preference. Reduced motion has no
+ * command: see `reduced-motion.js`.
  *
  * THIS USES A PRIVATE API. `window.__vitest_browser_runner__.commands` is
  * Vitest's internal handle, checked against Vitest 5.0.4. The documented
@@ -130,13 +131,6 @@ const runBrowserCommand = async (name, args) => {
     await commands.triggerCommand(name, args);
     return true;
 };
-
-/**
- * Sets the page's `prefers-reduced-motion`; `null` restores no preference.
- * @param {'reduce' | 'no-preference' | null} value
- * @returns {Promise<boolean>} false only in plain Storybook.
- */
-export const emulateReducedMotion = (value) => runBrowserCommand('emulateReducedMotion', [value]);
 
 /**
  * Sets the page's `prefers-color-scheme` and `prefers-contrast`; `null`
