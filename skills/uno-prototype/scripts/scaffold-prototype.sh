@@ -114,8 +114,8 @@ EOF
 
 cat > "$dest/src/App.jsx" <<EOF
 import React from 'react';
-import { Breadcrumb, Sidebar } from '@/components';
-import { Frame, Section } from '@/templates';
+import { Breadcrumb, PageHeader, Sidebar } from '@/components';
+import { Frame, Page, Section } from '@/templates';
 
 const GROUPS = [
     {
@@ -137,7 +137,10 @@ const App = () => (
             />
         )}
     >
-        <Section level="page" title="$title" description="Start here." />
+        {/* A page that is one form takes its title from a page-level Section instead: see the Forms pattern. */}
+        <Page header={<PageHeader title="$title" />}>
+            <Section title="Start here" description="Build against the confirmed plan." />
+        </Page>
     </Frame>
 );
 

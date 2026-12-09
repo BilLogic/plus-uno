@@ -24,8 +24,8 @@ Also asked as: heading with buttons, header actions, page heading.
 
 Use `PageHeader` once per page layout, at the top of the Page template's body,
 to carry the page's title and primary action or page-level actions. A page
-that is one form has none: its page-level Section header is the title (Forms
-pattern). Pass a
+that is one form has none: its page-level Section header is the title
+(Forms). Pass a
 `Breadcrumb` in `breadcrumbs` above the title, page-level controls in `actions`
 at the end of the title row, and `Tabs` or a filter bar in `bottomBar` below it.
 `disableTitleStyles` lets a custom node such as `InlineEdit` replace the default

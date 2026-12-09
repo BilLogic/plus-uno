@@ -212,7 +212,7 @@ const GuardianFields = () => {
     );
 };
 
-/** A Form Section: on a page that is one form, the page-level Section header is the page title and the form sits under it. */
+/** A Form Section on its own: the page-level Section of a page that is one form, its header the page title and the form under it. The Frame and Page around it are drawn on the Forms pattern. */
 export const GuardianForm = () => (
     <Section level="page" title="Add a guardian">
         <GuardianFields />

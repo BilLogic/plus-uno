@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
-import { Button, Icon, IconButton, ProgressBar, Sidebar } from '@/components';
-import { Frame, Card, Section } from '@/templates';
+import { Button, Heading, Icon, IconButton, PageHeader, ProgressBar, Sidebar } from '@/components';
+import { Frame, Card, Page, Section } from '@/templates';
 import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
 import { typeStyle } from '../../storybook-docs/lib/type-style.js';
 
@@ -11,7 +11,7 @@ import { typeStyle } from '../../storybook-docs/lib/type-style.js';
  * the foot of the Sidebar), each built from Card, Section and ProgressBar.
  *
  *   ChecklistCard       Card checklist with aligned progress and 128 action column
- *   ChecklistOnHome     dismissible checklist card in a Home Section
+ *   ChecklistOnHome     dismissible checklist card on the Home Page
  *   ChecklistInPage     persistent checklist card in a page Section (no X)
  *   ChecklistInSidebar  compact checklist at the foot of the Sidebar that opens the full list
  */
@@ -340,18 +340,16 @@ export const CompactChecklist = ({
     );
 };
 
-/** Layout 1 — Card on Home: optional setup checklist inside a Home Section, dismissible. */
+/** Layout 1 — Card on Home: optional setup checklist on the Home Page, dismissible. */
 export const ChecklistOnHome = ({ defaultSteps = HOME_CHECKLIST_STEPS, now }) => (
-    <div style={{ ...frame, display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)' }}>
-        <Section title="Home" level="page">
-            <ChecklistCard
-                title="Get ready for your first session"
-                defaultSteps={defaultSteps}
-                dismissible
-                now={now}
-            />
-        </Section>
-    </div>
+    <Page title="Home">
+        <ChecklistCard
+            title="Get ready for your first session"
+            defaultSteps={defaultSteps}
+            dismissible
+            now={now}
+        />
+    </Page>
 );
 
 /** Layout 2 — Card in a page: required compliance checklist inside a page Section, persistent with no X. */
@@ -409,7 +407,7 @@ export const ChecklistInSidebar = ({ defaultSteps = HOME_CHECKLIST_STEPS }) => {
         <BrowserWindow address={isHome ? 'app.plus.org/home' : 'app.plus.org/sessions'} height={CHECKLIST_WINDOW_HEIGHT}>
             <Frame sidebar={sidebarSlot}>
                 {isHome ? (
-                    <Section title="Home" level="page">
+                    <Page title="Home">
                         {!dismissed && (
                             <ChecklistCard
                                 title="Get ready for your first session"
@@ -419,19 +417,29 @@ export const ChecklistInSidebar = ({ defaultSteps = HOME_CHECKLIST_STEPS }) => {
                                 onDismiss={() => setDismissed(true)}
                             />
                         )}
-                    </Section>
+                    </Page>
                 ) : (
-                    <Section
-                        title="Sessions"
-                        level="page"
-                        description="Your scheduled tutoring sessions appear here once onboarding is complete."
+                    <Page
+                        header={(
+                            <PageHeader
+                                disableTitleStyles
+                                title={(
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                        <Heading size="xxl">Sessions</Heading>
+                                        <p className="body-default color-secondary" style={{ margin: 0 }}>
+                                            Your scheduled tutoring sessions appear here once onboarding is complete.
+                                        </p>
+                                    </div>
+                                )}
+                            />
+                        )}
                     >
                         <Card title="Thursday · 4:00 PM" description="Lincoln Middle · Grade 7 Algebra">
                             <p style={{ margin: 0, ...subtle }}>
                                 Finish your setup checklist in the sidebar before joining your first room.
                             </p>
                         </Card>
-                    </Section>
+                    </Page>
                 )}
             </Frame>
         </BrowserWindow>

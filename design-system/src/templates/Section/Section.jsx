@@ -56,6 +56,8 @@ import './Section.scss';
  * inside a section is a subsection, an h3 at Heading/small 16. Deeper
  * sections keep the subsection size. `level="page"` makes it the page
  * header: an h1 at Heading/xxlarge 32, and the sections it holds are h2s.
+ * It is for a page that is one form (the Forms pattern); any other page
+ * takes its title from a PageHeader.
  *
  * BODY. `layout="single"` is the content slot alone. `split` puts a main
  * column (span 8, min Section/min-width-main) beside a `side` column (span 4,
@@ -639,7 +641,7 @@ Section.propTypes = {
     defaultDetailOpen: PropTypes.bool,
     /** Called with the next open boolean when the inline detail expand toggles */
     onDetailOpenChange: PropTypes.func,
-    /** `page` makes the title the page's h1 at Heading/xxlarge 32; by default it nests one level down */
+    /** `page` makes the title the page's h1 at Heading/xxlarge 32, on a page that is one form only (Forms pattern); by default it nests one level down */
     level: PropTypes.oneOf(['page']),
     /** Space between the header, the body and the footer (Section/stack tokens); `default` is the Figma value */
     spacing: PropTypes.oneOf(SECTION_SPACINGS),

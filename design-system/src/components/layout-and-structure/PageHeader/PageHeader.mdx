@@ -1,4 +1,5 @@
 import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { DocsLink } from '@/storybook-docs/foundation-page.jsx';
 import { Meta, Title } from '@storybook/addon-docs/blocks';
 import * as PageHeaderStories from './PageHeader.stories.jsx';
 import { Breadcrumb, Button, HeadingContextProvider, PageHeader, Tabs } from '@/components';
@@ -112,8 +113,8 @@ its side, and a bottom bar below.
 
 Use `PageHeader` once per page layout, at the top of the Page template's body,
 to carry the page's title and primary action or page-level actions. A page
-that is one form has none: its page-level Section header is the title (Forms
-pattern). Pass a
+that is one form has none: its page-level Section header is the title
+(<DocsLink id="patterns-forms">Forms</DocsLink>). Pass a
 `Breadcrumb` in `breadcrumbs` above the title, page-level controls in `actions`
 at the end of the title row, and `Tabs` or a filter bar in `bottomBar` below it.
 `disableTitleStyles` lets a custom node such as `InlineEdit` replace the default

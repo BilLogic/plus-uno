@@ -87,6 +87,7 @@ export const KeyOwnedForm = {
     play: async ({ canvas, canvasElement }) => {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
+        await expect(canvas.getAllByRole('heading', { level: 1 }).map((h) => h.textContent), 'one h1: the page-level Section header').toEqual(['Session details']);
         const student = canvas.getByLabelText('Student');
         await expect(student).toHaveAttribute('readonly');
         await expect(canvas.getByLabelText('Time')).toHaveAttribute('readonly');

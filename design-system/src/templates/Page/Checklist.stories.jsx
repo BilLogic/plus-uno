@@ -28,8 +28,8 @@ const staged = (story, width = STAGE) => <FitStage width={width} scrollable>{sto
 const rect = (el) => el.getBoundingClientRect();
 
 /**
- * Checklist — card on Home: dismissible setup list inside Section and
- * Card. The ProgressBar is 96 wide beside the 32 dismiss X, aligned to
+ * Checklist — card on Home: dismissible setup list in a Card on the
+ * Home Page. The ProgressBar is 96 wide beside the 32 dismiss X, aligned to
  * the 128 action column; completing all steps shrinks the card to one line,
  * and pressing X dismisses it.
  */
@@ -38,7 +38,7 @@ export const ChecklistCardOnHome = {
     render: () => staged(<ChecklistOnHome />),
     play: async ({ canvas, canvasElement }) => {
         const card = canvasElement.querySelector('.plus-template-card');
-        await expect(canvasElement.querySelector('.plus-template-section'), 'hosted in Section').not.toBeNull();
+        await expect(canvas.getAllByRole('heading', { level: 1 }).map((h) => h.textContent), 'titled by the Page, one h1').toEqual(['Home']);
 
         const title = within(card).getByRole('heading', { name: 'Get ready for your first session' });
         const count = within(card).getByText('2 of 5 done');
@@ -141,6 +141,7 @@ export const ChecklistCompactInSidebar = {
     play: async ({ canvas, canvasElement }) => {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
+        await expect(canvas.getAllByRole('heading', { level: 1 }).map((h) => h.textContent), 'titled by the PageHeader, one h1').toEqual(['Sessions']);
         const foot = canvasElement.querySelector('[data-checklist-sidebar-foot]');
         await expect(foot, 'compact checklist sits at the foot of the sidebar').not.toBeNull();
         await expect(within(foot).getByText('2 of 5 done')).toBeInTheDocument();

@@ -105,7 +105,7 @@ Which tier a message belongs to: the Notifications pattern.
 
 ## Accessibility
 
-- The Page is the `main` landmark. Its header's title is the one h1; Sections open at h2.
+- The Page is the `main` landmark. Its header's title is the one h1, or its page-level Section's on a page that is one form (Forms); Sections open at h2.
 - The breadcrumb is a `nav` named "Breadcrumb".
 - Page tabs are a tablist; the selected tab names its panel. Views swap in place and are announced.
 - The StatusTag is text, never color alone.
@@ -157,7 +157,7 @@ Drag the width control. It sets the Frame's width, and the docked Sidebar takes 
 | --- | --- |
 | `title` | The page's one h1, at the heading-xxl size, above the content. |
 | `children` | The Sections and other page content. Existing pages may still supply the header and banner here. |
-| `header` | One `PageHeader`: the h1 with `breadcrumbs` after a drill-in, `actions` and page tabs in `bottomBar`. Replaces `title`. |
+| `header` | One `PageHeader`: the h1 with `breadcrumbs` after a drill-in, `actions` and page tabs in `bottomBar`. Replaces `title`. A page that is one form has none, and its breadcrumb sits in the Frame's header row (Forms). |
 | `description` · `status` | Planned. `PageHeader` has neither slot yet, so the examples here compose both in its `title` block: the `Heading`, a StatusTag after it, then one description line. |
 | `banner` | One page `Banner`, below the header. Page separates the slots and content with `--page-stack-md`. |
 | Type | Set on the Frame's `width`: `default` (1232), `full` (no cap) or `reading` (864). |

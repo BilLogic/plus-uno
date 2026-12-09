@@ -68,7 +68,7 @@ Page.propTypes = {
     title: PropTypes.node,
     /** One PageHeader with the page's h1, actions and tabs. Replaces title.
      * @ds-context Used in: Page.header (ds guide page)
-     * @ds-context Governed by: Common actions (ds guide common-actions)
+     * @ds-context Governed by: Common actions (ds guide common-actions); Forms (ds guide forms)
      */
     header: PropTypes.node,
     /** One page Banner below the header. Governed by Notifications (ds guide notifications).

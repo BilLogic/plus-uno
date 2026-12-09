@@ -1,9 +1,10 @@
 import React, { useRef, useState } from 'react';
 import {
     Breadcrumb, Button, EmptyState, Fieldset, Flag, FlagGroup,
-    SearchField, Select, Skeleton, StaticTable, StatusTag, TextField,
+    SearchField, Select, Sidebar, Skeleton, StaticTable, StatusTag, TextField,
 } from '@/components';
-import { Card, Page, Section, Table } from '@/templates';
+import { expect } from 'storybook/test';
+import { Card, Frame, Page, Section, Table } from '@/templates';
 
 export default {
     title: 'Patterns/Overview/Code examples',
@@ -78,22 +79,28 @@ export const Forms = {
             setError(problem);
             if (problem) input.current?.focus();
         };
+        // A page that is one form: the page-level Section header is its title, with no PageHeader.
         return (
-            <Page>
-                <Section level="page" title="Add a student">
-                    <form noValidate onSubmit={submit}>
-                        <Fieldset legend="Student details">
-                            <TextField label="Student name" value={name} inputRef={input} isRequired
-                                isInvalid={Boolean(error)} errorMessage={error}
-                                onChange={(event) => { setName(event.target.value); if (error) setError(check(event.target.value)); }}
-                                onBlur={() => setError(check(name))}
-                                caption="Use the name the student goes by." />
-                        </Fieldset>
-                        <Button text="Add student" appearance="primary" type="submit" />
-                    </form>
-                </Section>
-            </Page>
+            <Frame sidebar={<Sidebar user="tutor" activeId="students" />}>
+                <Page>
+                    <Section level="page" title="Add a student">
+                        <form noValidate onSubmit={submit}>
+                            <Fieldset legend="Student details">
+                                <TextField label="Student name" value={name} inputRef={input} isRequired
+                                    isInvalid={Boolean(error)} errorMessage={error}
+                                    onChange={(event) => { setName(event.target.value); if (error) setError(check(event.target.value)); }}
+                                    onBlur={() => setError(check(name))}
+                                    caption="Use the name the student goes by." />
+                            </Fieldset>
+                            <Button text="Add student" appearance="primary" type="submit" />
+                        </form>
+                    </Section>
+                </Page>
+            </Frame>
         );
+    },
+    play: async ({ canvas }) => {
+        await expect(canvas.getAllByRole('heading', { level: 1 }).map((h) => h.textContent), 'one h1: the page-level Section header').toEqual(['Add a student']);
     },
 };
 

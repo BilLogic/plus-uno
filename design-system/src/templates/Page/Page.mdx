@@ -221,7 +221,7 @@ A menu's label names a group, and a table's labels are column headers. Neither j
 <tbody>
 <tr><td><code>title</code></td><td>The page's one h1, at the heading-xxl size, above the content.</td></tr>
 <tr><td><code>children</code></td><td>The Sections and other page content. Existing pages may still supply the header and banner here.</td></tr>
-<tr><td><code>header</code></td><td>One <code>PageHeader</code>: the h1 with <code>breadcrumbs</code> after a drill-in, <code>actions</code> and page tabs in <code>bottomBar</code>. Replaces <code>title</code>.</td></tr>
+<tr><td><code>header</code></td><td>One <code>PageHeader</code>: the h1 with <code>breadcrumbs</code> after a drill-in, <code>actions</code> and page tabs in <code>bottomBar</code>. Replaces <code>title</code>. A page that is one form has none, and its breadcrumb sits in the Frame's header row (<DocsLink id="patterns-forms">Forms</DocsLink>).</td></tr>
 <tr><td><code>description</code> · <code>status</code> <PlannedTag /></td><td>Planned. <code>PageHeader</code> has neither slot yet, so the examples here compose both in its <code>title</code> block: the <code>Heading</code>, a StatusTag after it, then one description line.</td></tr>
 <tr><td><code>banner</code></td><td>One page <code>Banner</code>, below the header. Page separates the slots and content with <code>--page-stack-md</code>.</td></tr>
 <tr><td>Type</td><td>Set on the Frame's <code>width</code>: <code>default</code> (1232), <code>full</code> (no cap) or <code>reading</code> (864).</td></tr>
@@ -375,7 +375,7 @@ Which tier a message belongs to: the <DocsLink id="patterns-notifications">Notif
 
 ## Accessibility
 
-- The Page is the `main` landmark. Its header's title is the one h1; Sections open at h2.
+- The Page is the `main` landmark. Its header's title is the one h1, or its page-level Section's on a page that is one form (<DocsLink id="patterns-forms">Forms</DocsLink>); Sections open at h2.
 - The breadcrumb is a `nav` named "Breadcrumb".
 - Page tabs are a tablist; the selected tab names its panel. Views swap in place and are announced.
 - The StatusTag is text, never color alone.

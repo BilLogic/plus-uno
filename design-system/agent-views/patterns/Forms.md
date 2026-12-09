@@ -47,7 +47,7 @@ Use Forms when a page asks for input that is saved together: adding a student, l
 
 | The form… | Kind | Host |
 | --- | --- | --- |
-| is saved as a group on its own page: settings, a profile, a record | Settings | Section page header on the Page |
+| is saved by one submit on its own page: settings, a profile, a record's edit form | Settings | Section page header on the Page |
 | is rare and critical, with fewer than five fields | Create | Modal, 8-col |
 | is a short edit of a row, with the page still in view | Quick edit | Panel, Details |
 | is long, or has sections someone works through | In steps | Multi-step task on Frame |
@@ -178,7 +178,14 @@ The form's title is the page, Panel or Modal heading, never a generic "Form". Gr
 
 **Checked:** Review
 
-A page that is one form holds that form and nothing else: its fields, its message and its actions, with no collection, card or second form beside them. There the page-level Section (`level="page"`) is the page header: its title is the form's title and the page's one h1, so the Page takes no `PageHeader`. The fields sit in a `Fieldset` with no second Section around them, and a long settings page splits its groups into subsections. A form among other content sits in an ordinary Section under the page's `PageHeader`. A Modal and a Panel hold theirs in the body.
+A page that is one form holds that form and nothing else: its fields, its message and its actions, with no collection, card or second form beside them. There the page-level Section (`level="page"`) is the page header: its title is the form's title and the page's one h1, so the Page takes no `PageHeader`. The fields sit in a `Fieldset` with no second Section around them. A form among other content sits in an ordinary Section under the page's `PageHeader`. A Modal and a Panel hold theirs in the body.
+
+- A form inside the multi-step task keeps the task's `PageHeader`, whose title is the task's name and the h1, so it is not a page form.
+- A step of a form in steps belongs to the multi-step task, not to a page form.
+- A page form's breadcrumb sits in the Frame's header row, so it needs no `PageHeader`.
+- A record's edit form on its own page is a page form; the record's view page is not a form and keeps its `PageHeader`.
+- A settings page saved by one submit is a page form, its groups subsections or Fieldsets; one whose groups save separately is several forms, a `PageHeader` over an ordinary Section per group.
+- A destructive action among the form's own actions leaves it a page form; a record's Delete in its own group below the form makes the page more than one form, a `PageHeader` over the form and the danger group in ordinary Sections.
 
 ### Keep a form to one column. {#keep-a-form-to-one-column}
 
@@ -210,8 +217,8 @@ From `design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx#Forms`.
 
 ```jsx
 import { useRef, useState } from 'react';
-import { Button, Fieldset, TextField } from '@/components';
-import { Page, Section } from '@/templates';
+import { Button, Fieldset, Sidebar, TextField } from '@/components';
+import { Frame, Page, Section } from '@/templates';
 
 function FormExample() {
     const [name, setName] = useState('');
@@ -224,21 +231,24 @@ function FormExample() {
         setError(problem);
         if (problem) input.current?.focus();
     };
+    // A page that is one form: the page-level Section header is its title, with no PageHeader.
     return (
-        <Page>
-            <Section level="page" title="Add a student">
-                <form noValidate onSubmit={submit}>
-                    <Fieldset legend="Student details">
-                        <TextField label="Student name" value={name} inputRef={input} isRequired
-                            isInvalid={Boolean(error)} errorMessage={error}
-                            onChange={(event) => { setName(event.target.value); if (error) setError(check(event.target.value)); }}
-                            onBlur={() => setError(check(name))}
-                            caption="Use the name the student goes by." />
-                    </Fieldset>
-                    <Button text="Add student" appearance="primary" type="submit" />
-                </form>
-            </Section>
-        </Page>
+        <Frame sidebar={<Sidebar user="tutor" activeId="students" />}>
+            <Page>
+                <Section level="page" title="Add a student">
+                    <form noValidate onSubmit={submit}>
+                        <Fieldset legend="Student details">
+                            <TextField label="Student name" value={name} inputRef={input} isRequired
+                                isInvalid={Boolean(error)} errorMessage={error}
+                                onChange={(event) => { setName(event.target.value); if (error) setError(check(event.target.value)); }}
+                                onBlur={() => setError(check(name))}
+                                caption="Use the name the student goes by." />
+                        </Fieldset>
+                        <Button text="Add student" appearance="primary" type="submit" />
+                    </form>
+                </Section>
+            </Page>
+        </Frame>
     );
 }
 ```

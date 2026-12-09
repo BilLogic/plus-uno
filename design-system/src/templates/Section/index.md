@@ -258,7 +258,7 @@ The bulk bar lives in the Dynamic table's head row, through its `bulkActions`, a
 | `detailOpen` | bool | — | Controlled open state of the inline detail expand |
 | `defaultDetailOpen` | bool | `false` | Whether an uncontrolled inline detail expand starts open |
 | `onDetailOpenChange` | func | — | Called with the next open boolean when the inline detail expand toggles |
-| `level` | enum | — | `page` makes the title the page's h1 at Heading/xxlarge 32; by default it nests one level down |
+| `level` | enum | — | `page` makes the title the page's h1 at Heading/xxlarge 32, on a page that is one form only (Forms pattern); by default it nests one level down |
 | `spacing` | enum | `'default'` | Space between the header, the body and the footer (Section/stack tokens); `default` is the Figma value |
 | `isTitleHidden` | bool | `false` | Hides the title visually and keeps it as the Section's heading and accessible name. Set it when the page (or the active page tab) has one Section with no actions: the page title is enough, so the Section starts at the rows it needs. Several Sections, or a Section with actions, show the title row. |
 | `named` | bool | `false` | Makes the section a region named by its title, for a section that stands apart as a landmark |
