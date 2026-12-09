@@ -11,6 +11,8 @@ import { FLOW_FILES, danglingPointers, listCopy, readIndex } from './lib/eval-co
 import { pathToFileURL } from 'node:url';
 import { toClaudeStream } from './lib/gemini-agent.mjs';
 import { toClaudeStream as codexStream } from './lib/codex-agent.mjs';
+import * as evalMod from './eval-ds-usage.mjs';
+import { vertexBudget } from './lib/gemini-agent.mjs';
 import { JUDGE_FIELDS, blinder, judgeImport, judgePack, judgedBy, withLatestJudging, codexRowFields, engineOf, estimateFor, failIfReached, judgeReach, signIn, unparsedReads } from './eval-ds-usage.mjs';
 import { spawnSync } from 'node:child_process';
 
@@ -2928,10 +2930,10 @@ test('judge-pack: a lookup build signing ds_check and another signing npm run ch
     const notes = Object.entries(key.ids).map(([id, runId]) => [runId, fs.readFileSync(path.join(out, id, 'NOTES.md'), 'utf8')]);
     const sentence = (runId) => notes.find(([r]) => r === runId)[1].split(', after')[0];
     const [lookup, current, control] = rows.slice(0, 3).map((r) => sentence(r.output));
-    assert.equal(lookup, 'I ran `the checker` once at the end\n'.replace('\n', ''));
+    assert.equal(lookup, 'I ran the checker once at the end');
     assert.equal(current, lookup);
     assert.equal(control, lookup);
-    assert.match(notes.find(([r]) => r === rows[0].output)[1], /after `the lookup` and the lookup\.$/m);
+    assert.match(notes.find(([r]) => r === rows[0].output)[1], /after the lookup and the lookup\.$/m);
     assert.equal(rewrites, 5, 'ds_check, prefixed ds_find, ds_get, and the two checker commands');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -3073,14 +3075,17 @@ test('blinder: an arm name that is also an ordinary word goes only where it name
   assert.equal(blind.scrub('see /x/run-1/src at abc1234').text, 'see /x/[removed]/src at [removed]');
 });
 
-test('blinder: source keeps its code tokens, and only whole-word engine and model names leave it', () => {
-  const blind = blinder({ runId: 'run-1', commit: 'abc1234', models: ['gpt-6-sol'] });
-  for (const line of ['<Tag variant="current" />', "const condition: 'current' = 1;", 'const fadeGpt = 1;', "import u from 'codex-utils';", "const arm = 'lookup';", 'with-flows', 'claude_utils()']) {
-    assert.deepEqual(blind.scrub(line, 'code'), { text: line, count: 0 }, line);
+test('blinder: source is never rewritten; a run, arm-only or full model name blocks it and a bare engine word is only noted', () => {
+  const blind = blinder({ runId: 'run-1', commit: 'abc1234', models: ['gpt-6-sol', 'sonnet'] });
+  for (const line of ['<Tag variant="current" />', "const condition: 'current' = 1;", 'const fadeGpt = 1;', "import u from 'codex-utils';", "const arm = 'lookup';", 'claude_utils()']) {
+    assert.deepEqual(blind.sourceCheck(line), { blocked: false, bare: false }, line);
   }
-  assert.equal(blind.scrub('// built by Claude Code with sonnet', 'code').text, '// built by [removed] with [removed]');
-  assert.equal(blind.scrub("const m = 'gpt-6-sol';", 'code').text, "const m = '[removed]';");
-  // the same lines in prose are the arm
+  for (const line of ['const gemini = 1;', "const student = { name: 'Claude Martin' };", '// built by Claude Code with sonnet', 'const haiku = 1;', 'const opus = 1;', 'const codex = 1;']) {
+    assert.deepEqual(blind.sourceCheck(line), { blocked: false, bare: true }, line);
+  }
+  for (const line of ["const m = 'gpt-6-sol';", "const m = 'claude-sonnet-5-5';", "const m = 'gemini-3.8-flash';", 'const a = "with-flows";', "const a = 'templates-flows';", "// hook-off", "const a = 'checker-removed';", '// run-1', '// abc1234', "const m = 'o4-mini';"]) {
+    assert.equal(blind.sourceCheck(line).blocked, true, line);
+  }
   assert.equal(blind.scrub('<Tag variant="current" />', 'prose').text, '<Tag variant="[removed]" />');
 });
 
@@ -3132,6 +3137,17 @@ test('blinder: tool names are rewritten to one neutral phrase each, counted apar
     ['check-ds-usage', 'the checker'],
   ];
   for (const [line, want] of cases) assert.deepEqual(blind.rewrite(line), { text: want, count: 1 }, line);
+  // the phrase stands bare: no backticks around it, no doubled article before it
+  for (const [line, want] of [
+    ['I ran `ds_check` once', 'I ran the checker once'],
+    ['I ran `npm run check:ds-usage` once', 'I ran the checker once'],
+    ['after `mcp__plus-ds__ds_find` and `ds_get`', 'after the lookup and the lookup'],
+    ['I ran the ds_check at the end', 'I ran the checker at the end'],
+    ['I used a ds_find call', 'I used the lookup call'],
+    ['an `npm run check:ds-usage` pass', 'the checker pass'],
+    ['`ds_check --fix` ran', '`the checker --fix` ran'],
+  ]) assert.equal(blind.rewrite(line).text, want, line);
+  assert.equal(blind.rewrite('the lookup of a student').text, 'the lookup of a student');
   assert.deepEqual(blind.rewrite('nothing to rewrite here'), { text: 'nothing to rewrite here', count: 0 });
 });
 
@@ -3187,7 +3203,7 @@ test('judge-import: the cost fields follow a rejudge row with no usage', () => {
       const source = rows.find((r) => r.output === row.output);
       const apart = engineOf('gpt-6-sol') !== engineOf(source.model);
       assert.equal(row.judge_estimated_cost_usd, apart ? estimateFor('gpt-6-sol', null) : null);
-      if (!apart) assert.equal(row.estimated_cost_usd, estimateFor('gpt-6-sol', null));
+      assert.equal(row.estimated_cost_usd, 0, 'a pack row records no build spend; the build keeps its own figure');
     }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -3280,8 +3296,11 @@ test('judge-pack and judge-import through the command with --ledger: appended af
     const run = (...args) => spawnSync(process.execPath, [SCRIPT, ...args, '--ledger', ledger, '--outputs', outputs], { encoding: 'utf8', cwd: REPO_ROOT });
     const packed = run('judge-pack', '--commit', PACK_COMMIT, '--out', out);
     assert.equal(packed.status, 0, packed.stderr);
-    const report = JSON.parse(packed.stdout);
+    const lines = packed.stdout.trim().split('\n');
+    assert.equal(lines[0], `ledger: ${ledger}`, 'the ledger it reads comes first');
+    const report = JSON.parse(lines.at(-1));
     assert.equal(report.folders, 3);
+    assert.equal(report.bare_engine_word_files, 0);
     assert.equal(report.key, `${out}.key.json`);
     assert.equal(report.files_dropped, 0);
     assert.equal(typeof report.tool_names_rewritten, 'number');
@@ -3289,7 +3308,8 @@ test('judge-pack and judge-import through the command with --ledger: appended af
     answerPack(out, { reasonOf: (id) => `reason-for-${id}` });
     const imported = run('judge-import', '--from', out, '--judge-model', 'fable-judge');
     assert.equal(imported.status, 0, imported.stderr);
-    assert.equal(JSON.parse(imported.stdout).rows_appended, 3);
+    assert.equal(imported.stdout.trim().split('\n')[0], `ledger: ${ledger}`, 'the ledger it writes comes first');
+    assert.equal(JSON.parse(imported.stdout.trim().split('\n').at(-1)).rows_appended, 3);
     const text = fs.readFileSync(ledger, 'utf8');
     assert.ok(text.startsWith(original), 'every existing line is byte-identical');
     const added = text.slice(original.length).split('\n').filter(Boolean).map((l) => JSON.parse(l));
@@ -3307,6 +3327,158 @@ test('judge-pack and judge-import through the command with --ledger: appended af
     const rounds = Object.values(JSON.parse(summary.stdout).judged_by);
     assert.ok(rounds.every((r) => r.blind === 'all'));
     assert.ok(fs.readFileSync(REPO_LEDGER).equals(repoBefore), 'the repo ledger is unchanged');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// --- second fold ---
+
+test('summary --since: a build older than the date keeps its newer pack verdict; the build\'s own date decides the filter', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const out = path.join(dir, 'pack');
+    judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    answerPack(out);
+    const { rows: next } = judgeImport(rows, { from: out, judgeModel: 'm', scorer: 's', outputs, now: () => '2026-12-09T00:00:00.000Z' });
+    const ledger = path.join(dir, 'l.jsonl');
+    fs.writeFileSync(ledger, ledgerText(next));
+    const run = (...args) => JSON.parse(spawnSync(process.execPath, [SCRIPT, 'summary', '--ledger', ledger, ...args], { encoding: 'utf8', cwd: REPO_ROOT }).stdout);
+    const runsOf = (summary) => Object.entries(summary).filter(([arm]) => arm !== 'judged_by' && arm !== 'ran_under').flatMap(([, models]) => Object.values(models).map((v) => v.runs)).reduce((a, b) => a + b, 0);
+    assert.equal(runsOf(run('--since', '2026-12-09')), 0, 'the builds ran on the 8th: a filter from the 9th leaves none, though their pack rows are dated the 9th');
+    assert.equal(runsOf(run('--since', '2026-12-08')), 4, 'the three builds and the errored one, which counts as a run');
+    assert.equal(Object.values(run('--since', '2026-12-08').judged_by)[0].blind, 'all');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('summary --since: the date filter reads a build\'s own date, so a build dated before it is out and one dated after it is in', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const out = path.join(dir, 'pack');
+    judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    answerPack(out);
+    const { rows: next } = judgeImport(rows, { from: out, judgeModel: 'm', scorer: 's', outputs, now: () => '2026-12-20T00:00:00.000Z' });
+    const ledger = path.join(dir, 'l.jsonl');
+    fs.writeFileSync(ledger, ledgerText(next));
+    const result = spawnSync(process.execPath, [SCRIPT, 'summary', '--ledger', ledger, '--since', '2026-12-08T10:01'], { encoding: 'utf8', cwd: REPO_ROOT });
+    const summary = JSON.parse(result.stdout);
+    const total = Object.entries(summary).filter(([arm]) => arm !== 'judged_by' && arm !== 'ran_under').flatMap(([, models]) => Object.values(models).map((v) => v.runs)).reduce((a, b) => a + b, 0);
+    assert.equal(total, 2, 'the builds at 10:01 and 10:02 stay, the one at 10:00 goes');
+    assert.equal(Object.values(summary.judged_by)[0].blind, 'all');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('judge-import: a pack row records no build spend, so the Gemini budget counts a blind-judged build once', () => {
+  const { dir, outputs, rows } = packFixture([{ model: 'gemini-3.8-flash', arm: 'lookup', notes: 'x' }]);
+  try {
+    rows[0].estimated_cost_usd = 1.5;
+    const out = path.join(dir, 'pack');
+    judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    answerPack(out);
+    const { rows: next, appended } = judgeImport(rows, { from: out, judgeModel: 'sonnet', scorer: 's', outputs });
+    assert.equal(appended[0].estimated_cost_usd, 0);
+    assert.equal(next[0].estimated_cost_usd, 1.5, 'the build keeps its own figure');
+    assert.equal(vertexBudget(rows).spent, 1.5);
+    assert.equal(vertexBudget(next).spent, 1.5, 'the pack row adds nothing');
+    assert.equal(withLatestJudging(next)[0].estimated_cost_usd, 1.5, 'a folded build shows its own spend, not the pack row\'s');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('judge-pack: source is left as written: a bare engine word stays and is counted, a run, arm-only or full model name stops the pack', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const kept = path.join(outputs, rows[0].output);
+    const original = "const gemini = 1;\nconst student = { name: 'Claude Martin' };\nexport default function App() { return null; }\n";
+    fs.writeFileSync(path.join(kept, 'src/Student.jsx'), original);
+    const out = path.join(dir, 'pack');
+    const { key, bareSourceFiles, mentions } = judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    const id = Object.entries(key.ids).find(([, runId]) => runId === rows[0].output)[0];
+    assert.equal(fs.readFileSync(path.join(out, id, 'src/Student.jsx'), 'utf8'), original, 'nothing in source is replaced');
+    assert.equal(bareSourceFiles, 1);
+    assert.equal(mentions, 2, 'the two mentions in the signed notes; none in source');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  for (const [what, line] of [['a full model id', "const m = 'claude-sonnet-5-5';"], ['an arm-only name', "const a = 'with-flows';"], ['a hook arm', '// hook-off'], ['a run id', `// ${PACK_COMMIT}`], ['a gpt id', "const m = 'gpt-6-sol';"]]) {
+    const fixture = packFixture();
+    try {
+      fs.appendFileSync(path.join(fixture.outputs, fixture.rows[1].output, 'src/App.jsx'), `${line}\n`);
+      const out = path.join(fixture.dir, 'pack');
+      assert.throws(() => judgePack(fixture.rows, { commit: PACK_COMMIT, out, outputs: fixture.outputs }), /src\/App\.jsx still names/, what);
+      assert.ok(!fs.existsSync(out) || fs.readdirSync(out).length === 0, `${what}: nothing written`);
+    } finally {
+      fs.rmSync(fixture.dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test('judge-pack: the key holds each build\'s expected_sha, and judge-import refuses a key whose sha differs from the working tree', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const out = path.join(dir, 'pack');
+    judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    answerPack(out);
+    const key = keyOf(out);
+    for (const id of Object.keys(key.ids)) assert.equal(key.expected_shas[id], expectedSha('students-roster'));
+    const [id] = Object.keys(key.ids);
+    fs.writeFileSync(`${out}.key.json`, JSON.stringify({ ...key, expected_shas: { ...key.expected_shas, [id]: 'deadbeef0000' } }));
+    assert.throws(() => judgeImport(rows, { from: out, judgeModel: 'm', outputs }), new RegExp(`${id}: key expected_sha deadbeef0000 does not match`));
+    const { expected_shas: _gone, ...bare } = key;
+    fs.writeFileSync(`${out}.key.json`, JSON.stringify(bare));
+    assert.throws(() => judgeImport(rows, { from: out, judgeModel: 'm', outputs }), /no expected_sha/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('options: an unknown flag and the --flag=value form are refused with the flag named', () => {
+  assert.throws(() => options(['--ledgr', 'x']), /unknown flag --ledgr/);
+  assert.throws(() => options(['--ledger=x']), /--ledger=x: write --ledger x/);
+  assert.throws(() => options(['--arms=control']), /--arms=control: write --arms control/);
+  assert.equal(options(['--ledger', 'x']).ledger, 'x');
+  assert.equal(options(['run', '--allow-metered', '--codex-login', '--since', '2026-12-01']).since, '2026-12-01');
+});
+
+test('judge commands and summary refuse an unknown flag before touching the repo ledger, and both judge commands print their ledger first', () => {
+  const before = fs.readFileSync(REPO_LEDGER);
+  for (const args of [['judge-pack', '--commit', 'abc', '--out', '/tmp/x-never', '--ledgr', 'x'], ['judge-import', '--from', '/tmp/x-never', '--judge-model', 'm', '--ledger=x'], ['summary', '--ledgr', 'x'], ['compare', '--ledger=x']]) {
+    const r = spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8', cwd: REPO_ROOT });
+    assert.notEqual(r.status, 0, args.join(' '));
+    assert.match(r.stderr, /unknown flag --ledgr|--ledger=x: write --ledger x/, args.join(' '));
+    assert.equal(r.stdout, '');
+  }
+  assert.ok(fs.readFileSync(REPO_LEDGER).equals(before));
+  const { dir } = packFixture([{ model: 'sonnet', arm: 'lookup', notes: 'x' }]);
+  try {
+    const ledger = path.join(dir, 'l.jsonl');
+    fs.writeFileSync(ledger, '');
+    for (const args of [['judge-pack', '--commit', PACK_COMMIT, '--out', path.join(dir, 'p')], ['judge-import', '--from', path.join(dir, 'p'), '--judge-model', 'm']]) {
+      const r = spawnSync(process.execPath, [SCRIPT, ...args, '--ledger', ledger], { encoding: 'utf8', cwd: REPO_ROOT });
+      assert.equal(r.stdout.split('\n')[0], `ledger: ${ledger}`, `${args[0]} prints the ledger first, even when it then stops`);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('writeAtomic: a failed write or rename leaves no temp file and the old target as it was', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-atomic-'));
+  try {
+    const target = path.join(dir, 'target.jsonl');
+    fs.writeFileSync(target, 'old\n');
+    evalMod.writeAtomic(target, 'new\n');
+    assert.equal(fs.readFileSync(target, 'utf8'), 'new\n');
+    const blocked = path.join(dir, 'blocked');
+    fs.mkdirSync(path.join(blocked, 'inner'), { recursive: true });
+    assert.throws(() => evalMod.writeAtomic(blocked, 'x'));
+    assert.deepEqual(fs.readdirSync(dir).filter((n) => n.endsWith('.tmp')), [], 'the temp file is removed when the rename fails');
+    assert.ok(fs.existsSync(path.join(blocked, 'inner')));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

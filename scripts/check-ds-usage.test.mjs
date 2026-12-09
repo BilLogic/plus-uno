@@ -8,6 +8,7 @@ import { REPO_ROOT, contextOf, escapes, expandPaths, inScope, judge, scopeFiles,
 import fs from 'node:fs';
 import os from 'node:os';
 import { RULES, escapesIn } from './lib/ds-usage.mjs';
+import { withLatestJudging } from './eval-ds-usage.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FIXTURES = 'scripts/lib/__fixtures__/ds-usage';
@@ -188,14 +189,26 @@ export const Queue = { render: () => <Page><Banner>Heads up</Banner><PageHeader 
   }
 });
 
+/** The builds whose recorded fit says `ignored` for an item: each build counts once, a blind-judged build by its latest pack verdict. */
+const ignoredBuilds = (ledger, evidence) => withLatestJudging(ledger).filter((r) => r.task === evidence.task && r.fit?.[evidence.item]?.verdict === 'ignored');
+
 test('promoted placements have repeated misses in the ledger and stay within five rows', () => {
   const rows = contextOf(ROOT).placements.filter((r) => r.level !== 'warn');
   assert.ok(rows.length > 0 && rows.length <= 5);
   const ledger = fs.readFileSync(path.join(ROOT, 'docs/evals/ds-usage-ledger.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
-  for (const row of rows) {
-    const misses = ledger.filter((r) => r.task === row.evidence.task && r.fit?.[row.evidence.item]?.verdict === 'ignored');
-    assert.ok(misses.length >= 2, row.id);
-  }
+  for (const row of rows) assert.ok(ignoredBuilds(ledger, row.evidence).length >= 2, row.id);
+});
+
+test('a build and its blind-judged pack row count as one miss, so one build cannot meet the two-row bar', () => {
+  const evidence = { task: 'students-roster', item: 'add-form-in-modal' };
+  const build = { task: 'students-roster', harness_commit: 'abc1234', output: 'run-1', fit: { 'add-form-in-modal': { verdict: 'ignored' } } };
+  const pack = { ...build, rejudge: true, judge_via: 'pack', judge_pack: 'p1', fit: { 'add-form-in-modal': { verdict: 'ignored' } } };
+  assert.equal(ignoredBuilds([build], evidence).length, 1);
+  assert.equal(ignoredBuilds([build, pack], evidence).length, 1, 'one build, one miss');
+  const other = { ...build, output: 'run-2' };
+  assert.equal(ignoredBuilds([build, pack, other], evidence).length, 2, 'two builds meet the bar');
+  const cleared = { ...pack, fit: { 'add-form-in-modal': { verdict: 'followed' } } };
+  assert.equal(ignoredBuilds([build, cleared], evidence).length, 0, 'the latest verdict stands for the build');
 });
 
 test('a story tagged as a reference screen (`reference:list`, `reference:detail`) is checked in full; an untagged story only for its Frame', () => {
