@@ -60,3 +60,16 @@ test('the scaffolded page is an area page: no breadcrumb', () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('the spec validator finishes its checks on a spec that declares nothing', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'spec-'));
+  try {
+    const spec = path.join(root, 'spec.md');
+    writeFileSync(spec, 'plain text\nno heading here\n');
+    const out = spawnSync('bash', [path.join(REPO_ROOT, 'skills/uno-prototype/scripts/validate-spec.sh'), spec], { encoding: 'utf8' });
+    assert.equal(out.status, 1);
+    assert.match(out.stderr, /\[fail\] spec incomplete/, 'the summary line is reached, so no check was skipped');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

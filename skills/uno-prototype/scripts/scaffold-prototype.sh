@@ -125,7 +125,7 @@ const GROUPS = [
     },
 ];
 
-/** The prototype's first page: an area page, so the Frame has no header row (no breadcrumb). Build against the confirmed plan. */
+/** The prototype's first page: an area page, so Frame's header slot stays empty (no breadcrumb; see the Navigation pattern). Build against the confirmed plan. */
 const App = () => (
     <Frame
         sidebar={(

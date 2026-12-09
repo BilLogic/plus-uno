@@ -46,7 +46,8 @@ check "self-check block embedded"        'self-check|pass/fail|verify.*(output|a
 # Bounded by HEAD, not by match count: `grep … | head -20` still reached the
 # self-check block at the bottom of a short spec, where "artifact =" appears
 # again as a checklist item. The declaration is at the top by construction.
-declare_lines=$(head -40 "$spec" | grep -iE '^#|confirmed brief|artifact')
+# A spec that declares nothing matches nothing; the checks below must still run.
+declare_lines=$(head -40 "$spec" | grep -iE '^#|confirmed brief|artifact' || true)
 
 # Narrative deliverables have frames and scenes, not screens or flow steps —
 # neither shape check applies, and forcing one made a concept image fail for
