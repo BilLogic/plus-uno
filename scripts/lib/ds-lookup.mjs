@@ -1046,7 +1046,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const backEdges = Object.fromEntries(results.filter((r) => contexts().edges[r.aliasOf ?? r.name]).map((r) => {
       const name = r.aliasOf ?? r.name;
       const edges = contexts().edges[name];
-      return [r.name, { usedIn: contextList(edges.usedIn.map((p) => p.name), 48), governedBy: contextList(governedNamesOf(name, edges), 48) }];
+      return [r.name, { usedIn: contextList(edges.usedIn.map((p) => p.name), 48), governedBy: contextList(governedNamesOf(name, edges, { filtering: patternPageByName.has('Filtering') }), 48) }];
     }));
     return { query: q, results, backEdges, ...(kit ? { kit } : {}), ...(near.length ? { near } : {}), next };
   }
@@ -1106,7 +1106,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     };
     const edges = contexts().edges[homeName];
     const { usedIn } = contextLines(edges);
-    const governedBy = governedByOf(homeName, edges);
+    const governedBy = governedByOf(homeName, edges, { filtering: patternPageByName.has('Filtering') });
     if (usedIn) record.usedIn = usedIn;
     if (governedBy) record.governedBy = governedBy;
     const text = homeEntry?.text ?? null;

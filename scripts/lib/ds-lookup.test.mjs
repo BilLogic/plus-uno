@@ -435,6 +435,23 @@ test('a tree whose index has no template pages answers a brief with a kit that n
   }
 });
 
+test('a tree whose index has no pattern pages names no pattern a component is governed by', () => {
+  const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'ds-no-patterns-'));
+  try {
+    assert.match(render('find', lookup.find('SearchField')), /Governed by: .*Filtering/, 'the real index names the Filtering pattern');
+    const index = parseDsIndex(fs.readFileSync(path.join(REPO_ROOT, DS_INDEX), 'utf8'));
+    index.contextPages = index.contextPages.filter((p) => p.kind !== 'pattern');
+    for (const edge of Object.values(index.backEdges)) edge.governedBy = [];
+    fs.mkdirSync(path.join(tmp, path.dirname(DS_INDEX)), { recursive: true });
+    fs.writeFileSync(path.join(tmp, DS_INDEX), serializeDsIndex(index));
+    const bare = createLookup(tmp);
+    assert.doesNotMatch(render('find', bare.find('SearchField')), /Governed by/);
+    assert.equal(bare.get('SearchField').records[0].governedBy, undefined);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test('a kit whose template is Frame names the Sidebar line it passes; a kit in another template does not', () => {
   for (const query of ['Build a student list screen with search and filters', 'add availability form']) {
     const result = lookup.find(query);
