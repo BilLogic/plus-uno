@@ -8,10 +8,10 @@
       "direction": "grow-only",
       "entries": {
         "storyFiles": {
-          "count": 221
+          "count": 287
         },
         "tests": {
-          "count": 2647
+          "count": 3165
         }
       }
     }
