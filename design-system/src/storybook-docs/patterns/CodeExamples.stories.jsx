@@ -3,7 +3,7 @@ import {
     Breadcrumb, Button, EmptyState, Fieldset, Flag, FlagGroup,
     SearchField, Select, Skeleton, StaticTable, StatusTag, TextField,
 } from '@/components';
-import { Card, Section, Table } from '@/templates';
+import { Card, Page, Section, Table } from '@/templates';
 
 export default {
     title: 'Patterns/Overview/Code examples',
@@ -79,18 +79,20 @@ export const Forms = {
             if (problem) input.current?.focus();
         };
         return (
-            <Section level="page" title="Add a student">
-                <form noValidate onSubmit={submit}>
-                    <Fieldset legend="Student details">
-                        <TextField label="Student name" value={name} inputRef={input} isRequired
-                            isInvalid={Boolean(error)} errorMessage={error}
-                            onChange={(event) => { setName(event.target.value); if (error) setError(check(event.target.value)); }}
-                            onBlur={() => setError(check(name))}
-                            caption="Use the name the student goes by." />
-                    </Fieldset>
-                    <Button text="Add student" appearance="primary" type="submit" />
-                </form>
-            </Section>
+            <Page>
+                <Section level="page" title="Add a student">
+                    <form noValidate onSubmit={submit}>
+                        <Fieldset legend="Student details">
+                            <TextField label="Student name" value={name} inputRef={input} isRequired
+                                isInvalid={Boolean(error)} errorMessage={error}
+                                onChange={(event) => { setName(event.target.value); if (error) setError(check(event.target.value)); }}
+                                onBlur={() => setError(check(name))}
+                                caption="Use the name the student goes by." />
+                        </Fieldset>
+                        <Button text="Add student" appearance="primary" type="submit" />
+                    </form>
+                </Section>
+            </Page>
         );
     },
 };

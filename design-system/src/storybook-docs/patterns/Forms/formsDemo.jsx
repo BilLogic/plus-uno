@@ -12,7 +12,7 @@ import {
     TextField,
     Toggle,
 } from '@/components';
-import { Frame, Section } from '@/templates';
+import { Frame, Page, Section } from '@/templates';
 import { stepItems } from '@/storybook-docs/lib/multi-step-task.jsx';
 
 /** A form in steps: four or fewer run across the top; five or more go down a rail 256 wide. */
@@ -104,76 +104,78 @@ export const SettingsPage = () => {
     return (
         <div style={{ position: 'relative', blockSize: '100%' }}>
             <InAppFrame height="100%" activeTabId="home" panelStorageKey={null}>
-                <Section level="page" title="Settings" layout="subsections">
-                    <Section title="Notifications">
-                        <div>
-                            <SettingRow
-                                id="setting-session-reminders"
-                                label="Session reminders"
-                                description="Send an email before each scheduled tutoring session."
-                                control={(
-                                    <Toggle
-                                        isChecked={reminders}
-                                        onChange={(e) => handleToggle('Session reminders', e.target.checked, setReminders)}
-                                    />
-                                )}
-                            />
-                            <SettingRow
-                                id="setting-reminder-lead-time"
-                                label="Reminder lead time"
-                                description={
-                                    reminders
-                                        ? 'How far ahead we send your session reminder email.'
-                                        : 'Turn on session reminders above to choose a lead time.'
-                                }
-                                isDisabled={!reminders}
-                                control={(
-                                    <Select
-                                        spacing="compact"
-                                        isSearchable={false}
-                                        options={REMINDER_LEAD_OPTIONS}
-                                        value={leadTime}
-                                        onChange={handleLeadTimeChange}
-                                    />
-                                )}
-                            />
-                            <SettingRow
-                                id="setting-weekly-digest"
-                                label="Weekly digest"
-                                description="Receive a Monday summary of completed sessions."
-                                control={(
-                                    <Toggle
-                                        isChecked={digest}
-                                        onChange={(e) => handleToggle('Weekly digest', e.target.checked, setDigest)}
-                                    />
-                                )}
-                            />
-                        </div>
+                <Page>
+                    <Section level="page" title="Settings" layout="subsections">
+                        <Section title="Notifications">
+                            <div>
+                                <SettingRow
+                                    id="setting-session-reminders"
+                                    label="Session reminders"
+                                    description="Send an email before each scheduled tutoring session."
+                                    control={(
+                                        <Toggle
+                                            isChecked={reminders}
+                                            onChange={(e) => handleToggle('Session reminders', e.target.checked, setReminders)}
+                                        />
+                                    )}
+                                />
+                                <SettingRow
+                                    id="setting-reminder-lead-time"
+                                    label="Reminder lead time"
+                                    description={
+                                        reminders
+                                            ? 'How far ahead we send your session reminder email.'
+                                            : 'Turn on session reminders above to choose a lead time.'
+                                    }
+                                    isDisabled={!reminders}
+                                    control={(
+                                        <Select
+                                            spacing="compact"
+                                            isSearchable={false}
+                                            options={REMINDER_LEAD_OPTIONS}
+                                            value={leadTime}
+                                            onChange={handleLeadTimeChange}
+                                        />
+                                    )}
+                                />
+                                <SettingRow
+                                    id="setting-weekly-digest"
+                                    label="Weekly digest"
+                                    description="Receive a Monday summary of completed sessions."
+                                    control={(
+                                        <Toggle
+                                            isChecked={digest}
+                                            onChange={(e) => handleToggle('Weekly digest', e.target.checked, setDigest)}
+                                        />
+                                    )}
+                                />
+                            </div>
+                        </Section>
+                        <Section title="Connected accounts">
+                            <div>
+                                <SettingRow
+                                    id="setting-google-calendar"
+                                    label="Google Calendar"
+                                    description="Sync upcoming tutoring sessions to your calendar."
+                                    status={(
+                                        <StatusTag appearance={calendarConnected ? 'success' : 'default'}>
+                                            {calendarConnected ? 'Connected' : 'Not connected'}
+                                        </StatusTag>
+                                    )}
+                                    control={(
+                                        <Button
+                                            appearance="default"
+                                            spacing="compact"
+                                            onClick={handleCalendarToggle}
+                                        >
+                                            {calendarConnected ? 'Disconnect' : 'Connect'}
+                                        </Button>
+                                    )}
+                                />
+                            </div>
+                        </Section>
                     </Section>
-                    <Section title="Connected accounts">
-                        <div>
-                            <SettingRow
-                                id="setting-google-calendar"
-                                label="Google Calendar"
-                                description="Sync upcoming tutoring sessions to your calendar."
-                                status={(
-                                    <StatusTag appearance={calendarConnected ? 'success' : 'default'}>
-                                        {calendarConnected ? 'Connected' : 'Not connected'}
-                                    </StatusTag>
-                                )}
-                                control={(
-                                    <Button
-                                        appearance="default"
-                                        spacing="compact"
-                                        onClick={handleCalendarToggle}
-                                    >
-                                        {calendarConnected ? 'Disconnect' : 'Connect'}
-                                    </Button>
-                                )}
-                            />
-                        </div>
-                    </Section>
-                </Section>
+                </Page>
             </InAppFrame>
             {savedTitle && (
                 <FlagGroup containerPosition="absolute">

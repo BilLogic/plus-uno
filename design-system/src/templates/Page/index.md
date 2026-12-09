@@ -50,7 +50,7 @@ Page reads these motion tokens and no literal duration or curve.
 
 **Checked:** Automatic
 
-A Section never stands in for it. Sections inside open at h2.
+Sections inside open at h2. A page that is one form is the one exception: its page-level Section header is the h1, by Forms.
 
 Do: The page header is the one h1; the Section under it opens at h2.
 Don't: Sections standing in for the page title: two page-title-sized headings and no page header.

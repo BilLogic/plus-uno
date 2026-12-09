@@ -212,7 +212,7 @@ const GuardianFields = () => {
     );
 };
 
-/** A Form Section: a page-level Section holds the form, under the page title. */
+/** A Form Section: on a page that is one form, the page-level Section header is the page title and the form sits under it. */
 export const GuardianForm = () => (
     <Section level="page" title="Add a guardian">
         <GuardianFields />

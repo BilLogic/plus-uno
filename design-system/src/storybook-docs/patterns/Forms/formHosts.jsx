@@ -3,7 +3,7 @@ import React, { useRef, useState } from 'react';
 import { Button, Fieldset, SectionMessage, Select, Skeleton, TextField } from '@/components';
 import { PresenceSlot } from '@/lib/listMotion';
 import { SwapInPlace } from '@/lib/swapMotion';
-import { Modal, Section, PanelBody, PanelCloseAction, PanelContainer, PanelFooter, PanelHeader } from '@/templates';
+import { Modal, Page, Section, PanelBody, PanelCloseAction, PanelContainer, PanelFooter, PanelHeader } from '@/templates';
 import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
 import { InAppFrame } from '@/storybook-docs/lib/template-demo.jsx';
 import { FooterCells } from '@/storybook-docs/lib/full-bleed-footer.jsx';
@@ -158,22 +158,25 @@ const useFormState = ({ initial = EMPTY, sendingForever = false, server = false,
 };
 
 /**
- * A form in a page: drawn in the Frame with the Sidebar docked, straight on the
- * Page. The form's title is the page-level Section header (the page's h1), then
- * the fields and the left-aligned footer follow with no Section around them.
+ * A page that is one form: drawn in the Frame with the Sidebar docked, on a Page
+ * with no PageHeader. The form's title is the page-level Section header (the
+ * page's one h1), then the fields and the left-aligned footer follow with no
+ * Section around them.
  */
 export const FormInPage = ({ initial, server, subjectWaits, sendingForever, marked, sending }) => {
     const f = useFormState({ initial, server, sendingForever, marked, sending });
     return (
         <BrowserWindow address="app.plus.org/sessions/new" height={PAGE_HEIGHT}>
             <InAppFrame height="100%" activeTabId="sessions" panelStorageKey={null}>
-                <Section level="page" title="Log a session">
-                    <PresenceSlot show={Boolean(f.serverError)}>
-                        <FormMessage>{SERVER_MESSAGE}</FormMessage>
-                    </PresenceSlot>
-                    <FormFields values={f.values} onChange={f.setValues} errors={f.errors} onBlurField={f.onBlurField} subjectWaits={subjectWaits} setRef={f.setRef} />
-                    <PageFooter sending={f.sending} onSave={f.submit} />
-                </Section>
+                <Page>
+                    <Section level="page" title="Log a session">
+                        <PresenceSlot show={Boolean(f.serverError)}>
+                            <FormMessage>{SERVER_MESSAGE}</FormMessage>
+                        </PresenceSlot>
+                        <FormFields values={f.values} onChange={f.setValues} errors={f.errors} onBlurField={f.onBlurField} subjectWaits={subjectWaits} setRef={f.setRef} />
+                        <PageFooter sending={f.sending} onSave={f.submit} />
+                    </Section>
+                </Page>
             </InAppFrame>
         </BrowserWindow>
     );

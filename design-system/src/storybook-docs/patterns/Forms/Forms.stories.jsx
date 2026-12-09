@@ -44,6 +44,7 @@ export const KindSettingsPage = {
         await settleAnimations(canvasElement);
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
+        await expect(canvas.getAllByRole('heading', { level: 1 }).map((h) => h.textContent), 'one h1: the page-level Section header').toEqual(['Log a session']);
         const save = canvas.getByRole('button', { name: 'Save session' });
         await expect(rect(save).left, 'buttons left-aligned under the fields').toBeCloseTo(rect(canvasElement.querySelector('.plus-fieldset')).left, 0);
         const student = canvas.getByRole('textbox', { name: /Student/ });
@@ -62,7 +63,7 @@ export const KindInstantSettings = {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
 
-        await expect(canvas.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
+        await expect(canvas.getAllByRole('heading', { level: 1 }).map((h) => h.textContent), 'one h1: the page-level Section header').toEqual(['Settings']);
         await expect(canvas.getByRole('heading', { level: 2, name: 'Notifications' })).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'Connected accounts' })).toBeInTheDocument();
         await expect(canvasElement.querySelector('.plus-template-card'), 'no card per row').toBeNull();

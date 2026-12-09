@@ -43,7 +43,7 @@ Section reads these motion tokens and no literal duration or curve.
 
 - For one object with an agreed shape, use `Card` inside a Section.
 - For a queue page or a quick look at a row from a table, use `Panel`.
-- For the page's own title, use `PageHeader`; a Section stands under it.
+- For the page's own title, use `PageHeader`, with Sections under it; a page that is one form takes its title from a page-level Section instead (Forms).
 
 ## Best practices
 
@@ -191,7 +191,7 @@ Loading, errors and the search field follow their patterns and components: Loadi
 | `header` · `type` | With `type="custom"` the `header` slot replaces the title and description; `title` stays as the visually hidden heading. `type` is `default` or `custom`, and is read from the slots when left off. |
 | `isLoading` | Draws a skeleton shape at each header control's real size and position, with no text, while the Section loads. The header keeps its height. |
 | `isTitleHidden` | Hides the title visually and keeps it as the heading and the Section's accessible name. Set it when the page or tab has one Section with no actions; several Sections, or a Section with actions, show the title row. |
-| `level` | `page` makes the Section the page header: an h1, and the Sections it holds are h2s. Left off, the title is one level below what holds it. |
+| `level` | `page` makes the Section the page header, on a page that is one form (Forms): an h1, and the Sections it holds are h2s. Left off, the title is one level below what holds it. |
 | `named` | Makes the Section a region named by its title, for one that stands apart as a landmark. |
 | `hasNoMatches` | True while the content is a No matches empty state that offers its own Reset filters; the header hides its button so one control remains. |
 | `onClearAll` · `onOpenFilters` | Reset filters, and the one Filter button: a narrow Section's, or the fold of four or more `filters`. |
