@@ -115,10 +115,10 @@ export function stripFlows(into) {
   for (const rel of FLOWS_MATERIAL) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
   const index = path.join(into, DS_INDEX_FILE);
   if (fs.existsSync(index)) {
-    const parsed = JSON.parse(fs.readFileSync(index, 'utf8'));
+    const parsed = parseDsIndex(fs.readFileSync(index, 'utf8'));
     if (parsed.flows?.length) {
       parsed.flows = [];
-      fs.writeFileSync(index, `${JSON.stringify(parsed, null, '\t')}\n`);
+      fs.writeFileSync(index, serializeDsIndex(parsed));
     }
   }
   for (const [rel, cuts] of Object.entries(FLOW_POINTERS)) {
@@ -130,22 +130,114 @@ export function stripFlows(into) {
 
 /**
  * What a layer cut leaves behind is text that points at the layer: a line in a
- * doc, a string in the lookup's index. A cut applies to every doc of a copy and
- * to every string of its index, so a doc that gains a pointer is cut with no
- * list to keep. A pointer a line-cut cannot reach is named in `LAYER_POINTERS`.
+ * doc, a link, a string in the lookup's index. A cut applies to every `.md` and
+ * `.mdx` doc of a copy and to every string of its index, so a doc that gains a
+ * pointer of a kind listed here is cut with no list to keep. A pointer those
+ * cuts cannot reach is named in `LAYER_POINTERS`, by file. A cut is a regex that
+ * removes its match, or `[regex, replacement]`.
  */
 const LINE = (label) => new RegExp(`^\\*\\*${label}:\\*\\*[^\\n]*\\n(?:\\n)?`, 'gm');
+const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * The cuts for the Storybook links to one layer's pages, by the start of their
+ * doc ids (`patterns-`, `templates-`): the "See [X](…)." sentence, a related-pages bullet, a landing
+ * card, and last any link left in a sentence, which becomes its text. The links are a
+ * Markdown link (`[X](?path=/docs/<id>--docs)`) in a doc, and a `<DocsLink id="<id>">` or an `<a href>` in its Storybook source.
+ */
+export function storybookCuts(idStart, { seeMarkdown = true } = {}) {
+  const md = `\\[[^\\]]+\\]\\(\\?path=\\/docs\\/${idStart}[^)]*\\)`;
+  const jsx = `(?:<DocsLink id="${idStart}[^"]*">.*?<\\/DocsLink>|<a [^>]*href="(?:\\./)?\\?path=\\/docs\\/${idStart}[^"]*"[^>]*>.*?<\\/a>)`;
+  const list = (one) => `${one}(?:(?:,| and|, and) ${one})*`;
+  return [
+    ...(seeMarkdown ? [new RegExp(` See ${list(md)}\\.`, 'g')] : []),
+    new RegExp(` See ${list(jsx)}\\.`, 'g'),
+    new RegExp(`^- ${jsx}[^\\n]*\\n`, 'gm'),
+    new RegExp(`^[ \\t]*\\{[^\\n]*href: '(?:\\./)?\\?path=\\/docs\\/${idStart}[^']*'[^\\n]*\\},?\\n`, 'gm'),
+    [new RegExp(`\\[([^\\]]+)\\]\\(\\?path=\\/docs\\/${idStart}[^)]*\\)`, 'g'), '$1'],
+    [new RegExp(`<DocsLink id="${idStart}[^"]*">(.*?)<\\/DocsLink>`, 'g'), '$1'],
+    [new RegExp(`<a [^>]*href="(?:\\./)?\\?path=\\/docs\\/${idStart}[^"]*"[^>]*>(.*?)<\\/a>`, 'g'), '$1'],
+  ];
+}
+
+/** A "Related" bullet in a generated doc names a page of the layer by its title ("- Forms: use when …"); its Storybook source links it, which `storybookCuts` takes. */
+export const relatedBulletCuts = (names) => (names.length ? [new RegExp(`^- (?:${names.map(escapeRe).join('|')}): use when[^\\n]*\\n`, 'gm')] : []);
+
 /** A component's or template's "Used in" line names the templates that hold it. */
 const TEMPLATE_LINE_CUTS = [LINE('Used in')];
 /** Its "Governed by" line names the patterns that govern it. */
 const PATTERN_LINE_CUTS = [LINE('Governed by')];
+/** The stage names the build guide counts; a layer's cut leaves them un-numbered. */
+const STAGE_NUMBER = [/\*\*\d\. (Template|Blocks|Pieces|Polish|Motion)\*\*/g, '**$1**'];
+/** Cuts that point at a template page, wherever they stand. The Storybook link cuts come first. */
+export const TEMPLATE_CUTS = [
+  ...TEMPLATE_LINE_CUTS,
+  ...storybookCuts('templates-', { seeMarkdown: false }),
+  STAGE_NUMBER,
+  [/Template, (?:Blocks, )?Pieces, Polish, Motion/g, 'Pieces, Polish, Motion'],
+  / Which table type to use is `design-system\/src\/templates\/Table\/index\.md` § Type guidance\./g,
+  / \(`design-system\/agent-views\/templates\/TemplatesOverview\.md`\)/g,
+];
+/** Cuts that point at a pattern page, wherever they stand. */
+export const PATTERN_CUTS = [
+  ...PATTERN_LINE_CUTS,
+  ...storybookCuts('(?:patterns-|ai-ui-ai-suggests-you-decide)'),
+  STAGE_NUMBER,
+  [/Template, Blocks, Pieces, Polish, Motion/g, 'Template, Pieces, Polish, Motion'],
+  / A disabled action is checked against `design-system\/agent-views\/patterns\/Disabled\.md` \(explain on press\)\./g,
+  [/A disabled control is checked against `design-system\/agent-views\/patterns\/Disabled\.md` \(explain on press\); a slot prop against/g, 'A slot prop is checked against'],
+  [/`design-system\/src\/storybook-docs\/patterns\/Empty\/Empty\.mdx` \("Replace the whole table with the empty state"\)/g, 'The design system'],
+];
+/** The template docs: each template's page and its Storybook source, the Templates overview and its source. */
+export const TEMPLATE_DOC_FILES = /^design-system\/(?:src\/templates\/[^/]+\/[^/]+\.(?:md|mdx)|agent-views\/templates\/[^/]+\.md|src\/storybook-docs\/templates\/[^/]+\.mdx)$/;
+const dropThirdCell = (row) => row.replace(/^(<tr>(?:<(?:td|th)>.*?<\/(?:td|th)>){2})<(?:td|th)>.*?<\/(?:td|th)>/gm, '$1');
+/**
+ * Pattern names a template's own docs carry once the links to the pattern pages
+ * are cut: the Patterns column of the Templates overview, its "Templates and
+ * patterns" section, the sentences that hand a rule to a pattern ("by the
+ * Navigation pattern", "listed in the Patterns overview"), and the short
+ * pointers after a colon, in brackets or after "by" ("; Forms", "(Forms)").
+ * Cut from the template docs and the index's template entries and pages only;
+ * `names` are the pattern pages' titles.
+ */
+export const templateDocPatternCuts = (names) => [
+  // The overview: the section on layers, the column of patterns, the sentences that lead to them.
+  [/## Templates and patterns\n[\s\S]*?\n### Frame, Screen, Flow\n/, '## Frame, Screen, Flow\n'],
+  [/<FoundationSection title="Templates and patterns">[\s\S]*?<FoundationSubsection title="Frame, Screen, Flow">\n([\s\S]*?)<\/FoundationSubsection>\n/, '<FoundationSection title="Frame, Screen, Flow">\n$1'],
+  [/^\| Scenario \| Template \| Patterns \| Components \|\n(?:\|[^\n]*\n)+/m, (block) => block.split('\n').map((row) => (row ? `| ${row.replace(/^\| /, '').replace(/ \|$/, '').split(' | ').filter((_, i) => i !== 2).join(' | ')} |` : row)).join('\n')],
+  [/<tr><th>Scenario<\/th><th>Template<\/th><th>Patterns<\/th>[\s\S]*?<\/DocsTable>/, dropThirdCell],
+  [/with the patterns to consult and the components/g, 'with the components'],
+  / To start from the situation instead, use the Patterns overview\./g,
+  / Use patterns to guide the choices\./g,
+  / See (?:<DocsLink id="templates-overview">)?Templates and patterns(?:<\/DocsLink>)? below for how the layers fit together\./g,
+  [/See (?:<DocsLink id="templates-overview">)?Templates and patterns(?:<\/DocsLink>)? for how filled Frames/g, 'See Frame, Screen, Flow in the Templates overview for how filled Frames'],
+  /; Navigation holds the rule(?=\.)/g,
+  /^Where a message sits, in a Frame, Page or Section banner, a Flag or a SectionMessage, is Notifications\.\n\n?/gm,
+  // A rule handed to a pattern, in a heading, a paragraph or a description.
+  [/ by the Navigation pattern\.(?: \{#[a-z0-9-]+\})?/g, '.'],
+  /^When it shows and what it holds: the Navigation pattern\.\n\n?/gm,
+  / Where an add action goes: the Navigation pattern\./g,
+  /The rule and its reasons: the Navigation pattern\. /g,
+  /^Which tier a message belongs to: the Notifications pattern\.\n\n?/gm,
+  / Which tier a message belongs to is the Notifications pattern, listed in the Patterns overview\./g,
+  / Where the add action goes is the Navigation pattern\\?'s rule\./g,
+  /, by the Empty pattern(?=;)/g,
+  / The rule is the Empty pattern\\?'s\./g,
+  / The tiers are the Filtering pattern\./g,
+  / Which filters the header takes is Filtering; how the search field behaves is the Search pattern, listed in Patterns\./g,
+  / Which actions go in the bar, and their words, are the Common actions pattern\./g,
+  [/A form on the Forms pattern under/g, 'A form under'],
+  /^Loading, errors and the search field follow their patterns and components: Loading, Errors and Search, listed in Patterns\.\n\n?/gm,
+  ...(names.length ? [new RegExp(` \\((?:${names.map(escapeRe).join('|')})(?: pattern)?\\)|(?:: |, by | by )(?:${names.map(escapeRe).join('|')})(?=[.;,])`, 'g')] : []),
+];
+
 /**
  * A Flow view names the patterns its Screens declare. In a copy without pattern
  * docs those names point at pages that are gone, so each mention is cut the way
  * `FLOW_POINTERS` cuts a flow pointer: the Summary clause, each Screen's line
  * and the sentence that explains them.
  */
-const FLOW_PATTERN_CUTS = [
+export const FLOW_PATTERN_CUTS = [
   /; patterns the Flow declares: [^\n]*?(?=; \d+ Screens?\.)/g,
   /^- \*\*Patterns:\*\* [^\n]*\n/gm,
   / Its patterns are the ones its step declares, on top of the Flow's\./g,
@@ -153,36 +245,47 @@ const FLOW_PATTERN_CUTS = [
 /**
  * A pointer at a guide topic the copy's lookup no longer has, in the forms the
  * docs and the generated data use: "; run `ds guide x`", " See `ds guide x`."
- * and " Governed by Name (ds guide x).".
+ * and " Governed by Name (ds guide x).". A layer cuts the forms its docs have.
  */
-const topicPointerCuts = (topics) => {
+export const topicPointerCuts = (topics, forms) => {
   if (!topics.length) return [];
-  const any = topics.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-  return [
-    new RegExp(`; run \`ds guide (?:${any})\``, 'g'),
-    new RegExp(` See \`ds guide (?:${any})\`\\.`, 'g'),
-    new RegExp(` Governed by [^(\\n"]*\\(ds guide (?:${any})\\)\\.?`, 'g'),
-  ];
+  const any = topics.map(escapeRe).join('|');
+  const cuts = {
+    run: new RegExp(`; run \`ds guide (?:${any})\``, 'g'),
+    see: new RegExp(` See \`ds guide (?:${any})\`\\.`, 'g'),
+    governed: new RegExp(` Governed by [^(\\n"]*\\(ds guide (?:${any})\\)\\.?`, 'g'),
+  };
+  return forms.map((form) => cuts[form]);
 };
-/** Drops the array item a path cut left a comma behind in a JSON list of paths. */
-const TRAILING_COMMA = /,(?=\s*\n\s*\])/g;
-/** Doc-specific pointers, by layer, cut like `FLOW_POINTERS`. */
-const LAYER_POINTERS = {
+/**
+ * Doc-specific pointers, by layer, cut like `FLOW_POINTERS`. A regex in the
+ * other cut lists or here must match its file in a copy with nothing cut, which
+ * `eval-ds-usage.test.mjs` asserts, so a reworded doc fails the test instead of leaking.
+ */
+export const LAYER_POINTERS = {
   templates: {
+    'AGENTS.md': [/^7\. \*\*Templates\*\* \([^\n]*\n/m],
     'INDEX.md': [/ → \[`design-system\/agent-views\/templates\/TemplatesOverview\.md`\]\([^)]*\)/],
-    'design-system/guidelines/overview.md': [/ · `ds guide templates` · \[`TemplatesOverview\.md`\]\([^)]*\)/],
-    'docs/conventions/design-system-glossary.md': [/ Which table type to use is `design-system\/src\/templates\/Table\/index\.md` § Type guidance\./],
+    'design-system/guidelines/overview.md': [/ · `ds guide templates` · \[`TemplatesOverview\.md`\]\([^)]*\)/, /^\| \*\*(?:1\. )?Template\*\* \|[^\n]*\n/m, /^\| \*\*(?:2\. )?Blocks\*\* \|[^\n]*\n/m, [/A screen starts from a template \(`@\/templates`\) and each choice from its pattern, built in five stages\. A brief-shaped `ds_find` query \(or three or more names\) returns the kit for all five((?:, with the nearest Flow as a worked example)?)\./, 'A screen is built in stages. A brief-shaped `ds_find` query (or three or more names) returns the kit$1.']],
     'design-system/agent-views/README.md': [/^\| `templates\/<Name>\.md` \|[^\n]*\n/m, /^\| `_templates\.json` \|[^\n]*\n/m],
+    'design-system/agent-views/components/index.md': [/^## Templates: start a page, section, card, table or overlay here\n[\s\S]*?(?=^## )/m, / \(§ Templates\)/, /^Re-read what you wrote for template (?:and pattern )?fit:[^\n]*\n\n/m],
     'skills/uno-review/references/storybook-component-docs.md': [/^- \*\*Templates \(`Templates\/<Name>`\):\*\*[^\n]*\n/m],
-    'skills/uno-research/references/patterns-index.json': [/\n\s*"design-system\/(?:agent-views|src\/storybook-docs)\/templates\/[^"]*",?(?=\n)/g, TRAILING_COMMA],
+    'skills/uno-research/references/patterns-index.json': [/\n\s*"design-system\/(?:agent-views|src\/storybook-docs)\/templates\/[^"]*",?(?=\n)/g],
   },
   patterns: {
-    'design-system/guidelines/overview.md': [/ · `ds guide <pattern>` · \[`PatternsOverview\.md`\]\([^)]*\)/, /^\| A disabled state \|[^\n]*\n/m],
+    'AGENTS.md': [/, each choice from its pattern/],
+    'design-system/guidelines/overview.md': [
+      / · `ds guide <pattern>` · \[`PatternsOverview\.md`\]\([^)]*\)/,
+      /^\| A disabled state \|[^\n]*\n/m,
+      /, and which pattern governs each situation \(Filtering[^)]*\)/,
+      [/A screen starts from a template \(`@\/templates`\) and each choice from its pattern, built in five stages\. A brief-shaped `ds_find` query \(or three or more names\) returns the kit for all five((?:, with the nearest Flow as a worked example)?)\./, 'A screen starts from a template (`@/templates`), built in four stages. A brief-shaped `ds_find` query (or three or more names) returns the kit for all four$1.'],
+    ],
     'design-system/agent-views/README.md': [/^\| `patterns\/<Name>\.md` \|[^\n]*\n/m],
+    'design-system/agent-views/components/index.md': [[/^Re-read what you wrote for template and pattern fit:[^\n]*\n/m, 'Re-read what you wrote for template fit: a full page sits in a template (`Frame` with the PLUS `Sidebar` and `Page`), and each section, card, table or overlay uses its template from the Templates table above.\n']],
     'skills/uno-maintain/references/production-checklist.md': [/ \(explain on press: `design-system\/agent-views\/patterns\/Disabled\.md`\)/],
     'skills/uno-review/references/catch-patterns.md': [/\n`design-system\/agent-views\/patterns\/Disabled\.md` \(explain on press\)\nand `docs\/engineering\/coding\.md`/],
     'skills/uno-review/references/storybook-component-docs.md': [/^- \*\*Patterns \(`Patterns\/<Name>`\):\*\*[^\n]*\n/m, /`design-system\/agent-views\/patterns\/Disabled\.md`, `design-system\/agent-views\/patterns\/Forms\.md`, and /],
-    'skills/uno-research/references/patterns-index.json': [/\n\s*"design-system\/agent-views\/patterns\/[^"]*",?(?=\n)/g, TRAILING_COMMA],
+    'skills/uno-research/references/patterns-index.json': [/\n\s*"design-system\/agent-views\/patterns\/[^"]*",?(?=\n)/g],
   },
 };
 
@@ -211,11 +314,19 @@ function patternMaterial() {
   };
 }
 
-/** Every `.md` doc and `.json` data file of a copy, `node_modules` and symlinks skipped; the lookup's own index is cut separately. */
-const docsUnder = (into) => filesUnder(into).filter((file) => /\.(?:md|json)$/.test(file) && path.basename(file) !== 'ds-index.json');
+/**
+ * The JSON data files whose strings name guide topics: the placements, slot
+ * and component lists the checker and the lookup read. Every other JSON file is left alone;
+ * the lookup's index is cut as parsed data, and a JSON file with a pointer of its
+ * own is named in `LAYER_POINTERS`.
+ */
+const POINTER_JSON = /^design-system\/(?:agent-views\/(?:_placements|_slots|components)\.json|src\/templates\/[^/]+\/[^/]+\.slots\.json)$/;
 
-/** `text` with each cut applied. */
-const cutText = (text, cuts) => cuts.reduce((out, cut) => out.replace(cut, ''), text);
+/** Every `.md` and `.mdx` doc of a copy, and the named JSON files, `node_modules` and symlinks skipped. */
+const docsUnder = (into) => filesUnder(into).filter((file) => /\.mdx?$/.test(file) || POINTER_JSON.test(path.relative(into, file).split(path.sep).join('/')));
+
+/** `text` with each cut applied: a regex removes its match, a `[regex, replacement]` pair replaces it. */
+const cutText = (text, cuts) => cuts.reduce((out, cut) => (Array.isArray(cut) ? out.replace(cut[0], cut[1]) : out.replace(cut, '')), text);
 
 /** Every string of a parsed index through `fn`; the shape stays. */
 function mapStrings(value, fn) {
@@ -231,15 +342,21 @@ function mapStrings(value, fn) {
  * topics), the back-edges that name them, and the lines other docs and the
  * index carry about them. Source code stays.
  */
-function stripLayer(into, { kind, material, cuts, pointers, indexFields = {} }) {
+function stripLayer(into, { kind, label, material, cuts, pointers, scoped, topicForms, indexFields = {} }) {
   // The topics the lookup loses are known once the index is read; their pointers join the cuts.
   const doomed = [...material.dirs, ...material.files];
+  let scopedCuts = [];
   const index = path.join(into, DS_INDEX_FILE);
   const gone = new Set();
   const goneTopics = [];
   if (fs.existsSync(index)) {
     const parsed = parseDsIndex(fs.readFileSync(index, 'utf8'));
     for (const page of parsed.contextPages ?? []) if (page.kind === kind) gone.add(page.doc);
+    // The pages' titles, as a "Related" bullet names them ("- Forms: use when …"); the overview is named by the layer.
+    const titles = (parsed.contextPages ?? []).filter((page) => page.kind === kind && page.name !== 'Overview').map((page) => page.name);
+    cuts = [...cuts, ...relatedBulletCuts([...titles, label])];
+    // Cuts for one folder's docs and for the index's strings of the same pages (`scoped`), which need the titles read here.
+    scopedCuts = scoped?.cuts(titles) ?? [];
     parsed.contextPages = (parsed.contextPages ?? []).filter((page) => page.kind !== kind);
     // Pages filed outside the layer's folders (a pattern's doc beside the AI components) go with it.
     for (const rel of gone) doomed.push(rel);
@@ -250,8 +367,14 @@ function stripLayer(into, { kind, material, cuts, pointers, indexFields = {} }) 
     for (const key of indexFields.empty ?? []) if (key in parsed) parsed[key] = [];
     indexFields.entries?.(parsed.entries ?? []);
     for (const flow of parsed.flows ?? []) indexFields.flow?.(flow);
-    cuts = [...cuts, ...topicPointerCuts(goneTopics.sort((a, b) => b.length - a.length))];
-    fs.writeFileSync(index, serializeDsIndex(mapStrings(parsed, (text) => cutText(text, cuts))));
+    cuts = [...cuts, ...topicPointerCuts(goneTopics.sort((a, b) => b.length - a.length), topicForms)];
+    const cutAll = (value) => mapStrings(value, (text) => cutText(text, cuts));
+    parsed.contextPages = parsed.contextPages.map((page) => (scoped && page.kind === 'template' ? mapStrings(cutAll(page), (text) => cutText(text, scopedCuts)) : cutAll(page)));
+    parsed.entries = parsed.entries.map((entry) => (scoped && entry.kind === 'template' ? mapStrings(cutAll(entry), (text) => cutText(text, scopedCuts)) : cutAll(entry)));
+    // A guide is a doc's text filed under its path.
+    parsed.guides = Object.fromEntries(Object.entries(parsed.guides ?? {}).map(([rel, text]) => [rel, scoped?.files.test(rel) ? cutText(cutAll(text), scopedCuts) : cutAll(text)]));
+    for (const key of Object.keys(parsed)) if (!['contextPages', 'entries', 'guides'].includes(key)) parsed[key] = cutAll(parsed[key]);
+    fs.writeFileSync(index, serializeDsIndex(parsed));
   }
   for (const rel of doomed) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
   // `context-pages.json` is the hand-kept source of the pages' list: a removed page's row goes.
@@ -260,9 +383,12 @@ function stripLayer(into, { kind, material, cuts, pointers, indexFields = {} }) 
     const rows = JSON.parse(fs.readFileSync(pagesFile, 'utf8')).filter((row) => !doomed.some((d) => row.file === d || row.file.startsWith(`${d}/`)));
     fs.writeFileSync(pagesFile, `${JSON.stringify(rows, null, 2)}\n`);
   }
+  // Without an index the titles are unknown: the label alone is cut.
+  if (!fs.existsSync(index)) cuts = [...cuts, ...relatedBulletCuts([label])];
   for (const file of docsUnder(into)) {
     const text = fs.readFileSync(file, 'utf8');
-    const cut = cutText(text, cuts);
+    const rel = path.relative(into, file).split(path.sep).join('/');
+    const cut = cutText(cutText(text, cuts), scoped && scoped.files.test(rel) ? scopedCuts : []);
     if (cut !== text) fs.writeFileSync(file, cut);
   }
   for (const [rel, list] of Object.entries(pointers)) {
@@ -275,15 +401,17 @@ function stripLayer(into, { kind, material, cuts, pointers, indexFields = {} }) 
 export function stripTemplates(into) {
   stripLayer(into, {
     kind: 'template',
+    label: 'Templates',
+    topicForms: ['run', 'see'],
     material: templateMaterial(into),
-    cuts: TEMPLATE_LINE_CUTS,
+    cuts: TEMPLATE_CUTS,
     pointers: LAYER_POINTERS.templates,
     indexFields: {
       edge: 'usedIn',
       empty: ['referenceScreens'],
-      // A template's own entry keeps its import, source and props; its generated doc is the page that goes.
+      // A template's own entry keeps its import, source and props; its summary and generated doc are the guidance that goes.
       entries: (entries) => {
-        for (const entry of entries) if (entry.kind === 'template') for (const key of ['text', 'doc', 'docs', 'rankedText']) delete entry[key];
+        for (const entry of entries) if (entry.kind === 'template') for (const key of ['summary', 'text', 'doc', 'docs', 'rankedText']) delete entry[key];
       },
     },
   });
@@ -293,9 +421,12 @@ export function stripTemplates(into) {
 export function stripPatterns(into) {
   stripLayer(into, {
     kind: 'pattern',
+    label: 'Patterns',
+    topicForms: ['run', 'governed'],
     material: patternMaterial(),
-    cuts: [...PATTERN_LINE_CUTS, ...FLOW_PATTERN_CUTS],
+    cuts: [...PATTERN_CUTS, ...FLOW_PATTERN_CUTS],
     pointers: LAYER_POINTERS.patterns,
+    scoped: { files: TEMPLATE_DOC_FILES, cuts: templateDocPatternCuts },
     indexFields: {
       edge: 'governedBy',
       // A Flow's structured pattern lists name pages that are gone; its view's lines went with the cuts.
