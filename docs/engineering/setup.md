@@ -255,6 +255,18 @@ produced:
 npm run regenerate
 ```
 
+A floor (a `grow-only` set, such as the story suite's size, the tabbed docs
+page count and the Figma node-type count) rises only when its `--update` runs,
+and no check reports a floor below the measured count. So a change that adds a
+story file, a tabbed docs page or a Figma node mapping runs `npm run regenerate`
+and commits the raised floor; a floor left behind lets that many go missing
+unnoticed.
+
+`regenerate` stops at the first step that exits non-zero and names it; every
+step before it has already written its files. The Storybook step runs last and
+writes its record even when a story fails, so after a stop there, fix the
+story (or confirm it passes alone and in CI), then re-run the named step.
+
 - **uno-bot bundle (`agents/uno-bot/harness-bundle.md`):** sections, order, `ide-only` stripping and char budgets (`BUDGETS` in `agents/uno-bot/scripts/bundle-harness.mjs`) are exposed in-process through `scripts/lib/bundled-set.mjs` and held by `check:harness-budgets` (cite budgets by key, such as `BUDGETS.constitution`, rather than by number). Rebuild with `node agents/uno-bot/scripts/bundle-harness.mjs` (included in `npm run regenerate`).
 
 ### Harness seams

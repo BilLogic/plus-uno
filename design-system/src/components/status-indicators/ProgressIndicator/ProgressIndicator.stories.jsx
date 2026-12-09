@@ -181,9 +181,18 @@ Timed.play = async ({ canvasElement }) => {
     await expect(getComputedStyle(current('Half')).backgroundColor, 'track').toBe(tokenColor(canvasElement, '--ds-border-bold'));
     const fill = current('Half').querySelector('.plus-progress-indicator__fill');
     await expect(getComputedStyle(fill).backgroundColor, 'fill').toBe(tokenColor(canvasElement, '--ds-background-brand-bold'));
-    await expect(fillScale(current('Start'))).toBe(0);
-    await expect(fillScale(current('Half'))).toBeCloseTo(0.5);
-    await expect(fillScale(current('Full'))).toBe(1);
+    // The reduced-motion preference is page-wide in the test runner: a story
+    // file running beside this one can hold it at `reduce` through
+    // `emulateReducedMotion` for seconds at a time, and under it every bar is
+    // drawn full by design. So the preference and the three fills are read in
+    // one task, where the preference cannot change between them, and the fills
+    // are held to what that preference draws.
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const [start, half, full] = ['Start', 'Half', 'Full'].map((name) => fillScale(current(name)));
+    await expect(start).toBe(reduced ? 1 : 0);
+    if (reduced) await expect(half).toBe(1);
+    else await expect(half).toBeCloseTo(0.5);
+    await expect(full).toBe(1);
 };
 
 /** A clock drives `progress`: the bar fills over the step's time, then the next dot takes it. Here each step lasts two seconds, once through. */

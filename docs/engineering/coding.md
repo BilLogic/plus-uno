@@ -35,6 +35,12 @@ it does nothing: before reopening a menu, wait for the old menu's rows to
 leave. Tutor record's "Test: remove modal confirmation and dismissal" story
 shows the case.
 
+The reduced-motion preference is page-wide in the runner: a story file using
+`emulateReducedMotion` changes it for every story file running beside it. A
+play that reads a style the preference changes reads the preference in the
+same task and asserts what that preference draws; Progress indicator's "Timed"
+story shows the case.
+
 When a play function needs a runner capability, use the adapter in
 `storybook-docs/lib/test-viewport.js`; it handles ordinary Storybook viewing
 and reports inconsistent runner signals.
