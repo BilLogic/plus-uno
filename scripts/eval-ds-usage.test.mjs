@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { claudeArgs, claudeGate, CLAUDE_SETTING_SOURCES, readClaudeAuth, rowAuth, compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, PAGE_ERROR_CAP, PAGE_ERROR_LENGTH, pageErrorLine, render, renderProbe, rerender, confined, reachedCheckout, readSet, readLedger, ledgerPath, keptPath, publicRow, publicReadEntry, homePaths, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
+import { BUILD_PROMPT, claudeArgs, claudeGate, CLAUDE_SETTING_SOURCES, readClaudeAuth, rowAuth, compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, PAGE_ERROR_CAP, PAGE_ERROR_LENGTH, pageErrorLine, render, renderProbe, rerender, confined, reachedCheckout, readSet, readLedger, ledgerPath, keptPath, publicRow, publicReadEntry, homePaths, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
 import { headLinks } from './lib/registry.mjs';
 import { toClaudeStream } from './lib/gemini-agent.mjs';
 import { spawnSync } from 'node:child_process';
@@ -1582,6 +1582,17 @@ test('structuralFit + fitJudge: structural items are scored by the checker while
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('BUILD_PROMPT tells every arm alike that no dev server runs and the page is rendered after it stops', () => {
+  const prompt = BUILD_PROMPT('form-states');
+  assert.match(prompt, /prototypes\/eval-form-states\/BRIEF\.md/);
+  assert.match(prompt, /No dev server or `vite` can run here/, 'says no preview can start');
+  assert.match(prompt, /the page is rendered after you stop/, 'says the render comes afterwards');
+  assert.match(prompt, /check your work by reading it, and with the design-system check where this copy has one/, 'says how to check instead');
+  for (const arm of ARMS) assert.doesNotMatch(prompt, new RegExp(`\\b${arm}\\b`), `names no arm (${arm})`);
+  assert.doesNotMatch(prompt, /check:ds-usage|ds_check|plus-ds/, 'promises no check the control arm lacks');
+  for (const task of TASKS) assert.equal(BUILD_PROMPT(task), prompt.replaceAll('form-states', task), `${task} gets the same words`);
 });
 
 test('PRD-style briefs: active build briefs do not hand over template or component names', () => {
