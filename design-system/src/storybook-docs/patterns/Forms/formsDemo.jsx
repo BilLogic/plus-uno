@@ -105,7 +105,7 @@ export const SettingsPage = () => {
     return (
         <div style={{ position: 'relative', blockSize: '100%' }}>
             <InAppFrame height="100%" activeTabId="home" panelStorageKey={null}>
-                <Page header={<PageHeader title="Settings" titleAs="h1" />}>
+                <Page header={<PageHeader title="Settings" />}>
                     <Section title="Notifications">
                         <div>
                             <SettingRow
