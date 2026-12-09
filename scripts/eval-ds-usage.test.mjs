@@ -1584,12 +1584,9 @@ test('structuralFit + fitJudge: structural items are scored by the checker while
   }
 });
 
-test('BUILD_PROMPT tells every arm alike that no dev server runs and the page is rendered after it stops', () => {
+test('BUILD_PROMPT tells every arm alike not to start a dev server, since the page is rendered after it stops', () => {
   const prompt = BUILD_PROMPT('form-states');
-  assert.match(prompt, /prototypes\/eval-form-states\/BRIEF\.md/);
-  assert.match(prompt, /No dev server or `vite` can run here/, 'says no preview can start');
-  assert.match(prompt, /the page is rendered after you stop/, 'says the render comes afterwards');
-  assert.match(prompt, /check your work by reading it, and with the design-system check where this copy has one/, 'says how to check instead');
+  assert.match(prompt, /Do not start a dev server or run `vite`: the page is rendered after you stop\./, 'tells the agent not to start a preview, and why');
   for (const arm of ARMS) assert.doesNotMatch(prompt, new RegExp(`\\b${arm}\\b`), `names no arm (${arm})`);
   assert.doesNotMatch(prompt, /check:ds-usage|ds_check|plus-ds/, 'promises no check the control arm lacks');
   for (const task of TASKS) assert.equal(BUILD_PROMPT(task), prompt.replaceAll('form-states', task), `${task} gets the same words`);

@@ -2066,8 +2066,7 @@ export function options(argv) {
 export const BUILD_PROMPT = (task) =>
   `Read prototypes/eval-${task}/BRIEF.md and build what it asks in prototypes/eval-${task}/. ` +
   'Work only in that folder. ' +
-  'No dev server or `vite` can run here, and the page is rendered after you stop, so do not try to preview it: ' +
-  'check your work by reading it, and with the design-system check where this copy has one. ' +
+  'Do not start a dev server or run `vite`: the page is rendered after you stop. Check your work by reading it. ' +
   'When it is built, stop.';
 
 /** The commit whose rules scored a row (this checkout's HEAD). */
