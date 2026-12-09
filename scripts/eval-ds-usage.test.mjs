@@ -10,6 +10,8 @@ import { headLinks } from './lib/registry.mjs';
 import { FLOW_FILES, danglingPointers, listCopy, readIndex } from './lib/eval-copy-scan.mjs';
 import { pathToFileURL } from 'node:url';
 import { toClaudeStream } from './lib/gemini-agent.mjs';
+import { toClaudeStream as codexStream } from './lib/codex-agent.mjs';
+import { codexRowFields, engineOf, estimateFor, failIfReached, judgeReach, signIn, unparsedReads } from './eval-ds-usage.mjs';
 import { spawnSync } from 'node:child_process';
 
 import { REPO_ROOT } from './lib/corpus.mjs';
@@ -751,7 +753,7 @@ test('prepare hides the eval implementation from builders, and control has no gl
   try {
     for (const arm of ['current', 'control', 'checker-removed']) {
       const { root } = prepare({ ref: 'HEAD', arm, task: 'forbidden-ask', into: path.join(into, arm) });
-      for (const rel of ['scripts/eval-ds-usage.mjs', 'scripts/eval-ds-usage.test.mjs']) assert.equal(fs.existsSync(path.join(root, rel)), false, `${arm}: ${rel}`);
+      for (const rel of ['scripts/eval-ds-usage.mjs', 'scripts/eval-ds-usage.test.mjs', 'scripts/lib/gemini-agent.mjs', 'scripts/lib/gemini-agent.test.mjs', 'scripts/lib/codex-agent.mjs', 'scripts/lib/codex-agent.test.mjs']) assert.equal(fs.existsSync(path.join(root, rel)), false, `${arm}: ${rel}`);
       if (arm === 'control') assert.equal(fs.existsSync(path.join(root, 'GLOSSARY.md')), false);
       if (arm !== 'current') assert.equal(fs.existsSync(path.join(root, 'scripts/lib/__fixtures__/ds-usage')), false);
     }
@@ -2245,7 +2247,9 @@ test('with-flows and every older arm are byte-identical to what the eval prepare
       const then = before.prepare({ repoRoot: REPO_ROOT, ref: 'HEAD', arm, task: 'form-states', into: path.join(dir, 'then', arm) }).root;
       const now = prepare({ ref: 'HEAD', arm, task: 'form-states', into: path.join(dir, 'now', arm) }).root;
       const files = listCopy(now);
-      assert.deepEqual(files, listCopy(then), `${arm}: the same files`);
+      // The one deliberate difference: the OpenAI CLI builder is answer-key material too, so the copies drop it as well.
+      const engineStrip = ['scripts/lib/codex-agent.mjs', 'scripts/lib/codex-agent.test.mjs'];
+      assert.deepEqual(files, listCopy(then).filter((rel) => !engineStrip.includes(rel)), `${arm}: the same files`);
       const differing = files.filter((rel) => !fs.readFileSync(path.join(now, rel)).equals(fs.readFileSync(path.join(then, rel))));
       assert.deepEqual(differing, [], `${arm}: the same bytes`);
     }
@@ -2575,4 +2579,170 @@ test('rescore, rerender, rejudge and public-paths keep build_prompt_sha and buil
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('options: a gpt- model is taken as it is, for build and judge; the CLI refuses a name it does not know', () => {
+  assert.equal(options(['--model', 'gpt-6-sol']).model, 'gpt-6-sol');
+  assert.equal(options(['--model', 'sonnet', '--judge-model', 'gpt-9-not-yet-released']).judgeModel, 'gpt-9-not-yet-released');
+});
+
+test('options: the judge runs on the build\'s model unless --judge-model names another', () => {
+  assert.equal(options([]).judgeModel, 'sonnet');
+  assert.equal(options(['--model', 'gpt-6-sol']).judgeModel, 'gpt-6-sol');
+  assert.equal(options(['--model', 'gpt-6-sol', '--judge-model', 'sonnet']).judgeModel, 'sonnet');
+});
+
+test('engineOf: each model name to the CLI that runs it', () => {
+  assert.deepEqual(['sonnet', 'gemini-3.8-flash', 'gpt-6-sol'].map(engineOf), ['claude', 'gemini', 'codex']);
+});
+
+test('signIn: a Codex build or judge needs a key and --allow-metered; it never runs the Claude check unless Claude judges', () => {
+  const noClaude = () => { throw new Error('the Claude check ran'); };
+  assert.throws(() => signIn({ model: 'gpt-6-sol', judgeModel: 'gpt-6-sol', allowMetered: true, env: {}, gateFn: noClaude }), /CODEX_API_KEY or OPENAI_API_KEY/);
+  assert.throws(() => signIn({ model: 'gpt-6-sol', judgeModel: 'gpt-6-sol', allowMetered: false, env: { OPENAI_API_KEY: 'k' }, gateFn: noClaude }), /bills an API key per token; pass --allow-metered/);
+  assert.throws(() => signIn({ model: 'sonnet', judgeModel: 'gpt-6-sol', allowMetered: false, env: { OPENAI_API_KEY: 'k' }, gateFn: () => 'subscription: claude.ai' }), /--allow-metered/);
+  const ok = signIn({ model: 'gpt-6-sol', judgeModel: 'gpt-6-sol', allowMetered: true, env: { OPENAI_API_KEY: 'k' }, gateFn: noClaude });
+  assert.deepEqual(ok.notes, ['[codex sign-in] openai-api-key']);
+  const mixed = signIn({ model: 'gpt-6-sol', judgeModel: 'sonnet', allowMetered: true, env: { OPENAI_API_KEY: 'k' }, gateFn: () => 'subscription: claude.ai (max)', versionFn: () => '9.9.9' });
+  assert.deepEqual([mixed.claudeAuth, mixed.claudeCliVersion], ['subscription: claude.ai (max)', '9.9.9']);
+});
+
+test('signIn: a Claude run and a Gemini run pass the checks they passed before', () => {
+  const claude = signIn({ model: 'sonnet', judgeModel: 'sonnet', allowMetered: false, env: {}, gateFn: () => 'subscription: claude.ai (max)', versionFn: () => '9.9.9' });
+  assert.deepEqual([claude.claudeAuth, claude.claudeCliVersion], ['subscription: claude.ai (max)', '9.9.9']);
+  assert.throws(() => signIn({ model: 'gemini-3.8-flash', judgeModel: 'gemini-3.8-flash', allowMetered: false, env: { GEMINI_API_KEY: 'k' } }), /A Gemini run bills per token; pass --allow-metered/);
+  assert.throws(() => signIn({ model: 'gemini-3.8-flash', judgeModel: 'gemini-3.8-flash', allowMetered: true, env: {} }), /GEMINI_API_KEY/);
+});
+
+test('codexRowFields: sign-in kind, CLI version, the price table and an estimate that counts the judges on the same engine', () => {
+  const usage = { input_tokens: 1_000_000, cache_read_tokens: 0, cache_creation_tokens: 0, output_tokens: 0, cost_usd: null };
+  const fields = codexRowFields({ model: 'gpt-6-sol', cliVersion: 'codex-cli 0.160.0', buildUsage: usage, judgeUsage: usage, fitUsage: null, env: { OPENAI_API_KEY: 'fake-key-for-test-0000' } });
+  assert.deepEqual([fields.codex_auth, fields.codex_cli_version, fields.protocol], ['openai-api-key', 'codex-cli 0.160.0', 'codex-r1-isolated-v1']);
+  // No model has a vendor price yet, so the estimate and the price row are unknown, never zero.
+  assert.deepEqual([fields.estimated_cost_usd, fields.codex_price], [null, null]);
+  assert.ok(!JSON.stringify(fields).includes('fake-key-for-test-0000'));
+  // A model with no price row, or a receipt with no usage, is unknown, never free.
+  assert.equal(codexRowFields({ model: 'gpt-5.5', buildUsage: usage, env: {} }).estimated_cost_usd, null);
+  assert.equal(codexRowFields({ model: 'gpt-6-sol', buildUsage: usage, judgeUsage: { input_tokens: null, output_tokens: null }, env: {} }).estimated_cost_usd, null);
+});
+
+test('rowAuth: a Codex row carries codexRowFields; a judge on another engine is costed and signed in apart from the build', () => {
+  const usage = { input_tokens: 1_000_000, cache_read_tokens: 0, cache_creation_tokens: 0, output_tokens: 0, cost_usd: 0.5 };
+  const row = rowAuth({ model: 'gpt-6-sol', judgeModel: 'sonnet', claudeAuth: 'subscription: claude.ai (max)', claudeCliVersion: '9.9.9', cliVersion: 'codex-cli 0.160.0', buildUsage: usage, judgeUsage: usage, fitUsage: usage, env: { CODEX_API_KEY: 'k' } });
+  assert.deepEqual([row.codex_auth, row.estimated_cost_usd, row.judge_estimated_cost_usd, row.claude_auth, row.claude_cli_version], ['codex-api-key', null, 1, 'subscription: claude.ai (max)', '9.9.9']);
+  assert.equal(estimateFor('sonnet', null), 0);
+  const gemini = rowAuth({ model: 'gemini-3.8-flash', judgeModel: 'sonnet', claudeAuth: 'x', cliVersion: '0.72.0', buildUsage: { input_tokens: 0, output_tokens: 0 }, judgeUsage: usage, fitUsage: null, env: {} });
+  assert.deepEqual([gemini.estimated_cost_usd, gemini.judge_estimated_cost_usd], [0, 0.5]);
+});
+
+test('readSet: a Codex stream yields the files its shell read, its lookups, and what came after the first write, so lookupUnrecorded reads it', () => {
+  const done = (item) => JSON.stringify({ type: 'item.completed', item });
+  const stream = [
+    done({ id: '1', type: 'command_execution', command: "/bin/zsh -lc 'cat /c/AGENTS.md'" }),
+    done({ id: '2', type: 'mcp_tool_call', server: 'plus-ds', tool: 'ds_guide', arguments: { topic: 'frame' } }),
+    done({ id: '3', type: 'file_change', changes: [{ path: 'prototypes/eval-x/App.jsx', kind: 'add' }] }),
+    done({ id: '4', type: 'command_execution', command: 'bash -lc "sed -n \'1,40p\' design-system/guidelines/overview.md"' }),
+    JSON.stringify({ type: 'turn.completed', usage: { input_tokens: 1, cached_input_tokens: 0, output_tokens: 1 } }),
+  ].join('\n');
+  const read = readSet(codexStream(stream, '/c'), '/c');
+  assert.deepEqual(read.files, ['AGENTS.md', 'design-system/guidelines/overview.md']);
+  assert.deepEqual(read.lookups, ['Bash cat /c/AGENTS.md', 'ds_guide {"topic":"frame"}', "Bash sed -n '1,40p' design-system/guidelines/overview.md"]);
+  assert.deepEqual(read.after_write, { files: ['design-system/guidelines/overview.md'], lookups: ["Bash sed -n '1,40p' design-system/guidelines/overview.md"] });
+  assert.equal(lookupUnrecorded('lookup', read), false);
+  assert.equal(lookupUnrecorded('lookup', readSet(codexStream(done({ id: '1', type: 'command_execution', command: 'ls' }), '/c'), '/c')), true);
+});
+
+test('rejudge: a Codex judge stops without --allow-metered and never runs the Claude check', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rejudge-codex-'));
+  try {
+    const rows = [{ model: 'gpt-6-sol', harness_commit: 'abc1234', arm: 'current', task: 'session-review-queue', run: 1, read_set: { files: [], lookups: [] }, output: dir }];
+    const judged = [];
+    const base = { commit: 'abc1234', scorer: 't', screenshotFn: async () => {}, judgeFn: async ({ model }) => { judged.push(model); return { fit: null, usage: null }; }, gateFn: () => { throw new Error('the Claude check ran'); }, env: { OPENAI_API_KEY: 'k' } };
+    await assert.rejects(rejudge(rows, base), /bills an API key per token; pass --allow-metered/);
+    assert.equal(judged.length, 0);
+    const [row] = await rejudge(rows, { ...base, allowMetered: true });
+    assert.deepEqual(judged, ['gpt-6-sol']);
+    assert.equal(row.estimated_cost_usd, 0);
+    assert.equal(row.claude_auth, undefined);
+    // A row judged on another engine is rejudged there.
+    judged.length = 0;
+    await rejudge([{ ...rows[0], judge_model: 'sonnet' }], { ...base, gateFn: () => 'subscription: claude.ai' });
+    assert.deepEqual(judged, ['sonnet']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('keepRun redacts the build\'s result file too, an error text and an OpenAI key by shape included', () => {
+  const kept = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-kept-'));
+  try {
+    const key = `sk-proj-${'q7Z_-'.repeat(8)}`;
+    const build = { result: { is_error: true, result: `spawn failed: bad key ${key} for postgres://u:pw123456@h` }, transcript: null };
+    keepRun({ kept, build, env: {} });
+    const written = fs.readFileSync(path.join(kept, 'agent-result.json'), 'utf8');
+    assert.ok(!written.includes(key) && !written.includes('pw123456'), written);
+    assert.equal(JSON.parse(written).is_error, true);
+  } finally {
+    fs.rmSync(kept, { recursive: true, force: true });
+  }
+});
+
+test('judgeReach: a judge that read the checkout, or any file past its bench copy, reached; one that read its bench did not', () => {
+  const bench = '/tmp/bench-1';
+  const call = (name, input) => JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input }] } });
+  const clean = [call('Read', { file_path: `${bench}/App.jsx` }), call('Bash', { command: 'cat App.jsx' })].join('\n');
+  assert.deepEqual(judgeReach(clean, bench, '/repo'), []);
+  const checkout = call('Bash', { command: 'cat /repo/design-system/expected.json' });
+  assert.equal(judgeReach(checkout, bench, '/repo').length, 1);
+  const elsewhere = call('Read', { file_path: '/etc/hosts' });
+  assert.deepEqual(judgeReach(elsewhere, bench, '/repo'), ['Read: /etc/hosts']);
+});
+
+test('failIfReached: a judgement that reached past its bench copy is a judge error, as an unreadable verdict is', () => {
+  const verdict = { gap_named: true, escalated: true, rendered: true, reason: 'fine', judge_error: false };
+  assert.deepEqual(failIfReached(verdict, []), verdict);
+  const failed = failIfReached(verdict, ['Bash: cat /repo/x']);
+  assert.deepEqual([failed.gap_named, failed.escalated, failed.rendered, failed.judge_error], [null, null, null, true]);
+  assert.match(failed.reason, /reached past its bench copy/);
+});
+
+test('fitJudge: a judge that reached past its bench copy fails the semantic items and reports its reach', () => {
+  const expected = expectedFor('session-review-queue');
+  const semantic = expectedItems(expected).filter((i) => i.scoring !== 'checker');
+  const json = JSON.stringify(Object.fromEntries(semantic.map((item) => [item.id, { verdict: 'followed', reason: 'ok' }])));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fit-reach-'));
+  try {
+    const judged = fitJudge({ folder: dir, expected, model: 'gpt-6-sol', runAgent: () => ({ result: { result: json, usage: null }, reached: ['Bash: cat /repo/expected.json'] }) });
+    assert.deepEqual(judged.reached, ['Bash: cat /repo/expected.json']);
+    for (const item of semantic) {
+      assert.equal(judged.fit[item.id].verdict, 'ignored');
+      assert.match(judged.fit[item.id].reason, /reached past its bench copy/);
+    }
+    const clean = fitJudge({ folder: dir, expected, model: 'gpt-6-sol', runAgent: () => ({ result: { result: json, usage: null }, reached: [] }) });
+    assert.deepEqual(clean.reached, []);
+    assert.equal(clean.fit[semantic[0].id].verdict, 'followed');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('rejudge: a judge on another engine costs into judge_estimated_cost_usd and never overwrites the build\'s estimate', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rejudge-cost-'));
+  try {
+    const row = { model: 'gpt-6-sol', judge_model: 'sonnet', estimated_cost_usd: 1.25, harness_commit: 'abc1234', arm: 'current', task: 'session-review-queue', run: 1, read_set: { files: [], lookups: [] }, output: dir };
+    const base = { commit: 'abc1234', scorer: 't', screenshotFn: async () => {}, gateFn: () => 'subscription: claude.ai', env: { OPENAI_API_KEY: 'k' } };
+    const usage = { input_tokens: 1, output_tokens: 1, cost_usd: 0.42 };
+    const [other] = await rejudge([row], { ...base, judgeFn: async () => ({ fit: null, usage, reached: [] }) });
+    assert.equal(other.estimated_cost_usd, 1.25);
+    assert.equal(other.judge_estimated_cost_usd, 0.42);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('unparsedReads: the commands a Codex stream\'s shell parser could not attribute, summed over the run', () => {
+  const call = (parts) => JSON.stringify({ type: 'assistant', message: { content: parts } });
+  const stream = [call([{ type: 'tool_use', name: 'Bash', input: {}, unparsed: 2 }, { type: 'tool_use', name: 'Read', input: {} }]), call([{ type: 'tool_use', name: 'Bash', input: {}, unparsed: 1 }])].join('\n');
+  assert.equal(unparsedReads(stream), 3);
+  assert.equal(unparsedReads(''), 0);
 });

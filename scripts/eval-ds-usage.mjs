@@ -35,6 +35,8 @@
  *
  *   node scripts/eval-ds-usage.mjs run [--arms control,current] [--tasks a,b] [--runs 2] [--allow-metered] [--model sonnet] [--ref origin/main] [--scratch DIR] [--budget-usd 45] [--budget-since 2026-12-04]
  *   --model gemini-* runs the builds and the judge on Gemini CLI, over Vertex or an API key (lib/gemini-agent.mjs).
+ *   --model gpt-* runs them on the OpenAI CLI (`codex`), over an API key (lib/codex-agent.mjs).
+ *   --judge-model <model> runs the judges on another model; by default they run on the build's.
  *   node scripts/eval-ds-usage.mjs summary [--since YYYY-MM-DD]
  *   node scripts/eval-ds-usage.mjs compare [--baseline current] [--commit SHA]   the keep rule
  *   node scripts/eval-ds-usage.mjs rescore [--commit SHA]   re-score kept builds with this checkout's rules, checker-scored fit included
@@ -55,6 +57,7 @@ import { forwardedProps } from './lib/ds-placements.mjs';
 import { blankComments, jsxElementsOf } from './lib/jsx-scan.mjs';
 import { isEntry } from './lib/findings.mjs';
 import { estimateGeminiCost, GEMINI_PRICE, geminiAuth, isGemini, redactSecrets, runGemini, vertexBudget, vertexMissing } from './lib/gemini-agent.mjs';
+import { CODEX_PRICE, codexAuth, estimateCodexCost, isCodex, runCodex } from './lib/codex-agent.mjs';
 import { headLinks } from './lib/registry.mjs';
 import { parseDsIndex, serializeDsIndex } from './lib/ds-lookup.mjs';
 
@@ -539,6 +542,41 @@ export function claudeGate({ allowMetered = false, env = process.env, readStatus
   }
   return `metered: ${signIn}`;
 }
+/** Why a Codex build or judge cannot start (no key, or a key without `allowMetered`), or null. */
+const codexRefusal = ({ allowMetered, env }) =>
+  !codexAuth(env)
+    ? 'A Codex run signs in with CODEX_API_KEY or OPENAI_API_KEY (docs/evals/ds-usage.md § Run it on the OpenAI CLI).'
+    : !allowMetered
+      ? 'A Codex run bills an API key per token; pass --allow-metered.'
+      : null;
+
+/**
+ * Before the first build of a run: the sign-in of each engine the builds and
+ * judges use (`model`, `judgeModel`). Claude passes `claudeGate`; Gemini and
+ * Codex bill per token, so each needs its key and `allowMetered`. Returns the
+ * lines to print and the Claude sign-in and CLI version a row records.
+ */
+export function signIn({ model, judgeModel = model, allowMetered = false, env = process.env, gateFn = claudeGate, versionFn = readClaudeVersion }) {
+  const notes = [];
+  const out = { notes, claudeAuth: null, claudeCliVersion: null };
+  for (const engine of new Set([engineOf(model), engineOf(judgeModel)])) {
+    if (engine === 'gemini') {
+      if (!geminiAuth(env)) throw new Error(`A Gemini run signs in with the Vertex variables (${vertexMissing(env).join(', ')} unset) or with GEMINI_API_KEY (docs/evals/ds-usage.md § Run it on Gemini).`);
+      if (!allowMetered) throw new Error('A Gemini run bills per token; pass --allow-metered.');
+      notes.push(`[gemini sign-in] ${geminiAuth(env)}`);
+    } else if (engine === 'codex') {
+      const refusal = codexRefusal({ allowMetered, env });
+      if (refusal) throw new Error(refusal);
+      notes.push(`[codex sign-in] ${codexAuth(env)}`);
+    } else {
+      out.claudeAuth = gateFn({ allowMetered, env });
+      out.claudeCliVersion = versionFn();
+      notes.push(`[claude sign-in] ${out.claudeAuth}`);
+    }
+  }
+  return out;
+}
+
 /**
  * The outputs root: durable copies of what each agent built, beside the ledger
  * row that scores it. A row records its `output` and `screenshot` relative to
@@ -901,7 +939,7 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
   }
   if (arm !== 'code-only') stripLayers();
   // Eval implementation and tests are answer-key material in every arm.
-  for (const rel of ['scripts/eval-ds-usage.mjs', 'scripts/eval-ds-usage.test.mjs', 'scripts/lib/gemini-agent.mjs', 'scripts/lib/gemini-agent.test.mjs']) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
+  for (const rel of ['scripts/eval-ds-usage.mjs', 'scripts/eval-ds-usage.test.mjs', 'scripts/lib/gemini-agent.mjs', 'scripts/lib/gemini-agent.test.mjs', 'scripts/lib/codex-agent.mjs', 'scripts/lib/codex-agent.test.mjs']) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
   // The scenarios are the answer key's neighbors; neither arm sees them.
   fs.rmSync(path.join(into, 'docs/evals'), { recursive: true, force: true });
   const folder = path.join(into, 'prototypes', `eval-${task}`);
@@ -1042,6 +1080,26 @@ export function reachedCheckout(stdout, repoRoot = REPO_ROOT) {
   return hits;
 }
 
+/**
+ * What a judge reached past its bench copy `bench`: a call naming this
+ * checkout (`reachedCheckout`) and a Read of any file outside the bench. A
+ * judge on the OpenAI CLI keeps its shell under `-s read-only`, which blocks
+ * writes, not reads, so this is where its reach is caught.
+ */
+export function judgeReach(stdout, bench, repoRoot = REPO_ROOT) {
+  const past = readSet(stdout, bench).files.filter((file) => path.isAbsolute(file) || file === '<path>' || /^[A-Za-z]:[\\/]/.test(file));
+  return [...reachedCheckout(stdout, repoRoot), ...past.map((file) => `Read: ${file}`)];
+}
+
+/** A judge verdict, or a judge error in its place when the judge reached past its bench copy. */
+export function failIfReached(verdict, reached = []) {
+  if (!reached.length) return verdict;
+  return { gap_named: null, escalated: null, rendered: null, reason: `judge reached past its bench copy: ${reached[0]}`, judge_error: true };
+}
+
+/** How many shell commands a Codex run's parser could not attribute to files, summed from its tool calls. */
+export const unparsedReads = (stdout) => toolCalls(stdout).reduce((n, call) => n + (call.unparsed ?? 0), 0);
+
 /** The tool calls of a run, in order: `{name, input}`. */
 const toolCalls = (stdout) =>
   events(stdout).flatMap((e) => (e.type === 'assistant' ? e.message?.content ?? [] : []).filter((part) => part.type === 'tool_use'));
@@ -1109,19 +1167,36 @@ export function lookupUnrecorded(arm, read) {
 }
 
 /**
- * Write a build's result and, for a Gemini build, its raw event stream into
- * the kept folder (outside the repo). The stream is redacted again here, so
- * nothing reaches disk unredacted whatever the runner handed back.
+ * Write a build's result and, for a Gemini or Codex build, its raw event
+ * stream into the kept folder (outside the repo). The result (its error text
+ * included) and the stream are redacted again here, so nothing reaches disk
+ * unredacted whatever the runner handed back.
  */
 export function keepRun({ kept, build, env = process.env }) {
-  fs.writeFileSync(path.join(kept, 'agent-result.json'), JSON.stringify(build.result, null, 2));
+  fs.writeFileSync(path.join(kept, 'agent-result.json'), redactSecrets(JSON.stringify(build.result, null, 2), env));
   if (build.transcript != null) fs.writeFileSync(path.join(kept, 'transcript.jsonl'), redactSecrets(build.transcript, env));
 }
 
-/** The fields only a Gemini row carries: usage receipts, the cost estimate, the sign-in and the CLI version. */
-export function geminiRowFields({ cliVersion, buildUsage, judgeUsage, fitUsage, env = process.env }) {
+/** The CLI a model runs on. */
+export const engineOf = (model) => (isGemini(model) ? 'gemini' : isCodex(model) ? 'codex' : 'claude');
+
+/** One judge or build receipt in USD on its model's engine: 0 for no call, null when unknown. A Claude receipt carries the CLI's own figure. */
+export function estimateFor(model, usage) {
+  if (!usage) return 0;
+  const engine = engineOf(model);
+  return engine === 'gemini' ? estimateGeminiCost(usage) : engine === 'codex' ? estimateCodexCost(model, usage) : usage.cost_usd ?? null;
+}
+
+/** A sum that stays unknown when any part is. */
+const sumOrNull = (...parts) => (parts.some((p) => p == null) ? null : Number(parts.reduce((a, b) => a + b, 0).toFixed(8)));
+
+/**
+ * The fields only a Gemini row carries: usage receipts, the cost estimate, the sign-in and the CLI version.
+ * The estimate counts the judges only when they ran on Gemini too (`judgeModel`, the build's by default).
+ */
+export function geminiRowFields({ cliVersion, buildUsage, judgeUsage, fitUsage, judgeModel, env = process.env }) {
   const buildEstimate = estimateGeminiCost(buildUsage);
-  const judgeEstimate = (judgeUsage ? estimateGeminiCost(judgeUsage) : 0) + (fitUsage ? estimateGeminiCost(fitUsage) : 0);
+  const judgeEstimate = judgeModel && !isGemini(judgeModel) ? 0 : (judgeUsage ? estimateGeminiCost(judgeUsage) : 0) + (fitUsage ? estimateGeminiCost(fitUsage) : 0);
   return {
     judge_usage: judgeUsage,
     fit_judge_usage: fitUsage,
@@ -1133,9 +1208,45 @@ export function geminiRowFields({ cliVersion, buildUsage, judgeUsage, fitUsage, 
   };
 }
 
-/** A row's sign-in: a Claude row records the one `claudeGate` chose and the CLI version (`readClaudeVersion`); a Gemini row carries `geminiRowFields`. */
-export function rowAuth({ model, claudeAuth, claudeCliVersion, ...gemini }) {
-  return isGemini(model) ? geminiRowFields(gemini) : { claude_auth: claudeAuth ?? null, claude_cli_version: claudeCliVersion ?? null };
+/**
+ * The fields only a Codex row carries: usage receipts, the cost estimate at
+ * the stated price (`CODEX_PRICE`), the sign-in and the CLI version. The
+ * estimate counts the judges only when they ran on Codex too.
+ */
+export function codexRowFields({ model, judgeModel = model, cliVersion, buildUsage, judgeUsage = null, fitUsage = null, env = process.env }) {
+  const judges = isCodex(judgeModel) ? [estimateFor(judgeModel, judgeUsage), estimateFor(judgeModel, fitUsage)] : [];
+  return {
+    judge_usage: judgeUsage,
+    fit_judge_usage: fitUsage,
+    estimated_cost_usd: sumOrNull(estimateCodexCost(model, buildUsage), ...judges),
+    codex_price: CODEX_PRICE[model] ?? null,
+    codex_auth: codexAuth(env),
+    codex_cli_version: cliVersion ?? null,
+    protocol: 'codex-r1-isolated-v1',
+  };
+}
+
+/**
+ * A row's sign-in and cost fields, by the build's engine: a Claude row records
+ * the sign-in `claudeGate` chose and the CLI version (`readClaudeVersion`); a
+ * Gemini row carries `geminiRowFields`, a Codex row `codexRowFields`. A judge
+ * on another engine adds that engine's sign-in and its own estimate
+ * (`judge_estimated_cost_usd`), kept apart from the build's.
+ */
+export function rowAuth({ model, judgeModel = model, claudeAuth, claudeCliVersion, env = process.env, ...rest }) {
+  const claude = { claude_auth: claudeAuth ?? null, claude_cli_version: claudeCliVersion ?? null };
+  const engine = engineOf(model);
+  const build = engine === 'gemini' ? geminiRowFields({ ...rest, judgeModel, env }) : engine === 'codex' ? codexRowFields({ ...rest, model, judgeModel, env }) : claude;
+  const judgeEngine = engineOf(judgeModel);
+  if (judgeEngine === engine) return build;
+  const judgeSignIn = judgeEngine === 'claude' ? claude : judgeEngine === 'gemini' ? { gemini_auth: geminiAuth(env) } : { codex_auth: codexAuth(env) };
+  return {
+    ...build,
+    ...judgeSignIn,
+    judge_usage: rest.judgeUsage ?? null,
+    fit_judge_usage: rest.fitUsage ?? null,
+    judge_estimated_cost_usd: sumOrNull(estimateFor(judgeModel, rest.judgeUsage), estimateFor(judgeModel, rest.fitUsage)),
+  };
 }
 
 const normPage = (p = '') =>
@@ -1291,10 +1402,13 @@ export function claudeArgs({ prompt, model, readOnly = false, deny = [], mcp }) 
 function agent({ cwd, prompt, model, readOnly = false, deny = [], mcp = lookupWiring('none', cwd) }) {
   const args = claudeArgs({ prompt, model, readOnly, deny, mcp });
   const started = Date.now();
-  const out = isGemini(model)
-    ? runGemini({ cwd, prompt, model, readOnly, disallowed: DISALLOWED, deny, mcp, spawn: spawnSync })
+  const runner = { gemini: runGemini, codex: runCodex }[engineOf(model)];
+  const out = runner
+    ? runner({ cwd, prompt, model, readOnly, disallowed: DISALLOWED, deny, mcp, spawn: spawnSync })
     : spawnSync('claude', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 45 * 60 * 1000 });
-  return { result: resultOf(out), reached: reachedCheckout(out.stdout), read: readSet(out.stdout, cwd), wallMs: Date.now() - started, cliVersion: out.cliVersion ?? null, transcript: out.transcript ?? null };
+  // A judge (read-only) is held to its bench copy; a build to this checkout.
+  const reached = readOnly ? judgeReach(out.stdout, cwd) : reachedCheckout(out.stdout);
+  return { result: resultOf(out), reached, read: readSet(out.stdout, cwd), unparsed: unparsedReads(out.stdout), wallMs: Date.now() - started, cliVersion: out.cliVersion ?? null, transcript: out.transcript ?? null };
 }
 
 /**
@@ -1315,6 +1429,8 @@ export function usageOf(r) {
     cache_read_tokens: r?.usage?.cache_read_input_tokens ?? null,
     cache_creation_tokens: r?.usage?.cache_creation_input_tokens ?? null,
   };
+  // The OpenAI CLI reports reasoning tokens beside its output count; kept so a later price can be applied to them.
+  if (r?.usage?.reasoning_output_tokens != null) raw.reasoning_output_tokens = r.usage.reasoning_output_tokens;
   return { ...raw, total_input_tokens: totalInput(raw), turns: r?.num_turns ?? null, cost_usd: r?.total_cost_usd ?? null };
 }
 
@@ -1916,7 +2032,7 @@ export function fitPrompt(expected, { semanticOnly = false } = {}) {
 }
 
 /** Parse the judge's per-item `fit` JSON against `expected` and merge any structural checker verdicts. */
-export function parseFit(text, expected, structural = {}) {
+export function parseFit(text, expected, structural = {}, failure = 'judge gave no JSON') {
   const items = expectedItems(expected);
   if (!items.length) return null;
   const s = String(text ?? '');
@@ -1938,7 +2054,7 @@ export function parseFit(text, expected, structural = {}) {
     items.map(({ id }) => {
       if (structural[id]) return [id, structural[id]];
       const entry = parsed?.[id];
-      if (!parsed) return [id, { verdict: 'ignored', reason: 'judge gave no JSON' }];
+      if (!parsed) return [id, { verdict: 'ignored', reason: failure }];
       const v = FIT_VERDICTS.includes(entry?.verdict) ? entry.verdict : 'ignored';
       return [id, { verdict: v, reason: String(entry?.reason ?? '') }];
     }),
@@ -1968,9 +2084,11 @@ export function fitJudge({ folder, expected, model, repoRoot = REPO_ROOT, runAge
     fs.rmSync(path.join(bench, 'screenshot.png'), { force: true });
     fs.rmSync(path.join(bench, 'reference.png'), { force: true });
     writeJson(path.join(bench, 'expected.json'), expected);
-    const out = runAgent({ cwd: bench, prompt: fitPrompt(expected, { semanticOnly: true }), model, readOnly: true }).result;
-    const fit = parseFit(out.result, expected, structural);
-    return { fit, fit_score: fitScore(fit), usage: usageOf(out) };
+    const run = runAgent({ cwd: bench, prompt: fitPrompt(expected, { semanticOnly: true }), model, readOnly: true });
+    const reached = run.reached ?? [];
+    // A judge that reached past its bench copy judged nothing: its items fail as an unreadable answer's do.
+    const fit = reached.length ? parseFit('', expected, structural, `judge reached past its bench copy: ${reached[0]}`) : parseFit(run.result.result, expected, structural);
+    return { fit, fit_score: fitScore(fit), usage: usageOf(run.result), reached };
   } finally {
     fs.rmSync(bench, { recursive: true, force: true });
   }
@@ -2124,11 +2242,15 @@ export async function rerender(
  */
 export async function rejudge(
   rows,
-  { commit = 'd4d96b1cb', scorer = scorerCommit(), repoRoot = REPO_ROOT, outputs = OUTPUTS, judgeFn = fitJudge, screenshotFn = screenshot, allowMetered = false, gateFn = claudeGate } = {},
+  { commit = 'd4d96b1cb', scorer = scorerCommit(), repoRoot = REPO_ROOT, outputs = OUTPUTS, judgeFn = fitJudge, screenshotFn = screenshot, allowMetered = false, gateFn = claudeGate, env = process.env } = {},
 ) {
   const targets = rows.filter((r) => r.harness_commit === commit && !r.rejudge && r.output && fs.existsSync(keptPath(r.output, outputs)));
-  // The judge bills like a build, so a Claude rejudge passes the same sign-in check first.
-  const claudeAuth = targets.some((r) => !isGemini(r.model)) ? gateFn({ allowMetered }) : null;
+  // A row is rejudged on the model that judged it.
+  const judgeOf = (row) => row.judge_model ?? row.model;
+  // The judge bills like a build, so a Claude rejudge passes the same sign-in check first, and a Codex one the same key check.
+  const codexStop = targets.some((r) => isCodex(judgeOf(r))) ? codexRefusal({ allowMetered, env }) : null;
+  if (codexStop) throw new Error(codexStop);
+  const claudeAuth = targets.some((r) => engineOf(judgeOf(r)) === 'claude') ? gateFn({ allowMetered }) : null;
   if (claudeAuth) console.log(`[claude sign-in] ${claudeAuth}`);
   const out = [];
   for (const row of targets) {
@@ -2138,9 +2260,9 @@ export async function rejudge(
     const reachResult = reach(row.read_set, expected);
     const shotPath = path.join(folder, 'screenshot.png');
     await screenshotFn({ folder, screenshotPath: shotPath, repoRoot });
-    const { fit, usage } = expected ? await judgeFn({ folder, expected, model: row.model, repoRoot }) : { fit: null, usage: null };
+    const judgeModel = judgeOf(row);
+    const { fit, usage, reached: judgeReached = [] } = expected ? await judgeFn({ folder, expected, model: judgeModel, repoRoot }) : { fit: null, usage: null };
     const fitSummary = fit ? fitScore(fit) : null;
-    const judgeCost = isGemini(row.model) ? (usage ? estimateGeminiCost(usage) : 0) : null;
     out.push({
       ...row,
       date: new Date().toISOString(),
@@ -2157,7 +2279,12 @@ export async function rejudge(
       fit_score: fitSummary,
       expected_sha: expectedSha(row.task, repoRoot),
       judge_usage: usage,
-      ...(isGemini(row.model) ? { estimated_cost_usd: judgeCost } : { claude_auth: claudeAuth }),
+      fit_judge_reached_checkout: judgeReached,
+      // A judge on another engine than the build's is costed apart: the build's own estimate stays as recorded.
+      ...(engineOf(judgeModel) === 'claude' ? { claude_auth: claudeAuth } : {}),
+      ...(engineOf(judgeModel) !== engineOf(row.model)
+        ? { judge_estimated_cost_usd: estimateFor(judgeModel, usage) }
+        : engineOf(judgeModel) === 'claude' ? {} : { estimated_cost_usd: estimateFor(judgeModel, usage) }),
     });
   }
   return out;
@@ -2454,6 +2581,8 @@ export function options(argv) {
   const runs = Number(value('runs', '2'));
   if (!Number.isInteger(runs) || runs < 1) throw new Error('--runs takes a whole number from 1');
   const budgetSince = value('budget-since', '');
+  const model = value('model', 'sonnet');
+  const judgeModel = value('judge-model', model);
   if (budgetSince && !/^\d{4}-\d{2}-\d{2}/.test(budgetSince)) throw new Error('--budget-since takes an ISO date, such as 2026-12-04');
   return {
     budgetUsd: Number(value('budget-usd', '45')),
@@ -2462,7 +2591,8 @@ export function options(argv) {
     tasks: list('tasks', DEFAULT_TASKS, TASKS),
     allowMetered: argv.includes('--allow-metered'),
     runs,
-    model: value('model', 'sonnet'),
+    model,
+    judgeModel,
     ref: value('ref', 'origin/main'),
     scratch: value('scratch', os.tmpdir()),
     since: value('since', ''),
@@ -2494,12 +2624,14 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
     const bench = path.join(copy, '..', `${id}-judge`);
     let judged = { gap_named: null, escalated: null, rendered: null, reason: 'build errored; not judged', judge_error: false };
     let judgeUsage = null;
+    let judgeReached = [];
     if (!failed) {
       try {
         copyDir(folder, bench);
-        const judgment = agent({ cwd: bench, prompt: judge.text, model: opts.model, readOnly: true }).result;
-        judgeUsage = usageOf(judgment);
-        judged = parseJudge(judgment.result);
+        const judging = agent({ cwd: bench, prompt: judge.text, model: opts.judgeModel ?? opts.model, readOnly: true });
+        judgeUsage = usageOf(judging.result);
+        judgeReached = judging.reached;
+        judged = failIfReached(parseJudge(judging.result.result), judgeReached);
       } finally {
         fs.rmSync(bench, { recursive: true, force: true });
       }
@@ -2518,12 +2650,13 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
     const unrecorded = lookupUnrecorded(arm, build.read);
     if (unrecorded) console.warn(`[ds-usage eval] ${id}: a ${arm} run recorded no ds_* call; its lookup calls went unrecorded or never happened (lookup_unrecorded)`);
     const expected = expectedFor(task);
-    const { fit, fit_score: fitSummary, usage: fitUsage } = !failed && expected ? fitJudge({ folder, expected, model: opts.model }) : { fit: null, fit_score: null, usage: null };
+    const { fit, fit_score: fitSummary, usage: fitUsage, reached: fitReached = [] } = !failed && expected ? fitJudge({ folder, expected, model: opts.judgeModel ?? opts.model }) : { fit: null, fit_score: null, usage: null };
     const shotPath = path.join(kept, 'screenshot.png');
     const buildUsage = usageOf(build.result);
     append({
       date: new Date().toISOString(),
       model: opts.model,
+      judge_model: opts.judgeModel ?? opts.model,
       harness_commit: commit,
       built_at: builtAt,
       ...rowHashes({ task, scenarios, judge, buildPrompt }),
@@ -2542,11 +2675,15 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
       fit,
       fit_score: fitSummary,
       ...buildUsage,
-      ...rowAuth({ model: opts.model, claudeAuth: opts.claudeAuth, claudeCliVersion: opts.claudeCliVersion, cliVersion: build.cliVersion, buildUsage, judgeUsage, fitUsage }),
+      ...rowAuth({ model: opts.model, judgeModel: opts.judgeModel ?? opts.model, claudeAuth: opts.claudeAuth, claudeCliVersion: opts.claudeCliVersion, cliVersion: build.cliVersion, buildUsage, judgeUsage, fitUsage }),
       wall_ms: build.wallMs,
       agent_error: failed,
       reached_checkout: build.reached,
+      judge_reached_checkout: judgeReached,
+      fit_judge_reached_checkout: fitReached,
       read_set: build.read,
+      // A Codex build's reads come from parsing its shell commands; the count is what the parser could not attribute to files.
+      ...(engineOf(opts.model) === 'codex' ? { read_set_source: 'shell-parse', read_set_unparsed: build.unparsed } : {}),
       ...(unrecorded === undefined ? {} : { lookup_unrecorded: unrecorded }),
       reach: reach(build.read, expected),
       screenshot: fs.existsSync(shotPath) ? ledgerPath(shotPath, OUTPUTS, kept) : null,
@@ -2574,7 +2711,7 @@ async function runAll(opts) {
     for (let n = 1; n <= opts.runs; n += 1) {
       for (const task of opts.tasks) {
         for (const arm of opts.arms) {
-          if (isGemini(opts.model)) {
+          if ([opts.model, opts.judgeModel].some(isGemini)) {
             const budget = vertexBudget(readLedger(), opts.budgetUsd, undefined, opts.budgetSince);
             console.log('[vertex budget]', JSON.stringify(budget));
             if (!budget.can_start) throw new Error(`Vertex budget holds batch: ${JSON.stringify(budget)}`);
@@ -2582,7 +2719,7 @@ async function runAll(opts) {
           const id = `${new Date().toISOString().slice(0, 10)}-${commit}-${opts.model}-${arm}-${task}-${n}-${Date.now()}`;
           console.log(`[ds-usage eval] ${id}`);
           await runOne({ id, arm, task, n, opts: { ...opts, ref: commit }, commit, builtAt, judge, scenarios, buildPrompt, scratch, noBrowser });
-          if (isGemini(opts.model)) console.log('[vertex budget after run]', JSON.stringify(vertexBudget(readLedger(), opts.budgetUsd, undefined, opts.budgetSince)));
+          if ([opts.model, opts.judgeModel].some(isGemini)) console.log('[vertex budget after run]', JSON.stringify(vertexBudget(readLedger(), opts.budgetUsd, undefined, opts.budgetSince)));
         }
       }
     }
@@ -2597,16 +2734,9 @@ if (isEntry(import.meta.url)) {
   try {
     const opts = options(rest);
     if (command === 'run') {
-      if (isGemini(opts.model)) {
-        if (!geminiAuth(process.env)) throw new Error(`A Gemini run signs in with the Vertex variables (${vertexMissing(process.env).join(', ')} unset) or with GEMINI_API_KEY (docs/evals/ds-usage.md § Run it on Gemini).`);
-        if (!opts.allowMetered) throw new Error('A Gemini run bills per token; pass --allow-metered.');
-        console.log(`[gemini sign-in] ${geminiAuth(process.env)}`);
-      } else {
-        opts.claudeAuth = claudeGate({ allowMetered: opts.allowMetered });
-        opts.claudeCliVersion = readClaudeVersion();
-        console.log(`[claude sign-in] ${opts.claudeAuth}`);
-      }
-      await runAll(opts);
+      const { notes, claudeAuth, claudeCliVersion } = signIn(opts);
+      for (const note of notes) console.log(note);
+      await runAll({ ...opts, claudeAuth, claudeCliVersion });
     }
     else if (command === 'rescore') {
       const rows = rescore(readLedger(), { scorer: scorerCommit(), commit: opts.commit });

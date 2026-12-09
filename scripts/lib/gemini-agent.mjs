@@ -167,7 +167,13 @@ export function unlistedServers({ servers, spawn, cwd, env }) {
 }
 
 /** Variable names whose values never leave the run: the CLI's own secret-name list, plus a `_PAT` suffix. */
-const SECRET_NAME = /KEY|TOKEN|SECRET|PASSWORD|PASSWD|AUTH|CREDENTIAL|CREDS|PRIVATE|CERT|_PAT$/i;
+const SECRET_WORDS = ['KEY', 'TOKEN', 'SECRET', 'PASSWORD', 'PASSWD', 'AUTH', 'CREDENTIAL', 'CREDS', 'PRIVATE', 'CERT'];
+export const SECRET_NAME = new RegExp(`${SECRET_WORDS.join('|')}|_PAT$`, 'i');
+/** The same list as name globs, for an engine's own shell-environment excludes. */
+export const SECRET_SHELL_EXCLUDES = [...SECRET_WORDS.map((word) => `*${word}*`), '*_PAT'];
+
+/** `env` without a secret-named variable: what a call that reaches no model (a version, a server list) gets. */
+export const keylessEnv = (env) => Object.fromEntries(Object.entries(env).filter(([name]) => !SECRET_NAME.test(name)));
 /** Shorter values are left alone: they would match ordinary words in the stream. */
 const SECRET_MIN = 6;
 /** Secrets found by shape, whatever variable (if any) held them. */
@@ -177,6 +183,8 @@ const SECRET_VALUES = [
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----[^\n]*/g, '[redacted private key]'],
   // The password in a URL with credentials (`scheme://user:password@host`).
   [/([a-z][a-z0-9+.-]*:\/\/[^\s:/@"']+:)[^\s@/"']+@/gi, '$1[redacted]@'],
+  // An OpenAI key (`sk-` or `sk-proj-`, then 20 or more key characters), wherever it appears.
+  [/(?<![A-Za-z0-9])sk-(?:proj-)?[A-Za-z0-9_-]{20,}/g, '[redacted]'],
 ];
 
 /**
@@ -266,7 +274,7 @@ export function runGemini({ cwd, prompt, model, readOnly, disallowed, deny, mcp,
     const childEnv = auth === 'gemini-api-key' ? Object.fromEntries(Object.entries(env).filter(([name]) => ![...VERTEX_ENV, 'GOOGLE_CLOUD_LOCATION'].includes(name))) : env;
     const runEnv = { ...childEnv, GEMINI_CLI_HOME: home, NO_BROWSER: 'true' };
     // Listing servers and reading the version call no model, so they get no key.
-    const keyless = Object.fromEntries(Object.entries(runEnv).filter(([name]) => !SECRET_NAME.test(name)));
+    const keyless = keylessEnv(runEnv);
     const cliVersion = geminiVersion(spawn, keyless);
     const servers = Object.keys(settings.mcpServers);
     if (servers.length) {
