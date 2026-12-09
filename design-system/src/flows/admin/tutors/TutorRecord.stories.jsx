@@ -365,11 +365,7 @@ export const TestRemoveModalAndDismissal = {
 
         const moreBtn = await canvas.findByRole('button', { name: /More actions/i });
 
-        // Picking Remove closes the menu on an exit fade, and the Modal can open
-        // and close again before that fade ends. Reopening then mounts a new
-        // menu beside the old one, so a query made too soon finds the old row,
-        // which leaves the document before the click lands and the click does
-        // nothing. Wait for the last menu to leave before opening the next.
+        // A row found while the last menu is still leaving can be gone by the click (docs/engineering/coding.md § Stories and tests).
         const pickRemove = async () => {
             await waitFor(() => {
                 expect(body.queryByRole('menuitem', { name: 'Remove from PLUS' })).toBeNull();
