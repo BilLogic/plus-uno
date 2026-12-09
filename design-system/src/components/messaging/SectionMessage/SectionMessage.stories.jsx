@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { expectHovered, expectPressed, expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import { expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
-import { settleAnimations, withReducedMotion } from '@/storybook-docs/lib/overlay-motion-plays';
+import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
+import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { contrastRatio, paintedOver } from '@/storybook-docs/lib/contrast.js';

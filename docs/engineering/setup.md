@@ -257,6 +257,13 @@ npm run regenerate
 
 - **uno-bot bundle (`agents/uno-bot/harness-bundle.md`):** sections, order, `ide-only` stripping and char budgets (`BUDGETS` in `agents/uno-bot/scripts/bundle-harness.mjs`) are exposed in-process through `scripts/lib/bundled-set.mjs` and held by `check:harness-budgets` (cite budgets by key, such as `BUDGETS.constitution`, rather than by number). Rebuild with `node agents/uno-bot/scripts/bundle-harness.mjs` (included in `npm run regenerate`).
 
+`regenerate` stops at the first step that exits non-zero and names it; the
+steps before it have already written their files. When it stops at
+`check:storybook -- --update` on a failing story, that step has still written
+its record, and it refuses to lower the suite-size floor
+([§ The Storybook gate](#the-storybook-gate)): fix the story and re-run that
+step alone.
+
 ### Harness seams
 
 The words the harness checks are organized by.
@@ -363,6 +370,8 @@ Two kinds of failure, two mechanisms:
   it was measured on, a floor that a shorter run falls under. A story violating a rule it did not carry before fails the gate; a
   count that falls does not. Re-record a genuine improvement with
   `npm run check:storybook -- --update` and commit the file in the same PR.
+  `--update` refuses to lower the suite size; a genuine removal of story files
+  is recorded by hand, with the reason in the commit.
 - **What a ratchet IS, for every check that holds one**, is
   `scripts/lib/ratchet.mjs`: which direction fails, the stale-entry sweep, the
   placeholder-reason sweep and the `--update` write. Every record shares one

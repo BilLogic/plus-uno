@@ -6,7 +6,8 @@ import { SECTION_DETAIL_FLOOR, FRAME_LAYOUT } from '@/templates';
 import { fitsCanvas } from '@/storybook-docs/lib/anatomy-asserts.js';
 import { FitStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-example-asserts.js';
-import { settleAnimations, withReducedMotion } from '@/storybook-docs/lib/overlay-motion-plays';
+import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
+import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import { expectSectionHeader } from '@/storybook-docs/lib/section-header-asserts.js';
 import { FilteredStudents, STAGE } from './filteringDemo.jsx';
 

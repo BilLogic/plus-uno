@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
 import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
-import { emulateReducedMotion } from '@/storybook-docs/lib/test-viewport.js';
+import { stubReducedMotionQuery } from '@/storybook-docs/lib/reduced-motion.js';
 import Popup from './Popup';
 import { expectMenuFade } from '@/storybook-docs/lib/overlay-motion-plays';
 import { Button } from '@/components';
@@ -452,19 +452,26 @@ export const OpensAndCloses = {
     },
 };
 
-/** Under reduced motion it still opens to visible, as the same fade. */
+/**
+ * Under reduced motion it still opens and closes as the same fade, in place.
+ * Popup reads the OS setting in script (`useMotionReduced`) and marks the
+ * surface `data-reduced`, which carries the fade; the story answers that query
+ * as reduced in its own document, before it renders.
+ */
 export const ReducedMotion = {
     render: () => <MotionStory id="popup-motion-reduced" />,
-    beforeEach: async () => async () => { await emulateReducedMotion(null); },
+    beforeEach: ({ canvasElement }) => stubReducedMotionQuery(canvasElement.ownerDocument),
     play: async ({ canvasElement }) => {
-        if (!(await emulateReducedMotion('reduce'))) return;
         const doc = canvasElement.ownerDocument;
         await userEvent.click(within(canvasElement).getByRole('button', { name: 'Details' }));
         const popup = await openedPopup(canvasElement, 'popup-motion-reduced');
-        await expect(getComputedStyle(popup).clipPath, 'no clip').toBe('none');
+        await expect(popup).toHaveAttribute('data-reduced', 'true');
+        await expectMenuFade(popup, 'enter');
         await waitFor(() => expect(popup.contains(doc.activeElement)).toBe(true));
         await waitFor(() => expect(popup).toBeVisible());
         await userEvent.keyboard('{Escape}');
+        await expectMenuFade(popup, 'exit');
+        await waitFor(() => expect(doc.getElementById('popup-motion-reduced')).toBeNull());
     },
 };
 

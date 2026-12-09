@@ -1,4 +1,5 @@
-import { expectOverlayExit, settleAnimations, withReducedMotion } from '@/storybook-docs/lib/overlay-motion-plays';
+import { expectOverlayExit, settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
+import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import { useFlagQueue } from '@/lib/flagStackMotion';
 import React, { useState } from 'react';
 import { expectHovered, expectPressed, expectFocusRing } from '@/storybook-docs/lib/button-states.js';

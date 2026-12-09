@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { expectHovered, expectPressed, expectFocusRing } from '@/storybook-docs/lib/button-states.js';
-import { expectOverlayExit, settleAnimations, withReducedMotion } from '@/storybook-docs/lib/overlay-motion-plays';
+import { expectOverlayExit, settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
+import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import { DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
 import { probe, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';

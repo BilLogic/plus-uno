@@ -14154,6 +14154,7 @@
         "Disabled",
         "SelectedLook",
         "Motion",
+        "ReducedMotion",
         "IndicatorFollowsResize",
         "IndicatorFollowsOptions",
         "Overflow",

@@ -177,19 +177,15 @@ export default defineConfig({
             }],
             // Runner-side commands a story's `play:` can reach through
             // `window.__vitest_browser_runner__.commands.triggerCommand`, for
-            // what the page cannot do to itself. A story cannot set the
-            // browser's motion preference; Playwright can, for the whole page.
-            // Pass `null` to restore the default. Skeleton's ReducedMotion
-            // story uses it.
+            // what the page cannot do to itself.
             commands: {
-              // There is deliberately no forced-colors twin. Emulating
-              // `forced-colors` repaints the whole page, which other story files
-              // share, and leaving it on made later files fail axe
-              // color-contrast. The Focus visibility stories read the
-              // forced-colors rules from the stylesheet instead.
-              emulateReducedMotion: async ({ page }, value) => {
-                await page.emulateMedia({ reducedMotion: value });
-              },
+              // There is deliberately no reduced-motion or forced-colors
+              // command. Emulating a media feature changes the whole page,
+              // which other story files share: a reduced-motion setting left on
+              // drew another file's timed bars full, and forced colors made
+              // later files fail axe color-contrast. Stories read those rules
+              // from the stylesheet instead (storybook-docs/lib/reduced-motion.js,
+              // and the Focus visibility stories for forced colors).
               // A real mouse drag between two CSS selectors in the story frame,
               // which is what native drag-and-drop needs (a synthetic pointer
               // sequence never starts one). MotionTransitions' reorder stories use it.
@@ -198,7 +194,7 @@ export default defineConfig({
                 await frame.dragAndDrop(from, to);
               },
               // The OS color scheme and contrast, for the `auto` color and
-              // contrast modes. Same rule: pass `null` for each to restore.
+              // contrast modes, for the whole page. Pass `null` for each to restore.
               emulateColorPreferences: async ({ page }, colorScheme, contrast) => {
                 await page.emulateMedia({ colorScheme, contrast });
               }

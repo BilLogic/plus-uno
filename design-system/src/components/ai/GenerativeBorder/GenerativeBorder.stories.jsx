@@ -5,7 +5,7 @@ import { expect, userEvent, within } from 'storybook/test';
 
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
-import { emulateReducedMotion } from '@/storybook-docs/lib/test-viewport.js';
+import { reduceMotionFor, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
 import GenerativeBorder, { GENERATIVE_BORDER_RADII } from './GenerativeBorder';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
@@ -133,19 +133,16 @@ export const ReducedMotion = () => (
 );
 
 /*
- * Only this story touches the motion preference. The test runner emulates it
- * through Playwright; in plain Storybook there is no runner, so the play
- * function stops there: change the OS setting to see the still ring.
+ * The play applies the stylesheet's reduced-motion rules to this story's
+ * document only (`reduced-motion.js`); change the OS setting to see the still
+ * ring by hand. The cleanup puts the rules back even when the play fails.
  */
-ReducedMotion.beforeEach = async () => async () => {
-    await emulateReducedMotion(null);
-};
+ReducedMotion.beforeEach = ({ canvasElement }) => () => restoreMotionRules(canvasElement.ownerDocument);
 
 /** Under reduced motion the ring stops turning and keeps the same segments. */
 ReducedMotion.play = async ({ canvasElement }) => {
-    if (!(await emulateReducedMotion('reduce'))) return;
     const ring = ringOf(canvasElement);
-    await expect(window.matchMedia('(prefers-reduced-motion: reduce)').matches, 'the runner emulates the preference').toBe(true);
+    await reduceMotionFor(ring);
     await expect(getComputedStyle(ring).animationName, 'no animation').toBe('none');
     const image = getComputedStyle(ring).backgroundImage;
     await expect(image, 'same segments').toContain(tokenColor(canvasElement, '--ds-border-brand'));

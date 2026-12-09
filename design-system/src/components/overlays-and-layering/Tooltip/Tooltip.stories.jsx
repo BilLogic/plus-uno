@@ -1,4 +1,4 @@
-import { withReducedMotion } from '@/storybook-docs/lib/overlay-motion-plays';
+import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import { FigureRow } from '@/storybook-docs/ds-docs-layout.jsx';
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';

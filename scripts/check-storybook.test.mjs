@@ -240,6 +240,60 @@ test('the recorded baseline round-trips through the ratchet it feeds', () => {
   }
 });
 
+test('--update refuses to lower the suite floor, and still records the violations', () => {
+  const root = tree({ 'old.stories.jsx::Default': ['label'] }, { storyFiles: 3, tests: 5 });
+  const parsed = classify(
+    report([
+      file('a.stories.jsx', [story('Default', 'failed', [a11yMessage('label')])]),
+      file('b.stories.jsx', [story('Default', 'passed')]),
+    ]),
+    ROOT,
+  );
+  try {
+    const { refused } = writeBaseline(openBaseline(root), parsed);
+    const written = JSON.parse(fs.readFileSync(path.join(root, RECORD), 'utf8'));
+    assert.ok(refused, 'a run shorter than the floor is refused');
+    assert.deepEqual(written.sets.suite.entries, { storyFiles: { count: 3 }, tests: { count: 5 } }, 'the floor stands');
+    assert.deepEqual(Object.keys(written.sets.stories.entries), ['a.stories.jsx::Default|label'], 'the violations are recorded as before');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a refused fall names only the count that fell', (t) => {
+  const root = tree({}, { storyFiles: 1, tests: 5 });
+  const parsed = classify(
+    report([file('a.stories.jsx', [story('Default', 'passed')]), file('b.stories.jsx', [story('Default', 'passed')])]),
+    ROOT,
+  );
+  const said = [];
+  t.mock.method(console, 'error', (text) => said.push(text));
+  try {
+    const { refused } = writeBaseline(openBaseline(root), parsed);
+    assert.ok(refused);
+    assert.match(said.join('\n'), /2 tests \(floor 5\)/);
+    assert.doesNotMatch(said.join('\n'), /\d+ story files/, 'the story-file count rose, so it is not named');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('--update raises the suite floor when the run is larger', () => {
+  const root = tree({}, { storyFiles: 1, tests: 1 });
+  const parsed = classify(
+    report([file('a.stories.jsx', [story('Default', 'passed')]), file('b.stories.jsx', [story('Default', 'passed')])]),
+    ROOT,
+  );
+  try {
+    const { refused } = writeBaseline(openBaseline(root), parsed);
+    const written = JSON.parse(fs.readFileSync(path.join(root, RECORD), 'utf8'));
+    assert.ok(!refused);
+    assert.deepEqual(written.sets.suite.entries, { storyFiles: { count: 2 }, tests: { count: 2 } });
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('rule counts are ordered heaviest first', () => {
   const counts = ruleCounts({ a: ['label'], b: ['label'], c: ['button-name'] });
   assert.deepEqual(Object.keys(counts), ['label', 'button-name']);

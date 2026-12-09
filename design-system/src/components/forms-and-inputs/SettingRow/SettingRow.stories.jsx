@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 import { px, probe, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
-import { emulateReducedMotion } from '@/storybook-docs/lib/test-viewport.js';
+import { reduceMotionFor, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
 import { Button, Flag, FlagGroup, Select, StatusTag, Toggle } from '@/components';
 import SettingRow from './SettingRow';
 import { LONG_SENTENCE, LONG_SCHOOL, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
@@ -427,7 +427,7 @@ export const Motion = {
             />
         </div>
     ),
-    beforeEach: async () => async () => { await emulateReducedMotion(null); },
+    beforeEach: ({ canvasElement }) => () => restoreMotionRules(canvasElement.ownerDocument),
     play: async ({ canvasElement }) => {
         const row = canvasElement.querySelector('.plus-setting-row');
         await expect(getComputedStyle(row).transitionTimingFunction).toBe(
@@ -436,10 +436,12 @@ export const Motion = {
         const toggle = within(canvasElement).getByRole('switch', { name: 'Session reminders' });
         await userEvent.click(toggle);
         await expect(toggle).toHaveAttribute('aria-checked', 'true');
-        if (!(await emulateReducedMotion('reduce'))) return;
-        await expect(getComputedStyle(row).transitionDuration).toBe(
-            probe(row, 'transitionDuration', 'var(--ds-motion-appearance-fast-duration)'),
-        );
+        // The row itself has no reduced-motion rule; the Toggle inside it does:
+        // its thumb stops sliding and fades in place.
+        const thumb = toggle.querySelector('.plus-toggle-thumb');
+        await reduceMotionFor(thumb);
+        await expect(getComputedStyle(thumb).transitionProperty, 'no slide').toBe('none');
+        await expect(getComputedStyle(thumb).animationName, 'the fade, checked').toBe('plus-reduced-fade-on');
     },
 };
 

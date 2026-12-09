@@ -1,4 +1,5 @@
-import { withReducedMotion, selectMotionPlay } from '@/storybook-docs/lib/overlay-motion-plays';
+import { selectMotionPlay } from '@/storybook-docs/lib/overlay-motion-plays';
+import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';

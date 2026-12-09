@@ -31780,7 +31780,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/forms-and-inputs/SegmentedControl/SegmentedControl.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/forms-and-inputs/SegmentedControl/SegmentedControl.stories.jsx` — Overview, SelectByClick, KeyboardArrows, WithIcons, IconOnly, Spacing, FitContainer, Disabled, SelectedLook, Motion, IndicatorFollowsResize, IndicatorFollowsOptions, Overflow, Interactive\n",
+					"**Stories:** `design-system/src/components/forms-and-inputs/SegmentedControl/SegmentedControl.stories.jsx` — Overview, SelectByClick, KeyboardArrows, WithIcons, IconOnly, Spacing, FitContainer, Disabled, SelectedLook, Motion, ReducedMotion, IndicatorFollowsResize, IndicatorFollowsOptions, Overflow, Interactive\n",
 					"\n",
 					"**Storybook page:** `design-system/src/components/forms-and-inputs/SegmentedControl/SegmentedControl.mdx`\n",
 					"\n",

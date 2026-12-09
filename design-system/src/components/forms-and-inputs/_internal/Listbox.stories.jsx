@@ -1,5 +1,6 @@
 import { Button } from '@/components';
-import { expectMenuExit, withReducedMotion, settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
+import { expectMenuExit, settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
+import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import React, { useRef, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
