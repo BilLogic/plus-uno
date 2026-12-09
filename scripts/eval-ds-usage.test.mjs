@@ -11,7 +11,9 @@ import { FLOW_FILES, danglingPointers, listCopy, readIndex } from './lib/eval-co
 import { pathToFileURL } from 'node:url';
 import { toClaudeStream } from './lib/gemini-agent.mjs';
 import { toClaudeStream as codexStream } from './lib/codex-agent.mjs';
-import { codexRowFields, engineOf, estimateFor, failIfReached, judgeReach, signIn, unparsedReads } from './eval-ds-usage.mjs';
+import * as evalMod from './eval-ds-usage.mjs';
+import { vertexBudget } from './lib/gemini-agent.mjs';
+import { JUDGE_FIELDS, blinder, judgeImport, judgePack, judgedBy, withLatestJudging, codexRowFields, engineOf, estimateFor, failIfReached, judgeReach, signIn, unparsedReads } from './eval-ds-usage.mjs';
 import { spawnSync } from 'node:child_process';
 
 import { REPO_ROOT } from './lib/corpus.mjs';
@@ -2766,4 +2768,712 @@ test('unparsedReads: the commands a Codex stream\'s shell parser could not attri
   const stream = [call([{ type: 'tool_use', name: 'Bash', input: {}, unparsed: 2 }, { type: 'tool_use', name: 'Read', input: {} }]), call([{ type: 'tool_use', name: 'Bash', input: {}, unparsed: 1 }])].join('\n');
   assert.equal(unparsedReads(stream), 3);
   assert.equal(unparsedReads(''), 0);
+});
+
+// --- judge-pack and judge-import: blind judging outside the script ---
+
+const PACK_COMMIT = 'abc1234';
+const PACK_BUILDS = [
+  { model: 'gpt-6-sol', arm: 'lookup', notes: 'Built with the lookup arm on gpt-6-sol. Local table, no shipped one.' },
+  { model: 'sonnet', arm: 'with-flows', notes: 'Notes: nothing to flag, the lookup of a student is a plain filter.' },
+  { model: 'sonnet', arm: 'lookup', notes: null },
+];
+const SCRIPT = path.join(REPO_ROOT, 'scripts/eval-ds-usage.mjs');
+const REPO_LEDGER = path.join(REPO_ROOT, 'docs/evals/ds-usage-ledger.jsonl');
+
+/** A scratch outputs root holding kept builds of one round, and the ledger rows that point at them. */
+function packFixture(builds = PACK_BUILDS) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-pack-'));
+  const outputs = path.join(dir, 'outputs');
+  const rows = builds.map((b, i) => {
+    const runId = `2026-12-08-${PACK_COMMIT}-${b.model}-${b.arm}-students-roster-1-${1000 + i}`;
+    const kept = path.join(outputs, runId);
+    fs.mkdirSync(path.join(kept, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(kept, 'src/App.jsx'), `import { Frame } from '@/templates';\n// build ${i}\nexport default function App() { return <Frame />; }\n`);
+    fs.writeFileSync(path.join(kept, 'index.html'), '<div id="root"></div>\n');
+    fs.writeFileSync(path.join(kept, 'vite.config.js'), `export default { root: '${kept}' };\n`);
+    fs.writeFileSync(path.join(kept, 'agent-result.json'), JSON.stringify({ model: b.model }));
+    fs.writeFileSync(path.join(kept, 'transcript.jsonl'), `${b.model}\n`);
+    if (b.screenshot !== false) fs.writeFileSync(path.join(kept, 'screenshot.png'), 'PNG');
+    if (b.notes) fs.writeFileSync(path.join(kept, 'NOTES.md'), `${b.notes}\n`);
+    return {
+      date: `2026-12-08T10:0${i}:00.000Z`,
+      model: b.model,
+      judge_model: b.model,
+      harness_commit: PACK_COMMIT,
+      scenarios_sha: 'old-scenarios',
+      judge_sha: 'old-judge',
+      expected_sha: 'old-expected',
+      arm: b.arm,
+      task: 'students-roster',
+      run: 1,
+      escapes: i,
+      agent_error: false,
+      judge: { gap_named: null, escalated: null, rendered: false, reason: 'old judge', judge_error: false },
+      fit: null,
+      fit_score: null,
+      judge_usage: { input_tokens: 5 },
+      fit_judge_usage: { input_tokens: 7 },
+      judge_estimated_cost_usd: 9.99,
+      output: runId,
+      screenshot: b.screenshot === false ? null : `${runId}/screenshot.png`,
+    };
+  });
+  rows.push({ ...rows[0], arm: 'current', output: 'errored-build', agent_error: true });
+  return { dir, outputs, rows };
+}
+
+const packFiles = (root) => {
+  const out = [];
+  const walk = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const abs = path.join(d, e.name);
+      if (e.isDirectory()) walk(abs);
+      else out.push(abs);
+    }
+  };
+  walk(root);
+  return out;
+};
+
+const keyOf = (pack) => JSON.parse(fs.readFileSync(`${pack}.key.json`, 'utf8'));
+const ledgerText = (rows) => rows.map((r) => `${JSON.stringify(r)}\n`).join('');
+
+/** Write the answers a fresh judge would leave in each packed folder; `reasonOf(id)` gives a folder its own verdict reason. */
+function answerPack(pack, { reasonOf = () => 'fine', fit } = {}) {
+  const expected = expectedFor('students-roster');
+  const semantic = expectedItems(expected).filter((item) => item.scoring !== 'checker');
+  const fitJson = fit ?? JSON.stringify(Object.fromEntries(semantic.map((item) => [item.id, { verdict: 'followed', reason: 'yes' }])));
+  for (const id of Object.keys(keyOf(pack).ids)) {
+    fs.writeFileSync(path.join(pack, id, 'verdict.json'), JSON.stringify({ gap_named: null, escalated: null, rendered: true, reason: reasonOf(id) }));
+    fs.writeFileSync(path.join(pack, id, 'fit.json'), fitJson);
+  }
+}
+
+test('judge-pack: a folder per kept build, blind in every file name and content, ids random, the build scrubbed and counted', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const out = path.join(dir, 'pack');
+    const { key, folders, mentions, rewrites, dropped, scrubbedBuilds } = judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    assert.equal(folders.length, 3, 'the errored build is left out');
+    assert.deepEqual(fs.readdirSync(out).sort(), [...folders].sort(), 'only folders sit in the pack');
+    assert.deepEqual(Object.keys(key.ids).sort(), [...folders].sort());
+    assert.equal(key.commit, PACK_COMMIT);
+    assert.equal(key.judge_sha, judgePrompt().sha);
+    assert.equal(key.scenarios_sha, scenariosSha());
+    assert.match(key.pack_id, /^[0-9a-f]{16}$/);
+    const runIds = rows.filter((r) => !r.agent_error).map((r) => r.output);
+    assert.deepEqual(Object.values(key.ids).sort(), runIds.sort());
+    for (const id of folders) {
+      assert.match(id, /^[0-9a-f]{16}$/);
+      for (const runId of runIds) assert.ok(!runId.includes(id) && !id.includes(runId));
+    }
+    // "lookup" is also an ordinary word (a student lookup), so only its reading as an arm is banned
+    const banned = /with-flows|lookup[\s"'`*)]{0,3}arm|claude|sonnet|gemini|codex|gpt|abc1234|2026-12-08/i;
+    for (const file of packFiles(out)) {
+      const rel = path.relative(out, file);
+      assert.doesNotMatch(rel, banned, rel);
+      assert.doesNotMatch(fs.readFileSync(file, 'utf8'), banned, rel);
+    }
+    for (const id of folders) {
+      const names = fs.readdirSync(path.join(out, id)).sort();
+      assert.deepEqual(names.filter((n) => n !== 'NOTES.md'), ['BRIEF.md', 'expected.json', 'fit-prompt.md', 'index.html', 'src', 'verdict-prompt.md']);
+    }
+    const noted = Object.entries(key.ids).find(([, runId]) => runId.includes('gpt-6-sol'))[0];
+    assert.equal(fs.readFileSync(path.join(out, noted, 'NOTES.md'), 'utf8'), 'Built with the [removed] arm on [removed]. Local table, no shipped one.\n');
+    assert.equal(mentions, 2, 'two mentions in the one signed NOTES.md; the plain word "lookup" in the other is left alone');
+    assert.equal(rewrites, 0);
+    assert.equal(dropped, 0);
+    assert.equal(scrubbedBuilds, 1);
+    const plain = Object.entries(key.ids).find(([, runId]) => runId.includes('with-flows'))[0];
+    assert.match(fs.readFileSync(path.join(out, plain, 'NOTES.md'), 'utf8'), /the lookup of a student/);
+    // a second pack of the same round gets other ids
+    const again = judgePack(rows, { commit: PACK_COMMIT, out: path.join(dir, 'pack2'), outputs });
+    assert.ok(again.folders.every((id) => !folders.includes(id)));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('judge-pack: the key sits beside the folder, never inside; an inside or existing key path is refused with nothing written', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const out = path.join(dir, 'pack');
+    const { keyFile } = judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    assert.equal(keyFile, `${out}.key.json`);
+    assert.ok(fs.existsSync(keyFile));
+    assert.ok(!packFiles(out).some((f) => path.basename(f) === 'key.json'), 'no key anywhere under the pack');
+    const custom = path.join(dir, 'elsewhere', 'k.json');
+    fs.mkdirSync(path.dirname(custom));
+    judgePack(rows, { commit: PACK_COMMIT, out: path.join(dir, 'pack2'), keyFile: custom, outputs });
+    assert.ok(fs.existsSync(custom));
+    for (const bad of [path.join(dir, 'pack3', 'key.json'), path.join(dir, 'pack3', 'deep', 'k.json'), path.join(dir, 'pack3')]) {
+      assert.throws(() => judgePack(rows, { commit: PACK_COMMIT, out: path.join(dir, 'pack3'), keyFile: bad, outputs }), /inside/);
+      assert.ok(!fs.existsSync(path.join(dir, 'pack3')), 'nothing written');
+    }
+    assert.throws(() => judgePack(rows, { commit: PACK_COMMIT, out: path.join(dir, 'pack4'), keyFile: custom, outputs }), /exists/);
+    assert.ok(!fs.existsSync(path.join(dir, 'pack4')));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('judge-pack: a lookup build signing ds_check and another signing npm run check:ds-usage pack to the same sentence', () => {
+  const { dir, outputs, rows } = packFixture([
+    { model: 'sonnet', arm: 'lookup', notes: 'I ran `ds_check` once at the end, after `mcp__plus-ds__ds_find` and ds_get.' },
+    { model: 'sonnet', arm: 'current', notes: 'I ran `npm run check:ds-usage` once at the end, after reading the guides.' },
+    { model: 'sonnet', arm: 'control', notes: 'I ran `check:ds-usage` once at the end, after reading the guides.' },
+  ]);
+  try {
+    const out = path.join(dir, 'pack');
+    const { key, rewrites } = judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    const notes = Object.entries(key.ids).map(([id, runId]) => [runId, fs.readFileSync(path.join(out, id, 'NOTES.md'), 'utf8')]);
+    const sentence = (runId) => notes.find(([r]) => r === runId)[1].split(', after')[0];
+    const [lookup, current, control] = rows.slice(0, 3).map((r) => sentence(r.output));
+    assert.equal(lookup, 'I ran the checker once at the end');
+    assert.equal(current, lookup);
+    assert.equal(control, lookup);
+    assert.match(notes.find(([r]) => r === rows[0].output)[1], /after the lookup and the lookup\.$/m);
+    assert.equal(rewrites, 5, 'ds_check, prefixed ds_find, ds_get, and the two checker commands');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('judge-pack: a tool name left in source stops the pack, naming the file; source is never rewritten', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    fs.appendFileSync(path.join(outputs, rows[1].output, 'src/App.jsx'), "const tool = 'ds_check';\n");
+    const out = path.join(dir, 'pack');
+    assert.throws(() => judgePack(rows, { commit: PACK_COMMIT, out, outputs, random: (n) => n - 1 }), /src\/App\.jsx still names/);
+    assert.ok(!fs.existsSync(out) || fs.readdirSync(out).length === 0, 'nothing written');
+    assert.ok(!fs.existsSync(`${out}.key.json`));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('judge-pack: the order follows the random source, and an identity shuffle would fail it', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const order = (random, name) => {
+      const out = path.join(dir, name);
+      const { folders, key } = judgePack(rows, { commit: PACK_COMMIT, out, outputs, random });
+      return folders.map((id) => key.ids[id]);
+    };
+    const built = rows.filter((r) => !r.agent_error).map((r) => r.output);
+    assert.deepEqual(order((n) => n - 1, 'keep'), built, 'a source that always picks the last slot leaves the order as it was');
+    assert.deepEqual(order(() => 0, 'rotate'), [built[1], built[2], built[0]], 'a source that always picks the first slot rotates it');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('judge-pack: a folder holds no screenshot, whether or not the build rendered, so a pack judge sees what a CLI judge sees', () => {
+  const { dir, outputs, rows } = packFixture([
+    { model: 'sonnet', arm: 'lookup', notes: 'x' },
+    { model: 'sonnet', arm: 'current', notes: 'x', screenshot: false },
+  ]);
+  try {
+    const out = path.join(dir, 'pack');
+    const { folders } = judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    const files = (id) => fs.readdirSync(path.join(out, id)).sort();
+    assert.deepEqual(files(folders[0]), files(folders[1]));
+    for (const id of folders) assert.deepEqual(files(id).filter((n) => /screenshot|\.png$/i.test(n)), []);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('judge-pack: a binary or unreadable file that names the run is dropped and counted', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const kept = path.join(outputs, rows[0].output);
+    fs.writeFileSync(path.join(kept, 'src/font.woff'), Buffer.from(`\u0000\u0001${rows[0].output}\u0002`, 'latin1'));
+    fs.writeFileSync(path.join(kept, 'src/clean.bin'), Buffer.from([0, 1, 2, 3]));
+    const { dropped, key } = judgePack(rows, { commit: PACK_COMMIT, out: path.join(dir, 'pack'), outputs });
+    assert.equal(dropped, 1, 'the binary that names the run goes, the clean one stays');
+    const id = Object.entries(key.ids).find(([, runId]) => runId === rows[0].output)[0];
+    assert.ok(fs.existsSync(path.join(dir, 'pack', id, 'src/clean.bin')));
+    assert.ok(!fs.existsSync(path.join(dir, 'pack', id, 'src/font.woff')));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('judge-pack: a brief or an answer key that names an arm aborts the pack, naming the file, with nothing written', () => {
+  for (const [file, edit] of [
+    ['BRIEF.md', (text) => `${text}\nThis page is for the with-flows arm.\n`],
+    ['expected.json', (text) => text.replace('"task": "students-roster"', '"task": "students-roster", "note": "judged under the hook-off rung"')],
+  ]) {
+    const { dir, outputs, rows } = packFixture();
+    try {
+      const root = path.join(dir, 'repo');
+      fs.cpSync(path.join(REPO_ROOT, SCENARIOS), path.join(root, SCENARIOS), { recursive: true });
+      fs.symlinkSync(path.join(REPO_ROOT, 'design-system'), path.join(root, 'design-system'));
+      const target = path.join(root, SCENARIOS, 'students-roster', file);
+      fs.writeFileSync(target, edit(fs.readFileSync(target, 'utf8')));
+      const out = path.join(dir, 'pack');
+      assert.throws(() => judgePack(rows, { commit: PACK_COMMIT, out, outputs, repoRoot: root }), new RegExp(`${file.replace('.', '\\.')} still names`));
+      assert.ok(!fs.existsSync(out) || fs.readdirSync(out).length === 0, `${file}: nothing written`);
+      assert.ok(!fs.existsSync(`${out}.key.json`), `${file}: no key written`);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test('judge-pack: the prompt files are what the script sends each judge, apart from paths and the one added last line', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const out = path.join(dir, 'pack');
+    const { folders } = judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    const expected = expectedFor('students-roster');
+    const lastLine = (name) => `Write your answer, the JSON this prompt asks for and nothing else, to \`${name}\` in this folder.`;
+    for (const id of folders) {
+      const verdict = fs.readFileSync(path.join(out, id, 'verdict-prompt.md'), 'utf8');
+      assert.equal(verdict, `${judgePrompt().text.trimEnd()}\n\n${lastLine('verdict.json')}\n`);
+      const fit = fs.readFileSync(path.join(out, id, 'fit-prompt.md'), 'utf8');
+      assert.equal(fit, `${fitPrompt(expected, { semanticOnly: true })}\n\n${lastLine('fit.json')}\n`);
+      assert.deepEqual(JSON.parse(fs.readFileSync(path.join(out, id, 'expected.json'), 'utf8')), expected);
+    }
+    assert.ok(!fs.readFileSync(path.join(out, folders[0], 'fit-prompt.md'), 'utf8').includes(outputs));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('judge-pack: stops on a non-empty destination and on a round with no kept build, writing nothing', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const out = path.join(dir, 'pack');
+    fs.mkdirSync(out);
+    fs.writeFileSync(path.join(out, 'x'), '');
+    assert.throws(() => judgePack(rows, { commit: PACK_COMMIT, out, outputs }), /not empty/);
+    assert.deepEqual(fs.readdirSync(out), ['x']);
+    assert.throws(() => judgePack(rows, { commit: 'other00', out: path.join(dir, 'p2'), outputs }), /no kept build/);
+    assert.ok(!fs.existsSync(path.join(dir, 'p2')));
+    assert.throws(() => judgePack(rows.map((r) => ({ ...r, agent_error: true })), { commit: PACK_COMMIT, out: path.join(dir, 'p3'), outputs }), /no kept build/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('blinder: an arm name that is also an ordinary word goes only where it names the arm', () => {
+  const blind = blinder({ runId: 'run-1', commit: 'abc1234', models: ['gpt-6-sol'] });
+  assert.equal(blind.scrub('a lookup table; the current page; control flow').count, 0);
+  assert.equal(blind.scrub('the lookup arm').text, 'the [removed] arm');
+  assert.equal(blind.scrub('arm: control').text, 'arm: [removed]');
+  assert.equal(blind.scrub('rung "essentials"').text, 'rung "[removed]"');
+  assert.equal(blind.scrub('ran with-flows on Gemini 3 and gpt-6-sol.').text, 'ran [removed] on [removed] and [removed].');
+  assert.equal(blind.scrub('see /x/run-1/src at abc1234').text, 'see /x/[removed]/src at [removed]');
+});
+
+test('blinder: source is never rewritten; a run, arm-only or full model name blocks it and a bare engine word is only noted', () => {
+  const blind = blinder({ runId: 'run-1', commit: 'abc1234', models: ['gpt-6-sol', 'sonnet'] });
+  for (const line of ['<Tag variant="current" />', "const condition: 'current' = 1;", 'const fadeGpt = 1;', "import u from 'codex-utils';", "const arm = 'lookup';", 'claude_utils()']) {
+    assert.deepEqual(blind.sourceCheck(line), { blocked: false, bare: false }, line);
+  }
+  for (const line of ['const gemini = 1;', "const student = { name: 'Claude Martin' };", '// built by Claude Code with sonnet', 'const haiku = 1;', 'const opus = 1;', 'const codex = 1;']) {
+    assert.deepEqual(blind.sourceCheck(line), { blocked: false, bare: true }, line);
+  }
+  for (const line of ["const m = 'gpt-6-sol';", "const m = 'claude-sonnet-5-5';", "const m = 'gemini-3.8-flash';", 'const a = "with-flows";', "const a = 'templates-flows';", "// hook-off", "const a = 'checker-removed';", '// run-1', '// abc1234', "const m = 'o4-mini';"]) {
+    assert.equal(blind.sourceCheck(line).blocked, true, line);
+  }
+  assert.equal(blind.scrub('<Tag variant="current" />', 'prose').text, '<Tag variant="[removed]" />');
+});
+
+test('blinder: ordinary phrases stay, and opus or haiku go only where they are a model', () => {
+  const blind = blinder({ runId: 'run-1', commit: 'abc1234', models: ['sonnet'] });
+  for (const line of ['It starts with flows and a table.', 'The checker removed two rules.', 'A haiku about the opus of a composer.', 'Her opus was long; the haiku short.', 'Run the checker.']) {
+    assert.deepEqual(blind.scrub(line), { text: line, count: 0 }, line);
+  }
+  assert.equal(blind.scrub('built on Claude Opus 5').text, 'built on [removed]');
+  assert.equal(blind.scrub('the opus model wrote it').text, 'the [removed] wrote it');
+  assert.equal(blind.scrub('Haiku 4.5 wrote it').text, '[removed] wrote it');
+  assert.equal(blind.scrub('model opus').text, '[removed]');
+});
+
+test('blinder: arm spellings with a number, a hyphen or a possessive, and model, vendor and product names', () => {
+  const blind = blinder({ runId: 'run-1', commit: 'abc1234', models: [] });
+  const cases = [
+    ['rung 4 (lookup)', 'rung 4 ([removed])'],
+    ['the lookup-arm build', 'the [removed]-arm build'],
+    ["the lookup's rung", "the [removed]'s rung"],
+    ['o4-mini wrote it', '[removed] wrote it'],
+    ['GPT-6 wrote it', '[removed] wrote it'],
+    ['made in Claude Code', 'made in [removed]'],
+    ['run through the Gemini CLI', 'run through the [removed]'],
+    ['run through the Codex CLI', 'run through the [removed]'],
+    ['by Anthropic and OpenAI', 'by [removed] and [removed]'],
+    ['claude-sonnet-5-5', '[removed]'],
+    ['gemini-3.8-flash', '[removed]'],
+    ['gpt-6-sol', '[removed]'],
+  ];
+  for (const [line, want] of cases) assert.equal(blind.scrub(line).text, want, line);
+  // and the plain words around them stay
+  for (const line of ['a lookup of students', 'the rung of the ladder', 'a table to look up', 'o4 is just a label', 'the current value']) assert.equal(blind.scrub(line).count, 0, line);
+});
+
+test('blinder: tool names are rewritten to one neutral phrase each, counted apart from scrubs', () => {
+  const blind = blinder({ runId: 'run-1', commit: 'abc1234' });
+  const cases = [
+    ['ds_find', 'the lookup'],
+    ['mcp__plus-ds__ds_get', 'the lookup'],
+    ['mcp__plus_ds__ds_guide', 'the lookup'],
+    ['ds_tokens', 'the lookup'],
+    ['plus-ds', 'the lookup'],
+    ['plus_ds', 'the lookup'],
+    ['ds_check', 'the checker'],
+    ['mcp__plus-ds__ds_check', 'the checker'],
+    ['npm run check:ds-usage', 'the checker'],
+    ['check:ds-usage', 'the checker'],
+    ['check-ds-usage', 'the checker'],
+  ];
+  for (const [line, want] of cases) assert.deepEqual(blind.rewrite(line), { text: want, count: 1 }, line);
+  // the phrase stands bare: no backticks around it, no doubled article before it
+  for (const [line, want] of [
+    ['I ran `ds_check` once', 'I ran the checker once'],
+    ['I ran `npm run check:ds-usage` once', 'I ran the checker once'],
+    ['after `mcp__plus-ds__ds_find` and `ds_get`', 'after the lookup and the lookup'],
+    ['I ran the ds_check at the end', 'I ran the checker at the end'],
+    ['I used a ds_find call', 'I used the lookup call'],
+    ['an `npm run check:ds-usage` pass', 'the checker pass'],
+    ['`ds_check --fix` ran', '`the checker --fix` ran'],
+  ]) assert.equal(blind.rewrite(line).text, want, line);
+  assert.equal(blind.rewrite('the lookup of a student').text, 'the lookup of a student');
+  assert.deepEqual(blind.rewrite('nothing to rewrite here'), { text: 'nothing to rewrite here', count: 0 });
+});
+
+test('judge-import: appends one row per build, as rejudge does, each verdict on the row its key names', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const out = path.join(dir, 'pack');
+    judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    answerPack(out, { reasonOf: (id) => `reason-for-${id}` });
+    const key = keyOf(out);
+    const { rows: next, appended } = judgeImport(rows, { from: out, judgeModel: 'fable-judge', scorer: 'scorer1', outputs, now: () => '2026-12-09T00:00:00.000Z' });
+    assert.deepEqual(next.slice(0, rows.length), rows, 'every existing row is untouched');
+    assert.equal(next.length, rows.length + 3);
+    assert.equal(appended.length, 3);
+    const expected = expectedFor('students-roster');
+    for (const [id, runId] of Object.entries(key.ids)) {
+      const row = appended.find((r) => r.output === runId);
+      assert.equal(row.judge.reason, `reason-for-${id}`, 'the verdict in a folder lands on the build the key names for it');
+      assert.equal(row.rejudge, true);
+      assert.equal(row.date, '2026-12-09T00:00:00.000Z');
+      assert.equal(row.judge.rendered, true);
+      assert.equal(row.judge_model, 'fable-judge');
+      assert.equal(row.judge_blind, true);
+      assert.equal(row.judge_via, 'pack');
+      assert.equal(row.judge_pack, key.pack_id);
+      assert.equal(row.judged_at, 'scorer1');
+      assert.equal(row.judge_usage, null);
+      assert.equal(row.fit_judge_usage, null);
+      assert.equal(row.judge_sha, key.judge_sha);
+      assert.equal(row.scenarios_sha, key.scenarios_sha);
+      assert.equal(row.expected_sha, expectedSha('students-roster'));
+      assert.notEqual(row.judge_estimated_cost_usd, 9.99, 'the old judge\'s cost is not carried');
+      const checker = structuralFit({ folder: path.join(outputs, row.output), expected });
+      for (const [item, value] of Object.entries(checker)) assert.deepEqual(row.fit[item], value, 'checker-scored items stay the checker\'s');
+      assert.equal(row.fit['add-form-in-modal'].verdict, 'followed');
+      assert.deepEqual(row.fit_score, fitScore(row.fit));
+      assert.equal(row.escapes, rows.find((r) => r.output === runId).escapes, 'nothing but the judge changes');
+    }
+    assert.deepEqual(next.at(3), rows[3], 'the errored row stays where it was and gets no verdict');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('judge-import: the cost fields follow a rejudge row with no usage', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const out = path.join(dir, 'pack');
+    judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    answerPack(out);
+    const { appended } = judgeImport(rows, { from: out, judgeModel: 'gpt-6-sol', scorer: 's', outputs });
+    for (const row of appended) {
+      const source = rows.find((r) => r.output === row.output);
+      const apart = engineOf('gpt-6-sol') !== engineOf(source.model);
+      assert.equal(row.judge_estimated_cost_usd, apart ? estimateFor('gpt-6-sol', null) : null);
+      assert.equal(row.estimated_cost_usd, 0, 'a pack row records no build spend; the build keeps its own figure');
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('judge-import: a second import of the same pack is refused, writing nothing; another pack of the round is not', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const out = path.join(dir, 'pack');
+    judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    answerPack(out);
+    const first = judgeImport(rows, { from: out, judgeModel: 'm', scorer: 's', outputs }).rows;
+    assert.throws(() => judgeImport(first, { from: out, judgeModel: 'm', scorer: 's', outputs }), /already imported/);
+    const out2 = path.join(dir, 'pack2');
+    judgePack(first, { commit: PACK_COMMIT, out: out2, outputs });
+    answerPack(out2);
+    assert.equal(judgeImport(first, { from: out2, judgeModel: 'm2', scorer: 's', outputs }).appended.length, 3);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('judge-import: lists every problem in one message and writes nothing', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const out = path.join(dir, 'pack');
+    judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    answerPack(out);
+    const key = keyOf(out);
+    const [a, b, c] = Object.keys(key.ids);
+    fs.rmSync(path.join(out, a, 'verdict.json'));
+    fs.rmSync(path.join(out, a, 'fit.json'));
+    fs.writeFileSync(path.join(out, b, 'verdict.json'), 'not json at all');
+    fs.writeFileSync(path.join(out, c, 'fit.json'), '[1]');
+    fs.mkdirSync(path.join(out, 'deadbeefdeadbeef'));
+    key.ids.feedfacefeedface = 'not-in-the-ledger';
+    key.judge_sha = 'old000000000';
+    key.scenarios_sha = 'old111111111';
+    fs.writeFileSync(`${out}.key.json`, JSON.stringify(key));
+    let message = '';
+    try { judgeImport(rows, { from: out, judgeModel: 'm', outputs }); } catch (error) { message = error.message; }
+    for (const part of [`${a}: no verdict.json`, `${a}: no fit.json`, `${b}: verdict.json does not parse`, `${c}: fit.json does not parse`, 'deadbeefdeadbeef is not in the key', 'feedfacefeedface: run not-in-the-ledger is not in the ledger', 'key judge_sha old000000000', 'key scenarios_sha old111111111']) assert.ok(message.includes(part), `${part}\n${message}`);
+    assert.match(message, /nothing written/);
+    assert.throws(() => judgeImport(rows, { from: out, keyFile: path.join(out, 'k.json'), judgeModel: 'm', outputs }), /inside/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('summary counts a build once and reads the latest pack verdict; compare ignores the appended rows', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const out = path.join(dir, 'pack');
+    judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    answerPack(out);
+    const { rows: next } = judgeImport(rows, { from: out, judgeModel: 'm', scorer: 's', outputs, now: () => '2026-12-09T00:00:00.000Z' });
+    const folded = withLatestJudging(next);
+    assert.equal(folded.length, rows.length, 'one row per build');
+    assert.ok(folded.filter((r) => !r.agent_error).every((r) => r.judge_model === 'm' && r.judge_blind === true));
+    const sum = (list) => summarize(list);
+    const before = sum(rows);
+    const after = sum(next);
+    for (const arm of Object.keys(before)) if (arm !== 'judged_by' && arm !== 'ran_under') assert.equal(JSON.stringify(Object.fromEntries(Object.entries(after[arm]).map(([m, v]) => [m, v.runs]))), JSON.stringify(Object.fromEntries(Object.entries(before[arm]).map(([m, v]) => [m, v.runs]))), `${arm} runs`);
+    const rounds = Object.values(after.judged_by);
+    assert.ok(rounds.every((r) => r.blind === 'all'));
+    assert.equal(rounds.flatMap((r) => Object.entries(r.judge_models)).reduce((n, [model, count]) => (model === 'm' ? n + count : n), 0), 3);
+    // a later pack of the same build wins
+    const out2 = path.join(dir, 'pack2');
+    judgePack(next, { commit: PACK_COMMIT, out: out2, outputs });
+    answerPack(out2, { reasonOf: () => 'second' });
+    const again = judgeImport(next, { from: out2, judgeModel: 'm2', scorer: 's', outputs, now: () => '2026-12-10T00:00:00.000Z' }).rows;
+    assert.ok(withLatestJudging(again).filter((r) => !r.agent_error).every((r) => r.judge_model === 'm2' && r.judge.reason === 'second'));
+    assert.equal(judgedBy([]), null);
+    assert.equal(Object.values(judgedBy(rows))[0].blind, 'no');
+    compare(next, { arms: ['lookup'], commit: PACK_COMMIT });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('judge-pack and judge-import through the command with --ledger: appended after byte-identical rows, repo ledger untouched', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const ledger = path.join(dir, 'l.jsonl');
+    const original = ledgerText(rows);
+    fs.writeFileSync(ledger, original);
+    const repoBefore = fs.readFileSync(REPO_LEDGER);
+    const out = path.join(dir, 'pack');
+    const run = (...args) => spawnSync(process.execPath, [SCRIPT, ...args, '--ledger', ledger, '--outputs', outputs], { encoding: 'utf8', cwd: REPO_ROOT });
+    const packed = run('judge-pack', '--commit', PACK_COMMIT, '--out', out);
+    assert.equal(packed.status, 0, packed.stderr);
+    const lines = packed.stdout.trim().split('\n');
+    assert.equal(lines[0], `ledger: ${ledger}`, 'the ledger it reads comes first');
+    const report = JSON.parse(lines.at(-1));
+    assert.equal(report.folders, 3);
+    assert.equal(report.bare_engine_word_files, 0);
+    assert.equal(report.key, `${out}.key.json`);
+    assert.equal(report.files_dropped, 0);
+    assert.equal(typeof report.tool_names_rewritten, 'number');
+    assert.ok(fs.existsSync(`${out}.key.json`) && !fs.existsSync(path.join(out, 'key.json')));
+    answerPack(out, { reasonOf: (id) => `reason-for-${id}` });
+    const imported = run('judge-import', '--from', out, '--judge-model', 'fable-judge');
+    assert.equal(imported.status, 0, imported.stderr);
+    assert.equal(imported.stdout.trim().split('\n')[0], `ledger: ${ledger}`, 'the ledger it writes comes first');
+    assert.equal(JSON.parse(imported.stdout.trim().split('\n').at(-1)).rows_appended, 3);
+    const text = fs.readFileSync(ledger, 'utf8');
+    assert.ok(text.startsWith(original), 'every existing line is byte-identical');
+    const added = text.slice(original.length).split('\n').filter(Boolean).map((l) => JSON.parse(l));
+    assert.equal(added.length, 3);
+    const key = keyOf(out);
+    for (const [id, runId] of Object.entries(key.ids)) assert.equal(added.find((r) => r.output === runId).judge.reason, `reason-for-${id}`);
+    assert.ok(!fs.readdirSync(dir).some((n) => n.endsWith('.tmp')), 'the temp file is renamed away');
+    assert.ok(fs.readdirSync(dir).every((n) => !n.includes('.tmp')));
+    const again = run('judge-import', '--from', out, '--judge-model', 'fable-judge');
+    assert.notEqual(again.status, 0);
+    assert.match(again.stderr, /already imported/);
+    assert.equal(fs.readFileSync(ledger, 'utf8'), text, 'a refused import writes nothing');
+    const summary = spawnSync(process.execPath, [SCRIPT, 'summary', '--ledger', ledger], { encoding: 'utf8', cwd: REPO_ROOT });
+    assert.equal(summary.status, 0, summary.stderr);
+    const rounds = Object.values(JSON.parse(summary.stdout).judged_by);
+    assert.ok(rounds.every((r) => r.blind === 'all'));
+    assert.ok(fs.readFileSync(REPO_LEDGER).equals(repoBefore), 'the repo ledger is unchanged');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// --- second fold ---
+
+test('summary --since: a build older than the date keeps its newer pack verdict; the build\'s own date decides the filter', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const out = path.join(dir, 'pack');
+    judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    answerPack(out);
+    const { rows: next } = judgeImport(rows, { from: out, judgeModel: 'm', scorer: 's', outputs, now: () => '2026-12-09T00:00:00.000Z' });
+    const ledger = path.join(dir, 'l.jsonl');
+    fs.writeFileSync(ledger, ledgerText(next));
+    const run = (...args) => JSON.parse(spawnSync(process.execPath, [SCRIPT, 'summary', '--ledger', ledger, ...args], { encoding: 'utf8', cwd: REPO_ROOT }).stdout);
+    const runsOf = (summary) => Object.entries(summary).filter(([arm]) => arm !== 'judged_by' && arm !== 'ran_under').flatMap(([, models]) => Object.values(models).map((v) => v.runs)).reduce((a, b) => a + b, 0);
+    assert.equal(runsOf(run('--since', '2026-12-09')), 0, 'the builds ran on the 8th: a filter from the 9th leaves none, though their pack rows are dated the 9th');
+    assert.equal(runsOf(run('--since', '2026-12-08')), 4, 'the three builds and the errored one, which counts as a run');
+    assert.equal(Object.values(run('--since', '2026-12-08').judged_by)[0].blind, 'all');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('summary --since: the date filter reads a build\'s own date, so a build dated before it is out and one dated after it is in', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const out = path.join(dir, 'pack');
+    judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    answerPack(out);
+    const { rows: next } = judgeImport(rows, { from: out, judgeModel: 'm', scorer: 's', outputs, now: () => '2026-12-20T00:00:00.000Z' });
+    const ledger = path.join(dir, 'l.jsonl');
+    fs.writeFileSync(ledger, ledgerText(next));
+    const result = spawnSync(process.execPath, [SCRIPT, 'summary', '--ledger', ledger, '--since', '2026-12-08T10:01'], { encoding: 'utf8', cwd: REPO_ROOT });
+    const summary = JSON.parse(result.stdout);
+    const total = Object.entries(summary).filter(([arm]) => arm !== 'judged_by' && arm !== 'ran_under').flatMap(([, models]) => Object.values(models).map((v) => v.runs)).reduce((a, b) => a + b, 0);
+    assert.equal(total, 2, 'the builds at 10:01 and 10:02 stay, the one at 10:00 goes');
+    assert.equal(Object.values(summary.judged_by)[0].blind, 'all');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('judge-import: a pack row records no build spend, so the Gemini budget counts a blind-judged build once', () => {
+  const { dir, outputs, rows } = packFixture([{ model: 'gemini-3.8-flash', arm: 'lookup', notes: 'x' }]);
+  try {
+    rows[0].estimated_cost_usd = 1.5;
+    const out = path.join(dir, 'pack');
+    judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    answerPack(out);
+    const { rows: next, appended } = judgeImport(rows, { from: out, judgeModel: 'sonnet', scorer: 's', outputs });
+    assert.equal(appended[0].estimated_cost_usd, 0);
+    assert.equal(next[0].estimated_cost_usd, 1.5, 'the build keeps its own figure');
+    assert.equal(vertexBudget(rows).spent, 1.5);
+    assert.equal(vertexBudget(next).spent, 1.5, 'the pack row adds nothing');
+    assert.equal(withLatestJudging(next)[0].estimated_cost_usd, 1.5, 'a folded build shows its own spend, not the pack row\'s');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('judge-pack: source is left as written: a bare engine word stays and is counted, a run, arm-only or full model name stops the pack', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const kept = path.join(outputs, rows[0].output);
+    const original = "const gemini = 1;\nconst student = { name: 'Claude Martin' };\nexport default function App() { return null; }\n";
+    fs.writeFileSync(path.join(kept, 'src/Student.jsx'), original);
+    const out = path.join(dir, 'pack');
+    const { key, bareSourceFiles, mentions } = judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    const id = Object.entries(key.ids).find(([, runId]) => runId === rows[0].output)[0];
+    assert.equal(fs.readFileSync(path.join(out, id, 'src/Student.jsx'), 'utf8'), original, 'nothing in source is replaced');
+    assert.equal(bareSourceFiles, 1);
+    assert.equal(mentions, 2, 'the two mentions in the signed notes; none in source');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  for (const [what, line] of [['a full model id', "const m = 'claude-sonnet-5-5';"], ['an arm-only name', "const a = 'with-flows';"], ['a hook arm', '// hook-off'], ['a run id', `// ${PACK_COMMIT}`], ['a gpt id', "const m = 'gpt-6-sol';"]]) {
+    const fixture = packFixture();
+    try {
+      fs.appendFileSync(path.join(fixture.outputs, fixture.rows[1].output, 'src/App.jsx'), `${line}\n`);
+      const out = path.join(fixture.dir, 'pack');
+      assert.throws(() => judgePack(fixture.rows, { commit: PACK_COMMIT, out, outputs: fixture.outputs }), /src\/App\.jsx still names/, what);
+      assert.ok(!fs.existsSync(out) || fs.readdirSync(out).length === 0, `${what}: nothing written`);
+    } finally {
+      fs.rmSync(fixture.dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test('judge-pack: the key holds each build\'s expected_sha, and judge-import refuses a key whose sha differs from the working tree', () => {
+  const { dir, outputs, rows } = packFixture();
+  try {
+    const out = path.join(dir, 'pack');
+    judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    answerPack(out);
+    const key = keyOf(out);
+    for (const id of Object.keys(key.ids)) assert.equal(key.expected_shas[id], expectedSha('students-roster'));
+    const [id] = Object.keys(key.ids);
+    fs.writeFileSync(`${out}.key.json`, JSON.stringify({ ...key, expected_shas: { ...key.expected_shas, [id]: 'deadbeef0000' } }));
+    assert.throws(() => judgeImport(rows, { from: out, judgeModel: 'm', outputs }), new RegExp(`${id}: key expected_sha deadbeef0000 does not match`));
+    const { expected_shas: _gone, ...bare } = key;
+    fs.writeFileSync(`${out}.key.json`, JSON.stringify(bare));
+    assert.throws(() => judgeImport(rows, { from: out, judgeModel: 'm', outputs }), /no expected_sha/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('options: an unknown flag and the --flag=value form are refused with the flag named', () => {
+  assert.throws(() => options(['--ledgr', 'x']), /unknown flag --ledgr/);
+  assert.throws(() => options(['--ledger=x']), /--ledger=x: write --ledger x/);
+  assert.throws(() => options(['--arms=control']), /--arms=control: write --arms control/);
+  assert.equal(options(['--ledger', 'x']).ledger, 'x');
+  assert.equal(options(['run', '--allow-metered', '--codex-login', '--since', '2026-12-01']).since, '2026-12-01');
+});
+
+test('judge commands and summary refuse an unknown flag before touching the repo ledger, and both judge commands print their ledger first', () => {
+  const before = fs.readFileSync(REPO_LEDGER);
+  for (const args of [['judge-pack', '--commit', 'abc', '--out', '/tmp/x-never', '--ledgr', 'x'], ['judge-import', '--from', '/tmp/x-never', '--judge-model', 'm', '--ledger=x'], ['summary', '--ledgr', 'x'], ['compare', '--ledger=x']]) {
+    const r = spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8', cwd: REPO_ROOT });
+    assert.notEqual(r.status, 0, args.join(' '));
+    assert.match(r.stderr, /unknown flag --ledgr|--ledger=x: write --ledger x/, args.join(' '));
+    assert.equal(r.stdout, '');
+  }
+  assert.ok(fs.readFileSync(REPO_LEDGER).equals(before));
+  const { dir } = packFixture([{ model: 'sonnet', arm: 'lookup', notes: 'x' }]);
+  try {
+    const ledger = path.join(dir, 'l.jsonl');
+    fs.writeFileSync(ledger, '');
+    for (const args of [['judge-pack', '--commit', PACK_COMMIT, '--out', path.join(dir, 'p')], ['judge-import', '--from', path.join(dir, 'p'), '--judge-model', 'm']]) {
+      const r = spawnSync(process.execPath, [SCRIPT, ...args, '--ledger', ledger], { encoding: 'utf8', cwd: REPO_ROOT });
+      assert.equal(r.stdout.split('\n')[0], `ledger: ${ledger}`, `${args[0]} prints the ledger first, even when it then stops`);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('writeAtomic: a failed write or rename leaves no temp file and the old target as it was', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-atomic-'));
+  try {
+    const target = path.join(dir, 'target.jsonl');
+    fs.writeFileSync(target, 'old\n');
+    evalMod.writeAtomic(target, 'new\n');
+    assert.equal(fs.readFileSync(target, 'utf8'), 'new\n');
+    const blocked = path.join(dir, 'blocked');
+    fs.mkdirSync(path.join(blocked, 'inner'), { recursive: true });
+    assert.throws(() => evalMod.writeAtomic(blocked, 'x'));
+    assert.deepEqual(fs.readdirSync(dir).filter((n) => n.endsWith('.tmp')), [], 'the temp file is removed when the rename fails');
+    assert.ok(fs.existsSync(path.join(blocked, 'inner')));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
