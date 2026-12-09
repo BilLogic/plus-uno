@@ -42,10 +42,12 @@
  *   node scripts/eval-ds-usage.mjs compare [--baseline current] [--commit SHA]   the keep rule
  *   node scripts/eval-ds-usage.mjs rescore [--commit SHA]   re-score kept builds with this checkout's rules, checker-scored fit included
  *   node scripts/eval-ds-usage.mjs rerender --commit SHA   render one run's kept builds again: screenshot, render findings, axe; spends nothing
+ *   node scripts/eval-ds-usage.mjs judge-pack --commit SHA --out DIR [--ledger FILE]   lay one round's kept builds out for blind judging: a folder per build under a random id, key.json beside them; spends nothing
+ *   node scripts/eval-ds-usage.mjs judge-import --from DIR --judge-model NAME [--ledger FILE]   write the verdicts a fresh judge left in those folders onto the round's rows, marked blind; spends nothing
  *   node scripts/eval-ds-usage.mjs public-paths   rewrite rows so no path names the local account: kept paths relative to the outputs root, home paths in read sets as <path>
  */
 import { createRequire } from 'node:module';
-import { createHash } from 'node:crypto';
+import crypto, { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -2130,8 +2132,7 @@ export function append(row, repoRoot = REPO_ROOT) {
   fs.appendFileSync(path.join(repoRoot, LEDGER), `${JSON.stringify(row)}\n`);
 }
 
-export function readLedger(repoRoot = REPO_ROOT) {
-  const file = path.join(repoRoot, LEDGER);
+export function readLedger(repoRoot = REPO_ROOT, file = path.join(repoRoot, LEDGER)) {
   if (!fs.existsSync(file)) return [];
   return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 }
@@ -2295,6 +2296,235 @@ export async function rejudge(
     });
   }
   return out;
+}
+
+/** The engine and model names a build might sign its work with: scrubbed from a pack whatever the round ran. */
+const BRAND = /(?:claude|sonnet|gemini|codex|gpt|anthropic|openai|chatgpt)[\w-]*(?:\.\d[\w-]*)*|\b(?:opus|haiku|fable)\b[\w-]*(?:\.\d[\w-]*)*/gi;
+/** Arm names no other text uses: scrubbed wherever they appear. */
+const DISTINCT_ARMS = ['hook-off', 'checker-removed', 'with-flows', 'templates-flows'];
+/** Arm names that are also ordinary words (a lookup, the current page, a control): scrubbed only where they read as an arm. */
+const ORDINARY_ARMS = ['lookup', 'current', 'control', 'essentials', 'code-only'];
+const ARM_CONTEXT = '(?:arm|rung|harness|condition|variant)';
+const armPattern = (name) => escapeRe(name).replace(/\\?-/g, '[-_ ]');
+
+/**
+ * What a pack hides from a judge about one build: its run id, harness commit,
+ * model and engine names, the kept folder's path, and its arm. An arm name that
+ * is also an ordinary word stays where it is just a word and goes where it
+ * names the arm (next to "arm", "rung", "harness", "condition" or "variant").
+ * `scrub` returns the text with each mention replaced by `[removed]` and the
+ * count; `hits` says whether any mention is left.
+ */
+export function blinder({ runId, commit, models = [], paths = [] }) {
+  const literal = [runId, commit, ...models, ...paths].filter(Boolean).sort((a, b) => b.length - a.length);
+  const always = [new RegExp(`(?<![\\w-])(?:${[...literal.map(escapeRe), ...DISTINCT_ARMS.map(armPattern)].join('|')})(?![\\w-])`, 'gi'), new RegExp(BRAND.source, 'gi')];
+  const ordinary = ORDINARY_ARMS.map(armPattern).join('|');
+  const before = new RegExp(`(\\b${ARM_CONTEXT}\\b[\\s:="'\`*-]{0,4})(?:${ordinary})(?![\\w-])`, 'gi');
+  const after = new RegExp(`(?<![\\w-])(?:${ordinary})([\\s"'\`*)]{0,3}\\b${ARM_CONTEXT}\\b)`, 'gi');
+  const scrub = (text) => {
+    let count = 0;
+    let out = text;
+    for (const re of always) out = out.replace(re, () => { count += 1; return '[removed]'; });
+    out = out.replace(before, (_, lead) => { count += 1; return `${lead}[removed]`; });
+    out = out.replace(after, (_, tail) => { count += 1; return `[removed]${tail}`; });
+    return { text: out, count };
+  };
+  const hits = (text) => scrub(text).count > 0;
+  return { scrub, hits };
+}
+
+const PACK_TEXT = new Set(['.js', '.jsx', '.ts', '.tsx', '.css', '.scss', '.json', '.html', '.md', '.svg', '.txt', '.mjs', '.cjs']);
+const packLine = (file) => `Write your answer, the JSON this prompt asks for and nothing else, to \`${file}\` in this folder.`;
+
+/** A prompt as the script sends it, with each path made relative to the folder and the last line asking for the answer in a file. */
+function packPrompt(text, file, paths) {
+  let out = text.trimEnd();
+  for (const p of paths.filter(Boolean).sort((a, b) => b.length - a.length)) out = out.split(p).join('.');
+  return `${out}\n\n${packLine(file)}\n`;
+}
+
+const shuffled = (items) => {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = crypto.randomInt(i + 1);
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+};
+
+const runIdOf = (row) => path.basename(String(row.output ?? ''));
+
+/**
+ * The kept builds of the round at `commit` laid out for blind judging, one
+ * folder each under `out`, named by a random id and made in shuffled order.
+ * A folder holds the build's source as kept, its screenshot, the brief, the
+ * answer key and the two prompts the script would send its judges. A mention of
+ * the run, arm, model or engine in the source or notes is replaced by
+ * `[removed]` and counted. `out/key.json` maps each id to its run, beside the
+ * folders. Makes no model call.
+ */
+export function judgePack(rows, { commit, out, outputs = OUTPUTS, repoRoot = REPO_ROOT } = {}) {
+  if (!commit) throw new Error('judge-pack needs --commit SHA: the round whose kept builds it packs');
+  if (!out) throw new Error('judge-pack needs --out DIR');
+  if (fs.existsSync(out) && fs.readdirSync(out).length) throw new Error(`judge-pack: ${out} exists and is not empty; nothing written`);
+  const round = rows.filter((r) => r.harness_commit === commit && !r.rejudge && !r.agent_error && r.output);
+  const targets = round.filter((r) => fs.existsSync(keptPath(r.output, outputs)));
+  if (!targets.length) throw new Error(`judge-pack --commit ${commit}: no kept build to pack in this round; nothing written`);
+  const models = [...new Set(round.flatMap((r) => [r.model, r.judge_model]).filter(Boolean))];
+  const judge = judgePrompt(repoRoot);
+  const key = { commit, judge_sha: judge.sha, scenarios_sha: scenariosSha(repoRoot), ids: {} };
+  const folders = [];
+  let mentions = 0;
+  let scrubbedBuilds = 0;
+  fs.mkdirSync(out, { recursive: true });
+  try {
+    for (const row of shuffled(targets)) {
+      const kept = keptPath(row.output, outputs);
+      const runId = runIdOf(row);
+      const blind = blinder({ runId, commit: row.harness_commit, models, paths: [kept, path.resolve(kept)] });
+      let id;
+      do id = crypto.randomBytes(8).toString('hex'); while (key.ids[id]);
+      const dir = path.join(out, id);
+      fs.mkdirSync(dir);
+      let count = 0;
+      const put = (rel, data) => {
+        const target = path.join(dir, rel);
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.writeFileSync(target, data);
+      };
+      const copyOver = (file, rel) => {
+        const bytes = fs.readFileSync(file);
+        const name = blind.scrub(rel.split(path.sep).join('/'));
+        count += name.count;
+        if (PACK_TEXT.has(path.extname(file).toLowerCase())) {
+          const scrubbed = blind.scrub(bytes.toString('utf8'));
+          count += scrubbed.count;
+          put(name.text, scrubbed.text);
+        } else if (!blind.hits(bytes.toString('latin1'))) put(name.text, bytes);
+      };
+      for (const file of filesUnder(path.join(kept, 'src'))) copyOver(file, path.relative(kept, file));
+      for (const name of ['index.html', 'NOTES.md']) if (fs.existsSync(path.join(kept, name))) copyOver(path.join(kept, name), name);
+      const shot = row.screenshot ? keptPath(row.screenshot, outputs) : null;
+      if (shot && fs.existsSync(shot)) put('screenshot.png', fs.readFileSync(shot));
+      put('BRIEF.md', fs.readFileSync(path.join(repoRoot, SCENARIOS, row.task, 'BRIEF.md')));
+      const paths = [kept, path.resolve(kept), out, path.resolve(out)];
+      put('verdict-prompt.md', packPrompt(judge.text, 'verdict.json', paths));
+      const expected = expectedFor(row.task, repoRoot);
+      if (expected) {
+        put('expected.json', `${JSON.stringify(expected, null, 2)}\n`);
+        if (expectedItems(expected).some((item) => item.scoring !== 'checker')) put('fit-prompt.md', packPrompt(fitPrompt(expected, { semanticOnly: true }), 'fit.json', paths));
+      }
+      // Whatever the scrub could not reach (the brief, the key, a binary) must not carry a mention either.
+      for (const file of filesUnder(dir).filter((f) => path.basename(f) !== 'screenshot.png')) {
+        if (blind.hits(path.relative(dir, file)) || blind.hits(fs.readFileSync(file).toString('latin1'))) throw new Error(`judge-pack: ${path.relative(out, file)} still names the run, arm, model or engine; nothing written`);
+      }
+      key.ids[id] = runId;
+      folders.push(id);
+      mentions += count;
+      if (count) scrubbedBuilds += 1;
+    }
+    fs.writeFileSync(path.join(out, 'key.json'), `${JSON.stringify(key, null, 2)}\n`);
+  } catch (error) {
+    for (const entry of fs.readdirSync(out)) fs.rmSync(path.join(out, entry), { recursive: true, force: true });
+    throw error;
+  }
+  return { key, folders, mentions, scrubbedBuilds };
+}
+
+/** The fields a judge writes onto a row. */
+export const JUDGE_FIELDS = ['judge', 'fit', 'fit_score', 'judge_model', 'judge_blind', 'judge_via', 'judged_at', 'judge_usage', 'fit_judge_usage', 'judge_estimated_cost_usd', 'judge_reached_checkout', 'fit_judge_reached_checkout'];
+
+const readAnswer = (file) => {
+  if (!fs.existsSync(file)) return { missing: true };
+  const text = fs.readFileSync(file, 'utf8');
+  try {
+    const value = JSON.parse(text);
+    return value && typeof value === 'object' && !Array.isArray(value) ? { text } : { bad: 'not a JSON object' };
+  } catch (error) {
+    return { bad: error.message };
+  }
+};
+
+/**
+ * The rows of a judged pack with their judge fields written: the verdict and
+ * the fit parsed as the script parses a CLI judge's answer (checker-scored
+ * items stay the checker's), `judge_model`, `judge_blind: true` and
+ * `judge_via: "pack"`. Usage and cost for the judge are null. Every problem
+ * found is listed in one error and nothing is returned; no other field of any
+ * row changes.
+ */
+export function judgeImport(rows, { from, judgeModel, scorer = scorerCommit(), outputs = OUTPUTS, repoRoot = REPO_ROOT } = {}) {
+  if (!from) throw new Error('judge-import needs --from DIR');
+  if (!judgeModel) throw new Error('judge-import needs --judge-model NAME');
+  const keyFile = path.join(from, 'key.json');
+  if (!fs.existsSync(keyFile)) throw new Error(`judge-import: ${keyFile} not found; nothing written`);
+  const key = readJson(keyFile);
+  const problems = [];
+  const judge = judgePrompt(repoRoot);
+  if (key.judge_sha !== judge.sha) problems.push(`key judge_sha ${key.judge_sha} does not match the working tree's ${judge.sha}`);
+  if (key.scenarios_sha !== scenariosSha(repoRoot)) problems.push(`key scenarios_sha ${key.scenarios_sha} does not match the working tree's ${scenariosSha(repoRoot)}`);
+  const folders = fs.readdirSync(from, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
+  for (const id of folders) if (!(id in (key.ids ?? {}))) problems.push(`folder ${id} is not in the key`);
+  const next = rows.slice();
+  const updates = [];
+  for (const [id, runId] of Object.entries(key.ids ?? {})) {
+    const index = rows.findIndex((r) => !r.rejudge && r.harness_commit === key.commit && runIdOf(r) === runId);
+    if (index === -1) { problems.push(`${id}: run ${runId} is not in the ledger at commit ${key.commit}`); continue; }
+    const row = rows[index];
+    const dir = path.join(from, id);
+    if (!fs.existsSync(dir)) { problems.push(`${id}: folder missing`); continue; }
+    const verdictAnswer = readAnswer(path.join(dir, 'verdict.json'));
+    if (verdictAnswer.missing) problems.push(`${id}: no verdict.json`);
+    else if (verdictAnswer.bad) problems.push(`${id}: verdict.json does not parse (${verdictAnswer.bad})`);
+    const expected = expectedFor(row.task, repoRoot);
+    const semantic = expected ? expectedItems(expected).filter((item) => item.scoring !== 'checker') : [];
+    const fitAnswer = semantic.length ? readAnswer(path.join(dir, 'fit.json')) : { text: '{}' };
+    if (fitAnswer.missing) problems.push(`${id}: no fit.json`);
+    else if (fitAnswer.bad) problems.push(`${id}: fit.json does not parse (${fitAnswer.bad})`);
+    const folder = keptPath(row.output, outputs);
+    if (expected && !fs.existsSync(folder)) problems.push(`${id}: kept build ${runId} is not on this machine, so its checker-scored items cannot be scored`);
+    if (!verdictAnswer.text || (expected && !fitAnswer.text)) continue;
+    updates.push({ index, row, verdict: verdictAnswer.text, fitText: fitAnswer.text, expected, folder });
+  }
+  if (problems.length) throw new Error(`judge-import: ${problems.length} problem${problems.length === 1 ? '' : 's'}; nothing written\n- ${problems.join('\n- ')}`);
+  for (const { index, row, verdict: verdictText, fitText, expected, folder } of updates) {
+    const fit = expected ? parseFit(fitText, expected, structuralFit({ folder, expected, repoRoot })) : null;
+    next[index] = {
+      ...row,
+      judge: parseJudge(verdictText),
+      fit,
+      fit_score: fit ? fitScore(fit) : null,
+      judge_model: judgeModel,
+      judge_blind: true,
+      judge_via: 'pack',
+      judged_at: scorer,
+      judge_usage: null,
+      fit_judge_usage: null,
+      judge_estimated_cost_usd: null,
+      judge_reached_checkout: [],
+      fit_judge_reached_checkout: [],
+    };
+  }
+  return { rows: next, changed: updates.map((u) => u.index) };
+}
+
+/**
+ * Per round (one `harness_commit` and build model), the models that judged its
+ * builds and how many of those judgements ran blind (`judge-import`); a row with
+ * no `judge_model` was judged on its build's own. Null when no row is counted.
+ */
+export function judgedBy(rows) {
+  const rounds = {};
+  for (const row of rows) {
+    if (row.agent_error || row.rejudge) continue;
+    const round = (rounds[`${row.harness_commit ?? 'unknown'} ${row.model ?? 'unknown'}`] ??= { judges: {}, blind: 0, builds: 0 });
+    const judge = row.judge_model ?? row.model ?? 'unknown';
+    round.judges[judge] = (round.judges[judge] ?? 0) + 1;
+    round.builds += 1;
+    if (row.judge_blind === true) round.blind += 1;
+  }
+  const names = Object.keys(rounds);
+  return names.length ? Object.fromEntries(names.map((n) => [n, { judge_models: rounds[n].judges, blind: rounds[n].blind === rounds[n].builds ? 'all' : rounds[n].blind ? `${rounds[n].blind} of ${rounds[n].builds}` : 'no' }])) : null;
 }
 
 /**
@@ -2507,6 +2737,7 @@ export function summarize(rows) {
   return {
     ...Object.fromEntries(Object.entries(groups).map(([arm, byModel]) => [arm, Object.fromEntries(Object.entries(byModel).map(([model, a]) => [model, report(a)]))])),
     ran_under: ranUnder(rows),
+    judged_by: judgedBy(rows),
   };
 }
 
@@ -2606,6 +2837,10 @@ export function options(argv) {
     since: value('since', ''),
     baseline: list('baseline', ['current'], ARMS)[0],
     commit: value('commit', undefined),
+    ledger: value('ledger', undefined),
+    out: value('out', undefined),
+    from: value('from', undefined),
+    judgeModelGiven: argv.includes('--judge-model'),
   };
 }
 
@@ -2754,6 +2989,19 @@ if (isEntry(import.meta.url)) {
       const { rows, counts } = await rerender(readLedger(), { commit: opts.commit, renderer: scorerCommit() });
       fs.writeFileSync(path.join(REPO_ROOT, LEDGER), rows.map((r) => `${JSON.stringify(r)}\n`).join(''));
       console.log(JSON.stringify({ counts, summary: summarize(rows.filter((r) => r.harness_commit === opts.commit)) }, null, 2));
+    } else if (command === 'judge-pack') {
+      const file = opts.ledger ?? path.join(REPO_ROOT, LEDGER);
+      const { folders, mentions, scrubbedBuilds } = judgePack(readLedger(REPO_ROOT, file), { commit: opts.commit, out: opts.out });
+      console.log(JSON.stringify({ folders: folders.length, out: opts.out, scrubbed_mentions: mentions, builds_scrubbed: scrubbedBuilds }));
+    } else if (command === 'judge-import') {
+      if (!opts.judgeModelGiven) throw new Error('judge-import needs --judge-model NAME');
+      const file = opts.ledger ?? path.join(REPO_ROOT, LEDGER);
+      const before = readLedger(REPO_ROOT, file);
+      const { rows, changed } = judgeImport(before, { from: opts.from, judgeModel: opts.judgeModel, scorer: scorerCommit() });
+      const lines = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean);
+      for (const i of changed) lines[i] = JSON.stringify(rows[i]);
+      fs.writeFileSync(file, lines.map((l) => `${l}\n`).join(''));
+      console.log(JSON.stringify({ rows_judged: changed.length, judge_model: opts.judgeModel }));
     } else if (command === 'public-paths') {
       const before = readLedger();
       const rows = before.map((row) => publicRow(row));
@@ -2767,7 +3015,7 @@ if (isEntry(import.meta.url)) {
       const arms = rest.includes('--arms') ? opts.arms : KEEP_RULE_ARMS;
       console.log(JSON.stringify(compare(readLedger(), { arms, baseline: opts.baseline, commit: opts.commit }), null, 2));
     } else if (command === 'summary') console.log(JSON.stringify(summarize(readLedger().filter((r) => r.date >= opts.since && (!opts.commit || r.harness_commit === opts.commit))), null, 2));
-    else throw new Error('usage: node scripts/eval-ds-usage.mjs run|summary|rescore|rerender|rejudge|compare|public-paths [options] (docs/evals/ds-usage.md)');
+    else throw new Error('usage: node scripts/eval-ds-usage.mjs run|summary|rescore|rerender|rejudge|judge-pack|judge-import|compare|public-paths [options] (docs/evals/ds-usage.md)');
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

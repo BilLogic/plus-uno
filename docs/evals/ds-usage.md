@@ -179,6 +179,21 @@ Still open:
   6. A token refresh during a run: if the CLI saves the refreshed sign-in by rename, the link becomes a file of the run's own; the run then puts that file back over the operator's before deleting its home (`keepRefreshedSignIn`).
   7. Whether `cache_write_input_tokens` is counted inside `input_tokens` (every live run so far reported zero cache writes).
 
+## Judge a round blind
+
+A table that compares builds across engines should be judged by one model that built nothing, and a judge should not know which arm or engine made a build. Two commands do this outside the script, with no model call:
+
+```
+node scripts/eval-ds-usage.mjs judge-pack --commit SHA --out DIR [--ledger FILE]
+node scripts/eval-ds-usage.mjs judge-import --from DIR --judge-model NAME [--ledger FILE]
+```
+
+`judge-pack` writes one folder per kept build of the round, under a random id and in shuffled order, with the build's source, its screenshot, the brief, the answer key and the two prompts the script would send its judges (`verdict-prompt.md`, `fit-prompt.md`). Beside the folders it writes `key.json`, which maps each id to its run and records the commit, judge prompt and scenarios hashes. Hand each folder to a fresh judge that sees nothing else, and have it write `verdict.json` and `fit.json` into it. Run, arm, model, engine and path names are left out of every file name and file; where a build's own source or notes names one, the word is replaced by `[removed]` and the pack prints the count. An arm name that is also an ordinary word (`lookup`, `current`, `control`) goes only where it names the arm, next to "arm", "rung", "harness", "condition" or "variant".
+
+`judge-import` reads the answers with the parsers the script's own judges use, checks the key against the ledger and the working tree, and writes the judge fields onto the round's rows with the judge's model, `judge_blind: true` and `judge_via: "pack"`. It stops with every problem listed and writes nothing if a folder lacks an answer, an answer does not parse, an id is not in the key, or a hash no longer matches. Judge usage and cost are null. `summary` names each round's judge models and whether they ran blind.
+
+Blinding does not hide everything. A build's code style can give its engine away, and the rung can show in what a build knew to use.
+
 ## Read the ledger
 
 `ds-usage-ledger.jsonl` gains one row per run, losses and agent errors included: date, model, harness commit, `built_at`, `scenarios_sha` (the briefs, template and judge are read from the working tree, so this hash says which ones), `expected_sha`, `judge_sha` and `build_prompt_sha`, arm, task, run, escapes and `by_rule`, warnings and `warn_by_rule`, `seeded_escapes` and `seeded_by_rule`, judge verdicts, the sign-in and CLI version (`claude_auth` and `claude_cli_version` on a Claude row, `gemini_auth` and `gemini_cli_version` on a Gemini row, `codex_auth` and `codex_cli_version` on a Codex row), `judge_model`, tokens, turns, cost and wall time, `reached_checkout`, `read_set`, `screenshot`, `render_findings` or `render_error`, `page_errors`, `a11y_violations` or `a11y_error`, and where the build was kept.
