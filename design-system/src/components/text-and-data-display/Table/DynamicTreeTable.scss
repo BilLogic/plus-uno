@@ -44,6 +44,23 @@
         white-space: nowrap;
     }
 
+    // Their cells take a wider truncate cap, so a column is as wide as its
+    // content, not its head label; longer text ends in an ellipsis.
+    tbody td.plus-dynamic-table-col--fit {
+        --plus-table-cell-max-width: var(--table-fit-cell-max-width);
+
+        // The cap is for text: a tag or a button keeps its whole width.
+        &:has(.plus-table-cell-text :is(.plus-status, .plus-tag, .plus-change-tag, .plus-date-tag, .plus-count, .plus-btn:not(.plus-btn--link, .plus-btn--danger-link))) {
+            --plus-table-cell-max-width: none;
+        }
+    }
+
+    // The first column keeps a minimum beside them, so its header and name
+    // stay readable.
+    :is(th, td).plus-dynamic-table-col--fill {
+        min-width: var(--table-fill-cell-min-width);
+    }
+
     // Under the bulk bar the column heads stay in a sizer row at no height:
     // they still size their columns, but take no room and show nothing.
     thead tr.plus-dynamic-table-sizer > th {
@@ -118,6 +135,8 @@
 // The checkbox column is as wide as the row is tall, the box centered in it.
 .plus-table-shell-table.plus-dynamic-table-table :is(.plus-dynamic-table-select, .plus-dynamic-table-col--select) {
     width: var(--plus-table-row-height);
+    // Columns sized to their content cannot squeeze it.
+    min-width: var(--plus-table-row-height);
     padding: 0;
     text-align: center;
 }
