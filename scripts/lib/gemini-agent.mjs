@@ -185,12 +185,16 @@ const SECRET_VALUES = [
   [/([a-z][a-z0-9+.-]*:\/\/[^\s:/@"']+:)[^\s@/"']+@/gi, '$1[redacted]@'],
   // An OpenAI key (`sk-` or `sk-proj-`, then 20 or more key characters), wherever it appears.
   [/(?<![A-Za-z0-9])sk-(?:proj-)?[A-Za-z0-9_-]{20,}/g, '[redacted]'],
+  // A JWT (an access or ID token): three base64url parts joined by dots, the first starting `eyJ` (`{"`).
+  [/(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, '[redacted]'],
 ];
 
 /**
  * `text` with every secret removed: the value of each secret-named variable in
  * `env` (as written and as escaped inside JSON), private-key blocks, and URL
- * passwords, each replaced by a `[redacted]` marker.
+ * passwords, OpenAI-shaped keys and JWT-shaped tokens, each replaced by a
+ * `[redacted]` marker. An opaque token under no secret-named variable is not
+ * caught.
  */
 export function redactSecrets(text, env = {}) {
   const values = Object.entries(env)

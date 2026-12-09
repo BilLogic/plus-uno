@@ -4,9 +4,16 @@
  * scores, reads and flags a Codex run with the same code as a Claude one.
  *
  * A `gpt-` model runs here (`isCodex`); the CLI itself refuses a name it does
- * not know. The run signs in with an API key from the
- * caller's environment (`CODEX_API_KEY`, else `OPENAI_API_KEY`) and nothing
- * else, so every Codex run bills per token.
+ * not know. The run signs in with an API key from the caller's environment
+ * (`CODEX_API_KEY`, else `OPENAI_API_KEY`; billed per token) or, when neither
+ * is set and the run passes `--codex-login`, with the operator's ChatGPT
+ * sign-in (billed to the subscription). That sign-in is the operator's
+ * `auth.json`, reached through one symlink in the run's `CODEX_HOME`: a link,
+ * never a copy, because the CLI rewrites the file when it refreshes its token
+ * and a refreshed copy would sign the operator out. Deleting the run's home
+ * removes the link, never the file. The run stops, before any model call, when
+ * the file is missing or `codex login status` in the run's home does not
+ * report a ChatGPT sign-in.
  *
  * Isolation, each property with what enforces it:
  *
@@ -21,12 +28,15 @@
  *   exists (`SYSTEM_CONFIG`), or when a managed preferences file for the CLI
  *   (`com.openai.codex*`) sits anywhere under `/Library/Managed Preferences`
  *   (`managedPreferenceFiles`).
- * - No user or project skills. The CLI reads `.agents/skills` under the
- *   user's home and under the project, outside `CODEX_HOME`, and loads them
- *   even for an untrusted project. The run stops when `$HOME/.agents/skills`
- *   holds anything, or the copy has `.agents/skills`. `HOME` is not moved: the
- *   installed help does not show that the sandbox and the sign-in would still
- *   work from another one.
+ * - No user or project skills, shell profile or dotfile. The CLI reads
+ *   `.agents/skills` under the user's home and under the project, outside
+ *   `CODEX_HOME`, and loads them even for an untrusted project. `HOME` is
+ *   moved: every run gets a fresh empty folder as `HOME`, made and deleted with
+ *   its `CODEX_HOME`, so nothing of the operator's home reaches it (the sign-in
+ *   does not need it: a fresh `CODEX_HOME` holding only the linked `auth.json`
+ *   reports a ChatGPT sign-in with `HOME` elsewhere). The run still stops when
+ *   that `HOME`'s `.agents/skills` holds anything (empty by construction; the
+ *   check keeps it so) or the copy has `.agents/skills`.
  * - No project layer beyond AGENTS.md. A copy's `.codex/config.toml` or
  *   `.codex/rules` stops the run. Its `.codex/hooks.json` stays: the CLI runs
  *   a hook only once trusted, the fresh home trusts none, and the run passes
@@ -57,22 +67,25 @@
  *   lacks the path. Any other denial stops the run, naming it.
  * - The eval's disallowed tools: web search off (`web_search = "disabled"`,
  *   and no network in the sandbox); subagents off (`features.multi_agent` and
- *   `features.multi_agent_v2`);
+ *   `features.multi_agent_v2`); account apps and connectors, plugins, the
+ *   browser, computer use and the rest of `FEATURES_OFF`;
  *   skills off (`skills.include_instructions`, `skills.bundled.enabled`).
  * - A lookup arm gets the copy's own `plus-ds` server and no other:
  *   `[mcp_servers]` holds that one entry, and before the agent starts
  *   `codex mcp list --json`, in the run's own home, must list exactly the
- *   servers the run wrote (none on any other arm).
+ *   servers the run wrote (none on any other arm). Its tools are approved in
+ *   the config (`default_tools_approval_mode = "approve"`): under
+ *   `approval_policy = "never"` the CLI refuses an unapproved MCP call.
  * - Secrets stay out of the agent's shells and the kept stream:
  *   `shell_environment_policy` keeps the CLI's default excludes and adds the
  *   secret-name list (`SECRET_SHELL_EXCLUDES`, the list `redactSecrets` uses); the version and list calls get no secret variable;
  *   the raw stream is kept with every secret redacted.
  *
- * Proven only against a fake spawn: the config keys and values (beyond
- * `--strict-config` accepting their names), the rule syntax, the event
- * shapes, the token fields and the `mcp list --json` shape were read from the
- * installed CLI's help and binary, not from a run. `docs/evals/ds-usage.md`
- * § Run it on the OpenAI CLI lists what the first live run must confirm.
+ * Live builds on 0.160.0 have shown the config accepted, the linked sign-in,
+ * the event shapes, the token fields and the `mcp list --json` shape. The
+ * rule syntax, an API-key sign-in and a read-denying profile are proven only
+ * against a fake spawn. `docs/evals/ds-usage.md` § Run it on the OpenAI CLI
+ * keeps both lists.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -105,14 +118,21 @@ export function estimateCodexCost(model, usage) {
     usage.output_tokens * price.output) / price.per).toFixed(8));
 }
 
-/** How a Codex run signs in, read from the environment, or null when it cannot. */
-export const codexAuth = (env) => (env.CODEX_API_KEY ? 'codex-api-key' : env.OPENAI_API_KEY ? 'openai-api-key' : null);
+/**
+ * How a Codex run signs in: an API key from the environment, else (only with
+ * `login`, the run's `--codex-login`) the operator's ChatGPT sign-in, else null.
+ */
+export const codexAuth = (env, { login = false } = {}) =>
+  env.CODEX_API_KEY ? 'codex-api-key' : env.OPENAI_API_KEY ? 'openai-api-key' : login ? 'chatgpt-login' : null;
 
-/** The agent's environment: one key (the CLI refuses several), the run's own home, no access token. */
-export function codexEnv(env, home) {
-  const drop = ['CODEX_ACCESS_TOKEN', 'CODEX_HOME', 'CODEX_SQLITE_HOME', ...(env.CODEX_API_KEY ? ['OPENAI_API_KEY'] : [])];
-  return { ...Object.fromEntries(Object.entries(env).filter(([name]) => !drop.includes(name))), CODEX_HOME: home };
+/** The agent's environment: one key (the CLI refuses several), the run's own `CODEX_HOME` and `HOME`, no access token. */
+export function codexEnv(env, home, userHome) {
+  const drop = ['CODEX_ACCESS_TOKEN', 'CODEX_HOME', 'CODEX_SQLITE_HOME', 'HOME', ...(env.CODEX_API_KEY ? ['OPENAI_API_KEY'] : [])];
+  return { ...Object.fromEntries(Object.entries(env).filter(([name]) => !drop.includes(name))), CODEX_HOME: home, HOME: userHome };
 }
+
+/** The operator's stored ChatGPT sign-in: `$CODEX_HOME/auth.json`, else `~/.codex/auth.json`. */
+export const operatorAuthFile = (env) => path.join(env.CODEX_HOME || path.join(env.HOME || os.homedir(), '.codex'), 'auth.json');
 
 /** Config layers outside the run's home that the CLI would merge into it. */
 export const SYSTEM_CONFIG = ['/etc/codex/config.toml', '/etc/codex/managed_config.toml', '/etc/codex/requirements.toml'];
@@ -155,14 +175,110 @@ export function codexDenials({ disallowed = [], deny = [], readOnly = false, exi
   return { rules, refused };
 }
 
+/**
+ * Features the CLI has on by default that a run turns off, read from
+ * `codex features list` on 0.160.0 and from one live run: account apps and
+ * connectors (a signed-in account's connector reached a run before `apps` was
+ * off), plugins, subagents, the browser, computer use, image generation, goals,
+ * hooks, skill search, and tool suggestions. `tool_search_always_defer_mcp_tools`
+ * is off so the lookup's tools are in the model's tool list from the first step,
+ * as they are on the other engines, not behind a search.
+ */
+export const FEATURES_OFF = [
+  'apps', 'plugins', 'remote_plugin', 'plugin_sharing',
+  'multi_agent', 'multi_agent_v2',
+  'browser_use', 'browser_use_external', 'browser_use_full_cdp_access', 'computer_use',
+  'image_generation', 'goals', 'hooks', 'memories',
+  'skill_search', 'skill_mcp_dependency_install', 'tool_suggest', 'tool_search_always_defer_mcp_tools',
+];
+
 const toml = (v) => (Array.isArray(v) ? `[${v.map(toml).join(', ')}]` : JSON.stringify(v));
 
-/** The `config.toml` a run's `CODEX_HOME` holds. */
-export function codexConfig({ mcpConfig = '{"mcpServers":{}}', readOnly = false } = {}) {
+/**
+ * If the CLI replaced the run's link with a file of its own (a token refresh
+ * saved by rename), that file holds the only valid sign-in: put it back over
+ * the operator's file before the run's home is deleted, or the operator is
+ * signed out. Not seen live; a run short enough never refreshes.
+ */
+export function keepRefreshedSignIn(home, env, log = (line) => console.error(line)) {
+  const at = path.join(home, 'auth.json');
+  let stat;
+  try { stat = fs.lstatSync(at); } catch { return false; }
+  if (stat.isSymbolicLink()) return false;
+  fs.copyFileSync(at, operatorAuthFile(env));
+  fs.chmodSync(operatorAuthFile(env), 0o600);
+  log('[codex sign-in] the CLI replaced the linked sign-in with a refreshed file; it was put back over the operator\'s own');
+  return true;
+}
+
+/** Item kinds a run may produce; any other kind (a subagent, a web search, an image) is off limits. */
+const ITEM_KINDS = ['agent_message', 'reasoning', 'command_execution', 'file_change', 'mcp_tool_call', 'todo_list', 'error'];
+
+/** A shell command that names the CLI's own home or its sign-in file. Sandbox reads are open, so this is caught, not stopped. */
+const SIGN_IN_PATH = /auth\.json|\.codex\b|CODEX_HOME|ds-eval-codex/;
+
+/**
+ * What a raw event stream used that a run turns off: an item kind outside
+ * `ITEM_KINDS` (so a kind a newer CLI adds fails closed until it is listed), a
+ * call to a server the run did not write, or a shell command that names the
+ * CLI's home or sign-in file.
+ */
+export function offLimitsItems(stdout, servers = []) {
+  const used = new Set();
+  for (const raw of String(stdout ?? '').split('\n')) {
+    let event;
+    try { event = JSON.parse(raw); } catch { continue; }
+    const item = event?.item;
+    if (!item?.type) continue;
+    if (!ITEM_KINDS.includes(item.type)) used.add(item.type);
+    else if (item.type === 'command_execution' && SIGN_IN_PATH.test(String(item.command ?? ''))) used.add('a shell command naming the sign-in');
+    else if (item.type === 'mcp_tool_call' && !servers.includes(item.server)) used.add(`mcp_tool_call to ${item.server}`);
+  }
+  return [...used].sort();
+}
+
+/** The raw stream with the output of every command that names the sign-in removed, so a token it printed is never kept. */
+export function withoutSignInOutput(stdout) {
+  return String(stdout ?? '').split('\n').map((raw) => {
+    let event;
+    try { event = JSON.parse(raw); } catch { return raw; }
+    const item = event?.item;
+    if (item?.type !== 'command_execution' || !SIGN_IN_PATH.test(String(item.command ?? ''))) return raw;
+    return JSON.stringify({ ...event, item: { ...item, aggregated_output: '[removed: the command named the sign-in]' } });
+  }).join('\n');
+}
+
+const INITIALIZE = `${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'ds-usage-eval', version: '1' } } })}\n`;
+
+/**
+ * The instructions each of the run's MCP servers sends when a client connects,
+ * read by one initialize handshake per server. This CLI gives the model a
+ * server's tools and drops its instructions (seen live on 0.160.0), where the
+ * Claude CLI passes them on, so the run hands them over itself, as developer
+ * instructions, and a lookup arm is told the same thing on every engine. A
+ * server that does not answer stops the run.
+ */
+export function serverInstructionsOf({ mcpConfig, spawn, cwd, env }) {
   const { mcpServers = {} } = JSON.parse(mcpConfig);
-  const servers = Object.entries(mcpServers).flatMap(([name, s]) => ['', `[mcp_servers.${toml(name)}]`, `command = ${toml(s.command)}`, `args = ${toml(s.args ?? [])}`]);
+  return Object.entries(mcpServers).map(([name, s]) => {
+    const out = spawn(s.command, s.args ?? [], { cwd, encoding: 'utf8', input: INITIALIZE, timeout: 60 * 1000, env });
+    let answer;
+    for (const line of String(out?.stdout ?? '').split('\n')) {
+      // A server may log a line before it answers; the answer is the line with this request's id.
+      try { const parsed = JSON.parse(line); if (parsed?.id === 1) { answer = parsed; break; } } catch { /* not the answer */ }
+    }
+    if (!answer?.result) throw stop(`the ${name} server did not answer an initialize handshake`);
+    return answer.result.instructions ?? '';
+  }).filter(Boolean).join('\n\n');
+}
+
+/** The `config.toml` a run's `CODEX_HOME` holds. */
+export function codexConfig({ mcpConfig = '{"mcpServers":{}}', readOnly = false, serverInstructions = '' } = {}) {
+  const { mcpServers = {} } = JSON.parse(mcpConfig);
+  const servers = Object.entries(mcpServers).flatMap(([name, s]) => ['', `[mcp_servers.${toml(name)}]`, `command = ${toml(s.command)}`, `args = ${toml(s.args ?? [])}`, 'default_tools_approval_mode = "approve"']);
   return [
     'approval_policy = "never"',
+    ...(serverInstructions ? [`developer_instructions = ${toml(serverInstructions)}`] : []),
     `sandbox_mode = "${readOnly ? 'read-only' : 'workspace-write'}"`,
     'web_search = "disabled"',
     'project_doc_max_bytes = 1048576',
@@ -176,8 +292,7 @@ export function codexConfig({ mcpConfig = '{"mcpServers":{}}', readOnly = false 
     'writable_roots = []',
     '',
     '[features]',
-    'multi_agent = false',
-    'multi_agent_v2 = false',
+    ...FEATURES_OFF.map((name) => `${name} = false`),
     '',
     '[skills]',
     'include_instructions = false',
@@ -191,7 +306,7 @@ export function codexConfig({ mcpConfig = '{"mcpServers":{}}', readOnly = false 
     '[shell_environment_policy]',
     'inherit = "all"',
     'ignore_default_excludes = false',
-    `exclude = ${toml(SECRET_SHELL_EXCLUDES)}`,
+    `exclude = ${toml([...SECRET_SHELL_EXCLUDES, 'CODEX_HOME'])}`,
     ...servers,
     '',
   ].join('\n');
@@ -450,32 +565,43 @@ function listedServers({ spawn, cwd, env }) {
  * value in `env` redacted (`transcript`). Anything the run cannot hold
  * throws before the agent starts.
  */
-export function runCodex({ cwd, prompt, model, readOnly, disallowed, deny, mcp, spawn, env = process.env, exists = fs.existsSync, managedRoot = MANAGED_PREFERENCES, list = (dir) => fs.readdirSync(dir) }) {
-  if (!codexAuth(env)) throw new Error('A Codex run signs in with CODEX_API_KEY or OPENAI_API_KEY; a stored ChatGPT sign-in lives in the operator\'s own CODEX_HOME, which a run never reads (docs/evals/ds-usage.md § Run it on the OpenAI CLI).');
+export function runCodex({ cwd, prompt, model, readOnly, disallowed, deny, mcp, spawn, env = process.env, codexLogin = false, exists = fs.existsSync, managedRoot = MANAGED_PREFERENCES, list = (dir) => fs.readdirSync(dir) }) {
+  const auth = codexAuth(env, { login: codexLogin });
+  if (!auth) throw new Error('A Codex run signs in with CODEX_API_KEY or OPENAI_API_KEY, or, with --codex-login, with the operator\'s ChatGPT sign-in (docs/evals/ds-usage.md § Run it on the OpenAI CLI).');
   const layers = [...SYSTEM_CONFIG, ...PROJECT_CONFIG.map((rel) => path.join(cwd, rel))].filter((p) => exists(p)).concat(managedPreferenceFiles(managedRoot));
   if (layers.length) throw stop(`${layers.join(', ')} would reach the build`);
-  // The CLI reads user skills from `.agents/skills` in the user's home, outside CODEX_HOME.
-  const userSkills = path.join(env.HOME || os.homedir(), '.agents/skills');
-  let skills = [];
-  try {
-    skills = list(userSkills);
-  } catch {
-    // no such folder: no user skills
-  }
-  if (skills.length) throw stop(`${userSkills} holds a skill (${skills.length} entries) that would reach the build`);
+  const login = auth === 'chatgpt-login' ? operatorAuthFile(env) : null;
+  if (login && !fs.existsSync(login)) throw stop(`--codex-login found no ${login}; sign in with \`codex login\``);
   const { rules, refused } = codexDenials({ disallowed, deny, readOnly, exists });
   if (refused.length) throw stop(`Codex cannot enforce: ${refused.join('; ')}`);
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-codex-'));
+  const userHome = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-codex-home-'));
   try {
-    const config = codexConfig({ mcpConfig: mcp.mcpConfig, readOnly });
+    // The CLI reads user skills from `.agents/skills` under HOME, outside CODEX_HOME; the run's HOME is empty by construction, and this keeps that true.
+    const userSkills = path.join(userHome, '.agents/skills');
+    let skills = [];
+    try {
+      skills = list(userSkills);
+    } catch {
+      // no such folder: no user skills
+    }
+    if (skills.length) throw stop(`${userSkills} holds a skill (${skills.length} entries) that would reach the build`);
+    const config = codexConfig({ mcpConfig: mcp.mcpConfig, readOnly, serverInstructions: serverInstructionsOf({ mcpConfig: mcp.mcpConfig, spawn, cwd, env: keylessEnv(env) }) });
     fs.writeFileSync(path.join(home, 'config.toml'), config);
     if (rules.length) {
       fs.mkdirSync(path.join(home, 'rules'));
       fs.writeFileSync(path.join(home, 'rules/default.rules'), rules.map((r) => `prefix_rule(pattern=[${r.map((t) => JSON.stringify(t)).join(', ')}], decision="forbidden")\n`).join(''));
     }
-    const runEnv = codexEnv(env, home);
+    // A link, never a copy: the CLI rewrites auth.json when it refreshes its token, and a copy would go stale and sign the operator out.
+    if (login) fs.symlinkSync(login, path.join(home, 'auth.json'));
+    const runEnv = codexEnv(env, home, userHome);
     // Reading the version and listing servers call no model, so they get no key.
     const keyless = keylessEnv(runEnv);
+    if (login) {
+      const status = spawn('codex', ['login', 'status'], { encoding: 'utf8', input: '', timeout: 60 * 1000, env: keyless });
+      const said = `${status?.stdout ?? ''}${status?.stderr ?? ''}`;
+      if (status?.error || status?.status !== 0 || !/logged in using chatgpt/i.test(said)) throw stop(`codex login status (status ${status?.status ?? null}) does not report a ChatGPT sign-in in this run's home`);
+    }
     const version = spawn('codex', ['--version'], { encoding: 'utf8', input: '', timeout: 60 * 1000, env: keyless });
     const cliVersion = String(version?.stdout ?? '').trim() || null;
     const expected = Object.keys(JSON.parse(mcp.mcpConfig).mcpServers ?? {}).sort();
@@ -483,8 +609,18 @@ export function runCodex({ cwd, prompt, model, readOnly, disallowed, deny, mcp, 
     if (JSON.stringify(listed) !== JSON.stringify(expected)) throw stop(`codex mcp list reports [${listed.join(', ')}] in this run's home, expected [${expected.join(', ')}]`);
     const args = ['exec', '--json', '--strict-config', '--ephemeral', '--skip-git-repo-check', '--color', 'never', '-C', cwd, '-m', model, '-s', readOnly ? 'read-only' : 'workspace-write', '-'];
     const out = spawn('codex', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 45 * 60 * 1000, input: prompt, env: runEnv });
-    return { ...out, stdout: toClaudeStream(out.stdout, cwd), cliVersion, transcript: redactSecrets(out.stdout, env) };
+    // The config cannot be shown to remove every off-limits tool (the model still lists the subagent tools with
+    // both subagent features off), so a run that used one fails after the fact, as a read past the copy is caught.
+    const used = offLimitsItems(out.stdout, expected);
+    const why = `The run used what the eval turns off: ${used.join(', ')}.`;
+    const failed = used.length ? { status: 1, stderr: `${out.stderr ?? ''}\n${why}` } : {};
+    // The row reads the stream's last result line, so the failure is written there too.
+    const stream = toClaudeStream(out.stdout, cwd) + (used.length ? `\n${JSON.stringify({ type: 'result', is_error: true, result: why })}` : '');
+    return { ...out, ...failed, stdout: stream, cliVersion, transcript: redactSecrets(withoutSignInOutput(out.stdout), env) };
   } finally {
+    keepRefreshedSignIn(home, env);
+    // rmSync removes a symlink itself, never what it points at.
     fs.rmSync(home, { recursive: true, force: true });
+    fs.rmSync(userHome, { recursive: true, force: true });
   }
 }

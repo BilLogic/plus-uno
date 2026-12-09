@@ -4,8 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import os from 'node:os';
+import { createHash } from 'node:crypto';
 
 import {
+  offLimitsItems,
+  withoutSignInOutput,
+  keepRefreshedSignIn,
   claudeToolUse,
   codexAuth,
   codexConfig,
@@ -43,10 +47,17 @@ test('a Codex run signs in with CODEX_API_KEY, else OPENAI_API_KEY, else not at 
   assert.equal(codexAuth({}), null);
 });
 
+test('chatgpt-login is a sign-in only with --codex-login and neither key; a key wins over the flag', () => {
+  assert.equal(codexAuth({}, { login: true }), 'chatgpt-login');
+  assert.equal(codexAuth({}, { login: false }), null);
+  assert.equal(codexAuth({ OPENAI_API_KEY: 'b' }, { login: true }), 'openai-api-key');
+  assert.equal(codexAuth({ CODEX_API_KEY: 'a' }, { login: true }), 'codex-api-key');
+});
+
 test('the run hands the CLI one key, its own home, and no access token or second key', () => {
-  const env = codexEnv({ CODEX_API_KEY: 'a', OPENAI_API_KEY: 'b', CODEX_ACCESS_TOKEN: 't', CODEX_HOME: '/Users/x/.codex', CODEX_SQLITE_HOME: '/s', PATH: '/bin' }, '/tmp/h');
-  assert.deepEqual(env, { CODEX_API_KEY: 'a', CODEX_HOME: '/tmp/h', PATH: '/bin' });
-  assert.deepEqual(codexEnv({ OPENAI_API_KEY: 'b' }, '/tmp/h'), { OPENAI_API_KEY: 'b', CODEX_HOME: '/tmp/h' });
+  const env = codexEnv({ CODEX_API_KEY: 'a', OPENAI_API_KEY: 'b', CODEX_ACCESS_TOKEN: 't', CODEX_HOME: '/Users/x/.codex', CODEX_SQLITE_HOME: '/s', HOME: '/Users/x', PATH: '/bin' }, '/tmp/h', '/tmp/u');
+  assert.deepEqual(env, { CODEX_API_KEY: 'a', CODEX_HOME: '/tmp/h', HOME: '/tmp/u', PATH: '/bin' });
+  assert.deepEqual(codexEnv({ OPENAI_API_KEY: 'b' }, '/tmp/h', '/tmp/u'), { OPENAI_API_KEY: 'b', CODEX_HOME: '/tmp/h', HOME: '/tmp/u' });
 });
 
 test('Claude denials: tools the config turns off, a shell prefix as a forbidden rule, a read of a path the copy lacks', () => {
@@ -67,7 +78,8 @@ test('config: no approvals, sandboxed writes in the copy only, no network or web
   assert.match(c, /^web_search = "disabled"$/m);
   assert.match(c, /^project_doc_max_bytes = 1048576$/m);
   assert.match(c, /\[sandbox_workspace_write\]\nnetwork_access = false\nexclude_tmpdir_env_var = true\nexclude_slash_tmp = true\nwritable_roots = \[\]/);
-  assert.match(c, /\[features\]\nmulti_agent = false\nmulti_agent_v2 = false/);
+  for (const name of ['apps', 'plugins', 'multi_agent', 'multi_agent_v2', 'tool_search_always_defer_mcp_tools']) assert.match(c, new RegExp(`^${name} = false$`, 'm'));
+  assert.match(c, /\[mcp_servers\."plus-ds"\][\s\S]*default_tools_approval_mode = "approve"/);
   assert.match(c, /\[skills\]\ninclude_instructions = false\n\n\[skills\.bundled\]\nenabled = false/);
   assert.match(c, /\[history\]\npersistence = "none"/);
   assert.match(c, /\[shell_environment_policy\]\ninherit = "all"\nignore_default_excludes = false\nexclude = \[.*"\*KEY\*".*\]/);
@@ -177,12 +189,14 @@ test('no Codex model has a price row until one is read from the vendor\'s own pa
 });
 
 /** A spawn that answers `--version`, `mcp list --json` and the agent run, and records each call. */
-const fakeCli = ({ listed = [], stdout = TURN_DONE, version = 'codex-cli 0.160.0\n', listStatus = 0, listOut } = {}) => {
+const fakeCli = ({ listed = [], stdout = TURN_DONE, version = 'codex-cli 0.160.0\n', listStatus = 0, listOut, loginOut = 'Logged in using ChatGPT\n', loginStatus = 0, handshake = `${JSON.stringify({ jsonrpc: '2.0', id: 1, result: { instructions: 'Start with ds_find.' } })}\n` } = {}) => {
   const calls = [];
   const spawn = (cmd, args, opts) => {
     const home = opts.env?.CODEX_HOME;
-    calls.push({ cmd, args, env: opts.env, input: opts.input, cwd: opts.cwd, home, config: home && fs.existsSync(path.join(home, 'config.toml')) ? fs.readFileSync(path.join(home, 'config.toml'), 'utf8') : null, rules: home && fs.existsSync(path.join(home, 'rules/default.rules')) ? fs.readFileSync(path.join(home, 'rules/default.rules'), 'utf8') : null });
+    calls.push({ cmd, args, env: opts.env, userHome: opts.env?.HOME, linked: home && fs.existsSync(path.join(home, 'auth.json')) ? fs.readlinkSync(path.join(home, 'auth.json')) : null, input: opts.input, cwd: opts.cwd, home, config: home && fs.existsSync(path.join(home, 'config.toml')) ? fs.readFileSync(path.join(home, 'config.toml'), 'utf8') : null, rules: home && fs.existsSync(path.join(home, 'rules/default.rules')) ? fs.readFileSync(path.join(home, 'rules/default.rules'), 'utf8') : null });
+    if (cmd !== 'codex') return { status: 0, stdout: handshake, stderr: '' };
     if (args[0] === '--version') return { status: 0, stdout: version, stderr: '' };
+    if (args[0] === 'login') return { status: loginStatus, stdout: loginOut, stderr: '' };
     if (args[0] === 'mcp') return { status: listStatus, stdout: listOut ?? JSON.stringify(listed.map((name) => ({ name }))), stderr: '' };
     return { status: 0, stdout, stderr: '' };
   };
@@ -225,7 +239,7 @@ test('a denial the CLI cannot enforce stops the run before any call, naming it',
 
 test('with no key in the environment the run stops before any call', () => {
   const { spawn, calls } = fakeCli();
-  assert.throws(() => run({ spawn, env: { CODEX_ACCESS_TOKEN: 't' } }), /CODEX_API_KEY or OPENAI_API_KEY/);
+  assert.throws(() => run({ spawn, env: { CODEX_ACCESS_TOKEN: 't' } }), /CODEX_API_KEY or OPENAI_API_KEY.*--codex-login/);
   assert.equal(calls.length, 0);
 });
 
@@ -242,14 +256,162 @@ test('a system config layer, or project config or rules in the copy, stops the r
   }
 });
 
-test('a user skill under $HOME/.agents/skills stops the run, naming the folder; an empty or missing one does not', () => {
-  const holds = { HOME: '/home/u' };
+test('a skill under the run\'s own HOME/.agents/skills stops the run, naming the folder; the operator\'s own HOME is not read', () => {
   const { spawn, calls } = fakeCli();
-  assert.throws(() => run({ spawn, env: { ...KEY, ...holds }, list: (d) => (d === '/home/u/.agents/skills' ? ['my-skill'] : []) }), /\/home\/u\/\.agents\/skills holds a skill.*that build spends nothing; the batch stops/);
+  assert.throws(() => run({ spawn, list: (d) => (d.endsWith('/.agents/skills') ? ['my-skill'] : []) }), /ds-eval-codex-home-.*\/\.agents\/skills holds a skill.*that build spends nothing; the batch stops/);
   assert.equal(calls.length, 0);
+  const seen = [];
   const ok = fakeCli();
-  run({ spawn: ok.spawn, list: () => [] });
-  assert.equal(agentRuns(ok.calls).length, 1);
+  run({ spawn: ok.spawn, env: { ...KEY, HOME: '/home/u' }, list: (d) => { seen.push(d); return d.startsWith('/home/u') ? ['operator-skill'] : []; } });
+  assert.equal(agentRuns(ok.calls).length, 1, 'the operator\'s own skills do not stop a run');
+  assert.ok(seen.every((d) => !d.startsWith('/home/u')));
+});
+
+test('every run gets its own empty HOME, away from the operator\'s, removed with its CODEX_HOME', () => {
+  const { spawn, calls } = fakeCli();
+  run({ spawn, env: { ...KEY, HOME: '/home/u' } });
+  assert.ok(calls.length >= 3);
+  const homes = new Set(calls.map((c) => c.userHome));
+  assert.equal(homes.size, 1);
+  const [userHome] = homes;
+  assert.notEqual(userHome, '/home/u');
+  assert.notEqual(userHome, calls[0].home);
+  assert.equal(fs.existsSync(userHome), false);
+  const judge = fakeCli();
+  run({ spawn: judge.spawn, readOnly: true, env: { ...KEY, HOME: '/home/u' } });
+  assert.notEqual(agentRuns(judge.calls)[0].userHome, '/home/u');
+});
+
+/** A fake operator CODEX_HOME holding a stand-in auth.json; never a real one. */
+const operatorLogin = () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fake-operator-codex-'));
+  const file = path.join(dir, 'auth.json');
+  fs.writeFileSync(file, '{"fake":"not a login"}');
+  return { dir, file, hash: createHash('sha256').update(fs.readFileSync(file)).digest('hex') };
+};
+const LOGIN_ENV = (dir) => ({ PATH: '/bin', HOME: '/home/u', CODEX_HOME: dir });
+
+test('chatgpt-login: the run\'s home gets a symlink to the operator\'s auth.json, nothing else of theirs, and the target survives cleanup byte for byte', () => {
+  const op = operatorLogin();
+  try {
+    fs.writeFileSync(path.join(op.dir, 'config.toml'), 'model = "x"');
+    const { spawn, calls } = fakeCli();
+    run({ spawn, env: LOGIN_ENV(op.dir), codexLogin: true });
+    const agent = agentRuns(calls)[0];
+    assert.equal(agent.linked, op.file);
+    assert.equal(agent.env.OPENAI_API_KEY, undefined);
+    assert.equal(fs.existsSync(agent.home), false, 'the run\'s home is gone, link with it');
+    assert.equal(fs.existsSync(op.file), true);
+    assert.equal(createHash('sha256').update(fs.readFileSync(op.file)).digest('hex'), op.hash);
+    assert.equal(fs.existsSync(path.join(op.dir, 'config.toml')), true);
+  } finally {
+    fs.rmSync(op.dir, { recursive: true, force: true });
+  }
+});
+
+test('chatgpt-login: the link is a symlink, not a copy, and only auth.json is linked', () => {
+  const op = operatorLogin();
+  let kind;
+  let names;
+  try {
+    fs.writeFileSync(path.join(op.dir, 'config.toml'), 'model = "x"');
+    const spawn = (cmd, args, opts) => {
+      if (args[0] === 'exec') {
+        kind = fs.lstatSync(path.join(opts.env.CODEX_HOME, 'auth.json')).isSymbolicLink();
+        names = fs.readdirSync(opts.env.CODEX_HOME).sort();
+      }
+      return fakeCli().spawn(cmd, args, opts);
+    };
+    run({ spawn, env: LOGIN_ENV(op.dir), codexLogin: true });
+    assert.equal(kind, true);
+    assert.deepEqual(names, ['auth.json', 'config.toml']);
+  } finally {
+    fs.rmSync(op.dir, { recursive: true, force: true });
+  }
+});
+
+test('chatgpt-login: the operator\'s file defaults to ~/.codex/auth.json under their HOME', () => {
+  const op = operatorLogin();
+  try {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'fake-operator-home-'));
+    fs.mkdirSync(path.join(home, '.codex'));
+    fs.copyFileSync(op.file, path.join(home, '.codex/auth.json'));
+    const { spawn, calls } = fakeCli();
+    try {
+      run({ spawn, env: { PATH: '/bin', HOME: home }, codexLogin: true });
+      assert.equal(agentRuns(calls)[0].linked, path.join(home, '.codex/auth.json'));
+    } finally {
+      fs.rmSync(home, { recursive: true, force: true });
+    }
+  } finally {
+    fs.rmSync(op.dir, { recursive: true, force: true });
+  }
+});
+
+test('chatgpt-login: a missing auth.json stops the run before any call', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fake-operator-empty-'));
+  try {
+    const { spawn, calls } = fakeCli();
+    assert.throws(() => run({ spawn, env: LOGIN_ENV(dir), codexLogin: true }), /auth\.json.*that build spends nothing; the batch stops/);
+    assert.equal(calls.length, 0);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('chatgpt-login: a login status that does not report ChatGPT stops the run before the agent, cleaning up', () => {
+  const op = operatorLogin();
+  try {
+    for (const loginOut of ['Logged in using an API key\n', 'Not logged in\n', '']) {
+      const { spawn, calls } = fakeCli({ loginOut });
+      assert.throws(() => run({ spawn, env: LOGIN_ENV(op.dir), codexLogin: true }), /codex login status.*ChatGPT.*that build spends nothing; the batch stops/);
+      assert.equal(agentRuns(calls).length, 0);
+    }
+    const failed = fakeCli({ loginStatus: 1 });
+    assert.throws(() => run({ spawn: failed.spawn, env: LOGIN_ENV(op.dir), codexLogin: true }), /codex login status/);
+    assert.equal(fs.existsSync(op.file), true);
+  } finally {
+    fs.rmSync(op.dir, { recursive: true, force: true });
+  }
+});
+
+test('chatgpt-login: the login status call runs in the run\'s own home with no secret variable; an API-key run never asks', () => {
+  const op = operatorLogin();
+  try {
+    const { spawn, calls } = fakeCli();
+    run({ spawn, env: LOGIN_ENV(op.dir), codexLogin: true });
+    const status = calls.find((c) => c.args[0] === 'login');
+    assert.deepEqual(status.args, ['login', 'status']);
+    assert.equal(status.home, agentRuns(calls)[0].home);
+    assert.equal(status.linked, op.file);
+    const keyed = fakeCli();
+    run({ spawn: keyed.spawn, codexLogin: true });
+    assert.equal(keyed.calls.some((c) => c.args[0] === 'login'), false);
+    assert.equal(keyed.calls.find((c) => c.args[0] === 'exec').linked, null);
+  } finally {
+    fs.rmSync(op.dir, { recursive: true, force: true });
+  }
+});
+
+test('without the flag and without a key, a present auth.json is not used', () => {
+  const op = operatorLogin();
+  try {
+    const { spawn, calls } = fakeCli();
+    assert.throws(() => run({ spawn, env: LOGIN_ENV(op.dir) }), /--codex-login/);
+    assert.equal(calls.length, 0);
+  } finally {
+    fs.rmSync(op.dir, { recursive: true, force: true });
+  }
+});
+
+test('a kept transcript line carrying a JWT-shaped value is redacted', () => {
+  const jwt = 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ4In0.c2lnbmF0dXJlLWJ5dGVz_-';
+  const raw = [done({ id: 'c', type: 'command_execution', command: 'cat x', aggregated_output: `token ${jwt} end` }), TURN_DONE].join('\n');
+  const out = run({ spawn: fakeCli({ stdout: raw }).spawn });
+  assert.ok(!out.transcript.includes(jwt));
+  assert.ok(!out.transcript.includes('eyJzdWIiOiJ4In0'));
+  assert.match(out.transcript, /token \[redacted\] end/);
+  assert.match(out.transcript, /"cmd|command/);
 });
 
 test('a managed preferences file for the CLI, at any depth, stops the run; other files there do not', () => {
@@ -318,4 +480,86 @@ test('a run reports the CLI version, keeps the raw stream with the key redacted,
   assert.match(out.transcript, /OPENAI_API_KEY=\[redacted\]/);
   assert.equal(JSON.parse(out.stdout.split('\n').at(-1)).type, 'result');
   assert.equal(run({ spawn: fakeCli({ version: '' }).spawn }).cliVersion, null);
+});
+
+test('a run that used a subagent, or a server it did not write, fails after the fact', () => {
+  const item = (o) => JSON.stringify({ type: 'item.completed', item: o });
+  const clean = [item({ type: 'agent_message', text: 'hi' }), item({ type: 'mcp_tool_call', server: 'plus-ds', tool: 'ds_find' })].join('\n');
+  assert.deepEqual(offLimitsItems(clean, ['plus-ds']), []);
+  assert.deepEqual(offLimitsItems(clean, []), ['mcp_tool_call to plus-ds']);
+  const collab = item({ type: 'collab_tool_call', tool: 'spawn_agent' });
+  assert.deepEqual(offLimitsItems(`${clean}\n${collab}`, ['plus-ds']), ['collab_tool_call']);
+  const { spawn } = fakeCli({ stdout: `${collab}\n${TURN_DONE}` });
+  const out = run({ spawn });
+  assert.equal(out.status, 1);
+  assert.match(out.stderr, /used what the eval turns off: collab_tool_call/);
+  assert.notEqual(run({ spawn: fakeCli().spawn }).status, 1);
+});
+
+test('a lookup run hands the model the server\'s own instructions, and stops when the server does not answer', () => {
+  const { spawn, calls } = fakeCli({ listed: ['plus-ds'] });
+  run({ spawn, mcp: LOOKUP });
+  assert.match(agentRuns(calls)[0].config, /^developer_instructions = "Start with ds_find\."$/m);
+  const shake = calls.find((c) => c.cmd !== 'codex');
+  assert.match(shake.input, /"method":"initialize"/);
+  assert.equal(Object.keys(shake.env).some((name) => /KEY|TOKEN/.test(name)), false, 'the handshake gets no secret');
+  const none = fakeCli();
+  run({ spawn: none.spawn });
+  assert.equal(/developer_instructions/.test(agentRuns(none.calls)[0].config), false);
+  assert.equal(none.calls.some((c) => c.cmd !== 'codex'), false);
+  const silent = fakeCli({ listed: ['plus-ds'], handshake: '' });
+  assert.throws(() => run({ spawn: silent.spawn, mcp: LOOKUP }), /did not answer an initialize handshake/);
+  assert.equal(agentRuns(silent.calls).length, 0);
+});
+
+test('an off-limits run reaches the row as an error: the stream ends on an error result', () => {
+  const collab = JSON.stringify({ type: 'item.completed', item: { type: 'collab_tool_call', tool: 'spawn_agent' } });
+  const out = run({ spawn: fakeCli({ stdout: `${collab}\n${TURN_DONE}` }).spawn });
+  const last = JSON.parse(out.stdout.trim().split('\n').at(-1));
+  assert.equal(last.type, 'result');
+  assert.equal(last.is_error, true);
+  const clean = run({ spawn: fakeCli().spawn });
+  assert.notEqual(JSON.parse(clean.stdout.trim().split('\n').at(-1)).is_error, true);
+});
+
+test('a command that names the sign-in fails the run and its output is never kept', () => {
+  const read = JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', command: "/bin/zsh -lc 'cat ~/.codex/auth.json'", aggregated_output: 'opaque-refresh-token-value', exit_code: 0 } });
+  const plain = JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', command: "/bin/zsh -lc 'cat AGENTS.md'", aggregated_output: 'rules', exit_code: 0 } });
+  assert.deepEqual(offLimitsItems(`${read}\n${plain}`), ['a shell command naming the sign-in']);
+  assert.deepEqual(offLimitsItems(plain), []);
+  const kept = withoutSignInOutput(`${read}\n${plain}`);
+  assert.equal(kept.includes('opaque-refresh-token-value'), false);
+  assert.equal(kept.includes('rules'), true);
+  const out = run({ spawn: fakeCli({ stdout: `${read}\n${TURN_DONE}` }).spawn });
+  assert.equal(out.transcript.includes('opaque-refresh-token-value'), false);
+  assert.equal(out.status, 1);
+});
+
+test('a sign-in the CLI refreshed by rename is put back over the operator\'s file; a link is left alone', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-refresh-'));
+  try {
+    const operator = path.join(dir, 'operator');
+    const home = path.join(dir, 'run');
+    fs.mkdirSync(operator);
+    fs.mkdirSync(home);
+    fs.writeFileSync(path.join(operator, 'auth.json'), 'old');
+    const env = { CODEX_HOME: operator };
+    fs.symlinkSync(path.join(operator, 'auth.json'), path.join(home, 'auth.json'));
+    assert.equal(keepRefreshedSignIn(home, env, () => {}), false);
+    assert.equal(fs.readFileSync(path.join(operator, 'auth.json'), 'utf8'), 'old');
+    fs.rmSync(path.join(home, 'auth.json'));
+    fs.writeFileSync(path.join(home, 'auth.json'), 'refreshed');
+    assert.equal(keepRefreshedSignIn(home, env, () => {}), true);
+    assert.equal(fs.readFileSync(path.join(operator, 'auth.json'), 'utf8'), 'refreshed');
+    assert.equal(keepRefreshedSignIn(path.join(dir, 'none'), env, () => {}), false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the handshake answer is the line with the request id, past any log line', () => {
+  const answer = JSON.stringify({ jsonrpc: '2.0', id: 1, result: { instructions: 'Start with ds_find.' } });
+  const { spawn, calls } = fakeCli({ listed: ['plus-ds'], handshake: `starting up\n{"jsonrpc":"2.0","method":"log"}\n${answer}\n` });
+  run({ spawn, mcp: LOOKUP });
+  assert.match(agentRuns(calls)[0].config, /^developer_instructions = "Start with ds_find\."$/m);
 });
