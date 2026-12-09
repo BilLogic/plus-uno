@@ -364,11 +364,19 @@ export const TestRemoveModalAndDismissal = {
         const body = within(canvasElement.ownerDocument.body);
 
         const moreBtn = await canvas.findByRole('button', { name: /More actions/i });
-        await userEvent.click(moreBtn);
 
-        const removeMenuItem = await body.findByRole('menuitem', { name: 'Remove from PLUS' });
-        await waitFor(() => expect(window.getComputedStyle(removeMenuItem).pointerEvents).not.toBe('none'));
-        await userEvent.click(removeMenuItem);
+        // A row found while the last menu is still leaving can be gone by the click (docs/engineering/coding.md § Stories and tests).
+        const pickRemove = async () => {
+            await waitFor(() => {
+                expect(body.queryByRole('menuitem', { name: 'Remove from PLUS' })).toBeNull();
+            });
+            await userEvent.click(moreBtn);
+            const item = await body.findByRole('menuitem', { name: 'Remove from PLUS' });
+            await waitFor(() => expect(window.getComputedStyle(item).pointerEvents).not.toBe('none'));
+            await userEvent.click(item);
+        };
+
+        await pickRemove();
 
         const dialog = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
         await expect(dialog).toBeInTheDocument();
@@ -384,10 +392,7 @@ export const TestRemoveModalAndDismissal = {
         await expect(args.onKeepTutor).toHaveBeenCalled();
 
         // Reopen and test Keep tutor button
-        await userEvent.click(moreBtn);
-        const removeAgain = await body.findByRole('menuitem', { name: 'Remove from PLUS' });
-        await waitFor(() => expect(window.getComputedStyle(removeAgain).pointerEvents).not.toBe('none'));
-        await userEvent.click(removeAgain);
+        await pickRemove();
 
         const dialogReopened = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
         await expect(dialogReopened).toBeInTheDocument();
@@ -402,10 +407,7 @@ export const TestRemoveModalAndDismissal = {
         });
 
         // Reopen and confirm removal
-        await userEvent.click(moreBtn);
-        const removeThird = await body.findByRole('menuitem', { name: 'Remove from PLUS' });
-        await waitFor(() => expect(window.getComputedStyle(removeThird).pointerEvents).not.toBe('none'));
-        await userEvent.click(removeThird);
+        await pickRemove();
 
         const dialogThird = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
         const confirmBtn = within(dialogThird).getByRole('button', { name: 'Remove tutor' });
