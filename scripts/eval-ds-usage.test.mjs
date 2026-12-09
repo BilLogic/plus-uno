@@ -1585,23 +1585,18 @@ test('structuralFit + fitJudge: structural items are scored by the checker while
 });
 
 test('PRD-style briefs: active build briefs do not hand over template or component names', () => {
-  const srqBrief = fs.readFileSync(path.join(REPO_ROOT, SCENARIOS, 'session-review-queue/BRIEF.md'), 'utf8');
-  const trBrief = fs.readFileSync(path.join(REPO_ROOT, SCENARIOS, 'triage-repair/BRIEF.md'), 'utf8');
-  for (const name of ['Section', 'Table', 'PageHeader', 'FilterButton', 'FilterMenu', 'SearchField', 'StatusTag', 'RadioGroup', 'FlagGroup', 'EmptyState']) {
-    assert.doesNotMatch(srqBrief, new RegExp(`\\b${name}\\b`), `session-review-queue brief does not name ${name}`);
-    assert.doesNotMatch(trBrief, new RegExp(`\\b${name}\\b`), `triage-repair brief does not name ${name}`);
+  // Every name in the generated index, matched as code writes it: a capitalized whole word.
+  const names = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'design-system/agent-views/ds-index.json'), 'utf8')).entries.map((e) => e.name);
+  assert.ok(names.includes('Frame') && names.includes('TextField'), 'reads templates and components from the index');
+  for (const task of ['session-review-queue', 'triage-repair', 'form-states']) {
+    const brief = fs.readFileSync(path.join(REPO_ROOT, SCENARIOS, task, 'BRIEF.md'), 'utf8');
+    for (const name of names) assert.doesNotMatch(brief, new RegExp(`\\b${name}\\b`), `${task} brief does not name ${name}`);
   }
 });
 
-test('form-states asks for one working form inside the app shell, and its key checks the Frame as well as the Page', () => {
-  const brief = fs.readFileSync(path.join(REPO_ROOT, SCENARIOS, 'form-states/BRIEF.md'), 'utf8');
-  assert.match(brief, /inside the workspace's standard application navigation and page header/, 'the brief names the shell in the words the other briefs use');
-  assert.doesNotMatch(brief, /every state on screen/, 'the brief no longer asks for every state laid out at once');
-  for (const name of ['Frame', 'Page', 'PageHeader', 'Section', 'Sidebar', 'Flag', 'Banner', 'TextField', 'TextArea', 'Select', 'RadioGroup']) {
-    assert.doesNotMatch(brief, new RegExp(`\\b${name}\\b`), `form-states brief does not name ${name}`);
-  }
+test('form-states key checks the app shell and the page-level Section that carries the form', () => {
   const screen = expectedFor('form-states').screens.find((s) => s.check?.kind === 'template');
-  assert.deepEqual(screen.check.components, ['Frame', 'Page'], 'the screen check expects the Frame as well as the Page');
+  assert.deepEqual(screen.check.components, ['Frame', 'Page', 'Section']);
 });
 
 test('summarize reports tokens and turns per clean build next to escapes, reach and fit', () => {

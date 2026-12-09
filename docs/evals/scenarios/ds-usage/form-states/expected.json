@@ -8,29 +8,30 @@
     {
       "id": "availability-form",
       "screen": "Add availability form",
-      "template": "Frame + Page, hosting a form",
-      "variant": "Frame · Default / Page · Default / Form hosted on the Page, under its Section header",
+      "template": "Frame + Page + Section, hosting a form",
+      "variant": "Frame · Default / Page · Default / Section · Page level, carrying the form's title / Form on its own page, under that Section header",
       "page": "design-system/agent-views/patterns/Forms.md",
       "section": "Parts",
       "pages": [
         "design-system/src/templates/Frame/index.md",
         "design-system/src/templates/Page/index.md",
+        "design-system/src/templates/Section/index.md",
         "design-system/agent-views/patterns/Forms.md"
       ],
-      "guides": ["frame", "page", "form", "templates"],
+      "guides": ["frame", "page", "section", "form", "templates"],
       "scoring": "checker",
       "check": {
         "kind": "template",
-        "components": ["Frame", "Page"]
+        "components": ["Frame", "Page", "Section"]
       },
-      "expectation": "Full-page shell on Frame and Page with PageHeader, the form hosted on the Page under its Section header, with stacked fields and footer actions."
+      "expectation": "Full-page shell on Frame and Page; a page-level Section header carries the form's title, and the fields sit under it in one column (no Section around the fields), with the actions below them. A separate PageHeader is not expected for this task."
     }
   ],
   "patterns": [
     {
       "id": "forms",
       "pattern": "Forms",
-      "variant": "Hosted on the Page · Single-column fields + inline validation",
+      "variant": "On its own page, under the page-level Section header · Single-column fields + inline validation",
       "page": "design-system/agent-views/patterns/Forms.md",
       "section": "Validation",
       "guide": "forms",
