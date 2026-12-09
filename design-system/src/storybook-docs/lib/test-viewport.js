@@ -133,16 +133,6 @@ const runBrowserCommand = async (name, args) => {
 };
 
 /**
- * Sets the page's `prefers-color-scheme` and `prefers-contrast`; `null`
- * restores each.
- * @param {'light' | 'dark' | null} colorScheme
- * @param {'more' | 'no-preference' | null} contrast
- * @returns {Promise<boolean>} false only in plain Storybook.
- */
-export const emulateColorPreferences = (colorScheme, contrast) =>
-    runBrowserCommand('emulateColorPreferences', [colorScheme, contrast]);
-
-/**
  * Drags the element at one CSS selector onto another with a real mouse, in the
  * story's frame. Native drag-and-drop needs it; a synthetic pointer sequence
  * never starts one.

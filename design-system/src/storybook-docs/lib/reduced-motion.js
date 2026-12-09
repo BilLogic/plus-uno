@@ -62,9 +62,9 @@ const REDUCE = /\(\s*prefers-reduced-motion(?:\s*:\s*reduce)?\s*\)/g;
 const NO_PREFERENCE = /\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)/g;
 // Always true and always false for any rendered story frame.
 // docs-literal: media-query bounds, not a size in the layout; no token is a bound.
-const MATCHES = '(min-width: 0px)';
+export const MATCHES = '(min-width: 0px)';
 // docs-literal: media-query bounds, not a size in the layout; no token is a bound.
-const NEVER = '(min-width: 1000000px)';
+export const NEVER = '(min-width: 1000000px)';
 
 const swapped = new WeakMap();
 
@@ -72,7 +72,7 @@ const swapped = new WeakMap();
 const isMedia = (rule) => rule.constructor.name === 'CSSMediaRule';
 const isStyle = (rule) => rule.constructor.name === 'CSSStyleRule';
 
-function mediaRules(rules, out) {
+export function mediaRules(rules, out) {
     for (const rule of rules) {
         if (isMedia(rule)) out.push(rule);
         if (rule.cssRules) mediaRules(rule.cssRules, out);
@@ -80,7 +80,7 @@ function mediaRules(rules, out) {
     return out;
 }
 
-function styleRules(rules, out) {
+export function styleRules(rules, out) {
     for (const rule of rules) {
         if (isStyle(rule)) out.push(rule);
         if (rule.cssRules) styleRules(rule.cssRules, out);

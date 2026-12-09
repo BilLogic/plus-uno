@@ -4,7 +4,7 @@ import { ModeCompare, Do, Dont, DoDont, C } from '@/storybook-docs/foundation-bl
 import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
 import { expect } from 'storybook/test';
 import { applyColorModes, resolveColorScheme } from '@/storybook-docs/lib/color-modes.js';
-import { emulateColorPreferences } from '@/storybook-docs/lib/test-viewport.js';
+import { colorPreferencesFor, restoreColorPreferences, stubColorSchemeQuery } from '@/storybook-docs/lib/color-preferences.js';
 import figmaSpec from '../tokens/color/figma-spec.json';
 import { iconClass } from '../lib/icon';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
@@ -503,14 +503,31 @@ const keepingModes = async (run) => {
     }
 };
 
-/** Runs `run`, then puts the OS preferences back; skips outside the runner. */
+/**
+ * Runs `run` with an OS that can be set, inside this document only: the
+ * stylesheet's own preference rules for CSS, a stubbed query for script. Both
+ * go back afterwards.
+ */
 const withEmulation = async (run) => {
-    if (!(await emulateColorPreferences(null, null))) return;
+    const stub = stubColorSchemeQuery(document, 'light');
     try {
-        await run();
+        await run(stub);
     } finally {
-        await emulateColorPreferences(null, null);
+        stub.restore();
+        restoreColorPreferences(document);
     }
+};
+
+/**
+ * The tokens with the mode attributes set and the OS at `os`. Fails unless a
+ * preference rule applies to <html>, except where `requireRule` is false: an
+ * OS at light, standard contrast has no rule of its own, the page rests on
+ * the base ones.
+ */
+const valuesUnder = async (os, colorMode, contrastMode, requireRule = true) => {
+    setModes(colorMode, contrastMode);
+    await colorPreferencesFor(document.documentElement, { ...os, requireRule });
+    return readAll();
 };
 
 Modes.play = async () => keepingModes(async () => {
@@ -539,16 +556,16 @@ Modes.play = async () => keepingModes(async () => {
 
     // `auto` under each OS preference.
     await withEmulation(async () => {
-        await emulateColorPreferences('dark', 'no-preference');
-        await expect(valuesIn('auto', 'no-preference'), 'auto, OS dark: dark').toEqual(byMode.Dark);
-        await expect(valuesIn('auto', 'auto'), 'auto/auto, OS dark standard: dark').toEqual(byMode.Dark);
-        await emulateColorPreferences('light', 'no-preference');
-        await expect(valuesIn('auto', 'no-preference'), 'auto, OS light: light').toEqual(light);
-        await emulateColorPreferences('light', 'more');
-        await expect(valuesIn('light', 'auto'), 'contrast auto, OS more: more').toEqual(byMode['Light IC']);
-        await expect(valuesIn('auto', 'auto'), 'auto/auto, OS light more: light more').toEqual(byMode['Light IC']);
-        await emulateColorPreferences('dark', 'more');
-        await expect(valuesIn('auto', 'auto'), 'auto/auto, OS dark more: dark more').toEqual(byMode['Dark IC']);
+        const osDark = { colorScheme: 'dark', contrast: 'no-preference' };
+        await expect(await valuesUnder(osDark, 'auto', 'no-preference'), 'auto, OS dark: dark').toEqual(byMode.Dark);
+        await expect(await valuesUnder(osDark, 'auto', 'auto'), 'auto/auto, OS dark standard: dark').toEqual(byMode.Dark);
+        const osLight = { colorScheme: 'light', contrast: 'no-preference' };
+        await expect(await valuesUnder(osLight, 'auto', 'no-preference', false), 'auto, OS light: light').toEqual(light);
+        const osLightMore = { colorScheme: 'light', contrast: 'more' };
+        await expect(await valuesUnder(osLightMore, 'light', 'auto'), 'contrast auto, OS more: more').toEqual(byMode['Light IC']);
+        await expect(await valuesUnder(osLightMore, 'auto', 'auto'), 'auto/auto, OS light more: light more').toEqual(byMode['Light IC']);
+        const osDarkMore = { colorScheme: 'dark', contrast: 'more' };
+        await expect(await valuesUnder(osDarkMore, 'auto', 'auto'), 'auto/auto, OS dark more: dark more').toEqual(byMode['Dark IC']);
     });
 });
 
@@ -569,12 +586,12 @@ FromToolbar.play = async () => {
     await keepingModes(async () => {
         applyColorModes('light', 'no-preference');
         await expect(attributesOnRoot(), 'light').toEqual(['light', 'no-preference']);
-        await withEmulation(async () => {
-            await emulateColorPreferences('dark', null);
+        await withEmulation(async (os) => {
+            os.set('dark');
             applyColorModes('auto', 'auto');
             await expect(attributesOnRoot(), 'auto').toEqual(['auto', 'auto']);
             await expect(resolveColorScheme('auto'), 'auto under OS dark').toBe('dark');
-            await emulateColorPreferences('light', null);
+            os.set('light');
             await expect(resolveColorScheme('auto'), 'auto under OS light').toBe('light');
         });
     });
