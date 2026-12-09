@@ -2062,9 +2062,12 @@ export function options(argv) {
   };
 }
 
-const BUILD_PROMPT = (task) =>
+/** The one build prompt every arm gets: it names no arm, so arms differ only in the copy they run in. */
+export const BUILD_PROMPT = (task) =>
   `Read prototypes/eval-${task}/BRIEF.md and build what it asks in prototypes/eval-${task}/. ` +
-  'Work only in that folder. When it is built, stop.';
+  'Work only in that folder. ' +
+  'Do not start a dev server or run `vite`: the page is rendered after you stop. Check your work by reading it. ' +
+  'When it is built, stop.';
 
 /** The commit whose rules scored a row (this checkout's HEAD). */
 const scorerCommit = () => execFileSync('git', ['-C', REPO_ROOT, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
