@@ -187,11 +187,12 @@ test('no Codex model has a price row until one is read from the vendor\'s own pa
 });
 
 /** A spawn that answers `--version`, `mcp list --json` and the agent run, and records each call. */
-const fakeCli = ({ listed = [], stdout = TURN_DONE, version = 'codex-cli 0.160.0\n', listStatus = 0, listOut, loginOut = 'Logged in using ChatGPT\n', loginStatus = 0 } = {}) => {
+const fakeCli = ({ listed = [], stdout = TURN_DONE, version = 'codex-cli 0.160.0\n', listStatus = 0, listOut, loginOut = 'Logged in using ChatGPT\n', loginStatus = 0, handshake = `${JSON.stringify({ jsonrpc: '2.0', id: 1, result: { instructions: 'Start with ds_find.' } })}\n` } = {}) => {
   const calls = [];
   const spawn = (cmd, args, opts) => {
     const home = opts.env?.CODEX_HOME;
     calls.push({ cmd, args, env: opts.env, userHome: opts.env?.HOME, linked: home && fs.existsSync(path.join(home, 'auth.json')) ? fs.readlinkSync(path.join(home, 'auth.json')) : null, input: opts.input, cwd: opts.cwd, home, config: home && fs.existsSync(path.join(home, 'config.toml')) ? fs.readFileSync(path.join(home, 'config.toml'), 'utf8') : null, rules: home && fs.existsSync(path.join(home, 'rules/default.rules')) ? fs.readFileSync(path.join(home, 'rules/default.rules'), 'utf8') : null });
+    if (cmd !== 'codex') return { status: 0, stdout: handshake, stderr: '' };
     if (args[0] === '--version') return { status: 0, stdout: version, stderr: '' };
     if (args[0] === 'login') return { status: loginStatus, stdout: loginOut, stderr: '' };
     if (args[0] === 'mcp') return { status: listStatus, stdout: listOut ?? JSON.stringify(listed.map((name) => ({ name }))), stderr: '' };
@@ -491,4 +492,20 @@ test('a run that used a subagent, or a server it did not write, fails after the 
   assert.equal(out.status, 1);
   assert.match(out.stderr, /used what the eval turns off: collab_tool_call/);
   assert.notEqual(run({ spawn: fakeCli().spawn }).status, 1);
+});
+
+test('a lookup run hands the model the server\'s own instructions, and stops when the server does not answer', () => {
+  const { spawn, calls } = fakeCli({ listed: ['plus-ds'] });
+  run({ spawn, mcp: LOOKUP });
+  assert.match(agentRuns(calls)[0].config, /^developer_instructions = "Start with ds_find\."$/m);
+  const shake = calls.find((c) => c.cmd !== 'codex');
+  assert.match(shake.input, /"method":"initialize"/);
+  assert.equal(Object.keys(shake.env).some((name) => /KEY|TOKEN/.test(name)), false, 'the handshake gets no secret');
+  const none = fakeCli();
+  run({ spawn: none.spawn });
+  assert.equal(/developer_instructions/.test(agentRuns(none.calls)[0].config), false);
+  assert.equal(none.calls.some((c) => c.cmd !== 'codex'), false);
+  const silent = fakeCli({ listed: ['plus-ds'], handshake: '' });
+  assert.throws(() => run({ spawn: silent.spawn, mcp: LOOKUP }), /did not answer an initialize handshake/);
+  assert.equal(agentRuns(silent.calls).length, 0);
 });

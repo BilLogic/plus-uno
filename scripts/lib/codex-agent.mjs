@@ -211,12 +211,34 @@ export function offLimitsItems(stdout, servers = []) {
   return [...used].sort();
 }
 
+const INITIALIZE = `${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'ds-usage-eval', version: '1' } } })}\n`;
+
+/**
+ * The instructions each of the run's MCP servers sends when a client connects,
+ * read by one initialize handshake a server. This CLI gives the model a
+ * server's tools and drops its instructions (seen live on 0.160.0), where the
+ * Claude CLI passes them on, so the run hands them over itself, as developer
+ * instructions, and a lookup arm is told the same thing on every engine. A
+ * server that does not answer stops the run.
+ */
+export function serverInstructionsOf({ mcpConfig, spawn, cwd, env }) {
+  const { mcpServers = {} } = JSON.parse(mcpConfig);
+  return Object.entries(mcpServers).map(([name, s]) => {
+    const out = spawn(s.command, s.args ?? [], { cwd, encoding: 'utf8', input: INITIALIZE, timeout: 60 * 1000, env });
+    let answer;
+    try { answer = JSON.parse(String(out?.stdout ?? '').split('\n').find((line) => line.trim())); } catch { answer = null; }
+    if (!answer?.result) throw stop(`the ${name} server did not answer an initialize handshake`);
+    return answer.result.instructions ?? '';
+  }).filter(Boolean).join('\n\n');
+}
+
 /** The `config.toml` a run's `CODEX_HOME` holds. */
-export function codexConfig({ mcpConfig = '{"mcpServers":{}}', readOnly = false } = {}) {
+export function codexConfig({ mcpConfig = '{"mcpServers":{}}', readOnly = false, serverInstructions = '' } = {}) {
   const { mcpServers = {} } = JSON.parse(mcpConfig);
   const servers = Object.entries(mcpServers).flatMap(([name, s]) => ['', `[mcp_servers.${toml(name)}]`, `command = ${toml(s.command)}`, `args = ${toml(s.args ?? [])}`, 'default_tools_approval_mode = "approve"']);
   return [
     'approval_policy = "never"',
+    ...(serverInstructions ? [`developer_instructions = ${toml(serverInstructions)}`] : []),
     `sandbox_mode = "${readOnly ? 'read-only' : 'workspace-write'}"`,
     'web_search = "disabled"',
     'project_doc_max_bytes = 1048576',
@@ -524,7 +546,7 @@ export function runCodex({ cwd, prompt, model, readOnly, disallowed, deny, mcp, 
       // no such folder: no user skills
     }
     if (skills.length) throw stop(`${userSkills} holds a skill (${skills.length} entries) that would reach the build`);
-    const config = codexConfig({ mcpConfig: mcp.mcpConfig, readOnly });
+    const config = codexConfig({ mcpConfig: mcp.mcpConfig, readOnly, serverInstructions: serverInstructionsOf({ mcpConfig: mcp.mcpConfig, spawn, cwd, env: keylessEnv(env) }) });
     fs.writeFileSync(path.join(home, 'config.toml'), config);
     if (rules.length) {
       fs.mkdirSync(path.join(home, 'rules'));
