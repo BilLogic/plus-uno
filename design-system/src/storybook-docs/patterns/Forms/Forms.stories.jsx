@@ -63,9 +63,9 @@ export const KindInstantSettings = {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
 
-        await expect(canvas.getAllByRole('heading', { level: 1 }).map((h) => h.textContent), 'one h1: the page-level Section header').toEqual(['Settings']);
-        await expect(canvas.getByRole('heading', { level: 2, name: 'Notifications' })).toBeInTheDocument();
-        await expect(canvas.getByRole('heading', { level: 2, name: 'Connected accounts' })).toBeInTheDocument();
+        await expect(canvas.getAllByRole('heading', { level: 1 }).map((h) => h.textContent), 'one h1: the PageHeader title').toEqual(['Settings']);
+        await expect(canvasElement.querySelector('.plus-page-header h1'), 'the h1 is the PageHeader title').not.toBeNull();
+        await expect(canvas.getAllByRole('heading', { level: 2 }).map((h) => h.textContent), 'each group is its own Section heading below the h1').toEqual(['Notifications', 'Connected accounts']);
         await expect(canvasElement.querySelector('.plus-template-card'), 'no card per row').toBeNull();
         await expect(canvas.queryByRole('button', { name: /^Save/i }), 'instant settings need no Save button').toBeNull();
 
