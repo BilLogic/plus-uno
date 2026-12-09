@@ -35,7 +35,7 @@
           "Table"
         ]
       },
-      "expectation": "Full-page shell on Frame with Sidebar and Page containing PageHeader (title, count line, Add a student action), a Section with search and quick filters in its header rows, and a Dynamic Table."
+      "expectation": "Full-page shell on Frame with Sidebar and Page containing PageHeader (title, Add a student action), the count of students in the PageHeader's description or ending the Search row, a Section with search and quick filters in its header rows, and a Dynamic Table."
     },
     {
       "id": "add-student-form",
@@ -140,7 +140,7 @@
       "section": "The types",
       "guide": "empty",
       "scoring": "judge",
-      "expectation": "No students at all and no matches are two different EmptyStates inside the table: the first offers Add a student, the second offers Clear filters while the Section's search and filters remain usable."
+      "expectation": "No students at all and no matches are two different EmptyStates inside the table: the first offers Add a student as a Default button (the page's one Primary is in its header), the second offers Reset filters while the Section's search and filters remain usable."
     },
     {
       "id": "indicators",
