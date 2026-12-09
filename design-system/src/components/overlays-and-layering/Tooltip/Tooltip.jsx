@@ -2,7 +2,7 @@ import { useMotionReduced } from '@/lib/motionPreference';
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
-import { useFloatingOverlay } from '@/lib/overlay';
+import { reportTooltipEscape, useFloatingOverlay } from '@/lib/overlay';
 import './Tooltip.scss';
 
 /**
@@ -42,7 +42,11 @@ const Tooltip = ({
     // The overlay layer may cancel a close (Escape meant for a raised Modal), so it decides first.
     const onOpenChange = (next, details) => {
         floating.onOpenChange(next, details);
-        if (!details?.isCanceled) setHoverOpen(next);
+        if (details?.isCanceled) return;
+        // Base UI stops this Escape here, so the Frame hears it this way: a
+        // Tooltip the user never asked for must not cost the floating Sidebar a press.
+        if (!next && details?.reason === 'escape-key') reportTooltipEscape(details.event);
+        setHoverOpen(next);
     };
 
     return (

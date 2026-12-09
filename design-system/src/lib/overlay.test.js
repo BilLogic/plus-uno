@@ -6,6 +6,7 @@ import {
     openOverlayCount,
     subscribeOverlays,
     reportFocusLost,
+    reportTooltipEscape,
     getOverlayPortalRoot,
     overlayMountOf,
     OverlayContainer,
@@ -87,6 +88,19 @@ describe('subscribeOverlays', () => {
         reportFocusLost();
         unsubscribe();
         expect(events).toEqual([{ type: 'focus-lost', count: 0 }]);
+    });
+
+    it('passes on an Escape that only closed a Tooltip, and not one already handled', () => {
+        const events = [];
+        const unsubscribe = subscribeOverlays((event) => events.push(event));
+        const fresh = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+        reportTooltipEscape(fresh);
+        const handled = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+        handled.preventDefault();
+        reportTooltipEscape(handled);
+        reportTooltipEscape(undefined);
+        unsubscribe();
+        expect(events).toEqual([{ type: 'tooltip-escape', count: 0, keyEvent: fresh }]);
     });
 });
 

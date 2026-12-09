@@ -45,8 +45,8 @@ import { cloneElement, createContext, createElement, useCallback, useContext, us
 let count = 0;
 const listeners = new Set();
 
-const emit = (type) => {
-    const event = { type, count };
+const emit = (type, extra) => {
+    const event = { type, count, ...extra };
     listeners.forEach((listener) => listener(event));
 };
 
@@ -86,8 +86,22 @@ export const openOverlayCount = () => count;
 export const reportFocusLost = () => emit('focus-lost');
 
 /**
- * Hears overlays open and close, and a closed one that lost its trigger.
- * @param {(event: { type: 'open' | 'close' | 'focus-lost', count: number }) => void} listener
+ * A Tooltip closed on Escape that nothing had handled before it. Base UI keeps
+ * that Escape from going further, as it does for any surface it closes, so a
+ * surface around the trigger never hears it. A Tooltip opens on focus or
+ * hover, not because the user asked for it, so the Frame's floating Sidebar
+ * still closes on that same press.
+ *
+ * @param {KeyboardEvent | null | undefined} keyEvent the Escape keydown
+ */
+export const reportTooltipEscape = (keyEvent) => {
+    if (keyEvent && !keyEvent.defaultPrevented) emit('tooltip-escape', { keyEvent });
+};
+
+/**
+ * Hears overlays open and close, a closed one that lost its trigger, and an
+ * Escape that only closed a Tooltip (with its `keyEvent`).
+ * @param {(event: { type: 'open' | 'close' | 'focus-lost' | 'tooltip-escape', count: number, keyEvent?: KeyboardEvent }) => void} listener
  * @returns {() => void} unsubscribe
  */
 export function subscribeOverlays(listener) {

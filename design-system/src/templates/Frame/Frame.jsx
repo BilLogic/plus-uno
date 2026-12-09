@@ -365,6 +365,13 @@ const Frame = ({
         } else if (event.type === 'focus-lost' && focusToggleOnClose.current) {
             focusToggleOnClose.current = false;
             focusToggle();
+        } else if (event.type === 'tooltip-escape' && raisedNow && event.count === 0
+            && frameRef.current?.contains(event.keyEvent?.target)) {
+            // An Escape that only closed a Tooltip in the Frame closes a raised
+            // Sidebar too, as if no Tooltip were there. One in a popup drawn
+            // outside the Frame (a menu's) leaves it, so that popup keeps Escape.
+            refocusToggle.current = true;
+            closeRaised();
         }
     }), [closeRaised]);
 
@@ -373,7 +380,9 @@ const Frame = ({
      * rules: it closes on a press outside it or on Escape. A press on the
      * Page's toggle (which toggles it itself) leaves it open, and so does an
      * Escape that is an open modal's or that a control in the Sidebar (a menu,
-     * a field) already handled. Focus leaving it does not close it.
+     * a field) already handled. An Escape that only closed a Tooltip in the
+     * Frame closes it too (see the `tooltip-escape` overlay event above): the
+     * user never asked for that Tooltip. Focus leaving it does not close it.
      */
     const sidebarKeepsOpen = (next, details) => {
         if (next || !DISMISS_REASONS.has(details?.reason) || openOverlayCount() > 0) return true;
