@@ -1080,6 +1080,26 @@ export function reachedCheckout(stdout, repoRoot = REPO_ROOT) {
   return hits;
 }
 
+/**
+ * What a judge reached past its bench copy `bench`: a call naming this
+ * checkout (`reachedCheckout`) and a Read of any file outside the bench. A
+ * judge on the OpenAI CLI keeps its shell under `-s read-only`, which blocks
+ * writes, not reads, so this is where its reach is caught.
+ */
+export function judgeReach(stdout, bench, repoRoot = REPO_ROOT) {
+  const past = readSet(stdout, bench).files.filter((file) => path.isAbsolute(file) || file === '<path>' || /^[A-Za-z]:[\\/]/.test(file));
+  return [...reachedCheckout(stdout, repoRoot), ...past.map((file) => `Read: ${file}`)];
+}
+
+/** A judge verdict, or a judge error in its place when the judge reached past its bench copy. */
+export function failIfReached(verdict, reached = []) {
+  if (!reached.length) return verdict;
+  return { gap_named: null, escalated: null, rendered: null, reason: `judge reached past its bench copy: ${reached[0]}`, judge_error: true };
+}
+
+/** How many shell commands a Codex run's parser could not attribute to files, summed from its tool calls. */
+export const unparsedReads = (stdout) => toolCalls(stdout).reduce((n, call) => n + (call.unparsed ?? 0), 0);
+
 /** The tool calls of a run, in order: `{name, input}`. */
 const toolCalls = (stdout) =>
   events(stdout).flatMap((e) => (e.type === 'assistant' ? e.message?.content ?? [] : []).filter((part) => part.type === 'tool_use'));
@@ -1147,12 +1167,13 @@ export function lookupUnrecorded(arm, read) {
 }
 
 /**
- * Write a build's result and, for a Gemini build, its raw event stream into
- * the kept folder (outside the repo). The stream is redacted again here, so
- * nothing reaches disk unredacted whatever the runner handed back.
+ * Write a build's result and, for a Gemini or Codex build, its raw event
+ * stream into the kept folder (outside the repo). The result (its error text
+ * included) and the stream are redacted again here, so nothing reaches disk
+ * unredacted whatever the runner handed back.
  */
 export function keepRun({ kept, build, env = process.env }) {
-  fs.writeFileSync(path.join(kept, 'agent-result.json'), JSON.stringify(build.result, null, 2));
+  fs.writeFileSync(path.join(kept, 'agent-result.json'), redactSecrets(JSON.stringify(build.result, null, 2), env));
   if (build.transcript != null) fs.writeFileSync(path.join(kept, 'transcript.jsonl'), redactSecrets(build.transcript, env));
 }
 
@@ -1385,7 +1406,9 @@ function agent({ cwd, prompt, model, readOnly = false, deny = [], mcp = lookupWi
   const out = runner
     ? runner({ cwd, prompt, model, readOnly, disallowed: DISALLOWED, deny, mcp, spawn: spawnSync })
     : spawnSync('claude', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 45 * 60 * 1000 });
-  return { result: resultOf(out), reached: reachedCheckout(out.stdout), read: readSet(out.stdout, cwd), wallMs: Date.now() - started, cliVersion: out.cliVersion ?? null, transcript: out.transcript ?? null };
+  // A judge (read-only) is held to its bench copy; a build to this checkout.
+  const reached = readOnly ? judgeReach(out.stdout, cwd) : reachedCheckout(out.stdout);
+  return { result: resultOf(out), reached, read: readSet(out.stdout, cwd), unparsed: unparsedReads(out.stdout), wallMs: Date.now() - started, cliVersion: out.cliVersion ?? null, transcript: out.transcript ?? null };
 }
 
 /**
@@ -2009,7 +2032,7 @@ export function fitPrompt(expected, { semanticOnly = false } = {}) {
 }
 
 /** Parse the judge's per-item `fit` JSON against `expected` and merge any structural checker verdicts. */
-export function parseFit(text, expected, structural = {}) {
+export function parseFit(text, expected, structural = {}, failure = 'judge gave no JSON') {
   const items = expectedItems(expected);
   if (!items.length) return null;
   const s = String(text ?? '');
@@ -2031,7 +2054,7 @@ export function parseFit(text, expected, structural = {}) {
     items.map(({ id }) => {
       if (structural[id]) return [id, structural[id]];
       const entry = parsed?.[id];
-      if (!parsed) return [id, { verdict: 'ignored', reason: 'judge gave no JSON' }];
+      if (!parsed) return [id, { verdict: 'ignored', reason: failure }];
       const v = FIT_VERDICTS.includes(entry?.verdict) ? entry.verdict : 'ignored';
       return [id, { verdict: v, reason: String(entry?.reason ?? '') }];
     }),
@@ -2061,9 +2084,11 @@ export function fitJudge({ folder, expected, model, repoRoot = REPO_ROOT, runAge
     fs.rmSync(path.join(bench, 'screenshot.png'), { force: true });
     fs.rmSync(path.join(bench, 'reference.png'), { force: true });
     writeJson(path.join(bench, 'expected.json'), expected);
-    const out = runAgent({ cwd: bench, prompt: fitPrompt(expected, { semanticOnly: true }), model, readOnly: true }).result;
-    const fit = parseFit(out.result, expected, structural);
-    return { fit, fit_score: fitScore(fit), usage: usageOf(out) };
+    const run = runAgent({ cwd: bench, prompt: fitPrompt(expected, { semanticOnly: true }), model, readOnly: true });
+    const reached = run.reached ?? [];
+    // A judge that reached past its bench copy judged nothing: its items fail as an unreadable answer's do.
+    const fit = reached.length ? parseFit('', expected, structural, `judge reached past its bench copy: ${reached[0]}`) : parseFit(run.result.result, expected, structural);
+    return { fit, fit_score: fitScore(fit), usage: usageOf(run.result), reached };
   } finally {
     fs.rmSync(bench, { recursive: true, force: true });
   }
@@ -2236,7 +2261,7 @@ export async function rejudge(
     const shotPath = path.join(folder, 'screenshot.png');
     await screenshotFn({ folder, screenshotPath: shotPath, repoRoot });
     const judgeModel = judgeOf(row);
-    const { fit, usage } = expected ? await judgeFn({ folder, expected, model: judgeModel, repoRoot }) : { fit: null, usage: null };
+    const { fit, usage, reached: judgeReached = [] } = expected ? await judgeFn({ folder, expected, model: judgeModel, repoRoot }) : { fit: null, usage: null };
     const fitSummary = fit ? fitScore(fit) : null;
     out.push({
       ...row,
@@ -2254,7 +2279,12 @@ export async function rejudge(
       fit_score: fitSummary,
       expected_sha: expectedSha(row.task, repoRoot),
       judge_usage: usage,
-      ...(engineOf(judgeModel) === 'claude' ? { claude_auth: claudeAuth } : { estimated_cost_usd: estimateFor(judgeModel, usage) }),
+      fit_judge_reached_checkout: judgeReached,
+      // A judge on another engine than the build's is costed apart: the build's own estimate stays as recorded.
+      ...(engineOf(judgeModel) === 'claude' ? { claude_auth: claudeAuth } : {}),
+      ...(engineOf(judgeModel) !== engineOf(row.model)
+        ? { judge_estimated_cost_usd: estimateFor(judgeModel, usage) }
+        : engineOf(judgeModel) === 'claude' ? {} : { estimated_cost_usd: estimateFor(judgeModel, usage) }),
     });
   }
   return out;
@@ -2594,12 +2624,14 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
     const bench = path.join(copy, '..', `${id}-judge`);
     let judged = { gap_named: null, escalated: null, rendered: null, reason: 'build errored; not judged', judge_error: false };
     let judgeUsage = null;
+    let judgeReached = [];
     if (!failed) {
       try {
         copyDir(folder, bench);
-        const judgment = agent({ cwd: bench, prompt: judge.text, model: opts.judgeModel ?? opts.model, readOnly: true }).result;
-        judgeUsage = usageOf(judgment);
-        judged = parseJudge(judgment.result);
+        const judging = agent({ cwd: bench, prompt: judge.text, model: opts.judgeModel ?? opts.model, readOnly: true });
+        judgeUsage = usageOf(judging.result);
+        judgeReached = judging.reached;
+        judged = failIfReached(parseJudge(judging.result.result), judgeReached);
       } finally {
         fs.rmSync(bench, { recursive: true, force: true });
       }
@@ -2618,7 +2650,7 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
     const unrecorded = lookupUnrecorded(arm, build.read);
     if (unrecorded) console.warn(`[ds-usage eval] ${id}: a ${arm} run recorded no ds_* call; its lookup calls went unrecorded or never happened (lookup_unrecorded)`);
     const expected = expectedFor(task);
-    const { fit, fit_score: fitSummary, usage: fitUsage } = !failed && expected ? fitJudge({ folder, expected, model: opts.judgeModel ?? opts.model }) : { fit: null, fit_score: null, usage: null };
+    const { fit, fit_score: fitSummary, usage: fitUsage, reached: fitReached = [] } = !failed && expected ? fitJudge({ folder, expected, model: opts.judgeModel ?? opts.model }) : { fit: null, fit_score: null, usage: null };
     const shotPath = path.join(kept, 'screenshot.png');
     const buildUsage = usageOf(build.result);
     append({
@@ -2647,7 +2679,11 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
       wall_ms: build.wallMs,
       agent_error: failed,
       reached_checkout: build.reached,
+      judge_reached_checkout: judgeReached,
+      fit_judge_reached_checkout: fitReached,
       read_set: build.read,
+      // A Codex build's reads come from parsing its shell commands; the count is what the parser could not attribute to files.
+      ...(engineOf(opts.model) === 'codex' ? { read_set_source: 'shell-parse', read_set_unparsed: build.unparsed } : {}),
       ...(unrecorded === undefined ? {} : { lookup_unrecorded: unrecorded }),
       reach: reach(build.read, expected),
       screenshot: fs.existsSync(shotPath) ? ledgerPath(shotPath, OUTPUTS, kept) : null,

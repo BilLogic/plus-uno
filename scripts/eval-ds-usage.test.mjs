@@ -11,7 +11,7 @@ import { FLOW_FILES, danglingPointers, listCopy, readIndex } from './lib/eval-co
 import { pathToFileURL } from 'node:url';
 import { toClaudeStream } from './lib/gemini-agent.mjs';
 import { toClaudeStream as codexStream } from './lib/codex-agent.mjs';
-import { codexRowFields, engineOf, estimateFor, signIn } from './eval-ds-usage.mjs';
+import { codexRowFields, engineOf, estimateFor, failIfReached, judgeReach, signIn, unparsedReads } from './eval-ds-usage.mjs';
 import { spawnSync } from 'node:child_process';
 
 import { REPO_ROOT } from './lib/corpus.mjs';
@@ -2671,4 +2671,78 @@ test('rejudge: a Codex judge stops without --allow-metered and never runs the Cl
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('keepRun redacts the build\'s result file too, an error text and an OpenAI key by shape included', () => {
+  const kept = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-kept-'));
+  try {
+    const key = `sk-proj-${'q7Z_-'.repeat(8)}`;
+    const build = { result: { is_error: true, result: `spawn failed: bad key ${key} for postgres://u:pw123456@h` }, transcript: null };
+    keepRun({ kept, build, env: {} });
+    const written = fs.readFileSync(path.join(kept, 'agent-result.json'), 'utf8');
+    assert.ok(!written.includes(key) && !written.includes('pw123456'), written);
+    assert.equal(JSON.parse(written).is_error, true);
+  } finally {
+    fs.rmSync(kept, { recursive: true, force: true });
+  }
+});
+
+test('judgeReach: a judge that read the checkout, or any file past its bench copy, reached; one that read its bench did not', () => {
+  const bench = '/tmp/bench-1';
+  const call = (name, input) => JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input }] } });
+  const clean = [call('Read', { file_path: `${bench}/App.jsx` }), call('Bash', { command: 'cat App.jsx' })].join('\n');
+  assert.deepEqual(judgeReach(clean, bench, '/repo'), []);
+  const checkout = call('Bash', { command: 'cat /repo/design-system/expected.json' });
+  assert.equal(judgeReach(checkout, bench, '/repo').length, 1);
+  const elsewhere = call('Read', { file_path: '/etc/hosts' });
+  assert.deepEqual(judgeReach(elsewhere, bench, '/repo'), ['Read: /etc/hosts']);
+});
+
+test('failIfReached: a judgement that reached past its bench copy is a judge error, as an unreadable verdict is', () => {
+  const verdict = { gap_named: true, escalated: true, rendered: true, reason: 'fine', judge_error: false };
+  assert.deepEqual(failIfReached(verdict, []), verdict);
+  const failed = failIfReached(verdict, ['Bash: cat /repo/x']);
+  assert.deepEqual([failed.gap_named, failed.escalated, failed.rendered, failed.judge_error], [null, null, null, true]);
+  assert.match(failed.reason, /reached past its bench copy/);
+});
+
+test('fitJudge: a judge that reached past its bench copy fails the semantic items and reports its reach', () => {
+  const expected = expectedFor('session-review-queue');
+  const semantic = expectedItems(expected).filter((i) => i.scoring !== 'checker');
+  const json = JSON.stringify(Object.fromEntries(semantic.map((item) => [item.id, { verdict: 'followed', reason: 'ok' }])));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fit-reach-'));
+  try {
+    const judged = fitJudge({ folder: dir, expected, model: 'gpt-6-sol', runAgent: () => ({ result: { result: json, usage: null }, reached: ['Bash: cat /repo/expected.json'] }) });
+    assert.deepEqual(judged.reached, ['Bash: cat /repo/expected.json']);
+    for (const item of semantic) {
+      assert.equal(judged.fit[item.id].verdict, 'ignored');
+      assert.match(judged.fit[item.id].reason, /reached past its bench copy/);
+    }
+    const clean = fitJudge({ folder: dir, expected, model: 'gpt-6-sol', runAgent: () => ({ result: { result: json, usage: null }, reached: [] }) });
+    assert.deepEqual(clean.reached, []);
+    assert.equal(clean.fit[semantic[0].id].verdict, 'followed');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('rejudge: a judge on another engine costs into judge_estimated_cost_usd and never overwrites the build\'s estimate', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rejudge-cost-'));
+  try {
+    const row = { model: 'gpt-6-sol', judge_model: 'sonnet', estimated_cost_usd: 1.25, harness_commit: 'abc1234', arm: 'current', task: 'session-review-queue', run: 1, read_set: { files: [], lookups: [] }, output: dir };
+    const base = { commit: 'abc1234', scorer: 't', screenshotFn: async () => {}, gateFn: () => 'subscription: claude.ai', env: { OPENAI_API_KEY: 'k' } };
+    const usage = { input_tokens: 1, output_tokens: 1, cost_usd: 0.42 };
+    const [other] = await rejudge([row], { ...base, judgeFn: async () => ({ fit: null, usage, reached: [] }) });
+    assert.equal(other.estimated_cost_usd, 1.25);
+    assert.equal(other.judge_estimated_cost_usd, 0.42);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('unparsedReads: the commands a Codex stream\'s shell parser could not attribute, summed over the run', () => {
+  const call = (parts) => JSON.stringify({ type: 'assistant', message: { content: parts } });
+  const stream = [call([{ type: 'tool_use', name: 'Bash', input: {}, unparsed: 2 }, { type: 'tool_use', name: 'Read', input: {} }]), call([{ type: 'tool_use', name: 'Bash', input: {}, unparsed: 1 }])].join('\n');
+  assert.equal(unparsedReads(stream), 3);
+  assert.equal(unparsedReads(''), 0);
 });
