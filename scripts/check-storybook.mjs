@@ -65,6 +65,7 @@ import { fileURLToPath } from 'node:url';
 
 import { isEntry } from './lib/findings.mjs';
 import { openRatchet } from './lib/ratchet.mjs';
+import { STALL_EXIT_CODE } from './lib/storybook-watchdog.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -107,6 +108,10 @@ function runSuite() {
     '--project=storybook',
     '--reporter=default',
     '--reporter=json',
+    // Ends the run, naming the file, when one story file stops answering
+    // (scripts/lib/storybook-watchdog.mjs). Without it a hung page held the job
+    // to its time limit with no file named.
+    '--reporter=./scripts/lib/storybook-watchdog.mjs',
     `--outputFile=${out}`,
   ];
   console.log(`[storybook] npx ${args.join(' ')}\n`);
@@ -122,6 +127,14 @@ function runSuite() {
     console.error(
       `[storybook] vitest was killed by ${run.signal} — any JSON report it left is partial.\n` +
         '  -> This is a harness failure, not a story failure. Re-run it.',
+    );
+    process.exit(1);
+  }
+
+  if (run.status === STALL_EXIT_CODE) {
+    console.error(
+      '[storybook] the stall watchdog ended the run: a story file stopped answering.\n' +
+        '  -> The file is named above, under "stopped answering". Triage that file alone.',
     );
     process.exit(1);
   }

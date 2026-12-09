@@ -14,7 +14,7 @@ Under `scenarios/ds-usage/`, each a `BRIEF.md` (plus `frame.png` for the frame t
 | Task | Asks for |
 |---|---|
 | `page-from-prd` | a full page from a PRD excerpt |
-| `form-states` | a form with every validation state |
+| `form-states` | one working form on its own page inside the app shell, moving through empty, filled, invalid and saved as it is used |
 | `table-states` | a table with loading, empty, error and loaded states |
 | `overlay-flow` | a confirm-and-notify flow |
 | `frame-to-code` | a component from an exported design frame |
