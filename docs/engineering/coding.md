@@ -27,11 +27,9 @@ causes it. Overlays enter and leave on motion, so a synchronous `getBy*`,
 a frame of the transition, and passes or fails on the machine's speed. Wait
 with `waitFor` or `findBy*` for the end state; for an exit, wait until the
 surface has left the document (`expectOverlayExit` in
-`storybook-docs/lib/overlay-motion-plays.js`). Before an action that something
-still on screen would take first, wait for that to finish too: a focused
-toggle's Tooltip takes the first Escape, and blurring the toggle closes it a
-beat later, so wait for `[role="tooltip"][data-open]` to go before pressing
-Escape for the Sidebar.
+`storybook-docs/lib/overlay-motion-plays.js`). Wait as well for anything still
+open that would take the action first: Frame's "Floating Sidebar Escape At
+768" story shows the case of a toggle's Tooltip and Escape.
 
 When a play function needs a runner capability, use the adapter in
 `storybook-docs/lib/test-viewport.js`; it handles ordinary Storybook viewing

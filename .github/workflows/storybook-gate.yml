@@ -89,6 +89,12 @@ jobs:
         run: npm ci
 
       # >>> GENERATED (storybook-checks) by scripts/generate-check-scripts.mjs from scripts/checks.registry.mjs — do not edit between the markers; run `npm run generate:check-registry`.
+      # The stall watchdog check:storybook runs under, in a real Vitest run: a
+      # fixture file that hangs must end the run fast, naming itself. Seconds,
+      # and it needs this job's install, so it runs here, first.
+      - name: npm run test:storybook-watchdog
+        run: npm run test:storybook-watchdog
+
       # One command, one exit code. A `play` failure or a render error fails the
       # job outright; an accessibility violation fails it only if the story did
       # not already carry that rule in `scripts/baselines/a11y-baseline.json`.

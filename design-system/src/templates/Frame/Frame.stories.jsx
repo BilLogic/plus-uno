@@ -149,9 +149,11 @@ const parts = (canvasElement) => {
 const rect = (el) => el.getBoundingClientRect();
 
 /**
- * A toggle's Tooltip takes the first Escape while it is open, and moving focus
- * off the toggle closes it a beat later, not at once. Wait for it to close, so
- * the next Escape is the Sidebar's.
+ * Wait until no Tooltip is open. A focused toggle shows its Tooltip, and while
+ * it is open the first Escape dismisses the Tooltip and the Sidebar stays open
+ * (the Frame leaves an Escape another control already handled). Moving focus
+ * off the toggle closes the Tooltip, but not in the same task, so the test waits
+ * for that before the Escape it means for the Sidebar.
  */
 const tooltipClosed = (doc) => waitFor(() => expect(doc.querySelector('[role="tooltip"][data-open]'), 'the toggle\'s tooltip has closed').toBeNull());
 
@@ -437,8 +439,11 @@ export const FloatingSidebarEscapeAt768 = {
         await expect(p.sidebar(), 'no dialog role of its own').not.toHaveAttribute('role');
         await waitFor(() => expect(p.toggle, 'focus is on the Sidebar\'s toggle').toHaveFocus());
 
-        // Escape closes it, and focus goes back to the Page's toggle. (Focus leaves
-        // the Sidebar's toggle first: there the first Escape is its tooltip's.)
+        // Opening it moved focus to the Sidebar's own toggle, which opened that
+        // toggle's Tooltip: from there the first Escape dismisses the Tooltip and
+        // only a second press closes the Sidebar. So focus leaves the toggle and
+        // the test waits for its Tooltip to close; then Escape closes the Sidebar,
+        // and focus goes back to the Page's toggle.
         doc.activeElement.blur();
         await tooltipClosed(doc);
         await userEvent.keyboard('{Escape}');
@@ -459,7 +464,8 @@ export const FloatingSidebarEscapeAt768 = {
         await waitFor(() => expect(doc.activeElement, 'focus is on the Page\'s toggle').toBe(p.toggle));
         p.content.removeAttribute('tabindex');
 
-        // A peek closed by Escape hands focus to the toggle too.
+        // A peek closed by Escape hands focus to the toggle too. Focus sits on the
+        // Page's toggle with its Tooltip open, so it leaves and the Tooltip closes first.
         await userEvent.hover(p.edge());
         await waitFor(() => expect(p.sidebar()).not.toBeNull());
         doc.activeElement.blur();

@@ -1,35 +1,33 @@
 /**
- * Tests for the Storybook gate's stall watchdog.
+ * Tests for the Storybook gate's stall watchdog, with no Vitest run.
  *
  * A story file whose page or worker stops answering never trips a per-test
- * timeout: the timer that would fire lives in the thing that stopped. The job
- * then sat at its own limit with no file named. The watchdog runs in Vitest's
- * main process instead, so it is asserted two ways: the clock that decides,
- * with a fake `now`, and a real Vitest run of a fixture file that never answers,
- * which must end fast, non-zero, naming that file and only that file. The same
- * run without the hanging file must say nothing and pass.
+ * timeout: the timer that would fire lives in the thing that stopped. The
+ * watchdog runs in Vitest's own process instead, so it is asserted here two
+ * ways: the clock that decides, with a fake `now`, and the reporter itself,
+ * driven through the hooks Vitest calls, on fake timers. Two shapes of hang are
+ * covered: a file that started and went quiet, and a file the run listed that
+ * never sent a start at all (in browser mode the start comes from inside the
+ * page, so a page that hangs while loading never sends one).
+ *
+ * A real Vitest run against a fixture file that hangs is in
+ * `__fixtures__/stall-watchdog/run.test.mjs`; it needs Vitest installed, so it
+ * runs in the storybook-gate job, not here.
  *
  * Run: npm run test:scripts
  */
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-import { STALL_EXIT_CODE, createStallWatch } from './storybook-watchdog.mjs';
-
-const here = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(here, '../..');
-const FIXTURE_CONFIG = path.join(here, '__fixtures__/stall-watchdog/vitest.config.mjs');
+import StallWatchdog, { STALL_EXIT_CODE, STALL_LIMIT_MS, createStallWatch } from './storybook-watchdog.mjs';
 
 const clock = () => {
   let t = 0;
   return { now: () => t, advance: (ms) => { t += ms; } };
 };
 
-test('a file that reports nothing for the limit is stalled, and named', () => {
+test('a started file that reports nothing for the limit is stalled, and named', () => {
   const c = clock();
   const watch = createStallWatch({ limitMs: 1000, now: c.now });
   watch.start('/r/A.stories.jsx');
@@ -37,7 +35,7 @@ test('a file that reports nothing for the limit is stalled, and named', () => {
   c.advance(600);
   watch.touch('/r/A.stories.jsx');
   c.advance(500);
-  assert.deepEqual(watch.stalled(), [{ file: '/r/B.stories.jsx', quietMs: 1100 }]);
+  assert.deepEqual(watch.stalled(), [{ file: '/r/B.stories.jsx', quietMs: 1100, started: true }]);
 });
 
 test('progress resets the clock; an ended file is never stalled', () => {
@@ -50,6 +48,19 @@ test('progress resets the clock; an ended file is never stalled', () => {
   watch.end('/r/B.stories.jsx');
   c.advance(900);
   assert.deepEqual(watch.stalled(), []);
+});
+
+test('a listed file that never starts is named once the whole run has gone quiet for the limit', () => {
+  const c = clock();
+  const watch = createStallWatch({ limitMs: 1000, now: c.now });
+  watch.plan(['/r/A.stories.jsx', '/r/B.stories.jsx']);
+  watch.start('/r/A.stories.jsx');
+  c.advance(800);
+  watch.end('/r/A.stories.jsx');
+  c.advance(900);
+  assert.deepEqual(watch.stalled(), [], 'quiet for 900 ms only');
+  c.advance(100);
+  assert.deepEqual(watch.stalled(), [{ file: '/r/B.stories.jsx', quietMs: 1000, started: false }]);
 });
 
 test('the longest quiet stretch is kept, so the margin under the limit can be read', () => {
@@ -66,27 +77,62 @@ test('the longest quiet stretch is kept, so the margin under the limit can be re
   assert.deepEqual(watch.longest(), { file: '/r/A.stories.jsx', quietMs: 800 });
 });
 
-const runFixture = (filter) => {
-  const started = Date.now();
-  const run = spawnSync(
-    'npx',
-    ['vitest', 'run', '--config', FIXTURE_CONFIG, ...(filter ? [filter] : [])],
-    { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000, env: { ...process.env, CI: '1', NO_COLOR: '1' } },
-  );
-  return { ...run, output: `${run.stdout}\n${run.stderr}`, seconds: (Date.now() - started) / 1000 };
+/** A reporter on fake timers, with its exit and its output caught. */
+const harness = (t) => {
+  t.mock.timers.enable({ apis: ['setInterval', 'Date'], now: 0 });
+  const exits = [];
+  const out = [];
+  const reporter = new StallWatchdog({ exit: (code) => exits.push(code), write: (s) => out.push(s) });
+  reporter.onInit({ config: { root: '/r' } });
+  const spec = (name) => ({ moduleId: `/r/${name}` });
+  const mod = (name) => ({ moduleId: `/r/${name}` });
+  const testCase = (name) => ({ module: mod(name) });
+  return { reporter, exits, out, spec, mod, testCase, tick: (ms) => t.mock.timers.tick(ms) };
 };
 
-test('a real run with a file that never answers ends fast, failing, naming that file', () => {
-  const run = runFixture();
-  assert.equal(run.signal, null, `the run was killed from outside, not ended by the watchdog:\n${run.output}`);
-  assert.equal(run.status, STALL_EXIT_CODE, run.output);
-  assert.match(run.output, /stopped answering: hang\.fixture\.mjs/);
-  assert.doesNotMatch(run.output, /stopped answering: quick\.fixture\.mjs/);
-  assert.ok(run.seconds < 30, `took ${run.seconds}s`);
+test('reporter: a listed file that never sends a start ends the run with exit 3, naming it', (t) => {
+  const h = harness(t);
+  h.reporter.onTestRunStart([h.spec('A.stories.jsx'), h.spec('B.stories.jsx')]);
+  h.reporter.onTestModuleQueued(h.mod('A.stories.jsx'));
+  h.reporter.onTestModuleStart(h.mod('A.stories.jsx'));
+  h.reporter.onTestCaseResult(h.testCase('A.stories.jsx'));
+  h.reporter.onTestModuleEnd(h.mod('A.stories.jsx'));
+  h.tick(STALL_LIMIT_MS - 10_000);
+  assert.deepEqual(h.exits, [], 'not before the limit');
+  h.tick(10_000);
+  assert.deepEqual(h.exits, [STALL_EXIT_CODE]);
+  const text = h.out.join('');
+  assert.match(text, /stopped answering: B\.stories\.jsx/);
+  assert.match(text, /never started/);
+  assert.doesNotMatch(text, /A\.stories\.jsx/);
 });
 
-test('a real run where every file answers says nothing and passes', () => {
-  const run = runFixture('quick');
-  assert.equal(run.status, 0, run.output);
-  assert.doesNotMatch(run.output, /stopped answering/);
+test('reporter: a started file that goes quiet is named while another keeps reporting', (t) => {
+  const h = harness(t);
+  h.reporter.onTestRunStart([h.spec('A.stories.jsx'), h.spec('B.stories.jsx')]);
+  h.reporter.onTestModuleStart(h.mod('A.stories.jsx'));
+  h.reporter.onTestModuleStart(h.mod('B.stories.jsx'));
+  for (let i = 0; i < 30; i += 1) {
+    h.tick(5_000);
+    h.reporter.onTestCaseResult(h.testCase('A.stories.jsx'));
+  }
+  assert.deepEqual(h.exits, [STALL_EXIT_CODE]);
+  const text = h.out.join('');
+  assert.match(text, /stopped answering: B\.stories\.jsx/);
+  assert.doesNotMatch(text, /stopped answering: A\.stories\.jsx/);
 });
+
+test('reporter: a run where every file finishes says nothing and never exits', (t) => {
+  const h = harness(t);
+  h.reporter.onTestRunStart([h.spec('A.stories.jsx')]);
+  h.reporter.onTestModuleStart(h.mod('A.stories.jsx'));
+  h.tick(20_000);
+  h.reporter.onTestCaseResult(h.testCase('A.stories.jsx'));
+  h.reporter.onTestModuleEnd(h.mod('A.stories.jsx'));
+  h.reporter.onTestRunEnd();
+  h.tick(STALL_LIMIT_MS * 3);
+  assert.deepEqual(h.exits, []);
+  assert.doesNotMatch(h.out.join(''), /stopped answering/);
+  assert.match(h.out.join(''), /longest quiet stretch in one file: 20\.0 s \(A\.stories\.jsx\)/);
+});
+
