@@ -104,7 +104,7 @@ describe('subscribeOverlays', () => {
         expect(events).toEqual([{ type: 'tooltip-escape', count: 0, keyEvent: fresh }]);
     });
 
-    it('hands a Tooltip Escape to the innermost open layer around its trigger, whatever order they mounted in, and passes on the rest', () => {
+    it.each(['inner', 'outer'])('hands a Tooltip Escape to the innermost open layer around its trigger, and passes on the rest, when %s mounts first', (first) => {
         const outer = document.createElement('div');
         const inner = document.createElement('div');
         const trigger = document.createElement('button');
@@ -116,14 +116,16 @@ describe('subscribeOverlays', () => {
             const keyEvent = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
             Object.defineProperty(keyEvent, 'target', { value: node });
             reportTooltipEscape(keyEvent);
-            return keyEvent;
         };
         const claimed = [];
         const events = [];
         const unsubscribe = subscribeOverlays((event) => events.push(event.type));
-        // The inner layer mounts first, so mount order cannot be what picks it.
-        const innerClaim = renderHook(({ active }) => useTooltipEscapeClaim({ current: inner }, active, () => claimed.push('inner')), { initialProps: { active: true } });
-        const outerClaim = renderHook(() => useTooltipEscapeClaim({ current: outer }, true, () => claimed.push('outer')));
+        // Both mount orders run, so registration order cannot be what picks the inner layer.
+        const mountInner = () => renderHook(({ active }) => useTooltipEscapeClaim({ current: inner }, active, () => claimed.push('inner')), { initialProps: { active: true } });
+        const mountOuter = () => renderHook(() => useTooltipEscapeClaim({ current: outer }, true, () => claimed.push('outer')));
+        const [innerClaim, outerClaim] = first === 'inner'
+            ? (() => { const i = mountInner(); return [i, mountOuter()]; })()
+            : (() => { const o = mountOuter(); return [mountInner(), o]; })();
         try {
             escapeFrom(trigger);
             escapeFrom(elsewhere);

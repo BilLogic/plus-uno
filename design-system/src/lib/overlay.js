@@ -113,14 +113,14 @@ export const reportFocusLost = () => emit('focus-lost');
  */
 export const reportTooltipEscape = (keyEvent) => {
     if (!keyEvent || keyEvent.defaultPrevented) return;
-    // A layer inside the Frame that holds the press takes it first; the innermost one wins.
+    // An open claiming layer around the trigger takes the press before anyone
+    // hears the event; with layers nested, the innermost one wins.
     const target = keyEvent.target;
     const holders = [...escapeClaims].filter((claim) => claim.ref.current?.contains?.(target));
     const inner = holders.find((claim) => holders.every((other) => other.ref.current.contains(claim.ref.current)));
     if (inner) inner.onEscape(keyEvent);
     else emit('tooltip-escape', { keyEvent });
 };
-
 
 /**
  * Lets a layer that takes Escape through its own keydown handler (a Section's
