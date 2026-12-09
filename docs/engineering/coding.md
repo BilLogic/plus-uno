@@ -21,6 +21,18 @@ Keep runner-only Vitest imports in test files: the built Storybook loads stories
 without a Vitest runner. `scripts/stories-vitest-only-imports.test.mjs` checks
 static imports, re-exports and dynamic imports, including subpaths.
 
+A play function waits for the state it asserts, not only for the action that
+causes it. Overlays enter and leave on motion, so a synchronous `getBy*`,
+`queryBy*` or `toBeNull` straight after a press that opens or closes one reads
+a frame of the transition, and passes or fails on the machine's speed. Wait
+with `waitFor` or `findBy*` for the end state; for an exit, wait until the
+surface has left the document (`expectOverlayExit` in
+`storybook-docs/lib/overlay-motion-plays.js`). Before an action that something
+still on screen would take first, wait for that to finish too: a focused
+toggle's Tooltip takes the first Escape, and blurring the toggle closes it a
+beat later, so wait for `[role="tooltip"][data-open]` to go before pressing
+Escape for the Sidebar.
+
 When a play function needs a runner capability, use the adapter in
 `storybook-docs/lib/test-viewport.js`; it handles ordinary Storybook viewing
 and reports inconsistent runner signals.

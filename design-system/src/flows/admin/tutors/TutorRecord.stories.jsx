@@ -7,6 +7,19 @@ import { BEN_CARTER_RECORD, BEN_CARTER_SAVED_RECORD } from './fixtures.js';
 const TEST = ['!dev'];
 
 /**
+ * Picks a row from an open DropdownMenu, then waits for the menu to finish its
+ * exit fade and leave the document, so what the pick opened is looked for on
+ * a settled page rather than racing the menu's exit.
+ */
+const pickMenuItem = async (body, name) => {
+    const item = await body.findByRole('menuitem', { name });
+    const menu = item.closest('[role="menu"]');
+    await waitFor(() => expect(window.getComputedStyle(item).pointerEvents).not.toBe('none'));
+    await userEvent.click(item);
+    await waitFor(() => expect(menu.isConnected, 'the menu has left').toBe(false), { timeout: 3000 });
+};
+
+/**
  * Admin › Tutors: a supervisor's view of an individual tutor record.
  * Details include contact facts, university affiliation, role,
  * term attendance overview, owed submissions, session schedule,
@@ -366,9 +379,7 @@ export const TestRemoveModalAndDismissal = {
         const moreBtn = await canvas.findByRole('button', { name: /More actions/i });
         await userEvent.click(moreBtn);
 
-        const removeMenuItem = await body.findByRole('menuitem', { name: 'Remove from PLUS' });
-        await waitFor(() => expect(window.getComputedStyle(removeMenuItem).pointerEvents).not.toBe('none'));
-        await userEvent.click(removeMenuItem);
+        await pickMenuItem(body, 'Remove from PLUS');
 
         const dialog = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
         await expect(dialog).toBeInTheDocument();
@@ -385,9 +396,7 @@ export const TestRemoveModalAndDismissal = {
 
         // Reopen and test Keep tutor button
         await userEvent.click(moreBtn);
-        const removeAgain = await body.findByRole('menuitem', { name: 'Remove from PLUS' });
-        await waitFor(() => expect(window.getComputedStyle(removeAgain).pointerEvents).not.toBe('none'));
-        await userEvent.click(removeAgain);
+        await pickMenuItem(body, 'Remove from PLUS');
 
         const dialogReopened = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
         await expect(dialogReopened).toBeInTheDocument();
@@ -403,9 +412,7 @@ export const TestRemoveModalAndDismissal = {
 
         // Reopen and confirm removal
         await userEvent.click(moreBtn);
-        const removeThird = await body.findByRole('menuitem', { name: 'Remove from PLUS' });
-        await waitFor(() => expect(window.getComputedStyle(removeThird).pointerEvents).not.toBe('none'));
-        await userEvent.click(removeThird);
+        await pickMenuItem(body, 'Remove from PLUS');
 
         const dialogThird = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
         const confirmBtn = within(dialogThird).getByRole('button', { name: 'Remove tutor' });

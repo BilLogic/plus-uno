@@ -148,6 +148,13 @@ const parts = (canvasElement) => {
 
 const rect = (el) => el.getBoundingClientRect();
 
+/**
+ * A toggle's Tooltip takes the first Escape while it is open, and moving focus
+ * off the toggle closes it a beat later, not at once. Wait for it to close, so
+ * the next Escape is the Sidebar's.
+ */
+const tooltipClosed = (doc) => waitFor(() => expect(doc.querySelector('[role="tooltip"][data-open]'), 'the toggle\'s tooltip has closed').toBeNull());
+
 /** Under reduced motion a closing Sidebar fades out in place; wait until it has left the flow. */
 const faded = (frame) => waitFor(() => expect(frame.querySelector('.plus-frame__sidebar[data-leaving]'), 'the closing Sidebar has faded out').toBeNull());
 
@@ -433,6 +440,7 @@ export const FloatingSidebarEscapeAt768 = {
         // Escape closes it, and focus goes back to the Page's toggle. (Focus leaves
         // the Sidebar's toggle first: there the first Escape is its tooltip's.)
         doc.activeElement.blur();
+        await tooltipClosed(doc);
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(p.sidebar()).toBeNull());
         await waitFor(() => expect(doc.activeElement, 'focus is on the Page\'s toggle').toBe(p.toggle));
@@ -445,6 +453,7 @@ export const FloatingSidebarEscapeAt768 = {
         p.content.focus();
         await waitFor(() => expect(p.content).toHaveFocus());
         await expect(p.sidebar(), 'focus leaving does not close it').not.toBeNull();
+        await tooltipClosed(doc);
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(p.sidebar()).toBeNull());
         await waitFor(() => expect(doc.activeElement, 'focus is on the Page\'s toggle').toBe(p.toggle));
@@ -454,6 +463,7 @@ export const FloatingSidebarEscapeAt768 = {
         await userEvent.hover(p.edge());
         await waitFor(() => expect(p.sidebar()).not.toBeNull());
         doc.activeElement.blur();
+        await tooltipClosed(doc);
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(p.sidebar()).toBeNull());
         await waitFor(() => expect(doc.activeElement, 'focus is on the Page\'s toggle').toBe(p.toggle));

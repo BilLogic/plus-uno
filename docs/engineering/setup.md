@@ -340,6 +340,22 @@ The same workflow runs the design system's unit suite, `npm run
 test:design-system` (vitest on jsdom, no browser), as its own `design-system`
 job; its row's `reason` in `scripts/checks.registry.mjs` says why it lives there.
 
+**A story file that stops answering ends the run and names itself.** Its page
+or worker can stop, and then no per-test timeout fires, because that timer
+lives in what stopped; the job used to sit at its 20-minute limit with the file
+unnamed. `scripts/lib/storybook-watchdog.mjs` is a Vitest reporter in the
+runner's own process, wired in by `check:storybook`: a file that has started
+and reported nothing (no test started or finished, no hook) for two minutes
+ends the run, exit code 3, printing `stopped answering: <file>`. Progress is
+timed, not the file's total time, so a long file that keeps finishing tests runs to its end; a healthy
+run prints its longest quiet stretch so the margin is read, not assumed.
+`scripts/lib/storybook-watchdog.test.mjs` runs it against a fixture file that
+hangs. The one stall seen (`NotificationItem.stories.jsx`, once in CI,
+the file after `MotionStageNeverBlank.stories.jsx`) is not reproducible with
+what was tried: the file run alone 20 times in a row, all of it passing, its
+hover, press and computed-style stories each well under a second. Its cause is
+not known; the watchdog is what makes the next one cost minutes and name itself.
+
 Two kinds of failure, two mechanisms:
 
 - **`play` functions and render errors block outright.** There are none failing
