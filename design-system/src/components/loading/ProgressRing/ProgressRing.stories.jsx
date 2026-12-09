@@ -5,6 +5,7 @@ import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.j
 import { expect, within } from 'storybook/test';
 import ProgressRing, { PROGRESS_RING_APPEARANCES, PROGRESS_RING_SIZES } from './ProgressRing';
 import { Ground } from '@/storybook-docs/lib/ground.jsx';
+import { reduceMotionFor, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
 
 export default {
     title: 'Components/Loading/Progress ring',
@@ -244,36 +245,15 @@ export const Focused = {
 
 /**
  * Reduced motion: value changes step immediately with no stroke transition.
- * Reads `@media (prefers-reduced-motion: reduce)` from the loaded stylesheets
- * rather than setting the preference, which is page-wide and would reach the
- * story files running beside this one.
+ * The stylesheet's reduced-motion rules are applied to this story's document
+ * only (`reduced-motion.js`), never to the page the other story files share.
  */
 export const ReducedMotion = () => <Subject />;
+ReducedMotion.beforeEach = ({ canvasElement }) => () => restoreMotionRules(canvasElement.ownerDocument);
 ReducedMotion.play = async ({ canvasElement }) => {
     const ring = within(canvasElement).getByRole('progressbar', { name: 'Uploading session recording' });
     const fill = ring.querySelector('.plus-progress-ring__fill');
-
-    const reducedRules = [];
-    const walk = (rules, inReduced) => {
-        for (const rule of rules) {
-            const isReduced = inReduced
-                || (rule instanceof CSSMediaRule && /prefers-reduced-motion:\s*reduce/.test(rule.media.mediaText));
-            if (rule instanceof CSSStyleRule && isReduced && fill.matches(rule.selectorText)) {
-                reducedRules.push(rule);
-            }
-            if (rule.cssRules) walk(rule.cssRules, isReduced);
-        }
-    };
-    for (const sheet of document.styleSheets) {
-        let rules;
-        try {
-            rules = sheet.cssRules;
-        } catch {
-            continue;
-        }
-        walk(rules, false);
-    }
-
-    await expect(reducedRules.some((r) => r.style.transitionProperty === 'none' || r.style.transition === 'none'), 'disables transition under reduced motion').toBe(true);
+    await reduceMotionFor(fill);
+    await expect(getComputedStyle(fill).transitionProperty, 'disables transition under reduced motion').toBe('none');
     await expect(ring).toHaveAttribute('aria-valuenow', '64');
 };

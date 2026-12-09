@@ -33,11 +33,14 @@ before the surface around it. A node found before a surface finishes leaving
 may be gone from the document by the time the play acts on it, and a click on
 it does nothing: before reopening a menu, wait for the old menu's rows to
 leave. Tutor record's "Test: remove modal confirmation and dismissal" story
-shows the case. A story proves reduced motion inside its own document and
-leaves the page-wide setting alone, because that setting reaches every story
-file running beside it: CSS motion through its document's own rules
-(`reduceMotionRules` in `storybook-docs/lib/reduced-motion.js`), motion read in
-script through the `withReducedMotion` decorator.
+shows the case.
+
+A story proves reduced motion inside its own document and leaves the page-wide
+setting alone, because that setting reaches every story file running beside
+it. `storybook-docs/lib/reduced-motion.js` holds the three ways in: CSS motion
+through the document's own rules (`reduceMotionFor`), the OS setting read in
+script through a stubbed reduce query (`stubReducedMotionQuery`), and the
+in-app Reduced setting through the `withReducedMotion` decorator.
 
 When a play function needs a runner capability, use the adapter in
 `storybook-docs/lib/test-viewport.js`; it handles ordinary Storybook viewing

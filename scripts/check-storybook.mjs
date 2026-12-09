@@ -285,23 +285,29 @@ export function recordFrom({ a11y, totals }) {
  * its own size and every later short run would pass. A genuine removal of
  * story files is recorded by hand in the record, with the reason in the commit.
  *
+ * The message names only the count that fell. `main()` then exits 1. The two
+ * sibling checks end the same way by another route: their `--update` falls
+ * through to the gate, which fails on the same fall. This check's `--update`
+ * runs no gate after the write, so it sets the exit code itself.
+ *
  * @returns {{refused: boolean}} whether the suite size was left as it stood
  */
 export function writeBaseline({ stories, suite }, { a11y, totals }) {
   const found = recordFrom({ a11y, totals });
   const seed = { why: A11Y_WHY };
   stories.update(found.stories, { seed });
-  const refused = !suite.absent && suite.failures(found.suite).some((f) => f.kind === 'fell');
-  if (refused) {
+  const fell = suite.absent ? [] : suite.failures(found.suite).filter((f) => f.kind === 'fell');
+  if (fell.length) {
+    const NAMES = { storyFiles: 'story files', tests: 'tests' };
+    const counts = fell.map((f) => `${f.count} ${NAMES[f.key] ?? f.key} (floor ${f.recorded})`).join(' and ');
     console.error(
-      `[check-storybook] suite size not recorded: ${totals.files} story files and ${totals.tests} tests ` +
-        `are fewer than the current floor. If story files were genuinely removed, edit ${BASELINE} by hand ` +
-        'and say which in the commit.',
+      `[check-storybook] suite size not recorded: ${counts}, fewer than the floor. ` +
+        `If story files were genuinely removed, edit ${BASELINE} by hand and say which in the commit.`,
     );
-    return { refused };
+    return { refused: true };
   }
   suite.update(found.suite, { seed: { ...seed, 'sets.suite.direction': 'grow-only' } });
-  return { refused };
+  return { refused: false };
 }
 
 const splitKey = (key) => {

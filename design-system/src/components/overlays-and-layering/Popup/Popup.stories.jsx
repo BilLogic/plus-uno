@@ -2,9 +2,9 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
 import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
-import { reduceMotionRules, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
+import { stubReducedMotionQuery } from '@/storybook-docs/lib/reduced-motion.js';
 import Popup from './Popup';
-import { expectMenuFade, withReducedMotion } from '@/storybook-docs/lib/overlay-motion-plays';
+import { expectMenuFade } from '@/storybook-docs/lib/overlay-motion-plays';
 import { Button } from '@/components';
 import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.jsx';
 import { DemoLabel } from '@/storybook-docs/lib/template-demo';
@@ -453,24 +453,25 @@ export const OpensAndCloses = {
 };
 
 /**
- * Under reduced motion it still opens to visible, as the same fade. The OS
- * setting reaches Popup twice, in script (`useMotionReduced`) and in its
- * stylesheet, so the story sets both for itself alone: the decorator for the
- * script and the stylesheet's own reduced-motion rules for the CSS.
+ * Under reduced motion it still opens and closes as the same fade, in place.
+ * Popup reads the OS setting in script (`useMotionReduced`) and marks the
+ * surface `data-reduced`, which carries the fade; the story answers that query
+ * as reduced in its own document, before it renders.
  */
 export const ReducedMotion = {
     render: () => <MotionStory id="popup-motion-reduced" />,
-    decorators: [withReducedMotion],
-    beforeEach: ({ canvasElement }) => () => restoreMotionRules(canvasElement.ownerDocument),
+    beforeEach: ({ canvasElement }) => stubReducedMotionQuery(canvasElement.ownerDocument),
     play: async ({ canvasElement }) => {
-        await expect(reduceMotionRules(canvasElement.ownerDocument), 'reduced-motion rules found').toBeGreaterThan(0);
         const doc = canvasElement.ownerDocument;
         await userEvent.click(within(canvasElement).getByRole('button', { name: 'Details' }));
         const popup = await openedPopup(canvasElement, 'popup-motion-reduced');
-        await expect(getComputedStyle(popup).clipPath, 'no clip').toBe('none');
+        await expect(popup).toHaveAttribute('data-reduced', 'true');
+        await expectMenuFade(popup, 'enter');
         await waitFor(() => expect(popup.contains(doc.activeElement)).toBe(true));
         await waitFor(() => expect(popup).toBeVisible());
         await userEvent.keyboard('{Escape}');
+        await expectMenuFade(popup, 'exit');
+        await waitFor(() => expect(doc.getElementById('popup-motion-reduced')).toBeNull());
     },
 };
 

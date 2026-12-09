@@ -1,8 +1,4 @@
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
-import React from 'react';
-import { MotionPreferenceContext } from '@/lib/motionPreference';
-
-export const withReducedMotion = (Story) => React.createElement(MotionPreferenceContext.Provider, { value: true }, React.createElement(Story));
 
 const seconds = (raw) => {
     const value = raw.trim();

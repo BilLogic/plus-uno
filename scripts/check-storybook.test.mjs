@@ -260,6 +260,24 @@ test('--update refuses to lower the suite floor, and still records the violation
   }
 });
 
+test('a refused fall names only the count that fell', (t) => {
+  const root = tree({}, { storyFiles: 1, tests: 5 });
+  const parsed = classify(
+    report([file('a.stories.jsx', [story('Default', 'passed')]), file('b.stories.jsx', [story('Default', 'passed')])]),
+    ROOT,
+  );
+  const said = [];
+  t.mock.method(console, 'error', (text) => said.push(text));
+  try {
+    const { refused } = writeBaseline(openBaseline(root), parsed);
+    assert.ok(refused);
+    assert.match(said.join('\n'), /2 tests \(floor 5\)/);
+    assert.doesNotMatch(said.join('\n'), /\d+ story files/, 'the story-file count rose, so it is not named');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('--update raises the suite floor when the run is larger', () => {
   const root = tree({}, { storyFiles: 1, tests: 1 });
   const parsed = classify(

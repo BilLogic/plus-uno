@@ -1,22 +1,62 @@
 /**
- * Reduced motion for one story, through the stylesheet's own rules.
+ * Reduced motion for one story, inside that story's own document.
  *
- * The runner can only set `prefers-reduced-motion` for the whole browser page,
- * and story files run side by side on that page, so setting it there changes
- * the motion of every file running beside the story. Each story file renders
- * in its own document, with its own copy of the stylesheets. So a story that
- * proves CSS motion under reduced motion rewrites the `prefers-reduced-motion`
- * conditions in its own document instead: `reduce` always matches and
- * `no-preference` never does, while the rules themselves stay exactly as
- * written. ProgressRing's "Reduced Motion" story reads those same rules.
+ * The runner could only set `prefers-reduced-motion` for the whole browser
+ * page, and story files run side by side on that page, so a story that set it
+ * changed the motion of every file running beside it. Each story file renders
+ * in its own frame, with its own document, stylesheets and `window`. So the
+ * three ways a story reaches reduced motion all stay in that document:
  *
- * It reaches CSS only. A component that reads the preference in script
- * (`useMotionReduced`) takes the `withReducedMotion` decorator as well
- * (`overlay-motion-plays.js`).
- *
- * Call `restoreMotionRules` from the story's `beforeEach` cleanup, so the next
- * story in the file starts with the rules as written even when a play fails.
+ * - `reduceMotionFor(element)` for CSS motion: rewrites the document's
+ *   `prefers-reduced-motion` conditions so `reduce` matches and
+ *   `no-preference` does not, leaving the rules as written, and fails unless
+ *   one of the rules it switched on applies to `element`. Restore with
+ *   `restoreMotionRules` in the story's `beforeEach` cleanup.
+ * - `stubReducedMotionQuery(doc)` for the OS setting read in script
+ *   (`useMotionReduced`'s `matchMedia` branch): answers the reduce query as
+ *   matching. Call it from `beforeEach`, before the story renders; it returns
+ *   its own restore, which `beforeEach` takes as its cleanup.
+ * - `withReducedMotion`, a decorator, for the in-app Reduced setting, which
+ *   `useMotionReduced` reads before the OS setting.
  */
+import React from 'react';
+import { expect } from 'storybook/test';
+import { MotionPreferenceContext } from '@/lib/motionPreference';
+
+/** The in-app Reduced setting, for this story only. */
+export const withReducedMotion = (Story) =>
+    React.createElement(MotionPreferenceContext.Provider, { value: true }, React.createElement(Story));
+
+/** The query `useMotionReduced` asks; the stub answers only this exact string. */
+const REDUCE_QUERY = '(prefers-reduced-motion: reduce)';
+
+/**
+ * Makes this document's `matchMedia` answer the reduced-motion query as
+ * matching; every other query still reaches the browser.
+ *
+ * @param {Document} doc the story's document
+ * @returns {() => void} the restore, for `beforeEach` to return
+ */
+export function stubReducedMotionQuery(doc) {
+    const win = doc.defaultView;
+    const original = win.matchMedia;
+    win.matchMedia = (query) => {
+        if (query !== REDUCE_QUERY) return original.call(win, query);
+        return {
+            matches: true,
+            media: query,
+            onchange: null,
+            addEventListener() {},
+            removeEventListener() {},
+            addListener() {},
+            removeListener() {},
+            dispatchEvent: () => false,
+        };
+    };
+    return () => {
+        win.matchMedia = original;
+    };
+}
 
 const REDUCE = /\(\s*prefers-reduced-motion(?:\s*:\s*reduce)?\s*\)/g;
 const NO_PREFERENCE = /\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)/g;
@@ -28,26 +68,47 @@ const NEVER = '(min-width: 1000000px)';
 
 const swapped = new WeakMap();
 
+// By constructor name: each story document has its own CSSOM constructors.
+const isMedia = (rule) => rule.constructor.name === 'CSSMediaRule';
+const isStyle = (rule) => rule.constructor.name === 'CSSStyleRule';
+
 function mediaRules(rules, out) {
     for (const rule of rules) {
-        // By name: each story document has its own CSSMediaRule constructor.
-        if (rule.constructor.name === 'CSSMediaRule') out.push(rule);
+        if (isMedia(rule)) out.push(rule);
         if (rule.cssRules) mediaRules(rule.cssRules, out);
     }
     return out;
 }
 
+function styleRules(rules, out) {
+    for (const rule of rules) {
+        if (isStyle(rule)) out.push(rule);
+        if (rule.cssRules) styleRules(rule.cssRules, out);
+    }
+    return out;
+}
+
 /**
- * Makes this document's reduced-motion rules apply, and its no-preference rules
- * stop applying. Returns how many media rules it rewrote, so a play can assert
- * the swap found the rules it means to prove.
- *
- * @param {Document} doc the story's document (`canvasElement.ownerDocument`)
- * @returns {number}
+ * Whether a rule is written for this element: one of its selectors names a
+ * class, id or attribute and matches it. The global `*` reset in main.scss
+ * matches every element, so it would make any element look covered.
  */
-export function reduceMotionRules(doc) {
-    if (swapped.has(doc)) return swapped.get(doc).length;
+const writtenFor = (element, selectorText) =>
+    selectorText.split(',').some((selector) => {
+        if (!/[.#[]/.test(selector)) return false;
+        try {
+            return element.matches(selector);
+        } catch {
+            // A selector `matches` cannot take, such as one with a pseudo-element.
+            return false;
+        }
+    });
+
+/** Rewrites the document's conditions once; returns the media rules switched on for reduce. */
+function swap(doc) {
+    if (swapped.has(doc)) return swapped.get(doc).on;
     const changed = [];
+    const on = [];
     for (const sheet of doc.styleSheets) {
         let rules;
         try {
@@ -60,15 +121,30 @@ export function reduceMotionRules(doc) {
             const next = text.replace(REDUCE, MATCHES).replace(NO_PREFERENCE, NEVER);
             if (next === text) continue;
             changed.push([rule, text]);
+            if (REDUCE.test(text)) on.push(rule);
+            REDUCE.lastIndex = 0;
             rule.media.mediaText = next;
         }
     }
-    swapped.set(doc, changed);
-    return changed.length;
+    swapped.set(doc, { changed, on });
+    return on;
 }
 
-/** Puts back every condition `reduceMotionRules` rewrote in this document. */
+/**
+ * Applies the stylesheet's reduced-motion rules to `element`'s document, and
+ * fails unless one of them applies to `element` itself: a story proving reduced
+ * motion for a component with no such rule proves nothing.
+ *
+ * @param {Element} element the element whose reduced-motion styles the story reads
+ */
+export async function reduceMotionFor(element) {
+    const on = swap(element.ownerDocument);
+    const applied = on.flatMap((rule) => styleRules(rule.cssRules, [])).filter((rule) => writtenFor(element, rule.selectorText));
+    await expect(applied.length, `a reduced-motion rule applies to ${element.tagName.toLowerCase()}.${[...element.classList].join('.')}`).toBeGreaterThan(0);
+}
+
+/** Puts back every condition `reduceMotionFor` rewrote in this document. */
 export function restoreMotionRules(doc) {
-    for (const [rule, text] of swapped.get(doc) ?? []) rule.media.mediaText = text;
+    for (const [rule, text] of swapped.get(doc)?.changed ?? []) rule.media.mediaText = text;
     swapped.delete(doc);
 }

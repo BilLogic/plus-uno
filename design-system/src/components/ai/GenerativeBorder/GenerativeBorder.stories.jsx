@@ -5,7 +5,7 @@ import { expect, userEvent, within } from 'storybook/test';
 
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
-import { reduceMotionRules, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
+import { reduceMotionFor, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
 import GenerativeBorder, { GENERATIVE_BORDER_RADII } from './GenerativeBorder';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
@@ -141,8 +141,8 @@ ReducedMotion.beforeEach = ({ canvasElement }) => () => restoreMotionRules(canva
 
 /** Under reduced motion the ring stops turning and keeps the same segments. */
 ReducedMotion.play = async ({ canvasElement }) => {
-    await expect(reduceMotionRules(canvasElement.ownerDocument), 'reduced-motion rules found').toBeGreaterThan(0);
     const ring = ringOf(canvasElement);
+    await reduceMotionFor(ring);
     await expect(getComputedStyle(ring).animationName, 'no animation').toBe('none');
     const image = getComputedStyle(ring).backgroundImage;
     await expect(image, 'same segments').toContain(tokenColor(canvasElement, '--ds-border-brand'));

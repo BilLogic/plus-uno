@@ -1,4 +1,4 @@
-import { withReducedMotion } from '@/storybook-docs/lib/overlay-motion-plays';
+import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { TreeTable } from '@/components';

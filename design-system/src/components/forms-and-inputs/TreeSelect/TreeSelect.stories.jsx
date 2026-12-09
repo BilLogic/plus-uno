@@ -1,4 +1,5 @@
-import { withReducedMotion, expectMenuExit } from '@/storybook-docs/lib/overlay-motion-plays';
+import { expectMenuExit } from '@/storybook-docs/lib/overlay-motion-plays';
+import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import { px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import React, { useEffect, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';

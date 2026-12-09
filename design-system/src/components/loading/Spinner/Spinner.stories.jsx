@@ -3,7 +3,7 @@ import { expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/lab
 import { expect, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
-import { reduceMotionRules, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
+import { reduceMotionFor, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
 import Spinner, { SPINNER_APPEARANCES, SPINNER_SIZES } from './Spinner';
 import { Ground } from '@/storybook-docs/lib/ground.jsx';
 
@@ -122,7 +122,7 @@ ReducedMotion.beforeEach = ({ canvasElement }) => () => restoreMotionRules(canva
 ReducedMotion.play = async ({ canvasElement }) => {
     const spinner = within(canvasElement).getByRole('status');
     await expect(getComputedStyle(spinner).animationName, 'turns at rest').toBe('plus-spinner-rotate');
-    await expect(reduceMotionRules(canvasElement.ownerDocument), 'reduced-motion rules found').toBeGreaterThan(0);
+    await reduceMotionFor(spinner);
     await expect(getComputedStyle(spinner).animationName, 'still under reduced motion').toBe('none');
     await expect(spinner).toHaveTextContent('Loading');
 };

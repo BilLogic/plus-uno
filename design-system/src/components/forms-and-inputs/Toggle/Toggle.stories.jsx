@@ -6,7 +6,7 @@ import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { px, probe, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { expectChoiceReadOnly } from '@/storybook-docs/lib/field-states.js';
 import Toggle from './Toggle';
-import { reduceMotionRules, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
+import { reduceMotionFor, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
 import { LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 
 export const Motion = {
@@ -21,12 +21,16 @@ export const Motion = {
         );
         await userEvent.click(toggle);
         await expect(toggle).toHaveAttribute('aria-checked', 'true');
-        await expect(reduceMotionRules(canvasElement.ownerDocument), 'reduced-motion rules found').toBeGreaterThan(0);
+        await reduceMotionFor(thumb);
         await expect(getComputedStyle(thumb).transitionDuration).toBe(
             probe(thumb, 'transitionDuration', 'var(--ds-motion-appearance-fast-duration)'),
         );
+        // The thumb stops sliding and fades in place instead.
+        await expect(getComputedStyle(thumb).transitionProperty, 'no slide').toBe('none');
+        await expect(getComputedStyle(thumb).animationName, 'the fade, checked').toBe('plus-reduced-fade-on');
         await userEvent.click(toggle);
         await expect(toggle).toHaveAttribute('aria-checked', 'false');
+        await expect(getComputedStyle(thumb).animationName, 'the fade restarts, unchecked').toBe('plus-reduced-fade-off');
         await waitFor(() => expect(getComputedStyle(thumb).transform).toBe('none'));
     },
 };

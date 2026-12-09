@@ -257,11 +257,12 @@ npm run regenerate
 
 - **uno-bot bundle (`agents/uno-bot/harness-bundle.md`):** sections, order, `ide-only` stripping and char budgets (`BUDGETS` in `agents/uno-bot/scripts/bundle-harness.mjs`) are exposed in-process through `scripts/lib/bundled-set.mjs` and held by `check:harness-budgets` (cite budgets by key, such as `BUDGETS.constitution`, rather than by number). Rebuild with `node agents/uno-bot/scripts/bundle-harness.mjs` (included in `npm run regenerate`).
 
-`regenerate` stops at the first step that exits non-zero and names it; every
-step before it has already written its files. The Storybook step runs last and
-writes its record even when a story fails, so after a stop there, fix the story
-and re-run that step alone. Its suite-size floor is described in
-[§ The Storybook gate](#the-storybook-gate).
+`regenerate` stops at the first step that exits non-zero and names it; the
+steps before it have already written their files. When it stops at
+`check:storybook -- --update` on a failing story, that step has still written
+its record, and it refuses to lower the suite-size floor
+([§ The Storybook gate](#the-storybook-gate)): fix the story and re-run that
+step alone.
 
 ### Harness seams
 

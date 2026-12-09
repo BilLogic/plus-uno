@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { withReducedMotion } from '@/storybook-docs/lib/overlay-motion-plays';
+import { stubReducedMotionQuery } from '@/storybook-docs/lib/reduced-motion.js';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import SegmentedControl from './SegmentedControl';
 import { Button } from '@/components';
@@ -206,13 +206,13 @@ export const Motion = {
 };
 
 /**
- * Under reduced motion the indicator jumps straight to the new segment. The
- * component reads the preference in script, so the story sets it through the
- * `withReducedMotion` decorator, which reaches this story only.
+ * Under reduced motion the indicator jumps straight to the new segment and
+ * fades in there. The component reads the OS setting in script, so the story
+ * answers that query as reduced in its own document, before it renders.
  */
-export const MotionReduced = {
+export const ReducedMotion = {
     render: () => <Controlled label="Calendar range" options={RANGES} />,
-    decorators: [withReducedMotion],
+    beforeEach: ({ canvasElement }) => stubReducedMotionQuery(canvasElement.ownerDocument),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const group = canvas.getByRole('group', { name: 'Calendar range' });
@@ -221,9 +221,14 @@ export const MotionReduced = {
         await userEvent.click(canvas.getByRole('button', { name: 'Month' }));
         await expect(canvas.getByRole('button', { name: 'Month' })).toHaveAttribute('aria-pressed', 'true');
         await expectIndicatorUnder(group);
+        const fadeBefore = indicator.dataset.fade;
         await userEvent.click(canvas.getByRole('button', { name: 'Day' }));
         const day = canvas.getByRole('button', { name: 'Day' });
         await expect(Math.abs(indicator.getBoundingClientRect().left - day.getBoundingClientRect().left), 'it jumps with no glide').toBeLessThanOrEqual(1);
+        // The fade replaces the move: each jump flips data-fade, which restarts it.
+        await expect(['on', 'off'], 'the jump starts a fade').toContain(indicator.dataset.fade);
+        await expect(indicator.dataset.fade, 'a new fade for the new jump').not.toBe(fadeBefore);
+        await expect(getComputedStyle(indicator).animationName).toBe(`plus-reduced-fade-${indicator.dataset.fade}`);
     },
 };
 

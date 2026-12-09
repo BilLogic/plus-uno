@@ -4,7 +4,7 @@ import { expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/lab
 import { expect, spyOn, userEvent, waitFor, within } from 'storybook/test';
 
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
-import { reduceMotionRules, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
+import { reduceMotionFor, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
 import Skeleton, { SKELETON_PRESETS, SKELETON_RADII, SKELETON_SHAPES } from './Skeleton';
 
 /**
@@ -341,7 +341,7 @@ ReducedMotion.play = async ({ canvasElement }) => {
         return { animation: s.animationName, image: s.backgroundImage, fill: s.backgroundColor };
     });
 
-    await expect(reduceMotionRules(canvasElement.ownerDocument), 'reduced-motion rules found').toBeGreaterThan(0);
+    for (const el of shapes) await reduceMotionFor(el);
     const reduced = measure();
 
     for (const s of reduced) {
