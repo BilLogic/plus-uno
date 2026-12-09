@@ -3,8 +3,8 @@
  * in the shape `claude -p --output-format stream-json` prints, so the eval
  * scores, reads and flags a Codex run with the same code as a Claude one.
  *
- * A model from the CLI's bundled catalog (`CODEX_MODELS`, read from
- * codex-cli 0.160.0) runs here. The run signs in with an API key from the
+ * A `gpt-` model runs here (`isCodex`); the CLI itself refuses a name it does
+ * not know. The run signs in with an API key from the
  * caller's environment (`CODEX_API_KEY`, else `OPENAI_API_KEY`) and nothing
  * else, so every Codex run bills per token.
  *
@@ -18,7 +18,15 @@
  *   off disk, and `history.persistence = "none"`.
  * - No system or managed layer adds to it. The run stops when
  *   `/etc/codex/config.toml`, `managed_config.toml` or `requirements.toml`
- *   exists (`SYSTEM_CONFIG`). A macOS managed profile is not checked.
+ *   exists (`SYSTEM_CONFIG`), or when a managed preferences file for the CLI
+ *   (`com.openai.codex*`) sits anywhere under `/Library/Managed Preferences`
+ *   (`managedPreferenceFiles`).
+ * - No user or project skills. The CLI reads `.agents/skills` under the
+ *   user's home and under the project, outside `CODEX_HOME`, and loads them
+ *   even for an untrusted project. The run stops when `$HOME/.agents/skills`
+ *   holds anything, or the copy has `.agents/skills`. `HOME` is not moved: the
+ *   installed help does not show that the sandbox and the sign-in would still
+ *   work from another one.
  * - No project layer beyond AGENTS.md. A copy's `.codex/config.toml` or
  *   `.codex/rules` stops the run. Its `.codex/hooks.json` stays: the CLI runs
  *   a hook only once trusted, the fresh home trusts none, and the run passes
@@ -29,18 +37,27 @@
  * - The build writes only inside its copy: `-s workspace-write`, with
  *   `sandbox_workspace_write` allowing no network, no `$TMPDIR`, no `/tmp`
  *   and no extra root; `-C` sets the copy as the working root. A judge runs
- *   `-s read-only`. No one is asked to approve anything:
- *   `approval_policy = "never"`.
+ *   `-s read-only`, which blocks writes only: its shell still runs commands
+ *   and reads anywhere, so a judge can read past its bench copy. No one is
+ *   asked to approve anything: `approval_policy = "never"`.
  * - The denied reads: Codex has no file-read tool, so every read goes
- *   through its shell, which the sandbox lets read anywhere. A shell read
- *   past the copy is caught afterwards by `reachedCheckout`, as a Bash read
- *   is on Claude and Gemini; nothing denies it up front.
+ *   through its shell, which the sandbox lets read anywhere, a judge's
+ *   included. A shell read past the copy is caught afterwards by
+ *   `reachedCheckout` (a build's reach and a judge's alike; a judge that
+ *   reached past its bench copy fails its judgement), as a Bash read is on
+ *   Claude and Gemini; nothing denies it up front. The config has permission
+ *   profiles (`[permissions.<name>.filesystem]`, `default_permissions`) that
+ *   could deny a path, but the installed CLI ships no schema or docs, its
+ *   strings show only the access words (read, write, deny, none), and a
+ *   profile cannot be combined with `sandbox_mode`; its exact shape cannot be
+ *   confirmed without a live call, so none is written.
  * - An arm's own denials (`codexDenials`): a shell prefix
  *   (`Bash(npm run check:ds-usage:*)`) becomes a `forbidden` prefix rule in
  *   the run's `rules/default.rules`; a read denial holds only when the copy
  *   lacks the path. Any other denial stops the run, naming it.
  * - The eval's disallowed tools: web search off (`web_search = "disabled"`,
- *   and no network in the sandbox); subagents off (`features.multi_agent`);
+ *   and no network in the sandbox); subagents off (`features.multi_agent` and
+ *   `features.multi_agent_v2`);
  *   skills off (`skills.include_instructions`, `skills.bundled.enabled`).
  * - A lookup arm gets the copy's own `plus-ds` server and no other:
  *   `[mcp_servers]` holds that one entry, and before the agent starts
@@ -48,7 +65,7 @@
  *   servers the run wrote (none on any other arm).
  * - Secrets stay out of the agent's shells and the kept stream:
  *   `shell_environment_policy` keeps the CLI's default excludes and adds the
- *   secret-name list; the version and list calls get no secret variable;
+ *   secret-name list (`SECRET_SHELL_EXCLUDES`, the list `redactSecrets` uses); the version and list calls get no secret variable;
  *   the raw stream is kept with every secret redacted.
  *
  * Proven only against a fake spawn: the config keys and values (beyond
@@ -61,18 +78,22 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { redactSecrets, SECRET_NAME } from './gemini-agent.mjs';
+import { keylessEnv, redactSecrets, SECRET_SHELL_EXCLUDES } from './gemini-agent.mjs';
 
-/** The slugs in codex-cli 0.160.0's bundled model catalog that the eval accepts. */
-export const CODEX_MODELS = ['gpt-6.1-sol', 'gpt-6-sol', 'gpt-6-astra', 'gpt-6-luna', 'gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna', 'gpt-5.5'];
+/**
+ * This engine's models, by prefix: no name of the Claude or Gemini engines
+ * starts `gpt-`, so nothing is split. A `gpt-` name the CLI does not know is
+ * refused by the CLI, before any model call.
+ */
 export const isCodex = (model) => /^gpt-/i.test(String(model ?? ''));
 
 /**
- * USD per million tokens, OpenAI API standard tier, as third-party price
- * trackers reported it on 2026-12-09 (not read from OpenAI's own page);
- * estimates, not invoices. A model with no row has an unknown cost.
+ * USD per million tokens by model, `{ input, cached, cache_write, output, per }`.
+ * A row is added only from the vendor's own pricing page, with its address and
+ * the date read in a comment beside it; there is none yet, so every estimate is
+ * unknown (null). A model with no row has an unknown cost, never a free one.
  */
-export const CODEX_PRICE = { 'gpt-6-sol': { input: 2, cached: 0.2, cache_write: 2.5, output: 10, per: 1_000_000 } };
+export const CODEX_PRICE = {};
 
 /** One normalized usage receipt (`usageOf`'s shape) at the model's price; null when either is missing, never free. */
 export function estimateCodexCost(model, usage) {
@@ -96,7 +117,18 @@ export function codexEnv(env, home) {
 /** Config layers outside the run's home that the CLI would merge into it. */
 export const SYSTEM_CONFIG = ['/etc/codex/config.toml', '/etc/codex/managed_config.toml', '/etc/codex/requirements.toml'];
 /** Project layers in a copy that would reach the build. */
-const PROJECT_CONFIG = ['.codex/config.toml', '.codex/rules'];
+const PROJECT_CONFIG = ['.codex/config.toml', '.codex/rules', '.agents/skills'];
+/** Where macOS keeps managed preferences; a file for the CLI's domain (`com.openai.codex`) here is a layer a run would inherit. */
+export const MANAGED_PREFERENCES = '/Library/Managed Preferences';
+
+/** Managed preference files for the CLI under `root`, at any depth; none when the folder is absent. */
+export function managedPreferenceFiles(root = MANAGED_PREFERENCES) {
+  try {
+    return fs.readdirSync(root, { recursive: true }).filter((rel) => path.basename(String(rel)).startsWith('com.openai.codex')).map((rel) => path.join(root, String(rel)));
+  } catch {
+    return [];
+  }
+}
 
 /** Claude tools the run's config turns off, and the ones only a read-only sandbox does. */
 const OFF_BY_CONFIG = ['Skill', 'Agent', 'Task', 'WebFetch', 'WebSearch', 'NotebookEdit'];
@@ -123,9 +155,6 @@ export function codexDenials({ disallowed = [], deny = [], readOnly = false, exi
   return { rules, refused };
 }
 
-/** Variable-name globs the agent's shells never inherit, beside the CLI's own KEY/SECRET/TOKEN excludes. */
-const SHELL_EXCLUDES = ['*KEY*', '*TOKEN*', '*SECRET*', '*PASSWORD*', '*PASSWD*', '*AUTH*', '*CREDENTIAL*', '*CREDS*', '*PRIVATE*', '*CERT*', '*_PAT'];
-
 const toml = (v) => (Array.isArray(v) ? `[${v.map(toml).join(', ')}]` : JSON.stringify(v));
 
 /** The `config.toml` a run's `CODEX_HOME` holds. */
@@ -148,6 +177,7 @@ export function codexConfig({ mcpConfig = '{"mcpServers":{}}', readOnly = false 
     '',
     '[features]',
     'multi_agent = false',
+    'multi_agent_v2 = false',
     '',
     '[skills]',
     'include_instructions = false',
@@ -161,7 +191,7 @@ export function codexConfig({ mcpConfig = '{"mcpServers":{}}', readOnly = false 
     '[shell_environment_policy]',
     'inherit = "all"',
     'ignore_default_excludes = false',
-    `exclude = ${toml(SHELL_EXCLUDES)}`,
+    `exclude = ${toml(SECRET_SHELL_EXCLUDES)}`,
     ...servers,
     '',
   ].join('\n');
@@ -177,29 +207,116 @@ const unwrap = (command) => {
 };
 
 const READERS = ['cat', 'head', 'tail', 'nl', 'sed', 'less', 'more', 'bat'];
+/** Commands that read no file's contents: nothing to attribute, so they are not counted as unparsed. */
+const NO_READ = ['cd', 'pwd', 'echo', 'printf', 'true', 'false', 'mkdir', 'touch', 'ls', 'export', 'set', 'sleep', 'test', '['];
 
-/** The files a shell script reads with a plain reader (`cat`, `sed -n`, `head`, `nl`…), as paths on the copy. */
-export function readsOf(script, cwd) {
+/**
+ * A shell script cut into its commands at `&&`, `||`, `;`, `|` and newlines
+ * outside quotes, with each heredoc body dropped and its command flagged.
+ */
+function segmentsOf(script) {
+  const text = String(script ?? '');
+  const out = [];
+  let cur = '';
+  let quote = null;
+  let heredoc = null;
+  let flagged = false;
+  const cut = () => {
+    if (cur.trim() || flagged) out.push({ text: cur, heredoc: flagged });
+    cur = '';
+    flagged = false;
+  };
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i];
+    if (quote) {
+      cur += c;
+      if (c === '\\' && quote === '"') {
+        cur += text[i + 1] ?? '';
+        i += 1;
+      } else if (c === quote) quote = null;
+      continue;
+    }
+    if (c === "'" || c === '"') {
+      quote = c;
+      cur += c;
+    } else if (c === '<' && text[i + 1] === '<' && text[i + 2] !== '<') {
+      const m = /^<<-?\s*(?:'([^']*)'|"([^"]*)"|(\w+))/.exec(text.slice(i));
+      if (m) {
+        heredoc = { word: m[1] ?? m[2] ?? m[3], strip: text[i + 2] === '-' };
+        flagged = true;
+        i += m[0].length - 1;
+      } else cur += c;
+    } else if (c === '\n') {
+      cut();
+      if (heredoc) {
+        const rest = text.slice(i + 1).split('\n');
+        const at = rest.findIndex((l) => (heredoc.strip ? l.trim() : l) === heredoc.word);
+        i += at === -1 ? text.length : rest.slice(0, at + 1).join('\n').length + 1;
+        heredoc = null;
+      }
+    } else if (c === ';' || c === '|' || (c === '&' && text[i + 1] === '&')) {
+      if (c !== ';' && text[i + 1] === c) i += 1;
+      cut();
+    } else cur += c;
+  }
+  cut();
+  return out;
+}
+
+/**
+ * The files a shell script reads with a plain reader (`cat`, `sed -n`, `head`,
+ * `nl`…), as paths on the copy, and `unparsed`: how many of its commands the
+ * parser could not attribute to files (a heredoc, an interpreter with inline
+ * code, a tool it does not know, a relative path after a `cd` it could not
+ * resolve). A `cd <dir>` moves the folder later relative paths resolve from.
+ */
+export function parseReads(script, cwd) {
   const files = [];
-  for (const segment of String(script ?? '').split(/&&|\|\||[;|\n]/)) {
-    const tokens = [...segment.matchAll(/'([^']*)'|"((?:\\.|[^"\\])*)"|(\S+)/g)].map((m) => m[1] ?? m[2] ?? m[3]);
+  let unparsed = 0;
+  let here = cwd;
+  for (const { text, heredoc } of segmentsOf(script)) {
+    const tokens = [...text.matchAll(/'([^']*)'|"((?:\\.|[^"\\])*)"|(\S+)/g)].map((m) => m[1] ?? m[2] ?? m[3]);
+    while (tokens.length && /^\w+=/.test(tokens[0])) tokens.shift();
     const [cmd, ...rest] = tokens;
-    if (!READERS.includes(cmd)) continue;
+    if (cmd == null) {
+      if (heredoc) unparsed += 1;
+      continue;
+    }
+    if (cmd === 'cd') {
+      const dir = rest[0];
+      here = dir && !/^[-~$]|[$`(]/.test(dir) && rest.length === 1 ? path.resolve(here ?? '/', dir) : null;
+      continue;
+    }
+    if (!READERS.includes(cmd)) {
+      if (heredoc || !NO_READ.includes(cmd)) unparsed += 1;
+      continue;
+    }
     const args = [];
     let hasScript = false;
     for (let i = 0; i < rest.length; i += 1) {
       const t = rest[i];
-      if (/^\d*[<>]/.test(t)) break;
-      if ((cmd === 'head' || cmd === 'tail') && (t === '-n' || t === '-c')) i += 1;
+      const input = /^<(?!<)(.*)$/.exec(t);
+      if (input) args.push(input[1] || rest[(i += 1)]);
+      else if (/^\d*>/.test(t)) break;
+      else if ((cmd === 'head' || cmd === 'tail') && (t === '-n' || t === '-c')) i += 1;
       else if (cmd === 'sed' && t === '-e') {
         hasScript = true;
         i += 1;
       } else if (!t.startsWith('-')) args.push(t);
     }
-    files.push(...(cmd === 'sed' && !hasScript ? args.slice(1) : args).map((p) => abs(p, cwd)));
+    const named = (cmd === 'sed' && !hasScript ? args.slice(1) : args).filter((p) => p != null);
+    for (const p of named) {
+      if (path.isAbsolute(p)) files.push(p);
+      else if (here == null) unparsed += 1;
+      else files.push(path.join(here, p));
+    }
+    if (heredoc) unparsed += 1;
   }
-  return files;
+  return { files, unparsed };
 }
+
+/** The files a shell script reads (`parseReads`). */
+export const readsOf = (script, cwd) => parseReads(script, cwd).files;
 
 /** One Codex item as the Claude `tool_use` parts it corresponds to; none for a message or reasoning. */
 export function claudeToolUse(item, cwd) {
@@ -211,7 +328,8 @@ export function claudeToolUse(item, cwd) {
       return [];
     case 'command_execution': {
       const command = unwrap(item.command);
-      return [{ type: 'tool_use', name: 'Bash', input: { command } }, ...readsOf(command, cwd).map((file_path) => ({ type: 'tool_use', name: 'Read', input: { file_path } }))];
+      const { files, unparsed } = parseReads(command, cwd);
+      return [{ type: 'tool_use', name: 'Bash', input: { command }, unparsed }, ...files.map((file_path) => ({ type: 'tool_use', name: 'Read', input: { file_path } }))];
     }
     case 'file_change':
       return (item.changes ?? []).map((c) => ({ type: 'tool_use', name: c.kind === 'add' ? 'Write' : 'Edit', input: { file_path: abs(c.path, cwd) } }));
@@ -320,8 +438,8 @@ function listedServers({ spawn, cwd, env }) {
   } catch {
     throw stop('codex mcp list --json printed something that is not JSON');
   }
-  const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.servers) ? parsed.servers : Object.keys(parsed ?? {}).map((name) => ({ name }));
-  return list.map((s) => (typeof s === 'string' ? s : s?.name)).sort();
+  if (!Array.isArray(parsed) || parsed.some((s) => typeof s?.name !== 'string')) throw stop('codex mcp list --json printed something that is not an array of named servers');
+  return parsed.map((s) => s.name).sort();
 }
 
 /**
@@ -332,10 +450,19 @@ function listedServers({ spawn, cwd, env }) {
  * value in `env` redacted (`transcript`). Anything the run cannot hold
  * throws before the agent starts.
  */
-export function runCodex({ cwd, prompt, model, readOnly, disallowed, deny, mcp, spawn, env = process.env, exists = fs.existsSync }) {
+export function runCodex({ cwd, prompt, model, readOnly, disallowed, deny, mcp, spawn, env = process.env, exists = fs.existsSync, managedRoot = MANAGED_PREFERENCES, list = (dir) => fs.readdirSync(dir) }) {
   if (!codexAuth(env)) throw new Error('A Codex run signs in with CODEX_API_KEY or OPENAI_API_KEY; a stored ChatGPT sign-in lives in the operator\'s own CODEX_HOME, which a run never reads (docs/evals/ds-usage.md § Run it on the OpenAI CLI).');
-  const layers = [...SYSTEM_CONFIG, ...PROJECT_CONFIG.map((rel) => path.join(cwd, rel))].filter((p) => exists(p));
+  const layers = [...SYSTEM_CONFIG, ...PROJECT_CONFIG.map((rel) => path.join(cwd, rel))].filter((p) => exists(p)).concat(managedPreferenceFiles(managedRoot));
   if (layers.length) throw stop(`${layers.join(', ')} would reach the build`);
+  // The CLI reads user skills from `.agents/skills` in the user's home, outside CODEX_HOME.
+  const userSkills = path.join(env.HOME || os.homedir(), '.agents/skills');
+  let skills = [];
+  try {
+    skills = list(userSkills);
+  } catch {
+    // no such folder: no user skills
+  }
+  if (skills.length) throw stop(`${userSkills} holds a skill (${skills.length} entries) that would reach the build`);
   const { rules, refused } = codexDenials({ disallowed, deny, readOnly, exists });
   if (refused.length) throw stop(`Codex cannot enforce: ${refused.join('; ')}`);
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-codex-'));
@@ -348,7 +475,7 @@ export function runCodex({ cwd, prompt, model, readOnly, disallowed, deny, mcp, 
     }
     const runEnv = codexEnv(env, home);
     // Reading the version and listing servers call no model, so they get no key.
-    const keyless = Object.fromEntries(Object.entries(runEnv).filter(([name]) => !SECRET_NAME.test(name)));
+    const keyless = keylessEnv(runEnv);
     const version = spawn('codex', ['--version'], { encoding: 'utf8', input: '', timeout: 60 * 1000, env: keyless });
     const cliVersion = String(version?.stdout ?? '').trim() || null;
     const expected = Object.keys(JSON.parse(mcp.mcpConfig).mcpServers ?? {}).sort();

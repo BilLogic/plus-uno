@@ -57,7 +57,7 @@ import { forwardedProps } from './lib/ds-placements.mjs';
 import { blankComments, jsxElementsOf } from './lib/jsx-scan.mjs';
 import { isEntry } from './lib/findings.mjs';
 import { estimateGeminiCost, GEMINI_PRICE, geminiAuth, isGemini, redactSecrets, runGemini, vertexBudget, vertexMissing } from './lib/gemini-agent.mjs';
-import { CODEX_MODELS, CODEX_PRICE, codexAuth, estimateCodexCost, isCodex, runCodex } from './lib/codex-agent.mjs';
+import { CODEX_PRICE, codexAuth, estimateCodexCost, isCodex, runCodex } from './lib/codex-agent.mjs';
 import { headLinks } from './lib/registry.mjs';
 import { parseDsIndex, serializeDsIndex } from './lib/ds-lookup.mjs';
 
@@ -2553,9 +2553,6 @@ export function options(argv) {
   const budgetSince = value('budget-since', '');
   const model = value('model', 'sonnet');
   const judgeModel = value('judge-model', model);
-  for (const [flag, m] of [['model', model], ['judge-model', judgeModel]]) {
-    if (isCodex(m) && !CODEX_MODELS.includes(m)) throw new Error(`--${flag}: ${m} is not in the OpenAI CLI's catalog (known: ${CODEX_MODELS.join(', ')})`);
-  }
   if (budgetSince && !/^\d{4}-\d{2}-\d{2}/.test(budgetSince)) throw new Error('--budget-since takes an ISO date, such as 2026-12-04');
   return {
     budgetUsd: Number(value('budget-usd', '45')),

@@ -2581,10 +2581,9 @@ test('rescore, rerender, rejudge and public-paths keep build_prompt_sha and buil
   }
 });
 
-test('options: an OpenAI CLI model from the CLI\'s catalog is taken; another gpt- name stops, listing the known ones', () => {
+test('options: a gpt- model is taken as it is, for build and judge; the CLI refuses a name it does not know', () => {
   assert.equal(options(['--model', 'gpt-6-sol']).model, 'gpt-6-sol');
-  assert.throws(() => options(['--model', 'gpt-9-made-up']), /--model: gpt-9-made-up is not in the OpenAI CLI's catalog \(known: gpt-6\.1-sol, gpt-6-sol/);
-  assert.throws(() => options(['--judge-model', 'gpt-9-made-up']), /--judge-model: gpt-9-made-up/);
+  assert.equal(options(['--model', 'sonnet', '--judge-model', 'gpt-9-not-yet-released']).judgeModel, 'gpt-9-not-yet-released');
 });
 
 test('options: the judge runs on the build\'s model unless --judge-model names another', () => {
@@ -2618,8 +2617,9 @@ test('signIn: a Claude run and a Gemini run pass the checks they passed before',
 test('codexRowFields: sign-in kind, CLI version, the price table and an estimate that counts the judges on the same engine', () => {
   const usage = { input_tokens: 1_000_000, cache_read_tokens: 0, cache_creation_tokens: 0, output_tokens: 0, cost_usd: null };
   const fields = codexRowFields({ model: 'gpt-6-sol', cliVersion: 'codex-cli 0.160.0', buildUsage: usage, judgeUsage: usage, fitUsage: null, env: { OPENAI_API_KEY: 'fake-key-for-test-0000' } });
-  assert.deepEqual([fields.codex_auth, fields.codex_cli_version, fields.estimated_cost_usd, fields.protocol], ['openai-api-key', 'codex-cli 0.160.0', 4, 'codex-r1-isolated-v1']);
-  assert.deepEqual(fields.codex_price, { input: 2, cached: 0.2, cache_write: 2.5, output: 10, per: 1_000_000 });
+  assert.deepEqual([fields.codex_auth, fields.codex_cli_version, fields.protocol], ['openai-api-key', 'codex-cli 0.160.0', 'codex-r1-isolated-v1']);
+  // No model has a vendor price yet, so the estimate and the price row are unknown, never zero.
+  assert.deepEqual([fields.estimated_cost_usd, fields.codex_price], [null, null]);
   assert.ok(!JSON.stringify(fields).includes('fake-key-for-test-0000'));
   // A model with no price row, or a receipt with no usage, is unknown, never free.
   assert.equal(codexRowFields({ model: 'gpt-5.5', buildUsage: usage, env: {} }).estimated_cost_usd, null);
@@ -2629,7 +2629,7 @@ test('codexRowFields: sign-in kind, CLI version, the price table and an estimate
 test('rowAuth: a Codex row carries codexRowFields; a judge on another engine is costed and signed in apart from the build', () => {
   const usage = { input_tokens: 1_000_000, cache_read_tokens: 0, cache_creation_tokens: 0, output_tokens: 0, cost_usd: 0.5 };
   const row = rowAuth({ model: 'gpt-6-sol', judgeModel: 'sonnet', claudeAuth: 'subscription: claude.ai (max)', claudeCliVersion: '9.9.9', cliVersion: 'codex-cli 0.160.0', buildUsage: usage, judgeUsage: usage, fitUsage: usage, env: { CODEX_API_KEY: 'k' } });
-  assert.deepEqual([row.codex_auth, row.estimated_cost_usd, row.judge_estimated_cost_usd, row.claude_auth, row.claude_cli_version], ['codex-api-key', 2, 1, 'subscription: claude.ai (max)', '9.9.9']);
+  assert.deepEqual([row.codex_auth, row.estimated_cost_usd, row.judge_estimated_cost_usd, row.claude_auth, row.claude_cli_version], ['codex-api-key', null, 1, 'subscription: claude.ai (max)', '9.9.9']);
   assert.equal(estimateFor('sonnet', null), 0);
   const gemini = rowAuth({ model: 'gemini-3.8-flash', judgeModel: 'sonnet', claudeAuth: 'x', cliVersion: '0.72.0', buildUsage: { input_tokens: 0, output_tokens: 0 }, judgeUsage: usage, fitUsage: null, env: {} });
   assert.deepEqual([gemini.estimated_cost_usd, gemini.judge_estimated_cost_usd], [0, 0.5]);

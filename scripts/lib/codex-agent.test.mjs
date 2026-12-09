@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import os from 'node:os';
+
 import {
-  CODEX_MODELS,
-  CODEX_PRICE,
   claudeToolUse,
   codexAuth,
   codexConfig,
@@ -13,6 +13,8 @@ import {
   codexEnv,
   estimateCodexCost,
   isCodex,
+  managedPreferenceFiles,
+  parseReads,
   readsOf,
   runCodex,
   SYSTEM_CONFIG,
@@ -24,14 +26,15 @@ const done = (item) => line({ type: 'item.completed', item });
 const TURN_DONE = line({ type: 'turn.completed', usage: { input_tokens: 0, cached_input_tokens: 0, output_tokens: 0, reasoning_output_tokens: 0 } });
 const NONE = { mcpConfig: '{"mcpServers":{}}' };
 const LOOKUP = { mcpConfig: JSON.stringify({ mcpServers: { 'plus-ds': { type: 'stdio', command: 'node', args: ['/copy/scripts/ds-mcp.mjs'] } } }) };
-const KEY = { OPENAI_API_KEY: 'fake-key-for-test-0000', PATH: '/bin' };
+const KEY = { OPENAI_API_KEY: 'fake-key-for-test-0000', PATH: '/bin', HOME: '/home/u' };
 
-test('a model from the CLI\'s bundled catalog picks the Codex builder; other names do not', () => {
+test('a gpt- name picks the Codex builder, whatever the model; the other engines\' names do not, and the CLI refuses a name it does not know', () => {
   assert.equal(isCodex('gpt-6-sol'), true);
-  assert.equal(isCodex('gpt-5.6-terra'), true);
+  assert.equal(isCodex('gpt-9-not-yet-released'), true);
   assert.equal(isCodex('sonnet'), false);
+  assert.equal(isCodex('opus'), false);
+  assert.equal(isCodex('claude-sonnet-5-5'), false);
   assert.equal(isCodex('gemini-3.8-flash'), false);
-  assert.ok(CODEX_MODELS.includes('gpt-6.1-sol'));
 });
 
 test('a Codex run signs in with CODEX_API_KEY, else OPENAI_API_KEY, else not at all', () => {
@@ -65,7 +68,7 @@ test('config: no approvals, sandboxed writes in the copy only, no network or web
   assert.match(c, /^web_search = "disabled"$/m);
   assert.match(c, /^project_doc_max_bytes = 1048576$/m);
   assert.match(c, /\[sandbox_workspace_write\]\nnetwork_access = false\nexclude_tmpdir_env_var = true\nexclude_slash_tmp = true\nwritable_roots = \[\]/);
-  assert.match(c, /\[features\]\nmulti_agent = false/);
+  assert.match(c, /\[features\]\nmulti_agent = false\nmulti_agent_v2 = false/);
   assert.match(c, /\[skills\]\ninclude_instructions = false\n\n\[skills\.bundled\]\nenabled = false/);
   assert.match(c, /\[history\]\npersistence = "none"/);
   assert.match(c, /\[shell_environment_policy\]\ninherit = "all"\nignore_default_excludes = false\nexclude = \[.*"\*KEY\*".*\]/);
@@ -81,9 +84,39 @@ test('shell reads become Read calls on the copy; the command is kept as a Bash l
   assert.deepEqual(readsOf('rg -n Button src; ls -la', '/copy'), []);
   const parts = claudeToolUse({ type: 'command_execution', command: "/bin/zsh -lc 'cat AGENTS.md'" }, '/copy');
   assert.deepEqual(parts, [
-    { type: 'tool_use', name: 'Bash', input: { command: 'cat AGENTS.md' } },
+    { type: 'tool_use', name: 'Bash', input: { command: 'cat AGENTS.md' }, unparsed: 0 },
     { type: 'tool_use', name: 'Read', input: { file_path: '/copy/AGENTS.md' } },
   ]);
+});
+
+test('a ; inside a quoted sed script does not split the command', () => {
+  assert.deepEqual(readsOf("sed -n '1,5p;9p' a.md", '/copy'), ['/copy/a.md']);
+  assert.deepEqual(readsOf('sed -n "1p;2p" a.md && cat b.md', '/copy'), ['/copy/a.md', '/copy/b.md']);
+  assert.deepEqual(readsOf("sed -e 's;a;b;' c.md; cat d.md", '/copy'), ['/copy/c.md', '/copy/d.md']);
+});
+
+test('a path after cd <dir> && resolves from that folder; a cd the parser cannot resolve leaves later relative reads unattributed', () => {
+  assert.deepEqual(readsOf('cd design-system && cat guidelines/overview.md', '/copy'), ['/copy/design-system/guidelines/overview.md']);
+  assert.deepEqual(readsOf('cd a && cd ../b && head -n 3 x.md', '/copy'), ['/copy/b/x.md']);
+  assert.deepEqual(readsOf('cd /elsewhere; cat y.md', '/copy'), ['/elsewhere/y.md']);
+  const lost = parseReads('cd "$SOMEWHERE" && cat z.md; cat /abs/w.md', '/copy');
+  assert.deepEqual(lost, { files: ['/abs/w.md'], unparsed: 1 });
+});
+
+test('parseReads counts the commands it could not attribute to files: inline-code interpreters, heredocs, tools it does not know', () => {
+  assert.deepEqual(parseReads('cat a.md', '/c'), { files: ['/c/a.md'], unparsed: 0 });
+  assert.deepEqual(parseReads('ls -la; pwd; echo hi; cd src', '/c'), { files: [], unparsed: 0 });
+  assert.equal(parseReads('python3 -c "print(open(\'a\').read())"', '/c').unparsed, 1);
+  assert.equal(parseReads("node -e 'console.log(1)'; rg -n Button src", '/c').unparsed, 2);
+  const heredoc = parseReads("cat > out.md <<'EOF'\ncat secret.md\nEOF\ncat b.md", '/c');
+  assert.deepEqual(heredoc, { files: ['/c/b.md'], unparsed: 1 });
+  assert.deepEqual(parseReads('cat < in.md', '/c'), { files: ['/c/in.md'], unparsed: 0 });
+  assert.deepEqual(parseReads('rg x src | head -n 5', '/c'), { files: [], unparsed: 1 });
+});
+
+test('the unparsed count rides on the Bash call it belongs to', () => {
+  const [bash] = claudeToolUse({ type: 'command_execution', command: "python3 -c 'x'" }, '/copy');
+  assert.equal(bash.unparsed, 1);
 });
 
 test('file changes are writes; lookup calls map to the plus-ds names; anything else is kept raw and unmapped', () => {
@@ -136,11 +169,12 @@ test('a failed turn is an error result; a stream with no turn end gives no resul
   assert.equal(toClaudeStream(line({ type: 'thread.started' }), '/c'), '');
 });
 
-test('Codex estimates bill uncached, cached, cache-write and output tokens at the stated price; an unpriced model is unknown, never free', () => {
-  assert.deepEqual(CODEX_PRICE['gpt-6-sol'], { input: 2, cached: 0.2, cache_write: 2.5, output: 10, per: 1_000_000 });
-  assert.equal(estimateCodexCost('gpt-6-sol', { input_tokens: 1_000_000, cache_read_tokens: 2_000_000, cache_creation_tokens: 0, output_tokens: 100_000 }), 3.4);
+test('no Codex model has a price row until one is read from the vendor\'s own page: every estimate is unknown, never free', () => {
+  for (const model of ['gpt-6-sol', 'gpt-5.5', 'gpt-9-not-yet-released']) {
+    assert.equal(estimateCodexCost(model, { input_tokens: 1_000_000, output_tokens: 1_000_000 }), null, model);
+  }
   assert.equal(estimateCodexCost('gpt-6-sol', { input_tokens: null, output_tokens: null }), null);
-  assert.equal(estimateCodexCost('gpt-5.5', { input_tokens: 1, output_tokens: 1 }), null);
+  assert.equal(estimateCodexCost('gpt-6-sol', null), null);
 });
 
 /** A spawn that answers `--version`, `mcp list --json` and the agent run, and records each call. */
@@ -157,7 +191,7 @@ const fakeCli = ({ listed = [], stdout = TURN_DONE, version = 'codex-cli 0.160.0
 };
 const agentRuns = (calls) => calls.filter((c) => c.args[0] === 'exec');
 const noSystem = () => false;
-const run = (over = {}) => runCodex({ cwd: '/copy', prompt: 'go', model: 'gpt-6-sol', readOnly: false, disallowed: ['Skill', 'Agent', 'Task', 'WebFetch', 'WebSearch'], deny: [], mcp: NONE, env: KEY, exists: noSystem, ...over });
+const run = (over = {}) => runCodex({ cwd: '/copy', prompt: 'go', model: 'gpt-6-sol', readOnly: false, disallowed: ['Skill', 'Agent', 'Task', 'WebFetch', 'WebSearch'], deny: [], mcp: NONE, env: KEY, exists: noSystem, managedRoot: '/nonexistent-managed-preferences', list: () => [], ...over });
 
 test('the agent run is a sandboxed, ephemeral, strict-config exec in the copy, prompt on stdin, events as JSON', () => {
   const { spawn, calls } = fakeCli();
@@ -202,9 +236,40 @@ test('a system config layer, or project config or rules in the copy, stops the r
     assert.throws(() => run({ spawn, exists: (p) => p === file }), new RegExp(`${file.replace(/[.]/g, '\\.')}.*would reach the build`));
     assert.equal(calls.length, 0);
   }
-  for (const rel of ['.codex/config.toml', '.codex/rules']) {
-    const { spawn } = fakeCli();
-    assert.throws(() => run({ spawn, exists: (p) => p === `/copy/${rel}` }), /would reach the build/);
+  for (const rel of ['.codex/config.toml', '.codex/rules', '.agents/skills']) {
+    const { spawn, calls } = fakeCli();
+    assert.throws(() => run({ spawn, exists: (p) => p === `/copy/${rel}` }), new RegExp(`/copy/${rel.replace(/[.]/g, '\\.')}.*would reach the build`));
+    assert.equal(calls.length, 0);
+  }
+});
+
+test('a user skill under $HOME/.agents/skills stops the run, naming the folder; an empty or missing one does not', () => {
+  const holds = { HOME: '/home/u' };
+  const { spawn, calls } = fakeCli();
+  assert.throws(() => run({ spawn, env: { ...KEY, ...holds }, list: (d) => (d === '/home/u/.agents/skills' ? ['my-skill'] : []) }), /\/home\/u\/\.agents\/skills holds a skill.*that build spends nothing; the batch stops/);
+  assert.equal(calls.length, 0);
+  const ok = fakeCli();
+  run({ spawn: ok.spawn, list: () => [] });
+  assert.equal(agentRuns(ok.calls).length, 1);
+});
+
+test('a managed preferences file for the CLI, at any depth, stops the run; other files there do not', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'managed-prefs-'));
+  try {
+    fs.mkdirSync(path.join(root, 'someone'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'com.apple.dock.plist'), '');
+    assert.deepEqual(managedPreferenceFiles(root), []);
+    assert.deepEqual(managedPreferenceFiles(path.join(root, 'missing')), []);
+    const ok = fakeCli();
+    run({ spawn: ok.spawn, managedRoot: root });
+    assert.equal(agentRuns(ok.calls).length, 1);
+    fs.writeFileSync(path.join(root, 'someone', 'com.openai.codex.plist'), '');
+    assert.deepEqual(managedPreferenceFiles(root), [path.join(root, 'someone', 'com.openai.codex.plist')]);
+    const { spawn, calls } = fakeCli();
+    assert.throws(() => run({ spawn, managedRoot: root }), /com\.openai\.codex\.plist.*would reach the build/);
+    assert.equal(calls.length, 0);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });
 
@@ -226,6 +291,14 @@ test('a server list the CLI did not give (an error, or not JSON) stops the run, 
   assert.throws(() => run({ spawn: failed.spawn }), /codex mcp list.*status 2/);
   const garbled = fakeCli({ listOut: 'Name  Command\n' });
   assert.throws(() => run({ spawn: garbled.spawn }), /codex mcp list.*not JSON/);
+});
+
+test('the server list must be a JSON array of named entries: an object, a wrapper or a bare string stops the run', () => {
+  for (const listOut of ['{}', '{"plus-ds":{}}', '{"servers":[]}', 'null', '["plus-ds"]', '[{"command":"node"}]']) {
+    const { spawn, calls } = fakeCli({ listOut });
+    assert.throws(() => run({ spawn, mcp: LOOKUP }), /codex mcp list --json printed .*not an array/, listOut);
+    assert.equal(agentRuns(calls).length, 0);
+  }
 });
 
 test('the version and list calls get no secret variable; the agent run gets the key it signs in with', () => {
