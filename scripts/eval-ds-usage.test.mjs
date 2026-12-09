@@ -213,6 +213,14 @@ test('render: a missing browser or server is recorded as render_error and a11y_e
   assert.deepEqual(out, { screenshot: null, render_findings: null, render_error: 'no playwright', page_errors: null, a11y_violations: null, a11y_error: 'no playwright' });
 });
 
+test('render: a render_error carrying a local path and a require stack reaches the row cleaned like a page error', async (t) => {
+  const failure = "Cannot find module '/Users/bill/plus/node_modules/vite/dist/index.js'\nRequire stack:\n- /Users/bill/plus/scripts/eval.mjs\n- /home/bill/x.js";
+  const out = await render({ folder: inCopy(t), load: async () => { throw new Error(failure); } });
+  assert.equal(out.render_error, "Cannot find module '<path>'");
+  assert.equal(out.a11y_error, out.render_error, 'the same failure is recorded the same way for a11y');
+  assert.doesNotMatch(`${out.render_error}${out.a11y_error}`, /bill|Users|home|Require stack/);
+});
+
 test('render: a kept build that cannot be staged leaves no temporary folder behind', async () => {
   const stages = () => fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith('ds-eval-shot-')).sort();
   const before = stages();
@@ -944,6 +952,15 @@ test('pageErrorLine: no local path, home folder or URL of any scheme reaches the
   assert.doesNotMatch(pageErrorLine({ name: 'Error at /Users/bill/x.js', message: 'boom' }), /bill/, 'a page sets its own error name; it is cleaned too');
   assert.equal(pageErrorLine({ name: 'Error', message: 'a/b/c is not </div>' }), 'Error: a/b/c is not </div>', 'a relative path and a closing tag stay');
   assert.equal(pageErrorLine({ name: 'TypeError', message: 'x is undefined\n    at f (http://127.0.0.1/x.js)' }), 'TypeError: x is undefined');
+});
+
+test('pageErrorLine: a Windows network path or spaced path leaves no fragment; a quoted path keeps its quotes and the words after it', () => {
+  assert.equal(pageErrorLine({ name: 'Error', message: 'boom \\\\server\\share\\name\\a.js' }), 'Error: boom <path>', 'a network path');
+  assert.equal(pageErrorLine({ name: 'Error', message: 'boom C:\\Program Files\\plus\\a.js' }), 'Error: boom <path>', 'a spaced path outside Users');
+  assert.equal(pageErrorLine({ name: 'Error', message: 'boom src/components/x.js failed' }), 'Error: boom src/components/x.js failed', 'a relative path stays');
+  assert.equal(pageErrorLine({ name: 'Error', message: "Cannot find module '/Users/bill/x.js' from here" }), "Error: Cannot find module '<path>' from here", 'text after a quoted path stays');
+  assert.equal(pageErrorLine({ name: 'Error', message: 'Cannot read "/Users/bill guo/x.js" twice' }), 'Error: Cannot read "<path>" twice', 'a quoted home path with a space leaves no name behind');
+  assert.equal(pageErrorLine({ name: 'Error', message: "Cannot open 'C:\\Program Files\\x.js' now" }), "Error: Cannot open '<path>' now", 'a quoted spaced Windows path');
 });
 
 test('render: page errors are settled (distinct, capped) even when the screenshot fails after load', async (t) => {
