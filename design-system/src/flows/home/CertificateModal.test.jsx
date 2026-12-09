@@ -64,6 +64,16 @@ describe('Home: Certificate earned', { timeout: 15_000 }, () => {
             expect(onAddToLinkedIn).toHaveBeenCalledTimes(1);
             expect(onCopyLink).toHaveBeenCalledWith(CERTIFIED_TUTOR_CERTIFICATE);
         });
+
+        it('closes on one Escape while the Copy link Tooltip shows', async () => {
+            const user = userEvent.setup();
+            const onClose = vi.fn();
+            render(<CertificateModal show name={TUTOR.name} certificate={CERTIFIED_TUTOR_CERTIFICATE} onClose={onClose} />);
+            within(screen.getByTestId('home-certificate')).getByRole('button', { name: 'Copy link' }).focus();
+            await screen.findByRole('tooltip');
+            await user.keyboard('{Escape}');
+            expect(onClose).toHaveBeenCalledTimes(1);
+        });
     });
 
     describe('Copy link', () => {

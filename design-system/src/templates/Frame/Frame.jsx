@@ -366,14 +366,10 @@ const Frame = ({
             focusToggleOnClose.current = false;
             focusToggle();
         } else if (event.type === 'tooltip-escape' && frameRef.current?.contains(event.keyEvent?.target)) {
-            // An Escape that only closed a Tooltip in the Frame closes what it
-            // would have closed with no Tooltip there: the user never asked for
-            // it. An overlay Panel closes when the press came from inside it;
-            // otherwise a raised Sidebar closes, and with none raised, the
-            // overlay Panel. A docked Panel never closes on Escape. One in a
-            // popup or Modal drawn outside the Frame leaves both, so that
-            // surface keeps Escape. (A Modal already closed a raised Sidebar
-            // when it opened, and while one is open no press starts in the Frame.)
+            // The user never asked for that Tooltip, so its Escape closes what a
+            // plain Escape would have; the order is the overlay module's header
+            // rule ("An Escape that only a Tooltip handled"). A press from a
+            // popup or Modal drawn outside the Frame is that surface's to keep.
             const panelUp = panelOverlayOpenRef.current;
             if (panelUp && panelRef.current?.contains(event.keyEvent.target)) {
                 setPanelOpen(false);

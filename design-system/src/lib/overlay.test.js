@@ -13,6 +13,7 @@ import {
     useBoundedOverlay,
     useFloatingOverlay,
     useOverlaySlot,
+    useTooltipEscapeClaim,
     isPressInRaisedOverlay,
     isOverlayRaisedOver,
 } from './overlay';
@@ -101,6 +102,43 @@ describe('subscribeOverlays', () => {
         reportTooltipEscape(undefined);
         unsubscribe();
         expect(events).toEqual([{ type: 'tooltip-escape', count: 0, keyEvent: fresh }]);
+    });
+
+    it('hands a Tooltip Escape to the innermost open layer around its trigger, whatever order they mounted in, and passes on the rest', () => {
+        const outer = document.createElement('div');
+        const inner = document.createElement('div');
+        const trigger = document.createElement('button');
+        const elsewhere = document.createElement('button');
+        inner.append(trigger);
+        outer.append(inner);
+        document.body.append(outer, elsewhere);
+        const escapeFrom = (node) => {
+            const keyEvent = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+            Object.defineProperty(keyEvent, 'target', { value: node });
+            reportTooltipEscape(keyEvent);
+            return keyEvent;
+        };
+        const claimed = [];
+        const events = [];
+        const unsubscribe = subscribeOverlays((event) => events.push(event.type));
+        // The inner layer mounts first, so mount order cannot be what picks it.
+        const innerClaim = renderHook(({ active }) => useTooltipEscapeClaim({ current: inner }, active, () => claimed.push('inner')), { initialProps: { active: true } });
+        const outerClaim = renderHook(() => useTooltipEscapeClaim({ current: outer }, true, () => claimed.push('outer')));
+        try {
+            escapeFrom(trigger);
+            escapeFrom(elsewhere);
+            innerClaim.rerender({ active: false });
+            escapeFrom(trigger);
+            outerClaim.unmount();
+            escapeFrom(trigger);
+            expect(claimed).toEqual(['inner', 'outer']);
+            expect(events).toEqual(['tooltip-escape', 'tooltip-escape']);
+        } finally {
+            innerClaim.unmount();
+            unsubscribe();
+            outer.remove();
+            elsewhere.remove();
+        }
     });
 });
 

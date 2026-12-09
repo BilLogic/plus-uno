@@ -1,4 +1,4 @@
-import { cloneElement, createContext, createElement, useCallback, useContext, useMemo, useRef, useState, useLayoutEffect } from 'react';
+import { cloneElement, createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
 
 /**
  * The shared overlay module (B4): the one place that owns the portal
@@ -41,11 +41,15 @@ import { cloneElement, createContext, createElement, useCallback, useContext, us
  *   or the overlay Panel.** A Tooltip opens on focus or hover, not because
  *   the user asked for it, so it must not cost a floating or peeking Sidebar,
  *   or a Panel over the Page, an extra press. Base UI stops a Tooltip's
- *   Escape where it closes it, so neither hears it; `Tooltip` reports it
- *   through `reportTooltipEscape` and `Frame`, when the press came from
- *   inside the Frame, closes what a plain Escape there would: the overlay
- *   Panel for a press inside it, else a raised Sidebar, else the overlay
- *   Panel. A docked Panel stays. Base UI's `allowPropagation()` was tried
+ *   Escape at its trigger, so nothing around it hears it; `Tooltip` reports
+ *   it through `reportTooltipEscape`, and the press does what a plain Escape
+ *   from that trigger would. In order: a layer around the trigger that takes
+ *   Escape through its own keydown handler (a Section's inline detail)
+ *   claims it with `useTooltipEscapeClaim`, the innermost first; unclaimed
+ *   and from inside the Frame, `Frame` closes the overlay Panel for a press
+ *   inside it, else a raised Sidebar, else the overlay Panel. A docked Panel
+ *   stays, and a press from a popup or Modal drawn outside the Frame is that
+ *   surface's to keep. Base UI's `allowPropagation()` was tried
  *   instead and does not fit: the Escape then reaches the Sidebar or Panel
  *   already marked handled, which the Frame reads as a control's (a menu, a
  *   field) and keeps it open, and every other Escape listener on the page
@@ -57,6 +61,8 @@ import { cloneElement, createContext, createElement, useCallback, useContext, us
 
 let count = 0;
 const listeners = new Set();
+// Layers that take a Tooltip's Escape before the Frame: `useTooltipEscapeClaim`.
+const escapeClaims = new Set();
 
 const emit = (type, extra) => {
     const event = { type, count, ...extra };
@@ -106,8 +112,38 @@ export const reportFocusLost = () => emit('focus-lost');
  * @param {KeyboardEvent | null | undefined} keyEvent the Escape keydown
  */
 export const reportTooltipEscape = (keyEvent) => {
-    if (keyEvent && !keyEvent.defaultPrevented) emit('tooltip-escape', { keyEvent });
+    if (!keyEvent || keyEvent.defaultPrevented) return;
+    // A layer inside the Frame that holds the press takes it first; the innermost one wins.
+    const target = keyEvent.target;
+    const holders = [...escapeClaims].filter((claim) => claim.ref.current?.contains?.(target));
+    const inner = holders.find((claim) => holders.every((other) => other.ref.current.contains(claim.ref.current)));
+    if (inner) inner.onEscape(keyEvent);
+    else emit('tooltip-escape', { keyEvent });
 };
+
+
+/**
+ * Lets a layer that takes Escape through its own keydown handler (a Section's
+ * inline detail) claim an Escape that only a Tooltip inside it handled. Base UI
+ * stops that press at the Tooltip's trigger, so the layer's handler never
+ * hears it. While `active`, a reported Escape from inside `ref`'s node goes to
+ * `onEscape` and to nothing else; with layers nested, the innermost by DOM
+ * containment takes it, whatever order they mounted in.
+ *
+ * @param {{ current: Element | null }} ref the layer's node
+ * @param {boolean} active whether the layer is open and would take a plain Escape
+ * @param {(keyEvent: KeyboardEvent) => void} onEscape what a plain Escape there does
+ */
+export function useTooltipEscapeClaim(ref, active, onEscape) {
+    const latest = useRef(onEscape);
+    latest.current = onEscape;
+    useEffect(() => {
+        if (!active) return undefined;
+        const claim = { ref, onEscape: (keyEvent) => latest.current(keyEvent) };
+        escapeClaims.add(claim);
+        return () => { escapeClaims.delete(claim); };
+    }, [ref, active]);
+}
 
 /**
  * Hears overlays open and close, a closed one that lost its trigger, and an

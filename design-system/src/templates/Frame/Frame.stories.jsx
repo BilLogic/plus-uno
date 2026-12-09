@@ -1312,6 +1312,7 @@ const TooltipChatPanel = () => {
             />
             <PanelBody>
                 Ask about this page.
+                <AskField />
                 <Popup trigger={<Button text="Options" />} placement="left" label="Options">
                     <Tooltip text="Moves the chat to the archive" delayShow={0}>
                         <Button text="Archive" />
@@ -1327,6 +1328,15 @@ const WithTooltipPanel = (args) => <WithPanel {...args} panel={<TooltipChatPanel
 /** The Tooltip that shows, if one does; given `text`, only one that says it (the toggle focus returns to shows its own). */
 const shownTooltip = (doc, text) => [...doc.querySelectorAll('[role="tooltip"][data-open]')]
     .find((tip) => text === undefined || tip.textContent === text) ?? null;
+
+/** The Settings Modal is still open after the settle wait: present, and not on its way out. */
+const modalStaysOpen = async (canvasElement, message) => {
+    await new Promise((resolve) => { setTimeout(resolve, 100); });
+    const modal = dialog(canvasElement);
+    await expect(modal, message).not.toBeNull();
+    await expect(modal, `${message}, not leaving`).not.toHaveAttribute('data-ending-style');
+    await expect(modal, `${message}, not closed`).not.toHaveAttribute('data-closed');
+};
 
 /** The Panel is still open, read from the Page's chat toggle, since a closing Panel stays in the document for its exit. */
 const panelStaysOpen = async (p, message) => {
@@ -1444,6 +1454,85 @@ export const TooltipEscapeClosesItsSurfaceAt1100 = {
         // From the Page with no peek up: the Panel closes.
         await tooltipOn(help(), 'Help for this page');
         await waitFor(() => expect(p.panel(), 'the Panel closes').toBeNull());
+
+        // Parity: a plain Escape from the Page, no Tooltip showing, does the same.
+        await bothUp();
+        p.canvas.getByRole('button', { name: 'Close chat' }).focus();
+        await expect(shownTooltip(doc), 'no Tooltip shows').toBeNull();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(p.sidebar(), 'a plain Escape from the Page closes the peek').toBeNull());
+        await panelStaysOpen(p, 'and leaves the Panel');
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(p.panel(), 'with no peek up, a plain Escape closes the Panel').toBeNull());
+    }),
+};
+
+/** A Section on the Page with its inline detail open, whose button has a Tooltip, beside a Details Panel and a Sidebar that peeks. */
+const WithDetailAndPanel = (args) => (
+    <InAppFrame panel={<TooltipChatPanel />} panelKind="details" panelLabel="AI chat" sidebarDocked={false} sidebar={<TooltipChatSidebar />} {...args}>
+        <ChatToggle />
+        <Section
+            title="Sessions"
+            body="Rows go here."
+            detailTitle="Session"
+            defaultDetailOpen
+            detail={<IconButton icon="pen" label="Edit session" tooltip="Edit this session" />}
+        />
+    </InAppFrame>
+);
+
+const detailParts = (p) => ({
+    trigger: () => p.canvas.getByRole('button', { name: 'Session' }),
+    edit: () => p.canvas.getByRole('button', { name: 'Edit session' }),
+});
+
+/** Focuses the detail's button and waits for its Tooltip, then presses Escape once and waits for the detail to close. */
+const escapeFromDetail = async (p, doc) => {
+    const d = detailParts(p);
+    await expect(d.trigger(), 'the detail is open').toHaveAttribute('aria-expanded', 'true');
+    d.edit().focus();
+    await waitFor(() => expect(shownTooltip(doc, 'Edit this session'), 'its Tooltip shows').not.toBeNull());
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(d.trigger(), 'the first Escape closes the detail').toHaveAttribute('aria-expanded', 'false'));
+    await waitFor(() => expect(doc.activeElement, 'focus goes to the detail\'s trigger').toBe(d.trigger()));
+};
+
+/**
+ * 1100: an inline detail the user opened on the Page takes Escape first, even
+ * while a Tooltip inside it shows; the Details Panel over the Page closes on
+ * the next press.
+ */
+export const DetailTooltipKeepsPanelAt1100 = {
+    parameters: { frameWidth: 1100 },
+    render: WithDetailAndPanel,
+    play: async ({ canvasElement }) => atViewport(1100, async () => {
+        const p = panelParts(canvasElement);
+        const doc = canvasElement.ownerDocument;
+        await openPanel(p);
+        await waitFor(() => expect(p.panel().contains(doc.activeElement), 'focus moves into the Panel').toBe(true));
+        await escapeFromDetail(p, doc);
+        await panelStaysOpen(p, 'the Panel stays');
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(p.panel(), 'the second Escape closes the Panel').toBeNull());
+    }),
+};
+
+/**
+ * 1100: the same with a Sidebar peek up: the detail closes on the first
+ * Escape, and the peek on the second.
+ */
+export const DetailTooltipKeepsPeekAt1100 = {
+    parameters: { frameWidth: 1100 },
+    render: WithDetailAndPanel,
+    play: async ({ canvasElement }) => atViewport(1100, async () => {
+        const p = panelParts(canvasElement);
+        const doc = canvasElement.ownerDocument;
+        await peekSidebar(p);
+        await escapeFromDetail(p, doc);
+        await new Promise((resolve) => { setTimeout(resolve, 100); });
+        await expect(p.sidebar(), 'the peek stays').not.toBeNull();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(p.sidebar(), 'the second Escape closes the peek').toBeNull());
     }),
 };
 
@@ -1471,6 +1560,7 @@ export const PanelPopupTooltipKeepsPanelAt768 = {
 
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(shownTooltip(doc), 'the first Escape closes the Tooltip').toBeNull());
+        await new Promise((resolve) => { setTimeout(resolve, 100); });
         await expect(options, 'the Popup stays open').toHaveAttribute('aria-expanded', 'true');
         await panelStaysOpen(p, 'and the Panel');
 
@@ -1480,6 +1570,30 @@ export const PanelPopupTooltipKeepsPanelAt768 = {
 
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(p.panel(), 'the third Escape closes the Panel').toBeNull());
+    }),
+};
+
+/**
+ * 1100: a field that clears on Escape keeps that press while a Tooltip shows
+ * on hover elsewhere in the Panel: the field handles it first, so the Tooltip
+ * reports nothing and the Panel stays.
+ */
+export const PanelFieldKeepsEscapeOverHoverTooltipAt1100 = {
+    parameters: { frameWidth: 1100 },
+    render: WithTooltipPanel,
+    play: async ({ canvasElement }) => atViewport(1100, async () => {
+        const p = panelParts(canvasElement);
+        const doc = canvasElement.ownerDocument;
+        await openPanel(p);
+        const field = within(p.panel()).getByRole('textbox', { name: 'Ask' });
+        await userEvent.click(field);
+        await userEvent.type(field, 'hello');
+        await userEvent.hover(within(p.panel()).getByRole('button', { name: 'New chat' }));
+        await waitFor(() => expect(shownTooltip(doc, 'Start a new chat'), 'a Tooltip shows on hover').not.toBeNull());
+        await expect(field).toHaveFocus();
+        await userEvent.keyboard('{Escape}');
+        await expect(field, 'Escape cleared the field').toHaveValue('');
+        await panelStaysOpen(p, 'and left the Panel open');
     }),
 };
 
@@ -1554,7 +1668,7 @@ export const PanelModalTooltipKeepsEscapeAt1100 = {
 
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(shownTooltip(doc), 'Escape closes the Tooltip').toBeNull());
-        await expect(dialog(canvasElement), 'the Modal stays').not.toBeNull();
+        await modalStaysOpen(canvasElement, 'the Modal stays');
         await panelStaysOpen(p, 'and the Panel under it');
 
         await userEvent.keyboard('{Escape}');
@@ -3397,4 +3511,3 @@ const topBand = (crumbs) => ({
 export const TopBandWithoutBreadcrumb = topBand(null);
 
 export const TopBandWithBreadcrumb = topBand(RECORD_CRUMBS);
-
