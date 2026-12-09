@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 
 import { Button, FooterActions, IconButton, Tile, Tooltip } from '@/components';
 import { Card, Modal } from '@/templates';
+import { useTooltipEscapeClaim } from '@/lib/overlay';
 
 import { CERTIFIED_TUTOR_CERTIFICATE } from './fixtures.js';
 
@@ -63,6 +64,11 @@ const CertificateModal = ({
         }
     };
 
+    // The Copy link Tooltip stops Escape at its button, so the handler below
+    // never hears it; the Modal claims that press instead.
+    const root = useRef(null);
+    useTooltipEscapeClaim(root, show, (event) => onClose?.(event));
+
     if (!show) return null;
 
     const handleKeyDown = (event) => {
@@ -74,7 +80,7 @@ const CertificateModal = ({
 
     return (
         // Escape is read here because an inline Modal carries no keyboard handling of its own.
-        <div onKeyDown={handleKeyDown} style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}>
+        <div ref={root} onKeyDown={handleKeyDown} style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}>
             <Modal
                 show
                 inline

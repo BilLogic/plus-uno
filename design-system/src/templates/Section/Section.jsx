@@ -6,6 +6,7 @@ import { HeadingLevelContext, headingTag, useHeadingLevel } from '@/lib/headingL
 import { AnimatePresence, HeightSurface } from '@/lib/heightMotion';
 import { FRAME_LAYOUT } from '../Frame/frameLayout';
 import { usePageNarrow } from '@/lib/pageWidth';
+import { useTooltipEscapeClaim } from '@/lib/overlay';
 import Card from '../Card/Card';
 import './Section.scss';
 
@@ -454,13 +455,20 @@ const Section = ({
         onDetailOpenChange?.(next);
     };
 
+    const closeDetail = () => {
+        handleDetailOpenChange(false);
+        detailTriggerRef.current?.focus();
+    };
     const handleDetailPanelKeyDown = (event) => {
         if (event.key !== 'Escape' || event.defaultPrevented || !isDetailOpen) return;
         event.preventDefault();
         event.stopPropagation();
-        handleDetailOpenChange(false);
-        detailTriggerRef.current?.focus();
+        closeDetail();
     };
+    // A Tooltip inside the open detail stops Escape at its trigger, so the
+    // handler above never hears it; the detail claims that press instead.
+    const detailBodyRef = useRef(null);
+    useTooltipEscapeClaim(detailBodyRef, isDetailOpen, closeDetail);
 
     const hasDetailRegion = detail !== undefined && detail !== null;
     const hasBody = body !== undefined && body !== null && body !== false;
@@ -510,7 +518,7 @@ const Section = ({
                             <AnimatePresence initial={false}>
                                 {state.open && (
                                     <HeightSurface key="detail" className="plus-template-section-detail-panel">
-                                        <div className="plus-template-section-detail-body">
+                                        <div ref={detailBodyRef} className="plus-template-section-detail-body">
                                             <div className="plus-template-section-detail-content">{detail}</div>
                                             {detailFooter && (
                                                 <div className="plus-template-section-detail-footer">{detailFooter}</div>
