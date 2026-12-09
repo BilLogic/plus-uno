@@ -193,8 +193,9 @@ const TreeTable = ({
 
     const columnCount = head.cells.length;
     const anyWidth = head.cells.some((cell) => cell.width);
-    // With no width set, every column after the first sizes to its content.
-    const fits = (index) => !anyWidth && index > 0;
+    // With no width set, every column after the first sizes to its content,
+    // and the first fills the rest from its minimum.
+    const columnClass = (index) => !anyWidth && (index > 0 ? 'plus-dynamic-table-col--fit' : 'plus-dynamic-table-col--fill');
 
     return (
         <div className={classes('plus-tree-table', className)} data-testid={testId} {...props}>
@@ -213,7 +214,7 @@ const TreeTable = ({
                                 label={cell.content}
                                 align={cell.align}
                                 width={cell.width}
-                                className={classes(fits(index) && 'plus-dynamic-table-col--fit')}
+                                className={classes(columnClass(index))}
                             />
                         ))}
                     </tr>
@@ -265,7 +266,7 @@ const TreeTable = ({
                                                 key={cellIndex}
                                                 role="gridcell"
                                                 align={head.cells[cellIndex]?.align}
-                                                className={classes(fits(cellIndex) && 'plus-dynamic-table-col--fit', cellClassName)}
+                                                className={classes(columnClass(cellIndex), cellClassName)}
                                                 {...rest}
                                             >
                                                 {content}
@@ -277,7 +278,7 @@ const TreeTable = ({
                                             key={cellIndex}
                                             role="gridcell"
                                             emphasis="title"
-                                            className={cellClassName}
+                                            className={classes(columnClass(cellIndex), cellClassName)}
                                             {...rest}
                                             elemBefore={(
                                                 <>

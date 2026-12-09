@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
-import { Button, DynamicTable, EmptyState, HeadCell, StaticTable, StatusTag } from '@/components';
+import { Avatar, Button, DynamicTable, EmptyState, HeadCell, StaticTable, StatusTag } from '@/components';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { Section } from '@/templates';
 import { HeadingLevelContext } from '@/lib/headingLevel';
@@ -463,27 +463,101 @@ export const ColumnsSizeToContent = {
 };
 
 const LONG_EMAIL = `${'priya.nair.reading.and.math.tutor.'.repeat(9).slice(0, 288)}@example.org`;
+const LONG_SCHOOL = 'Roosevelt K-8 School of the Arts and Sciences, East Campus';
+const LONG_NEXT = 'Thursday, 3:30 PM at Lincoln Middle, first session of the term';
+const LONG_NOTE = 'Asked to move the Thursday group to the library while the room is repainted';
 
-/** A 300-character address in a later column: the column stops at its cap and the address ends in an ellipsis. */
+/** Long text in four later columns, on a page as wide as a 1280 screen leaves the table: each column stops at its cap. */
 export const LongTextInLaterColumn = {
-    ...ColumnsSizeToContent,
+    render: (args) => (
+        <div style={{ width: '992px' /* demo frame */ }}>
+            <DynamicTable {...args} />
+        </div>
+    ),
     args: {
-        ...ColumnsSizeToContent.args,
-        rows: ColumnsSizeToContent.args.rows.map((row, index) => (index === 0
-            ? { ...row, cells: row.cells.map((cell, cellIndex) => (cellIndex === 1 ? { content: LONG_EMAIL } : cell)) }
-            : row))
+        label: 'Tutors',
+        head: {
+            cells: [
+                { key: 'name', content: 'Name' },
+                { key: 'email', content: 'Email' },
+                { key: 'school', content: 'School' },
+                { key: 'next', content: 'Next session' },
+                { key: 'note', content: 'Note' },
+                { key: 'sessions', content: 'Sessions', align: 'number' },
+                { key: 'status', content: 'Status' }
+            ]
+        },
+        rows: TUTOR_STATUS.map(([name, email, school, sessions, [status, appearance]], index) => ({
+            key: name,
+            cells: [
+                { content: name },
+                { content: index === 0 ? LONG_EMAIL : email },
+                { content: index === 0 ? LONG_SCHOOL : school },
+                { content: index === 0 ? LONG_NEXT : 'Thursday, 4:30 PM' },
+                { content: index === 0 ? LONG_NOTE : 'None' },
+                { content: String(sessions) },
+                { content: <StatusTag appearance={appearance}>{status}</StatusTag> }
+            ]
+        }))
     },
     parameters: { docs: { description: { story: 'Long text in a later column stops at the cap and ends in an ellipsis, so the first column keeps the room and the table does not scroll sideways.' } } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const email = canvas.getByText(LONG_EMAIL).closest('td');
-        await expect(email.getBoundingClientRect().width, 'the email column stops at its cap').toBeLessThanOrEqual(tokenLength(email, '--width-1500'));
+        for (const text of [LONG_EMAIL, LONG_SCHOOL, LONG_NEXT, LONG_NOTE]) {
+            const span = canvas.getByText(text);
+            const cell = span.closest('td');
+            await expect(cell.getBoundingClientRect().width, `"${text.slice(0, 20)}" stops at the cap`).toBeLessThanOrEqual(tokenLength(cell, '--table-fit-cell-max-width'));
+            await expect(span.scrollWidth, 'the text is clipped').toBeGreaterThan(span.clientWidth);
+            await expect(getComputedStyle(span).textOverflow, 'and ends in an ellipsis').toBe('ellipsis');
+        }
+        for (const label of canvasElement.querySelectorAll('.plus-status__label')) {
+            await expect(label.scrollWidth, `"${label.textContent}" is not clipped`).toBeLessThanOrEqual(label.clientWidth);
+        }
         const [first, ...rest] = canvas.getAllByRole('columnheader');
         for (const other of rest) {
             await expect(first.offsetWidth, 'the first column is still the widest').toBeGreaterThan(other.offsetWidth);
         }
         const scroll = canvasElement.querySelector('.plus-table-shell-scroll');
         await expect(scroll.scrollWidth, 'nothing scrolls sideways').toBeLessThanOrEqual(scroll.clientWidth);
+    }
+};
+
+/** A name drawn as a link in the first column ends in an ellipsis when the column runs out of room. */
+export const LinkNameTruncates = {
+    render: (args) => (
+        <div style={{ width: '720px' /* demo frame */ }}>
+            <DynamicTable {...args} />
+        </div>
+    ),
+    args: {
+        label: 'Tutors',
+        head: { cells: [{ key: 'name', content: 'Name' }, { key: 'email', content: 'Email' }, { key: 'status', content: 'Status' }] },
+        rows: [{
+            key: 'long',
+            cells: [
+                {
+                    content: (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                            <Avatar initials="AM" size={24} />
+                            <Button appearance="link" text={LONG} onClick={() => {}} />
+                        </div>
+                    )
+                },
+                { content: LONG_EMAIL },
+                { content: <StatusTag appearance="warning">Reflection due</StatusTag> }
+            ]
+        }]
+    },
+    parameters: { docs: { description: { story: 'A link that names the record shrinks with its column and ends in an ellipsis; it is never cut off mid-letter.' } } },
+    play: async ({ canvasElement }) => {
+        const cell = canvasElement.querySelector('tbody td');
+        const button = cell.querySelector('.plus-btn');
+        const label = button.querySelector('.plus-btn-text');
+        await expect(button.getBoundingClientRect().right, 'the link stays inside its cell').toBeLessThanOrEqual(cell.getBoundingClientRect().right);
+        await expect(label.scrollWidth, 'the name is clipped').toBeGreaterThan(label.clientWidth);
+        await expect(getComputedStyle(label).textOverflow, 'and ends in an ellipsis').toBe('ellipsis');
+        const tag = canvasElement.querySelector('.plus-status__label');
+        await expect(tag.scrollWidth, 'the tag stays whole').toBeLessThanOrEqual(tag.clientWidth);
     }
 };
 
@@ -648,6 +722,10 @@ export const StickyHeaderAndFrozenColumn = {
         await expect(getComputedStyle(head).position).toBe('sticky');
         const select = canvasElement.querySelector('tbody td.plus-dynamic-table-select');
         await expect(select.getBoundingClientRect().width, 'the checkbox column keeps its width').toBe(tokenLength(select, '--plus-table-row-height'));
+        const titleHead = [...canvasElement.querySelectorAll('thead tr:first-child th')].find((th) => !th.classList.contains('plus-dynamic-table-select'));
+        await expect(titleHead.getBoundingClientRect().width, 'the first column keeps its minimum').toBeGreaterThanOrEqual(tokenLength(titleHead, '--table-fill-cell-min-width'));
+        const titleLabel = titleHead.querySelector('.plus-table-head-cell-label');
+        await expect(titleLabel.getBoundingClientRect().height, 'its header stays on one line').toBeLessThanOrEqual(px(getComputedStyle(titleLabel).lineHeight));
         const title =canvasElement.querySelector('tbody td:nth-child(2)');
         await expect(getComputedStyle(title).position).toBe('sticky');
         await expect(getComputedStyle(title).backgroundColor, 'the frozen cell is opaque').not.toBe('rgba(0, 0, 0, 0)');

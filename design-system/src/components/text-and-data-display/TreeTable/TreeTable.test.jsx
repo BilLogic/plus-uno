@@ -55,6 +55,14 @@ describe('TreeTable', () => {
         expect(nameCell).not.toHaveClass('plus-dynamic-table-col--fit');
         expect(typeHead).toHaveClass('plus-dynamic-table-col--fit');
         expect(typeCell).toHaveClass('plus-dynamic-table-col--fit');
+        expect(nameHead).toHaveClass('plus-dynamic-table-col--fill');
+        expect(nameCell).toHaveClass('plus-dynamic-table-col--fill');
+    });
+
+    it('sizes no column to its content once a head cell sets a width', () => {
+        const widths = { cells: head.cells.map((cell, i) => (i === 1 ? { ...cell, width: '120px' } : cell)) };
+        const { container } = render(<TreeTable head={widths} items={items} label="Schools" />);
+        expect(container.querySelector('.plus-dynamic-table-col--fit, .plus-dynamic-table-col--fill')).toBeNull();
     });
 
     it('expands and collapses from the chevron, and levels follow depth', () => {

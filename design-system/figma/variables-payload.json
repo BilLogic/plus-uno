@@ -1489,6 +1489,13 @@
           }
         },
         {
+          "name": "Table/fill-cell-min-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-fill-cell-min-width)"
+          }
+        },
+        {
           "name": "Table/message-gap",
           "resolvedType": "FLOAT",
           "codeSyntax": {

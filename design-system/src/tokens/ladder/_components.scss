@@ -201,7 +201,8 @@
 
     /* Table */
     --table-cell-max-width: var(--size-300);
-    --table-fit-cell-max-width: var(--width-1500);
+    --table-fit-cell-max-width: var(--size-750);
+    --table-fill-cell-min-width: var(--size-750);
     --table-message-gap: var(--space-0625);
 
     /* Page header */

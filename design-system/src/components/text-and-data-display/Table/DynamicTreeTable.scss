@@ -50,6 +50,12 @@
         --plus-table-cell-max-width: var(--table-fit-cell-max-width);
     }
 
+    // The first column keeps a minimum beside them, so its header and name
+    // stay readable.
+    :is(th, td).plus-dynamic-table-col--fill {
+        min-width: var(--table-fill-cell-min-width);
+    }
+
     // Under the bulk bar the column heads stay in a sizer row at no height:
     // they still size their columns, but take no room and show nothing.
     thead tr.plus-dynamic-table-sizer > th {

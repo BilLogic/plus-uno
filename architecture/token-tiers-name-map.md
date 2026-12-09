@@ -315,6 +315,7 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Inbox | `--inbox-width` | 360px |
 | Table | `--table-cell-max-width` |  |
 | Table | `--table-fit-cell-max-width` |  |
+| Table | `--table-fill-cell-min-width` |  |
 | Table | `--table-message-gap` |  |
 | Page header | `--page-header-stack` |  |
 | Page header | `--page-header-gap` |  |
