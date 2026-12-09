@@ -150,7 +150,7 @@
       "section": "The three tags",
       "guide": "indicators",
       "scoring": "judge",
-      "expectation": "Each student row shows its engagement level (High, Medium, Low) as one StatusTag with a semantic appearance."
+      "expectation": "Each student row shows its engagement (Fully engaged, Partially engaged, Not engaged) as one StatusTag with a semantic appearance."
     },
     {
       "id": "overflow",
