@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { Checkbox, DatePicker, RadioGroup, Select, TextArea, TextField, Toggle } from '@/components';
-import { Section } from '@/templates';
+import { Page, Section } from '@/templates';
 import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
 import { InAppFrame, RECORD_CRUMBS } from '@/storybook-docs/lib/template-demo.jsx';
 import { typeStyle } from '../../lib/type-style.js';
@@ -64,13 +64,15 @@ const PAGE_HEIGHT = 420; // docs-literal
 export const OwnedForm = () => (
     <BrowserWindow address="app.plus.org/sessions/ana-ruiz" height={PAGE_HEIGHT}>
         <InAppFrame height="100%" activeTabId="sessions" breadcrumbs={RECORD_CRUMBS} panelStorageKey={null}>
-            <Section level="page" title="Session details" description="Set by Lincoln's supervisor.">
-                <div style={column}>
-                    <TextField label="Student" value="Ana Ruiz" onChange={noop} isReadOnly />
-                    <TextField label="Time" value="Thursday at 4:00 PM" onChange={noop} isReadOnly />
-                    <Select label="Site" options={[{ value: 'lincoln', label: 'Lincoln Middle' }]} value="lincoln" onChange={noop} isReadOnly />
-                </div>
-            </Section>
+            <Page>
+                <Section level="page" title="Session details" description="Set by Lincoln's supervisor.">
+                    <div style={column}>
+                        <TextField label="Student" value="Ana Ruiz" onChange={noop} isReadOnly />
+                        <TextField label="Time" value="Thursday at 4:00 PM" onChange={noop} isReadOnly />
+                        <Select label="Site" options={[{ value: 'lincoln', label: 'Lincoln Middle' }]} value="lincoln" onChange={noop} isReadOnly />
+                    </div>
+                </Section>
+            </Page>
         </InAppFrame>
     </BrowserWindow>
 );

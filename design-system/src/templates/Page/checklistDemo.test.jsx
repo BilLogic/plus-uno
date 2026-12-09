@@ -13,10 +13,10 @@ import {
 vi.mock('@storybook/addon-docs/blocks', () => import('@/storybook-docs/lib/addon-docs-blocks-mock.jsx'));
 
 describe('Checklist (Templates › Page, Checklist)', () => {
-    it('renders card on Home from Section and Card with open steps above done steps and dismiss X', () => {
+    it('renders card on the Home Page with open steps above done steps and dismiss X', () => {
         const { container } = render(<ChecklistOnHome />);
 
-        expect(container.querySelector('.plus-template-section')).not.toBeNull();
+        expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['Home']);
         const card = container.querySelector('.plus-template-card');
         expect(card).not.toBeNull();
 

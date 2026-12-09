@@ -140,7 +140,7 @@ Table.propTypes = {
     hasNoMatches: PropTypes.bool,
     /** Hides the title visually and keeps it as the Section's heading and accessible name; passed to the Section */
     isTitleHidden: PropTypes.bool,
-    /** `page` makes the title the page's h1; by default it nests one level down; passed to the Section */
+    /** `page` makes the title the page's h1, on a page that is one form only (Forms pattern), which a Table's page is not, so leave it off; by default it nests one level down; passed to the Section */
     level: PropTypes.oneOf(['page']),
 };
 

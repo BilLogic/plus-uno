@@ -104,7 +104,7 @@ Don't: The Sidebar beside a sign-in: navigation for a person who has not signed 
 
 **Checked:** Review
 
-The header row is the breadcrumb, shown only after drilling into a record; area pages and multi-step tasks have none. A page's title is the PageHeader at the top of the Page, its one h1; a Section never stands in for it.
+The header row is the breadcrumb, shown only after drilling into a record; area pages and multi-step tasks have none. A page's title is the PageHeader at the top of the Page, its one h1; a page that is one form takes its title from its page-level Section header instead, by Forms.
 
 Elevation and fills follow Elevation.
 

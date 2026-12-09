@@ -243,7 +243,7 @@ Loading, errors and the search field follow their patterns and components: Loadi
 <tr><td><code>header</code> · <code>type</code></td><td>With <code>type="custom"</code> the <code>header</code> slot replaces the title and description; <code>title</code> stays as the visually hidden heading. <code>type</code> is <code>default</code> or <code>custom</code>, and is read from the slots when left off.</td></tr>
 <tr><td><code>isLoading</code></td><td>Draws a skeleton shape at each header control's real size and position, with no text, while the Section loads. The header keeps its height.</td></tr>
 <tr><td><code>isTitleHidden</code></td><td>Hides the title visually and keeps it as the heading and the Section's accessible name. Set it when the page or tab has one Section with no actions; several Sections, or a Section with actions, show the title row.</td></tr>
-<tr><td><code>level</code></td><td><code>page</code> makes the Section the page header: an h1, and the Sections it holds are h2s. Left off, the title is one level below what holds it.</td></tr>
+<tr><td><code>level</code></td><td><code>page</code> makes the Section the page header, on a page that is one form (<DocsLink id="patterns-forms">Forms</DocsLink>): an h1, and the Sections it holds are h2s. Left off, the title is one level below what holds it.</td></tr>
 <tr><td><code>named</code></td><td>Makes the Section a region named by its title, for one that stands apart as a landmark.</td></tr>
 <tr><td><code>hasNoMatches</code></td><td>True while the content is a No matches empty state that offers its own Reset filters; the header hides its button so one control remains.</td></tr>
 <tr><td><code>onClearAll</code> · <code>onOpenFilters</code></td><td>Reset filters, and the one Filter button: a narrow Section's, or the fold of four or more <code>filters</code>.</td></tr>
@@ -287,7 +287,7 @@ A Section takes no fill and no pad, and has five parts: header, body, side, deta
 
 - For one object with an agreed shape, use `Card` inside a Section.
 - For a queue page or a quick look at a row from a table, use `Panel`.
-- For the page's own title, use `PageHeader`; a Section stands under it.
+- For the page's own title, use `PageHeader`, with Sections under it; a page that is one form takes its title from a page-level Section instead (<DocsLink id="patterns-forms">Forms</DocsLink>).
 
 </div>
 

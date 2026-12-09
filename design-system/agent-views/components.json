@@ -13737,7 +13737,7 @@
           "values": [
             "page"
           ],
-          "description": "`page` makes the title the page's h1 at Heading/xxlarge 32; by default it nests one level down",
+          "description": "`page` makes the title the page's h1 at Heading/xxlarge 32, on a page that is one form only (Forms pattern); by default it nests one level down",
           "deprecated": null
         },
         {
@@ -16444,7 +16444,7 @@
           "values": [
             "page"
           ],
-          "description": "`page` makes the title the page's h1; by default it nests one level down; passed to the Section",
+          "description": "`page` makes the title the page's h1, on a page that is one form only (Forms pattern), which a Table's page is not, so leave it off; by default it nests one level down; passed to the Section",
           "deprecated": null
         }
       ],
