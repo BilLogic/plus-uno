@@ -2,7 +2,7 @@ import { useMotionReduced } from '@/lib/motionPreference';
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
-import { useFloatingOverlay } from '@/lib/overlay';
+import { reportTooltipEscape, useFloatingOverlay } from '@/lib/overlay';
 import './Tooltip.scss';
 
 /**
@@ -42,7 +42,12 @@ const Tooltip = ({
     // The overlay layer may cancel a close (Escape meant for a raised Modal), so it decides first.
     const onOpenChange = (next, details) => {
         floating.onOpenChange(next, details);
-        if (!details?.isCanceled) setHoverOpen(next);
+        if (details?.isCanceled) return;
+        // Base UI stops this Escape here, so it is reported to the overlay layer
+        // (see "An Escape that only a Tooltip handled" in lib/overlay.js). A
+        // Tooltip held open by `show` does not close on it, so it reports nothing.
+        if (!next && show === undefined && details?.reason === 'escape-key') reportTooltipEscape(details.event);
+        setHoverOpen(next);
     };
 
     return (
