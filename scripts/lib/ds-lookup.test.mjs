@@ -11,6 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { REPO_ROOT } from './corpus.mjs';
+import ORIENTATION_FIXTURE from './__fixtures__/ds-orientation.mjs';
 import { INSTRUCTIONS, TOOLS, instructionsFor, toolsFor } from './ds-mcp-server.mjs';
 import { DS_INDEX, ORIENTATION, PATHS_REFUSAL, PathsRefused, createLookup, parseDsIndex, render, serializeDsIndex } from './ds-lookup.mjs';
 
@@ -198,7 +199,6 @@ test('tokens returns steps with intent and leaves primitives out', () => {
   assert.match(primitives.next, /primitives/);
 });
 
-const ORIENTATION_FIXTURE = JSON.parse(fs.readFileSync(new URL('./__fixtures__/ds-orientation.json', import.meta.url), 'utf8'));
 
 /** A lookup over a tree whose index lacks a layer: its pages' topics, its pages, or its flows. */
 function lookupWithout(tmp, { templates = false, patterns = false, flows = false } = {}) {
