@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Checkbox, CountTag, DynamicTable, EmptyState, Facts, FilterMenu, IconButton, SearchField, SegmentedControl, Sidebar, StatusTag, Tabs, TextField } from '@/components';
+import { Button, Checkbox, CountTag, DynamicTable, EmptyState, Facts, Fieldset, FilterMenu, IconButton, SearchField, SegmentedControl, Sidebar, StatusTag, Tabs, TextField } from '@/components';
 import { Card, Frame, PanelBody, PanelCloseAction, PanelContainer, PanelDownAction, PanelFooter, PanelHeader, PanelSubheader, PanelUpAction, Section, usePanelControl } from '@/templates';
 
 /**
@@ -186,6 +186,44 @@ export const formActions = (
         <Button text="Cancel" appearance="subtle" onClick={() => {}} />
     </div>
 );
+
+/**
+ * A Form Section, on the Forms pattern: a page-level Section holds a `form`,
+ * one Fieldset with its legend groups the fields in one column, and the one
+ * required field (the minority, so it carries the mark) checks itself when it
+ * loses focus and clears its error once it is fixed. The submit names its outcome.
+ */
+export const GuardianForm = () => {
+    const [name, setName] = useState('');
+    const [error, setError] = useState(null);
+    const input = React.useRef(null);
+    const check = (value) => (value.trim() ? null : 'Enter the guardian’s name.');
+    const submit = (event) => {
+        event.preventDefault();
+        const problem = check(name);
+        setError(problem);
+        if (problem) input.current?.focus();
+    };
+    return (
+        <Section level="page" title="Add a guardian">
+            <form noValidate onSubmit={submit}>
+                <Fieldset legend="Guardian details">
+                    <TextField label="Guardian name" labelMarker="required" value={name} inputRef={input} isRequired
+                        autoComplete="name" isInvalid={Boolean(error)} errorMessage={error}
+                        onChange={(event) => { setName(event.target.value); if (error) setError(check(event.target.value)); }}
+                        onBlur={() => setError(check(name))} />
+                    <TextField label="Phone" type="tel" autoComplete="tel" placeholder="(412) 555-0148" />
+                    <TextField label="Email" type="email" autoComplete="email" placeholder="name@example.org"
+                        caption="Session reminders go here." />
+                </Fieldset>
+                <div style={{ display: 'flex', gap: 'var(--stack-md)', marginBlockStart: 'var(--stack-3xl)' }}>
+                    <Button text="Add guardian" appearance="primary" type="submit" />
+                    <Button text="Cancel" appearance="subtle" onClick={() => {}} />
+                </div>
+            </form>
+        </Section>
+    );
+};
 
 export const SaveUnderFields = () => (
     <Section

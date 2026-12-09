@@ -159,7 +159,7 @@ Each Section type combines a header and body, with an optional side or detail. T
 - **Stats.** A row of cards, each one number and its label, four at most.
 - **Details.** Label and value pairs in two columns, with Edit in the title row.
 - **Main and side.** A split with the side at the end and no fill: facts beside the main content.
-- **Form.** Fields under the Section header, with Save and Cancel at the start under the last field.
+- **Form.** A form under a page-level header: one Fieldset, one column, the submit under the last field.
 - **Subsections.** Sections nested one level, each an h3, for a long settings page.
 
 ## Anatomy
