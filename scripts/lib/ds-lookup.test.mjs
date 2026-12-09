@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { REPO_ROOT } from './corpus.mjs';
-import { ORIENTATION, PATHS_REFUSAL, PathsRefused, createLookup, render } from './ds-lookup.mjs';
+import { DS_INDEX, ORIENTATION, PATHS_REFUSAL, PathsRefused, createLookup, parseDsIndex, render, serializeDsIndex } from './ds-lookup.mjs';
 
 const lookup = createLookup(REPO_ROOT);
 
@@ -412,6 +412,27 @@ test('a brief or three component names returns a screen kit in one answer', () =
     assert.match(result.next, /template/i);
   }
   assert.equal(lookup.find('SearchField FilterButton').kit, undefined);
+});
+
+test('a tree whose index has no template pages answers a brief with a kit that names no template', () => {
+  const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'ds-no-templates-'));
+  try {
+    const index = parseDsIndex(fs.readFileSync(path.join(REPO_ROOT, DS_INDEX), 'utf8'));
+    index.contextPages = index.contextPages.filter((p) => p.kind !== 'template');
+    fs.mkdirSync(path.join(tmp, path.dirname(DS_INDEX)), { recursive: true });
+    fs.writeFileSync(path.join(tmp, DS_INDEX), serializeDsIndex(index));
+    const bare = createLookup(tmp);
+    for (const query of ['Build a student list screen with search and filters', 'Frame Sidebar Page PageHeader Section Table Panel', 'a form in a modal']) {
+      const result = bare.find(query);
+      assert.ok(result.kit, query);
+      assert.equal(result.kit.template, undefined, query);
+      assert.ok(result.kit.components.length, query);
+      assert.doesNotMatch(render('find', result), /^Template:/m, query);
+      assert.doesNotMatch(result.next, /Start from that template/, query);
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 test('a kit whose template is Frame names the Sidebar line it passes; a kit in another template does not', () => {

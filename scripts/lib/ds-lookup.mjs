@@ -1027,17 +1027,19 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       const namedPatterns = patternPages.filter((p) => tokenize(p.name).every((w) => briefRoots.has(rootOf(w))));
       const patterns = [...new Map([...new Set([...namedPatterns, ...patternPages])].slice(0, 3).concat(governing.sort((a, b) => frequency(b) - frequency(a))).map((p) => [p.name, pageRow(p)])).values()].slice(0, 6);
       kit = {
-        template: { ...pageRow(template), ...(template === frame ? { sidebar: FRAME_SIDEBAR } : {}) }, patterns,
+        // A tree without template pages (a copy whose template docs are cut) has no template to name.
+        ...(template ? { template: { ...pageRow(template), ...(template === frame ? { sidebar: FRAME_SIDEBAR } : {}) } } : {}),
+        patterns,
         components: components.map(brief),
         tokenRoles: ['stack', 'inline', 'pad', 'ds-text', 'ds-background', 'radius'].map((role) => ({ role, next: `ds_tokens("${role}")`, steps: tokens(role).steps.slice(0, 3) })),
       };
       // The nearest coded Flow, as a worked example of the kit put together; none when no flow answers both the brief's words and the kit's parts.
-      const near = nearestFlow({ brief: q, parts: [template.component ?? template.name, ...components], patterns: patterns.slice(0, 3).map((p) => p.name) }, index.flows);
+      const near = nearestFlow({ brief: q, parts: [...(template ? [template.component ?? template.name] : []), ...components], patterns: patterns.slice(0, 3).map((p) => p.name) }, index.flows);
       if (near) kit.flow = { name: near.flow.name, area: near.flow.area, title: near.flow.title, view: near.flow.view, shares: near.shares, next: flowGuideCall(near.flow) };
     }
     // A miss on one word that is a slip from a name: the names it was most likely meant to be.
     const near = kit || out.length ? [] : nearNames(q);
-    const next = kit ? `These fill ${kit.template.name}. Start from that template: ${kit.template.next}; ${hostUnnamed ? 'ds_guide("forms") picks the form\'s host by its task; ' : ''}ds_get for the components.` : out.length
+    const next = kit ? (kit.template ? `These fill ${kit.template.name}. Start from that template: ${kit.template.next}; ${hostUnnamed && patternPageByName.has('Forms') ? 'ds_guide("forms") picks the form\'s host by its task; ' : ''}ds_get for the components.` : 'ds_get for the components.') : out.length
       ? 'Next: ds_get with the names you will use (section "props" first); ds_tokens for a styling role.'
       : near.length ? `Nothing matches "${q}". ${nearLine(near.map((n) => n.next))}`
       : `Nothing matches "${q}". Try one plain word (card, table, date); ds_tokens for a token role; ${topics.length ? `ds_guide(${topics.map((t) => `"${t}"`).join(', ')})` : 'ds_guide for a guideline topic'}.`;
