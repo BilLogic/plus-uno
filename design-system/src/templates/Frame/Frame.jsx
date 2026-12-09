@@ -365,16 +365,26 @@ const Frame = ({
         } else if (event.type === 'focus-lost' && focusToggleOnClose.current) {
             focusToggleOnClose.current = false;
             focusToggle();
-        } else if (event.type === 'tooltip-escape' && raisedNow
-            && frameRef.current?.contains(event.keyEvent?.target)) {
-            // An Escape that only closed a Tooltip in the Frame closes a raised
-            // Sidebar too, as if no Tooltip were there. One in a popup or Modal
-            // drawn outside the Frame leaves it, so that surface keeps Escape.
-            // (A Modal already closed a raised Sidebar when it opened.)
-            refocusToggle.current = true;
-            closeRaised();
+        } else if (event.type === 'tooltip-escape' && frameRef.current?.contains(event.keyEvent?.target)) {
+            // An Escape that only closed a Tooltip in the Frame closes what it
+            // would have closed with no Tooltip there: the user never asked for
+            // it. An overlay Panel closes when the press came from inside it;
+            // otherwise a raised Sidebar closes, and with none raised, the
+            // overlay Panel. A docked Panel never closes on Escape. One in a
+            // popup or Modal drawn outside the Frame leaves both, so that
+            // surface keeps Escape. (A Modal already closed a raised Sidebar
+            // when it opened, and while one is open no press starts in the Frame.)
+            const panelUp = panelOverlayOpenRef.current;
+            if (panelUp && panelRef.current?.contains(event.keyEvent.target)) {
+                setPanelOpen(false);
+            } else if (raisedNow) {
+                refocusToggle.current = true;
+                closeRaised();
+            } else if (panelUp) {
+                setPanelOpen(false);
+            }
         }
-    }), [closeRaised]);
+    }), [closeRaised, setPanelOpen]);
 
     /**
      * A raised Sidebar is a non-modal Base UI `Dialog`, and the Frame keeps the
@@ -461,7 +471,9 @@ const Frame = ({
      * a popup drawn outside the Frame, or on a trigger that controls the Panel
      * (which toggles or swaps it itself) leaves it open. So does Escape while
      * a modal is open, since that Escape is the modal's, and an Escape a
-     * control in the Panel (a menu, a field) already handled.
+     * control in the Panel (a menu, a field) already handled. An Escape that
+     * only closed a Tooltip in an overlay Panel closes it too (the
+     * `tooltip-escape` overlay event above).
      */
     const panelKeepsOpen = (next, details) => {
         if (next || !panelDismissible) return true;

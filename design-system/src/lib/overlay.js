@@ -37,16 +37,19 @@ import { cloneElement, createContext, createElement, useCallback, useContext, us
  *   the open count; a popup is a Base UI popover that hears a press in the
  *   Modal as "outside", so it asks `isPressInRaisedOverlay` and keeps
  *   itself open when the press landed in a Modal it sits outside.
- * - **An Escape that only a Tooltip handled still closes the raised Sidebar.**
- *   A Tooltip opens on focus or hover, not because the user asked for it, so
- *   it must not cost a floating or peeking Sidebar an extra press. Base UI
- *   stops a Tooltip's Escape where it closes it, so the Sidebar never hears
- *   it; `Tooltip` reports it through `reportTooltipEscape` and `Frame` closes
- *   a raised Sidebar when the press came from inside the Frame. Base UI's
- *   `allowPropagation()` was tried instead and does not fit: the Escape then
- *   reaches the Sidebar already marked handled, which the Frame reads as a
- *   control's (a menu, a field) and keeps open, and every other Escape
- *   listener on the page would start hearing Tooltip presses. ADR-037 records it.
+ * - **An Escape that only a Tooltip handled still closes the raised Sidebar
+ *   or the overlay Panel.** A Tooltip opens on focus or hover, not because
+ *   the user asked for it, so it must not cost a floating or peeking Sidebar,
+ *   or a Panel over the Page, an extra press. Base UI stops a Tooltip's
+ *   Escape where it closes it, so neither hears it; `Tooltip` reports it
+ *   through `reportTooltipEscape` and `Frame`, when the press came from
+ *   inside the Frame, closes what a plain Escape there would: the overlay
+ *   Panel for a press inside it, else a raised Sidebar, else the overlay
+ *   Panel. A docked Panel stays. Base UI's `allowPropagation()` was tried
+ *   instead and does not fit: the Escape then reaches the Sidebar or Panel
+ *   already marked handled, which the Frame reads as a control's (a menu, a
+ *   field) and keeps it open, and every other Escape listener on the page
+ *   would start hearing Tooltip presses. ADR-037 records it.
  *
  * The `--layer-*` scale itself stays in `ladder/_layers.scss` — this module
  * coordinates who uses the scale, it does not duplicate its values in JS.
