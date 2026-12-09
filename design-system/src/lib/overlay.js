@@ -24,8 +24,8 @@ import { cloneElement, createContext, createElement, useCallback, useContext, us
  *   danger button). `useOverlaySlot(active, onRefused)` refuses a Modal while
  *   one is open: it does not open, development builds warn, and the caller's
  *   `onRefused` runs so its owner's state says closed. `Modal` is the only
- *   participant: a Panel floats and takes no slot, and Base UI already owns
- *   Escape and focus return for `Popup` and `Tooltip`.
+ *   participant: a Panel floats and takes no slot, and Base UI owns Escape
+ *   and focus return for `Popup` and `Tooltip` (one Tooltip exception below).
  * - **Opening a Modal closes a floating sidebar.** `Frame` subscribes and
  *   closes a peeking sidebar when the count leaves zero. A module-level count
  *   rather than a React context, because a Modal does not have to sit under the
@@ -37,6 +37,16 @@ import { cloneElement, createContext, createElement, useCallback, useContext, us
  *   the open count; a popup is a Base UI popover that hears a press in the
  *   Modal as "outside", so it asks `isPressInRaisedOverlay` and keeps
  *   itself open when the press landed in a Modal it sits outside.
+ * - **An Escape that only a Tooltip handled still closes the raised Sidebar.**
+ *   A Tooltip opens on focus or hover, not because the user asked for it, so
+ *   it must not cost a floating or peeking Sidebar an extra press. Base UI
+ *   stops a Tooltip's Escape where it closes it, so the Sidebar never hears
+ *   it; `Tooltip` reports it through `reportTooltipEscape` and `Frame` closes
+ *   a raised Sidebar when the press came from inside the Frame. Base UI's
+ *   `allowPropagation()` was tried instead and does not fit: the Escape then
+ *   reaches the Sidebar already marked handled, which the Frame reads as a
+ *   control's (a menu, a field) and keeps open, and every other Escape
+ *   listener on the page would start hearing Tooltip presses. ADR-037 records it.
  *
  * The `--layer-*` scale itself stays in `ladder/_layers.scss` — this module
  * coordinates who uses the scale, it does not duplicate its values in JS.
@@ -86,11 +96,9 @@ export const openOverlayCount = () => count;
 export const reportFocusLost = () => emit('focus-lost');
 
 /**
- * A Tooltip closed on Escape that nothing had handled before it. Base UI keeps
- * that Escape from going further, as it does for any surface it closes, so a
- * surface around the trigger never hears it. A Tooltip opens on focus or
- * hover, not because the user asked for it, so the Frame's floating Sidebar
- * still closes on that same press.
+ * A Tooltip closed on Escape that nothing had handled before it. Why this is a
+ * channel and not Base UI's propagation: "An Escape that only a Tooltip
+ * handled" in this module's header.
  *
  * @param {KeyboardEvent | null | undefined} keyEvent the Escape keydown
  */

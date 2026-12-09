@@ -43,9 +43,10 @@ const Tooltip = ({
     const onOpenChange = (next, details) => {
         floating.onOpenChange(next, details);
         if (details?.isCanceled) return;
-        // Base UI stops this Escape here, so the Frame hears it this way: a
-        // Tooltip the user never asked for must not cost the floating Sidebar a press.
-        if (!next && details?.reason === 'escape-key') reportTooltipEscape(details.event);
+        // Base UI stops this Escape here, so it is reported to the overlay layer
+        // (see "An Escape that only a Tooltip handled" in lib/overlay.js). A
+        // Tooltip held open by `show` does not close on it, so it reports nothing.
+        if (!next && show === undefined && details?.reason === 'escape-key') reportTooltipEscape(details.event);
         setHoverOpen(next);
     };
 

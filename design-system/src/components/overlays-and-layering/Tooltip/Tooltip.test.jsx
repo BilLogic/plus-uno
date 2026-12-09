@@ -78,6 +78,27 @@ describe('Tooltip', () => {
         }
     });
 
+    it('reports no Escape while `show` holds it open, since that Escape does not close it', async () => {
+        const user = userEvent.setup();
+        const events = [];
+        const unsubscribe = subscribeOverlays((event) => events.push(event));
+        try {
+            render(
+                <Tooltip text="Saved" show>
+                    <button type="button">Save</button>
+                </Tooltip>,
+            );
+            await user.tab();
+            expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
+            await user.keyboard('{Escape}');
+            await new Promise((resolve) => { setTimeout(resolve, 50); });
+            expect(screen.queryByRole('tooltip'), 'still held open').not.toBeNull();
+            expect(events.filter((event) => event.type === 'tooltip-escape')).toEqual([]);
+        } finally {
+            unsubscribe();
+        }
+    });
+
     it('declares no size prop', () => {
         expect(Tooltip.propTypes.size).toBeUndefined();
     });

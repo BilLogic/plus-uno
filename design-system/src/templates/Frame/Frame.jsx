@@ -365,11 +365,12 @@ const Frame = ({
         } else if (event.type === 'focus-lost' && focusToggleOnClose.current) {
             focusToggleOnClose.current = false;
             focusToggle();
-        } else if (event.type === 'tooltip-escape' && raisedNow && event.count === 0
+        } else if (event.type === 'tooltip-escape' && raisedNow
             && frameRef.current?.contains(event.keyEvent?.target)) {
             // An Escape that only closed a Tooltip in the Frame closes a raised
-            // Sidebar too, as if no Tooltip were there. One in a popup drawn
-            // outside the Frame (a menu's) leaves it, so that popup keeps Escape.
+            // Sidebar too, as if no Tooltip were there. One in a popup or Modal
+            // drawn outside the Frame leaves it, so that surface keeps Escape.
+            // (A Modal already closed a raised Sidebar when it opened.)
             refocusToggle.current = true;
             closeRaised();
         }
