@@ -7,6 +7,7 @@ import os from 'node:os';
 import { createHash } from 'node:crypto';
 
 import {
+  offLimitsItems,
   claudeToolUse,
   codexAuth,
   codexConfig,
@@ -75,7 +76,8 @@ test('config: no approvals, sandboxed writes in the copy only, no network or web
   assert.match(c, /^web_search = "disabled"$/m);
   assert.match(c, /^project_doc_max_bytes = 1048576$/m);
   assert.match(c, /\[sandbox_workspace_write\]\nnetwork_access = false\nexclude_tmpdir_env_var = true\nexclude_slash_tmp = true\nwritable_roots = \[\]/);
-  assert.match(c, /\[features\]\nmulti_agent = false\nmulti_agent_v2 = false/);
+  for (const name of ['apps', 'plugins', 'multi_agent', 'multi_agent_v2', 'tool_search_always_defer_mcp_tools']) assert.match(c, new RegExp(`^${name} = false$`, 'm'));
+  assert.match(c, /\[mcp_servers\."plus-ds"\][\s\S]*default_tools_approval_mode = "approve"/);
   assert.match(c, /\[skills\]\ninclude_instructions = false\n\n\[skills\.bundled\]\nenabled = false/);
   assert.match(c, /\[history\]\npersistence = "none"/);
   assert.match(c, /\[shell_environment_policy\]\ninherit = "all"\nignore_default_excludes = false\nexclude = \[.*"\*KEY\*".*\]/);
@@ -475,4 +477,18 @@ test('a run reports the CLI version, keeps the raw stream with the key redacted,
   assert.match(out.transcript, /OPENAI_API_KEY=\[redacted\]/);
   assert.equal(JSON.parse(out.stdout.split('\n').at(-1)).type, 'result');
   assert.equal(run({ spawn: fakeCli({ version: '' }).spawn }).cliVersion, null);
+});
+
+test('a run that used a subagent, or a server it did not write, fails after the fact', () => {
+  const item = (o) => JSON.stringify({ type: 'item.completed', item: o });
+  const clean = [item({ type: 'agent_message', text: 'hi' }), item({ type: 'mcp_tool_call', server: 'plus-ds', tool: 'ds_find' })].join('\n');
+  assert.deepEqual(offLimitsItems(clean, ['plus-ds']), []);
+  assert.deepEqual(offLimitsItems(clean, []), ['mcp_tool_call to plus-ds']);
+  const collab = item({ type: 'collab_tool_call', tool: 'spawn_agent' });
+  assert.deepEqual(offLimitsItems(`${clean}\n${collab}`, ['plus-ds']), ['collab_tool_call']);
+  const { spawn } = fakeCli({ stdout: `${collab}\n${TURN_DONE}` });
+  const out = run({ spawn });
+  assert.equal(out.status, 1);
+  assert.match(out.stderr, /used what the eval turns off: collab_tool_call/);
+  assert.notEqual(run({ spawn: fakeCli().spawn }).status, 1);
 });

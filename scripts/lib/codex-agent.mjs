@@ -67,12 +67,15 @@
  *   lacks the path. Any other denial stops the run, naming it.
  * - The eval's disallowed tools: web search off (`web_search = "disabled"`,
  *   and no network in the sandbox); subagents off (`features.multi_agent` and
- *   `features.multi_agent_v2`);
+ *   `features.multi_agent_v2`); account apps and connectors, plugins, the
+ *   browser, computer use and the rest of `FEATURES_OFF`;
  *   skills off (`skills.include_instructions`, `skills.bundled.enabled`).
  * - A lookup arm gets the copy's own `plus-ds` server and no other:
  *   `[mcp_servers]` holds that one entry, and before the agent starts
  *   `codex mcp list --json`, in the run's own home, must list exactly the
- *   servers the run wrote (none on any other arm).
+ *   servers the run wrote (none on any other arm). Its tools are approved in
+ *   the config (`default_tools_approval_mode = "approve"`): under
+ *   `approval_policy = "never"` the CLI refuses an unapproved MCP call.
  * - Secrets stay out of the agent's shells and the kept stream:
  *   `shell_environment_policy` keeps the CLI's default excludes and adds the
  *   secret-name list (`SECRET_SHELL_EXCLUDES`, the list `redactSecrets` uses); the version and list calls get no secret variable;
@@ -172,12 +175,46 @@ export function codexDenials({ disallowed = [], deny = [], readOnly = false, exi
   return { rules, refused };
 }
 
+/**
+ * Features the CLI has on by default that a run turns off, read from
+ * `codex features list` on 0.160.0 and from one live run: account apps and
+ * connectors (a signed-in account's connector reached a run before `apps` was
+ * off), plugins, subagents, the browser, computer use, image generation, goals,
+ * hooks, skill search, and tool suggestions. `tool_search_always_defer_mcp_tools`
+ * is off so the lookup's tools are in the model's tool list from the first step,
+ * as they are on the other engines, not behind a search.
+ */
+export const FEATURES_OFF = [
+  'apps', 'plugins', 'remote_plugin', 'plugin_sharing',
+  'multi_agent', 'multi_agent_v2',
+  'browser_use', 'browser_use_external', 'browser_use_full_cdp_access', 'computer_use',
+  'image_generation', 'goals', 'hooks', 'memories',
+  'skill_search', 'skill_mcp_dependency_install', 'tool_suggest', 'tool_search_always_defer_mcp_tools',
+];
+
 const toml = (v) => (Array.isArray(v) ? `[${v.map(toml).join(', ')}]` : JSON.stringify(v));
+
+/** Item kinds a run may produce; any other kind (a subagent, a web search, an image) is off limits. */
+const ITEM_KINDS = ['agent_message', 'reasoning', 'command_execution', 'file_change', 'mcp_tool_call', 'todo_list', 'error'];
+
+/** What a raw event stream used that a run turns off: an item kind outside `ITEM_KINDS`, or a call to a server the run did not write. */
+export function offLimitsItems(stdout, servers = []) {
+  const used = new Set();
+  for (const raw of String(stdout ?? '').split('\n')) {
+    let event;
+    try { event = JSON.parse(raw); } catch { continue; }
+    const item = event?.item;
+    if (!item?.type) continue;
+    if (!ITEM_KINDS.includes(item.type)) used.add(item.type);
+    else if (item.type === 'mcp_tool_call' && !servers.includes(item.server)) used.add(`mcp_tool_call to ${item.server}`);
+  }
+  return [...used].sort();
+}
 
 /** The `config.toml` a run's `CODEX_HOME` holds. */
 export function codexConfig({ mcpConfig = '{"mcpServers":{}}', readOnly = false } = {}) {
   const { mcpServers = {} } = JSON.parse(mcpConfig);
-  const servers = Object.entries(mcpServers).flatMap(([name, s]) => ['', `[mcp_servers.${toml(name)}]`, `command = ${toml(s.command)}`, `args = ${toml(s.args ?? [])}`]);
+  const servers = Object.entries(mcpServers).flatMap(([name, s]) => ['', `[mcp_servers.${toml(name)}]`, `command = ${toml(s.command)}`, `args = ${toml(s.args ?? [])}`, 'default_tools_approval_mode = "approve"']);
   return [
     'approval_policy = "never"',
     `sandbox_mode = "${readOnly ? 'read-only' : 'workspace-write'}"`,
@@ -193,8 +230,7 @@ export function codexConfig({ mcpConfig = '{"mcpServers":{}}', readOnly = false 
     'writable_roots = []',
     '',
     '[features]',
-    'multi_agent = false',
-    'multi_agent_v2 = false',
+    ...FEATURES_OFF.map((name) => `${name} = false`),
     '',
     '[skills]',
     'include_instructions = false',
@@ -511,7 +547,11 @@ export function runCodex({ cwd, prompt, model, readOnly, disallowed, deny, mcp, 
     if (JSON.stringify(listed) !== JSON.stringify(expected)) throw stop(`codex mcp list reports [${listed.join(', ')}] in this run's home, expected [${expected.join(', ')}]`);
     const args = ['exec', '--json', '--strict-config', '--ephemeral', '--skip-git-repo-check', '--color', 'never', '-C', cwd, '-m', model, '-s', readOnly ? 'read-only' : 'workspace-write', '-'];
     const out = spawn('codex', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 45 * 60 * 1000, input: prompt, env: runEnv });
-    return { ...out, stdout: toClaudeStream(out.stdout, cwd), cliVersion, transcript: redactSecrets(out.stdout, env) };
+    // The config cannot be shown to remove every off-limits tool (the model still lists the subagent tools with
+    // both subagent features off), so a run that used one fails after the fact, as a read past the copy is caught.
+    const used = offLimitsItems(out.stdout, expected);
+    const failed = used.length ? { status: 1, stderr: `${out.stderr ?? ''}\nThe run used what the eval turns off: ${used.join(', ')}.` } : {};
+    return { ...out, ...failed, stdout: toClaudeStream(out.stdout, cwd), cliVersion, transcript: redactSecrets(out.stdout, env) };
   } finally {
     // rmSync removes a symlink itself, never what it points at.
     fs.rmSync(home, { recursive: true, force: true });
