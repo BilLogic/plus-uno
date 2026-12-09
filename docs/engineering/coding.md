@@ -29,7 +29,10 @@ with `waitFor` or `findBy*` for the end state; for an exit, wait until the
 surface has left the document (`expectOverlayExit` in
 `storybook-docs/lib/overlay-motion-plays.js`). Wait as well for anything still
 open that would take the action first: Frame's "Floating Sidebar Escape At
-768" story shows the case of a toggle's Tooltip and Escape.
+768" story shows the case of a toggle's Tooltip and Escape. A menu reopened
+while its last exit still runs is a new surface beside the old one, so a query
+can return the old row, which leaves the document before the click lands; wait
+for the old menu to leave first (Tutor record's "remove modal" test).
 
 When a play function needs a runner capability, use the adapter in
 `storybook-docs/lib/test-viewport.js`; it handles ordinary Storybook viewing
