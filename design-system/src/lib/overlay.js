@@ -24,8 +24,8 @@ import { cloneElement, createContext, createElement, useCallback, useContext, us
  *   danger button). `useOverlaySlot(active, onRefused)` refuses a Modal while
  *   one is open: it does not open, development builds warn, and the caller's
  *   `onRefused` runs so its owner's state says closed. `Modal` is the only
- *   participant: a Panel floats and takes no slot, and Base UI already owns
- *   Escape and focus return for `Popup` and `Tooltip`.
+ *   participant: a Panel floats and takes no slot, and Base UI owns Escape
+ *   and focus return for `Popup` and `Tooltip` (one Tooltip exception below).
  * - **Opening a Modal closes a floating sidebar.** `Frame` subscribes and
  *   closes a peeking sidebar when the count leaves zero. A module-level count
  *   rather than a React context, because a Modal does not have to sit under the
@@ -37,6 +37,16 @@ import { cloneElement, createContext, createElement, useCallback, useContext, us
  *   the open count; a popup is a Base UI popover that hears a press in the
  *   Modal as "outside", so it asks `isPressInRaisedOverlay` and keeps
  *   itself open when the press landed in a Modal it sits outside.
+ * - **An Escape that only a Tooltip handled still closes the raised Sidebar.**
+ *   A Tooltip opens on focus or hover, not because the user asked for it, so
+ *   it must not cost a floating or peeking Sidebar an extra press. Base UI
+ *   stops a Tooltip's Escape where it closes it, so the Sidebar never hears
+ *   it; `Tooltip` reports it through `reportTooltipEscape` and `Frame` closes
+ *   a raised Sidebar when the press came from inside the Frame. Base UI's
+ *   `allowPropagation()` was tried instead and does not fit: the Escape then
+ *   reaches the Sidebar already marked handled, which the Frame reads as a
+ *   control's (a menu, a field) and keeps open, and every other Escape
+ *   listener on the page would start hearing Tooltip presses. ADR-037 records it.
  *
  * The `--layer-*` scale itself stays in `ladder/_layers.scss` — this module
  * coordinates who uses the scale, it does not duplicate its values in JS.
@@ -45,8 +55,8 @@ import { cloneElement, createContext, createElement, useCallback, useContext, us
 let count = 0;
 const listeners = new Set();
 
-const emit = (type) => {
-    const event = { type, count };
+const emit = (type, extra) => {
+    const event = { type, count, ...extra };
     listeners.forEach((listener) => listener(event));
 };
 
@@ -86,8 +96,20 @@ export const openOverlayCount = () => count;
 export const reportFocusLost = () => emit('focus-lost');
 
 /**
- * Hears overlays open and close, and a closed one that lost its trigger.
- * @param {(event: { type: 'open' | 'close' | 'focus-lost', count: number }) => void} listener
+ * A Tooltip closed on Escape that nothing had handled before it. Why this is a
+ * channel and not Base UI's propagation: "An Escape that only a Tooltip
+ * handled" in this module's header.
+ *
+ * @param {KeyboardEvent | null | undefined} keyEvent the Escape keydown
+ */
+export const reportTooltipEscape = (keyEvent) => {
+    if (keyEvent && !keyEvent.defaultPrevented) emit('tooltip-escape', { keyEvent });
+};
+
+/**
+ * Hears overlays open and close, a closed one that lost its trigger, and an
+ * Escape that only closed a Tooltip (with its `keyEvent`).
+ * @param {(event: { type: 'open' | 'close' | 'focus-lost' | 'tooltip-escape', count: number, keyEvent?: KeyboardEvent }) => void} listener
  * @returns {() => void} unsubscribe
  */
 export function subscribeOverlays(listener) {

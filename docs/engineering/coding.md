@@ -28,8 +28,8 @@ a frame of the transition, and passes or fails on the machine's speed. Wait
 with `waitFor` or `findBy*` for the end state; for an exit, wait until the
 surface has left the document (`expectOverlayExit` in
 `storybook-docs/lib/overlay-motion-plays.js`). Wait as well for anything still
-open that would take the action first: Frame's "Floating Sidebar Escape At
-768" story shows the case of a toggle's Tooltip and Escape.
+open that would take the action first, such as a menu that takes Escape
+before the surface around it.
 
 When a play function needs a runner capability, use the adapter in
 `storybook-docs/lib/test-viewport.js`; it handles ordinary Storybook viewing

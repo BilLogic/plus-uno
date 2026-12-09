@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { Breadcrumb, Button, IconButton, Logo, Sidebar, Skeleton, StatusTag, TextField } from '@/components';
+import { Breadcrumb, Button, IconButton, Logo, Popup, Sidebar, Skeleton, StatusTag, TextField, Tooltip } from '@/components';
 import { Frame, Modal, Page, PANEL_STORAGE_KEY, Card, Section, usePanelControl, useSidebarControl, PanelBody, PanelCloseAction, PanelContainer, PanelHeader } from '@/templates';
 import { footerTracks } from '@/storybook-docs/lib/full-bleed-footer.jsx';
 import { FRAME_LAYOUT } from './frameLayout';
@@ -147,15 +147,6 @@ const parts = (canvasElement) => {
 };
 
 const rect = (el) => el.getBoundingClientRect();
-
-/**
- * Wait until no Tooltip is open. A focused toggle shows its Tooltip, and while
- * it is open the first Escape dismisses the Tooltip and the Sidebar stays open
- * (the Frame leaves an Escape another control already handled). Moving focus
- * off the toggle closes the Tooltip, but not in the same task, so the test waits
- * for that before the Escape it means for the Sidebar.
- */
-const tooltipClosed = (doc) => waitFor(() => expect(doc.querySelector('[role="tooltip"][data-open]'), 'the toggle\'s tooltip has closed').toBeNull());
 
 /** Under reduced motion a closing Sidebar fades out in place; wait until it has left the flow. */
 const faded = (frame) => waitFor(() => expect(frame.querySelector('.plus-frame__sidebar[data-leaving]'), 'the closing Sidebar has faded out').toBeNull());
@@ -425,7 +416,11 @@ export const Medium768 = {
     }),
 };
 
-/** 768: Escape closes the floating Sidebar and hands focus to the Page's toggle; it stays a plain box, not a dialog. */
+/**
+ * 768: one Escape closes the floating Sidebar and hands focus to the Page's
+ * toggle, even while a toggle's Tooltip shows; a menu opened inside it takes
+ * Escape first. It stays a plain box, not a dialog.
+ */
 export const FloatingSidebarEscapeAt768 = {
     parameters: { frameWidth: 768 },
     play: async ({ canvasElement }) => atViewport(768, async () => {
@@ -433,21 +428,17 @@ export const FloatingSidebarEscapeAt768 = {
         const doc = canvasElement.ownerDocument;
         await waitFor(() => expect(p.sidebar(), 'closed below 1024').toBeNull());
 
-        // Opened by hand, focus follows to the Sidebar's own toggle.
+        // Opened by hand, focus follows to the Sidebar's own toggle, and its Tooltip shows.
         await userEvent.click(p.toggle);
         await waitFor(() => expect(p.sidebar()).not.toBeNull());
         await expect(p.sidebar(), 'no dialog role of its own').not.toHaveAttribute('role');
         await waitFor(() => expect(p.toggle, 'focus is on the Sidebar\'s toggle').toHaveFocus());
+        await waitFor(() => expect(doc.querySelector('[role="tooltip"][data-open]'), 'the toggle\'s Tooltip shows').not.toBeNull());
 
-        // Opening it moved focus to the Sidebar's own toggle, which opened that
-        // toggle's Tooltip: from there the first Escape dismisses the Tooltip and
-        // only a second press closes the Sidebar. So focus leaves the toggle and
-        // the test waits for its Tooltip to close; then Escape closes the Sidebar,
-        // and focus goes back to the Page's toggle.
-        doc.activeElement.blur();
-        await tooltipClosed(doc);
+        // The user never asked for that Tooltip, so it costs no press: one
+        // Escape closes the Sidebar, and focus goes back to the Page's toggle.
         await userEvent.keyboard('{Escape}');
-        await waitFor(() => expect(p.sidebar()).toBeNull());
+        await waitFor(() => expect(p.sidebar(), 'one Escape closes it').toBeNull());
         await waitFor(() => expect(doc.activeElement, 'focus is on the Page\'s toggle').toBe(p.toggle));
         await expect(p.toggle).toHaveAttribute('aria-label', 'Open sidebar');
 
@@ -458,21 +449,82 @@ export const FloatingSidebarEscapeAt768 = {
         p.content.focus();
         await waitFor(() => expect(p.content).toHaveFocus());
         await expect(p.sidebar(), 'focus leaving does not close it').not.toBeNull();
-        await tooltipClosed(doc);
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(p.sidebar()).toBeNull());
         await waitFor(() => expect(doc.activeElement, 'focus is on the Page\'s toggle').toBe(p.toggle));
         p.content.removeAttribute('tabindex');
 
-        // A peek closed by Escape hands focus to the toggle too. Focus sits on the
-        // Page's toggle with its Tooltip open, so it leaves and the Tooltip closes first.
+        // A menu the user opened inside the Sidebar takes the first Escape; the second closes the Sidebar.
+        await userEvent.click(p.toggle);
+        await waitFor(() => expect(p.sidebar()).not.toBeNull());
+        const account = within(p.sidebar()).getByRole('button', { name: /account menu/ });
+        await userEvent.click(account);
+        await waitFor(() => expect(account, 'the account menu is open').toHaveAttribute('aria-expanded', 'true'));
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(account, 'the first Escape closes the menu').toHaveAttribute('aria-expanded', 'false'));
+        await expect(p.sidebar(), 'the Sidebar stays open').not.toBeNull();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(p.sidebar(), 'the second Escape closes the Sidebar').toBeNull());
+        await waitFor(() => expect(doc.activeElement, 'focus is on the Page\'s toggle').toBe(p.toggle));
+
+        // A peek closed by Escape hands focus to the toggle too, with the Page's
+        // toggle still focused and its Tooltip showing.
         await userEvent.hover(p.edge());
         await waitFor(() => expect(p.sidebar()).not.toBeNull());
-        doc.activeElement.blur();
-        await tooltipClosed(doc);
+        await waitFor(() => expect(doc.querySelector('[role="tooltip"][data-open]'), 'the Page\'s toggle shows its Tooltip').not.toBeNull());
         await userEvent.keyboard('{Escape}');
-        await waitFor(() => expect(p.sidebar()).toBeNull());
+        await waitFor(() => expect(p.sidebar(), 'one Escape closes the peek').toBeNull());
         await waitFor(() => expect(doc.activeElement, 'focus is on the Page\'s toggle').toBe(p.toggle));
+    }),
+};
+
+/** A floating Sidebar with a Popup opened from it, drawn outside the Frame, whose button has a Tooltip. */
+const WithSidebarPopup = (args) => (
+    <div style={{ height: '100vh' }}>
+        <Frame
+            header={<Breadcrumb items={RECORD_CRUMBS} />}
+            sidebar={(
+                <>
+                    <Sidebar user="tutor" activeTabId="home" account={{ id: 'story', name: 'John Doe', role: 'Tutor' }} />
+                    <Popup trigger={<Button text="Options" />} placement="right" label="Options">
+                        <Tooltip text="Moves the record to the archive" delayShow={0}>
+                            <Button text="Archive" />
+                        </Tooltip>
+                    </Popup>
+                </>
+            )}
+            {...args}
+        >
+            {slot('Content slot')}
+        </Frame>
+    </div>
+);
+
+/**
+ * 768: a Tooltip inside a popup drawn outside the Frame keeps today's Escape:
+ * it closes the Tooltip only, so the floating Sidebar that opened the popup stays.
+ */
+export const PopupTooltipKeepsSidebarAt768 = {
+    parameters: { frameWidth: 768 },
+    render: WithSidebarPopup,
+    play: async ({ canvasElement }) => atViewport(768, async () => {
+        const p = parts(canvasElement);
+        const doc = canvasElement.ownerDocument;
+        await userEvent.click(p.toggle);
+        await waitFor(() => expect(p.sidebar()).not.toBeNull());
+        await userEvent.click(within(p.sidebar()).getByRole('button', { name: 'Options' }));
+        const archive = await within(doc.body).findByRole('button', { name: 'Archive' });
+        await expect(p.frame.contains(archive), 'the popup is drawn outside the Frame').toBe(false);
+
+        // Reach its button by keyboard, so its Tooltip opens on focus.
+        for (let i = 0; i < 4 && doc.activeElement !== archive; i += 1) await userEvent.tab();
+        await expect(archive).toHaveFocus();
+        await waitFor(() => expect(doc.querySelector('[role="tooltip"][data-open]'), 'its Tooltip shows').not.toBeNull());
+
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(doc.querySelector('[role="tooltip"][data-open]'), 'Escape closes the Tooltip').toBeNull());
+        await expect(p.sidebar(), 'the Sidebar stays open').not.toBeNull();
+        await expect(p.toggle, 'still showing').toHaveAttribute('aria-expanded', 'true');
     }),
 };
 
@@ -746,6 +798,66 @@ export const ModalFromFloatingSidebar = {
         await waitFor(() => expect(dialog(canvasElement)).toBeNull());
         await expect(p.sidebar()).toBeNull();
         await waitFor(() => expect(canvasElement.ownerDocument.activeElement, 'focus goes to the toggle').toBe(p.toggle));
+    }),
+};
+
+/** A Modal over the Frame whose button has a Tooltip. */
+const WithModalTooltip = (args) => {
+    const [open, setOpen] = useState(false);
+    return (
+        <div style={{ height: '100vh' }}>
+            <InAppFrame breadcrumbs={RECORD_CRUMBS} {...args}>
+                <div>
+                    <Button appearance="primary" text="Page settings" onClick={() => setOpen(true)} />
+                </div>
+                {slot('Content slot')}
+            </InAppFrame>
+            <Modal
+                show={open}
+                width="6-col"
+                title="Settings"
+                body={(
+                    <Tooltip text="Puts every setting back" delayShow={0}>
+                        <Button text="Reset" />
+                    </Tooltip>
+                )}
+                onClose={() => setOpen(false)}
+            />
+        </div>
+    );
+};
+
+/**
+ * 768: a Tooltip inside a Modal keeps its own Escape: the first press closes
+ * the Tooltip and the Modal stays, the next closes the Modal. The Sidebar the
+ * Modal closed stays closed.
+ */
+export const ModalTooltipKeepsEscapeAt768 = {
+    parameters: { frameWidth: 768 },
+    render: WithModalTooltip,
+    play: async ({ canvasElement }) => atViewport(768, async () => {
+        const p = parts(canvasElement);
+        const doc = canvasElement.ownerDocument;
+        await peekSidebar(p);
+        const trigger = p.canvas.getByRole('button', { name: 'Page settings' });
+        trigger.focus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(dialog(canvasElement)).not.toBeNull());
+        await waitFor(() => expect(p.sidebar(), 'the Modal closed the peek').toBeNull());
+
+        const reset = within(dialog(canvasElement)).getByRole('button', { name: 'Reset' });
+        for (let i = 0; i < 6 && doc.activeElement !== reset; i += 1) await userEvent.tab();
+        await expect(reset).toHaveFocus();
+        await waitFor(() => expect(doc.querySelector('[role="tooltip"][data-open]'), 'its Tooltip shows').not.toBeNull());
+
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(doc.querySelector('[role="tooltip"][data-open]'), 'Escape closes the Tooltip').toBeNull());
+        await expect(dialog(canvasElement), 'the Modal stays').not.toBeNull();
+        await expect(p.sidebar(), 'the Sidebar stays closed').toBeNull();
+
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(dialog(canvasElement), 'the next Escape closes the Modal').toBeNull());
+        await expect(p.sidebar()).toBeNull();
     }),
 };
 
