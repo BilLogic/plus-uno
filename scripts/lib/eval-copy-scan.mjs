@@ -27,6 +27,9 @@ export const FLOW_FILES = /^design-system\/(?:src\/flows|agent-views\/flows)\//;
 
 export const readIndex = (root) => parseDsIndex(fs.readFileSync(path.join(root, 'design-system/agent-views/ds-index.json'), 'utf8'));
 
+/** The guide topics a copy's index has; none for a copy with no index (the code-only and control copies have no harness). */
+const topicsOf = (root) => (fs.existsSync(path.join(root, 'design-system/agent-views/ds-index.json')) ? readIndex(root).topics : {});
+
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The Storybook doc id a docs page has: its `<Meta title>` lowercased, every run of other characters one dash. */
@@ -45,6 +48,9 @@ const docId = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace
  * (`netlify.toml`) is not read either: it holds redirects for the published
  * site, not text an agent builds from.
  *
+ * A copy with no index (code-only) is read against a full copy with none
+ * either (control): the topics are none, and the removed files are the layers.
+ *
  * Returns `{ left, goneTopics, removed, ids, pointersIn }`: `left` is what the copy
  * holds, and `pointersIn(text, rel)` is the same check on any text, for what a
  * copy's lookup sends (the orientation, a tool description).
@@ -53,8 +59,8 @@ export function danglingPointers(root, fullRoot) {
   const have = new Set(listCopy(root));
   const removed = listCopy(fullRoot).filter((f) => !have.has(f) && !FLOW_FILES.test(f));
   const removedSet = new Set(removed);
-  const fullTopics = Object.keys(readIndex(fullRoot).topics);
-  const ownTopics = readIndex(root).topics;
+  const fullTopics = Object.keys(topicsOf(fullRoot));
+  const ownTopics = topicsOf(root);
   const goneTopics = fullTopics.filter((t) => !(t in ownTopics)).sort((a, b) => b.length - a.length);
   const topic = goneTopics.length ? new RegExp(`ds[ _]guide\\(?["\`\\\\ ]*(?:${goneTopics.map(escapeRe).join('|')})\\b`) : null;
   // The ids of the removed Storybook pages, read from the full copy.

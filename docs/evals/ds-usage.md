@@ -51,6 +51,7 @@ Under `scenarios/ds-usage/`, each a `BRIEF.md` (plus `frame.png` for the frame t
 - **lookup**: `current` plus the design-system lookup as an MCP server: the copy's own `scripts/ds-mcp.mjs`, wired in through the agent's `--mcp-config` as `plus-ds` (in place of the empty config every other arm gets), with its five tools allowed (`lookupWiring`). The server is the copy's, so it answers from the commit under test. The copy needs a `--ref` that has the lookup; a run on one without it stops before any agent starts.
 
   The `ds` command stays reachable, as in `current`: `npm run ds -- <tool> …` answers all five tools from a shell, `check` included.
+- **code-only** is rung 0 of the ladder (§ What does each layer add?): the `control` copy with the template docs and the pattern docs also cut. It is not a lookup arm.
 - **essentials** and **templates-flows** are two rungs of the ladder (§ What does each layer add?): `with-flows` with layers taken out. Both are lookup arms, with the copy's own `plus-ds` server and all five tools.
 - **upgraded** is not an arm of its own: it is `current` run again on a later commit, and the ledger's `harness_commit` tells the two apart. So a comparison between arms holds only when both ran at the same `harness_commit`: when the harness moves, rerun `control` there too (`--arms control`).
 
@@ -152,20 +153,22 @@ node scripts/eval-ds-usage.mjs summary
 
 ## What does each layer add?
 
-Four arms form a ladder. Each rung is the one below it plus one layer of the harness, so the difference between two neighbors is that layer, and a lower rung holds nothing a higher one lacks (the one exception, `control`'s Storybook pages, is below):
+Four arms form a ladder. Each rung is the one below it plus one layer of the harness, so the difference between two neighbors is that layer, and a lower rung holds nothing a higher one lacks:
 
 | Rung | Arm | The copy holds |
 |---|---|---|
-| 0 | `control` | code only |
+| 0 | `code-only` | code only: the `control` copy with the template docs and the pattern docs also cut. Not a lookup arm. |
 | 1 | `essentials` | the rules, the lookup, the checker, and the foundation and component docs. No template docs, no Flows, no pattern docs. |
 | 2 | `templates-flows` | rung 1 plus the template docs, the reference screens and the coded Flows. No pattern docs. |
 | 3 | `with-flows` | everything |
 
+`control` is not rung 0: its copy keeps the Storybook pages and demos for templates and patterns that sit beside the source, which `essentials` cuts, so the step from `control` to `essentials` is not purely additive. `control` stays as it is, since ledger rows were built on it, and stays out of the ladder.
+
 Component and template source code (`design-system/src/components`, `design-system/src/templates`) stays in every arm, as it does in `control`: a repo without docs still has code. Each layer is cut by a stripper that works on the copy after it is made, and each takes out four things: the layer's pages, the lookup's index entries for them, the guide topics that answer for them, and the pointers other docs and the index carry at them.
 
-- **Template docs** (`stripTemplates`, `essentials` only): the Templates overview page and its agent view, each template's generated doc and Storybook page beside its source, the hand-kept template roster (`_templates.json`), the reference screens (`reference-screens.json` and their story), the lookup's template pages (`contextPages`), their guides and topics (`ds guide templates`, `frame`, `modal` and the rest), and every "Used in" line. A template's own index entry keeps its import, its source and its props from code; its summary and generated doc go, so `ds get Frame` prints no template guidance. The pointers go too: `AGENTS.md` rule 7, the template and Blocks rows of the stage table in `design-system/guidelines/overview.md`, the Templates table in `components/index.md`, the Storybook links to template pages, and the "Related" bullets that name one.
-- **Flows** (`stripFlows`, every arm but `templates-flows` and `with-flows`): as in § Do flows raise fit?.
-- **Pattern docs** (`stripPatterns`, `essentials` and `templates-flows`): the Patterns overview and the pattern pages with their Storybook sources, the AI suggestions page the index files as a pattern, the lookup's pattern pages, guides and topics, every "Governed by" line, and the patterns a Flow view lists. In `templates-flows` each Flow view and index entry loses its pattern lines the way a flow pointer is cut, so no Flow names a pattern page that is gone. The pointers go too: the Storybook links to pattern pages (a "See" sentence, a Related bullet, a landing card, or the link alone, which becomes its text), the pattern clause of rule 7 and of the stage table, and, in the template docs that `templates-flows` keeps, the Patterns column of the Templates overview, its "Templates and patterns" section, and the sentences that hand a rule to a pattern ("by the Navigation pattern", "listed in the Patterns overview").
+- **Template docs** (`stripTemplates`, `code-only` and `essentials`): the Templates overview page and its agent view, each template's generated doc and Storybook page beside its source, the hand-kept template roster (`_templates.json`), the reference screens (`reference-screens.json` and their story), the lookup's template pages (`contextPages`), their guides and topics (`ds guide templates`, `frame`, `modal` and the rest), and every "Used in" line. A template's own index entry keeps its import, its source and its props from code; its summary and generated doc go, so `ds get Frame` prints no template guidance. The pointers go too: `AGENTS.md` rule 7, the template and Blocks rows of the stage table in `design-system/guidelines/overview.md`, the Templates table in `components/index.md`, the Storybook links to template pages, and the "Related" bullets that name one.
+- **Flows** (`stripFlows`, every arm but `templates-flows` and `with-flows`; `control` has them out too): as in § Do flows raise fit?.
+- **Pattern docs** (`stripPatterns`, `code-only`, `essentials` and `templates-flows`): the Patterns overview and the pattern pages with their Storybook sources, the AI suggestions page the index files as a pattern, the lookup's pattern pages, guides and topics, every "Governed by" line, and the patterns a Flow view lists. In `templates-flows` each Flow view and index entry loses its pattern lines the way a flow pointer is cut, so no Flow names a pattern page that is gone. The pointers go too: the Storybook links to pattern pages (a "See" sentence, a Related bullet, a landing card, or the link alone, which becomes its text), the pattern clause of rule 7 and of the stage table, and, in the template docs that `templates-flows` keeps, the Patterns column of the Templates overview, its "Templates and patterns" section, and the sentences that hand a rule to a pattern ("by the Navigation pattern", "listed in the Patterns overview").
 
 What the lookup sends follows the index. The orientation (`ds guide` with no argument, also the server's instructions) and the tool descriptions leave out a stage, a clause or an example call whose topic the copy's index lacks, so `essentials` is told nothing of templates, patterns or Flows, and `templates-flows` nothing of patterns. On the real index the text is the same as ever (`scripts/lib/__fixtures__/ds-orientation.mjs`). In a stripped copy the lookup answers a question about a cut layer as it does for a name that does not exist: `ds_guide("patterns")` reads "No guideline", `ds_find` returns no page of that kind, and a screen kit names no template when the copy has none.
 
@@ -176,7 +179,9 @@ The tests prove the strippers on real copies (`prepare`, no model call). What th
 - Each regex a cut looks for is asserted to match somewhere in a copy with nothing cut, so a reworded doc fails the test instead of silently leaking.
 - Neighboring rungs differ in files only by the layer's files, and in contents only where a cut took out text: a line of a lower rung that no cut could have made from the upper rung's fails.
 - `with-flows` and every older arm are byte-identical to what the previous version of the eval prepared from the same archive.
-- `control` against `essentials`: control lacks the rules, the lookup's agent views, the checker and the foundation and component docs. It still carries the Storybook pages and demos for templates and patterns, which `essentials` cuts, so the step from `control` to `essentials` is not purely additive.
+- `code-only` against `essentials`: every file `code-only` holds, `essentials` holds too (or it differs only by a harness pointer: `AGENTS.md`, the hooks, the checker's script entry), and what only `essentials` holds is the rules, the lookup, the checker and the foundation and component docs. Against `control` the same test fails: `control` holds Storybook pages and demos for templates and patterns that `essentials` lacks. `code-only` is cut before its harness is taken out, while the index still names the pages, so its other docs lose the same pointers `essentials` loses; a pointer to the lookup itself (`ds guide <topic>`) stays, since neither copy's agent has a lookup there.
+- `code-only` points at no template page, pattern page or Flow that is not there, read against `control`: neither copy has an index, so the removed files are exactly the two layers' pages.
+- `control` is byte-identical to what `origin/main` prepares. The test guards a change in flight and is vacuous once merged; with no `origin/main` or `main` (a shallow clone) it skips and says so.
 
 The tests do not prove that a pattern name never appears in a template doc in passing, outside the sentences and short pointers the cuts name, or that no prose anywhere describes a layer by its words alone.
 
@@ -191,7 +196,7 @@ A lower rung is not stripped of everything a higher layer taught. Three things s
 So a lower rung carries some of a higher layer's guidance, and the measured gain of a higher rung over the one below it is a lower bound.
 
 ```bash
-node scripts/eval-ds-usage.mjs run --arms control,essentials,templates-flows,with-flows --tasks form-states,two-page-flow,session-review-queue,page-from-prd --runs 2 --model gemini-3.8-flash --allow-metered
+node scripts/eval-ds-usage.mjs run --arms code-only,essentials,templates-flows,with-flows --tasks form-states,two-page-flow,session-review-queue,page-from-prd --runs 2 --model gemini-3.8-flash --allow-metered
 node scripts/eval-ds-usage.mjs summary
 ```
 

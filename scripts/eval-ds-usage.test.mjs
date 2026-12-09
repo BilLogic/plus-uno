@@ -110,7 +110,7 @@ test('armDenies: checker-removed denies the checker in the copy to Read and npm;
   for (const rel of CHECKER_REMOVED) assert.ok(deny.includes(`Read(//c/${rel})`), rel);
   assert.ok(deny.includes('Bash(npm run check:ds-usage:*)'));
   assert.ok(JSON.parse(confined('/r', deny)).permissions.deny.includes('Bash(npm run check:ds-usage:*)'));
-  assert.deepEqual(ARMS, ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows', 'essentials', 'templates-flows']);
+  assert.deepEqual(ARMS, ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows', 'essentials', 'templates-flows', 'code-only']);
   assert.deepEqual(armDenies('lookup', '/c'), []);
 });
 
@@ -1714,9 +1714,9 @@ test('with-flows keeps the coded Flows and every other arm\'s copy has none: no 
 });
 
 
-// ── the ladder: control, essentials, templates-flows, with-flows ──────────────────
+// ── the ladder: code-only, essentials, templates-flows, with-flows ──────────────────
 
-const LADDER_ARMS = ['control', 'lookup', 'essentials', 'templates-flows', 'with-flows'];
+const LADDER_ARMS = ['control', 'code-only', 'lookup', 'essentials', 'templates-flows', 'with-flows'];
 /** Copies of the arms the ladder compares, made once and removed when the file's tests end; a `prepare` that throws leaves no folder behind. */
 let ladderMade;
 function ladderCopies() {
@@ -1889,6 +1889,52 @@ function contentDiff(upperRoot, lowerRoot, inserted) {
   }
   return { changed, unexplained };
 }
+
+/** The bottom step of the ladder: what `bottom` holds, `essentials` holds too, and what only `essentials` holds is the harness. */
+function bottomStep(bottom, essentials) {
+  const { missing, added } = ladderDiff(essentials, bottom);
+  const inControlRemoved = (f) => CONTROL_REMOVED.some((r) => f === r || f.startsWith(`${r}/`));
+  return { added, missing, unexplainedMissing: missing.filter((f) => !inControlRemoved(f)) };
+}
+
+test('code-only against essentials: no file is held by code-only alone, and what only essentials holds is the rules, the lookup, the checker and the foundation and component docs', () => {
+  const c = ladderCopies();
+  // The finding: control is not a rung. It holds pages and demos for templates and patterns that essentials cuts.
+  const fromControl = bottomStep(c.control, c.essentials);
+  assert.ok(fromControl.added.length > 50, `control holds ${fromControl.added.length} files essentials lacks`);
+  // code-only is the copy that makes the step additive.
+  const { added, missing, unexplainedMissing } = bottomStep(c['code-only'], c.essentials);
+  assert.deepEqual(added, [], 'no file is held by code-only alone');
+  assert.deepEqual(unexplainedMissing, [], 'every file only essentials holds is one CONTROL_REMOVED names');
+  for (const rel of [
+    'design-system/agent-views/ds-index.json',
+    'design-system/agent-views/components/index.md',
+    'design-system/guidelines/foundations/overview.md',
+    'scripts/lib/ds-usage.mjs',
+    'skills/uno-prototype/SKILL.md',
+  ]) assert.ok(missing.includes(rel), `code-only lacks ${rel}`);
+  // Source and tests stay in code-only; no Flow, template or pattern page does.
+  for (const rel of ['design-system/src/templates/Frame/Frame.jsx', 'design-system/src/components/index.js', 'design-system/src/components/forms-and-inputs/Select/Select.jsx']) assert.ok(fs.existsSync(path.join(c['code-only'], rel)), `code-only keeps ${rel}`);
+  const held = listCopy(c['code-only']);
+  assert.deepEqual(held.filter((f) => FLOW_FILES.test(f) || TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f)), [], 'code-only holds no Flow, template or pattern page');
+  // A file both hold differs only by a harness pointer: the rules file, the hooks, and the checker's script entry.
+  const { changed, unexplained } = contentDiff(c.essentials, c['code-only'], insertedByCuts());
+  const harnessPointers = ['AGENTS.md', '.claude/settings.json', 'package.json'];
+  assert.deepEqual(changed.filter((f) => !harnessPointers.includes(f)), [], 'only the harness pointers differ');
+  assert.deepEqual(unexplained.filter((l) => !harnessPointers.some((f) => l.startsWith(`${f}:`))), []);
+  assert.ok(!copyFile(c['code-only'], 'package.json').includes('check:ds-usage'), 'code-only has no checker script entry');
+  assert.notEqual(copyFile(c['code-only'], 'AGENTS.md'), copyFile(c.essentials, 'AGENTS.md'));
+  assert.doesNotMatch(copyFile(c['code-only'], 'AGENTS.md'), /design-system\/agent-views/);
+});
+
+test('code-only: nothing in the copy points at a template page, a pattern page or a Flow that is not there', () => {
+  // The scan applies to a copy without the harness docs: read against `control` (no index in either), the files it counts as removed are exactly the template and pattern pages, and the Storybook pages and docs code-only still holds must not link to them.
+  const c = ladderCopies();
+  const scan = danglingPointers(c['code-only'], c.control);
+  assert.deepEqual(scan.left, [], 'nothing in the copy points at a page that is not there');
+  assert.ok(scan.removed.length > 50 && scan.removed.every((f) => TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f)), 'the removed files are the two layers');
+  assert.ok(scan.ids.includes('templates-page') && scan.ids.includes('patterns-forms'), 'the Storybook ids of both layers are checked');
+});
 
 test('neighboring rungs differ in contents only where a cut took out that layer\'s pointer or text: nothing in a lower rung is new', () => {
   const c = ladderCopies();
@@ -2178,10 +2224,11 @@ test('every pointer a layer cut looks for is found in a copy with nothing cut: a
   assert.deepEqual(missed, [], 'each cut matches somewhere in the unstripped copy');
 });
 
-test('with-flows and every older arm are byte-identical to what the eval prepared before the ladder: the same archive, the previous module\'s strip', async () => {
+// This test guards a change in flight: it compares this checkout's module with the one on main, so once the change is merged the two are the same module and it is vacuous. A shallow clone has neither ref; the test then skips, saying why.
+const mainRef = ['origin/main', 'main'].find((ref) => spawnSync('git', ['-C', REPO_ROOT, 'rev-parse', '--verify', '--quiet', ref], { encoding: 'utf8' }).status === 0);
+test('with-flows and every older arm are byte-identical to what the eval prepared before the ladder: the same archive, the previous module\'s strip', { skip: mainRef ? false : 'neither origin/main nor main resolves (a shallow clone), so there is no previous module to compare with' }, async () => {
   const sh = (args) => spawnSync('git', ['-C', REPO_ROOT, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
-  const base = ['origin/main', 'main'].find((ref) => sh(['rev-parse', '--verify', '--quiet', ref]).status === 0);
-  assert.ok(base, 'a main ref is there to read the previous module from');
+  const base = mainRef;
   // The previous module, run in place of this one: its imports point at this checkout's lib, so only the strip differs.
   const source = sh(['show', `${base}:scripts/eval-ds-usage.mjs`]);
   assert.equal(source.status, 0, source.stderr);

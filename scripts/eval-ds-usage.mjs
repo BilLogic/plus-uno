@@ -18,12 +18,16 @@
  *   checker-removed  current without the checker (CHECKER_REMOVED); the
  *                    post-edit hook still runs, from this checkout.
  *   lookup           current plus the copy's own `plus-ds` MCP, all five tools.
- *   essentials       a ladder rung between control and with-flows: the lookup arm with the
+ *   code-only        rung 0 of the ladder: the control copy with the template docs and the pattern docs
+ *                    also taken out (`stripTemplates`, `stripPatterns`; the Flows are already out).
+ *                    Not a lookup arm. `control` keeps the Storybook pages and demos that sit beside
+ *                    the source, so it stays out of the ladder.
+ *   essentials       a ladder rung between code-only and with-flows: the lookup arm with the
  *                    template docs, the coded Flows and the pattern docs taken out
  *                    (`stripTemplates`, `stripFlows`, `stripPatterns`).
  *   templates-flows  essentials plus the template docs, the reference screens and the coded Flows;
  *                    the pattern docs stay out.
- *   with-flows       lookup plus the coded Flows: everything. The four rungs, control, essentials,
+ *   with-flows       lookup plus the coded Flows: everything. The four rungs, code-only, essentials,
  *                    templates-flows and with-flows, each add one layer to the one below.
  *
  * Everything but the agent and judge calls is deterministic: the copies, the
@@ -79,7 +83,7 @@ export const TASKS = [
  * debt seeded.
  */
 export const SEEDED = ['debt-extend', 'migrate-retired', 'triage-repair'];
-export const ARMS = ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows', 'essentials', 'templates-flows'];
+export const ARMS = ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows', 'essentials', 'templates-flows', 'code-only'];
 /** The arms that add the design-system lookup to current, and the tools each serves (by `ds` subcommand). */
 export const LOOKUP_ARMS = ['lookup', 'with-flows', 'essentials', 'templates-flows'];
 /** The arms `compare` judges by the lookup's keep rule unless told otherwise. The flows question is one of fit, read from `summary`. */
@@ -91,10 +95,10 @@ const KEEP_RULE_ARMS = ['lookup'];
 export const FLOWS_ARM = 'with-flows';
 /** The arms whose copy keeps the coded Flows; every other arm's copy has them taken out (`stripFlows`). */
 export const FLOW_KEEPING_ARMS = ['templates-flows', FLOWS_ARM];
-/** The arms whose copy has the template docs taken out (`stripTemplates`): the rung below `templates-flows`. */
-export const NO_TEMPLATE_DOC_ARMS = ['essentials'];
+/** The arms whose copy has the template docs taken out (`stripTemplates`): the rungs below `templates-flows`. */
+export const NO_TEMPLATE_DOC_ARMS = ['code-only', 'essentials'];
 /** The arms whose copy has the pattern docs taken out (`stripPatterns`): the rungs below `with-flows`. */
-export const NO_PATTERN_DOC_ARMS = ['essentials', 'templates-flows'];
+export const NO_PATTERN_DOC_ARMS = ['code-only', 'essentials', 'templates-flows'];
 /** Where the flows live in a copy: their source and their generated agent views. */
 const FLOWS_MATERIAL = ['design-system/src/flows', 'design-system/agent-views/flows'];
 const DS_INDEX_FILE = 'design-system/agent-views/ds-index.json';
@@ -861,7 +865,15 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
     const target = path.join(repoRoot, link);
     if (fs.existsSync(target)) fs.symlinkSync(fs.realpathSync(target), path.join(into, link));
   }
-  if (arm === 'control') {
+  // Each layer is on the ladder from `code-only` up: Flows are kept by `templates-flows` and `with-flows` only; template docs by every arm but `code-only` and `essentials`; pattern docs by every arm but `code-only`, `essentials` and `templates-flows`.
+  const stripLayers = () => {
+    if (!FLOW_KEEPING_ARMS.includes(arm)) stripFlows(into);
+    if (NO_TEMPLATE_DOC_ARMS.includes(arm)) stripTemplates(into);
+    if (NO_PATTERN_DOC_ARMS.includes(arm)) stripPatterns(into);
+  };
+  // `code-only` is cut while the copy still has the index: the cuts read the page titles from it, so the copy's other docs lose the same pointers `essentials` loses. `control` is cut after its harness is out, as it always was.
+  if (arm === 'code-only') stripLayers();
+  if (arm === 'control' || arm === 'code-only') {
     for (const rel of CONTROL_REMOVED) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
     const agents = path.join(into, 'AGENTS.md');
     fs.writeFileSync(agents, controlAgents(fs.readFileSync(agents, 'utf8')));
@@ -887,10 +899,7 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
     const hook = path.join(repoRoot, '.cursor/hooks/ds-usage/post-edit.mjs');
     rewireDsHook(into, (h) => ({ ...h, command: `DS_USAGE_ROOT="$CLAUDE_PROJECT_DIR" node "${hook}"` }));
   }
-  // Each layer is on the ladder from `essentials` up: Flows are kept by `templates-flows` and `with-flows` only; template docs by every arm but `essentials`; pattern docs by every arm but `essentials` and `templates-flows`.
-  if (!FLOW_KEEPING_ARMS.includes(arm)) stripFlows(into);
-  if (NO_TEMPLATE_DOC_ARMS.includes(arm)) stripTemplates(into);
-  if (NO_PATTERN_DOC_ARMS.includes(arm)) stripPatterns(into);
+  if (arm !== 'code-only') stripLayers();
   // Eval implementation and tests are answer-key material in every arm.
   for (const rel of ['scripts/eval-ds-usage.mjs', 'scripts/eval-ds-usage.test.mjs', 'scripts/lib/gemini-agent.mjs', 'scripts/lib/gemini-agent.test.mjs']) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
   // The scenarios are the answer key's neighbors; neither arm sees them.
