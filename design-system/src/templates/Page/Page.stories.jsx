@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { Banner, Button, Link, SearchField, Tabs } from '@/components';
+import { Banner, Button, Link, SearchField, Sidebar, Tabs } from '@/components';
 import { Frame, Card, Section, Page } from '@/templates';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { SlideViews } from '@/lib/navigationMotion';
@@ -16,7 +16,7 @@ import {
     ANATOMY_PARTS,
     PageActions,
     PageBanner,
-    PageStage,
+    PageStage, // A width stage, not a page shell: it has no Sidebar on purpose (see its comment).
     PageTabs,
     RecordTabSection,
     SessionSearch,
@@ -439,35 +439,47 @@ export const KeyBanner = {
     },
 };
 
-/** The Page's own width, as a control: drag through the content cap. */
+/** The Frame width the content reaches its cap at: the docked Sidebar, the page pad on each side, and the cap. */
+const CAP_REACHED = FRAME_LAYOUT.contentCap + FRAME_LAYOUT.sidebarWidth + 2 * FRAME_LAYOUT.pagePad;
+
+/**
+ * The Frame's width, as a control: drag through the content cap. The docked
+ * Sidebar takes 240 of it, so the content reaches its cap at 1520; the story
+ * opens at 1600, with the content centered at the cap.
+ */
 export const ResponsiveWidth = {
     name: 'Width behavior',
-    args: { width: PAGE_STAGE },
+    args: { width: CAP_REACHED + 80 },
     parameters: { fullPage: true, controls: { include: ['width'] } },
     argTypes: {
-        width: { control: { type: 'range', min: 720, max: 1600, step: 8 }, description: "The page's own width, in px.", table: { category: 'Docs' } },
+        width: { control: { type: 'range', min: 1024, max: 1760, step: 8 }, description: "The frame's width, in px: the docked Sidebar takes 240 of it.", table: { category: 'Docs' } },
     },
     render: ({ width }) => (
         <ScrollStage width={width} data-probe="stage">
             <div style={{ height: '480px' /* demo frame */ }}>
-                <Frame>
+                <Frame sidebar={<Sidebar user="tutor" activeId="sessions" />}>
                     <DemoPageHeader title="Sessions" />
                     <CardsSection title="Upcoming sessions" />
                 </Frame>
             </div>
         </ScrollStage>
     ),
-    play: async ({ canvasElement }) => {
+    play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
         const stage = canvasElement.querySelector('[data-probe="stage"]');
         const box = () => contentBox(canvasElement).getBoundingClientRect().width;
-        stage.style.inlineSize = `${FRAME_LAYOUT.contentCap + 160}px`;
+        await waitFor(() => expect(canvasElement.querySelector('.plus-frame__sidebar--docked'), 'the page sits beside the docked app Sidebar').not.toBeNull());
+        await waitFor(() => expect(box(), 'it opens past the cap, with the content stopped at it').toBe(FRAME_LAYOUT.contentCap));
+        stage.style.inlineSize = `${CAP_REACHED + 160}px`;
         await waitFor(() => expect(box(), 'past the cap the content stops at it').toBe(FRAME_LAYOUT.contentCap));
-        stage.style.inlineSize = `${FRAME_LAYOUT.contentCap - 160}px`;
+        stage.style.inlineSize = `${CAP_REACHED - 160}px`;
         await waitFor(() => expect(box(), 'under the cap the content takes the width').toBeLessThan(FRAME_LAYOUT.contentCap));
         await expect(canvas.getAllByRole('heading', { level: 1 }), 'one h1 at every width').toHaveLength(1);
+        // Back to the opening width, so the story a reader opens shows the content centered at its cap.
+        stage.style.inlineSize = `${args.width}px`;
+        await waitFor(() => expect(box(), 'back at the opening width, at the cap').toBe(FRAME_LAYOUT.contentCap));
     },
 };
 
@@ -501,7 +513,7 @@ const SwitchViewsDemo = () => {
     return (
         <ScreenStage width={FRAME_LAYOUT.dockMin} fluid>
             <BrowserWindow address="app.plus.org/students/maya-rodriguez" height={WINDOW_HEIGHT}>
-                <Frame>
+                <Frame sidebar={<Sidebar user="tutor" activeId="toolkit-students" />}>
                     <Page
                         header={(
                             <DemoPageHeader
@@ -583,7 +595,7 @@ export const MotionSwitchViewsReduced = {
 const ScrollSpotDemo = () => (
     <ScreenStage width={FRAME_LAYOUT.dockMin} fluid>
         <BrowserWindow address="app.plus.org/sessions/oct-14" height={WINDOW_HEIGHT}>
-            <Frame>
+            <Frame sidebar={<Sidebar user="tutor" activeId="sessions" />}>
                 <Page>
                     <DemoPageHeader
                         breadcrumb={[{ text: 'Sessions', href: '#sessions' }]}

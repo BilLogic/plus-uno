@@ -15,7 +15,8 @@
  * `design-system/src/flows/`, plus CSS/SCSS under
  * design-system/src/{components,patterns,templates} for the motion rule only.
  * MDX examples and reference-screen stories (tagged `reference:<kind>`) are checked too; other
- * stories and tests are skipped. The
+ * stories are held to `ds/frame-sidebar` alone (a docs Frame is copied as a
+ * page shell), and tests are skipped. The
  * facts come from the generated manifests
  * (`design-system/agent-views/components.json`, `tokens.json`), never from
  * component source. A custom property counts as defined when the manifest
@@ -173,6 +174,9 @@ function entriesBeside(repoRoot, files) {
 /** A story tagged as a reference screen: `reference:list`, `reference:detail`, or the older `reference-screen`. */
 const REFERENCE_TAG = /\btags\s*:\s*\[[^\]]*['"]reference(?:-screen|:[\w-]+)['"]/;
 
+/** The rules an untagged story is held to: a demo may use literals and loose markup, but its Frame still passes the Sidebar. */
+const UNTAGGED_STORY_RULES = new Set(['ds/frame-sidebar']);
+
 /**
  * Every escape in the files, fail and warn. `factsRoot` is where the design-system facts live when
  * that is not `repoRoot`: the packaged `ds check` reads the consumer's files from their project
@@ -184,7 +188,10 @@ export function escapes(repoRoot, files, factsRoot = repoRoot) {
   const pages = pagesOf([...texts, ...entriesBeside(repoRoot, files)]);
   return texts.flatMap((file) => {
     if (docsPage(file.path)) return exampleEscapes(file, ctx);
-    if (docsStory(file.path) && !REFERENCE_TAG.test(file.text)) return [];
+    if (docsStory(file.path) && !REFERENCE_TAG.test(file.text)) {
+      // An untagged story is a docs demo: only its Frames are judged, since an agent copies one as a page shell.
+      return escapesIn({ ...file, page: true }, ctx).filter((f) => UNTAGGED_STORY_RULES.has(f.rule));
+    }
     return escapesIn({ ...file, page: docsStory(file.path) || pages.has(file.path) }, ctx);
   });
 }
