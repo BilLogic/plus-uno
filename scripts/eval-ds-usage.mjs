@@ -2440,8 +2440,7 @@ export function writeAtomic(file, text) {
 /**
  * The kept builds of the round at `commit` laid out for blind judging, one
  * folder each under `out`, named by a random id and made in shuffled order
- * (`random` is the source). A folder holds the build's source as kept, its
- * screenshot (or `NO-SCREENSHOT.md` when the page did not render), the brief,
+ * (`random` is the source). A folder holds the build's source as kept, the brief,
  * the answer key and the two prompts the script would send its judges. Tool
  * names that tell the arms apart are rewritten in notes and prose files
  * (`rewrites`); a mention of the run, arm, model or engine is replaced by
@@ -2520,9 +2519,7 @@ export function judgePack(rows, { commit, out, keyFile, outputs = OUTPUTS, repoR
       for (const file of filesUnder(path.join(kept, 'src'))) copyOver(file, path.relative(kept, file));
       if (fs.existsSync(path.join(kept, 'index.html'))) copyOver(path.join(kept, 'index.html'), 'index.html');
       if (fs.existsSync(path.join(kept, 'NOTES.md'))) copyOver(path.join(kept, 'NOTES.md'), 'NOTES.md');
-      const shot = row.screenshot ? keptPath(row.screenshot, outputs) : null;
-      if (shot && fs.existsSync(shot)) put('screenshot.png', fs.readFileSync(shot));
-      else put('NO-SCREENSHOT.md', 'The page did not render, so there is no screenshot.\n');
+      // No screenshot: the fit prompt tells its judge to read source only, and a pack judge sees what a CLI judge sees.
       put('BRIEF.md', fs.readFileSync(path.join(repoRoot, SCENARIOS, row.task, 'BRIEF.md')));
       const paths = [kept, path.resolve(kept), out, path.resolve(out)];
       put('verdict-prompt.md', packPrompt(judge.text, 'verdict.json', paths));

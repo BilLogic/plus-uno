@@ -2870,14 +2870,14 @@ test('judge-pack: a folder per kept build, blind in every file name and content,
     }
     // "lookup" is also an ordinary word (a student lookup), so only its reading as an arm is banned
     const banned = /with-flows|lookup[\s"'`*)]{0,3}arm|claude|sonnet|gemini|codex|gpt|abc1234|2026-12-08/i;
-    for (const file of packFiles(out).filter((f) => path.basename(f) !== 'screenshot.png')) {
+    for (const file of packFiles(out)) {
       const rel = path.relative(out, file);
       assert.doesNotMatch(rel, banned, rel);
       assert.doesNotMatch(fs.readFileSync(file, 'utf8'), banned, rel);
     }
     for (const id of folders) {
       const names = fs.readdirSync(path.join(out, id)).sort();
-      assert.deepEqual(names.filter((n) => n !== 'NOTES.md'), ['BRIEF.md', 'expected.json', 'fit-prompt.md', 'index.html', 'screenshot.png', 'src', 'verdict-prompt.md']);
+      assert.deepEqual(names.filter((n) => n !== 'NOTES.md'), ['BRIEF.md', 'expected.json', 'fit-prompt.md', 'index.html', 'src', 'verdict-prompt.md']);
     }
     const noted = Object.entries(key.ids).find(([, runId]) => runId.includes('gpt-6-sol'))[0];
     assert.equal(fs.readFileSync(path.join(out, noted, 'NOTES.md'), 'utf8'), 'Built with the [removed] arm on [removed]. Local table, no shipped one.\n');
@@ -2969,23 +2969,17 @@ test('judge-pack: the order follows the random source, and an identity shuffle w
   }
 });
 
-test('judge-pack: every folder holds the same files; a build with no screenshot gets NO-SCREENSHOT.md', () => {
+test('judge-pack: a folder holds no screenshot, whether or not the build rendered, so a pack judge sees what a CLI judge sees', () => {
   const { dir, outputs, rows } = packFixture([
     { model: 'sonnet', arm: 'lookup', notes: 'x' },
     { model: 'sonnet', arm: 'current', notes: 'x', screenshot: false },
   ]);
   try {
     const out = path.join(dir, 'pack');
-    const { folders, key } = judgePack(rows, { commit: PACK_COMMIT, out, outputs });
-    const files = (id) => fs.readdirSync(path.join(out, id)).filter((n) => n !== 'screenshot.png' && n !== 'NO-SCREENSHOT.md').sort();
+    const { folders } = judgePack(rows, { commit: PACK_COMMIT, out, outputs });
+    const files = (id) => fs.readdirSync(path.join(out, id)).sort();
     assert.deepEqual(files(folders[0]), files(folders[1]));
-    for (const id of folders) {
-      const shot = fs.existsSync(path.join(out, id, 'screenshot.png'));
-      assert.equal(fs.existsSync(path.join(out, id, 'NO-SCREENSHOT.md')), !shot);
-      assert.equal(fs.readdirSync(path.join(out, id)).length, fs.readdirSync(path.join(out, folders[0])).length, 'the same file count in every folder');
-      if (!shot) assert.match(fs.readFileSync(path.join(out, id, 'NO-SCREENSHOT.md'), 'utf8'), /did not render/);
-    }
-    assert.ok(Object.values(key.ids).length === 2);
+    for (const id of folders) assert.deepEqual(files(id).filter((n) => /screenshot|\.png$/i.test(n)), []);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
