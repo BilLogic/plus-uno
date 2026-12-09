@@ -179,13 +179,13 @@ export default defineConfig({
             // `window.__vitest_browser_runner__.commands.triggerCommand`, for
             // what the page cannot do to itself.
             commands: {
-              // There is deliberately no reduced-motion, color-scheme, contrast or forced-colors
-              // command. Emulating a media feature changes the whole page,
-              // which other story files share: a reduced-motion setting left on
-              // drew another file's timed bars full, and forced colors made
-              // later files fail axe color-contrast. The same holds for the OS
-              // color scheme and contrast. Stories read those rules from the
-              // stylesheet instead (storybook-docs/lib/reduced-motion.js,
+              // There is deliberately no reduced-motion, color-scheme, contrast
+              // or forced-colors command. Emulating a media feature changes the
+              // whole page, which other story files share: a reduced-motion
+              // setting left on drew another file's timed bars full, and forced
+              // colors made later files fail axe color-contrast. Stories read
+              // those rules from the stylesheet instead
+              // (storybook-docs/lib/reduced-motion.js,
               // storybook-docs/lib/color-preferences.js, and the Focus
               // visibility stories for forced colors).
               // A real mouse drag between two CSS selectors in the story frame,

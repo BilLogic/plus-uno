@@ -37,8 +37,13 @@ const configFiles = [
   ...listed(resolve(REPO, '.storybook'), /\.(jsx?|tsx?|mjs)$/),
 ];
 
-/** A runner command that hands a media feature to Playwright's page-wide media emulation. */
-const EMULATES_PAGE_MEDIA = /emulateMedia\s*\(\s*\{[^}]*\b(reducedMotion|colorScheme|contrast|forcedColors)\b/;
+/**
+ * Any `emulateMedia(` call in a runner config, whatever its argument: a
+ * variable or a spread would otherwise carry a media feature past a check of
+ * the argument's keys. `emulateMedia({ media: 'print' })` has no use in these
+ * files either; a command that needs one reads the argument in its own test.
+ */
+const EMULATES_PAGE_MEDIA = /\bemulateMedia\s*\(/;
 
 /** The removed commands. */
 const COMMANDS = '(emulateReducedMotion|emulateColorPreferences|emulateForcedColors)';
@@ -80,6 +85,8 @@ describe('the patterns catch each route back', () => {
     ['await page.emulateMedia({ colorScheme, contrast });', EMULATES_PAGE_MEDIA],
     ["await page.emulateMedia({ contrast: 'more' });", EMULATES_PAGE_MEDIA],
     ["await page.emulateMedia({ forcedColors: 'active' });", EMULATES_PAGE_MEDIA],
+    ['await page.emulateMedia(media);', EMULATES_PAGE_MEDIA],
+    ['await page.emulateMedia({ ...preferences });', EMULATES_PAGE_MEDIA],
     ["await emulateReducedMotion('reduce');", REACHES_PAGE_MEDIA],
     ["await emulateColorPreferences('dark', null);", REACHES_PAGE_MEDIA],
     ["import { emulateColorPreferences } from './test-viewport.js';", REACHES_PAGE_MEDIA],
@@ -91,17 +98,29 @@ describe('the patterns catch each route back', () => {
   ])('%s', (source, pattern) => expect(source).toMatch(pattern));
 
   it.each([
-    ["await page.emulateMedia({ media: 'print' });", EMULATES_PAGE_MEDIA],
+    ['rather than calling `emulateMedia` on the page, which', EMULATES_PAGE_MEDIA],
+    ['page.emulateMediaFeatures is not a thing', EMULATES_PAGE_MEDIA],
     ['rather than calling `emulateReducedMotion`, which', REACHES_PAGE_MEDIA],
     ['rather than calling `emulateColorPreferences`, which', REACHES_PAGE_MEDIA],
   ])('leaves alone: %s', (source, pattern) => expect(source).not.toMatch(pattern));
 });
 
-describe('pattern pages never reach a page-wide media emulation command', () => {
+/** Any mention of a page-wide command, a call or not: pattern pages hold their own state through props. */
+const MENTIONS_PAGE_MEDIA = /emulate(ReducedMotion|ColorPreferences|ForcedColors)/;
+
+describe('the mention pattern catches a pattern page naming a command', () => {
+  it.each(['rather than calling `emulateColorPreferences`', "await emulateForcedColors('active');", 'emulateReducedMotion'])(
+    '%s',
+    (source) => expect(source).toMatch(MENTIONS_PAGE_MEDIA),
+  );
+  it('leaves alone a page that names none', () => expect('Reduced motion is held through props.').not.toMatch(MENTIONS_PAGE_MEDIA));
+});
+
+describe('pattern pages never mention a page-wide media emulation command', () => {
   it('finds the pattern files', () => expect(patternFiles.length).toBeGreaterThan(0));
   for (const file of patternFiles) {
     it(file.slice(PATTERNS.length + 1), () => {
-      expect(readFileSync(file, 'utf8')).not.toMatch(REACHES_PAGE_MEDIA);
+      expect(readFileSync(file, 'utf8')).not.toMatch(MENTIONS_PAGE_MEDIA);
     });
   }
 });

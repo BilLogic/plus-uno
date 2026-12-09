@@ -44,8 +44,12 @@ read in script through a stubbed reduce query (`stubReducedMotionQuery`), and
 the in-app Reduced setting through the `withReducedMotion` decorator.
 `storybook-docs/lib/color-preferences.js` does the same for color scheme and
 contrast: the document's own rules (`colorPreferencesFor`) and a stubbed scheme
-query (`stubColorSchemeQuery`). Each helper fails unless a rule written for the
-element under test applies. Forced colors has no helper; the Focus visibility
+query (`stubColorSchemeQuery`). `reduceMotionFor` and `colorPreferencesFor`
+fail unless a rule written for the element under test applies (the stubs and
+the decorator have no rule to check); `colorPreferencesFor(…, { expectRule: false })`
+asserts the opposite, for an OS that leaves the element on the base rules. What
+the two share, selector matching included, is `storybook-docs/lib/media-rules.js`.
+Forced colors has no helper; the Focus visibility
 stories read its rules from the stylesheet.
 `design-system/tests/story-media-emulation.test.js` bans the page-wide route.
 

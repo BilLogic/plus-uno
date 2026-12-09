@@ -508,7 +508,7 @@ const keepingModes = async (run) => {
  * stylesheet's own preference rules for CSS, a stubbed query for script. Both
  * go back afterwards.
  */
-const withEmulation = async (run) => {
+const withOsPreferences = async (run) => {
     const stub = stubColorSchemeQuery(document, 'light');
     try {
         await run(stub);
@@ -520,13 +520,13 @@ const withEmulation = async (run) => {
 
 /**
  * The tokens with the mode attributes set and the OS at `os`. Fails unless a
- * preference rule applies to <html>, except where `requireRule` is false: an
+ * preference rule applies to <html>, except where `expectRule` is false: an
  * OS at light, standard contrast has no rule of its own, the page rests on
- * the base ones.
+ * the base ones, and the call fails if a switched-on rule applies to <html>.
  */
-const valuesUnder = async (os, colorMode, contrastMode, requireRule = true) => {
+const valuesUnder = async (os, colorMode, contrastMode, expectRule = true) => {
     setModes(colorMode, contrastMode);
-    await colorPreferencesFor(document.documentElement, { ...os, requireRule });
+    await colorPreferencesFor(document.documentElement, { ...os, expectRule });
     return readAll();
 };
 
@@ -555,7 +555,7 @@ Modes.play = async () => keepingModes(async () => {
     }
 
     // `auto` under each OS preference.
-    await withEmulation(async () => {
+    await withOsPreferences(async () => {
         const osDark = { colorScheme: 'dark', contrast: 'no-preference' };
         await expect(await valuesUnder(osDark, 'auto', 'no-preference'), 'auto, OS dark: dark').toEqual(byMode.Dark);
         await expect(await valuesUnder(osDark, 'auto', 'auto'), 'auto/auto, OS dark standard: dark').toEqual(byMode.Dark);
@@ -586,7 +586,7 @@ FromToolbar.play = async () => {
     await keepingModes(async () => {
         applyColorModes('light', 'no-preference');
         await expect(attributesOnRoot(), 'light').toEqual(['light', 'no-preference']);
-        await withEmulation(async (os) => {
+        await withOsPreferences(async (os) => {
             os.set('dark');
             applyColorModes('auto', 'auto');
             await expect(attributesOnRoot(), 'auto').toEqual(['auto', 'auto']);

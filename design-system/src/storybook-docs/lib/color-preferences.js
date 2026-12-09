@@ -20,9 +20,10 @@
  */
 import { expect } from 'storybook/test';
 import { COLOR_SCHEME_QUERY } from './color-modes.js';
-import { MATCHES, NEVER, mediaRules, styleRules } from './reduced-motion.js';
+import { MATCHES, NEVER, appliedTo, conditionRules, setCondition, stubQuery, switchedOn } from './media-rules.js';
 
 const FEATURES = /\(\s*prefers-(color-scheme|contrast)\s*:\s*([a-z-]+)\s*\)/g;
+const FEATURES_TEST = /prefers-(color-scheme|contrast)/;
 
 const touched = new WeakMap();
 
@@ -34,53 +35,31 @@ const rewrite = (text, { colorScheme, contrast }) =>
         return set === value ? MATCHES : NEVER;
     });
 
-/** Whether a rule's selectors, taken whole, name a class, id or attribute and match the element. */
-const writtenFor = (element, selectorText) => {
-    if (!/[.#[]/.test(selectorText)) return false;
-    try {
-        return element.matches(selectorText);
-    } catch {
-        return false;
-    }
-};
-
 /**
  * Applies the OS preferences to `element`'s document through its own
  * stylesheet rules. A preference left `undefined` stays as the browser has it.
- * Fails, unless `requireRule` is false, when no rule switched on applies to
- * `element`: a story proving a preference through a document with no rule for
- * it proves nothing. Set the element's mode attributes before calling.
+ * Fails when no rule switched on applies to `element`: a story proving a
+ * preference through a document with no rule for it proves nothing. Where the
+ * story expects the OS to leave `element` on the base rules (light, standard
+ * contrast), `expectRule: false` asserts the opposite: no switched-on rule
+ * applies to it. Set the element's mode attributes before calling.
  *
  * @param {Element} element the element whose styles the story reads
- * @param {{ colorScheme?: 'light' | 'dark', contrast?: 'more' | 'no-preference', requireRule?: boolean }} preferences
+ * @param {{ colorScheme?: 'light' | 'dark', contrast?: 'more' | 'no-preference', expectRule?: boolean }} preferences
  */
-export async function colorPreferencesFor(element, { requireRule = true, ...preferences }) {
+export async function colorPreferencesFor(element, { expectRule = true, ...preferences }) {
     const doc = element.ownerDocument;
     if (!touched.has(doc)) {
-        const rules = [];
-        for (const sheet of doc.styleSheets) {
-            let cssRules;
-            try {
-                cssRules = sheet.cssRules;
-            } catch {
-                continue;
-            }
-            for (const rule of mediaRules(cssRules, [])) {
-                FEATURES.lastIndex = 0;
-                if (FEATURES.test(rule.media.mediaText)) rules.push([rule, rule.media.mediaText]);
-            }
-        }
-        touched.set(doc, rules);
+        touched.set(doc, conditionRules(doc, FEATURES_TEST).map((rule) => [rule, rule.media.mediaText]));
     }
     const on = [];
     for (const [rule, original] of touched.get(doc)) {
-        const next = rewrite(original, preferences);
-        rule.media.mediaText = next;
-        if (next !== original && !next.includes(NEVER)) on.push(rule);
+        if (switchedOn(original, setCondition(rule, rewrite(original, preferences)))) on.push(rule);
     }
-    if (!requireRule) return;
-    const applied = on.flatMap((rule) => styleRules(rule.cssRules, [])).filter((rule) => writtenFor(element, rule.selectorText));
-    await expect(applied.length, `a color-preference rule applies to ${element.tagName.toLowerCase()}`).toBeGreaterThan(0);
+    const applied = appliedTo(on, element);
+    const name = element.tagName.toLowerCase();
+    if (expectRule) await expect(applied.length, `a color-preference rule applies to ${name}`).toBeGreaterThan(0);
+    else await expect(applied.length, `no color-preference rule applies to ${name}`).toBe(0);
 }
 
 /** Puts back every condition `colorPreferencesFor` rewrote in this document. */
@@ -98,28 +77,12 @@ export function restoreColorPreferences(doc) {
  * @returns {{ set: (scheme: 'light' | 'dark') => void, restore: () => void }}
  */
 export function stubColorSchemeQuery(doc, scheme) {
-    const win = doc.defaultView;
-    const original = win.matchMedia;
     let current = scheme;
-    win.matchMedia = (query) => {
-        if (query !== COLOR_SCHEME_QUERY) return original.call(win, query);
-        return {
-            matches: current === 'dark',
-            media: query,
-            onchange: null,
-            addEventListener() {},
-            removeEventListener() {},
-            addListener() {},
-            removeListener() {},
-            dispatchEvent: () => false,
-        };
-    };
+    const restore = stubQuery(doc.defaultView, COLOR_SCHEME_QUERY, () => current === 'dark');
     return {
         set: (next) => {
             current = next;
         },
-        restore: () => {
-            win.matchMedia = original;
-        },
+        restore,
     };
 }
