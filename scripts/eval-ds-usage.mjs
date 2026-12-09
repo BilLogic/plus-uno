@@ -62,6 +62,7 @@ export const TASKS = [
   'triage-repair',
   'workflow-canvas',
   'session-review-queue',
+  'students-roster',
 ];
 /**
  * Tasks whose folder starts with code in it, escapes included: recorded debt
