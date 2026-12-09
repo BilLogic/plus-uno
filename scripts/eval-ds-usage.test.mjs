@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { claudeArgs, claudeGate, CLAUDE_SETTING_SOURCES, readClaudeAuth, rowAuth, compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, PAGE_ERROR_CAP, PAGE_ERROR_LENGTH, pageErrorLine, render, renderProbe, rerender, confined, reachedCheckout, readSet, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
+import { claudeArgs, claudeGate, CLAUDE_SETTING_SOURCES, readClaudeAuth, rowAuth, compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, PAGE_ERROR_CAP, PAGE_ERROR_LENGTH, pageErrorLine, render, renderProbe, rerender, confined, reachedCheckout, readSet, readLedger, ledgerPath, keptPath, publicRow, publicReadEntry, homePaths, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
 import { headLinks } from './lib/registry.mjs';
 import { toClaudeStream } from './lib/gemini-agent.mjs';
 import { spawnSync } from 'node:child_process';
@@ -1146,12 +1146,12 @@ test('rerender: re-renders one run kept builds in place; other fields, other run
       if (/broken|no-render/.test(folder)) return { screenshot: null, render_findings: null, render_error: 'vite: build failed', a11y_violations: null, a11y_error: 'vite: build failed' };
       return { screenshot: screenshotPath, render_findings: [finding], render_error: null, page_errors: ['TypeError: x is undefined'], a11y_violations: { count: 1, by_rule: { region: 1 } }, a11y_error: null };
     };
-    const { rows: out, counts } = await rerender(rows, { commit: 'abc1234', renderer: 'new5678', renderFn, missingFn: async () => null, log: () => {} });
+    const { rows: out, counts } = await rerender(rows, { commit: 'abc1234', renderer: 'new5678', outputs: dir, renderFn, missingFn: async () => null, log: () => {} });
     assert.deepEqual(rendered, ['ok', 'broken', 'errored-no-render', 'errored-renders'], 'one run only, one build at a time, gone folders not attempted');
     assert.deepEqual(counts, { rendered: 2, render_errors: 1, folder_gone: 1, errored_not_rendered: 1 });
     assert.deepEqual(out[0], {
       ...rows[0],
-      screenshot: path.join(dir, 'ok', 'screenshot.png'),
+      screenshot: path.join('ok', 'screenshot.png'),
       a11y_violations: { count: 1, by_rule: { region: 1 } },
       a11y_error: null,
       render_findings: [finding],
@@ -1268,6 +1268,7 @@ test('rejudge: writes reach, screenshot and per-item fit as new rows marked reju
     const out = await rejudge(rows, {
       commit: 'd4d96b1cb',
       scorer: 'testsha',
+      outputs: dir,
       screenshotFn: async ({ screenshotPath }) => {
         shots.push(screenshotPath);
         fs.writeFileSync(screenshotPath, 'PNG');
@@ -1282,7 +1283,7 @@ test('rejudge: writes reach, screenshot and per-item fit as new rows marked reju
     const [srq, tr] = out;
     assert.equal(srq.rejudge, true);
     assert.equal(srq.scored_at, 'testsha');
-    assert.equal(srq.screenshot, path.join(srqDir, 'screenshot.png'));
+    assert.equal(srq.screenshot, path.join('srq', 'screenshot.png'));
     assert.equal(srq.reach.hit, true);
     assert.deepEqual(srq.reach.patterns.before_first_write, ['design-system/agent-views/patterns/Filtering.md']);
     assert.ok(srq.fit, 'session-review-queue gets per-item fit');
@@ -1712,4 +1713,201 @@ test('a brief a flow implements is not held out: its key names the flow, the flo
     assert.throws(() => expectedFor('typo', root), /flow "Reflexion" is not a flow in the design-system index/);
     assert.deepEqual(notHeldOut(TASKS), [], 'no scenario today is implemented by a flow');
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('ledgerPath and keptPath: a kept path is recorded relative to the outputs root and resolved back; an older absolute row still reads', () => {
+  const outputs = '/Users/someone/evals/ds-usage';
+  assert.equal(ledgerPath(path.join(outputs, 'run-1'), outputs), 'run-1');
+  assert.equal(ledgerPath(path.join(outputs, 'run-1', 'screenshot.png'), outputs), path.join('run-1', 'screenshot.png'));
+  assert.equal(ledgerPath(null, outputs), null);
+  assert.equal(ledgerPath('run-1', outputs), 'run-1', 'a relative path stays');
+  assert.equal(ledgerPath('/private/var/folders/ab/T/elsewhere', outputs), '<path>', 'a path outside the root is never written absolute');
+  assert.equal(ledgerPath(outputs, outputs), '<path>');
+  assert.equal(ledgerPath('/private/var/folders/ab/T/run-9/screenshot.png', outputs, '/private/var/folders/ab/T/run-9'), 'screenshot.png', 'outside the root, a path in the row\'s own folder is relative to it');
+  assert.equal(ledgerPath('/private/var/folders/ab/T/other/screenshot.png', outputs, '/private/var/folders/ab/T/run-9'), '<path>');
+  assert.equal(keptPath('run-1', outputs), path.join(outputs, 'run-1'));
+  assert.equal(keptPath(path.join('run-1', 'screenshot.png'), outputs), path.join(outputs, 'run-1', 'screenshot.png'));
+  assert.equal(keptPath(path.join(outputs, 'run-1'), outputs), path.join(outputs, 'run-1'), 'an older row recorded the absolute path');
+  assert.equal(keptPath(null, outputs), null);
+  assert.equal(keptPath(ledgerPath(path.join(outputs, 'run-2'), outputs), outputs), path.join(outputs, 'run-2'), 'round trip');
+});
+
+test('readSet: a home-folder path outside the copy becomes <path>, the words around it stay; temp and relative paths stay', () => {
+  const call = (name, input) => JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input }] } });
+  const stdout = [
+    call('Read', { file_path: '/c/AGENTS.md' }),
+    call('Read', { file_path: '/Users/someone/.claude/projects/x/tool-results/a.txt' }),
+    call('Bash', { command: 'ls -ld node_modules/motion /Users/someone/Desktop/repo/node_modules/motion 2>&1; ls' }),
+    call('Bash', { command: 'cat "/home/someone/a b/c.txt" | head' }),
+    call('Bash', { command: 'grep -rn x flows/home/Card | head' }),
+    call('Grep', { pattern: 'x', path: '/private/var/folders/ab/T/other' }),
+    call('Write', { file_path: '/c/prototypes/eval-form-states/src/App.jsx', content: 'x' }),
+    call('Read', { file_path: '/Users/someone/.claude/projects/x/tool-results/b.txt' }),
+    call('Bash', { command: 'F=/Users/someone/.claude/projects/run; cat $F' }),
+  ].join('\n');
+  assert.deepEqual(readSet(stdout, '/c'), {
+    files: ['AGENTS.md', '<path>'],
+    lookups: [
+      'Bash ls -ld node_modules/motion <path> 2>&1; ls',
+      'Bash cat "<path>" | head',
+      'Bash grep -rn x flows/home/Card | head',
+      'Grep x in /private/var/folders/ab/T/other',
+      'Bash F=<path>; cat $F',
+    ],
+    after_write: { files: [], lookups: ['Bash F=<path>; cat $F'] },
+  });
+});
+
+test('publicReadEntry: every home-folder form becomes <path>, shell punctuation and the rest of the command stay, and a path that may run on leaves nothing behind', () => {
+  const cleaned = [
+    ['Bash ls ~alice/proj', 'Bash ls <path>'],
+    ['Bash ls ~alice', 'Bash ls <path>'],
+    ['Bash ls /users/alice/x', 'Bash ls <path>'],
+    ['Bash cd /HOME/alice && ls', 'Bash cd <path> && ls'],
+    ['Bash ls /c/projects/-Users-alice-Desktop-x/tool-results', 'Bash ls /c/projects/<path>/tool-results'],
+    ['Bash ls -home-alice-proj', 'Bash ls <path>'],
+    ['Bash open file:///Users/alice/x.html', 'Bash open <path>'],
+    ['Bash open "file:///Users/alice/x.html"', 'Bash open "<path>"'],
+    ['Bash x=/Users/a;ls', 'Bash x=<path>;ls'],
+    ['Bash cat /Users/a/x|head', 'Bash cat <path>|head'],
+    ['Bash ls /Users/a/x>out 2>&1', 'Bash ls <path>>out 2>&1'],
+    ['Bash test -d /Users/a/x&&ls', 'Bash test -d <path>&&ls'],
+    ['Bash (cd /Users/a/x)', 'Bash (cd <path>)'],
+    ['Bash wc -l </Users/a/x', 'Bash wc -l <<path>'],
+    ['Bash ls /Users/a/My\\ Docs/x | head', 'Bash ls <path> | head'],
+    ['Bash dir C:\\Users\\First Last\\x', 'Bash dir <path>'],
+    ['Bash type \\\\server\\share\\First Last\\x', 'Bash type <path>'],
+    ['Bash cat "/Users/First Last/a long path cut at the lim', 'Bash cat "<path>'],
+    ['Bash cat "/Users/a b/c" | head', 'Bash cat "<path>" | head'],
+    ['ds_find {"query":"/Users/alice/x"}', 'ds_find {"query":"<path>"}'],
+  ];
+  for (const [entry, want] of cleaned) assert.equal(publicReadEntry(entry), want, entry);
+  for (const kept of ['Bash git log HEAD~1 --oneline', 'Bash cd ~ && ls', 'Grep x in /private/var/folders/ab/T/other', 'design-system/flows/home/Card.md', 'Bash ls /c/projects/-private-var-folders-ab-T-x', 'Bash ls --home-dir x', 'Grep https?:/ in src']) {
+    assert.equal(publicReadEntry(kept), kept, kept);
+  }
+});
+
+test('publicRow: output and screenshot made relative, home paths in the read set replaced, nothing else touched', () => {
+  const outputs = '/Users/someone/evals/ds-usage';
+  const row = {
+    date: '2026-12-01T00:00:00.000Z',
+    task: 'page-from-prd',
+    read_set: { files: ['AGENTS.md', '/Users/someone/.claude/x.txt'], lookups: ['Bash ls /Users/someone/repo'], after_write: { files: [], lookups: ['Bash ls /Users/someone/repo'] } },
+    reach: { hit: true },
+    screenshot: path.join(outputs, 'run-1', 'screenshot.png'),
+    render_error: null,
+    output: path.join(outputs, 'run-1'),
+  };
+  const out = publicRow(row, outputs);
+  assert.deepEqual(Object.keys(out), Object.keys(row), 'fields keep their order');
+  assert.equal(out.output, 'run-1');
+  assert.equal(out.screenshot, path.join('run-1', 'screenshot.png'));
+  assert.deepEqual(out.read_set, { files: ['AGENTS.md', '<path>'], lookups: ['Bash ls <path>'], after_write: { files: [], lookups: ['Bash ls <path>'] } });
+  for (const key of ['date', 'task', 'reach', 'render_error']) assert.equal(JSON.stringify(out[key]), JSON.stringify(row[key]));
+  assert.deepEqual(publicRow(out, outputs), out, 'a public row is left as it is');
+  const bare = { task: 'x', screenshot: null, output: 'run-2' };
+  assert.equal(JSON.stringify(publicRow(bare, outputs)), JSON.stringify(bare), 'a row with no read set gains none');
+});
+
+const cleanRow = () => ({
+  output: 'run-1',
+  screenshot: 'run-1/screenshot.png',
+  judge: { reason: 'flows/home/ was read; HEAD~1 and ~5 items are not paths' },
+  read_set: {
+    files: ['design-system/flows/home/Card.md', '<path>'],
+    lookups: ['Grep x in /private/var/folders/ab/T/other', 'Bash ls /var/folders/ab/T/x /tmp/y', 'Bash cd ~ && ls'],
+    after_write: { files: ['AGENTS.md'], lookups: ['Bash ls /c/projects/-private-var-folders-ab-T-x'] },
+  },
+});
+
+test('homePaths: names every string of a row that carries a home-folder path, in any form and any field, and stays quiet on a public row', () => {
+  assert.deepEqual(homePaths(cleanRow()), []);
+  assert.deepEqual(homePaths({ output: 'run-1', screenshot: null }), []);
+  const failing = [
+    [(r) => { r.read_set.lookups.push('Bash ls /USERS/someone/x'); }, 'read_set.lookups[3]'],
+    [(r) => { r.read_set.files.push('/home/someone/x.md'); }, 'read_set.files[2]'],
+    [(r) => { r.read_set.after_write.lookups.push('Bash ls ~someone/proj'); }, 'read_set.after_write.lookups[1]'],
+    [(r) => { r.read_set.after_write.files.push('C:\\Users\\Some One\\x.md'); }, 'read_set.after_write.files[1]'],
+    [(r) => { r.read_set.lookups.push('Bash ls /c/projects/-Users-someone-Desktop-x'); }, 'read_set.lookups[3]'],
+    [(r) => { r.read_set.files.push('~/notes.md'); }, 'read_set.files[2]'],
+    [(r) => { r.output = '/Users/someone/evals/ds-usage/run-1'; }, 'output'],
+    [(r) => { r.screenshot = '/home/someone/evals/run-1/screenshot.png'; }, 'screenshot'],
+    [(r) => { r.judge.reason = 'opened /Users/someone/x'; }, 'judge.reason'],
+    [(r) => { r.page_errors = ['Error: file:///Users/someone/x.js']; }, 'page_errors[0]'],
+  ];
+  for (const [spoil, field] of failing) {
+    const row = cleanRow();
+    spoil(row);
+    assert.deepEqual(homePaths(row), [field], field);
+  }
+});
+
+/** The kept-path fields of a row that are absolute: a committed row records them relative to the outputs root. */
+const absoluteKept = (row) => ['output', 'screenshot'].filter((key) => typeof row[key] === 'string' && (path.isAbsolute(row[key]) || /^[A-Za-z]:[\\/]|^\\\\/.test(row[key])));
+
+test('absoluteKept: an absolute output or screenshot is named, home or not; relative ones stay quiet', () => {
+  assert.deepEqual(absoluteKept(cleanRow()), []);
+  assert.deepEqual(absoluteKept({ output: '/private/var/folders/ab/T/run-1', screenshot: 'C:\\evals\\run-1\\screenshot.png' }), ['output', 'screenshot']);
+});
+
+test('the committed ledger names no local account: no string in any row carries a home-folder path, and output and screenshot are relative', () => {
+  const rows = readLedger();
+  assert.ok(rows.length > 0);
+  const found = rows.flatMap((row, i) => [...homePaths(row), ...absoluteKept(row).map((k) => `${k} is absolute`)].map((field) => `row ${i + 1} ${field}`));
+  assert.deepEqual(found, [], 'run `node scripts/eval-ds-usage.mjs public-paths` to rewrite them');
+});
+
+test('rerender and rescore read a relative row against the outputs root, and rerender records the new screenshot relative to it', async () => {
+  const outputs = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-outputs-'));
+  try {
+    for (const name of ['rel', 'old']) {
+      fs.mkdirSync(path.join(outputs, name, 'src'), { recursive: true });
+      fs.writeFileSync(path.join(outputs, name, 'src', 'App.jsx'), "import { TableRow } from '@/components';\n");
+    }
+    const rows = [
+      { harness_commit: 'abc1234', task: 'table-states', escapes: 1, screenshot: null, output: 'rel' },
+      { harness_commit: 'abc1234', task: 'table-states', escapes: 1, screenshot: null, output: path.join(outputs, 'old') },
+      { harness_commit: 'abc1234', task: 'table-states', escapes: 1, screenshot: null, output: 'gone' },
+    ];
+    const folders = [];
+    const renderFn = async ({ folder, screenshotPath }) => {
+      folders.push(folder);
+      return { screenshot: screenshotPath, render_findings: [], render_error: null, page_errors: null, a11y_violations: null, a11y_error: null };
+    };
+    const { rows: out, counts } = await rerender(rows, { commit: 'abc1234', renderer: 'r', outputs, renderFn, missingFn: async () => null, log: () => {} });
+    assert.deepEqual(folders, [path.join(outputs, 'rel'), path.join(outputs, 'old')]);
+    assert.equal(counts.folder_gone, 1);
+    assert.equal(out[0].screenshot, path.join('rel', 'screenshot.png'));
+    assert.equal(out[1].screenshot, path.join('old', 'screenshot.png'));
+    assert.equal(out[0].output, 'rel', 'output stays as recorded');
+    const scored = rescore(rows, { scorer: 'abc', outputs });
+    assert.deepEqual(scored.map((r) => r.escapes), [0, 0, 1], 'a relative and an absolute row are re-scored; a gone folder is left alone');
+  } finally {
+    fs.rmSync(outputs, { recursive: true, force: true });
+  }
+});
+
+test('rejudge reads a relative row against the outputs root and records the screenshot relative to it', async () => {
+  const outputs = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-outputs-'));
+  try {
+    fs.mkdirSync(path.join(outputs, 'run-1', 'src'), { recursive: true });
+    fs.writeFileSync(path.join(outputs, 'run-1', 'src', 'App.jsx'), "import { Frame } from '@/templates';\nexport default function App() { return <Frame />; }\n");
+    const rows = [{ model: 'gemini-3.8-flash', harness_commit: 'd4d96b1cb', task: 'no-answer-key-task', read_set: { files: [], lookups: [] }, output: 'run-1' }];
+    const shots = [];
+    const out = await rejudge(rows, {
+      commit: 'd4d96b1cb',
+      scorer: 'testsha',
+      outputs,
+      screenshotFn: async ({ folder, screenshotPath }) => {
+        shots.push([folder, screenshotPath]);
+        return screenshotPath;
+      },
+      judgeFn: async () => assert.fail('no answer key, no judge'),
+    });
+    assert.deepEqual(shots, [[path.join(outputs, 'run-1'), path.join(outputs, 'run-1', 'screenshot.png')]]);
+    assert.equal(out[0].screenshot, path.join('run-1', 'screenshot.png'));
+    assert.equal(out[0].output, 'run-1');
+  } finally {
+    fs.rmSync(outputs, { recursive: true, force: true });
+  }
 });

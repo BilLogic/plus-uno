@@ -28,6 +28,7 @@
  *   node scripts/eval-ds-usage.mjs compare [--baseline current] [--commit SHA]   the keep rule
  *   node scripts/eval-ds-usage.mjs rescore [--commit SHA]   re-score kept builds with this checkout's rules, checker-scored fit included
  *   node scripts/eval-ds-usage.mjs rerender --commit SHA   render one run's kept builds again: screenshot, render findings, axe; spends nothing
+ *   node scripts/eval-ds-usage.mjs public-paths   rewrite rows so no path names the local account: kept paths relative to the outputs root, home paths in read sets as <path>
  */
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
@@ -199,8 +200,33 @@ export function claudeGate({ allowMetered = false, env = process.env, readStatus
   }
   return `metered: ${signIn}`;
 }
-/** Durable copies of what each agent built, beside the ledger row that scores it. */
+/**
+ * The outputs root: durable copies of what each agent built, beside the ledger
+ * row that scores it. A row records its `output` and `screenshot` relative to
+ * it (`ledgerPath`), since the ledger is public and this folder names the account.
+ */
 export const OUTPUTS = path.join(os.homedir(), 'Documents/Claude/Projects/PLUS/evals/ds-usage');
+
+/**
+ * A kept path as a row records it, never absolute: relative to `outputs` when
+ * it sits inside it; otherwise relative to the row's own kept `folder` when it
+ * sits in that; otherwise `<path>`. A relative path is kept as given.
+ */
+export function ledgerPath(file, outputs = OUTPUTS, folder = null) {
+  if (file == null) return null;
+  if (!path.isAbsolute(file)) return file;
+  const within = (root) => {
+    const rel = path.relative(root, file);
+    return rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? rel : null;
+  };
+  return within(outputs) ?? (folder ? within(folder) : null) ?? '<path>';
+}
+
+/** A row's `output` or `screenshot` on disk: a relative path resolved against `outputs`; an older row's absolute path as recorded. */
+export function keptPath(file, outputs = OUTPUTS) {
+  if (file == null) return null;
+  return path.isAbsolute(file) ? file : path.join(outputs, file);
+}
 
 /** Paths the control arm removes: the harness's design-system surface. */
 export const CONTROL_REMOVED = [
@@ -619,6 +645,7 @@ const toolCalls = (stdout) =>
  * What a run read: the files it opened with Read, relative to its copy, in
  * first-read order, and the lookups it ran (Grep, Glob, Bash). Its own task
  * folder is left out of `files`; the brief and the build are not the harness.
+ * A home-folder path outside the copy is recorded as `<path>` (`publicReadEntry`).
  */
 export function readSet(stdout, root) {
   const roots = [root];
@@ -636,32 +663,30 @@ export function readSet(stdout, root) {
   const afterFiles = [];
   const afterLookups = [];
   let wrote = false;
+  // Every entry goes through `publicReadEntry`: a path outside the copy that names the account becomes `<path>`.
+  const lookup = (entry) => {
+    const clean = publicReadEntry(entry);
+    lookups.push(clean);
+    if (wrote) afterLookups.push(clean);
+  };
   for (const { name, input = {}, unmapped } of toolCalls(stdout)) {
     if (name === 'Write' || name === 'Edit' || name === 'NotebookEdit') {
       wrote = true;
     } else if (name === 'Read') {
-      const file = rel(input.file_path);
+      const file = publicReadEntry(rel(input.file_path));
       if (!/^prototypes\/eval-/.test(file) && !files.includes(file)) {
         files.push(file);
         if (wrote) afterFiles.push(file);
       }
     } else if (name === 'Grep') {
-      const entry = `Grep ${input.pattern}${input.path ? ` in ${rel(input.path)}` : ''}`;
-      lookups.push(entry);
-      if (wrote) afterLookups.push(entry);
+      lookup(`Grep ${input.pattern}${input.path ? ` in ${rel(input.path)}` : ''}`);
     } else if (name === 'Glob') {
-      const entry = `Glob ${input.pattern}${input.path ? ` in ${rel(input.path)}` : ''}`;
-      lookups.push(entry);
-      if (wrote) afterLookups.push(entry);
+      lookup(`Glob ${input.pattern}${input.path ? ` in ${rel(input.path)}` : ''}`);
     } else if (name === 'Bash') {
-      const entry = `Bash ${String(input.command ?? '').slice(0, 160)}`;
-      lookups.push(entry);
-      if (wrote) afterLookups.push(entry);
+      lookup(`Bash ${String(input.command ?? '').slice(0, 160)}`);
     } else if (name.startsWith('mcp_') || unmapped) {
       // A lookup tool by its own name; any other MCP tool, or a Gemini tool no mapping knows, under its raw name, so it is kept, not dropped.
-      const entry = `${name.startsWith('mcp__plus-ds__') ? name.slice('mcp__plus-ds__'.length) : name} ${JSON.stringify(input).slice(0, 160)}`;
-      lookups.push(entry);
-      if (wrote) afterLookups.push(entry);
+      lookup(`${name.startsWith('mcp__plus-ds__') ? name.slice('mcp__plus-ds__'.length) : name} ${JSON.stringify(input).slice(0, 160)}`);
     }
   }
   return afterFiles.length || afterLookups.length
@@ -940,6 +965,90 @@ export function pageErrorLine(error) {
 }
 
 /**
+ * The start of a POSIX path that names a local account, case-insensitive and
+ * with or without `file://` in front: one of three separate roots, a home
+ * folder (`/Users/`, `/home/`) or a tilde (`~/`, `~name`).
+ */
+const POSIX_ROOT = String.raw`(?:file:\/\/)?(?:\/(?:users|home)[\\/]|~(?=[\w.\\/-]))`;
+/** The start of a Windows path: a drive (`C:\`, `C:/`) or a network share (`\\server\`). A name in it may hold a space. */
+const WINDOWS_ROOT = String.raw`(?:[A-Za-z]:[\\/]|\\\\[^\s\\'"\x60]+\\)`;
+/** Either root: the start of a path that names a local account. */
+const LOCAL_ROOT = `(?:${POSIX_ROOT}|${WINDOWS_ROOT})`;
+
+/**
+ * A quoted local path replaced as `<path>` up to its closing quote, so the
+ * quotes and the words after them stay; `publicErrorLine` and
+ * `publicReadEntry` share it. With `unclosed`, a quote with no closing quote
+ * (a path cut at a length limit) takes the rest of the text with it.
+ */
+function quotedLocalPaths(text, { unclosed = false } = {}) {
+  const closed = String(text).replace(new RegExp(String.raw`(['"\x60])${LOCAL_ROOT}[^'"\x60]*\1`, 'gi'), '$1<path>$1');
+  return unclosed ? closed.replace(new RegExp(String.raw`(['"\x60])${LOCAL_ROOT}[^'"\x60]*$`, 'i'), '$1<path>') : closed;
+}
+
+/**
+ * One `read_set` entry as a row records it (the ledger is public): a path
+ * that names a local account becomes `<path>`, as `publicErrorLine` cleans
+ * an error. A quoted one is replaced up to its closing quote, and an
+ * unclosed one to the end of the entry. An unquoted POSIX path runs to the
+ * next space, quote or shell punctuation (`;`, `|`, `&`, `<`, `>`, `)`), so
+ * the rest of a command stays readable; a backslash-escaped space continues
+ * it. A Windows path may hold a plain space, so it takes the rest of the
+ * entry. A Claude project folder named after one (`-Users-name-…`) is
+ * replaced to the end of its segment. Paths in the copy are already
+ * relative; a temp path names no account and stays.
+ */
+export function publicReadEntry(text) {
+  return quotedLocalPaths(text, { unclosed: true })
+    .replace(new RegExp(String.raw`(?<![\w.-])${WINDOWS_ROOT}.*$`), '<path>')
+    .replace(new RegExp(String.raw`(?<![\w.-])${POSIX_ROOT}(?:\\\s|[^\s'"\x60;|&<>)])*`, 'gi'), '<path>')
+    .replace(/(?<![\w.-])-(?:users|home)-[^\s/\\'"`;|&<>)]*/gi, '<path>');
+}
+
+/**
+ * A home folder named anywhere in a string, written apart from the cleaner so
+ * the ledger test does not share its blind spots: `/Users/`, `/home/`,
+ * `C:\Users\`, `~/` or `~name`, and the dashed `-Users-` or `-home-` folder
+ * name, any case. Temp folders name no account and are not matched.
+ */
+const HOME_IN_TEXT = /(?<![a-z0-9_.-])(?:\/(?:users|home)\/|[a-z]:[\\/]+users[\\/]|~(?:[a-z_][a-z0-9_.-]*|\/)|-(?:users|home)-)/i;
+
+/** Every string in a row that names a home folder, by where it sits (`output`, `read_set.lookups[2]`, `judge.reason`): empty on a public row. */
+export function homePaths(row) {
+  const found = [];
+  const walk = (value, at) => {
+    if (typeof value === 'string') {
+      if (HOME_IN_TEXT.test(value)) found.push(at);
+    } else if (Array.isArray(value)) value.forEach((v, i) => walk(v, `${at}[${i}]`));
+    else if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) walk(v, at ? `${at}.${k}` : k);
+  };
+  walk(row, '');
+  return found;
+}
+
+/**
+ * A row as the public ledger keeps it: `output` and `screenshot` relative to
+ * `outputs`, and each `read_set` entry through `publicReadEntry`. Every other
+ * field, and the order of all of them, stays as recorded; a public row comes
+ * back unchanged. `public-paths` rewrites the ledger through it.
+ */
+export function publicRow(row, outputs = OUTPUTS) {
+  const out = { ...row };
+  if ('output' in row) out.output = ledgerPath(row.output, outputs);
+  if ('screenshot' in row) out.screenshot = ledgerPath(row.screenshot, outputs, keptPath(row.output, outputs));
+  if (row.read_set) {
+    const clean = (list) => list.map(publicReadEntry);
+    out.read_set = Object.fromEntries(
+      Object.entries(row.read_set).map(([key, value]) => [
+        key,
+        key === 'after_write' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, Array.isArray(v) ? clean(v) : v])) : Array.isArray(value) ? clean(value) : value,
+      ]),
+    );
+  }
+  return out;
+}
+
+/**
  * The first line of `text`, cleaned as `pageErrorLine` cleans it (URLs to
  * `<url>`, local paths to `<path>`, no stack) and cut to `length`: every
  * error message a row records goes through it, since the ledger is public.
@@ -947,12 +1056,8 @@ export function pageErrorLine(error) {
  * stack or a call log, are dropped rather than cleaned.
  */
 function publicErrorLine(text, length) {
-  const root = String.raw`(?:~[\\/]|\/Users[\\/]|\/home[\\/]|[A-Za-z]:[\\/]|\\\\[^\s\\'"\x60]+\\)`;
-  return String(text)
-    .split('\n')[0]
-    .replace(/\b[a-z][\w+.-]*:\/\/\S+/gi, '<url>')
-    .replace(new RegExp(String.raw`(['"\x60])${root}[^'"\x60]*\1`, 'g'), '$1<path>$1')
-    .replace(new RegExp(String.raw`(?<![\w.-])${root}.*$`), '<path>')
+  return quotedLocalPaths(String(text).split('\n')[0].replace(/\b[a-z][\w+.-]*:\/\/\S+/gi, '<url>'))
+    .replace(new RegExp(String.raw`(?<![\w.-])${LOCAL_ROOT}.*$`, 'i'), '<path>')
     .replace(/(?<![\w.-])(?:\/[^\s/'"`()[\]{},]+){2,}\/?/g, '<path>')
     .trim()
     .slice(0, length);
@@ -1513,19 +1618,20 @@ export function readLedger(repoRoot = REPO_ROOT) {
  * refused. Each row
  * records the commit it was scored at; the agent fields are untouched.
  */
-export function rescore(rows, { scorer, commit, repoRoot = REPO_ROOT }) {
+export function rescore(rows, { scorer, commit, repoRoot = REPO_ROOT, outputs = OUTPUTS }) {
   if (commit && !rows.some((row) => row.harness_commit === commit)) throw new Error(`rescore --commit ${commit}: no ledger row ran at that commit; nothing rewritten`);
   const scenarios = scenariosSha(repoRoot);
   return rows.map((row) => {
     if (commit && row.harness_commit !== commit) return row;
-    if (!row.output || !fs.existsSync(row.output)) return row;
-    const scored = score({ repoRoot, folder: row.output, label: `eval-${row.task}` });
+    const folder = keptPath(row.output, outputs);
+    if (!folder || !fs.existsSync(folder)) return row;
+    const scored = score({ repoRoot, folder, label: `eval-${row.task}` });
     const expected = expectedFor(row.task, repoRoot);
     // Only the ids this row's checker scored are re-scored: the key may have moved an item to the checker, or gained one, since.
     // And only against the key the row was scored with (`expected_sha`): any other row, one from before the hash included,
     // keeps its recorded fit and fit_score untouched.
     const refit = Boolean(row.fit && expected && keyMatches(row, repoRoot));
-    const structural = refit ? structuralFit({ folder: row.output, expected, repoRoot }) : {};
+    const structural = refit ? structuralFit({ folder, expected, repoRoot }) : {};
     const fit = refit
       ? Object.fromEntries(Object.entries(row.fit).map(([id, item]) => [id, item?.scored_by === 'checker' && structural[id] ? structural[id] : item]))
       : row.fit;
@@ -1563,7 +1669,7 @@ export function rescore(rows, { scorer, commit, repoRoot = REPO_ROOT }) {
  */
 export async function rerender(
   rows,
-  { commit, renderer, repoRoot = REPO_ROOT, renderFn = render, missingFn = browserMissing, log = (line) => console.error(line) } = {},
+  { commit, renderer, repoRoot = REPO_ROOT, outputs = OUTPUTS, renderFn = render, missingFn = browserMissing, log = (line) => console.error(line) } = {},
 ) {
   if (!commit) throw new Error('rerender needs --commit SHA: the run whose kept builds it renders again');
   if (!rows.some((row) => row.harness_commit === commit)) throw new Error(`rerender --commit ${commit}: no ledger row ran at that commit; nothing rewritten`);
@@ -1576,13 +1682,14 @@ export async function rerender(
       out.push(row);
       continue;
     }
-    if (!row.output || !fs.existsSync(row.output)) {
+    const folder = keptPath(row.output, outputs);
+    if (!folder || !fs.existsSync(folder)) {
       counts.folder_gone += 1;
       out.push(row);
       continue;
     }
-    log(`[ds-usage eval] rerender ${path.basename(row.output)}`);
-    const r = await renderFn({ folder: row.output, screenshotPath: path.join(row.output, 'screenshot.png'), repoRoot });
+    log(`[ds-usage eval] rerender ${path.basename(folder)}`);
+    const r = await renderFn({ folder, screenshotPath: path.join(folder, 'screenshot.png'), repoRoot });
     if (row.agent_error && !r.screenshot) {
       counts.errored_not_rendered += 1;
       out.push(row);
@@ -1592,7 +1699,7 @@ export async function rerender(
     else counts.rendered += 1;
     out.push({
       ...row,
-      screenshot: r.screenshot ?? row.screenshot ?? null,
+      screenshot: ledgerPath(r.screenshot ?? row.screenshot ?? null, outputs, folder),
       a11y_violations: r.a11y_violations,
       a11y_error: r.a11y_error,
       render_findings: r.render_findings,
@@ -1612,20 +1719,21 @@ export async function rerender(
  */
 export async function rejudge(
   rows,
-  { commit = 'd4d96b1cb', scorer = scorerCommit(), repoRoot = REPO_ROOT, judgeFn = fitJudge, screenshotFn = screenshot, allowMetered = false, gateFn = claudeGate } = {},
+  { commit = 'd4d96b1cb', scorer = scorerCommit(), repoRoot = REPO_ROOT, outputs = OUTPUTS, judgeFn = fitJudge, screenshotFn = screenshot, allowMetered = false, gateFn = claudeGate } = {},
 ) {
-  const targets = rows.filter((r) => r.harness_commit === commit && !r.rejudge && r.output && fs.existsSync(r.output));
+  const targets = rows.filter((r) => r.harness_commit === commit && !r.rejudge && r.output && fs.existsSync(keptPath(r.output, outputs)));
   // The judge bills like a build, so a Claude rejudge passes the same sign-in check first.
   const claudeAuth = targets.some((r) => !isGemini(r.model)) ? gateFn({ allowMetered }) : null;
   if (claudeAuth) console.log(`[claude sign-in] ${claudeAuth}`);
   const out = [];
   for (const row of targets) {
-    const scored = score({ repoRoot, folder: row.output, label: `eval-${row.task}` });
+    const folder = keptPath(row.output, outputs);
+    const scored = score({ repoRoot, folder, label: `eval-${row.task}` });
     const expected = expectedFor(row.task, repoRoot);
     const reachResult = reach(row.read_set, expected);
-    const shotPath = path.join(row.output, 'screenshot.png');
-    await screenshotFn({ folder: row.output, screenshotPath: shotPath, repoRoot });
-    const { fit, usage } = expected ? await judgeFn({ folder: row.output, expected, model: row.model, repoRoot }) : { fit: null, usage: null };
+    const shotPath = path.join(folder, 'screenshot.png');
+    await screenshotFn({ folder, screenshotPath: shotPath, repoRoot });
+    const { fit, usage } = expected ? await judgeFn({ folder, expected, model: row.model, repoRoot }) : { fit: null, usage: null };
     const fitSummary = fit ? fitScore(fit) : null;
     const judgeCost = isGemini(row.model) ? (usage ? estimateGeminiCost(usage) : 0) : null;
     out.push({
@@ -1639,7 +1747,7 @@ export async function rejudge(
       layout_formula: scored.layoutFormula,
       scored_at: scorer,
       reach: reachResult,
-      screenshot: shotPath,
+      screenshot: ledgerPath(shotPath, outputs, folder),
       fit,
       fit_score: fitSummary,
       expected_sha: expectedSha(row.task, repoRoot),
@@ -2030,9 +2138,9 @@ async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, scratc
       read_set: build.read,
       ...(unrecorded === undefined ? {} : { lookup_unrecorded: unrecorded }),
       reach: reach(build.read, expected),
-      screenshot: fs.existsSync(shotPath) ? shotPath : null,
+      screenshot: fs.existsSync(shotPath) ? ledgerPath(shotPath, OUTPUTS, kept) : null,
       ...checked,
-      output: kept,
+      output: ledgerPath(kept),
     });
   } finally {
     fs.rmSync(copy, { recursive: true, force: true });
@@ -2096,6 +2204,11 @@ if (isEntry(import.meta.url)) {
       const { rows, counts } = await rerender(readLedger(), { commit: opts.commit, renderer: scorerCommit() });
       fs.writeFileSync(path.join(REPO_ROOT, LEDGER), rows.map((r) => `${JSON.stringify(r)}\n`).join(''));
       console.log(JSON.stringify({ counts, summary: summarize(rows.filter((r) => r.harness_commit === opts.commit)) }, null, 2));
+    } else if (command === 'public-paths') {
+      const before = readLedger();
+      const rows = before.map((row) => publicRow(row));
+      fs.writeFileSync(path.join(REPO_ROOT, LEDGER), rows.map((r) => `${JSON.stringify(r)}\n`).join(''));
+      console.log(JSON.stringify({ rows: rows.length, rewritten: rows.filter((r, i) => JSON.stringify(r) !== JSON.stringify(before[i])).length }));
     } else if (command === 'rejudge') {
       const rows = await rejudge(readLedger(), { commit: opts.commit ?? 'd4d96b1cb', scorer: scorerCommit(), allowMetered: opts.allowMetered });
       for (const row of rows) append(row);
@@ -2104,7 +2217,7 @@ if (isEntry(import.meta.url)) {
       const arms = rest.includes('--arms') ? opts.arms : KEEP_RULE_ARMS;
       console.log(JSON.stringify(compare(readLedger(), { arms, baseline: opts.baseline, commit: opts.commit }), null, 2));
     } else if (command === 'summary') console.log(JSON.stringify(summarize(readLedger().filter((r) => r.date >= opts.since && (!opts.commit || r.harness_commit === opts.commit))), null, 2));
-    else throw new Error('usage: node scripts/eval-ds-usage.mjs run|summary|rescore|rerender|rejudge|compare [options] (docs/evals/ds-usage.md)');
+    else throw new Error('usage: node scripts/eval-ds-usage.mjs run|summary|rescore|rerender|rejudge|compare|public-paths [options] (docs/evals/ds-usage.md)');
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
