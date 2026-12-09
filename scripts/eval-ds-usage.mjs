@@ -321,6 +321,43 @@ export function expectedSha(task, repoRoot = REPO_ROOT) {
   return sha256(fs.readFileSync(file)).slice(0, 12);
 }
 
+/**
+ * Hash of the build prompt every arm is given, with the task held as the
+ * placeholder `<task>`: the task names only its folder, so every task and arm
+ * of a round runs under one hash, and a reworded prompt is a different one.
+ */
+export function buildPromptSha(prompt = BUILD_PROMPT) {
+  return sha256(prompt('<task>')).slice(0, 12);
+}
+
+/** The hashes a new row records of what it ran under: the scenarios, the task's answer key and the build prompt. */
+export const ledgerHashes = ({ task, scenarios, buildPrompt, repoRoot = REPO_ROOT }) => ({
+  scenarios_sha: scenarios,
+  expected_sha: expectedSha(task, repoRoot),
+  build_prompt_sha: buildPrompt,
+});
+
+/**
+ * The build prompts a set of rows ran under, by `build_prompt_sha`. A row from
+ * before the field is counted as not recorded: it is neither the same prompt
+ * nor a different one, so only two recorded hashes make a difference.
+ */
+export function buildPrompts(rows) {
+  const shas = {};
+  let notRecorded = 0;
+  for (const row of rows) {
+    if (row.build_prompt_sha == null) notRecorded += 1;
+    else shas[row.build_prompt_sha] = (shas[row.build_prompt_sha] ?? 0) + 1;
+  }
+  const recorded = Object.keys(shas).sort();
+  return {
+    shas,
+    not_recorded: notRecorded,
+    differs: recorded.length > 1,
+    ...(recorded.length > 1 ? { warning: `rows ran under ${recorded.length} build prompts (${recorded.join(', ')}); compare rows with the same build_prompt_sha` } : {}),
+  };
+}
+
 /** True when a row was scored against the answer key this checkout holds; a row from before `expected_sha` never is. */
 export const keyMatches = (row, repoRoot = REPO_ROOT) => row?.expected_sha != null && row.expected_sha === expectedSha(row.task, repoRoot);
 
@@ -1766,7 +1803,8 @@ export async function rejudge(
  * paid down; the layout-formula rate; mean input tokens, turns and minutes; the files
  * runs read most; render findings per rendered build, by kind, and how many
  * builds each kind flagged (diagnostic: they never gate a run); and axe
- * violations per measured build. A run whose agent
+ * violations per measured build; and the build prompts its rows ran under
+ * (`buildPrompts`). A run whose agent
  * errored is counted in `errors` and left out of every rate, so a crash cannot
  * read as a clean run.
  */
@@ -1799,8 +1837,10 @@ export function summarize(rows) {
       a11y: { measured: 0, errors: 0, violations: 0, byRule: {} },
       render: { measured: 0, errors: 0, blank: 0, drawn: 0, findings: 0, byKind: {}, flagged: {} },
       unrecorded: { checked: 0, yes: 0 },
+      rows: [],
     });
     a.runs += 1;
+    a.rows.push(row);
     // Counted on every run, an errored one too: a missing lookup is a reason a build may have failed.
     if (typeof row.lookup_unrecorded === 'boolean') {
       a.unrecorded.checked += 1;
@@ -1899,6 +1939,7 @@ export function summarize(rows) {
   const report = (a) => ({
     runs: a.runs,
     errors: a.errors,
+    build_prompt: buildPrompts(a.rows),
     clean_runs: a.clean.runs,
     escapes_per_run: per(a.escapes, a.completed),
     reach: a.reach.runs
@@ -1978,7 +2019,9 @@ const KEEP_TURNS_DROP = 3;
  * keep when fail-level escapes fall, or, at zero escapes on both sides, when
  * mean total input tokens fall by at least 20% or mean turns by at least 3.
  * Errored runs are left out. An arm is kept only when every model it ran on
- * keeps it; one delete deletes it; anything else is `no data`.
+ * keeps it; one delete deletes it; anything else is `no data`. The build
+ * prompts the compared rows ran under are named beside the verdicts
+ * (`buildPrompts`), since one harness commit can be run under two prompts.
  */
 export function compare(rows, { arms = KEEP_RULE_ARMS, baseline = 'current', commit } = {}) {
   const at =
@@ -2024,7 +2067,7 @@ export function compare(rows, { arms = KEEP_RULE_ARMS, baseline = 'current', com
     const verdict = verdicts.includes('delete') ? 'delete' : verdicts.length && verdicts.every((v) => v === 'keep') ? 'keep' : 'no data';
     out[arm] = { verdict, models: perModel };
   }
-  return { commit: at, baseline, rule: 'keep if fail-level escapes fall, or at 0 escapes mean total input tokens fall >= 20% or mean turns fall >= 3, on every model', arms: out };
+  return { commit: at, baseline, build_prompt: buildPrompts(done.filter((r) => r.arm === baseline || arms.includes(r.arm))), rule: 'keep if fail-level escapes fall, or at 0 escapes mean total input tokens fall >= 20% or mean turns fall >= 3, on every model', arms: out };
 }
 
 /** `--name value`, validated; a missing or unknown value stops the run before any agent starts. */
@@ -2072,7 +2115,7 @@ export const BUILD_PROMPT = (task) =>
 /** The commit whose rules scored a row (this checkout's HEAD). */
 const scorerCommit = () => execFileSync('git', ['-C', REPO_ROOT, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
 
-async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, scratch, noBrowser }) {
+async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, buildPrompt, scratch, noBrowser }) {
   const copy = path.join(scratch, id);
   try {
     const { root, folder } = prepare({ ref: opts.ref, arm, task, into: copy });
@@ -2116,8 +2159,7 @@ async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, scratc
       date: new Date().toISOString(),
       model: opts.model,
       harness_commit: commit,
-      scenarios_sha: scenarios,
-      expected_sha: expectedSha(task),
+      ...ledgerHashes({ task, scenarios, buildPrompt }),
       arm,
       task,
       run: n,
@@ -2158,6 +2200,7 @@ async function runAll(opts) {
   const commit = execFileSync('git', ['-C', REPO_ROOT, 'rev-parse', '--short', opts.ref], { encoding: 'utf8' }).trim();
   const judge = judgePrompt();
   const scenarios = scenariosSha();
+  const buildPrompt = buildPromptSha();
   const noBrowser = await browserMissing();
   if (noBrowser) console.warn(`[ds-usage eval] render findings and axe not measured this run: ${noBrowser}. \`rerender --commit ${commit}\` measures the kept builds later.`);
   fs.mkdirSync(opts.scratch, { recursive: true });
@@ -2173,7 +2216,7 @@ async function runAll(opts) {
           }
           const id = `${new Date().toISOString().slice(0, 10)}-${commit}-${opts.model}-${arm}-${task}-${n}-${Date.now()}`;
           console.log(`[ds-usage eval] ${id}`);
-          await runOne({ id, arm, task, n, opts: { ...opts, ref: commit }, commit, judge, scenarios, scratch, noBrowser });
+          await runOne({ id, arm, task, n, opts: { ...opts, ref: commit }, commit, judge, scenarios, buildPrompt, scratch, noBrowser });
           if (isGemini(opts.model)) console.log('[vertex budget after run]', JSON.stringify(vertexBudget(readLedger(), opts.budgetUsd, undefined, opts.budgetSince)));
         }
       }

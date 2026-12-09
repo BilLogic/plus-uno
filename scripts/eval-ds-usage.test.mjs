@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { BUILD_PROMPT, claudeArgs, claudeGate, CLAUDE_SETTING_SOURCES, readClaudeAuth, rowAuth, compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, PAGE_ERROR_CAP, PAGE_ERROR_LENGTH, pageErrorLine, render, renderProbe, rerender, confined, reachedCheckout, readSet, readLedger, ledgerPath, keptPath, publicRow, publicReadEntry, homePaths, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
+import { BUILD_PROMPT, buildPromptSha, buildPrompts, ledgerHashes, claudeArgs, claudeGate, CLAUDE_SETTING_SOURCES, readClaudeAuth, rowAuth, compare, FLOW_MENTION, notHeldOut, DEFAULT_ARMS, DEFAULT_TASKS, expectedFor, expectedSha, geminiRowFields, keepRun, keyMatches, lookupUnrecorded, expectedItems, FIT_VERDICTS, fitJudge, fitPrompt, fitScore, LOOKUP_ARMS, lookupWiring, meteredIn, parseFit, reach, rejudge, rescore, seedScore, SEEDED, structuralFit, ARMS, CHECKER_REMOVED, CONTROL_REMOVED, DENIED_READS, armDenies, a11ySummary, browserMissing, INSTALL_BROWSER, LOPSIDED_SHARE, PAGE_ERROR_CAP, PAGE_ERROR_LENGTH, pageErrorLine, render, renderProbe, rerender, confined, reachedCheckout, readSet, readLedger, ledgerPath, keptPath, publicRow, publicReadEntry, homePaths, SCENARIOS, TASKS, controlAgents, judgePrompt, options, parseJudge, prepare, resultOf, scenariosSha, score, summarize, usageOf, withHeadLinks } from './eval-ds-usage.mjs';
 import { headLinks } from './lib/registry.mjs';
 import { toClaudeStream } from './lib/gemini-agent.mjs';
 import { spawnSync } from 'node:child_process';
@@ -1923,5 +1923,68 @@ test('rejudge reads a relative row against the outputs root and records the scre
     assert.equal(out[0].output, 'run-1');
   } finally {
     fs.rmSync(outputs, { recursive: true, force: true });
+  }
+});
+
+test('buildPromptSha: twelve hex of the build prompt the agent is given, the task path held fixed; a changed wording is a changed hash', () => {
+  assert.match(buildPromptSha(), /^[0-9a-f]{12}$/);
+  assert.equal(buildPromptSha(), buildPromptSha(), 'stable for the same prompt');
+  const reworded = (task) => `${BUILD_PROMPT(task)} Be brief.`;
+  assert.notEqual(buildPromptSha(reworded), buildPromptSha(), 'a changed prompt is a different hash');
+  // The task names only the folder, so every task runs under the one prompt hash.
+  const perTask = (task) => BUILD_PROMPT(task === '<task>' ? 'form-states' : task);
+  assert.notEqual(buildPromptSha(perTask), buildPromptSha(), 'the hash is of the prompt with the task held as a placeholder');
+});
+
+test('ledgerHashes: a new row carries build_prompt_sha beside scenarios_sha and expected_sha', () => {
+  const fields = ledgerHashes({ task: 'page-from-prd', scenarios: 'sc', buildPrompt: buildPromptSha() });
+  assert.deepEqual(Object.keys(fields), ['scenarios_sha', 'expected_sha', 'build_prompt_sha']);
+  assert.deepEqual(fields, { scenarios_sha: 'sc', expected_sha: expectedSha('page-from-prd'), build_prompt_sha: buildPromptSha() });
+});
+
+test('buildPrompts: a row without build_prompt_sha reads as not recorded, never as a difference', () => {
+  const row = (sha) => (sha === undefined ? { arm: 'current' } : { arm: 'current', build_prompt_sha: sha });
+  assert.deepEqual(buildPrompts([row(), row()]), { shas: {}, not_recorded: 2, differs: false }, 'old against old: no warning');
+  assert.deepEqual(buildPrompts([row(), row('aaa')]), { shas: { aaa: 1 }, not_recorded: 1, differs: false }, 'old against new: not recorded, not a difference');
+  const two = buildPrompts([row('aaa'), row('bbb'), row('aaa'), row()]);
+  assert.deepEqual([two.shas, two.not_recorded, two.differs], [{ aaa: 2, bbb: 1 }, 1, true]);
+  assert.match(two.warning, /2 build prompts/);
+  assert.match(two.warning, /aaa/);
+  assert.match(two.warning, /bbb/);
+  assert.ok(!('warning' in buildPrompts([row('aaa'), row('aaa')])));
+});
+
+test('summarize and compare name a build prompt difference between rounds; old rows read as not recorded', () => {
+  const row = (arm, extra = {}) => ({ arm, model: 'sonnet', harness_commit: 'abc', date: '2026-12-09', total_input_tokens: 1000, turns: 20, escapes: 0, agent_error: false, judge: {}, ...extra });
+  const old = [row('current'), row('lookup')];
+  assert.equal(compare(old).build_prompt.differs, false);
+  assert.equal(compare(old).build_prompt.not_recorded, 2);
+  assert.ok(!('warning' in compare(old).build_prompt), 'old against old prints no warning');
+  assert.equal(summarize(old).current.sonnet.build_prompt.not_recorded, 1);
+  const mixed = [row('current', { build_prompt_sha: 'aaa' }), row('lookup', { build_prompt_sha: 'bbb' }), row('current', { build_prompt_sha: 'bbb' })];
+  assert.equal(compare(mixed).build_prompt.differs, true);
+  assert.match(compare(mixed).build_prompt.warning, /aaa.*bbb/);
+  assert.equal(summarize(mixed).current.sonnet.build_prompt.differs, true);
+  assert.equal(summarize(mixed).lookup.sonnet.build_prompt.differs, false);
+});
+
+test('rescore, rerender, rejudge and public-paths keep build_prompt_sha as recorded and never add it to an old row', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-prompt-sha-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'run-1', 'src'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'run-1', 'src', 'App.jsx'), "import { Frame } from '@/templates';\nexport default function App() { return <Frame />; }\n");
+    const base = { model: 'gemini-3.8-flash', harness_commit: 'abc1234', task: 'no-answer-key-task', read_set: { files: [], lookups: [] }, escapes: 0, output: 'run-1', screenshot: null };
+    const rows = [{ ...base, build_prompt_sha: 'aaa' }, base];
+    const check = (out, label) => {
+      assert.equal(out[0].build_prompt_sha, 'aaa', `${label} keeps the recorded hash`);
+      assert.ok(!('build_prompt_sha' in out[1]), `${label} adds none to an old row`);
+    };
+    check(rescore(rows, { scorer: 'new', outputs: dir }), 'rescore');
+    const renderFn = async ({ screenshotPath }) => ({ screenshot: screenshotPath, render_findings: [], render_error: null, page_errors: [], a11y_violations: null, a11y_error: null });
+    check((await rerender(rows, { commit: 'abc1234', renderer: 'new', outputs: dir, renderFn, missingFn: async () => null, log: () => {} })).rows, 'rerender');
+    check(await rejudge(rows, { commit: 'abc1234', scorer: 'new', outputs: dir, screenshotFn: async ({ screenshotPath }) => screenshotPath, judgeFn: async () => assert.fail('no answer key, no judge') }), 'rejudge');
+    check(rows.map((r) => publicRow(r, dir)), 'public-paths');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });
