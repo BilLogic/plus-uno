@@ -92,3 +92,10 @@ The animation load points to the generated event-to-token library, and rule 5 na
 ## 2026-11-26 — plans, todos and the archive retired
 
 `docs/plans/`, `todos/` and `docs/knowledge/archive/` (including `eval-runs/`) were deleted; the `archive` disposition went with them, leaving rule, ADR, or nothing. Deleted work lives in git history, and specs and tickets live in GitHub Issues. A citation to a deleted file reads `git show 7b0cea5ef:<path>`; the Review pop-up's shared anatomy moved to `docs/connectors/slack/shapes.md` § The Review pop-up.
+
+## 2026-12-08 — Storybook gate: a hang and two flakes, two not reproduced
+
+The gate's one hang left a story file unnamed at the job's time limit; the stall watchdog in `scripts/lib/storybook-watchdog.mjs` now ends such a run and names the file (rule in `docs/engineering/setup.md` § The Storybook gate). Frame's "Floating Sidebar Escape At 768" failed every local run and is fixed in its story (rule in `docs/engineering/coding.md` § Stories and tests). Two findings stay open, recorded here rather than guessed at:
+
+- **NotificationItem stall, not reproduced.** Tried: `NotificationItem.stories.jsx` alone, 20 runs in a row, all passing. Not tried: a full parallel run in the CI container, with that file in order after `MotionStageNeverBlank.stories.jsx`, which is where it stalled.
+- **TutorRecord "Test: remove modal confirmation and dismissal" (dialog not found), not reproduced.** Tried: the file alone, 20 of 20 passing, and the test under CPU throttling (8x, 12x and 18x, all passing; at 25x the whole test times out instead). The story is unchanged.
