@@ -14,6 +14,9 @@ import { spawnSync } from 'node:child_process';
 
 import { REPO_ROOT } from './lib/corpus.mjs';
 
+/** A Storybook docs link's prefix, joined here so the link checker does not read these fixtures as real links. */
+const DOCS_LINK = ['?path=', '/docs/'].join('');
+
 test('every task has a brief, and the template and judge exist', () => {
   for (const task of TASKS) assert.ok(fs.existsSync(path.join(REPO_ROOT, SCENARIOS, task, 'BRIEF.md')), task);
   assert.ok(fs.existsSync(path.join(REPO_ROOT, SCENARIOS, 'frame-to-code', 'frame.png')));
@@ -1955,7 +1958,7 @@ test('neighboring rungs differ in contents only where a cut took out that layer\
 
 test('the content check sees a lower rung that holds something new, and stays quiet on a cut', () => {
   const inserted = insertedByCuts();
-  assert.deepEqual(unexplainedLines('keep this\nSee [X](?path=/docs/patterns-x--docs).\nand this', 'keep this\nand this', inserted), []);
+  assert.deepEqual(unexplainedLines(`keep this\nSee [X](${DOCS_LINK}patterns-x--docs).\nand this`, 'keep this\nand this', inserted), []);
   assert.deepEqual(unexplainedLines('a b c d', 'a b d', inserted), []);
   assert.deepEqual(unexplainedLines('a b c d', 'a b e d', inserted), ['a b e d']);
   assert.deepEqual(unexplainedData({ a: ['x y z', 'k'], b: 1 }, { a: ['x z'] }, inserted), []);
@@ -2145,7 +2148,7 @@ test('the dangling-pointer check fails on each kind of leak and stays quiet on c
     for (const root of [full, bare]) write(root, 'design-system/agent-views/ds-index.json', index(root === full ? { patterns: 'x', forms: 'y' } : {}));
     write(full, 'design-system/agent-views/patterns/Forms.md', '# Forms');
     write(full, 'design-system/src/storybook-docs/patterns/Forms/Forms.mdx', '<Meta title="Patterns/States/Read-only" />');
-    write(bare, 'docs/ok.md', 'Nothing here points anywhere. See [the checker](../scripts/check.md) and [Button](?path=/docs/components-button--docs).');
+    write(bare, 'docs/ok.md', `Nothing here points anywhere. See [the checker](../scripts/check.md) and [Button](${DOCS_LINK}components-button--docs).`);
     write(full, 'scripts/check.md', 'checker');
     write(bare, 'scripts/check.md', 'checker');
     const scan = () => danglingPointers(bare, full);
