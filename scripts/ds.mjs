@@ -20,12 +20,13 @@ import { apply, plan, registryDir, renderAdd } from './lib/ds-add.mjs';
 import { createLookup, render } from './lib/ds-lookup.mjs';
 import { isEntry } from './lib/findings.mjs';
 
-const USAGE = `usage: ds <find|get|tokens|guide|add|check> …
+/** The usage text; a Flow is named only when the lookup's index has Flows (a copy with them cut has none to name). */
+export const usageFor = (features) => `usage: ds <find|get|tokens|guide|add|check> …
   find <query…>               start here: what exists for a task, name or alias
   get <Name…> [--section s]   props | usage | examples | a11y | figma
   tokens <role>               the steps for a role, with intent
-  guide [topic | rule id | flow <name>]
-                              no argument: the orientation; "flows" lists the Flows
+  guide [topic | rule id${features.flows ? ' | flow <name>' : ''}]
+                              no argument: the orientation${features.flows ? '; "flows" lists the Flows' : ''}
   add <item…> [--dir d] [--overwrite] [--no-install]
                               copy registry items into your project; find names the item
   check [paths…] | --code '<jsx>' [--path f.jsx]
@@ -60,7 +61,7 @@ export function cli(argv, root = REPO_ROOT, { consumerRoot = root } = {}) {
     check: () => lookup.check(flags.code !== undefined ? { code: flags.code, path: flags.path } : { paths: rest }),
   };
   if (!calls[op]) {
-    console.error(USAGE);
+    console.error(usageFor(lookup.features));
     return 1;
   }
   let result;
