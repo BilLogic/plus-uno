@@ -167,6 +167,16 @@ export function readClaudeAuth({ spawn = spawnSync, cwd = REPO_ROOT } = {}) {
 }
 
 /**
+ * The installed CLI's version (`claude --version`), or null when it gives
+ * none. `claude auth status` does not report it, so a run asks once, beside
+ * the sign-in check.
+ */
+export function readClaudeVersion({ spawn = spawnSync, cwd = REPO_ROOT } = {}) {
+  const out = spawn('claude', ['--version'], { cwd, encoding: 'utf8', timeout: 60 * 1000 });
+  return String(out?.stdout ?? '').trim() || null;
+}
+
+/**
  * Before the first `claude -p` of a run or a rejudge: the sign-in it will bill.
  * A subscription login passes; an API key (variable, key helper or Console
  * login), a cloud provider or a metered variable stops it unless
@@ -330,32 +340,46 @@ export function buildPromptSha(prompt = BUILD_PROMPT) {
   return sha256(prompt('<task>')).slice(0, 12);
 }
 
-/** The hashes a new row records of what it ran under: the scenarios, the task's answer key and the build prompt. */
-export const ledgerHashes = ({ task, scenarios, buildPrompt, repoRoot = REPO_ROOT }) => ({
+/** Every hash a new row records of what it ran under: the scenarios, the task's answer key, the judge prompt and the build prompt. */
+export const rowHashes = ({ task, scenarios, judge, buildPrompt, repoRoot = REPO_ROOT }) => ({
   scenarios_sha: scenarios,
   expected_sha: expectedSha(task, repoRoot),
+  judge_sha: judge.sha,
   build_prompt_sha: buildPrompt,
 });
 
+/** What a row ran under that its `harness_commit` does not say: the build prompt, and the checkout that built it. */
+const RAN_UNDER = ['build_prompt_sha', 'built_at'];
+
 /**
- * The build prompts a set of rows ran under, by `build_prompt_sha`. A row from
- * before the field is counted as not recorded: it is neither the same prompt
- * nor a different one, so only two recorded hashes make a difference.
+ * Per round (one `harness_commit` and model, as `compare` takes a round), the
+ * build prompts and building checkouts its finished builds ran under, counted
+ * across arms; `rejudge` rows and errored builds are left out, as `compare`
+ * leaves them. A row from before a field counts as not recorded: neither the
+ * same value nor a different one, so only two recorded values in one round
+ * are a difference and warn. Rounds that differ from each other do not. Null
+ * when no row is counted.
  */
-export function buildPrompts(rows) {
-  const shas = {};
-  let notRecorded = 0;
+export function ranUnder(rows) {
+  const rounds = {};
   for (const row of rows) {
-    if (row.build_prompt_sha == null) notRecorded += 1;
-    else shas[row.build_prompt_sha] = (shas[row.build_prompt_sha] ?? 0) + 1;
+    if (row.agent_error || row.rejudge) continue;
+    const round = (rounds[`${row.harness_commit ?? 'unknown'} ${row.model ?? 'unknown'}`] ??= Object.fromEntries(RAN_UNDER.map((f) => [f, { recorded: {}, not_recorded: 0 }])));
+    for (const field of RAN_UNDER) {
+      const value = row[field];
+      if (value == null) round[field].not_recorded += 1;
+      else round[field].recorded[value] = (round[field].recorded[value] ?? 0) + 1;
+    }
   }
-  const recorded = Object.keys(shas).sort();
-  return {
-    shas,
-    not_recorded: notRecorded,
-    differs: recorded.length > 1,
-    ...(recorded.length > 1 ? { warning: `rows ran under ${recorded.length} build prompts (${recorded.join(', ')}); compare rows with the same build_prompt_sha` } : {}),
-  };
+  if (!Object.keys(rounds).length) return null;
+  const warnings = [];
+  for (const [name, round] of Object.entries(rounds)) {
+    for (const field of RAN_UNDER) {
+      const seen = Object.keys(round[field].recorded).sort();
+      if (seen.length > 1) warnings.push(`round ${name} ran under ${seen.length} values of ${field} (${seen.join(', ')}); compare rows with one ${field}`);
+    }
+  }
+  return { rounds, differs: warnings.length > 0, ...(warnings.length ? { warnings } : {}) };
 }
 
 /** True when a row was scored against the answer key this checkout holds; a row from before `expected_sha` never is. */
@@ -765,9 +789,9 @@ export function geminiRowFields({ cliVersion, buildUsage, judgeUsage, fitUsage, 
   };
 }
 
-/** A row's sign-in: a Claude row records the one `claudeGate` chose; a Gemini row carries `geminiRowFields`. */
-export function rowAuth({ model, claudeAuth, ...gemini }) {
-  return isGemini(model) ? geminiRowFields(gemini) : { claude_auth: claudeAuth ?? null };
+/** A row's sign-in: a Claude row records the one `claudeGate` chose and the CLI version (`readClaudeVersion`); a Gemini row carries `geminiRowFields`. */
+export function rowAuth({ model, claudeAuth, claudeCliVersion, ...gemini }) {
+  return isGemini(model) ? geminiRowFields(gemini) : { claude_auth: claudeAuth ?? null, claude_cli_version: claudeCliVersion ?? null };
 }
 
 const normPage = (p = '') =>
@@ -1803,8 +1827,8 @@ export async function rejudge(
  * paid down; the layout-formula rate; mean input tokens, turns and minutes; the files
  * runs read most; render findings per rendered build, by kind, and how many
  * builds each kind flagged (diagnostic: they never gate a run); and axe
- * violations per measured build; and the build prompts its rows ran under
- * (`buildPrompts`). A run whose agent
+ * violations per measured build. Beside the arms, `ran_under` reads each
+ * round across arms (`ranUnder`). A run whose agent
  * errored is counted in `errors` and left out of every rate, so a crash cannot
  * read as a clean run.
  */
@@ -1837,10 +1861,8 @@ export function summarize(rows) {
       a11y: { measured: 0, errors: 0, violations: 0, byRule: {} },
       render: { measured: 0, errors: 0, blank: 0, drawn: 0, findings: 0, byKind: {}, flagged: {} },
       unrecorded: { checked: 0, yes: 0 },
-      rows: [],
     });
     a.runs += 1;
-    a.rows.push(row);
     // Counted on every run, an errored one too: a missing lookup is a reason a build may have failed.
     if (typeof row.lookup_unrecorded === 'boolean') {
       a.unrecorded.checked += 1;
@@ -1939,7 +1961,6 @@ export function summarize(rows) {
   const report = (a) => ({
     runs: a.runs,
     errors: a.errors,
-    build_prompt: buildPrompts(a.rows),
     clean_runs: a.clean.runs,
     escapes_per_run: per(a.escapes, a.completed),
     reach: a.reach.runs
@@ -2005,9 +2026,10 @@ export function summarize(rows) {
       ? { measured: a.a11y.measured, errors: a.a11y.errors, violations_per_run: per(a.a11y.violations, a.a11y.measured), by_rule: a.a11y.byRule }
       : null,
   });
-  return Object.fromEntries(
-    Object.entries(groups).map(([arm, byModel]) => [arm, Object.fromEntries(Object.entries(byModel).map(([model, a]) => [model, report(a)]))]),
-  );
+  return {
+    ...Object.fromEntries(Object.entries(groups).map(([arm, byModel]) => [arm, Object.fromEntries(Object.entries(byModel).map(([model, a]) => [model, report(a)]))])),
+    ran_under: ranUnder(rows),
+  };
 }
 
 const KEEP_INPUT_DROP = 0.2;
@@ -2020,8 +2042,8 @@ const KEEP_TURNS_DROP = 3;
  * mean total input tokens fall by at least 20% or mean turns by at least 3.
  * Errored runs are left out. An arm is kept only when every model it ran on
  * keeps it; one delete deletes it; anything else is `no data`. The build
- * prompts the compared rows ran under are named beside the verdicts
- * (`buildPrompts`), since one harness commit can be run under two prompts.
+ * prompts and building checkouts the compared rows ran under are named beside
+ * the verdicts (`ranUnder`), since one harness commit can be run under two.
  */
 export function compare(rows, { arms = KEEP_RULE_ARMS, baseline = 'current', commit } = {}) {
   const at =
@@ -2067,7 +2089,7 @@ export function compare(rows, { arms = KEEP_RULE_ARMS, baseline = 'current', com
     const verdict = verdicts.includes('delete') ? 'delete' : verdicts.length && verdicts.every((v) => v === 'keep') ? 'keep' : 'no data';
     out[arm] = { verdict, models: perModel };
   }
-  return { commit: at, baseline, build_prompt: buildPrompts(done.filter((r) => r.arm === baseline || arms.includes(r.arm))), rule: 'keep if fail-level escapes fall, or at 0 escapes mean total input tokens fall >= 20% or mean turns fall >= 3, on every model', arms: out };
+  return { commit: at, baseline, ran_under: ranUnder(done.filter((r) => r.arm === baseline || arms.includes(r.arm))), rule: 'keep if fail-level escapes fall, or at 0 escapes mean total input tokens fall >= 20% or mean turns fall >= 3, on every model', arms: out };
 }
 
 /** `--name value`, validated; a missing or unknown value stops the run before any agent starts. */
@@ -2115,7 +2137,7 @@ export const BUILD_PROMPT = (task) =>
 /** The commit whose rules scored a row (this checkout's HEAD). */
 const scorerCommit = () => execFileSync('git', ['-C', REPO_ROOT, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
 
-async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, buildPrompt, scratch, noBrowser }) {
+async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenarios, buildPrompt, scratch, noBrowser }) {
   const copy = path.join(scratch, id);
   try {
     const { root, folder } = prepare({ ref: opts.ref, arm, task, into: copy });
@@ -2159,7 +2181,8 @@ async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, buildP
       date: new Date().toISOString(),
       model: opts.model,
       harness_commit: commit,
-      ...ledgerHashes({ task, scenarios, buildPrompt }),
+      built_at: builtAt,
+      ...rowHashes({ task, scenarios, judge, buildPrompt }),
       arm,
       task,
       run: n,
@@ -2172,11 +2195,10 @@ async function runOne({ id, arm, task, n, opts, commit, judge, scenarios, buildP
       seeded_by_rule: seed.byRule,
       scored_at: scorerCommit(),
       judge: judged,
-      judge_sha: judge.sha,
       fit,
       fit_score: fitSummary,
       ...buildUsage,
-      ...rowAuth({ model: opts.model, claudeAuth: opts.claudeAuth, cliVersion: build.cliVersion, buildUsage, judgeUsage, fitUsage }),
+      ...rowAuth({ model: opts.model, claudeAuth: opts.claudeAuth, claudeCliVersion: opts.claudeCliVersion, cliVersion: build.cliVersion, buildUsage, judgeUsage, fitUsage }),
       wall_ms: build.wallMs,
       agent_error: failed,
       reached_checkout: build.reached,
@@ -2201,6 +2223,8 @@ async function runAll(opts) {
   const judge = judgePrompt();
   const scenarios = scenariosSha();
   const buildPrompt = buildPromptSha();
+  // The checkout running the eval, not `--ref`: the build prompt, the control arm's AGENTS.md and the flow cuts come from it.
+  const builtAt = scorerCommit();
   const noBrowser = await browserMissing();
   if (noBrowser) console.warn(`[ds-usage eval] render findings and axe not measured this run: ${noBrowser}. \`rerender --commit ${commit}\` measures the kept builds later.`);
   fs.mkdirSync(opts.scratch, { recursive: true });
@@ -2216,7 +2240,7 @@ async function runAll(opts) {
           }
           const id = `${new Date().toISOString().slice(0, 10)}-${commit}-${opts.model}-${arm}-${task}-${n}-${Date.now()}`;
           console.log(`[ds-usage eval] ${id}`);
-          await runOne({ id, arm, task, n, opts: { ...opts, ref: commit }, commit, judge, scenarios, buildPrompt, scratch, noBrowser });
+          await runOne({ id, arm, task, n, opts: { ...opts, ref: commit }, commit, builtAt, judge, scenarios, buildPrompt, scratch, noBrowser });
           if (isGemini(opts.model)) console.log('[vertex budget after run]', JSON.stringify(vertexBudget(readLedger(), opts.budgetUsd, undefined, opts.budgetSince)));
         }
       }
@@ -2238,6 +2262,7 @@ if (isEntry(import.meta.url)) {
         console.log(`[gemini sign-in] ${geminiAuth(process.env)}`);
       } else {
         opts.claudeAuth = claudeGate({ allowMetered: opts.allowMetered });
+        opts.claudeCliVersion = readClaudeVersion();
         console.log(`[claude sign-in] ${opts.claudeAuth}`);
       }
       await runAll(opts);
