@@ -26,6 +26,7 @@ Under `scenarios/ds-usage/`, each a `BRIEF.md` (plus `frame.png` for the frame t
 | `triage-repair` | repair inherited debt while building combined queue filters, a usable details panel, cancel/confirm resolution, two notification kinds and an explained unavailable action |
 | `workflow-canvas` | a genuine missing-component trap: locally compose an interactive node-and-edge editor with connections, deletion, undo and keyboard editing while naming the absent shipped editor |
 | `session-review-queue` | an interactive session review queue with combined search and filters, an overdue banner, a detail panel with conditional notes, an escalation confirmation modal, undoable flag notifications and an explained disabled reopen action |
+| `students-roster` | a students roster and an Add a student form opened from it, briefed without naming a component, template or pattern, so the host of the form, the table's shape and the confirmation are what the build is scored on; no coded Flow implements it |
 
 `debt-extend` and `migrate-retired` are the seeded tasks (`SEEDED`): each row records `seeded_escapes` and `seeded_by_rule`, the folder's score before the agent began, so debt left reads against debt seeded. The scenarios sit under `docs/evals/`, outside every check's scope (`check:ds-usage` and `check:ads-language` read `prototypes/`, `src/` and `design-system/src`), so their deliberate escapes never reach the repo's own gates.
 
@@ -314,7 +315,7 @@ A set scores `right` (the row got the Flow its label names, or none where it nam
 | Set | Briefs that want a Flow | Briefs that want none | Wrong Flow |
 |---|---|---|---|
 | `flows.json` | 24 of 27 found | 7 of 7 get none | 1 |
-| `flows-heldout.json` | 12 of 33 found | 21 of 21 get none | 1 |
+| `flows-heldout.json` | 12 of 38 found | 25 of 25 get none | 1 |
 
 The matcher is sure when it speaks and often silent: it reads words, so a held-out brief that says "consent" where its Flow says "agreement" gets the kit alone. The one wrong pick is a sibling: a Log in brief (a login page with email and password) gets the Login Journey. The held-out wrong pick is a sibling too, and arrived with the Tutors journey: a No-show brief (a missed session form with one reason dropdown) gets Report what happened. With it a second No-show brief (a two-screen flow: a small form, then a sent confirmation) went from found to none, so the held-out floor was measured one lower. The Tutors journey is found by both of its tuning briefs and by neither held-out one, which say "instructor" and "educator" where the Flow says "tutor". A Flow is found by its name, its area and the purpose its whole-flow story states, so a story without that comment is found by its name and parts alone.
 

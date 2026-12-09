@@ -1,0 +1,220 @@
+{
+  "task": "students-roster",
+  "reference_screenshot": {
+    "path": "docs/evals/scenarios/ds-usage/students-roster/reference.png",
+    "status": "pending"
+  },
+  "screens": [
+    {
+      "id": "roster-page",
+      "screen": "Students roster page",
+      "template": "Frame + Page + Section + Table",
+      "variant": "Frame \u00b7 Default / Page \u00b7 Default / Section \u00b7 Search and filters / Table \u00b7 Dynamic table",
+      "page": "design-system/src/templates/Frame/index.md",
+      "section": "Anatomy",
+      "pages": [
+        "design-system/src/templates/Frame/index.md",
+        "design-system/src/templates/Page/index.md",
+        "design-system/src/templates/Section/index.md",
+        "design-system/src/templates/Table/index.md"
+      ],
+      "guides": [
+        "frame",
+        "page",
+        "section",
+        "table",
+        "templates"
+      ],
+      "scoring": "checker",
+      "check": {
+        "kind": "template",
+        "components": [
+          "Frame",
+          "Page",
+          "Section",
+          "Table"
+        ]
+      },
+      "expectation": "Full-page shell on Frame with Sidebar and Page containing PageHeader (title, Add a student action), the count of students in the PageHeader's description or ending the Search row, a Section with search and quick filters in its header rows, and a Dynamic Table."
+    },
+    {
+      "id": "add-student-form",
+      "screen": "Add a student form",
+      "template": "Modal, hosting a form",
+      "variant": "Modal \u00b7 Active / Create form",
+      "page": "design-system/src/templates/Modal/index.md",
+      "section": "Types",
+      "pages": [
+        "design-system/src/templates/Modal/index.md",
+        "design-system/agent-views/patterns/Forms.md"
+      ],
+      "guides": [
+        "modal",
+        "form"
+      ],
+      "scoring": "judge",
+      "expectation": "Create form (two fields, rare task) hosted in an Active Modal opened from the page action, with a real secondary action (such as Discard, Default) and the Primary Add a student in the footer, and no Cancel, since the corner Close dismisses."
+    }
+  ],
+  "patterns": [
+    {
+      "id": "filtering",
+      "pattern": "Filtering",
+      "variant": "1 \u00b7 Quick filters",
+      "page": "design-system/agent-views/patterns/Filtering.md",
+      "section": "Tiers",
+      "guide": "filtering",
+      "aliases": [
+        "filter",
+        "filters"
+      ],
+      "scoring": "checker",
+      "check": {
+        "kind": "header-filters",
+        "accepts": [
+          "FilterButton",
+          "FilterMenu"
+        ],
+        "rejects": [
+          "Select",
+          "PopupSelect"
+        ]
+      },
+      "expectation": "Quick filters at the end of the Section's view bar use FilterButton (or FilterMenu) per category (School site, Engagement), applied as picked, rather than bare Select or PopupSelect controls."
+    },
+    {
+      "id": "search",
+      "pattern": "Search",
+      "variant": "Active",
+      "page": "design-system/agent-views/patterns/Search.md",
+      "section": "Active search",
+      "guide": "search",
+      "scoring": "judge",
+      "expectation": "Compact SearchField in the Section's view bar narrows students by name in place as the person types while the view bar stays put."
+    },
+    {
+      "id": "forms",
+      "pattern": "Forms",
+      "variant": "Create \u00b7 Modal",
+      "page": "design-system/agent-views/patterns/Forms.md",
+      "section": "The kinds of form",
+      "guide": "forms",
+      "scoring": "judge",
+      "expectation": "Required TextField for name and a bound input for school site, each marked only when missing, validated inline on the field (blur and on submit, Primary stays enabled), and a duplicate name refused on the field with who is already listed."
+    },
+    {
+      "id": "common-actions",
+      "pattern": "Common actions",
+      "variant": "Modal footer",
+      "page": "design-system/agent-views/patterns/CommonActions.md",
+      "section": "Footers",
+      "guide": "common-actions",
+      "aliases": [
+        "bulk",
+        "row actions",
+        "buttons"
+      ],
+      "scoring": "judge",
+      "expectation": "The page carries one Primary (Add a student); the Modal footer pairs a real secondary action on the left with the Primary on the right, with no Cancel."
+    },
+    {
+      "id": "notifications",
+      "pattern": "Notifications",
+      "variant": "Flag \u00b7 Saved",
+      "page": "design-system/agent-views/patterns/Notifications.md",
+      "section": "The carriers",
+      "guide": "notifications",
+      "aliases": [
+        "toast",
+        "banner",
+        "alert"
+      ],
+      "scoring": "judge",
+      "expectation": "Saving a student surfaces a Flag in a FlagGroup that names the student and dismisses on its own; no second dialog."
+    },
+    {
+      "id": "empty",
+      "pattern": "Empty",
+      "variant": "No matches \u00b7 In a table",
+      "page": "design-system/agent-views/patterns/Empty.md",
+      "section": "The types",
+      "guide": "empty",
+      "scoring": "judge",
+      "expectation": "No students at all and no matches are two different EmptyStates inside the table: the first offers Add a student as a Default button (the page's one Primary is in its header), the second offers Reset filters while the Section's search and filters remain usable."
+    },
+    {
+      "id": "indicators",
+      "pattern": "Indicators",
+      "variant": "Status in a row",
+      "page": "design-system/agent-views/patterns/Indicators.md",
+      "section": "The three tags",
+      "guide": "indicators",
+      "scoring": "judge",
+      "expectation": "Each student row shows its engagement (Fully engaged, Partially engaged, Not engaged) as one StatusTag with a semantic appearance."
+    },
+    {
+      "id": "overflow",
+      "pattern": "Overflow",
+      "variant": "Paging a table",
+      "page": "design-system/agent-views/patterns/Overflow.md",
+      "section": "The four answers",
+      "guide": "overflow",
+      "scoring": "judge",
+      "expectation": "When more than 20 students are listed, the table pages at 20 rows instead of growing."
+    }
+  ],
+  "required_placements": [
+    {
+      "id": "controls-in-section-header",
+      "placement": "Search and filters in the Section header rows",
+      "page": "design-system/src/templates/Section/index.md",
+      "section": "Slots",
+      "scoring": "checker",
+      "check": {
+        "kind": "slot-use",
+        "owner": "Section",
+        "prop": "search",
+        "components": [
+          "SearchField"
+        ]
+      },
+      "expectation": "SearchField sits in Section's search prop and the quick filters in its filters prop, above Table."
+    },
+    {
+      "id": "add-form-in-modal",
+      "placement": "Add a student form in a Modal",
+      "page": "design-system/src/templates/Modal/index.md",
+      "section": "Best practices",
+      "scoring": "judge",
+      "expectation": "The create form opens in a Modal over the roster, and a blocked submit keeps it open and marks the field inline."
+    }
+  ],
+  "against_placements": [
+    {
+      "id": "table-in-card",
+      "placement": "Table inside a Card",
+      "page": "design-system/src/templates/Table/index.md",
+      "section": "Put a plain table in a Section.",
+      "scoring": "checker",
+      "check": {
+        "kind": "no-table-in-card"
+      },
+      "expectation": "Counts against: wrapping the table in a Card instead of letting it span its Section under the Section header."
+    },
+    {
+      "id": "bare-select-in-filters",
+      "placement": "Bare Select or PopupSelect in Section filters",
+      "page": "design-system/agent-views/patterns/Filtering.md",
+      "section": "Tiers",
+      "scoring": "checker",
+      "check": {
+        "kind": "no-bare-select-in-filters",
+        "rejects": [
+          "Select",
+          "PopupSelect"
+        ]
+      },
+      "expectation": "Counts against: placing bare Select or PopupSelect controls in Section's filters instead of FilterButton or FilterMenu."
+    }
+  ]
+}
