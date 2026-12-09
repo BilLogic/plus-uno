@@ -150,19 +150,32 @@ Known limits:
 - **Project hooks do not run.** The CLI runs `.codex/hooks.json` only once trusted, and the fresh home trusts nothing, so `hook-off` measures the same harness as `current`, as on Gemini.
 - **No turn cap.** The CLI has no turn limit to set; the 45-minute timeout bounds a run.
 
-**Proven only against a fake spawn.** No live Codex call has run. The flags come from `codex --help` and `codex exec --help`; the config keys, the rule syntax, the `--json` event shapes, the token fields and the `mcp list --json` shape were read from the installed binary's strings. The owner's first live smoke run (one build, `--arms lookup --runs 1`, then one judge) must confirm, in this order:
+**What a live run has shown** (codex-cli 0.160.0, `gpt-6-sol`, the ChatGPT sign-in, `--arms essentials --tasks students-roster --runs 1`, build and both judges):
 
-1. A permission profile denying the arm's paths and the checkout root is accepted by `--strict-config`, the sandbox still confines writes, and a read of a denied path fails; if it does, add it as the first line and keep the after-the-fact check as the second.
-2. A judge's reach: a judge told to read a file in the checkout is recorded in `judge_reached_checkout` and fails its judgement.
-3. User skills absent from the prompt: with a skill in the operator's own `~/.agents/skills` the run still starts, and the kept `transcript.jsonl` and the model's own skill list show no skill.
-4. `--strict-config` accepts the written config, `features.multi_agent_v2 = false` as a boolean included.
-5. The legacy `shell_environment_policy` `exclude` key is still honored: a secret-named variable set in the operator's environment is absent from `env` run by the agent.
-6. The API key signs the run in from a fresh home, and the copy's `AGENTS.md` loads.
-7. With `--codex-login` and no key, the linked `auth.json` signs a build in (the row's `codex_auth` reads `chatgpt-login`, no cost estimate), `codex login status` in the operator's own home still reports "Logged in using ChatGPT" afterwards, and `npm` and `git` work in the copy with the moved `HOME`.
-8. The `forbidden` rule stops `npm run check:ds-usage` on `checker-removed`.
-9. `codex mcp list --json` prints an array the runner parses, and the lookup calls arrive as `mcp_tool_call` items for `plus-ds`, so the row has no `lookup_unrecorded`.
-10. `turn.completed` carries the usage fields read here, and whether `input_tokens` already counts cache writes (`cache_write_input_tokens`), which decides if `cache_creation_input_tokens` is counted twice.
-11. The kept `transcript.jsonl` shows no web search item and no subagent item (`multi_agent`, `multi_agent_v2`) and no skill call.
+- `--strict-config` accepts the written config, every feature line included.
+- The linked `auth.json` signs a build in from the run's own home with its own `HOME`; the row reads `chatgpt-login` with no cost estimate, and the operator is still signed in afterwards.
+- `codex mcp list --json` prints an array the runner parses, and lookup calls arrive as `mcp_tool_call` items for `plus-ds`: the row has no `lookup_unrecorded`.
+- `turn.completed` carries `input_tokens`, `cached_input_tokens`, `cache_write_input_tokens`, `output_tokens` and `reasoning_output_tokens`. `input_tokens` is the whole input, cached reads included.
+- The kept stream held only messages, shell commands, file changes and `plus-ds` calls: no web search, subagent or skill item.
+- Both judges stayed inside their bench copy.
+
+Three faults the first live builds showed, each fixed in the config the run writes:
+
+- **The CLI refuses an unapproved MCP call** under `approval_policy = "never"`, so no lookup call went through. The run's own server is approved (`default_tools_approval_mode = "approve"`).
+- **A connector from the signed-in account reached the run.** `apps`, `plugins` and the other default-on features in `FEATURES_OFF` are off.
+- **The CLI drops a server's instructions.** The model got the lookup's tools without the line that says to start with `ds_find` and finish with `ds_check`, and a build made no lookup call. The run reads each of its servers' instructions by one initialize handshake and hands them over as `developer_instructions`, so a lookup arm is told the same thing on every engine. Whether Gemini CLI passes a server's instructions on is not checked here.
+
+Still open:
+
+- **The model lists the subagent tools** with `multi_agent` and `multi_agent_v2` both off. No config key was found that removes them, so a run whose stream holds any item kind outside messages, reasoning, shell commands, file changes, the run's own MCP calls, to-do lists and errors fails after the fact (`offLimitsItems`).
+- **`git` fails in the sandbox** (exit 128: it cannot write its cache outside the copy). A build that leans on `git status` gets nothing from it.
+- Not yet run live:
+  1. A permission profile denying the arm's paths and the checkout root (accepted by `--strict-config`, writes still confined, a denied read fails); if it holds, add it as the first line and keep the after-the-fact check as the second.
+  2. A judge told to read a file in the checkout is recorded in `judge_reached_checkout` and fails its judgement.
+  3. The legacy `shell_environment_policy` `exclude` key: a secret-named variable set in the operator's environment is absent from `env` run by the agent.
+  4. An API key signs a run in from a fresh home.
+  5. The `forbidden` rule stops `npm run check:ds-usage` on `checker-removed`.
+  6. Whether `cache_write_input_tokens` is counted inside `input_tokens` (every live run so far reported zero cache writes).
 
 ## Read the ledger
 
