@@ -332,3 +332,77 @@ test('a brief whose words are split between flows gets no flow, even when the ki
   assert.equal(nearestFlow({ brief: 'a supervisor evaluates a student feedback survey', ...kit }, flows), null);
   assert.equal(nearestFlow({ brief: 'a tutor answers a feedback survey', ...kit }, flows)?.flow?.name, 'Survey');
 });
+
+// The matcher these three tests describe reads rarity from the lookup's own pages and scores a Flow by its best
+// Screen. A matcher built that way held the tuning set and the null rule but handed held-out briefs more wrong
+// Flows than the ratchet allows, so it did not ship, and today's matcher fails all three.
+const WAITS = 'waits on a worked-example matcher that keeps its score as a Flow grows and stays within the bench ratchet';
+
+// The lookup's own pages, in small: the corpus a part's and a word's rarity is read from, which Flows never move.
+const CORPUS = {
+  pages: [
+    ['Page', 'Section', 'Button', 'Heading'],
+    ['Page', 'Table', 'DynamicTable', 'EmptyState', 'Button'],
+    ['Page', 'Modal', 'Button', 'Banner'],
+    ['Page', 'Section', 'TextField', 'Select', 'Fieldset'],
+  ],
+  docs: [
+    'A table lists rows: a student, a tutor or a session per row, with filters and sorting.',
+    'An avatar shows a student or a tutor by their picture or initials.',
+    'A form collects answers, with a label on each field and an error under it.',
+    'A modal confirms one decision before it is made.',
+    'A tag names a status: a session that is due, a student who is absent.',
+    'A button starts an action.',
+  ],
+};
+const twoScreens = (extra = []) => ({
+  name: 'Steps',
+  area: 'Feedback',
+  purpose: 'A tutor answers a survey one step at a time.',
+  templates: ['Frame', 'Page'],
+  components: ['Button'],
+  patterns: null,
+  screens: [
+    { name: 'Questions', templates: ['Frame', 'Page'], components: ['ProgressTracker', 'RadioGroup', 'TextArea', 'Fieldset'], patterns: ['Forms'] },
+    ...extra,
+  ],
+  get parts() { return [...new Set([...this.templates, ...this.components, ...this.screens.flatMap((s) => [...s.templates, ...s.components])])].sort(); },
+});
+const SURVEY = { brief: 'build a survey a tutor answers in steps', ...STEPS_KIT };
+const others = FLOWS.slice(1);
+
+test('a Flow that grows keeps its score for a brief it answered: a new Screen, or new parts, never lowers it', { skip: WAITS }, () => {
+  const before = nearestFlow(SURVEY, [twoScreens(), ...others], CORPUS);
+  assert.equal(before?.flow.name, 'Steps');
+  const done = { name: 'Done', templates: ['Frame', 'Modal'], components: ['Banner', 'Avatar', 'Heading', 'Link', 'Tooltip'], patterns: null };
+  const grown = nearestFlow(SURVEY, [twoScreens([done]), ...others], CORPUS);
+  assert.equal(grown?.flow.name, 'Steps');
+  assert.ok(grown.score >= before.score, `a new Screen lowered the score from ${before.score} to ${grown.score}`);
+
+  const onePage = nearestFlow(SURVEY, FLOWS, CORPUS);
+  const more = nearestFlow(SURVEY, [{ ...FLOWS[0], parts: [...FLOWS[0].parts, 'Avatar', 'Tooltip', 'Link', 'Heading', 'Banner'] }, ...others], CORPUS);
+  assert.equal(more?.flow.name, 'Steps');
+  assert.ok(more.score >= onePage.score, `new parts lowered the score from ${onePage.score} to ${more.score}`);
+});
+
+test('an unrelated Flow added beside the others changes no existing Flow\'s score', { skip: WAITS }, () => {
+  const before = nearestFlow(SURVEY, FLOWS, CORPUS);
+  const billing = { ...entry('Invoices', 'An admin pays invoices and downloads receipts.', [...SHELL, 'Table', 'Select', 'Modal']), area: 'Billing' };
+  const after = nearestFlow(SURVEY, [...FLOWS, billing], CORPUS);
+  assert.equal(after?.flow.name, 'Steps');
+  assert.equal(after.score, before.score);
+  assert.equal(after.wordShare, before.wordShare);
+});
+
+test('a student-roster brief gets no Flow that only shares the word student', { skip: WAITS }, () => {
+  // Only Reflection says "student" here, the case where a weight read from the Flows made that one word decide.
+  const flows = [
+    { ...entry('Reflection', "The tutor's three-step reflection form for one past session: session information, students, wrap-up.", [...SHELL, 'ProgressTracker', 'RadioGroup', 'TextArea', 'Avatar', 'Table'], ['Forms']), area: 'Toolkit' },
+    { ...entry('Report', 'The form a tutor sends a supervisor when a session did not happen.', [...SHELL, 'Checkbox', 'TextArea', 'Modal']), area: 'Toolkit' },
+    { ...entry('Tutor', "The tutor's landing page after logging in: next session countdown, day timeline and the next five days.", [...SHELL, 'Card', 'Heading', 'StatusTag']), area: 'Home' },
+    { ...entry('Lessons', "The tutor's training catalog: every lesson a supervisor assigned, with tabs for the ones to do and the ones done.", [...SHELL, 'Tabs', 'Card', 'ProgressBar', 'Table']), area: 'Training' },
+  ];
+  const kit = { parts: ['Frame', 'Page', 'Table', 'DynamicTable', 'Avatar', 'StatusTag', 'EmptyState'], patterns: [] };
+  const got = nearestFlow({ brief: "build a student roster for a supervisor with each student's tutor and session times", ...kit }, flows, CORPUS);
+  assert.equal(got, null, `got ${got?.flow.name}`);
+});
