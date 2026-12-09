@@ -28,9 +28,10 @@ dest="$repo_root/prototypes/$slug"
 
 [[ -e "$dest" ]] && { echo "[fail] already exists: $dest" >&2; exit 1; }
 
-# Next free port: max port used by any prototype vite config, plus one.
+# Next free port: max port used by any prototype vite config, plus one. An empty
+# prototypes folder matches nothing, so the pipeline must not end the script.
 max_port=$(grep -rhoE 'port: *[0-9]+' "$repo_root"/prototypes/*/vite.config.js 2>/dev/null \
-  | grep -oE '[0-9]+' | sort -n | tail -1)
+  | grep -oE '[0-9]+' | sort -n | tail -1 || true)
 port=$(( ${max_port:-3000} + 1 ))
 words="${slug//-/ }"
 title="$(printf '%s%s' "$(printf '%s' "${words:0:1}" | tr '[:lower:]' '[:upper:]')" "${words:1}")"
@@ -114,7 +115,7 @@ EOF
 
 cat > "$dest/src/App.jsx" <<EOF
 import React from 'react';
-import { Breadcrumb, PageHeader, Sidebar } from '@/components';
+import { PageHeader, Sidebar } from '@/components';
 import { Frame, Page, Section } from '@/templates';
 
 const GROUPS = [
@@ -124,10 +125,9 @@ const GROUPS = [
     },
 ];
 
-/** The prototype's first page, on the default template. Build against the confirmed plan. */
+/** The prototype's first page: an area page, so the Frame has no header row (no breadcrumb). Build against the confirmed plan. */
 const App = () => (
     <Frame
-        header={<Breadcrumb items={[{ text: 'Toolkit' }, { text: '$title' }]} />}
         sidebar={(
             <Sidebar
                 user="tutor"
