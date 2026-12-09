@@ -442,11 +442,14 @@ test('a tree whose index has no pattern pages names no pattern a component is go
     const index = parseDsIndex(fs.readFileSync(path.join(REPO_ROOT, DS_INDEX), 'utf8'));
     index.contextPages = index.contextPages.filter((p) => p.kind !== 'pattern');
     for (const edge of Object.values(index.backEdges)) edge.governedBy = [];
+    delete index.topics.forms;
     fs.mkdirSync(path.join(tmp, path.dirname(DS_INDEX)), { recursive: true });
     fs.writeFileSync(path.join(tmp, DS_INDEX), serializeDsIndex(index));
     const bare = createLookup(tmp);
     assert.doesNotMatch(render('find', bare.find('SearchField')), /Governed by/);
     assert.equal(bare.get('SearchField').records[0].governedBy, undefined);
+    assert.ok(lookup.find('forms').results.some((r) => r.kind === 'guide' && r.name === 'forms'), 'the real index points a topic word at its guide');
+    assert.ok(!bare.find('forms').results.some((r) => r.kind === 'guide'), 'a topic the index has no page for is not offered');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

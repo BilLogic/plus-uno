@@ -924,7 +924,8 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
   function topicsOf({ raw }) {
     const named = [...new Set(raw.filter((w) => TOPIC_ALIASES[w]))];
     const seconded = raw.length === 1 || named.length > 1 || raw.some((w) => GUIDE_CUES.has(w));
-    return [...new Set(named.filter((w) => seconded || !GUIDE_WEAK.has(w)).map((w) => TOPIC_ALIASES[w]))];
+    // A topic the index has no page for (a tree whose pattern or template docs are cut) is not offered.
+    return [...new Set(named.filter((w) => seconded || !GUIDE_WEAK.has(w)).map((w) => TOPIC_ALIASES[w]))].filter((t) => index.topics[t]);
   }
 
   const pageRankers = new Map();
