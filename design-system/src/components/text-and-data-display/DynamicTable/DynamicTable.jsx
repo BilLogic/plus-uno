@@ -116,9 +116,10 @@ const useNarrow = () => {
  *   shadow only while the table is scrolled sideways.
  * - **Width.** Under the content minimum the table scrolls sideways instead of
  *   squeezing. The first column fills the room from a minimum width and the
- *   rest size to their content up to a cap, past which long text truncates,
- *   unless a head cell sets `width`; `isFixedSize` holds every column to its
- *   set width. Put the main text column first: it takes the room.
+ *   rest size to their content: text that truncates stops at a cap and ends
+ *   in an ellipsis; wrapping cells, head labels, tags and buttons are not
+ *   capped. A head cell's `width` turns this off; `isFixedSize` holds every
+ *   column to its set width. Put the main text column first: it takes the room.
  */
 const DynamicTable = ({
     head,

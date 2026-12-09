@@ -48,6 +48,11 @@
     // content, not its head label; longer text ends in an ellipsis.
     tbody td.plus-dynamic-table-col--fit {
         --plus-table-cell-max-width: var(--table-fit-cell-max-width);
+
+        // The cap is for text: a tag or a button keeps its whole width.
+        &:has(.plus-table-cell-text :is(.plus-status, .plus-tag, .plus-change-tag, .plus-date-tag, .plus-count, .plus-btn:not(.plus-btn--link, .plus-btn--danger-link))) {
+            --plus-table-cell-max-width: none;
+        }
     }
 
     // The first column keeps a minimum beside them, so its header and name

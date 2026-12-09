@@ -465,9 +465,10 @@ export const ColumnsSizeToContent = {
 const LONG_EMAIL = `${'priya.nair.reading.and.math.tutor.'.repeat(9).slice(0, 288)}@example.org`;
 const LONG_SCHOOL = 'Roosevelt K-8 School of the Arts and Sciences, East Campus';
 const LONG_NEXT = 'Thursday, 3:30 PM at Lincoln Middle, first session of the term';
+const WIDE_STATUS = 'Onboarding lesson 3 of 5';
 const LONG_NOTE = 'Asked to move the Thursday group to the library while the room is repainted';
 
-/** Long text in four later columns, on a page as wide as a 1280 screen leaves the table: each column stops at its cap. */
+/** Long text in four later columns, on a page as wide as a 1280 screen leaves the table: each text column stops at its cap, and a wide tag and a button stay whole. */
 export const LongTextInLaterColumn = {
     render: (args) => (
         <div style={{ width: '992px' /* demo frame */ }}>
@@ -484,7 +485,8 @@ export const LongTextInLaterColumn = {
                 { key: 'next', content: 'Next session' },
                 { key: 'note', content: 'Note' },
                 { key: 'sessions', content: 'Sessions', align: 'number' },
-                { key: 'status', content: 'Status' }
+                { key: 'status', content: 'Status' },
+                { key: 'action', content: 'Action' }
             ]
         },
         rows: TUTOR_STATUS.map(([name, email, school, sessions, [status, appearance]], index) => ({
@@ -496,11 +498,12 @@ export const LongTextInLaterColumn = {
                 { content: index === 0 ? LONG_NEXT : 'Thursday, 4:30 PM' },
                 { content: index === 0 ? LONG_NOTE : 'None' },
                 { content: String(sessions) },
-                { content: <StatusTag appearance={appearance}>{status}</StatusTag> }
+                { content: index === 0 ? <StatusTag appearance="info">{WIDE_STATUS}</StatusTag> : <StatusTag appearance={appearance}>{status}</StatusTag> },
+                { content: <Button spacing="compact" text="Send reminder" onClick={() => {}} /> }
             ]
         }))
     },
-    parameters: { docs: { description: { story: 'Long text in a later column stops at the cap and ends in an ellipsis, so the first column keeps the room and the table does not scroll sideways.' } } },
+    parameters: { docs: { description: { story: 'Long text in a later column stops at the cap and ends in an ellipsis, so the first column keeps the room and the table does not scroll sideways. A tag or a button wider than the cap stays whole.' } } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         for (const text of [LONG_EMAIL, LONG_SCHOOL, LONG_NEXT, LONG_NOTE]) {
@@ -510,16 +513,18 @@ export const LongTextInLaterColumn = {
             await expect(span.scrollWidth, 'the text is clipped').toBeGreaterThan(span.clientWidth);
             await expect(getComputedStyle(span).textOverflow, 'and ends in an ellipsis').toBe('ellipsis');
         }
-        for (const label of canvasElement.querySelectorAll('.plus-status__label')) {
+        const wide = canvas.getByText(WIDE_STATUS).closest('.plus-status');
+        const room = tokenLength(wide, '--table-fit-cell-max-width') - 2 * px(getComputedStyle(wide.closest('td')).paddingLeft);
+        await expect(wide.getBoundingClientRect().width, 'the wide tag is wider than a capped cell leaves it').toBeGreaterThan(room);
+        for (const label of canvasElement.querySelectorAll('tbody :is(.plus-status__label, .plus-btn-text)')) {
             await expect(label.scrollWidth, `"${label.textContent}" is not clipped`).toBeLessThanOrEqual(label.clientWidth);
+            const cell = label.closest('td').getBoundingClientRect();
+            await expect(label.getBoundingClientRect().right, `"${label.textContent}" stays inside its cell`).toBeLessThanOrEqual(cell.right);
         }
-        const [first, ...rest] = canvas.getAllByRole('columnheader');
-        for (const other of rest) {
-            await expect(first.offsetWidth, 'the first column is still the widest').toBeGreaterThan(other.offsetWidth);
-        }
+        const [first] = canvas.getAllByRole('columnheader');
+        await expect(first.getBoundingClientRect().width, 'the first column keeps its minimum').toBeGreaterThanOrEqual(tokenLength(first, '--table-fill-cell-min-width'));
         const scroll = canvasElement.querySelector('.plus-table-shell-scroll');
-        await expect(scroll.scrollWidth, 'nothing scrolls sideways').toBeLessThanOrEqual(scroll.clientWidth);
-    }
+        await expect(scroll.scrollWidth, 'nothing scrolls sideways').toBeLessThanOrEqual(scroll.clientWidth);    }
 };
 
 /** A name drawn as a link in the first column ends in an ellipsis when the column runs out of room. */
@@ -726,7 +731,7 @@ export const StickyHeaderAndFrozenColumn = {
         await expect(titleHead.getBoundingClientRect().width, 'the first column keeps its minimum').toBeGreaterThanOrEqual(tokenLength(titleHead, '--table-fill-cell-min-width'));
         const titleLabel = titleHead.querySelector('.plus-table-head-cell-label');
         await expect(titleLabel.getBoundingClientRect().height, 'its header stays on one line').toBeLessThanOrEqual(px(getComputedStyle(titleLabel).lineHeight));
-        const title =canvasElement.querySelector('tbody td:nth-child(2)');
+        const title = canvasElement.querySelector('tbody td:nth-child(2)');
         await expect(getComputedStyle(title).position).toBe('sticky');
         await expect(getComputedStyle(title).backgroundColor, 'the frozen cell is opaque').not.toBe('rgba(0, 0, 0, 0)');
         await expect(getComputedStyle(title).boxShadow, 'no edge before a scroll').toBe('none');
