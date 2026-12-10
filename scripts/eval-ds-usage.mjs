@@ -18,17 +18,19 @@
  *   checker-removed  current without the checker (CHECKER_REMOVED); the
  *                    post-edit hook still runs, from this checkout.
  *   lookup           current plus the copy's own `plus-ds` MCP, all five tools.
- *   code-only        rung 0 of the ladder: the control copy with the template docs and the pattern docs
- *                    also taken out (`stripTemplates`, `stripPatterns`; the Flows are already out).
- *                    Not a lookup arm. `control` keeps the Storybook pages and demos that sit beside
- *                    the source, so it stays out of the ladder.
- *   essentials       a ladder rung between code-only and with-flows: the lookup arm with the
- *                    template docs, the coded Flows and the pattern docs taken out
- *                    (`stripTemplates`, `stripFlows`, `stripPatterns`).
- *   templates-flows  essentials plus the template docs, the reference screens and the coded Flows;
- *                    the pattern docs stay out.
+ *   code-only        rung 0 of the ladder: the control copy with the template and Flow source, the
+ *                    template and pattern docs, and the stories, examples, cases, slots, tests and docs
+ *                    beside the source also taken out: components, tokens and styles, no guidance.
+ *                    Not a lookup arm. `control` keeps the template source and the Storybook pages and
+ *                    demos that sit beside the source, so it stays out of the ladder.
+ *   essentials       rung 1: the lookup arm with the template and Flow source and the template, Flow and
+ *                    pattern docs taken out (`stripTemplateSource`, `stripTemplates`, `stripFlows`,
+ *                    `stripPatterns`); the template rules (`TEMPLATE_RULES`) are off for its hook and score.
+ *   templates-flows  essentials plus the template and Flow source, the template docs, the reference
+ *                    screens and the coded Flows; the pattern docs stay out.
  *   with-flows       lookup plus the coded Flows: everything. The four rungs, code-only, essentials,
- *                    templates-flows and with-flows, each add one layer to the one below.
+ *                    templates-flows and with-flows, each add one layer to the one below, in code and
+ *                    guidance together (`LADDER_VERSION`).
  *
  * Everything but the agent and judge calls is deterministic: the copies, the
  * scoring, the ledger rows and the summary.
