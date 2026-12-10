@@ -2268,6 +2268,33 @@ test('code-only and essentials hold no template or Flow source, no other prototy
   assert.ok(bareRungLeaks(c.essentials, { arm: 'code-only', task: 'form-states' }).some((l) => /usage or docs/.test(l)), 'essentials holds the component docs and stories code-only lacks');
 });
 
+test('each rung builds its starting folder, and the whole components barrel from it, with no agent', async () => {
+  const vite = await import('vite');
+  const c = ladderCopies();
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-build-'));
+  try {
+    for (const arm of ['code-only', 'essentials', 'templates-flows', 'with-flows']) {
+      const folder = path.join(c[arm], 'prototypes/eval-form-states');
+      const build = (label) => vite.build({
+        configFile: path.join(folder, 'vite.config.js'),
+        root: folder,
+        logLevel: 'silent',
+        css: { preprocessorOptions: { scss: { logger: { warn() {}, debug() {} } } } },
+        build: { outDir: path.join(out, `${arm}-${label}`), emptyOutDir: true },
+      });
+      await build('start');
+      // The starting App renders nothing; a probe that imports every component proves each one's source resolves in the copy.
+      const app = path.join(folder, 'src/App.jsx');
+      const before = fs.readFileSync(app, 'utf8');
+      try {
+        fs.writeFileSync(app, "import * as DS from '@/components';\nexport default function App() { return <DS.Button>Save</DS.Button>; }\n");
+        await build('barrel');
+      } finally { fs.writeFileSync(app, before); }
+      assert.ok(fs.existsSync(path.join(out, `${arm}-barrel`, 'index.html')), arm);
+    }
+  } finally { fs.rmSync(out, { recursive: true, force: true }); }
+});
+
 test('current: the copy is the commit less the Flows and the eval, as before: the template source, stories, docs and hook stay', () => {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-current-'));
   try {
