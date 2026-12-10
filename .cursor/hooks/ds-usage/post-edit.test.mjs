@@ -49,6 +49,19 @@ test('DS_USAGE_HOOK=off, or a checker that throws, never blocks', () => {
   assert.equal(broken.exitCode, 0);
 });
 
+test('DS_USAGE_RULES_OFF: the rules it names are neither handed back nor logged; the others still are', () => {
+  const input = { tool_input: { file_path: 'prototypes/x/src/App.jsx' } };
+  const check = () => [finding('ds/page-starts-from-pattern'), finding('ds/placement', 'warn'), finding('ds/no-deep-import')];
+  const off = handle(input, { repoRoot: ROOT, inScope, check, env: { DS_USAGE_RULES_OFF: 'ds/page-starts-from-pattern,ds/placement' }, now: () => 't' });
+  assert.equal(off.exitCode, 2);
+  assert.doesNotMatch(off.stderr, /page-starts-from-pattern|placement/);
+  assert.deepEqual([off.log.fail, off.log.warn, off.log.by_rule], [1, 0, { 'ds/no-deep-import': 1 }]);
+  const quiet = handle(input, { repoRoot: ROOT, inScope, check: () => [finding('ds/page-starts-from-pattern')], env: { DS_USAGE_RULES_OFF: 'ds/page-starts-from-pattern' }, now: () => 't' });
+  assert.deepEqual([quiet.exitCode, quiet.stderr], [0, '']);
+  const on = handle(input, { repoRoot: ROOT, inScope, check: () => [finding('ds/page-starts-from-pattern')], env: {}, now: () => 't' });
+  assert.equal(on.exitCode, 2, 'with nothing set, every rule is on');
+});
+
 test('end to end: a deep import in a prototype comes back to the agent; removing it goes quiet', () => {
   const dir = path.join(ROOT, 'prototypes', `.ds-usage-hook-test-${process.pid}`);
   const file = path.join(dir, 'App.jsx');

@@ -20,9 +20,11 @@
  * file a change touches: recorded debt in it comes back too, so an edit to an
  * old file is the moment its escapes get fixed.
  *
- * Off switch: `DS_USAGE_HOOK=off` in the environment. A checker that fails to
- * load or throws exits 0 with nothing said: a broken hook must not stall an
- * agent. `DS_USAGE_HOOK_LOG` moves the log (the tests use it).
+ * Off switch: `DS_USAGE_HOOK=off` in the environment. `DS_USAGE_RULES_OFF`, a
+ * comma-separated list of rule ids, turns those rules off: the usage eval sets
+ * it in a copy without templates, for the rules that ask for one. A checker
+ * that fails to load or throws exits 0 with nothing said: a broken hook must
+ * not stall an agent. `DS_USAGE_HOOK_LOG` moves the log (the tests use it).
  *
  * `DS_USAGE_ROOT` names another repo to check: its edited files, facts and
  * log, with this repo's checker. The usage eval's checker-removed arm runs the
@@ -67,6 +69,8 @@ export function handle(
   } catch {
     return quiet;
   }
+  const off = new Set((env.DS_USAGE_RULES_OFF ?? '').split(',').map((r) => r.trim()).filter(Boolean));
+  findings = findings.filter((f) => !off.has(f.rule));
   const fail = findings.filter((f) => f.level === 'fail');
   const byRule = {};
   for (const f of fail) byRule[f.rule] = (byRule[f.rule] ?? 0) + 1;
