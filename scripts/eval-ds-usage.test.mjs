@@ -1722,6 +1722,27 @@ test('with-flows keeps the coded Flows and every other arm\'s copy has none: no 
 });
 
 
+// What a copy's source imports, read the way Vite and Sass resolve it.
+
+/** Every module specifier a source file imports, re-exports, loads or `@use`s. */
+const specifiersOf = (text) => [...text.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\(\s*|@use\s+|@import\s+|@forward\s+|load-css\(\s*)['"]([^'"]+)['"]/g)].map((m) => m[1]);
+/**
+ * Where a specifier lands in a copy, relative to its root: a relative path, or the `@` alias where a Vite config maps
+ * it (the design system, the prototypes, Storybook); a package is null. In the scripts and the bot, `@/templates` is
+ * text the checker matches import lines against, not an import.
+ */
+function landing(spec, rel) {
+  const bare = spec.split('?')[0];
+  if (bare.startsWith('@/')) return /^(?:design-system|prototypes|\.storybook)\//.test(rel) ? path.posix.join('design-system/src', bare.slice(2)) : null;
+  if (bare.startsWith('.')) return path.posix.normalize(path.posix.join(path.posix.dirname(rel), bare));
+  return null;
+}
+const CODE_OR_PAGE = /\.(?:[cm]?jsx?|tsx?|scss|css|mdx)$/;
+const TEMPLATE_SOURCE = /^design-system\/src\/templates(?:\/|$)/;
+const FLOW_SOURCE = /^design-system\/src\/flows(?:\/|$)/;
+/** A file that shows a component or a template in use, or documents one, beside the source. */
+const USAGE_FILE = /(?:\.(?:stories|test|spec)\.[cm]?[jt]sx?|(?:[Ee]xamples|[Cc]ases)\.jsx|\.slots\.json|\.mdx?)$|(?:^|\/)__tests__\//;
+
 // ── the ladder: code-only, essentials, templates-flows, with-flows ──────────────────
 
 const LADDER_ARMS = ['control', 'code-only', 'lookup', 'essentials', 'templates-flows', 'with-flows'];
@@ -1762,6 +1783,22 @@ function ladderDiff(upper, lower) {
 
 const copyFile = (root, rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
+/**
+ * Whether a file the upper copy holds and the lower lacks went with a layer: it is one of the layer's files
+ * (`isLayer`), or it imports, in the upper copy, a file of `missing` or a template or Flow path. What a cut takes out
+ * takes the files that imported it along, so what stays still loads.
+ */
+function wentWith(upperRoot, missing, isLayer) {
+  const gone = new Set(missing);
+  const suffixes = ['', '.js', '.jsx', '.mjs', '.scss', '.css', '.json', '/index.js', '/index.jsx'];
+  return (rel) => isLayer(rel) || (CODE_OR_PAGE.test(rel) && specifiersOf(copyFile(upperRoot, rel)).some((spec) => {
+    const at = landing(spec, rel);
+    return at && (TEMPLATE_SOURCE.test(at) || FLOW_SOURCE.test(at) || suffixes.some((x) => gone.has(`${at}${x}`)));
+  }));
+}
+/** The files the template and Flow source took with it: the source, and what showed a template in use. */
+const templateSourceLayer = (upperRoot, missing) => wentWith(upperRoot, missing, (rel) => TEMPLATE_SOURCE.test(rel) || FLOW_SOURCE.test(rel));
+
 test('each rung adds one layer: neighboring copies differ only by that layer\'s files, and a lower rung holds nothing the upper lacks', () => {
   const c = ladderCopies();
   const flows = ladderDiff(c['with-flows'], c.lookup);
@@ -1772,14 +1809,18 @@ test('each rung adds one layer: neighboring copies differ only by that layer\'s 
   assert.ok(patterns.missing.length > 20 && patterns.missing.every(PATTERN_DOC_PATHS), `templates-flows lacks only pattern docs; saw ${patterns.missing.filter((f) => !PATTERN_DOC_PATHS(f)).join(', ')}`);
   const templates = ladderDiff(c['templates-flows'], c.essentials);
   assert.deepEqual(templates.added, [], 'essentials adds nothing templates-flows lacks');
-  assert.ok(templates.missing.length > 8 && templates.missing.every((f) => FLOW_FILES.test(f) || TEMPLATE_DOC_PATHS(f)), `essentials lacks only template docs and Flows; saw ${templates.missing.filter((f) => !FLOW_FILES.test(f) && !TEMPLATE_DOC_PATHS(f)).join(', ')}`);
+  const fromSource = templateSourceLayer(c['templates-flows'], templates.missing);
+  const odd = templates.missing.filter((f) => !FLOW_FILES.test(f) && !TEMPLATE_DOC_PATHS(f) && !fromSource(f));
+  assert.ok(templates.missing.length > 8 && !odd.length, `essentials lacks only template docs, template and Flow source and what imported them; saw ${odd.join(', ')}`);
   assert.ok(templates.missing.some(TEMPLATE_DOC_PATHS) && templates.missing.some((f) => FLOW_FILES.test(f)), 'essentials lacks both layers templates-flows adds');
-  // Source code stays in every arm.
+  assert.ok(templates.missing.includes('design-system/src/templates/Page/Page.jsx') && templates.missing.includes('design-system/src/templates/index.js'), 'essentials lacks the template source and its barrel');
+  // Component source stays in every arm; template source only from templates-flows up, but for the files a component needs.
   for (const arm of ['essentials', 'templates-flows']) {
-    for (const rel of ['design-system/src/templates/Frame/Frame.jsx', 'design-system/src/templates/Page/Page.jsx', 'design-system/src/components/index.js', 'design-system/src/components/forms-and-inputs/Select/Select.jsx']) {
+    for (const rel of ['design-system/src/templates/Frame/Frame.jsx', 'design-system/src/components/index.js', 'design-system/src/components/forms-and-inputs/Select/Select.jsx']) {
       assert.ok(fs.existsSync(path.join(c[arm], rel)), `${arm}: ${rel} stays`);
     }
   }
+  assert.ok(fs.existsSync(path.join(c['templates-flows'], 'design-system/src/templates/Page/Page.jsx')), 'templates-flows holds the template source');
 });
 
 test('control against essentials: control lacks the rules, the lookup\'s agent views, the checker and the foundation and component docs; it still carries the Storybook pages for templates and patterns', () => {
@@ -1804,8 +1845,9 @@ test('control against essentials: control lacks the rules, the lookup\'s agent v
   assert.doesNotMatch(copyFile(c.control, 'AGENTS.md'), /design-system\/agent-views/);
   // The step is not purely additive: control keeps the Storybook pages and demos for patterns and templates, which essentials cuts.
   assert.ok(added.length > 50, 'control holds files essentials lacks');
-  const unexplainedAdded = added.filter((f) => !(TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f)));
-  assert.deepEqual(unexplainedAdded, [], 'every file only control holds is a template or pattern page or demo');
+  const fromSource = templateSourceLayer(c.control, added);
+  const unexplainedAdded = added.filter((f) => !(TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f) || fromSource(f)));
+  assert.deepEqual(unexplainedAdded, [], 'every file only control holds is a template or pattern page or demo, template or Flow source, or a file that imports one');
 });
 
 /** Every replacement text the layer cuts can insert (a captured group they keep is not one); a line of a lower rung may hold these where the upper rung held the pointer. */
@@ -1913,7 +1955,11 @@ test('code-only against essentials: no file is held by code-only alone, and what
   // code-only is the copy that makes the step additive.
   const { added, missing, unexplainedMissing } = bottomStep(c['code-only'], c.essentials);
   assert.deepEqual(added, [], 'no file is held by code-only alone');
-  assert.deepEqual(unexplainedMissing, [], 'every file only essentials holds is one CONTROL_REMOVED names');
+  // Beside the harness, code-only lacks the usage material under the source, and the files that imported it.
+  const usage = (rel) => rel.startsWith('design-system/src/') && (USAGE_FILE.test(rel) || rel.startsWith('design-system/src/storybook-docs/'));
+  const fromUsage = wentWith(c.essentials, missing, usage);
+  assert.deepEqual(unexplainedMissing.filter((f) => !fromUsage(f)), [], 'every file only essentials holds is one CONTROL_REMOVED names, usage material beside the source, or a file that imported it');
+  assert.ok(missing.some((f) => f.endsWith('.stories.jsx')) && missing.some((f) => /[Ee]xamples\.jsx$/.test(f)) && missing.includes('design-system/src/components/forms-and-inputs/Select/index.md'), 'code-only lacks the stories, examples and docs beside the source');
   for (const rel of [
     'design-system/agent-views/ds-index.json',
     'design-system/agent-views/components/index.md',
@@ -1921,7 +1967,7 @@ test('code-only against essentials: no file is held by code-only alone, and what
     'scripts/lib/ds-usage.mjs',
     'skills/uno-prototype/SKILL.md',
   ]) assert.ok(missing.includes(rel), `code-only lacks ${rel}`);
-  // Source and tests stay in code-only; no Flow, template or pattern page does.
+  // Component source stays in code-only, and the template files it needs; no Flow, template or pattern page does.
   for (const rel of ['design-system/src/templates/Frame/Frame.jsx', 'design-system/src/components/index.js', 'design-system/src/components/forms-and-inputs/Select/Select.jsx']) assert.ok(fs.existsSync(path.join(c['code-only'], rel)), `code-only keeps ${rel}`);
   const held = listCopy(c['code-only']);
   assert.deepEqual(held.filter((f) => FLOW_FILES.test(f) || TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f)), [], 'code-only holds no Flow, template or pattern page');
@@ -1938,9 +1984,10 @@ test('code-only against essentials: no file is held by code-only alone, and what
 test('code-only: nothing in the copy points at a template page, a pattern page or a Flow that is not there', () => {
   // The scan applies to a copy without the harness docs: read against `control` (no index in either), the files it counts as removed are exactly the template and pattern pages, and the Storybook pages and docs code-only still holds must not link to them.
   const c = ladderCopies();
-  const scan = danglingPointers(c['code-only'], c.control);
+  // Read for the two layers' pages: the template source and the usage material beside the source are cut too, and a pointer at one of those is not this check's.
+  const scan = danglingPointers(c['code-only'], c.control, { counted: (f) => TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f) });
   assert.deepEqual(scan.left, [], 'nothing in the copy points at a page that is not there');
-  assert.ok(scan.removed.length > 50 && scan.removed.every((f) => TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f)), 'the removed files are the two layers');
+  assert.ok(scan.removed.length > 50 && scan.removed.every((f) => TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f)), 'the removed files read are the two layers');
   assert.ok(scan.ids.includes('templates-page') && scan.ids.includes('patterns-forms'), 'the Storybook ids of both layers are checked');
 });
 
@@ -1954,7 +2001,9 @@ test('neighboring rungs differ in contents only where a cut took out that layer\
     ['templates-flows', 'essentials', 'the template docs', /\.(?:md|mdx|json)$/],
   ];
   for (const [upper, lower, layer, shape] of kinds) {
-    const { changed, unexplained } = contentDiff(c[upper], c[lower], inserted);
+    // essentials' post-edit hook runs with the template rules off: the one text it gains.
+    const off = evalMod.rulesOffFor(lower);
+    const { changed, unexplained } = contentDiff(c[upper], c[lower], off.length ? [`DS_USAGE_RULES_OFF=${off.join(',')} `, ...inserted] : inserted);
     assert.ok(changed.length > 0, `${lower} differs from ${upper} in ${layer}`);
     assert.deepEqual(changed.filter((f) => !shape.test(f)), [], `${lower}: only documents differ from ${upper}`);
     assert.deepEqual(unexplained, [], `${lower} holds text ${upper} does not, beyond a cut's replacement`);
@@ -1998,12 +2047,12 @@ test('essentials: the template docs, the Flows and the pattern docs are gone fro
   for (const rel of Object.keys(index.guides)) assert.ok(fs.existsSync(path.join(c.essentials, rel)), `${rel} is a guide the copy still has`);
   for (const [topic, rel] of Object.entries(index.topics)) assert.ok(fs.existsSync(path.join(c.essentials, rel)), `topic ${topic} points at ${rel}`);
   const full = readIndex(c['with-flows']);
-  for (const entry of index.entries.filter((e) => e.kind === 'template')) {
-    assert.ok(entry.import && entry.source && entry.props?.length, `${entry.name} keeps its import, source and props`);
-    for (const key of ['summary', 'text', 'doc', 'docs', 'rankedText']) assert.equal(entry[key], undefined, `${entry.name} has no ${key}`);
-    assert.ok(fs.existsSync(path.join(c.essentials, entry.source)), `${entry.name}'s source stays`);
-  }
-  const scan = danglingPointers(c.essentials, c['with-flows']);
+  // The template source is not in the copy, so the lookup offers no template: an import it gave would not resolve.
+  assert.deepEqual(index.entries.filter((e) => e.kind === 'template').map((e) => e.name), [], 'no template entry');
+  assert.equal(index.barrels['@/templates'], undefined, 'no templates barrel');
+  for (const entry of index.entries) assert.ok(fs.existsSync(path.join(c.essentials, entry.source)), `${entry.name}'s source is in the copy`);
+  // Read for the layers' pages; the template source, and the stories and docs pages that imported a template, are cut too, and a pointer at one of those is not this check's.
+  const scan = danglingPointers(c.essentials, c['with-flows'], { counted: (f) => TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f) });
   assert.deepEqual(scan.left, [], 'nothing in the copy points at a page that is not there');
   for (const t of ['templates', 'frame', 'patterns', 'forms', 'filtering', 'common-actions', 'ai-suggests-you-decide']) assert.ok(scan.goneTopics.includes(t), t);
   assert.ok(scan.ids.includes('templates-page') && scan.ids.includes('patterns-forms'), 'the Storybook ids of both layers are checked');
@@ -2029,10 +2078,8 @@ test('essentials: the template docs, the Flows and the pattern docs are gone fro
   assert.ok(kit.components.length >= 3);
   const found = lookup.find('Forms');
   assert.ok(!found.results.some((r) => ['pattern', 'template', 'guide'].includes(r.kind)), 'find returns no page');
-  assert.equal(lookup.find('Frame').results.find((r) => r.name === 'Frame').kind, 'template', 'the template is still a name');
-  const frame = lookup.get('Frame').records[0];
-  assert.equal(frame.status, 'exists');
-  assert.ok(frame.props.length, 'the template\'s props come from its source');
+  assert.ok(!lookup.find('Frame').results.some((r) => r.kind === 'template'), 'no template is found');
+  assert.notEqual(lookup.get('Frame').records[0].status, 'exists', 'nor is one a name');
   // `ds get Frame` prints no template guidance: not the summary the full index has.
   const frameSummary = full.entries.find((e) => e.name === 'Frame').summary;
   assert.ok(frameSummary, 'the full index has a summary for Frame');
@@ -2119,6 +2166,146 @@ test('templates-flows: the template docs, the reference screens and the Flows st
     assert.doesNotMatch(text, /Templates and patterns|Use patterns to guide|by the \w+(?: \w+)? pattern|\bthe \w+(?: \w+)? pattern\b|listed in (?:the )?Patterns|Patterns overview|<th>Patterns<\/th>/, rel);
   }
   assert.ok(index.contextPages.every((p) => !/Templates and patterns|Patterns overview|\| Patterns \|/.test(p.text ?? '')), 'nor does the index\'s page of them');
+});
+
+// ── the bare rungs: template and Flow source arrives with templates-flows ──────────────────
+
+/** What a bare rung's copy holds that its rung does not allow, one line each. */
+function bareRungLeaks(root, { arm, task }) {
+  const kept = new Set(Object.keys(evalMod.KEPT_TEMPLATE_SOURCE ?? {}));
+  const leaks = [];
+  for (const rel of listCopy(root)) {
+    if (TEMPLATE_SOURCE.test(rel) && !kept.has(rel)) leaks.push(`${rel}: template source`);
+    if (FLOW_SOURCE.test(rel)) leaks.push(`${rel}: Flow source`);
+    const proto = rel.match(/^prototypes\/([^/]+)\//)?.[1];
+    if (proto && proto !== `eval-${task}`) leaks.push(`${rel}: another prototype`);
+    if (arm === 'code-only' && rel.startsWith('design-system/src/') && (USAGE_FILE.test(rel) || rel.startsWith('design-system/src/storybook-docs/'))) leaks.push(`${rel}: usage or docs beside the source`);
+    if (!CODE_OR_PAGE.test(rel)) continue;
+    for (const spec of specifiersOf(copyFile(root, rel))) {
+      const at = landing(spec, rel);
+      if (!at) continue;
+      if (at === 'design-system/src/templates' || at === 'design-system/src/templates/index' || at === 'design-system/src/templates/index.js') leaks.push(`${rel}: imports the templates barrel (${spec})`);
+      else if (TEMPLATE_SOURCE.test(at) && (USAGE_FILE.test(rel) || !kept.size)) leaks.push(`${rel}: shows a template in use (${spec})`);
+      if (FLOW_SOURCE.test(at)) leaks.push(`${rel}: imports a Flow (${spec})`);
+    }
+  }
+  return leaks;
+}
+
+test('code-only and essentials hold no template or Flow source, no other prototype and nothing that shows a template in use; code-only holds no usage material beside the source', () => {
+  const c = ladderCopies();
+  for (const arm of ['code-only', 'essentials']) {
+    const leaks = bareRungLeaks(c[arm], { arm, task: 'form-states' });
+    assert.deepEqual(leaks.slice(0, 20), [], `${arm}: ${leaks.length} file(s) its rung does not hold`);
+  }
+  // The rungs above hold the layer: the same check finds it there, so it is seen both ways.
+  assert.ok(bareRungLeaks(c['templates-flows'], { arm: 'essentials', task: 'form-states' }).some((l) => /template source/.test(l)), 'templates-flows holds template source');
+  assert.ok(bareRungLeaks(c.essentials, { arm: 'code-only', task: 'form-states' }).some((l) => /usage or docs/.test(l)), 'essentials holds the component docs and stories code-only lacks');
+});
+
+test('current: the copy is the commit less the Flows and the eval, as before: the template source, stories, docs and hook stay', () => {
+  const into = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-current-'));
+  try {
+    const { root } = prepare({ ref: 'HEAD', arm: 'current', task: 'form-states', into });
+    const evalFiles = new Set(['scripts/eval-ds-usage.mjs', 'scripts/eval-ds-usage.test.mjs', 'scripts/lib/gemini-agent.mjs', 'scripts/lib/gemini-agent.test.mjs', 'scripts/lib/codex-agent.mjs', 'scripts/lib/codex-agent.test.mjs']);
+    const tracked = spawnSync('git', ['-C', REPO_ROOT, 'ls-tree', '-r', '--name-only', 'HEAD'], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
+    const expected = tracked.filter((f) => !FLOW_FILES.test(f) && !evalFiles.has(f) && !f.startsWith('docs/evals/'));
+    const task = listCopy(path.join(REPO_ROOT, SCENARIOS, '_template')).concat(listCopy(path.join(REPO_ROOT, SCENARIOS, 'form-states'))).filter((f) => !['expected.json', 'reference.png'].includes(f)).map((f) => `prototypes/eval-form-states/${f}`);
+    assert.deepEqual(listCopy(root), [...new Set([...expected, ...task])].sort(), 'the same files as before');
+    for (const rel of ['design-system/src/templates/index.js', 'design-system/src/templates/ListPage/ListPage.jsx', 'design-system/src/components/forms-and-inputs/Select/Select.stories.jsx', 'design-system/src/storybook-docs/lib/template-page.jsx', '.claude/settings.json']) {
+      assert.equal(copyFile(root, rel), fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'), `${rel} as committed`);
+    }
+    assert.equal(readIndex(root).entries.filter((e) => e.kind === 'template').length, readIndex(REPO_ROOT).entries.filter((e) => e.kind === 'template').length, 'every template entry stays');
+  } finally { fs.rmSync(into, { recursive: true, force: true }); }
+});
+
+test('rules off: essentials runs its post-edit hook with the template rules off, the rungs above with every rule on, code-only with no hook', async () => {
+  const { RULES } = await import('./lib/ds-usage.mjs');
+  const c = ladderCopies();
+  assert.deepEqual(evalMod.TEMPLATE_RULES, ['ds/page-starts-from-pattern', 'ds/placement']);
+  for (const rule of evalMod.TEMPLATE_RULES) assert.ok(Object.hasOwn(RULES, rule), `${rule} is a checker rule`);
+  // The hook commands of a copy, one per line.
+  const hooks = (root) => Object.values(JSON.parse(copyFile(root, '.claude/settings.json')).hooks ?? {}).flat().flatMap((g) => g.hooks.map((h) => h.command)).join('\n');
+  assert.match(hooks(c.essentials), /^DS_USAGE_RULES_OFF=ds\/page-starts-from-pattern,ds\/placement node .*ds-usage\/post-edit\.mjs/m);
+  for (const arm of ['templates-flows', 'with-flows', 'lookup']) {
+    assert.match(hooks(c[arm]), /ds-usage\/post-edit\.mjs/, arm);
+    assert.doesNotMatch(hooks(c[arm]), /DS_USAGE_RULES_OFF/, arm);
+  }
+  assert.doesNotMatch(hooks(c['code-only']), /post-edit/);
+  // End to end, as the agent's tool call runs it: a page in a hand-styled <div> is handed back above essentials and not in it.
+  const run = (arm) => {
+    // Real paths: the hook runs only when argv[1] is its own module path, and finds its repo from it; the temporary folder is often a symlink (/var to /private/var).
+    const app = fs.realpathSync(path.join(c[arm], 'prototypes/eval-form-states/src/App.jsx'));
+    const before = fs.readFileSync(app, 'utf8');
+    try {
+      fs.writeFileSync(app, 'export default function App() {\n  return <div className="page">Hi</div>;\n}\n');
+      const command = hooks(c[arm]).split('\n').find((h) => h.includes('ds-usage/post-edit.mjs'));
+      return spawnSync('sh', ['-c', command], { input: JSON.stringify({ tool_input: { file_path: app } }), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: fs.realpathSync(c[arm]), DS_USAGE_HOOK_LOG: path.join(c.into, `${arm}-hook.jsonl`) } });
+    } finally { fs.writeFileSync(app, before); }
+  };
+  const above = run('templates-flows');
+  assert.equal(above.status, 2, above.stderr);
+  assert.match(above.stderr, /ds\/page-starts-from-pattern/);
+  const bare = run('essentials');
+  assert.equal(bare.status, 0, bare.stderr);
+  assert.doesNotMatch(bare.stderr, /page-starts-from-pattern/);
+  assert.deepEqual(evalMod.rulesOffFor('code-only'), evalMod.rulesOffFor('essentials'));
+  for (const arm of ARMS.filter((a) => !['code-only', 'essentials'].includes(a))) assert.deepEqual(evalMod.rulesOffFor(arm), [], arm);
+});
+
+test('stripTemplateSource: a component that imports a template file the kept list lacks stops the copy; the kept files are each one a component needs', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-kept-'));
+  try {
+    const write = (rel, text) => {
+      fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+      fs.writeFileSync(path.join(dir, rel), text);
+    };
+    write('design-system/src/templates/Section/Section.jsx', 'export default 1;');
+    write('design-system/src/templates/Section/index.js', "export { default } from './Section';");
+    write('design-system/src/components/x/Thing/Thing.jsx', "import Section from '@/templates/Section';\nexport default Section;");
+    assert.throws(() => evalMod.stripTemplateSource(dir), /Thing\.jsx imports @\/templates\/Section, template source KEPT_TEMPLATE_SOURCE does not keep/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  // Each kept file is reached from the design system's own source, through the files kept with it.
+  const kept = Object.keys(evalMod.KEPT_TEMPLATE_SOURCE);
+  const reached = new Set();
+  const own = (rel) => /^design-system\/src\/(?:components|lib|styles)\//.test(rel) && !USAGE_FILE.test(rel);
+  const queue = spawnSync('git', ['-C', REPO_ROOT, 'ls-files', 'design-system/src'], { encoding: 'utf8' }).stdout.split('\n').filter((f) => own(f) && CODE_OR_PAGE.test(f));
+  const suffixes = ['', '.js', '.jsx', '.scss', '/index.js'];
+  while (queue.length) {
+    const rel = queue.shift();
+    for (const spec of specifiersOf(fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'))) {
+      const at = landing(spec, rel);
+      const hit = at && suffixes.map((x) => `${at}${x}`).find((f) => kept.includes(f));
+      if (hit && !reached.has(hit)) { reached.add(hit); queue.push(hit); }
+    }
+  }
+  assert.deepEqual(kept.filter((f) => !reached.has(f)), [], 'no kept file is one no component needs');
+});
+
+test('the bare-rung check fails on each kind of leak and stays quiet on a clean copy', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-bare-'));
+  try {
+    const write = (rel, text) => {
+      fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+      fs.writeFileSync(path.join(dir, rel), text);
+    };
+    write('design-system/src/components/x/Button/Button.jsx', "import React from 'react';\nimport './Button.scss';\n");
+    write('prototypes/eval-t/src/App.jsx', "import { Button } from '@/components';\n");
+    assert.deepEqual(bareRungLeaks(dir, { arm: 'code-only', task: 't' }), []);
+    const cases = [
+      ['design-system/src/templates/ListPage/ListPage.jsx', 'export default 1;', /template source/],
+      ['design-system/src/flows/app/App.jsx', 'export default 1;', /Flow source/],
+      ['prototypes/other/src/App.jsx', 'export default 1;', /another prototype/],
+      ['design-system/src/styles/Border.stories.jsx', "import { Card } from '@/templates';", /templates barrel/],
+      ['design-system/src/components/x/Tabs/Tabs.test.jsx', "import Frame from '@/templates/Frame/Frame';", /template in use/],
+      ['design-system/src/components/x/Button/Button.mdx', '# Button', /usage or docs/],
+    ];
+    for (const [rel, text, kind] of cases) {
+      write(rel, text);
+      assert.ok(bareRungLeaks(dir, { arm: 'code-only', task: 't' }).some((l) => l.startsWith(rel) && kind.test(l)), rel);
+      fs.rmSync(path.join(dir, rel));
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('the strippers are idempotent on a whole copy and its data still parses: JSON stays JSON, the index round-trips', async () => {
