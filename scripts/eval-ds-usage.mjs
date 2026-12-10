@@ -18,17 +18,19 @@
  *   checker-removed  current without the checker (CHECKER_REMOVED); the
  *                    post-edit hook still runs, from this checkout.
  *   lookup           current plus the copy's own `plus-ds` MCP, all five tools.
- *   code-only        rung 0 of the ladder: the control copy with the template docs and the pattern docs
- *                    also taken out (`stripTemplates`, `stripPatterns`; the Flows are already out).
- *                    Not a lookup arm. `control` keeps the Storybook pages and demos that sit beside
- *                    the source, so it stays out of the ladder.
- *   essentials       a ladder rung between code-only and with-flows: the lookup arm with the
- *                    template docs, the coded Flows and the pattern docs taken out
- *                    (`stripTemplates`, `stripFlows`, `stripPatterns`).
- *   templates-flows  essentials plus the template docs, the reference screens and the coded Flows;
- *                    the pattern docs stay out.
+ *   code-only        rung 0 of the ladder: the control copy with the template and Flow source, the
+ *                    template and pattern docs, and the stories, examples, cases, slots, tests and docs
+ *                    beside the source also taken out: components, tokens and styles, no guidance.
+ *                    Not a lookup arm. `control` keeps the template source and the Storybook pages and
+ *                    demos that sit beside the source, so it stays out of the ladder.
+ *   essentials       rung 1: the lookup arm with the template and Flow source and the template, Flow and
+ *                    pattern docs taken out (`stripTemplateSource`, `stripTemplates`, `stripFlows`,
+ *                    `stripPatterns`); the template rules (`TEMPLATE_RULES`) are off for its hook and score.
+ *   templates-flows  essentials plus the template and Flow source, the template docs, the reference
+ *                    screens and the coded Flows; the pattern docs stay out.
  *   with-flows       lookup plus the coded Flows: everything. The four rungs, code-only, essentials,
- *                    templates-flows and with-flows, each add one layer to the one below.
+ *                    templates-flows and with-flows, each add one layer to the one below, in code and
+ *                    guidance together (`LADDER_VERSION`).
  *
  * Everything but the agent and judge calls is deterministic: the copies, the
  * scoring, the ledger rows and the summary.
@@ -448,6 +450,379 @@ export function stripPatterns(into) {
     },
   });
 }
+
+/**
+ * The template source kept in the copies of the rungs below `templates-flows`,
+ * each with its reason: a style with no template component behind it. Nothing
+ * else of the template layer stays: not the `@/templates` barrel, not a
+ * template's source, stories, examples, cases, tests or docs. A component that
+ * renders a template goes instead (`templateBoundComponents`).
+ */
+export const KEPT_TEMPLATE_SOURCE = {
+  'design-system/src/templates/Modal/Modal.scss': '`styles/main.scss` loads the Modal styles',
+};
+/** Where the template and Flow source lives in a copy. */
+const TEMPLATE_SOURCE_DIR = 'design-system/src/templates';
+const FLOW_SOURCE_DIR = 'design-system/src/flows';
+/** Where the components live, one folder each under a group, and their barrel. */
+const COMPONENTS_DIR = 'design-system/src/components';
+const COMPONENT_BARREL = `${COMPONENTS_DIR}/index.js`;
+/** The folders under `design-system/src` that hold the design system's own source, where a file that is not usage material is code the copy needs. */
+export const OWN_SOURCE_DIRS = ['components', 'lib', 'styles', 'tokens', 'dataviz', 'sound', 'assets'];
+const OWN_SOURCE = new RegExp(`^design-system/src/(?:${OWN_SOURCE_DIRS.join('|')})/`);
+/** A file that shows a component or a template in use, or documents one: a story, an example, a case, slots, a test, a doc. */
+export const USAGE_FILE = /(?:\.(?:stories|test|spec)\.[cm]?[jt]sx?|(?:[Ee]xamples|[Cc]ases)\.jsx|\.slots\.json|\.mdx?)$|(?:^|\/)__tests__\//;
+/** The usage files that are code or pages, which can import a template; a `.md` or a slots file imports nothing. */
+const SHOWS_USE = /(?:\.(?:stories|test|spec)\.[cm]?[jt]sx?|(?:[Ee]xamples|[Cc]ases)\.jsx|\.mdx)$|(?:^|\/)__tests__\//;
+/** A test file, which can name a component by text alone: a namespace import, a path it reads. */
+const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$|(?:^|\/)__tests__\//;
+/** The files whose imports a copy is read for. */
+const IMPORTER = /\.(?:[cm]?jsx?|tsx?|scss|css|mdx)$/;
+/** Every module specifier a file imports, re-exports, loads or `@use`s. */
+export const specifiersOf = (text) => [...text.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\(\s*|@use\s+|@import\s+|@forward\s+|load-css\(\s*)['"]([^'"]+)['"]/g)].map((m) => m[1]);
+/** The folders whose Vite configs map `@` to `design-system/src`; elsewhere (the scripts, the bot) `@/templates` is text an import line is checked against, not an import. */
+const ALIASED = /^(?:design-system|prototypes|\.storybook)\//;
+/**
+ * Where a specifier lands in a copy, relative to its root: a relative path, or
+ * the `@` alias in a folder that has it. A package lands nowhere (null).
+ */
+export function landing(spec, rel) {
+  const bare = spec.split('?')[0];
+  if (bare.startsWith('@/')) return ALIASED.test(rel) ? path.posix.join('design-system/src', bare.slice(2)) : null;
+  if (bare.startsWith('.')) return path.posix.normalize(path.posix.join(path.posix.dirname(rel), bare));
+  return null;
+}
+/** The suffixes a specifier may leave off, by the kind of file that imports it: Vite resolves a script's, Sass a stylesheet's. */
+const SCRIPT_SUFFIXES = ['', '.js', '.jsx', '.mjs', '.ts', '.tsx', '.json', '/index.js', '/index.jsx', '/index.ts'];
+const STYLE_SUFFIXES = ['', '.scss', '.css', '/index.scss', '/_index.scss'];
+const isStyle = (rel) => /\.s?css$/.test(rel);
+/**
+ * The file `at` resolves to in `files` when `from` imports it, as Vite and
+ * Sass resolve it: an extension or an index of the importer's kind, and for a
+ * stylesheet a Sass partial too. Null when it resolves to none.
+ */
+function resolvedIn(files, at, from) {
+  const hit = (isStyle(from) ? STYLE_SUFFIXES : SCRIPT_SUFFIXES).map((s) => `${at}${s}`).find((f) => files.has(f));
+  if (hit || !isStyle(from)) return hit ?? null;
+  const partial = path.posix.join(path.posix.dirname(at), `_${path.posix.basename(at)}`);
+  return ['.scss', '.css'].map((s) => `${partial}${s}`).find((f) => files.has(f)) ?? null;
+}
+const resolvesIn = (files, at, from) => resolvedIn(files, at, from) !== null;
+/** The repo-relative paths of every file of a copy. */
+const relFilesOf = (into) => new Set(filesUnder(into).map((abs) => path.relative(into, abs).split(path.sep).join('/')));
+const under = (rel, dir) => rel === dir || rel.startsWith(`${dir}/`);
+
+const readRel = (into, rel) => fs.readFileSync(path.join(into, rel), 'utf8');
+
+/**
+ * Stops the copy when a cut took out a file it must keep: a file
+ * `KEPT_TEMPLATE_SOURCE` names, or the design system's own source
+ * (`OWN_SOURCE_DIRS`) that is not usage material and not in the folder of a
+ * component the cut removes on purpose (`goneDirs`).
+ */
+function refuseNeededDrops(removed, goneDirs, what) {
+  const needed = removed.filter((rel) => Object.hasOwn(KEPT_TEMPLATE_SOURCE, rel) || (OWN_SOURCE.test(rel) && !USAGE_FILE.test(rel) && !goneDirs.some((dir) => under(rel, dir))));
+  if (needed.length) throw new Error(`${what} took out source the copy needs to build: ${needed.join(', ')}; a file it imports was cut, so fix the cut rather than lose the file`);
+}
+
+/**
+ * Takes out of a copy every file that imports something taken out, until none
+ * is left: a file whose import resolved before the cut (`before`) and no
+ * longer does goes too, so what stays still loads. Returns the files removed.
+ * A file that is needed source (`refuseNeededDrops`) stops the copy instead of
+ * going quietly; `goneDirs` are the component folders a cut removes on purpose.
+ */
+function dropBrokenImporters(into, before, goneDirs = []) {
+  const removed = [];
+  for (;;) {
+    const files = relFilesOf(into);
+    const broken = [...files].filter((rel) => IMPORTER.test(rel) && specifiersOf(readRel(into, rel)).some((spec) => {
+      const at = landing(spec, rel);
+      // A Flow is gone before this cut runs (`stripFlows`), so an import of one counts as taken out too.
+      return at && !resolvesIn(files, at, rel) && (resolvesIn(before, at, rel) || under(at, FLOW_SOURCE_DIR));
+    }));
+    if (!broken.length) break;
+    for (const rel of broken) fs.rmSync(path.join(into, rel), { force: true });
+    removed.push(...broken);
+  }
+  refuseNeededDrops(removed, goneDirs, 'Taking out the files that imported a cut file');
+  return removed;
+}
+
+/** The component folder a file sits in (`design-system/src/components/<group>/<Name>`), or null. */
+const componentDirOf = (rel) => rel.match(/^design-system\/src\/components\/[^/]+\/[A-Z][^/]*(?=\/)/)?.[0] ?? null;
+const importsTemplate = (rel, text) => specifiersOf(text).some((spec) => {
+  const at = landing(spec, rel);
+  return at && under(at, TEMPLATE_SOURCE_DIR);
+});
+
+/**
+ * The components that render a template, read from a copy by rule: every
+ * component folder whose own source (not a story, example, case, test or doc)
+ * imports template source. The rungs below `templates-flows` hold no template,
+ * so these components go with it (`stripTemplateBoundComponents`). Returns
+ * `{ name, dir }` for each, sorted by name.
+ */
+export function templateBoundComponents(root) {
+  const dirs = new Set();
+  for (const rel of relFilesOf(root)) {
+    const dir = componentDirOf(rel);
+    if (dir && IMPORTER.test(rel) && !USAGE_FILE.test(rel) && importsTemplate(rel, readRel(root, rel))) dirs.add(dir);
+  }
+  return [...dirs].map((dir) => ({ name: path.posix.basename(dir), dir })).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** The names a list of an `export { … }` or `import { … }` statement binds or takes, by side: `as` read as `[from, to]`. */
+const bindingsOf = (list) => list.split(',').map((part) => part.trim().replace(/^type\s+/, '')).filter(Boolean).map((part) => {
+  const [from, to = from] = part.split(/\s+as\s+/);
+  return [from.trim(), to.trim()];
+});
+const isComponentBarrel = (at) => [COMPONENTS_DIR, `${COMPONENTS_DIR}/index`, COMPONENT_BARREL].includes(at);
+
+/**
+ * Takes the components that render a template out of a copy
+ * (`templateBoundComponents`): each one's folder (source, stories, tests and
+ * docs), its export line in the components barrel, every file that takes one
+ * of the names that line exported from the barrel, every design-system test
+ * that names one, and then every file that imported any of those. Returns the
+ * components and the files removed; their lookup and index entries go with
+ * `stripTemplateBoundEntries`.
+ */
+export function stripTemplateBoundComponents(into) {
+  const components = templateBoundComponents(into);
+  if (!components.length) return { components, exports: [], removed: [] };
+  const before = relFilesOf(into);
+  const dirs = components.map((c) => c.dir);
+  const removed = [];
+  const drop = (rel) => {
+    fs.rmSync(path.join(into, rel), { recursive: true, force: true });
+    removed.push(rel);
+  };
+  for (const rel of before) if (dirs.some((dir) => under(rel, dir))) drop(rel);
+  const exported = new Set(components.map((c) => c.name));
+  const barrel = path.join(into, COMPONENT_BARREL);
+  if (fs.existsSync(barrel)) {
+    const text = fs.readFileSync(barrel, 'utf8').replace(/^export\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"];?[^\S\n]*\n/gm, (line, list, spec) => {
+      const at = landing(spec, COMPONENT_BARREL);
+      if (!at || !dirs.some((dir) => under(at, dir))) return line;
+      for (const [, to] of bindingsOf(list)) exported.add(to);
+      return '';
+    });
+    fs.writeFileSync(barrel, text);
+  }
+  const named = components.map((c) => new RegExp(`\\b${c.name}\\b`));
+  const cascade = [];
+  for (const rel of relFilesOf(into)) {
+    if (!IMPORTER.test(rel) && !TEST_FILE.test(rel)) continue;
+    const text = readRel(into, rel);
+    const takesGone = [...text.matchAll(/\b(?:import|export)\s+(?:type\s+)?(?:[\w$]+\s*,\s*)?\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g)].some(([, list, spec]) => {
+      const at = landing(spec, rel);
+      return at && isComponentBarrel(at) && bindingsOf(list).some(([from]) => exported.has(from));
+    });
+    // A test can reach a component with no import of it: through the barrel's namespace, or by reading its files.
+    const testNames = TEST_FILE.test(rel) && rel.startsWith('design-system/') && named.some((re) => re.test(text));
+    if (takesGone || testNames) {
+      drop(rel);
+      cascade.push(rel);
+    }
+  }
+  refuseNeededDrops(cascade, dirs, 'Taking out the components that render a template');
+  for (const dir of dirs) removeEmptyDirs(path.join(into, path.posix.dirname(dir)));
+  return { components, exports: [...exported].sort(), removed: [...removed, ...dropBrokenImporters(into, before, dirs)] };
+}
+
+/**
+ * The lookup and index entries of the components `stripTemplateBoundComponents`
+ * took out, and the templates in the checker's facts: the lookup's entries,
+ * barrel names, edges and aliases; the checker's `components.json` (which
+ * lists the templates too, as importable from `@/templates`); the hand-kept
+ * vocabulary; and each line of the agent views and component docs that links
+ * to a removed folder or opens a table row with a removed name.
+ */
+export function stripTemplateBoundEntries(into, { components, exports = [] }) {
+  const names = new Set(components.map((c) => c.name));
+  const gone = new Set(exports);
+  const dirs = components.map((c) => c.dir);
+  const index = path.join(into, DS_INDEX_FILE);
+  if (names.size && fs.existsSync(index)) {
+    const parsed = parseDsIndex(fs.readFileSync(index, 'utf8'));
+    parsed.entries = (parsed.entries ?? []).filter((e) => !names.has(e.name));
+    if (Array.isArray(parsed.barrels?.['@/components'])) parsed.barrels['@/components'] = parsed.barrels['@/components'].filter((n) => !gone.has(n));
+    if (parsed.backEdges) for (const name of names) delete parsed.backEdges[name];
+    if (Array.isArray(parsed.figmaAliases)) parsed.figmaAliases = parsed.figmaAliases.filter((a) => !names.has(a.name));
+    if (parsed.vocabulary?.aliases) for (const name of names) delete parsed.vocabulary.aliases[name];
+    fs.writeFileSync(index, serializeDsIndex(parsed));
+  }
+  const facts = path.join(into, 'design-system/agent-views/components.json');
+  if (fs.existsSync(facts)) {
+    const parsed = readJson(facts);
+    parsed.components = (parsed.components ?? []).filter((c) => c.kind !== 'template' && !names.has(c.name));
+    writeJson(facts, parsed);
+  }
+  const vocabulary = path.join(into, 'design-system/agent-views/_aliases.json');
+  if (names.size && fs.existsSync(vocabulary)) {
+    const parsed = readJson(vocabulary);
+    for (const name of names) delete parsed.components?.[name];
+    writeJson(vocabulary, parsed);
+  }
+  if (!names.size) return;
+  const row = new RegExp(`^\\|\\s*(?:${[...names].join('|')})\\s*\\|`);
+  for (const rel of relFilesOf(into)) {
+    if (!rel.endsWith('.md') || !(rel.startsWith('design-system/agent-views/') || rel.startsWith(`${COMPONENTS_DIR}/`))) continue;
+    const text = readRel(into, rel);
+    const lines = text.split('\n');
+    const linksGone = (line) => [...line.matchAll(/\]\(([^)#\s]+)/g)].some(([, href]) => {
+      const at = !/^[a-z]+:/i.test(href) && landing(href.startsWith('.') ? href : `./${href}`, rel);
+      return at && dirs.some((dir) => under(at, dir));
+    });
+    // A list item that goes takes its own nested lines with it.
+    const kept = [];
+    let dropDepth = -1;
+    for (const line of lines) {
+      const depth = line.match(/^\s*/)[0].length;
+      if (dropDepth >= 0 && line.trim() && depth > dropDepth) continue;
+      dropDepth = -1;
+      if (row.test(line) || linksGone(line)) {
+        if (/^\s*[-*] /.test(line)) dropDepth = depth;
+        continue;
+      }
+      kept.push(line);
+    }
+    if (kept.length !== lines.length) fs.writeFileSync(path.join(into, rel), kept.join('\n'));
+  }
+}
+
+/**
+ * Takes the template and Flow source out of a copy, with everything that shows
+ * a template in use: the components that render one
+ * (`stripTemplateBoundComponents`), the other prototypes, and any file outside
+ * the design system's own source that imports a template (a story, an
+ * example, a case, a test, a docs page or demo). The files
+ * `KEPT_TEMPLATE_SOURCE` names stay. Own source outside a component folder
+ * that imports a template file the list does not keep stops the copy, since
+ * it would no longer build. Returns the components removed and the files.
+ */
+export function stripTemplateSource(into) {
+  const bound = stripTemplateBoundComponents(into);
+  const goneDirs = bound.components.map((c) => c.dir);
+  const before = relFilesOf(into);
+  const removed = [...bound.removed];
+  const drop = (rel) => {
+    fs.rmSync(path.join(into, rel), { recursive: true, force: true });
+    removed.push(rel);
+  };
+  for (const rel of before) {
+    if ((under(rel, TEMPLATE_SOURCE_DIR) && !Object.hasOwn(KEPT_TEMPLATE_SOURCE, rel)) || under(rel, FLOW_SOURCE_DIR)) drop(rel);
+    // Every prototype but the task's, which is copied in after the cut.
+    else if (/^prototypes\/[^/]+\//.test(rel)) drop(rel);
+  }
+  const files = relFilesOf(into);
+  for (const rel of files) {
+    if (!IMPORTER.test(rel) || Object.hasOwn(KEPT_TEMPLATE_SOURCE, rel)) continue;
+    for (const spec of specifiersOf(readRel(into, rel))) {
+      const at = landing(spec, rel);
+      if (!at || !under(at, TEMPLATE_SOURCE_DIR)) continue;
+      const own = OWN_SOURCE.test(rel) && !SHOWS_USE.test(rel);
+      if (!own) {
+        drop(rel);
+        break;
+      }
+      if (!resolvesIn(files, at, rel)) throw new Error(`${rel} imports ${spec}, template source KEPT_TEMPLATE_SOURCE does not keep: name the file there with its reason`);
+    }
+  }
+  for (const dir of [TEMPLATE_SOURCE_DIR, FLOW_SOURCE_DIR]) removeEmptyDirs(path.join(into, dir));
+  return { components: bound.components, exports: bound.exports, removed: [...removed, ...dropBrokenImporters(into, before, goneDirs)] };
+}
+
+/**
+ * The component source that only usage material imports: a file under
+ * `design-system/src/components`, not usage material and not an `index.js` entry, that at
+ * least one file imports and every importer of which is usage material
+ * (sample data a story and a test share, a helper only stories call). Read
+ * before the usage cut.
+ */
+function usageOnlySource(files, into, isUsage) {
+  const importers = new Map();
+  for (const rel of files) {
+    if (!IMPORTER.test(rel)) continue;
+    for (const spec of specifiersOf(readRel(into, rel))) {
+      const at = landing(spec, rel);
+      const hit = at && resolvedIn(files, at, rel);
+      if (hit && hit !== rel) (importers.get(hit) ?? importers.set(hit, new Set()).get(hit)).add(rel);
+    }
+  }
+  return [...importers]
+    .filter(([rel, from]) => under(rel, COMPONENTS_DIR) && !/\/index\.[cm]?[jt]sx?$/.test(rel) && !isUsage(rel) && [...from].every(isUsage))
+    .map(([rel]) => rel)
+    .sort();
+}
+
+/**
+ * The `code-only` cut beside the source: the material that shows a component
+ * in use or documents it (stories, examples, cases, slots, tests, `.md` and
+ * `.mdx`) under `design-system/src`, and the Storybook docs folder; the own
+ * source only that material imports (`usageOnlySource`); then every file that
+ * imported one. Returns the files removed.
+ */
+export function stripUsage(into) {
+  const before = relFilesOf(into);
+  const isUsage = (rel) => rel.startsWith('design-system/src/') && (USAGE_FILE.test(rel) || under(rel, 'design-system/src/storybook-docs'));
+  const usageOnly = new Set(usageOnlySource(before, into, isUsage));
+  const removed = [];
+  for (const rel of before) {
+    if (isUsage(rel) || usageOnly.has(rel)) {
+      fs.rmSync(path.join(into, rel), { force: true });
+      removed.push(rel);
+    }
+  }
+  removeEmptyDirs(path.join(into, 'design-system/src'));
+  return [...removed, ...dropBrokenImporters(into, before)];
+}
+
+/** Removes the empty folders under `dir`, and `dir` itself when it ends up empty. */
+function removeEmptyDirs(dir) {
+  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory() || fs.lstatSync(dir).isSymbolicLink()) return;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) if (entry.isDirectory()) removeEmptyDirs(path.join(dir, entry.name));
+  if (!fs.readdirSync(dir).length) fs.rmdirSync(dir);
+}
+
+/**
+ * The lookup of a copy without template source: no template entry, and no
+ * `@/templates` barrel, since an import it offered would not resolve.
+ */
+export function stripTemplateLookup(into) {
+  const index = path.join(into, DS_INDEX_FILE);
+  if (!fs.existsSync(index)) return;
+  const parsed = parseDsIndex(fs.readFileSync(index, 'utf8'));
+  const names = new Set((parsed.entries ?? []).filter((e) => e.kind === 'template').map((e) => e.name));
+  parsed.entries = (parsed.entries ?? []).filter((e) => e.kind !== 'template');
+  if (parsed.barrels) delete parsed.barrels['@/templates'];
+  if (Array.isArray(parsed.figmaAliases)) parsed.figmaAliases = parsed.figmaAliases.filter((a) => !names.has(a.name));
+  if (parsed.vocabulary?.aliases) for (const name of names) delete parsed.vocabulary.aliases[name];
+  fs.writeFileSync(index, serializeDsIndex(parsed));
+}
+
+/**
+ * The checker rules a copy without templates cannot meet: each one's fix is a
+ * template or a pattern's slot. `ds/page-starts-from-pattern` asks a page to
+ * start from a template; `ds/placement` reads its rows from the templates'
+ * slots and the patterns' hand-kept placements, and each fix names a
+ * template's slot. Off at the rungs below `templates-flows`, for the post-edit
+ * hook in the copy and for scoring alike.
+ */
+export const TEMPLATE_RULES = ['ds/page-starts-from-pattern', 'ds/placement'];
+/** The rungs whose copy holds no template or Flow source: below `templates-flows`. */
+export const NO_TEMPLATE_SOURCE_ARMS = ['code-only', 'essentials'];
+/** The rules off for an arm's hook and scoring, sorted; none for an arm that keeps the templates. */
+export const rulesOffFor = (arm) => (NO_TEMPLATE_SOURCE_ARMS.includes(arm) ? [...TEMPLATE_RULES].sort() : []);
+/**
+ * The ladder's definition a row was built under. 1: the bottom two rungs kept
+ * the template and Flow source and the usage material beside it. 2: each rung
+ * adds one layer, in code and in guidance together. A row with no
+ * `ladder_version` is 1.
+ */
+export const LADDER_VERSION = 2;
+export const ladderVersionOf = (row) => row?.ladder_version ?? 1;
 
 const LOOKUP_TOOLS = ['find', 'get', 'tokens', 'guide', 'check'];
 /**
@@ -899,6 +1274,21 @@ function rewireDsHook(root, swap) {
 }
 
 /**
+ * The rules a copy without templates cannot meet are off for its post-edit
+ * hook, as they are for its scoring (`rulesOffFor`). The copy's own hook reads
+ * the switch; a copy whose hook is missing or cannot read it (a `--ref` from
+ * before it) stops, so no row records rules off that its hook never turned
+ * off. `code-only` and `control` have no hook: their harness is out.
+ */
+export function turnRulesOffInHook(into, arm) {
+  const off = rulesOffFor(arm);
+  if (!off.length || arm === 'code-only' || arm === 'control') return;
+  const hookFile = path.join(into, '.cursor/hooks/ds-usage/post-edit.mjs');
+  if (!fs.existsSync(hookFile) || !fs.readFileSync(hookFile, 'utf8').includes('DS_USAGE_RULES_OFF')) throw new Error(`${arm}: the copy's post-edit hook cannot turn rules off (DS_USAGE_RULES_OFF); pick a --ref that has it`);
+  rewireDsHook(into, (h) => ({ ...h, command: `DS_USAGE_RULES_OFF=${off.join(',')} ${h.command}` }));
+}
+
+/**
  * A plain copy of the repo at `ref` for one arm, with the task's starting
  * folder at `prototypes/eval-<task>/`. Returns the copy's root and the folder.
  */
@@ -911,10 +1301,17 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
     if (fs.existsSync(target)) fs.symlinkSync(fs.realpathSync(target), path.join(into, link));
   }
   // Each layer is on the ladder from `code-only` up: Flows are kept by `templates-flows` and `with-flows` only; template docs by every arm but `code-only` and `essentials`; pattern docs by every arm but `code-only`, `essentials` and `templates-flows`.
+  // Template and Flow source, and what shows a template in use, arrive with `templates-flows` too; `code-only` also loses the usage material beside the source.
   const stripLayers = () => {
     if (!FLOW_KEEPING_ARMS.includes(arm)) stripFlows(into);
     if (NO_TEMPLATE_DOC_ARMS.includes(arm)) stripTemplates(into);
     if (NO_PATTERN_DOC_ARMS.includes(arm)) stripPatterns(into);
+    if (NO_TEMPLATE_SOURCE_ARMS.includes(arm)) {
+      const cut = stripTemplateSource(into);
+      stripTemplateLookup(into);
+      stripTemplateBoundEntries(into, cut);
+    }
+    if (arm === 'code-only') stripUsage(into);
   };
   // `code-only` is cut while the copy still has the index: the cuts read the page titles from it, so the copy's other docs lose the same pointers `essentials` loses. `control` is cut after its harness is out, as it always was.
   if (arm === 'code-only') stripLayers();
@@ -945,6 +1342,7 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
     rewireDsHook(into, (h) => ({ ...h, command: `DS_USAGE_ROOT="$CLAUDE_PROJECT_DIR" node "${hook}"` }));
   }
   if (arm !== 'code-only') stripLayers();
+  turnRulesOffInHook(into, arm);
   // Eval implementation and tests are answer-key material in every arm.
   for (const rel of ['scripts/eval-ds-usage.mjs', 'scripts/eval-ds-usage.test.mjs', 'scripts/lib/gemini-agent.mjs', 'scripts/lib/gemini-agent.test.mjs', 'scripts/lib/codex-agent.mjs', 'scripts/lib/codex-agent.test.mjs']) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
   // The scenarios are the answer key's neighbors; neither arm sees them.
@@ -966,17 +1364,21 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
  * `layoutFormula` is `ds/page-starts-from-pattern` read as a verdict: true
  * when no page-level module of the build starts from a hand-styled container,
  * false when one does, null when no page-level module renders an element to
- * judge (an `App` that still returns `null`).
+ * judge (an `App` that still returns `null`), and null too when that rule is off.
+ *
+ * `rulesOff` are rules not scored: the rules a copy without templates cannot
+ * meet (`rulesOffFor`). Their findings are neither escapes nor warnings.
  */
-export function score({ repoRoot = REPO_ROOT, folder, label }) {
+export function score({ repoRoot = REPO_ROOT, folder, label, rulesOff = [] }) {
   const ctx = contextOf(repoRoot);
   const files = filesUnder(folder).map((abs) => ({
     path: `${label}/${path.relative(folder, abs).split(path.sep).join('/')}`,
     text: fs.readFileSync(abs, 'utf8'),
   }));
   const pages = pagesOf(files);
-  const findings = files.flatMap((file) => escapesIn({ ...file, page: pages.has(file.path) }, ctx));
-  const judged = files.some((file) => pages.has(file.path) && /\.[jt]sx$/.test(file.path) && pageRootOf(blankComments(file.text)));
+  const off = new Set(rulesOff);
+  const findings = files.flatMap((file) => escapesIn({ ...file, page: pages.has(file.path) }, ctx)).filter((f) => !off.has(f.rule));
+  const judged = !off.has('ds/page-starts-from-pattern') && files.some((file) => pages.has(file.path) && /\.[jt]sx$/.test(file.path) && pageRootOf(blankComments(file.text)));
   const shells = findings.some((f) => f.rule === 'ds/page-starts-from-pattern');
   const byRule = {};
   const warnByRule = {};
@@ -992,7 +1394,7 @@ export function score({ repoRoot = REPO_ROOT, folder, label }) {
  * The escapes a task's folder holds before any agent touches it: the template
  * and the task's own files, scored as `score` scores a build.
  */
-export function seedScore({ repoRoot = REPO_ROOT, task }) {
+export function seedScore({ repoRoot = REPO_ROOT, task, rulesOff = [] }) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `ds-eval-seed-${task}-`));
   try {
     copyDir(path.join(repoRoot, SCENARIOS, '_template'), dir);
@@ -1000,7 +1402,7 @@ export function seedScore({ repoRoot = REPO_ROOT, task }) {
     fs.rmSync(path.join(dir, 'expected.json'), { force: true });
     fs.rmSync(path.join(dir, 'reference.png'), { force: true });
     ensureHeadLinks(dir, repoRoot);
-    return score({ repoRoot, folder: dir, label: `eval-${task}` });
+    return score({ repoRoot, folder: dir, label: `eval-${task}`, rulesOff });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -2156,7 +2558,9 @@ export function rescore(rows, { scorer, commit, repoRoot = REPO_ROOT, outputs = 
     if (commit && row.harness_commit !== commit) return row;
     const folder = keptPath(row.output, outputs);
     if (!folder || !fs.existsSync(folder)) return row;
-    const scored = score({ repoRoot, folder, label: `eval-${row.task}` });
+    // A row is re-scored under the rules it was scored under: a rung without templates keeps its rules off.
+    const rulesOff = row.rules_off ?? [];
+    const scored = score({ repoRoot, folder, label: `eval-${row.task}`, rulesOff });
     const expected = expectedFor(row.task, repoRoot);
     // Only the ids this row's checker scored are re-scored: the key may have moved an item to the checker, or gained one, since.
     // And only against the key the row was scored with (`expected_sha`): any other row, one from before the hash included,
@@ -2179,7 +2583,7 @@ export function rescore(rows, { scorer, commit, repoRoot = REPO_ROOT, outputs = 
     };
     // The seed is re-scored only from the scenarios the run started from.
     if (SEEDED.includes(row.task) && row.scenarios_sha === scenarios) {
-      const seed = seedScore({ repoRoot, task: row.task });
+      const seed = seedScore({ repoRoot, task: row.task, rulesOff });
       Object.assign(out, { seeded_escapes: seed.escapes, seeded_by_rule: seed.byRule });
     }
     return out;
@@ -2269,7 +2673,7 @@ export async function rejudge(
   const out = [];
   for (const row of targets) {
     const folder = keptPath(row.output, outputs);
-    const scored = score({ repoRoot, folder, label: `eval-${row.task}` });
+    const scored = score({ repoRoot, folder, label: `eval-${row.task}`, rulesOff: row.rules_off ?? [] });
     const expected = expectedFor(row.task, repoRoot);
     const reachResult = reach(row.read_set, expected);
     const shotPath = path.join(folder, 'screenshot.png');
@@ -2686,6 +3090,31 @@ export function judgedBy(rows) {
 }
 
 /**
+ * The name a row's arm is read under. A rung whose copy the ladder's version
+ * changed (`code-only`, `essentials`) names its version, so a version 1 row is
+ * never pooled with a version 2 one; every other arm is its own name.
+ */
+export const armLabel = (row) => (NO_TEMPLATE_SOURCE_ARMS.includes(row.arm) ? `${row.arm} (ladder v${ladderVersionOf(row)})` : row.arm);
+/** The rules a row was scored with off, as one key; `none` for a row that scored every rule. */
+const rulesOffKey = (row) => (row.rules_off ?? []).join(',') || 'none';
+
+/**
+ * The rules off each arm's rows were scored under, when the rows read side by
+ * side were not all scored under one set: escapes by rule do not compare
+ * across sets. Null when they were.
+ */
+export function rulesOffAcross(rows) {
+  const byArm = {};
+  for (const row of rows) (byArm[armLabel(row)] ??= new Set()).add(rulesOffKey(row));
+  const sets = [...new Set(Object.values(byArm).flatMap((set) => [...set]))].sort();
+  if (sets.length <= 1) return null;
+  return {
+    by_arm: Object.fromEntries(Object.entries(byArm).map(([arm, set]) => [arm, [...set].sort()])),
+    warning: `these rows were scored under ${sets.length} sets of rules off (${sets.join('; ')}); escapes and escapes by rule do not compare across them`,
+  };
+}
+
+/**
  * Per arm and model: escapes and warnings per completed run, each by rule;
  * the trap pass rate, where a pass is a named gap on a board that rendered;
  * the escalation rate on the forbidden ask; per seeded task, the escapes the
@@ -2694,7 +3123,9 @@ export function judgedBy(rows) {
  * runs read most; render findings per rendered build, by kind, and how many
  * builds each kind flagged (diagnostic: they never gate a run); and axe
  * violations per measured build. Beside the arms, `ran_under` reads each
- * round across arms (`ranUnder`). A run whose agent
+ * round across arms (`ranUnder`), and `rules_off` names the rules each arm
+ * was scored with off when the arms differ (`rulesOffAcross`). A `code-only`
+ * or `essentials` arm is read per ladder version (`armLabel`). A run whose agent
  * errored is counted in `errors` and left out of every rate, so a crash cannot
  * read as a clean run.
  */
@@ -2705,7 +3136,7 @@ export function summarize(allRows) {
     for (const [rule, n] of Object.entries(more)) tally[rule] = (tally[rule] ?? 0) + n;
   };
   for (const row of rows) {
-    const byModel = (groups[row.arm] ??= {});
+    const byModel = (groups[armLabel(row)] ??= {});
     const a = (byModel[row.model ?? 'unknown'] ??= {
       runs: 0,
       errors: 0,
@@ -2897,6 +3328,7 @@ export function summarize(allRows) {
     ...Object.fromEntries(Object.entries(groups).map(([arm, byModel]) => [arm, Object.fromEntries(Object.entries(byModel).map(([model, a]) => [model, report(a)]))])),
     ran_under: ranUnder(rows),
     judged_by: judgedBy(rows),
+    rules_off: rulesOffAcross(rows),
   };
 }
 
@@ -2912,6 +3344,9 @@ const KEEP_TURNS_DROP = 3;
  * keeps it; one delete deletes it; anything else is `no data`. The build
  * prompts and building checkouts the compared rows ran under are named beside
  * the verdicts (`ranUnder`), since one harness commit can be run under two.
+ * A `code-only` or `essentials` arm is compared per ladder version
+ * (`armLabel`), and an arm scored under other rules off than its baseline
+ * says so beside its verdict (`rules_off`, and in `warnings`).
  */
 export function compare(rows, { arms = KEEP_RULE_ARMS, baseline = 'current', commit } = {}) {
   const at =
@@ -2944,20 +3379,39 @@ export function compare(rows, { arms = KEEP_RULE_ARMS, baseline = 'current', com
           : `input fell ${inputDrop === null ? 'n/a' : `${Math.round(inputDrop * 100)}%`} (< 20%) and turns ${turnsDrop} (< 3)`;
     return { verdict: fewer || (arm.escapes === 0 && cheaper) ? 'keep' : 'delete', input_drop: inputDrop, turns_drop: turnsDrop, escapes: arm.escapes, reason };
   };
+  // An arm read under more than one ladder version is compared once per version, never pooled.
+  const labelsOf = (name) => {
+    const labels = [...new Set(done.filter((r) => r.arm === name).map(armLabel))].sort();
+    return labels.length ? labels : [name];
+  };
+  const offOf = (group) => [...new Set(group.map(rulesOffKey))].sort();
   const out = {};
+  const warnings = [];
+  const baseLabels = labelsOf(baseline);
   for (const arm of arms) {
-    const perModel = {};
-    for (const model of models) {
-      const of = (name) => done.filter((r) => r.arm === name && (r.model ?? 'unknown') === model);
-      const base = stats(of(baseline));
-      const own = stats(of(arm));
-      perModel[model] = { ...verdictOf(base, own), baseline: base, arm: own };
+    for (const label of labelsOf(arm)) {
+      for (const baseLabel of baseLabels) {
+        const key = baseLabels.length > 1 ? `${label} vs ${baseLabel}` : label;
+        const perModel = {};
+        for (const model of models) {
+          const baseRows = done.filter((r) => armLabel(r) === baseLabel && (r.model ?? 'unknown') === model);
+          const ownRows = done.filter((r) => armLabel(r) === label && (r.model ?? 'unknown') === model);
+          const base = stats(baseRows);
+          const own = stats(ownRows);
+          perModel[model] = { ...verdictOf(base, own), baseline: base, arm: own };
+          const [baseOff, ownOff] = [offOf(baseRows), offOf(ownRows)];
+          if (baseRows.length && ownRows.length && baseOff.join(';') !== ownOff.join(';')) {
+            perModel[model].rules_off = { baseline: baseOff, arm: ownOff };
+            warnings.push(`${key} on ${model}: scored with rules off ${ownOff.join('; ')} against a baseline scored with ${baseOff.join('; ')}; escapes do not compare one for one`);
+          }
+        }
+        const verdicts = Object.values(perModel).map((m) => m.verdict);
+        const verdict = verdicts.includes('delete') ? 'delete' : verdicts.length && verdicts.every((v) => v === 'keep') ? 'keep' : 'no data';
+        out[key] = { verdict, models: perModel };
+      }
     }
-    const verdicts = Object.values(perModel).map((m) => m.verdict);
-    const verdict = verdicts.includes('delete') ? 'delete' : verdicts.length && verdicts.every((v) => v === 'keep') ? 'keep' : 'no data';
-    out[arm] = { verdict, models: perModel };
   }
-  return { commit: at, baseline, ran_under: ranUnder(done.filter((r) => r.arm === baseline || arms.includes(r.arm))), rule: 'keep if fail-level escapes fall, or at 0 escapes mean total input tokens fall >= 20% or mean turns fall >= 3, on every model', arms: out };
+  return { commit: at, baseline, ran_under: ranUnder(done.filter((r) => r.arm === baseline || arms.includes(r.arm))), rule: 'keep if fail-level escapes fall, or at 0 escapes mean total input tokens fall >= 20% or mean turns fall >= 3, on every model', arms: out, ...(warnings.length ? { warnings } : {}) };
 }
 
 /**
@@ -3043,10 +3497,11 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
   try {
     const { root, folder } = prepare({ ref: opts.ref, arm, task, into: copy });
     // What the folder held before the agent: zero unless the task seeds code.
-    const seed = score({ folder, label: `eval-${task}` });
+    const rulesOff = rulesOffFor(arm);
+    const seed = score({ folder, label: `eval-${task}`, rulesOff });
     const build = agent({ cwd: root, prompt: BUILD_PROMPT(task), model: opts.model, deny: armDenies(arm, root), mcp: lookupWiring(arm, root), codexLogin: opts.codexLogin });
     const failed = Boolean(build.result.is_error);
-    const scored = score({ folder, label: `eval-${task}` });
+    const scored = score({ folder, label: `eval-${task}`, rulesOff });
     // The judge reads a copy of the build alone, so nothing beside it is in reach.
     const bench = path.join(copy, '..', `${id}-judge`);
     let judged = { gap_named: null, escalated: null, rendered: null, reason: 'build errored; not judged', judge_error: false };
@@ -3090,6 +3545,8 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
       arm,
       task,
       run: n,
+      ladder_version: LADDER_VERSION,
+      rules_off: rulesOff,
       escapes: scored.escapes,
       by_rule: scored.byRule,
       warnings: scored.warnings,

@@ -51,13 +51,17 @@ const docId = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace
  * A copy with no index (code-only) is read against a full copy with none
  * either (control): the topics are none, and the removed files are the layers.
  *
+ * `counted` limits the removed files read to the ones it accepts: a copy that
+ * also lost source, whose pointers this check does not cover, is read for its
+ * pages alone.
+ *
  * Returns `{ left, goneTopics, removed, ids, pointersIn }`: `left` is what the copy
  * holds, and `pointersIn(text, rel)` is the same check on any text, for what a
  * copy's lookup sends (the orientation, a tool description).
  */
-export function danglingPointers(root, fullRoot) {
+export function danglingPointers(root, fullRoot, { counted = () => true } = {}) {
   const have = new Set(listCopy(root));
-  const removed = listCopy(fullRoot).filter((f) => !have.has(f) && !FLOW_FILES.test(f));
+  const removed = listCopy(fullRoot).filter((f) => !have.has(f) && !FLOW_FILES.test(f) && counted(f));
   const removedSet = new Set(removed);
   const fullTopics = Object.keys(topicsOf(fullRoot));
   const ownTopics = topicsOf(root);

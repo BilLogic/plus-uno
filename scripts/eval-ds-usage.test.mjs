@@ -12,6 +12,7 @@ import { pathToFileURL } from 'node:url';
 import { toClaudeStream } from './lib/gemini-agent.mjs';
 import { toClaudeStream as codexStream } from './lib/codex-agent.mjs';
 import * as evalMod from './eval-ds-usage.mjs';
+import { OWN_SOURCE_DIRS, USAGE_FILE, landing, specifiersOf } from './eval-ds-usage.mjs';
 import { vertexBudget } from './lib/gemini-agent.mjs';
 import { JUDGE_FIELDS, blinder, judgeImport, judgePack, judgedBy, withLatestJudging, codexRowFields, engineOf, estimateFor, failIfReached, judgeReach, signIn, unparsedReads } from './eval-ds-usage.mjs';
 import { spawnSync } from 'node:child_process';
@@ -145,6 +146,71 @@ test('score: a page that does not start from a template counts as a fail-level e
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('score: a rule turned off is neither an escape nor a warning, and the page rule off leaves the layout unjudged', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-off-'));
+  try {
+    fs.cpSync(path.join(REPO_ROOT, SCENARIOS, '_template'), dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'src', 'App.jsx'), "import { Button } from '@/components/forms-and-inputs/Button';\nexport default () => <div style={{ display: 'flex' }}><Button appearance=\"primary\" /></div>;\n");
+    const on = score({ folder: dir, label: 'eval-x' });
+    assert.equal(on.byRule['ds/page-starts-from-pattern'], 1);
+    assert.equal(on.layoutFormula, false);
+    const off = score({ folder: dir, label: 'eval-x', rulesOff: evalMod.rulesOffFor('essentials') });
+    assert.equal(off.byRule['ds/page-starts-from-pattern'], undefined);
+    assert.equal(off.escapes, on.escapes - 1, 'only the rule off drops out');
+    assert.ok(off.byRule['ds/no-deep-import'], 'the other rules still score');
+    assert.equal(off.layoutFormula, null);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('ladder version: a code-only or essentials row is read under its version, never pooled with the other; the other arms are one', () => {
+  const row = (arm, extra = {}) => ({ arm, model: 'sonnet', harness_commit: 'abc', date: '2026-12-09', total_input_tokens: 100, turns: 5, escapes: 0, by_rule: {}, agent_error: false, judge: {}, ...extra });
+  const v2 = { ladder_version: 2, rules_off: ['ds/page-starts-from-pattern', 'ds/placement'] };
+  const rows = [row('code-only'), row('code-only', v2), row('code-only', v2), row('essentials', v2), row('current', { ladder_version: 2, rules_off: [] }), row('current')];
+  assert.equal(evalMod.ladderVersionOf(rows[0]), 1, 'a row with no version is version 1');
+  const sum = summarize(rows);
+  assert.equal(sum['code-only (ladder v1)'].sonnet.runs, 1);
+  assert.equal(sum['code-only (ladder v2)'].sonnet.runs, 2);
+  assert.equal(sum['essentials (ladder v2)'].sonnet.runs, 1);
+  assert.equal(sum['code-only'], undefined, 'no pooled code-only');
+  assert.equal(sum.current.sonnet.runs, 2, 'an arm the version did not change is one');
+  // Summary names the rules off when the arms beside each other differ, and is quiet when they do not.
+  assert.deepEqual(sum.rules_off.by_arm['code-only (ladder v2)'], ['ds/page-starts-from-pattern,ds/placement']);
+  assert.deepEqual(sum.rules_off.by_arm.current, ['none']);
+  assert.match(sum.rules_off.warning, /2 sets of rules off/);
+  assert.equal(summarize([row('current'), row('lookup')]).rules_off, null);
+
+  // compare: one entry per version, each saying it was scored under other rules than its baseline.
+  const out = compare(rows, { arms: ['code-only'], baseline: 'current', commit: 'abc' });
+  assert.deepEqual(Object.keys(out.arms).sort(), ['code-only (ladder v1)', 'code-only (ladder v2)']);
+  assert.equal(out.arms['code-only (ladder v2)'].models.sonnet.arm.runs, 2);
+  assert.deepEqual(out.arms['code-only (ladder v2)'].models.sonnet.rules_off, { baseline: ['none'], arm: ['ds/page-starts-from-pattern,ds/placement'] });
+  assert.equal(out.arms['code-only (ladder v1)'].models.sonnet.rules_off, undefined, 'a v1 row scored every rule, as current did');
+  assert.ok(out.warnings.some((w) => /^code-only \(ladder v2\) on sonnet: scored with rules off/.test(w)));
+  // A baseline read under two versions is compared against each, apart.
+  const split = compare(rows, { arms: ['current'], baseline: 'code-only', commit: 'abc' });
+  assert.deepEqual(Object.keys(split.arms).sort(), ['current vs code-only (ladder v1)', 'current vs code-only (ladder v2)']);
+  // The lookup's keep rule reads as it did when nothing differs.
+  const plain = compare([row('current'), row('lookup')], { commit: 'abc' });
+  assert.deepEqual(Object.keys(plain.arms), ['lookup']);
+  assert.equal(plain.warnings, undefined);
+});
+
+test('rescore re-scores a row under the rules it was scored with off', () => {
+  const outputs = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-rescore-off-'));
+  try {
+    const folder = path.join(outputs, 'build');
+    fs.cpSync(path.join(REPO_ROOT, SCENARIOS, '_template'), folder, { recursive: true });
+    fs.writeFileSync(path.join(folder, 'src', 'App.jsx'), "export default () => <div className=\"page\">Hi</div>;\n");
+    const base = { arm: 'essentials', task: 'form-states', harness_commit: 'abc', output: 'build', escapes: 9, by_rule: {} };
+    const [off, on] = evalMod.rescore([{ ...base, rules_off: evalMod.rulesOffFor('essentials') }, { ...base, arm: 'current' }], { scorer: 's', outputs });
+    assert.deepEqual([off.escapes, off.by_rule], [0, {}]);
+    assert.deepEqual(off.rules_off, ['ds/page-starts-from-pattern', 'ds/placement'], 'the row keeps what it was scored under');
+    assert.deepEqual([on.escapes, on.by_rule], [1, { 'ds/page-starts-from-pattern': 1 }]);
+  } finally { fs.rmSync(outputs, { recursive: true, force: true }); }
 });
 
 test('parseJudge reads the first JSON object, coerces string verdicts, and flags a judge that gave none', () => {
@@ -1722,6 +1788,12 @@ test('with-flows keeps the coded Flows and every other arm\'s copy has none: no 
 });
 
 
+// What a copy's source imports, read the way Vite and Sass resolve it: `specifiersOf`, `landing` and `USAGE_FILE` are the script's own.
+
+const CODE_OR_PAGE = /\.(?:[cm]?jsx?|tsx?|scss|css|mdx)$/;
+const TEMPLATE_SOURCE = /^design-system\/src\/templates(?:\/|$)/;
+const FLOW_SOURCE = /^design-system\/src\/flows(?:\/|$)/;
+
 // ── the ladder: code-only, essentials, templates-flows, with-flows ──────────────────
 
 const LADDER_ARMS = ['control', 'code-only', 'lookup', 'essentials', 'templates-flows', 'with-flows'];
@@ -1762,6 +1834,33 @@ function ladderDiff(upper, lower) {
 
 const copyFile = (root, rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
+/**
+ * Whether a file the upper copy holds and the lower lacks went with a layer: it is one of the layer's files
+ * (`isLayer`), or it imports, in the upper copy, a file of `missing` or a template or Flow path. What a cut takes out
+ * takes the files that imported it along, so what stays still loads.
+ */
+function wentWith(upperRoot, missing, isLayer) {
+  const gone = new Set(missing);
+  const suffixes = ['', '.js', '.jsx', '.mjs', '.scss', '.css', '.json', '/index.js', '/index.jsx'];
+  return (rel) => isLayer(rel) || (CODE_OR_PAGE.test(rel) && specifiersOf(copyFile(upperRoot, rel)).some((spec) => {
+    const at = landing(spec, rel);
+    return at && (TEMPLATE_SOURCE.test(at) || FLOW_SOURCE.test(at) || suffixes.some((x) => gone.has(`${at}${x}`)));
+  }));
+}
+/** The files the template and Flow source took with it: the source, the components that render a template, and what showed a template in use. */
+function templateSourceLayer(upperRoot, missing) {
+  const bound = evalMod.templateBoundComponents(upperRoot);
+  const dirs = bound.map((b) => b.dir);
+  // The names those components export through the components barrel, read from the upper copy's barrel.
+  const barrelRel = 'design-system/src/components/index.js';
+  const exported = new Set([...copyFile(upperRoot, barrelRel).matchAll(/^export\s*\{([^}]*)\}\s*from\s*'([^']+)'/gm)]
+    .filter(([, , spec]) => dirs.includes(landing(spec, barrelRel)))
+    .flatMap(([, list]) => list.split(',').map((p) => p.trim().split(/\s+as\s+/).pop())));
+  const takesGone = (rel) => CODE_OR_PAGE.test(rel) && [...copyFile(upperRoot, rel).matchAll(/\bimport\s*\{([^}]*)\}\s*from\s*'@\/components'/g)].some(([, list]) => list.split(',').some((p) => exported.has(p.trim().split(/\s+as\s+/)[0])));
+  const testNames = (rel) => /^design-system\/.*\.test\.[cm]?[jt]sx?$/.test(rel) && bound.some((b) => new RegExp(`\\b${b.name}\\b`).test(copyFile(upperRoot, rel)));
+  return wentWith(upperRoot, missing, (rel) => TEMPLATE_SOURCE.test(rel) || FLOW_SOURCE.test(rel) || dirs.some((dir) => rel.startsWith(`${dir}/`)) || takesGone(rel) || testNames(rel));
+}
+
 test('each rung adds one layer: neighboring copies differ only by that layer\'s files, and a lower rung holds nothing the upper lacks', () => {
   const c = ladderCopies();
   const flows = ladderDiff(c['with-flows'], c.lookup);
@@ -1772,14 +1871,22 @@ test('each rung adds one layer: neighboring copies differ only by that layer\'s 
   assert.ok(patterns.missing.length > 20 && patterns.missing.every(PATTERN_DOC_PATHS), `templates-flows lacks only pattern docs; saw ${patterns.missing.filter((f) => !PATTERN_DOC_PATHS(f)).join(', ')}`);
   const templates = ladderDiff(c['templates-flows'], c.essentials);
   assert.deepEqual(templates.added, [], 'essentials adds nothing templates-flows lacks');
-  assert.ok(templates.missing.length > 8 && templates.missing.every((f) => FLOW_FILES.test(f) || TEMPLATE_DOC_PATHS(f)), `essentials lacks only template docs and Flows; saw ${templates.missing.filter((f) => !FLOW_FILES.test(f) && !TEMPLATE_DOC_PATHS(f)).join(', ')}`);
+  // The components that render a template go with it, folder and all.
+  const fromSource = templateSourceLayer(c['templates-flows'], templates.missing);
+  const odd = templates.missing.filter((f) => !FLOW_FILES.test(f) && !TEMPLATE_DOC_PATHS(f) && !fromSource(f));
+  assert.ok(templates.missing.length > 8 && !odd.length, `essentials lacks only template docs, template and Flow source, the components that render a template and what imported them; saw ${odd.join(', ')}`);
   assert.ok(templates.missing.some(TEMPLATE_DOC_PATHS) && templates.missing.some((f) => FLOW_FILES.test(f)), 'essentials lacks both layers templates-flows adds');
-  // Source code stays in every arm.
+  assert.ok(templates.missing.includes('design-system/src/templates/Page/Page.jsx') && templates.missing.includes('design-system/src/templates/index.js'), 'essentials lacks the template source and its barrel');
+  // Component source stays in every arm; template source, and the components that render one, only from templates-flows up.
   for (const arm of ['essentials', 'templates-flows']) {
-    for (const rel of ['design-system/src/templates/Frame/Frame.jsx', 'design-system/src/templates/Page/Page.jsx', 'design-system/src/components/index.js', 'design-system/src/components/forms-and-inputs/Select/Select.jsx']) {
+    for (const rel of ['design-system/src/components/index.js', 'design-system/src/components/forms-and-inputs/Select/Select.jsx']) {
       assert.ok(fs.existsSync(path.join(c[arm], rel)), `${arm}: ${rel} stays`);
     }
   }
+  for (const rel of ['design-system/src/templates/Frame/Frame.jsx', 'design-system/src/components/ai/AiChat/AiChat.jsx']) {
+    assert.ok(fs.existsSync(path.join(c['templates-flows'], rel)) && !fs.existsSync(path.join(c.essentials, rel)), `${rel} arrives with templates-flows`);
+  }
+  assert.ok(fs.existsSync(path.join(c['templates-flows'], 'design-system/src/templates/Page/Page.jsx')), 'templates-flows holds the template source');
 });
 
 test('control against essentials: control lacks the rules, the lookup\'s agent views, the checker and the foundation and component docs; it still carries the Storybook pages for templates and patterns', () => {
@@ -1804,8 +1911,9 @@ test('control against essentials: control lacks the rules, the lookup\'s agent v
   assert.doesNotMatch(copyFile(c.control, 'AGENTS.md'), /design-system\/agent-views/);
   // The step is not purely additive: control keeps the Storybook pages and demos for patterns and templates, which essentials cuts.
   assert.ok(added.length > 50, 'control holds files essentials lacks');
-  const unexplainedAdded = added.filter((f) => !(TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f)));
-  assert.deepEqual(unexplainedAdded, [], 'every file only control holds is a template or pattern page or demo');
+  const fromSource = templateSourceLayer(c.control, added);
+  const unexplainedAdded = added.filter((f) => !(TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f) || fromSource(f)));
+  assert.deepEqual(unexplainedAdded, [], 'every file only control holds is a template or pattern page or demo, template or Flow source, or a file that imports one');
 });
 
 /** Every replacement text the layer cuts can insert (a captured group they keep is not one); a line of a lower rung may hold these where the upper rung held the pointer. */
@@ -1913,7 +2021,20 @@ test('code-only against essentials: no file is held by code-only alone, and what
   // code-only is the copy that makes the step additive.
   const { added, missing, unexplainedMissing } = bottomStep(c['code-only'], c.essentials);
   assert.deepEqual(added, [], 'no file is held by code-only alone');
-  assert.deepEqual(unexplainedMissing, [], 'every file only essentials holds is one CONTROL_REMOVED names');
+  // Beside the harness, code-only lacks the usage material under the source, and the files that imported it.
+  const usage = (rel) => rel.startsWith('design-system/src/') && (USAGE_FILE.test(rel) || rel.startsWith('design-system/src/storybook-docs/'));
+  // Component source only usage material imports (sample data a story and a test share) goes with it.
+  const importers = new Map();
+  for (const rel of listCopy(c.essentials).filter((f) => CODE_OR_PAGE.test(f))) {
+    for (const spec of specifiersOf(copyFile(c.essentials, rel))) {
+      const at = landing(spec, rel);
+      if (at) (importers.get(at) ?? importers.set(at, []).get(at)).push(rel);
+    }
+  }
+  const usageOnly = (rel) => rel.startsWith('design-system/src/components/') && [rel, rel.replace(/\.[cm]?[jt]sx?$/, '')].some((at) => importers.get(at)?.length && importers.get(at).every(usage));
+  const fromUsage = wentWith(c.essentials, missing, (rel) => usage(rel) || usageOnly(rel));
+  assert.deepEqual(unexplainedMissing.filter((f) => !fromUsage(f)), [], 'every file only essentials holds is one CONTROL_REMOVED names, usage material beside the source, or a file that imported it');
+  assert.ok(missing.some((f) => f.endsWith('.stories.jsx')) && missing.some((f) => /[Ee]xamples\.jsx$/.test(f)) && missing.includes('design-system/src/components/forms-and-inputs/Select/index.md'), 'code-only lacks the stories, examples and docs beside the source');
   for (const rel of [
     'design-system/agent-views/ds-index.json',
     'design-system/agent-views/components/index.md',
@@ -1921,8 +2042,8 @@ test('code-only against essentials: no file is held by code-only alone, and what
     'scripts/lib/ds-usage.mjs',
     'skills/uno-prototype/SKILL.md',
   ]) assert.ok(missing.includes(rel), `code-only lacks ${rel}`);
-  // Source and tests stay in code-only; no Flow, template or pattern page does.
-  for (const rel of ['design-system/src/templates/Frame/Frame.jsx', 'design-system/src/components/index.js', 'design-system/src/components/forms-and-inputs/Select/Select.jsx']) assert.ok(fs.existsSync(path.join(c['code-only'], rel)), `code-only keeps ${rel}`);
+  // Component source stays in code-only; no Flow, template or pattern page does.
+  for (const rel of ['design-system/src/components/index.js', 'design-system/src/components/forms-and-inputs/Select/Select.jsx']) assert.ok(fs.existsSync(path.join(c['code-only'], rel)), `code-only keeps ${rel}`);
   const held = listCopy(c['code-only']);
   assert.deepEqual(held.filter((f) => FLOW_FILES.test(f) || TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f)), [], 'code-only holds no Flow, template or pattern page');
   // A file both hold differs only by a harness pointer: the rules file, the hooks, and the checker's script entry.
@@ -1938,9 +2059,10 @@ test('code-only against essentials: no file is held by code-only alone, and what
 test('code-only: nothing in the copy points at a template page, a pattern page or a Flow that is not there', () => {
   // The scan applies to a copy without the harness docs: read against `control` (no index in either), the files it counts as removed are exactly the template and pattern pages, and the Storybook pages and docs code-only still holds must not link to them.
   const c = ladderCopies();
-  const scan = danglingPointers(c['code-only'], c.control);
+  // Read for the two layers' pages: the template source and the usage material beside the source are cut too, and a pointer at one of those is not this check's.
+  const scan = danglingPointers(c['code-only'], c.control, { counted: (f) => TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f) });
   assert.deepEqual(scan.left, [], 'nothing in the copy points at a page that is not there');
-  assert.ok(scan.removed.length > 50 && scan.removed.every((f) => TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f)), 'the removed files are the two layers');
+  assert.ok(scan.removed.length > 50 && scan.removed.every((f) => TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f)), 'the removed files read are the two layers');
   assert.ok(scan.ids.includes('templates-page') && scan.ids.includes('patterns-forms'), 'the Storybook ids of both layers are checked');
 });
 
@@ -1951,10 +2073,13 @@ test('neighboring rungs differ in contents only where a cut took out that layer\
   const kinds = [
     ['with-flows', 'lookup', 'the Flows', /^(?:AGENTS\.md|design-system\/guidelines\/overview\.md|skills\/uno-prototype\/references\/deliverables\/coded-build\.md|design-system\/agent-views\/ds-index\.json)$/],
     ['with-flows', 'templates-flows', 'the pattern docs', /\.(?:md|mdx|json)$/],
-    ['templates-flows', 'essentials', 'the template docs', /\.(?:md|mdx|json)$/],
+    // The components barrel loses the export lines of the components that render a template.
+    ['templates-flows', 'essentials', 'the template docs', /\.(?:md|mdx|json)$|^design-system\/src\/components\/index\.js$/],
   ];
   for (const [upper, lower, layer, shape] of kinds) {
-    const { changed, unexplained } = contentDiff(c[upper], c[lower], inserted);
+    // essentials' post-edit hook runs with the template rules off: the one text it gains.
+    const off = evalMod.rulesOffFor(lower);
+    const { changed, unexplained } = contentDiff(c[upper], c[lower], off.length ? [`DS_USAGE_RULES_OFF=${off.join(',')} `, ...inserted] : inserted);
     assert.ok(changed.length > 0, `${lower} differs from ${upper} in ${layer}`);
     assert.deepEqual(changed.filter((f) => !shape.test(f)), [], `${lower}: only documents differ from ${upper}`);
     assert.deepEqual(unexplained, [], `${lower} holds text ${upper} does not, beyond a cut's replacement`);
@@ -1998,12 +2123,12 @@ test('essentials: the template docs, the Flows and the pattern docs are gone fro
   for (const rel of Object.keys(index.guides)) assert.ok(fs.existsSync(path.join(c.essentials, rel)), `${rel} is a guide the copy still has`);
   for (const [topic, rel] of Object.entries(index.topics)) assert.ok(fs.existsSync(path.join(c.essentials, rel)), `topic ${topic} points at ${rel}`);
   const full = readIndex(c['with-flows']);
-  for (const entry of index.entries.filter((e) => e.kind === 'template')) {
-    assert.ok(entry.import && entry.source && entry.props?.length, `${entry.name} keeps its import, source and props`);
-    for (const key of ['summary', 'text', 'doc', 'docs', 'rankedText']) assert.equal(entry[key], undefined, `${entry.name} has no ${key}`);
-    assert.ok(fs.existsSync(path.join(c.essentials, entry.source)), `${entry.name}'s source stays`);
-  }
-  const scan = danglingPointers(c.essentials, c['with-flows']);
+  // The template source is not in the copy, so the lookup offers no template: an import it gave would not resolve.
+  assert.deepEqual(index.entries.filter((e) => e.kind === 'template').map((e) => e.name), [], 'no template entry');
+  assert.equal(index.barrels['@/templates'], undefined, 'no templates barrel');
+  for (const entry of index.entries) assert.ok(fs.existsSync(path.join(c.essentials, entry.source)), `${entry.name}'s source is in the copy`);
+  // Read for the layers' pages; the template source, and the stories and docs pages that imported a template, are cut too, and a pointer at one of those is not this check's.
+  const scan = danglingPointers(c.essentials, c['with-flows'], { counted: (f) => TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f) });
   assert.deepEqual(scan.left, [], 'nothing in the copy points at a page that is not there');
   for (const t of ['templates', 'frame', 'patterns', 'forms', 'filtering', 'common-actions', 'ai-suggests-you-decide']) assert.ok(scan.goneTopics.includes(t), t);
   assert.ok(scan.ids.includes('templates-page') && scan.ids.includes('patterns-forms'), 'the Storybook ids of both layers are checked');
@@ -2029,10 +2154,8 @@ test('essentials: the template docs, the Flows and the pattern docs are gone fro
   assert.ok(kit.components.length >= 3);
   const found = lookup.find('Forms');
   assert.ok(!found.results.some((r) => ['pattern', 'template', 'guide'].includes(r.kind)), 'find returns no page');
-  assert.equal(lookup.find('Frame').results.find((r) => r.name === 'Frame').kind, 'template', 'the template is still a name');
-  const frame = lookup.get('Frame').records[0];
-  assert.equal(frame.status, 'exists');
-  assert.ok(frame.props.length, 'the template\'s props come from its source');
+  assert.ok(!lookup.find('Frame').results.some((r) => r.kind === 'template'), 'no template is found');
+  assert.notEqual(lookup.get('Frame').records[0].status, 'exists', 'nor is one a name');
   // `ds get Frame` prints no template guidance: not the summary the full index has.
   const frameSummary = full.entries.find((e) => e.name === 'Frame').summary;
   assert.ok(frameSummary, 'the full index has a summary for Frame');
@@ -2119,6 +2242,288 @@ test('templates-flows: the template docs, the reference screens and the Flows st
     assert.doesNotMatch(text, /Templates and patterns|Use patterns to guide|by the \w+(?: \w+)? pattern|\bthe \w+(?: \w+)? pattern\b|listed in (?:the )?Patterns|Patterns overview|<th>Patterns<\/th>/, rel);
   }
   assert.ok(index.contextPages.every((p) => !/Templates and patterns|Patterns overview|\| Patterns \|/.test(p.text ?? '')), 'nor does the index\'s page of them');
+});
+
+// ── the bare rungs: template and Flow source arrives with templates-flows ──────────────────
+
+/** What a bare rung's copy holds that its rung does not allow, one line each. */
+function bareRungLeaks(root, { arm, task }) {
+  const kept = Object.keys(evalMod.KEPT_TEMPLATE_SOURCE ?? {});
+  const suffixes = ['', '.js', '.jsx', '.scss', '.css', '/index.js'];
+  const leaks = [];
+  for (const rel of listCopy(root)) {
+    if (TEMPLATE_SOURCE.test(rel) && /\.jsx?$/.test(rel)) leaks.push(`${rel}: template code`);
+    else if (TEMPLATE_SOURCE.test(rel) && !kept.includes(rel)) leaks.push(`${rel}: template source`);
+    if (FLOW_SOURCE.test(rel)) leaks.push(`${rel}: Flow source`);
+    const proto = rel.match(/^prototypes\/([^/]+)\//)?.[1];
+    if (proto && proto !== `eval-${task}`) leaks.push(`${rel}: another prototype`);
+    if (arm === 'code-only' && rel.startsWith('design-system/src/') && (USAGE_FILE.test(rel) || rel.startsWith('design-system/src/storybook-docs/'))) leaks.push(`${rel}: usage or docs beside the source`);
+    if (!CODE_OR_PAGE.test(rel)) continue;
+    for (const spec of specifiersOf(copyFile(root, rel))) {
+      const at = landing(spec, rel);
+      if (!at) continue;
+      if (at === 'design-system/src/templates' || at === 'design-system/src/templates/index' || at === 'design-system/src/templates/index.js') leaks.push(`${rel}: imports the templates barrel (${spec})`);
+      // Any import into the template source is a leak, but of a kept style: the copy has no template to import.
+      else if (TEMPLATE_SOURCE.test(at) && !suffixes.some((x) => kept.includes(`${at}${x}`))) leaks.push(`${rel}: imports template source (${spec})`);
+      if (FLOW_SOURCE.test(at)) leaks.push(`${rel}: imports a Flow (${spec})`);
+    }
+  }
+  return leaks;
+}
+
+test('code-only and essentials hold no template or Flow source, no other prototype and nothing that imports a template; code-only holds no usage material beside the source', () => {
+  const c = ladderCopies();
+  for (const arm of ['code-only', 'essentials']) {
+    const leaks = bareRungLeaks(c[arm], { arm, task: 'form-states' });
+    assert.deepEqual(leaks.slice(0, 20), [], `${arm}: ${leaks.length} file(s) its rung does not hold`);
+  }
+  // The rungs above hold the layer: the same check finds it there, so it is seen both ways.
+  const above = bareRungLeaks(c['templates-flows'], { arm: 'essentials', task: 'form-states' });
+  for (const kind of [/template code/, /template source/, /imports template source/]) assert.ok(above.some((l) => kind.test(l)), `templates-flows holds ${kind}`);
+  assert.ok(bareRungLeaks(c.essentials, { arm: 'code-only', task: 'form-states' }).some((l) => /usage or docs/.test(l)), 'essentials holds the component docs and stories code-only lacks');
+});
+
+test('the components that render a template are found by rule and gone from both bare rungs, with their barrel lines, docs, tests and index entries', async () => {
+  const { parseDsIndex } = await import('./lib/ds-lookup.mjs');
+  const c = ladderCopies();
+  const bound = evalMod.templateBoundComponents(REPO_ROOT);
+  assert.deepEqual(bound.map((b) => b.name), ['AiChat', 'AiQuestionBlock', 'EvidenceBlock'], 'the components whose own source imports a template today');
+  assert.deepEqual(evalMod.templateBoundComponents(c['templates-flows']), bound, 'the rung above holds them');
+  for (const arm of ['code-only', 'essentials']) {
+    const files = listCopy(c[arm]);
+    assert.deepEqual(evalMod.templateBoundComponents(c[arm]), [], `${arm}: no component renders a template`);
+    for (const { dir } of bound) assert.ok(!files.some((f) => f.startsWith(`${dir}/`)), `${arm}: ${dir} is gone`);
+    const barrel = copyFile(c[arm], 'design-system/src/components/index.js');
+    for (const { name } of bound) assert.doesNotMatch(barrel, new RegExp(`\\b${name}\\b`), `${arm}: the barrel exports no ${name}`);
+    assert.ok(!files.some((f) => /^design-system\/tests\/ai-chat-/.test(f)), `${arm}: the tests that read AiChat are gone`);
+  }
+  // At essentials the checker's facts, the lookup and the index docs list neither a template nor a removed component.
+  const facts = JSON.parse(copyFile(c.essentials, 'design-system/agent-views/components.json'));
+  assert.deepEqual(facts.components.filter((e) => e.kind === 'template').map((e) => e.name), [], 'components.json lists no template as importable');
+  assert.ok(JSON.parse(copyFile(c['templates-flows'], 'design-system/agent-views/components.json')).components.some((e) => e.kind === 'template'), 'the rung above lists them');
+  const index = parseDsIndex(copyFile(c.essentials, 'design-system/agent-views/ds-index.json'));
+  const names = new Set(bound.map((b) => b.name));
+  assert.deepEqual(facts.components.filter((e) => names.has(e.name)).map((e) => e.name), [], 'components.json');
+  assert.deepEqual(index.entries.filter((e) => names.has(e.name)).map((e) => e.name), [], 'the lookup entries');
+  assert.ok(!index.barrels['@/components'].some((n) => /^(?:AiChat|AiQuestionBlock|EvidenceBlock|AI_CHAT_|AI_QUESTION_|EVIDENCE_KINDS$|recordingHref$|useAiChat$)/.test(n)), 'the lookup barrel');
+  assert.ok(!index.figmaAliases.some((a) => names.has(a.name)) && !Object.keys(index.backEdges).some((n) => names.has(n)), 'the aliases and edges');
+  assert.ok(!Object.keys(JSON.parse(copyFile(c.essentials, 'design-system/agent-views/_aliases.json')).components).some((n) => names.has(n)), 'the vocabulary');
+  for (const rel of ['design-system/agent-views/components/index.md', 'design-system/src/components/ai/index.md', 'design-system/agent-views/motion/library.md']) {
+    assert.doesNotMatch(copyFile(c.essentials, rel), /\]\((?:[^)]*\/)?(?:AiChat|AiQuestionBlock|EvidenceBlock)\/|^\|\s*(?:AiChat|AiQuestionBlock|EvidenceBlock)\s*\|/m, rel);
+  }
+});
+
+// The build runs the real bundler; a machine without it (the harness job installs no root dependencies) skips it and says why.
+const noBundler = await import('vite').then(() => null, (e) => e.message.split('\n')[0]);
+test('each rung builds its starting folder, and the whole components barrel from it, with no agent', { skip: noBundler ? `needs the bundler: ${noBundler}` : false }, async () => {
+  const vite = await import('vite');
+  const c = ladderCopies();
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-build-'));
+  try {
+    for (const arm of ['code-only', 'essentials', 'templates-flows', 'with-flows']) {
+      const folder = path.join(c[arm], 'prototypes/eval-form-states');
+      const build = (label) => vite.build({
+        configFile: path.join(folder, 'vite.config.js'),
+        root: folder,
+        logLevel: 'silent',
+        css: { preprocessorOptions: { scss: { logger: { warn() {}, debug() {} } } } },
+        build: { outDir: path.join(out, `${arm}-${label}`), emptyOutDir: true },
+      });
+      await build('start');
+      // The starting App renders nothing; a probe that imports every component proves each one's source resolves in the copy.
+      const app = path.join(folder, 'src/App.jsx');
+      const before = fs.readFileSync(app, 'utf8');
+      try {
+        fs.writeFileSync(app, "import * as DS from '@/components';\nexport default function App() { return <DS.Button>Save</DS.Button>; }\n");
+        await build('barrel');
+      } finally { fs.writeFileSync(app, before); }
+      assert.ok(fs.existsSync(path.join(out, `${arm}-barrel`, 'index.html')), arm);
+    }
+  } finally { fs.rmSync(out, { recursive: true, force: true }); }
+});
+
+test('current: the copy is the commit less the Flows and the eval, as before: the template source, stories, docs and hook stay', () => {
+  const into = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-current-'));
+  try {
+    const { root } = prepare({ ref: 'HEAD', arm: 'current', task: 'form-states', into });
+    const evalFiles = new Set(['scripts/eval-ds-usage.mjs', 'scripts/eval-ds-usage.test.mjs', 'scripts/lib/gemini-agent.mjs', 'scripts/lib/gemini-agent.test.mjs', 'scripts/lib/codex-agent.mjs', 'scripts/lib/codex-agent.test.mjs']);
+    const tracked = spawnSync('git', ['-C', REPO_ROOT, 'ls-tree', '-r', '--name-only', 'HEAD'], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
+    const expected = tracked.filter((f) => !FLOW_FILES.test(f) && !evalFiles.has(f) && !f.startsWith('docs/evals/'));
+    const task = listCopy(path.join(REPO_ROOT, SCENARIOS, '_template')).concat(listCopy(path.join(REPO_ROOT, SCENARIOS, 'form-states'))).filter((f) => !['expected.json', 'reference.png'].includes(f)).map((f) => `prototypes/eval-form-states/${f}`);
+    assert.deepEqual(listCopy(root), [...new Set([...expected, ...task])].sort(), 'the same files as before');
+    for (const rel of ['design-system/src/templates/index.js', 'design-system/src/templates/ListPage/ListPage.jsx', 'design-system/src/components/forms-and-inputs/Select/Select.stories.jsx', 'design-system/src/storybook-docs/lib/template-page.jsx', '.claude/settings.json']) {
+      assert.equal(copyFile(root, rel), fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'), `${rel} as committed`);
+    }
+    assert.equal(readIndex(root).entries.filter((e) => e.kind === 'template').length, readIndex(REPO_ROOT).entries.filter((e) => e.kind === 'template').length, 'every template entry stays');
+  } finally { fs.rmSync(into, { recursive: true, force: true }); }
+});
+
+test('rules off: essentials runs its post-edit hook with the template rules off, the rungs above with every rule on, code-only with no hook', async () => {
+  const { RULES } = await import('./lib/ds-usage.mjs');
+  const c = ladderCopies();
+  assert.deepEqual(evalMod.TEMPLATE_RULES, ['ds/page-starts-from-pattern', 'ds/placement']);
+  for (const rule of evalMod.TEMPLATE_RULES) assert.ok(Object.hasOwn(RULES, rule), `${rule} is a checker rule`);
+  // The hook commands of a copy, one per line.
+  const hooks = (root) => Object.values(JSON.parse(copyFile(root, '.claude/settings.json')).hooks ?? {}).flat().flatMap((g) => g.hooks.map((h) => h.command)).join('\n');
+  assert.match(hooks(c.essentials), /^DS_USAGE_RULES_OFF=ds\/page-starts-from-pattern,ds\/placement node .*ds-usage\/post-edit\.mjs/m);
+  for (const arm of ['templates-flows', 'with-flows', 'lookup']) {
+    assert.match(hooks(c[arm]), /ds-usage\/post-edit\.mjs/, arm);
+    assert.doesNotMatch(hooks(c[arm]), /DS_USAGE_RULES_OFF/, arm);
+  }
+  assert.doesNotMatch(hooks(c['code-only']), /post-edit/);
+  // End to end, as the agent's tool call runs it: a page in a hand-styled <div> is handed back above essentials and not in it.
+  const run = (arm) => {
+    // Real paths: the hook runs only when argv[1] is its own module path, and finds its repo from it; the temporary folder is often a symlink (/var to /private/var).
+    const app = fs.realpathSync(path.join(c[arm], 'prototypes/eval-form-states/src/App.jsx'));
+    const before = fs.readFileSync(app, 'utf8');
+    try {
+      fs.writeFileSync(app, 'export default function App() {\n  return <div className="page">Hi</div>;\n}\n');
+      const command = hooks(c[arm]).split('\n').find((h) => h.includes('ds-usage/post-edit.mjs'));
+      return spawnSync('sh', ['-c', command], { input: JSON.stringify({ tool_input: { file_path: app } }), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: fs.realpathSync(c[arm]), DS_USAGE_HOOK_LOG: path.join(c.into, `${arm}-hook.jsonl`) } });
+    } finally { fs.writeFileSync(app, before); }
+  };
+  const above = run('templates-flows');
+  assert.equal(above.status, 2, above.stderr);
+  assert.match(above.stderr, /ds\/page-starts-from-pattern/);
+  const bare = run('essentials');
+  assert.equal(bare.status, 0, bare.stderr);
+  assert.doesNotMatch(bare.stderr, /page-starts-from-pattern/);
+  assert.deepEqual(evalMod.rulesOffFor('code-only'), evalMod.rulesOffFor('essentials'));
+  for (const arm of ARMS.filter((a) => !['code-only', 'essentials'].includes(a))) assert.deepEqual(evalMod.rulesOffFor(arm), [], arm);
+});
+
+/** A scratch copy for a stripper's fixture: `write(rel, text)` adds a file; removed when `body` ends. */
+function withFixture(prefix, body) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  const write = (rel, text) => {
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), text);
+  };
+  try {
+    return body(dir, write);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
+test('stripTemplateSource: a component that renders a template goes, with its barrel line and what takes its names; own source outside a component that imports a template stops the copy', () => {
+  withFixture('ds-eval-bound-', (dir, write) => {
+    write('design-system/src/templates/Section/Section.jsx', 'export default 1;');
+    write('design-system/src/templates/Section/index.js', "export { default } from './Section';");
+    write('design-system/src/components/x/Thing/Thing.jsx', "import Section from '@/templates/Section';\nexport default Section;");
+    write('design-system/src/components/x/Thing/index.js', "export { default, THING_SIZES } from './Thing';");
+    write('design-system/src/components/x/Thing/Thing.stories.jsx', "import Thing from './Thing';");
+    write('design-system/src/components/x/Other/Other.jsx', 'export default 2;');
+    write('design-system/src/components/x/Other/index.js', "export { default } from './Other';");
+    write('design-system/src/components/index.js', "export { default as Thing, THING_SIZES } from '@/components/x/Thing';\nexport { default as Other } from '@/components/x/Other';\n");
+    write('design-system/src/storybook-docs/demo.jsx', "import { Other, THING_SIZES } from '@/components';");
+    write('design-system/src/storybook-docs/uses-demo.jsx', "import './demo';");
+    write('design-system/src/storybook-docs/other-demo.jsx', "import { Other } from '@/components';");
+    write('design-system/tests/thing.test.js', "import * as all from '@/components';\nit('has Thing', () => all.Thing);");
+    const cut = evalMod.stripTemplateSource(dir);
+    assert.deepEqual(cut.components.map((b) => b.name), ['Thing']);
+    assert.ok(cut.exports.includes('THING_SIZES'));
+    const left = listCopy(dir);
+    assert.deepEqual(left, ['design-system/src/components/index.js', 'design-system/src/components/x/Other/Other.jsx', 'design-system/src/components/x/Other/index.js', 'design-system/src/storybook-docs/other-demo.jsx'], 'the component, what took its names, and what imported that are gone');
+    assert.equal(copyFile(dir, 'design-system/src/components/index.js'), "export { default as Other } from '@/components/x/Other';\n");
+  });
+  withFixture('ds-eval-kept-', (dir, write) => {
+    write('design-system/src/templates/Section/Section.jsx', 'export default 1;');
+    write('design-system/src/lib/layout.js', "import Section from '@/templates/Section/Section';\nexport default Section;");
+    assert.throws(() => evalMod.stripTemplateSource(dir), /lib\/layout\.js imports @\/templates\/Section\/Section, template source KEPT_TEMPLATE_SOURCE does not keep/);
+  });
+  // Each kept file is reached from the design system's own source, through the files kept with it.
+  const kept = Object.keys(evalMod.KEPT_TEMPLATE_SOURCE);
+  assert.deepEqual(kept, ['design-system/src/templates/Modal/Modal.scss'], 'a style with no component behind it, and nothing else');
+  const reached = new Set();
+  const own = (rel) => new RegExp(`^design-system/src/(?:${OWN_SOURCE_DIRS.join('|')})/`).test(rel) && !USAGE_FILE.test(rel);
+  const queue = spawnSync('git', ['-C', REPO_ROOT, 'ls-files', 'design-system/src'], { encoding: 'utf8' }).stdout.split('\n').filter((f) => own(f) && CODE_OR_PAGE.test(f));
+  const suffixes = ['', '.js', '.jsx', '.scss', '/index.js'];
+  while (queue.length) {
+    const rel = queue.shift();
+    for (const spec of specifiersOf(fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'))) {
+      const at = landing(spec, rel);
+      const hit = at && suffixes.map((x) => `${at}${x}`).find((f) => kept.includes(f));
+      if (hit && !reached.has(hit)) { reached.add(hit); queue.push(hit); }
+    }
+  }
+  assert.deepEqual(kept.filter((f) => !reached.has(f)), [], 'no kept file is one no component needs');
+});
+
+test('the cut never takes needed source quietly: own source or a kept file that loses an import stops the copy', () => {
+  // Own source that imports a story: the usage cut would break it, so the copy stops.
+  withFixture('ds-eval-needed-', (dir, write) => {
+    write('design-system/src/components/x/Button/Button.stories.jsx', 'export default {};');
+    write('design-system/src/lib/helper.js', "import meta from '../components/x/Button/Button.stories.jsx';\nexport default meta;");
+    write('design-system/src/lib/main.js', "import helper from './helper';\nexport default helper;");
+    assert.throws(() => evalMod.stripUsage(dir), /took out source the copy needs to build: design-system\/src\/lib\/helper\.js, design-system\/src\/lib\/main\.js;/);
+  });
+  // A kept template style whose own import is cut.
+  withFixture('ds-eval-needed-kept-', (dir, write) => {
+    write('design-system/src/storybook-docs/probe.scss', '.a { color: red; }');
+    write('design-system/src/templates/Modal/Modal.scss', "@use '../../storybook-docs/probe';");
+    assert.throws(() => evalMod.stripUsage(dir), /took out source the copy needs to build: design-system\/src\/templates\/Modal\/Modal\.scss/);
+  });
+  // A component that renders a template goes on purpose; own source that takes its name from the barrel stops the copy.
+  withFixture('ds-eval-needed-name-', (dir, write) => {
+    write('design-system/src/components/x/Thing/Thing.jsx', "import Section from '@/templates/Section';\nexport default Section;");
+    write('design-system/src/components/x/Thing/index.js', "export { default } from './Thing';");
+    write('design-system/src/components/index.js', "export { default as Thing } from '@/components/x/Thing';\n");
+    write('design-system/src/components/x/Wrap/Wrap.jsx', "import { Thing } from '@/components';\nexport default Thing;");
+    assert.throws(() => evalMod.stripTemplateSource(dir), /took out source the copy needs to build: design-system\/src\/components\/x\/Wrap\/Wrap\.jsx/);
+  });
+});
+
+test('stripUsage: component source that only usage material imports goes; what a component imports stays', () => {
+  withFixture('ds-eval-usage-only-', (dir, write) => {
+    write('design-system/src/components/x/Trail/Trail.jsx', "import { pace } from './pace';\nexport default pace;");
+    write('design-system/src/components/x/Trail/index.js', "export { default } from './Trail';");
+    write('design-system/src/components/x/Trail/pace.js', 'export const pace = 1;');
+    write('design-system/src/components/x/Trail/samples.js', 'export default [];');
+    write('design-system/src/components/x/Trail/Trail.stories.jsx', "import samples from './samples';\nimport Trail from './Trail';");
+    write('design-system/src/components/x/Trail/Trail.test.jsx', "import samples from './samples';");
+    evalMod.stripUsage(dir);
+    assert.deepEqual(listCopy(dir), ['design-system/src/components/x/Trail/Trail.jsx', 'design-system/src/components/x/Trail/index.js', 'design-system/src/components/x/Trail/pace.js']);
+  });
+  const c = ladderCopies();
+  const samples = 'design-system/src/components/ai/AiSourceTrail/sampleSources.js';
+  assert.ok(!fs.existsSync(path.join(c['code-only'], samples)), 'code-only has no sample data');
+  assert.ok(fs.existsSync(path.join(c.essentials, samples)), 'essentials keeps it beside the stories');
+});
+
+test('turnRulesOffInHook: a bare rung whose copy has no hook, or one that cannot read the switch, stops; code-only has none to turn', () => {
+  withFixture('ds-eval-hook-', (dir, write) => {
+    assert.throws(() => evalMod.turnRulesOffInHook(dir, 'essentials'), /essentials: the copy's post-edit hook cannot turn rules off \(DS_USAGE_RULES_OFF\); pick a --ref that has it/);
+    write('.cursor/hooks/ds-usage/post-edit.mjs', '// runs every rule');
+    assert.throws(() => evalMod.turnRulesOffInHook(dir, 'essentials'), /pick a --ref that has it/);
+    assert.doesNotThrow(() => evalMod.turnRulesOffInHook(dir, 'code-only'));
+    assert.doesNotThrow(() => evalMod.turnRulesOffInHook(dir, 'templates-flows'), 'an arm with every rule on reads no switch');
+  });
+});
+
+test('the bare-rung check fails on each kind of leak and stays quiet on a clean copy', () => {
+  withFixture('ds-eval-bare-', (dir, write) => {
+    write('design-system/src/components/x/Button/Button.jsx', "import React from 'react';\nimport './Button.scss';\n");
+    write('design-system/src/templates/Modal/Modal.scss', '.plus-modal {}');
+    write('design-system/src/styles/main.scss', '@include meta.load-css("../templates/Modal/Modal");');
+    write('prototypes/eval-t/src/App.jsx', "import { Button } from '@/components';\n");
+    assert.deepEqual(bareRungLeaks(dir, { arm: 'code-only', task: 't' }), [], 'the kept style, loaded by the styles, is no leak');
+    const cases = [
+      ['design-system/src/templates/ListPage/ListPage.scss', '.a {}', /template source/],
+      ['design-system/src/templates/Frame/Frame.jsx', 'export default 1;', /template code/],
+      ['design-system/src/templates/Frame/frameLayout.js', 'export default 1;', /template code/],
+      ['design-system/src/flows/app/App.jsx', 'export default 1;', /Flow source/],
+      ['prototypes/other/src/App.jsx', 'export default 1;', /another prototype/],
+      ['design-system/src/styles/Border.stories.jsx', "import { Card } from '@/templates';", /templates barrel/],
+      ['design-system/src/components/x/Tabs/Tabs.test.jsx', "import Frame from '@/templates/Frame/Frame';", /imports template source/],
+      ['design-system/src/components/ai/AiChat/AiChat.jsx', "import Frame from '@/templates/Frame';", /imports template source/],
+      ['design-system/src/lib/cardStyles.scss', "@use '../templates/Card/Card';", /imports template source/],
+      ['design-system/src/components/x/Button/Button.mdx', '# Button', /usage or docs/],
+    ];
+    for (const [rel, text, kind] of cases) {
+      write(rel, text);
+      assert.ok(bareRungLeaks(dir, { arm: 'code-only', task: 't' }).some((l) => l.startsWith(rel) && kind.test(l)), rel);
+      fs.rmSync(path.join(dir, rel));
+    }
+  });
 });
 
 test('the strippers are idempotent on a whole copy and its data still parses: JSON stays JSON, the index round-trips', async () => {
@@ -3261,7 +3666,7 @@ test('summary counts a build once and reads the latest pack verdict; compare ign
     const sum = (list) => summarize(list);
     const before = sum(rows);
     const after = sum(next);
-    for (const arm of Object.keys(before)) if (arm !== 'judged_by' && arm !== 'ran_under') assert.equal(JSON.stringify(Object.fromEntries(Object.entries(after[arm]).map(([m, v]) => [m, v.runs]))), JSON.stringify(Object.fromEntries(Object.entries(before[arm]).map(([m, v]) => [m, v.runs]))), `${arm} runs`);
+    for (const arm of Object.keys(before)) if (!['judged_by', 'ran_under', 'rules_off'].includes(arm)) assert.equal(JSON.stringify(Object.fromEntries(Object.entries(after[arm]).map(([m, v]) => [m, v.runs]))), JSON.stringify(Object.fromEntries(Object.entries(before[arm]).map(([m, v]) => [m, v.runs]))), `${arm} runs`);
     const rounds = Object.values(after.judged_by);
     assert.ok(rounds.every((r) => r.blind === 'all'));
     assert.equal(rounds.flatMap((r) => Object.entries(r.judge_models)).reduce((n, [model, count]) => (model === 'm' ? n + count : n), 0), 3);
@@ -3338,7 +3743,7 @@ test('summary --since: a build older than the date keeps its newer pack verdict;
     const ledger = path.join(dir, 'l.jsonl');
     fs.writeFileSync(ledger, ledgerText(next));
     const run = (...args) => JSON.parse(spawnSync(process.execPath, [SCRIPT, 'summary', '--ledger', ledger, ...args], { encoding: 'utf8', cwd: REPO_ROOT }).stdout);
-    const runsOf = (summary) => Object.entries(summary).filter(([arm]) => arm !== 'judged_by' && arm !== 'ran_under').flatMap(([, models]) => Object.values(models).map((v) => v.runs)).reduce((a, b) => a + b, 0);
+    const runsOf = (summary) => Object.entries(summary).filter(([arm]) => !['judged_by', 'ran_under', 'rules_off'].includes(arm)).flatMap(([, models]) => Object.values(models).map((v) => v.runs)).reduce((a, b) => a + b, 0);
     assert.equal(runsOf(run('--since', '2026-12-09')), 0, 'the builds ran on the 8th: a filter from the 9th leaves none, though their pack rows are dated the 9th');
     assert.equal(runsOf(run('--since', '2026-12-08')), 4, 'the three builds and the errored one, which counts as a run');
     assert.equal(Object.values(run('--since', '2026-12-08').judged_by)[0].blind, 'all');
@@ -3358,7 +3763,7 @@ test('summary --since: the date filter reads a build\'s own date, so a build dat
     fs.writeFileSync(ledger, ledgerText(next));
     const result = spawnSync(process.execPath, [SCRIPT, 'summary', '--ledger', ledger, '--since', '2026-12-08T10:01'], { encoding: 'utf8', cwd: REPO_ROOT });
     const summary = JSON.parse(result.stdout);
-    const total = Object.entries(summary).filter(([arm]) => arm !== 'judged_by' && arm !== 'ran_under').flatMap(([, models]) => Object.values(models).map((v) => v.runs)).reduce((a, b) => a + b, 0);
+    const total = Object.entries(summary).filter(([arm]) => !['judged_by', 'ran_under', 'rules_off'].includes(arm)).flatMap(([, models]) => Object.values(models).map((v) => v.runs)).reduce((a, b) => a + b, 0);
     assert.equal(total, 2, 'the builds at 10:01 and 10:02 stay, the one at 10:00 goes');
     assert.equal(Object.values(summary.judged_by)[0].blind, 'all');
   } finally {
