@@ -2313,7 +2313,9 @@ test('the components that render a template are found by rule and gone from both
   }
 });
 
-test('each rung builds its starting folder, and the whole components barrel from it, with no agent', async () => {
+// The build runs the real bundler; a machine without it (the harness job installs no root dependencies) skips it and says why.
+const noBundler = await import('vite').then(() => null, (e) => e.message.split('\n')[0]);
+test('each rung builds its starting folder, and the whole components barrel from it, with no agent', { skip: noBundler ? `needs the bundler: ${noBundler}` : false }, async () => {
   const vite = await import('vite');
   const c = ladderCopies();
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-build-'));
