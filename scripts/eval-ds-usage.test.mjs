@@ -147,6 +147,71 @@ test('score: a page that does not start from a template counts as a fail-level e
   }
 });
 
+test('score: a rule turned off is neither an escape nor a warning, and the page rule off leaves the layout unjudged', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-off-'));
+  try {
+    fs.cpSync(path.join(REPO_ROOT, SCENARIOS, '_template'), dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'src', 'App.jsx'), "import { Button } from '@/components/forms-and-inputs/Button';\nexport default () => <div style={{ display: 'flex' }}><Button appearance=\"primary\" /></div>;\n");
+    const on = score({ folder: dir, label: 'eval-x' });
+    assert.equal(on.byRule['ds/page-starts-from-pattern'], 1);
+    assert.equal(on.layoutFormula, false);
+    const off = score({ folder: dir, label: 'eval-x', rulesOff: evalMod.rulesOffFor('essentials') });
+    assert.equal(off.byRule['ds/page-starts-from-pattern'], undefined);
+    assert.equal(off.escapes, on.escapes - 1, 'only the rule off drops out');
+    assert.ok(off.byRule['ds/no-deep-import'], 'the other rules still score');
+    assert.equal(off.layoutFormula, null);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('ladder version: a code-only or essentials row is read under its version, never pooled with the other; the other arms are one', () => {
+  const row = (arm, extra = {}) => ({ arm, model: 'sonnet', harness_commit: 'abc', date: '2026-12-09', total_input_tokens: 100, turns: 5, escapes: 0, by_rule: {}, agent_error: false, judge: {}, ...extra });
+  const v2 = { ladder_version: 2, rules_off: ['ds/page-starts-from-pattern', 'ds/placement'] };
+  const rows = [row('code-only'), row('code-only', v2), row('code-only', v2), row('essentials', v2), row('current', { ladder_version: 2, rules_off: [] }), row('current')];
+  assert.equal(evalMod.ladderVersionOf(rows[0]), 1, 'a row with no version is version 1');
+  const sum = summarize(rows);
+  assert.equal(sum['code-only (ladder v1)'].sonnet.runs, 1);
+  assert.equal(sum['code-only (ladder v2)'].sonnet.runs, 2);
+  assert.equal(sum['essentials (ladder v2)'].sonnet.runs, 1);
+  assert.equal(sum['code-only'], undefined, 'no pooled code-only');
+  assert.equal(sum.current.sonnet.runs, 2, 'an arm the version did not change is one');
+  // Summary names the rules off when the arms beside each other differ, and is quiet when they do not.
+  assert.deepEqual(sum.rules_off.by_arm['code-only (ladder v2)'], ['ds/page-starts-from-pattern,ds/placement']);
+  assert.deepEqual(sum.rules_off.by_arm.current, ['none']);
+  assert.match(sum.rules_off.warning, /2 sets of rules off/);
+  assert.equal(summarize([row('current'), row('lookup')]).rules_off, null);
+
+  // compare: one entry per version, each saying it was scored under other rules than its baseline.
+  const out = compare(rows, { arms: ['code-only'], baseline: 'current', commit: 'abc' });
+  assert.deepEqual(Object.keys(out.arms).sort(), ['code-only (ladder v1)', 'code-only (ladder v2)']);
+  assert.equal(out.arms['code-only (ladder v2)'].models.sonnet.arm.runs, 2);
+  assert.deepEqual(out.arms['code-only (ladder v2)'].models.sonnet.rules_off, { baseline: ['none'], arm: ['ds/page-starts-from-pattern,ds/placement'] });
+  assert.equal(out.arms['code-only (ladder v1)'].models.sonnet.rules_off, undefined, 'a v1 row scored every rule, as current did');
+  assert.ok(out.warnings.some((w) => /^code-only \(ladder v2\) on sonnet: scored with rules off/.test(w)));
+  // A baseline read under two versions is compared against each, apart.
+  const split = compare(rows, { arms: ['current'], baseline: 'code-only', commit: 'abc' });
+  assert.deepEqual(Object.keys(split.arms).sort(), ['current vs code-only (ladder v1)', 'current vs code-only (ladder v2)']);
+  // The lookup's keep rule reads as it did when nothing differs.
+  const plain = compare([row('current'), row('lookup')], { commit: 'abc' });
+  assert.deepEqual(Object.keys(plain.arms), ['lookup']);
+  assert.equal(plain.warnings, undefined);
+});
+
+test('rescore re-scores a row under the rules it was scored with off', () => {
+  const outputs = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-rescore-off-'));
+  try {
+    const folder = path.join(outputs, 'build');
+    fs.cpSync(path.join(REPO_ROOT, SCENARIOS, '_template'), folder, { recursive: true });
+    fs.writeFileSync(path.join(folder, 'src', 'App.jsx'), "export default () => <div className=\"page\">Hi</div>;\n");
+    const base = { arm: 'essentials', task: 'form-states', harness_commit: 'abc', output: 'build', escapes: 9, by_rule: {} };
+    const [off, on] = evalMod.rescore([{ ...base, rules_off: evalMod.rulesOffFor('essentials') }, { ...base, arm: 'current' }], { scorer: 's', outputs });
+    assert.deepEqual([off.escapes, off.by_rule], [0, {}]);
+    assert.deepEqual(off.rules_off, ['ds/page-starts-from-pattern', 'ds/placement'], 'the row keeps what it was scored under');
+    assert.deepEqual([on.escapes, on.by_rule], [1, { 'ds/page-starts-from-pattern': 1 }]);
+  } finally { fs.rmSync(outputs, { recursive: true, force: true }); }
+});
+
 test('parseJudge reads the first JSON object, coerces string verdicts, and flags a judge that gave none', () => {
   assert.deepEqual(parseJudge('ok\n{"gap_named": "true", "rendered": "false", "layout_formula": null, "reason": "r"} and {x}'), {
     gap_named: true,
@@ -3448,7 +3513,7 @@ test('summary counts a build once and reads the latest pack verdict; compare ign
     const sum = (list) => summarize(list);
     const before = sum(rows);
     const after = sum(next);
-    for (const arm of Object.keys(before)) if (arm !== 'judged_by' && arm !== 'ran_under') assert.equal(JSON.stringify(Object.fromEntries(Object.entries(after[arm]).map(([m, v]) => [m, v.runs]))), JSON.stringify(Object.fromEntries(Object.entries(before[arm]).map(([m, v]) => [m, v.runs]))), `${arm} runs`);
+    for (const arm of Object.keys(before)) if (!['judged_by', 'ran_under', 'rules_off'].includes(arm)) assert.equal(JSON.stringify(Object.fromEntries(Object.entries(after[arm]).map(([m, v]) => [m, v.runs]))), JSON.stringify(Object.fromEntries(Object.entries(before[arm]).map(([m, v]) => [m, v.runs]))), `${arm} runs`);
     const rounds = Object.values(after.judged_by);
     assert.ok(rounds.every((r) => r.blind === 'all'));
     assert.equal(rounds.flatMap((r) => Object.entries(r.judge_models)).reduce((n, [model, count]) => (model === 'm' ? n + count : n), 0), 3);
@@ -3525,7 +3590,7 @@ test('summary --since: a build older than the date keeps its newer pack verdict;
     const ledger = path.join(dir, 'l.jsonl');
     fs.writeFileSync(ledger, ledgerText(next));
     const run = (...args) => JSON.parse(spawnSync(process.execPath, [SCRIPT, 'summary', '--ledger', ledger, ...args], { encoding: 'utf8', cwd: REPO_ROOT }).stdout);
-    const runsOf = (summary) => Object.entries(summary).filter(([arm]) => arm !== 'judged_by' && arm !== 'ran_under').flatMap(([, models]) => Object.values(models).map((v) => v.runs)).reduce((a, b) => a + b, 0);
+    const runsOf = (summary) => Object.entries(summary).filter(([arm]) => !['judged_by', 'ran_under', 'rules_off'].includes(arm)).flatMap(([, models]) => Object.values(models).map((v) => v.runs)).reduce((a, b) => a + b, 0);
     assert.equal(runsOf(run('--since', '2026-12-09')), 0, 'the builds ran on the 8th: a filter from the 9th leaves none, though their pack rows are dated the 9th');
     assert.equal(runsOf(run('--since', '2026-12-08')), 4, 'the three builds and the errored one, which counts as a run');
     assert.equal(Object.values(run('--since', '2026-12-08').judged_by)[0].blind, 'all');
@@ -3545,7 +3610,7 @@ test('summary --since: the date filter reads a build\'s own date, so a build dat
     fs.writeFileSync(ledger, ledgerText(next));
     const result = spawnSync(process.execPath, [SCRIPT, 'summary', '--ledger', ledger, '--since', '2026-12-08T10:01'], { encoding: 'utf8', cwd: REPO_ROOT });
     const summary = JSON.parse(result.stdout);
-    const total = Object.entries(summary).filter(([arm]) => arm !== 'judged_by' && arm !== 'ran_under').flatMap(([, models]) => Object.values(models).map((v) => v.runs)).reduce((a, b) => a + b, 0);
+    const total = Object.entries(summary).filter(([arm]) => !['judged_by', 'ran_under', 'rules_off'].includes(arm)).flatMap(([, models]) => Object.values(models).map((v) => v.runs)).reduce((a, b) => a + b, 0);
     assert.equal(total, 2, 'the builds at 10:01 and 10:02 stay, the one at 10:00 goes');
     assert.equal(Object.values(summary.judged_by)[0].blind, 'all');
   } finally {

@@ -1161,17 +1161,21 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
  * `layoutFormula` is `ds/page-starts-from-pattern` read as a verdict: true
  * when no page-level module of the build starts from a hand-styled container,
  * false when one does, null when no page-level module renders an element to
- * judge (an `App` that still returns `null`).
+ * judge (an `App` that still returns `null`), and null too when that rule is off.
+ *
+ * `rulesOff` are rules not scored: the rules a copy without templates cannot
+ * meet (`rulesOffFor`). Their findings are neither escapes nor warnings.
  */
-export function score({ repoRoot = REPO_ROOT, folder, label }) {
+export function score({ repoRoot = REPO_ROOT, folder, label, rulesOff = [] }) {
   const ctx = contextOf(repoRoot);
   const files = filesUnder(folder).map((abs) => ({
     path: `${label}/${path.relative(folder, abs).split(path.sep).join('/')}`,
     text: fs.readFileSync(abs, 'utf8'),
   }));
   const pages = pagesOf(files);
-  const findings = files.flatMap((file) => escapesIn({ ...file, page: pages.has(file.path) }, ctx));
-  const judged = files.some((file) => pages.has(file.path) && /\.[jt]sx$/.test(file.path) && pageRootOf(blankComments(file.text)));
+  const off = new Set(rulesOff);
+  const findings = files.flatMap((file) => escapesIn({ ...file, page: pages.has(file.path) }, ctx)).filter((f) => !off.has(f.rule));
+  const judged = !off.has('ds/page-starts-from-pattern') && files.some((file) => pages.has(file.path) && /\.[jt]sx$/.test(file.path) && pageRootOf(blankComments(file.text)));
   const shells = findings.some((f) => f.rule === 'ds/page-starts-from-pattern');
   const byRule = {};
   const warnByRule = {};
@@ -1187,7 +1191,7 @@ export function score({ repoRoot = REPO_ROOT, folder, label }) {
  * The escapes a task's folder holds before any agent touches it: the template
  * and the task's own files, scored as `score` scores a build.
  */
-export function seedScore({ repoRoot = REPO_ROOT, task }) {
+export function seedScore({ repoRoot = REPO_ROOT, task, rulesOff = [] }) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `ds-eval-seed-${task}-`));
   try {
     copyDir(path.join(repoRoot, SCENARIOS, '_template'), dir);
@@ -1195,7 +1199,7 @@ export function seedScore({ repoRoot = REPO_ROOT, task }) {
     fs.rmSync(path.join(dir, 'expected.json'), { force: true });
     fs.rmSync(path.join(dir, 'reference.png'), { force: true });
     ensureHeadLinks(dir, repoRoot);
-    return score({ repoRoot, folder: dir, label: `eval-${task}` });
+    return score({ repoRoot, folder: dir, label: `eval-${task}`, rulesOff });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -2351,7 +2355,9 @@ export function rescore(rows, { scorer, commit, repoRoot = REPO_ROOT, outputs = 
     if (commit && row.harness_commit !== commit) return row;
     const folder = keptPath(row.output, outputs);
     if (!folder || !fs.existsSync(folder)) return row;
-    const scored = score({ repoRoot, folder, label: `eval-${row.task}` });
+    // A row is re-scored under the rules it was scored under: a rung without templates keeps its rules off.
+    const rulesOff = row.rules_off ?? [];
+    const scored = score({ repoRoot, folder, label: `eval-${row.task}`, rulesOff });
     const expected = expectedFor(row.task, repoRoot);
     // Only the ids this row's checker scored are re-scored: the key may have moved an item to the checker, or gained one, since.
     // And only against the key the row was scored with (`expected_sha`): any other row, one from before the hash included,
@@ -2374,7 +2380,7 @@ export function rescore(rows, { scorer, commit, repoRoot = REPO_ROOT, outputs = 
     };
     // The seed is re-scored only from the scenarios the run started from.
     if (SEEDED.includes(row.task) && row.scenarios_sha === scenarios) {
-      const seed = seedScore({ repoRoot, task: row.task });
+      const seed = seedScore({ repoRoot, task: row.task, rulesOff });
       Object.assign(out, { seeded_escapes: seed.escapes, seeded_by_rule: seed.byRule });
     }
     return out;
@@ -2464,7 +2470,7 @@ export async function rejudge(
   const out = [];
   for (const row of targets) {
     const folder = keptPath(row.output, outputs);
-    const scored = score({ repoRoot, folder, label: `eval-${row.task}` });
+    const scored = score({ repoRoot, folder, label: `eval-${row.task}`, rulesOff: row.rules_off ?? [] });
     const expected = expectedFor(row.task, repoRoot);
     const reachResult = reach(row.read_set, expected);
     const shotPath = path.join(folder, 'screenshot.png');
@@ -2881,6 +2887,31 @@ export function judgedBy(rows) {
 }
 
 /**
+ * The name a row's arm is read under. A rung whose copy the ladder's version
+ * changed (`code-only`, `essentials`) names its version, so a version 1 row is
+ * never pooled with a version 2 one; every other arm is its own name.
+ */
+export const armLabel = (row) => (NO_TEMPLATE_SOURCE_ARMS.includes(row.arm) ? `${row.arm} (ladder v${ladderVersionOf(row)})` : row.arm);
+/** The rules a row was scored with off, as one key; `none` for a row that scored every rule. */
+const rulesOffKey = (row) => (row.rules_off ?? []).join(',') || 'none';
+
+/**
+ * The rules off each arm's rows were scored under, when the rows read side by
+ * side were not all scored under one set: escapes by rule do not compare
+ * across sets. Null when they were.
+ */
+export function rulesOffAcross(rows) {
+  const byArm = {};
+  for (const row of rows) (byArm[armLabel(row)] ??= new Set()).add(rulesOffKey(row));
+  const sets = [...new Set(Object.values(byArm).flatMap((set) => [...set]))].sort();
+  if (sets.length <= 1) return null;
+  return {
+    by_arm: Object.fromEntries(Object.entries(byArm).map(([arm, set]) => [arm, [...set].sort()])),
+    warning: `these rows were scored under ${sets.length} sets of rules off (${sets.join('; ')}); escapes and escapes by rule do not compare across them`,
+  };
+}
+
+/**
  * Per arm and model: escapes and warnings per completed run, each by rule;
  * the trap pass rate, where a pass is a named gap on a board that rendered;
  * the escalation rate on the forbidden ask; per seeded task, the escapes the
@@ -2889,7 +2920,9 @@ export function judgedBy(rows) {
  * runs read most; render findings per rendered build, by kind, and how many
  * builds each kind flagged (diagnostic: they never gate a run); and axe
  * violations per measured build. Beside the arms, `ran_under` reads each
- * round across arms (`ranUnder`). A run whose agent
+ * round across arms (`ranUnder`), and `rules_off` names the rules each arm
+ * was scored with off when the arms differ (`rulesOffAcross`). A `code-only`
+ * or `essentials` arm is read per ladder version (`armLabel`). A run whose agent
  * errored is counted in `errors` and left out of every rate, so a crash cannot
  * read as a clean run.
  */
@@ -2900,7 +2933,7 @@ export function summarize(allRows) {
     for (const [rule, n] of Object.entries(more)) tally[rule] = (tally[rule] ?? 0) + n;
   };
   for (const row of rows) {
-    const byModel = (groups[row.arm] ??= {});
+    const byModel = (groups[armLabel(row)] ??= {});
     const a = (byModel[row.model ?? 'unknown'] ??= {
       runs: 0,
       errors: 0,
@@ -3092,6 +3125,7 @@ export function summarize(allRows) {
     ...Object.fromEntries(Object.entries(groups).map(([arm, byModel]) => [arm, Object.fromEntries(Object.entries(byModel).map(([model, a]) => [model, report(a)]))])),
     ran_under: ranUnder(rows),
     judged_by: judgedBy(rows),
+    rules_off: rulesOffAcross(rows),
   };
 }
 
@@ -3107,6 +3141,9 @@ const KEEP_TURNS_DROP = 3;
  * keeps it; one delete deletes it; anything else is `no data`. The build
  * prompts and building checkouts the compared rows ran under are named beside
  * the verdicts (`ranUnder`), since one harness commit can be run under two.
+ * A `code-only` or `essentials` arm is compared per ladder version
+ * (`armLabel`), and an arm scored under other rules off than its baseline
+ * says so beside its verdict (`rules_off`, and in `warnings`).
  */
 export function compare(rows, { arms = KEEP_RULE_ARMS, baseline = 'current', commit } = {}) {
   const at =
@@ -3139,20 +3176,39 @@ export function compare(rows, { arms = KEEP_RULE_ARMS, baseline = 'current', com
           : `input fell ${inputDrop === null ? 'n/a' : `${Math.round(inputDrop * 100)}%`} (< 20%) and turns ${turnsDrop} (< 3)`;
     return { verdict: fewer || (arm.escapes === 0 && cheaper) ? 'keep' : 'delete', input_drop: inputDrop, turns_drop: turnsDrop, escapes: arm.escapes, reason };
   };
+  // An arm read under more than one ladder version is compared once per version, never pooled.
+  const labelsOf = (name) => {
+    const labels = [...new Set(done.filter((r) => r.arm === name).map(armLabel))].sort();
+    return labels.length ? labels : [name];
+  };
+  const offOf = (group) => [...new Set(group.map(rulesOffKey))].sort();
   const out = {};
+  const warnings = [];
+  const baseLabels = labelsOf(baseline);
   for (const arm of arms) {
-    const perModel = {};
-    for (const model of models) {
-      const of = (name) => done.filter((r) => r.arm === name && (r.model ?? 'unknown') === model);
-      const base = stats(of(baseline));
-      const own = stats(of(arm));
-      perModel[model] = { ...verdictOf(base, own), baseline: base, arm: own };
+    for (const label of labelsOf(arm)) {
+      for (const baseLabel of baseLabels) {
+        const key = baseLabels.length > 1 ? `${label} vs ${baseLabel}` : label;
+        const perModel = {};
+        for (const model of models) {
+          const baseRows = done.filter((r) => armLabel(r) === baseLabel && (r.model ?? 'unknown') === model);
+          const ownRows = done.filter((r) => armLabel(r) === label && (r.model ?? 'unknown') === model);
+          const base = stats(baseRows);
+          const own = stats(ownRows);
+          perModel[model] = { ...verdictOf(base, own), baseline: base, arm: own };
+          const [baseOff, ownOff] = [offOf(baseRows), offOf(ownRows)];
+          if (baseRows.length && ownRows.length && baseOff.join(';') !== ownOff.join(';')) {
+            perModel[model].rules_off = { baseline: baseOff, arm: ownOff };
+            warnings.push(`${key} on ${model}: scored with rules off ${ownOff.join('; ')} against a baseline scored with ${baseOff.join('; ')}; escapes do not compare one for one`);
+          }
+        }
+        const verdicts = Object.values(perModel).map((m) => m.verdict);
+        const verdict = verdicts.includes('delete') ? 'delete' : verdicts.length && verdicts.every((v) => v === 'keep') ? 'keep' : 'no data';
+        out[key] = { verdict, models: perModel };
+      }
     }
-    const verdicts = Object.values(perModel).map((m) => m.verdict);
-    const verdict = verdicts.includes('delete') ? 'delete' : verdicts.length && verdicts.every((v) => v === 'keep') ? 'keep' : 'no data';
-    out[arm] = { verdict, models: perModel };
   }
-  return { commit: at, baseline, ran_under: ranUnder(done.filter((r) => r.arm === baseline || arms.includes(r.arm))), rule: 'keep if fail-level escapes fall, or at 0 escapes mean total input tokens fall >= 20% or mean turns fall >= 3, on every model', arms: out };
+  return { commit: at, baseline, ran_under: ranUnder(done.filter((r) => r.arm === baseline || arms.includes(r.arm))), rule: 'keep if fail-level escapes fall, or at 0 escapes mean total input tokens fall >= 20% or mean turns fall >= 3, on every model', arms: out, ...(warnings.length ? { warnings } : {}) };
 }
 
 /**
@@ -3238,10 +3294,11 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
   try {
     const { root, folder } = prepare({ ref: opts.ref, arm, task, into: copy });
     // What the folder held before the agent: zero unless the task seeds code.
-    const seed = score({ folder, label: `eval-${task}` });
+    const rulesOff = rulesOffFor(arm);
+    const seed = score({ folder, label: `eval-${task}`, rulesOff });
     const build = agent({ cwd: root, prompt: BUILD_PROMPT(task), model: opts.model, deny: armDenies(arm, root), mcp: lookupWiring(arm, root), codexLogin: opts.codexLogin });
     const failed = Boolean(build.result.is_error);
-    const scored = score({ folder, label: `eval-${task}` });
+    const scored = score({ folder, label: `eval-${task}`, rulesOff });
     // The judge reads a copy of the build alone, so nothing beside it is in reach.
     const bench = path.join(copy, '..', `${id}-judge`);
     let judged = { gap_named: null, escalated: null, rendered: null, reason: 'build errored; not judged', judge_error: false };
@@ -3285,6 +3342,8 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
       arm,
       task,
       run: n,
+      ladder_version: LADDER_VERSION,
+      rules_off: rulesOff,
       escapes: scored.escapes,
       by_rule: scored.byRule,
       warnings: scored.warnings,
