@@ -452,94 +452,261 @@ export function stripPatterns(into) {
 }
 
 /**
- * The template source a component's own source needs to build, kept in the
- * copies of the rungs below `templates-flows`, each with its reason. Nothing
- * else of the template layer stays: not the `@/templates` barrel, not the other
- * templates, not a template's stories, examples, cases, tests or docs.
+ * The template source kept in the copies of the rungs below `templates-flows`,
+ * each with its reason: a style with no template component behind it. Nothing
+ * else of the template layer stays: not the `@/templates` barrel, not a
+ * template's source, stories, examples, cases, tests or docs. A component that
+ * renders a template goes instead (`templateBoundComponents`).
  */
 export const KEPT_TEMPLATE_SOURCE = {
-  'design-system/src/templates/Frame/index.js': 'AiChat imports `@/templates/Frame`',
-  'design-system/src/templates/Frame/Frame.jsx': 'AiChat renders Frame',
-  'design-system/src/templates/Frame/Frame.scss': 'Frame.jsx loads its styles',
-  'design-system/src/templates/Frame/PanelControl.js': 'Frame.jsx reads its context',
-  'design-system/src/templates/Frame/PanelSplitter.jsx': 'Frame.jsx renders it',
-  'design-system/src/templates/Frame/frameLayout.js': 'Frame.jsx and PanelSplitter.jsx read it',
-  'design-system/src/templates/Frame/useOwnWidth.js': 'Frame.jsx calls it',
-  'design-system/src/templates/Panel/index.js': 'AiChat imports `@/templates/Panel`, Frame.jsx imports `../Panel`',
-  'design-system/src/templates/Panel/Panel.jsx': 'AiChat renders the Panel parts; Frame.jsx reads its host context',
-  'design-system/src/templates/Panel/Panel.scss': 'Panel.jsx loads its styles',
-  'design-system/src/templates/Card/index.js': 'AiQuestionBlock and EvidenceBlock import `@/templates/Card`',
-  'design-system/src/templates/Card/Card.jsx': 'AiQuestionBlock and EvidenceBlock render Card',
-  'design-system/src/templates/Card/Card.scss': 'Card.jsx loads its styles',
   'design-system/src/templates/Modal/Modal.scss': '`styles/main.scss` loads the Modal styles',
 };
 /** Where the template and Flow source lives in a copy. */
 const TEMPLATE_SOURCE_DIR = 'design-system/src/templates';
 const FLOW_SOURCE_DIR = 'design-system/src/flows';
-/** The folders that hold the design system's own source, where a file that is not usage material may import a kept template file. */
-const OWN_SOURCE = /^design-system\/src\/(?:components|lib|styles|tokens|dataviz|sound|assets)\//;
+/** Where the components live, one folder each under a group, and their barrel. */
+const COMPONENTS_DIR = 'design-system/src/components';
+const COMPONENT_BARREL = `${COMPONENTS_DIR}/index.js`;
+/** The folders under `design-system/src` that hold the design system's own source, where a file that is not usage material is code the copy needs. */
+export const OWN_SOURCE_DIRS = ['components', 'lib', 'styles', 'tokens', 'dataviz', 'sound', 'assets'];
+const OWN_SOURCE = new RegExp(`^design-system/src/(?:${OWN_SOURCE_DIRS.join('|')})/`);
 /** A file that shows a component or a template in use, or documents one: a story, an example, a case, slots, a test, a doc. */
-const USAGE_FILE = /(?:\.(?:stories|test|spec)\.[cm]?[jt]sx?|(?:[Ee]xamples|[Cc]ases)\.jsx|\.slots\.json|\.mdx?)$|(?:^|\/)__tests__\//;
+export const USAGE_FILE = /(?:\.(?:stories|test|spec)\.[cm]?[jt]sx?|(?:[Ee]xamples|[Cc]ases)\.jsx|\.slots\.json|\.mdx?)$|(?:^|\/)__tests__\//;
 /** The usage files that are code or pages, which can import a template; a `.md` or a slots file imports nothing. */
 const SHOWS_USE = /(?:\.(?:stories|test|spec)\.[cm]?[jt]sx?|(?:[Ee]xamples|[Cc]ases)\.jsx|\.mdx)$|(?:^|\/)__tests__\//;
+/** A test file, which can name a component by text alone: a namespace import, a path it reads. */
+const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$|(?:^|\/)__tests__\//;
 /** The files whose imports a copy is read for. */
 const IMPORTER = /\.(?:[cm]?jsx?|tsx?|scss|css|mdx)$/;
 /** Every module specifier a file imports, re-exports, loads or `@use`s. */
-const specifiersOf = (text) => [...text.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\(\s*|@use\s+|@import\s+|@forward\s+|load-css\(\s*)['"]([^'"]+)['"]/g)].map((m) => m[1]);
+export const specifiersOf = (text) => [...text.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\(\s*|@use\s+|@import\s+|@forward\s+|load-css\(\s*)['"]([^'"]+)['"]/g)].map((m) => m[1]);
 /** The folders whose Vite configs map `@` to `design-system/src`; elsewhere (the scripts, the bot) `@/templates` is text an import line is checked against, not an import. */
 const ALIASED = /^(?:design-system|prototypes|\.storybook)\//;
 /**
  * Where a specifier lands in a copy, relative to its root: a relative path, or
  * the `@` alias in a folder that has it. A package lands nowhere (null).
  */
-function landing(spec, rel) {
+export function landing(spec, rel) {
   const bare = spec.split('?')[0];
   if (bare.startsWith('@/')) return ALIASED.test(rel) ? path.posix.join('design-system/src', bare.slice(2)) : null;
   if (bare.startsWith('.')) return path.posix.normalize(path.posix.join(path.posix.dirname(rel), bare));
   return null;
 }
-const RESOLVE_SUFFIXES = ['', '.js', '.jsx', '.mjs', '.ts', '.tsx', '.scss', '.css', '.json', '/index.js', '/index.jsx', '/index.ts', '/index.scss'];
-/** Whether `at` resolves to a file of `files`, as Vite and Sass resolve it: an extension, an index, a Sass partial. */
-function resolvesIn(files, at) {
-  if (RESOLVE_SUFFIXES.some((s) => files.has(`${at}${s}`))) return true;
+/** The suffixes a specifier may leave off, by the kind of file that imports it: Vite resolves a script's, Sass a stylesheet's. */
+const SCRIPT_SUFFIXES = ['', '.js', '.jsx', '.mjs', '.ts', '.tsx', '.json', '/index.js', '/index.jsx', '/index.ts'];
+const STYLE_SUFFIXES = ['', '.scss', '.css', '/index.scss', '/_index.scss'];
+const isStyle = (rel) => /\.s?css$/.test(rel);
+/**
+ * The file `at` resolves to in `files` when `from` imports it, as Vite and
+ * Sass resolve it: an extension or an index of the importer's kind, and for a
+ * stylesheet a Sass partial too. Null when it resolves to none.
+ */
+function resolvedIn(files, at, from) {
+  const hit = (isStyle(from) ? STYLE_SUFFIXES : SCRIPT_SUFFIXES).map((s) => `${at}${s}`).find((f) => files.has(f));
+  if (hit || !isStyle(from)) return hit ?? null;
   const partial = path.posix.join(path.posix.dirname(at), `_${path.posix.basename(at)}`);
-  return ['.scss', '.css'].some((s) => files.has(`${partial}${s}`));
+  return ['.scss', '.css'].map((s) => `${partial}${s}`).find((f) => files.has(f)) ?? null;
 }
+const resolvesIn = (files, at, from) => resolvedIn(files, at, from) !== null;
 /** The repo-relative paths of every file of a copy. */
 const relFilesOf = (into) => new Set(filesUnder(into).map((abs) => path.relative(into, abs).split(path.sep).join('/')));
 const under = (rel, dir) => rel === dir || rel.startsWith(`${dir}/`);
+
+const readRel = (into, rel) => fs.readFileSync(path.join(into, rel), 'utf8');
+
+/**
+ * Stops the copy when a cut took out a file it must keep: a file
+ * `KEPT_TEMPLATE_SOURCE` names, or the design system's own source
+ * (`OWN_SOURCE_DIRS`) that is not usage material and not in the folder of a
+ * component the cut removes on purpose (`goneDirs`).
+ */
+function refuseNeededDrops(removed, goneDirs, what) {
+  const needed = removed.filter((rel) => Object.hasOwn(KEPT_TEMPLATE_SOURCE, rel) || (OWN_SOURCE.test(rel) && !USAGE_FILE.test(rel) && !goneDirs.some((dir) => under(rel, dir))));
+  if (needed.length) throw new Error(`${what} took out source the copy needs to build: ${needed.join(', ')}; a file it imports was cut, so fix the cut rather than lose the file`);
+}
 
 /**
  * Takes out of a copy every file that imports something taken out, until none
  * is left: a file whose import resolved before the cut (`before`) and no
  * longer does goes too, so what stays still loads. Returns the files removed.
+ * A file that is needed source (`refuseNeededDrops`) stops the copy instead of
+ * going quietly; `goneDirs` are the component folders a cut removes on purpose.
  */
-function dropBrokenImporters(into, before) {
+function dropBrokenImporters(into, before, goneDirs = []) {
   const removed = [];
   for (;;) {
     const files = relFilesOf(into);
-    const broken = [...files].filter((rel) => IMPORTER.test(rel) && specifiersOf(fs.readFileSync(path.join(into, rel), 'utf8')).some((spec) => {
+    const broken = [...files].filter((rel) => IMPORTER.test(rel) && specifiersOf(readRel(into, rel)).some((spec) => {
       const at = landing(spec, rel);
       // A Flow is gone before this cut runs (`stripFlows`), so an import of one counts as taken out too.
-      return at && !resolvesIn(files, at) && (resolvesIn(before, at) || under(at, FLOW_SOURCE_DIR));
+      return at && !resolvesIn(files, at, rel) && (resolvesIn(before, at, rel) || under(at, FLOW_SOURCE_DIR));
     }));
-    if (!broken.length) return removed;
+    if (!broken.length) break;
     for (const rel of broken) fs.rmSync(path.join(into, rel), { force: true });
     removed.push(...broken);
+  }
+  refuseNeededDrops(removed, goneDirs, 'Taking out the files that imported a cut file');
+  return removed;
+}
+
+/** The component folder a file sits in (`design-system/src/components/<group>/<Name>`), or null. */
+const componentDirOf = (rel) => rel.match(/^design-system\/src\/components\/[^/]+\/[A-Z][^/]*(?=\/)/)?.[0] ?? null;
+const importsTemplate = (rel, text) => specifiersOf(text).some((spec) => {
+  const at = landing(spec, rel);
+  return at && under(at, TEMPLATE_SOURCE_DIR);
+});
+
+/**
+ * The components that render a template, read from a copy by rule: every
+ * component folder whose own source (not a story, example, case, test or doc)
+ * imports template source. The rungs below `templates-flows` hold no template,
+ * so these components go with it (`stripTemplateBoundComponents`). Returns
+ * `{ name, dir }` for each, sorted by name.
+ */
+export function templateBoundComponents(root) {
+  const dirs = new Set();
+  for (const rel of relFilesOf(root)) {
+    const dir = componentDirOf(rel);
+    if (dir && IMPORTER.test(rel) && !USAGE_FILE.test(rel) && importsTemplate(rel, readRel(root, rel))) dirs.add(dir);
+  }
+  return [...dirs].map((dir) => ({ name: path.posix.basename(dir), dir })).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** The names a list of an `export { … }` or `import { … }` statement binds or takes, by side: `as` read as `[from, to]`. */
+const bindingsOf = (list) => list.split(',').map((part) => part.trim().replace(/^type\s+/, '')).filter(Boolean).map((part) => {
+  const [from, to = from] = part.split(/\s+as\s+/);
+  return [from.trim(), to.trim()];
+});
+const isComponentBarrel = (at) => [COMPONENTS_DIR, `${COMPONENTS_DIR}/index`, COMPONENT_BARREL].includes(at);
+
+/**
+ * Takes the components that render a template out of a copy
+ * (`templateBoundComponents`): each one's folder (source, stories, tests and
+ * docs), its export line in the components barrel, every file that takes one
+ * of the names that line exported from the barrel, every design-system test
+ * that names one, and then every file that imported any of those. Returns the
+ * components and the files removed; their lookup and index entries go with
+ * `stripTemplateBoundEntries`.
+ */
+export function stripTemplateBoundComponents(into) {
+  const components = templateBoundComponents(into);
+  if (!components.length) return { components, exports: [], removed: [] };
+  const before = relFilesOf(into);
+  const dirs = components.map((c) => c.dir);
+  const removed = [];
+  const drop = (rel) => {
+    fs.rmSync(path.join(into, rel), { recursive: true, force: true });
+    removed.push(rel);
+  };
+  for (const rel of before) if (dirs.some((dir) => under(rel, dir))) drop(rel);
+  const exported = new Set(components.map((c) => c.name));
+  const barrel = path.join(into, COMPONENT_BARREL);
+  if (fs.existsSync(barrel)) {
+    const text = fs.readFileSync(barrel, 'utf8').replace(/^export\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"];?[^\S\n]*\n/gm, (line, list, spec) => {
+      const at = landing(spec, COMPONENT_BARREL);
+      if (!at || !dirs.some((dir) => under(at, dir))) return line;
+      for (const [, to] of bindingsOf(list)) exported.add(to);
+      return '';
+    });
+    fs.writeFileSync(barrel, text);
+  }
+  const named = components.map((c) => new RegExp(`\\b${c.name}\\b`));
+  const cascade = [];
+  for (const rel of relFilesOf(into)) {
+    if (!IMPORTER.test(rel) && !TEST_FILE.test(rel)) continue;
+    const text = readRel(into, rel);
+    const takesGone = [...text.matchAll(/\b(?:import|export)\s+(?:type\s+)?(?:[\w$]+\s*,\s*)?\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g)].some(([, list, spec]) => {
+      const at = landing(spec, rel);
+      return at && isComponentBarrel(at) && bindingsOf(list).some(([from]) => exported.has(from));
+    });
+    // A test can reach a component with no import of it: through the barrel's namespace, or by reading its files.
+    const testNames = TEST_FILE.test(rel) && rel.startsWith('design-system/') && named.some((re) => re.test(text));
+    if (takesGone || testNames) {
+      drop(rel);
+      cascade.push(rel);
+    }
+  }
+  refuseNeededDrops(cascade, dirs, 'Taking out the components that render a template');
+  for (const dir of dirs) removeEmptyDirs(path.join(into, path.posix.dirname(dir)));
+  return { components, exports: [...exported].sort(), removed: [...removed, ...dropBrokenImporters(into, before, dirs)] };
+}
+
+/**
+ * The lookup and index entries of the components `stripTemplateBoundComponents`
+ * took out, and the templates in the checker's facts: the lookup's entries,
+ * barrel names, edges and aliases; the checker's `components.json` (which
+ * lists the templates too, as importable from `@/templates`); the hand-kept
+ * vocabulary; and each line of the agent views and component docs that links
+ * to a removed folder or opens a table row with a removed name.
+ */
+export function stripTemplateBoundEntries(into, { components, exports = [] }) {
+  const names = new Set(components.map((c) => c.name));
+  const gone = new Set(exports);
+  const dirs = components.map((c) => c.dir);
+  const index = path.join(into, DS_INDEX_FILE);
+  if (names.size && fs.existsSync(index)) {
+    const parsed = parseDsIndex(fs.readFileSync(index, 'utf8'));
+    parsed.entries = (parsed.entries ?? []).filter((e) => !names.has(e.name));
+    if (Array.isArray(parsed.barrels?.['@/components'])) parsed.barrels['@/components'] = parsed.barrels['@/components'].filter((n) => !gone.has(n));
+    if (parsed.backEdges) for (const name of names) delete parsed.backEdges[name];
+    if (Array.isArray(parsed.figmaAliases)) parsed.figmaAliases = parsed.figmaAliases.filter((a) => !names.has(a.name));
+    if (parsed.vocabulary?.aliases) for (const name of names) delete parsed.vocabulary.aliases[name];
+    fs.writeFileSync(index, serializeDsIndex(parsed));
+  }
+  const facts = path.join(into, 'design-system/agent-views/components.json');
+  if (fs.existsSync(facts)) {
+    const parsed = readJson(facts);
+    parsed.components = (parsed.components ?? []).filter((c) => c.kind !== 'template' && !names.has(c.name));
+    writeJson(facts, parsed);
+  }
+  const vocabulary = path.join(into, 'design-system/agent-views/_aliases.json');
+  if (names.size && fs.existsSync(vocabulary)) {
+    const parsed = readJson(vocabulary);
+    for (const name of names) delete parsed.components?.[name];
+    writeJson(vocabulary, parsed);
+  }
+  if (!names.size) return;
+  const row = new RegExp(`^\\|\\s*(?:${[...names].join('|')})\\s*\\|`);
+  for (const rel of relFilesOf(into)) {
+    if (!rel.endsWith('.md') || !(rel.startsWith('design-system/agent-views/') || rel.startsWith(`${COMPONENTS_DIR}/`))) continue;
+    const text = readRel(into, rel);
+    const lines = text.split('\n');
+    const linksGone = (line) => [...line.matchAll(/\]\(([^)#\s]+)/g)].some(([, href]) => {
+      const at = !/^[a-z]+:/i.test(href) && landing(href.startsWith('.') ? href : `./${href}`, rel);
+      return at && dirs.some((dir) => under(at, dir));
+    });
+    // A list item that goes takes its own nested lines with it.
+    const kept = [];
+    let dropDepth = -1;
+    for (const line of lines) {
+      const depth = line.match(/^\s*/)[0].length;
+      if (dropDepth >= 0 && line.trim() && depth > dropDepth) continue;
+      dropDepth = -1;
+      if (row.test(line) || linksGone(line)) {
+        if (/^\s*[-*] /.test(line)) dropDepth = depth;
+        continue;
+      }
+      kept.push(line);
+    }
+    if (kept.length !== lines.length) fs.writeFileSync(path.join(into, rel), kept.join('\n'));
   }
 }
 
 /**
  * Takes the template and Flow source out of a copy, with everything that shows
- * a template in use: the other prototypes, and any file outside the design
- * system's own source that imports a template (a story, an example, a case, a
- * test, a docs page or demo). The files `KEPT_TEMPLATE_SOURCE` names stay. A
- * component's own source that imports a template file the list does not keep
- * stops the copy, since it would no longer build. Returns the files removed.
+ * a template in use: the components that render one
+ * (`stripTemplateBoundComponents`), the other prototypes, and any file outside
+ * the design system's own source that imports a template (a story, an
+ * example, a case, a test, a docs page or demo). The files
+ * `KEPT_TEMPLATE_SOURCE` names stay. Own source outside a component folder
+ * that imports a template file the list does not keep stops the copy, since
+ * it would no longer build. Returns the components removed and the files.
  */
 export function stripTemplateSource(into) {
+  const bound = stripTemplateBoundComponents(into);
+  const goneDirs = bound.components.map((c) => c.dir);
   const before = relFilesOf(into);
-  const removed = [];
+  const removed = [...bound.removed];
   const drop = (rel) => {
     fs.rmSync(path.join(into, rel), { recursive: true, force: true });
     removed.push(rel);
@@ -552,7 +719,7 @@ export function stripTemplateSource(into) {
   const files = relFilesOf(into);
   for (const rel of files) {
     if (!IMPORTER.test(rel) || Object.hasOwn(KEPT_TEMPLATE_SOURCE, rel)) continue;
-    for (const spec of specifiersOf(fs.readFileSync(path.join(into, rel), 'utf8'))) {
+    for (const spec of specifiersOf(readRel(into, rel))) {
       const at = landing(spec, rel);
       if (!at || !under(at, TEMPLATE_SOURCE_DIR)) continue;
       const own = OWN_SOURCE.test(rel) && !SHOWS_USE.test(rel);
@@ -560,25 +727,50 @@ export function stripTemplateSource(into) {
         drop(rel);
         break;
       }
-      if (!resolvesIn(files, at)) throw new Error(`${rel} imports ${spec}, template source KEPT_TEMPLATE_SOURCE does not keep: name the file there with its reason`);
+      if (!resolvesIn(files, at, rel)) throw new Error(`${rel} imports ${spec}, template source KEPT_TEMPLATE_SOURCE does not keep: name the file there with its reason`);
     }
   }
   for (const dir of [TEMPLATE_SOURCE_DIR, FLOW_SOURCE_DIR]) removeEmptyDirs(path.join(into, dir));
-  return [...removed, ...dropBrokenImporters(into, before)];
+  return { components: bound.components, exports: bound.exports, removed: [...removed, ...dropBrokenImporters(into, before, goneDirs)] };
+}
+
+/**
+ * The component source that only usage material imports: a file under
+ * `design-system/src/components`, not usage material and not an `index.js` entry, that at
+ * least one file imports and every importer of which is usage material
+ * (sample data a story and a test share, a helper only stories call). Read
+ * before the usage cut.
+ */
+function usageOnlySource(files, into, isUsage) {
+  const importers = new Map();
+  for (const rel of files) {
+    if (!IMPORTER.test(rel)) continue;
+    for (const spec of specifiersOf(readRel(into, rel))) {
+      const at = landing(spec, rel);
+      const hit = at && resolvedIn(files, at, rel);
+      if (hit && hit !== rel) (importers.get(hit) ?? importers.set(hit, new Set()).get(hit)).add(rel);
+    }
+  }
+  return [...importers]
+    .filter(([rel, from]) => under(rel, COMPONENTS_DIR) && !/\/index\.[cm]?[jt]sx?$/.test(rel) && !isUsage(rel) && [...from].every(isUsage))
+    .map(([rel]) => rel)
+    .sort();
 }
 
 /**
  * The `code-only` cut beside the source: the material that shows a component
  * in use or documents it (stories, examples, cases, slots, tests, `.md` and
- * `.mdx`) under `design-system/src`, and the Storybook docs folder, then every
- * file that imported one. Returns the files removed.
+ * `.mdx`) under `design-system/src`, and the Storybook docs folder; the own
+ * source only that material imports (`usageOnlySource`); then every file that
+ * imported one. Returns the files removed.
  */
 export function stripUsage(into) {
   const before = relFilesOf(into);
+  const isUsage = (rel) => rel.startsWith('design-system/src/') && (USAGE_FILE.test(rel) || under(rel, 'design-system/src/storybook-docs'));
+  const usageOnly = new Set(usageOnlySource(before, into, isUsage));
   const removed = [];
   for (const rel of before) {
-    if (!rel.startsWith('design-system/src/')) continue;
-    if (USAGE_FILE.test(rel) || under(rel, 'design-system/src/storybook-docs')) {
+    if (isUsage(rel) || usageOnly.has(rel)) {
       fs.rmSync(path.join(into, rel), { force: true });
       removed.push(rel);
     }
@@ -1082,6 +1274,21 @@ function rewireDsHook(root, swap) {
 }
 
 /**
+ * The rules a copy without templates cannot meet are off for its post-edit
+ * hook, as they are for its scoring (`rulesOffFor`). The copy's own hook reads
+ * the switch; a copy whose hook is missing or cannot read it (a `--ref` from
+ * before it) stops, so no row records rules off that its hook never turned
+ * off. `code-only` and `control` have no hook: their harness is out.
+ */
+export function turnRulesOffInHook(into, arm) {
+  const off = rulesOffFor(arm);
+  if (!off.length || arm === 'code-only' || arm === 'control') return;
+  const hookFile = path.join(into, '.cursor/hooks/ds-usage/post-edit.mjs');
+  if (!fs.existsSync(hookFile) || !fs.readFileSync(hookFile, 'utf8').includes('DS_USAGE_RULES_OFF')) throw new Error(`${arm}: the copy's post-edit hook cannot turn rules off (DS_USAGE_RULES_OFF); pick a --ref that has it`);
+  rewireDsHook(into, (h) => ({ ...h, command: `DS_USAGE_RULES_OFF=${off.join(',')} ${h.command}` }));
+}
+
+/**
  * A plain copy of the repo at `ref` for one arm, with the task's starting
  * folder at `prototypes/eval-<task>/`. Returns the copy's root and the folder.
  */
@@ -1100,8 +1307,9 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
     if (NO_TEMPLATE_DOC_ARMS.includes(arm)) stripTemplates(into);
     if (NO_PATTERN_DOC_ARMS.includes(arm)) stripPatterns(into);
     if (NO_TEMPLATE_SOURCE_ARMS.includes(arm)) {
-      stripTemplateSource(into);
+      const cut = stripTemplateSource(into);
       stripTemplateLookup(into);
+      stripTemplateBoundEntries(into, cut);
     }
     if (arm === 'code-only') stripUsage(into);
   };
@@ -1134,14 +1342,7 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
     rewireDsHook(into, (h) => ({ ...h, command: `DS_USAGE_ROOT="$CLAUDE_PROJECT_DIR" node "${hook}"` }));
   }
   if (arm !== 'code-only') stripLayers();
-  // The rules a copy without templates cannot meet are off for its post-edit hook, as they are for its scoring.
-  // The copy's own hook reads the switch; a `--ref` from before it would run every rule, so the copy stops instead.
-  const off = rulesOffFor(arm);
-  const hookFile = path.join(into, '.cursor/hooks/ds-usage/post-edit.mjs');
-  if (off.length && fs.existsSync(hookFile)) {
-    if (!fs.readFileSync(hookFile, 'utf8').includes('DS_USAGE_RULES_OFF')) throw new Error(`${arm}: the copy's post-edit hook cannot turn rules off (DS_USAGE_RULES_OFF); pick a --ref that has it`);
-    rewireDsHook(into, (h) => ({ ...h, command: `DS_USAGE_RULES_OFF=${off.join(',')} ${h.command}` }));
-  }
+  turnRulesOffInHook(into, arm);
   // Eval implementation and tests are answer-key material in every arm.
   for (const rel of ['scripts/eval-ds-usage.mjs', 'scripts/eval-ds-usage.test.mjs', 'scripts/lib/gemini-agent.mjs', 'scripts/lib/gemini-agent.test.mjs', 'scripts/lib/codex-agent.mjs', 'scripts/lib/codex-agent.test.mjs']) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
   // The scenarios are the answer key's neighbors; neither arm sees them.

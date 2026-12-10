@@ -22,9 +22,9 @@
  *
  * Off switch: `DS_USAGE_HOOK=off` in the environment. `DS_USAGE_RULES_OFF`, a
  * comma-separated list of rule ids, turns those rules off: the usage eval sets
- * it in a copy without templates, for the rules that ask for one. A checker that fails to
- * load or throws exits 0 with nothing said: a broken hook must not stall an
- * agent. `DS_USAGE_HOOK_LOG` moves the log (the tests use it).
+ * it in a copy without templates, for the rules that ask for one. A checker
+ * that fails to load or throws exits 0 with nothing said: a broken hook must
+ * not stall an agent. `DS_USAGE_HOOK_LOG` moves the log (the tests use it).
  *
  * `DS_USAGE_ROOT` names another repo to check: its edited files, facts and
  * log, with this repo's checker. The usage eval's checker-removed arm runs the
