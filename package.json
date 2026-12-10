@@ -22,6 +22,7 @@
     "generate:sound-spec": "node scripts/generate-sound-spec.mjs",
     "generate:icon-lists": "node scripts/generate-icon-lists.mjs",
     "generate:brand-image": "node scripts/generate-brand-image.js",
+    "generate:social-card": "node scripts/generate-social-card.mjs",
     "generate:agent": "node scripts/generate-agent.js",
     "generate:docs-agent-files": "node scripts/generate-docs-agent-files.mjs",
     "generate:agent-views": "node scripts/generate-cheat-sheet.js && node scripts/generate-knowledge-components.js",
