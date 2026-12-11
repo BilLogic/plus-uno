@@ -31,6 +31,11 @@
  *   with-flows       lookup plus the coded Flows: everything. The four rungs, code-only, essentials,
  *                    templates-flows and with-flows, each add one layer to the one below, in code and
  *                    guidance together (`LADDER_VERSION`).
+ *   code-all         off the ladder: code-only with the template and Flow source left in, and the
+ *                    components that render a template. Every piece of design-system code and no
+ *                    guidance: no stories, examples, cases, tests or docs beside the source, no Flow
+ *                    views, no template or pattern docs, no harness. Not a lookup arm; the template
+ *                    rules stay on.
  *
  * Everything but the agent and judge calls is deterministic: the copies, the
  * scoring, the ledger rows and the summary.
