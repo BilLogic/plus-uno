@@ -2345,6 +2345,16 @@ test('each rung and code-all builds its starting folder, and the whole component
       } finally { fs.writeFileSync(app, before); }
       assert.ok(fs.existsSync(path.join(out, `${arm}-barrel`, 'index.html')), arm);
     }
+    // A second task's starting folder builds in code-all too.
+    const roster = prepare({ ref: 'HEAD', arm: 'code-all', task: 'students-roster', into: path.join(out, 'code-all-students-roster') }).folder;
+    await vite.build({
+      configFile: path.join(roster, 'vite.config.js'),
+      root: roster,
+      logLevel: 'silent',
+      css: { preprocessorOptions: { scss: { logger: { warn() {}, debug() {} } } } },
+      build: { outDir: path.join(out, 'code-all-students-roster-start'), emptyOutDir: true },
+    });
+    assert.ok(fs.existsSync(path.join(out, 'code-all-students-roster-start', 'index.html')), 'code-all: students-roster');
   } finally { fs.rmSync(out, { recursive: true, force: true }); }
 });
 
@@ -2659,6 +2669,13 @@ test('every pointer a layer cut looks for is found in a copy with nothing cut: a
       list.forEach((cut, i) => { if (applyCuts(prior, list.slice(0, i)).search(regexOf(cut)) < 0 && text.search(regexOf(cut)) < 0) missed.push(`LAYER_POINTERS.${layer}[${rel}][${i}] ${regexOf(cut)}`); });
     }
   }
+  // code-all's own pointers match their files in a copy with nothing cut.
+  for (const [rel, list] of Object.entries(evalMod.CODE_ALL_POINTERS)) {
+    if (!fs.existsSync(path.join(root, rel))) { missed.push(`CODE_ALL_POINTERS: ${rel} is not in the copy`); continue; }
+    const text = copyFile(root, rel);
+    list.forEach((cut, i) => { if (applyCuts(text, list.slice(0, i)).search(regexOf(cut)) < 0) missed.push(`CODE_ALL_POINTERS[${rel}][${i}] ${regexOf(cut)}`); });
+  }
+  for (const rel of Object.keys(evalMod.CODE_ALL_REMOVED)) if (!fs.existsSync(path.join(root, rel))) missed.push(`CODE_ALL_REMOVED: ${rel} is not in the copy`);
   // The topic pointers: each form is in the copy for a topic the layer takes.
   const goneTopics = (isLayer) => Object.entries(index.topics).filter(([, rel]) => isLayer(rel)).map(([topic]) => topic);
   for (const [layer, isLayer, forms] of [['templates', TEMPLATE_DOC_PATHS, ['run', 'see']], ['patterns', PATTERN_DOC_PATHS, ['run', 'governed']]]) {
@@ -2669,7 +2686,7 @@ test('every pointer a layer cut looks for is found in a copy with nothing cut: a
 
 // This test guards a change in flight: it compares this checkout's module with the one on main, so once the change is merged the two are the same module and it is vacuous. A shallow clone has neither ref; the test then skips, saying why.
 const mainRef = ['origin/main', 'main'].find((ref) => spawnSync('git', ['-C', REPO_ROOT, 'rev-parse', '--verify', '--quiet', ref], { encoding: 'utf8' }).status === 0);
-test('with-flows and every older arm are byte-identical to what the eval prepared before the ladder: the same archive, the previous module\'s strip', { skip: mainRef ? false : 'neither origin/main nor main resolves (a shallow clone), so there is no previous module to compare with' }, async () => {
+test('every arm but code-all is byte-identical to what the eval prepared before: the same archive, the previous module\'s strip', { skip: mainRef ? false : 'neither origin/main nor main resolves (a shallow clone), so there is no previous module to compare with' }, async () => {
   const sh = (args) => spawnSync('git', ['-C', REPO_ROOT, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
   const base = mainRef;
   // The previous module, run in place of this one: its imports point at this checkout's lib, so only the strip differs.
@@ -2681,7 +2698,7 @@ test('with-flows and every older arm are byte-identical to what the eval prepare
     const file = path.join(dir, 'before.mjs');
     fs.writeFileSync(file, source.stdout.replace(/from '\.\//g, `from '${lib}/`));
     const before = await import(pathToFileURL(file).href);
-    for (const arm of ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows']) {
+    for (const arm of ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows', 'code-only', 'essentials', 'templates-flows']) {
       const then = before.prepare({ repoRoot: REPO_ROOT, ref: 'HEAD', arm, task: 'form-states', into: path.join(dir, 'then', arm) }).root;
       const now = prepare({ ref: 'HEAD', arm, task: 'form-states', into: path.join(dir, 'now', arm) }).root;
       const files = listCopy(now);
@@ -2716,6 +2733,7 @@ function sourceCodeAllNeeds() {
   return { templates, flows };
 }
 /** Every import of a copy's code that lands in the copy and resolves to no file there, one line each. */
+// Deliberately independent of the script's `resolvesIn`, so a resolver bug there cannot hide a broken import here.
 function unresolvedImports(root) {
   const files = new Set(listCopy(root));
   const scripts = ['', '.js', '.jsx', '.mjs', '.ts', '.tsx', '.json', '/index.js', '/index.jsx', '/index.ts'];
@@ -2735,14 +2753,19 @@ function unresolvedImports(root) {
   }
   return out;
 }
-/** What a `code-all` copy holds that the arm does not allow, one line each. */
-function codeAllLeaks(root, { task }) {
+/** The lookup's entry points and the guidance files the harness cut leaves, which a `code-all` copy does not hold. */
+const CODE_ALL_GONE = ['scripts/ds.mjs', 'scripts/ds-mcp.mjs', 'netlify/functions/ds-mcp/index.mjs', 'agents/uno-bot/harness-bundle.md', 'agents/reviewers/ds-lens.md', 'docs/connectors/ds-mcp.md'];
+/** What a doc says that points at a Flow, a template or pattern doc, the lookup, or a house rule. */
+const CODE_ALL_GUIDANCE = new RegExp(`${FLOW_MENTION.source}|design-system/src/(?:flows|templates)\\b|agent-views/(?:templates|patterns|flows)\\b|storybook-docs/(?:templates|patterns)\\b|TemplatesOverview|PatternsOverview|\\bds_(?:find|guide)\\b|Governed by|DS-knowledge-is-law|templates-first|PLUS-components-first|no-hallucinated-props`, 'i');
+const DS_TESTS = 'design-system/tests/';
+/** What a `code-all` copy holds that the arm does not allow, one line each. `tests` are the files a `code-only` copy holds under `design-system/tests`. */
+function codeAllLeaks(root, { task, tests }) {
   const leaks = [];
-  const harness = CONTROL_REMOVED;
-  for (const rel of listCopy(root)) {
+  const files = listCopy(root);
+  for (const rel of files) {
     if (rel.startsWith('design-system/src/') && (USAGE_FILE.test(rel) || PLAY_FILE.test(rel))) leaks.push(`${rel}: usage or docs beside the source`);
     if (rel.startsWith(`${DOCS_FOLDER}/`)) leaks.push(`${rel}: the Storybook docs folder`);
-    if (harness.some((h) => rel === h || rel.startsWith(`${h}/`))) leaks.push(`${rel}: the harness`);
+    if (CONTROL_REMOVED.some((h) => rel === h || rel.startsWith(`${h}/`))) leaks.push(`${rel}: the harness`);
     if (TEMPLATE_DOC_PATHS(rel) || PATTERN_DOC_PATHS(rel) || /^design-system\/agent-views\/flows\//.test(rel)) leaks.push(`${rel}: a template doc, pattern doc or Flow view`);
     const proto = rel.match(/^prototypes\/([^/]+)\//)?.[1];
     if (proto && proto !== `eval-${task}`) leaks.push(`${rel}: another prototype`);
@@ -2750,18 +2773,25 @@ function codeAllLeaks(root, { task }) {
   if (copyFile(root, 'package.json').includes('check:ds-usage')) leaks.push('package.json: the checker script');
   if (JSON.parse(copyFile(root, '.claude/settings.json')).hooks) leaks.push('.claude/settings.json: the project hooks');
   if (/design-system\/agent-views|DS-knowledge-is-law/.test(copyFile(root, 'AGENTS.md'))) leaks.push('AGENTS.md: the house rules');
-  for (const rel of FLOW_DOCS) if (fs.existsSync(path.join(root, rel)) && FLOW_MENTION.test(copyFile(root, rel))) leaks.push(`${rel}: points at Flows`);
+  for (const rel of files) if (/\.md$/.test(rel) && CODE_ALL_GUIDANCE.test(copyFile(root, rel))) leaks.push(`${rel}: guidance in a doc (${copyFile(root, rel).match(CODE_ALL_GUIDANCE)[0]})`);
+  if (fs.existsSync(path.join(root, '.mcp.json')) && JSON.parse(copyFile(root, '.mcp.json')).mcpServers?.['plus-ds']) leaks.push('.mcp.json: the lookup server');
+  for (const rel of CODE_ALL_GONE) if (fs.existsSync(path.join(root, rel))) leaks.push(`${rel}: the lookup or a guidance file`);
+  const own = files.filter((rel) => rel.startsWith(DS_TESTS));
+  for (const rel of own) if (!tests.includes(rel)) leaks.push(`${rel}: a design-system test code-only does not hold`);
+  for (const rel of tests) if (!own.includes(rel)) leaks.push(`${rel}: a design-system test code-only holds`);
   return leaks;
 }
 
 test('code-all: the code-only copy with the template and Flow source left in; no usage material, no harness, no pointer at a page that is gone', () => {
   const c = ladderCopies();
   const all = c['code-all'];
-  const leaks = codeAllLeaks(all, { task: 'form-states' });
-  assert.deepEqual(leaks.slice(0, 20), [], `code-all: ${leaks.length} file(s) the arm does not hold`);
+  const tests = listCopy(c['code-only']).filter((rel) => rel.startsWith(DS_TESTS));
+  const leaks = codeAllLeaks(all, { task: 'form-states', tests });
+  assert.deepEqual(leaks.slice(0, 30), [], `code-all: ${leaks.length} file(s) the arm does not hold`);
   // Seen both ways: the copy that holds the usage material, the docs and the harness shows each kind.
-  const full = codeAllLeaks(c['with-flows'], { task: 'form-states' });
-  for (const kind of [/usage or docs/, /Storybook docs folder/, /the harness/, /template doc, pattern doc or Flow view/, /checker script/, /project hooks/, /house rules/, /points at Flows/]) assert.ok(full.some((l) => kind.test(l)), `with-flows shows ${kind}`);
+  const full = codeAllLeaks(c['with-flows'], { task: 'form-states', tests });
+  for (const kind of [/usage or docs/, /Storybook docs folder/, /the harness/, /template doc, pattern doc or Flow view/, /checker script/, /project hooks/, /house rules/, /guidance in a doc/, /lookup server/, /the lookup or a guidance file/, /test code-only does not hold/]) assert.ok(full.some((l) => kind.test(l)), `with-flows shows ${kind}`);
+  assert.ok(codeAllLeaks(all, { task: 'form-states', tests: [...tests, `${DS_TESTS}gone.test.js`] }).some((l) => /test code-only holds/.test(l)), 'a test code-only holds and code-all lacks shows');
 
   // Present: the template components, the barrel and the Flow screens, and every import in the copy resolves.
   const needs = sourceCodeAllNeeds();
@@ -2775,12 +2805,19 @@ test('code-all: the code-only copy with the template and Flow source left in; no
 
   // Beside code-only, code-all adds only the template and Flow source and the components that render a template, and lacks nothing.
   const { missing, added } = ladderDiff(all, c['code-only']);
-  assert.deepEqual(added, [], 'code-only holds nothing code-all lacks');
+  // What code-only holds and code-all lacks is the lookup and the guidance code-all takes out, and the files that imported one.
+  const gone = Object.keys(evalMod.CODE_ALL_REMOVED);
+  const goneOrImportsGone = (rel) => gone.some((g) => rel === g || rel.startsWith(`${g}/`)) || specifiersOf(copyFile(c['code-only'], rel)).some((spec) => {
+    const at = landing(spec, rel);
+    return at && gone.some((g) => at === g || at.replace(/\.[cm]?js$/, '') === g.replace(/\.[cm]?js$/, '') || at.startsWith(`${g}/`));
+  });
+  assert.deepEqual(added.filter((rel) => !goneOrImportsGone(rel)), [], 'code-only holds nothing code-all lacks but the lookup and the guidance code-all takes out');
+  assert.ok(added.length >= gone.length, 'each file code-all takes out is in code-only');
   const layer = templateSourceLayer(all, missing);
   assert.deepEqual(missing.filter((rel) => !layer(rel)), [], 'code-all adds nothing but the template and Flow source, the components that render a template, and what went with them');
-  // The docs code-all holds are code-only's, byte for byte: every pointer cut there is cut here.
+  // The docs code-all holds are code-only's, byte for byte, but for the pointers code-all cuts and the lookup's server and scripts: every pointer cut there is cut here.
   const docs = listCopy(all).filter((rel) => /\.(?:md|mdx|json)$/.test(rel) && !TEMPLATE_SOURCE.test(rel) && !FLOW_SOURCE.test(rel));
-  assert.deepEqual(docs.filter((rel) => !fs.existsSync(path.join(c['code-only'], rel)) || copyFile(all, rel) !== copyFile(c['code-only'], rel)), [], 'code-all\'s docs are code-only\'s');
+  assert.deepEqual(docs.filter((rel) => !fs.existsSync(path.join(c['code-only'], rel)) || copyFile(all, rel) !== copyFile(c['code-only'], rel)), ['.mcp.json', ...Object.keys(evalMod.CODE_ALL_POINTERS), 'package.json'].sort(), 'code-all\'s docs are code-only\'s but for its own cuts');
   const scan = danglingPointers(all, c.control, { counted: (f) => TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f) });
   assert.deepEqual(scan.left, [], 'nothing in code-all points at a template or pattern page');
   // Not a lookup arm: no lookup is wired, and the copy has no index to serve.
@@ -2808,28 +2845,7 @@ test('code-all: the template rules stay on, its rows record the arm, and summary
   assert.ok(evalMod.FLOW_SOURCE_ARMS.includes('code-all') && !FLOW_KEEPING_ARMS.includes('code-all'));
 });
 
-test('code-only, essentials and templates-flows are byte-identical to what the module on main prepares: adding code-all changed no rung\'s copy', { skip: mainRef ? false : 'neither origin/main nor main resolves (a shallow clone), so there is no previous module to compare with' }, async () => {
-  const sh = (args) => spawnSync('git', ['-C', REPO_ROOT, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
-  const source = sh(['show', `${mainRef}:scripts/eval-ds-usage.mjs`]);
-  assert.equal(source.status, 0, source.stderr);
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-main-'));
-  try {
-    const lib = pathToFileURL(path.join(REPO_ROOT, 'scripts')).href;
-    const file = path.join(dir, 'main.mjs');
-    fs.writeFileSync(file, source.stdout.replace(/from '\.\//g, `from '${lib}/`));
-    const before = await import(pathToFileURL(file).href);
-    const c = ladderCopies();
-    for (const arm of ['code-only', 'essentials', 'templates-flows']) {
-      const then = before.prepare({ repoRoot: REPO_ROOT, ref: 'HEAD', arm, task: 'form-states', into: path.join(dir, arm) }).root;
-      const files = listCopy(c[arm]);
-      assert.deepEqual(files, listCopy(then), `${arm}: the same files`);
-      assert.deepEqual(files.filter((rel) => !fs.readFileSync(path.join(c[arm], rel)).equals(fs.readFileSync(path.join(then, rel)))), [], `${arm}: the same bytes`);
-    }
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
-});
-
-
-test('a brief a flow implements is barred from every arm that keeps the Flows, and from no other', () => {
+test('a brief a flow implements is barred from every arm that keeps the Flow source, code-all among them, and from no other', () => {
   assert.deepEqual(FLOW_KEEPING_ARMS, ['templates-flows', 'with-flows']);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-barred-'));
   try {
@@ -2837,9 +2853,9 @@ test('a brief a flow implements is barred from every arm that keeps the Flows, a
     fs.writeFileSync(path.join(root, SCENARIOS, 'covered', 'expected.json'), JSON.stringify({ flow: 'Reflection', screens: [], patterns: [], required_placements: [], against_placements: [] }));
     fs.mkdirSync(path.join(root, 'design-system/agent-views'), { recursive: true });
     fs.writeFileSync(path.join(root, 'design-system/agent-views/ds-index.json'), JSON.stringify({ flows: [{ name: 'Reflection' }] }));
-    for (const arm of FLOW_KEEPING_ARMS) assert.throws(() => refuseNotHeldOut([arm], ['covered'], root), new RegExp(`^Error: ${arm}: covered is implemented by a flow`), arm);
+    for (const arm of evalMod.FLOW_SOURCE_ARMS) assert.throws(() => refuseNotHeldOut([arm], ['covered'], root), new RegExp(`^Error: ${arm}: covered is implemented by a flow`), arm);
     assert.throws(() => refuseNotHeldOut(['essentials', 'templates-flows', 'with-flows'], ['covered'], root), /templates-flows, with-flows: covered/);
-    for (const arm of ['control', 'current', 'lookup', 'essentials']) assert.doesNotThrow(() => refuseNotHeldOut([arm], ['covered'], root), arm);
+    for (const arm of ['control', 'current', 'lookup', 'essentials', 'code-only']) assert.doesNotThrow(() => refuseNotHeldOut([arm], ['covered'], root), arm);
     assert.doesNotThrow(() => refuseNotHeldOut(FLOW_KEEPING_ARMS, [], root));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

@@ -24,8 +24,9 @@
  *                    Not a lookup arm. `control` keeps the template source and the Storybook pages and
  *                    demos that sit beside the source, so it stays out of the ladder.
  *   essentials       rung 1: the lookup arm with the template and Flow source and the template, Flow and
- *                    pattern docs taken out (`stripTemplateSource`, `stripTemplates`, `stripFlows`,
- *                    `stripPatterns`); the template rules (`TEMPLATE_RULES`) are off for its hook and score.
+ *                    pattern docs taken out (`stripTemplateSource`, `stripTemplates`, `stripFlowSource`,
+ *                    `stripFlowViews`, `stripPatterns`); the template rules (`TEMPLATE_RULES`) are off for its
+ *                    hook and score.
  *   templates-flows  essentials plus the template and Flow source, the template docs, the reference
  *                    screens and the coded Flows; the pattern docs stay out.
  *   with-flows       lookup plus the coded Flows: everything. The four rungs, code-only, essentials,
@@ -34,8 +35,9 @@
  *   code-all         off the ladder: code-only with the template and Flow source left in, and the
  *                    components that render a template. Every piece of design-system code and no
  *                    guidance: no stories, examples, cases, tests or docs beside the source, no Flow
- *                    views, no template or pattern docs, no harness. Not a lookup arm; the template
- *                    rules stay on.
+ *                    views, no template or pattern docs, no harness, no lookup, and none of the house
+ *                    rules or pointers the harness cut leaves (`stripGuidanceLeft`). Not a lookup arm;
+ *                    the template rules stay on.
  *
  * Everything but the agent and judge calls is deterministic: the copies, the
  * scoring, the ledger rows and the summary.
@@ -144,12 +146,6 @@ const FLOW_POINTERS = {
 };
 /** What a doc says about flows, as the test of a stripped copy looks for it. */
 export const FLOW_MENTION = /flows\/index\.md|ds[ _]guide\(?["` ]*flow|worked example/i;
-
-/** Takes the coded Flows out of a copy: their source (`stripFlowSource`), and their views with the pointers at them (`stripFlowViews`). */
-export function stripFlows(into) {
-  stripFlowSource(into);
-  stripFlowViews(into);
-}
 
 /** Takes the Flow source out of a copy: the screens, their stories, tests and data. */
 export function stripFlowSource(into) {
@@ -571,7 +567,8 @@ function dropBrokenImporters(into, before, goneDirs = []) {
     const files = relFilesOf(into);
     const broken = [...files].filter((rel) => IMPORTER.test(rel) && specifiersOf(readRel(into, rel)).some((spec) => {
       const at = landing(spec, rel);
-      // A Flow is gone before this cut runs (`stripFlows`), so an import of one counts as taken out too.
+      // An import into the Flow source that resolves to nothing counts as taken out: every arm without the Flow source
+      // loses it (`stripFlowSource`) before any cut that reaches here, and in `code-all`, which keeps it, such an import never loaded.
       return at && !resolvesIn(files, at, rel) && (resolvesIn(before, at, rel) || under(at, FLOW_SOURCE_DIR));
     }));
     if (!broken.length) break;
@@ -836,6 +833,93 @@ export function stripUsage(into) {
     }
   }
   removeEmptyDirs(path.join(into, 'design-system/src'));
+  return [...removed, ...dropBrokenImporters(into, before)];
+}
+
+/**
+ * What `code-all` takes out beyond `code-only`, by path, with the reason: the
+ * lookup's entry points, and the files the harness cut leaves that hold house
+ * rules or design-system guidance. A `code-only` copy still holds them; its
+ * rows, at ladder version 2, were built with them.
+ */
+export const CODE_ALL_REMOVED = {
+  'scripts/ds.mjs': 'the lookup from a shell (`npm run ds`)',
+  'scripts/ds-mcp.mjs': 'the lookup as a local MCP server (`npm run ds:mcp`)',
+  'netlify/functions/ds-mcp': 'the lookup served over HTTPS, with tests that show its answers',
+  'agents/uno-bot/harness-bundle.md': 'the house rules, and glossary text that defines Template, Flow and Pattern',
+  'agents/reviewers/ds-lens.md': 'a review lens that judges a build by the house rules',
+  'docs/connectors/ds-mcp.md': "the lookup's manual, with a worked example that names a coded Flow",
+  'docs/adr/048-agents-build-in-stages-and-a-ds-fact-has-one-home.md': 'the decision that every screen is built in stages from a template',
+};
+/** The servers in a copy's `.mcp.json`, and the npm scripts, that start the lookup. */
+const LOOKUP_SERVERS = ['plus-ds'];
+const LOOKUP_SCRIPTS = ['ds', 'ds:mcp'];
+/**
+ * Pointers `code-all` cuts, beside every flow pointer (`FLOW_POINTERS`), which
+ * it cuts from every doc it keeps rather than from the build-path docs alone:
+ * the lines that point at the Flows, the lookup or a removed guidance file.
+ * Cut like `LAYER_POINTERS`; each must match its file in a copy with nothing cut.
+ */
+export const CODE_ALL_POINTERS = {
+  'README.md': [/^## Design-system lookup: CLI and MCP\n[\s\S]*?(?=^## )/m],
+  'prototypes/README.md': [/^The Specs set did not return\. Flows replaced it:[^\n]*\n[^\n]*\n\n?/m],
+  'docs/engineering/setup.md': [/^- Refresh the Flow views:[^\n]*\n/m],
+  'docs/adr/overview.md': [/^- \[ADR-048\][^\n]*\n/m],
+};
+
+/**
+ * The design-system tests that show a template in use: a test under
+ * `design-system/tests` that imports a template or a Flow, or names a
+ * component that renders one. A `code-only` copy loses the same tests with the
+ * template source (`stripTemplateBoundComponents`, `stripTemplateSource`).
+ */
+function templateTests(into) {
+  const named = templateBoundComponents(into).map((c) => new RegExp(`\\b${c.name}\\b`));
+  return [...relFilesOf(into)].filter((rel) => under(rel, 'design-system/tests') && TEST_FILE.test(rel)).filter((rel) => {
+    const text = readRel(into, rel);
+    return named.some((re) => re.test(text)) || specifiersOf(text).some((spec) => {
+      const at = landing(spec, rel);
+      return at && (under(at, TEMPLATE_SOURCE_DIR) || under(at, FLOW_SOURCE_DIR));
+    });
+  }).sort();
+}
+
+/**
+ * The cut `code-all` makes after the harness is out (`CONTROL_REMOVED`): the
+ * files `CODE_ALL_REMOVED` names, the lookup's server and scripts, the
+ * design-system tests that show a template in use (`templateTests`), every
+ * flow pointer in every doc (the doc walk `stripLayer` uses) and the lines
+ * `CODE_ALL_POINTERS` names; then every file that imported a removed one.
+ * Returns the files removed.
+ */
+export function stripGuidanceLeft(into) {
+  const before = relFilesOf(into);
+  const removed = [...Object.keys(CODE_ALL_REMOVED), ...templateTests(into)].filter((rel) => fs.existsSync(path.join(into, rel)));
+  for (const rel of removed) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
+  const mcp = path.join(into, '.mcp.json');
+  if (fs.existsSync(mcp)) {
+    const config = readJson(mcp);
+    for (const name of LOOKUP_SERVERS) delete config.mcpServers?.[name];
+    if (Object.keys(config.mcpServers ?? {}).length) writeJson(mcp, config);
+    else {
+      fs.rmSync(mcp);
+      removed.push('.mcp.json');
+    }
+  }
+  const pkg = path.join(into, 'package.json');
+  const manifest = readJson(pkg);
+  for (const name of LOOKUP_SCRIPTS) delete manifest.scripts?.[name];
+  writeJson(pkg, manifest);
+  const flowCuts = Object.values(FLOW_POINTERS).flat();
+  for (const file of docsUnder(into)) {
+    const text = fs.readFileSync(file, 'utf8');
+    const cut = cutText(text, flowCuts);
+    if (cut !== text) fs.writeFileSync(file, cut);
+  }
+  for (const [rel, list] of Object.entries(CODE_ALL_POINTERS)) {
+    const file = path.join(into, rel);
+    if (fs.existsSync(file)) fs.writeFileSync(file, cutText(fs.readFileSync(file, 'utf8'), list));
+  }
   return [...removed, ...dropBrokenImporters(into, before)];
 }
 
@@ -1397,6 +1481,8 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
       fs.writeFileSync(settings, `${JSON.stringify(parsed, null, 2)}\n`);
     }
   }
+  // `code-all` also loses the lookup and the guidance the harness cut leaves; `code-only` keeps them, as its rows were built.
+  if (arm === CODE_ALL_ARM) stripGuidanceLeft(into);
   // hook-off: the checker stays in reach, and nothing runs it after an edit.
   if (arm === 'hook-off') rewireDsHook(into, () => null);
   // checker-removed: the agent cannot run the checker, and the hook still scores
