@@ -2808,7 +2808,7 @@ test('code-all: the template rules stay on, its rows record the arm, and summary
   assert.ok(evalMod.FLOW_SOURCE_ARMS.includes('code-all') && !FLOW_KEEPING_ARMS.includes('code-all'));
 });
 
-test('code-all and every other arm: the work leaves each other arm\'s copy as the module on main prepares it, file for file and byte for byte', { skip: mainRef ? false : 'neither origin/main nor main resolves (a shallow clone), so there is no previous module to compare with' }, async () => {
+test('code-only, essentials and templates-flows are byte-identical to what the module on main prepares: adding code-all changed no rung\'s copy', { skip: mainRef ? false : 'neither origin/main nor main resolves (a shallow clone), so there is no previous module to compare with' }, async () => {
   const sh = (args) => spawnSync('git', ['-C', REPO_ROOT, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
   const source = sh(['show', `${mainRef}:scripts/eval-ds-usage.mjs`]);
   assert.equal(source.status, 0, source.stderr);
