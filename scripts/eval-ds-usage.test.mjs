@@ -2336,11 +2336,14 @@ test('each rung and code-all builds its starting folder, and the whole component
       try {
         fs.writeFileSync(app, "import * as DS from '@/components';\nexport default function App() { return <DS.Button>Save</DS.Button>; }\n");
         await build('barrel');
-        // code-all holds the template and Flow source with no usage material beside it: a page on a template that renders a Flow screen still builds.
-        if (arm === 'code-all') {
+        // code-all holds the template and Flow source with no usage material beside it: a page on a template that renders a Flow screen still builds, and in code-only it does not.
+        if (arm === 'code-all' || arm === 'code-only') {
           fs.writeFileSync(app, "import { Page } from '@/templates';\nimport ReflectionFlow from '@/flows/toolkit/reflection/ReflectionFlow';\nexport default function App() { return <Page><ReflectionFlow /></Page>; }\n");
-          await build('template-flow');
-          assert.ok(fs.existsSync(path.join(out, `${arm}-template-flow`, 'index.html')), `${arm}: a template and a Flow screen`);
+          if (arm === 'code-only') await assert.rejects(build('template-flow'), undefined, 'code-only: no template or Flow to build on');
+          else {
+            await build('template-flow');
+            assert.ok(fs.existsSync(path.join(out, `${arm}-template-flow`, 'index.html')), `${arm}: a template and a Flow screen`);
+          }
         }
       } finally { fs.writeFileSync(app, before); }
       assert.ok(fs.existsSync(path.join(out, `${arm}-barrel`, 'index.html')), arm);
@@ -2754,9 +2757,9 @@ function unresolvedImports(root) {
   return out;
 }
 /** The lookup's entry points and the guidance files the harness cut leaves, which a `code-all` copy does not hold. */
-const CODE_ALL_GONE = ['scripts/ds.mjs', 'scripts/ds-mcp.mjs', 'netlify/functions/ds-mcp/index.mjs', 'agents/uno-bot/harness-bundle.md', 'agents/reviewers/ds-lens.md', 'docs/connectors/ds-mcp.md'];
+const CODE_ALL_GONE = ['scripts/ds.mjs', 'scripts/ds-mcp.mjs', 'scripts/lib/ds-lookup.mjs', 'scripts/lib/ds-mcp-server.mjs', 'netlify/functions/ds-mcp/index.mjs', 'agents/uno-bot/harness-bundle.md', 'agents/reviewers/ds-lens.md', 'docs/connectors/ds-mcp.md'];
 /** What a doc says that points at a Flow, a template or pattern doc, the lookup, or a house rule. */
-const CODE_ALL_GUIDANCE = new RegExp(`${FLOW_MENTION.source}|design-system/src/(?:flows|templates)\\b|agent-views/(?:templates|patterns|flows)\\b|storybook-docs/(?:templates|patterns)\\b|TemplatesOverview|PatternsOverview|\\bds_(?:find|guide)\\b|Governed by|DS-knowledge-is-law|templates-first|PLUS-components-first|no-hallucinated-props`, 'i');
+const CODE_ALL_GUIDANCE = new RegExp(`${FLOW_MENTION.source}|design-system/src/(?:flows|templates)\\b|agent-views/(?:templates|patterns|flows)\\b|storybook-docs/(?:templates|patterns)\\b|TemplatesOverview|PatternsOverview|\\bds_(?:find|guide)\\b|Governed by|DS-knowledge-is-law|no-duplicate-components|read-source-first|no-hallucinated-props|FA-Free-only|PLUS-components-first|tokens-over-literals|no-deep-imports|templates-first|Figma-registries-are-law`, 'i');
 const DS_TESTS = 'design-system/tests/';
 /** What a `code-all` copy holds that the arm does not allow, one line each. `tests` are the files a `code-only` copy holds under `design-system/tests`. */
 function codeAllLeaks(root, { task, tests }) {
@@ -2806,13 +2809,18 @@ test('code-all: the code-only copy with the template and Flow source left in; no
   // Beside code-only, code-all adds only the template and Flow source and the components that render a template, and lacks nothing.
   const { missing, added } = ladderDiff(all, c['code-only']);
   // What code-only holds and code-all lacks is the lookup and the guidance code-all takes out, and the files that imported one.
-  const gone = Object.keys(evalMod.CODE_ALL_REMOVED);
-  const goneOrImportsGone = (rel) => gone.some((g) => rel === g || rel.startsWith(`${g}/`)) || specifiersOf(copyFile(c['code-only'], rel)).some((spec) => {
-    const at = landing(spec, rel);
-    return at && gone.some((g) => at === g || at.replace(/\.[cm]?js$/, '') === g.replace(/\.[cm]?js$/, '') || at.startsWith(`${g}/`));
-  });
-  assert.deepEqual(added.filter((rel) => !goneOrImportsGone(rel)), [], 'code-only holds nothing code-all lacks but the lookup and the guidance code-all takes out');
-  assert.ok(added.length >= gone.length, 'each file code-all takes out is in code-only');
+  // The files code-all takes out, then, until none is left, each file of code-only that imports one.
+  const gone = new Set(Object.keys(evalMod.CODE_ALL_REMOVED));
+  const isGone = (at) => [...gone].some((g) => at === g || at.replace(/\.[cm]?js$/, '') === g.replace(/\.[cm]?js$/, '') || at.startsWith(`${g}/`));
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const rel of added) {
+      if (isGone(rel) || !/\.[cm]?[jt]sx?$/.test(rel)) continue;
+      if (specifiersOf(copyFile(c['code-only'], rel)).some((spec) => { const at = landing(spec, rel); return at && isGone(at); })) { gone.add(rel); grew = true; }
+    }
+  }
+  assert.deepEqual(added.filter((rel) => !isGone(rel)), [], 'code-only holds nothing code-all lacks but the lookup and the guidance code-all takes out');
+  assert.ok(Object.keys(evalMod.CODE_ALL_REMOVED).every((g) => added.some((rel) => rel === g || rel.startsWith(`${g}/`))), 'each file code-all takes out is in code-only');
   const layer = templateSourceLayer(all, missing);
   assert.deepEqual(missing.filter((rel) => !layer(rel)), [], 'code-all adds nothing but the template and Flow source, the components that render a template, and what went with them');
   // The docs code-all holds are code-only's, byte for byte, but for the pointers code-all cuts and the lookup's server and scripts: every pointer cut there is cut here.

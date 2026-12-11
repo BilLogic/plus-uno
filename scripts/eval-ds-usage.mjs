@@ -838,14 +838,18 @@ export function stripUsage(into) {
 
 /**
  * What `code-all` takes out beyond `code-only`, by path, with the reason: the
- * lookup's entry points, and the files the harness cut leaves that hold house
- * rules or design-system guidance. A `code-only` copy still holds them; its
+ * lookup, its entry points and its engine, and the files the harness cut leaves
+ * that hold house rules or design-system guidance. A `code-only` copy still holds them; its
  * rows, at ladder version 2, were built with them.
  */
 export const CODE_ALL_REMOVED = {
   'scripts/ds.mjs': 'the lookup from a shell (`npm run ds`)',
   'scripts/ds-mcp.mjs': 'the lookup as a local MCP server (`npm run ds:mcp`)',
   'netlify/functions/ds-mcp': 'the lookup served over HTTPS, with tests that show its answers',
+  'scripts/lib/ds-lookup.mjs': "the lookup itself, whose orientation states the house rules and the build stages",
+  'scripts/lib/ds-mcp-server.mjs': "the lookup's MCP server, whose tool descriptions carry the same stages",
+  'scripts/lib/ds-rank.mjs': "the lookup's ranker",
+  'scripts/lib/__fixtures__/ds-orientation.mjs': "the lookup's orientation as text, kept to test it",
   'agents/uno-bot/harness-bundle.md': 'the house rules, and glossary text that defines Template, Flow and Pattern',
   'agents/reviewers/ds-lens.md': 'a review lens that judges a build by the house rules',
   'docs/connectors/ds-mcp.md': "the lookup's manual, with a worked example that names a coded Flow",
@@ -863,7 +867,7 @@ const LOOKUP_SCRIPTS = ['ds', 'ds:mcp'];
 export const CODE_ALL_POINTERS = {
   'README.md': [/^## Design-system lookup: CLI and MCP\n[\s\S]*?(?=^## )/m],
   'prototypes/README.md': [/^The Specs set did not return\. Flows replaced it:[^\n]*\n[^\n]*\n\n?/m],
-  'docs/engineering/setup.md': [/^- Refresh the Flow views:[^\n]*\n/m],
+  'docs/engineering/setup.md': [/^- Refresh the Flow views:[^\n]*\n/m, /\n\(`FA-Free-only`, AGENTS\.md § Hard rules\)/],
   'docs/adr/overview.md': [/^- \[ADR-048\][^\n]*\n/m],
 };
 
