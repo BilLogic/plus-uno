@@ -24,13 +24,20 @@
  *                    Not a lookup arm. `control` keeps the template source and the Storybook pages and
  *                    demos that sit beside the source, so it stays out of the ladder.
  *   essentials       rung 1: the lookup arm with the template and Flow source and the template, Flow and
- *                    pattern docs taken out (`stripTemplateSource`, `stripTemplates`, `stripFlows`,
- *                    `stripPatterns`); the template rules (`TEMPLATE_RULES`) are off for its hook and score.
+ *                    pattern docs taken out (`stripTemplateSource`, `stripTemplates`, `stripFlowSource`,
+ *                    `stripFlowViews`, `stripPatterns`); the template rules (`TEMPLATE_RULES`) are off for its
+ *                    hook and score.
  *   templates-flows  essentials plus the template and Flow source, the template docs, the reference
  *                    screens and the coded Flows; the pattern docs stay out.
  *   with-flows       lookup plus the coded Flows: everything. The four rungs, code-only, essentials,
  *                    templates-flows and with-flows, each add one layer to the one below, in code and
  *                    guidance together (`LADDER_VERSION`).
+ *   code-all         off the ladder: code-only with the template and Flow source left in, and the
+ *                    components that render a template. Every piece of design-system code and no
+ *                    guidance: no stories, examples, cases, tests or docs beside the source, no Flow
+ *                    views, no template or pattern docs, no harness, no lookup, and none of the house
+ *                    rules or pointers the harness cut leaves (`stripGuidanceLeft`). Not a lookup arm;
+ *                    the template rules stay on.
  *
  * Everything but the agent and judge calls is deterministic: the copies, the
  * scoring, the ledger rows and the summary.
@@ -91,7 +98,7 @@ export const TASKS = [
  * debt seeded.
  */
 export const SEEDED = ['debt-extend', 'migrate-retired', 'triage-repair'];
-export const ARMS = ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows', 'essentials', 'templates-flows', 'code-only'];
+export const ARMS = ['control', 'current', 'hook-off', 'checker-removed', 'lookup', 'with-flows', 'essentials', 'templates-flows', 'code-only', 'code-all'];
 /** The arms that add the design-system lookup to current, and the tools each serves (by `ds` subcommand). */
 export const LOOKUP_ARMS = ['lookup', 'with-flows', 'essentials', 'templates-flows'];
 /** The arms `compare` judges by the lookup's keep rule unless told otherwise. The flows question is one of fit, read from `summary`. */
@@ -101,14 +108,31 @@ const KEEP_RULE_ARMS = ['lookup'];
  * The only difference between `with-flows` and `lookup` is whether a flow can be found.
  */
 export const FLOWS_ARM = 'with-flows';
-/** The arms whose copy keeps the coded Flows; every other arm's copy has them taken out (`stripFlows`). */
+/** The arms whose copy keeps the coded Flows, views and source; every other arm's copy has the views taken out (`stripFlowViews`). */
 export const FLOW_KEEPING_ARMS = ['templates-flows', FLOWS_ARM];
-/** The arms whose copy has the template docs taken out (`stripTemplates`): the rungs below `templates-flows`. */
-export const NO_TEMPLATE_DOC_ARMS = ['code-only', 'essentials'];
-/** The arms whose copy has the pattern docs taken out (`stripPatterns`): the rungs below `with-flows`. */
-export const NO_PATTERN_DOC_ARMS = ['code-only', 'essentials', 'templates-flows'];
-/** Where the flows live in a copy: their source and their generated agent views. */
-const FLOWS_MATERIAL = ['design-system/src/flows', 'design-system/agent-views/flows'];
+/**
+ * The arm off the ladder: the `code-only` copy with the template and Flow source left in, and still no guidance.
+ * It asks whether the code alone, every piece of it, keeps an agent on the system.
+ */
+export const CODE_ALL_ARM = 'code-all';
+/** The arms whose copy keeps the Flow source; every other arm's copy has it taken out (`stripFlowSource`). */
+export const FLOW_SOURCE_ARMS = [...FLOW_KEEPING_ARMS, CODE_ALL_ARM];
+/** The arms whose copy has the template docs taken out (`stripTemplates`): the rungs below `templates-flows`, and `code-all`. */
+export const NO_TEMPLATE_DOC_ARMS = ['code-only', 'essentials', CODE_ALL_ARM];
+/** The arms whose copy has the pattern docs taken out (`stripPatterns`): the rungs below `with-flows`, and `code-all`. */
+export const NO_PATTERN_DOC_ARMS = ['code-only', 'essentials', 'templates-flows', CODE_ALL_ARM];
+/**
+ * The arms with no guidance at all: the harness out as at `control`, and the usage material beside the source out
+ * too (`stripUsage`). Their layers are cut while the copy still has the index.
+ */
+export const BARE_ARMS = ['code-only', CODE_ALL_ARM];
+/** The arms whose copy has the harness taken out (CONTROL_REMOVED, controlAgents, no checker script, no hooks). */
+const NO_HARNESS_ARMS = ['control', ...BARE_ARMS];
+/**
+ * The Flow views in a copy: the generated agent views, and the generated parts data the Flows' docs pages read (each
+ * part's description, roles and patterns). The source is `FLOW_SOURCE_DIR`.
+ */
+const FLOW_VIEWS = ['design-system/agent-views/flows', 'design-system/src/flows/flow-parts.json'];
 const DS_INDEX_FILE = 'design-system/agent-views/ds-index.json';
 /**
  * The build-path docs that point at flows, and each pointer as it is cut. A
@@ -123,9 +147,14 @@ const FLOW_POINTERS = {
 /** What a doc says about flows, as the test of a stripped copy looks for it. */
 export const FLOW_MENTION = /flows\/index\.md|ds[ _]guide\(?["` ]*flow|worked example/i;
 
-/** Takes the coded Flows out of a copy: their source, their views, their index entries and the pointers at them. */
-export function stripFlows(into) {
-  for (const rel of FLOWS_MATERIAL) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
+/** Takes the Flow source out of a copy: the screens, their stories, tests and data. */
+export function stripFlowSource(into) {
+  fs.rmSync(path.join(into, FLOW_SOURCE_DIR), { recursive: true, force: true });
+}
+
+/** Takes the Flow views out of a copy: the generated views and parts data, the index entries and the pointers at them. The source stays. */
+export function stripFlowViews(into) {
+  for (const rel of FLOW_VIEWS) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
   const index = path.join(into, DS_INDEX_FILE);
   if (fs.existsSync(index)) {
     const parsed = parseDsIndex(fs.readFileSync(index, 'utf8'));
@@ -470,10 +499,10 @@ const COMPONENT_BARREL = `${COMPONENTS_DIR}/index.js`;
 /** The folders under `design-system/src` that hold the design system's own source, where a file that is not usage material is code the copy needs. */
 export const OWN_SOURCE_DIRS = ['components', 'lib', 'styles', 'tokens', 'dataviz', 'sound', 'assets'];
 const OWN_SOURCE = new RegExp(`^design-system/src/(?:${OWN_SOURCE_DIRS.join('|')})/`);
-/** A file that shows a component or a template in use, or documents one: a story, an example, a case, slots, a test, a doc. */
-export const USAGE_FILE = /(?:\.(?:stories|test|spec)\.[cm]?[jt]sx?|(?:[Ee]xamples|[Cc]ases)\.jsx|\.slots\.json|\.mdx?)$|(?:^|\/)__tests__\//;
+/** A file that shows a component, a template or a Flow in use, or documents one: a story, its play file, an example, a case, slots, a test, a doc. */
+export const USAGE_FILE = /(?:\.(?:stories|play|test|spec)\.[cm]?[jt]sx?|(?:[Ee]xamples|[Cc]ases)\.jsx|\.slots\.json|\.mdx?)$|(?:^|\/)__tests__\//;
 /** The usage files that are code or pages, which can import a template; a `.md` or a slots file imports nothing. */
-const SHOWS_USE = /(?:\.(?:stories|test|spec)\.[cm]?[jt]sx?|(?:[Ee]xamples|[Cc]ases)\.jsx|\.mdx)$|(?:^|\/)__tests__\//;
+const SHOWS_USE = /(?:\.(?:stories|play|test|spec)\.[cm]?[jt]sx?|(?:[Ee]xamples|[Cc]ases)\.jsx|\.mdx)$|(?:^|\/)__tests__\//;
 /** A test file, which can name a component by text alone: a namespace import, a path it reads. */
 const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$|(?:^|\/)__tests__\//;
 /** The files whose imports a copy is read for. */
@@ -538,7 +567,8 @@ function dropBrokenImporters(into, before, goneDirs = []) {
     const files = relFilesOf(into);
     const broken = [...files].filter((rel) => IMPORTER.test(rel) && specifiersOf(readRel(into, rel)).some((spec) => {
       const at = landing(spec, rel);
-      // A Flow is gone before this cut runs (`stripFlows`), so an import of one counts as taken out too.
+      // An import into the Flow source that resolves to nothing counts as taken out: every arm without the Flow source
+      // loses it (`stripFlowSource`) before any cut that reaches here, and in `code-all`, which keeps it, such an import never loaded.
       return at && !resolvesIn(files, at, rel) && (resolvesIn(before, at, rel) || under(at, FLOW_SOURCE_DIR));
     }));
     if (!broken.length) break;
@@ -692,12 +722,31 @@ export function stripTemplateBoundEntries(into, { components, exports = [] }) {
   }
 }
 
+/** A prototype other than the task's, which is copied in after the cuts. */
+const isOtherPrototype = (rel) => /^prototypes\/[^/]+\//.test(rel);
+
+/**
+ * Takes every prototype out of a copy, and then every file that imported one.
+ * The task's starting folder is copied in after. Returns the files removed.
+ */
+export function stripOtherPrototypes(into) {
+  const before = relFilesOf(into);
+  const removed = [];
+  for (const rel of before) {
+    if (!isOtherPrototype(rel)) continue;
+    fs.rmSync(path.join(into, rel), { force: true });
+    removed.push(rel);
+  }
+  removeEmptyDirs(path.join(into, 'prototypes'));
+  return [...removed, ...dropBrokenImporters(into, before)];
+}
+
 /**
  * Takes the template and Flow source out of a copy, with everything that shows
  * a template in use: the components that render one
- * (`stripTemplateBoundComponents`), the other prototypes, and any file outside
- * the design system's own source that imports a template (a story, an
- * example, a case, a test, a docs page or demo). The files
+ * (`stripTemplateBoundComponents`), and any file outside the design system's
+ * own source that imports a template (a story, an example, a case, a test, a
+ * docs page or demo). The other prototypes go before it (`stripOtherPrototypes`). The files
  * `KEPT_TEMPLATE_SOURCE` names stay. Own source outside a component folder
  * that imports a template file the list does not keep stops the copy, since
  * it would no longer build. Returns the components removed and the files.
@@ -713,8 +762,6 @@ export function stripTemplateSource(into) {
   };
   for (const rel of before) {
     if ((under(rel, TEMPLATE_SOURCE_DIR) && !Object.hasOwn(KEPT_TEMPLATE_SOURCE, rel)) || under(rel, FLOW_SOURCE_DIR)) drop(rel);
-    // Every prototype but the task's, which is copied in after the cut.
-    else if (/^prototypes\/[^/]+\//.test(rel)) drop(rel);
   }
   const files = relFilesOf(into);
   for (const rel of files) {
@@ -734,12 +781,20 @@ export function stripTemplateSource(into) {
   return { components: bound.components, exports: bound.exports, removed: [...removed, ...dropBrokenImporters(into, before, goneDirs)] };
 }
 
+/** A component or a Flow screen: a PascalCase module. A Flow screen only stories render is still a screen the Flow holds. */
+const MODULE_FILE = /\/[A-Z][^/]*\.[cm]?[jt]sx?$/;
 /**
- * The component source that only usage material imports: a file under
- * `design-system/src/components`, not usage material and not an `index.js` entry, that at
- * least one file imports and every importer of which is usage material
- * (sample data a story and a test share, a helper only stories call). Read
- * before the usage cut.
+ * Where a file only usage material imports is usage too: any component file,
+ * and a template or Flow file that is not a module (`MODULE_FILE`): a story's
+ * render helper, the parts data only the docs pages read.
+ */
+const usageOnlyCandidate = (rel) => under(rel, COMPONENTS_DIR) || ((under(rel, TEMPLATE_SOURCE_DIR) || under(rel, FLOW_SOURCE_DIR)) && !MODULE_FILE.test(rel));
+
+/**
+ * The source that only usage material imports: a file `usageOnlyCandidate`
+ * accepts, not usage material and not an `index.js` entry, that at least one
+ * file imports and every importer of which is usage material (sample data a
+ * story and a test share, a helper only stories call). Read before the usage cut.
  */
 function usageOnlySource(files, into, isUsage) {
   const importers = new Map();
@@ -752,17 +807,19 @@ function usageOnlySource(files, into, isUsage) {
     }
   }
   return [...importers]
-    .filter(([rel, from]) => under(rel, COMPONENTS_DIR) && !/\/index\.[cm]?[jt]sx?$/.test(rel) && !isUsage(rel) && [...from].every(isUsage))
+    .filter(([rel, from]) => usageOnlyCandidate(rel) && !/\/index\.[cm]?[jt]sx?$/.test(rel) && !isUsage(rel) && [...from].every(isUsage))
     .map(([rel]) => rel)
     .sort();
 }
 
 /**
- * The `code-only` cut beside the source: the material that shows a component
- * in use or documents it (stories, examples, cases, slots, tests, `.md` and
- * `.mdx`) under `design-system/src`, and the Storybook docs folder; the own
- * source only that material imports (`usageOnlySource`); then every file that
- * imported one. Returns the files removed.
+ * The cut beside the source at the bare arms (`BARE_ARMS`): the material that
+ * shows a component, a template or a Flow in use or documents it (stories,
+ * play files, examples, cases, slots, tests, `.md` and `.mdx`) under
+ * `design-system/src`, and the Storybook docs folder; the source only that
+ * material imports (`usageOnlySource`); then every file that imported one,
+ * which takes the template demos and the Flows' docs pages (they build on the
+ * docs folder). Returns the files removed.
  */
 export function stripUsage(into) {
   const before = relFilesOf(into);
@@ -776,6 +833,97 @@ export function stripUsage(into) {
     }
   }
   removeEmptyDirs(path.join(into, 'design-system/src'));
+  return [...removed, ...dropBrokenImporters(into, before)];
+}
+
+/**
+ * What `code-all` takes out beyond `code-only`, by path, with the reason: the
+ * lookup, its entry points and its engine, and the files the harness cut leaves
+ * that hold house rules or design-system guidance. A `code-only` copy still holds them; its
+ * rows, at ladder version 2, were built with them.
+ */
+export const CODE_ALL_REMOVED = {
+  'scripts/ds.mjs': 'the lookup from a shell (`npm run ds`)',
+  'scripts/ds-mcp.mjs': 'the lookup as a local MCP server (`npm run ds:mcp`)',
+  'netlify/functions/ds-mcp': 'the lookup served over HTTPS, with tests that show its answers',
+  'scripts/lib/ds-lookup.mjs': "the lookup itself, whose orientation states the house rules and the build stages",
+  'scripts/lib/ds-mcp-server.mjs': "the lookup's MCP server, whose tool descriptions carry the same stages",
+  'scripts/lib/ds-rank.mjs': "the lookup's ranker",
+  'scripts/lib/__fixtures__/ds-orientation.mjs': "the lookup's orientation as text, kept to test it",
+  'agents/uno-bot/harness-bundle.md': 'the house rules, and glossary text that defines Template, Flow and Pattern',
+  'agents/reviewers/ds-lens.md': 'a review lens that judges a build by the house rules',
+  'docs/connectors/ds-mcp.md': "the lookup's manual, with a worked example that names a coded Flow",
+  'docs/adr/048-agents-build-in-stages-and-a-ds-fact-has-one-home.md': 'the decision that every screen is built in stages from a template',
+};
+/** The servers in a copy's `.mcp.json`, and the npm scripts, that start the lookup. */
+const LOOKUP_SERVERS = ['plus-ds'];
+const LOOKUP_SCRIPTS = ['ds', 'ds:mcp'];
+/**
+ * Pointers `code-all` cuts, beside every flow pointer (`FLOW_POINTERS`), which
+ * it cuts from every doc it keeps rather than from the build-path docs alone:
+ * the lines that point at the Flows, the lookup or a removed guidance file.
+ * Cut like `LAYER_POINTERS`; each must match its file in a copy with nothing cut.
+ */
+export const CODE_ALL_POINTERS = {
+  'README.md': [/^## Design-system lookup: CLI and MCP\n[\s\S]*?(?=^## )/m],
+  'prototypes/README.md': [/^The Specs set did not return\. Flows replaced it:[^\n]*\n[^\n]*\n\n?/m],
+  'docs/engineering/setup.md': [/^- Refresh the Flow views:[^\n]*\n/m, /\n\(`FA-Free-only`, AGENTS\.md § Hard rules\)/],
+  'docs/adr/overview.md': [/^- \[ADR-048\][^\n]*\n/m],
+};
+
+/**
+ * The design-system tests that show a template in use: a test under
+ * `design-system/tests` that imports a template or a Flow, or names a
+ * component that renders one. A `code-only` copy loses the same tests with the
+ * template source (`stripTemplateBoundComponents`, `stripTemplateSource`).
+ */
+function templateTests(into) {
+  const named = templateBoundComponents(into).map((c) => new RegExp(`\\b${c.name}\\b`));
+  return [...relFilesOf(into)].filter((rel) => under(rel, 'design-system/tests') && TEST_FILE.test(rel)).filter((rel) => {
+    const text = readRel(into, rel);
+    return named.some((re) => re.test(text)) || specifiersOf(text).some((spec) => {
+      const at = landing(spec, rel);
+      return at && (under(at, TEMPLATE_SOURCE_DIR) || under(at, FLOW_SOURCE_DIR));
+    });
+  }).sort();
+}
+
+/**
+ * The cut `code-all` makes after the harness is out (`CONTROL_REMOVED`): the
+ * files `CODE_ALL_REMOVED` names, the lookup's server and scripts, the
+ * design-system tests that show a template in use (`templateTests`), every
+ * flow pointer in every doc (the doc walk `stripLayer` uses) and the lines
+ * `CODE_ALL_POINTERS` names; then every file that imported a removed one.
+ * Returns the files removed.
+ */
+export function stripGuidanceLeft(into) {
+  const before = relFilesOf(into);
+  const removed = [...Object.keys(CODE_ALL_REMOVED), ...templateTests(into)].filter((rel) => fs.existsSync(path.join(into, rel)));
+  for (const rel of removed) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
+  const mcp = path.join(into, '.mcp.json');
+  if (fs.existsSync(mcp)) {
+    const config = readJson(mcp);
+    for (const name of LOOKUP_SERVERS) delete config.mcpServers?.[name];
+    if (Object.keys(config.mcpServers ?? {}).length) writeJson(mcp, config);
+    else {
+      fs.rmSync(mcp);
+      removed.push('.mcp.json');
+    }
+  }
+  const pkg = path.join(into, 'package.json');
+  const manifest = readJson(pkg);
+  for (const name of LOOKUP_SCRIPTS) delete manifest.scripts?.[name];
+  writeJson(pkg, manifest);
+  const flowCuts = Object.values(FLOW_POINTERS).flat();
+  for (const file of docsUnder(into)) {
+    const text = fs.readFileSync(file, 'utf8');
+    const cut = cutText(text, flowCuts);
+    if (cut !== text) fs.writeFileSync(file, cut);
+  }
+  for (const [rel, list] of Object.entries(CODE_ALL_POINTERS)) {
+    const file = path.join(into, rel);
+    if (fs.existsSync(file)) fs.writeFileSync(file, cutText(fs.readFileSync(file, 'utf8'), list));
+  }
   return [...removed, ...dropBrokenImporters(into, before)];
 }
 
@@ -813,8 +961,12 @@ export function stripTemplateLookup(into) {
 export const TEMPLATE_RULES = ['ds/page-starts-from-pattern', 'ds/placement'];
 /** The rungs whose copy holds no template or Flow source: below `templates-flows`. */
 export const NO_TEMPLATE_SOURCE_ARMS = ['code-only', 'essentials'];
+/** The arms whose copy holds no prototype but the task's (`stripOtherPrototypes`): the rungs below `templates-flows`, and `code-all`. */
+export const NO_OTHER_PROTOTYPE_ARMS = [...NO_TEMPLATE_SOURCE_ARMS, CODE_ALL_ARM];
 /** The rules off for an arm's hook and scoring, sorted; none for an arm that keeps the templates. */
 export const rulesOffFor = (arm) => (NO_TEMPLATE_SOURCE_ARMS.includes(arm) ? [...TEMPLATE_RULES].sort() : []);
+/** The fields a row records of the ladder its arm was built under: the ladder's version and the rules off. */
+export const ladderFieldsOf = (arm) => ({ ladder_version: LADDER_VERSION, rules_off: rulesOffFor(arm) });
 /**
  * The ladder's definition a row was built under. 1: the bottom two rungs kept
  * the template and Flow source and the usage material beside it. 2: each rung
@@ -1195,16 +1347,16 @@ export function expectedFor(task, repoRoot = REPO_ROOT) {
 export const loadExpected = expectedFor;
 
 /**
- * The tasks an arm that keeps the coded Flows (`FLOW_KEEPING_ARMS`) may not run: a brief a flow implements would be
+ * The tasks an arm that keeps the Flow source (`FLOW_SOURCE_ARMS`) may not run: a brief a flow implements would be
  * answered by copying the flow, which measures nothing about briefs no flow covers.
  */
 export function notHeldOut(tasks, repoRoot = REPO_ROOT) {
   return tasks.filter((task) => expectedFor(task, repoRoot)?.flow != null);
 }
 
-/** Throws when an arm that keeps the coded Flows is asked to run a task a flow implements. */
+/** Throws when an arm that keeps the Flow source is asked to run a task a flow implements. */
 export function refuseNotHeldOut(arms, tasks, repoRoot = REPO_ROOT) {
-  const flowArms = arms.filter((arm) => FLOW_KEEPING_ARMS.includes(arm));
+  const flowArms = arms.filter((arm) => FLOW_SOURCE_ARMS.includes(arm));
   if (!flowArms.length) return;
   const covered = notHeldOut(tasks, repoRoot);
   if (covered.length) throw new Error(`${flowArms.join(', ')}: ${covered.join(', ')} ${covered.length === 1 ? 'is' : 'are'} implemented by a flow (\`flow\` in expected.json), so not held out; drop ${covered.length === 1 ? 'it' : 'them'} from --tasks`);
@@ -1278,11 +1430,11 @@ function rewireDsHook(root, swap) {
  * hook, as they are for its scoring (`rulesOffFor`). The copy's own hook reads
  * the switch; a copy whose hook is missing or cannot read it (a `--ref` from
  * before it) stops, so no row records rules off that its hook never turned
- * off. `code-only` and `control` have no hook: their harness is out.
+ * off. The arms with the harness out (`control`, `BARE_ARMS`) have no hook.
  */
 export function turnRulesOffInHook(into, arm) {
   const off = rulesOffFor(arm);
-  if (!off.length || arm === 'code-only' || arm === 'control') return;
+  if (!off.length || NO_HARNESS_ARMS.includes(arm)) return;
   const hookFile = path.join(into, '.cursor/hooks/ds-usage/post-edit.mjs');
   if (!fs.existsSync(hookFile) || !fs.readFileSync(hookFile, 'utf8').includes('DS_USAGE_RULES_OFF')) throw new Error(`${arm}: the copy's post-edit hook cannot turn rules off (DS_USAGE_RULES_OFF); pick a --ref that has it`);
   rewireDsHook(into, (h) => ({ ...h, command: `DS_USAGE_RULES_OFF=${off.join(',')} ${h.command}` }));
@@ -1300,22 +1452,25 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
     const target = path.join(repoRoot, link);
     if (fs.existsSync(target)) fs.symlinkSync(fs.realpathSync(target), path.join(into, link));
   }
-  // Each layer is on the ladder from `code-only` up: Flows are kept by `templates-flows` and `with-flows` only; template docs by every arm but `code-only` and `essentials`; pattern docs by every arm but `code-only`, `essentials` and `templates-flows`.
-  // Template and Flow source, and what shows a template in use, arrive with `templates-flows` too; `code-only` also loses the usage material beside the source.
+  // Each layer is on the ladder from `code-only` up: Flow views are kept by `templates-flows` and `with-flows` only; template docs by every arm but `code-only` and `essentials`; pattern docs by every arm but `code-only`, `essentials` and `templates-flows`.
+  // Template and Flow source, and what shows a template in use, arrive with `templates-flows` too; the bare arms also lose the usage material beside the source.
+  // `code-all`, off the ladder, is `code-only` with the template and Flow source left in: it keeps the Flow source without the views and loses every doc layer.
   const stripLayers = () => {
-    if (!FLOW_KEEPING_ARMS.includes(arm)) stripFlows(into);
+    if (!FLOW_SOURCE_ARMS.includes(arm)) stripFlowSource(into);
+    if (!FLOW_KEEPING_ARMS.includes(arm)) stripFlowViews(into);
     if (NO_TEMPLATE_DOC_ARMS.includes(arm)) stripTemplates(into);
     if (NO_PATTERN_DOC_ARMS.includes(arm)) stripPatterns(into);
+    if (NO_OTHER_PROTOTYPE_ARMS.includes(arm)) stripOtherPrototypes(into);
     if (NO_TEMPLATE_SOURCE_ARMS.includes(arm)) {
       const cut = stripTemplateSource(into);
       stripTemplateLookup(into);
       stripTemplateBoundEntries(into, cut);
     }
-    if (arm === 'code-only') stripUsage(into);
+    if (BARE_ARMS.includes(arm)) stripUsage(into);
   };
-  // `code-only` is cut while the copy still has the index: the cuts read the page titles from it, so the copy's other docs lose the same pointers `essentials` loses. `control` is cut after its harness is out, as it always was.
-  if (arm === 'code-only') stripLayers();
-  if (arm === 'control' || arm === 'code-only') {
+  // The bare arms are cut while the copy still has the index: the cuts read the page titles from it, so the copy's other docs lose the same pointers `essentials` loses. `control` is cut after its harness is out, as it always was.
+  if (BARE_ARMS.includes(arm)) stripLayers();
+  if (NO_HARNESS_ARMS.includes(arm)) {
     for (const rel of CONTROL_REMOVED) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
     const agents = path.join(into, 'AGENTS.md');
     fs.writeFileSync(agents, controlAgents(fs.readFileSync(agents, 'utf8')));
@@ -1330,6 +1485,8 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
       fs.writeFileSync(settings, `${JSON.stringify(parsed, null, 2)}\n`);
     }
   }
+  // `code-all` also loses the lookup and the guidance the harness cut leaves; `code-only` keeps them, as its rows were built.
+  if (arm === CODE_ALL_ARM) stripGuidanceLeft(into);
   // hook-off: the checker stays in reach, and nothing runs it after an edit.
   if (arm === 'hook-off') rewireDsHook(into, () => null);
   // checker-removed: the agent cannot run the checker, and the hook still scores
@@ -1341,7 +1498,7 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
     const hook = path.join(repoRoot, '.cursor/hooks/ds-usage/post-edit.mjs');
     rewireDsHook(into, (h) => ({ ...h, command: `DS_USAGE_ROOT="$CLAUDE_PROJECT_DIR" node "${hook}"` }));
   }
-  if (arm !== 'code-only') stripLayers();
+  if (!BARE_ARMS.includes(arm)) stripLayers();
   turnRulesOffInHook(into, arm);
   // Eval implementation and tests are answer-key material in every arm.
   for (const rel of ['scripts/eval-ds-usage.mjs', 'scripts/eval-ds-usage.test.mjs', 'scripts/lib/gemini-agent.mjs', 'scripts/lib/gemini-agent.test.mjs', 'scripts/lib/codex-agent.mjs', 'scripts/lib/codex-agent.test.mjs']) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
@@ -2725,7 +2882,7 @@ const NAME_PATTERNS = [
 /** The index of the full-model-id pattern in `NAME_PATTERNS`: in source it stops a pack, where a bare name only counts. */
 const MODEL_ID_PATTERN = 1;
 /** Arm names no other text uses: scrubbed wherever they appear in prose, hyphenated or underscored as the harness writes them. */
-const DISTINCT_ARMS = ['hook-off', 'checker-removed', 'with-flows', 'templates-flows'];
+const DISTINCT_ARMS = ['hook-off', 'checker-removed', 'with-flows', 'templates-flows', CODE_ALL_ARM];
 /** Arm names that are also ordinary words (a lookup, the current page, a control): scrubbed only where they read as an arm. */
 const ORDINARY_ARMS = ['lookup', 'current', 'control', 'essentials', 'code-only'];
 const ARM_CONTEXT = '(?:arm|rung|harness|condition|variant)';
@@ -3545,8 +3702,7 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
       arm,
       task,
       run: n,
-      ladder_version: LADDER_VERSION,
-      rules_off: rulesOff,
+      ...ladderFieldsOf(arm),
       escapes: scored.escapes,
       by_rule: scored.byRule,
       warnings: scored.warnings,
