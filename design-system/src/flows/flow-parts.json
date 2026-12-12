@@ -751,6 +751,31 @@
         "FromReflections"
       ]
     },
+    "TakeFillInFlag": {
+      "name": "Take a fill-in",
+      "componentName": "TakeFillInFlag",
+      "flow": "Toolkit",
+      "description": "What a tutor sees when taking a fill-in: it goes straight through, then the result.",
+      "source": "design-system/src/flows/toolkit/sessions/TakeFillInFlag.jsx",
+      "storyFile": "design-system/src/flows/toolkit/sessions/TakeFillInFlag.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "FlagGroup",
+          "Icon"
+        ],
+        "templates": [],
+        "patterns": [
+          "Notifications"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Taken",
+        "TakenBySomeoneElse"
+      ]
+    },
     "WholeSessionSection": {
       "name": "Whole session questions",
       "componentName": "WholeSessionSection",
