@@ -774,6 +774,48 @@
         "CollapsedWithError"
       ]
     },
+    "StudentsList": {
+      "name": "Students list",
+      "componentName": "StudentsList",
+      "flow": "Toolkit",
+      "description": "The Students list: everyone a tutor has tutored this semester, one row per student with how their week stands and their last session. Pill views (All students, Needs support, Eligible for reward) and a search by name combine; once either narrows the list a count says how many are listed. The table sorts the whole list and pages it past 50 students.",
+      "source": "design-system/src/flows/toolkit/students/StudentsList.jsx",
+      "storyFile": "design-system/src/flows/toolkit/students/StudentsList.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "DynamicTable",
+          "EmptyState",
+          "IconButton",
+          "SearchField",
+          "Skeleton",
+          "StatusTag",
+          "Tabs",
+          "VisuallyHidden"
+        ],
+        "templates": [
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Loading",
+          "Navigation",
+          "Overflow",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Students"
+      ],
+      "states": [
+        "AllStudents",
+        "NeedsSupport",
+        "EligibleForReward",
+        "Loading",
+        "NoMatch"
+      ]
+    },
     "SubmittedConfirmation": {
       "name": "Submitted modal",
       "componentName": "SubmittedConfirmation",
@@ -798,6 +840,31 @@
         "Submitted",
         "WithAnEscalation",
         "FromReflections"
+      ]
+    },
+    "TakeFillInFlag": {
+      "name": "Take a fill-in",
+      "componentName": "TakeFillInFlag",
+      "flow": "Toolkit",
+      "description": "What a tutor sees when taking a fill-in: it goes straight through, then the result.",
+      "source": "design-system/src/flows/toolkit/sessions/TakeFillInFlag.jsx",
+      "storyFile": "design-system/src/flows/toolkit/sessions/TakeFillInFlag.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "FlagGroup",
+          "Icon"
+        ],
+        "templates": [],
+        "patterns": [
+          "Notifications"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Taken",
+        "TakenBySomeoneElse"
       ]
     },
     "WholeSessionSection": {
@@ -832,6 +899,101 @@
         "Rated3",
         "Rated5",
         "RatedFollowUpUnansweredOnSubmit"
+      ]
+    }
+  },
+  "Training": {
+    "LeadTutorModule": {
+      "name": "Lead tutor onboarding",
+      "componentName": "LeadTutorModule",
+      "flow": "Training",
+      "description": "Lead tutor onboarding: Module 11, for leads only, as a raised card with its one action, above the flat record of the onboarding the lead finished first. The module gates nothing, so it carries no lock line or count.",
+      "source": "design-system/src/flows/training/onboarding/LeadTutorModule.jsx",
+      "storyFile": "design-system/src/flows/training/onboarding/LeadTutorModule.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "Heading",
+          "HeadingContextProvider",
+          "Icon"
+        ],
+        "templates": [
+          "Card"
+        ],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Onboarding"
+      ],
+      "states": [
+        "ModuleToStart"
+      ]
+    },
+    "OnboardingCertificate": {
+      "name": "Certificate and completed steps",
+      "componentName": "OnboardingCertificate",
+      "flow": "Training",
+      "description": "Certificate and completed steps: what a tutor sees once all 15 onboarding steps are done. The certificate takes the progress gate's place with one next step, and the finished modules and lessons fold away under it.",
+      "source": "design-system/src/flows/training/onboarding/OnboardingCertificate.jsx",
+      "storyFile": "design-system/src/flows/training/onboarding/OnboardingCertificate.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Accordion",
+          "Button",
+          "DynamicTable",
+          "Heading",
+          "HeadingContextProvider",
+          "Icon",
+          "Skeleton",
+          "StatusTag",
+          "Tile",
+          "Tooltip",
+          "VisuallyHidden"
+        ],
+        "templates": [
+          "Card",
+          "Table"
+        ],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Onboarding"
+      ],
+      "states": [
+        "Done"
+      ]
+    },
+    "OnboardingSteps": {
+      "name": "Onboarding steps",
+      "componentName": "OnboardingSteps",
+      "flow": "Training",
+      "description": "Onboarding steps: the ten modules in strict order, then the five lessons open alongside them. A done or current module opens; a later one is locked, and its title says which module unlocks it.",
+      "source": "design-system/src/flows/training/onboarding/OnboardingSteps.jsx",
+      "storyFile": "design-system/src/flows/training/onboarding/OnboardingSteps.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "DynamicTable",
+          "Skeleton",
+          "StatusTag",
+          "Tooltip",
+          "VisuallyHidden"
+        ],
+        "templates": [
+          "Table"
+        ],
+        "patterns": [
+          "Disabled",
+          "Indicators",
+          "Loading"
+        ]
+      },
+      "whereUsed": [
+        "Onboarding"
+      ],
+      "states": [
+        "ModulesInProgress",
+        "Loading"
       ]
     }
   }
