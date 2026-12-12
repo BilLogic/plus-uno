@@ -4,7 +4,7 @@
       "name": "Approvals",
       "componentName": "ApprovalsQueue",
       "flow": "Admin",
-      "description": "Approvals: the queue of call-offs and weekly changes a supervisor decides. A filtered table, one row per request; a row opens the decision Panel, which decides Excused or Unexcused (Approve or Decline for a weekly change), and an excused call-off lands as a flag with Undo. Decisions live in memory and are reported through callbacks.",
+      "description": "Approvals: the queue of call-offs and weekly changes a supervisor decides. A filtered table, one row per request; a row opens the decision Panel, which decides Excused or Unexcused (Approve or Decline for a weekly change).",
       "source": "design-system/src/flows/admin/sessions/ApprovalsQueue.jsx",
       "storyFile": "design-system/src/flows/admin/sessions/ApprovalsQueue.stories.jsx",
       "builtFrom": {
@@ -13,8 +13,6 @@
           "Button",
           "DynamicTable",
           "EmptyState",
-          "FilterButton",
-          "Flag",
           "FlagGroup",
           "Heading",
           "HeadingContextProvider",
@@ -37,7 +35,6 @@
           "PanelOverlay",
           "PanelSubheader",
           "PanelUpAction",
-          "Section",
           "Table"
         ],
         "patterns": [
