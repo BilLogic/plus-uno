@@ -19,6 +19,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Report what happened](Toolkit/Report what happened.md) — Toolkit; one page
 - [Sessions](Toolkit/Sessions.md) — Toolkit; one page
 - [Students](Toolkit/Students.md) — Toolkit; one page
+- [Clips](Training/Clips.md) — Training; one page
 - [Lesson](Training/Lesson.md) — Training; one page
 - [Lessons](Training/Lessons.md) — Training; one page
 - [Lessons journey](Training/Lessons journey.md) — Training; one page
