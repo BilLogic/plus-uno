@@ -4,10 +4,9 @@
  * moment a call-off was sent) passed in: nothing here reads the clock.
  */
 
-import { dateOf } from './slotDates.js';
+import PropTypes from 'prop-types';
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+import { MONTHS, SHORT_WEEKDAYS, dateOf, dayOf, toDate } from './slotDates.js';
 
 /** Under this many hours before a session starts, a call-off is late: the supervisor decides it. */
 export const LATE_HOURS = 12;
@@ -15,11 +14,26 @@ export const LATE_HOURS = 12;
 /** What the tutor asks for: a swap, or to call the session off. */
 export const CALL_OFF_MODES = ['swap', 'calloff'];
 
-/** "now", or any moment, as a Date, from an ISO string or a Date. */
-export const toDate = (value) => (value instanceof Date ? value : new Date(value));
+/** The supervisor's two decisions on a late call-off. */
+export const CALL_OFF_OUTCOMES = ['excused', 'unexcused'];
 
-/** A row's day as `YYYY-MM-DD` from a Date, in local time. */
-const dayOfDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const moment = PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]);
+
+/**
+ * One call-off as the host holds it, the same shape everywhere it is passed:
+ * `mode` (`swap` or `calloff`), `reason` (a reason's value, `illness`),
+ * `sentAt` (when it was sent) and, once the supervisor records it, `decision`
+ * (`{ outcome: 'excused' | 'unexcused', at }`).
+ */
+export const callOffShape = PropTypes.shape({
+    mode: PropTypes.oneOf(CALL_OFF_MODES),
+    reason: PropTypes.string,
+    sentAt: moment.isRequired,
+    decision: PropTypes.shape({
+        outcome: PropTypes.oneOf(CALL_OFF_OUTCOMES).isRequired,
+        at: moment.isRequired,
+    }),
+});
 
 /** When one of the tutor's sessions starts, from its `day` and 24-hour `start`. */
 export const startOf = (row) => {
@@ -42,7 +56,7 @@ export const isDecided = (callOff) => Boolean(callOff?.decision);
 export const hasCallOffMenu = (row, now, callOff) => {
     const at = toDate(now);
     return !row.canceled
-        && row.day !== dayOfDate(at)
+        && row.day !== dayOf(at)
         && startOf(row) > at
         && !isDecided(callOff);
 };
@@ -56,18 +70,44 @@ const clockOf = (date) => {
 /** "Thu Nov 19, 1:48 pm": when a call-off was sent or decided. */
 export const stampOf = (value) => {
     const date = toDate(value);
-    return `${WEEKDAYS[date.getDay()]} ${MONTHS[date.getMonth()]} ${date.getDate()}, ${clockOf(date)}`;
+    return `${SHORT_WEEKDAYS[date.getDay()]} ${MONTHS[date.getMonth()]} ${date.getDate()}, ${clockOf(date)}`;
 };
 
-/** A session's time with the half of the day it ends in: "1:45 to 2:45 pm". School hours: an hour before 8 is an afternoon one. */
-const timeWithHalf = (time) => {
-    const end = Number(time.split(' to ')[1]?.split(':')[0]);
-    if (Number.isNaN(end)) return time;
-    const hour = end < 8 ? end + 12 : end;
-    return `${time} ${hour >= 12 ? 'pm' : 'am'}`;
+/** Minutes past midnight of a 24-hour clock time: "13:45" is 825. */
+const minutesOf = (clock) => {
+    const [h, m] = clock.split(':').map(Number);
+    return h * 60 + m;
 };
 
-/** The teacher a session's period names: "Ms. Whitaker, period 8" names Ms. Whitaker. */
+/** Which half of the day a time falls in, from its minutes past midnight. */
+const halfOf = (minutes) => (Math.floor(minutes / 60) % 24 < 12 ? 'am' : 'pm');
+
+const HALF_DAY = 12 * 60;
+
+/**
+ * A session's time with its half of the day: "1:45 to 2:45 pm". The start's
+ * half comes from the row's 24-hour `start`; the end is the first time after
+ * the start that the end of `time` reads on a clock face, so its half follows
+ * from the start too. A session that crosses noon marks both halves:
+ * "11:30 am to 12:30 pm". A time with no end ("All day") reads as it is.
+ */
+const timeWithHalf = (row) => {
+    const [from, to] = row.time.split(' to ');
+    if (!row.start || !/^\d{1,2}:\d{2}$/.test(to ?? '')) return row.time;
+    const start = minutesOf(row.start);
+    const [h, m] = to.split(':').map(Number);
+    let end = (h % 12) * 60 + m;
+    while (end <= start) end += HALF_DAY;
+    const startHalf = halfOf(start);
+    const endHalf = halfOf(end);
+    return startHalf === endHalf ? `${row.time} ${endHalf}` : `${from} ${startHalf} to ${to} ${endHalf}`;
+};
+
+/**
+ * The teacher a session's period names: "Ms. Whitaker, period 8" names Ms.
+ * Whitaker. A row of Mine carries its teacher and period as one string, so the
+ * teacher is read from before its comma.
+ */
 const teacherOf = (period) => period.split(',')[0];
 
 /**
@@ -76,8 +116,8 @@ const teacherOf = (period) => period.split(',')[0];
  * "Mon, Nov 23 · 1:45 to 2:45 pm · Westview K-8, Mr. Okafor".
  */
 export const sessionLine = (row, now) => {
-    const date = row.day === dayOfDate(toDate(now)) ? 'Today' : row.date;
-    return `${date} · ${timeWithHalf(row.time)} · ${row.school}, ${teacherOf(row.period)}`;
+    const date = row.day === dayOf(toDate(now)) ? 'Today' : row.date;
+    return `${date} · ${timeWithHalf(row)} · ${row.school}, ${teacherOf(row.period)}`;
 };
 
 /**

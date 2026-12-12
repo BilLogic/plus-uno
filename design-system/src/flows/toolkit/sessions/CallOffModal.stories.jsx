@@ -3,8 +3,9 @@ import PropTypes from 'prop-types';
 import { expect, fn, waitFor, within } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
+import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.jsx';
 import { SESSIONS_PAGE, SUPERVISOR } from '../fixtures.js';
-import { callOffTag } from './callOff.js';
+import { callOffShape, callOffTag } from './callOff.js';
 import CallOffMenu from './CallOffMenu.jsx';
 import CallOffModal from './CallOffModal.jsx';
 import { TipTag } from './SessionsList.jsx';
@@ -26,8 +27,6 @@ export const RULES = [
     'A call-off more than 12 hours out is approved automatically; under 12 hours it waits for the supervisor.',
     'A request left open stays open, with reminders to the supervisor, until the supervisor decides.',
     'The supervisor records a late call-off as Excused or Unexcused.',
-    'More actions shows on a scheduled session that is not today’s and not canceled: Call off this session and Ask for a swap; after sending, only Withdraw call-off, which restores the row.',
-    'The Reason is required: Send stays enabled, and pressed with no reason it marks Reason and moves focus there.',
 ];
 
 const NEXT_WEEK = SESSIONS_PAGE.open.mine.next[0].rows;
@@ -65,7 +64,7 @@ const Status = ({ row, callOff }) => {
     const id = `${row.id}-call-off-${callOff.decision?.outcome ?? 'sent'}`;
     return <TipTag id={id} tip={tag.tip} appearance={tag.appearance}>{tag.text}</TipTag>;
 };
-Status.propTypes = { row: CallOffModal.propTypes.session, callOff: PropTypes.object.isRequired };
+Status.propTypes = { row: CallOffModal.propTypes.session, callOff: callOffShape.isRequired };
 
 const Stack = ({ children }) => (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--stack-md)' }}>{children}</div>
@@ -123,6 +122,12 @@ export const PartPageStory = {
             expect(livePart.matches(selector) || livePart.querySelector(selector), `anatomy "${label}" resolves`).toBeTruthy();
         }
 
+        // Both row-menu states are open, each inside its own example's box.
+        await waitFor(() => expect(canvasElement.querySelectorAll('.plus-dropdown-menu')).toHaveLength(2));
+        for (const menu of canvasElement.querySelectorAll('.plus-dropdown-menu')) {
+            expect(menu.closest('[data-docs-overlay-container]'), 'a row menu stays in its own box').not.toBeNull();
+        }
+
         const propsBlock = canvasElement.querySelector('[data-testid="part-properties"]');
         expect(propsBlock).not.toBeNull();
         const hasRow = propsBlock.querySelector('tbody tr, tr');
@@ -159,25 +164,38 @@ export const LateCallOff = {
     },
 };
 
+/**
+ * A row menu held open in a box of its own: the menu draws inside it, and the
+ * box grows to hold it, so the two menu states on the Part page each stay in
+ * their own example rather than both opening over the page.
+ */
+const OpenMenu = (props) => (
+    <DocsOverlayBoundary containHeight>
+        <CallOffMenu row={MONDAY} defaultOpen {...props} />
+    </DocsOverlayBoundary>
+);
+OpenMenu.propTypes = { isSent: PropTypes.bool };
+
 /** Row menu: the more-actions menu on a scheduled session. */
 export const RowMenu = {
     name: 'Row menu',
-    render: () => <CallOffMenu row={MONDAY} defaultOpen />,
+    render: () => <OpenMenu />,
     play: async ({ canvasElement }) => {
-        const body = within(canvasElement.ownerDocument.body);
-        await waitFor(() => expect(body.getByRole('menuitem', { name: 'Call off this session' })).toBeInTheDocument());
-        await expect(body.getByRole('menuitem', { name: 'Ask for a swap' })).toBeInTheDocument();
+        // The menu draws inside the story's own box, not over the page.
+        const canvas = within(canvasElement);
+        await waitFor(() => expect(canvas.getByRole('menuitem', { name: 'Call off this session' })).toBeInTheDocument());
+        await expect(canvas.getByRole('menuitem', { name: 'Ask for a swap' })).toBeInTheDocument();
     },
 };
 
 /** Row menu after sending: only Withdraw call-off is left. */
 export const RowMenuAfterSending = {
     name: 'Row menu after sending',
-    render: () => <CallOffMenu row={MONDAY} isSent defaultOpen />,
+    render: () => <OpenMenu isSent />,
     play: async ({ canvasElement }) => {
-        const body = within(canvasElement.ownerDocument.body);
-        await waitFor(() => expect(body.getByRole('menuitem', { name: 'Withdraw call-off' })).toBeInTheDocument());
-        await expect(body.queryByRole('menuitem', { name: 'Call off this session' })).toBeNull();
+        const canvas = within(canvasElement);
+        await waitFor(() => expect(canvas.getByRole('menuitem', { name: 'Withdraw call-off' })).toBeInTheDocument());
+        await expect(canvas.queryByRole('menuitem', { name: 'Call off this session' })).toBeNull();
     },
 };
 

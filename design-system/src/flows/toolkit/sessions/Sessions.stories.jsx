@@ -691,24 +691,55 @@ const CALL_OFF_ARGS = { now: '2026-11-19T13:48:00', range: 'next' };
 const MORE_MONDAY = 'More actions, Westview K-8, Mon, Nov 23';
 const CANT_MAKE_IT = 'Can’t make it?';
 
-/** The open row menu's item texts; the menu renders outside the canvas. */
-const menuItemsOf = async (canvasElement) => {
-    const body = canvasElement.ownerDocument.body;
-    await waitFor(() => expect(body.querySelector('.plus-dropdown-menu [role="menuitem"]')).not.toBeNull());
-    return [...body.querySelector('.plus-dropdown-menu').querySelectorAll('[role="menuitem"]')].map((item) => item.textContent);
+/** A row's More actions button, by its name. */
+const moreButton = (canvasElement, more) => within(canvasElement).findByRole('button', { name: more });
+
+/**
+ * The item texts of the menu a row's More actions opened: the popup its
+ * trigger controls, so a menu another story or row left open is never read.
+ * The menu renders outside the canvas.
+ */
+const menuItemsOf = async (trigger) => {
+    const doc = trigger.ownerDocument;
+    let menu = null;
+    await waitFor(() => {
+        menu = doc.getElementById(trigger.getAttribute('aria-controls') ?? '');
+        expect(menu?.querySelector('[role="menuitem"]')).toBeTruthy();
+    });
+    return [...menu.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent);
 };
 
-/** Opens a row's More actions. */
+/** Opens a row's More actions and returns its items. */
 const openMenu = async (canvasElement, more = MORE_MONDAY) => {
-    await userEvent.click(await within(canvasElement).findByRole('button', { name: more }));
-    return menuItemsOf(canvasElement);
+    const trigger = await moreButton(canvasElement, more);
+    await userEvent.click(trigger);
+    return menuItemsOf(trigger);
 };
 
-/** Opens a row's More actions and picks `item`; returns the Modal it opens, if any. */
+/** Opens a row's More actions, unless it is open already, and picks `item`. */
 const pickFromMenu = async (canvasElement, item, more = MORE_MONDAY) => {
-    await openMenu(canvasElement, more);
-    await userEvent.click(await within(canvasElement.ownerDocument.body).findByRole('menuitem', { name: item }));
+    const trigger = await moreButton(canvasElement, more);
+    if (trigger.getAttribute('aria-expanded') !== 'true') await userEvent.click(trigger);
+    await menuItemsOf(trigger);
+    const menu = canvasElement.ownerDocument.getElementById(trigger.getAttribute('aria-controls'));
+    await userEvent.click(within(menu).getByRole('menuitem', { name: item }));
 };
+
+/** Closes the open row menu with Escape, so no menu is left open when the story ends. */
+const closeMenu = async (canvasElement, more = MORE_MONDAY) => {
+    const trigger = await moreButton(canvasElement, more);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+};
+
+/**
+ * Waits for the Flag with this title to leave. A leaving Flag stays mounted
+ * until its exit motion ends, marked `data-leaving`; gone counts too.
+ */
+const expectFlagLeaving = (canvas, title) => waitFor(() => {
+    const flag = canvas.queryByText(title)?.closest('.plus-flag');
+    expect(!flag || flag.hasAttribute('data-leaving'), `the "${title}" Flag is leaving`).toBe(true);
+});
 
 /** Picks Illness, the one reason the boards draw. */
 const chooseIllness = async (canvasElement, dialog) => {
@@ -819,18 +850,21 @@ export const CallOffSent = {
 
 /**
  * Call off: withdraw. Once a call-off is sent, the row's More actions holds
- * only Withdraw call-off.
+ * only Withdraw call-off; picking it takes the call-off back: its Flag
+ * leaves and the row reads "Moved from 2:15" again.
  */
 export const CallOffWithdraw = {
     name: 'Call off: withdraw',
     args: CALL_OFF_ARGS,
-    play: async ({ canvasElement }) => {
+    play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await callOffMonday(canvasElement);
-        const flag = await flagOf(canvas, 'Call-off approved');
-        await userEvent.click(within(flag).getByRole('button', { name: 'Dismiss flag' }));
-        await waitFor(() => expect(canvas.queryByText('Call-off approved')).toBeNull(), { timeout: 5000 });
+        await flagOf(canvas, 'Call-off approved');
         await expect(await openMenu(canvasElement)).toEqual(['Withdraw call-off']);
+        await pickFromMenu(canvasElement, 'Withdraw call-off');
+        await expect(args.onWithdrawCallOff).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Mon, Nov 23' }));
+        await expectFlagLeaving(canvas, 'Call-off approved');
+        await expect(rowFor(canvas, 'Your sessions', 'Mon, Nov 23')).toHaveTextContent('Moved from 2:15');
     },
 };
 
@@ -893,16 +927,17 @@ export const CallOffThenWithdraw = {
 
         await pickFromMenu(canvasElement, 'Withdraw call-off');
         await expect(args.onWithdrawCallOff).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Mon, Nov 23' }));
-        await waitFor(() => expect(canvas.queryByText('Call-off approved')).toBeNull(), { timeout: 5000 });
+        await expectFlagLeaving(canvas, 'Call-off approved');
         const monday = rowFor(canvas, 'Your sessions', 'Mon, Nov 23');
         await expect(monday).toHaveTextContent('Moved from 2:15');
         await expect(monday).not.toHaveTextContent('Called off');
         await waitFor(() => expect(within(monday).getByRole('button', { name: MORE_MONDAY })).toHaveFocus());
         await expect(await openMenu(canvasElement)).toEqual(['Call off this session', 'Ask for a swap']);
+        await closeMenu(canvasElement);
     },
 };
 
-/** The lines a cell's text sits on; jsdom lays nothing out, so there it counts none and the browser run measures. */
+/** The lines a cell's visible text runs to: the distinct line boxes its text sits on, hidden text left out. */
 const linesOf = (el) => {
     const doc = el.ownerDocument;
     const walker = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -910,44 +945,82 @@ const linesOf = (el) => {
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         if (!node.textContent.trim() || node.parentElement.closest('.visually-hidden')) continue;
         const range = doc.createRange();
-        if (typeof range.getClientRects !== 'function') return 0;
         range.selectNodeContents(node);
         [...range.getClientRects()].filter((r) => r.width > 0).forEach((r) => tops.add(Math.round(r.top)));
     }
     return tops.size;
 };
 
-/**
- * What the call-off changes get wrong in the table: a clipped Status or Action
- * cell, a status tag on more than one line, or a header on more than one line.
- */
-const callOffFaults = (tableEl) => {
-    const heads = [...tableEl.querySelectorAll('thead th')];
-    const columns = ['Status', 'Action'].map((name) => heads.findIndex((th) => th.textContent.trim() === name));
-    const clipped = [...tableEl.querySelectorAll('tbody tr')]
-        .flatMap((tr) => columns.map((index) => tr.children[index]).filter(Boolean))
-        .flatMap((td) => [td, ...td.querySelectorAll('*')])
-        .filter((el) => !el.closest('.visually-hidden'))
+/** What a table gets wrong: a clipped body cell or anything in one, a status tag on more than one line, a header on more than one line. */
+const tableFaults = (tableEl) => {
+    // Text read and not seen is meant to be one pixel wide: a tip read as a description, a count's name.
+    const clipped = [...tableEl.querySelectorAll('tbody td, tbody td *')]
+        .filter((el) => !el.closest('.visually-hidden, .plus-count__label'))
         .filter((el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX !== 'visible')
         .map((el) => `clipped: ${el.textContent.trim()}`);
     const tags = [...tableEl.querySelectorAll('tbody .plus-status')]
         .filter((tag) => linesOf(tag) > 1)
         .map((tag) => `tag on ${linesOf(tag)} lines: ${tag.textContent.trim()}`);
-    const headers = heads
+    const headers = [...tableEl.querySelectorAll('thead th')]
         .filter((th) => linesOf(th) > 1)
         .map((th) => `header on ${linesOf(th)} lines: ${th.textContent.trim()}`);
-    return [...clipped, ...tags, ...headers];
+    return [...new Set([...clipped, ...tags, ...headers])];
+};
+
+/** Both tables as they stand, Open to you and the Schedule's, each with what it gets wrong. */
+const pageFaults = (canvas, schedule) => ({
+    'Open to you': tableFaults(table(canvas, 'Open to you')),
+    [schedule]: tableFaults(table(canvas, schedule)),
+});
+const NO_FAULTS = (schedule) => ({ 'Open to you': [], [schedule]: [] });
+
+/** Measures on a 1280 screen, in the page's own fonts, once the Sidebar is docked open beside the page. */
+const AT_1280 = {
+    tags: [...TEST, 'measures-layout'],
+    render: (args) => (
+        <div style={{ inlineSize: 1280, blockSize: 800 }}>
+            <SessionsPage {...args} />
+        </div>
+    ),
+};
+const readyToMeasure = async (canvasElement) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole('heading', { level: 1, name: 'Sessions' });
+    await canvasElement.ownerDocument.fonts?.ready;
+    const nav = canvas.getByRole('navigation', { name: 'Main' });
+    await expect(nav.closest('[inert]'), 'the Sidebar is live').toBeNull();
+    await expect(within(nav).getByText('Sessions'), 'the Sidebar is open, its labels showing').toBeVisible();
+    return canvas;
 };
 
 /**
- * On a 1280 screen, with the longest call-off statuses in Mine (Called off ·
+ * On a 1280 screen with the Sidebar open and no call-off: every body cell in
+ * Open to you and the Schedule shows its whole text and every header reads on
+ * one line, in Mine over each range (today's row, with its Today tag,
+ * included) and in All sessions. Read on Thu, Nov 19.
+ */
+export const TestTablesFitAt1280 = {
+    ...AT_1280,
+    name: 'Test: tables fit at 1280',
+    play: async ({ canvasElement }) => {
+        const canvas = await readyToMeasure(canvasElement);
+        for (const label of ['This week', 'Next week', 'This month', 'Semester']) {
+            if (label !== 'This week') await chooseRange(canvasElement, label);
+            await expect(pageFaults(canvas, 'Your sessions'), `Mine, ${label}`).toEqual(NO_FAULTS('Your sessions'));
+        }
+        await userEvent.click(pill(canvas, 'All sessions'));
+        await expect(pageFaults(canvas, 'All sessions'), 'All sessions').toEqual(NO_FAULTS('All sessions'));
+    },
+};
+
+/**
+ * The same with call-offs in Mine: the longest statuses (Called off ·
  * Unexcused, Pending · Sam R.) and More actions on the rows that offer it,
- * every Status and Action cell shows its whole text and every header reads
- * on one line. Read on Tue, Nov 24 at 9:10 am.
+ * then All sessions, which shows no call-off. Read on Tue, Nov 24 at 9:10 am.
  */
 export const TestCallOffFitsAt1280 = {
+    ...AT_1280,
     name: 'Test: call-off statuses fit at 1280',
-    tags: TEST,
     args: {
         now: '2026-11-24T09:10:00',
         range: 'next',
@@ -961,16 +1034,13 @@ export const TestCallOffFitsAt1280 = {
             'lincoln-middle-whitaker-nov-24': { mode: 'swap', reason: 'illness', sentAt: '2026-11-24T09:00:00' },
         },
     },
-    render: (args) => (
-        <div style={{ inlineSize: 1280, blockSize: 800 }}>
-            <SessionsPage {...args} />
-        </div>
-    ),
     play: async ({ canvasElement }) => {
-        const canvas = within(canvasElement);
+        const canvas = await readyToMeasure(canvasElement);
         await expect(await canvas.findByText('Called off · Unexcused')).toBeInTheDocument();
         await expect(canvas.getByText('Pending · Sam R.')).toBeInTheDocument();
-        await canvasElement.ownerDocument.fonts?.ready;
-        await expect(callOffFaults(table(canvas, 'Your sessions'))).toEqual([]);
+        await expect(pageFaults(canvas, 'Your sessions'), 'Mine, Next week').toEqual(NO_FAULTS('Your sessions'));
+        await userEvent.click(pill(canvas, 'All sessions'));
+        await expect(pageFaults(canvas, 'All sessions'), 'All sessions').toEqual(NO_FAULTS('All sessions'));
     },
 };
+

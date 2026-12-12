@@ -9,6 +9,7 @@ import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TUTOR } from '../fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS } from '../reflections/ReflectionsPage.jsx';
 import SessionsList, { OPEN_TITLE, RANGES, VIEWS, actionLabel, useControllable } from './SessionsList.jsx';
 import CallOffModal from './CallOffModal.jsx';
+import { callOffShape } from './callOff.js';
 import { moreLabel } from './CallOffMenu.jsx';
 import SignUpModal from './SignUpModal.jsx';
 import TakeFillInFlag, { TAKE_FILL_IN_FLAGS } from './TakeFillInFlag.jsx';
@@ -324,7 +325,7 @@ SessionsPageContent.propTypes = {
     onAddToCalendar: PropTypes.func,
     onCallOff: PropTypes.func,
     onWithdrawCallOff: PropTypes.func,
-    callOffs: PropTypes.object,
+    callOffs: PropTypes.objectOf(callOffShape),
     view: PropTypes.oneOf(VIEWS.map((v) => v.key)),
     onViewChange: PropTypes.func,
     range: PropTypes.oneOf(RANGES.map((r) => r.key)),
@@ -374,18 +375,11 @@ SessionsPageBody.propTypes = {
     /** Withdraw call-off in a row's More actions: called with the session. The page restores the row itself. */
     onWithdrawCallOff: PropTypes.func,
     /**
-     * The call-offs the host already holds, by session id: each `{ mode, reason, sentAt, decision? }`, `sentAt` when it
-     * was sent and `decision` the supervisor's, `{ outcome: 'excused' | 'unexcused', at }`. Those sent this visit join them.
+     * The call-offs the host holds, by session id: each `{ mode, reason, sentAt, decision? }`, `sentAt` when it was sent
+     * and `decision` the supervisor's, `{ outcome: 'excused' | 'unexcused', at }`. Read on every render, so a decision
+     * recorded after the page opens shows in its row; those sent this visit join them, and the host's record wins.
      */
-    callOffs: PropTypes.objectOf(PropTypes.shape({
-        mode: PropTypes.oneOf(['swap', 'calloff']),
-        reason: PropTypes.string,
-        sentAt: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]).isRequired,
-        decision: PropTypes.shape({
-            outcome: PropTypes.oneOf(['excused', 'unexcused']).isRequired,
-            at: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]).isRequired,
-        }),
-    })),
+    callOffs: PropTypes.objectOf(callOffShape),
     /** Today's Open session, or a scheduled session's school name: called with the row. */
     onOpenSession: PropTypes.func,
     /** An earlier session's Start reflection, when its reflection is owed: called with the row. */
@@ -410,7 +404,7 @@ const SessionsPage = ({ onInbox = () => {}, ...bodyProps }) => {
     const [covered, setCovered] = useState(false);
     return (
         <div style={{ position: 'relative', blockSize: '100%' }}>
-            {/* The sign-up Modal covers the whole Frame: the Sidebar and page behind it are inert and hidden from assistive tech. */}
+            {/* The sign-up or call-off Modal covers the whole Frame: the Sidebar and page behind it are inert and hidden from assistive tech. */}
             <div inert={covered || undefined} aria-hidden={covered || undefined} style={{ blockSize: '100%' }}>
                 <SessionsOverlay.Provider value={{ host, setCovered }}>
                     <Frame sidebarDocked sidebar={<SessionsSidebar onInbox={onInbox} />}>

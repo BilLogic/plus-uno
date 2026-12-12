@@ -17,7 +17,8 @@ import {
 import { Table } from '@/templates';
 
 import { JOIN_OPENS_MINUTES_BEFORE, SESSIONS_DEFAULT_NOW, SUPERVISOR } from '../fixtures.js';
-import { callOffTag, hasCallOffMenu } from './callOff.js';
+import { callOffShape, callOffTag, hasCallOffMenu } from './callOff.js';
+import { dayOf, pad, toDate } from './slotDates.js';
 import CallOffMenu from './CallOffMenu.jsx';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -83,13 +84,6 @@ const ESCALATION_TAGS = {
 
 /** Whether an earlier session still needs the tutor: a reflection owed or an upload stopped. */
 const needsYou = (row) => Boolean(REFLECTION_LEFT[row.reflection]);
-
-// "now" as a Date, from an ISO string or a Date.
-const toDate = (now) => (now instanceof Date ? now : new Date(now));
-/** A number as two digits: 9 reads "09". */
-export const pad = (n) => String(n).padStart(2, '0');
-/** A Date's day as `YYYY-MM-DD`, in local time. */
-export const dayOf = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
 /** "15:30" less the join window, as the boards write a time: "3:15". */
 const joinTime = (start) => {
@@ -179,21 +173,24 @@ const rowAction = (row, { onTakeSession, onSignUp }, from) => {
 
 // The columns. Every column but School and period sets a width, so the
 // school, teacher and period, the longest text in a row, take the room left.
-// The widths are steps of the smallest width token: a date with its Today
-// tag, a time range, a count of tutors or a line about students, a tag, and
-// one compact Button.
+// The widths are steps of the smallest width token: a date (in Mine with its
+// Today tag), a time range, a count of tutors or a line about students
+// ("Set at session start"), a tag, and one compact Button. They are sized to
+// read whole on a 1280 screen with the Sidebar open, where Mine leaves School
+// and period too little room for one line, so there it wraps (`SCHOOL_WRAPS`).
 const WIDTH = {
     date: 'calc(var(--width-500) * 1.75)',
+    mineDate: 'var(--width-1000)',
     time: 'calc(var(--width-500) * 1.5)',
     tutors: 'calc(var(--width-500) * 1.5)',
-    students: 'calc(var(--width-500) * 1.75)',
+    students: 'var(--width-1000)',
     tag: 'var(--width-1000)',
     longTag: 'var(--width-1400)',
     action: 'calc(var(--width-500) * 1.75)',
 };
-const head = (people, peopleWidth, kind, kindWidth) => ({
+const head = (dateWidth, people, peopleWidth, kind, kindWidth) => ({
     cells: [
-        { key: 'date', content: 'Date', isSortable: true, width: WIDTH.date },
+        { key: 'date', content: 'Date', isSortable: true, width: dateWidth },
         { key: 'time', content: 'Time', isSortable: true, width: WIDTH.time },
         { key: 'school', content: 'School and period', isSortable: true },
         { key: 'people', content: people, isSortable: true, width: peopleWidth },
@@ -201,9 +198,12 @@ const head = (people, peopleWidth, kind, kindWidth) => ({
         { key: 'action', content: 'Action', width: WIDTH.action },
     ],
 });
-const OPEN_HEAD = head('Tutors', WIDTH.tutors, 'Type', WIDTH.tag);
-const ALL_HEAD = head('Tutors', WIDTH.tutors, 'Status', WIDTH.tag);
-const MINE_HEAD = head('Students', WIDTH.students, 'Status', WIDTH.longTag);
+const OPEN_HEAD = head(WIDTH.date, 'Tutors', WIDTH.tutors, 'Type', WIDTH.tag);
+const ALL_HEAD = head(WIDTH.date, 'Tutors', WIDTH.tutors, 'Status', WIDTH.tag);
+const MINE_HEAD = head(WIDTH.mineDate, 'Students', WIDTH.students, 'Status', WIDTH.longTag);
+
+/** A Mine row's School and period cell wraps to a second line when the row has too little room for one. */
+const SCHOOL_WRAPS = { overflow: 'wrap' };
 
 /** A row of Open to you or All sessions (`from`: `open` or `all`): date, time, school and period, tutors, its tag, and its action if it has one. */
 const openRow = (row, handlers, from) => {
@@ -296,6 +296,7 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
             },
             {
                 key: row.school,
+                ...SCHOOL_WRAPS,
                 content: (
                     <span>
                         {canceled ? (
@@ -374,7 +375,7 @@ const earlierRow = (row, handlers) => {
         cells: [
             { key: `${row.day} ${row.start}`, content: <span style={medium}>{row.date}</span> },
             { key: row.start, content: row.time },
-            { key: row.school, content: schoolAndPeriod(row) },
+            { key: row.school, ...SCHOOL_WRAPS, content: schoolAndPeriod(row) },
             { key: row.students, content: <span style={subtle}>{row.students}</span> },
             {
                 key: left ? left.tag : 'Reflected',
@@ -706,15 +707,7 @@ SessionsList.propTypes = {
      * The call-offs on the tutor's sessions, by session id: each `{ mode, reason, sentAt, decision? }`, where `decision`
      * is the supervisor's, `{ outcome: 'excused' | 'unexcused', at }`. A row's status shows its call-off.
      */
-    callOffs: PropTypes.objectOf(PropTypes.shape({
-        mode: PropTypes.oneOf(['swap', 'calloff']),
-        reason: PropTypes.string,
-        sentAt: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]).isRequired,
-        decision: PropTypes.shape({
-            outcome: PropTypes.oneOf(['excused', 'unexcused']).isRequired,
-            at: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]).isRequired,
-        }),
-    })),
+    callOffs: PropTypes.objectOf(callOffShape),
     /** The supervisor's name, as a call-off's status and tip write it. */
     supervisor: PropTypes.string,
     /** Call off this session or Ask for a swap in a row's More actions: called with the row and the choice, `calloff` or `swap`. */

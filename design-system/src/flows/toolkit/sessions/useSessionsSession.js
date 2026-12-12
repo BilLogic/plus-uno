@@ -3,12 +3,11 @@ import { useRef, useState } from 'react';
 import { useFlagQueue } from '@/components';
 
 import { SUPERVISOR, TUTOR_WEEKLY, signedUpSession, slotDays, takenFillIn } from '../fixtures.js';
-import { actionLabel, dayOf } from './SessionsList.jsx';
-import { isLate, toDate } from './callOff.js';
-import { dateOf, weekdayOf, weekdaysOf } from './slotDates.js';
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+import { actionLabel } from './SessionsList.jsx';
+import { isLate } from './callOff.js';
+import {
+    MONTHS, SHORT_WEEKDAYS, dateOf, dayOf, toDate, weekdayOf, weekdaysOf,
+} from './slotDates.js';
 
 /** The Monday of a day's week, as `YYYY-MM-DD`: two days in one week share it. */
 export const mondayOf = (day) => {
@@ -27,7 +26,7 @@ const bandOf = (monday) => {
 };
 
 /** "Tue, Dec 1", as the Schedule writes a session's date. */
-const labelOf = (date) => `${WEEKDAYS[date.getDay()]}, ${MONTHS[date.getMonth()]} ${date.getDate()}`;
+const labelOf = (date) => `${SHORT_WEEKDAYS[date.getDay()]}, ${MONTHS[date.getMonth()]} ${date.getDate()}`;
 
 /**
  * The sessions a weekly slot adds to Mine once the tutor signs up: one on
@@ -124,9 +123,12 @@ const neighborOf = (rows, row) => {
  * - `withdraw(row)`: takes a call-off back, and its Flag with it; the row
  *   reads as before. `onWithdrawCallOff` hears it.
  *
- * `callOffs` is the call-offs as they stand, by session id: those the host
- * holds (`callOffs`, with the supervisor's `decision` once recorded) and those
- * sent or withdrawn this visit, each `{ mode, reason, sentAt, decision? }`.
+ * `callOffs` is the call-offs as they stand, by session id, each
+ * `{ mode, reason, sentAt, decision? }`: those the host holds (`callOffs`,
+ * read on every render, so a decision the host records after mount shows at
+ * once), with those sent this visit added and those withdrawn this visit
+ * taken out. Where the host holds a call-off sent this visit, the host's
+ * record wins.
  *
  * `week` is the tutor's weekly sessions as they stand now: their own
  * (`TUTOR_WEEKLY` unless another is given) and every slot they signed up for
@@ -137,7 +139,11 @@ export const useSessionsSession = (data, {
     week: ownWeek = TUTOR_WEEKLY, callOffs: heldCallOffs = {}, supervisor = SUPERVISOR.name,
 } = {}) => {
     const [taken, setTaken] = useState([]);
-    const [callOffs, setCallOffs] = useState(heldCallOffs);
+    // This visit's call-offs, kept apart from the host's so its later records still show: sent, by session id, and withdrawn.
+    const [sent, setSent] = useState({});
+    const [withdrawn, setWithdrawn] = useState([]);
+    // The Flag each call-off sent this visit left, by session id, so Withdraw takes it away.
+    const callOffFlags = useRef({});
     const [gone, setGone] = useState([]);
     const [signedUp, setSignedUp] = useState([]);
     const [filled, setFilled] = useState([]);
@@ -163,6 +169,8 @@ export const useSessionsSession = (data, {
         ...ownWeek,
         ...signedUp.map((id) => byId.get(id)).map((slot) => ({ weekday: weekdayOf(slot), school: slot.school, time: slot.time })),
     ];
+    const callOffs = Object.fromEntries(Object.entries({ ...sent, ...heldCallOffs })
+        .filter(([id]) => !withdrawn.includes(id)));
     const add = (setList, id) => setList((ids) => (ids.includes(id) ? ids : [...ids, id]));
 
     const take = (row, { from = 'open' } = {}) => {
@@ -218,14 +226,18 @@ export const useSessionsSession = (data, {
         onCallOff?.(row, { mode, reason, late });
         seq.current += 1;
         const id = `call-off-${row.id}-${seq.current}`;
-        setCallOffs((all) => ({ ...all, [row.id]: { mode, reason, sentAt: toDate(at), flagId: id } }));
+        callOffFlags.current[row.id] = id;
+        setSent((all) => ({ ...all, [row.id]: { mode, reason, sentAt: toDate(at) } }));
+        setWithdrawn((ids) => ids.filter((other) => other !== row.id));
         queue.push({ id, result: late ? 'calledOffLate' : 'calledOff', session: row, supervisor });
         return { id, late };
     };
 
     const withdraw = (row) => {
-        const flagId = callOffs[row.id]?.flagId;
-        setCallOffs(({ [row.id]: gone, ...rest }) => rest);
+        const flagId = callOffFlags.current[row.id];
+        delete callOffFlags.current[row.id];
+        setSent((all) => Object.fromEntries(Object.entries(all).filter(([id]) => id !== row.id)));
+        add(setWithdrawn, row.id);
         if (flagId) queue.dismiss(flagId);
         onWithdrawCallOff?.(row);
     };
