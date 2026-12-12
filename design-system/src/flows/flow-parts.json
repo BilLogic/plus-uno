@@ -725,6 +725,73 @@
         "CollapsedWithError"
       ]
     },
+    "StudentsList": {
+      "name": "Students list",
+      "componentName": "StudentsList",
+      "flow": "Toolkit",
+      "description": "The Students list: everyone a tutor has tutored this semester, one row per student with how their week stands and their last session. Pill views (All students, Needs support, Eligible for reward) and a search by name combine; once either narrows the list a count says how many are listed, and a view adds Reset filters. Past 50 students the list pages.",
+      "source": "design-system/src/flows/toolkit/students/StudentsList.jsx",
+      "storyFile": "design-system/src/flows/toolkit/students/StudentsList.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "DynamicTable",
+          "EmptyState",
+          "IconButton",
+          "Pagination",
+          "SearchField",
+          "Skeleton",
+          "StatusTag",
+          "Tabs",
+          "VisuallyHidden"
+        ],
+        "templates": [
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Loading",
+          "Navigation",
+          "Overflow",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Students"
+      ],
+      "states": [
+        "AllStudents",
+        "NeedsSupport",
+        "EligibleForReward",
+        "Loading",
+        "NoMatch"
+      ]
+    },
+    "StudentsPager": {
+      "name": "Students paging",
+      "componentName": "StudentsPager",
+      "flow": "Toolkit",
+      "description": "The pager under the student rows once a list passes 50: the range it lists, \"1 to 50 of 189\", then Previous, the page numbers and Next. A list of 50 or fewer draws nothing.",
+      "source": "design-system/src/flows/toolkit/students/StudentsPager.jsx",
+      "storyFile": "design-system/src/flows/toolkit/students/StudentsPager.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Pagination"
+        ],
+        "templates": [],
+        "patterns": [
+          "Overflow"
+        ]
+      },
+      "whereUsed": [
+        "Students"
+      ],
+      "states": [
+        "FourPages",
+        "ThreePages"
+      ]
+    },
     "SubmittedConfirmation": {
       "name": "Submitted modal",
       "componentName": "SubmittedConfirmation",

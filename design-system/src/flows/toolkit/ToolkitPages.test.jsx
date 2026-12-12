@@ -20,6 +20,8 @@ import { ANATOMY as WholeSessionAnatomy, PartPageStory as WholeSessionStory } fr
 import { ANATOMY as FormFeedbackAnatomy, PartPageStory as FormFeedbackStory } from './reflection/FormFeedbackSection.stories.jsx';
 import { ANATOMY as RosterRecapAnatomy, PartPageStory as RosterRecapStory } from './reflection/RosterRecapSection.stories.jsx';
 import { ANATOMY as SubmittedConfirmationAnatomy, PartPageStory as SubmittedConfirmationStory } from './reflection/SubmittedConfirmation.stories.jsx';
+import { ANATOMY as StudentsListAnatomy, PartPageStory as StudentsListStory } from './students/StudentsList.stories.jsx';
+import { ANATOMY as StudentsPagerAnatomy, PartPageStory as StudentsPagerStory } from './students/StudentsPager.stories.jsx';
 
 afterEach(() => {
     cleanup();
@@ -54,9 +56,10 @@ describe('Flows › Toolkit › ToolkitOverview', () => {
         expect(within(screensSection).getByText('Reflection')).toBeInTheDocument();
         expect(within(screensSection).getByText('No-show')).toBeInTheDocument();
         expect(within(screensSection).getByText('Report what happened')).toBeInTheDocument();
+        expect(within(screensSection).getByText('Students')).toBeInTheDocument();
 
         const screenDescriptions = Array.from(screensSection.querySelectorAll('p')).map((p) => p.textContent);
-        expect(screenDescriptions).toHaveLength(5);
+        expect(screenDescriptions).toHaveLength(6);
         screenDescriptions.forEach((desc) => {
             expect(desc[0]).toBe(desc[0].toUpperCase());
             expect(desc).not.toMatch(/onOpen|onWriteReflection/);
@@ -97,6 +100,8 @@ describe('Flows › Toolkit › ToolkitOverview', () => {
         'Form feedback',
         'Roster changes you sent',
         'Submitted modal',
+        'Students list',
+        'Students paging',
     ];
 
     it('lists every flow-local part in the Toolkit flow', () => {
@@ -324,6 +329,30 @@ describe('Flows › Toolkit › Parts', () => {
         expect(thePart.querySelector('[role="dialog"]')).toBeInTheDocument();
 
         assertAnatomySelectors(SubmittedConfirmationAnatomy);
+
+        const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
+        expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);
+    });
+
+    it('renders Students list Part page and all anatomy selectors resolve', () => {
+        render(<StudentsListStory.render />);
+
+        const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
+        expect(thePart.querySelector('[data-testid="students-list"]')).toBeInTheDocument();
+
+        assertAnatomySelectors(StudentsListAnatomy);
+
+        const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
+        expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);
+    });
+
+    it('renders Students paging Part page and all anatomy selectors resolve', () => {
+        render(<StudentsPagerStory.render />);
+
+        const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
+        expect(thePart.querySelector('[data-testid="students-pager"]')).toBeInTheDocument();
+
+        assertAnatomySelectors(StudentsPagerAnatomy);
 
         const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
         expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);

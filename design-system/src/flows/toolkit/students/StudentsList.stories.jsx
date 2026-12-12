@@ -1,0 +1,112 @@
+import React from 'react';
+import { expect, fn } from 'storybook/test';
+
+import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
+import StudentsList from './StudentsList.jsx';
+import { TUTOR_STUDENTS } from './fixtures.js';
+import * as stories from './StudentsList.stories.jsx';
+
+const LIST = '[data-testid="students-list"]';
+const FIRST_ROW = `${LIST} tbody tr:first-child`;
+
+export const ANATOMY = [
+    { label: 'Views', selector: `${LIST} [role="tablist"]`, component: 'Tabs, pill', description: 'All students, Needs support and Eligible for reward', side: 'top', at: 'start' },
+    { label: 'Search', selector: `${LIST} input[type="search"]`, component: 'SearchField', description: '"Search students", by name', side: 'top', at: 'middle' },
+    { label: 'Column heads', selector: `${LIST} thead tr`, component: 'DynamicTable', description: 'Sortable Student, This week and Last session; the actions column has no visible head', side: 'top', at: 'end' },
+    { label: 'Student', selector: `${FIRST_ROW} td:nth-child(1)`, component: 'Avatar and Button, link', description: 'Initials on the student’s ground, then the full name, which opens the student', side: 'start', at: 'middle' },
+    { label: 'This week', selector: `${FIRST_ROW} .plus-status`, component: 'StatusTag', description: '"Needs support" (warning), "Eligible for reward" (success) or "On track" in plain text', side: 'end', at: 'middle' },
+    { label: 'Last session', selector: `${FIRST_ROW} td:nth-child(3)`, component: 'DynamicTable, tabular', description: 'The date of the student’s last session', side: 'end', at: 'middle' },
+    { label: 'Actions', selector: `${FIRST_ROW} td:nth-child(4) button`, component: 'IconButton, subtle', description: '"Actions for" the student', side: 'end', at: 'middle' },
+];
+
+export const RULES = [
+    'The views and the search combine.',
+    'The student count shows only once a view or the search narrows the list; a view adds Reset filters.',
+    'A row, or the student’s name, opens the student.',
+    'A search with no match says so and keeps the search field.',
+    'Past 50 students the list pages: see Students paging.',
+];
+
+const DEFAULT_PROPS = {
+    students: TUTOR_STUDENTS,
+    onViewChange: fn(),
+    onSearchChange: fn(),
+    onPageChange: fn(),
+    onOpenStudent: fn(),
+    onStudentActions: fn(),
+};
+
+const renderPage = () => (
+    <PartPage
+        part="StudentsList"
+        flow="Toolkit"
+        component={StudentsList}
+        stories={stories}
+        partWidth="fill"
+        defaultProps={DEFAULT_PROPS}
+        anatomy={ANATOMY}
+        rules={RULES}
+    />
+);
+
+export default {
+    title: 'Flows/Toolkit/Parts/Students list',
+    component: StudentsList,
+    tags: ['autodocs'],
+    parameters: {
+        layout: 'padded',
+        docs: {
+            page: renderPage,
+        },
+    },
+    excludeStories: ['ANATOMY', 'RULES'],
+    args: DEFAULT_PROPS,
+};
+
+/** The full Part page with the six blocks. */
+export const PartPageStory = {
+    name: 'Students list',
+    render: renderPage,
+    play: async ({ canvasElement }) => {
+        const livePart = canvasElement.querySelector(`section[aria-labelledby="heading-the-part"] ${LIST}`);
+        expect(livePart).not.toBeNull();
+        expect(livePart.getBoundingClientRect().width).toBeGreaterThanOrEqual(100);
+
+        const propsBlock = canvasElement.querySelector('[data-testid="part-properties"]');
+        expect(propsBlock).not.toBeNull();
+        const hasRow = propsBlock.querySelector('tbody tr, tr');
+        const hasGapRow = propsBlock.querySelector('.plus-docs-gap-row');
+        expect(hasRow || hasGapRow, 'Properties block has either a row or the gap row').toBeTruthy();
+    },
+};
+
+/* ---------- Declared state stories for the Part ---------- */
+
+export const AllStudents = {
+    name: 'All students',
+    render: (args) => <StudentsList {...args} />,
+};
+
+export const NeedsSupport = {
+    name: 'Needs support',
+    args: { view: 'support' },
+    render: (args) => <StudentsList {...args} />,
+};
+
+export const EligibleForReward = {
+    name: 'Eligible for reward',
+    args: { view: 'reward' },
+    render: (args) => <StudentsList {...args} />,
+};
+
+export const Loading = {
+    name: 'Loading',
+    args: { isLoading: true },
+    render: (args) => <StudentsList {...args} />,
+};
+
+export const NoMatch = {
+    name: 'No match',
+    args: { search: 'Jaylen' },
+    render: (args) => <StudentsList {...args} />,
+};
