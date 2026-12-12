@@ -29,7 +29,7 @@ function formatScreenDescription(purpose) {
 export const ToolkitOverview = () => {
     // Read screens and declared patterns from the computed flow data
     const toolkitFlows = (dsIndex.flows || []).filter((f) => f.title?.startsWith('Flows/Toolkit/'));
-    const flowOrder = ['Sessions', 'Reflections','Reflection', 'No-show', 'Report what happened'];
+    const flowOrder = ['Sessions', 'Reflections','Reflection', 'No-show', 'Report what happened', 'Students'];
     const screens = flowOrder.map((flowName) => {
         const flow = toolkitFlows.find((f) => f.name === flowName);
         const description = formatScreenDescription(flow?.purpose);
