@@ -28,7 +28,7 @@ export const ANATOMY = [
     { label: 'Header row', selector: `${PART} thead tr`, component: 'DynamicTable', description: 'Tutor, First flagged moment, Area, Session; Supervisor too when Scope is All tutors', side: 'end', at: 'middle' },
     { label: 'Tutor', selector: `${FIRST_ROW} td:nth-child(1)`, component: 'Button, link', description: 'Opens the recording in the page’s Panel', side: 'start', at: 'middle' },
     { label: 'High and New tags', selector: `${FIRST_ROW} .plus-status`, component: 'StatusTag', description: 'Before the moment: danger on a High flag, discovery on a flag from today', side: 'start', at: 'middle' },
-    { label: 'Moment', selector: `${FIRST_ROW} td:nth-child(2) .plus-btn--link`, component: 'Button, link', description: 'The first flagged moment; opens the full review', side: 'end', at: 'middle' },
+    { label: 'Moment', selector: `${FIRST_ROW} td:nth-child(2) .plus-btn--link`, component: 'Button, link', description: 'The first flagged moment on one line after the tags, ending in an ellipsis when long; opens the full review', side: 'end', at: 'middle' },
     { label: 'Session', selector: `${FIRST_ROW} td:last-child`, component: 'DynamicTable', description: 'The date of the session', side: 'end', at: 'middle' },
     { label: 'Pager', selector: `${PART} nav`, component: 'Pagination', description: '"1–14 of 14 recordings", Previous and Next', side: 'end', at: 'end' },
 ];

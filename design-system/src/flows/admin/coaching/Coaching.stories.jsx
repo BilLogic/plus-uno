@@ -214,17 +214,51 @@ export const AllTutorsHigh = {
     },
 };
 
-/** Every body cell whose text is cut: an element that clips (overflow other than visible) and holds more than it shows. */
+/**
+ * Every body cell whose text is cut: an element that clips (overflow other
+ * than visible) and holds more than it shows. The moment's quote is the one
+ * label allowed to end in an ellipsis, as a Button label longer than its room
+ * does, so its label is left out.
+ */
+const isQuote = (el) => el.matches('.plus-btn-text') && el.closest('td')?.cellIndex === 1;
 const clippedCells = (canvas) => bodyRows(canvas).flatMap((row) => [...row.cells]
-    .filter((cell) => [cell, ...cell.querySelectorAll('*')].some((el) => getComputedStyle(el).overflowX !== 'visible' && el.scrollWidth > el.clientWidth))
+    .filter((cell) => [cell, ...cell.querySelectorAll('*')].some((el) => !isQuote(el) && getComputedStyle(el).overflowX !== 'visible' && el.scrollWidth > el.clientWidth))
     .map((cell) => cell.textContent));
 
+/** How many lines an element's drawn text takes: text runs whose middles sit apart count as separate lines. */
+const lineTops = (el) => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const middles = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        // Hidden text and screen-reader-only text (a 1px box) are not drawn.
+        if (!node.textContent.trim() || node.parentElement.closest('[hidden]') || node.parentElement.getBoundingClientRect().width <= 1) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const rect of range.getClientRects()) if (rect.width > 0) middles.push(rect.top + rect.height / 2);
+    }
+    // Middles within a few pixels share a line: a tag and a quote centered together differ by a fraction.
+    middles.sort((a, b) => a - b);
+    return middles.filter((middle, i) => i === 0 || middle - middles[i - 1] > 4).length;
+};
+
+/** Header cells whose label takes more than one line. */
+const wrappedHeaders = (canvas) => within(table(canvas)).getAllByRole('columnheader')
+    .filter((th) => lineTops(th) > 1)
+    .map((th) => th.textContent);
+
+/** First flagged moment cells not laid out on one line: tags, quote and "+N more" side by side. */
+const brokenMoments = (canvas) => bodyRows(canvas)
+    .filter((row) => lineTops(row.cells[1]) > 1)
+    .map((row) => row.cells[1].textContent);
+
 /**
- * At 1280 wide with the Panel closed no body cell is cut: in my scope, and
- * under All tutors with the Supervisor column, every Area shows whole.
+ * At 1280 wide with the Panel closed no body cell is cut and every header
+ * reads on one line: in my scope, and under All tutors with the Supervisor
+ * column, every Area shows whole. Each First flagged moment sits on one
+ * line, its tags, quote and "+N more" together.
  */
 export const NothingClippedAt1280 = {
-    name: 'Test: nothing clipped at 1280',
+    name: 'Test: nothing clipped or wrapped at 1280',
     tags: TEST,
     play: async ({ canvasElement }) => {
         // Widths are only real in a browser: jsdom lays nothing out, so the unit run skips it.
@@ -233,14 +267,18 @@ export const NothingClippedAt1280 = {
             const canvas = within(canvasElement);
             await canvas.findByRole('table', { name: 'Flagged recordings' });
             await waitFor(() => expect(clippedCells(canvas), 'cells cut in my scope').toEqual([]));
+            await expect(wrappedHeaders(canvas), 'headers on two lines in my scope').toEqual([]);
+            await expect(brokenMoments(canvas), 'moments split across lines in my scope').toEqual([]);
             await pickFilter(canvasElement, 'Scope: Mine · CMU, A to K', /^All tutors/);
             await canvas.findByRole('columnheader', { name: /Supervisor/ });
+            await expect(wrappedHeaders(canvas), 'headers on two lines under All tutors').toEqual([]);
             let text = 'All';
             for (const area of AREAS) {
                 await pickFilter(canvasElement, `Area: ${text}`, area);
                 text = area;
                 await waitFor(() => expect(bodyRows(canvas)[0].cells[2]).toHaveTextContent(area));
                 await expect(clippedCells(canvas), `cells cut under All tutors, ${area}`).toEqual([]);
+                await expect(brokenMoments(canvas), `moments split across lines under All tutors, ${area}`).toEqual([]);
             }
         });
     },
