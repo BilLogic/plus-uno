@@ -191,31 +191,34 @@ export const DECIDED = [
 export const AUTO_RULE = 'One-time, 12 h or more';
 
 /**
- * Call-offs the rule approved automatically, newest first.
+ * Call-offs the rule approved automatically, newest first by `decidedAt`, so
+ * the first page under My tutors is the eight the board draws. One pair keeps
+ * the board's first page rather than the clock: Jamal Evans (Mon 11:10 am)
+ * before Mina Fischer (Mon 11:15 am).
  *
  * - `session` reads in one line: when, then the school's short name.
  * - `noticeHours`: how many hours before the session the tutor asked.
  * - `decidedAt`: when the rule approved it.
  */
 export const AUTOMATED = [
-    ['ben-carter', 'Ben Carter', 'Fri 9:10 am · Roosevelt', 20, 2, 'Thu 1:02 pm', 'Car trouble again.', true],
+    ['noah-kim', 'Noah Kim', 'Fri 10:20 am · Madison', 21, 1, 'Thu 1:12 pm', 'Doctor appointment.', false],
+    ['ethan-cole', 'Ethan Cole', 'Fri 11:00 am · Jefferson', 22, 0, 'Thu 1:12 pm', 'Job interview.', false],
     ['evan-brooks', 'Evan Brooks', 'Fri 10:20 am · Madison', 21, 0, 'Thu 1:10 pm', 'Midterm moved.', true],
-    ['hugo-baker', 'Hugo Baker', 'Wed 8:10 am · Garfield', 27, 0, 'Tue 5:10 am', 'Dentist appointment.', true],
-    ['mia-castro', 'Mia Castro', 'Wed 10:20 am · Jefferson', 30, 0, 'Tue 4:20 am', 'Family visit.', true],
-    ['jamal-evans', 'Jamal Evans', 'Tue 1:10 pm · Lakeview', 26, 0, 'Mon 11:10 am', 'Lab moved to Tuesday.', true],
-    ['daniel-ahn', 'Daniel Ahn', 'Tue 9:10 am · Kennedy', 16, 0, 'Mon 5:12 pm', 'Picked the wrong day.', true],
+    ['ben-carter', 'Ben Carter', 'Fri 9:10 am · Roosevelt', 20, 2, 'Thu 1:02 pm', 'Car trouble again.', true],
+    ['rhea-patel-fri', 'Rhea Patel', 'Fri 8:10 am · Garfield', 19, 0, 'Thu 12:55 pm', 'Family visit.', false],
+    ['theo-lang', 'Theo Lang', 'Fri 8:10 am · Garfield', 18, 2, 'Wed 2:40 pm', 'Wrong school.', false],
     ['omar-hassan', 'Omar Hassan', 'Thu 8:10 am · Kennedy', 24, 0, 'Wed 8:05 am', 'Dentist appointment.', true],
     ['tessa-ito', 'Tessa Ito', 'Wed 12:50 pm · Lincoln', 30, 0, 'Tue 6:50 am', 'Lab exam.', true],
-    ['lucas-grant', 'Lucas Grant', 'Tue 2:10 pm · Adams', 28, 1, 'Mon 10:10 am', 'Family trip.', true],
+    ['hugo-baker', 'Hugo Baker', 'Wed 8:10 am · Garfield', 27, 0, 'Tue 5:10 am', 'Dentist appointment.', true],
+    ['mia-castro', 'Mia Castro', 'Wed 10:20 am · Jefferson', 30, 0, 'Tue 4:20 am', 'Family visit.', true],
+    ['daniel-ahn', 'Daniel Ahn', 'Tue 9:10 am · Kennedy', 16, 0, 'Mon 5:12 pm', 'Picked the wrong day.', true],
+    ['jamal-evans', 'Jamal Evans', 'Tue 1:10 pm · Lakeview', 26, 0, 'Mon 11:10 am', 'Lab moved to Tuesday.', true],
     ['mina-fischer', 'Mina Fischer', 'Tue 9:10 am · Washington', 22, 0, 'Mon 11:15 am', 'Interview.', true],
-    ['ravi-gill', 'Ravi Gill', 'Mon 1:40 pm · Carver', 26, 0, 'Sun 11:40 am', 'Moving day.', true],
+    ['lucas-grant', 'Lucas Grant', 'Tue 2:10 pm · Adams', 28, 1, 'Mon 10:10 am', 'Family trip.', true],
+    ['zoe-hale', 'Zoe Hale', 'Mon 8:10 am · Roosevelt', 15, 0, 'Sun 5:10 pm', 'Sick.', true],
     ['ana-duarte', 'Ana Duarte', 'Mon 10:20 am · Madison', 20, 0, 'Sun 2:20 pm', 'Midterm review.', true],
     ['kai-ellis', 'Kai Ellis', 'Mon 8:10 am · Garfield', 18, 1, 'Sun 2:10 pm', 'Car trouble.', true],
-    ['zoe-hale', 'Zoe Hale', 'Mon 8:10 am · Roosevelt', 15, 0, 'Sun 5:10 pm', 'Sick.', true],
-    ['noah-kim', 'Noah Kim', 'Fri 10:20 am · Madison', 21, 1, 'Thu 1:12 pm', 'Doctor appointment.', false],
-    ['rhea-patel-fri', 'Rhea Patel', 'Fri 8:10 am · Garfield', 19, 0, 'Thu 12:55 pm', 'Family visit.', false],
-    ['ethan-cole', 'Ethan Cole', 'Fri 11:00 am · Jefferson', 22, 0, 'Thu 1:12 pm', 'Job interview.', false],
-    ['theo-lang', 'Theo Lang', 'Fri 8:10 am · Garfield', 18, 2, 'Wed 2:40 pm', 'Wrong school.', false],
+    ['ravi-gill', 'Ravi Gill', 'Mon 1:40 pm · Carver', 26, 0, 'Sun 11:40 am', 'Moving day.', true],
 ].map(([id, name, session, noticeHours, unexcused, decidedAt, reason, isMine]) => ({
     id, name, session, noticeHours, rule: AUTO_RULE, unexcused, decidedAt, reason, isMine,
 }));

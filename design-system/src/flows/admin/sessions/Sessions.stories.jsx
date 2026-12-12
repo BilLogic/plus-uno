@@ -304,11 +304,12 @@ const linesOf = (el) => {
     return tops.size;
 };
 
-/** Free text runs to this many lines at most: with the selection column beside it, a reason takes three. */
-const FREE_TEXT_LINES = 3;
+/** Free text runs to this many lines at most: a reason in To decide, beside the selection column, takes three; a note takes two. */
+const freeTextLines = (table) => (table.getAttribute('aria-label') === 'Call-offs to decide' ? 3 : 2);
 
-/** What the table at hand gets wrong: clipped body cells, headers on more than one line, free text (a reason or a note) past three lines. */
+/** What the table at hand gets wrong: clipped body cells, headers on more than one line, free text (a reason or a note) past its lines. */
 const tableFaults = (table) => {
+    const maxLines = freeTextLines(table);
     // Visually hidden text (the Decide buttons' names) is meant to be one pixel wide.
     const clipped = [...table.querySelectorAll('tbody td, tbody td *')]
         .filter((el) => !el.closest('.visually-hidden'))
@@ -321,7 +322,7 @@ const tableFaults = (table) => {
     const freeText = [...table.querySelectorAll('thead th')].findIndex((th) => ['Reason', 'Note'].includes(th.textContent.trim()));
     const long = freeText < 0 ? [] : [...table.querySelectorAll('tbody tr')]
         .map((tr) => tr.children[freeText])
-        .filter((td) => td && linesOf(td) > FREE_TEXT_LINES)
+        .filter((td) => td && linesOf(td) > maxLines)
         .map((td) => `free text on ${linesOf(td)} lines: ${td.textContent.trim()}`);
     // One row: every piece of the bulk bar is centered within half the shortest piece's height of the others.
     const bar = table.querySelector('.plus-table-bulk-actions');
@@ -335,8 +336,9 @@ const tableFaults = (table) => {
 
 /**
  * On a 1280 screen with the Panel closed, in every view and under both Scopes: every body cell shows its
- * whole text, every header reads on one line, and a reason or a note runs to three lines at most. The queue
- * is measured with its selection column, and again with the bulk bar in place of its head row.
+ * whole text, every header reads on one line, a reason in To decide runs to three lines at most and a note
+ * to two. The queue is measured with its selection column under both Scopes, and with the bulk bar in place
+ * of its head row.
  */
 export const TestNoClippedCellsAt1280 = {
     name: 'Test: table fits at 1280',
@@ -364,8 +366,13 @@ export const TestNoClippedCellsAt1280 = {
         await userEvent.click(within(table('Call-offs to decide')).getAllByRole('checkbox', { name: /^Select row/ })[0]);
         await waitFor(() => expect(within(table('Call-offs to decide')).getByText('1 selected')).toBeInTheDocument());
         await expect(tableFaults(table('Call-offs to decide')), 'To decide, bulk bar').toEqual([]);
+        // Clear the selection, so All tutors is measured with its normal head row and checkboxes.
+        await userEvent.click(within(table('Call-offs to decide')).getAllByRole('checkbox', { name: /^Select row/ })[0]);
         await pick('Scope: My tutors', /All tutors/);
         await waitFor(() => expect(namesIn(canvas)).toHaveLength(6));
+        await expect(within(table('Call-offs to decide')).queryByText(/selected$/)).toBeNull();
+        await expect(within(table('Call-offs to decide')).getByRole('columnheader', { name: /^Tutor/ })).toBeInTheDocument();
+        await expect(within(table('Call-offs to decide')).getAllByRole('checkbox', { name: /^Select row/ })).toHaveLength(6);
         await expect(tableFaults(table('Call-offs to decide')), 'To decide, All tutors').toEqual([]);
 
         await pick('View: To decide', 'Decided');

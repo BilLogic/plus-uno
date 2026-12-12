@@ -2,8 +2,7 @@ import React from 'react';
 import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import { Modal } from '@/templates';
-import ApprovalsQueue, { DecisionPanel, UnexcusedList, unexcusedTitle } from './ApprovalsQueue.jsx';
+import ApprovalsQueue, { DecisionPanel, UnexcusedModal } from './ApprovalsQueue.jsx';
 import { AUTOMATED, CALL_OFFS, DECIDED } from './fixtures.js';
 import * as stories from './ApprovalsQueue.stories.jsx';
 
@@ -27,7 +26,7 @@ export const RULES = [
     'Call-offs under 12 hours wait for a decision; 12 hours or more is approved automatically and listed under Automated.',
     'A decision is Excused or Unexcused; Unexcused adds 1 to the tutor’s Unexcused this term count.',
     'A filled call-off is still the supervisor’s to decide.',
-    'Selected call-offs are decided together from the bulk bar: Excused at once, Unexcused after one confirming Modal. A weekly change is decided in the Panel only.',
+    'Selected call-offs are decided together from the bulk bar: Excused at once, Unexcused after one confirming Modal. A weekly change is decided in the Panel only. Only rows in view count, and a bulk decision clears the selection.',
     'Decided and Automated are read only.',
 ];
 
@@ -139,21 +138,7 @@ const UNEXCUSED = [request('amelia-blue'), request('nina-becker')];
 
 export const CountSeveralAsUnexcused = {
     name: 'Count several as Unexcused',
-    render: () => (
-        <Modal
-            show
-            inline
-            screenWidth="100%"
-            screenHeight="100%"
-            width="6-col"
-            title={unexcusedTitle(UNEXCUSED.length)}
-            onClose={fn()}
-            primaryButton={{ text: `Unexcused, ${UNEXCUSED.length}`, onClick: fn() }}
-            secondaryButton={{ text: 'Not now', onClick: fn() }}
-        >
-            <UnexcusedList requests={UNEXCUSED} />
-        </Modal>
-    ),
+    render: () => <UnexcusedModal requests={UNEXCUSED} onConfirm={fn()} onCancel={fn()} />,
 };
 
 export const Decided = {

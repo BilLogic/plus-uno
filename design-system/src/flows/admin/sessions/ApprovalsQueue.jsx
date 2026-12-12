@@ -337,9 +337,9 @@ TutorCell.propTypes = {
  * What the bulk Unexcused Modal lists: each selected call-off with its
  * session and the tutor's unexcused count once it is marked.
  */
-export const UnexcusedList = ({ requests }) => (
+const UnexcusedList = ({ requests }) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--modal-stack-md)' }}>
-        <p className="body-default" style={{ margin: 0 }}>Each tutor gets your decision in their Inbox.</p>
+        <p className="body-default" style={{ ...subtle, margin: 0 }}>Each tutor gets your decision in their Inbox.</p>
         <ul style={{ ...columnStyle, gap: 'var(--stack-md)', margin: 0, padding: 0, listStyle: 'none' }}>
             {requests.map((r) => (
                 <li key={r.id} style={rowStyle}>
@@ -360,7 +360,37 @@ UnexcusedList.propTypes = {
 };
 
 /** The bulk Unexcused Modal's title, for one call-off or several. */
-export const unexcusedTitle = (count) => `Mark ${count} call-off${count === 1 ? '' : 's'} Unexcused?`;
+const unexcusedTitle = (count) => `Mark ${count} call-off${count === 1 ? '' : 's'} Unexcused?`;
+
+/**
+ * The bulk Unexcused confirm: the call-offs it marks, then Not now and the
+ * decision. Unexcused has a cost and is not a delete, so it takes Warning.
+ * Drawn in place over a positioned host, as the queue draws it.
+ */
+export const UnexcusedModal = ({ requests, onConfirm, onCancel }) => (
+    <Modal
+        show
+        inline
+        screenWidth="100%"
+        screenHeight="100%"
+        width="6-col"
+        title={unexcusedTitle(requests.length)}
+        onClose={onCancel}
+        primaryButton={{ text: `Unexcused, ${requests.length}`, appearance: 'warning', onClick: onConfirm }}
+        secondaryButton={{ text: 'Not now', onClick: onCancel }}
+    >
+        <UnexcusedList requests={requests} />
+    </Modal>
+);
+
+UnexcusedModal.propTypes = {
+    /** The call-offs it marks Unexcused. */
+    requests: PropTypes.arrayOf(PropTypes.object).isRequired,
+    /** Unexcused, N. */
+    onConfirm: PropTypes.func,
+    /** Not now and the corner Close. */
+    onCancel: PropTypes.func,
+};
 
 /**
  * Approvals: the queue of call-offs and weekly changes a supervisor decides.
@@ -378,7 +408,14 @@ export const unexcusedTitle = (count) => `Mark ${count} call-off${count === 1 ? 
  * Rows can be selected: the head row becomes the bulk bar, which excuses
  * every selected call-off at once (each with its own Flag and Undo) or marks
  * them Unexcused after one confirming Modal. A weekly change is decided in
- * the Panel only, so the bulk decisions leave it out.
+ * the Panel only, so the bulk decisions leave it out; either one clears the
+ * whole selection. Only rows in view count: whenever search, a filter, the
+ * Scope or the page changes the rows shown, the selection is cut to them, and
+ * search, a filter or the Scope sends the table back to page 1.
+ *
+ * While the Modal is open everything behind it is out of reach, the Flags and
+ * the Panel included, and an excuse whose Flag's time ends under it is held:
+ * it is reported once the Modal closes.
  *
  * The View select beside Search switches the table: To decide (the queue),
  * Decided (this week's decisions, with who decided) and Automated (the
@@ -404,7 +441,10 @@ const ApprovalsQueue = ({
     onCoverChange,
 }) => {
     const [host, setHost] = useState(null);
+    // Where the Flags and the Panel float: put out of reach with the page while the Modal is open.
+    const [layer, setLayer] = useState(null);
     const [view, setView] = useState(defaultView);
+    const [page, setPage] = useState(1);
     const [scope, setScope] = useState(defaultScope);
     const [search, setSearch] = useState(defaultSearch);
     const [filters, setFilters] = useState(NO_FILTERS);
@@ -450,9 +490,22 @@ const ApprovalsQueue = ({
     const selectedIndex = isQueue ? shown.findIndex((r) => r.id === selectedId) : -1;
     const selected = selectedIndex >= 0 ? shown[selectedIndex] : null;
 
-    // Only rows on show count as selected: a filter or search never decides a row out of sight.
-    const shownSelection = isQueue ? shown.filter((r) => selectedIds.includes(r.id)) : [];
+    // Only rows in view count as selected: a filter, search or another page never decides a row out of sight.
+    const pages = Math.max(1, Math.ceil(shown.length / ROWS_PER_PAGE));
+    const queuePage = Math.min(Math.max(1, page), pages);
+    const inView = isQueue ? shown.slice((queuePage - 1) * ROWS_PER_PAGE, queuePage * ROWS_PER_PAGE) : [];
+    const shownSelection = inView.filter((r) => selectedIds.includes(r.id));
     const selectedCallOffs = shownSelection.filter((r) => r.type === 'one-time');
+
+    // Whenever the rows in view change, the selection is cut to them, so a hidden row never comes back selected.
+    const inViewKey = inView.map((r) => r.id).join(' ');
+    useEffect(() => {
+        const ids = new Set(inViewKey.split(' '));
+        setSelectedIds((prev) => {
+            const next = prev.filter((id) => ids.has(id));
+            return next.length === prev.length ? prev : next;
+        });
+    }, [inViewKey]);
 
     const decideButton = (id) => host?.querySelector(`[data-decide-id="${id}"]`) ?? null;
     const sectionTitle = () => {
@@ -489,10 +542,11 @@ const ApprovalsQueue = ({
 
     // The Modal covers the page: the page behind it is put out of reach, and focus starts on its primary button.
     const covered = Boolean(confirming);
-    useEffect(() => {
-        onCoverChange?.(covered);
-        if (covered) modalRef.current?.querySelector('.plus-dialog-button-primary')?.focus();
-    }, [covered]);
+    // Read by handlers that run before the next render: a Flag's timer, the Panel's dismissal.
+    const coveredRef = useRef(covered);
+    coveredRef.current = covered;
+    // Excused Flags whose time ended under the Modal: reported once it closes.
+    const held = useRef([]);
 
     const report = (nextDecided) => onQueueChange?.(callOffs.filter((c) => !nextDecided[c.id]));
 
@@ -527,10 +581,26 @@ const ApprovalsQueue = ({
     };
 
     const commitExcused = (flagId) => {
+        // Nothing is decided under the Modal: the Flag stays, its Undo out of reach, until the Modal closes.
+        if (coveredRef.current) {
+            if (!held.current.includes(flagId)) held.current.push(flagId);
+            return;
+        }
         const flag = flagQueue.visible.find((f) => f.id === flagId) ?? flagQueue.queued.find((f) => f.id === flagId);
         flagQueue.dismiss(flagId);
         if (flag) onDecide?.(flag.request, 'excused');
     };
+
+    useEffect(() => {
+        onCoverChange?.(covered);
+        if (covered) {
+            modalRef.current?.querySelector('.plus-dialog-button-primary')?.focus();
+            return;
+        }
+        const ids = held.current;
+        held.current = [];
+        ids.forEach(commitExcused);
+    }, [covered]);
 
     const flagExcused = (request) => {
         flagSeq.current += 1;
@@ -553,9 +623,11 @@ const ApprovalsQueue = ({
     const handleNo = () => decideNow(selected, selected.type === 'weekly' ? 'declined' : 'unexcused');
 
     // Bulk Excused: each call-off lands as its own Flag with Undo, reported as a single excuse is.
+    // A bulk decision clears the whole selection, a weekly change left out of it included.
     const excuseSelected = () => {
         selectedCallOffs.forEach(flagExcused);
         leaveQueue(selectedCallOffs, 'excused');
+        setSelectedIds([]);
     };
 
     const askUnexcused = (event) => {
@@ -572,6 +644,7 @@ const ApprovalsQueue = ({
         const requests = confirming;
         setConfirming(null);
         leaveQueue(requests, 'unexcused');
+        setSelectedIds([]);
         requests.forEach((r) => onDecide?.(r, 'unexcused'));
     };
 
@@ -611,6 +684,7 @@ const ApprovalsQueue = ({
 
     const changeView = (next) => {
         setView(next);
+        setPage(1);
         setSelectedId(null);
         setSelectedIds([]);
         // School and Type sort the queue only: a view without them starts clear.
@@ -779,14 +853,39 @@ const ApprovalsQueue = ({
     const noMatches = baseCount > 0 && shownCount === 0;
     const showsCount = (searching || isFiltered) && baseCount > 0;
 
+    // Search, a filter or the Scope changing starts the table on page 1 again, as Tutors does.
     const setFilter = (key, value) => {
         setFilters((prev) => ({ ...prev, [key]: value }));
+        setPage(1);
+        setSelectedId(null);
+    };
+    const changeSearch = (value) => {
+        setSearch(value);
+        setPage(1);
+    };
+    const changeScope = (value) => {
+        setScope(value);
+        setPage(1);
         setSelectedId(null);
     };
     const clearAll = () => {
         setFilters(NO_FILTERS);
         setSearch('');
+        setPage(1);
     };
+
+    // Tutors' wording, with the tutors the view holds before search and filters.
+    const tutorCount = new Set({
+        'to-decide': inScope,
+        decided: decidedInScope,
+        automated: automatedInScope,
+    }[view].map((r) => r.name)).size;
+    let searchMiss;
+    if (searching) {
+        searchMiss = scope === ALL
+            ? `“${search.trim()}” is not one of the ${tutorCount} tutors.`
+            : `“${search.trim()}” is not one of your ${tutorCount} tutors.`;
+    }
 
     const filterTriggers = [
         {
@@ -814,10 +913,7 @@ const ApprovalsQueue = ({
                     label="Scope"
                     value={scope}
                     options={SCOPE_OPTIONS}
-                    onChange={(value) => {
-                        setScope(value);
-                        setSelectedId(null);
-                    }}
+                    onChange={changeScope}
                     isSearchable={false}
                 />
             ),
@@ -862,7 +958,7 @@ const ApprovalsQueue = ({
     // and these stay labeled buttons, side by side after Search.
     const toolbar = (
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', flexWrap: 'wrap', inlineSize: '100%' }}>
-            <SearchField placeholder="Search" label="Search requests" spacing="compact" value={search} onValueChange={setSearch} />
+            <SearchField placeholder="Search" label="Search requests" spacing="compact" value={search} onValueChange={changeSearch} />
             {filterTriggers.map(({ key, menu, ...filter }) => (
                 <React.Fragment key={key}>{menu(<FilterButton {...filter} />)}</React.Fragment>
             ))}
@@ -879,6 +975,7 @@ const ApprovalsQueue = ({
         <EmptyState
             spacing="compact"
             header={`No match in ${scopeLabel}`}
+            description={searchMiss}
             primaryAction={<Button appearance="default" text="Reset filters" onClick={clearAll} />}
         />
     );
@@ -896,6 +993,8 @@ const ApprovalsQueue = ({
                 head={queueHead}
                 rows={queueRows}
                 rowsPerPage={ROWS_PER_PAGE}
+                page={page}
+                onSetPage={setPage}
                 sortKey={sort.key}
                 sortOrder={sort.order}
                 onSort={({ key, sortOrder }) => setSort({ key, order: sortOrder })}
@@ -923,6 +1022,8 @@ const ApprovalsQueue = ({
                 head={decidedHead}
                 rows={decidedTableRows}
                 rowsPerPage={ROWS_PER_PAGE}
+                page={page}
+                onSetPage={setPage}
                 state={noMatches ? 'no results' : undefined}
                 noResultsView={noResultsView}
             />
@@ -934,6 +1035,8 @@ const ApprovalsQueue = ({
                 head={automatedHead}
                 rows={automatedTableRows}
                 rowsPerPage={ROWS_PER_PAGE}
+                page={page}
+                onSetPage={setPage}
                 state={noMatches ? 'no results' : undefined}
                 noResultsView={noResultsView}
             />
@@ -950,37 +1053,37 @@ const ApprovalsQueue = ({
             flags={flags}
         />
     );
-    // With a page to float in, the Flags and the Modal sit over the page; otherwise over the queue's own box.
+    // With a page to float in, the Flags, the Panel and the Modal sit over the page; otherwise over the queue's own box.
     const overlayHost = panelContainer ?? host;
+    const out = covered ? true : undefined;
 
-    const count = confirming?.length ?? 0;
     const modal = confirming && (
-        // The Modal is drawn in place over the page; Escape closes it as Not now does.
+        // The Modal is drawn in place over the page. Escape closes it as Not now does, and is spent there:
+        // the Panel under it stays open.
         <div
             ref={modalRef}
             style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}
-            onKeyDown={(event) => { if (event.key === 'Escape') cancelUnexcused(); }}
+            onKeyDown={(event) => {
+                if (event.key !== 'Escape') return;
+                event.preventDefault();
+                cancelUnexcused();
+            }}
         >
-            <Modal
-                show
-                inline
-                screenWidth="100%"
-                screenHeight="100%"
-                width="6-col"
-                title={unexcusedTitle(count)}
-                onClose={cancelUnexcused}
-                primaryButton={{ text: `Unexcused, ${count}`, onClick: confirmUnexcused }}
-                secondaryButton={{ text: 'Not now', onClick: cancelUnexcused }}
-            >
-                <UnexcusedList requests={confirming} />
-            </Modal>
+            <UnexcusedModal requests={confirming} onConfirm={confirmUnexcused} onCancel={cancelUnexcused} />
+        </div>
+    );
+
+    // The Flags and the Panel float in one layer that adds no box of its own, out of reach with the page under the Modal.
+    const floating = (
+        <div ref={setLayer} style={{ display: 'contents' }} inert={out} aria-hidden={out}>
+            {flagGroup}
         </div>
     );
 
     return (
         <div ref={setHost} data-testid="approvals-queue" style={{ position: 'relative' }}>
-            {panelContainer ? (flagGroup && createPortal(flagGroup, panelContainer)) : flagGroup}
-            <div inert={covered ? true : undefined} aria-hidden={covered ? true : undefined}>
+            {panelContainer ? createPortal(floating, panelContainer) : floating}
+            <div inert={out} aria-hidden={out}>
                 <Table
                     title="Approvals"
                     isTitleHidden
@@ -991,13 +1094,14 @@ const ApprovalsQueue = ({
                 </Table>
             </div>
             {overlayHost && modal && createPortal(modal, overlayHost)}
-            {overlayHost && (
+            {layer && (
                 <PanelOverlay
                     isOpen={Boolean(selected)}
-                    onOpenChange={(isOpen) => { if (!isOpen) setSelectedId(null); }}
+                    // Under the Modal nothing closes the Panel: a press or an Escape there is the Modal's.
+                    onOpenChange={(isOpen) => { if (!isOpen && !coveredRef.current) setSelectedId(null); }}
                     placement="end"
                     label="Decide a call-off"
-                    container={overlayHost}
+                    container={layer}
                     triggerRef={triggerRef}
                 >
                     {selected && (
