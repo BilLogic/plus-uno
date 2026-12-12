@@ -335,3 +335,101 @@ export const REPORT_SESSION = {
     },
     students: [],
 };
+
+/**
+ * The fixed "now" the Sessions page reads: Thu, Nov 19 at 1:52 pm. Today's
+ * row and its join time are worked out from it, so stories and tests fix it.
+ */
+export const SESSIONS_DEFAULT_NOW = '2026-11-19T13:52:00';
+
+/** Minutes before a session starts that its Zoom opens to the tutor. */
+export const JOIN_OPENS_MINUTES_BEFORE = 15;
+
+/**
+ * A row in Open to you or All sessions. `sortDate` orders the Date column
+ * (a weekly slot sorts by its first session); `kind` is `fill-in` for one
+ * session someone needs covered, `weekly` for a slot that repeats, or
+ * `mine` for a session the tutor is already on. `full` marks a weekly slot
+ * with no spot left. `tutors` is tutors signed up of tutors needed.
+ */
+const sessionRow = (id, date, sortDate, time, school, period, tutors, kind, extra = {}) => ({
+    id, date, sortDate, time, school, period, tutors, kind, full: false, ...extra,
+});
+
+const LINCOLN_PARK_FRI_20 = ['lincoln-middle-park-nov-20', 'Fri, Nov 20', '2026-11-20', '12:30 to 1:30', 'Lincoln Middle', 'Ms. Park, period 5', '2 of 3', 'fill-in'];
+const ROOSEVELT_HADDAD_WED_25 = ['roosevelt-middle-haddad-nov-25', 'Wed, Nov 25', '2026-11-25', '10:00 to 11:00', 'Roosevelt Middle', 'Mr. Haddad, period 3', '1 of 2', 'fill-in'];
+const WESTVIEW_ADEYEMI_TUESDAYS = ['westview-k-8-adeyemi-tuesdays', '2026-12-01', '2:15 to 3:15', 'Westview K-8', 'Ms. Adeyemi, period 6', '2 of 5', 'weekly'];
+const ROOSEVELT_HADDAD_WEDNESDAYS = ['roosevelt-middle-haddad-wednesdays', '2026-12-02', '1:00 to 2:00', 'Roosevelt Middle', 'Mr. Haddad, period 4', '3 of 5', 'weekly'];
+
+/**
+ * What is open to the tutor on Thu, Nov 19: two fill-ins and two weekly
+ * slots that fit their week, then three more on the second page.
+ */
+const OPEN_TO_YOU = [
+    sessionRow(...LINCOLN_PARK_FRI_20),
+    sessionRow(...ROOSEVELT_HADDAD_WED_25),
+    sessionRow(WESTVIEW_ADEYEMI_TUESDAYS[0], 'Tue from Dec 1', ...WESTVIEW_ADEYEMI_TUESDAYS.slice(1)),
+    sessionRow(ROOSEVELT_HADDAD_WEDNESDAYS[0], 'Wed from Dec 2', ...ROOSEVELT_HADDAD_WEDNESDAYS.slice(1)),
+    // Fixture filler for the second page: the boards draw the count (7) and
+    // the pager but not these rows, so they reuse the boards' other schools.
+    sessionRow('carver-middle-grant-dec-7', 'Mon, Dec 7', '2026-12-07', '12:50 to 1:50', 'Carver Middle', 'Mr. Grant, period 2', '1 of 2', 'fill-in'),
+    sessionRow('hawthorne-middle-alvarez-tuesdays', 'Tue from Dec 8', '2026-12-08', '1:40 to 2:40', 'Hawthorne Middle', 'Ms. Alvarez, period 4', '2 of 5', 'weekly'),
+    sessionRow('roosevelt-middle-haddad-dec-9', 'Wed, Dec 9', '2026-12-09', '10:00 to 11:00', 'Roosevelt Middle', 'Mr. Haddad, period 3', '1 of 2', 'fill-in'),
+];
+
+/**
+ * Every session a tutor could join, as All sessions lists them before the
+ * tutor takes or signs up for anything: the tutor's own, the fill-ins and the
+ * weekly slots, a full one included.
+ */
+const ALL_SESSIONS = [
+    sessionRow('lincoln-middle-whitaker-nov-19', 'Thu, Nov 19', '2026-11-19', '3:30 to 4:30', 'Lincoln Middle', 'Ms. Whitaker, period 8', '5 of 5', 'mine'),
+    sessionRow(...LINCOLN_PARK_FRI_20),
+    sessionRow('westview-k-8-okafor-nov-23', 'Mon, Nov 23', '2026-11-23', '1:45 to 2:45', 'Westview K-8', 'Mr. Okafor, period 2', '4 of 5', 'mine'),
+    sessionRow(...ROOSEVELT_HADDAD_WED_25),
+    sessionRow(WESTVIEW_ADEYEMI_TUESDAYS[0], 'Tue from Dec 1', ...WESTVIEW_ADEYEMI_TUESDAYS.slice(1)),
+    sessionRow(ROOSEVELT_HADDAD_WEDNESDAYS[0], 'Wed, from Dec 2', ...ROOSEVELT_HADDAD_WEDNESDAYS.slice(1)),
+    sessionRow('carver-middle-reyes-thursdays', 'Thu, from Dec 3', '2026-12-03', '3:30 to 4:30', 'Carver Middle', 'Ms. Reyes, period 2', '5 of 5', 'weekly', { full: true }),
+];
+
+/**
+ * The tutor's own sessions this week, from Thu, Nov 19 on. `day` and `start`
+ * (24-hour) place the session, so the page can tell which is today and when
+ * its Zoom opens. `students` is who the session expects. `canceled` holds the
+ * school's note when the school called the session off.
+ */
+const MY_WEEK = [
+    {
+        id: 'lincoln-middle-whitaker-nov-19',
+        date: 'Thu, Nov 19',
+        day: '2026-11-19',
+        start: '15:30',
+        time: '3:30 to 4:30',
+        school: 'Lincoln Middle',
+        period: 'Ms. Whitaker, period 8',
+        students: 'Likely: 3 students',
+        canceled: null,
+    },
+    {
+        id: 'westview-k-8-okafor-nov-20',
+        date: 'Fri, Nov 20',
+        day: '2026-11-20',
+        start: '14:15',
+        time: '2:15 to 3:15',
+        school: 'Westview K-8',
+        period: 'Mr. Okafor',
+        students: '',
+        canceled: 'No need to call off. It does not count against you.',
+    },
+];
+
+/**
+ * The tutor's Toolkit › Sessions page in its two drawn states: `open` (seven
+ * sessions open to the tutor) and `nothingOpen` (none fits their week). Each
+ * holds `open` (Open to you), `mine` (the Schedule's Mine, this week) and
+ * `all` (the Schedule's All sessions).
+ */
+export const SESSIONS_PAGE = {
+    open: { open: OPEN_TO_YOU, mine: MY_WEEK, all: ALL_SESSIONS },
+    nothingOpen: { open: [], mine: MY_WEEK, all: ALL_SESSIONS },
+};

@@ -1,0 +1,117 @@
+import React from 'react';
+import { expect, fn } from 'storybook/test';
+
+import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
+import SessionsList from './SessionsList.jsx';
+import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE } from '../fixtures.js';
+import * as stories from './SessionsList.stories.jsx';
+
+const OPEN = '[data-testid="sessions-open"]';
+const FIRST_ROW = `${OPEN} tbody tr:first-child`;
+
+export const ANATOMY = [
+    { label: 'Section heading', selector: `${OPEN} .plus-template-section-title`, component: 'Heading', description: '"Open to you"', side: 'top', at: 'start' },
+    { label: 'Count', selector: `${OPEN} .plus-count`, component: 'CountTag', description: 'How many sessions are open', side: 'top', at: 'middle' },
+    { label: 'Column heads', selector: `${OPEN} thead tr`, component: 'DynamicTable', description: 'Sortable Date, Time, School and period, Tutors and Type, then Action', side: 'top', at: 'end' },
+    { label: 'Date', selector: `${FIRST_ROW} td:nth-child(1)`, component: 'DynamicTable, tabular', description: 'Medium weight; weekly slots read "Tue from Dec 1"', side: 'start', at: 'middle' },
+    { label: 'Time', selector: `${FIRST_ROW} td:nth-child(2)`, component: 'DynamicTable, tabular', description: 'Start and end', side: 'start', at: 'middle' },
+    { label: 'School and period', selector: `${FIRST_ROW} td:nth-child(3)`, component: 'DynamicTable', description: 'The school in medium weight, then teacher and period in --ds-text-subtle', side: 'start', at: 'middle' },
+    { label: 'Tutors', selector: `${FIRST_ROW} td:nth-child(4)`, component: 'DynamicTable, --ds-text-subtle, tabular', description: 'Tutors signed up of tutors needed, such as "2 of 3"', side: 'end', at: 'middle' },
+    { label: 'Type', selector: `${FIRST_ROW} .plus-status`, component: 'StatusTag', description: '"Fill-in, one session" (info) or "Weekly · 22 sessions" (neutral)', side: 'end', at: 'middle' },
+    { label: 'Action', selector: `${FIRST_ROW} button`, component: 'Button, default', description: 'One per row: "Take session" for a fill-in, "Sign up" for a weekly slot', side: 'end', at: 'middle' },
+    { label: 'Pager', selector: `${OPEN} nav`, component: 'Pagination', description: 'Shows the range and pages through open sessions', side: 'end', at: 'end' },
+];
+
+export const RULES = [
+    'Open to you lists what fits the tutor’s week and says so when nothing does.',
+    'The Schedule shows the same row as a list; Mine and All sessions switch which sessions it lists.',
+];
+
+const DEFAULT_PROPS = {
+    open: SESSIONS_PAGE.open.open,
+    mine: SESSIONS_PAGE.open.mine,
+    all: SESSIONS_PAGE.open.all,
+    now: SESSIONS_DEFAULT_NOW,
+    view: 'mine',
+    onViewChange: fn(),
+    onTakeSession: fn(),
+    onSignUp: fn(),
+    onOpenSession: fn(),
+};
+
+const renderPage = () => (
+    <PartPage
+        part="SessionsList"
+        flow="Toolkit"
+        component={SessionsList}
+        stories={stories}
+        partWidth="fill"
+        defaultProps={DEFAULT_PROPS}
+        anatomy={ANATOMY}
+        rules={RULES}
+    />
+);
+
+export default {
+    title: 'Flows/Toolkit/Parts/Sessions list',
+    component: SessionsList,
+    tags: ['autodocs'],
+    parameters: {
+        layout: 'padded',
+        docs: {
+            page: renderPage,
+        },
+    },
+    excludeStories: ['ANATOMY', 'RULES'],
+    args: DEFAULT_PROPS,
+};
+
+/** The full Part page with the six blocks. */
+export const PartPageStory = {
+    name: 'Sessions list',
+    parameters: {
+        a11y: {
+            config: {
+                // The Part page draws the list several times (the part, anatomy, states), so their pagers share one name, colliding under landmark-unique.
+                rules: [{ id: 'landmark-unique', enabled: false }],
+            },
+        },
+    },
+    render: renderPage,
+    play: async ({ canvasElement }) => {
+        const livePart = canvasElement.querySelector(`section[aria-labelledby="heading-the-part"] ${OPEN}`);
+        expect(livePart).not.toBeNull();
+        expect(livePart.getBoundingClientRect().width).toBeGreaterThanOrEqual(100);
+
+        const propsBlock = canvasElement.querySelector('[data-testid="part-properties"]');
+        expect(propsBlock).not.toBeNull();
+        const hasRow = propsBlock.querySelector('tbody tr, tr');
+        const hasGapRow = propsBlock.querySelector('.plus-docs-gap-row');
+        expect(hasRow || hasGapRow, 'Properties block has either a row or the gap row').toBeTruthy();
+    },
+};
+
+/* ---------- Declared state stories for the Part ---------- */
+
+export const OpenToYou = {
+    name: 'Open to you',
+    render: (args) => <SessionsList {...args} />,
+};
+
+export const ScheduleMine = {
+    name: 'Schedule, list: Mine',
+    args: { view: 'mine' },
+    render: (args) => <SessionsList {...args} />,
+};
+
+export const ScheduleAllSessions = {
+    name: 'Schedule, list: All sessions',
+    args: { view: 'all' },
+    render: (args) => <SessionsList {...args} />,
+};
+
+export const NothingOpen = {
+    name: 'Nothing open',
+    args: { open: SESSIONS_PAGE.nothingOpen.open },
+    render: (args) => <SessionsList {...args} />,
+};

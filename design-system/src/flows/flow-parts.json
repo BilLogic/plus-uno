@@ -645,6 +645,38 @@
         "MissingValues"
       ]
     },
+    "SessionsList": {
+      "name": "Sessions list",
+      "componentName": "SessionsList",
+      "flow": "Toolkit",
+      "description": "The Sessions list: Open to you (fill-ins and weekly slots that fit the tutor's week, one action per row) and the Schedule below it, Mine or All sessions as a list.",
+      "source": "design-system/src/flows/toolkit/sessions/SessionsList.jsx",
+      "storyFile": "design-system/src/flows/toolkit/sessions/SessionsList.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "CountTag",
+          "DynamicTable",
+          "EmptyState",
+          "StatusTag",
+          "Tabs",
+          "Tooltip"
+        ],
+        "templates": [
+          "Table"
+        ],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "OpenToYou",
+        "ScheduleMine",
+        "ScheduleAllSessions",
+        "NothingOpen"
+      ]
+    },
     "StudentQuestions": {
       "name": "Student questions",
       "componentName": "StudentQuestions",
