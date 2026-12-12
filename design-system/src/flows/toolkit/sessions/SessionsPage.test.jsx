@@ -468,6 +468,151 @@ describe('SessionsPageBody', () => {
         });
     });
 
+    describe('Take a fill-in', () => {
+        const TAKEN = 'You\'re on Lincoln Middle, Fri Nov 20';
+        const TAKE_LINCOLN = 'Take session, Lincoln Middle, Fri, Nov 20';
+        const openTable = () => screen.getByRole('table', { name: 'Open to you' });
+        const openHeading = () => screen.getByRole('heading', { level: 2, name: /^Open to you/ });
+        const openDates = () => bodyRows(openTable()).map((row) => within(row).getAllByRole('cell')[0].textContent);
+        const flagOf = (title) => screen.getByText(title).closest('.plus-flag');
+        const scheduleCount = () => screen.getByText(/^\d+ sessions?$/, { selector: '[role="status"]' });
+
+        it('goes straight through: the row leaves Open to you, the count drops, and a Flag offers Undo', async () => {
+            const user = userEvent.setup();
+            const onTakeSession = vi.fn();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} onTakeSession={onTakeSession} />);
+
+            await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
+
+            expect(screen.queryByRole('dialog')).toBeNull();
+            expect(onTakeSession).toHaveBeenCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Fri, Nov 20' }));
+            expect(openHeading()).toHaveTextContent('6');
+            expect(openDates()).toEqual(['Wed, Nov 25', 'Tue from Dec 1', 'Wed from Dec 2', 'Mon, Dec 7']);
+            expect(screen.getByText('1–4 of 6')).toBeInTheDocument();
+
+            const flag = flagOf(TAKEN);
+            expect(flag).toHaveAttribute('role', 'status');
+            expect(flag).toHaveTextContent('Added to your schedule.');
+            expect(within(flag).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+        });
+
+        it('shows the taken fill-in in Mine tagged Fill-in, and in All sessions as You took this with no action', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
+
+            const mine = screen.getByRole('table', { name: 'Your sessions' });
+            expect(bodyRows(mine).map(firstCellText)).toEqual([
+                'Earlier this week 22 sessions', 'Thu, Nov 19Today', 'Fri, Nov 20', 'Fri, Nov 20',
+            ]);
+            const fillIn = rowFor(mine, 'Ms. Park, period 5');
+            expect(fillIn).toHaveTextContent('12:30 to 1:30');
+            expect(fillIn).toHaveTextContent('Set at session start');
+            expect(within(fillIn).getByText('Fill-in').closest('.plus-status')).toHaveClass('plus-status--info');
+            expect(within(fillIn).getByRole('button', { name: 'Lincoln Middle' })).toHaveAccessibleDescription('Open the session');
+            expect(scheduleCount()).toHaveTextContent('3 sessions');
+
+            await user.click(screen.getByRole('tab', { name: 'All sessions' }));
+            const lincoln = rowFor(screen.getByRole('table', { name: 'All sessions' }), 'Ms. Park, period 5');
+            expect(within(lincoln).getByText('You took this').closest('.plus-status')).toHaveClass('plus-status--success');
+            expect(within(lincoln).queryAllByRole('button')).toHaveLength(0);
+        });
+
+        it('lands the fill-in in the week it falls in on the longer ranges', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} range="semester" />);
+            await user.click(screen.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' }));
+
+            const firstCells = bodyRows(screen.getByRole('table', { name: 'Your sessions' })).map(firstCellText);
+            expect(firstCells.slice(firstCells.indexOf('Nov 23 to 27'), firstCells.indexOf('Nov 30 to Dec 4'))).toEqual([
+                'Nov 23 to 27', 'Mon, Nov 23', 'Tue, Nov 24', 'Wed, Nov 25', 'Nov 26 and 27',
+            ]);
+            expect(screen.getByText('You\'re on Roosevelt Middle, Wed Nov 25')).toBeInTheDocument();
+        });
+
+        it('takes a fill-in from All sessions the same way', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} view="all" />);
+            const all = screen.getByRole('table', { name: 'All sessions' });
+
+            await user.click(within(all).getByRole('button', { name: TAKE_LINCOLN }));
+
+            expect(within(rowFor(all, 'Ms. Park, period 5')).getByText('You took this')).toBeInTheDocument();
+            expect(openHeading()).toHaveTextContent('6');
+            expect(flagOf(TAKEN)).toBeInTheDocument();
+        });
+
+        it('Undo gives the fill-in back: Open to you, its count, the Schedule and All sessions', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
+            await user.click(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' }));
+
+            expect(screen.queryByText(TAKEN)).toBeNull();
+            expect(openHeading()).toHaveTextContent('7');
+            expect(openDates()).toEqual(['Fri, Nov 20', 'Wed, Nov 25', 'Tue from Dec 1', 'Wed from Dec 2']);
+            expect(bodyRows(screen.getByRole('table', { name: 'Your sessions' })).map(firstCellText)).toEqual([
+                'Earlier this week 22 sessions', 'Thu, Nov 19Today', 'Fri, Nov 20',
+            ]);
+            expect(scheduleCount()).toHaveTextContent('2 sessions');
+
+            await user.click(screen.getByRole('tab', { name: 'All sessions' }));
+            const lincoln = rowFor(screen.getByRole('table', { name: 'All sessions' }), 'Ms. Park, period 5');
+            expect(lincoln).toHaveTextContent('Fill-in, one session');
+            expect(within(lincoln).getByRole('button', { name: TAKE_LINCOLN })).toBeInTheDocument();
+        });
+
+        it('moves focus to Undo after the take, and back to the row\'s Take session after Undo', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
+            expect(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' })).toHaveFocus();
+
+            await user.keyboard('{Enter}');
+            expect(screen.getByRole('button', { name: TAKE_LINCOLN })).toHaveFocus();
+        });
+
+        it('dismissing the Flag keeps the fill-in taken and moves focus to the row in its place', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
+            await user.click(within(flagOf(TAKEN)).getByRole('button', { name: 'Dismiss flag' }));
+
+            expect(screen.queryByText(TAKEN)).toBeNull();
+            expect(openHeading()).toHaveTextContent('6');
+            expect(screen.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' })).toHaveFocus();
+            expect(document.activeElement).not.toBe(document.body);
+        });
+
+        it('warns when another tutor took the fill-in first: the row is gone, nothing lands in the Schedule', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody state="takenFirst" now={SESSIONS_DEFAULT_NOW} />);
+            await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
+
+            const flag = flagOf('That fill-in was just taken');
+            expect(flag).toHaveTextContent('Another tutor took Lincoln Middle, Fri Nov 20 first. Pick another one from Open to you.');
+            expect(within(flag).queryByRole('button', { name: 'Undo' })).toBeNull();
+            expect(within(flag).getByRole('button', { name: 'Dismiss flag' })).toBeInTheDocument();
+            expect(screen.queryByText(TAKEN)).toBeNull();
+
+            expect(openHeading()).toHaveTextContent('6');
+            expect(openDates()).toEqual(['Wed, Nov 25', 'Tue from Dec 1', 'Wed from Dec 2', 'Mon, Dec 7']);
+            expect(bodyRows(screen.getByRole('table', { name: 'Your sessions' })).map(firstCellText)).toEqual([
+                'Earlier this week 22 sessions', 'Thu, Nov 19Today', 'Fri, Nov 20',
+            ]);
+            expect(screen.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' })).toHaveFocus();
+        });
+
+        it('starts afresh when the drawn state changes', async () => {
+            const user = userEvent.setup();
+            const { rerender } = render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
+            rerender(<SessionsPageBody state="earlier" now={SESSIONS_DEFAULT_NOW} />);
+            expect(openHeading()).toHaveTextContent('7');
+            expect(screen.queryByText(TAKEN)).toBeNull();
+        });
+    });
+
     describe('callbacks', () => {
         it('reports each row action with its row, and opens nothing itself', async () => {
             const user = userEvent.setup();
@@ -483,15 +628,16 @@ describe('SessionsPageBody', () => {
                 />,
             );
 
-            await user.click(screen.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' }));
-            expect(onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Fri, Nov 20' }));
-            await user.click(screen.getByRole('button', { name: 'Sign up, Westview K-8, Tue from Dec 1' }));
-            expect(onSignUp).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Westview K-8', date: 'Tue from Dec 1' }));
-
+            // Before the take: the fill-in it takes lands in Mine at Lincoln Middle too.
             await user.click(screen.getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }));
             expect(onOpenSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Thu, Nov 19' }));
             await user.click(screen.getByRole('button', { name: 'Lincoln Middle' }));
             expect(onOpenSession).toHaveBeenCalledTimes(2);
+
+            await user.click(screen.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' }));
+            expect(onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Fri, Nov 20' }));
+            await user.click(screen.getByRole('button', { name: 'Sign up, Westview K-8, Tue from Dec 1' }));
+            expect(onSignUp).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Westview K-8', date: 'Tue from Dec 1' }));
 
             await user.click(screen.getByRole('tab', { name: 'All sessions' }));
             const all = screen.getByRole('table', { name: 'All sessions' });

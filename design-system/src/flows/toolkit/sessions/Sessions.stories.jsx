@@ -14,13 +14,16 @@ import SessionsPage from './SessionsPage.jsx';
  * week), narrows to a search with a count of the sessions listed, and folds
  * the earlier sessions under one Earlier row whose count warns when one needs
  * the tutor. Which row is today is read from `now`, which the stories fix at
- * Thu, Nov 19, 1:52 pm. A row's action reports its row through
- * `onTakeSession`, `onSignUp`, `onOpenSession`, `onStartReflection`,
- * `onUpload` or `onOpenReflection`; nothing opens yet. Data lives in memory
+ * Thu, Nov 19, 1:52 pm. Take session goes straight through: the fill-in
+ * leaves Open to you for Mine, tagged Fill-in, and a Flag offers Undo; when
+ * another tutor took it first, a warning Flag says so. A row's action reports
+ * its row through `onTakeSession`, `onSignUp`, `onOpenSession`,
+ * `onStartReflection`, `onUpload` or `onOpenReflection`; nothing opens yet. Data lives in memory
  * and resets on reload.
  *
- * One story per drawn board (1.1 open to you, 1.2 nothing open, 1.3 Earlier), each ending
- * on its board; walks beyond a board are `Test: …` stories, kept out of the
+ * One story per drawn board (1.1 open to you, 1.2 nothing open, 1.3 Earlier) and
+ * per preset of taking a fill-in (taken, taken by someone else), each ending
+ * on its state; walks beyond them are `Test: …` stories, kept out of the
  * sidebar. A story with a play is a test: `Sessions.test.jsx` runs each one
  * on jsdom, and the Storybook run in the browser.
  *
@@ -182,6 +185,91 @@ export const Earlier = {
     },
 };
 
+const TAKE_LINCOLN = 'Take session, Lincoln Middle, Fri, Nov 20';
+const TAKEN = 'You\'re on Lincoln Middle, Fri Nov 20';
+
+/** The Flag with this title, once it has landed. */
+const flagOf = async (canvas, title) => (await canvas.findByText(title)).closest('.plus-flag');
+
+/**
+ * Taken: the tutor pressed Take session on the Lincoln Middle fill-in, Fri,
+ * Nov 20, and it went straight through. A Flag says they are on it and offers
+ * Undo, with focus on Undo; the row has left Open to you (6 now), and Mine
+ * lists it tagged Fill-in.
+ */
+export const Taken = {
+    name: 'Sessions: taken',
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: TAKE_LINCOLN }));
+        await expect(args.onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Fri, Nov 20' }));
+        await expect(canvas.queryByRole('dialog'), 'a take goes straight through').toBeNull();
+
+        const flag = await flagOf(canvas, TAKEN);
+        await expect(flag).toHaveTextContent('Added to your schedule.');
+        await waitFor(() => expect(within(flag).getByRole('button', { name: 'Undo' })).toHaveFocus());
+
+        await expect(canvas.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6');
+        await expect(dates(canvas, 'Open to you')).toEqual(['Wed, Nov 25', 'Tue from Dec 1', 'Wed from Dec 2', 'Mon, Dec 7']);
+        await expect(dates(canvas, 'Your sessions')).toEqual(['Earlier this week 22 sessions', 'Thu, Nov 19Today', 'Fri, Nov 20', 'Fri, Nov 20']);
+        const fillIn = rowFor(canvas, 'Your sessions', 'Ms. Park, period 5');
+        await expect(fillIn).toHaveTextContent('12:30 to 1:30');
+        await expect(within(fillIn).getByText('Fill-in')).toBeInTheDocument();
+        await expect(scheduleCount(canvas)).toHaveTextContent('3 sessions');
+    },
+};
+
+/**
+ * Taken by someone else: another tutor took the Lincoln Middle fill-in while
+ * the page was open. Take session finds it gone: a warning Flag says so and
+ * sends the tutor back to Open to you, where the row has left and focus is on
+ * the next fill-in. Nothing lands in the Schedule.
+ */
+export const TakenBySomeoneElse = {
+    name: 'Sessions: taken by someone else',
+    args: { state: 'takenFirst' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: TAKE_LINCOLN }));
+
+        const flag = await flagOf(canvas, 'That fill-in was just taken');
+        await expect(flag).toHaveTextContent('Another tutor took Lincoln Middle, Fri Nov 20 first. Pick another one from Open to you.');
+        await expect(within(flag).queryByRole('button', { name: 'Undo' })).toBeNull();
+
+        await expect(canvas.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6');
+        await expect(dates(canvas, 'Open to you')).toEqual(['Wed, Nov 25', 'Tue from Dec 1', 'Wed from Dec 2', 'Mon, Dec 7']);
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' })).toHaveFocus());
+        await expectMineThisWeek(canvas);
+    },
+};
+
+/**
+ * Take a fill-in, then Undo: the row comes back to Open to you (7 again),
+ * leaves Mine, reads "Fill-in, one session" with Take session in All
+ * sessions, and focus returns to its Take session.
+ */
+export const TakeThenUndo = {
+    name: 'Test: take a fill-in, then Undo',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: TAKE_LINCOLN }));
+        const flag = await flagOf(canvas, TAKEN);
+
+        await userEvent.click(within(flag).getByRole('button', { name: 'Undo' }));
+        await waitFor(() => expect(canvas.queryByText(TAKEN)).toBeNull());
+        await waitFor(() => expect(canvas.getByRole('button', { name: TAKE_LINCOLN })).toHaveFocus());
+        await expect(canvas.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('7');
+        await expect(dates(canvas, 'Open to you')).toEqual(['Fri, Nov 20', 'Wed, Nov 25', 'Tue from Dec 1', 'Wed from Dec 2']);
+        await expectMineThisWeek(canvas);
+
+        await userEvent.click(pill(canvas, 'All sessions'));
+        const lincoln = rowFor(canvas, 'All sessions', 'Ms. Park, period 5');
+        await expect(lincoln).toHaveTextContent('Fill-in, one session');
+        await expect(within(lincoln).getByRole('button', { name: TAKE_LINCOLN })).toBeInTheDocument();
+    },
+};
+
 /**
  * All sessions lists every session a tutor could join: the tutor's own say
  * "You are on this", a full weekly slot "Weekly · Full", and only fill-ins
@@ -239,19 +327,22 @@ export const PageOpenToYou = {
 export const RowActions = {
     name: 'Test: row actions',
     tags: TEST,
+    // Its own spies: other stories take fill-ins too, and it counts its calls.
+    args: { onTakeSession: fn(), onSignUp: fn(), onOpenSession: fn() },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Sessions' });
+
+        // Before the take: the fill-in it takes lands in Mine at Lincoln Middle too.
+        await userEvent.click(canvas.getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }));
+        await expect(args.onOpenSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Thu, Nov 19' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Lincoln Middle' }));
+        await expect(args.onOpenSession).toHaveBeenCalledTimes(2);
 
         await userEvent.click(canvas.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' }));
         await expect(args.onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Fri, Nov 20' }));
         await userEvent.click(canvas.getByRole('button', { name: 'Sign up, Roosevelt Middle, Wed from Dec 2' }));
         await expect(args.onSignUp).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Roosevelt Middle', date: 'Wed from Dec 2' }));
-
-        await userEvent.click(canvas.getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }));
-        await expect(args.onOpenSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Thu, Nov 19' }));
-        await userEvent.click(canvas.getByRole('button', { name: 'Lincoln Middle' }));
-        await expect(args.onOpenSession).toHaveBeenCalledTimes(2);
 
         await userEvent.click(pill(canvas, 'All sessions'));
         const all = within(table(canvas, 'All sessions'));

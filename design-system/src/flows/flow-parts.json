@@ -751,6 +751,32 @@
         "FromReflections"
       ]
     },
+    "TakeFillInFlag": {
+      "name": "Take a fill-in",
+      "componentName": "TakeFillInFlag",
+      "flow": "Toolkit",
+      "description": "The result of taking a fill-in, top right on the Sessions page: a Flag that says the tutor is on the session with Undo, or, when another tutor took it first, a warning Flag that sends them back to Open to you. Taking goes straight through, so this Flag is the only confirmation.",
+      "source": "design-system/src/flows/toolkit/sessions/TakeFillInFlag.jsx",
+      "storyFile": "design-system/src/flows/toolkit/sessions/TakeFillInFlag.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Flag",
+          "FlagGroup",
+          "Icon"
+        ],
+        "templates": [],
+        "patterns": [
+          "Notifications"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Taken",
+        "TakenBySomeoneElse"
+      ]
+    },
     "WholeSessionSection": {
       "name": "Whole session questions",
       "componentName": "WholeSessionSection",

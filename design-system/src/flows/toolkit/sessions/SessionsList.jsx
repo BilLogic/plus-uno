@@ -47,6 +47,7 @@ const KIND_TAGS = {
     'fill-in': { text: 'Fill-in, one session', appearance: 'info' },
     full: { text: 'Weekly · Full', appearance: 'neutral' },
     mine: { text: 'You are on this', appearance: 'success' },
+    took: { text: 'You took this', appearance: 'success' },
 };
 const tagOf = (row) => {
     if (row.full) return KIND_TAGS.full;
@@ -147,15 +148,25 @@ TipTag.propTypes = {
     children: PropTypes.node.isRequired,
 };
 
-/** The one Button an open row offers: Take session on a fill-in, Sign up on a weekly slot. Its name adds the school and date. */
-const rowAction = (row, { onTakeSession, onSignUp }) => {
-    if (row.kind === 'fill-in') {
-        return <Button text="Take session" spacing="compact" aria-label={`Take session, ${row.school}, ${row.date}`} onClick={() => onTakeSession?.(row)} />;
-    }
-    if (row.kind === 'weekly' && !row.full) {
-        return <Button text="Sign up" spacing="compact" aria-label={`Sign up, ${row.school}, ${row.date}`} onClick={() => onSignUp?.(row)} />;
-    }
+/** The one action an open row offers, if any: Take session on a fill-in, Sign up on a weekly slot with a spot left. */
+const actionText = (row) => {
+    if (row.kind === 'fill-in') return 'Take session';
+    if (row.kind === 'weekly' && !row.full) return 'Sign up';
     return null;
+};
+
+/** The accessible name of an open row's action: its text, then the school and date. Null when the row has none. */
+export const actionLabel = (row) => {
+    const text = actionText(row);
+    return text ? `${text}, ${row.school}, ${row.date}` : null;
+};
+
+/** The one Button an open row offers. Its name adds the school and date. */
+const rowAction = (row, { onTakeSession, onSignUp }) => {
+    const text = actionText(row);
+    if (!text) return null;
+    const onClick = row.kind === 'fill-in' ? onTakeSession : onSignUp;
+    return <Button text={text} spacing="compact" aria-label={actionLabel(row)} onClick={() => onClick?.(row)} />;
 };
 
 // The columns. Every column but School and period sets a width, so the
@@ -225,7 +236,10 @@ const mineRow = (row, today, { onOpenSession }) => {
         status = <TipTag id={`${row.id}-canceled`} tip={row.canceled} appearance="warning">Canceled by the school</TipTag>;
         statusKey = 'Canceled by the school';
     } else if (row.tag) {
-        status = <TipTag id={`${row.id}-tag`} tip={row.tag.tip} appearance={row.tag.appearance}>{row.tag.text}</TipTag>;
+        // A tag with something more to say takes focus for its tip; a fill-in's Fill-in tag says it all.
+        status = row.tag.tip
+            ? <TipTag id={`${row.id}-tag`} tip={row.tag.tip} appearance={row.tag.appearance}>{row.tag.text}</TipTag>
+            : <StatusTag appearance={row.tag.appearance}>{row.tag.text}</StatusTag>;
         statusKey = row.tag.text;
     } else {
         status = <span style={subtle}>{isToday ? `Join opens ${join}` : 'Scheduled'}</span>;
@@ -616,7 +630,8 @@ SessionsList.propTypes = {
     open: PropTypes.arrayOf(sessionShape),
     /**
      * Mine, by range (`week`, `next`, `month`, `semester`): the weeks it lists, each `{ band, rows }`. A row is placed by
-     * `day` and `start`; `canceled` holds the school's note, and `tag` (`{ text, appearance, tip }`) a status the school set.
+     * `day` and `start`; `canceled` holds the school's note, and `tag` (`{ text, appearance, tip }`) a status the school set
+     * or the Fill-in tag of a fill-in the tutor took, which has no tip.
      */
     mine: PropTypes.objectOf(PropTypes.arrayOf(weekShape)),
     /**
@@ -624,7 +639,7 @@ SessionsList.propTypes = {
      * `upload` with its `uploadTip`, and an optional `escalation`, `{ state, tip }`), a `countTip` for its count, and whether it starts open.
      */
     earlier: earlierShape,
-    /** All sessions: every session a tutor could join, the tutor's own (`kind: 'mine'`) and full slots (`full`) included. */
+    /** All sessions: every session a tutor could join, the tutor's own (`kind: 'mine'`), fill-ins they took (`kind: 'took'`) and full slots (`full`) included. */
     all: PropTypes.arrayOf(sessionShape),
     /** The fixed "now" (an ISO string or a Date): which row is today and when its Zoom opens. */
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
