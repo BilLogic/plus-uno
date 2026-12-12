@@ -4,6 +4,7 @@
 
 A Flow is one user story as a series of Screens built from Core, with a Storybook face (`Flows/<Area>/<Flow>`). This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow's Screens and what each is built from.
 
+- [Coaching](Admin/Coaching.md) — Admin; one page
 - [Sessions](Admin/Sessions.md) — Admin; one page
 - [Tutors](Admin/Tutors.md) — Admin; 2 Screens: Attendance strip, Tutor record
 - [Tutors journey](Admin/Tutors journey.md) — Admin; one page
