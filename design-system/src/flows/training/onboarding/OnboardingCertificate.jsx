@@ -1,0 +1,80 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+
+import { Accordion, Button, Heading, HeadingContextProvider, Icon, Tile } from '@/components';
+import { Card } from '@/templates';
+
+import { LessonsTable, ModulesTable } from './OnboardingSteps.jsx';
+
+/** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
+export const PART_PATTERNS = [];
+
+const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' };
+
+/**
+ * Certificate and completed steps: what a tutor sees once all 15 onboarding
+ * steps are done. The certificate takes the progress gate's place with one
+ * next step, and the finished modules and lessons fold away under it.
+ */
+const OnboardingCertificate = ({ certificate, modules, lessons, onPickFirstSession, onOpenModule, onOpenLesson }) => (
+    <div data-testid="onboarding-certificate" style={stack}>
+        <Card surface="raised">
+            <HeadingContextProvider>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-xl)' }}>
+                    <Tile size={48} icon="award" color="teal" />
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: 1, minInlineSize: 0 }}>
+                        <span style={{ font: 'var(--body-sm)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text-subtle)' }}>
+                            Certificate of onboarding
+                        </span>
+                        <Heading size="xs">{certificate.name}</Heading>
+                        <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
+                            {certificate.detail}
+                        </span>
+                    </div>
+                    <Button appearance="primary" text={certificate.action} onClick={onPickFirstSession} />
+                </div>
+            </HeadingContextProvider>
+        </Card>
+        <Card>
+            <Accordion
+                flush
+                alwaysOpen
+                items={[
+                    {
+                        eventKey: 'modules',
+                        header: `All ${modules.rows.length} modules done`,
+                        elemBefore: <Icon name="circle-check" iconStyle="solid" color="success" />,
+                        body: <ModulesTable modules={modules} isFolded onOpenModule={onOpenModule} />,
+                    },
+                    {
+                        eventKey: 'lessons',
+                        header: `All ${lessons.rows.length} lessons done`,
+                        elemBefore: <Icon name="circle-check" iconStyle="solid" color="success" />,
+                        body: <LessonsTable lessons={lessons} isFolded onOpenLesson={onOpenLesson} />,
+                    },
+                ]}
+            />
+        </Card>
+    </div>
+);
+
+OnboardingCertificate.propTypes = {
+    /** The certificate: the tutor's `name`, the `detail` line (steps, time, date) and the one next step's `action` text. */
+    certificate: PropTypes.shape({
+        name: PropTypes.string.isRequired,
+        detail: PropTypes.string.isRequired,
+        action: PropTypes.string.isRequired,
+    }).isRequired,
+    /** The finished modules, folded under "All 10 modules done". */
+    modules: PropTypes.shape({ meta: PropTypes.string, rows: PropTypes.array.isRequired }).isRequired,
+    /** The finished lessons, folded under "All 5 lessons done". */
+    lessons: PropTypes.shape({ meta: PropTypes.string, rows: PropTypes.array.isRequired }).isRequired,
+    /** The certificate's one next step, Pick your first session. */
+    onPickFirstSession: PropTypes.func,
+    /** A finished module's title, once its fold is open: called with the row. */
+    onOpenModule: PropTypes.func,
+    /** A finished lesson's title, once its fold is open: called with the row. */
+    onOpenLesson: PropTypes.func,
+};
+
+export default OnboardingCertificate;
