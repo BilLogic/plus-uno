@@ -164,13 +164,13 @@ const rowAction = (row, { onTakeSession, onSignUp }) => {
 // tag, a time range, a count of tutors or a line about students, a tag, and
 // one compact Button.
 const WIDTH = {
-    date: 'var(--width-1000)',
+    date: 'calc(var(--width-500) * 1.75)',
     time: 'calc(var(--width-500) * 1.5)',
     tutors: 'calc(var(--width-500) * 1.5)',
     students: 'calc(var(--width-500) * 1.75)',
     tag: 'var(--width-1000)',
     longTag: 'var(--width-1400)',
-    action: 'var(--width-1000)',
+    action: 'calc(var(--width-500) * 1.75)',
 };
 const head = (people, peopleWidth, kind, kindWidth) => ({
     cells: [
