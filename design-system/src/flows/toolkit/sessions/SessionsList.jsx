@@ -43,6 +43,8 @@ export const RANGES = [
 
 const subtle = { color: 'var(--ds-text-subtle)' };
 const medium = { fontWeight: 'var(--type-weight-medium)' };
+/** Teacher and period stay together, so a cell that wraps drops them to the second line whole. */
+const periodText = { ...subtle, whiteSpace: 'nowrap' };
 const inline = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' };
 
 /** A row's Type or Status tag, by what the row is. */
@@ -311,7 +313,7 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
                             />
                         )}
                         {' '}
-                        <span style={subtle}>{row.period}</span>
+                        <span style={periodText}>{row.period}</span>
                     </span>
                 ),
             },
