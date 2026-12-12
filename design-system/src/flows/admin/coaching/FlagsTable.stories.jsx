@@ -5,11 +5,11 @@ import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import FlagsTable from './FlagsTable.jsx';
 import {
     CAUGHT_UP_RECORDINGS,
-    CAUGHT_UP_TOTALS,
     COACHING_TODAY,
     DECIDED_RECORDINGS,
+    ME,
     OPEN_RECORDINGS,
-    TOTALS,
+    SCOPES,
 } from './fixtures.js';
 import * as stories from './FlagsTable.stories.jsx';
 
@@ -21,11 +21,11 @@ export const ANATOMY = [
     { label: 'More', selector: `${PART} button[aria-label="More actions"]`, component: 'IconButton, DropdownMenu', description: 'A menu: Export as CSV', side: 'top', at: 'middle' },
     { label: 'Start reviewing', selector: `${PART} .plus-btn--primary`, component: 'Button, primary', description: 'Opens the oldest High first', side: 'top', at: 'end' },
     { label: 'Search', selector: `${PART} input[type="search"]`, component: 'SearchField', description: '"Search tutor"', side: 'start', at: 'start' },
-    { label: 'Filters', selector: `${PART} .plus-filter-btn`, component: 'FilterButton, PopupSelect', description: 'Status, Scope, Area and Severity, each its own labeled button', side: 'top', at: 'middle' },
+    { label: 'Filters', selector: `${PART} .plus-filter-menu__trigger`, component: 'FilterMenu, IconButton', description: 'One menu: Status, Scope, Area and Severity, each a labeled group, held until Apply', side: 'top', at: 'middle' },
     { label: 'Count and Reset filters', selector: `${PART} [role="status"]`, component: 'Button, subtle', description: '"14 of 70 recordings" and Reset filters, once filtered', side: 'end', at: 'start' },
     { label: 'Header row', selector: `${PART} thead tr`, component: 'DynamicTable', description: 'Tutor, First flagged moment, Area, Session; Supervisor too when Scope is All tutors', side: 'end', at: 'middle' },
     { label: 'Tutor', selector: `${FIRST_ROW} td:nth-child(1)`, component: 'Button, link', description: 'Opens the recording in the page’s Panel', side: 'start', at: 'middle' },
-    { label: 'High and New tags', selector: `${FIRST_ROW} .plus-status`, component: 'StatusTag', description: 'Before the moment, on a High flag or a flag from today', side: 'start', at: 'middle' },
+    { label: 'High and New tags', selector: `${FIRST_ROW} .plus-status`, component: 'StatusTag', description: 'Before the moment: danger on a High flag, discovery on a flag from today', side: 'start', at: 'middle' },
     { label: 'Moment', selector: `${FIRST_ROW} td:nth-child(2) .plus-btn--link`, component: 'Button, link', description: 'The first flagged moment; opens the full review', side: 'end', at: 'middle' },
     { label: 'Session', selector: `${FIRST_ROW} td:last-child`, component: 'DynamicTable', description: 'The date of the session', side: 'end', at: 'middle' },
     { label: 'Pager', selector: `${PART} nav`, component: 'Pagination', description: '"1–14 of 14 recordings", Previous and Next', side: 'end', at: 'end' },
@@ -35,13 +35,15 @@ export const RULES = [
     'Each tutor belongs to one supervisor: an affiliation plus a surname range. Mine is that scope.',
     'One row per recording: its first flagged moment stands for the rest, and "+N more" says how many follow.',
     'To review lists High first, then the oldest session first; Start reviewing opens the oldest High.',
-    'Each filter is its own labeled button after Search; the count and Reset filters show once filtered, Mine included.',
+    'Four filters go in one Filters menu after Search; the count and Reset filters show once filtered, Mine included.',
+    'Every count and the pager come from the rows in the current scope.',
 ];
 
 const DEFAULT_PROPS = {
     recordings: OPEN_RECORDINGS,
     decided: DECIDED_RECORDINGS,
-    totals: TOTALS,
+    supervisor: ME,
+    scopes: SCOPES,
     today: COACHING_TODAY,
     status: 'ready',
     onFilterChange: fn(),
@@ -138,6 +140,6 @@ export const CouldntLoad = {
 
 export const CaughtUp = {
     name: 'Caught up',
-    args: { recordings: CAUGHT_UP_RECORDINGS, totals: CAUGHT_UP_TOTALS },
+    args: { recordings: CAUGHT_UP_RECORDINGS },
     render: (args) => <FlagsTable {...args} />,
 };

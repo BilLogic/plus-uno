@@ -1,4 +1,4 @@
-import React, { useId, useMemo, useState } from 'react';
+import React, { useId, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -7,9 +7,8 @@ import {
     DropdownMenu,
     DynamicTable,
     EmptyState,
-    FilterButton,
+    FilterMenu,
     IconButton,
-    PopupSelect,
     SearchField,
     Skeleton,
     StatusTag,
@@ -17,12 +16,13 @@ import {
 } from '@/components';
 import { Section, Table } from '@/templates';
 
-import { AREAS, DEFAULT_FILTERS, ME, SCOPE_OPTIONS, SCOPE_TEXT, SCOPES, SEVERITIES, STATUS_OPTIONS } from './fixtures.js';
+import { AREAS, DEFAULT_FILTERS, SEVERITIES } from './fixtures.js';
 
 /** The patterns this Part follows, declared for its agent view (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Common actions'];
 
-const ROWS_PER_PAGE = 15;
+/** Rows on one page of the table. */
+export const ROWS_PER_PAGE = 15;
 const ALL = 'All';
 const SKELETON_WIDTHS = ['62%', '48%', '70%', '55%', '40%', '66%', '52%', '58%'];
 
@@ -35,30 +35,68 @@ const DECISION_APPEARANCE = {
 
 const subtle = { color: 'var(--ds-text-subtle)' };
 
-/** A session date as a number that sorts in time order: "Oct 29" before "Nov 15". */
-export const sessionOrder = (session) => {
-    const [month, day] = session.split(' ');
-    return (month === 'Oct' ? 0 : 100) + Number(day);
+/** An ISO day, "2026-11-18", as the table writes it: "Nov 18". */
+export const formatDay = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+/** The name the Supervisor column shows: "You" for the signed-in supervisor. */
+const supervisorName = (r, supervisor) => (r.supervisor === supervisor ? 'You' : r.supervisor);
+
+/** What a sortable column sorts a recording by. ISO days sort in time order as text. */
+const SORT_VALUES = {
+    tutor: (r) => r.tutor,
+    moment: (r) => r.moment,
+    area: (r) => r.area,
+    supervisor: (r, supervisor) => supervisorName(r, supervisor),
+    session: (r) => r.session,
 };
+
+const compareText = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
 
 /**
  * The recordings a Status, Scope, Area, Severity and tutor search leave, in
- * queue order: to review lists High first, then the oldest session first;
- * decided keeps its own order.
+ * the order the table shows them. With no column sorted, to review lists High
+ * first, then the oldest session first; decided keeps its own order. A sorted
+ * column (`{ key, order }`) orders them by that column, ties in queue order.
  */
-export const visibleRecordings = ({ recordings = [], decided = [] }, filters, search) => {
+export const visibleRecordings = ({ recordings = [], decided = [], supervisor }, filters, search, sort) => {
     const query = (search ?? '').trim().toLowerCase();
     const source = filters.status === 'Decided' ? decided : recordings;
-    const list = source.filter((r) => (filters.scope !== 'Mine' || r.supervisor === ME)
+    const list = source.filter((r) => (filters.scope !== 'Mine' || r.supervisor === supervisor)
         && (!query || r.tutor.toLowerCase().includes(query))
         && (filters.area === ALL || r.area === filters.area)
         && (filters.severity === ALL || r.severity === filters.severity));
-    if (filters.status === 'Decided') return list;
-    return [...list].sort((a, b) => (a.severity === 'High' ? 0 : 1) - (b.severity === 'High' ? 0 : 1)
-        || sessionOrder(a.session) - sessionOrder(b.session));
+    const queue = filters.status === 'Decided' ? list : [...list].sort((a, b) => (a.severity === 'High' ? 0 : 1) - (b.severity === 'High' ? 0 : 1)
+        || compareText(a.session, b.session));
+    const value = sort && sort.order !== 'none' ? SORT_VALUES[sort.key] : undefined;
+    if (!value) return queue;
+    const direction = sort.order === 'descending' ? -1 : 1;
+    return queue
+        .map((r, index) => ({ r, index }))
+        .sort((x, y) => compareText(value(x.r, supervisor), value(y.r, supervisor)) * direction || x.index - y.index)
+        .map(({ r }) => r);
 };
 
-/** A tag with a tip, reachable by keyboard: New on today's flags, +N more on a recording with several. */
+/** The page of the table a row at `index` sits on. */
+export const pageOf = (index) => Math.floor(Math.max(0, index) / ROWS_PER_PAGE) + 1;
+
+/** How many filters are on, as the Filters button counts them: Decided, Mine, an area and a severity. */
+const appliedCount = (filters) => (filters.status === 'Decided' ? 1 : 0) + (filters.scope === 'Mine' ? 1 : 0)
+    + (filters.area !== ALL ? 1 : 0) + (filters.severity !== ALL ? 1 : 0);
+
+/** A category's last ticked value: a ticked box after the one already on replaces it. */
+const picked = (values, fallback) => (values?.length ? values[values.length - 1] : fallback);
+
+/** A value the page owns once it passes it, and the table's own until then. */
+const useOwnable = (value, defaultValue, onChange) => {
+    const [own, setOwn] = useState(defaultValue);
+    const controlled = value !== undefined;
+    return [controlled ? value : own, (next) => {
+        if (!controlled) setOwn(next);
+        onChange?.(next);
+    }];
+};
+
+/** A tag with a tip, reachable by keyboard: New on today's flags, +N more on a recording with several. The tip is read once, as the description. */
 const TipTag = ({ id, tip, appearance, children }) => (
     <>
         <Tooltip text={tip}>
@@ -66,7 +104,7 @@ const TipTag = ({ id, tip, appearance, children }) => (
                 {appearance ? <StatusTag appearance={appearance}>{children}</StatusTag> : <span style={subtle}>{children}</span>}
             </span>
         </Tooltip>
-        <span id={id} className="visually-hidden">{tip}</span>
+        <span id={id} hidden>{tip}</span>
     </>
 );
 
@@ -80,16 +118,18 @@ TipTag.propTypes = {
 /**
  * Flags table: the recordings in a supervisor's scope that the AI flagged, one
  * row per recording. A title row with More (Export as CSV) and Start
- * reviewing; a search and filter row (Status, Scope, Area, Severity) with a
- * count and Reset filters once filtered; then the table with a pager. A
- * recording's tutor opens it in the page's Panel; its moment opens the full
- * review. Filters and search live in memory unless the page owns them.
+ * reviewing; a search and one Filters menu (Status, Scope, Area, Severity)
+ * with a count and Reset filters once filtered; then the table with a pager.
+ * A recording's tutor opens it in the page's Panel; its moment opens the full
+ * review. Filters, search, sort and page live in memory unless the page owns
+ * them.
  */
 const FlagsTable = ({
     recordings = [],
     decided = [],
-    totals = { open: 0, decided: 0 },
-    today = { short: '', long: '' },
+    supervisor = '',
+    scopes = {},
+    today = { date: '', long: '' },
     status = 'ready',
     filters: filtersProp,
     defaultFilters,
@@ -97,6 +137,10 @@ const FlagsTable = ({
     search: searchProp,
     defaultSearch = '',
     onSearchChange,
+    sort: sortProp,
+    onSortChange,
+    page: pageProp,
+    onPageChange,
     openId = null,
     onOpenRecording,
     onReviewRecording,
@@ -107,28 +151,29 @@ const FlagsTable = ({
 }) => {
     const id = useId();
 
-    const [ownFilters, setOwnFilters] = useState(() => ({ ...DEFAULT_FILTERS, ...defaultFilters }));
-    const filters = filtersProp ?? ownFilters;
-    const [ownSearch, setOwnSearch] = useState(defaultSearch);
-    const search = searchProp ?? ownSearch;
+    const [filters, setOwnFilters] = useOwnable(filtersProp, { ...DEFAULT_FILTERS, ...defaultFilters }, onFilterChange);
+    const [search, setOwnSearch] = useOwnable(searchProp, defaultSearch, onSearchChange);
+    const [sort, setSort] = useOwnable(sortProp, { key: undefined, order: 'none' }, onSortChange);
+    const [page, setPage] = useOwnable(pageProp, 1, onPageChange);
 
     const setFilters = (next) => {
-        if (filtersProp === undefined) setOwnFilters(next);
-        onFilterChange?.(next);
+        setOwnFilters(next);
+        setPage(1);
     };
-    const setFilter = (key, value) => setFilters({ ...filters, [key]: value });
-    const setSearch = (value) => {
-        if (searchProp === undefined) setOwnSearch(value);
-        onSearchChange?.(value);
+    const setSearch = (next) => {
+        setOwnSearch(next);
+        setPage(1);
     };
 
     const isDecided = filters.status === 'Decided';
     const isMine = filters.scope === 'Mine';
     const busy = status !== 'ready';
-    const list = useMemo(() => visibleRecordings({ recordings, decided }, filters, search), [recordings, decided, filters, search]);
+    const data = { recordings, decided, supervisor };
+    const queue = visibleRecordings(data, filters, search);
+    const list = visibleRecordings(data, filters, search, sort);
     const filteredLocally = Boolean(search.trim()) || filters.area !== ALL || filters.severity !== ALL;
     const caughtUp = !busy && !isDecided && isMine && !filteredLocally && list.length === 0;
-    const allTotal = isDecided ? totals.decided : totals.open;
+    const allTotal = (isDecided ? decided : recordings).length;
     const showsCount = !busy && (isMine || isDecided || filteredLocally);
     const showsSupervisor = !isMine;
 
@@ -137,8 +182,11 @@ const FlagsTable = ({
         setFilters({ ...filters, scope: 'All tutors', area: ALL, severity: ALL });
     };
 
+    const pages = Math.max(1, Math.ceil(list.length / ROWS_PER_PAGE));
+    const currentPage = Math.min(Math.max(1, page), pages);
+    const pageRows = list.slice((currentPage - 1) * ROWS_PER_PAGE, currentPage * ROWS_PER_PAGE);
     const openIndex = openId ? list.findIndex((r) => r.id === openId) : -1;
-    const oldestHigh = list.find((r) => r.severity === 'High') ?? list[0];
+    const oldestHigh = queue[0];
 
     const head = {
         cells: [
@@ -148,6 +196,12 @@ const FlagsTable = ({
             ...(showsSupervisor ? [{ key: 'supervisor', content: 'Supervisor', isSortable: !busy }] : []),
             { key: 'session', content: 'Session', isSortable: !busy },
         ],
+    };
+
+    const open = (r) => (event) => {
+        event?.stopPropagation?.();
+        const row = event?.currentTarget?.closest?.('tr');
+        onOpenRecording?.(r, row?.querySelector('[data-recording-id]') ?? null);
     };
 
     const rows = status === 'loading'
@@ -161,24 +215,17 @@ const FlagsTable = ({
                 { key: 'session', content: <Skeleton shape="text" width="var(--width-500)" /> },
             ],
         }))
-        : list.map((r) => {
-            const isNew = !isDecided && r.flagged === today.short;
+        : pageRows.map((r) => {
+            const isNew = !isDecided && r.flagged === today.date;
             const more = r.flags - 1;
             return {
                 key: r.id,
-                onClick: isDecided ? undefined : () => onOpenRecording?.(r),
+                onClick: isDecided ? undefined : open(r),
                 cells: [
                     {
                         key: r.tutor,
                         content: isDecided ? r.tutor : (
-                            <Button
-                                appearance="link"
-                                text={r.tutor}
-                                onClick={(event) => {
-                                    event.stopPropagation();
-                                    onOpenRecording?.(r);
-                                }}
-                            />
+                            <Button appearance="link" text={r.tutor} data-recording-id={r.id} onClick={open(r)} />
                         ),
                     },
                     {
@@ -187,7 +234,7 @@ const FlagsTable = ({
                         content: (
                             <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--inline-sm)' }}>
                                 {r.severity === 'High' && <StatusTag appearance="danger">High</StatusTag>}
-                                {isNew && <TipTag id={`${id}-${r.id}-new`} tip={`Flagged today, ${today.long}`} appearance="success">New</TipTag>}
+                                {isNew && <TipTag id={`${id}-${r.id}-new`} tip={`Flagged today, ${today.long}`} appearance="discovery">New</TipTag>}
                                 <Button
                                     appearance="link"
                                     text={r.moment}
@@ -206,46 +253,30 @@ const FlagsTable = ({
                         ),
                     },
                     { key: r.area, content: r.area },
-                    ...(showsSupervisor ? [{ key: r.supervisor === ME ? 'You' : r.supervisor, content: r.supervisor === ME ? 'You' : r.supervisor }] : []),
-                    { key: sessionOrder(r.session), content: <span style={subtle}>{r.session}</span> },
+                    ...(showsSupervisor ? [{ key: supervisorName(r, supervisor), content: supervisorName(r, supervisor) }] : []),
+                    { key: r.session, content: <span style={subtle}>{formatDay(r.session)}</span> },
                 ],
             };
         });
 
-    const options = (values) => [ALL, ...values].map((value) => ({ label: value, value }));
-    const filterButtons = [
-        { key: 'status', label: 'Status', text: filters.status, options: STATUS_OPTIONS },
-        {
-            key: 'scope',
-            label: 'Scope',
-            text: SCOPE_TEXT[filters.scope],
-            options: SCOPE_OPTIONS,
-        },
-        { key: 'area', label: 'Area', text: filters.area, options: options(AREAS) },
-        { key: 'severity', label: 'Severity', text: filters.severity, options: options(SEVERITIES) },
+    const categories = [
+        { id: 'status', label: 'Status', options: ['To review', 'Decided'] },
+        { id: 'scope', label: 'Scope', options: ['Mine', 'All tutors'] },
+        { id: 'area', label: 'Area', options: [{ value: ALL, label: 'All areas' }, ...AREAS] },
+        { id: 'severity', label: 'Severity', options: [{ value: ALL, label: 'All severities' }, ...SEVERITIES] },
     ];
-
-    const toolbar = (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', flexWrap: 'wrap', inlineSize: '100%' }}>
-            <SearchField placeholder="Search tutor" label="Search flags by tutor" spacing="compact" value={search} onValueChange={setSearch} />
-            {filterButtons.map((filter) => (
-                <PopupSelect
-                    key={filter.key}
-                    id={`${id}-${filter.key}`}
-                    trigger={<FilterButton label={filter.label} text={filter.text} />}
-                    value={filters[filter.key]}
-                    options={filter.options}
-                    onChange={(value) => setFilter(filter.key, value)}
-                    isSearchable={false}
-                />
-            ))}
-            {showsCount && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', marginInlineStart: 'auto' }}>
-                    <span className="body-sm" style={subtle} role="status">{`${list.length} of ${allTotal} recordings`}</span>
-                    <Button appearance="subtle" text="Reset filters" onClick={resetFilters} />
-                </div>
-            )}
-        </div>
+    const filterMenu = (
+        <FilterMenu
+            categories={categories}
+            value={{ status: [filters.status], scope: [filters.scope], area: [filters.area], severity: [filters.severity] }}
+            onApply={(next) => setFilters({
+                status: picked(next.status, filters.status),
+                scope: picked(next.scope, 'All tutors'),
+                area: picked(next.area, ALL),
+                severity: picked(next.severity, ALL),
+            })}
+            trigger={<IconButton icon="filter" label="Filters" trailingMetric={appliedCount(filters)} className="plus-filter-menu__trigger" />}
+        />
     );
 
     const actions = (
@@ -256,25 +287,29 @@ const FlagsTable = ({
             >
                 <ButtonItem onClick={() => onExport?.()}>Export as CSV</ButtonItem>
             </DropdownMenu>
-            {!isDecided && !caughtUp && status !== 'error' && (
-                <Tooltip text={status === 'loading' ? 'Waits for the queue to load' : 'Opens the oldest High first'}>
-                    <Button
-                        appearance="primary"
-                        text="Start reviewing"
-                        isDisabled={status === 'loading'}
-                        onClick={() => onStartReviewing?.(oldestHigh)}
-                    />
+            {!isDecided && !caughtUp && !busy && (
+                <Tooltip text="Opens the oldest High first">
+                    <Button appearance="primary" text="Start reviewing" onClick={() => onStartReviewing?.(oldestHigh)} />
                 </Tooltip>
             )}
         </div>
     );
 
-    const [otherSupervisor, otherScope] = Object.entries(SCOPES).find(([name]) => name !== ME);
+    const [otherSupervisor] = Object.keys(scopes).filter((name) => name !== supervisor);
+    const waiting = recordings.filter((r) => r.supervisor === otherSupervisor).length;
     const caughtUpView = (
         <EmptyState
             header="You’re caught up"
-            description={`Every recording in your scope (${SCOPES[ME].long}) is decided. ${totals.open} recordings wait in ${otherSupervisor}’s scope (${otherScope.long}).`}
-            primaryAction={<Button appearance="default" text="See all tutors" onClick={() => setFilter('scope', 'All tutors')} />}
+            description={`Every recording in your scope (${scopes[supervisor]}) is decided. ${waiting} recordings wait in ${otherSupervisor}’s scope (${scopes[otherSupervisor]}).`}
+            primaryAction={<Button appearance="primary" text="See all tutors" onClick={() => setFilters({ ...filters, scope: 'All tutors' })} />}
+        />
+    );
+
+    const noResultsView = (
+        <EmptyState
+            spacing="compact"
+            header="No recordings match these filters."
+            primaryAction={<Button appearance="default" text="Reset filters" onClick={resetFilters} />}
         />
     );
 
@@ -283,24 +318,40 @@ const FlagsTable = ({
             spacing="compact"
             header="Flags didn’t load"
             description="The recordings service didn’t respond. Decisions you saved are kept."
-            primaryAction={<Button appearance="default" text="Try again" onClick={() => onRetry?.()} />}
+            primaryAction={<Button appearance="primary" iconBefore="arrow-rotate-right" text="Try again" onClick={() => onRetry?.()} />}
         />
     );
 
     return (
         <div data-testid="flags-table">
-            <Section title="Flagged recordings" actions={actions} search={toolbar} hasNoMatches={list.length === 0}>
+            <Section
+                title="Flagged recordings"
+                isLoading={status === 'loading'}
+                actions={actions}
+                search={<SearchField placeholder="Search tutor" label="Search flags by tutor" spacing="compact" value={search} onValueChange={setSearch} />}
+                filterMenu={filterMenu}
+                // Always passed, so the live region stays mounted and the first count is read too.
+                count={<span>{showsCount ? `${list.length} of ${allTotal} recordings` : ''}</span>}
+                onClearAll={showsCount ? resetFilters : undefined}
+                hasNoMatches={list.length === 0}
+            >
                 {caughtUp ? caughtUpView : (
                     <Table>
                         <DynamicTable
-                            key={`${filters.status}-${filters.scope}`}
                             head={head}
                             rows={rows}
                             label="Flagged recordings"
                             noun="recordings"
                             rowsPerPage={status === 'ready' ? ROWS_PER_PAGE : undefined}
+                            totalRows={status === 'ready' ? list.length : undefined}
+                            page={currentPage}
+                            onSetPage={setPage}
+                            sortKey={sort.key}
+                            sortOrder={sort.order}
+                            onSort={({ key, sortOrder }) => setSort({ key, order: sortOrder })}
                             highlightedRowIndex={openIndex >= 0 ? openIndex : undefined}
                             state={status === 'error' ? 'error' : (list.length === 0 && status === 'ready' ? 'no results' : undefined)}
+                            noResultsView={noResultsView}
                             errorView={errorView}
                         />
                     </Table>
@@ -317,7 +368,9 @@ const recordingShape = PropTypes.shape({
     moment: PropTypes.string.isRequired,
     area: PropTypes.string.isRequired,
     severity: PropTypes.oneOf(SEVERITIES).isRequired,
+    /** The session's ISO day, "2026-11-18". */
     session: PropTypes.string.isRequired,
+    /** The ISO day the flag landed. */
     flagged: PropTypes.string,
     at: PropTypes.string,
     flags: PropTypes.number,
@@ -325,14 +378,16 @@ const recordingShape = PropTypes.shape({
 });
 
 FlagsTable.propTypes = {
-    /** Recordings still to review, in every scope. */
+    /** Recordings still to review, in every scope. Every count and the pager come from these rows. */
     recordings: PropTypes.arrayOf(recordingShape),
     /** Recordings already decided, in every scope. */
     decided: PropTypes.arrayOf(recordingShape),
-    /** How many recordings each Status holds across every scope: `{ open, decided }`. */
-    totals: PropTypes.shape({ open: PropTypes.number, decided: PropTypes.number }),
-    /** Today's date, `{ short: 'Nov 19', long: 'Thu Nov 19' }`: a flag from today is New. */
-    today: PropTypes.shape({ short: PropTypes.string, long: PropTypes.string }),
+    /** The signed-in supervisor: Mine is their scope, and the Supervisor column names them "You". */
+    supervisor: PropTypes.string,
+    /** Each supervisor's scope as a sentence names it, by supervisor: `{ 'Sam Rivera': 'CMU, surnames A to K' }`. */
+    scopes: PropTypes.objectOf(PropTypes.string),
+    /** Today, `{ date: '2026-11-19', long: 'Thu Nov 19' }`: a flag from this day is New. */
+    today: PropTypes.shape({ date: PropTypes.string, long: PropTypes.string }),
     /** Whether the list is ready, on its way, or failed to load. */
     status: PropTypes.oneOf(['ready', 'loading', 'error']),
     /** Controlled filters: `{ status, scope, area, severity }`. */
@@ -352,9 +407,17 @@ FlagsTable.propTypes = {
     defaultSearch: PropTypes.string,
     /** Called with the search as it is typed. */
     onSearchChange: PropTypes.func,
+    /** Controlled sort: `{ key, order }`, a column key and ascending, descending or none. */
+    sort: PropTypes.shape({ key: PropTypes.string, order: PropTypes.oneOf(['ascending', 'descending', 'none']) }),
+    /** Called with `{ key, order }` when a column head is pressed. */
+    onSortChange: PropTypes.func,
+    /** Controlled page of the table, from 1. */
+    page: PropTypes.number,
+    /** Called with the page the pager asks for, and with 1 when the filters or search change. */
+    onPageChange: PropTypes.func,
     /** The recording open in the page's Panel, marked in the table. */
     openId: PropTypes.string,
-    /** Called with a recording when its row or tutor is pressed. */
+    /** Called with a recording and its row's tutor button when the row or tutor is pressed. */
     onOpenRecording: PropTypes.func,
     /** Called with a recording when its first flagged moment is pressed: the full review. */
     onReviewRecording: PropTypes.func,
