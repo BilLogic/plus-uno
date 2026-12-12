@@ -9,6 +9,7 @@ import {
     DECIDED_RECORDINGS,
     ME,
     OPEN_RECORDINGS,
+    SCOPE_OPTIONS,
     SCOPES,
 } from './fixtures.js';
 import * as stories from './FlagsTable.stories.jsx';
@@ -20,8 +21,9 @@ export const ANATOMY = [
     { label: 'Title', selector: `${PART} .plus-template-section-title`, component: 'Heading', description: '"Flagged recordings": shown because the Section has actions', side: 'top', at: 'start' },
     { label: 'More', selector: `${PART} button[aria-label="More actions"]`, component: 'IconButton, DropdownMenu', description: 'A menu: Export as CSV', side: 'top', at: 'middle' },
     { label: 'Start reviewing', selector: `${PART} .plus-btn--primary`, component: 'Button, primary', description: 'Opens the oldest High first', side: 'top', at: 'end' },
+    { label: 'View', selector: `${PART} .plus-section-row__search .plus-filter-btn`, component: 'FilterButton, PopupSelect', description: 'The one view switch: To review or Decided', side: 'start', at: 'start' },
     { label: 'Search', selector: `${PART} input[type="search"]`, component: 'SearchField', description: '"Search tutor"', side: 'start', at: 'start' },
-    { label: 'Filters', selector: `${PART} .plus-filter-menu__trigger`, component: 'FilterMenu, IconButton', description: 'One menu: Status, Scope, Area and Severity, each a labeled group, held until Apply', side: 'top', at: 'middle' },
+    { label: 'Filters', selector: `${PART} .plus-section-row--filters .plus-filter-btn`, component: 'FilterButton, PopupSelect', description: 'Scope, Area and Severity, each a labeled quick filter with one choice', side: 'top', at: 'middle' },
     { label: 'Count and Reset filters', selector: `${PART} [role="status"]`, component: 'Button, subtle', description: '"14 of 70 recordings" and Reset filters, once filtered', side: 'end', at: 'start' },
     { label: 'Header row', selector: `${PART} thead tr`, component: 'DynamicTable', description: 'Tutor, First flagged moment, Area, Session; Supervisor too when Scope is All tutors', side: 'end', at: 'middle' },
     { label: 'Tutor', selector: `${FIRST_ROW} td:nth-child(1)`, component: 'Button, link', description: 'Opens the recording in the page’s Panel', side: 'start', at: 'middle' },
@@ -35,7 +37,7 @@ export const RULES = [
     'Each tutor belongs to one supervisor: an affiliation plus a surname range. Mine is that scope.',
     'One row per recording: its first flagged moment stands for the rest, and "+N more" says how many follow.',
     'To review lists High first, then the oldest session first; Start reviewing opens the oldest High.',
-    'Four filters go in one Filters menu after Search; the count and Reset filters show once filtered, Mine included.',
+    'To review and Decided are views, switched by the View select; Scope, Area and Severity are quick filters after Search, and the count and Reset filters show once one is on, Mine included.',
     'Every count and the pager come from the rows in the current scope.',
 ];
 
@@ -44,6 +46,7 @@ const DEFAULT_PROPS = {
     decided: DECIDED_RECORDINGS,
     supervisor: ME,
     scopes: SCOPES,
+    scopeOptions: SCOPE_OPTIONS,
     today: COACHING_TODAY,
     status: 'ready',
     onFilterChange: fn(),

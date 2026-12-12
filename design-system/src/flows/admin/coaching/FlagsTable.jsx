@@ -7,8 +7,9 @@ import {
     DropdownMenu,
     DynamicTable,
     EmptyState,
-    FilterMenu,
+    FilterButton,
     IconButton,
+    PopupSelect,
     SearchField,
     Skeleton,
     StatusTag,
@@ -24,6 +25,7 @@ export const PART_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors
 /** Rows on one page of the table. */
 export const ROWS_PER_PAGE = 15;
 const ALL = 'All';
+const STATUS_OPTIONS = ['To review', 'Decided'];
 const SKELETON_WIDTHS = ['62%', '48%', '70%', '55%', '40%', '66%', '52%', '58%'];
 
 const DECISION_APPEARANCE = {
@@ -79,13 +81,6 @@ export const visibleRecordings = ({ recordings = [], decided = [], supervisor },
 /** The page of the table a row at `index` sits on. */
 export const pageOf = (index) => Math.floor(Math.max(0, index) / ROWS_PER_PAGE) + 1;
 
-/** How many filters are on, as the Filters button counts them: Decided, Mine, an area and a severity. */
-const appliedCount = (filters) => (filters.status === 'Decided' ? 1 : 0) + (filters.scope === 'Mine' ? 1 : 0)
-    + (filters.area !== ALL ? 1 : 0) + (filters.severity !== ALL ? 1 : 0);
-
-/** A category's last ticked value: a ticked box after the one already on replaces it. */
-const picked = (values, fallback) => (values?.length ? values[values.length - 1] : fallback);
-
 /** A value the page owns once it passes it, and the table's own until then. */
 const useOwnable = (value, defaultValue, onChange) => {
     const [own, setOwn] = useState(defaultValue);
@@ -118,8 +113,8 @@ TipTag.propTypes = {
 /**
  * Flags table: the recordings in a supervisor's scope that the AI flagged, one
  * row per recording. A title row with More (Export as CSV) and Start
- * reviewing; a search and one Filters menu (Status, Scope, Area, Severity)
- * with a count and Reset filters once filtered; then the table with a pager.
+ * reviewing; a View switch (To review, Decided); a search and three filters
+ * (Scope, Area, Severity) with a count and Reset filters once filtered; then the table with a pager.
  * A recording's tutor opens it in the page's Panel; its moment opens the full
  * review. Filters, search, sort and page live in memory unless the page owns
  * them.
@@ -129,6 +124,7 @@ const FlagsTable = ({
     decided = [],
     supervisor = '',
     scopes = {},
+    scopeOptions = [],
     today = { date: '', long: '' },
     status = 'ready',
     filters: filtersProp,
@@ -259,25 +255,24 @@ const FlagsTable = ({
             };
         });
 
-    const categories = [
-        { id: 'status', label: 'Status', options: ['To review', 'Decided'] },
-        { id: 'scope', label: 'Scope', options: ['Mine', 'All tutors'] },
-        { id: 'area', label: 'Area', options: [{ value: ALL, label: 'All areas' }, ...AREAS] },
-        { id: 'severity', label: 'Severity', options: [{ value: ALL, label: 'All severities' }, ...SEVERITIES] },
-    ];
-    const filterMenu = (
-        <FilterMenu
-            categories={categories}
-            value={{ status: [filters.status], scope: [filters.scope], area: [filters.area], severity: [filters.severity] }}
-            onApply={(next) => setFilters({
-                status: picked(next.status, filters.status),
-                scope: picked(next.scope, 'All tutors'),
-                area: picked(next.area, ALL),
-                severity: picked(next.severity, ALL),
-            })}
-            trigger={<IconButton icon="filter" label="Filters" trailingMetric={appliedCount(filters)} className="plus-filter-menu__trigger" />}
+    const select = (key, value, options) => (trigger) => (
+        <PopupSelect
+            id={`${id}-${key}`}
+            trigger={trigger}
+            value={value}
+            options={options}
+            onChange={(next) => setFilters({ ...filters, [key]: next })}
+            isSearchable={false}
         />
     );
+    // Status is the one view switch, a View select as on the Tutors list; Scope, Area and Severity are quick filters.
+    const viewSwitch = select('status', filters.status, STATUS_OPTIONS)(<FilterButton label="View" text={filters.status} />);
+    const scopeOption = scopeOptions.find((option) => option.value === filters.scope);
+    const sectionFilters = [
+        { key: 'scope', label: 'Scope', text: scopeOption?.text ?? filters.scope, isSelected: isMine, menu: select('scope', filters.scope, scopeOptions) },
+        { key: 'area', label: 'Area', text: filters.area, isSelected: filters.area !== ALL, menu: select('area', filters.area, [{ value: ALL, label: 'All areas' }, ...AREAS]) },
+        { key: 'severity', label: 'Severity', text: filters.severity, isSelected: filters.severity !== ALL, menu: select('severity', filters.severity, [{ value: ALL, label: 'All severities' }, ...SEVERITIES]) },
+    ];
 
     const actions = (
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
@@ -328,11 +323,16 @@ const FlagsTable = ({
                 title="Flagged recordings"
                 isLoading={status === 'loading'}
                 actions={actions}
-                search={<SearchField placeholder="Search tutor" label="Search flags by tutor" spacing="compact" value={search} onValueChange={setSearch} />}
-                filterMenu={filterMenu}
-                // Always passed, so the live region stays mounted and the first count is read too.
-                count={<span>{showsCount ? `${list.length} of ${allTotal} recordings` : ''}</span>}
-                onClearAll={showsCount ? resetFilters : undefined}
+                // The View select sits beside Search, as on the Tutors list, so the three filters stay in their own slot.
+                search={(
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                        <SearchField placeholder="Search tutor" label="Search flags by tutor" spacing="compact" value={search} onValueChange={setSearch} />
+                        {viewSwitch}
+                    </div>
+                )}
+                filters={sectionFilters}
+                count={showsCount ? `${list.length} of ${allTotal} recordings` : undefined}
+                onClearAll={resetFilters}
                 hasNoMatches={list.length === 0}
             >
                 {caughtUp ? caughtUpView : (
@@ -386,6 +386,13 @@ FlagsTable.propTypes = {
     supervisor: PropTypes.string,
     /** Each supervisor's scope as a sentence names it, by supervisor: `{ 'Sam Rivera': 'CMU, surnames A to K' }`. */
     scopes: PropTypes.objectOf(PropTypes.string),
+    /** The Scope filter's options, Mine then All tutors: `{ value, label, text, description }`, `text` the button's. */
+    scopeOptions: PropTypes.arrayOf(PropTypes.shape({
+        value: PropTypes.oneOf(['Mine', 'All tutors']).isRequired,
+        label: PropTypes.string.isRequired,
+        text: PropTypes.string,
+        description: PropTypes.string,
+    })),
     /** Today, `{ date: '2026-11-19', long: 'Thu Nov 19' }`: a flag from this day is New. */
     today: PropTypes.shape({ date: PropTypes.string, long: PropTypes.string }),
     /** Whether the list is ready, on its way, or failed to load. */

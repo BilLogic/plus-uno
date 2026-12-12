@@ -11,6 +11,7 @@ import {
     DEFAULT_FILTERS,
     ME,
     OPEN_RECORDINGS,
+    SCOPE_OPTIONS,
     SCOPES,
 } from './fixtures.js';
 
@@ -20,6 +21,7 @@ const PROPS = {
     today: COACHING_TODAY,
     supervisor: ME,
     scopes: SCOPES,
+    scopeOptions: SCOPE_OPTIONS,
 };
 
 afterEach(() => {
@@ -32,15 +34,11 @@ const bodyRows = () => within(table()).getAllByRole('row').filter((row) => !with
 const tutors = () => bodyRows().map((row) => row.cells[0].textContent);
 const count = () => screen.getByRole('status');
 
-/** Opens the Filters menu, ticks each option by name in its category, and applies. */
-const applyFilters = async (picks) => {
-    fireEvent.click(screen.getByRole('button', { name: /^Filters/ }));
-    const menu = await screen.findByRole('dialog', { name: 'Filters' });
-    for (const [category, option] of picks) {
-        fireEvent.click(within(within(menu).getByRole('group', { name: category })).getByRole('checkbox', { name: option }));
-    }
-    fireEvent.click(within(menu).getByRole('button', { name: 'Apply' }));
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Filters' })).toBeNull());
+/** Opens a filter's list by its button name and picks an option. */
+const pickFilter = async (name, option) => {
+    fireEvent.click(screen.getByRole('button', { name }));
+    fireEvent.click(await screen.findByRole('option', { name: option }));
+    await waitFor(() => expect(screen.queryByRole('option', { name: option })).toBeNull());
 };
 
 describe('Flows › Admin › Coaching', () => {
@@ -72,7 +70,11 @@ describe('Flows › Admin › Coaching', () => {
     it('lists the 14 recordings in my scope, High first, then oldest session first', () => {
         render(<CoachingPage {...PROPS} />);
         expect(screen.getByRole('heading', { level: 2, name: 'Flagged recordings' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Filters, 1 applied' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'View: To review' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Scope: Mine · CMU, A to K' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Area: All' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Severity: All' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /^Filters/ }), 'no Filter menu: three quick filters').toBeNull();
         expect(count()).toHaveTextContent('14 of 70 recordings');
         expect(screen.getByText('1–14 of 14 recordings')).toBeInTheDocument();
         expect(tutors().slice(0, 5)).toEqual(['Lucas Ferreira', 'Ben Adler', 'Elena Hayes', 'Lena Fischer', 'Ada Ibrahim']);
@@ -178,32 +180,39 @@ describe('Flows › Admin › Coaching', () => {
         expect(screen.getByRole('columnheader', { name: /Supervisor/ })).toBeInTheDocument();
         expect(bodyRows().length).toBe(15);
         expect(bodyRows()[0].cells[3]).toHaveTextContent('You');
-        expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument();
-        expect(count(), 'the count region stays mounted, empty').toHaveTextContent('');
+        expect(screen.getByRole('button', { name: 'Scope: All tutors' })).toBeInTheDocument();
+        expect(screen.queryByRole('status'), 'no count while nothing is filtered').toBeNull();
         expect(screen.queryByRole('button', { name: 'Reset filters' })).toBeNull();
     });
 
-    it('filters from one Filters menu with labeled categories, and counts the rows left', async () => {
+    it('filters with three labeled quick filters, Scope options described, and counts the rows left', async () => {
         const onFilterChange = vi.fn();
         render(<CoachingPage {...PROPS} onFilterChange={onFilterChange} />);
-        const region = count();
-        fireEvent.click(screen.getByRole('button', { name: 'Filters, 1 applied' }));
-        const menu = await screen.findByRole('dialog', { name: 'Filters' });
-        const groups = within(menu).getAllByRole('group');
-        expect(groups).toHaveLength(4);
-        ['Status', 'Scope', 'Area', 'Severity'].forEach((name, index) => expect(groups[index]).toHaveAccessibleName(name));
-        expect(within(menu).getByRole('checkbox', { name: 'All areas' })).toBeChecked();
-        expect(within(menu).getByRole('checkbox', { name: 'All severities' })).toBeChecked();
-        fireEvent.click(within(menu).getByRole('button', { name: 'Clear' }));
-        fireEvent.click(within(menu).getByRole('button', { name: 'Apply' }));
-        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Filters' })).toBeNull());
+        fireEvent.click(screen.getByRole('button', { name: 'Scope: Mine · CMU, A to K' }));
+        expect(await screen.findByRole('option', { name: /^Mine/ })).toHaveTextContent('CMU, surnames A to K · 28 tutors');
+        expect(screen.getByRole('option', { name: /^All tutors/ })).toHaveTextContent('Sam R. and Dana Morris · 142 rostered');
+        fireEvent.click(screen.getByRole('option', { name: /^All tutors/ }));
+        await waitFor(() => expect(screen.queryByRole('option')).toBeNull());
         expect(onFilterChange).toHaveBeenLastCalledWith({ status: 'To review', scope: 'All tutors', area: 'All', severity: 'All' });
-        await applyFilters([['Severity', 'High']]);
+        fireEvent.click(screen.getByRole('button', { name: 'Area: All' }));
+        expect(await screen.findByRole('option', { name: 'All areas' })).toBeInTheDocument();
+        fireEvent.keyDown(document.activeElement, { key: 'Escape' });
+        await waitFor(() => expect(screen.queryByRole('option')).toBeNull());
+        fireEvent.click(screen.getByRole('button', { name: 'Severity: All' }));
+        expect(await screen.findByRole('option', { name: 'All severities' })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('option', { name: 'High' }));
+        await waitFor(() => expect(screen.queryByRole('option')).toBeNull());
         expect(onFilterChange).toHaveBeenLastCalledWith({ status: 'To review', scope: 'All tutors', area: 'All', severity: 'High' });
         expect(tutors()).toEqual(['Lucas Ferreira', 'Ben Adler', 'Elena Hayes', 'Paula Romero', 'Nell Turner']);
-        expect(count()).toBe(region);
-        expect(region).toHaveTextContent('5 of 70 recordings');
-        expect(screen.getByRole('button', { name: 'Filters, 1 applied' })).toBeInTheDocument();
+        expect(count()).toHaveTextContent('5 of 70 recordings');
+        expect(screen.getByRole('button', { name: 'Severity: High' })).toBeInTheDocument();
+    });
+
+    it('switches the view to Decided from the View select', async () => {
+        render(<CoachingPage {...PROPS} />);
+        await pickFilter('View: To review', 'Decided');
+        expect(count()).toHaveTextContent('19 of 104 recordings');
+        expect(screen.queryByRole('button', { name: 'Start reviewing' })).toBeNull();
     });
 
     it('searches by tutor, and Reset filters returns to all tutors', () => {
@@ -217,7 +226,7 @@ describe('Flows › Admin › Coaching', () => {
         expect(screen.getByRole('searchbox')).toHaveValue('');
         expect(screen.getByRole('columnheader', { name: /Supervisor/ })).toBeInTheDocument();
         expect(screen.getByText('1–15 of 70 recordings')).toBeInTheDocument();
-        expect(count()).toHaveTextContent('');
+        expect(screen.queryByRole('status')).toBeNull();
     });
 
     it('says when nothing matches, with one Reset filters', () => {
@@ -240,7 +249,7 @@ describe('Flows › Admin › Coaching', () => {
         expect(bodyRows()[1]).toHaveTextContent('Not a violation');
         expect(count()).toHaveTextContent('19 of 104 recordings');
         expect(screen.getByText('1–15 of 19 recordings')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Filters, 2 applied' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'View: Decided' })).toBeInTheDocument();
     });
 
     it('says when every recording in my scope is decided, and shows all tutors from there', () => {

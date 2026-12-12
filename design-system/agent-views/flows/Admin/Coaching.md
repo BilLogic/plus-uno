@@ -4,7 +4,7 @@
 
 A Flow in Admin: one user story as a series of Screens built from Core.
 
-Admin › Coaching, Flags: the recordings the AI flagged in Sam Rivera's scope (CMU, surnames A to K) on Thu Nov 19, one row per recording, High first and then the oldest session first. A row opens the recording in a floating Panel over the list, with Previous and Next through the list as it is sorted. Status, Scope, Area and Severity filter the list from one Filters menu, and a tutor search narrows it, with a count and Reset filters once filtered. Start reviewing, a row's moment and the Panel's Review recording report the recording through `onStartReviewing` and `onReviewRecording`; the review screen is not built yet, so nothing opens. Only Flags is built, so the page shows no tabs. Data lives in memory and resets on reload.
+Admin › Coaching, Flags: the recordings the AI flagged in Sam Rivera's scope (CMU, surnames A to K) on Thu Nov 19, one row per recording, High first and then the oldest session first. A row opens the recording in a floating Panel over the list, with Previous and Next through the list as it is sorted. A View select switches To review and Decided; Scope, Area and Severity filter the list, and a tutor search narrows it, with a count and Reset filters once filtered. Start reviewing, a row's moment and the Panel's Review recording report the recording through `onStartReviewing` and `onReviewRecording`; the review screen is not built yet, so nothing opens. Only Flags is built, so the page shows no tabs. Data lives in memory and resets on reload.
 
 **Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Search (`ds guide search`), Empty (`ds guide empty`), Loading (`ds guide loading`), Errors (`ds guide errors`), Navigation (`ds guide navigation`), Indicators (`ds guide indicators`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`); 0 Screens.
 
@@ -19,7 +19,7 @@ Admin › Coaching, Flags: the recordings the AI flagged in Sam Rivera's scope (
 Each Screen sits in the Flow's Frame (`design-system/src/flows/admin/coaching/CoachingPage.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Frame`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Section`, `Table`
-- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterMenu`, `Flag`, `FlagGroup`, `Heading`, `Icon`, `IconButton`, `PageHeader`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tooltip`
+- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Heading`, `Icon`, `IconButton`, `PageHeader`, `PopupSelect`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tooltip`
 
 ## Screens
 

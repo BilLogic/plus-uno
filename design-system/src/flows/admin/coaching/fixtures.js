@@ -30,6 +30,12 @@ export const SCOPES = {
     'Dana Morris': 'CMU, L to Z',
 };
 
+/** The Scope filter: the supervisor's own scope, or every tutor. `text` is what the filter button shows. */
+export const SCOPE_OPTIONS = [
+    { value: 'Mine', label: 'Mine', text: 'Mine · CMU, A to K', description: 'CMU, surnames A to K · 28 tutors' },
+    { value: 'All tutors', label: 'All tutors', text: 'All tutors', description: 'Sam R. and Dana Morris · 142 rostered' },
+];
+
 /** The areas a flag can be raised in. */
 export const AREAS = [
     'Communication & Conduct',

@@ -8,6 +8,7 @@ import {
     DECIDED_RECORDINGS,
     ME,
     OPEN_RECORDINGS,
+    SCOPE_OPTIONS,
     SCOPES,
 } from './fixtures.js';
 
@@ -16,9 +17,9 @@ import {
  * scope (CMU, surnames A to K) on Thu Nov 19, one row per recording, High
  * first and then the oldest session first. A row opens the recording in a
  * floating Panel over the list, with Previous and Next through the list as
- * it is sorted. Status, Scope, Area and Severity filter the list from one
- * Filters menu, and a tutor search narrows it, with a count and Reset filters
- * once filtered. Start reviewing, a row's moment and the Panel's Review
+ * it is sorted. A View select switches To review and Decided; Scope, Area
+ * and Severity filter the list, and a tutor search narrows it, with a count
+ * and Reset filters once filtered. Start reviewing, a row's moment and the Panel's Review
  * recording report the recording through `onStartReviewing` and
  * `onReviewRecording`; the review screen is not built yet, so nothing opens.
  * Only Flags is built, so the page shows no tabs. Data lives in memory and
@@ -41,6 +42,7 @@ export default {
         decided: DECIDED_RECORDINGS,
         supervisor: ME,
         scopes: SCOPES,
+        scopeOptions: SCOPE_OPTIONS,
         today: COACHING_TODAY,
         onFilterChange: fn(),
         onSearchChange: fn(),
@@ -66,15 +68,9 @@ const bodyRows = (canvas) => within(table(canvas)).getAllByRole('row').filter((r
 const tutors = (canvas) => bodyRows(canvas).map((row) => row.cells[0].textContent);
 const body = (canvasElement) => within(canvasElement.ownerDocument.body);
 
-/** Opens the Filters menu, ticks each `[category, option]`, and applies. */
-const applyFilters = async (canvasElement, picks) => {
-    await userEvent.click(within(canvasElement).getByRole('button', { name: /^Filters/ }));
-    const menu = await body(canvasElement).findByRole('dialog', { name: 'Filters' });
-    for (const [category, option] of picks) {
-        await userEvent.click(within(within(menu).getByRole('group', { name: category })).getByRole('checkbox', { name: option }));
-    }
-    await userEvent.click(within(menu).getByRole('button', { name: 'Apply' }));
-    await waitFor(() => expect(body(canvasElement).queryByRole('dialog', { name: 'Filters' })).toBeNull());
+const pickFilter = async (canvasElement, name, option) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name }));
+    await userEvent.click(await body(canvasElement).findByRole('option', { name: option }));
 };
 
 /** The page as board 1 draws it: Coaching › Flags, my 14 recordings to review. */
@@ -85,7 +81,8 @@ const expectMine = async (canvas) => {
     await expect(within(nav).getByText('Coaching').closest('a, button')).toHaveAttribute('aria-current', 'page');
     await expect(canvas.getByRole('heading', { level: 2, name: 'Flagged recordings' })).toBeInTheDocument();
     await expect(canvas.getByRole('button', { name: 'Start reviewing' })).toBeEnabled();
-    await expect(canvas.getByRole('button', { name: 'Filters, 1 applied' })).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: 'View: To review' })).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: 'Scope: Mine · CMU, A to K' })).toBeInTheDocument();
     await expect(canvas.getByRole('status')).toHaveTextContent('14 of 70 recordings');
     await expect(tutors(canvas)).toEqual([
         'Lucas Ferreira', 'Ben Adler', 'Elena Hayes', 'Lena Fischer', 'Ada Ibrahim', 'Jonah Kline', 'Andre Daniels',
@@ -204,10 +201,10 @@ export const AllTutorsHigh = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await canvas.findByRole('table', { name: 'Flagged recordings' });
-        await applyFilters(canvasElement, [['Scope', 'All tutors']]);
+        await pickFilter(canvasElement, 'Scope: Mine · CMU, A to K', /^All tutors/);
         await expect(await canvas.findByRole('columnheader', { name: /Supervisor/ })).toBeInTheDocument();
-        await expect(canvas.getByRole('status')).toHaveTextContent('');
-        await applyFilters(canvasElement, [['Severity', 'High']]);
+        await expect(canvas.queryByRole('status')).toBeNull();
+        await pickFilter(canvasElement, 'Severity: All', 'High');
         await expect(args.onFilterChange).toHaveBeenLastCalledWith({ status: 'To review', scope: 'All tutors', area: 'All', severity: 'High' });
         await expect(tutors(canvas)).toEqual(['Lucas Ferreira', 'Ben Adler', 'Elena Hayes', 'Paula Romero', 'Nell Turner']);
         await expect(bodyRows(canvas).map((row) => row.cells[3].textContent)).toEqual(['You', 'You', 'You', 'Dana Morris', 'Dana Morris']);
@@ -239,7 +236,7 @@ export const Decided = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await canvas.findByRole('table', { name: 'Flagged recordings' });
-        await applyFilters(canvasElement, [['Status', 'Decided']]);
+        await pickFilter(canvasElement, 'View: To review', 'Decided');
         await waitFor(() => expect(canvas.queryByRole('button', { name: 'Start reviewing' })).toBeNull());
         await expect(canvas.getByRole('status')).toHaveTextContent('19 of 104 recordings');
         await expect(canvas.getByText('1–15 of 19 recordings')).toBeInTheDocument();

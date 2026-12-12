@@ -111,6 +111,7 @@ export const CoachingPageBody = ({
     decided = [],
     supervisor = '',
     scopes = {},
+    scopeOptions = [],
     today,
     status = 'ready',
     defaultFilters,
@@ -211,6 +212,7 @@ export const CoachingPageBody = ({
                     decided={decided}
                     supervisor={supervisor}
                     scopes={scopes}
+                    scopeOptions={scopeOptions}
                     today={today}
                     status={status}
                     filters={filters}
@@ -271,6 +273,8 @@ CoachingPageBody.propTypes = {
     supervisor: FlagsTable.propTypes.supervisor,
     /** Each supervisor's scope as a sentence names it, by supervisor. */
     scopes: FlagsTable.propTypes.scopes,
+    /** The Scope filter's options, with their descriptions. */
+    scopeOptions: FlagsTable.propTypes.scopeOptions,
     /** Today, `{ date, long }`: a flag from this day is New. */
     today: FlagsTable.propTypes.today,
     /** Whether the Flags list is ready, on its way, or failed to load. */
