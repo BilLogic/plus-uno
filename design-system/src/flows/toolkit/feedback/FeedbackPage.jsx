@@ -25,18 +25,32 @@ export { FeedbackItem, FeedbackStreak };
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Filtering', 'Indicators', 'Forms', 'Overflow', 'Loading', 'Errors', 'Empty', 'Navigation'];
 
-/** The Toolkit rows with the Feedback count taken off, for a tutor who has no feedback yet. */
-const GROUPS_WITHOUT_COUNT = REFLECTIONS_SIDEBAR_GROUPS.map((group) => ({
+/**
+ * The AI items in a drawn state still waiting for the tutor's rating. Loading
+ * and error count the period they keep in the select; example items are
+ * never rated, so a new tutor has none.
+ */
+export const itemsToRate = (state) => {
+    const drawn = FEEDBACK_PAGE[state];
+    const data = drawn.status ? FEEDBACK_BY_PERIOD[drawn.period] : drawn;
+    return [...data.doingWell, ...data.tryNext].filter((item) => item.isRateable && !item.isExample).length;
+};
+
+/** The Toolkit rows with the Feedback row's count set to `count`, or taken off when it is 0. */
+const groupsWithCount = (count) => REFLECTIONS_SIDEBAR_GROUPS.map((group) => ({
     ...group,
-    items: group.items.map(({ count, countLabel, ...item }) => item),
+    items: group.items.map(({ count: drawnCount, countLabel, ...row }) => {
+        if (row.id !== 'feedback') return { ...row, count: drawnCount, countLabel };
+        return count ? { ...row, count, countLabel: `${count} unseen feedback ${count === 1 ? 'item' : 'items'}` } : row;
+    }),
 }));
 
 /**
  * The tutor Sidebar on Feedback: the same rows as on Reflections, with the
- * Feedback row selected. Its count is the unseen feedback items; a new
- * tutor has none.
+ * Feedback row selected. Its count is the AI items waiting for a rating; a
+ * new tutor has none.
  */
-const FeedbackSidebar = ({ onInbox, hasCount }) => (
+const FeedbackSidebar = ({ onInbox, count }) => (
     <Sidebar
         user="tutor"
         storageKey={null}
@@ -45,14 +59,14 @@ const FeedbackSidebar = ({ onInbox, hasCount }) => (
         account={TUTOR}
         inboxCount={3}
         onInbox={onInbox}
-        groups={hasCount ? REFLECTIONS_SIDEBAR_GROUPS : GROUPS_WITHOUT_COUNT}
+        groups={groupsWithCount(count)}
         tabs={REFLECTIONS_SIDEBAR_TABS}
     />
 );
 
 FeedbackSidebar.propTypes = {
     onInbox: PropTypes.func.isRequired,
-    hasCount: PropTypes.bool.isRequired,
+    count: PropTypes.number.isRequired,
 };
 
 const column = (gap) => ({ display: 'flex', flexDirection: 'column', gap: `var(${gap})` });
@@ -103,13 +117,14 @@ const Loading = () => (
     </>
 );
 
-/** When feedback fails to load: what happened and Try again. */
+/** When feedback fails to load: what happened and Try again, in the empty-state slot as the Errors pattern places a load failure. */
 const LoadError = ({ onRetry }) => (
     <div role="alert">
         <EmptyState
-            header="Couldn’t load your feedback"
+            spacing="compact"
+            header="Your feedback didn’t load"
             description="Check your connection, then try again."
-            secondaryAction={<Button iconBefore="rotate-right" text="Try again" onClick={onRetry} />}
+            primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
         />
     </div>
 );
@@ -208,13 +223,13 @@ export const FeedbackPageBody = ({
 };
 
 FeedbackPageBody.propTypes = {
-    /** The drawn state the page opens in: `current` (board 1), `earlier` (1.1), `new` (1.2), `noRecordings` (1.3), `loading` (1.4) or `error` (1.5). */
+    /** The drawn state the page opens in: `current` (the current period), `earlier` (an earlier period), `new` (a new tutor's example items), `noRecordings` (supervisor items only), `loading` or `error`. */
     state: PropTypes.oneOf(Object.keys(FEEDBACK_PAGE)),
     /** Called with the period's key when the tutor picks another in "Period:". */
     onPeriodChange: PropTypes.func,
     /** Try again, when feedback failed to load. */
     onRetry: PropTypes.func,
-    /** Submit rating on an AI item: called with the item and `{ rating, answer }`. */
+    /** A rating on an AI item: called with the item and `{ rating }` for Helpful, or `{ rating, comment }` on Send after Not helpful or Inaccurate. */
     onRate: PropTypes.func,
     /** Send reply on a supervisor item: called with the item and the reply text. */
     onReply: PropTypes.func,
@@ -230,7 +245,7 @@ FeedbackPageBody.propTypes = {
  * action reports through a callback, and nothing is saved.
  */
 const FeedbackPage = ({ onInbox = () => {}, ...bodyProps }) => (
-    <Frame sidebarDocked sidebar={<FeedbackSidebar onInbox={onInbox} hasCount={bodyProps.state !== 'new'} />}>
+    <Frame sidebarDocked sidebar={<FeedbackSidebar onInbox={onInbox} count={itemsToRate(bodyProps.state ?? 'current')} />}>
         <FeedbackPageBody {...bodyProps} />
     </Frame>
 );

@@ -17,14 +17,14 @@ export const ANATOMY = [
     { label: 'Approved mark', selector: `${ITEM} [aria-label^="Approved by"]`, component: 'Icon', description: 'A supervisor approved the AI item', side: 'end', at: 'start' },
     { label: 'Chevron', selector: `${ITEM} .plus-accordion-chevron`, component: 'Accordion', description: 'Opens and closes the item', side: 'end', at: 'start' },
     { label: 'Why', selector: '[data-testid="feedback-item-why"]', component: 'Page-specific', description: 'Why it matters, in --ds-text-subtle', side: 'start', at: 'middle' },
-    { label: 'Evidence', selector: `${ITEM} .plus-evidence`, component: 'EvidenceBlock', description: 'Who and when, then the lines said, the ones that matter highlighted', side: 'start', at: 'middle' },
-    { label: 'Rating', selector: `${ITEM} .plus-radio-group`, component: 'RadioGroup, inline', description: '"Was this helpful?": Helpful, Not helpful or Inaccurate; AI items only', side: 'end', at: 'middle' },
+    { label: 'Evidence', selector: `${ITEM} .plus-evidence`, component: 'EvidenceBlock', description: 'Who, when and the time in the recording, then the lines said, the ones that matter highlighted', side: 'start', at: 'middle' },
+    { label: 'Rating', selector: `${ITEM} .plus-feedback-rating`, component: 'FeedbackRating', description: 'Helpful, Not helpful or Inaccurate, with an optional follow-up and Send; AI items only', side: 'end', at: 'middle' },
     { label: 'Learn more', selector: '[data-testid="feedback-item-learn-more"]', component: 'Heading and Button, link', description: 'A lesson and a clip that go with the item', side: 'end', at: 'end' },
 ];
 
 export const RULES = [
     'Only AI items are rated; supervisor items are shown as theirs and are answered with a reply.',
-    'Each rating asks one follow-up question; a written answer takes 10 characters at least, and Submit rating folds the item to a "Rated …" tag.',
+    'Helpful folds the item to a "Rated …" tag at once; Not helpful and Inaccurate ask an optional follow-up and fold it on Send. Focus moves to the item’s row.',
     'The AI tag, the approved mark and the supervisor’s name keep the source clear without relying on color.',
     'At most two AI items appear in a period.',
 ];

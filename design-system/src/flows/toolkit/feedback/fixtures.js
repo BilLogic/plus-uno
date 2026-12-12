@@ -17,10 +17,10 @@ export const FEEDBACK_PERIODS = [
 ];
 
 /** A meter for an item seen in `seen` of the period's `of` sessions. */
-const seenIn = (seen, of, { example = false } = {}) => ({
+const seenIn = (seen, of) => ({
     filled: seen,
     of,
-    text: `${seen} of ${of} sessions${example ? ', example' : ''}`,
+    text: `${seen} of ${of} sessions`,
     label: `Seen in ${seen} of ${of} sessions this period`,
 });
 
@@ -39,8 +39,9 @@ const SELF_TALK = {
     why: 'Negative self-talk is easy to miss in the moment. Naming one thing that went right gives the student somewhere to start.',
     excerpt: {
         title: 'Omar · Mon, Nov 2',
+        time: '2:31',
         lines: [
-            { speaker: 'Omar', time: '2:31', text: '“I got the first one.”' },
+            { speaker: 'Omar', text: '“I got the first one.”' },
             { speaker: 'Omar', text: '“I’m just bad at ratios.”', isClaim: true },
             { speaker: 'You', text: '“It’s okay, let’s do the next one.”', isClaim: true },
             { speaker: 'Omar', text: '“Okay.”' },
@@ -77,8 +78,9 @@ const GREETED_KIERA = {
     why: 'Last period we suggested greeting students by name. Here you are doing it.',
     excerpt: {
         title: 'Kiera · Thu, Nov 12',
+        time: '3:34',
         lines: [
-            { speaker: 'You', time: '3:34', text: '“Hello, everyone.”' },
+            { speaker: 'You', text: '“Hello, everyone.”' },
             { speaker: 'You', text: '“Hi Kiera, good to see you again. What are we working on today?”', isClaim: true },
             { speaker: 'Kiera', text: '“Ratios. I am stuck on the second one.”' },
         ],
@@ -136,8 +138,9 @@ const EARLIER = {
             why: 'Students settle faster when you start with their name.',
             excerpt: {
                 title: 'Diego · Tue, Oct 20',
+                time: '3:36',
                 lines: [
-                    { speaker: 'You', time: '3:36', text: '“Hello, everyone.”', isClaim: true },
+                    { speaker: 'You', text: '“Hello, everyone.”', isClaim: true },
                     { speaker: 'Diego', text: '“Um, hi.”' },
                 ],
             },
@@ -163,17 +166,18 @@ const NEW_TUTOR = {
     period: null,
     isNew: true,
     doingWell: [
-        { id: 'example-greeted', kind: 'well', source: 'ai', isExample: true, text: 'You greeted students by name.', meter: seenIn(6, 8, { example: true }), why: EXAMPLE_WHY },
+        { id: 'example-greeted', kind: 'well', source: 'ai', isExample: true, text: 'You greeted students by name.', meter: seenIn(6, 8), why: EXAMPLE_WHY },
     ],
     tryNext: [
-        { id: 'example-walk-through', kind: 'try', source: 'ai', isExample: true, text: 'Next time, try asking the student to walk you through their work before you move on.', meter: seenIn(3, 8, { example: true }), why: EXAMPLE_WHY },
+        { id: 'example-walk-through', kind: 'try', source: 'ai', isExample: true, text: 'Next time, try asking the student to walk you through their work before you move on.', meter: seenIn(3, 8), why: EXAMPLE_WHY },
     ],
 };
 
 /**
- * The page's drawn states: `current` (board 1), `earlier` (1.1, picked from
- * the Period select), `new` (1.2), `noRecordings` (1.3), `loading` (1.4) and
- * `error` (1.5). Loading and error keep the current period in the select.
+ * The page's drawn states: `current` (the current period), `earlier` (an
+ * earlier period, picked from the Period select), `new` (a new tutor's
+ * example items), `noRecordings` (supervisor items only), `loading` and
+ * `error`. Loading and error keep the current period in the select.
  */
 export const FEEDBACK_PAGE = {
     current: CURRENT,

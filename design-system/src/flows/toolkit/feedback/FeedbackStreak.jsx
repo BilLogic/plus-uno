@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Heading, Icon, Tooltip } from '@/components';
+import { Heading, Icon } from '@/components';
 
 /** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Indicators'];
@@ -47,11 +47,9 @@ const FeedbackStreak = ({ count, sessions, triedTip }) => {
         <section aria-label="This period" data-testid="feedback-streak" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
             <Icon name="fire" iconStyle="solid" size={16} style={{ color: 'var(--ds-icon-accent-orange)' }} />
             <Heading size="lg" as="h2">{`You’re on a ${count}-session streak`}</Heading>
-            <Tooltip text="One dot per session. Filled is a reflection filed within 24 h; hollow was later. Target 90%.">
-                <span role="img" aria-label={`${onTime} of ${sessions.length} sessions had a reflection on time`} style={{ display: 'flex', gap: 'var(--inline-sm)', alignSelf: 'flex-start' }}>
-                    {sessions.map((isOnTime, index) => <Dot key={index} isOnTime={isOnTime} />)}
-                </span>
-            </Tooltip>
+            <span role="img" aria-label={`${onTime} of ${sessions.length} sessions had a reflection on time`} style={{ display: 'flex', gap: 'var(--inline-sm)', alignSelf: 'flex-start' }}>
+                {sessions.map((isOnTime, index) => <Dot key={index} isOnTime={isOnTime} />)}
+            </span>
             <p className="body-default" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>
                 <strong style={{ color: 'var(--ds-text)' }}>{sessions.length}</strong>
                 {' sessions · '}

@@ -8,12 +8,12 @@ import FeedbackPage from './FeedbackPage.jsx';
  * reflection streak: a flame, how many sessions in a row had a reflection
  * on time, a dot per session and a summary. Then two lists, Doing well and
  * Try next, of items from AI (at most two a period, each with a meter, an
- * excerpt from the session and "Was this helpful?") and from the supervisor
+ * excerpt from the session and a FeedbackRating) and from the supervisor
  * (with their note and Reply). Items are closed on one line and open one at
- * a time. Submit rating reports `{ rating, answer }` through `onRate` and
- * folds the item to a "Rated …" tag; Send reply reports the text through
- * `onReply` and adds it to the thread. Data lives in memory and resets on
- * reload.
+ * a time. A rating reports `{ rating }` (Helpful) or `{ rating, comment }`
+ * (Send after Not helpful or Inaccurate) through `onRate` and folds the item
+ * to a "Rated …" tag; Send reply reports the text through `onReply` and adds
+ * it to the thread. Data lives in memory and resets on reload.
  *
  * One story per drawn board (1 to 1.5), each ending on its board; walks
  * beyond a board are `Test: …` stories, kept out of the sidebar. A story
@@ -136,7 +136,7 @@ export const NoRecordings = {
         await expect(canvas.getByRole('article')).toHaveTextContent('Try this with Kiera first. You already know how she sounds when she is stuck.');
         await expect(canvas.getByRole('button', { name: 'Reply' })).toBeInTheDocument();
         await expect(canvas.queryByText('AI')).toBeNull();
-        await expect(canvas.queryByRole('radiogroup')).toBeNull();
+        await expect(canvas.queryByRole('group', { name: 'Rate this item' })).toBeNull();
         await expect(rows(canvas, 'Doing well')).toHaveLength(2);
     },
 };
@@ -159,7 +159,7 @@ export const LoadError = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const alert = await canvas.findByRole('alert');
-        await expect(within(alert).getByRole('heading', { name: 'Couldn’t load your feedback' })).toBeInTheDocument();
+        await expect(within(alert).getByRole('heading', { name: 'Your feedback didn’t load' })).toBeInTheDocument();
         await expect(alert).toHaveTextContent('Check your connection, then try again.');
         await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
         await expect(args.onRetry).toHaveBeenCalledTimes(1);
@@ -168,8 +168,8 @@ export const LoadError = {
 
 /**
  * Rate an AI item with evidence: open it, read why and the excerpt, pick
- * Not helpful, write what would make it useful (10 characters at least) and
- * submit; the item folds to "Rated Not helpful".
+ * Not helpful, write what would have helped and Send; the item folds to
+ * "Rated Not helpful" with focus on its row.
  */
 export const RateAnItem = {
     name: 'Test: rate an AI item',
@@ -179,20 +179,20 @@ export const RateAnItem = {
         const row = await canvas.findByRole('button', { name: SELF_TALK });
         await userEvent.click(row);
         await expect(row).toHaveAttribute('aria-expanded', 'true');
-        await expect(canvas.getByText('Omar · Mon, Nov 2')).toBeInTheDocument();
+        await expect(canvas.getByText('Omar · Mon, Nov 2 · 2:31')).toBeInTheDocument();
 
-        await userEvent.click(canvas.getByRole('radio', { name: 'Not helpful' }));
-        const field = canvas.getByRole('textbox', { name: 'What would make it useful?' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Not helpful' }));
+        const field = canvas.getByRole('textbox', { name: /^What would have helped\?/ });
         await userEvent.type(field, 'Show me how to word the question so it does not sound like a test.');
-        await expect(canvas.getByText('66 characters · 10 minimum')).toBeInTheDocument();
-        await userEvent.click(canvas.getByRole('button', { name: 'Submit rating' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Send' }));
 
         await expect(args.onRate).toHaveBeenLastCalledWith(
             expect.objectContaining({ id: 'self-talk' }),
-            { rating: 'not-helpful', answer: 'Show me how to word the question so it does not sound like a test.' },
+            { rating: 'not-helpful', comment: 'Show me how to word the question so it does not sound like a test.' },
         );
         await expect(row).toHaveAttribute('aria-expanded', 'false');
         await expect(row).toHaveTextContent('Rated Not helpful');
+        await expect(row).toHaveFocus();
     },
 };
 
@@ -206,6 +206,7 @@ export const ReplyToSupervisor = {
         await userEvent.click(canvas.getByRole('button', { name: 'Reply' }));
         await userEvent.type(canvas.getByRole('textbox', { name: 'Reply to Sam R.' }), 'Will do. I have it on my Get ready list.');
         await userEvent.click(canvas.getByRole('button', { name: 'Send reply' }));
+        await expect(canvas.getByRole('button', { name: 'Reply' })).toHaveFocus();
 
         await expect(args.onReply).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'first-step' }), 'Will do. I have it on my Get ready list.');
         const thread = canvas.getAllByRole('article');

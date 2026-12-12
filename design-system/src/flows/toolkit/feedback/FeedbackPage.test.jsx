@@ -70,71 +70,75 @@ describe('FeedbackPageBody', () => {
 
             const body = screen.getByRole('region', { name: new RegExp(`^${SELF_TALK.slice(0, 20)}`) });
             expect(within(body).getByText('Negative self-talk is easy to miss in the moment. Naming one thing that went right gives the student somewhere to start.')).toBeInTheDocument();
-            expect(within(body).getByText('Omar · Mon, Nov 2')).toBeInTheDocument();
+            expect(within(body).getByText('Omar · Mon, Nov 2 · 2:31')).toBeInTheDocument();
             expect(within(body).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-                'Omar, 2:31: “I got the first one.”',
+                'Omar: “I got the first one.”',
                 'Omar: Flagged: “I’m just bad at ratios.”',
                 'You: Flagged: “It’s okay, let’s do the next one.”',
                 'Omar: “Okay.”',
             ]);
-            const rating = within(body).getByRole('radiogroup', { name: 'Was this helpful?' });
-            expect(within(rating).getAllByRole('radio')).toHaveLength(3);
-            for (const name of ['Helpful', 'Not helpful', 'Inaccurate']) expect(within(rating).getByRole('radio', { name })).toBeInTheDocument();
+            const rating = within(body).getByRole('group', { name: 'Rate this item' });
+            expect(within(rating).getAllByRole('button')).toHaveLength(3);
+            for (const name of ['Helpful', 'Not helpful', 'Inaccurate']) expect(within(rating).getByRole('button', { name })).toHaveAttribute('aria-pressed', 'false');
+            expect(within(body).queryByRole('button', { name: 'Submit rating' })).toBeNull();
             expect(within(body).getByText('Learn more')).toBeInTheDocument();
             expect(within(body).getByRole('button', { name: 'Lesson · Responding to Negative Self-Talk · 15 min' })).toBeInTheDocument();
             expect(within(body).getByRole('button', { name: 'Clip · How Maya did it · 0:42' })).toBeInTheDocument();
             expect(within(body).queryByRole('button', { name: 'Reply' })).toBeNull();
         });
 
-        it('asks whether the tutor will try it after Helpful, then folds to a Rated Helpful tag on Submit rating', async () => {
+        it('folds to a Rated Helpful tag on Helpful, which asks nothing, and puts focus on the row', async () => {
             const user = userEvent.setup();
             const onRate = vi.fn();
             render(<FeedbackPageBody onRate={onRate} />);
 
             await user.click(itemRow(SELF_TALK));
-            await user.click(screen.getByRole('radio', { name: 'Helpful' }));
-            const question = screen.getByRole('radiogroup', { name: 'Will you try this in your next session?' });
-            expect(within(question).getAllByRole('radio')).toHaveLength(3);
-            for (const name of ['Yes', 'Maybe', 'No']) expect(within(question).getByRole('radio', { name })).toBeInTheDocument();
-            const submit = screen.getByRole('button', { name: 'Submit rating' });
-            expect(submit).toBeDisabled();
+            await user.click(screen.getByRole('button', { name: 'Helpful' }));
 
-            await user.click(within(question).getByRole('radio', { name: 'Yes' }));
-            await user.click(submit);
-
-            expect(onRate).toHaveBeenCalledWith(expect.objectContaining({ id: 'self-talk' }), { rating: 'helpful', answer: 'yes' });
+            expect(onRate).toHaveBeenCalledWith(expect.objectContaining({ id: 'self-talk' }), { rating: 'helpful' });
             expect(itemRow(SELF_TALK)).toHaveAttribute('aria-expanded', 'false');
             expect(itemRow(SELF_TALK)).toHaveTextContent('Rated Helpful');
+            expect(itemRow(SELF_TALK)).toHaveFocus();
         });
 
-        it('asks what would make it useful after Not helpful, with a 10-character minimum', async () => {
+        it('asks what would have helped after Not helpful, and folds to its tag on Send', async () => {
             const user = userEvent.setup();
             const onRate = vi.fn();
             render(<FeedbackPageBody onRate={onRate} />);
 
             await user.click(itemRow(SELF_TALK));
-            await user.click(screen.getByRole('radio', { name: 'Not helpful' }));
-            const field = screen.getByRole('textbox', { name: 'What would make it useful?' });
-            expect(screen.getByText('0 characters · 10 minimum')).toBeInTheDocument();
+            await user.click(screen.getByRole('button', { name: 'Not helpful' }));
+            const field = screen.getByRole('textbox', { name: /^What would have helped\?/ });
+            expect(field).toHaveFocus();
+            expect(onRate).not.toHaveBeenCalled();
+            expect(itemRow(SELF_TALK)).toHaveAttribute('aria-expanded', 'true');
 
-            await user.type(field, 'Too long');
-            expect(screen.getByText('8 characters · 10 minimum')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Submit rating' })).toBeDisabled();
-
-            await user.type(field, ' to say');
-            await user.click(screen.getByRole('button', { name: 'Submit rating' }));
-            expect(onRate).toHaveBeenCalledWith(expect.objectContaining({ id: 'self-talk' }), { rating: 'not-helpful', answer: 'Too long to say' });
+            await user.type(field, 'Show me the words to use');
+            await user.click(screen.getByRole('button', { name: 'Send' }));
+            expect(onRate).toHaveBeenCalledWith(expect.objectContaining({ id: 'self-talk' }), { rating: 'not-helpful', comment: 'Show me the words to use' });
+            expect(itemRow(SELF_TALK)).toHaveAttribute('aria-expanded', 'false');
             expect(itemRow(SELF_TALK)).toHaveTextContent('Rated Not helpful');
+            expect(itemRow(SELF_TALK)).toHaveFocus();
         });
 
-        it('asks what it missed after Inaccurate', async () => {
+        it('asks what is inaccurate after Inaccurate, and sends with the field left empty', async () => {
             const user = userEvent.setup();
-            render(<FeedbackPageBody />);
+            const onRate = vi.fn();
+            render(<FeedbackPageBody onRate={onRate} />);
 
             await user.click(itemRow(SELF_TALK));
-            await user.click(screen.getByRole('radio', { name: 'Inaccurate' }));
-            expect(screen.getByRole('textbox', { name: 'What did it miss?' })).toBeInTheDocument();
-            expect(screen.queryByRole('radiogroup', { name: 'Will you try this in your next session?' })).toBeNull();
+            await user.click(screen.getByRole('button', { name: 'Inaccurate' }));
+            expect(screen.getByRole('textbox', { name: /^What is inaccurate\?/ })).toBeInTheDocument();
+            await user.click(screen.getByRole('button', { name: 'Send' }));
+            expect(onRate).toHaveBeenCalledWith(expect.objectContaining({ id: 'self-talk' }), { rating: 'inaccurate', comment: '' });
+            expect(itemRow(SELF_TALK)).toHaveTextContent('Rated Inaccurate');
+        });
+
+        it('fills a Try next meter with the warning background', () => {
+            render(<FeedbackPageBody />);
+            const segments = within(itemRow(SELF_TALK)).getByTestId('feedback-item-meter').firstElementChild.children;
+            expect(segments[0].style.background).toBe('var(--ds-background-warning-bold)');
+            expect(segments[7].style.background).toBe('var(--ds-background-neutral)');
         });
 
         it('keeps one item open at a time', async () => {
@@ -160,21 +164,25 @@ describe('FeedbackPageBody', () => {
             expect(note).toHaveTextContent('Sam R.');
             expect(note).toHaveTextContent('Mon, Nov 16');
             expect(note).toHaveTextContent('Try this with Kiera first. You already know how she sounds when she is stuck.');
-            expect(within(body).queryByRole('radiogroup')).toBeNull();
+            expect(within(body).queryByRole('group', { name: 'Rate this item' })).toBeNull();
             expect(within(body).getByRole('button', { name: 'Reply' })).toBeInTheDocument();
         });
 
-        it('sends a reply into the thread under the note, or cancels it', async () => {
+        it('sends a reply into the thread under the note, or cancels it, handing focus back to Reply', async () => {
             const user = userEvent.setup();
             const onReply = vi.fn();
             render(<FeedbackPageBody onReply={onReply} />);
 
             await user.click(itemRow(FIRST_STEP));
             await user.click(screen.getByRole('button', { name: 'Reply' }));
-            await user.type(screen.getByRole('textbox', { name: 'Reply to Sam R.' }), 'Not today');
+            const field = screen.getByRole('textbox', { name: 'Reply to Sam R.' });
+            expect(field).toHaveFocus();
+            expect(screen.getByText('Reply to Sam R.')).toBeVisible();
+            await user.type(field, 'Not today');
             await user.click(screen.getByRole('button', { name: 'Cancel' }));
             expect(screen.queryByRole('textbox', { name: 'Reply to Sam R.' })).toBeNull();
             expect(onReply).not.toHaveBeenCalled();
+            expect(screen.getByRole('button', { name: 'Reply' })).toHaveFocus();
 
             await user.click(screen.getByRole('button', { name: 'Reply' }));
             await user.type(screen.getByRole('textbox', { name: 'Reply to Sam R.' }), 'Will do. I have it on my Get ready list.');
@@ -186,6 +194,44 @@ describe('FeedbackPageBody', () => {
             expect(thread[1]).toHaveTextContent('Jordan Diaz');
             expect(thread[1]).toHaveTextContent('Will do. I have it on my Get ready list.');
             expect(screen.queryByRole('textbox', { name: 'Reply to Sam R.' })).toBeNull();
+            expect(screen.getByRole('button', { name: 'Reply' })).toHaveFocus();
+        });
+
+        it('keeps Send reply enabled; pressed empty, it marks the field, says what to do and moves focus there', async () => {
+            const user = userEvent.setup();
+            const onReply = vi.fn();
+            render(<FeedbackPageBody onReply={onReply} />);
+
+            await user.click(itemRow(FIRST_STEP));
+            await user.click(screen.getByRole('button', { name: 'Reply' }));
+            const send = screen.getByRole('button', { name: 'Send reply' });
+            expect(send).toBeEnabled();
+            await user.click(send);
+
+            const field = screen.getByRole('textbox', { name: 'Reply to Sam R.' });
+            expect(onReply).not.toHaveBeenCalled();
+            expect(field).toHaveAttribute('aria-invalid', 'true');
+            expect(field).toHaveAccessibleDescription('Enter a reply');
+            expect(field).toHaveFocus();
+
+            await user.type(field, 'On it');
+            expect(field).not.toHaveAttribute('aria-invalid', 'true');
+        });
+
+        it('reads out the reply sent through a status line that is there before anything is sent', async () => {
+            const user = userEvent.setup();
+            render(<FeedbackPageBody />);
+
+            await user.click(itemRow(FIRST_STEP));
+            const body = screen.getByRole('region', { name: /^Plan one step/ });
+            const status = within(body).getByRole('status');
+            expect(status).toHaveTextContent('');
+
+            await user.click(screen.getByRole('button', { name: 'Reply' }));
+            await user.type(screen.getByRole('textbox', { name: 'Reply to Sam R.' }), 'Will do.');
+            await user.click(screen.getByRole('button', { name: 'Send reply' }));
+            expect(within(body).getByRole('status')).toBe(status);
+            expect(status).toHaveTextContent('Will do.');
         });
     });
 
@@ -228,12 +274,13 @@ describe('FeedbackPageBody', () => {
             expect(screen.queryByText(/streak/)).toBeNull();
 
             const example = itemRow('Next time, try asking the student to walk you through their work before you move on.');
-            expect(example).toHaveTextContent('3 of 8 sessions, example');
+            expect(example).toHaveTextContent('3 of 8 sessions');
+            expect(example).not.toHaveTextContent(', example');
             expect(example).toHaveTextContent('Example');
             expect(within(example).queryByRole('img', { name: /Approved/ })).toBeNull();
             await user.click(example);
             expect(screen.getByText('This is an example, not about your sessions.')).toBeInTheDocument();
-            expect(screen.queryByRole('radiogroup')).toBeNull();
+            expect(screen.queryByRole('group', { name: 'Rate this item' })).toBeNull();
         });
 
         it('no recordings: the supervisor’s items only, the first step open on its note, and no tip tried', () => {
@@ -258,7 +305,7 @@ describe('FeedbackPageBody', () => {
             const onRetry = vi.fn();
             render(<FeedbackPageBody state="error" onRetry={onRetry} />);
             const alert = screen.getByRole('alert');
-            expect(within(alert).getByRole('heading', { level: 2, name: 'Couldn’t load your feedback' })).toBeInTheDocument();
+            expect(within(alert).getByRole('heading', { level: 2, name: 'Your feedback didn’t load' })).toBeInTheDocument();
             expect(alert).toHaveTextContent('Check your connection, then try again.');
             await user.click(within(alert).getByRole('button', { name: 'Try again' }));
             expect(onRetry).toHaveBeenCalledTimes(1);
@@ -268,18 +315,25 @@ describe('FeedbackPageBody', () => {
 });
 
 describe('FeedbackPage', () => {
-    it('sits in the Frame with the Feedback row selected and its count', () => {
+    const feedbackRow = () => within(screen.getByRole('navigation', { name: 'Main' })).getAllByText('Feedback')[0].closest('a, button');
+
+    it('sits in the Frame with the Feedback row selected, counting the AI items still to rate', () => {
         render(<FeedbackPage />);
-        const nav = screen.getByRole('navigation', { name: 'Main' });
-        const row = within(nav).getAllByText('Feedback')[0].closest('a, button');
-        expect(row).toHaveAttribute('aria-current', 'page');
-        expect(row).toHaveTextContent('2');
+        expect(feedbackRow()).toHaveAttribute('aria-current', 'page');
+        expect(feedbackRow()).toHaveTextContent(/^Feedback2/);
     });
 
-    it('drops the count for a new tutor', () => {
+    it('counts from the period’s items: one to rate earlier, none with no recordings', () => {
+        render(<FeedbackPage state="earlier" />);
+        expect(feedbackRow()).toHaveTextContent(/^Feedback1/);
+        expect(feedbackRow()).toHaveTextContent('1 unseen feedback item');
+        cleanup();
+        render(<FeedbackPage state="noRecordings" />);
+        expect(feedbackRow()).not.toHaveTextContent(/\d/);
+    });
+
+    it('drops the count for a new tutor, whose example items are not rated', () => {
         render(<FeedbackPage state="new" />);
-        const nav = screen.getByRole('navigation', { name: 'Main' });
-        const row = within(nav).getAllByText('Feedback')[0].closest('a, button');
-        expect(row).not.toHaveTextContent('2');
+        expect(feedbackRow()).not.toHaveTextContent(/\d/);
     });
 });
