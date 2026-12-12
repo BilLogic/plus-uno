@@ -1,4 +1,63 @@
 {
+  "Admin": {
+    "ApprovalsQueue": {
+      "name": "Approvals",
+      "componentName": "ApprovalsQueue",
+      "flow": "Admin",
+      "description": "Approvals: the queue of call-offs and weekly changes a supervisor decides. A filtered table, one row per request; a row opens the decision Panel, which decides Excused or Unexcused (Approve or Decline for a weekly change).",
+      "source": "design-system/src/flows/admin/sessions/ApprovalsQueue.jsx",
+      "storyFile": "design-system/src/flows/admin/sessions/ApprovalsQueue.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "DynamicTable",
+          "EmptyState",
+          "FlagGroup",
+          "Heading",
+          "HeadingContextProvider",
+          "Icon",
+          "LinkButton",
+          "PopupSelect",
+          "SearchField",
+          "SectionMessage",
+          "StatusTag",
+          "Tooltip",
+          "VisuallyHidden"
+        ],
+        "templates": [
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelDownAction",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "PanelSubheader",
+          "PanelUpAction",
+          "Table"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Filtering",
+          "Notifications",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "ToDecide",
+        "AllTutors",
+        "DecisionPanelNoLead",
+        "DecisionPanelFilled",
+        "WeeklyChangeRequest",
+        "NothingToDecide"
+      ]
+    }
+  },
   "Home": {
     "Inbox": {
       "name": "Inbox",
