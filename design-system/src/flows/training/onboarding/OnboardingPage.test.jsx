@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import OnboardingPage from './OnboardingPage.jsx';
-import { formatMinutes, progressOf } from './fixtures.js';
+import { formatMinutes, moduleRowsOf, progressOf } from './fixtures.js';
 
 afterEach(() => {
     cleanup();
@@ -28,6 +28,11 @@ describe('Training › Onboarding fixtures', () => {
         });
         expect(progressOf(10, 4).lockLine).toBe('Sessions, Students, Reflections and Feedback open after this last step.');
         expect(progressOf(10, 5)).toMatchObject({ label: 'done', lockLine: '' });
+    });
+
+    it('does not call the first module in progress before any module is done', () => {
+        expect(moduleRowsOf(0)[0]).toMatchObject({ status: 'not-started', action: 'Start module' });
+        expect(moduleRowsOf(4)[4]).toMatchObject({ status: 'in-progress', action: 'Continue module' });
     });
 });
 
@@ -92,17 +97,31 @@ describe('Training › OnboardingPage', () => {
         });
 
         it('lists what else is due before the first session', () => {
-            render(<OnboardingPage />);
+            const onAlsoAction = vi.fn();
+            render(<OnboardingPage onAlsoAction={onAlsoAction} />);
+            fireEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
+            expect(onAlsoAction).toHaveBeenCalledWith(expect.objectContaining({ id: 'profile' }));
             expect(screen.getByRole('heading', { level: 2, name: 'Also before your first session' })).toBeInTheDocument();
             expect(screen.getByText('Add graduation year and languages')).toBeInTheDocument();
             expect(screen.getByText('Questions go to #in-session-support')).toBeInTheDocument();
             expect(screen.getByRole('link', { name: /Open Slack/ })).toBeInTheDocument();
         });
 
-        it('locks the Toolkit in the Sidebar', () => {
+        it('locks the Toolkit in the Sidebar and draws no count on the Onboarding row', () => {
             render(<OnboardingPage />);
             const nav = screen.getByRole('navigation', { name: 'Main' });
             expect(within(nav).getByRole('button', { name: 'Sessions' })).toHaveAttribute('aria-disabled', 'true');
+            expect(within(nav).getByRole('button', { name: 'Onboarding' })).toBeInTheDocument();
+            expect(within(nav).queryByText(/onboarding modules? left/)).toBeNull();
+        });
+
+        it('keeps the status region mounted with no text once loaded', () => {
+            const { rerender } = render(<OnboardingPage state="loading" />);
+            const status = screen.getByRole('status');
+            expect(status).toHaveTextContent('Loading onboarding…');
+            rerender(<OnboardingPage state="modules" />);
+            expect(screen.getByRole('status')).toBe(status);
+            expect(status).toHaveTextContent('');
         });
     });
 
@@ -128,6 +147,20 @@ describe('Training › OnboardingPage', () => {
             expect(modules).toHaveAttribute('aria-expanded', 'true');
             expect(screen.getByRole('table', { name: 'Onboarding modules' })).toBeInTheDocument();
         });
+
+        it('draws no heading or count inside the folds, one h1, and a teal seal', () => {
+            const { container } = render(<OnboardingPage state="done" />);
+            fireEvent.click(screen.getByRole('button', { name: 'All 10 modules done' }));
+            fireEvent.click(screen.getByRole('button', { name: 'All 5 lessons done' }));
+            expect(screen.getByRole('table', { name: 'Onboarding modules' })).toBeInTheDocument();
+            expect(screen.getByRole('table', { name: 'Lessons' })).toBeInTheDocument();
+            expect(screen.queryByRole('heading', { name: 'Onboarding modules' })).toBeNull();
+            expect(screen.queryByRole('heading', { name: 'Lessons' })).toBeNull();
+            expect(screen.queryByText('10 of 10 done')).toBeNull();
+            expect(screen.queryByText('5 of 5 done')).toBeNull();
+            expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+            expect(container.querySelector('.plus-tile')).toHaveClass('plus-tile--teal');
+        });
     });
 
     describe('lead tutor', () => {
@@ -142,18 +175,19 @@ describe('Training › OnboardingPage', () => {
             expect(screen.getByText('10 modules and 5 lessons · Oct 2')).toBeInTheDocument();
             expect(screen.queryByText('Certificate of onboarding')).toBeNull();
             expect(screen.queryByRole('heading', { name: 'Progress' })).toBeNull();
+            expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
         });
     });
 
     describe('loading', () => {
-        it('keeps the section headings and says it is loading', () => {
+        it('keeps the section headings, Progress included, and says it is loading', () => {
             render(<OnboardingPage state="loading" />);
             expect(screen.getByRole('status')).toHaveTextContent('Loading onboarding…');
             expect(screen.getByRole('heading', { level: 2, name: 'Onboarding modules' })).toBeInTheDocument();
             expect(screen.getByRole('heading', { level: 2, name: 'Lessons' })).toBeInTheDocument();
             expect(screen.getByRole('heading', { level: 2, name: 'Also before your first session' })).toBeInTheDocument();
             expect(screen.queryByText('Welcome to PLUS')).toBeNull();
-            expect(screen.queryByRole('heading', { name: 'Progress' })).toBeNull();
+            expect(screen.getByRole('heading', { level: 2, name: 'Progress' })).toBeInTheDocument();
         });
     });
 });

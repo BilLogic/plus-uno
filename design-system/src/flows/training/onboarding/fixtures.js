@@ -4,12 +4,10 @@
  * state is seen by. Story day: Thu, Nov 19.
  */
 
+import { LEAD_ACCOUNT } from '../../home/fixtures.js';
 import { ANA_SOTO } from '../lessons/fixtures.js';
 
-export { ANA_SOTO };
-
-/** A lead tutor, who finished onboarding on Oct 2. */
-export const MAYA_R = { id: 'maya-r', name: 'Maya R.', role: 'Lead tutor' };
+export { ANA_SOTO, LEAD_ACCOUNT };
 
 /** The ten modules that gate the Toolkit, in the order they unlock. */
 export const MODULES = [
@@ -74,7 +72,11 @@ export const moduleRowsOf = (modulesDone) => MODULES.map((module, index) => {
     const position = index + 1;
     const base = { ...module, number: position, time: formatMinutes(module.minutes) };
     if (index < modulesDone) return { ...base, status: 'done' };
-    if (index === modulesDone) return { ...base, status: 'in-progress', action: modulesDone ? 'Continue module' : 'Start module' };
+    if (index === modulesDone) {
+        return modulesDone
+            ? { ...base, status: 'in-progress', action: 'Continue module' }
+            : { ...base, status: 'not-started', action: 'Start module' };
+    }
     return { ...base, status: 'locked', lockTip: `Unlocks after ${MODULES[index - 1].title}` };
 });
 
@@ -93,6 +95,19 @@ export const ALSO_BEFORE = [
 
 const ALL_DONE_MINUTES = sumMinutes(MODULES) + sumMinutes(LESSONS);
 
+/** Lead Tutor Onboarding, Module 11: for leads only, and it gates nothing. */
+const LEAD_MODULE_MINUTES = 15;
+
+/** Where Ana Soto is in the drawn in-progress state. */
+const MODULES_DONE = 4;
+const LESSONS_DONE = 2;
+
+/** What the Sidebar counts for a tutor partway through: lessons and modules left. */
+const sidebarCountsOf = (modulesDone, lessonsDone) => ({
+    lessonsLeft: LESSONS.length - lessonsDone,
+    modulesLeft: MODULES.length - modulesDone,
+});
+
 /**
  * The drawn states of the page, by name.
  *
@@ -104,11 +119,10 @@ const ALL_DONE_MINUTES = sumMinutes(MODULES) + sumMinutes(LESSONS);
 export const ONBOARDING_PAGE = {
     modules: {
         account: ANA_SOTO,
-        lessonsLeft: 3,
-        modulesLeft: MODULES.length - 4,
-        progress: progressOf(4, 2),
-        modules: { meta: `4 of ${MODULES.length} done`, rows: moduleRowsOf(4) },
-        lessons: { meta: `2 of ${LESSONS.length} done`, rows: lessonRowsOf(2) },
+        ...sidebarCountsOf(MODULES_DONE, LESSONS_DONE),
+        progress: progressOf(MODULES_DONE, LESSONS_DONE),
+        modules: { meta: `${MODULES_DONE} of ${MODULES.length} done`, rows: moduleRowsOf(MODULES_DONE) },
+        lessons: { meta: `${LESSONS_DONE} of ${LESSONS.length} done`, rows: lessonRowsOf(LESSONS_DONE) },
         also: ALSO_BEFORE,
     },
     done: {
@@ -124,16 +138,15 @@ export const ONBOARDING_PAGE = {
         lessons: { meta: `${LESSONS.length} of ${LESSONS.length} done`, rows: lessonRowsOf(LESSONS.length) },
     },
     lead: {
-        account: MAYA_R,
+        account: LEAD_ACCOUNT,
         lessonsLeft: 0,
         modulesLeft: 0,
-        leadModule: { title: 'Lead Tutor Onboarding', time: '15 min', action: 'Start module' },
+        leadModule: { title: 'Lead Tutor Onboarding', time: formatMinutes(LEAD_MODULE_MINUTES), action: 'Start module' },
         record: { title: 'Onboarding complete', detail: `${MODULES.length} modules and ${LESSONS.length} lessons · Oct 2` },
     },
     loading: {
         account: ANA_SOTO,
-        lessonsLeft: 3,
-        modulesLeft: MODULES.length - 4,
+        ...sidebarCountsOf(MODULES_DONE, LESSONS_DONE),
     },
 };
 

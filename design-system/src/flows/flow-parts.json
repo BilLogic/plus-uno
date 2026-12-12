@@ -798,6 +798,7 @@
         "components": [
           "Button",
           "Heading",
+          "HeadingContextProvider",
           "Icon"
         ],
         "templates": [
@@ -825,11 +826,13 @@
           "Button",
           "DynamicTable",
           "Heading",
+          "HeadingContextProvider",
           "Icon",
           "Skeleton",
           "StatusTag",
           "Tile",
-          "Tooltip"
+          "Tooltip",
+          "VisuallyHidden"
         ],
         "templates": [
           "Card",
@@ -857,7 +860,8 @@
           "DynamicTable",
           "Skeleton",
           "StatusTag",
-          "Tooltip"
+          "Tooltip",
+          "VisuallyHidden"
         ],
         "templates": [
           "Table"

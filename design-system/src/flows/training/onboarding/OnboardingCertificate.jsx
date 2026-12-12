@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Accordion, Button, Heading, Icon, Tile } from '@/components';
+import { Accordion, Button, Heading, HeadingContextProvider, Icon, Tile } from '@/components';
 import { Card } from '@/templates';
 
 import { LessonsTable, ModulesTable } from './OnboardingSteps.jsx';
@@ -19,19 +19,21 @@ const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)'
 const OnboardingCertificate = ({ certificate, modules, lessons, onPickFirstSession, onOpenModule, onOpenLesson }) => (
     <div data-testid="onboarding-certificate" style={stack}>
         <Card surface="raised">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-xl)' }}>
-                <Tile size={48} icon="award" color="blue" />
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: 1, minInlineSize: 0 }}>
-                    <span style={{ font: 'var(--body-sm)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text-subtle)' }}>
-                        Certificate of onboarding
-                    </span>
-                    <Heading as="h2" size="xs">{certificate.name}</Heading>
-                    <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
-                        {certificate.detail}
-                    </span>
+            <HeadingContextProvider>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-xl)' }}>
+                    <Tile size={48} icon="award" color="teal" />
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: 1, minInlineSize: 0 }}>
+                        <span style={{ font: 'var(--body-sm)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text-subtle)' }}>
+                            Certificate of onboarding
+                        </span>
+                        <Heading size="xs">{certificate.name}</Heading>
+                        <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
+                            {certificate.detail}
+                        </span>
+                    </div>
+                    <Button appearance="primary" text={certificate.action} onClick={onPickFirstSession} />
                 </div>
-                <Button appearance="primary" text={certificate.action} onClick={onPickFirstSession} />
-            </div>
+            </HeadingContextProvider>
         </Card>
         <Card>
             <Accordion
@@ -42,13 +44,13 @@ const OnboardingCertificate = ({ certificate, modules, lessons, onPickFirstSessi
                         eventKey: 'modules',
                         header: `All ${modules.rows.length} modules done`,
                         elemBefore: <Icon name="circle-check" iconStyle="solid" color="success" />,
-                        body: <ModulesTable modules={modules} onOpenModule={onOpenModule} />,
+                        body: <ModulesTable modules={modules} isFolded onOpenModule={onOpenModule} />,
                     },
                     {
                         eventKey: 'lessons',
                         header: `All ${lessons.rows.length} lessons done`,
                         elemBefore: <Icon name="circle-check" iconStyle="solid" color="success" />,
-                        body: <LessonsTable lessons={lessons} onOpenLesson={onOpenLesson} />,
+                        body: <LessonsTable lessons={lessons} isFolded onOpenLesson={onOpenLesson} />,
                     },
                 ]}
             />

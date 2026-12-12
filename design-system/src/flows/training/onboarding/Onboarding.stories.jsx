@@ -1,6 +1,30 @@
 import { expect, fn, userEvent, within } from 'storybook/test';
 
+import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+
 import OnboardingPage from './OnboardingPage.jsx';
+
+/**
+ * Runs `check` at 1280 wide in the browser run; on jsdom and in plain
+ * Storybook there is no runner to resize, so it runs where it is.
+ */
+const at1280 = (check) => (window.__vitest_browser__ ? withTestViewport(1280, 800, check) : check());
+
+/** Every table fits its column: no scroll region is wider than its box. */
+const expectTablesFit = async (canvasElement) => {
+    const scrollers = [...canvasElement.querySelectorAll('.plus-table-shell-scroll')];
+    await expect(scrollers.length, 'the page draws its tables').toBeGreaterThan(0);
+    for (const scroller of scrollers) {
+        const name = scroller.querySelector('table')?.getAttribute('aria-label');
+        await expect(scroller.scrollWidth, `${name} fits its column`).toBeLessThanOrEqual(scroller.clientWidth);
+        // Every title and row button shows in full, inside its cell.
+        for (const button of scroller.querySelectorAll('tbody button')) {
+            const cell = button.closest('td').getBoundingClientRect();
+            await expect(button.scrollWidth, `"${button.textContent}" is not cut`).toBeLessThanOrEqual(button.clientWidth);
+            await expect(button.getBoundingClientRect().right, `"${button.textContent}" sits inside its cell`).toBeLessThanOrEqual(cell.right);
+        }
+    }
+};
 
 /**
  * Training › Onboarding: the ten modules a new tutor takes in strict order and
@@ -22,7 +46,7 @@ export default {
         onContinueModule: fn(),
         onOpenLesson: fn(),
         onStartLesson: fn(),
-        onEditProfile: fn(),
+        onAlsoAction: fn(),
         onPickFirstSession: fn(),
         onStartLeadModule: fn(),
         onInbox: fn(),
@@ -48,6 +72,7 @@ export const Onboarding = {
         await expect(canvas.getByText('4 of 10 done')).toBeInTheDocument();
         const current = within(modules).getByText('Helping Students').closest('tr');
         await expect(within(current).getByText('In progress')).toBeInTheDocument();
+        await at1280(() => expectTablesFit(canvasElement));
         await userEvent.click(within(current).getByRole('button', { name: 'Continue module' }));
         await expect(args.onContinueModule).toHaveBeenCalledWith(expect.objectContaining({ id: 'helping-students' }));
         const locked = within(modules).getByText('Tutoring Tools').closest('tr');
@@ -67,8 +92,8 @@ export const Onboarding = {
 };
 
 /**
- * Board 1.1, Loading: the section headings stay while onboarding loads, with
- * skeleton rows in place of the steps.
+ * Board 1.1, Loading: the section headings, Progress included, stay while
+ * onboarding loads, with skeleton rows in place of the steps.
  */
 export const Loading = {
     name: 'Loading',
@@ -77,6 +102,7 @@ export const Loading = {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Onboarding' })).toBeInTheDocument();
         await expect(canvas.getByRole('status')).toHaveTextContent('Loading onboarding…');
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Progress' })).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'Onboarding modules' })).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'Lessons' })).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'Also before your first session' })).toBeInTheDocument();
@@ -118,6 +144,7 @@ export const DoneModulesOpen = {
         await userEvent.click(fold);
         await expect(fold).toHaveAttribute('aria-expanded', 'true');
         const table = await canvas.findByRole('table', { name: 'Onboarding modules' });
+        await at1280(() => expectTablesFit(canvasElement));
         await userEvent.click(within(table).getByRole('button', { name: 'Tutoring Session Responsibilities' }));
         await expect(args.onOpenModule).toHaveBeenCalledWith(expect.objectContaining({ id: 'tutoring-session-responsibilities' }));
     },

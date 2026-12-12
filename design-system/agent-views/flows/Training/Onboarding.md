@@ -19,7 +19,7 @@ Training › Onboarding: the ten modules a new tutor takes in strict order and t
 Each Screen sits in the Flow's Frame (`design-system/src/flows/training/onboarding/OnboardingPage.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Card`, `Frame`, `Page`, `Section`, `Table`
-- **Components:** `Accordion`, `Button`, `DynamicTable`, `Heading`, `Icon`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tile`, `Tooltip`
+- **Components:** `Accordion`, `Button`, `DynamicTable`, `Heading`, `HeadingContextProvider`, `Icon`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tile`, `Tooltip`, `VisuallyHidden`
 
 ## Screens
 

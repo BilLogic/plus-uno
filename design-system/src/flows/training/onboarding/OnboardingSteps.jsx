@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, DynamicTable, Skeleton, StatusTag, Tooltip } from '@/components';
+import { Button, DynamicTable, Skeleton, StatusTag, Tooltip, VisuallyHidden } from '@/components';
 import { Table } from '@/templates';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -18,12 +18,22 @@ const STATUS = {
 const subtle = { color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' };
 const titleCell = { display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)' };
 
+// The columns. Every column but the title sets a width, so the two tables
+// line up and the title takes the room left. The widths are steps of the
+// smallest width token: a time, the widest status tag, and the widest compact
+// Button, "Continue module".
+const WIDTH = {
+    time: 'calc(var(--width-500) * 1.2)',
+    status: 'calc(var(--width-500) * 1.6)',
+    action: 'var(--width-1000)',
+};
+
 const headOf = (noun) => ({
     cells: [
         { key: 'title', content: noun },
-        { key: 'time', content: 'Time' },
-        { key: 'status', content: 'Status' },
-        { key: 'action', content: 'Action', isLabelHidden: true, align: 'end' },
+        { key: 'time', content: 'Time', width: WIDTH.time },
+        { key: 'status', content: 'Status', width: WIDTH.status },
+        { key: 'action', content: 'Action', isLabelHidden: true, align: 'end', width: WIDTH.action },
     ],
 });
 
@@ -33,7 +43,7 @@ const LockedTitle = ({ id, title, tip }) => (
         <Tooltip text={tip}>
             <span tabIndex={0} aria-describedby={id} style={{ color: 'var(--ds-text-subtlest)' }}>{title}</span>
         </Tooltip>
-        <span id={id} className="visually-hidden">{tip}</span>
+        <VisuallyHidden id={id}>{tip}</VisuallyHidden>
     </>
 );
 
@@ -87,7 +97,7 @@ const skeletonRow = (key, titleWidth) => ({
             ),
         },
         { key: 'time', content: <Skeleton shape="text" width={44} height={12} /> },
-        { key: 'status', content: <Skeleton shape="rect" width={48} height={20} /> },
+        { key: 'status', content: <Skeleton shape="text" width={48} height={20} /> },
         { key: 'action', content: null },
     ],
 });
@@ -97,10 +107,12 @@ const LESSON_SKELETON_WIDTHS = [176, 128, 204, 228, 132];
 
 /**
  * One of the two step tables: a heading with its count, then the steps with
- * their number, title, time, status and the one action a row has.
+ * their number, title, time, status and the one action a row has. Folded
+ * under the certificate it draws no heading or count, since the fold names
+ * it; the table keeps its name for screen readers.
  */
-const StepsTable = ({ title, noun, meta, rows, isLoading, skeletonWidths, onOpen, onAction }) => (
-    <Table title={title} description={isLoading ? undefined : meta}>
+const StepsTable = ({ title, noun, meta, rows, isLoading, isFolded = false, skeletonWidths, onOpen, onAction }) => (
+    <Table title={isFolded ? undefined : title} description={isLoading || isFolded ? undefined : meta}>
         <DynamicTable
             label={title}
             head={headOf(noun)}
@@ -117,6 +129,7 @@ StepsTable.propTypes = {
     meta: PropTypes.string,
     rows: PropTypes.arrayOf(PropTypes.object),
     isLoading: PropTypes.bool,
+    isFolded: PropTypes.bool,
     skeletonWidths: PropTypes.arrayOf(PropTypes.number).isRequired,
     onOpen: PropTypes.func,
     onAction: PropTypes.func,
@@ -134,13 +147,14 @@ const stepShape = PropTypes.shape({
 });
 
 /** The modules table on its own, for the finished steps folded under the certificate. */
-export const ModulesTable = ({ modules, isLoading = false, onOpenModule, onContinueModule }) => (
+export const ModulesTable = ({ modules, isLoading = false, isFolded = false, onOpenModule, onContinueModule }) => (
     <StepsTable
         title="Onboarding modules"
         noun="Module"
         meta={modules?.meta}
         rows={modules?.rows ?? []}
         isLoading={isLoading}
+        isFolded={isFolded}
         skeletonWidths={MODULE_SKELETON_WIDTHS}
         onOpen={onOpenModule}
         onAction={onContinueModule}
@@ -150,18 +164,21 @@ export const ModulesTable = ({ modules, isLoading = false, onOpenModule, onConti
 ModulesTable.propTypes = {
     modules: PropTypes.shape({ meta: PropTypes.string, rows: PropTypes.arrayOf(stepShape) }),
     isLoading: PropTypes.bool,
+    /** Folded under the certificate: no heading or count, the table keeps its name. */
+    isFolded: PropTypes.bool,
     onOpenModule: PropTypes.func,
     onContinueModule: PropTypes.func,
 };
 
 /** The lessons table on its own, for the finished steps folded under the certificate. */
-export const LessonsTable = ({ lessons, isLoading = false, onOpenLesson, onStartLesson }) => (
+export const LessonsTable = ({ lessons, isLoading = false, isFolded = false, onOpenLesson, onStartLesson }) => (
     <StepsTable
         title="Lessons"
         noun="Lesson"
         meta={lessons?.meta}
         rows={lessons?.rows ?? []}
         isLoading={isLoading}
+        isFolded={isFolded}
         skeletonWidths={LESSON_SKELETON_WIDTHS}
         onOpen={onOpenLesson}
         onAction={onStartLesson}
@@ -171,6 +188,8 @@ export const LessonsTable = ({ lessons, isLoading = false, onOpenLesson, onStart
 LessonsTable.propTypes = {
     lessons: PropTypes.shape({ meta: PropTypes.string, rows: PropTypes.arrayOf(stepShape) }),
     isLoading: PropTypes.bool,
+    /** Folded under the certificate: no heading or count, the table keeps its name. */
+    isFolded: PropTypes.bool,
     onOpenLesson: PropTypes.func,
     onStartLesson: PropTypes.func,
 };

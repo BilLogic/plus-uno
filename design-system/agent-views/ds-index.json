@@ -50234,6 +50234,7 @@
 				"DynamicTable",
 				"Frame",
 				"Heading",
+				"HeadingContextProvider",
 				"Icon",
 				"Link",
 				"Page",
@@ -50244,7 +50245,8 @@
 				"StatusTag",
 				"Table",
 				"Tile",
-				"Tooltip"
+				"Tooltip",
+				"VisuallyHidden"
 			],
 			"patterns": [
 				"Indicators",
@@ -50276,7 +50278,7 @@
 					"Each Screen sits in the Flow's Frame (`design-system/src/flows/training/onboarding/OnboardingPage.jsx`), so what it draws belongs to every Screen below.\n",
 					"\n",
 					"- **Template:** `Card`, `Frame`, `Page`, `Section`, `Table`\n",
-					"- **Components:** `Accordion`, `Button`, `DynamicTable`, `Heading`, `Icon`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tile`, `Tooltip`\n",
+					"- **Components:** `Accordion`, `Button`, `DynamicTable`, `Heading`, `HeadingContextProvider`, `Icon`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tile`, `Tooltip`, `VisuallyHidden`\n",
 					"\n",
 					"## Screens\n",
 					"\n",

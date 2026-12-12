@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Icon, Link, ProgressBar, Sidebar, Skeleton } from '@/components';
+import { Button, Icon, Link, ProgressBar, Sidebar, Skeleton, VisuallyHidden } from '@/components';
 import { Frame, Page, Section } from '@/templates';
 
 import { INBOX_COUNT, ONBOARDING_PAGE } from './fixtures.js';
@@ -12,9 +12,19 @@ import OnboardingSteps from './OnboardingSteps.jsx';
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Indicators', 'Loading', 'Disabled', 'Navigation'];
 
-/** The rows the tutor Sidebar adds on Onboarding: Clips under Training, Reflections and Feedback under the Toolkit. */
+/**
+ * The rows the tutor Sidebar adds on Onboarding: Clips under Training,
+ * Reflections and Feedback under the Toolkit. The Onboarding row draws no
+ * count: the page itself shows what is left.
+ */
 const ONBOARDING_SIDEBAR_GROUPS = [
-    { id: 'training', items: [{ id: 'clips', text: 'Clips', icon: 'circle-play' }] },
+    {
+        id: 'training',
+        items: [
+            { id: 'onboarding', training: null },
+            { id: 'clips', text: 'Clips', icon: 'circle-play' },
+        ],
+    },
     {
         id: 'toolkit',
         items: [
@@ -50,18 +60,17 @@ OnboardingSidebar.propTypes = {
 const column = { display: 'flex', flexDirection: 'column', minInlineSize: 0 };
 const subtle = { font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' };
 
-/** The two columns under the gate: the steps on two thirds, "Also before your first session" on the rest. */
+/**
+ * The two columns under the gate: the steps on two thirds, "Also before your
+ * first session" on the rest. The steps column never narrows past the content
+ * minimum, which a Dynamic table keeps, so where two thirds would be narrower
+ * the side column gives up the difference, and where both cannot sit side by
+ * side the side column moves under the steps.
+ */
 const Columns = ({ children, side }) => (
-    <div
-        style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 2fr) minmax(var(--width-1400), 1fr)',
-            gap: 'var(--inline-xl)',
-            alignItems: 'start',
-        }}
-    >
-        <div style={column}>{children}</div>
-        <div style={column}>{side}</div>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-xl)', alignItems: 'flex-start' }}>
+        <div style={{ ...column, flex: '2 1 0', minInlineSize: 'var(--content-min-width)' }}>{children}</div>
+        <div style={{ ...column, flex: '1 1 0', minInlineSize: 'var(--width-1400)' }}>{side}</div>
     </div>
 );
 
@@ -100,7 +109,7 @@ ProgressGate.propTypes = {
 };
 
 /** One row of "Also before your first session": its icon, title, detail and one action. */
-const AlsoRow = ({ item, onEditProfile }) => (
+const AlsoRow = ({ item, onAction }) => (
     <li style={{ display: 'flex', gap: 'var(--inline-lg)', alignItems: 'flex-start' }}>
         <Icon name={item.icon} color="subtle" />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minInlineSize: 0 }}>
@@ -109,7 +118,7 @@ const AlsoRow = ({ item, onEditProfile }) => (
             {item.external ? (
                 <Link href={item.href} isOpenInNewWindow>{item.action}</Link>
             ) : (
-                <span><Button appearance="link" text={item.action} onClick={() => onEditProfile?.()} /></span>
+                <span><Button appearance="link" text={item.action} onClick={() => onAction?.(item)} /></span>
             )}
         </div>
     </li>
@@ -125,13 +134,13 @@ AlsoRow.propTypes = {
         href: PropTypes.string,
         external: PropTypes.bool,
     }).isRequired,
-    onEditProfile: PropTypes.func,
+    onAction: PropTypes.func,
 };
 
 const alsoList = { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' };
 
 /** What else is due before the first session, beside the steps. */
-const AlsoBefore = ({ items, isLoading = false, onEditProfile }) => (
+const AlsoBefore = ({ items, isLoading = false, onAction }) => (
     <Section title="Also before your first session">
         {isLoading ? (
             <ul style={alsoList} aria-hidden="true">
@@ -148,7 +157,7 @@ const AlsoBefore = ({ items, isLoading = false, onEditProfile }) => (
             </ul>
         ) : (
             <ul style={alsoList}>
-                {items.map((item) => <AlsoRow key={item.id} item={item} onEditProfile={onEditProfile} />)}
+                {items.map((item) => <AlsoRow key={item.id} item={item} onAction={onAction} />)}
             </ul>
         )}
     </Section>
@@ -157,19 +166,24 @@ const AlsoBefore = ({ items, isLoading = false, onEditProfile }) => (
 AlsoBefore.propTypes = {
     items: PropTypes.arrayOf(PropTypes.object),
     isLoading: PropTypes.bool,
-    onEditProfile: PropTypes.func,
+    onAction: PropTypes.func,
 };
 
-/** The gate while onboarding loads: shapes where the count, the bar and the lock line will be. */
+/** The gate while onboarding loads: its heading stays, with shapes where the count, the bar and the lock line will be. */
 const ProgressSkeleton = () => (
-    <div aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'var(--inline-md)' }}>
-            <Skeleton shape="text" width={92} height={36} />
-            <Skeleton shape="text" width={188} height={16} />
+    <Section title="Progress">
+        <div aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'var(--inline-md)' }}>
+                <Skeleton shape="text" width={92} height={36} />
+                <Skeleton shape="text" width={188} height={16} />
+            </div>
+            <Skeleton shape="rect" width="100%" height={8} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                <Skeleton shape="rect" width={16} height={16} />
+                <Skeleton shape="text" width={460} height={16} />
+            </div>
         </div>
-        <Skeleton shape="rect" width="100%" height={8} />
-        <Skeleton shape="text" width={460} height={16} />
-    </div>
+    </Section>
 );
 
 const pageStack = { display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)' };
@@ -184,58 +198,52 @@ export const OnboardingPageBody = ({
     onContinueModule,
     onOpenLesson,
     onStartLesson,
-    onEditProfile,
+    onAlsoAction,
     onPickFirstSession,
     onStartLeadModule,
 }) => {
     const data = ONBOARDING_PAGE[state];
     const stepHandlers = { onOpenModule, onContinueModule, onOpenLesson, onStartLesson };
 
+    let content;
     if (state === 'loading') {
-        return (
-            <Page title="Onboarding">
-                <div style={pageStack} aria-busy="true">
-                    <ProgressSkeleton />
-                    <Columns side={<AlsoBefore isLoading />}>
-                        <OnboardingSteps isLoading />
-                    </Columns>
-                </div>
-                <p role="status" className="visually-hidden">Loading onboarding…</p>
-            </Page>
+        content = (
+            <div style={pageStack} aria-busy="true">
+                <ProgressSkeleton />
+                <Columns side={<AlsoBefore isLoading />}>
+                    <OnboardingSteps isLoading />
+                </Columns>
+            </div>
         );
-    }
-
-    if (state === 'done') {
-        return (
-            <Page title="Onboarding">
-                <OnboardingCertificate
-                    certificate={data.certificate}
-                    modules={data.modules}
-                    lessons={data.lessons}
-                    onPickFirstSession={onPickFirstSession}
-                    onOpenModule={onOpenModule}
-                    onOpenLesson={onOpenLesson}
-                />
-            </Page>
+    } else if (state === 'done') {
+        content = (
+            <OnboardingCertificate
+                certificate={data.certificate}
+                modules={data.modules}
+                lessons={data.lessons}
+                onPickFirstSession={onPickFirstSession}
+                onOpenModule={onOpenModule}
+                onOpenLesson={onOpenLesson}
+            />
         );
-    }
-
-    if (state === 'lead') {
-        return (
-            <Page title="Onboarding">
-                <LeadTutorModule leadModule={data.leadModule} record={data.record} onStartLeadModule={onStartLeadModule} />
-            </Page>
-        );
-    }
-
-    return (
-        <Page title="Onboarding">
+    } else if (state === 'lead') {
+        content = <LeadTutorModule leadModule={data.leadModule} record={data.record} onStartLeadModule={onStartLeadModule} />;
+    } else {
+        content = (
             <div style={pageStack}>
                 <ProgressGate progress={data.progress} />
-                <Columns side={<AlsoBefore items={data.also} onEditProfile={onEditProfile} />}>
+                <Columns side={<AlsoBefore items={data.also} onAction={onAlsoAction} />}>
                     <OnboardingSteps modules={data.modules} lessons={data.lessons} {...stepHandlers} />
                 </Columns>
             </div>
+        );
+    }
+
+    // One status region in every state, so a change of its text is announced.
+    return (
+        <Page title="Onboarding">
+            {content}
+            <VisuallyHidden role="status">{state === 'loading' ? 'Loading onboarding…' : ''}</VisuallyHidden>
         </Page>
     );
 };
@@ -251,8 +259,8 @@ OnboardingPageBody.propTypes = {
     onOpenLesson: PropTypes.func,
     /** A lesson's Start: called with the row. */
     onStartLesson: PropTypes.func,
-    /** Edit profile, under "Also before your first session". */
-    onEditProfile: PropTypes.func,
+    /** An in-app action under "Also before your first session" (Edit profile): called with the row. */
+    onAlsoAction: PropTypes.func,
     /** The certificate's Pick your first session. */
     onPickFirstSession: PropTypes.func,
     /** Lead Tutor Onboarding's Start module. */

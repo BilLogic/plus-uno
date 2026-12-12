@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Heading, Icon } from '@/components';
+import { Button, Heading, HeadingContextProvider, Icon } from '@/components';
 import { Card } from '@/templates';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -15,26 +15,28 @@ const detail = { font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', fontVar
  * first. The module gates nothing, so it carries no lock line or count.
  */
 const LeadTutorModule = ({ leadModule, record, onStartLeadModule }) => (
-    <div data-testid="lead-tutor-module" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
-        <Card surface="raised">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-xl)' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: 1, minInlineSize: 0 }}>
-                    <Heading as="h2" size="xs">{leadModule.title}</Heading>
-                    <span style={detail}>{leadModule.time}</span>
+    <HeadingContextProvider>
+        <div data-testid="lead-tutor-module" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
+            <Card surface="raised">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-xl)' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: 1, minInlineSize: 0 }}>
+                        <Heading size="xs">{leadModule.title}</Heading>
+                        <span style={detail}>{leadModule.time}</span>
+                    </div>
+                    <Button appearance="primary" text={leadModule.action} onClick={onStartLeadModule} />
                 </div>
-                <Button appearance="primary" text={leadModule.action} onClick={onStartLeadModule} />
-            </div>
-        </Card>
-        <Card>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-                <Icon name="circle-check" iconStyle="solid" color="success" />
-                <div style={{ display: 'flex', flexDirection: 'column', minInlineSize: 0 }}>
-                    <Heading as="h2" size="xxs">{record.title}</Heading>
-                    <span style={detail}>{record.detail}</span>
+            </Card>
+            <Card>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                    <Icon name="circle-check" iconStyle="solid" color="success" />
+                    <div style={{ display: 'flex', flexDirection: 'column', minInlineSize: 0 }}>
+                        <Heading size="xxs">{record.title}</Heading>
+                        <span style={detail}>{record.detail}</span>
+                    </div>
                 </div>
-            </div>
-        </Card>
-    </div>
+            </Card>
+        </div>
+    </HeadingContextProvider>
 );
 
 LeadTutorModule.propTypes = {
