@@ -425,6 +425,14 @@ const mySession = (id, date, day, base, extra = {}) => ({
     id, date, day, students: 'Set at session start', canceled: null, ...base, ...extra,
 });
 
+/**
+ * A fill-in the tutor took, as Mine lists it: one of their own sessions,
+ * placed by the fill-in's date and start, tagged Fill-in.
+ */
+export const takenFillIn = (row) => mySession(row.id, row.date, row.sortDate, {
+    school: row.school, period: row.period, start: row.sortTime, time: row.time,
+}, { tag: { text: 'Fill-in', appearance: 'info' } });
+
 /** The tutor's own sessions this week, from Thu, Nov 19 on: today's, then the one the school canceled. */
 const MY_WEEK = [
     mySession('lincoln-middle-whitaker-nov-19', 'Thu, Nov 19', '2026-11-19', LINCOLN_WHITAKER, { students: 'Likely: 3 students' }),
@@ -578,12 +586,20 @@ const MY_RANGES_NOV_13 = {
 };
 
 /**
+ * The Lincoln Middle fill-in on Fri, Nov 20, already taken by another tutor
+ * while the page was open: its Take session finds it gone. `alreadyTaken`
+ * marks it in Open to you and All sessions alike.
+ */
+const takenFirst = (rows) => rows.map((row) => (row.id === LINCOLN_PARK_FRI_20[0] ? { ...row, alreadyTaken: true } : row));
+
+/**
  * The tutor's Toolkit › Sessions page in its drawn states: `open` (seven
  * sessions open to the tutor), `nothingOpen` (none fits their week),
- * `earlier` (the last two weeks open under Earlier, one reflection owed) and
+ * `earlier` (the last two weeks open under Earlier, one reflection owed),
  * `uploadStopped` (on Fri, Nov 13, read with `SESSIONS_NOV_13_NOW`: one
- * reflection owed and one upload stopped). Each holds `open` (Open to you),
- * `mine` (the Schedule's Mine, by range), `earlier` (the Earlier group: its
+ * reflection owed and one upload stopped), and `takenFirst` (as `open`, but
+ * another tutor already took the Lincoln Middle fill-in). Each holds `open`
+ * (Open to you), `mine` (the Schedule's Mine, by range), `earlier` (the Earlier group: its
  * label, its rows, whether it starts open) and `all` (the Schedule's All
  * sessions). A state drawn on another day than Thu, Nov 19 also holds its
  * `now`.
@@ -593,4 +609,5 @@ export const SESSIONS_PAGE = {
     nothingOpen: { open: [], mine: MY_RANGES, earlier: EARLIER_THIS_WEEK, all: ALL_SESSIONS },
     earlier: { open: OPEN_TO_YOU, mine: MY_RANGES, earlier: EARLIER_TWO_WEEKS, all: ALL_SESSIONS },
     uploadStopped: { open: OPEN_TO_YOU, mine: MY_RANGES_NOV_13, earlier: EARLIER_NOV_13, all: ALL_SESSIONS, now: SESSIONS_NOV_13_NOW },
+    takenFirst: { open: takenFirst(OPEN_TO_YOU), mine: MY_RANGES, earlier: EARLIER_THIS_WEEK, all: takenFirst(ALL_SESSIONS) },
 };
