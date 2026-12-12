@@ -11,9 +11,10 @@ import * as stories from './Sessions.stories.jsx';
  */
 const composed = composeStories(stories);
 
+// The page is left whole between tests: a story run unmounts the one before it, and a call-off
+// story rests on its open row menu, whose portal must leave with its root, not be cut from the page.
 afterEach(() => {
     cleanup();
-    document.body.innerHTML = '';
 });
 
 describe('Flows › Toolkit › Sessions', () => {

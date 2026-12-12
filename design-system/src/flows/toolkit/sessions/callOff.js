@@ -1,0 +1,111 @@
+/**
+ * How a tutor's call-off reads, shared by the row menu, the call-off Modal,
+ * its Flag and the row's status. Every time is read from a "now" (or the
+ * moment a call-off was sent) passed in: nothing here reads the clock.
+ */
+
+import { dateOf } from './slotDates.js';
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** Under this many hours before a session starts, a call-off is late: the supervisor decides it. */
+export const LATE_HOURS = 12;
+
+/** What the tutor asks for: a swap, or to call the session off. */
+export const CALL_OFF_MODES = ['swap', 'calloff'];
+
+/** "now", or any moment, as a Date, from an ISO string or a Date. */
+export const toDate = (value) => (value instanceof Date ? value : new Date(value));
+
+/** A row's day as `YYYY-MM-DD` from a Date, in local time. */
+const dayOfDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+/** When one of the tutor's sessions starts, from its `day` and 24-hour `start`. */
+export const startOf = (row) => {
+    const date = dateOf(row.day);
+    const [h, m] = row.start.split(':').map(Number);
+    date.setHours(h, m, 0, 0);
+    return date;
+};
+
+/** Whether a call-off sent at `at` reaches the session under 12 hours before it starts. */
+export const isLate = (row, at) => startOf(row) - toDate(at) < LATE_HOURS * 60 * 60 * 1000;
+
+/** Whether the supervisor has recorded the call-off (Excused or Unexcused): it can no longer be withdrawn. */
+export const isDecided = (callOff) => Boolean(callOff?.decision);
+
+/**
+ * Whether a row of Mine offers More actions: a session still ahead of `now`,
+ * not today's, not canceled by the school, and not called off and decided.
+ */
+export const hasCallOffMenu = (row, now, callOff) => {
+    const at = toDate(now);
+    return !row.canceled
+        && row.day !== dayOfDate(at)
+        && startOf(row) > at
+        && !isDecided(callOff);
+};
+
+/** "1:48 pm", as the boards write a clock time. */
+const clockOf = (date) => {
+    const h = date.getHours();
+    return `${h % 12 || 12}:${String(date.getMinutes()).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
+};
+
+/** "Thu Nov 19, 1:48 pm": when a call-off was sent or decided. */
+export const stampOf = (value) => {
+    const date = toDate(value);
+    return `${WEEKDAYS[date.getDay()]} ${MONTHS[date.getMonth()]} ${date.getDate()}, ${clockOf(date)}`;
+};
+
+/** A session's time with the half of the day it ends in: "1:45 to 2:45 pm". School hours: an hour before 8 is an afternoon one. */
+const timeWithHalf = (time) => {
+    const end = Number(time.split(' to ')[1]?.split(':')[0]);
+    if (Number.isNaN(end)) return time;
+    const hour = end < 8 ? end + 12 : end;
+    return `${time} ${hour >= 12 ? 'pm' : 'am'}`;
+};
+
+/** The teacher a session's period names: "Ms. Whitaker, period 8" names Ms. Whitaker. */
+const teacherOf = (period) => period.split(',')[0];
+
+/**
+ * The session line under the Modal's title: the date ("Today" on the day
+ * itself), the time with its half of the day, then the school and teacher.
+ * "Mon, Nov 23 · 1:45 to 2:45 pm · Westview K-8, Mr. Okafor".
+ */
+export const sessionLine = (row, now) => {
+    const date = row.day === dayOfDate(toDate(now)) ? 'Today' : row.date;
+    return `${date} · ${timeWithHalf(row.time)} · ${row.school}, ${teacherOf(row.period)}`;
+};
+
+/**
+ * What a row's status reads once a call-off is sent, with its tip: Called
+ * off · Auto 12 or more hours out, Pending · the supervisor under 12 hours,
+ * then Called off · Excused or Called off · Unexcused once the supervisor
+ * records it. Null for a row with no call-off.
+ */
+export const callOffTag = (row, callOff, supervisor) => {
+    if (!callOff) return null;
+    const { decision } = callOff;
+    if (decision?.outcome === 'excused') {
+        return { text: 'Called off · Excused', appearance: 'neutral', tip: `${supervisor} recorded it as Excused ${stampOf(decision.at)}.` };
+    }
+    if (decision?.outcome === 'unexcused') {
+        return { text: 'Called off · Unexcused', appearance: 'danger', tip: `${supervisor} recorded it as Unexcused ${stampOf(decision.at)}.` };
+    }
+    const sent = `Sent ${stampOf(callOff.sentAt)}.`;
+    if (isLate(row, callOff.sentAt)) {
+        return {
+            text: `Pending · ${supervisor}`,
+            appearance: 'warning',
+            tip: `${sent} Under 12 hours: ${supervisor} records Excused or Unexcused. It stays open, with reminders to ${supervisor}, until then.`,
+        };
+    }
+    return {
+        text: 'Called off · Auto',
+        appearance: 'neutral',
+        tip: `${sent} More than 12 hours out, so it is approved automatically. ${supervisor} is told.`,
+    };
+};

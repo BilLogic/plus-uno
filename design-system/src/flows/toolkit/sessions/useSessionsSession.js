@@ -2,8 +2,9 @@ import { useRef, useState } from 'react';
 
 import { useFlagQueue } from '@/components';
 
-import { TUTOR_WEEKLY, signedUpSession, slotDays, takenFillIn } from '../fixtures.js';
+import { SUPERVISOR, TUTOR_WEEKLY, signedUpSession, slotDays, takenFillIn } from '../fixtures.js';
 import { actionLabel, dayOf } from './SessionsList.jsx';
+import { isLate, toDate } from './callOff.js';
 import { dateOf, weekdayOf, weekdaysOf } from './slotDates.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -114,14 +115,29 @@ const neighborOf = (rows, row) => {
  * - `markFull(row, { from })`: a slot found full leaves Open to you and reads
  *   "Weekly · Full" in All sessions. Returns the row now in its place.
  *
+ * - `callOff(row, { mode, reason, at })`: sends a call-off (or a swap, by
+ *   `mode`) for one of the tutor's sessions at `at`, the page's "now". Under
+ *   12 hours before the session it is late and goes to the supervisor;
+ *   otherwise it is approved at once. Its own Flag goes on top of the stack,
+ *   and `onCallOff` hears it with `{ mode, reason, late }`. Returns the Flag's
+ *   id and whether it was late.
+ * - `withdraw(row)`: takes a call-off back, and its Flag with it; the row
+ *   reads as before. `onWithdrawCallOff` hears it.
+ *
+ * `callOffs` is the call-offs as they stand, by session id: those the host
+ * holds (`callOffs`, with the supervisor's `decision` once recorded) and those
+ * sent or withdrawn this visit, each `{ mode, reason, sentAt, decision? }`.
+ *
  * `week` is the tutor's weekly sessions as they stand now: their own
  * (`TUTOR_WEEKLY` unless another is given) and every slot they signed up for
  * this visit, each `{ weekday, school, time }`, for a sign-up's fit line.
  */
 export const useSessionsSession = (data, {
-    onTakeSession, onUndoTake, onSignUp, onSlotFilled, week: ownWeek = TUTOR_WEEKLY,
+    onTakeSession, onUndoTake, onSignUp, onSlotFilled, onCallOff, onWithdrawCallOff,
+    week: ownWeek = TUTOR_WEEKLY, callOffs: heldCallOffs = {}, supervisor = SUPERVISOR.name,
 } = {}) => {
     const [taken, setTaken] = useState([]);
+    const [callOffs, setCallOffs] = useState(heldCallOffs);
     const [gone, setGone] = useState([]);
     const [signedUp, setSignedUp] = useState([]);
     const [filled, setFilled] = useState([]);
@@ -197,7 +213,26 @@ export const useSessionsSession = (data, {
         return { next };
     };
 
-    return { open, all, mine, week, flags: queue.visible, take, undo, dismiss, signUp, markFull };
+    const callOff = (row, { mode, reason, at }) => {
+        const late = isLate(row, at);
+        onCallOff?.(row, { mode, reason, late });
+        seq.current += 1;
+        const id = `call-off-${row.id}-${seq.current}`;
+        setCallOffs((all) => ({ ...all, [row.id]: { mode, reason, sentAt: toDate(at), flagId: id } }));
+        queue.push({ id, result: late ? 'calledOffLate' : 'calledOff', session: row, supervisor });
+        return { id, late };
+    };
+
+    const withdraw = (row) => {
+        const flagId = callOffs[row.id]?.flagId;
+        setCallOffs(({ [row.id]: gone, ...rest }) => rest);
+        if (flagId) queue.dismiss(flagId);
+        onWithdrawCallOff?.(row);
+    };
+
+    return {
+        open, all, mine, week, callOffs, flags: queue.visible, take, undo, dismiss, signUp, markFull, callOff, withdraw,
+    };
 };
 
 export default useSessionsSession;

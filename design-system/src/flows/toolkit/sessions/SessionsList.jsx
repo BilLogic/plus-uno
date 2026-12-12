@@ -16,7 +16,9 @@ import {
 } from '@/components';
 import { Table } from '@/templates';
 
-import { JOIN_OPENS_MINUTES_BEFORE, SESSIONS_DEFAULT_NOW } from '../fixtures.js';
+import { JOIN_OPENS_MINUTES_BEFORE, SESSIONS_DEFAULT_NOW, SUPERVISOR } from '../fixtures.js';
+import { callOffTag, hasCallOffMenu } from './callOff.js';
+import CallOffMenu from './CallOffMenu.jsx';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Filtering', 'Empty', 'Overflow'];
@@ -133,7 +135,7 @@ DescribedButton.propTypes = {
 };
 
 /** A StatusTag that takes focus, with a tooltip that is also its accessible description. */
-const TipTag = ({ id, tip, appearance, children }) => (
+export const TipTag = ({ id, tip, appearance, children }) => (
     <>
         <Tooltip text={tip}>
             <span tabIndex={0} aria-describedby={id}>
@@ -219,26 +221,33 @@ const openRow = (row, handlers, from) => {
     };
 };
 
-/** The words a Mine row is found by: what it shows, its tag included. */
-const mineSearchText = (row) => [
+/** The words a Mine row is found by: what it shows, its tag (or its call-off's) included. */
+const mineSearchText = (row, callOff) => [
     row.date, row.time, row.school, row.period, row.students,
-    row.canceled ? 'Canceled by the school' : '', row.tag?.text,
+    row.canceled ? 'Canceled by the school' : '', (callOff ?? row.tag)?.text,
 ].join(' ');
 
 /**
  * A row of Mine. Today's row is tagged Today, says when its Zoom opens and
  * offers Open session; a session the school canceled says so, subdued, with
  * nothing to press, and one the school moved carries its tag. Otherwise the
- * school's name opens the session.
+ * school's name opens the session. A session still ahead, on another day,
+ * offers More actions to call it off or ask for a swap; once a call-off is
+ * sent its status says so, with a tip, and the menu offers only Withdraw
+ * call-off, until the supervisor decides it.
  */
-const mineRow = (row, today, { onOpenSession }) => {
+const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { now, callOff, supervisor }) => {
     const isToday = row.day === today;
     const canceled = Boolean(row.canceled);
     const join = joinTime(row.start);
     const openTip = isToday ? 'Open the session: Get ready, then Join Zoom' : 'Open the session';
+    const calledOff = callOffTag(row, callOff, supervisor);
     let status;
     let statusKey;
-    if (canceled) {
+    if (calledOff) {
+        status = <TipTag id={`${row.id}-call-off`} tip={calledOff.tip} appearance={calledOff.appearance}>{calledOff.text}</TipTag>;
+        statusKey = calledOff.text;
+    } else if (canceled) {
         status = <TipTag id={`${row.id}-canceled`} tip={row.canceled} appearance="warning">Canceled by the school</TipTag>;
         statusKey = 'Canceled by the school';
     } else if (row.tag) {
@@ -251,6 +260,22 @@ const mineRow = (row, today, { onOpenSession }) => {
         status = <span style={subtle}>{isToday ? `Join opens ${join}` : 'Scheduled'}</span>;
         statusKey = 'Scheduled';
     }
+    const rowActionOf = () => {
+        if (isToday && !canceled) {
+            return (
+                <DescribedButton
+                    id={`${row.id}-join-tip`}
+                    tip={`Opens at ${join}, ${JOIN_OPENS_MINUTES_BEFORE} minutes before the session`}
+                    text="Open session"
+                    spacing="compact"
+                    aria-label={`Open session, ${row.school}, ${row.date}`}
+                    onClick={() => onOpenSession?.(row)}
+                />
+            );
+        }
+        if (!hasCallOffMenu(row, now, callOff)) return null;
+        return <CallOffMenu row={row} isSent={Boolean(callOff)} onCallOff={onCallOff} onWithdraw={onWithdrawCallOff} />;
+    };
     return {
         key: row.id,
         cells: [
@@ -294,16 +319,7 @@ const mineRow = (row, today, { onOpenSession }) => {
             {
                 key: 'action',
                 align: 'end',
-                content: isToday && !canceled ? (
-                    <DescribedButton
-                        id={`${row.id}-join-tip`}
-                        tip={`Opens at ${join}, ${JOIN_OPENS_MINUTES_BEFORE} minutes before the session`}
-                        text="Open session"
-                        spacing="compact"
-                        aria-label={`Open session, ${row.school}, ${row.date}`}
-                        onClick={() => onOpenSession?.(row)}
-                    />
-                ) : null,
+                content: rowActionOf(),
             },
         ],
     };
@@ -498,6 +514,10 @@ const SessionsList = ({
     onStartReflection,
     onUpload,
     onOpenReflection,
+    callOffs = {},
+    supervisor = SUPERVISOR.name,
+    onCallOff,
+    onWithdrawCallOff,
 }) => {
     const [view, setView] = useControllable(viewProp, 'mine', onViewChange);
     const [rangeKey, setRange] = useControllable(rangeProp, 'week', onRangeChange);
@@ -505,14 +525,17 @@ const SessionsList = ({
     const [isEarlierOpen, setEarlierOpen] = useState(Boolean(earlier.defaultOpen));
     const [sort, setSort] = useState({ key: 'date', order: 'ascending' });
     const rangeMenuId = useId();
-    const handlers = { onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection };
+    const handlers = {
+        onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection, onCallOff, onWithdrawCallOff,
+    };
+    const callOffOf = (row) => callOffTag(row, callOffs[row.id], supervisor);
     const today = dayOf(toDate(now));
     const range = RANGES.find((r) => r.key === rangeKey) ?? RANGES[0];
 
     const query = search.trim().toLowerCase();
     const matches = (text) => !query || text.toLowerCase().includes(query);
     const weeks = (mine[range.key] ?? [])
-        .map((week) => ({ ...week, rows: week.rows.filter((row) => matches(mineSearchText(row))) }))
+        .map((week) => ({ ...week, rows: week.rows.filter((row) => matches(mineSearchText(row, callOffOf(row)))) }))
         .filter((week) => week.rows.length > 0);
     const sessionCount = weeks.reduce((n, week) => n + week.rows.length, 0);
     const hasEarlier = range.hasEarlier && earlier.rows.length > 0;
@@ -532,7 +555,7 @@ const SessionsList = ({
         ...sortGroup(earlierShown.map((row) => earlierRow(row, handlers)), sort),
         ...weeksInOrder.flatMap((week) => [
             ...(range.hasBands ? [bandRow(week.band)] : []),
-            ...sortGroup(week.rows.map((row) => mineRow(row, today, handlers)), sort),
+            ...sortGroup(week.rows.map((row) => mineRow(row, today, handlers, { now, callOff: callOffs[row.id], supervisor })), sort),
         ]),
     ];
 
@@ -679,6 +702,25 @@ SessionsList.propTypes = {
     onUpload: PropTypes.func,
     /** A reflected session's read-only open: called with the row. */
     onOpenReflection: PropTypes.func,
+    /**
+     * The call-offs on the tutor's sessions, by session id: each `{ mode, reason, sentAt, decision? }`, where `decision`
+     * is the supervisor's, `{ outcome: 'excused' | 'unexcused', at }`. A row's status shows its call-off.
+     */
+    callOffs: PropTypes.objectOf(PropTypes.shape({
+        mode: PropTypes.oneOf(['swap', 'calloff']),
+        reason: PropTypes.string,
+        sentAt: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]).isRequired,
+        decision: PropTypes.shape({
+            outcome: PropTypes.oneOf(['excused', 'unexcused']).isRequired,
+            at: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]).isRequired,
+        }),
+    })),
+    /** The supervisor's name, as a call-off's status and tip write it. */
+    supervisor: PropTypes.string,
+    /** Call off this session or Ask for a swap in a row's More actions: called with the row and the choice, `calloff` or `swap`. */
+    onCallOff: PropTypes.func,
+    /** Withdraw call-off in a row's More actions: called with the row. */
+    onWithdrawCallOff: PropTypes.func,
 };
 
 export { SessionsList };
