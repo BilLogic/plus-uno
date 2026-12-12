@@ -15,9 +15,10 @@ import SessionsPage from './SessionsPage.jsx';
  * the earlier sessions under one Earlier row whose count warns when one needs
  * the tutor. Which row is today is read from `now`, which the stories fix at
  * Thu, Nov 19, 1:52 pm. Take session goes straight through: the fill-in
- * leaves Open to you for Mine, tagged Fill-in, and a Flag offers Undo; when
- * another tutor took it first, a warning Flag says so. A row's action reports
- * its row through `onTakeSession`, `onSignUp`, `onOpenSession`,
+ * leaves Open to you for Mine, tagged Fill-in, and its own Flag offers Undo
+ * on a countdown (`onUndoTake` hears it); when another tutor took it first, a
+ * warning Flag says so. A row's action reports its row through
+ * `onTakeSession` (with the table it was pressed in), `onSignUp`, `onOpenSession`,
  * `onStartReflection`, `onUpload` or `onOpenReflection`; nothing opens yet. Data lives in memory
  * and resets on reload.
  *
@@ -38,6 +39,7 @@ export default {
         state: 'open',
         now: SESSIONS_DEFAULT_NOW,
         onTakeSession: fn(),
+        onUndoTake: fn(),
         onSignUp: fn(),
         onOpenSession: fn(),
         onStartReflection: fn(),
@@ -194,19 +196,21 @@ const flagOf = async (canvas, title) => (await canvas.findByText(title)).closest
 /**
  * Taken: the tutor pressed Take session on the Lincoln Middle fill-in, Fri,
  * Nov 20, and it went straight through. A Flag says they are on it and offers
- * Undo, with focus on Undo; the row has left Open to you (6 now), and Mine
- * lists it tagged Fill-in.
+ * Undo on a countdown, with focus on Undo, which holds the countdown; the row
+ * has left Open to you (6 now), and Mine lists it tagged Fill-in.
  */
 export const Taken = {
     name: 'Sessions: taken',
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: TAKE_LINCOLN }));
-        await expect(args.onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Fri, Nov 20' }));
+        await expect(args.onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Fri, Nov 20' }), { from: 'open' });
         await expect(canvas.queryByRole('dialog'), 'a take goes straight through').toBeNull();
 
         const flag = await flagOf(canvas, TAKEN);
         await expect(flag).toHaveTextContent('Added to your schedule.');
+        await expect(flag.querySelector('.plus-flag-timer'), 'Undo with a timer').not.toBeNull();
+        // Focus on Undo holds the countdown, so the Flag stays while the tutor is on it.
         await waitFor(() => expect(within(flag).getByRole('button', { name: 'Undo' })).toHaveFocus());
 
         await expect(canvas.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6');
@@ -251,12 +255,13 @@ export const TakenBySomeoneElse = {
 export const TakeThenUndo = {
     name: 'Test: take a fill-in, then Undo',
     tags: TEST,
-    play: async ({ canvasElement }) => {
+    play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: TAKE_LINCOLN }));
         const flag = await flagOf(canvas, TAKEN);
 
         await userEvent.click(within(flag).getByRole('button', { name: 'Undo' }));
+        await expect(args.onUndoTake).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Fri, Nov 20' }), { from: 'open' });
         await waitFor(() => expect(canvas.queryByText(TAKEN)).toBeNull());
         await waitFor(() => expect(canvas.getByRole('button', { name: TAKE_LINCOLN })).toHaveFocus());
         await expect(canvas.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('7');
@@ -340,14 +345,14 @@ export const RowActions = {
         await expect(args.onOpenSession).toHaveBeenCalledTimes(2);
 
         await userEvent.click(canvas.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' }));
-        await expect(args.onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Fri, Nov 20' }));
+        await expect(args.onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Fri, Nov 20' }), { from: 'open' });
         await userEvent.click(canvas.getByRole('button', { name: 'Sign up, Roosevelt Middle, Wed from Dec 2' }));
         await expect(args.onSignUp).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Roosevelt Middle', date: 'Wed from Dec 2' }));
 
         await userEvent.click(pill(canvas, 'All sessions'));
         const all = within(table(canvas, 'All sessions'));
         await userEvent.click(all.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' }));
-        await expect(args.onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Roosevelt Middle', date: 'Wed, Nov 25' }));
+        await expect(args.onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Roosevelt Middle', date: 'Wed, Nov 25' }), { from: 'all' });
         await userEvent.click(all.getByRole('button', { name: 'Sign up, Westview K-8, Tue from Dec 1' }));
         await expect(args.onSignUp).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Westview K-8', date: 'Tue from Dec 1' }));
 

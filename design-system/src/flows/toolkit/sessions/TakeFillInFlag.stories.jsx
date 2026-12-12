@@ -13,7 +13,7 @@ export const ANATOMY = [
     { label: 'Status icon', selector: `${FLAG} .plus-flag-icon`, component: 'Icon', description: 'Success when taken, warning when someone else took it', side: 'start', at: 'middle' },
     { label: 'Title', selector: `${FLAG} .plus-flag-title`, component: 'Flag', description: 'Names the school and date', side: 'top', at: 'middle' },
     { label: 'Description', selector: `${FLAG} .plus-flag-body`, component: 'Flag', description: 'Says what changed', side: 'start', at: 'middle' },
-    { label: 'Undo', selector: `${FLAG} .plus-flag-action`, component: 'Flag action', description: 'Gives the fill-in back, shown only when taken', side: 'end', at: 'middle' },
+    { label: 'Undo', selector: `${FLAG} .plus-flag-action`, component: 'Button, subtle', description: 'Gives the fill-in back, shown only when taken', side: 'end', at: 'middle' },
     { label: 'Dismiss', selector: `${FLAG} .plus-close-btn`, component: 'CloseButton', description: 'Closes the flag', side: 'end', at: 'start' },
 ];
 
@@ -25,10 +25,11 @@ export const RULES = [
 const LINCOLN = SESSIONS_PAGE.open.open[0];
 
 const DEFAULT_PROPS = {
-    result: 'taken',
-    session: LINCOLN,
+    results: [{ id: 'taken', result: 'taken', session: LINCOLN }],
     // In its place on the page, not over it.
     containerPosition: 'static',
+    // Held in place, as the Part page draws it; on the Sessions page it leaves when its countdown ends.
+    autohide: false,
     onUndo: fn(),
     onDismiss: fn(),
 };
@@ -78,14 +79,20 @@ export const PartPageStory = {
 
 /* ---------- Declared state stories for the Part ---------- */
 
+/** Taken, with Undo and its countdown bar, held still so it can be read. */
 export const Taken = {
     name: 'Taken',
-    args: { result: 'taken' },
+    args: { results: [{ id: 'taken', result: 'taken', session: LINCOLN }] },
     render: (args) => <TakeFillInFlag {...args} />,
+    play: async ({ canvasElement }) => {
+        const flag = canvasElement.querySelector(FLAG);
+        await expect(flag.querySelector('.plus-flag-timer'), 'the countdown bar').not.toBeNull();
+        await expect(flag.querySelector('[data-counting]'), 'held still, not counting down').toBeNull();
+    },
 };
 
 export const TakenBySomeoneElse = {
     name: 'Taken by someone else',
-    args: { result: 'takenFirst' },
+    args: { results: [{ id: 'taken-first', result: 'takenFirst', session: LINCOLN }] },
     render: (args) => <TakeFillInFlag {...args} />,
 };

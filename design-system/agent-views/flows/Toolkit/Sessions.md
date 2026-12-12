@@ -4,7 +4,7 @@
 
 A Flow in Toolkit: one user story as a series of Screens built from Core.
 
-Toolkit › Sessions: what is open to the tutor and their own schedule on one page. Open to you lists the fill-ins and weekly slots that fit the tutor's week, with a count, a pager and one action per row: Take session on a fill-in, Sign up on a weekly slot. The Schedule lists the tutor's own sessions (Mine), today's tagged Today with when its Zoom opens, or every session a tutor could join (All sessions). Mine shows a range ("Show:" This week, Next week, This month or Semester, the longer ones under a band per week), narrows to a search with a count of the sessions listed, and folds the earlier sessions under one Earlier row whose count warns when one needs the tutor. Which row is today is read from `now`, which the stories fix at Thu, Nov 19, 1:52 pm. Take session goes straight through: the fill-in leaves Open to you for Mine, tagged Fill-in, and a Flag offers Undo; when another tutor took it first, a warning Flag says so. A row's action reports its row through `onTakeSession`, `onSignUp`, `onOpenSession`, `onStartReflection`, `onUpload` or `onOpenReflection`; nothing opens yet. Data lives in memory and resets on reload.
+Toolkit › Sessions: what is open to the tutor and their own schedule on one page. Open to you lists the fill-ins and weekly slots that fit the tutor's week, with a count, a pager and one action per row: Take session on a fill-in, Sign up on a weekly slot. The Schedule lists the tutor's own sessions (Mine), today's tagged Today with when its Zoom opens, or every session a tutor could join (All sessions). Mine shows a range ("Show:" This week, Next week, This month or Semester, the longer ones under a band per week), narrows to a search with a count of the sessions listed, and folds the earlier sessions under one Earlier row whose count warns when one needs the tutor. Which row is today is read from `now`, which the stories fix at Thu, Nov 19, 1:52 pm. Take session goes straight through: the fill-in leaves Open to you for Mine, tagged Fill-in, and its own Flag offers Undo on a countdown (`onUndoTake` hears it); when another tutor took it first, a warning Flag says so. A row's action reports its row through `onTakeSession` (with the table it was pressed in), `onSignUp`, `onOpenSession`, `onStartReflection`, `onUpload` or `onOpenReflection`; nothing opens yet. Data lives in memory and resets on reload.
 
 **Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Search (`ds guide search`), Empty (`ds guide empty`), Overflow (`ds guide overflow`), Indicators (`ds guide indicators`), Navigation (`ds guide navigation`), Notifications (`ds guide notifications`); 0 Screens.
 
@@ -19,7 +19,7 @@ Toolkit › Sessions: what is open to the tutor and their own schedule on one pa
 Each Screen sits in the Flow's Frame (`design-system/src/flows/toolkit/sessions/SessionsPage.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Frame`, `Page`, `Table`
-- **Components:** `Button`, `CountTag`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Icon`, `IconButton`, `PopupSelect`, `SearchField`, `Sidebar`, `StatusTag`, `Tabs`, `Tooltip`
+- **Components:** `Button`, `CountTag`, `DynamicTable`, `EmptyState`, `FilterButton`, `FlagGroup`, `Icon`, `IconButton`, `PopupSelect`, `SearchField`, `Sidebar`, `StatusTag`, `Tabs`, `Tooltip`
 
 ## Screens
 

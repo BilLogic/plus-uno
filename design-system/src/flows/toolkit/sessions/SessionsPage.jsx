@@ -1,15 +1,16 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 
 import { Sidebar } from '@/components';
 import { Frame, Page } from '@/templates';
 
-import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TUTOR, takenFillIn } from '../fixtures.js';
+import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TUTOR } from '../fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS } from '../reflections/ReflectionsPage.jsx';
-import SessionsList, { RANGES, VIEWS, actionLabel } from './SessionsList.jsx';
+import SessionsList, { OPEN_TITLE, RANGES, VIEWS, actionLabel } from './SessionsList.jsx';
 import TakeFillInFlag, { TAKE_FILL_IN_FLAGS } from './TakeFillInFlag.jsx';
+import useSessionsSession from './useSessionsSession.js';
 
-export { RANGES, SessionsList, TakeFillInFlag, VIEWS };
+export { RANGES, SessionsList, TakeFillInFlag, VIEWS, useSessionsSession };
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Overflow', 'Indicators', 'Navigation', 'Notifications'];
@@ -41,30 +42,6 @@ SessionsSidebar.propTypes = {
     onInbox: PropTypes.func.isRequired,
 };
 
-const pad = (n) => String(n).padStart(2, '0');
-
-/** The Monday of a day's week, as `YYYY-MM-DD`: two days in one week share it. */
-const mondayOf = (day) => {
-    const [y, m, d] = day.split('-').map(Number);
-    const date = new Date(y, m - 1, d);
-    date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-};
-
-/**
- * Mine with the fill-ins the tutor took: each lands, tagged Fill-in, in every
- * range's week that holds a session of the same week. The list orders each
- * week's rows itself.
- */
-const withTaken = (mine, taken) => {
-    if (!taken.length) return mine;
-    return Object.fromEntries(Object.entries(mine).map(([range, weeks]) => [range, weeks.map((week) => {
-        const mondays = new Set(week.rows.map((row) => mondayOf(row.day)));
-        const landing = taken.filter((row) => mondays.has(mondayOf(row.day)));
-        return landing.length ? { ...week, rows: [...week.rows, ...landing] } : week;
-    })]));
-};
-
 /** The button with this accessible name in `scope`, if it is drawn. */
 const buttonNamed = (scope, name) => (name && scope
     ? [...scope.querySelectorAll('button[aria-label]')].find((button) => button.getAttribute('aria-label') === name)
@@ -77,23 +54,25 @@ const focusFirst = (...elements) => {
     return Boolean(element);
 };
 
+/** The table each `from` names: Open to you, or the Schedule that holds All sessions. */
+const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule' };
+
 /**
- * The page's sessions with what the tutor took. Take session goes straight
- * through: the fill-in leaves Open to you, lands in Mine tagged Fill-in and
- * reads "You took this" in All sessions, and a Flag offers Undo. A fill-in
- * another tutor took first (`alreadyTaken`) leaves Open to you with a warning
- * Flag and lands nowhere.
+ * The page's sessions with what the tutor took, held by `useSessionsSession`.
+ * Take session goes straight through: the fill-in leaves Open to you, lands
+ * in Mine tagged Fill-in and reads "You took this" in All sessions, and its
+ * own Flag, with a countdown, offers Undo. A fill-in another tutor took first
+ * (`alreadyTaken`) leaves Open to you and All sessions with a warning Flag
+ * and lands nowhere.
  *
- * Focus follows the result: after a take it lands on Undo; after Undo, on the
- * row's Take session again; after a fill-in was taken first, or when the
- * tutor closes a Flag, on the action of the row now in its place.
+ * Focus follows the result, in the table the tutor acted in: after a take it
+ * lands on that Flag's Undo; after Undo, on the row's Take session again;
+ * after a fill-in was taken first, or when the tutor closes a Flag, on the
+ * action of the row now in its place. Every chain ends on the Open to you
+ * title, outside the Flags, so focus never rests on a Flag that is leaving.
  */
-const SessionsPageContent = ({ state, now, onTakeSession, ...listProps }) => {
-    const data = SESSIONS_PAGE[state];
-    const [taken, setTaken] = useState([]);
-    const [gone, setGone] = useState([]);
-    // `next` is the open row now in the taken one's place; `from` the table its Take session was pressed in.
-    const [flag, setFlag] = useState({ result: null, session: null, next: null, from: null });
+const SessionsPageContent = ({ state, now, onTakeSession, onUndoTake, ...listProps }) => {
+    const session = useSessionsSession(SESSIONS_PAGE[state], { onTakeSession, onUndoTake });
     const pageRef = useRef(null);
     const focusAfterRender = useRef(null);
 
@@ -104,63 +83,56 @@ const SessionsPageContent = ({ state, now, onTakeSession, ...listProps }) => {
     });
 
     const byTestId = (testId) => pageRef.current?.querySelector(`[data-testid="${testId}"]`);
-    // A Flag's button by its name: Undo by its text, the × by its label.
-    const flagButton = (name) => [...(byTestId(TAKE_FILL_IN_FLAGS)?.querySelectorAll('button') ?? [])]
+    const flags = () => byTestId(TAKE_FILL_IN_FLAGS);
+    // The last place focus goes: the Open to you title, which stays whatever the Flags do.
+    const openTitle = () => byTestId(OPEN_TITLE);
+    // A button in the Flag with this id, by its name: Undo by its text, the × by its label.
+    const flagButton = (flagId, name) => [...(flags()?.querySelector(`[id="${flagId}"]`)?.querySelectorAll('button') ?? [])]
         .find((button) => (button.getAttribute('aria-label') ?? button.textContent) === name);
-    const focusInPlace = (next, ...fallbacks) => focusFirst(
-        buttonNamed(byTestId('sessions-open'), next && actionLabel(next)),
-        byTestId('sessions-open')?.querySelector('tbody button'),
-        ...fallbacks,
-    );
-
-    const byId = new Map([...data.all, ...data.open].map((row) => [row.id, row]));
-    const open = data.open.filter((row) => !taken.includes(row.id) && !gone.includes(row.id));
-    const all = data.all.map((row) => (taken.includes(row.id) ? { ...row, kind: 'took' } : row));
-    const mine = withTaken(data.mine, taken.map((id) => takenFillIn(byId.get(id))));
-
-    const take = (row) => {
-        onTakeSession?.(row);
-        const at = open.findIndex((r) => r.id === row.id);
-        const next = at < 0 ? null : (open[at + 1] ?? open[at - 1] ?? null);
-        const from = document.activeElement?.closest?.('[data-testid^="sessions-"]')?.dataset.testid ?? 'sessions-open';
-        if (row.alreadyTaken) {
-            setGone((ids) => (ids.includes(row.id) ? ids : [...ids, row.id]));
-            setFlag({ result: 'takenFirst', session: row, next, from });
-            focusAfterRender.current = () => focusInPlace(next, flagButton('Dismiss flag'));
-            return;
-        }
-        setTaken((ids) => (ids.includes(row.id) ? ids : [...ids, row.id]));
-        setFlag({ result: 'taken', session: row, next, from });
-        focusAfterRender.current = () => focusFirst(flagButton('Undo'));
-    };
-
-    const undo = () => {
-        const { session, from } = flag;
-        setTaken((ids) => ids.filter((id) => id !== session.id));
-        setFlag((current) => ({ ...current, result: null }));
-        focusAfterRender.current = () => focusFirst(
-            buttonNamed(byTestId(from), actionLabel(session)),
-            buttonNamed(pageRef.current, actionLabel(session)),
+    // The action of the row now in a taken one's place, in the table it was taken from.
+    const focusInPlace = (next, from) => {
+        const table = byTestId(TABLE_OF[from] ?? TABLE_OF.open);
+        return focusFirst(
+            buttonNamed(table, next && actionLabel(next)),
+            table?.querySelector('tbody button'),
+            openTitle(),
         );
     };
 
-    const dismiss = () => {
-        const hadFocus = byTestId(TAKE_FILL_IN_FLAGS)?.contains(document.activeElement);
-        setFlag((current) => ({ ...current, result: null }));
+    const take = (row, { from = 'open' } = {}) => {
+        const { id, result, next } = session.take(row, { from });
+        focusAfterRender.current = result === 'taken'
+            ? () => focusFirst(flagButton(id, 'Undo'), openTitle())
+            : () => focusInPlace(next, from);
+    };
+
+    const undo = (flagId) => {
+        const flag = session.undo(flagId);
+        if (!flag) return;
+        focusAfterRender.current = () => focusFirst(
+            buttonNamed(byTestId(TABLE_OF[flag.from]), actionLabel(flag.session)),
+            buttonNamed(byTestId(TABLE_OF.open), actionLabel(flag.session)),
+            openTitle(),
+        );
+    };
+
+    const dismiss = (flagId) => {
+        const hadFocus = flags()?.querySelector(`[id="${flagId}"]`)?.contains(document.activeElement);
+        const flag = session.dismiss(flagId);
         // A Flag that times out never holds focus; one closed by its × hands it to the row in its place.
-        if (hadFocus) focusAfterRender.current = () => focusInPlace(flag.next, pageRef.current?.querySelector('button'));
+        if (hadFocus && flag) focusAfterRender.current = () => focusInPlace(flag.next, flag.from);
     };
 
     return (
         <div ref={pageRef} style={{ display: 'contents' }}>
-            <TakeFillInFlag result={flag.result} session={flag.session} onUndo={undo} onDismiss={dismiss} />
+            <TakeFillInFlag results={session.flags} onUndo={undo} onDismiss={dismiss} />
             <SessionsList
-                open={open}
-                mine={mine}
-                earlier={data.earlier}
-                all={all}
+                open={session.open}
+                mine={session.mine}
+                earlier={SESSIONS_PAGE[state].earlier}
+                all={session.all}
                 // A state drawn on another day reads its own "now" unless one is given.
-                now={now ?? data.now ?? SESSIONS_DEFAULT_NOW}
+                now={now ?? SESSIONS_PAGE[state].now ?? SESSIONS_DEFAULT_NOW}
                 onTakeSession={take}
                 {...listProps}
             />
@@ -172,11 +144,12 @@ SessionsPageContent.propTypes = {
     state: PropTypes.oneOf(Object.keys(SESSIONS_PAGE)).isRequired,
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
     onTakeSession: PropTypes.func,
+    onUndoTake: PropTypes.func,
 };
 
 /**
  * The body of the Sessions page (everything inside the Frame): Open to you,
- * then the Schedule, and the Flag a take leaves top right.
+ * then the Schedule, and the Flags each take leaves top right.
  */
 export const SessionsPageBody = ({ state = 'open', ...props }) => (
     <Page title="Sessions">
@@ -202,8 +175,10 @@ SessionsPageBody.propTypes = {
     search: PropTypes.string,
     /** Called with the search text on every edit. */
     onSearchChange: PropTypes.func,
-    /** A fill-in's Take session: called with the row. The page takes it itself and shows the result. */
+    /** A fill-in's Take session: called with the row and the table it was pressed in, `{ from }`: `open` or `all`. The page takes it itself and shows the result. */
     onTakeSession: PropTypes.func,
+    /** Undo on a taken Flag: called with the fill-in given back and the table it was taken from, `{ from }`: `open` or `all`. */
+    onUndoTake: PropTypes.func,
     /** A weekly slot's Sign up: called with the row. */
     onSignUp: PropTypes.func,
     /** Today's Open session, or a scheduled session's school name: called with the row. */
