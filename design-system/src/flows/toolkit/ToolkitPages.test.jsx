@@ -8,6 +8,7 @@ import ToolkitOverview from './ToolkitOverview.jsx';
 import { ANATOMY as DueBannerAnatomy, PartPageStory as DueBannerStory } from './reflections/DueBanner.stories.jsx';
 import { ANATOMY as ChartsAnatomy, PartPageStory as ChartsStory } from './reflections/Charts.stories.jsx';
 import { ANATOMY as ReflectionsTableAnatomy, PartPageStory as ReflectionsTableStory } from './reflections/ReflectionsTable.stories.jsx';
+import { ANATOMY as SessionsListAnatomy, PartPageStory as SessionsListStory } from './sessions/SessionsList.stories.jsx';
 import { ANATOMY as NoShowAnatomy, PartPageStory as NoShowStory } from './no-show/NoShowForm.stories.jsx';
 import { ANATOMY as ReportAnatomy, PartPageStory as ReportStory } from './report/ReportForm.stories.jsx';
 import { ANATOMY as SessionInfoAnatomy, PartPageStory as SessionInfoStory } from './reflection/SessionInfoSection.stories.jsx';
@@ -47,13 +48,15 @@ describe('Flows › Toolkit › ToolkitOverview', () => {
         expect(screen.queryByText(/Every board is built from DS components/)).toBeNull();
 
         const screensSection = document.querySelector('section[aria-labelledby="heading-screens"]');
+        const screenNames = Array.from(screensSection.querySelectorAll('h3')).map((h) => h.textContent);
+        expect(screenNames[0]).toBe('Sessions');
         expect(within(screensSection).getByText('Reflections')).toBeInTheDocument();
         expect(within(screensSection).getByText('Reflection')).toBeInTheDocument();
         expect(within(screensSection).getByText('No-show')).toBeInTheDocument();
         expect(within(screensSection).getByText('Report what happened')).toBeInTheDocument();
 
         const screenDescriptions = Array.from(screensSection.querySelectorAll('p')).map((p) => p.textContent);
-        expect(screenDescriptions).toHaveLength(4);
+        expect(screenDescriptions).toHaveLength(5);
         screenDescriptions.forEach((desc) => {
             expect(desc[0]).toBe(desc[0].toUpperCase());
             expect(desc).not.toMatch(/onOpen|onWriteReflection/);
@@ -64,6 +67,7 @@ describe('Flows › Toolkit › ToolkitOverview', () => {
         expect(within(partsSection).getByText('Due banner')).toBeInTheDocument();
         expect(within(partsSection).getByText('Charts')).toBeInTheDocument();
         expect(within(partsSection).getByText('Reflections table')).toBeInTheDocument();
+        expect(within(partsSection).getByText('Sessions list')).toBeInTheDocument();
         expect(within(partsSection).getByText('No-show')).toBeInTheDocument();
         expect(within(partsSection).getByText('Report what happened')).toBeInTheDocument();
         expect(within(partsSection).getByText('Session information')).toBeInTheDocument();
@@ -81,6 +85,7 @@ describe('Flows › Toolkit › ToolkitOverview', () => {
         'Due banner',
         'Charts',
         'Reflections table',
+        'Sessions list',
         'No-show',
         'Report what happened',
         'Session information',
@@ -162,6 +167,18 @@ describe('Flows › Toolkit › Parts', () => {
         expect(thePart.querySelector('[data-testid="reflections-table"]')).toBeInTheDocument();
 
         assertAnatomySelectors(ReflectionsTableAnatomy);
+
+        const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
+        expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);
+    });
+
+    it('renders Sessions list Part page and all anatomy selectors resolve', () => {
+        render(<SessionsListStory.render />);
+
+        const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
+        expect(thePart.querySelector('[data-testid="sessions-open"]')).toBeInTheDocument();
+
+        assertAnatomySelectors(SessionsListAnatomy);
 
         const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
         expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);
