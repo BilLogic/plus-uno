@@ -1,5 +1,6 @@
 import { composeStories } from '@storybook/react';
 import { cleanup, render, screen } from '@testing-library/react';
+import { clearAllMocks } from 'storybook/test';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import * as stories from './Sessions.stories.jsx';
@@ -12,6 +13,8 @@ import * as stories from './Sessions.stories.jsx';
 const composed = composeStories(stories);
 
 afterEach(() => {
+    // The stories share their meta's spies here: each story starts with them unused, as in the browser.
+    clearAllMocks();
     cleanup();
     document.body.innerHTML = '';
 });

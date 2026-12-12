@@ -4,7 +4,7 @@
 
 A Flow in Admin: one user story as a series of Screens built from Core.
 
-Admin › Sessions: where a supervisor tracks session schedules and decides late call-offs. This slice builds Approvals: the call-offs and weekly changes to decide, Excused or Unexcused, in a floating Panel. An excused call-off lands as its own Flag with a countdown and Undo, and is reported when the Flag's time ends or it is dismissed. The page's other tabs (Schedule, Escalations, Reflections) join a tab strip once they are built.
+Admin › Sessions: where a supervisor tracks session schedules and decides late call-offs. This slice builds Approvals: the call-offs and weekly changes to decide, Excused or Unexcused, in a floating Panel. An excused call-off lands as its own Flag with a countdown and Undo, and is reported when the Flag's time ends or it is dismissed. Selected rows are decided together from the bulk bar, Unexcused after one confirming Modal, and the View select switches to this week's Decided and Automated call-offs. The page's other tabs (Schedule, Escalations, Reflections) join a tab strip once they are built.
 
 **Summary:** main template `Frame`; patterns the Flow declares: Navigation (`ds guide navigation`), Filtering (`ds guide filtering`), Search (`ds guide search`), Empty (`ds guide empty`), Common actions (`ds guide common-actions`), Notifications (`ds guide notifications`); 0 Screens.
 
@@ -12,14 +12,14 @@ Admin › Sessions: where a supervisor tracks session schedules and decides late
 
 **Source:** `design-system/src/flows/admin/sessions/`
 
-**Stories:** `design-system/src/flows/admin/sessions/Sessions.stories.jsx` — CallOffsToDecide, DecideInThePanel, NothingToDecide, TestExcuseAndUndo, TestMakeLeadThenUnexcused, TestDecideEverything, TestScopeAndSearch, TestNoClippedCellsAt1280
+**Stories:** `design-system/src/flows/admin/sessions/Sessions.stories.jsx` — CallOffsToDecide, DecideInThePanel, NothingToDecide, RowsSelected, CountSeveralAsUnexcused, Decided, Automated, TestBulkExcuse, TestBulkUnexcused, TestViews, TestExcuseAndUndo, TestMakeLeadThenUnexcused, TestDecideEverything, TestScopeAndSearch, TestNoClippedCellsAt1280
 
 ## Flow frame
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/admin/sessions/SessionsPage.jsx`), so what it draws belongs to every Screen below.
 
-- **Template:** `Frame`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Table`
-- **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Icon`, `LinkButton`, `PageHeader`, `PopupSelect`, `SearchField`, `SectionMessage`, `Sidebar`, `StatusTag`, `Tooltip`, `VisuallyHidden`
+- **Template:** `Frame`, `Modal`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Table`
+- **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Icon`, `LinkButton`, `PageHeader`, `PopupSelect`, `SearchField`, `SectionMessage`, `Sidebar`, `StatusTag`, `Tooltip`, `VisuallyHidden`
 
 ## Screens
 

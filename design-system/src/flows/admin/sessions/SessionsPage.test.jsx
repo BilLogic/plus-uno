@@ -60,7 +60,9 @@ describe('Flows › Admin › Sessions page', () => {
         expect(within(queueTable()).getByText('No lead')).toBeInTheDocument();
         expect(within(queueTable()).getByText('Every Fri 1:40 pm · weekly')).toBeInTheDocument();
         expect(screen.getByText('1–3 of 3')).toBeInTheDocument();
-        expect(screen.queryByRole('checkbox')).toBeNull();
+        expect(screen.getByRole('button', { name: 'View: To decide' })).toBeInTheDocument();
+        expect(within(queueTable()).getByRole('checkbox', { name: 'Select all rows' })).toBeInTheDocument();
+        expect(within(queueTable()).getAllByRole('checkbox', { name: /^Select row/ })).toHaveLength(3);
     });
 
     it('widens to every tutor’s call-offs under Scope: All tutors', async () => {
@@ -337,6 +339,206 @@ describe('Flows › Admin › Sessions page', () => {
         expect(screen.getByRole('button', { name: 'See automated' })).toBeInTheDocument();
         expect(screen.getByRole('searchbox', { name: 'Search requests' })).toBeInTheDocument();
         expect(screen.queryByRole('columnheader')).toBeNull();
+    });
+
+    describe('selecting several requests', () => {
+        const selectRow = (user, name) => user.click(within(rowOf(name)).getByRole('checkbox'));
+        const rowOf = (name) => screen.getByRole('button', { name: `Decide ${name}` }).closest('tr');
+        const confirmModal = () => screen.getByRole('dialog', { name: /^Mark \d call-offs? Unexcused\?$/ });
+
+        it('swaps the head row for the bulk bar with the count and both decisions', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPage />);
+            await selectRow(user, 'Amelia Blue');
+            await selectRow(user, 'Nina Becker');
+            expect(within(queueTable()).getByText('2 selected')).toBeInTheDocument();
+            expect(within(queueTable()).getByRole('checkbox', { name: 'Select all rows' })).toBePartiallyChecked();
+            expect(within(queueTable()).getByRole('button', { name: 'Excused, 2' })).toBeInTheDocument();
+            expect(within(queueTable()).getByRole('button', { name: 'Unexcused, 2' })).toBeInTheDocument();
+            expect(within(queueTable()).queryByRole('columnheader', { name: /^Tutor/ })).toBeNull();
+        });
+
+        it('excuses every selected call-off at once, each with its own Flag and Undo', async () => {
+            const user = userEvent.setup();
+            const onDecide = vi.fn();
+            const onUndo = vi.fn();
+            render(<SessionsPage onDecide={onDecide} onUndo={onUndo} />);
+            await selectRow(user, 'Amelia Blue');
+            await selectRow(user, 'Nina Becker');
+            await user.click(within(queueTable()).getByRole('button', { name: 'Excused, 2' }));
+
+            expect(screen.queryByRole('dialog')).toBeNull();
+            await waitFor(() => expect(tutorNames()).toEqual(['Diego Alvarez']));
+            const statuses = within(flags()).getAllByRole('status');
+            expect(statuses).toHaveLength(2);
+            expect(within(flags()).getByText('Excused Amelia Blue')).toBeInTheDocument();
+            expect(within(flags()).getByText('Excused Nina Becker')).toBeInTheDocument();
+            expect(onDecide).not.toHaveBeenCalled();
+            await waitFor(() => expect(screen.getByRole('button', { name: 'Decide Diego Alvarez' })).toHaveFocus());
+
+            const amelia = statuses.find((s) => s.textContent.includes('Excused Amelia Blue'));
+            await user.click(within(amelia).getByRole('button', { name: 'Undo' }));
+            expect(onUndo).toHaveBeenCalledWith(expect.objectContaining({ id: 'amelia-blue' }));
+            await waitFor(() => expect(tutorNames()).toEqual(['Amelia Blue', 'Diego Alvarez']));
+        });
+
+        it('asks once before marking every selected call-off Unexcused', async () => {
+            const user = userEvent.setup();
+            const onDecide = vi.fn();
+            render(<SessionsPage onDecide={onDecide} />);
+            await selectRow(user, 'Amelia Blue');
+            await selectRow(user, 'Nina Becker');
+            await user.click(within(queueTable()).getByRole('button', { name: 'Unexcused, 2' }));
+
+            const modal = within(confirmModal());
+            expect(modal.getByRole('heading', { name: 'Mark 2 call-offs Unexcused?' })).toBeInTheDocument();
+            expect(modal.getByText('Each tutor gets your decision in their Inbox.')).toBeInTheDocument();
+            expect(modal.getByText('Thu 2:10 pm · Garfield')).toBeInTheDocument();
+            expect(modal.getByText('Makes 1 this term')).toBeInTheDocument();
+            expect(modal.getByText('Thu 3:30 pm · Lincoln')).toBeInTheDocument();
+            expect(modal.getByText('Makes 2 this term')).toBeInTheDocument();
+            expect(modal.getByRole('button', { name: 'Not now' })).toBeInTheDocument();
+            await waitFor(() => expect(modal.getByRole('button', { name: 'Unexcused, 2' })).toHaveFocus());
+            // The page behind the Modal is out of reach while it is open.
+            expect(screen.getByRole('navigation', { name: 'Main', hidden: true }).closest('[inert]')).not.toBeNull();
+
+            await user.click(modal.getByRole('button', { name: 'Unexcused, 2' }));
+            expect(onDecide).toHaveBeenCalledTimes(2);
+            expect(onDecide).toHaveBeenCalledWith(expect.objectContaining({ id: 'amelia-blue' }), 'unexcused');
+            expect(onDecide).toHaveBeenCalledWith(expect.objectContaining({ id: 'nina-becker' }), 'unexcused');
+            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            expect(tutorNames()).toEqual(['Diego Alvarez']);
+            expect(screen.queryByTestId(EXCUSED_FLAGS)).toBeNull();
+            expect(screen.getByRole('navigation', { name: 'Main' }).closest('[inert]')).toBeNull();
+            await waitFor(() => expect(screen.getByRole('button', { name: 'Decide Diego Alvarez' })).toHaveFocus());
+        });
+
+        it('changes nothing on Not now, and puts focus back on the bulk button', async () => {
+            const user = userEvent.setup();
+            const onDecide = vi.fn();
+            render(<SessionsPage onDecide={onDecide} />);
+            await selectRow(user, 'Amelia Blue');
+            await user.click(within(queueTable()).getByRole('button', { name: 'Unexcused, 1' }));
+            const modal = within(confirmModal());
+            expect(modal.getByRole('heading', { name: 'Mark 1 call-off Unexcused?' })).toBeInTheDocument();
+            await user.click(modal.getByRole('button', { name: 'Not now' }));
+            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            expect(onDecide).not.toHaveBeenCalled();
+            expect(tutorNames()).toEqual(['Amelia Blue', 'Nina Becker', 'Diego Alvarez']);
+            await waitFor(() => expect(within(queueTable()).getByRole('button', { name: 'Unexcused, 1' })).toHaveFocus());
+        });
+
+        it('leaves a weekly change out of Excused and Unexcused', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPage />);
+            await selectRow(user, 'Diego Alvarez');
+            expect(within(queueTable()).getByText('1 selected')).toBeInTheDocument();
+            expect(within(queueTable()).queryByRole('button', { name: /^Excused|^Unexcused/ })).toBeNull();
+            await selectRow(user, 'Nina Becker');
+            expect(within(queueTable()).getByRole('button', { name: 'Excused, 1' })).toBeInTheDocument();
+            await user.click(within(queueTable()).getByRole('button', { name: 'Excused, 1' }));
+            await waitFor(() => expect(tutorNames()).toEqual(['Amelia Blue', 'Diego Alvarez']));
+        });
+    });
+
+    describe('status views', () => {
+        const pickView = async (user, from, to) => {
+            await user.click(screen.getByRole('button', { name: `View: ${from}` }));
+            await user.click(await screen.findByRole('option', { name: to }));
+        };
+
+        it('offers To decide, Decided and Automated in the View select', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPage />);
+            await user.click(screen.getByRole('button', { name: 'View: To decide' }));
+            const options = await screen.findAllByRole('option');
+            expect(options.map((o) => o.textContent)).toEqual(['To decide', 'Decided', 'Automated']);
+        });
+
+        it('lists this week’s decisions under Decided, with the outcome and who decided', async () => {
+            const user = userEvent.setup();
+            const onViewChange = vi.fn();
+            render(<SessionsPage onViewChange={onViewChange} />);
+            await pickView(user, 'To decide', 'Decided');
+            expect(onViewChange).toHaveBeenCalledWith('decided');
+            const table = screen.getByRole('table', { name: 'Decided call-offs' });
+            for (const name of ['Tutor', 'Session', 'Outcome', 'Decided by', 'Note']) {
+                expect(within(table).getByRole('columnheader', { name: new RegExp(`^${name}`) })).toBeInTheDocument();
+            }
+            const grace = within(table).getByText('Grace Kim').closest('tr');
+            expect(within(grace).getByText('Thu 9:10 am · Roosevelt')).toBeInTheDocument();
+            expect(within(grace).getByText('Excused')).toBeInTheDocument();
+            expect(within(grace).getByText('You · Thu 8:02 am')).toBeInTheDocument();
+            expect(within(grace).getByText('Doctor appointment')).toBeInTheDocument();
+            const evan = within(table).getByText('Evan Brooks').closest('tr');
+            expect(within(evan).getByText('Auto')).toBeInTheDocument();
+            expect(within(evan).getByText('Rule · Thu 1:10 pm')).toBeInTheDocument();
+            expect(within(table).getByText('Unexcused')).toBeInTheDocument();
+            // Sam's own: Dana Morris's decision shows under All tutors only.
+            expect(within(table).queryByText('Theo Lang')).toBeNull();
+            expect(within(table).queryByRole('button', { name: /^Decide/ })).toBeNull();
+            expect(within(table).queryByRole('checkbox')).toBeNull();
+            expect(screen.queryByText('Under 12 h and recurring call-offs you decide. One-time 12 h or more is approved automatically.')).toBeNull();
+            expect(screen.queryByRole('button', { name: /^School:/ })).toBeNull();
+            expect(screen.queryByRole('button', { name: /^Type:/ })).toBeNull();
+            expect(screen.getByRole('button', { name: 'Scope: My tutors' })).toBeInTheDocument();
+        });
+
+        it('lists the rule’s approvals under Automated, read only', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPage />);
+            await pickView(user, 'To decide', 'Automated');
+            const table = screen.getByRole('table', { name: 'Automated call-offs' });
+            for (const name of ['Tutor', 'Session', 'Notice', 'Unexcused this term', 'Rule', 'Decided']) {
+                expect(within(table).getByRole('columnheader', { name: new RegExp(`^${name}`) })).toBeInTheDocument();
+            }
+            const ben = within(table).getByText('Ben Carter').closest('tr');
+            expect(within(ben).getByText('Fri 9:10 am · Roosevelt')).toBeInTheDocument();
+            expect(within(ben).getByText('20 h')).toBeInTheDocument();
+            expect(within(ben).getByText('One-time, 12 h or more')).toBeInTheDocument();
+            expect(within(ben).getByText('Auto')).toBeInTheDocument();
+            expect(within(ben).getByText('Thu 1:02 pm')).toBeInTheDocument();
+            expect(screen.getByText('1–8 of 14')).toBeInTheDocument();
+            expect(within(table).queryByRole('button', { name: /^Decide/ })).toBeNull();
+            expect(within(table).queryByRole('checkbox')).toBeNull();
+
+            await user.click(screen.getByRole('button', { name: 'Scope: My tutors' }));
+            await user.click(await screen.findByRole('option', { name: /All tutors/ }));
+            expect(screen.getByText('1–8 of 18')).toBeInTheDocument();
+        });
+
+        it('searches within the view it is in and counts what it keeps', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPage />);
+            await pickView(user, 'To decide', 'Decided');
+            await user.type(screen.getByRole('searchbox', { name: 'Search requests' }), 'roosevelt');
+            const table = screen.getByRole('table', { name: 'Decided call-offs' });
+            expect(within(table).getByText('Grace Kim')).toBeInTheDocument();
+            expect(within(table).getByText('Nia Gordon')).toBeInTheDocument();
+            expect(within(table).queryByText('Farah Haddad')).toBeNull();
+            expect(screen.getByText('2 of 8 call-offs')).toBeInTheDocument();
+        });
+
+        it('switches to Automated from See automated on Nothing to decide', async () => {
+            const user = userEvent.setup();
+            const onSeeAutomated = vi.fn();
+            render(<SessionsPage callOffs={CALL_OFFS.filter((c) => !c.isMine)} onSeeAutomated={onSeeAutomated} />);
+            await user.click(screen.getByRole('button', { name: 'See automated' }));
+            expect(onSeeAutomated).toHaveBeenCalled();
+            expect(screen.getByRole('button', { name: 'View: Automated' })).toBeInTheDocument();
+            expect(screen.getByRole('table', { name: 'Automated call-offs' })).toBeInTheDocument();
+        });
+
+        it('comes back to the queue, its decisions kept, from View: To decide', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPage />);
+            const p = await openRequest(user, 'Nina Becker');
+            await user.click(p.getByRole('button', { name: 'Unexcused' }));
+            await waitFor(() => expect(tutorNames()).toEqual(['Amelia Blue', 'Diego Alvarez']));
+            await pickView(user, 'To decide', 'Automated');
+            await pickView(user, 'Automated', 'To decide');
+            expect(tutorNames()).toEqual(['Amelia Blue', 'Diego Alvarez']);
+        });
     });
 
     it('never speaks of strikes, check-ins or a tutor’s status', async () => {

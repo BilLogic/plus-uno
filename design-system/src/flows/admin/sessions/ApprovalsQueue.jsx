@@ -7,6 +7,7 @@ import {
     Button,
     DynamicTable,
     EmptyState,
+    FilterButton,
     FlagGroup,
     Heading,
     HeadingContextProvider,
@@ -21,6 +22,7 @@ import {
     useFlagQueue,
 } from '@/components';
 import {
+    Modal,
     PanelBody,
     PanelCloseAction,
     PanelContainer,
@@ -33,7 +35,7 @@ import {
     Table,
 } from '@/templates';
 
-import { NO_HISTORY, SCOPE_OPTIONS } from './fixtures.js';
+import { NO_HISTORY, SCOPE_OPTIONS, VIEW_OPTIONS } from './fixtures.js';
 
 /** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Filtering', 'Search', 'Empty', 'Common actions', 'Notifications'];
@@ -45,17 +47,38 @@ export const EXCUSED_FLAGS = 'approvals-excused-flags';
 
 const ROWS_PER_PAGE = 8;
 
-// Column widths, in steps of the smallest width token, each as narrow as its widest drawn value:
-// the longest name with its avatar, a weekly change's "Every Fri 1:40 pm · weekly" with its icon,
-// "From Nov 27", the "Unexcused this term" and "Coverage" headers on one line, and the compact
-// Decide button. Reason sets none, so the table gives it all the width left; it wraps.
+// Column widths, in steps of the smallest width token, each as narrow as its widest drawn value with the
+// cell's padding: the longest name with its avatar, a weekly change's "Every Fri 1:40 pm · weekly" with its
+// icon, the "Notice", "Unexcused this term" and "Coverage" headers on one line with their sort icons, and the
+// compact Decide button. Reason sets none, so the table gives it all the width left beside the selection
+// column; it wraps.
 const WIDTH = {
-    tutor: 'var(--width-1000)',
-    session: 'calc(var(--width-500) * 2.75)',
+    tutor: 'calc(var(--width-500) * 1.9)',
+    session: 'calc(var(--width-500) * 2.625)',
     notice: 'calc(var(--width-500) * 1.25)',
-    unexcused: 'calc(var(--width-500) * 2.25)',
+    unexcused: 'calc(var(--width-500) * 2.2)',
     coverage: 'calc(var(--width-500) * 1.375)',
-    decide: 'calc(var(--width-500) * 1.125)',
+    decide: 'calc(var(--width-500) * 1.05)',
+    // Decided and Automated: a one-line session, the outcome tag, who decided, the rule's wording.
+    // Note (Decided) and Decided (Automated) set none and take the width left.
+    when: 'calc(var(--width-500) * 2.5)',
+    outcome: 'calc(var(--width-500) * 1.375)',
+    decidedBy: 'calc(var(--width-500) * 1.875)',
+    rule: 'calc(var(--width-500) * 2.25)',
+};
+
+/** How each decided outcome reads, and the tag it takes. */
+const OUTCOMES = {
+    excused: { label: 'Excused', appearance: 'neutral' },
+    unexcused: { label: 'Unexcused', appearance: 'warning' },
+    auto: { label: 'Auto', appearance: 'neutral' },
+};
+
+/** The table label each view gives its rows. */
+const TABLE_LABELS = {
+    'to-decide': 'Call-offs to decide',
+    decided: 'Decided call-offs',
+    automated: 'Automated call-offs',
 };
 
 // How long focus is held on a control that is drawn again (a row coming back): tries, each so many ms apart.
@@ -137,10 +160,17 @@ const SORT_VALUES = {
     coverage: (r) => r.coverage,
 };
 
-const matches = (request, term) => {
+const includes = (term, ...fields) => {
     const q = term.trim().toLowerCase();
-    return !q || `${request.name} ${request.school} ${request.reason}`.toLowerCase().includes(q);
+    return !q || fields.join(' ').toLowerCase().includes(q);
 };
+
+// Search reads the tutor, the school (in a one-line session) and the reason or note.
+const matches = (request, term) => includes(term, request.name, request.school, request.reason);
+const matchesDecided = (row, term) => includes(term, row.name, row.session, row.note);
+const matchesAutomated = (row, term) => includes(term, row.name, row.session, row.reason);
+
+const initialsOf = (name) => name.split(' ').map((p) => p[0]).join('').slice(0, 2);
 
 const ALL = 'all';
 const NO_FILTERS = { school: ALL, type: ALL };
@@ -291,6 +321,47 @@ const optionsFrom = (values, allLabel, labelOf = (v) => v) => [
     ...values.map((value) => ({ value, label: labelOf(value) })),
 ];
 
+/** A tutor cell: the avatar, then the name. */
+const TutorCell = ({ name }) => (
+    <span style={rowStyle}>
+        <Avatar size={24} initials={initialsOf(name)} />
+        <span>{name}</span>
+    </span>
+);
+
+TutorCell.propTypes = {
+    name: PropTypes.string.isRequired,
+};
+
+/**
+ * What the bulk Unexcused Modal lists: each selected call-off with its
+ * session and the tutor's unexcused count once it is marked.
+ */
+export const UnexcusedList = ({ requests }) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--modal-stack-md)' }}>
+        <p className="body-default" style={{ margin: 0 }}>Each tutor gets your decision in their Inbox.</p>
+        <ul style={{ ...columnStyle, gap: 'var(--stack-md)', margin: 0, padding: 0, listStyle: 'none' }}>
+            {requests.map((r) => (
+                <li key={r.id} style={rowStyle}>
+                    <Avatar size={24} initials={initialsOf(r.name)} />
+                    <span style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, minWidth: 0 }}>
+                        <span>{r.name}</span>
+                        <span className="body-sm" style={subtle}>{`${r.when} · ${r.schoolShort}`}</span>
+                    </span>
+                    <span className="body-sm" style={{ ...subtle, whiteSpace: 'nowrap' }}>{`Makes ${r.unexcused + 1} this term`}</span>
+                </li>
+            ))}
+        </ul>
+    </div>
+);
+
+UnexcusedList.propTypes = {
+    requests: PropTypes.arrayOf(PropTypes.object).isRequired,
+};
+
+/** The bulk Unexcused Modal's title, for one call-off or several. */
+export const unexcusedTitle = (count) => `Mark ${count} call-off${count === 1 ? '' : 's'} Unexcused?`;
+
 /**
  * Approvals: the queue of call-offs and weekly changes a supervisor decides.
  * A filtered table, one row per request; a row opens the decision Panel,
@@ -303,21 +374,37 @@ const optionsFrom = (values, allLabel, labelOf = (v) => v) => [
  * back in the queue instead. Unexcused, Approve and Decline are reported as
  * they are pressed. Decisions live in memory and are reported through
  * callbacks.
+ *
+ * Rows can be selected: the head row becomes the bulk bar, which excuses
+ * every selected call-off at once (each with its own Flag and Undo) or marks
+ * them Unexcused after one confirming Modal. A weekly change is decided in
+ * the Panel only, so the bulk decisions leave it out.
+ *
+ * The View select beside Search switches the table: To decide (the queue),
+ * Decided (this week's decisions, with who decided) and Automated (the
+ * rule's approvals). Decided and Automated are read only.
  */
 const ApprovalsQueue = ({
     callOffs = [],
+    decided: decidedRows = [],
+    automated = [],
+    defaultView = 'to-decide',
     defaultScope = 'mine',
     defaultSearch = '',
     defaultSelectedId = null,
+    defaultSelectedIds = [],
     panelContainer,
     onDecide,
     onUndo,
     onMakeLead,
     onOpenTutor,
     onSeeAutomated,
+    onViewChange,
     onQueueChange,
+    onCoverChange,
 }) => {
     const [host, setHost] = useState(null);
+    const [view, setView] = useState(defaultView);
     const [scope, setScope] = useState(defaultScope);
     const [search, setSearch] = useState(defaultSearch);
     const [filters, setFilters] = useState(NO_FILTERS);
@@ -325,16 +412,23 @@ const ApprovalsQueue = ({
     const [decided, setDecided] = useState({});
     const [leadsMade, setLeadsMade] = useState({});
     const [selectedId, setSelectedId] = useState(defaultSelectedId);
+    const [selectedIds, setSelectedIds] = useState(defaultSelectedIds);
+    // The call-offs the bulk Unexcused Modal asks about; null while it is closed.
+    const [confirming, setConfirming] = useState(null);
     const flagQueue = useFlagQueue();
     const flagSeq = useRef(0);
     // The control the Panel was opened from: closing returns focus to it.
     const triggerRef = useRef(null);
     // Where focus goes once the next render lands (a row's Decide button, the Panel, a step button).
     const focusNext = useRef(null);
+    // The bulk button the Modal was opened from.
+    const openerRef = useRef(null);
+    const modalRef = useRef(null);
 
+    const isQueue = view === 'to-decide';
     const waiting = callOffs.filter((c) => !decided[c.id]);
     const inScope = waiting.filter((c) => scope === ALL || c.isMine);
-    const isFiltered = filters.school !== ALL || filters.type !== ALL;
+    const isFiltered = isQueue && (filters.school !== ALL || filters.type !== ALL);
     const shown = useMemo(() => {
         const list = inScope.filter((c) => matches(c, search)
             && (filters.school === ALL || c.school === filters.school)
@@ -348,8 +442,17 @@ const ApprovalsQueue = ({
             .map(({ r }) => r);
     }, [inScope, search, filters, sort]);
 
-    const selectedIndex = shown.findIndex((r) => r.id === selectedId);
+    const decidedInScope = decidedRows.filter((d) => scope === ALL || d.isMine);
+    const decidedShown = decidedInScope.filter((d) => matchesDecided(d, search));
+    const automatedInScope = automated.filter((a) => scope === ALL || a.isMine);
+    const automatedShown = automatedInScope.filter((a) => matchesAutomated(a, search));
+
+    const selectedIndex = isQueue ? shown.findIndex((r) => r.id === selectedId) : -1;
     const selected = selectedIndex >= 0 ? shown[selectedIndex] : null;
+
+    // Only rows on show count as selected: a filter or search never decides a row out of sight.
+    const shownSelection = isQueue ? shown.filter((r) => selectedIds.includes(r.id)) : [];
+    const selectedCallOffs = shownSelection.filter((r) => r.type === 'one-time');
 
     const decideButton = (id) => host?.querySelector(`[data-decide-id="${id}"]`) ?? null;
     const sectionTitle = () => {
@@ -358,6 +461,8 @@ const ApprovalsQueue = ({
         return title;
     };
     const panelElement = () => host?.ownerDocument.querySelector('[data-approvals-panel]')?.closest('[role="complementary"]') ?? null;
+    const bulkUnexcusedButton = () => [...(host?.querySelectorAll('.plus-table-bulk-actions button') ?? [])]
+        .find((b) => b.textContent.startsWith('Unexcused')) ?? null;
 
     // A row that comes back is drawn again once the table's entry motion settles, so focus is held on it
     // for a short while: put back whenever it falls to the page, until it lands somewhere else.
@@ -382,16 +487,32 @@ const ApprovalsQueue = ({
         hold();
     });
 
+    // The Modal covers the page: the page behind it is put out of reach, and focus starts on its primary button.
+    const covered = Boolean(confirming);
+    useEffect(() => {
+        onCoverChange?.(covered);
+        if (covered) modalRef.current?.querySelector('.plus-dialog-button-primary')?.focus();
+    }, [covered]);
+
     const report = (nextDecided) => onQueueChange?.(callOffs.filter((c) => !nextDecided[c.id]));
 
-    const leaveQueue = (request, outcome, { advance }) => {
-        const at = shown.findIndex((r) => r.id === request.id);
-        const rest = shown.filter((r) => r.id !== request.id);
+    /**
+     * Takes requests out of the queue. With `advance`, the Panel moves on to the
+     * request after the one decided; otherwise it closes and focus lands on the
+     * Decide button of the request now in the first one's place, or on the title
+     * when none is left.
+     */
+    const leaveQueue = (requests, outcome, { advance = false } = {}) => {
+        const ids = new Set(requests.map((r) => r.id));
+        const at = shown.findIndex((r) => ids.has(r.id));
+        const rest = shown.filter((r) => !ids.has(r.id));
         // The request now in its place, else the one before it.
         const neighbor = rest[at] ?? rest[at - 1] ?? null;
-        const nextDecided = { ...decided, [request.id]: outcome };
+        const nextDecided = { ...decided };
+        requests.forEach((r) => { nextDecided[r.id] = outcome; });
         setDecided(nextDecided);
         report(nextDecided);
+        setSelectedIds((prev) => prev.filter((id) => !ids.has(id)));
         if (advance && shown[at + 1]) {
             const next = shown[at + 1];
             setSelectedId(next.id);
@@ -399,11 +520,10 @@ const ApprovalsQueue = ({
             focusNext.current = panelElement;
             return;
         }
-        // The Panel closes: focus lands on the next request's Decide button, or on the title when none is left.
         const target = neighbor ? () => decideButton(neighbor.id) : sectionTitle;
         triggerRef.current = target();
         focusNext.current = target;
-        setSelectedId(null);
+        if (!selected || ids.has(selected.id)) setSelectedId(null);
     };
 
     const commitExcused = (flagId) => {
@@ -412,21 +532,48 @@ const ApprovalsQueue = ({
         if (flag) onDecide?.(flag.request, 'excused');
     };
 
-    const excuse = (request) => {
+    const flagExcused = (request) => {
         flagSeq.current += 1;
         flagQueue.push({ id: `approvals-excused-${request.id}-${flagSeq.current}`, request });
-        leaveQueue(request, 'excused', { advance: true });
+    };
+
+    const excuse = (request) => {
+        flagExcused(request);
+        leaveQueue([request], 'excused', { advance: true });
     };
 
     const decideNow = (request, outcome, options) => {
-        leaveQueue(request, outcome, options);
+        leaveQueue([request], outcome, options);
         onDecide?.(request, outcome);
     };
 
     const handleYes = () => (selected.type === 'weekly'
         ? decideNow(selected, 'approved', { advance: true })
         : excuse(selected));
-    const handleNo = () => decideNow(selected, selected.type === 'weekly' ? 'declined' : 'unexcused', { advance: false });
+    const handleNo = () => decideNow(selected, selected.type === 'weekly' ? 'declined' : 'unexcused');
+
+    // Bulk Excused: each call-off lands as its own Flag with Undo, reported as a single excuse is.
+    const excuseSelected = () => {
+        selectedCallOffs.forEach(flagExcused);
+        leaveQueue(selectedCallOffs, 'excused');
+    };
+
+    const askUnexcused = (event) => {
+        openerRef.current = event?.currentTarget ?? bulkUnexcusedButton();
+        setConfirming(selectedCallOffs);
+    };
+
+    const cancelUnexcused = () => {
+        setConfirming(null);
+        focusNext.current = () => (openerRef.current?.isConnected ? openerRef.current : bulkUnexcusedButton());
+    };
+
+    const confirmUnexcused = () => {
+        const requests = confirming;
+        setConfirming(null);
+        leaveQueue(requests, 'unexcused');
+        requests.forEach((r) => onDecide?.(r, 'unexcused'));
+    };
 
     const makeLead = (request) => {
         setLeadsMade((prev) => ({ ...prev, [request.id]: true }));
@@ -441,7 +588,7 @@ const ApprovalsQueue = ({
         delete nextDecided[flag.request.id];
         setDecided(nextDecided);
         report(nextDecided);
-        focusNext.current = () => decideButton(flag.request.id);
+        if (isQueue) focusNext.current = () => decideButton(flag.request.id);
         onUndo?.(flag.request);
     };
 
@@ -460,6 +607,20 @@ const ApprovalsQueue = ({
             const other = by > 0 ? 'previous' : 'next';
             focusNext.current = () => panelElement()?.querySelector(`[data-panel-step="${other}"]`);
         }
+    };
+
+    const changeView = (next) => {
+        setView(next);
+        setSelectedId(null);
+        setSelectedIds([]);
+        // School and Type sort the queue only: a view without them starts clear.
+        setFilters(NO_FILTERS);
+        onViewChange?.(next);
+    };
+
+    const seeAutomated = () => {
+        changeView('automated');
+        onSeeAutomated?.();
     };
 
     const flags = flagQueue.visible.map((flag) => {
@@ -483,7 +644,7 @@ const ApprovalsQueue = ({
         };
     });
 
-    const head = {
+    const queueHead = {
         cells: [
             { key: 'name', content: 'Tutor', isSortable: true, width: WIDTH.tutor },
             { key: 'session', content: 'Session', isSortable: true, width: WIDTH.session },
@@ -495,19 +656,11 @@ const ApprovalsQueue = ({
         ],
     };
 
-    const rows = shown.map((r) => ({
+    const queueRows = shown.map((r) => ({
         key: r.id,
         onClick: () => open(r),
         cells: [
-            {
-                key: r.name,
-                content: (
-                    <span style={rowStyle}>
-                        <Avatar size={24} initials={r.name.split(' ').map((p) => p[0]).join('').slice(0, 2)} />
-                        <span>{r.name}</span>
-                    </span>
-                ),
-            },
+            { key: r.name, content: <TutorCell name={r.name} /> },
             {
                 key: startOf(r).getTime(),
                 content: (
@@ -552,6 +705,63 @@ const ApprovalsQueue = ({
         ],
     }));
 
+    const decidedHead = {
+        cells: [
+            { key: 'name', content: 'Tutor', isSortable: true, width: WIDTH.tutor },
+            { key: 'session', content: 'Session', width: WIDTH.when },
+            { key: 'outcome', content: 'Outcome', isSortable: true, width: WIDTH.outcome },
+            { key: 'decidedBy', content: 'Decided by', width: WIDTH.decidedBy },
+            { key: 'note', content: 'Note' },
+        ],
+    };
+
+    const decidedTableRows = decidedShown.map((d) => {
+        const outcome = OUTCOMES[d.outcome];
+        return {
+            key: d.id,
+            cells: [
+                { key: d.name, content: <TutorCell name={d.name} /> },
+                { key: d.session, content: d.session },
+                { key: outcome.label, content: <StatusTag appearance={outcome.appearance}>{outcome.label}</StatusTag> },
+                { key: 'by', content: <span style={subtle}>{d.outcome === 'auto' ? `Rule · ${d.decidedAt}` : d.decidedBy}</span> },
+                // The note is free text: it wraps rather than clips.
+                { key: 'note', content: <span style={subtle}>{d.note}</span>, overflow: 'wrap' },
+            ],
+        };
+    });
+
+    const automatedHead = {
+        cells: [
+            { key: 'name', content: 'Tutor', isSortable: true, width: WIDTH.tutor },
+            { key: 'session', content: 'Session', width: WIDTH.when },
+            { key: 'notice', content: 'Notice', isSortable: true, align: 'end', width: WIDTH.notice },
+            { key: 'unexcused', content: 'Unexcused this term', isSortable: true, width: WIDTH.unexcused },
+            { key: 'rule', content: 'Rule', width: WIDTH.rule },
+            { key: 'decided', content: 'Decided' },
+        ],
+    };
+
+    const automatedTableRows = automatedShown.map((a) => ({
+        key: a.id,
+        cells: [
+            { key: a.name, content: <TutorCell name={a.name} /> },
+            { key: a.session, content: a.session },
+            { key: a.noticeHours, content: `${a.noticeHours} h`, align: 'end' },
+            { key: a.unexcused, content: String(a.unexcused) },
+            { key: a.rule, content: <span style={subtle}>{a.rule}</span> },
+            {
+                key: 'decided',
+                content: (
+                    <span style={rowStyle}>
+                        <StatusTag appearance="neutral">Auto</StatusTag>
+                        <span style={subtle}>{a.decidedAt}</span>
+                    </span>
+                ),
+            },
+        ],
+    }));
+
+    const viewLabel = VIEW_OPTIONS.find((o) => o.value === view)?.label;
     const scopeLabel = SCOPE_OPTIONS.find((o) => o.value === scope)?.label;
     const schools = [...new Set(callOffs.map((c) => c.school))].sort((a, b) => a.localeCompare(b));
     const types = Object.keys(TYPE_LABELS).filter((type) => callOffs.some((c) => c.type === type));
@@ -559,7 +769,15 @@ const ApprovalsQueue = ({
     const typeOptions = optionsFrom(types, 'All types', (type) => TYPE_LABELS[type]);
     const searching = search.trim() !== '';
     const nothingToDecide = inScope.length === 0;
-    const noMatches = !nothingToDecide && shown.length === 0;
+
+    // What the view at hand holds before search and filters, and what it keeps.
+    const [baseCount, shownCount] = {
+        'to-decide': [inScope.length, shown.length],
+        decided: [decidedInScope.length, decidedShown.length],
+        automated: [automatedInScope.length, automatedShown.length],
+    }[view];
+    const noMatches = baseCount > 0 && shownCount === 0;
+    const showsCount = (searching || isFiltered) && baseCount > 0;
 
     const setFilter = (key, value) => {
         setFilters((prev) => ({ ...prev, [key]: value }));
@@ -571,6 +789,21 @@ const ApprovalsQueue = ({
     };
 
     const filterTriggers = [
+        {
+            key: 'view',
+            label: 'View',
+            text: viewLabel,
+            menu: (trigger) => (
+                <PopupSelect
+                    trigger={trigger}
+                    label="View"
+                    value={view}
+                    options={VIEW_OPTIONS}
+                    onChange={changeView}
+                    isSearchable={false}
+                />
+            ),
+        },
         {
             key: 'scope',
             label: 'Scope',
@@ -589,39 +822,58 @@ const ApprovalsQueue = ({
                 />
             ),
         },
-        {
-            key: 'school',
-            label: 'School',
-            text: schoolOptions.find((o) => o.value === filters.school)?.label,
-            isSelected: filters.school !== ALL,
-            menu: (trigger) => (
-                <PopupSelect
-                    trigger={trigger}
-                    label="School"
-                    value={filters.school}
-                    options={schoolOptions}
-                    onChange={(value) => setFilter('school', value)}
-                    isSearchable={false}
-                />
-            ),
-        },
-        {
-            key: 'type',
-            label: 'Type',
-            text: typeOptions.find((o) => o.value === filters.type)?.label,
-            isSelected: filters.type !== ALL,
-            menu: (trigger) => (
-                <PopupSelect
-                    trigger={trigger}
-                    label="Type"
-                    value={filters.type}
-                    options={typeOptions}
-                    onChange={(value) => setFilter('type', value)}
-                    isSearchable={false}
-                />
-            ),
-        },
+        ...(isQueue ? [
+            {
+                key: 'school',
+                label: 'School',
+                text: schoolOptions.find((o) => o.value === filters.school)?.label,
+                isSelected: filters.school !== ALL,
+                menu: (trigger) => (
+                    <PopupSelect
+                        trigger={trigger}
+                        label="School"
+                        value={filters.school}
+                        options={schoolOptions}
+                        onChange={(value) => setFilter('school', value)}
+                        isSearchable={false}
+                    />
+                ),
+            },
+            {
+                key: 'type',
+                label: 'Type',
+                text: typeOptions.find((o) => o.value === filters.type)?.label,
+                isSelected: filters.type !== ALL,
+                menu: (trigger) => (
+                    <PopupSelect
+                        trigger={trigger}
+                        label="Type"
+                        value={filters.type}
+                        options={typeOptions}
+                        onChange={(value) => setFilter('type', value)}
+                        isSearchable={false}
+                    />
+                ),
+            },
+        ] : []),
     ];
+
+    // Composed in the search slot: the Section folds four or more triggers into one Filter button,
+    // and these stay labeled buttons, side by side after Search.
+    const toolbar = (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', flexWrap: 'wrap', inlineSize: '100%' }}>
+            <SearchField placeholder="Search" label="Search requests" spacing="compact" value={search} onValueChange={setSearch} />
+            {filterTriggers.map(({ key, menu, ...filter }) => (
+                <React.Fragment key={key}>{menu(<FilterButton {...filter} />)}</React.Fragment>
+            ))}
+            {showsCount && (
+                <div style={{ ...rowStyle, marginInlineStart: 'auto' }}>
+                    <span className="body-sm" style={subtle} role="status">{`${shownCount} of ${baseCount} call-offs`}</span>
+                    {shownCount > 0 && <Button text="Reset filters" appearance="subtle" onClick={clearAll} />}
+                </div>
+            )}
+        </div>
+    );
 
     const noResultsView = (
         <EmptyState
@@ -630,6 +882,63 @@ const ApprovalsQueue = ({
             primaryAction={<Button appearance="default" text="Reset filters" onClick={clearAll} />}
         />
     );
+
+    const bulkActions = selectedCallOffs.length > 0 ? [
+        { label: `Excused, ${selectedCallOffs.length}`, onClick: excuseSelected },
+        { label: `Unexcused, ${selectedCallOffs.length}`, onClick: askUnexcused },
+    ] : [];
+
+    const table = {
+        'to-decide': (
+            <DynamicTable
+                key="to-decide"
+                label={TABLE_LABELS['to-decide']}
+                head={queueHead}
+                rows={queueRows}
+                rowsPerPage={ROWS_PER_PAGE}
+                sortKey={sort.key}
+                sortOrder={sort.order}
+                onSort={({ key, sortOrder }) => setSort({ key, order: sortOrder })}
+                highlightedRowIndex={selectedIndex >= 0 ? selectedIndex : undefined}
+                isSelectable={!nothingToDecide}
+                selectedRowKeys={shownSelection.map((r) => r.id)}
+                onSelectionChange={setSelectedIds}
+                bulkActions={bulkActions}
+                state={nothingToDecide ? 'empty' : (noMatches ? 'no results' : undefined)}
+                emptyView={(
+                    <EmptyState
+                        spacing="compact"
+                        header="Nothing to decide"
+                        description="Call-offs under 12 hours and recurring call-offs show up here to decide."
+                        primaryAction={<Button appearance="default" text="See automated" onClick={seeAutomated} />}
+                    />
+                )}
+                noResultsView={noResultsView}
+            />
+        ),
+        decided: (
+            <DynamicTable
+                key="decided"
+                label={TABLE_LABELS.decided}
+                head={decidedHead}
+                rows={decidedTableRows}
+                rowsPerPage={ROWS_PER_PAGE}
+                state={noMatches ? 'no results' : undefined}
+                noResultsView={noResultsView}
+            />
+        ),
+        automated: (
+            <DynamicTable
+                key="automated"
+                label={TABLE_LABELS.automated}
+                head={automatedHead}
+                rows={automatedTableRows}
+                rowsPerPage={ROWS_PER_PAGE}
+                state={noMatches ? 'no results' : undefined}
+                noResultsView={noResultsView}
+            />
+        ),
+    }[view];
 
     const flagGroup = flags.length > 0 && (
         <FlagGroup
@@ -641,50 +950,54 @@ const ApprovalsQueue = ({
             flags={flags}
         />
     );
-    // With a page to float in, the Flags sit at the page's top end; otherwise at the queue's own.
-    const flagHost = panelContainer ?? null;
+    // With a page to float in, the Flags and the Modal sit over the page; otherwise over the queue's own box.
+    const overlayHost = panelContainer ?? host;
+
+    const count = confirming?.length ?? 0;
+    const modal = confirming && (
+        // The Modal is drawn in place over the page; Escape closes it as Not now does.
+        <div
+            ref={modalRef}
+            style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}
+            onKeyDown={(event) => { if (event.key === 'Escape') cancelUnexcused(); }}
+        >
+            <Modal
+                show
+                inline
+                screenWidth="100%"
+                screenHeight="100%"
+                width="6-col"
+                title={unexcusedTitle(count)}
+                onClose={cancelUnexcused}
+                primaryButton={{ text: `Unexcused, ${count}`, onClick: confirmUnexcused }}
+                secondaryButton={{ text: 'Not now', onClick: cancelUnexcused }}
+            >
+                <UnexcusedList requests={confirming} />
+            </Modal>
+        </div>
+    );
 
     return (
         <div ref={setHost} data-testid="approvals-queue" style={{ position: 'relative' }}>
-            {flagHost ? (flagGroup && createPortal(flagGroup, flagHost)) : flagGroup}
-            <Table
-                title="Approvals"
-                isTitleHidden
-                description={RULE_NOTE}
-                search={<SearchField placeholder="Search" label="Search requests" spacing="compact" value={search} onValueChange={setSearch} />}
-                filters={filterTriggers}
-                count={(searching || isFiltered) && !nothingToDecide ? `${shown.length} of ${inScope.length} call-offs` : undefined}
-                onClearAll={clearAll}
-                hasNoMatches={noMatches}
-            >
-                <DynamicTable
-                    label="Call-offs to decide"
-                    head={head}
-                    rows={rows}
-                    rowsPerPage={ROWS_PER_PAGE}
-                    sortKey={sort.key}
-                    sortOrder={sort.order}
-                    onSort={({ key, sortOrder }) => setSort({ key, order: sortOrder })}
-                    highlightedRowIndex={selectedIndex >= 0 ? selectedIndex : undefined}
-                    state={nothingToDecide ? 'empty' : (noMatches ? 'no results' : undefined)}
-                    emptyView={(
-                        <EmptyState
-                            spacing="compact"
-                            header="Nothing to decide"
-                            description="Call-offs under 12 hours and recurring call-offs show up here to decide."
-                            primaryAction={<Button appearance="default" text="See automated" onClick={onSeeAutomated} />}
-                        />
-                    )}
-                    noResultsView={noResultsView}
-                />
-            </Table>
-            {(panelContainer ?? host) && (
+            {panelContainer ? (flagGroup && createPortal(flagGroup, panelContainer)) : flagGroup}
+            <div inert={covered ? true : undefined} aria-hidden={covered ? true : undefined}>
+                <Table
+                    title="Approvals"
+                    isTitleHidden
+                    description={isQueue ? RULE_NOTE : undefined}
+                    search={toolbar}
+                >
+                    {table}
+                </Table>
+            </div>
+            {overlayHost && modal && createPortal(modal, overlayHost)}
+            {overlayHost && (
                 <PanelOverlay
                     isOpen={Boolean(selected)}
                     onOpenChange={(isOpen) => { if (!isOpen) setSelectedId(null); }}
                     placement="end"
                     label="Decide a call-off"
-                    container={panelContainer ?? host}
+                    container={overlayHost}
                     triggerRef={triggerRef}
                 >
                     {selected && (
@@ -725,15 +1038,42 @@ ApprovalsQueue.propTypes = {
         reason: PropTypes.string.isRequired,
         isMine: PropTypes.bool,
     })),
+    /** This week's decided call-offs, newest first, for the Decided view. See `DECIDED` in the fixtures for the shape. */
+    decided: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        name: PropTypes.string.isRequired,
+        session: PropTypes.string.isRequired,
+        outcome: PropTypes.oneOf(['excused', 'unexcused', 'auto']).isRequired,
+        decidedBy: PropTypes.string,
+        decidedAt: PropTypes.string,
+        note: PropTypes.string,
+        isMine: PropTypes.bool,
+    })),
+    /** The call-offs the rule approved, newest first, for the Automated view. See `AUTOMATED` in the fixtures for the shape. */
+    automated: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        name: PropTypes.string.isRequired,
+        session: PropTypes.string.isRequired,
+        noticeHours: PropTypes.number.isRequired,
+        rule: PropTypes.string.isRequired,
+        unexcused: PropTypes.number.isRequired,
+        decidedAt: PropTypes.string.isRequired,
+        reason: PropTypes.string,
+        isMine: PropTypes.bool,
+    })),
+    /** The view the queue opens on: `to-decide`, `decided` or `automated`. */
+    defaultView: PropTypes.oneOf(['to-decide', 'decided', 'automated']),
     /** The Scope the queue opens on: `mine` (My tutors) or `all` (All tutors). */
     defaultScope: PropTypes.oneOf(['mine', 'all']),
     /** Search text the queue opens with. */
     defaultSearch: PropTypes.string,
     /** The request whose decision Panel is open at first. */
     defaultSelectedId: PropTypes.string,
-    /** The positioned page element the Panel and the excused Flags float in; the queue's own box when left out. */
+    /** The requests selected at first, by id: the bulk bar shows while any is. */
+    defaultSelectedIds: PropTypes.arrayOf(PropTypes.string),
+    /** The positioned page element the Panel, the Modal and the excused Flags float in; the queue's own box when left out. */
     panelContainer: PropTypes.object,
-    /** Called once a decision holds, with the request and `excused`, `unexcused`, `approved` or `declined`: Excused when its Flag's time ends or the Flag is dismissed, the others as they are pressed. */
+    /** Called once a decision holds, with the request and `excused`, `unexcused`, `approved` or `declined`: Excused when its Flag's time ends or the Flag is dismissed, the others as they are pressed (a bulk Unexcused once per call-off, on confirm). */
     onDecide: PropTypes.func,
     /** Called with the request when Undo on its excused Flag puts it back in the queue. */
     onUndo: PropTypes.func,
@@ -741,10 +1081,14 @@ ApprovalsQueue.propTypes = {
     onMakeLead: PropTypes.func,
     /** Called with the request from "Open <tutor>'s page". */
     onOpenTutor: PropTypes.func,
-    /** Called from "See automated" on Nothing to decide. */
+    /** Called from "See automated" on Nothing to decide, which also switches to the Automated view. */
     onSeeAutomated: PropTypes.func,
+    /** Called with `to-decide`, `decided` or `automated` when the View select changes. */
+    onViewChange: PropTypes.func,
     /** Called with the requests still waiting for a decision whenever one leaves the queue or comes back. */
     onQueueChange: PropTypes.func,
+    /** Called with `true` while the bulk Unexcused Modal covers the page and `false` once it closes, so the page can put what is behind it out of reach. */
+    onCoverChange: PropTypes.func,
 };
 
 export default ApprovalsQueue;

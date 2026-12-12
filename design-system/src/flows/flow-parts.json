@@ -13,6 +13,7 @@
           "Button",
           "DynamicTable",
           "EmptyState",
+          "FilterButton",
           "FlagGroup",
           "Heading",
           "HeadingContextProvider",
@@ -26,6 +27,7 @@
           "VisuallyHidden"
         ],
         "templates": [
+          "Modal",
           "PanelBody",
           "PanelCloseAction",
           "PanelContainer",
@@ -54,7 +56,11 @@
         "DecisionPanelNoLead",
         "DecisionPanelFilled",
         "WeeklyChangeRequest",
-        "NothingToDecide"
+        "NothingToDecide",
+        "RowsSelected",
+        "CountSeveralAsUnexcused",
+        "Decided",
+        "Automated"
       ]
     },
     "FlagsTable": {
