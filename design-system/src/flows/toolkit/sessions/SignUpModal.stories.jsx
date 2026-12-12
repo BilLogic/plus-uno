@@ -3,7 +3,6 @@ import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import SignUpModal from './SignUpModal.jsx';
-import TakeFillInFlag, { TAKE_FILL_IN_FLAGS } from './TakeFillInFlag.jsx';
 import { SESSIONS_PAGE, TUTOR_WEEKLY } from '../fixtures.js';
 import * as stories from './SignUpModal.stories.jsx';
 
@@ -102,8 +101,8 @@ export const PartPageStory = {
 /* ---------- Declared state stories for the Part ---------- */
 
 /** One step: when, the dates, who is on it, and whether it fits the tutor's week. */
-export const SignUp = {
-    name: 'Sign up',
+export const SignUpOneStep = {
+    name: 'Sign up, one step',
     render: (args) => <Framed {...args} />,
     play: async ({ canvasElement }) => {
         const dialog = canvasElement.querySelector('[role="dialog"]');
@@ -122,24 +121,5 @@ export const SlotFilled = {
         await expect(dialog).toHaveTextContent('This slot just filled');
         await expect(dialog).toHaveTextContent('5 of 5 · full');
         await expect(dialog.querySelector('.plus-footer-actions button:last-child')).toHaveTextContent('See other slots');
-    },
-};
-
-/** Signed up: the Flag with the next actions, held still so it can be read. */
-export const SignedUp = {
-    name: 'Signed up',
-    render: () => (
-        <TakeFillInFlag
-            results={[{ id: 'signed-up', result: 'signedUp', session: WESTVIEW }]}
-            containerPosition="static"
-            autohide={false}
-            onViewInSchedule={fn()}
-            onDismiss={fn()}
-        />
-    ),
-    play: async ({ canvasElement }) => {
-        const flag = canvasElement.querySelector(`[data-testid="${TAKE_FILL_IN_FLAGS}"] .plus-flag`);
-        await expect(flag).toHaveTextContent('You’re signed up for Tuesdays');
-        await expect(flag).toHaveTextContent('Westview K-8, 2:15 to 3:15, from Dec 1. The sessions are in your schedule.');
     },
 };

@@ -697,8 +697,8 @@
       "storyFile": "design-system/src/flows/toolkit/sessions/SignUpModal.stories.jsx",
       "builtFrom": {
         "components": [
+          "CloseButton",
           "Facts",
-          "Icon",
           "SectionMessage"
         ],
         "templates": [
@@ -713,9 +713,8 @@
         "Sessions"
       ],
       "states": [
-        "SignUp",
-        "SlotFilled",
-        "SignedUp"
+        "SignUpOneStep",
+        "SlotFilled"
       ]
     },
     "StudentQuestions": {
@@ -832,14 +831,10 @@
       "storyFile": "design-system/src/flows/toolkit/sessions/TakeFillInFlag.stories.jsx",
       "builtFrom": {
         "components": [
-          "Facts",
           "FlagGroup",
-          "Icon",
-          "SectionMessage"
+          "Icon"
         ],
-        "templates": [
-          "Modal"
-        ],
+        "templates": [],
         "patterns": [
           "Notifications"
         ]
@@ -849,7 +844,8 @@
       ],
       "states": [
         "Taken",
-        "TakenBySomeoneElse"
+        "TakenBySomeoneElse",
+        "SignedUp"
       ]
     },
     "WholeSessionSection": {

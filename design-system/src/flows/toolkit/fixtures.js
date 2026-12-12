@@ -356,16 +356,55 @@ const startOf = (time) => {
 };
 
 /**
+ * The school breaks of the semester, each a week or two from its Monday to
+ * its Friday: no weekly slot meets inside one.
+ */
+export const SCHOOL_BREAKS = [
+    { from: '2026-12-21', to: '2027-01-01' },
+    { from: '2027-02-15', to: '2027-02-19' },
+    { from: '2027-04-05', to: '2027-04-09' },
+];
+
+/** A `YYYY-MM-DD` day as a Date at local midnight, and back. */
+const dateOfDay = (day) => {
+    const [y, m, d] = day.split('-').map(Number);
+    return new Date(y, m - 1, d);
+};
+const dayOfDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+/** The weeks of a weekly slot, from its first session to its last, split into the days it meets and the ones a school break skips. */
+const weeksOfSlot = (slot) => {
+    const days = [];
+    const skipped = [];
+    for (const date = dateOfDay(slot.sortDate); dayOfDate(date) <= slot.lastDay; date.setDate(date.getDate() + 7)) {
+        const day = dayOfDate(date);
+        (SCHOOL_BREAKS.some((b) => day >= b.from && day <= b.to) ? skipped : days).push(day);
+    }
+    return { days, skipped };
+};
+
+/**
+ * The days a weekly slot meets, as `YYYY-MM-DD`: one a week from its first
+ * session (`sortDate`) to its last (`lastDay`), skipping school breaks. Its
+ * row's session count and the sessions a sign-up adds to Mine both read it.
+ */
+export const slotDays = (slot) => weeksOfSlot(slot).days;
+
+/**
  * A row in Open to you or All sessions. `sortDate` orders the Date column
  * (a weekly slot sorts by its first session) and `sortTime` the Time column; `kind` is `fill-in` for one
  * session someone needs covered, `weekly` for a slot that repeats, or
  * `mine` for a session the tutor is already on. `full` marks a weekly slot
  * with no spot left. `tutors` is tutors signed up of tutors needed; `sessions` is how many
- * sessions the row covers, 22 for a weekly slot.
+ * sessions the row covers: one, or for a weekly slot the days it meets (`slotDays`), with
+ * `skipsBreaks` saying whether a school break falls between its first and last.
  */
-const sessionRow = (id, date, sortDate, time, school, period, tutors, kind, extra = {}) => ({
-    id, date, sortDate, sortTime: startOf(time), time, school, period, tutors, kind, full: false, sessions: kind === 'weekly' ? 22 : 1, ...extra,
-});
+const sessionRow = (id, date, sortDate, time, school, period, tutors, kind, extra = {}) => {
+    const row = { id, date, sortDate, sortTime: startOf(time), time, school, period, tutors, kind, full: false, sessions: 1, ...extra };
+    if (kind !== 'weekly') return row;
+    const { days, skipped } = weeksOfSlot(row);
+    return { ...row, sessions: days.length, skipsBreaks: skipped.length > 0 };
+};
 
 const LINCOLN_PARK_FRI_20 = ['lincoln-middle-park-nov-20', 'Fri, Nov 20', '2026-11-20', '12:30 to 1:30', 'Lincoln Middle', 'Ms. Park, period 5', '2 of 3', 'fill-in'];
 const ROOSEVELT_HADDAD_WED_25 = ['roosevelt-middle-haddad-nov-25', 'Wed, Nov 25', '2026-11-25', '10:00 to 11:00', 'Roosevelt Middle', 'Mr. Haddad, period 3', '1 of 2', 'fill-in'];
@@ -437,7 +476,7 @@ export const takenFillIn = (row) => mySession(row.id, row.date, row.sortDate, {
 /**
  * One session of a weekly slot the tutor signed up for, as Mine lists it:
  * one of their own sessions on `day` ("Tue, Dec 1" as `date`), tagged New,
- * with a tip that says when they signed up.
+ * with a tip that says what they signed up for.
  */
 export const signedUpSession = (slot, day, date, tip) => mySession(`${slot.id}-${day}`, date, day, {
     school: slot.school, period: slot.period, start: slot.sortTime, time: slot.time,

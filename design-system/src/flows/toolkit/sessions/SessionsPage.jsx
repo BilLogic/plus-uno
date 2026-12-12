@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import { Sidebar } from '@/components';
 import { Frame, Page } from '@/templates';
 
-import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TUTOR, TUTOR_WEEKLY } from '../fixtures.js';
+import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TUTOR } from '../fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS } from '../reflections/ReflectionsPage.jsx';
 import SessionsList, { OPEN_TITLE, RANGES, VIEWS, actionLabel, useControllable } from './SessionsList.jsx';
 import SignUpModal from './SignUpModal.jsx';
@@ -78,10 +78,11 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule' };
  * Sign up on a weekly slot opens its Modal. Not now or Close changes nothing.
  * Its primary Button signs the tutor up: the slot leaves Open to you, reads
  * "You signed up" in All sessions, its sessions land in Mine tagged New, and
- * its own Flag offers View in schedule, which shows Mine over the Semester.
- * A slot that filled while the tutor decided (`alreadyFull`) turns the same
- * Modal into its filled state; however it then closes, the slot leaves Open
- * to you and reads "Weekly · Full" in All sessions.
+ * its own Flag offers View in schedule, which shows Mine over the Semester,
+ * and Add to calendar, which reports the slot. A slot that filled while the
+ * tutor decided (`alreadyFull`) turns the same Modal into its filled state;
+ * however it then closes, the slot leaves Open to you and reads "Weekly ·
+ * Full" in All sessions.
  *
  * Focus follows the result, in the table the tutor acted in: after a take it
  * lands on that Flag's Undo, and after a sign-up on its View in schedule;
@@ -92,12 +93,12 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule' };
  * never rests on a Flag that is leaving or a row that is gone.
  */
 const SessionsPageContent = ({
-    state, now, onTakeSession, onUndoTake, onSignUp,
+    state, now, onTakeSession, onUndoTake, onSignUp, onSlotFilled, onAddToCalendar,
     view: viewProp, onViewChange, range: rangeProp, onRangeChange, ...listProps
 }) => {
     // A state drawn on another day reads its own "now" unless one is given.
     const pageNow = now ?? SESSIONS_PAGE[state].now ?? SESSIONS_DEFAULT_NOW;
-    const session = useSessionsSession(SESSIONS_PAGE[state], { onTakeSession, onUndoTake, now: pageNow });
+    const session = useSessionsSession(SESSIONS_PAGE[state], { onTakeSession, onUndoTake, onSignUp, onSlotFilled });
     // Held here as well as in the list, so View in schedule can turn the Schedule to the new sessions.
     const [view, setView] = useControllable(viewProp, VIEWS[0].key, onViewChange);
     const [range, setRange] = useControllable(rangeProp, RANGES[0].key, onRangeChange);
@@ -185,7 +186,6 @@ const SessionsPageContent = ({
     const confirmSignUp = () => {
         if (!signing?.open) return;
         const { row, from } = signing;
-        onSignUp?.(row, { from });
         const { id, result } = session.signUp(row, { from });
         if (result === 'filled') {
             showSignUp({ ...signing, filled: true });
@@ -209,12 +209,18 @@ const SessionsPageContent = ({
         };
     };
 
+    // Add to calendar hands the slot to the host; the Flag stays.
+    const addToCalendar = (flagId) => {
+        const flag = session.flags.find((f) => f.id === flagId);
+        if (flag) onAddToCalendar?.(flag.session);
+    };
+
     const modal = (
         <SignUpModal
             slot={signing?.row}
             show={Boolean(signing?.open)}
             filled={Boolean(signing?.filled)}
-            week={TUTOR_WEEKLY}
+            week={session.week}
             onClose={closeSignUp}
             onSignUp={confirmSignUp}
             onSeeOtherSlots={closeSignUp}
@@ -230,6 +236,7 @@ const SessionsPageContent = ({
                     onUndo={undo}
                     onSeeOpen={seeOpen}
                     onViewInSchedule={viewInSchedule}
+                    onAddToCalendar={addToCalendar}
                     onDismiss={dismiss}
                 />
                 <SessionsList
@@ -258,6 +265,8 @@ SessionsPageContent.propTypes = {
     onTakeSession: PropTypes.func,
     onUndoTake: PropTypes.func,
     onSignUp: PropTypes.func,
+    onSlotFilled: PropTypes.func,
+    onAddToCalendar: PropTypes.func,
     view: PropTypes.oneOf(VIEWS.map((v) => v.key)),
     onViewChange: PropTypes.func,
     range: PropTypes.oneOf(RANGES.map((r) => r.key)),
@@ -276,7 +285,7 @@ export const SessionsPageBody = ({ state = 'open', ...props }) => (
 );
 
 SessionsPageBody.propTypes = {
-    /** Which drawn state the page opens in: `open` (board 1.1), `nothingOpen` (board 1.2), `earlier` (board 1.3), `uploadStopped` (Fri, Nov 13, an upload stopped), `takenFirst` (another tutor already took the Lincoln Middle fill-in) or `slotFilled` (the Westview K-8 Tuesdays fill while the tutor decides). */
+    /** Which drawn state the page opens in: `open` (seven sessions open to the tutor), `nothingOpen` (nothing open), `earlier` (the last two weeks open under Earlier, a reflection owed), `uploadStopped` (Fri, Nov 13, an upload stopped), `takenFirst` (another tutor already took the Lincoln Middle fill-in) or `slotFilled` (the Westview K-8 Tuesdays fill while the tutor decides). */
     state: PropTypes.oneOf(Object.keys(SESSIONS_PAGE)),
     /** The fixed "now" (an ISO string or a Date): which row is today and when its Zoom opens. Defaults to the state's own day: Thu, Nov 19, or Fri, Nov 13 for `uploadStopped`. */
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
@@ -296,8 +305,12 @@ SessionsPageBody.propTypes = {
     onTakeSession: PropTypes.func,
     /** Undo on a taken Flag: called with the fill-in given back and the table it was taken from, `{ from }`: `open` or `all`. */
     onUndoTake: PropTypes.func,
-    /** A weekly slot's sign-up, from its Modal's primary Button: called with the slot and the table its Sign up was pressed in, `{ from }`: `open` or `all`. The page signs the tutor up itself and shows the result; a slot that filled meanwhile signs no one up. */
+    /** A weekly slot's sign-up, once the tutor is signed up from its Modal's primary Button: called with the slot and the table its Sign up was pressed in, `{ from }`: `open` or `all`. The page signs the tutor up itself and shows the result. Not called when the slot filled meanwhile. */
     onSignUp: PropTypes.func,
+    /** A weekly slot found full when the tutor pressed its Modal's primary Button: called with the slot and the table, `{ from }`. No one is signed up; the Modal says the slot just filled. */
+    onSlotFilled: PropTypes.func,
+    /** Add to calendar on the signed-up Flag: called with the slot. The page adds nothing to a calendar itself, and the Flag stays. */
+    onAddToCalendar: PropTypes.func,
     /** Today's Open session, or a scheduled session's school name: called with the row. */
     onOpenSession: PropTypes.func,
     /** An earlier session's Start reflection, when its reflection is owed: called with the row. */

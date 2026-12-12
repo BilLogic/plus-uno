@@ -20,8 +20,9 @@ import SessionsPage from './SessionsPage.jsx';
  * warning Flag says so. Sign up opens one Modal for the weekly slot; its
  * primary Button signs the tutor up (`onSignUp` hears it, with the table),
  * the slot leaves Open to you, its sessions land in Mine tagged New, and a
- * Flag offers View in schedule; a slot that filled meanwhile says so in the
- * same Modal and signs no one up. Every other row action reports its row
+ * Flag offers View in schedule and Add to calendar (`onAddToCalendar` hears
+ * it); a slot that filled meanwhile says so in the same Modal and signs no one
+ * up (`onSlotFilled` hears it instead). Every other row action reports its row
  * through `onOpenSession`, `onStartReflection`, `onUpload` or
  * `onOpenReflection`; nothing opens yet. Data lives in memory and resets on
  * reload.
@@ -46,6 +47,8 @@ export default {
         onTakeSession: fn(),
         onUndoTake: fn(),
         onSignUp: fn(),
+        onSlotFilled: fn(),
+        onAddToCalendar: fn(),
         onOpenSession: fn(),
         onStartReflection: fn(),
         onUpload: fn(),
@@ -312,7 +315,8 @@ export const SlotFilledWhileDeciding = {
         await expect(factsOf(dialog)).toContain('Tutors: 5 of 5 · full');
         await expect(within(dialog).getByRole('button', { name: 'See other slots' })).toBeInTheDocument();
         await expect(within(dialog).queryByRole('button', { name: 'Sign up for Tuesdays' })).toBeNull();
-        await expect(args.onSignUp).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Westview K-8' }), { from: 'open' });
+        await expect(args.onSignUp).not.toHaveBeenCalled();
+        await expect(args.onSlotFilled).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Westview K-8' }), { from: 'open' });
         await expect(within(canvasElement).queryByText(SIGNED_UP)).toBeNull();
     },
 };
@@ -348,18 +352,20 @@ export const SignedUp = {
 /**
  * View in schedule closes the signed-up Flag and turns the Schedule to Mine
  * over the Semester, with focus on the first new Tuesday; Add to calendar
- * does nothing yet. All sessions reads "You signed up" with one more tutor.
+ * reports the slot and leaves the Flag. All sessions reads "You signed up"
+ * with one more tutor.
  */
 export const ViewInSchedule = {
     name: 'Test: sign up, then View in schedule',
     tags: TEST,
-    play: async ({ canvasElement }) => {
+    play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const dialog = await openWestviewSignUp(canvasElement);
         await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up for Tuesdays' }));
         const flag = await flagOf(canvas, SIGNED_UP);
 
         await userEvent.click(within(flag).getByRole('button', { name: 'Add to calendar' }));
+        await expect(args.onAddToCalendar).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Westview K-8' }));
         await expect(canvas.getByText(SIGNED_UP)).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: This week');
 
@@ -368,7 +374,7 @@ export const ViewInSchedule = {
         await expect(pill(canvas, 'Mine')).toHaveAttribute('aria-selected', 'true');
         await expect(canvas.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: Semester');
         const first = rowFor(canvas, 'Your sessions', 'Tue, Dec 1');
-        await expect(within(first).getByText('New').closest('[tabindex="0"]')).toHaveAccessibleDescription('You signed up for Tuesdays on Thu Nov 19');
+        await expect(within(first).getByText('New').closest('[tabindex="0"]')).toHaveAccessibleDescription('You signed up for Tuesdays');
         await waitFor(() => expect(within(first).getByRole('button', { name: 'Westview K-8' })).toHaveFocus());
 
         await userEvent.click(pill(canvas, 'All sessions'));

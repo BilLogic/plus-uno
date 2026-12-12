@@ -2,18 +2,12 @@ import { useRef, useState } from 'react';
 
 import { useFlagQueue } from '@/components';
 
-import { signedUpSession, takenFillIn } from '../fixtures.js';
+import { TUTOR_WEEKLY, signedUpSession, slotDays, takenFillIn } from '../fixtures.js';
 import { actionLabel, dayOf } from './SessionsList.jsx';
-import { weekdaysOf } from './SignUpModal.jsx';
+import { dateOf, weekdayOf, weekdaysOf } from './slotDates.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-/** A `YYYY-MM-DD` day as a Date at local midnight. */
-const dateOf = (day) => {
-    const [y, m, d] = day.split('-').map(Number);
-    return new Date(y, m - 1, d);
-};
 
 /** The Monday of a day's week, as `YYYY-MM-DD`: two days in one week share it. */
 export const mondayOf = (day) => {
@@ -34,24 +28,15 @@ const bandOf = (monday) => {
 /** "Tue, Dec 1", as the Schedule writes a session's date. */
 const labelOf = (date) => `${WEEKDAYS[date.getDay()]}, ${MONTHS[date.getMonth()]} ${date.getDate()}`;
 
-/** "Thu Nov 19", as a tip writes the day something happened. */
-const tipDayOf = (now) => {
-    const date = now instanceof Date ? now : new Date(now);
-    return `${WEEKDAYS[date.getDay()]} ${MONTHS[date.getMonth()]} ${date.getDate()}`;
-};
-
 /**
- * The sessions a weekly slot adds to Mine once the tutor signs up: one a week
- * from its first session to its last, each tagged New with a tip that says
- * when they signed up. Mine places only those its ranges reach.
+ * The sessions a weekly slot adds to Mine once the tutor signs up: one on
+ * each day it meets (`slotDays`, school breaks skipped), as many as its row
+ * counts, each tagged New with a tip that says what the tutor signed up for.
+ * Mine places only those its ranges reach.
  */
-export const sessionsOfSlot = (slot, now) => {
-    const tip = `You signed up for ${weekdaysOf(slot)} on ${tipDayOf(now)}`;
-    const rows = [];
-    for (const date = dateOf(slot.sortDate); dayOf(date) <= slot.lastDay; date.setDate(date.getDate() + 7)) {
-        rows.push(signedUpSession(slot, dayOf(date), labelOf(date), tip));
-    }
-    return rows;
+export const sessionsOfSlot = (slot) => {
+    const tip = `You signed up for ${weekdaysOf(slot)}`;
+    return slotDays(slot).map((day) => signedUpSession(slot, day, labelOf(dateOf(day)), tip));
 };
 
 /** "2 of 5" with one more tutor signed up: "3 of 5". */
@@ -122,14 +107,20 @@ const neighborOf = (rows, row) => {
  * - `signUp(row, { from })`: signs the tutor up for a weekly slot, unless it
  *   filled meanwhile (`alreadyFull`). Signed up, the slot leaves Open to you,
  *   reads "You signed up" with one more tutor in All sessions, adds its
- *   sessions to Mine tagged New, and its own Flag goes on top of the stack.
- *   Returns the result, `signedUp` with the Flag's id, or `filled`.
+ *   sessions to Mine tagged New, joins `week`, and its own Flag goes on top
+ *   of the stack; `onSignUp` hears it. Found full, no one is signed up and
+ *   `onSlotFilled` hears it instead. Returns the result, `signedUp` with the
+ *   Flag's id, or `filled`.
  * - `markFull(row, { from })`: a slot found full leaves Open to you and reads
  *   "Weekly · Full" in All sessions. Returns the row now in its place.
  *
- * `now` dates the New tags' tip.
+ * `week` is the tutor's weekly sessions as they stand now: their own
+ * (`TUTOR_WEEKLY` unless another is given) and every slot they signed up for
+ * this visit, each `{ weekday, school, time }`, for a sign-up's fit line.
  */
-export const useSessionsSession = (data, { onTakeSession, onUndoTake, now } = {}) => {
+export const useSessionsSession = (data, {
+    onTakeSession, onUndoTake, onSignUp, onSlotFilled, week: ownWeek = TUTOR_WEEKLY,
+} = {}) => {
     const [taken, setTaken] = useState([]);
     const [gone, setGone] = useState([]);
     const [signedUp, setSignedUp] = useState([]);
@@ -150,8 +141,12 @@ export const useSessionsSession = (data, { onTakeSession, onUndoTake, now } = {}
         });
     const mine = withTaken(data.mine, [
         ...taken.map((id) => takenFillIn(byId.get(id))),
-        ...signedUp.flatMap((id) => sessionsOfSlot(byId.get(id), now)),
+        ...signedUp.flatMap((id) => sessionsOfSlot(byId.get(id))),
     ]);
+    const week = [
+        ...ownWeek,
+        ...signedUp.map((id) => byId.get(id)).map((slot) => ({ weekday: weekdayOf(slot), school: slot.school, time: slot.time })),
+    ];
     const add = (setList, id) => setList((ids) => (ids.includes(id) ? ids : [...ids, id]));
 
     const take = (row, { from = 'open' } = {}) => {
@@ -184,7 +179,11 @@ export const useSessionsSession = (data, { onTakeSession, onUndoTake, now } = {}
     };
 
     const signUp = (row, { from = 'open' } = {}) => {
-        if (row.alreadyFull) return { result: 'filled' };
+        if (row.alreadyFull) {
+            onSlotFilled?.(row, { from });
+            return { result: 'filled' };
+        }
+        onSignUp?.(row, { from });
         seq.current += 1;
         const id = `sign-up-${row.id}-${seq.current}`;
         add(setSignedUp, row.id);
@@ -198,7 +197,7 @@ export const useSessionsSession = (data, { onTakeSession, onUndoTake, now } = {}
         return { next };
     };
 
-    return { open, all, mine, flags: queue.visible, take, undo, dismiss, signUp, markFull };
+    return { open, all, mine, week, flags: queue.visible, take, undo, dismiss, signUp, markFull };
 };
 
 export default useSessionsSession;

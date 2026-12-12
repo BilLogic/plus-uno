@@ -1,30 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 
-import { Facts, Icon, SectionMessage } from '@/components';
-import { useTooltipEscapeClaim } from '@/lib/overlay';
+import { CloseButton, Facts, SectionMessage } from '@/components';
 import { Modal } from '@/templates';
+
+import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
+import { monthDay, weekdayOf, weekdaysOf } from './slotDates.js';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Common actions', 'Notifications'];
-
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/** A `YYYY-MM-DD` day as a Date at local midnight. */
-const dateOf = (day) => {
-    const [y, m, d] = day.split('-').map(Number);
-    return new Date(y, m - 1, d);
-};
-
-/** "Dec 1", as the boards write a date without its weekday. */
-export const monthDay = (day) => {
-    const date = dateOf(day);
-    return `${MONTHS[date.getMonth()]} ${date.getDate()}`;
-};
-
-/** The day a weekly slot repeats on, plural: "Tuesdays", read from its first session. */
-export const weekdaysOf = (slot) => `${WEEKDAYS[dateOf(slot.sortDate).getDay()]}s`;
 
 /** A time as the boards write one ("3:15") on a 24-hour clock, in minutes: school hours, so an hour before 8 is an afternoon one. */
 const minutesOf = (clock) => {
@@ -36,13 +20,14 @@ const minutesOf = (clock) => {
 const spanOf = (time) => time.split(' to ').map(minutesOf);
 
 /**
- * "Your Tuesdays": the tutor's other sessions on the slot's day and that they
- * do not overlap it. Null when the tutor has nothing that day, or when one
- * overlaps, which no fit line is drawn for.
+ * "Your Tuesdays": the tutor's other sessions on the slot's day, earliest
+ * first, and that none overlaps it. Null when the tutor has nothing that day,
+ * or when one overlaps, which no fit line is drawn for.
  */
 export const fitLine = (slot, week = []) => {
-    const weekday = dateOf(slot.sortDate).getDay();
-    const sameDay = week.filter((session) => session.weekday === weekday);
+    const sameDay = week
+        .filter((session) => session.weekday === weekdayOf(slot))
+        .sort((a, b) => spanOf(a.time)[0] - spanOf(b.time)[0]);
     if (!sameDay.length) return null;
     const [start, end] = spanOf(slot.time);
     const overlaps = sameDay.some((session) => {
@@ -68,33 +53,15 @@ const factsOf = (slot, { filled, week }) => {
     const fit = fitLine(slot, week);
     return [
         { label: 'When', value: `${days}, ${slot.time}` },
-        { label: 'Dates', value: `${monthDay(slot.sortDate)} to ${monthDay(slot.lastDay)} · ${slot.sessions} sessions, skipping school breaks` },
+        {
+            label: 'Dates',
+            value: `${monthDay(slot.sortDate)} to ${monthDay(slot.lastDay)} · ${slot.sessions} sessions${slot.skipsBreaks ? ', skipping school breaks' : ''}`,
+        },
         { label: 'Tutors', value: tutorsLine(slot, filled) },
         ...(fit ? [{ label: `Your ${days}`, value: fit }] : []),
         { label: 'Students and Zoom', value: 'Shown after you sign up' },
     ];
 };
-
-/**
- * The signed-up Flag in the page's Flags stack, built from the slot: it says
- * the tutor is signed up for the day, names the slot and that its sessions
- * are in the schedule, and offers View in schedule and Add to calendar. It
- * counts down and leaves on its own, like a taken fill-in's.
- */
-export const signedUpFlag = ({ id, session }, { onViewInSchedule, onDismiss, autohide }) => ({
-    id,
-    icon: <Icon name="circle-check" color="success" />,
-    title: `You’re signed up for ${weekdaysOf(session)}`,
-    children: `${session.school}, ${session.time}, from ${monthDay(session.sortDate)}. The sessions are in your schedule.`,
-    actions: [
-        { text: 'View in schedule', onClick: () => onViewInSchedule?.(id) },
-        // Nothing to add to yet: the calendar export is not built, so the action does nothing.
-        { text: 'Add to calendar' },
-    ],
-    timer: true,
-    autohide,
-    onDismiss: () => onDismiss?.(id),
-});
 
 /**
  * Sign up for a weekly slot: one Modal, one step. It asks with the day ("Sign
@@ -108,10 +75,11 @@ export const signedUpFlag = ({ id, session }, { onViewInSchedule, onDismiss, aut
  * spot taken, and the primary Button becomes See other slots: the tutor is not
  * signed up. The warning is an alert, so a screen reader hears it.
  *
- * It draws in place (`inline`), covering its positioned container, so the
- * page stays inside its story canvas; the host makes what is behind it inert
- * and hidden from assistive tech, and puts focus back when it closes. Open, it
- * focuses its primary Button, and Escape closes it.
+ * It draws in place (`inline`) on the flows' in-place Modal layer, covering
+ * its positioned container, so the page stays inside its story canvas; the
+ * host makes what is behind it inert and hidden from assistive tech, and puts
+ * focus back when it closes. Open, it focuses its first control, Close, as
+ * every Modal does, and Escape closes it.
  */
 const SignUpModal = ({
     slot,
@@ -122,32 +90,17 @@ const SignUpModal = ({
     onSignUp,
     onSeeOtherSlots,
 }) => {
-    const root = useRef(null);
+    const closeButton = useRef(null);
 
     useEffect(() => {
-        if (show) root.current?.querySelector('.plus-footer-actions button:last-child')?.focus();
+        if (show) closeButton.current?.focus();
     }, [show]);
-
-    // A Tooltip inside stops Escape at its trigger, so the handler below never hears it; the Modal claims that press instead.
-    useTooltipEscapeClaim(root, show, (event) => onClose?.(event));
 
     if (!slot) return null;
     const days = weekdaysOf(slot);
 
-    const handleKeyDown = (event) => {
-        if (event.key === 'Escape' && show) {
-            event.stopPropagation();
-            onClose?.(event);
-        }
-    };
-
     return (
-        // Escape is read here because an inline Modal carries no keyboard handling of its own.
-        <div
-            ref={root}
-            onKeyDown={handleKeyDown}
-            style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)', pointerEvents: show ? undefined : 'none' }}
-        >
+        <InPlaceModalLayer show={show} onClose={onClose}>
             <Modal
                 show={show}
                 inline
@@ -157,6 +110,9 @@ const SignUpModal = ({
                 title={`Sign up for ${days}?`}
                 description={`${slot.school} · ${slot.period}`}
                 onClose={onClose}
+                // The header's Close, drawn here so the Modal can hand it focus on open.
+                showCloseButton={false}
+                headerActions={<CloseButton ref={closeButton} label="Close" onClick={onClose} />}
                 secondaryButton={{ text: 'Not now', onClick: onClose }}
                 primaryButton={filled
                     ? { text: 'See other slots', onClick: onSeeOtherSlots }
@@ -171,14 +127,15 @@ const SignUpModal = ({
                     <Facts items={factsOf(slot, { filled, week })} />
                 </div>
             </Modal>
-        </div>
+        </InPlaceModalLayer>
     );
 };
 
 SignUpModal.propTypes = {
     /**
      * The weekly slot, as its Open to you row holds it: `school`, `period`, `time`, `sortDate` (its first session),
-     * `lastDay` (its last), `sessions`, `tutors` ("2 of 5") and `leads` ("1 of 1").
+     * `lastDay` (its last), `sessions` (the days it meets), `skipsBreaks` (a school break falls between its first and
+     * last), `tutors` ("2 of 5") and `leads` ("1 of 1").
      */
     slot: PropTypes.shape({
         school: PropTypes.string.isRequired,
@@ -187,6 +144,7 @@ SignUpModal.propTypes = {
         sortDate: PropTypes.string.isRequired,
         lastDay: PropTypes.string.isRequired,
         sessions: PropTypes.number.isRequired,
+        skipsBreaks: PropTypes.bool,
         tutors: PropTypes.string.isRequired,
         leads: PropTypes.string,
     }),
@@ -194,7 +152,10 @@ SignUpModal.propTypes = {
     show: PropTypes.bool,
     /** The last spot filled while the tutor was deciding: the warning, every spot taken, and See other slots. */
     filled: PropTypes.bool,
-    /** The tutor's weekly sessions, each `{ weekday, school, time }` (1 is Monday): read for the fit line. */
+    /**
+     * The tutor's weekly sessions as they stand now, slots signed up for during this visit included, each
+     * `{ weekday, school, time }` (1 is Monday): read for the fit line, which is left out when one overlaps the slot.
+     */
     week: PropTypes.arrayOf(PropTypes.shape({
         weekday: PropTypes.number.isRequired,
         school: PropTypes.string.isRequired,
@@ -202,7 +163,7 @@ SignUpModal.propTypes = {
     })),
     /** Not now, Close, Escape or a press on the Blanket. */
     onClose: PropTypes.func,
-    /** The primary Button, named for the day: signs the tutor up. */
+    /** The primary Button, named for the day: asks to sign the tutor up. */
     onSignUp: PropTypes.func,
     /** See other slots, once the slot filled: closes the Modal for Open to you. */
     onSeeOtherSlots: PropTypes.func,
