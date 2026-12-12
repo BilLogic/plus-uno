@@ -649,7 +649,7 @@
       "name": "Sessions list",
       "componentName": "SessionsList",
       "flow": "Toolkit",
-      "description": "The Sessions list: Open to you (fill-ins and weekly slots that fit the tutor's week, one action per row) and the Schedule below it, Mine or All sessions as a list.",
+      "description": "The Sessions list: Open to you (fill-ins and weekly slots that fit the tutor's week, one action per row) and the Schedule below it, Mine or All sessions as a list. Mine shows a range, searched, with the earlier sessions folded under one row.",
       "source": "design-system/src/flows/toolkit/sessions/SessionsList.jsx",
       "storyFile": "design-system/src/flows/toolkit/sessions/SessionsList.stories.jsx",
       "builtFrom": {
@@ -658,6 +658,10 @@
           "CountTag",
           "DynamicTable",
           "EmptyState",
+          "FilterButton",
+          "IconButton",
+          "PopupSelect",
+          "SearchField",
           "StatusTag",
           "Tabs",
           "Tooltip"
@@ -667,7 +671,8 @@
         ],
         "patterns": [
           "Empty",
-          "Filtering"
+          "Filtering",
+          "Overflow"
         ]
       },
       "whereUsed": [
@@ -677,7 +682,10 @@
         "OpenToYou",
         "ScheduleMine",
         "ScheduleAllSessions",
-        "NothingOpen"
+        "NothingOpen",
+        "EarlierReflected",
+        "EarlierOwed",
+        "EarlierUploadStopped"
       ]
     },
     "StudentQuestions": {

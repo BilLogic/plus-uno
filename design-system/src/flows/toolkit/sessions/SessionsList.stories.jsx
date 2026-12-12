@@ -3,7 +3,7 @@ import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import SessionsList from './SessionsList.jsx';
-import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE } from '../fixtures.js';
+import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE } from '../fixtures.js';
 import * as stories from './SessionsList.stories.jsx';
 
 const OPEN = '[data-testid="sessions-open"]';
@@ -25,18 +25,25 @@ export const ANATOMY = [
 export const RULES = [
     'Open to you lists what fits the tutor’s week and says so when nothing does.',
     'The Schedule shows the same row as a list; Mine and All sessions switch which sessions it lists.',
+    'Mine shows a range under "Show:", narrows to a search with a count of the sessions listed, and folds earlier sessions under one Earlier row whose count warns when one needs the tutor.',
 ];
 
 const DEFAULT_PROPS = {
     open: SESSIONS_PAGE.open.open,
     mine: SESSIONS_PAGE.open.mine,
+    earlier: SESSIONS_PAGE.open.earlier,
     all: SESSIONS_PAGE.open.all,
     now: SESSIONS_DEFAULT_NOW,
     view: 'mine',
     onViewChange: fn(),
+    onRangeChange: fn(),
+    onSearchChange: fn(),
     onTakeSession: fn(),
     onSignUp: fn(),
     onOpenSession: fn(),
+    onStartReflection: fn(),
+    onUpload: fn(),
+    onOpenReflection: fn(),
 };
 
 const renderPage = () => (
@@ -113,5 +120,27 @@ export const ScheduleAllSessions = {
 export const NothingOpen = {
     name: 'Nothing open',
     args: { open: SESSIONS_PAGE.nothingOpen.open },
+    render: (args) => <SessionsList {...args} />,
+};
+
+export const EarlierReflected = {
+    name: 'Schedule, list: Earlier, reflected',
+    args: { earlier: { ...SESSIONS_PAGE.open.earlier, defaultOpen: true } },
+    render: (args) => <SessionsList {...args} />,
+};
+
+export const EarlierOwed = {
+    name: 'Schedule, list: Earlier, reflection owed',
+    args: { earlier: SESSIONS_PAGE.earlier.earlier },
+    render: (args) => <SessionsList {...args} />,
+};
+
+export const EarlierUploadStopped = {
+    name: 'Schedule, list: Earlier, upload stopped',
+    args: {
+        mine: SESSIONS_PAGE.uploadStopped.mine,
+        earlier: SESSIONS_PAGE.uploadStopped.earlier,
+        now: SESSIONS_NOV_13_NOW,
+    },
     render: (args) => <SessionsList {...args} />,
 };

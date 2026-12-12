@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -6,6 +6,10 @@ import {
     CountTag,
     DynamicTable,
     EmptyState,
+    FilterButton,
+    IconButton,
+    PopupSelect,
+    SearchField,
     StatusTag,
     Tabs,
     Tooltip,
@@ -15,12 +19,23 @@ import { Table } from '@/templates';
 import { JOIN_OPENS_MINUTES_BEFORE, SESSIONS_DEFAULT_NOW } from '../fixtures.js';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
-export const PART_PATTERNS = ['Filtering', 'Empty'];
+export const PART_PATTERNS = ['Filtering', 'Empty', 'Overflow'];
 
 // The pills over the Schedule.
 export const VIEWS = [
     { key: 'mine', label: 'Mine' },
     { key: 'all', label: 'All sessions' },
+];
+
+/**
+ * The ranges Mine can show. The longer ones draw a band over each week; every
+ * range but Next week folds the earlier sessions under one row at the top.
+ */
+export const RANGES = [
+    { key: 'week', label: 'This week', hasBands: false, hasEarlier: true },
+    { key: 'next', label: 'Next week', hasBands: false, hasEarlier: false },
+    { key: 'month', label: 'This month', hasBands: true, hasEarlier: true },
+    { key: 'semester', label: 'Semester', hasBands: true, hasEarlier: true },
 ];
 
 const subtle = { color: 'var(--ds-text-subtle)' };
@@ -39,6 +54,32 @@ const tagOf = (row) => {
     return KIND_TAGS[row.kind];
 };
 
+/**
+ * What is left of an earlier session that is not reflected yet: its tag, and
+ * the one Button that finishes it. `handler` names the callback it reports to.
+ * An upload's tip says where it stopped, so it is the row's own `uploadTip`.
+ */
+const REFLECTION_LEFT = {
+    owed: {
+        tag: 'Reflection owed',
+        tip: 'Not started. Your session notes are kept until you write it.',
+        action: { text: 'Start reflection', appearance: 'primary', tip: 'Opens the session at its Reflection', handler: 'onStartReflection' },
+    },
+    upload: {
+        tag: 'Upload stopped',
+        action: { text: 'Upload', appearance: 'default', tip: 'Opens the session’s Reflection at the recording', handler: 'onUpload' },
+    },
+};
+
+/** An escalation's tag, by its state. */
+const ESCALATION_TAGS = {
+    review: { text: 'Escalation · In review', appearance: 'info' },
+    closed: { text: 'Escalation · Closed', appearance: 'neutral' },
+};
+
+/** Whether an earlier session still needs the tutor: a reflection owed or an upload stopped. */
+const needsYou = (row) => Boolean(REFLECTION_LEFT[row.reflection]);
+
 // "now" as a Date, from an ISO string or a Date.
 const toDate = (now) => (now instanceof Date ? now : new Date(now));
 const pad = (n) => String(n).padStart(2, '0');
@@ -50,6 +91,17 @@ const joinTime = (start) => {
     const minutes = h * 60 + m - JOIN_OPENS_MINUTES_BEFORE;
     const hour = Math.floor(minutes / 60) % 12 || 12;
     return `${hour}:${pad(minutes % 60)}`;
+};
+
+/** A value the caller may hold (`value` with `onChange`), or the list holds itself from `initial`. */
+const useControllable = (value, initial, onChange) => {
+    const [own, setOwn] = useState(initial);
+    const isControlled = value !== undefined;
+    const set = (next) => {
+        if (!isControlled) setOwn(next);
+        onChange?.(next);
+    };
+    return [isControlled ? value : own, set];
 };
 
 /** School in medium weight, then teacher and period in subtle text. */
@@ -76,6 +128,25 @@ DescribedButton.propTypes = {
     tip: PropTypes.string.isRequired,
 };
 
+/** A StatusTag that takes focus, with a tooltip that is also its accessible description. */
+const TipTag = ({ id, tip, appearance, children }) => (
+    <>
+        <Tooltip text={tip}>
+            <span tabIndex={0} aria-describedby={id}>
+                <StatusTag appearance={appearance}>{children}</StatusTag>
+            </span>
+        </Tooltip>
+        <span id={id} className="visually-hidden">{tip}</span>
+    </>
+);
+
+TipTag.propTypes = {
+    id: PropTypes.string.isRequired,
+    tip: PropTypes.string.isRequired,
+    appearance: PropTypes.string,
+    children: PropTypes.node.isRequired,
+};
+
 /** The one Button an open row offers: Take session on a fill-in, Sign up on a weekly slot. Its name adds the school and date. */
 const rowAction = (row, { onTakeSession, onSignUp }) => {
     if (row.kind === 'fill-in') {
@@ -93,13 +164,13 @@ const rowAction = (row, { onTakeSession, onSignUp }) => {
 // tag, a time range, a count of tutors or a line about students, a tag, and
 // one compact Button.
 const WIDTH = {
-    date: 'var(--width-1000)',
+    date: 'calc(var(--width-500) * 1.75)',
     time: 'calc(var(--width-500) * 1.5)',
     tutors: 'calc(var(--width-500) * 1.5)',
     students: 'calc(var(--width-500) * 1.75)',
     tag: 'var(--width-1000)',
     longTag: 'var(--width-1400)',
-    action: 'var(--width-1000)',
+    action: 'calc(var(--width-500) * 1.75)',
 };
 const head = (people, peopleWidth, kind, kindWidth) => ({
     cells: [
@@ -131,10 +202,17 @@ const openRow = (row, handlers) => {
     };
 };
 
+/** The words a Mine row is found by: what it shows, its tag included. */
+const mineSearchText = (row) => [
+    row.date, row.time, row.school, row.period, row.students,
+    row.canceled ? 'Canceled by the school' : '', row.tag?.text,
+].join(' ');
+
 /**
  * A row of Mine. Today's row is tagged Today, says when its Zoom opens and
  * offers Open session; a session the school canceled says so, subdued, with
- * nothing to press. Otherwise the school's name opens the session.
+ * nothing to press, and one the school moved carries its tag. Otherwise the
+ * school's name opens the session.
  */
 const mineRow = (row, today, { onOpenSession }) => {
     const isToday = row.day === today;
@@ -142,19 +220,16 @@ const mineRow = (row, today, { onOpenSession }) => {
     const join = joinTime(row.start);
     const openTip = isToday ? 'Open the session: Get ready, then Join Zoom' : 'Open the session';
     let status;
+    let statusKey;
     if (canceled) {
-        status = (
-            <>
-                <Tooltip text={row.canceled}>
-                    <span tabIndex={0} aria-describedby={`${row.id}-canceled`}>
-                        <StatusTag appearance="warning">Canceled by the school</StatusTag>
-                    </span>
-                </Tooltip>
-                <span id={`${row.id}-canceled`} className="visually-hidden">{row.canceled}</span>
-            </>
-        );
+        status = <TipTag id={`${row.id}-canceled`} tip={row.canceled} appearance="warning">Canceled by the school</TipTag>;
+        statusKey = 'Canceled by the school';
+    } else if (row.tag) {
+        status = <TipTag id={`${row.id}-tag`} tip={row.tag.tip} appearance={row.tag.appearance}>{row.tag.text}</TipTag>;
+        statusKey = row.tag.text;
     } else {
         status = <span style={subtle}>{isToday ? `Join opens ${join}` : 'Scheduled'}</span>;
+        statusKey = 'Scheduled';
     }
     return {
         key: row.id,
@@ -195,7 +270,7 @@ const mineRow = (row, today, { onOpenSession }) => {
                 ),
             },
             { key: row.students, content: <span style={subtle}>{row.students}</span> },
-            { key: canceled ? 'canceled' : 'scheduled', content: status },
+            { key: statusKey, content: status },
             {
                 key: 'action',
                 align: 'end',
@@ -214,6 +289,102 @@ const mineRow = (row, today, { onOpenSession }) => {
     };
 };
 
+/** The words an earlier row is found by: what it shows, and the tags of what is left of it. A reflected row is not found by "Reflected". */
+const earlierSearchText = (row) => [
+    row.date, row.time, row.school, row.period, row.students,
+    REFLECTION_LEFT[row.reflection]?.tag,
+    row.escalation ? ESCALATION_TAGS[row.escalation.state].text : '',
+].join(' ');
+
+/**
+ * A row of the Earlier group: what is left of the session (Reflected, or
+ * Reflection owed or Upload stopped with the Button that finishes it), its
+ * escalation if one was raised, and, once reflected, the reflection to read.
+ */
+const earlierRow = (row, handlers) => {
+    const left = REFLECTION_LEFT[row.reflection];
+    const escalation = row.escalation ? ESCALATION_TAGS[row.escalation.state] : null;
+    let action;
+    if (left) {
+        action = (
+            <DescribedButton
+                id={`${row.id}-action-tip`}
+                tip={left.action.tip}
+                text={left.action.text}
+                appearance={left.action.appearance}
+                spacing="compact"
+                aria-label={`${left.action.text}, ${row.school}, ${row.date}`}
+                onClick={() => handlers[left.action.handler]?.(row)}
+            />
+        );
+    } else {
+        action = (
+            <>
+                <IconButton
+                    icon="chevron-right"
+                    label={`Open the ${row.date} reflection`}
+                    tooltip="Open the session’s reflection, read only"
+                    appearance="subtle"
+                    spacing="compact"
+                    aria-describedby={`${row.id}-open-tip`}
+                    onClick={() => handlers.onOpenReflection?.(row)}
+                />
+                <span id={`${row.id}-open-tip`} className="visually-hidden">Open the session’s reflection, read only</span>
+            </>
+        );
+    }
+    return {
+        key: row.id,
+        cells: [
+            { key: `${row.day} ${row.start}`, content: <span style={medium}>{row.date}</span> },
+            { key: row.start, content: row.time },
+            { key: row.school, content: schoolAndPeriod(row) },
+            { key: row.students, content: <span style={subtle}>{row.students}</span> },
+            {
+                key: left ? left.tag : 'Reflected',
+                content: (
+                    <span style={inline}>
+                        {left ? (
+                            <TipTag id={`${row.id}-left`} tip={left.tip ?? row.uploadTip} appearance="warning">{left.tag}</TipTag>
+                        ) : (
+                            <StatusTag appearance="success" iconBefore="check">Reflected</StatusTag>
+                        )}
+                        {escalation ? (
+                            <TipTag id={`${row.id}-escalation`} tip={row.escalation.tip} appearance={escalation.appearance}>{escalation.text}</TipTag>
+                        ) : null}
+                    </span>
+                ),
+            },
+            { key: 'action', align: 'end', content: action },
+        ],
+    };
+};
+
+/** A row across every column, headed by its one cell: the Earlier group's toggle, or a week's band. */
+const spanRow = (key, content, style) => ({
+    key,
+    cells: [{ key, role: 'rowheader', colSpan: MINE_HEAD.cells.length, overflow: 'wrap', style, content }],
+});
+
+/** The week's band over its rows, on the longer ranges. */
+const bandRow = (band) => spanRow(
+    `band-${band}`,
+    <span className="body-sm" style={{ ...medium, ...subtle }}>{band}</span>,
+    { background: 'var(--ds-surface-sunken)' },
+);
+
+/**
+ * The rows of one group (the Earlier group or a week), ordered by the sorted
+ * column's keys, so that a sort keeps every row under its band.
+ */
+const sortGroup = (rows, { key, order }) => {
+    const column = MINE_HEAD.cells.findIndex((cell) => cell.key === key);
+    if (column < 0 || order === 'none') return rows;
+    const direction = order === 'descending' ? -1 : 1;
+    return [...rows].sort((a, b) => String(a.cells[column].key)
+        .localeCompare(String(b.cells[column].key), undefined, { numeric: true, sensitivity: 'base' }) * direction);
+};
+
 /** "Open to you" with the count beside it. */
 const OpenTitle = ({ count }) => (
     <span style={inline}>
@@ -225,30 +396,140 @@ const OpenTitle = ({ count }) => (
 OpenTitle.propTypes = { count: PropTypes.number.isRequired };
 
 /**
+ * The Earlier group's toggle: its label and a count of its sessions, or, when
+ * any needs the tutor, how many do, in the warning color. The count's tip
+ * opens over the count and is the toggle's accessible description.
+ * `aria-expanded` says whether it is open.
+ */
+const EarlierToggle = ({ earlier, isOpen, onToggle }) => {
+    const id = useId();
+    const owed = earlier.rows.filter(needsYou).length;
+    const count = owed ? (
+        // CountTag draws a number only, so the count that says who needs the tutor is a StatusTag.
+        <StatusTag appearance="warning">{`${owed} need you`}</StatusTag>
+    ) : (
+        <CountTag
+            value={earlier.rows.length}
+            label={`${earlier.rows.length} ${earlier.rows.length === 1 ? 'session' : 'sessions'}`}
+        />
+    );
+    return (
+        <>
+            <Button
+                appearance="subtle"
+                iconBefore={isOpen ? 'chevron-down' : 'chevron-right'}
+                aria-expanded={isOpen}
+                aria-describedby={earlier.countTip ? id : undefined}
+                onClick={() => onToggle(!isOpen)}
+            >
+                <span style={inline}>
+                    {earlier.label}
+                    {' '}
+                    {earlier.countTip ? <Tooltip text={earlier.countTip}><span>{count}</span></Tooltip> : count}
+                </span>
+            </Button>
+            {earlier.countTip ? <span id={id} className="visually-hidden">{earlier.countTip}</span> : null}
+        </>
+    );
+};
+
+const earlierShape = PropTypes.shape({
+    label: PropTypes.string.isRequired,
+    countTip: PropTypes.string,
+    defaultOpen: PropTypes.bool,
+    rows: PropTypes.arrayOf(PropTypes.object).isRequired,
+});
+
+EarlierToggle.propTypes = {
+    earlier: earlierShape.isRequired,
+    isOpen: PropTypes.bool.isRequired,
+    onToggle: PropTypes.func.isRequired,
+};
+
+const NO_EARLIER = { label: '', rows: [] };
+
+/**
  * The Sessions list: Open to you (fill-ins and weekly slots that fit the
  * tutor's week, one action per row) and the Schedule below it, Mine or All
- * sessions as a list.
+ * sessions as a list. Mine shows a range, searched, with the earlier sessions
+ * folded under one row.
  */
 const SessionsList = ({
     open = [],
-    mine = [],
+    mine = {},
+    earlier = NO_EARLIER,
     all = [],
     now = SESSIONS_DEFAULT_NOW,
-    view: controlledView,
+    view: viewProp,
     onViewChange,
+    range: rangeProp,
+    onRangeChange,
+    search: searchProp,
+    onSearchChange,
     onTakeSession,
     onSignUp,
     onOpenSession,
+    onStartReflection,
+    onUpload,
+    onOpenReflection,
 }) => {
-    const [uncontrolledView, setUncontrolledView] = useState('mine');
-    const isControlled = controlledView !== undefined;
-    const view = isControlled ? controlledView : uncontrolledView;
-    const handleSelectView = (nextView) => {
-        if (!isControlled) setUncontrolledView(nextView);
-        onViewChange?.(nextView);
-    };
-    const handlers = { onTakeSession, onSignUp, onOpenSession };
+    const [view, setView] = useControllable(viewProp, 'mine', onViewChange);
+    const [rangeKey, setRange] = useControllable(rangeProp, 'week', onRangeChange);
+    const [search, setSearch] = useControllable(searchProp, '', onSearchChange);
+    const [isEarlierOpen, setEarlierOpen] = useState(Boolean(earlier.defaultOpen));
+    const [sort, setSort] = useState({ key: 'date', order: 'ascending' });
+    const rangeMenuId = useId();
+    const handlers = { onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection };
     const today = dayOf(toDate(now));
+    const range = RANGES.find((r) => r.key === rangeKey) ?? RANGES[0];
+
+    const query = search.trim().toLowerCase();
+    const matches = (text) => !query || text.toLowerCase().includes(query);
+    const weeks = (mine[range.key] ?? [])
+        .map((week) => ({ ...week, rows: week.rows.filter((row) => matches(mineSearchText(row))) }))
+        .filter((week) => week.rows.length > 0);
+    const sessionCount = weeks.reduce((n, week) => n + week.rows.length, 0);
+    const hasEarlier = range.hasEarlier && earlier.rows.length > 0;
+    const earlierMatches = hasEarlier ? earlier.rows.filter((row) => matches(earlierSearchText(row))) : [];
+    const noMatch = Boolean(query) && sessionCount === 0 && earlierMatches.length === 0;
+    const earlierShown = isEarlierOpen ? earlierMatches : [];
+
+    // Date descending puts the latest week first; the Earlier group stays on top.
+    const weeksInOrder = sort.key === 'date' && sort.order === 'descending' ? [...weeks].reverse() : weeks;
+    const resetFilters = () => {
+        setSearch('');
+        setRange(RANGES[0].key);
+    };
+
+    const mineRows = noMatch ? [] : [
+        ...(hasEarlier ? [spanRow('earlier', <EarlierToggle earlier={earlier} isOpen={isEarlierOpen} onToggle={setEarlierOpen} />)] : []),
+        ...sortGroup(earlierShown.map((row) => earlierRow(row, handlers)), sort),
+        ...weeksInOrder.flatMap((week) => [
+            ...(range.hasBands ? [bandRow(week.band)] : []),
+            ...sortGroup(week.rows.map((row) => mineRow(row, today, handlers)), sort),
+        ]),
+    ];
+
+    // Composed in the search slot because the Section ends the row with its `count` only once a filter is
+    // applied, and the range is never applied in that sense: it always holds a value, yet the count always shows.
+    const scheduleTools = view === 'mine' ? (
+        <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', flexWrap: 'wrap' }}>
+            <SearchField placeholder="Search sessions" spacing="compact" value={search} onValueChange={setSearch} />
+            <PopupSelect
+                id={rangeMenuId}
+                label="Time range"
+                trigger={<FilterButton label="Show" text={range.label} />}
+                value={range.key}
+                options={RANGES.map((r) => ({ value: r.key, label: r.label }))}
+                onChange={setRange}
+                isSearchable={false}
+                marker="check"
+            />
+            <span className="body-sm" style={subtle} role="status">
+                {`${sessionCount} ${sessionCount === 1 ? 'session' : 'sessions'}`}
+            </span>
+        </span>
+    ) : null;
 
     return (
         <>
@@ -273,10 +554,11 @@ const SessionsList = ({
                 data-testid="sessions-schedule"
                 title="Schedule"
                 views={(
-                    <Tabs appearance="pill" activeKey={view} onSelect={handleSelectView} aria-label="Which sessions">
+                    <Tabs appearance="pill" activeKey={view} onSelect={setView} aria-label="Which sessions">
                         {VIEWS.map((v) => <Tabs.Tab key={v.key} eventKey={v.key}>{v.label}</Tabs.Tab>)}
                     </Tabs>
                 )}
+                search={scheduleTools}
             >
                 {view === 'all' ? (
                     <DynamicTable
@@ -289,14 +571,26 @@ const SessionsList = ({
                         rowsPerPage={25}
                     />
                 ) : (
+                    // Mine orders its rows itself, within the Earlier group and within each week,
+                    // so it hands the table one page and counts only the sessions, not the group rows.
                     <DynamicTable
                         key="mine"
                         label="Your sessions"
                         head={MINE_HEAD}
-                        rows={mine.map((row) => mineRow(row, today, handlers))}
-                        defaultSortKey="date"
-                        defaultSortOrder="ascending"
+                        rows={mineRows}
+                        totalRows={sessionCount + earlierShown.length}
+                        sortKey={sort.key}
+                        sortOrder={sort.order}
+                        onSort={({ key, sortOrder }) => setSort({ key, order: sortOrder })}
                         rowsPerPage={25}
+                        state={noMatch ? 'no results' : undefined}
+                        noResultsView={(
+                            <EmptyState
+                                spacing="compact"
+                                header={`No sessions match “${search.trim()}”.`}
+                                primaryAction={<Button appearance="default" text="Reset filters" onClick={resetFilters} />}
+                            />
+                        )}
                     />
                 )}
             </Table>
@@ -312,11 +606,24 @@ const sessionShape = PropTypes.shape({
     period: PropTypes.string.isRequired,
 });
 
+const weekShape = PropTypes.shape({
+    band: PropTypes.string.isRequired,
+    rows: PropTypes.arrayOf(sessionShape).isRequired,
+});
+
 SessionsList.propTypes = {
     /** Open to you: fill-ins (`kind: 'fill-in'`) and weekly slots (`kind: 'weekly'`) that fit the tutor's week. */
     open: PropTypes.arrayOf(sessionShape),
-    /** Mine: the tutor's own sessions this week, each placed by `day` and `start`; `canceled` holds the school's note. */
-    mine: PropTypes.arrayOf(sessionShape),
+    /**
+     * Mine, by range (`week`, `next`, `month`, `semester`): the weeks it lists, each `{ band, rows }`. A row is placed by
+     * `day` and `start`; `canceled` holds the school's note, and `tag` (`{ text, appearance, tip }`) a status the school set.
+     */
+    mine: PropTypes.objectOf(PropTypes.arrayOf(weekShape)),
+    /**
+     * The Earlier group at the top of Mine: its `label`, its `rows` (each with `reflection`: `reflected`, `owed` or
+     * `upload` with its `uploadTip`, and an optional `escalation`, `{ state, tip }`), a `countTip` for its count, and whether it starts open.
+     */
+    earlier: earlierShape,
     /** All sessions: every session a tutor could join, the tutor's own (`kind: 'mine'`) and full slots (`full`) included. */
     all: PropTypes.arrayOf(sessionShape),
     /** The fixed "now" (an ISO string or a Date): which row is today and when its Zoom opens. */
@@ -325,12 +632,26 @@ SessionsList.propTypes = {
     view: PropTypes.oneOf(VIEWS.map((v) => v.key)),
     /** Called with the pill's key when the Schedule's pill changes. */
     onViewChange: PropTypes.func,
+    /** The range Mine shows. When omitted, the list manages its own, from This week. */
+    range: PropTypes.oneOf(RANGES.map((r) => r.key)),
+    /** Called with the range's key when the tutor picks another in "Show:". */
+    onRangeChange: PropTypes.func,
+    /** The search over Mine. When omitted, the list manages its own. */
+    search: PropTypes.string,
+    /** Called with the search text on every edit. */
+    onSearchChange: PropTypes.func,
     /** A fill-in's Take session: called with the row. */
     onTakeSession: PropTypes.func,
     /** A weekly slot's Sign up: called with the row. */
     onSignUp: PropTypes.func,
     /** Today's Open session, or a scheduled session's school name: called with the row. */
     onOpenSession: PropTypes.func,
+    /** An earlier session's Start reflection, when its reflection is owed: called with the row. */
+    onStartReflection: PropTypes.func,
+    /** An earlier session's Upload, when its recording upload stopped: called with the row. */
+    onUpload: PropTypes.func,
+    /** A reflected session's read-only open: called with the row. */
+    onOpenReflection: PropTypes.func,
 };
 
 export { SessionsList };
