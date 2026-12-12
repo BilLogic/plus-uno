@@ -7,8 +7,7 @@ import StudentsPage from './StudentsPage.jsx';
  * student with how their week stands (Needs support, Eligible for reward or
  * On track) and the date of their last session. Pill views (All students,
  * Needs support, Eligible for reward) and a search by name combine; once
- * either narrows the list a count says how many are listed, and a view adds
- * Reset filters. A search that finds no one says so and keeps the search. A
+ * either narrows the list a count says how many are listed. A search that finds no one says so and keeps the search. A
  * lead tutor sees everyone across the groups they lead, paged at 50. A row,
  * or a student's name, reports its student through `onOpenStudent`, and the
  * row's Actions button through `onStudentActions`; nothing opens yet. Data
@@ -62,13 +61,19 @@ const expectStudentsSelected = async (canvas) => {
     await expect(students).toHaveAttribute('aria-current', 'page');
 };
 
+/** The pager the Dynamic table draws once its rows pass one page: a navigation named for the table. */
+const pager = (canvas) => canvas.queryByRole('navigation', { name: 'Students pages' });
+
+/** The header's count, "4 of 27 students"; the table's own range, "1–27 of 27 students", does not match. */
+const countText = (canvas, total) => canvas.queryByText(new RegExp(`^\\d+ of ${total} students$`));
+
 /** The list as it opens: All students, all 27, no count and no pager. */
 const expectAllStudents = async (canvas) => {
     await expect(view(canvas, 'All students')).toHaveAttribute('aria-selected', 'true');
     await expect(bodyRows(canvas)).toHaveLength(27);
     await expect(names(canvas).slice(0, 4)).toEqual(['Kiera Wintervale', 'Baxter Ellington', 'Milo Thorne', 'Jose Delgado']);
-    await expect(canvas.queryByText(/ of 27 students$/)).toBeNull();
-    await expect(canvas.queryByRole('navigation', { name: 'Page navigation' })).toBeNull();
+    await expect(countText(canvas, 27)).toBeNull();
+    await expect(pager(canvas)).toBeNull();
 };
 
 /**
@@ -110,7 +115,10 @@ export const NoMatch = {
     },
 };
 
-/** Loading: skeleton rows under the column heads while the list loads, said once to a screen reader. */
+/**
+ * Loading: skeleton rows under the column heads while the list loads, said
+ * once to a screen reader; the views and the search wait, disabled.
+ */
 export const Loading = {
     name: 'Loading',
     args: { state: 'loading' },
@@ -119,12 +127,14 @@ export const Loading = {
         await expect(await canvas.findByText('Loading students…')).toBeInTheDocument();
         await expect(bodyRows(canvas)).toHaveLength(8);
         await expect(canvas.queryByText('Kiera Wintervale')).toBeNull();
+        await expect(canvas.getByRole('searchbox', { name: 'Search students' })).toBeDisabled();
+        await expect(pager(canvas)).toBeNull();
     },
 };
 
 /**
  * Lead view, 189 students: everyone across the groups Maya leads, the first
- * 50 on page 1 with the pager under the rows; Previous is off on page 1.
+ * 50 on page 1 with the table's pager under the rows; Previous is off on page 1.
  */
 export const LeadView = {
     name: 'Lead view, 189 students',
@@ -133,16 +143,16 @@ export const LeadView = {
         const canvas = within(canvasElement);
         await expect(await canvas.findByText('Students across the groups you lead this semester.')).toBeInTheDocument();
         await expect(bodyRows(canvas)).toHaveLength(50);
-        await expect(canvas.getByText('1 to 50 of 189')).toBeInTheDocument();
-        const pager = canvas.getByRole('navigation', { name: 'Page navigation' });
-        await expect(within(pager).getByRole('button', { name: 'Previous' })).toHaveAttribute('aria-disabled', 'true');
-        await expect(within(pager).getByRole('button', { name: /4/ })).toBeInTheDocument();
+        await expect(canvas.getByText('1–50 of 189 students')).toBeInTheDocument();
+        await expect(pager(canvas)).toBeInTheDocument();
+        await expect(within(pager(canvas)).getByRole('button', { name: 'Previous' })).toHaveAttribute('aria-disabled', 'true');
+        await expect(within(pager(canvas)).getByRole('button', { name: 'Page 4' })).toBeInTheDocument();
     },
 };
 
 /**
- * The views: Needs support lists four with a count and Reset filters,
- * Eligible for reward six; Reset filters brings everyone back.
+ * The views: Needs support lists four with a count, Eligible for reward six;
+ * All students brings everyone back.
  */
 export const SwitchViews = {
     name: 'Test: switch views',
@@ -160,14 +170,15 @@ export const SwitchViews = {
         await expect(names(canvas)).toEqual(['Baxter Ellington', 'Jose Delgado', 'Luis Morales', 'Amara Okoye', 'Caleb Moore', 'Leah Brooks']);
         await expect(canvas.getByText('6 of 27 students')).toBeInTheDocument();
 
-        await userEvent.click(canvas.getByRole('button', { name: 'Reset filters' }));
+        await userEvent.click(view(canvas, 'All students'));
         await expectAllStudents(canvas);
     },
 };
 
 /**
  * Search narrows the list by name with a count; a search with no match
- * shows the empty state, and its Reset filters clears the search.
+ * shows the empty state, and its Reset filters clears the search and puts
+ * focus back in the search field.
  */
 export const SearchStudents = {
     name: 'Test: search students',
@@ -187,6 +198,7 @@ export const SearchStudents = {
         await expect(canvas.getByText('No students match “Jaylen”')).toBeInTheDocument();
         await userEvent.click(canvas.getByRole('button', { name: 'Reset filters' }));
         await expect(field).toHaveValue('');
+        await expect(field).toHaveFocus();
         await expectAllStudents(canvas);
     },
 };
@@ -198,19 +210,18 @@ export const PageLeadView = {
     args: { state: 'lead' },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        await canvas.findByText('1 to 50 of 189');
-        const pager = canvas.getByRole('navigation', { name: 'Page navigation' });
+        await canvas.findByText('1–50 of 189 students');
 
-        await userEvent.click(within(pager).getByRole('button', { name: 'Next' }));
+        await userEvent.click(within(pager(canvas)).getByRole('button', { name: 'Next' }));
         await expect(args.onPageChange).toHaveBeenLastCalledWith(2);
-        await expect(canvas.getByText('51 to 100 of 189')).toBeInTheDocument();
-        await userEvent.click(within(pager).getByRole('button', { name: /4/ }));
-        await expect(canvas.getByText('151 to 189 of 189')).toBeInTheDocument();
+        await expect(canvas.getByText('51–100 of 189 students')).toBeInTheDocument();
+        await userEvent.click(within(pager(canvas)).getByRole('button', { name: 'Page 4' }));
+        await expect(canvas.getByText('151–189 of 189 students')).toBeInTheDocument();
         await expect(bodyRows(canvas)).toHaveLength(39);
 
         await userEvent.click(view(canvas, 'Needs support'));
         await expect(canvas.getByText('22 of 189 students')).toBeInTheDocument();
-        await expect(canvas.queryByRole('navigation', { name: 'Page navigation' })).toBeNull();
+        await expect(pager(canvas)).toBeNull();
     },
 };
 

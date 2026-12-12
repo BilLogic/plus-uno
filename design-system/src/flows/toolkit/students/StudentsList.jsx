@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -16,7 +16,6 @@ import {
 import { Table } from '@/templates';
 
 import { STUDENTS_PAGE_SIZE } from './fixtures.js';
-import StudentsPager from './StudentsPager.jsx';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Navigation', 'Search', 'Loading', 'Empty', 'Overflow'];
@@ -30,7 +29,7 @@ export const VIEWS = [
 
 /** How a student's week stands, as its tag; On track is plain text. */
 const STATUS = {
-    needs: { text: 'Needs support', appearance: 'warning', icon: 'circle-exclamation', rank: 0 },
+    needs: { text: 'Needs support', appearance: 'warning', icon: 'circle-info', rank: 0 },
     reward: { text: 'Eligible for reward', appearance: 'success', icon: 'circle-check', rank: 2 },
 };
 const ON_TRACK_RANK = 1;
@@ -67,19 +66,10 @@ const headOf = (isSortable) => ({
     ],
 });
 
-/** What each column sorts a student by. */
+/** What each column sorts a student by: the cell's `key`, which the table sorts on. */
 const SORT_VALUE = {
-    student: (s) => s.name,
     week: (s) => `${STATUS[s.status]?.rank ?? ON_TRACK_RANK} ${s.name}`,
     last: (s) => `${s.lastSort} ${s.name}`,
-};
-
-/** The whole list in the asked order, before it is cut into pages. */
-const sortStudents = (students, { key, order }) => {
-    const value = SORT_VALUE[key];
-    if (!value || order === 'none') return students;
-    const direction = order === 'descending' ? -1 : 1;
-    return [...students].sort((a, b) => value(a).localeCompare(value(b), undefined, { numeric: true, sensitivity: 'base' }) * direction);
 };
 
 /**
@@ -109,7 +99,7 @@ const studentRow = (student, { onOpenStudent, onStudentActions }) => {
                     ? <StatusTag appearance={status.appearance} iconBefore={status.icon}>{status.text}</StatusTag>
                     : <span className="body-sm" style={subtle}>On track</span>,
             },
-            { key: student.lastSort, content: <span className="body-sm" style={tabular}>{student.last}</span> },
+            { key: SORT_VALUE.last(student), content: <span className="body-sm" style={tabular}>{student.last}</span> },
             {
                 key: 'actions',
                 align: 'end',
@@ -151,8 +141,8 @@ const SKELETON_ROWS = Array.from({ length: 8 }, (_, index) => ({
  * The Students list: everyone a tutor has tutored this semester, one row per
  * student with how their week stands and their last session. Pill views
  * (All students, Needs support, Eligible for reward) and a search by name
- * combine; once either narrows the list a count says how many are listed,
- * and a view adds Reset filters. Past 50 students the list pages.
+ * combine; once either narrows the list a count says how many are listed.
+ * The table sorts the whole list and pages it past 50 students.
  */
 const StudentsList = ({
     students = [],
@@ -176,38 +166,40 @@ const StudentsList = ({
     };
     const [viewKey, setView] = useControllable(viewProp, 'all', onViewChange);
     const [search, setSearch] = useControllable(searchProp, defaultSearch, onSearchChange);
-    const [sort, setSort] = useState({ key: 'none', order: 'none' });
     const view = VIEWS.find((v) => v.key === viewKey) ?? VIEWS[0];
+
+    // One status, mounted in every state: loading, then loaded once it has been loading. A list that opens loaded says nothing.
+    const [hasLoaded, setHasLoaded] = useState(false);
+    const [wasLoading, setWasLoading] = useState(isLoading);
+    if (isLoading !== wasLoading) {
+        setWasLoading(isLoading);
+        if (!isLoading) setHasLoaded(true);
+    }
+    let status = '';
+    if (isLoading) status = 'Loading students…';
+    else if (hasLoaded) status = 'Students loaded';
+
+    const searchRef = useRef(null);
+    const focusSearch = useRef(false);
+    useEffect(() => {
+        if (!focusSearch.current) return;
+        focusSearch.current = false;
+        searchRef.current?.focus();
+    });
 
     const query = search.trim().toLowerCase();
     const listed = students.filter((s) => view.includes(s) && (!query || s.name.toLowerCase().includes(query)));
     const isNarrowed = view.key !== 'all' || Boolean(query);
     const noMatch = !isLoading && isNarrowed && listed.length === 0;
-    const sorted = sortStudents(listed, sort);
-    const first = (page - 1) * pageSize;
-    const rows = isLoading ? SKELETON_ROWS : sorted.slice(first, first + pageSize).map((s) => studentRow(s, { onOpenStudent, onStudentActions }));
+    const rows = isLoading ? SKELETON_ROWS : listed.map((s) => studentRow(s, { onOpenStudent, onStudentActions }));
 
+    // The empty state's Reset filters unmounts as it is pressed, so focus goes to the search field.
     const resetFilters = () => {
+        focusSearch.current = true;
         setView('all');
         setSearch('');
         setPage(1);
     };
-
-    // Composed in the search slot because the Section offers Reset filters only for its own filter triggers,
-    // and here the view is what filters: the count follows the search, and a view adds Reset filters after it.
-    const tools = (
-        <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', flexWrap: 'wrap' }}>
-            <SearchField placeholder="Search students" spacing="compact" value={search} onValueChange={restart(setSearch)} />
-            {isNarrowed && !isLoading && !noMatch ? (
-                <span className="body-sm" role="status" style={{ ...subtle, ...tabular }}>
-                    {`${listed.length} of ${students.length} students`}
-                </span>
-            ) : null}
-            {view.key !== 'all' && !isLoading && !noMatch ? (
-                <Button appearance="subtle" text="Reset filters" onClick={resetFilters} />
-            ) : null}
-        </span>
-    );
 
     return (
         <Table
@@ -216,34 +208,44 @@ const StudentsList = ({
             isTitleHidden
             views={(
                 <Tabs appearance="pill" activeKey={view.key} onSelect={restart(setView)} aria-label="Student views">
-                    {VIEWS.map((v) => <Tabs.Tab key={v.key} eventKey={v.key}>{v.label}</Tabs.Tab>)}
+                    {VIEWS.map((v) => <Tabs.Tab key={v.key} eventKey={v.key} isDisabled={isLoading}>{v.label}</Tabs.Tab>)}
                 </Tabs>
             )}
-            search={tools}
+            search={(
+                <SearchField
+                    placeholder="Search students"
+                    spacing="compact"
+                    value={search}
+                    onValueChange={restart(setSearch)}
+                    isDisabled={isLoading}
+                    inputRef={searchRef}
+                />
+            )}
+            count={isNarrowed && !isLoading && !noMatch ? `${listed.length} of ${students.length} students` : undefined}
+            hasNoMatches={noMatch}
         >
-            {isLoading ? <VisuallyHidden role="status">Loading students…</VisuallyHidden> : null}
+            <VisuallyHidden role="status">{status}</VisuallyHidden>
             <DynamicTable
                 label="Students"
+                noun="students"
                 head={headOf(!isLoading)}
                 rows={rows}
                 size={48}
-                sortKey={sort.key}
-                sortOrder={sort.order}
-                onSort={({ key, sortOrder }) => restart(setSort)({ key, order: sortOrder })}
+                rowsPerPage={isLoading ? undefined : pageSize}
+                page={page}
+                onSetPage={setPage}
+                onSort={() => setPage(1)}
                 state={noMatch ? 'no results' : undefined}
-                aria-busy={isLoading ? 'true' : undefined}
-                noResultsView={(
+                // A view with no one in it and no search falls back to the table's own no-results view.
+                noResultsView={query ? (
                     <EmptyState
                         spacing="compact"
                         header={`No students match “${search.trim()}”`}
                         description="Try another search or reset the filters."
                         primaryAction={<Button appearance="default" text="Reset filters" onClick={resetFilters} />}
                     />
-                )}
+                ) : undefined}
             />
-            {isLoading || noMatch ? null : (
-                <StudentsPager total={listed.length} page={page} pageSize={pageSize} onPageChange={setPage} />
-            )}
         </Table>
     );
 };
@@ -275,7 +277,7 @@ StudentsList.propTypes = {
     onSearchChange: PropTypes.func,
     /** The page shown, from 1. When omitted, the list manages its own. */
     page: PropTypes.number,
-    /** Called with the page the pager asks for. */
+    /** Called with the page the table's pager asks for, and with 1 when a view, search or sort starts the list again. */
     onPageChange: PropTypes.func,
     /** How many students a page lists. */
     pageSize: PropTypes.number,

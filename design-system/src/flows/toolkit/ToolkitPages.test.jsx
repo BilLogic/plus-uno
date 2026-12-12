@@ -21,7 +21,6 @@ import { ANATOMY as FormFeedbackAnatomy, PartPageStory as FormFeedbackStory } fr
 import { ANATOMY as RosterRecapAnatomy, PartPageStory as RosterRecapStory } from './reflection/RosterRecapSection.stories.jsx';
 import { ANATOMY as SubmittedConfirmationAnatomy, PartPageStory as SubmittedConfirmationStory } from './reflection/SubmittedConfirmation.stories.jsx';
 import { ANATOMY as StudentsListAnatomy, PartPageStory as StudentsListStory } from './students/StudentsList.stories.jsx';
-import { ANATOMY as StudentsPagerAnatomy, PartPageStory as StudentsPagerStory } from './students/StudentsPager.stories.jsx';
 
 afterEach(() => {
     cleanup();
@@ -101,7 +100,6 @@ describe('Flows › Toolkit › ToolkitOverview', () => {
         'Roster changes you sent',
         'Submitted modal',
         'Students list',
-        'Students paging',
     ];
 
     it('lists every flow-local part in the Toolkit flow', () => {
@@ -110,6 +108,7 @@ describe('Flows › Toolkit › ToolkitOverview', () => {
         EXPECTED_PARTS.forEach((partName) => {
             expect(within(partsSection).getByText(partName)).toBeInTheDocument();
         });
+        expect(within(partsSection).queryByText('Students paging'), 'the table pages the Students list itself').toBeNull();
     });
 });
 
@@ -341,18 +340,6 @@ describe('Flows › Toolkit › Parts', () => {
         expect(thePart.querySelector('[data-testid="students-list"]')).toBeInTheDocument();
 
         assertAnatomySelectors(StudentsListAnatomy);
-
-        const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
-        expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);
-    });
-
-    it('renders Students paging Part page and all anatomy selectors resolve', () => {
-        render(<StudentsPagerStory.render />);
-
-        const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
-        expect(thePart.querySelector('[data-testid="students-pager"]')).toBeInTheDocument();
-
-        assertAnatomySelectors(StudentsPagerAnatomy);
 
         const rulesSection = document.querySelector('section[aria-labelledby="heading-rules"]');
         expect(rulesSection.querySelectorAll('li').length).toBeGreaterThan(0);

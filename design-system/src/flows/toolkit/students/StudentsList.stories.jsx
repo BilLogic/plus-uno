@@ -21,10 +21,10 @@ export const ANATOMY = [
 
 export const RULES = [
     'The views and the search combine.',
-    'The student count shows only once a view or the search narrows the list; a view adds Reset filters.',
+    'The student count shows only once a view or the search narrows the list.',
     'A row, or the student’s name, opens the student.',
     'A search with no match says so and keeps the search field.',
-    'Past 50 students the list pages: see Students paging.',
+    'The table sorts the whole list and pages it past 50 students.',
 ];
 
 const DEFAULT_PROPS = {
