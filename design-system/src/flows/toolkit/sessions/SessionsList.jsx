@@ -19,7 +19,7 @@ import { Table } from '@/templates';
 import { JOIN_OPENS_MINUTES_BEFORE, SESSIONS_DEFAULT_NOW } from '../fixtures.js';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
-export const PART_PATTERNS = ['Filtering', 'Search', 'Empty', 'Overflow'];
+export const PART_PATTERNS = ['Filtering', 'Empty', 'Overflow'];
 
 // The pills over the Schedule.
 export const VIEWS = [
@@ -57,6 +57,7 @@ const tagOf = (row) => {
 /**
  * What is left of an earlier session that is not reflected yet: its tag, and
  * the one Button that finishes it. `handler` names the callback it reports to.
+ * An upload's tip says where it stopped, so it is the row's own `uploadTip`.
  */
 const REFLECTION_LEFT = {
     owed: {
@@ -66,7 +67,6 @@ const REFLECTION_LEFT = {
     },
     upload: {
         tag: 'Upload stopped',
-        tip: 'Reflection submitted Thu 4:58 pm. The recording upload stopped at 41%; it resumes where it left off.',
         action: { text: 'Upload', appearance: 'default', tip: 'Opens the session’s Reflection at the recording', handler: 'onUpload' },
     },
 };
@@ -289,10 +289,10 @@ const mineRow = (row, today, { onOpenSession }) => {
     };
 };
 
-/** The words an earlier row is found by: what it shows, its tags included. */
+/** The words an earlier row is found by: what it shows, and the tags of what is left of it. A reflected row is not found by "Reflected". */
 const earlierSearchText = (row) => [
     row.date, row.time, row.school, row.period, row.students,
-    row.reflection === 'reflected' ? 'Reflected' : REFLECTION_LEFT[row.reflection]?.tag,
+    REFLECTION_LEFT[row.reflection]?.tag,
     row.escalation ? ESCALATION_TAGS[row.escalation.state].text : '',
 ].join(' ');
 
@@ -345,7 +345,7 @@ const earlierRow = (row, handlers) => {
                 content: (
                     <span style={inline}>
                         {left ? (
-                            <TipTag id={`${row.id}-left`} tip={left.tip} appearance="warning">{left.tag}</TipTag>
+                            <TipTag id={`${row.id}-left`} tip={left.tip ?? row.uploadTip} appearance="warning">{left.tag}</TipTag>
                         ) : (
                             <StatusTag appearance="success" iconBefore="check">Reflected</StatusTag>
                         )}
@@ -360,10 +360,10 @@ const earlierRow = (row, handlers) => {
     };
 };
 
-/** A row across every column: the Earlier group's toggle, or a week's band. */
+/** A row across every column, headed by its one cell: the Earlier group's toggle, or a week's band. */
 const spanRow = (key, content, style) => ({
     key,
-    cells: [{ key, colSpan: MINE_HEAD.cells.length, overflow: 'wrap', style, content }],
+    cells: [{ key, role: 'rowheader', colSpan: MINE_HEAD.cells.length, overflow: 'wrap', style, content }],
 });
 
 /** The week's band over its rows, on the longer ranges. */
@@ -397,37 +397,38 @@ OpenTitle.propTypes = { count: PropTypes.number.isRequired };
 
 /**
  * The Earlier group's toggle: its label and a count of its sessions, or, when
- * any needs the tutor, how many do, in the warning color. `aria-expanded` says whether
- * it is open.
+ * any needs the tutor, how many do, in the warning color. The count's tip
+ * opens over the count and is the toggle's accessible description.
+ * `aria-expanded` says whether it is open.
  */
 const EarlierToggle = ({ earlier, isOpen, onToggle }) => {
     const id = useId();
     const owed = earlier.rows.filter(needsYou).length;
-    const button = (
-        <Button
-            appearance="subtle"
-            iconBefore={isOpen ? 'chevron-down' : 'chevron-right'}
-            aria-expanded={isOpen}
-            aria-describedby={earlier.countTip ? id : undefined}
-            onClick={() => onToggle(!isOpen)}
-        >
-            <span style={inline}>
-                {earlier.label}
-                {' '}
-                {owed ? (
-                    // CountTag draws a number only, so the count that says who needs the tutor is a StatusTag.
-                    <StatusTag appearance="warning">{`${owed} need you`}</StatusTag>
-                ) : (
-                    <CountTag value={earlier.rows.length} />
-                )}
-            </span>
-        </Button>
+    const count = owed ? (
+        // CountTag draws a number only, so the count that says who needs the tutor is a StatusTag.
+        <StatusTag appearance="warning">{`${owed} need you`}</StatusTag>
+    ) : (
+        <CountTag
+            value={earlier.rows.length}
+            label={`${earlier.rows.length} ${earlier.rows.length === 1 ? 'session' : 'sessions'}`}
+        />
     );
-    if (!earlier.countTip) return button;
     return (
         <>
-            <Tooltip text={earlier.countTip}>{button}</Tooltip>
-            <span id={id} className="visually-hidden">{earlier.countTip}</span>
+            <Button
+                appearance="subtle"
+                iconBefore={isOpen ? 'chevron-down' : 'chevron-right'}
+                aria-expanded={isOpen}
+                aria-describedby={earlier.countTip ? id : undefined}
+                onClick={() => onToggle(!isOpen)}
+            >
+                <span style={inline}>
+                    {earlier.label}
+                    {' '}
+                    {earlier.countTip ? <Tooltip text={earlier.countTip}><span>{count}</span></Tooltip> : count}
+                </span>
+            </Button>
+            {earlier.countTip ? <span id={id} className="visually-hidden">{earlier.countTip}</span> : null}
         </>
     );
 };
@@ -493,15 +494,24 @@ const SessionsList = ({
     const noMatch = Boolean(query) && sessionCount === 0 && earlierMatches.length === 0;
     const earlierShown = isEarlierOpen ? earlierMatches : [];
 
+    // Date descending puts the latest week first; the Earlier group stays on top.
+    const weeksInOrder = sort.key === 'date' && sort.order === 'descending' ? [...weeks].reverse() : weeks;
+    const resetFilters = () => {
+        setSearch('');
+        setRange(RANGES[0].key);
+    };
+
     const mineRows = noMatch ? [] : [
         ...(hasEarlier ? [spanRow('earlier', <EarlierToggle earlier={earlier} isOpen={isEarlierOpen} onToggle={setEarlierOpen} />)] : []),
         ...sortGroup(earlierShown.map((row) => earlierRow(row, handlers)), sort),
-        ...weeks.flatMap((week) => [
+        ...weeksInOrder.flatMap((week) => [
             ...(range.hasBands ? [bandRow(week.band)] : []),
             ...sortGroup(week.rows.map((row) => mineRow(row, today, handlers)), sort),
         ]),
     ];
 
+    // Composed in the search slot because the Section ends the row with its `count` only once a filter is
+    // applied, and the range is never applied in that sense: it always holds a value, yet the count always shows.
     const scheduleTools = view === 'mine' ? (
         <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', flexWrap: 'wrap' }}>
             <SearchField placeholder="Search sessions" spacing="compact" value={search} onValueChange={setSearch} />
@@ -574,6 +584,13 @@ const SessionsList = ({
                         onSort={({ key, sortOrder }) => setSort({ key, order: sortOrder })}
                         rowsPerPage={25}
                         state={noMatch ? 'no results' : undefined}
+                        noResultsView={(
+                            <EmptyState
+                                spacing="compact"
+                                header={`No sessions match “${search.trim()}”.`}
+                                primaryAction={<Button appearance="default" text="Reset filters" onClick={resetFilters} />}
+                            />
+                        )}
                     />
                 )}
             </Table>
@@ -604,7 +621,7 @@ SessionsList.propTypes = {
     mine: PropTypes.objectOf(PropTypes.arrayOf(weekShape)),
     /**
      * The Earlier group at the top of Mine: its `label`, its `rows` (each with `reflection`: `reflected`, `owed` or
-     * `upload`, and an optional `escalation`, `{ state, tip }`), a `countTip` for its count, and whether it starts open.
+     * `upload` with its `uploadTip`, and an optional `escalation`, `{ state, tip }`), a `countTip` for its count, and whether it starts open.
      */
     earlier: earlierShape,
     /** All sessions: every session a tutor could join, the tutor's own (`kind: 'mine'`) and full slots (`full`) included. */

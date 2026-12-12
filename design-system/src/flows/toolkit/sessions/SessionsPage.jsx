@@ -44,7 +44,7 @@ SessionsSidebar.propTypes = {
  * The body of the Sessions page (everything inside the Frame): Open to you,
  * then the Schedule.
  */
-export const SessionsPageBody = ({ state = 'open', now = SESSIONS_DEFAULT_NOW, ...listProps }) => {
+export const SessionsPageBody = ({ state = 'open', now, ...listProps }) => {
     const data = SESSIONS_PAGE[state];
     return (
         <Page title="Sessions">
@@ -55,7 +55,8 @@ export const SessionsPageBody = ({ state = 'open', now = SESSIONS_DEFAULT_NOW, .
                 mine={data.mine}
                 earlier={data.earlier}
                 all={data.all}
-                now={now}
+                // A state drawn on another day reads its own "now" unless one is given.
+                now={now ?? data.now ?? SESSIONS_DEFAULT_NOW}
                 {...listProps}
             />
         </Page>
@@ -65,7 +66,7 @@ export const SessionsPageBody = ({ state = 'open', now = SESSIONS_DEFAULT_NOW, .
 SessionsPageBody.propTypes = {
     /** Which drawn state the page opens in: `open` (board 1.1), `nothingOpen` (board 1.2), `earlier` (board 1.3) or `uploadStopped` (Fri, Nov 13, an upload stopped). */
     state: PropTypes.oneOf(Object.keys(SESSIONS_PAGE)),
-    /** The fixed "now" (an ISO string or a Date): which row is today and when its Zoom opens. */
+    /** The fixed "now" (an ISO string or a Date): which row is today and when its Zoom opens. Defaults to the state's own day: Thu, Nov 19, or Fri, Nov 13 for `uploadStopped`. */
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
     /** The Schedule's pill, `mine` or `all`. When omitted, the list manages its own. */
     view: PropTypes.oneOf(VIEWS.map((v) => v.key)),

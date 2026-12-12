@@ -489,11 +489,12 @@ const MY_RANGES = {
 /**
  * One of the tutor's earlier sessions. `reflection` is what is left of it:
  * `reflected`, `owed` (not started) or `upload` (the reflection is in and the
- * recording upload stopped). `escalation` is a concern raised in it, `{ state,
- * tip }` with `state` `review` or `closed`. Westview K-8 had Omar; Lincoln
- * Middle had Iris and two more.
+ * recording upload stopped). `uploadTip` says where an upload stopped.
+ * `escalation` is a concern raised in it, `{ state, tip }` with `state`
+ * `review` or `closed`. Westview K-8 had Omar; Lincoln Middle had Iris and
+ * two more.
  */
-const earlierSession = (date, day, school, reflection, escalation = null) => {
+const earlierSession = (date, day, school, reflection, escalation = null, extra = {}) => {
     const base = school === 'westview' ? WESTVIEW_OKAFOR : LINCOLN_WHITAKER;
     return {
         id: `${school}-${day}`,
@@ -503,6 +504,7 @@ const earlierSession = (date, day, school, reflection, escalation = null) => {
         students: school === 'westview' ? 'Omar Aziz' : 'Iris Calloway +2',
         reflection,
         escalation,
+        ...extra,
     };
 };
 
@@ -543,6 +545,8 @@ const EARLIER_NOV_13 = {
         earlierSession('Thu, Nov 12', '2026-11-12', 'lincoln', 'upload', {
             state: 'review',
             tip: 'Iris Calloway, well-being, High. Sam R. opened it Thu 4:52 pm; due Fri Nov 13.',
+        }, {
+            uploadTip: 'Reflection submitted Thu 4:58 pm. The recording upload stopped at 41%; it resumes where it left off.',
         }),
     ],
 };
@@ -556,11 +560,21 @@ const MY_WEEK_OF_NOV_16 = [
     mySession('lincoln-middle-whitaker-nov-17', 'Tue, Nov 17', '2026-11-17', LINCOLN_WHITAKER),
     mySession('lincoln-middle-whitaker-nov-19', 'Thu, Nov 19', '2026-11-19', LINCOLN_WHITAKER),
 ];
+/** Mine on Fri, Nov 13: the later weeks are the same as on Thu, Nov 19. */
 const MY_RANGES_NOV_13 = {
     week: [{ band: 'This week', rows: MY_WEEK_OF_NOV_13 }],
     next: [{ band: 'Nov 16 to 20', rows: MY_WEEK_OF_NOV_16 }],
-    month: [{ band: 'This week', rows: MY_WEEK_OF_NOV_13 }, { band: 'Nov 16 to 20', rows: MY_WEEK_OF_NOV_16 }],
-    semester: [{ band: 'This week', rows: MY_WEEK_OF_NOV_13 }, { band: 'Nov 16 to 20', rows: MY_WEEK_OF_NOV_16 }],
+    month: [
+        { band: 'This week', rows: MY_WEEK_OF_NOV_13 },
+        { band: 'Nov 16 to 20', rows: MY_WEEK_OF_NOV_16 },
+        { band: 'Nov 30', rows: MY_WEEK_OF_NOV_30.slice(0, 1) },
+    ],
+    semester: [
+        { band: 'This week', rows: MY_WEEK_OF_NOV_13 },
+        { band: 'Nov 16 to 20', rows: MY_WEEK_OF_NOV_16 },
+        { band: 'Nov 30 to Dec 4', rows: MY_WEEK_OF_NOV_30 },
+        { band: 'Dec 7 to 11', rows: MY_WEEK_OF_DEC_7 },
+    ],
 };
 
 /**
@@ -571,11 +585,12 @@ const MY_RANGES_NOV_13 = {
  * reflection owed and one upload stopped). Each holds `open` (Open to you),
  * `mine` (the Schedule's Mine, by range), `earlier` (the Earlier group: its
  * label, its rows, whether it starts open) and `all` (the Schedule's All
- * sessions).
+ * sessions). A state drawn on another day than Thu, Nov 19 also holds its
+ * `now`.
  */
 export const SESSIONS_PAGE = {
     open: { open: OPEN_TO_YOU, mine: MY_RANGES, earlier: EARLIER_THIS_WEEK, all: ALL_SESSIONS },
     nothingOpen: { open: [], mine: MY_RANGES, earlier: EARLIER_THIS_WEEK, all: ALL_SESSIONS },
     earlier: { open: OPEN_TO_YOU, mine: MY_RANGES, earlier: EARLIER_TWO_WEEKS, all: ALL_SESSIONS },
-    uploadStopped: { open: OPEN_TO_YOU, mine: MY_RANGES_NOV_13, earlier: EARLIER_NOV_13, all: ALL_SESSIONS },
+    uploadStopped: { open: OPEN_TO_YOU, mine: MY_RANGES_NOV_13, earlier: EARLIER_NOV_13, all: ALL_SESSIONS, now: SESSIONS_NOV_13_NOW },
 };

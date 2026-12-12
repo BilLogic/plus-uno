@@ -672,8 +672,7 @@
         "patterns": [
           "Empty",
           "Filtering",
-          "Overflow",
-          "Search"
+          "Overflow"
         ]
       },
       "whereUsed": [

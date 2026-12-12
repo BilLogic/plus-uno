@@ -66,8 +66,11 @@ const rowFor = (canvas, name, text) => {
     return row;
 };
 
-/** The first cell of each row: the dates, top to bottom. */
-const dates = (canvas, name) => bodyRows(canvas, name).map((row) => within(row).getAllByRole('cell')[0].textContent);
+/** The first cell of each row, a row header (a week's band, the Earlier toggle) or a cell: the dates, top to bottom. */
+const dates = (canvas, name) => bodyRows(canvas, name).map((row) => row.cells[0].textContent);
+
+/** The Schedule's count, read from its live region: the Earlier count can carry the same words. */
+const scheduleCount = (canvas) => canvas.getByText(/^\d+ sessions?$/, { selector: '[role="status"]' });
 
 const pill = (canvas, name) => canvas.getByRole('tab', { name });
 
@@ -83,8 +86,8 @@ const expectMineThisWeek = async (canvas) => {
     await expect(canvas.getByRole('heading', { level: 2, name: 'Schedule' })).toBeInTheDocument();
     await expect(pill(canvas, 'Mine')).toHaveAttribute('aria-selected', 'true');
     await expect(canvas.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: This week');
-    await expect(canvas.getByText('2 sessions')).toBeInTheDocument();
-    await expect(dates(canvas, 'Your sessions')).toEqual(['Earlier this week 2', 'Thu, Nov 19Today', 'Fri, Nov 20']);
+    await expect(scheduleCount(canvas)).toHaveTextContent('2 sessions');
+    await expect(dates(canvas, 'Your sessions')).toEqual(['Earlier this week 22 sessions', 'Thu, Nov 19Today', 'Fri, Nov 20']);
     await expect(canvas.getByRole('button', { name: /^Earlier this week/ })).toHaveAttribute('aria-expanded', 'false');
     const today = rowFor(canvas, 'Your sessions', 'Thu, Nov 19');
     await expect(today).toHaveTextContent('Likely: 3 students');
@@ -296,7 +299,7 @@ export const ChangeRange = {
 
         await chooseRange(canvasElement, 'This month');
         await expect(dates(canvas, 'Your sessions')).toEqual([
-            'Earlier this week 2',
+            'Earlier this week 22 sessions',
             'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
             'Nov 23 to 27', 'Mon, Nov 23', 'Tue, Nov 24', 'Nov 26 and 27',
             'Nov 30', 'Mon, Nov 30',
@@ -330,14 +333,14 @@ export const SearchSchedule = {
         await userEvent.type(field, 'westview');
         await expect(args.onSearchChange).toHaveBeenLastCalledWith('westview');
         await expect(dates(canvas, 'Your sessions')).toEqual([
-            'Earlier this week 2', 'This week', 'Fri, Nov 20', 'Nov 23 to 27', 'Mon, Nov 23', 'Nov 30', 'Mon, Nov 30',
+            'Earlier this week 22 sessions', 'This week', 'Fri, Nov 20', 'Nov 23 to 27', 'Mon, Nov 23', 'Nov 30', 'Mon, Nov 30',
         ]);
         await expect(canvas.getByText('3 sessions')).toBeInTheDocument();
 
         await userEvent.clear(field);
         await userEvent.type(field, 'Carver');
         await expect(canvas.queryByRole('table', { name: 'Your sessions' })).toBeNull();
-        await expect(canvas.getByText('No results. Try other filters.')).toBeInTheDocument();
+        await expect(canvas.getByText('No sessions match “Carver”.')).toBeInTheDocument();
         await expect(canvas.getByText('0 sessions')).toBeInTheDocument();
 
         await userEvent.clear(field);
@@ -360,7 +363,7 @@ export const OpenEarlier = {
         await userEvent.click(toggle);
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
         await expect(dates(canvas, 'Your sessions')).toEqual([
-            'Earlier this week 2', 'Mon, Nov 16', 'Tue, Nov 17', 'Thu, Nov 19Today', 'Fri, Nov 20',
+            'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'Thu, Nov 19Today', 'Fri, Nov 20',
         ]);
         await expect(rowFor(canvas, 'Your sessions', 'Mon, Nov 16')).toHaveTextContent('Reflected');
         await userEvent.click(canvas.getByRole('button', { name: 'Open the Mon, Nov 16 reflection' }));
