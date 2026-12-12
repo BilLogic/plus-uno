@@ -1,5 +1,62 @@
 {
   "Admin": {
+    "ApprovalsQueue": {
+      "name": "Approvals",
+      "componentName": "ApprovalsQueue",
+      "flow": "Admin",
+      "description": "Approvals: the queue of call-offs and weekly changes a supervisor decides. A filtered table, one row per request; a row opens the decision Panel, which decides Excused or Unexcused (Approve or Decline for a weekly change).",
+      "source": "design-system/src/flows/admin/sessions/ApprovalsQueue.jsx",
+      "storyFile": "design-system/src/flows/admin/sessions/ApprovalsQueue.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "DynamicTable",
+          "EmptyState",
+          "FlagGroup",
+          "Heading",
+          "HeadingContextProvider",
+          "Icon",
+          "LinkButton",
+          "PopupSelect",
+          "SearchField",
+          "SectionMessage",
+          "StatusTag",
+          "Tooltip",
+          "VisuallyHidden"
+        ],
+        "templates": [
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelDownAction",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "PanelSubheader",
+          "PanelUpAction",
+          "Table"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Filtering",
+          "Notifications",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "ToDecide",
+        "AllTutors",
+        "DecisionPanelNoLead",
+        "DecisionPanelFilled",
+        "WeeklyChangeRequest",
+        "NothingToDecide"
+      ]
+    },
     "FlagsTable": {
       "name": "Flags table",
       "componentName": "FlagsTable",
@@ -903,6 +960,51 @@
     }
   },
   "Training": {
+    "ClipLibrary": {
+      "name": "Clip library",
+      "componentName": "ClipLibrary",
+      "flow": "Training",
+      "description": "The library of clips: view tabs (All, Saved), then Search and the Competency filter on one bar, then one group of clips for each competency. Filtering, searching or the Saved view drops the groups for one grid whose cards carry their competency tag; the count follows the bar once a competency is picked. Suggest a clip sits in the page header, outside the library.",
+      "source": "design-system/src/flows/training/clips/ClipLibrary.jsx",
+      "storyFile": "design-system/src/flows/training/clips/ClipLibrary.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "CompetencyTag",
+          "EmptyState",
+          "PopupSelect",
+          "SearchField",
+          "Skeleton",
+          "Tabs",
+          "Tile",
+          "VisuallyHidden"
+        ],
+        "templates": [
+          "Card",
+          "Section"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Loading",
+          "Navigation",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Clips"
+      ],
+      "states": [
+        "Library",
+        "FilterOn",
+        "Saved",
+        "NoMatch",
+        "NothingSaved",
+        "Loading",
+        "LoadError"
+      ]
+    },
     "LeadTutorModule": {
       "name": "Lead tutor onboarding",
       "componentName": "LeadTutorModule",

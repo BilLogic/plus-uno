@@ -1,0 +1,137 @@
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+
+import ClipsPage from './ClipsPage.jsx';
+import { MALIK_REED } from './fixtures.js';
+
+/**
+ * Training › Clips: the view-only library of session clips, grouped by the
+ * eight tutoring competencies. A tutor browses by competency, opens one
+ * competency with See all, searches and filters into one grid, and keeps the
+ * clips they saved under Saved.
+ *
+ * Run: npx vitest run --project=storybook design-system/src/flows/training/clips/Clips.stories.jsx
+ */
+export default {
+    title: 'Flows/Training/Clips',
+    component: ClipsPage,
+    tags: ['!autodocs'],
+    parameters: {
+        layout: 'fullscreen',
+    },
+    args: {
+        account: MALIK_REED,
+        onSuggest: fn(),
+        onOpenClip: fn(),
+        onOpenLessons: fn(),
+        onRetry: fn(),
+        onInbox: fn(),
+    },
+};
+
+/** Clips by competency: up to four clips a group, a count, a link to its lessons, and See all past four. */
+export const Library = {
+    name: 'Clips',
+    args: { state: 'library' },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Clips' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Clip library' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 3, name: /^Motivation to Learn/ })).toBeInTheDocument();
+        await expect(canvas.getByText('5 clips')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'See all 5' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Competency: All' })).toBeInTheDocument();
+        // The whole byline, so a likes count added to it would fail here.
+        await expect(canvas.getByText('Maya R. · Middle school', { selector: 'span' })).toBeInTheDocument();
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Suggest a clip' }));
+        await expect(args.onSuggest).toHaveBeenCalled();
+        await userEvent.click(canvas.getByRole('button', { name: 'Asking before showing, 2:26, video' }));
+        await expect(args.onOpenClip).toHaveBeenCalledWith('asking-before-showing');
+    },
+};
+
+/** See all on one competency: that competency alone, with the filter on, its count and Reset filters. */
+export const SeeAll = {
+    name: 'See all, one competency',
+    args: { state: 'seeAll' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('button', { name: 'Competency: Motivation to Learn' })).toBeInTheDocument();
+        await expect(canvas.getByText('5 of 12 clips', { selector: '.plus-section-row__count' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Reset filters' })).toBeInTheDocument();
+        await expect(canvas.queryAllByRole('heading', { level: 3 })).toHaveLength(0);
+    },
+};
+
+/** A search and a competency with no match: the empty state says why, and Reset filters brings the groups back. */
+export const Filtered = {
+    name: 'Filtered, no matches',
+    args: { state: 'filtered' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { name: 'No clips match' })).toBeInTheDocument();
+        await expect(canvas.getByText('Nothing for “fractions” in Understand Content. Try another word or reset the filters.')).toBeInTheDocument();
+        await userEvent.click(canvas.getByRole('button', { name: 'Reset filters' }));
+        await waitFor(() => expect(canvas.getAllByRole('heading', { level: 3 })).toHaveLength(4));
+    },
+};
+
+/** Saved clips: one grid, no groups; each card carries its competency tag. */
+export const Saved = {
+    name: 'Saved clips',
+    args: { state: 'saved' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('tab', { name: 'Saved' })).toHaveAttribute('aria-selected', 'true');
+        await expect(canvas.getByRole('button', { name: 'Turning “I can’t” into “I can’t yet”, 0:52, video' })).toBeInTheDocument();
+        await expect(canvas.getByText('Manage and Understand Feelings')).toBeInTheDocument();
+    },
+};
+
+/** Saved clips, empty: Nothing saved yet, and Browse all clips goes back to All. */
+export const SavedEmpty = {
+    name: 'Saved clips, empty',
+    args: { state: 'savedEmpty' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { name: 'Nothing saved yet' })).toBeInTheDocument();
+        await userEvent.click(canvas.getByRole('button', { name: 'Browse all clips' }));
+        await expect(canvas.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
+    },
+};
+
+/** First visit: a welcome over the library, which the tutor can dismiss. */
+export const FirstVisit = {
+    name: 'First visit',
+    args: { state: 'firstVisit' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { name: 'Welcome to Clips' })).toBeInTheDocument();
+        await userEvent.click(canvas.getByRole('button', { name: 'Dismiss message' }));
+        await waitFor(() => expect(canvas.queryByRole('heading', { name: 'Welcome to Clips' })).toBeNull());
+    },
+};
+
+/** Loading: the views, search and filter stay live; skeletons at real size for the group headings and clips. */
+export const Loading = {
+    name: 'Loading',
+    args: { state: 'loading' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByText('Loading clips…')).toHaveAttribute('role', 'status');
+        await expect(canvasElement.querySelector('[aria-busy="true"]')).not.toBeNull();
+        await expect(canvas.getByRole('searchbox', { name: 'Search clips' })).toBeInTheDocument();
+    },
+};
+
+/** The clips could not load: Try again. */
+export const LoadError = {
+    name: 'Could not load',
+    args: { state: 'error' },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { name: 'Could not load clips' })).toBeInTheDocument();
+        await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
+        await expect(args.onRetry).toHaveBeenCalled();
+    },
+};
