@@ -1,0 +1,103 @@
+import React from 'react';
+import { expect, fn } from 'storybook/test';
+
+import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
+import OnboardingSteps from './OnboardingSteps.jsx';
+import { lessonRowsOf, LESSONS, moduleRowsOf, MODULES } from './fixtures.js';
+import * as stories from './OnboardingSteps.stories.jsx';
+
+const STEPS = '[data-testid="onboarding-steps"]';
+const MODULES_TABLE = `${STEPS} .plus-dynamic-table:first-of-type`;
+const CURRENT_ROW = `${STEPS} tbody tr:nth-child(5)`;
+const LOCKED_ROW = `${STEPS} tbody tr:nth-child(6)`;
+
+export const ANATOMY = [
+    { label: 'Section heading', selector: `${STEPS} .plus-template-section-title`, component: 'Heading', description: '"Onboarding modules", then "Lessons"', side: 'top', at: 'start' },
+    { label: 'Count', selector: `${STEPS} .plus-template-section-description`, component: 'Page-specific', description: 'Steps done of the table\'s steps: "4 of 10 done"', side: 'top', at: 'middle' },
+    { label: 'Column heads', selector: `${MODULES_TABLE} thead tr`, component: 'DynamicTable', description: 'Module (or Lesson), Time, Status, and a hidden Action head', side: 'top', at: 'end' },
+    { label: 'Title', selector: `${CURRENT_ROW} td:nth-child(1)`, component: 'Button, link', description: 'The step\'s number, then its title, which opens a done or current step', side: 'start', at: 'middle' },
+    { label: 'Locked title', selector: `${LOCKED_ROW} td:nth-child(1)`, component: 'Tooltip', description: 'A later module\'s title in the subtlest text; it takes focus, and its tooltip names the module that unlocks it', side: 'start', at: 'middle' },
+    { label: 'Time', selector: `${CURRENT_ROW} td:nth-child(2)`, component: 'DynamicTable, tabular', description: 'Minutes the step takes, in --ds-text-subtle', side: 'end', at: 'middle' },
+    { label: 'Status', selector: `${CURRENT_ROW} .plus-status`, component: 'StatusTag', description: 'Done (success), In progress (info), Locked or Not started (neutral)', side: 'end', at: 'middle' },
+    { label: 'Action', selector: `${CURRENT_ROW} td:nth-child(4) button`, component: 'Button, default, compact', description: 'One per row at most: Continue module on the current module, Start on a lesson not started', side: 'end', at: 'middle' },
+];
+
+export const RULES = [
+    'Modules go in strict order: a module opens once the one before it is done, and a locked title says which module unlocks it.',
+    'Lessons are open alongside the modules; each one not started has its own Start.',
+    'While onboarding loads, each table keeps its heading and draws skeleton rows.',
+];
+
+const DEFAULT_PROPS = {
+    modules: { meta: `4 of ${MODULES.length} done`, rows: moduleRowsOf(4) },
+    lessons: { meta: `2 of ${LESSONS.length} done`, rows: lessonRowsOf(2) },
+    onOpenModule: fn(),
+    onContinueModule: fn(),
+    onOpenLesson: fn(),
+    onStartLesson: fn(),
+};
+
+const renderPage = () => (
+    <PartPage
+        part="OnboardingSteps"
+        flow="Training"
+        component={OnboardingSteps}
+        stories={stories}
+        partWidth="fill"
+        defaultProps={DEFAULT_PROPS}
+        anatomy={ANATOMY}
+        rules={RULES}
+    />
+);
+
+export default {
+    title: 'Flows/Training/Parts/Onboarding steps',
+    component: OnboardingSteps,
+    tags: ['autodocs'],
+    parameters: {
+        layout: 'padded',
+        docs: {
+            page: renderPage,
+        },
+    },
+    excludeStories: ['ANATOMY', 'RULES'],
+    args: DEFAULT_PROPS,
+};
+
+/** The full Part page with the six blocks. */
+export const PartPageStory = {
+    name: 'Onboarding steps',
+    parameters: {
+        a11y: {
+            config: {
+                // The Part page draws the tables several times (the part, anatomy, states), so their names repeat.
+                rules: [{ id: 'landmark-unique', enabled: false }],
+            },
+        },
+    },
+    render: renderPage,
+    play: async ({ canvasElement }) => {
+        const livePart = canvasElement.querySelector(`section[aria-labelledby="heading-the-part"] ${STEPS}`);
+        expect(livePart).not.toBeNull();
+        expect(livePart.getBoundingClientRect().width).toBeGreaterThanOrEqual(100);
+
+        const propsBlock = canvasElement.querySelector('[data-testid="part-properties"]');
+        expect(propsBlock).not.toBeNull();
+        const hasRow = propsBlock.querySelector('tbody tr, tr');
+        const hasGapRow = propsBlock.querySelector('.plus-docs-gap-row');
+        expect(hasRow || hasGapRow, 'Properties block has either a row or the gap row').toBeTruthy();
+    },
+};
+
+/* ---------- Declared state stories for the Part ---------- */
+
+export const ModulesInProgress = {
+    name: 'Modules in progress',
+    render: (args) => <OnboardingSteps {...args} />,
+};
+
+export const Loading = {
+    name: 'Loading',
+    args: { isLoading: true },
+    render: (args) => <OnboardingSteps {...args} />,
+};

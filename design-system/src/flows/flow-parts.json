@@ -785,5 +785,96 @@
         "RatedFollowUpUnansweredOnSubmit"
       ]
     }
+  },
+  "Training": {
+    "LeadTutorModule": {
+      "name": "Lead tutor onboarding",
+      "componentName": "LeadTutorModule",
+      "flow": "Training",
+      "description": "Lead tutor onboarding: Module 11, for leads only, as a raised card with its one action, above the flat record of the onboarding the lead finished first. The module gates nothing, so it carries no lock line or count.",
+      "source": "design-system/src/flows/training/onboarding/LeadTutorModule.jsx",
+      "storyFile": "design-system/src/flows/training/onboarding/LeadTutorModule.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "Heading",
+          "Icon"
+        ],
+        "templates": [
+          "Card"
+        ],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Onboarding"
+      ],
+      "states": [
+        "ModuleToStart"
+      ]
+    },
+    "OnboardingCertificate": {
+      "name": "Certificate and completed steps",
+      "componentName": "OnboardingCertificate",
+      "flow": "Training",
+      "description": "Certificate and completed steps: what a tutor sees once all 15 onboarding steps are done. The certificate takes the progress gate's place with one next step, and the finished modules and lessons fold away under it.",
+      "source": "design-system/src/flows/training/onboarding/OnboardingCertificate.jsx",
+      "storyFile": "design-system/src/flows/training/onboarding/OnboardingCertificate.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Accordion",
+          "Button",
+          "DynamicTable",
+          "Heading",
+          "Icon",
+          "Skeleton",
+          "StatusTag",
+          "Tile",
+          "Tooltip"
+        ],
+        "templates": [
+          "Card",
+          "Table"
+        ],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Onboarding"
+      ],
+      "states": [
+        "Done"
+      ]
+    },
+    "OnboardingSteps": {
+      "name": "Onboarding steps",
+      "componentName": "OnboardingSteps",
+      "flow": "Training",
+      "description": "Onboarding steps: the ten modules in strict order, then the five lessons open alongside them. A done or current module opens; a later one is locked, and its title says which module unlocks it.",
+      "source": "design-system/src/flows/training/onboarding/OnboardingSteps.jsx",
+      "storyFile": "design-system/src/flows/training/onboarding/OnboardingSteps.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "DynamicTable",
+          "Skeleton",
+          "StatusTag",
+          "Tooltip"
+        ],
+        "templates": [
+          "Table"
+        ],
+        "patterns": [
+          "Disabled",
+          "Indicators",
+          "Loading"
+        ]
+      },
+      "whereUsed": [
+        "Onboarding"
+      ],
+      "states": [
+        "ModulesInProgress",
+        "Loading"
+      ]
+    }
   }
 }
