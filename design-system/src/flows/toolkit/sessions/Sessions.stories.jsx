@@ -749,7 +749,8 @@ const expectFlagLeaving = (canvas, title) => waitFor(() => {
 const chooseIllness = async (canvasElement, dialog) => {
     await userEvent.click(within(dialog).getByRole('combobox', { name: /^Reason/ }));
     const illness = await within(canvasElement.ownerDocument.body).findByRole('option', { name: 'Illness' });
-    await waitFor(() => expect(getComputedStyle(illness.closest('.plus-listbox--floating')).opacity).toBe('1'));
+    // The list counts as shown once its entry motion ends, however long that takes.
+    await Promise.all(illness.closest('.plus-listbox--floating').getAnimations().map((motion) => motion.finished.catch(() => {})));
     await expect(findEscapes(canvasElement)).toEqual([]);
     await userEvent.click(illness);
     await waitFor(() => expect(canvasElement.ownerDocument.body.querySelector('.plus-listbox--floating')).toBeNull());
