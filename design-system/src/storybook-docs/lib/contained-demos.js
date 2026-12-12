@@ -3,7 +3,9 @@
  * the page (a Modal, a Blanket, a Flag stack fixed to the screen) or
  * anything fixed to the viewport from inside the canvas covers the docs page
  * itself. Overlays anchored to a trigger (Popup, menus, tooltips) portal to the
- * body by design and are not counted.
+ * body by design and are not counted. Neither is a field's floating list (the
+ * Select or Combobox listbox anchored to its field) when it sits in an in-place
+ * Blanket inside the canvas: an inline Modal's field lists portal there.
  *
  * Returns one line per escape; empty when the demo is contained.
  */
@@ -26,6 +28,13 @@ const TAKEOVER_SELECTOR = [
     '.plus-flag-container[data-container-position="fixed"]',
 ].join(', ');
 
+/** A field's floating list anchored inside an in-place Blanket that is itself in the canvas. */
+const isFieldListInPlace = (el, canvasElement) => {
+    if (!el.classList.contains('plus-listbox--floating')) return false;
+    const blanket = el.closest('.plus-modal-blanket');
+    return Boolean(blanket) && canvasElement.contains(blanket);
+};
+
 export const findEscapes = (canvasElement, doc = canvasElement.ownerDocument) => {
     const win = doc.defaultView;
     const escapes = [];
@@ -33,6 +42,7 @@ export const findEscapes = (canvasElement, doc = canvasElement.ownerDocument) =>
         if (!canvasElement.contains(el) && isShown(el, win)) escapes.push(`over the page: ${describe(el)}`);
     }
     for (const el of canvasElement.querySelectorAll('*')) {
+        if (isFieldListInPlace(el, canvasElement)) continue;
         if (win.getComputedStyle(el).position === 'fixed' && isShown(el, win)) escapes.push(`fixed to the screen: ${describe(el)}`);
     }
     return escapes;

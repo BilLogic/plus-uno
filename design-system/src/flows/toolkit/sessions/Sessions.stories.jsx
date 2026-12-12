@@ -1,4 +1,5 @@
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { findEscapes } from '@/storybook-docs/lib/contained-demos.js';
 
 import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW } from '../fixtures.js';
 import SessionsPage from './SessionsPage.jsx';
@@ -741,10 +742,16 @@ const expectFlagLeaving = (canvas, title) => waitFor(() => {
     expect(!flag || flag.hasAttribute('data-leaving'), `the "${title}" Flag is leaving`).toBe(true);
 });
 
-/** Picks Illness, the one reason the boards draw. */
+/**
+ * Picks Illness, the one reason the boards draw. While the list shows, the
+ * docs guard counts nothing: the list sits in the Modal's in-place Blanket.
+ */
 const chooseIllness = async (canvasElement, dialog) => {
     await userEvent.click(within(dialog).getByRole('combobox', { name: /^Reason/ }));
-    await userEvent.click(await within(canvasElement.ownerDocument.body).findByRole('option', { name: 'Illness' }));
+    const illness = await within(canvasElement.ownerDocument.body).findByRole('option', { name: 'Illness' });
+    await waitFor(() => expect(getComputedStyle(illness.closest('.plus-listbox--floating')).opacity).toBe('1'));
+    await expect(findEscapes(canvasElement)).toEqual([]);
+    await userEvent.click(illness);
     await waitFor(() => expect(canvasElement.ownerDocument.body.querySelector('.plus-listbox--floating')).toBeNull());
 };
 
