@@ -47,6 +47,7 @@ const KIND_TAGS = {
     'fill-in': { text: 'Fill-in, one session', appearance: 'info' },
     full: { text: 'Weekly · Full', appearance: 'neutral' },
     mine: { text: 'You are on this', appearance: 'success' },
+    took: { text: 'You took this', appearance: 'success' },
 };
 const tagOf = (row) => {
     if (row.full) return KIND_TAGS.full;
@@ -82,8 +83,10 @@ const needsYou = (row) => Boolean(REFLECTION_LEFT[row.reflection]);
 
 // "now" as a Date, from an ISO string or a Date.
 const toDate = (now) => (now instanceof Date ? now : new Date(now));
-const pad = (n) => String(n).padStart(2, '0');
-const dayOf = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+/** A number as two digits: 9 reads "09". */
+export const pad = (n) => String(n).padStart(2, '0');
+/** A Date's day as `YYYY-MM-DD`, in local time. */
+export const dayOf = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
 /** "15:30" less the join window, as the boards write a time: "3:15". */
 const joinTime = (start) => {
@@ -147,15 +150,28 @@ TipTag.propTypes = {
     children: PropTypes.node.isRequired,
 };
 
-/** The one Button an open row offers: Take session on a fill-in, Sign up on a weekly slot. Its name adds the school and date. */
-const rowAction = (row, { onTakeSession, onSignUp }) => {
-    if (row.kind === 'fill-in') {
-        return <Button text="Take session" spacing="compact" aria-label={`Take session, ${row.school}, ${row.date}`} onClick={() => onTakeSession?.(row)} />;
-    }
-    if (row.kind === 'weekly' && !row.full) {
-        return <Button text="Sign up" spacing="compact" aria-label={`Sign up, ${row.school}, ${row.date}`} onClick={() => onSignUp?.(row)} />;
-    }
+/** The one action an open row offers, if any: Take session on a fill-in, Sign up on a weekly slot with a spot left. */
+const actionText = (row) => {
+    if (row.kind === 'fill-in') return 'Take session';
+    if (row.kind === 'weekly' && !row.full) return 'Sign up';
     return null;
+};
+
+/** The accessible name of an open row's action: its text, then the school and date. Null when the row has none. */
+export const actionLabel = (row) => {
+    const text = actionText(row);
+    return text ? `${text}, ${row.school}, ${row.date}` : null;
+};
+
+/**
+ * The one Button an open row offers. Its name adds the school and date. Take
+ * session also says which table it was pressed in, `from`: `open` or `all`.
+ */
+const rowAction = (row, { onTakeSession, onSignUp }, from) => {
+    const text = actionText(row);
+    if (!text) return null;
+    const onClick = row.kind === 'fill-in' ? () => onTakeSession?.(row, { from }) : () => onSignUp?.(row);
+    return <Button text={text} spacing="compact" aria-label={actionLabel(row)} onClick={onClick} />;
 };
 
 // The columns. Every column but School and period sets a width, so the
@@ -186,8 +202,8 @@ const OPEN_HEAD = head('Tutors', WIDTH.tutors, 'Type', WIDTH.tag);
 const ALL_HEAD = head('Tutors', WIDTH.tutors, 'Status', WIDTH.tag);
 const MINE_HEAD = head('Students', WIDTH.students, 'Status', WIDTH.longTag);
 
-/** A row of Open to you or All sessions: date, time, school and period, tutors, its tag, and its action if it has one. */
-const openRow = (row, handlers) => {
+/** A row of Open to you or All sessions (`from`: `open` or `all`): date, time, school and period, tutors, its tag, and its action if it has one. */
+const openRow = (row, handlers, from) => {
     const tag = tagOf(row);
     return {
         key: row.id,
@@ -197,7 +213,7 @@ const openRow = (row, handlers) => {
             { key: row.school, content: schoolAndPeriod(row) },
             { key: row.tutors, content: <span style={subtle}>{row.tutors}</span> },
             { key: tag.text, content: <StatusTag appearance={tag.appearance}>{tag.text}</StatusTag> },
-            { key: 'action', align: 'end', content: rowAction(row, handlers) },
+            { key: 'action', align: 'end', content: rowAction(row, handlers, from) },
         ],
     };
 };
@@ -225,7 +241,10 @@ const mineRow = (row, today, { onOpenSession }) => {
         status = <TipTag id={`${row.id}-canceled`} tip={row.canceled} appearance="warning">Canceled by the school</TipTag>;
         statusKey = 'Canceled by the school';
     } else if (row.tag) {
-        status = <TipTag id={`${row.id}-tag`} tip={row.tag.tip} appearance={row.tag.appearance}>{row.tag.text}</TipTag>;
+        // A tag with something more to say takes focus for its tip; a fill-in's Fill-in tag says it all.
+        status = row.tag.tip
+            ? <TipTag id={`${row.id}-tag`} tip={row.tag.tip} appearance={row.tag.appearance}>{row.tag.text}</TipTag>
+            : <StatusTag appearance={row.tag.appearance}>{row.tag.text}</StatusTag>;
         statusKey = row.tag.text;
     } else {
         status = <span style={subtle}>{isToday ? `Join opens ${join}` : 'Scheduled'}</span>;
@@ -385,9 +404,15 @@ const sortGroup = (rows, { key, order }) => {
         .localeCompare(String(b.cells[column].key), undefined, { numeric: true, sensitivity: 'base' }) * direction);
 };
 
-/** "Open to you" with the count beside it. */
+/** The test id of the Open to you title, which takes focus when nothing nearer can. */
+export const OPEN_TITLE = 'sessions-open-title';
+
+/**
+ * "Open to you" with the count beside it. It takes focus from script only
+ * (`tabIndex={-1}`): the page's last place to put focus that is sure to stay.
+ */
 const OpenTitle = ({ count }) => (
-    <span style={inline}>
+    <span style={inline} tabIndex={-1} data-testid={OPEN_TITLE}>
         <span>Open to you</span>
         <CountTag value={count} showZero label={`${count} open`} />
     </span>
@@ -537,7 +562,7 @@ const SessionsList = ({
                 <DynamicTable
                     label="Open to you"
                     head={OPEN_HEAD}
-                    rows={open.map((row) => openRow(row, handlers))}
+                    rows={open.map((row) => openRow(row, handlers, 'open'))}
                     defaultSortKey="date"
                     defaultSortOrder="ascending"
                     rowsPerPage={4}
@@ -565,7 +590,7 @@ const SessionsList = ({
                         key="all"
                         label="All sessions"
                         head={ALL_HEAD}
-                        rows={all.map((row) => openRow(row, handlers))}
+                        rows={all.map((row) => openRow(row, handlers, 'all'))}
                         defaultSortKey="date"
                         defaultSortOrder="ascending"
                         rowsPerPage={25}
@@ -616,7 +641,8 @@ SessionsList.propTypes = {
     open: PropTypes.arrayOf(sessionShape),
     /**
      * Mine, by range (`week`, `next`, `month`, `semester`): the weeks it lists, each `{ band, rows }`. A row is placed by
-     * `day` and `start`; `canceled` holds the school's note, and `tag` (`{ text, appearance, tip }`) a status the school set.
+     * `day` and `start`; `canceled` holds the school's note, and `tag` (`{ text, appearance, tip }`) a status the school set
+     * or the Fill-in tag of a fill-in the tutor took, which has no tip.
      */
     mine: PropTypes.objectOf(PropTypes.arrayOf(weekShape)),
     /**
@@ -624,7 +650,7 @@ SessionsList.propTypes = {
      * `upload` with its `uploadTip`, and an optional `escalation`, `{ state, tip }`), a `countTip` for its count, and whether it starts open.
      */
     earlier: earlierShape,
-    /** All sessions: every session a tutor could join, the tutor's own (`kind: 'mine'`) and full slots (`full`) included. */
+    /** All sessions: every session a tutor could join, the tutor's own (`kind: 'mine'`), fill-ins they took (`kind: 'took'`) and full slots (`full`) included. */
     all: PropTypes.arrayOf(sessionShape),
     /** The fixed "now" (an ISO string or a Date): which row is today and when its Zoom opens. */
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
@@ -640,7 +666,7 @@ SessionsList.propTypes = {
     search: PropTypes.string,
     /** Called with the search text on every edit. */
     onSearchChange: PropTypes.func,
-    /** A fill-in's Take session: called with the row. */
+    /** A fill-in's Take session: called with the row and the table it was pressed in, `{ from }`: `open` (Open to you) or `all` (All sessions). */
     onTakeSession: PropTypes.func,
     /** A weekly slot's Sign up: called with the row. */
     onSignUp: PropTypes.func,
