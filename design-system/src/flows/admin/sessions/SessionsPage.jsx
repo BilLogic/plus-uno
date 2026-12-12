@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, ButtonItem, DropdownMenu, Heading, PageHeader, Sidebar, Tabs } from '@/components';
+import { Button, ButtonItem, DropdownMenu, Heading, PageHeader, Sidebar } from '@/components';
 import { Frame, Page } from '@/templates';
 
 import ApprovalsQueue from './ApprovalsQueue.jsx';
@@ -10,19 +10,12 @@ import { CALL_OFFS, INBOX_COUNT, SUPERVISOR_ACCOUNT, sessionsSidebarGroups } fro
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Navigation', 'Filtering', 'Search', 'Empty', 'Common actions', 'Notifications'];
 
-/** The page tabs, in the order they are drawn. Only Approvals is built so far. */
-export const SESSIONS_TABS = [
-    { key: 'schedule', label: 'Schedule' },
-    { key: 'approvals', label: 'Approvals' },
-    { key: 'escalations', label: 'Escalations' },
-    { key: 'reflections', label: 'Reflections' },
-];
-
 /**
- * The page header: the h1 with its one description line, the page's More
- * menu, and the page tabs.
+ * The page header: the h1 with its one description line and the page's More
+ * menu. The page's other tabs (Schedule, Escalations, Reflections) join it
+ * once they are built: a strip with Approvals alone would switch nothing.
  */
-const SessionsHeader = ({ onSelectTab, onLoadTerm, onExportView }) => (
+const SessionsHeader = ({ onLoadTerm, onExportView }) => (
     <PageHeader
         disableTitleStyles
         title={(
@@ -42,27 +35,18 @@ const SessionsHeader = ({ onSelectTab, onLoadTerm, onExportView }) => (
                 <ButtonItem onClick={onExportView}>Export this view</ButtonItem>
             </DropdownMenu>
         )}
-        bottomBar={(
-            // Approvals is the one tab built: another tab is reported and the page stays here.
-            <Tabs activeKey="approvals" onSelect={(key) => { if (key !== 'approvals') onSelectTab?.(key); }} aria-label="Sessions">
-                {SESSIONS_TABS.map((tab) => (
-                    <Tabs.Tab key={tab.key} eventKey={tab.key}>{tab.label}</Tabs.Tab>
-                ))}
-            </Tabs>
-        )}
     />
 );
 
 SessionsHeader.propTypes = {
-    onSelectTab: PropTypes.func,
     onLoadTerm: PropTypes.func,
     onExportView: PropTypes.func,
 };
 
 /**
- * Admin › Sessions, on its Approvals tab: where a supervisor decides late
+ * Admin › Sessions, its Approvals slice: where a supervisor decides late
  * call-offs and weekly changes, Excused or Unexcused, in the Frame with the
- * supervisor Sidebar. The Sidebar's Sessions count follows the decisions.
+ * supervisor Sidebar. The Sidebar's Sessions count follows the queue.
  * Everything is read from the fixtures into memory and reported through
  * callbacks.
  */
@@ -73,7 +57,6 @@ const SessionsPage = ({
     defaultScope,
     defaultSearch,
     defaultSelectedId,
-    onSelectTab,
     onLoadTerm,
     onExportView,
     onDecide,
@@ -84,8 +67,8 @@ const SessionsPage = ({
     onInbox = () => {},
 }) => {
     const [host, setHost] = useState(null);
-    const [decidedIds, setDecidedIds] = useState([]);
-    const toDecide = callOffs.filter((c) => c.isMine && !decidedIds.includes(c.id)).length;
+    const [waiting, setWaiting] = useState(callOffs);
+    const toDecide = waiting.filter((c) => c.isMine).length;
 
     return (
         <div ref={setHost} style={{ position: 'relative', inlineSize: '100%', minBlockSize: '100%' }}>
@@ -102,7 +85,7 @@ const SessionsPage = ({
                     />
                 )}
             >
-                <Page header={<SessionsHeader onSelectTab={onSelectTab} onLoadTerm={onLoadTerm} onExportView={onExportView} />}>
+                <Page header={<SessionsHeader onLoadTerm={onLoadTerm} onExportView={onExportView} />}>
                     {host && (
                         <ApprovalsQueue
                             callOffs={callOffs}
@@ -110,14 +93,9 @@ const SessionsPage = ({
                             defaultSearch={defaultSearch}
                             defaultSelectedId={defaultSelectedId}
                             panelContainer={host}
-                            onDecide={(request, outcome) => {
-                                setDecidedIds((prev) => [...prev, request.id]);
-                                onDecide?.(request, outcome);
-                            }}
-                            onUndo={(request) => {
-                                setDecidedIds((prev) => prev.filter((id) => id !== request.id));
-                                onUndo?.(request);
-                            }}
+                            onDecide={onDecide}
+                            onUndo={onUndo}
+                            onQueueChange={setWaiting}
                             onMakeLead={onMakeLead}
                             onOpenTutor={onOpenTutor}
                             onSeeAutomated={onSeeAutomated}
@@ -130,7 +108,7 @@ const SessionsPage = ({
 };
 
 SessionsPage.propTypes = {
-    /** Every request waiting for a decision. Defaults to the fixtures' six, three of them Sam's. */
+    /** Every request waiting for a decision. Defaults to the fixtures' six, three of them the supervisor's own. */
     callOffs: ApprovalsQueue.propTypes.callOffs,
     /** The signed-in supervisor. */
     account: PropTypes.shape({
@@ -146,15 +124,13 @@ SessionsPage.propTypes = {
     defaultSearch: PropTypes.string,
     /** The request whose decision Panel is open at first. */
     defaultSelectedId: PropTypes.string,
-    /** Called with the key of a page tab other than Approvals (`schedule`, `escalations`, `reflections`). */
-    onSelectTab: PropTypes.func,
     /** More › Load term. */
     onLoadTerm: PropTypes.func,
     /** More › Export this view. */
     onExportView: PropTypes.func,
-    /** Called with the request and `excused`, `unexcused`, `approved` or `declined`. */
+    /** Called once a decision holds, with the request and `excused` (when its Flag's time ends or it is dismissed), `unexcused`, `approved` or `declined`. */
     onDecide: PropTypes.func,
-    /** Called with the request when Undo puts it back in the queue. */
+    /** Called with the request when Undo on its excused Flag puts it back in the queue. */
     onUndo: PropTypes.func,
     /** Called with the request when its fill-in is made lead. */
     onMakeLead: PropTypes.func,

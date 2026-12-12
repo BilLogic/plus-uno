@@ -9,16 +9,17 @@ import * as stories from './ApprovalsQueue.stories.jsx';
 const Q = '[data-testid="approvals-queue"]';
 const FIRST_ROW = `${Q} tbody tr:first-child`;
 
+// Notes in the Part board's anatomy words, kept to the pieces this slice builds.
 export const ANATOMY = [
-    { label: 'Section', selector: `${Q} .plus-template-section`, component: 'Section, Table', description: 'Search and filters over a table; a visually hidden heading names it for screen readers. Under the page tabs it has no views row', side: 'top', at: 'start' },
-    { label: 'Rule note', selector: `${Q} .plus-template-section-description`, component: 'Page-specific', description: 'Who decides what: under 12 h and recurring call-offs here, 12 h or more automatically', side: 'top', at: 'middle' },
+    { label: 'Section', selector: `${Q} .plus-template-section`, component: 'Section, Table', description: 'Search and filters over a table; a visually hidden heading names it for screen readers', side: 'top', at: 'start' },
+    { label: 'Rule note', selector: `${Q} .plus-template-section-description`, component: 'Page-specific', description: '"Under 12 h you decide. 12 h or more is approved automatically."', side: 'top', at: 'middle' },
     { label: 'Search', selector: `${Q} .plus-search-field`, component: 'SearchField, compact', description: 'Searches requests by tutor, school, or reason', side: 'start', at: 'middle' },
-    { label: 'Scope', selector: `${Q} button:has(.plus-filter-btn__label)`, component: 'FilterButton, PopupSelect', description: 'My tutors or All tutors, right after Search', side: 'top', at: 'end' },
-    { label: 'Header row', selector: `${Q} thead tr`, component: 'DynamicTable', description: 'Sortable columns: Tutor, Session, Notice, Unexcused this term, Coverage, then Reason', side: 'end', at: 'start' },
+    { label: 'Filters', selector: `${Q} button:has(.plus-filter-btn__label)`, component: 'FilterButton, PopupSelect', description: 'Scope, School, Type, right after Search', side: 'top', at: 'end' },
+    { label: 'Header row', selector: `${Q} thead tr`, component: 'DynamicTable', description: 'Sortable columns: Tutor, Session, Notice, Unexcused this term, Coverage, Reason', side: 'end', at: 'start' },
     { label: 'Row', selector: FIRST_ROW, component: 'DynamicTable, Avatar', description: 'One request: tutor, session, notice, unexcused this term, coverage, reason', side: 'start', at: 'middle' },
     { label: 'Coverage', selector: `${FIRST_ROW} .plus-status`, component: 'StatusTag or Page-specific', description: '"No lead" in a tag, or who covers it as "4 of 4"', side: 'end', at: 'middle' },
-    { label: 'Decide', selector: `${FIRST_ROW} td:last-child button`, component: 'Button, default, compact', description: 'Opens the decision Panel for that row; so does a press on the row', side: 'end', at: 'middle' },
-    { label: 'Footer pager', selector: `${Q} nav`, component: 'Pagination', description: 'Row range and page controls under the table', side: 'end', at: 'end' },
+    { label: 'Decide', selector: `${FIRST_ROW} td:last-child button`, component: 'Button, default, compact', description: 'Opens the decision Panel for that row', side: 'end', at: 'middle' },
+    { label: 'Footer pager', selector: `${Q} nav`, component: 'DynamicTable, Pagination', description: 'Row range and page controls under the table', side: 'end', at: 'end' },
 ];
 
 export const RULES = [
@@ -107,7 +108,7 @@ export const DecisionPanelNoLead = {
 };
 
 export const DecisionPanelFilled = {
-    name: 'Unexcused',
+    name: 'Filled call-off',
     render: () => <DecisionPanel request={request('nina-becker')} />,
 };
 

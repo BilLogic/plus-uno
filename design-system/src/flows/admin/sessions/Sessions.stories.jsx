@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import SessionsPage from './SessionsPage.jsx';
+import { EXCUSED_FLAGS } from './ApprovalsQueue.jsx';
 import { CALL_OFFS } from './fixtures.js';
 
 const TEST = ['!dev'];
@@ -14,10 +15,11 @@ const panelOf = (canvasElement) => within(canvasElement.ownerDocument.body)
 
 /**
  * Admin › Sessions: where a supervisor tracks session schedules and decides
- * late call-offs. This slice builds the Approvals tab: the call-offs and
- * weekly changes to decide, Excused or Unexcused, in a floating Panel. The
- * Schedule, Escalations and Reflections tabs are drawn; choosing one is
- * reported and the page stays on Approvals.
+ * late call-offs. This slice builds Approvals: the call-offs and weekly
+ * changes to decide, Excused or Unexcused, in a floating Panel. An excused
+ * call-off lands as its own Flag with a countdown and Undo, and is reported
+ * when the Flag's time ends or it is dismissed. The page's other tabs
+ * (Schedule, Escalations, Reflections) join a tab strip once they are built.
  *
  * One story per drawn board (Call-offs to decide, Decide a call-off in the
  * Panel, Nothing to decide). Walkthroughs are `Test: …` stories kept out of
@@ -30,7 +32,6 @@ export default {
     parameters: { layout: 'fullscreen', fullPage: true },
     args: {
         callOffs: CALL_OFFS,
-        onSelectTab: fn(),
         onLoadTerm: fn(),
         onExportView: fn(),
         onDecide: fn(),
@@ -42,15 +43,17 @@ export default {
     },
 };
 
-/** Board 1: Call-offs to decide, Sam's three under My tutors. */
+/** Board 1: Call-offs to decide, the supervisor's three under My tutors. */
 export const CallOffsToDecide = {
     name: 'Call-offs to decide',
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Sessions' });
-        await expect(canvas.getByRole('tab', { name: 'Approvals' })).toHaveAttribute('aria-selected', 'true');
+        await expect(canvas.queryByRole('tablist')).toBeNull();
         await expect(canvas.getByText('Under 12 h and recurring call-offs you decide. One-time 12 h or more is approved automatically.')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Scope: My tutors' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'School: All schools' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Type: All types' })).toBeInTheDocument();
         await expect(namesIn(canvas)).toEqual(['Amelia Blue', 'Nina Becker', 'Diego Alvarez']);
         await expect(canvas.getByText('1–3 of 3')).toBeInTheDocument();
     },
@@ -80,7 +83,7 @@ export const NothingToDecide = {
         await expect(canvas.getByText('Call-offs under 12 hours and recurring call-offs show up here to decide.')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'See automated' })).toBeInTheDocument();
         await expect(canvas.getByRole('searchbox', { name: 'Search requests' })).toBeInTheDocument();
-        await expect(canvas.queryByRole('table')).toBeNull();
+        await expect(canvas.queryByRole('columnheader')).toBeNull();
     },
 };
 
@@ -94,14 +97,17 @@ export const TestExcuseAndUndo = {
         await userEvent.click(await canvas.findByRole('button', { name: 'Decide Amelia Blue' }));
         const panel = within(await panelOf(canvasElement));
         await userEvent.click(panel.getByRole('button', { name: 'Excuse, next' }));
-        await expect(args.onDecide).toHaveBeenCalledWith(expect.objectContaining({ id: 'amelia-blue' }), 'excused');
         await waitFor(() => expect(body.getByRole('heading', { name: 'Nina Becker · call-off' })).toBeInTheDocument());
         await expect(namesIn(canvas)).toEqual(['Nina Becker', 'Diego Alvarez']);
-        await expect(await body.findByText('Excused Amelia Blue')).toBeInTheDocument();
-        await expect(body.getByText('Garfield 2:10 pm still needs a lead.')).toBeInTheDocument();
-        await userEvent.click(body.getByRole('button', { name: 'Undo' }));
+        const flags = within(await body.findByTestId(EXCUSED_FLAGS));
+        await expect(flags.getByText('Excused Amelia Blue')).toBeInTheDocument();
+        await expect(flags.getByText('Garfield 2:10 pm still needs a lead.')).toBeInTheDocument();
+        // The excuse is reported when the Flag's time ends or it is dismissed, not while Undo is offered.
+        await expect(args.onDecide).not.toHaveBeenCalled();
+        await userEvent.click(flags.getByRole('button', { name: 'Undo' }));
         await waitFor(() => expect(namesIn(canvas)).toEqual(['Amelia Blue', 'Nina Becker', 'Diego Alvarez']));
         await expect(args.onUndo).toHaveBeenCalledWith(expect.objectContaining({ id: 'amelia-blue' }));
+        await expect(args.onDecide).not.toHaveBeenCalled();
     },
 };
 
@@ -141,9 +147,9 @@ export const TestDecideEverything = {
     },
 };
 
-/** Widen the Scope to All tutors, then search by reason. */
+/** Widen the Scope to All tutors, search by reason, then narrow by School. */
 export const TestScopeAndSearch = {
-    name: 'Test: scope and search',
+    name: 'Test: scope, search and filters',
     tags: TEST,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -153,18 +159,9 @@ export const TestScopeAndSearch = {
         await waitFor(() => expect(namesIn(canvas)).toHaveLength(6));
         await userEvent.type(canvas.getByRole('searchbox', { name: 'Search requests' }), 'exam');
         await waitFor(() => expect(namesIn(canvas)).toEqual(['Sara Novak', 'Amelia Blue']));
-        await expect(canvas.getByText('2 of 6 call-offs')).toBeInTheDocument();
-    },
-};
-
-/** Another page tab is reported; Approvals stays selected. */
-export const TestOtherTabs = {
-    name: 'Test: other tabs',
-    tags: TEST,
-    play: async ({ canvasElement, args }) => {
-        const canvas = within(canvasElement);
-        await userEvent.click(await canvas.findByRole('tab', { name: 'Schedule' }));
-        await expect(args.onSelectTab).toHaveBeenCalledWith('schedule');
-        await expect(canvas.getByRole('tab', { name: 'Approvals' })).toHaveAttribute('aria-selected', 'true');
+        await userEvent.click(canvas.getByRole('button', { name: 'School: All schools' }));
+        await userEvent.click(await body.findByRole('option', { name: 'Garfield Middle' }));
+        await waitFor(() => expect(namesIn(canvas)).toEqual(['Amelia Blue']));
+        await expect(canvas.getByText('1 of 6 call-offs')).toBeInTheDocument();
     },
 };
