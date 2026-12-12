@@ -1,0 +1,143 @@
+import React from 'react';
+import { expect, fn } from 'storybook/test';
+
+import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
+import FlagsTable from './FlagsTable.jsx';
+import {
+    CAUGHT_UP_RECORDINGS,
+    CAUGHT_UP_TOTALS,
+    COACHING_TODAY,
+    DECIDED_RECORDINGS,
+    OPEN_RECORDINGS,
+    TOTALS,
+} from './fixtures.js';
+import * as stories from './FlagsTable.stories.jsx';
+
+const PART = '[data-testid="flags-table"]';
+const FIRST_ROW = `${PART} tbody tr:first-child`;
+
+export const ANATOMY = [
+    { label: 'Title', selector: `${PART} .plus-template-section-title`, component: 'Heading', description: '"Flagged recordings": shown because the Section has actions', side: 'top', at: 'start' },
+    { label: 'More', selector: `${PART} button[aria-label="More actions"]`, component: 'IconButton, DropdownMenu', description: 'A menu: Export as CSV', side: 'top', at: 'middle' },
+    { label: 'Start reviewing', selector: `${PART} .plus-btn--primary`, component: 'Button, primary', description: 'Opens the oldest High first', side: 'top', at: 'end' },
+    { label: 'Search', selector: `${PART} input[type="search"]`, component: 'SearchField', description: '"Search tutor"', side: 'start', at: 'start' },
+    { label: 'Filters', selector: `${PART} .plus-filter-btn`, component: 'FilterButton, PopupSelect', description: 'Status, Scope, Area and Severity, each its own labeled button', side: 'top', at: 'middle' },
+    { label: 'Count and Reset filters', selector: `${PART} [role="status"]`, component: 'Button, subtle', description: '"14 of 70 recordings" and Reset filters, once filtered', side: 'end', at: 'start' },
+    { label: 'Header row', selector: `${PART} thead tr`, component: 'DynamicTable', description: 'Tutor, First flagged moment, Area, Session; Supervisor too when Scope is All tutors', side: 'end', at: 'middle' },
+    { label: 'Tutor', selector: `${FIRST_ROW} td:nth-child(1)`, component: 'Button, link', description: 'Opens the recording in the page’s Panel', side: 'start', at: 'middle' },
+    { label: 'High and New tags', selector: `${FIRST_ROW} .plus-status`, component: 'StatusTag', description: 'Before the moment, on a High flag or a flag from today', side: 'start', at: 'middle' },
+    { label: 'Moment', selector: `${FIRST_ROW} td:nth-child(2) .plus-btn--link`, component: 'Button, link', description: 'The first flagged moment; opens the full review', side: 'end', at: 'middle' },
+    { label: 'Session', selector: `${FIRST_ROW} td:last-child`, component: 'DynamicTable', description: 'The date of the session', side: 'end', at: 'middle' },
+    { label: 'Pager', selector: `${PART} nav`, component: 'Pagination', description: '"1–14 of 14 recordings", Previous and Next', side: 'end', at: 'end' },
+];
+
+export const RULES = [
+    'Each tutor belongs to one supervisor: an affiliation plus a surname range. Mine is that scope.',
+    'One row per recording: its first flagged moment stands for the rest, and "+N more" says how many follow.',
+    'To review lists High first, then the oldest session first; Start reviewing opens the oldest High.',
+    'Each filter is its own labeled button after Search; the count and Reset filters show once filtered, Mine included.',
+];
+
+const DEFAULT_PROPS = {
+    recordings: OPEN_RECORDINGS,
+    decided: DECIDED_RECORDINGS,
+    totals: TOTALS,
+    today: COACHING_TODAY,
+    status: 'ready',
+    onFilterChange: fn(),
+    onSearchChange: fn(),
+    onOpenRecording: fn(),
+    onReviewRecording: fn(),
+    onStartReviewing: fn(),
+    onExport: fn(),
+    onRetry: fn(),
+};
+
+const renderPage = () => (
+    <PartPage
+        part="FlagsTable"
+        flow="Admin"
+        component={FlagsTable}
+        stories={stories}
+        partWidth="fill"
+        defaultProps={DEFAULT_PROPS}
+        anatomy={ANATOMY}
+        rules={RULES}
+    />
+);
+
+export default {
+    title: 'Flows/Admin/Parts/Flags table',
+    component: FlagsTable,
+    tags: ['autodocs'],
+    parameters: {
+        layout: 'padded',
+        docs: {
+            page: renderPage,
+        },
+    },
+    excludeStories: ['ANATOMY', 'RULES'],
+    args: DEFAULT_PROPS,
+};
+
+/** The full Part page with the six blocks. */
+export const PartPageStory = {
+    name: 'Flags table',
+    parameters: {
+        a11y: {
+            config: {
+                // The Part page draws the table several times (the part, anatomy, states), so their pagers share one name, colliding under landmark-unique.
+                rules: [{ id: 'landmark-unique', enabled: false }],
+            },
+        },
+    },
+    render: renderPage,
+    play: async ({ canvasElement }) => {
+        const livePart = canvasElement.querySelector(`section[aria-labelledby="heading-the-part"] ${PART}`);
+        expect(livePart).not.toBeNull();
+        expect(livePart.getBoundingClientRect().width).toBeGreaterThanOrEqual(100);
+
+        const propsBlock = canvasElement.querySelector('[data-testid="part-properties"]');
+        expect(propsBlock).not.toBeNull();
+        const hasRow = propsBlock.querySelector('tbody tr, tr');
+        const hasGapRow = propsBlock.querySelector('.plus-docs-gap-row');
+        expect(hasRow || hasGapRow, 'Properties block has either a row or the gap row').toBeTruthy();
+    },
+};
+
+/* ---------- Declared state stories for the Part ---------- */
+
+export const Mine = {
+    name: 'Mine',
+    render: (args) => <FlagsTable {...args} />,
+};
+
+export const RecordingOpen = {
+    name: 'Recording open',
+    args: { openId: 'm1' },
+    render: (args) => <FlagsTable {...args} />,
+};
+
+export const Decided = {
+    name: 'Decided',
+    args: { defaultFilters: { status: 'Decided', scope: 'All tutors' } },
+    render: (args) => <FlagsTable {...args} />,
+};
+
+export const Loading = {
+    name: 'Loading',
+    args: { status: 'loading' },
+    render: (args) => <FlagsTable {...args} />,
+};
+
+export const CouldntLoad = {
+    name: 'Error',
+    args: { status: 'error' },
+    render: (args) => <FlagsTable {...args} />,
+};
+
+export const CaughtUp = {
+    name: 'Caught up',
+    args: { recordings: CAUGHT_UP_RECORDINGS, totals: CAUGHT_UP_TOTALS },
+    render: (args) => <FlagsTable {...args} />,
+};

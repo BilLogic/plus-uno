@@ -1,4 +1,53 @@
 {
+  "Admin": {
+    "FlagsTable": {
+      "name": "Flags table",
+      "componentName": "FlagsTable",
+      "flow": "Admin",
+      "description": "Flags table: the recordings in a supervisor's scope that the AI flagged, one row per recording. A title row with More (Export as CSV) and Start reviewing; a search and filter row (Status, Scope, Area, Severity) with a count and Reset filters once filtered; then the table with a pager. A recording's tutor opens it in the page's Panel; its moment opens the full review. Filters and search live in memory unless the page owns them.",
+      "source": "design-system/src/flows/admin/coaching/FlagsTable.jsx",
+      "storyFile": "design-system/src/flows/admin/coaching/FlagsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "ButtonItem",
+          "DropdownMenu",
+          "DynamicTable",
+          "EmptyState",
+          "FilterButton",
+          "IconButton",
+          "PopupSelect",
+          "SearchField",
+          "Skeleton",
+          "StatusTag",
+          "Tooltip"
+        ],
+        "templates": [
+          "Section",
+          "Table"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Loading",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Coaching"
+      ],
+      "states": [
+        "Mine",
+        "RecordingOpen",
+        "Decided",
+        "Loading",
+        "CouldntLoad",
+        "CaughtUp"
+      ]
+    }
+  },
   "Home": {
     "Inbox": {
       "name": "Inbox",
