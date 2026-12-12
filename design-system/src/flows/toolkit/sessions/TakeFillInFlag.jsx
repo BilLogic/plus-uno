@@ -13,7 +13,7 @@ export const TAKE_FILL_IN_FLAGS = 'take-fill-in-flags';
 const flagDate = (date) => date.replace(',', '');
 
 /** One result as a Flag in the stack's queue. */
-const flagOf = ({ id, result, session }, { onUndo, onDismiss, autohide }) => {
+const flagOf = ({ id, result, session }, { onUndo, onSeeOpen, onDismiss, autohide }) => {
     const where = `${session.school}, ${flagDate(session.date)}`;
     const dismiss = () => onDismiss?.(id);
     if (result === 'takenFirst') {
@@ -21,8 +21,9 @@ const flagOf = ({ id, result, session }, { onUndo, onDismiss, autohide }) => {
             id,
             icon: <Icon name="triangle-exclamation" color="warning" />,
             title: 'That fill-in was just taken',
-            children: `Another tutor took ${where} first. Pick another one from Open to you.`,
-            // It names what to do next, so it waits for its × rather than leaving on its own.
+            children: 'Another tutor took it first.',
+            actions: [{ text: 'See Open to you', onClick: () => onSeeOpen?.(id) }],
+            // It offers what to do next, so it waits for its action or its × rather than leaving on its own.
             autohide: false,
             onDismiss: dismiss,
         };
@@ -49,12 +50,12 @@ const flagOf = ({ id, result, session }, { onUndo, onDismiss, autohide }) => {
  * Open to you. Taking goes straight through, so the Flag is the only
  * confirmation.
  */
-const TakeFillInFlag = ({ results = [], onUndo, onDismiss, autohide = true, containerPosition = 'absolute' }) => (
+const TakeFillInFlag = ({ results = [], onUndo, onSeeOpen, onDismiss, autohide = true, containerPosition = 'absolute' }) => (
     <FlagGroup
         position="top-end"
         containerPosition={containerPosition}
         data-testid={TAKE_FILL_IN_FLAGS}
-        flags={results.map((item) => flagOf(item, { onUndo, onDismiss, autohide }))}
+        flags={results.map((item) => flagOf(item, { onUndo, onSeeOpen, onDismiss, autohide }))}
     />
 );
 
@@ -74,6 +75,8 @@ TakeFillInFlag.propTypes = {
     })),
     /** Undo on a taken Flag: called with the Flag's `id`, to give its fill-in back. */
     onUndo: PropTypes.func,
+    /** See Open to you on a taken-first Flag: called with the Flag's `id`, to send the tutor back to Open to you. */
+    onSeeOpen: PropTypes.func,
     /** A Flag's ×, or the end of a taken Flag's countdown: called with the Flag's `id`. */
     onDismiss: PropTypes.func,
     /** Whether a taken Flag leaves when its countdown ends. Turn it off to hold the Flag in place, as its Part page draws it. */

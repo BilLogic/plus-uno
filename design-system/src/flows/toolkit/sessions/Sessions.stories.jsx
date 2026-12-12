@@ -237,7 +237,7 @@ export const TakenBySomeoneElse = {
         await userEvent.click(await canvas.findByRole('button', { name: TAKE_LINCOLN }));
 
         const flag = await flagOf(canvas, 'That fill-in was just taken');
-        await expect(flag).toHaveTextContent('Another tutor took Lincoln Middle, Fri Nov 20 first. Pick another one from Open to you.');
+        await expect(flag).toHaveTextContent('Another tutor took it first.');
         await expect(within(flag).queryByRole('button', { name: 'Undo' })).toBeNull();
 
         await expect(canvas.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6');

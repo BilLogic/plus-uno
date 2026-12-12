@@ -584,13 +584,25 @@ describe('SessionsPageBody', () => {
             expect(document.activeElement).not.toBe(document.body);
         });
 
+        it('See Open to you closes the warning and lands on the first fill-in still open', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody state="takenFirst" now={SESSIONS_DEFAULT_NOW} />);
+            await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
+
+            const flag = flagOf('That fill-in was just taken');
+            await user.click(within(flag).getByRole('button', { name: 'See Open to you' }));
+
+            const open = screen.getByRole('table', { name: /open to you/i });
+            expect(within(open).getAllByRole('button', { name: /^Take session/ })[0]).toHaveFocus();
+        });
+
         it('warns when another tutor took the fill-in first: the row is gone, nothing lands in the Schedule', async () => {
             const user = userEvent.setup();
             render(<SessionsPageBody state="takenFirst" now={SESSIONS_DEFAULT_NOW} />);
             await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
 
             const flag = flagOf('That fill-in was just taken');
-            expect(flag).toHaveTextContent('Another tutor took Lincoln Middle, Fri Nov 20 first. Pick another one from Open to you.');
+            expect(flag).toHaveTextContent('Another tutor took it first.');
             expect(within(flag).queryByRole('button', { name: 'Undo' })).toBeNull();
             expect(within(flag).getByRole('button', { name: 'Dismiss flag' })).toBeInTheDocument();
             expect(screen.queryByText(TAKEN)).toBeNull();

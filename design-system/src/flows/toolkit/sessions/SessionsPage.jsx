@@ -123,9 +123,15 @@ const SessionsPageContent = ({ state, now, onTakeSession, onUndoTake, ...listPro
         if (hadFocus && flag) focusAfterRender.current = () => focusInPlace(flag.next, flag.from);
     };
 
+    // See Open to you closes the warning and lands on the first fill-in still open, or on the Open to you title.
+    const seeOpen = (flagId) => {
+        if (!session.dismiss(flagId)) return;
+        focusAfterRender.current = () => focusFirst(byTestId(TABLE_OF.open)?.querySelector('tbody button'), openTitle());
+    };
+
     return (
         <div ref={pageRef} style={{ display: 'contents' }}>
-            <TakeFillInFlag results={session.flags} onUndo={undo} onDismiss={dismiss} />
+            <TakeFillInFlag results={session.flags} onUndo={undo} onSeeOpen={seeOpen} onDismiss={dismiss} />
             <SessionsList
                 open={session.open}
                 mine={session.mine}
