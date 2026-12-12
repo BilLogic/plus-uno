@@ -346,14 +346,24 @@ export const SESSIONS_DEFAULT_NOW = '2026-11-19T13:52:00';
 export const JOIN_OPENS_MINUTES_BEFORE = 15;
 
 /**
+ * A session's start on a 24-hour clock, from its time as the boards write it
+ * ("12:30 to 1:30"), so the Time column sorts by the clock and not by its
+ * text. Sessions run in school hours, so an hour before 8 is an afternoon one.
+ */
+const startOf = (time) => {
+    const [hour, minutes] = time.split(' to ')[0].split(':').map(Number);
+    return `${String(hour < 8 ? hour + 12 : hour).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+};
+
+/**
  * A row in Open to you or All sessions. `sortDate` orders the Date column
- * (a weekly slot sorts by its first session); `kind` is `fill-in` for one
+ * (a weekly slot sorts by its first session) and `sortTime` the Time column; `kind` is `fill-in` for one
  * session someone needs covered, `weekly` for a slot that repeats, or
  * `mine` for a session the tutor is already on. `full` marks a weekly slot
  * with no spot left. `tutors` is tutors signed up of tutors needed.
  */
 const sessionRow = (id, date, sortDate, time, school, period, tutors, kind, extra = {}) => ({
-    id, date, sortDate, time, school, period, tutors, kind, full: false, ...extra,
+    id, date, sortDate, sortTime: startOf(time), time, school, period, tutors, kind, full: false, ...extra,
 });
 
 const LINCOLN_PARK_FRI_20 = ['lincoln-middle-park-nov-20', 'Fri, Nov 20', '2026-11-20', '12:30 to 1:30', 'Lincoln Middle', 'Ms. Park, period 5', '2 of 3', 'fill-in'];

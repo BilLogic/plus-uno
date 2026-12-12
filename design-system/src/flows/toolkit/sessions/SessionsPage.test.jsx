@@ -209,6 +209,18 @@ describe('SessionsPageBody', () => {
         });
     });
 
+    it('sorts Time by the clock, not by its text: 10:00 before 12:30 before 1:00', async () => {
+        const user = userEvent.setup();
+        render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} view="all" />);
+        const table = screen.getByRole('table', { name: 'All sessions' });
+
+        await user.click(within(table).getByRole('button', { name: /^Time/ }));
+
+        expect(bodyRows(table).map((row) => within(row).getAllByRole('cell')[1].textContent)).toEqual([
+            '10:00 to 11:00', '12:30 to 1:30', '1:00 to 2:00', '1:45 to 2:45', '2:15 to 3:15', '3:30 to 4:30', '3:30 to 4:30',
+        ]);
+    });
+
     it('draws the tutor Sidebar with Sessions selected in the own-Frame page', () => {
         render(<SessionsPage now={SESSIONS_DEFAULT_NOW} />);
         const nav = screen.getByRole('navigation', { name: 'Main' });

@@ -81,21 +81,33 @@ const rowAction = (row, { onTakeSession, onSignUp }) => {
     return null;
 };
 
-// The columns. Type or Status and Action set a width: their tags and buttons
-// must show whole; the rest size to their text.
-const head = (people, kind) => ({
+// The columns. Every column but School and period sets a width, so the
+// school, teacher and period, the longest text in a row, take the room left.
+// The widths are steps of the smallest width token: a date with its Today
+// tag, a time range, a count of tutors or a line about students, a tag, and
+// one compact Button.
+const WIDTH = {
+    date: 'var(--width-1000)',
+    time: 'calc(var(--width-500) * 1.5)',
+    tutors: 'calc(var(--width-500) * 1.5)',
+    students: 'calc(var(--width-500) * 1.75)',
+    tag: 'var(--width-1000)',
+    longTag: 'var(--width-1400)',
+    action: 'var(--width-1000)',
+};
+const head = (people, peopleWidth, kind, kindWidth) => ({
     cells: [
-        { key: 'date', content: 'Date', isSortable: true },
-        { key: 'time', content: 'Time', isSortable: true },
+        { key: 'date', content: 'Date', isSortable: true, width: WIDTH.date },
+        { key: 'time', content: 'Time', isSortable: true, width: WIDTH.time },
         { key: 'school', content: 'School and period', isSortable: true },
-        { key: 'people', content: people, isSortable: true },
-        { key: 'kind', content: kind, isSortable: true, width: 'var(--width-1400)' },
-        { key: 'action', content: 'Action', width: 'var(--width-1400)' },
+        { key: 'people', content: people, isSortable: true, width: peopleWidth },
+        { key: 'kind', content: kind, isSortable: true, width: kindWidth },
+        { key: 'action', content: 'Action', width: WIDTH.action },
     ],
 });
-const OPEN_HEAD = head('Tutors', 'Type');
-const ALL_HEAD = head('Tutors', 'Status');
-const MINE_HEAD = head('Students', 'Status');
+const OPEN_HEAD = head('Tutors', WIDTH.tutors, 'Type', WIDTH.tag);
+const ALL_HEAD = head('Tutors', WIDTH.tutors, 'Status', WIDTH.tag);
+const MINE_HEAD = head('Students', WIDTH.students, 'Status', WIDTH.longTag);
 
 /** A row of Open to you or All sessions: date, time, school and period, tutors, its tag, and its action if it has one. */
 const openRow = (row, handlers) => {
@@ -104,7 +116,7 @@ const openRow = (row, handlers) => {
         key: row.id,
         cells: [
             { key: row.sortDate, content: <span style={medium}>{row.date}</span> },
-            { key: row.time, content: row.time },
+            { key: row.sortTime, content: row.time },
             { key: row.school, content: schoolAndPeriod(row) },
             { key: row.tutors, content: <span style={subtle}>{row.tutors}</span> },
             { key: tag.text, content: <StatusTag appearance={tag.appearance}>{tag.text}</StatusTag> },
