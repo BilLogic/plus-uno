@@ -1,6 +1,6 @@
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import { SESSIONS_DEFAULT_NOW } from '../fixtures.js';
+import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW } from '../fixtures.js';
 import SessionsPage from './SessionsPage.jsx';
 
 /**
@@ -8,14 +8,18 @@ import SessionsPage from './SessionsPage.jsx';
  * page. Open to you lists the fill-ins and weekly slots that fit the tutor's
  * week, with a count, a pager and one action per row: Take session on a
  * fill-in, Sign up on a weekly slot. The Schedule lists the tutor's own
- * sessions this week (Mine), today's tagged Today with when its Zoom opens,
- * or every session a tutor could join (All sessions). Which row is today is
- * read from `now`, which the stories fix at Thu, Nov 19, 1:52 pm. A row's
- * action reports its row through `onTakeSession`, `onSignUp` or
- * `onOpenSession`; nothing opens yet. Data lives in memory and resets on
- * reload.
+ * sessions (Mine), today's tagged Today with when its Zoom opens, or every
+ * session a tutor could join (All sessions). Mine shows a range ("Show:" This
+ * week, Next week, This month or Semester, the longer ones under a band per
+ * week), narrows to a search with a count of the sessions listed, and folds
+ * the earlier sessions under one Earlier row whose count warns when one needs
+ * the tutor. Which row is today is read from `now`, which the stories fix at
+ * Thu, Nov 19, 1:52 pm. A row's action reports its row through
+ * `onTakeSession`, `onSignUp`, `onOpenSession`, `onStartReflection`,
+ * `onUpload` or `onOpenReflection`; nothing opens yet. Data lives in memory
+ * and resets on reload.
  *
- * One story per drawn board (1.1 open to you, 1.2 nothing open), each ending
+ * One story per drawn board (1.1 open to you, 1.2 nothing open, 1.3 Earlier), each ending
  * on its board; walks beyond a board are `Test: …` stories, kept out of the
  * sidebar. A story with a play is a test: `Sessions.test.jsx` runs each one
  * on jsdom, and the Storybook run in the browser.
@@ -33,7 +37,12 @@ export default {
         onTakeSession: fn(),
         onSignUp: fn(),
         onOpenSession: fn(),
+        onStartReflection: fn(),
+        onUpload: fn(),
+        onOpenReflection: fn(),
         onViewChange: fn(),
+        onRangeChange: fn(),
+        onSearchChange: fn(),
         onInbox: fn(),
     },
     render: (args) => (
@@ -69,11 +78,14 @@ const expectSessionsSelected = async (canvas) => {
     await expect(sessions).toHaveAttribute('aria-current', 'page');
 };
 
-/** The Schedule as Mine draws it this week: today's session, then the one the school canceled. */
+/** The Schedule as Mine draws it this week: the Earlier row, folded, then today's session and the one the school canceled. */
 const expectMineThisWeek = async (canvas) => {
     await expect(canvas.getByRole('heading', { level: 2, name: 'Schedule' })).toBeInTheDocument();
     await expect(pill(canvas, 'Mine')).toHaveAttribute('aria-selected', 'true');
-    await expect(dates(canvas, 'Your sessions')).toEqual(['Thu, Nov 19Today', 'Fri, Nov 20']);
+    await expect(canvas.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: This week');
+    await expect(canvas.getByText('2 sessions')).toBeInTheDocument();
+    await expect(dates(canvas, 'Your sessions')).toEqual(['Earlier this week 2', 'Thu, Nov 19Today', 'Fri, Nov 20']);
+    await expect(canvas.getByRole('button', { name: /^Earlier this week/ })).toHaveAttribute('aria-expanded', 'false');
     const today = rowFor(canvas, 'Your sessions', 'Thu, Nov 19');
     await expect(today).toHaveTextContent('Likely: 3 students');
     await expect(today).toHaveTextContent('Join opens 3:15');
@@ -129,6 +141,41 @@ export const NothingOpen = {
         await expect(canvas.queryByRole('button', { name: /^Take session/ })).toBeNull();
         await expect(canvas.queryByRole('button', { name: /^Sign up/ })).toBeNull();
         await expectMineThisWeek(canvas);
+    },
+};
+
+/**
+ * Board 1.3, Earlier: a reflection opens from its session. The Earlier row
+ * holds the last two weeks, open: five reflected sessions, Iris's concern
+ * from Nov 12 closed, and Tuesday's reflection owed, so its count warns
+ * "1 need you". The owed row offers Start reflection; a reflected one opens
+ * its reflection, read only. This week's two sessions follow.
+ */
+export const Earlier = {
+    name: 'Earlier: a reflection opens from its session',
+    args: { state: 'earlier' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const toggle = await canvas.findByRole('button', { name: /^Earlier/ });
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(toggle).toHaveTextContent('Earlier · last 2 weeks 1 need you');
+        await expect(dates(canvas, 'Your sessions')).toEqual([
+            'Earlier · last 2 weeks 1 need you',
+            'Mon, Nov 9', 'Tue, Nov 10', 'Thu, Nov 12', 'Fri, Nov 13', 'Mon, Nov 16', 'Tue, Nov 17',
+            'Thu, Nov 19Today', 'Fri, Nov 20',
+        ]);
+        const escalated = rowFor(canvas, 'Your sessions', 'Thu, Nov 12');
+        await expect(escalated).toHaveTextContent('Reflected');
+        await expect(within(escalated).getByText('Escalation · Closed').closest('[tabindex="0"]'))
+            .toHaveAccessibleDescription('Sam R.: Called the school counselor; she checked in with Iris’s family that week.');
+        await expect(within(escalated).getByRole('button', { name: 'Open the Thu, Nov 12 reflection' }))
+            .toHaveAccessibleDescription('Open the session’s reflection, read only');
+        const owed = rowFor(canvas, 'Your sessions', 'Tue, Nov 17');
+        await expect(within(owed).getByText('Reflection owed').closest('[tabindex="0"]'))
+            .toHaveAccessibleDescription('Not started. Your session notes are kept until you write it.');
+        await expect(within(owed).getByRole('button', { name: 'Start reflection, Lincoln Middle, Tue, Nov 17' }))
+            .toHaveAccessibleDescription('Opens the session at its Reflection');
+        await expect(canvas.getByText('1–8 of 8')).toBeInTheDocument();
     },
 };
 
@@ -212,6 +259,146 @@ export const RowActions = {
 
         await expect(args.onTakeSession).toHaveBeenCalledTimes(2);
         await expect(args.onSignUp).toHaveBeenCalledTimes(2);
+        await expect(canvas.queryByRole('dialog')).toBeNull();
+    },
+};
+
+/** Picks a range in "Show:" and waits for the trigger to name it. */
+const chooseRange = async (canvasElement, label) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: /^Show: / }));
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByRole('option', { name: label }));
+    await waitFor(() => expect(canvas.getByRole('button', { name: /^Show: / })).toHaveTextContent(`Show: ${label}`));
+};
+
+/**
+ * The range filter: Next week shows the session the school moved and the
+ * days schools close, with no Earlier row; This month and Semester list each
+ * week under its band; This week brings the week back.
+ */
+export const ChangeRange = {
+    name: 'Test: change the range',
+    tags: TEST,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Sessions' });
+
+        await chooseRange(canvasElement, 'Next week');
+        await expect(args.onRangeChange).toHaveBeenLastCalledWith('next');
+        await expect(dates(canvas, 'Your sessions')).toEqual(['Mon, Nov 23', 'Tue, Nov 24', 'Nov 26 and 27']);
+        const moved = rowFor(canvas, 'Your sessions', 'Mon, Nov 23');
+        await expect(within(moved).getByText('Moved from 2:15').closest('[tabindex="0"]'))
+            .toHaveAccessibleDescription('Moved by the school on Nov 18');
+        await expect(rowFor(canvas, 'Your sessions', 'Nov 26 and 27')).toHaveTextContent('Schools closed Thanksgiving');
+        await expect(canvas.queryByRole('button', { name: /^Earlier/ })).toBeNull();
+        await expect(canvas.getByText('3 sessions')).toBeInTheDocument();
+
+        await chooseRange(canvasElement, 'This month');
+        await expect(dates(canvas, 'Your sessions')).toEqual([
+            'Earlier this week 2',
+            'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
+            'Nov 23 to 27', 'Mon, Nov 23', 'Tue, Nov 24', 'Nov 26 and 27',
+            'Nov 30', 'Mon, Nov 30',
+        ]);
+        await expect(canvas.getByText('6 sessions')).toBeInTheDocument();
+
+        await chooseRange(canvasElement, 'Semester');
+        await expect(dates(canvas, 'Your sessions').filter((text) => /^(This week|Nov 23 to 27|Nov 30 to Dec 4|Dec 7 to 11)$/.test(text)))
+            .toEqual(['This week', 'Nov 23 to 27', 'Nov 30 to Dec 4', 'Dec 7 to 11']);
+        await expect(canvas.getByText('13 sessions')).toBeInTheDocument();
+
+        await chooseRange(canvasElement, 'This week');
+        await expectMineThisWeek(canvas);
+    },
+};
+
+/**
+ * Search narrows Mine and its count as the tutor types; a search that
+ * matches nothing shows the table's empty view, and clearing it brings the
+ * week back.
+ */
+export const SearchSchedule = {
+    name: 'Test: search the Schedule',
+    tags: TEST,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Sessions' });
+        await chooseRange(canvasElement, 'This month');
+        const field = canvas.getByRole('searchbox', { name: 'Search sessions' });
+
+        await userEvent.type(field, 'westview');
+        await expect(args.onSearchChange).toHaveBeenLastCalledWith('westview');
+        await expect(dates(canvas, 'Your sessions')).toEqual([
+            'Earlier this week 2', 'This week', 'Fri, Nov 20', 'Nov 23 to 27', 'Mon, Nov 23', 'Nov 30', 'Mon, Nov 30',
+        ]);
+        await expect(canvas.getByText('3 sessions')).toBeInTheDocument();
+
+        await userEvent.clear(field);
+        await userEvent.type(field, 'Carver');
+        await expect(canvas.queryByRole('table', { name: 'Your sessions' })).toBeNull();
+        await expect(canvas.getByText('No results. Try other filters.')).toBeInTheDocument();
+        await expect(canvas.getByText('0 sessions')).toBeInTheDocument();
+
+        await userEvent.clear(field);
+        await chooseRange(canvasElement, 'This week');
+        await expectMineThisWeek(canvas);
+    },
+};
+
+/**
+ * The Earlier row opens to this week's reflected sessions and closes again,
+ * saying which it is each time; its count stays neutral, as nothing there
+ * needs the tutor.
+ */
+export const OpenEarlier = {
+    name: 'Test: open and close Earlier',
+    tags: TEST,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const toggle = await canvas.findByRole('button', { name: /^Earlier this week/ });
+        await userEvent.click(toggle);
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(dates(canvas, 'Your sessions')).toEqual([
+            'Earlier this week 2', 'Mon, Nov 16', 'Tue, Nov 17', 'Thu, Nov 19Today', 'Fri, Nov 20',
+        ]);
+        await expect(rowFor(canvas, 'Your sessions', 'Mon, Nov 16')).toHaveTextContent('Reflected');
+        await userEvent.click(canvas.getByRole('button', { name: 'Open the Mon, Nov 16 reflection' }));
+        await expect(args.onOpenReflection).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Mon, Nov 16' }));
+
+        await userEvent.click(toggle);
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await expectMineThisWeek(canvas);
+    },
+};
+
+/**
+ * The seam test for the Earlier rows: Start reflection on an owed row, the
+ * read-only open on a reflected one, and, on Fri, Nov 13, Upload on the
+ * session whose recording upload stopped. Each reports its row; nothing opens.
+ */
+export const EarlierActions = {
+    name: 'Test: Earlier row actions',
+    tags: TEST,
+    args: { state: 'uploadStopped', now: SESSIONS_NOV_13_NOW },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const toggle = await canvas.findByRole('button', { name: /^Earlier this week/ });
+        await expect(toggle).toHaveTextContent('Earlier this week 2 need you');
+        await expect(toggle).toHaveAccessibleDescription('Mon Nov 9 is owed; Thu Nov 12 needs its recording.');
+
+        const upload = rowFor(canvas, 'Your sessions', 'Thu, Nov 12');
+        await expect(within(upload).getByText('Escalation · In review').closest('[tabindex="0"]'))
+            .toHaveAccessibleDescription('Iris Calloway, well-being, High. Sam R. opened it Thu 4:52 pm; due Fri Nov 13.');
+        await userEvent.click(within(upload).getByRole('button', { name: 'Upload, Lincoln Middle, Thu, Nov 12' }));
+        await expect(args.onUpload).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Thu, Nov 12', reflection: 'upload' }));
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Start reflection, Westview K-8, Mon, Nov 9' }));
+        await expect(args.onStartReflection).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Mon, Nov 9', reflection: 'owed' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Open the Tue, Nov 10 reflection' }));
+        await expect(args.onOpenReflection).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Tue, Nov 10', reflection: 'reflected' }));
+
+        await expect(rowFor(canvas, 'Your sessions', 'Fri, Nov 13')).toHaveTextContent('Join opens 2:00');
         await expect(canvas.queryByRole('dialog')).toBeNull();
     },
 };

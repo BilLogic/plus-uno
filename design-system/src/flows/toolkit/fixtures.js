@@ -404,43 +404,178 @@ const ALL_SESSIONS = [
 ];
 
 /**
- * The tutor's own sessions this week, from Thu, Nov 19 on. `day` and `start`
- * (24-hour) place the session, so the page can tell which is today and when
- * its Zoom opens. `students` is who the session expects. `canceled` holds the
- * school's note when the school called the session off.
+ * The fixed "now" of the morning after Iris's well-being concern: Fri, Nov 13
+ * at 9:10 am. Mon, Nov 9 is still owed and Thu, Nov 12's recording upload
+ * stopped, so the Earlier group holds an Upload.
  */
-const MY_WEEK = [
-    {
-        id: 'lincoln-middle-whitaker-nov-19',
-        date: 'Thu, Nov 19',
-        day: '2026-11-19',
-        start: '15:30',
-        time: '3:30 to 4:30',
-        school: 'Lincoln Middle',
-        period: 'Ms. Whitaker, period 8',
-        students: 'Likely: 3 students',
-        canceled: null,
-    },
-    {
-        id: 'westview-k-8-okafor-nov-20',
-        date: 'Fri, Nov 20',
-        day: '2026-11-20',
-        start: '14:15',
-        time: '2:15 to 3:15',
-        school: 'Westview K-8',
-        period: 'Mr. Okafor',
-        students: '',
-        canceled: 'No need to call off. It does not count against you.',
-    },
-];
+export const SESSIONS_NOV_13_NOW = '2026-11-13T09:10:00';
+
+/** The tutor's two weekly sessions as the Schedule names them. */
+const LINCOLN_WHITAKER = { school: 'Lincoln Middle', period: 'Ms. Whitaker, period 8', start: '15:30', time: '3:30 to 4:30' };
+const WESTVIEW_OKAFOR = { school: 'Westview K-8', period: 'Mr. Okafor', start: '14:15', time: '2:15 to 3:15' };
 
 /**
- * The tutor's Toolkit › Sessions page in its two drawn states: `open` (seven
- * sessions open to the tutor) and `nothingOpen` (none fits their week). Each
- * holds `open` (Open to you), `mine` (the Schedule's Mine, this week) and
- * `all` (the Schedule's All sessions).
+ * One of the tutor's own sessions. `day` and `start` (24-hour) place it, so
+ * the page can tell which is today and when its Zoom opens. `students` is who
+ * the session expects; until it starts, the students are set at its start.
+ * `canceled` holds the school's note when the school called it off, and `tag`
+ * a status the school set, such as a move.
+ */
+const mySession = (id, date, day, base, extra = {}) => ({
+    id, date, day, students: 'Set at session start', canceled: null, ...base, ...extra,
+});
+
+/** The tutor's own sessions this week, from Thu, Nov 19 on: today's, then the one the school canceled. */
+const MY_WEEK = [
+    mySession('lincoln-middle-whitaker-nov-19', 'Thu, Nov 19', '2026-11-19', LINCOLN_WHITAKER, { students: 'Likely: 3 students' }),
+    mySession('westview-k-8-okafor-nov-20', 'Fri, Nov 20', '2026-11-20', WESTVIEW_OKAFOR, {
+        students: '',
+        canceled: 'No need to call off. It does not count against you.',
+    }),
+];
+
+/** Next week, Nov 23 to 27: the session the school moved, Tuesday's, and the two days schools close. */
+const MY_NEXT_WEEK = [
+    mySession('westview-k-8-okafor-nov-23', 'Mon, Nov 23', '2026-11-23', WESTVIEW_OKAFOR, {
+        start: '13:45',
+        time: '1:45 to 2:45',
+        tag: { text: 'Moved from 2:15', appearance: 'warning', tip: 'Moved by the school on Nov 18' },
+    }),
+    mySession('lincoln-middle-whitaker-nov-24', 'Tue, Nov 24', '2026-11-24', LINCOLN_WHITAKER),
+    mySession('schools-closed-nov-26', 'Nov 26 and 27', '2026-11-26', {
+        school: 'Schools closed', period: 'Thanksgiving', start: '00:00', time: 'All day',
+    }, {
+        students: '',
+        canceled: 'Every session these two days is canceled. No need to call off.',
+    }),
+];
+
+/** A later week of the tutor's sessions: Monday and Friday at Westview K-8, Tuesday and Thursday at Lincoln Middle. */
+const myLaterWeek = ([mon, tue, thu, fri]) => [
+    mySession(`westview-k-8-okafor-${mon[1]}`, mon[0], mon[1], WESTVIEW_OKAFOR),
+    mySession(`lincoln-middle-whitaker-${tue[1]}`, tue[0], tue[1], LINCOLN_WHITAKER),
+    mySession(`lincoln-middle-whitaker-${thu[1]}`, thu[0], thu[1], LINCOLN_WHITAKER),
+    mySession(`westview-k-8-okafor-${fri[1]}`, fri[0], fri[1], WESTVIEW_OKAFOR),
+];
+
+const MY_WEEK_OF_NOV_30 = myLaterWeek([
+    ['Mon, Nov 30', '2026-11-30'], ['Tue, Dec 1', '2026-12-01'], ['Thu, Dec 3', '2026-12-03'], ['Fri, Dec 4', '2026-12-04'],
+]);
+const MY_WEEK_OF_DEC_7 = myLaterWeek([
+    ['Mon, Dec 7', '2026-12-07'], ['Tue, Dec 8', '2026-12-08'], ['Thu, Dec 10', '2026-12-10'], ['Fri, Dec 11', '2026-12-11'],
+]);
+
+/**
+ * The Schedule's Mine for each range: the week bands it lists, each
+ * `{ band, rows }`. This week and Next week draw no band; This month runs to
+ * the Monday after Thanksgiving, and Semester carries on week by week.
+ */
+const MY_RANGES = {
+    week: [{ band: 'This week', rows: MY_WEEK }],
+    next: [{ band: 'Nov 23 to 27', rows: MY_NEXT_WEEK }],
+    month: [
+        { band: 'This week', rows: MY_WEEK },
+        { band: 'Nov 23 to 27', rows: MY_NEXT_WEEK },
+        { band: 'Nov 30', rows: MY_WEEK_OF_NOV_30.slice(0, 1) },
+    ],
+    semester: [
+        { band: 'This week', rows: MY_WEEK },
+        { band: 'Nov 23 to 27', rows: MY_NEXT_WEEK },
+        { band: 'Nov 30 to Dec 4', rows: MY_WEEK_OF_NOV_30 },
+        { band: 'Dec 7 to 11', rows: MY_WEEK_OF_DEC_7 },
+    ],
+};
+
+/**
+ * One of the tutor's earlier sessions. `reflection` is what is left of it:
+ * `reflected`, `owed` (not started) or `upload` (the reflection is in and the
+ * recording upload stopped). `escalation` is a concern raised in it, `{ state,
+ * tip }` with `state` `review` or `closed`. Westview K-8 had Omar; Lincoln
+ * Middle had Iris and two more.
+ */
+const earlierSession = (date, day, school, reflection, escalation = null) => {
+    const base = school === 'westview' ? WESTVIEW_OKAFOR : LINCOLN_WHITAKER;
+    return {
+        id: `${school}-${day}`,
+        date,
+        day,
+        ...base,
+        students: school === 'westview' ? 'Omar Aziz' : 'Iris Calloway +2',
+        reflection,
+        escalation,
+    };
+};
+
+/** Earlier this week on Thu, Nov 19: both reflected. */
+const EARLIER_THIS_WEEK = {
+    label: 'Earlier this week',
+    rows: [
+        earlierSession('Mon, Nov 16', '2026-11-16', 'westview', 'reflected'),
+        earlierSession('Tue, Nov 17', '2026-11-17', 'lincoln', 'reflected'),
+    ],
+};
+
+/** The last two weeks on Thu, Nov 19: Tuesday's reflection is owed, and Iris's concern from Nov 12 is closed. */
+const EARLIER_TWO_WEEKS = {
+    label: 'Earlier · last 2 weeks',
+    defaultOpen: true,
+    rows: [
+        earlierSession('Mon, Nov 9', '2026-11-09', 'westview', 'reflected'),
+        earlierSession('Tue, Nov 10', '2026-11-10', 'lincoln', 'reflected'),
+        earlierSession('Thu, Nov 12', '2026-11-12', 'lincoln', 'reflected', {
+            state: 'closed',
+            tip: 'Sam R.: Called the school counselor; she checked in with Iris’s family that week.',
+        }),
+        earlierSession('Fri, Nov 13', '2026-11-13', 'westview', 'reflected'),
+        earlierSession('Mon, Nov 16', '2026-11-16', 'westview', 'reflected'),
+        earlierSession('Tue, Nov 17', '2026-11-17', 'lincoln', 'owed'),
+    ],
+};
+
+/** Earlier this week on Fri, Nov 13: Monday is owed, and Thursday's upload stopped while Iris's concern is in review. */
+const EARLIER_NOV_13 = {
+    label: 'Earlier this week',
+    countTip: 'Mon Nov 9 is owed; Thu Nov 12 needs its recording.',
+    defaultOpen: true,
+    rows: [
+        earlierSession('Mon, Nov 9', '2026-11-09', 'westview', 'owed'),
+        earlierSession('Tue, Nov 10', '2026-11-10', 'lincoln', 'reflected'),
+        earlierSession('Thu, Nov 12', '2026-11-12', 'lincoln', 'upload', {
+            state: 'review',
+            tip: 'Iris Calloway, well-being, High. Sam R. opened it Thu 4:52 pm; due Fri Nov 13.',
+        }),
+    ],
+};
+
+/** The tutor's own sessions on Fri, Nov 13: today's at Westview K-8, then the week of Nov 16. */
+const MY_WEEK_OF_NOV_13 = [
+    mySession('westview-k-8-okafor-nov-13', 'Fri, Nov 13', '2026-11-13', WESTVIEW_OKAFOR, { students: 'Likely: Omar Aziz' }),
+];
+const MY_WEEK_OF_NOV_16 = [
+    mySession('westview-k-8-okafor-nov-16', 'Mon, Nov 16', '2026-11-16', WESTVIEW_OKAFOR),
+    mySession('lincoln-middle-whitaker-nov-17', 'Tue, Nov 17', '2026-11-17', LINCOLN_WHITAKER),
+    mySession('lincoln-middle-whitaker-nov-19', 'Thu, Nov 19', '2026-11-19', LINCOLN_WHITAKER),
+];
+const MY_RANGES_NOV_13 = {
+    week: [{ band: 'This week', rows: MY_WEEK_OF_NOV_13 }],
+    next: [{ band: 'Nov 16 to 20', rows: MY_WEEK_OF_NOV_16 }],
+    month: [{ band: 'This week', rows: MY_WEEK_OF_NOV_13 }, { band: 'Nov 16 to 20', rows: MY_WEEK_OF_NOV_16 }],
+    semester: [{ band: 'This week', rows: MY_WEEK_OF_NOV_13 }, { band: 'Nov 16 to 20', rows: MY_WEEK_OF_NOV_16 }],
+};
+
+/**
+ * The tutor's Toolkit › Sessions page in its drawn states: `open` (seven
+ * sessions open to the tutor), `nothingOpen` (none fits their week),
+ * `earlier` (the last two weeks open under Earlier, one reflection owed) and
+ * `uploadStopped` (on Fri, Nov 13, read with `SESSIONS_NOV_13_NOW`: one
+ * reflection owed and one upload stopped). Each holds `open` (Open to you),
+ * `mine` (the Schedule's Mine, by range), `earlier` (the Earlier group: its
+ * label, its rows, whether it starts open) and `all` (the Schedule's All
+ * sessions).
  */
 export const SESSIONS_PAGE = {
-    open: { open: OPEN_TO_YOU, mine: MY_WEEK, all: ALL_SESSIONS },
-    nothingOpen: { open: [], mine: MY_WEEK, all: ALL_SESSIONS },
+    open: { open: OPEN_TO_YOU, mine: MY_RANGES, earlier: EARLIER_THIS_WEEK, all: ALL_SESSIONS },
+    nothingOpen: { open: [], mine: MY_RANGES, earlier: EARLIER_THIS_WEEK, all: ALL_SESSIONS },
+    earlier: { open: OPEN_TO_YOU, mine: MY_RANGES, earlier: EARLIER_TWO_WEEKS, all: ALL_SESSIONS },
+    uploadStopped: { open: OPEN_TO_YOU, mine: MY_RANGES_NOV_13, earlier: EARLIER_NOV_13, all: ALL_SESSIONS },
 };
