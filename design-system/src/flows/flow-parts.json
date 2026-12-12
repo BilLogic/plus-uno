@@ -725,6 +725,48 @@
         "CollapsedWithError"
       ]
     },
+    "StudentsList": {
+      "name": "Students list",
+      "componentName": "StudentsList",
+      "flow": "Toolkit",
+      "description": "The Students list: everyone a tutor has tutored this semester, one row per student with how their week stands and their last session. Pill views (All students, Needs support, Eligible for reward) and a search by name combine; once either narrows the list a count says how many are listed. The table sorts the whole list and pages it past 50 students.",
+      "source": "design-system/src/flows/toolkit/students/StudentsList.jsx",
+      "storyFile": "design-system/src/flows/toolkit/students/StudentsList.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "DynamicTable",
+          "EmptyState",
+          "IconButton",
+          "SearchField",
+          "Skeleton",
+          "StatusTag",
+          "Tabs",
+          "VisuallyHidden"
+        ],
+        "templates": [
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Loading",
+          "Navigation",
+          "Overflow",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Students"
+      ],
+      "states": [
+        "AllStudents",
+        "NeedsSupport",
+        "EligibleForReward",
+        "Loading",
+        "NoMatch"
+      ]
+    },
     "SubmittedConfirmation": {
       "name": "Submitted modal",
       "componentName": "SubmittedConfirmation",
