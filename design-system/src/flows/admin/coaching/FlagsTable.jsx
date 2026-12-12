@@ -25,6 +25,17 @@ export const PART_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors
 /** Rows on one page of the table. */
 export const ROWS_PER_PAGE = 15;
 const ALL = 'All';
+
+// The columns, in the board's proportions: First flagged moment wraps and
+// takes the room left, the rest hold a width in steps of the smallest width
+// token, held fixed so the moment's wrapping text cannot squeeze them, and
+// the longest Area and a supervisor's name show whole at 1280.
+const WIDTH = {
+    tutor: 'calc(var(--width-500) * 2.2)',
+    area: 'calc(var(--width-500) * 2.9)',
+    supervisor: 'calc(var(--width-500) * 1.7)',
+    session: 'calc(var(--width-500) * 1.2)',
+};
 const STATUS_OPTIONS = ['To review', 'Decided'];
 const SKELETON_WIDTHS = ['62%', '48%', '70%', '55%', '40%', '66%', '52%', '58%'];
 
@@ -186,11 +197,11 @@ const FlagsTable = ({
 
     const head = {
         cells: [
-            { key: 'tutor', content: 'Tutor', isSortable: !busy },
+            { key: 'tutor', content: 'Tutor', isSortable: !busy, width: WIDTH.tutor },
             { key: 'moment', content: 'First flagged moment', isSortable: !busy },
-            { key: 'area', content: 'Area', isSortable: !busy },
-            ...(showsSupervisor ? [{ key: 'supervisor', content: 'Supervisor', isSortable: !busy }] : []),
-            { key: 'session', content: 'Session', isSortable: !busy },
+            { key: 'area', content: 'Area', isSortable: !busy, width: WIDTH.area },
+            ...(showsSupervisor ? [{ key: 'supervisor', content: 'Supervisor', isSortable: !busy, width: WIDTH.supervisor }] : []),
+            { key: 'session', content: 'Session', isSortable: !busy, width: WIDTH.session },
         ],
     };
 
@@ -339,6 +350,7 @@ const FlagsTable = ({
                     <Table>
                         <DynamicTable
                             head={head}
+                            isFixedSize
                             rows={rows}
                             label="Flagged recordings"
                             noun="recordings"

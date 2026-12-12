@@ -48811,7 +48811,7 @@
 					"\n",
 					"**Source:** `design-system/src/flows/admin/coaching/`\n",
 					"\n",
-					"**Stories:** `design-system/src/flows/admin/coaching/Coaching.stories.jsx` — Mine, RecordingOpen, OpenAndStep, SortAndStep, ReviewActions, AllTutorsHigh, SearchAndReset, Decided, ExportCsv, CaughtUpSeeAll\n",
+					"**Stories:** `design-system/src/flows/admin/coaching/Coaching.stories.jsx` — Mine, RecordingOpen, OpenAndStep, SortAndStep, ReviewActions, AllTutorsHigh, NothingClippedAt1280, SearchAndReset, Decided, ExportCsv, CaughtUpSeeAll\n",
 					"\n",
 					"## Flow frame\n",
 					"\n",

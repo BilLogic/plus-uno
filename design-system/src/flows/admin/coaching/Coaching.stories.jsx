@@ -1,8 +1,10 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import CoachingPage from './CoachingPage.jsx';
 import {
+    AREAS,
     CAUGHT_UP_RECORDINGS,
     COACHING_TODAY,
     DECIDED_RECORDINGS,
@@ -209,6 +211,36 @@ export const AllTutorsHigh = {
         await expect(tutors(canvas)).toEqual(['Lucas Ferreira', 'Ben Adler', 'Elena Hayes', 'Paula Romero', 'Nell Turner']);
         await expect(bodyRows(canvas).map((row) => row.cells[3].textContent)).toEqual(['You', 'You', 'You', 'Dana Morris', 'Dana Morris']);
         await expect(canvas.getByRole('status')).toHaveTextContent('5 of 70 recordings');
+    },
+};
+
+/** Every body cell whose text is cut: an element that clips (overflow other than visible) and holds more than it shows. */
+const clippedCells = (canvas) => bodyRows(canvas).flatMap((row) => [...row.cells]
+    .filter((cell) => [cell, ...cell.querySelectorAll('*')].some((el) => getComputedStyle(el).overflowX !== 'visible' && el.scrollWidth > el.clientWidth))
+    .map((cell) => cell.textContent));
+
+/**
+ * At 1280 wide with the Panel closed no body cell is cut: in my scope, and
+ * under All tutors with the Supervisor column, every Area shows whole.
+ */
+export const NothingClippedAt1280 = {
+    name: 'Test: nothing clipped at 1280',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        await withTestViewport(1280, 800, async () => {
+            const canvas = within(canvasElement);
+            await canvas.findByRole('table', { name: 'Flagged recordings' });
+            await waitFor(() => expect(clippedCells(canvas), 'cells cut in my scope').toEqual([]));
+            await pickFilter(canvasElement, 'Scope: Mine · CMU, A to K', /^All tutors/);
+            await canvas.findByRole('columnheader', { name: /Supervisor/ });
+            let text = 'All';
+            for (const area of AREAS) {
+                await pickFilter(canvasElement, `Area: ${text}`, area);
+                text = area;
+                await waitFor(() => expect(bodyRows(canvas)[0].cells[2]).toHaveTextContent(area));
+                await expect(clippedCells(canvas), `cells cut under All tutors, ${area}`).toEqual([]);
+            }
+        });
     },
 };
 

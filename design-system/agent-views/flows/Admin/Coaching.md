@@ -12,7 +12,7 @@ Admin › Coaching, Flags: the recordings the AI flagged in Sam Rivera's scope (
 
 **Source:** `design-system/src/flows/admin/coaching/`
 
-**Stories:** `design-system/src/flows/admin/coaching/Coaching.stories.jsx` — Mine, RecordingOpen, OpenAndStep, SortAndStep, ReviewActions, AllTutorsHigh, SearchAndReset, Decided, ExportCsv, CaughtUpSeeAll
+**Stories:** `design-system/src/flows/admin/coaching/Coaching.stories.jsx` — Mine, RecordingOpen, OpenAndStep, SortAndStep, ReviewActions, AllTutorsHigh, NothingClippedAt1280, SearchAndReset, Decided, ExportCsv, CaughtUpSeeAll
 
 ## Flow frame
 
