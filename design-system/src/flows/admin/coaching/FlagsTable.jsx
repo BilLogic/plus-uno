@@ -308,7 +308,7 @@ const FlagsTable = ({
     const noResultsView = (
         <EmptyState
             spacing="compact"
-            header="No recordings match these filters."
+            header="No results. Try other filters."
             primaryAction={<Button appearance="default" text="Reset filters" onClick={resetFilters} />}
         />
     );

@@ -223,7 +223,7 @@ describe('Flows › Admin › Coaching', () => {
     it('says when nothing matches, with one Reset filters', () => {
         render(<CoachingPage {...PROPS} />);
         fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'nobody' } });
-        expect(screen.getByText('No recordings match these filters.')).toBeInTheDocument();
+        expect(screen.getByText('No results. Try other filters.')).toBeInTheDocument();
         expect(count()).toHaveTextContent('0 of 70 recordings');
         const resets = screen.getAllByRole('button', { name: 'Reset filters' });
         expect(resets).toHaveLength(1);
