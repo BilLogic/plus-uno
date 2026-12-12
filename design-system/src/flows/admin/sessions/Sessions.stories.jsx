@@ -166,11 +166,45 @@ export const TestScopeAndSearch = {
     },
 };
 
-/** On a 1280 screen with the Panel closed, every body cell shows its whole text, the weekly rows' Session included. */
+/** The lines a cell's visible text runs to: the distinct line boxes its text sits on, hidden text left out. */
+const linesOf = (el) => {
+    const doc = el.ownerDocument;
+    const walker = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const tops = new Set();
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent.trim() || node.parentElement.closest('.visually-hidden')) continue;
+        const range = doc.createRange();
+        range.selectNodeContents(node);
+        [...range.getClientRects()].filter((r) => r.width > 0).forEach((r) => tops.add(Math.round(r.top)));
+    }
+    return tops.size;
+};
+
+/** What the table at hand gets wrong: clipped body cells, headers on more than one line, reasons past two lines. */
+const tableFaults = (table) => {
+    // Visually hidden text (the Decide buttons' names) is meant to be one pixel wide.
+    const clipped = [...table.querySelectorAll('tbody td, tbody td *')]
+        .filter((el) => !el.closest('.visually-hidden'))
+        .filter((el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX !== 'visible')
+        .map((el) => `clipped: ${el.textContent.trim()}`);
+    const headers = [...table.querySelectorAll('thead th')]
+        .filter((th) => linesOf(th) > 1)
+        .map((th) => `header on ${linesOf(th)} lines: ${th.textContent.trim()}`);
+    const reasonColumn = [...table.querySelectorAll('thead th')].findIndex((th) => th.textContent.trim() === 'Reason');
+    const reasons = [...table.querySelectorAll('tbody tr')]
+        .map((tr) => tr.children[reasonColumn])
+        .filter((td) => td && linesOf(td) > 2)
+        .map((td) => `reason on ${linesOf(td)} lines: ${td.textContent.trim()}`);
+    return [...clipped, ...headers, ...reasons];
+};
+
+/**
+ * On a 1280 screen with the Panel closed, under both Scopes: every body cell shows its whole text, every
+ * header reads on one line, and a reason runs to two lines at most.
+ */
 export const TestNoClippedCellsAt1280 = {
-    name: 'Test: no clipped cells at 1280',
+    name: 'Test: table fits at 1280',
     tags: TEST,
-    args: { defaultScope: 'all' },
     render: (args) => (
         <div style={{ inlineSize: 1280, blockSize: 800 }}>
             <SessionsPage {...args} />
@@ -178,14 +212,16 @@ export const TestNoClippedCellsAt1280 = {
     ),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        await waitFor(() => expect(namesIn(canvas)).toHaveLength(3));
+        // Measure in the page's own fonts, not a fallback still standing in for them.
+        await canvasElement.ownerDocument.fonts.ready;
+        await expect(body.queryByRole('complementary', { name: 'Decide a call-off' })).toBeNull();
+        const table = () => canvas.getByRole('table', { name: 'Call-offs to decide' });
+        await expect(tableFaults(table()), 'My tutors').toEqual([]);
+        await userEvent.click(canvas.getByRole('button', { name: 'Scope: My tutors' }));
+        await userEvent.click(await body.findByRole('option', { name: /All tutors/ }));
         await waitFor(() => expect(namesIn(canvas)).toHaveLength(6));
-        await expect(within(canvasElement.ownerDocument.body).queryByRole('complementary', { name: 'Decide a call-off' })).toBeNull();
-        const table = canvas.getByRole('table', { name: 'Call-offs to decide' });
-        // Visually hidden text (the Decide buttons' names) is meant to be one pixel wide.
-        const clipped = [...table.querySelectorAll('tbody td, tbody td *')]
-            .filter((el) => !el.closest('.visually-hidden'))
-            .filter((el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX !== 'visible')
-            .map((el) => el.textContent.trim());
-        await expect(clipped).toEqual([]);
+        await expect(tableFaults(table()), 'All tutors').toEqual([]);
     },
 };

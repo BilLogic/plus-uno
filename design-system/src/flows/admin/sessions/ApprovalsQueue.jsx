@@ -45,13 +45,17 @@ export const EXCUSED_FLAGS = 'approvals-excused-flags';
 
 const ROWS_PER_PAGE = 8;
 
-// Column widths, steps of the width tokens. Session fits its longest line, a weekly
-// change's "Every Fri 1:40 pm · weekly" with its icon; the columns without one share the rest.
+// Column widths, in steps of the smallest width token, each as narrow as its widest drawn value:
+// the longest name with its avatar, a weekly change's "Every Fri 1:40 pm · weekly" with its icon,
+// "From Nov 27", the "Unexcused this term" and "Coverage" headers on one line, and the compact
+// Decide button. Reason sets none, so the table gives it all the width left; it wraps.
 const WIDTH = {
-    tutor: 'calc(var(--width-500) * 2.5)',
-    session: 'var(--width-1500)',
-    notice: 'calc(var(--width-500) * 1.75)',
-    decide: 'calc(var(--width-500) * 1.5)',
+    tutor: 'var(--width-1000)',
+    session: 'calc(var(--width-500) * 2.75)',
+    notice: 'calc(var(--width-500) * 1.25)',
+    unexcused: 'calc(var(--width-500) * 2.25)',
+    coverage: 'calc(var(--width-500) * 1.375)',
+    decide: 'calc(var(--width-500) * 1.125)',
 };
 
 // How long focus is held on a control that is drawn again (a row coming back): tries, each so many ms apart.
@@ -484,8 +488,8 @@ const ApprovalsQueue = ({
             { key: 'name', content: 'Tutor', isSortable: true, width: WIDTH.tutor },
             { key: 'session', content: 'Session', isSortable: true, width: WIDTH.session },
             { key: 'notice', content: 'Notice', isSortable: true, align: 'end', width: WIDTH.notice },
-            { key: 'unexcused', content: 'Unexcused this term', isSortable: true },
-            { key: 'coverage', content: 'Coverage', isSortable: true },
+            { key: 'unexcused', content: 'Unexcused this term', isSortable: true, width: WIDTH.unexcused },
+            { key: 'coverage', content: 'Coverage', isSortable: true, width: WIDTH.coverage },
             { key: 'reason', content: 'Reason' },
             { key: 'decide', content: 'Decide', isLabelHidden: true, width: WIDTH.decide },
         ],
