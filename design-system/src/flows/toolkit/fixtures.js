@@ -369,8 +369,9 @@ const sessionRow = (id, date, sortDate, time, school, period, tutors, kind, extr
 
 const LINCOLN_PARK_FRI_20 = ['lincoln-middle-park-nov-20', 'Fri, Nov 20', '2026-11-20', '12:30 to 1:30', 'Lincoln Middle', 'Ms. Park, period 5', '2 of 3', 'fill-in'];
 const ROOSEVELT_HADDAD_WED_25 = ['roosevelt-middle-haddad-nov-25', 'Wed, Nov 25', '2026-11-25', '10:00 to 11:00', 'Roosevelt Middle', 'Mr. Haddad, period 3', '1 of 2', 'fill-in'];
-const WESTVIEW_ADEYEMI_TUESDAYS = ['westview-k-8-adeyemi-tuesdays', '2026-12-01', '2:15 to 3:15', 'Westview K-8', 'Ms. Adeyemi, period 6', '2 of 5', 'weekly'];
-const ROOSEVELT_HADDAD_WEDNESDAYS = ['roosevelt-middle-haddad-wednesdays', '2026-12-02', '1:00 to 2:00', 'Roosevelt Middle', 'Mr. Haddad, period 4', '3 of 5', 'weekly'];
+// A weekly slot also holds its last session (`lastDay`) and its leads, signed up of needed (`leads`).
+const WESTVIEW_ADEYEMI_TUESDAYS = ['westview-k-8-adeyemi-tuesdays', '2026-12-01', '2:15 to 3:15', 'Westview K-8', 'Ms. Adeyemi, period 6', '2 of 5', 'weekly', { lastDay: '2027-05-25', leads: '1 of 1' }];
+const ROOSEVELT_HADDAD_WEDNESDAYS = ['roosevelt-middle-haddad-wednesdays', '2026-12-02', '1:00 to 2:00', 'Roosevelt Middle', 'Mr. Haddad, period 4', '3 of 5', 'weekly', { lastDay: '2027-05-26', leads: '1 of 1' }];
 
 /**
  * What is open to the tutor on Thu, Nov 19: two fill-ins and two weekly
@@ -384,7 +385,7 @@ const OPEN_TO_YOU = [
     // Fixture filler for the second page: the boards draw the count (7) and
     // the pager but not these rows, so they reuse the boards' other schools.
     sessionRow('carver-middle-grant-dec-7', 'Mon, Dec 7', '2026-12-07', '12:50 to 1:50', 'Carver Middle', 'Mr. Grant, period 2', '1 of 2', 'fill-in'),
-    sessionRow('hawthorne-middle-alvarez-tuesdays', 'Tue from Dec 8', '2026-12-08', '1:40 to 2:40', 'Hawthorne Middle', 'Ms. Alvarez, period 4', '2 of 5', 'weekly'),
+    sessionRow('hawthorne-middle-alvarez-tuesdays', 'Tue from Dec 8', '2026-12-08', '1:40 to 2:40', 'Hawthorne Middle', 'Ms. Alvarez, period 4', '2 of 5', 'weekly', { lastDay: '2027-05-25', leads: '1 of 1' }),
     sessionRow('roosevelt-middle-haddad-dec-9', 'Wed, Dec 9', '2026-12-09', '10:00 to 11:00', 'Roosevelt Middle', 'Mr. Haddad, period 3', '1 of 2', 'fill-in'),
 ];
 
@@ -400,7 +401,7 @@ const ALL_SESSIONS = [
     sessionRow(...ROOSEVELT_HADDAD_WED_25),
     sessionRow(WESTVIEW_ADEYEMI_TUESDAYS[0], 'Tue from Dec 1', ...WESTVIEW_ADEYEMI_TUESDAYS.slice(1)),
     sessionRow(ROOSEVELT_HADDAD_WEDNESDAYS[0], 'Wed, from Dec 2', ...ROOSEVELT_HADDAD_WEDNESDAYS.slice(1)),
-    sessionRow('carver-middle-reyes-thursdays', 'Thu, from Dec 3', '2026-12-03', '3:30 to 4:30', 'Carver Middle', 'Ms. Reyes, period 2', '5 of 5', 'weekly', { full: true }),
+    sessionRow('carver-middle-reyes-thursdays', 'Thu, from Dec 3', '2026-12-03', '3:30 to 4:30', 'Carver Middle', 'Ms. Reyes, period 2', '5 of 5', 'weekly', { full: true, lastDay: '2027-05-27', leads: '1 of 1' }),
 ];
 
 /**
@@ -433,6 +434,15 @@ export const takenFillIn = (row) => mySession(row.id, row.date, row.sortDate, {
     school: row.school, period: row.period, start: row.sortTime, time: row.time,
 }, { tag: { text: 'Fill-in', appearance: 'info' } });
 
+/**
+ * One session of a weekly slot the tutor signed up for, as Mine lists it:
+ * one of their own sessions on `day` ("Tue, Dec 1" as `date`), tagged New,
+ * with a tip that says when they signed up.
+ */
+export const signedUpSession = (slot, day, date, tip) => mySession(`${slot.id}-${day}`, date, day, {
+    school: slot.school, period: slot.period, start: slot.sortTime, time: slot.time,
+}, { tag: { text: 'New', appearance: 'success', tip } });
+
 /** The tutor's own sessions this week, from Thu, Nov 19 on: today's, then the one the school canceled. */
 const MY_WEEK = [
     mySession('lincoln-middle-whitaker-nov-19', 'Thu, Nov 19', '2026-11-19', LINCOLN_WHITAKER, { students: 'Likely: 3 students' }),
@@ -464,6 +474,17 @@ const myLaterWeek = ([mon, tue, thu, fri]) => [
     mySession(`lincoln-middle-whitaker-${tue[1]}`, tue[0], tue[1], LINCOLN_WHITAKER),
     mySession(`lincoln-middle-whitaker-${thu[1]}`, thu[0], thu[1], LINCOLN_WHITAKER),
     mySession(`westview-k-8-okafor-${fri[1]}`, fri[0], fri[1], WESTVIEW_OKAFOR),
+];
+
+/**
+ * The tutor's weekly sessions, by weekday (1 is Monday), as `myLaterWeek`
+ * lays them out: what a weekly slot's sign-up checks for overlap that day.
+ */
+export const TUTOR_WEEKLY = [
+    { weekday: 1, ...WESTVIEW_OKAFOR },
+    { weekday: 2, ...LINCOLN_WHITAKER },
+    { weekday: 4, ...LINCOLN_WHITAKER },
+    { weekday: 5, ...WESTVIEW_OKAFOR },
 ];
 
 const MY_WEEK_OF_NOV_30 = myLaterWeek([
@@ -593,12 +614,20 @@ const MY_RANGES_NOV_13 = {
 const takenFirst = (rows) => rows.map((row) => (row.id === LINCOLN_PARK_FRI_20[0] ? { ...row, alreadyTaken: true } : row));
 
 /**
+ * The Westview K-8 Tuesdays, whose last spot another tutor took while the
+ * tutor was deciding: its sign-up finds it full. `alreadyFull` marks it in
+ * Open to you and All sessions alike.
+ */
+const slotFilled = (rows) => rows.map((row) => (row.id === WESTVIEW_ADEYEMI_TUESDAYS[0] ? { ...row, alreadyFull: true } : row));
+
+/**
  * The tutor's Toolkit › Sessions page in its drawn states: `open` (seven
  * sessions open to the tutor), `nothingOpen` (none fits their week),
  * `earlier` (the last two weeks open under Earlier, one reflection owed),
  * `uploadStopped` (on Fri, Nov 13, read with `SESSIONS_NOV_13_NOW`: one
  * reflection owed and one upload stopped), and `takenFirst` (as `open`, but
- * another tutor already took the Lincoln Middle fill-in). Each holds `open`
+ * another tutor already took the Lincoln Middle fill-in), and `slotFilled` (as
+ * `open`, but the Westview K-8 Tuesdays fill while the tutor decides). Each holds `open`
  * (Open to you), `mine` (the Schedule's Mine, by range), `earlier` (the Earlier group: its
  * label, its rows, whether it starts open) and `all` (the Schedule's All
  * sessions). A state drawn on another day than Thu, Nov 19 also holds its
@@ -610,4 +639,5 @@ export const SESSIONS_PAGE = {
     earlier: { open: OPEN_TO_YOU, mine: MY_RANGES, earlier: EARLIER_TWO_WEEKS, all: ALL_SESSIONS },
     uploadStopped: { open: OPEN_TO_YOU, mine: MY_RANGES_NOV_13, earlier: EARLIER_NOV_13, all: ALL_SESSIONS, now: SESSIONS_NOV_13_NOW },
     takenFirst: { open: takenFirst(OPEN_TO_YOU), mine: MY_RANGES, earlier: EARLIER_THIS_WEEK, all: takenFirst(ALL_SESSIONS) },
+    slotFilled: { open: slotFilled(OPEN_TO_YOU), mine: MY_RANGES, earlier: EARLIER_THIS_WEEK, all: slotFilled(ALL_SESSIONS) },
 };

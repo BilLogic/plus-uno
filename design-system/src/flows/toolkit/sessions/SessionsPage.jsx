@@ -1,19 +1,21 @@
-import React, { useEffect, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
 import { Sidebar } from '@/components';
 import { Frame, Page } from '@/templates';
 
-import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TUTOR } from '../fixtures.js';
+import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TUTOR, TUTOR_WEEKLY } from '../fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS } from '../reflections/ReflectionsPage.jsx';
-import SessionsList, { OPEN_TITLE, RANGES, VIEWS, actionLabel } from './SessionsList.jsx';
+import SessionsList, { OPEN_TITLE, RANGES, VIEWS, actionLabel, useControllable } from './SessionsList.jsx';
+import SignUpModal from './SignUpModal.jsx';
 import TakeFillInFlag, { TAKE_FILL_IN_FLAGS } from './TakeFillInFlag.jsx';
 import useSessionsSession from './useSessionsSession.js';
 
-export { RANGES, SessionsList, TakeFillInFlag, VIEWS, useSessionsSession };
+export { RANGES, SessionsList, SignUpModal, TakeFillInFlag, VIEWS, useSessionsSession };
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
-export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Overflow', 'Indicators', 'Navigation', 'Notifications'];
+export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Overflow', 'Indicators', 'Navigation', 'Notifications', 'Common actions'];
 
 /** Today's session, open as a tab under the Sessions row. */
 export const SESSIONS_SIDEBAR_TABS = {
@@ -54,25 +56,54 @@ const focusFirst = (...elements) => {
     return Boolean(element);
 };
 
+/**
+ * Where the page draws its Modal, from the page that owns the Frame: `host`,
+ * the layer over the whole Frame, and `setCovered`, which makes the Frame
+ * behind it inert and hidden from assistive tech while the Modal is open.
+ * Without it (the body alone), the Modal draws in place over the page body.
+ */
+const SessionsOverlay = createContext(null);
+
 /** The table each `from` names: Open to you, or the Schedule that holds All sessions. */
 const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule' };
 
 /**
- * The page's sessions with what the tutor took, held by `useSessionsSession`.
- * Take session goes straight through: the fill-in leaves Open to you, lands
- * in Mine tagged Fill-in and reads "You took this" in All sessions, and its
- * own Flag, with a countdown, offers Undo. A fill-in another tutor took first
- * (`alreadyTaken`) leaves Open to you and All sessions with a warning Flag
- * and lands nowhere.
+ * The page's sessions with what the tutor took and signed up for, held by
+ * `useSessionsSession`. Take session goes straight through: the fill-in
+ * leaves Open to you, lands in Mine tagged Fill-in and reads "You took this"
+ * in All sessions, and its own Flag, with a countdown, offers Undo. A fill-in
+ * another tutor took first (`alreadyTaken`) leaves Open to you and All
+ * sessions with a warning Flag and lands nowhere.
+ *
+ * Sign up on a weekly slot opens its Modal. Not now or Close changes nothing.
+ * Its primary Button signs the tutor up: the slot leaves Open to you, reads
+ * "You signed up" in All sessions, its sessions land in Mine tagged New, and
+ * its own Flag offers View in schedule, which shows Mine over the Semester.
+ * A slot that filled while the tutor decided (`alreadyFull`) turns the same
+ * Modal into its filled state; however it then closes, the slot leaves Open
+ * to you and reads "Weekly · Full" in All sessions.
  *
  * Focus follows the result, in the table the tutor acted in: after a take it
- * lands on that Flag's Undo; after Undo, on the row's Take session again;
- * after a fill-in was taken first, or when the tutor closes a Flag, on the
- * action of the row now in its place. Every chain ends on the Open to you
- * title, outside the Flags, so focus never rests on a Flag that is leaving.
+ * lands on that Flag's Undo, and after a sign-up on its View in schedule;
+ * after Undo, on the row's Take session again; after a fill-in was taken
+ * first, a slot found full, or when the tutor closes a Flag, on the action of
+ * the row now in its place; after View in schedule, on the first new session.
+ * Every chain ends on the Open to you title, outside the Flags, so focus
+ * never rests on a Flag that is leaving or a row that is gone.
  */
-const SessionsPageContent = ({ state, now, onTakeSession, onUndoTake, ...listProps }) => {
-    const session = useSessionsSession(SESSIONS_PAGE[state], { onTakeSession, onUndoTake });
+const SessionsPageContent = ({
+    state, now, onTakeSession, onUndoTake, onSignUp,
+    view: viewProp, onViewChange, range: rangeProp, onRangeChange, ...listProps
+}) => {
+    // A state drawn on another day reads its own "now" unless one is given.
+    const pageNow = now ?? SESSIONS_PAGE[state].now ?? SESSIONS_DEFAULT_NOW;
+    const session = useSessionsSession(SESSIONS_PAGE[state], { onTakeSession, onUndoTake, now: pageNow });
+    // Held here as well as in the list, so View in schedule can turn the Schedule to the new sessions.
+    const [view, setView] = useControllable(viewProp, VIEWS[0].key, onViewChange);
+    const [range, setRange] = useControllable(rangeProp, RANGES[0].key, onRangeChange);
+    // The weekly slot whose Modal is open, or closing: `{ row, from, filled, open }`.
+    const [signing, setSigning] = useState(null);
+    const overlay = useContext(SessionsOverlay);
     const pageRef = useRef(null);
     const focusAfterRender = useRef(null);
 
@@ -86,7 +117,7 @@ const SessionsPageContent = ({ state, now, onTakeSession, onUndoTake, ...listPro
     const flags = () => byTestId(TAKE_FILL_IN_FLAGS);
     // The last place focus goes: the Open to you title, which stays whatever the Flags do.
     const openTitle = () => byTestId(OPEN_TITLE);
-    // A button in the Flag with this id, by its name: Undo by its text, the × by its label.
+    // A button in the Flag with this id, by its name: an action by its text, the × by its label.
     const flagButton = (flagId, name) => [...(flags()?.querySelector(`[id="${flagId}"]`)?.querySelectorAll('button') ?? [])]
         .find((button) => (button.getAttribute('aria-label') ?? button.textContent) === name);
     // The action of the row now in a taken one's place, in the table it was taken from.
@@ -129,19 +160,94 @@ const SessionsPageContent = ({ state, now, onTakeSession, onUndoTake, ...listPro
         focusAfterRender.current = () => focusFirst(byTestId(TABLE_OF.open)?.querySelector('tbody button'), openTitle());
     };
 
+    // The Modal covers the page while it is open: everything behind it is inert, the whole Frame when the page owns one.
+    const showSignUp = (next) => {
+        setSigning(next);
+        overlay?.setCovered(Boolean(next.open));
+    };
+
+    const openSignUp = (row, { from = 'open' } = {}) => showSignUp({ row, from, filled: false, open: true, opener: document.activeElement });
+
+    // Not now, Close, Escape, or See other slots. Focus goes back to the row's Sign up once the page is live
+    // again; a slot found full has left Open to you by then, so focus goes to the row now in its place.
+    const closeSignUp = () => {
+        if (!signing?.open) return;
+        if (signing.filled) {
+            const { next } = session.markFull(signing.row, { from: signing.from });
+            focusAfterRender.current = () => focusInPlace(next, signing.from);
+        } else {
+            const { opener, from } = signing;
+            focusAfterRender.current = () => focusFirst(opener?.isConnected ? opener : null, byTestId(TABLE_OF[from])?.querySelector('tbody button'), openTitle());
+        }
+        showSignUp({ ...signing, open: false });
+    };
+
+    const confirmSignUp = () => {
+        if (!signing?.open) return;
+        const { row, from } = signing;
+        onSignUp?.(row, { from });
+        const { id, result } = session.signUp(row, { from });
+        if (result === 'filled') {
+            showSignUp({ ...signing, filled: true });
+            return;
+        }
+        showSignUp({ ...signing, open: false });
+        focusAfterRender.current = () => focusFirst(flagButton(id, 'View in schedule'), openTitle());
+    };
+
+    // View in schedule turns the Schedule to Mine over the Semester and lands on the slot's first new session.
+    const viewInSchedule = (flagId) => {
+        const flag = session.dismiss(flagId);
+        if (!flag) return;
+        setView('mine');
+        setRange('semester');
+        focusAfterRender.current = () => {
+            const schedule = byTestId(TABLE_OF.all);
+            const first = [...(schedule?.querySelectorAll('tbody tr') ?? [])].find((tr) => tr.textContent.includes(flag.session.period)
+                && [...tr.querySelectorAll('.plus-status')].some((tag) => tag.textContent === 'New'));
+            return focusFirst(first?.querySelector('button'), schedule?.querySelector('tbody button'), openTitle());
+        };
+    };
+
+    const modal = (
+        <SignUpModal
+            slot={signing?.row}
+            show={Boolean(signing?.open)}
+            filled={Boolean(signing?.filled)}
+            week={TUTOR_WEEKLY}
+            onClose={closeSignUp}
+            onSignUp={confirmSignUp}
+            onSeeOtherSlots={closeSignUp}
+        />
+    );
+    const covered = Boolean(signing?.open);
+
     return (
         <div ref={pageRef} style={{ display: 'contents' }}>
-            <TakeFillInFlag results={session.flags} onUndo={undo} onSeeOpen={seeOpen} onDismiss={dismiss} />
-            <SessionsList
-                open={session.open}
-                mine={session.mine}
-                earlier={SESSIONS_PAGE[state].earlier}
-                all={session.all}
-                // A state drawn on another day reads its own "now" unless one is given.
-                now={now ?? SESSIONS_PAGE[state].now ?? SESSIONS_DEFAULT_NOW}
-                onTakeSession={take}
-                {...listProps}
-            />
+            <div inert={covered || undefined} aria-hidden={covered || undefined} style={{ display: 'contents' }}>
+                <TakeFillInFlag
+                    results={session.flags}
+                    onUndo={undo}
+                    onSeeOpen={seeOpen}
+                    onViewInSchedule={viewInSchedule}
+                    onDismiss={dismiss}
+                />
+                <SessionsList
+                    open={session.open}
+                    mine={session.mine}
+                    earlier={SESSIONS_PAGE[state].earlier}
+                    all={session.all}
+                    now={pageNow}
+                    view={view}
+                    onViewChange={setView}
+                    range={range}
+                    onRangeChange={setRange}
+                    onTakeSession={take}
+                    onSignUp={openSignUp}
+                    {...listProps}
+                />
+            </div>
+            {overlay?.host ? createPortal(modal, overlay.host) : modal}
         </div>
     );
 };
@@ -151,6 +257,11 @@ SessionsPageContent.propTypes = {
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
     onTakeSession: PropTypes.func,
     onUndoTake: PropTypes.func,
+    onSignUp: PropTypes.func,
+    view: PropTypes.oneOf(VIEWS.map((v) => v.key)),
+    onViewChange: PropTypes.func,
+    range: PropTypes.oneOf(RANGES.map((r) => r.key)),
+    onRangeChange: PropTypes.func,
 };
 
 /**
@@ -165,7 +276,7 @@ export const SessionsPageBody = ({ state = 'open', ...props }) => (
 );
 
 SessionsPageBody.propTypes = {
-    /** Which drawn state the page opens in: `open` (board 1.1), `nothingOpen` (board 1.2), `earlier` (board 1.3), `uploadStopped` (Fri, Nov 13, an upload stopped) or `takenFirst` (another tutor already took the Lincoln Middle fill-in). */
+    /** Which drawn state the page opens in: `open` (board 1.1), `nothingOpen` (board 1.2), `earlier` (board 1.3), `uploadStopped` (Fri, Nov 13, an upload stopped), `takenFirst` (another tutor already took the Lincoln Middle fill-in) or `slotFilled` (the Westview K-8 Tuesdays fill while the tutor decides). */
     state: PropTypes.oneOf(Object.keys(SESSIONS_PAGE)),
     /** The fixed "now" (an ISO string or a Date): which row is today and when its Zoom opens. Defaults to the state's own day: Thu, Nov 19, or Fri, Nov 13 for `uploadStopped`. */
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
@@ -185,7 +296,7 @@ SessionsPageBody.propTypes = {
     onTakeSession: PropTypes.func,
     /** Undo on a taken Flag: called with the fill-in given back and the table it was taken from, `{ from }`: `open` or `all`. */
     onUndoTake: PropTypes.func,
-    /** A weekly slot's Sign up: called with the row. */
+    /** A weekly slot's sign-up, from its Modal's primary Button: called with the slot and the table its Sign up was pressed in, `{ from }`: `open` or `all`. The page signs the tutor up itself and shows the result; a slot that filled meanwhile signs no one up. */
     onSignUp: PropTypes.func,
     /** Today's Open session, or a scheduled session's school name: called with the row. */
     onOpenSession: PropTypes.func,
@@ -200,15 +311,27 @@ SessionsPageBody.propTypes = {
 /**
  * Toolkit › Sessions: what is open to the tutor and their own schedule, in
  * the Frame with the PLUS Sidebar. Everything is read from the Toolkit
- * fixtures in memory. Take session takes a fill-in in place, with Undo;
- * every other row action reports its row through a callback, and nothing
- * opens yet.
+ * fixtures in memory. Take session takes a fill-in in place, with Undo, and
+ * Sign up signs the tutor up for a weekly slot from its Modal; every other
+ * row action reports its row through a callback, and nothing opens yet.
  */
-const SessionsPage = ({ onInbox = () => {}, ...bodyProps }) => (
-    <Frame sidebarDocked sidebar={<SessionsSidebar onInbox={onInbox} />}>
-        <SessionsPageBody {...bodyProps} />
-    </Frame>
-);
+const SessionsPage = ({ onInbox = () => {}, ...bodyProps }) => {
+    const [host, setHost] = useState(null);
+    const [covered, setCovered] = useState(false);
+    return (
+        <div style={{ position: 'relative', blockSize: '100%' }}>
+            {/* The sign-up Modal covers the whole Frame: the Sidebar and page behind it are inert and hidden from assistive tech. */}
+            <div inert={covered || undefined} aria-hidden={covered || undefined} style={{ blockSize: '100%' }}>
+                <SessionsOverlay.Provider value={{ host, setCovered }}>
+                    <Frame sidebarDocked sidebar={<SessionsSidebar onInbox={onInbox} />}>
+                        <SessionsPageBody {...bodyProps} />
+                    </Frame>
+                </SessionsOverlay.Provider>
+            </div>
+            <div ref={setHost} />
+        </div>
+    );
+};
 
 SessionsPage.propTypes = {
     ...SessionsPageBody.propTypes,

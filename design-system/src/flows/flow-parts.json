@@ -688,6 +688,36 @@
         "EarlierUploadStopped"
       ]
     },
+    "SignUpModal": {
+      "name": "Sign up",
+      "componentName": "SignUpModal",
+      "flow": "Toolkit",
+      "description": "Sign up for a weekly slot: one Modal, one step. It asks with the day (\"Sign up for Tuesdays?\"), names the slot as its Open to you row does, and lists When, Dates, Tutors, whether it fits the tutor's week (\"Your Tuesdays\") and that students and Zoom show after sign-up. Not now closes it and changes nothing; the primary Button, named for the day, signs the tutor up.",
+      "source": "design-system/src/flows/toolkit/sessions/SignUpModal.jsx",
+      "storyFile": "design-system/src/flows/toolkit/sessions/SignUpModal.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Facts",
+          "Icon",
+          "SectionMessage"
+        ],
+        "templates": [
+          "Modal"
+        ],
+        "patterns": [
+          "Common actions",
+          "Notifications"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "SignUp",
+        "SlotFilled",
+        "SignedUp"
+      ]
+    },
     "StudentQuestions": {
       "name": "Student questions",
       "componentName": "StudentQuestions",
@@ -760,10 +790,14 @@
       "storyFile": "design-system/src/flows/toolkit/sessions/TakeFillInFlag.stories.jsx",
       "builtFrom": {
         "components": [
+          "Facts",
           "FlagGroup",
-          "Icon"
+          "Icon",
+          "SectionMessage"
         ],
-        "templates": [],
+        "templates": [
+          "Modal"
+        ],
         "patterns": [
           "Notifications"
         ]

@@ -3,6 +3,8 @@ import PropTypes from 'prop-types';
 
 import { FlagGroup, Icon } from '@/components';
 
+import { signedUpFlag } from './SignUpModal.jsx';
+
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Notifications'];
 
@@ -13,7 +15,9 @@ export const TAKE_FILL_IN_FLAGS = 'take-fill-in-flags';
 const flagDate = (date) => date.replace(',', '');
 
 /** One result as a Flag in the stack's queue. */
-const flagOf = ({ id, result, session }, { onUndo, onSeeOpen, onDismiss, autohide }) => {
+const flagOf = ({ id, result, session }, { onUndo, onSeeOpen, onViewInSchedule, onDismiss, autohide }) => {
+    // A weekly slot's sign-up shares the stack; the Sign up part words its Flag.
+    if (result === 'signedUp') return signedUpFlag({ id, session }, { onViewInSchedule, onDismiss, autohide });
     const where = `${session.school}, ${flagDate(session.date)}`;
     const dismiss = () => onDismiss?.(id);
     if (result === 'takenFirst') {
@@ -48,26 +52,29 @@ const flagOf = ({ id, result, session }, { onUndo, onSeeOpen, onDismiss, autohid
  * one that says the tutor is on the session, with a countdown and Undo, or,
  * when another tutor took it first, a warning Flag that sends them back to
  * Open to you. Taking goes straight through, so the Flag is the only
- * confirmation.
+ * confirmation. The page's one stack also holds the Flag a weekly slot's
+ * sign-up leaves (`signedUp`), worded by the Sign up part.
  */
-const TakeFillInFlag = ({ results = [], onUndo, onSeeOpen, onDismiss, autohide = true, containerPosition = 'absolute' }) => (
+const TakeFillInFlag = ({
+    results = [], onUndo, onSeeOpen, onViewInSchedule, onDismiss, autohide = true, containerPosition = 'absolute',
+}) => (
     <FlagGroup
         position="top-end"
         containerPosition={containerPosition}
         data-testid={TAKE_FILL_IN_FLAGS}
-        flags={results.map((item) => flagOf(item, { onUndo, onSeeOpen, onDismiss, autohide }))}
+        flags={results.map((item) => flagOf(item, { onUndo, onSeeOpen, onViewInSchedule, onDismiss, autohide }))}
     />
 );
 
 TakeFillInFlag.propTypes = {
     /**
      * The results to show, newest first, each its own Flag: `{ id, result, session }`, where `result` is `taken`
-     * (the tutor is on it, with a countdown and Undo) or `takenFirst` (another tutor took it first), and `session`
-     * the fill-in it is about, its `school` and `date`.
+     * (the tutor is on it, with a countdown and Undo), `takenFirst` (another tutor took it first) or `signedUp`
+     * (the tutor signed up for a weekly slot), and `session` the fill-in or slot it is about, its `school` and `date`.
      */
     results: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,
-        result: PropTypes.oneOf(['taken', 'takenFirst']).isRequired,
+        result: PropTypes.oneOf(['taken', 'takenFirst', 'signedUp']).isRequired,
         session: PropTypes.shape({
             school: PropTypes.string.isRequired,
             date: PropTypes.string.isRequired,
@@ -77,7 +84,9 @@ TakeFillInFlag.propTypes = {
     onUndo: PropTypes.func,
     /** See Open to you on a taken-first Flag: called with the Flag's `id`, to send the tutor back to Open to you. */
     onSeeOpen: PropTypes.func,
-    /** A Flag's ×, or the end of a taken Flag's countdown: called with the Flag's `id`. */
+    /** View in schedule on a signed-up Flag: called with the Flag's `id`, to show the slot's new sessions. */
+    onViewInSchedule: PropTypes.func,
+    /** A Flag's ×, or the end of a Flag's countdown: called with the Flag's `id`. */
     onDismiss: PropTypes.func,
     /** Whether a taken Flag leaves when its countdown ends. Turn it off to hold the Flag in place, as its Part page draws it. */
     autohide: PropTypes.bool,
