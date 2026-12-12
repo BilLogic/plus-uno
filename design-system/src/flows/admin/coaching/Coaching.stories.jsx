@@ -227,6 +227,8 @@ export const NothingClippedAt1280 = {
     name: 'Test: nothing clipped at 1280',
     tags: TEST,
     play: async ({ canvasElement }) => {
+        // Widths are only real in a browser: jsdom lays nothing out, so the unit run skips it.
+        if (navigator.userAgent.includes('jsdom')) return;
         await withTestViewport(1280, 800, async () => {
             const canvas = within(canvasElement);
             await canvas.findByRole('table', { name: 'Flagged recordings' });
