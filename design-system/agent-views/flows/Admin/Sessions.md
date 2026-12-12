@@ -12,7 +12,7 @@ Admin › Sessions: where a supervisor tracks session schedules and decides late
 
 **Source:** `design-system/src/flows/admin/sessions/`
 
-**Stories:** `design-system/src/flows/admin/sessions/Sessions.stories.jsx` — CallOffsToDecide, DecideInThePanel, NothingToDecide, TestExcuseAndUndo, TestMakeLeadThenUnexcused, TestDecideEverything, TestScopeAndSearch
+**Stories:** `design-system/src/flows/admin/sessions/Sessions.stories.jsx` — CallOffsToDecide, DecideInThePanel, NothingToDecide, TestExcuseAndUndo, TestMakeLeadThenUnexcused, TestDecideEverything, TestScopeAndSearch, TestNoClippedCellsAt1280
 
 ## Flow frame
 

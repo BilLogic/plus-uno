@@ -165,3 +165,27 @@ export const TestScopeAndSearch = {
         await expect(canvas.getByText('1 of 6 call-offs')).toBeInTheDocument();
     },
 };
+
+/** On a 1280 screen with the Panel closed, every body cell shows its whole text, the weekly rows' Session included. */
+export const TestNoClippedCellsAt1280 = {
+    name: 'Test: no clipped cells at 1280',
+    tags: TEST,
+    args: { defaultScope: 'all' },
+    render: (args) => (
+        <div style={{ inlineSize: 1280, blockSize: 800 }}>
+            <SessionsPage {...args} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await waitFor(() => expect(namesIn(canvas)).toHaveLength(6));
+        await expect(within(canvasElement.ownerDocument.body).queryByRole('complementary', { name: 'Decide a call-off' })).toBeNull();
+        const table = canvas.getByRole('table', { name: 'Call-offs to decide' });
+        // Visually hidden text (the Decide buttons' names) is meant to be one pixel wide.
+        const clipped = [...table.querySelectorAll('tbody td, tbody td *')]
+            .filter((el) => !el.closest('.visually-hidden'))
+            .filter((el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX !== 'visible')
+            .map((el) => el.textContent.trim());
+        await expect(clipped).toEqual([]);
+    },
+};

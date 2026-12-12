@@ -45,6 +45,15 @@ export const EXCUSED_FLAGS = 'approvals-excused-flags';
 
 const ROWS_PER_PAGE = 8;
 
+// Column widths, steps of the width tokens. Session fits its longest line, a weekly
+// change's "Every Fri 1:40 pm · weekly" with its icon; the columns without one share the rest.
+const WIDTH = {
+    tutor: 'calc(var(--width-500) * 2.5)',
+    session: 'var(--width-1500)',
+    notice: 'calc(var(--width-500) * 1.75)',
+    decide: 'calc(var(--width-500) * 1.5)',
+};
+
 // How long focus is held on a control that is drawn again (a row coming back): tries, each so many ms apart.
 const FOCUS_HOLD_TRIES = 20;
 const FOCUS_HOLD_MS = 50;
@@ -472,13 +481,13 @@ const ApprovalsQueue = ({
 
     const head = {
         cells: [
-            { key: 'name', content: 'Tutor', isSortable: true },
-            { key: 'session', content: 'Session', isSortable: true },
-            { key: 'notice', content: 'Notice', isSortable: true, align: 'end' },
+            { key: 'name', content: 'Tutor', isSortable: true, width: WIDTH.tutor },
+            { key: 'session', content: 'Session', isSortable: true, width: WIDTH.session },
+            { key: 'notice', content: 'Notice', isSortable: true, align: 'end', width: WIDTH.notice },
             { key: 'unexcused', content: 'Unexcused this term', isSortable: true },
             { key: 'coverage', content: 'Coverage', isSortable: true },
             { key: 'reason', content: 'Reason' },
-            { key: 'decide', content: 'Decide', isLabelHidden: true },
+            { key: 'decide', content: 'Decide', isLabelHidden: true, width: WIDTH.decide },
         ],
     };
 
@@ -517,7 +526,8 @@ const ApprovalsQueue = ({
                     ? <StatusTag appearance="warning">{r.coverage}</StatusTag>
                     : <span style={subtle}>{r.coverage}</span>,
             },
-            { key: r.reason, content: <span style={subtle}>{r.reason}</span> },
+            // The reason is the one free-text cell: it wraps rather than clips.
+            { key: r.reason, content: <span style={subtle}>{r.reason}</span>, overflow: 'wrap' },
             {
                 key: 'decide',
                 content: (

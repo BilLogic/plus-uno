@@ -48807,7 +48807,7 @@
 					"\n",
 					"**Source:** `design-system/src/flows/admin/sessions/`\n",
 					"\n",
-					"**Stories:** `design-system/src/flows/admin/sessions/Sessions.stories.jsx` — CallOffsToDecide, DecideInThePanel, NothingToDecide, TestExcuseAndUndo, TestMakeLeadThenUnexcused, TestDecideEverything, TestScopeAndSearch\n",
+					"**Stories:** `design-system/src/flows/admin/sessions/Sessions.stories.jsx` — CallOffsToDecide, DecideInThePanel, NothingToDecide, TestExcuseAndUndo, TestMakeLeadThenUnexcused, TestDecideEverything, TestScopeAndSearch, TestNoClippedCellsAt1280\n",
 					"\n",
 					"## Flow frame\n",
 					"\n",
