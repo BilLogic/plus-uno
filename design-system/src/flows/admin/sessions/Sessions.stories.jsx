@@ -174,6 +174,8 @@ const linesOf = (el) => {
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         if (!node.textContent.trim() || node.parentElement.closest('.visually-hidden')) continue;
         const range = doc.createRange();
+        // jsdom lays nothing out, so there it counts no lines; the browser run measures.
+        if (typeof range.getClientRects !== 'function') return 0;
         range.selectNodeContents(node);
         [...range.getClientRects()].filter((r) => r.width > 0).forEach((r) => tops.add(Math.round(r.top)));
     }
@@ -215,7 +217,7 @@ export const TestNoClippedCellsAt1280 = {
         const body = within(canvasElement.ownerDocument.body);
         await waitFor(() => expect(namesIn(canvas)).toHaveLength(3));
         // Measure in the page's own fonts, not a fallback still standing in for them.
-        await canvasElement.ownerDocument.fonts.ready;
+        await canvasElement.ownerDocument.fonts?.ready;
         await expect(body.queryByRole('complementary', { name: 'Decide a call-off' })).toBeNull();
         const table = () => canvas.getByRole('table', { name: 'Call-offs to decide' });
         await expect(tableFaults(table()), 'My tutors').toEqual([]);
