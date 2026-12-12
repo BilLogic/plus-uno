@@ -785,5 +785,50 @@
         "RatedFollowUpUnansweredOnSubmit"
       ]
     }
+  },
+  "Training": {
+    "ClipLibrary": {
+      "name": "Clip library",
+      "componentName": "ClipLibrary",
+      "flow": "Training",
+      "description": "The library of clips: view tabs (All, Saved), then Search and the Competency filter on one bar, then one group of clips for each competency. Filtering, searching or the Saved view drops the groups for one grid whose cards carry their competency tag; the count follows the bar once a competency is picked.",
+      "source": "design-system/src/flows/training/clips/ClipLibrary.jsx",
+      "storyFile": "design-system/src/flows/training/clips/ClipLibrary.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "CompetencyTag",
+          "EmptyState",
+          "LinkButton",
+          "PopupSelect",
+          "SearchField",
+          "Skeleton",
+          "Tabs",
+          "Tile"
+        ],
+        "templates": [
+          "Card",
+          "Section"
+        ],
+        "patterns": [
+          "Empty",
+          "Filtering",
+          "Loading",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Clips"
+      ],
+      "states": [
+        "Library",
+        "FilterOn",
+        "Saved",
+        "NoMatch",
+        "NothingSaved",
+        "Loading",
+        "LoadError"
+      ]
+    }
   }
 }
