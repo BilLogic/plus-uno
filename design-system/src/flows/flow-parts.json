@@ -665,7 +665,10 @@
         "templates": [
           "Table"
         ],
-        "patterns": []
+        "patterns": [
+          "Empty",
+          "Filtering"
+        ]
       },
       "whereUsed": [
         "Sessions"

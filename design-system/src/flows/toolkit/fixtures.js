@@ -360,10 +360,11 @@ const startOf = (time) => {
  * (a weekly slot sorts by its first session) and `sortTime` the Time column; `kind` is `fill-in` for one
  * session someone needs covered, `weekly` for a slot that repeats, or
  * `mine` for a session the tutor is already on. `full` marks a weekly slot
- * with no spot left. `tutors` is tutors signed up of tutors needed.
+ * with no spot left. `tutors` is tutors signed up of tutors needed; `sessions` is how many
+ * sessions the row covers, 22 for a weekly slot.
  */
 const sessionRow = (id, date, sortDate, time, school, period, tutors, kind, extra = {}) => ({
-    id, date, sortDate, sortTime: startOf(time), time, school, period, tutors, kind, full: false, ...extra,
+    id, date, sortDate, sortTime: startOf(time), time, school, period, tutors, kind, full: false, sessions: kind === 'weekly' ? 22 : 1, ...extra,
 });
 
 const LINCOLN_PARK_FRI_20 = ['lincoln-middle-park-nov-20', 'Fri, Nov 20', '2026-11-20', '12:30 to 1:30', 'Lincoln Middle', 'Ms. Park, period 5', '2 of 3', 'fill-in'];

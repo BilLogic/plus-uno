@@ -5,7 +5,7 @@ import { Sidebar } from '@/components';
 import { Frame, Page } from '@/templates';
 
 import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TUTOR } from '../fixtures.js';
-import { REFLECTIONS_SIDEBAR_GROUPS, REFLECTIONS_SIDEBAR_TABS } from '../reflections/ReflectionsPage.jsx';
+import { REFLECTIONS_SIDEBAR_GROUPS } from '../reflections/ReflectionsPage.jsx';
 import SessionsList, { VIEWS } from './SessionsList.jsx';
 
 export { SessionsList, VIEWS };
@@ -13,9 +13,14 @@ export { SessionsList, VIEWS };
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Filtering', 'Empty', 'Indicators', 'Navigation'];
 
+/** Today's session, open as a tab under the Sessions row. */
+export const SESSIONS_SIDEBAR_TABS = {
+    sessions: [{ id: 'lincoln-middle-today', label: '3:30 pm · Ms. Whitaker', tooltip: 'Lincoln Middle' }],
+};
+
 /**
- * The tutor Sidebar on Sessions: the same rows and open session tab as on
- * Reflections, with the Sessions row selected.
+ * The tutor Sidebar on Sessions: the same rows as on Reflections, with
+ * the Sessions row selected and today's session open as a tab under it.
  */
 const SessionsSidebar = ({ onInbox }) => (
     <Sidebar
@@ -27,7 +32,7 @@ const SessionsSidebar = ({ onInbox }) => (
         inboxCount={3}
         onInbox={onInbox}
         groups={REFLECTIONS_SIDEBAR_GROUPS}
-        tabs={REFLECTIONS_SIDEBAR_TABS}
+        tabs={SESSIONS_SIDEBAR_TABS}
     />
 );
 

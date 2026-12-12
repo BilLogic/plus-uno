@@ -221,6 +221,17 @@ describe('SessionsPageBody', () => {
         ]);
     });
 
+    it('colors each tag for what it says, and opens today\'s session as a tab in the Sidebar', () => {
+        render(<SessionsPage now={SESSIONS_DEFAULT_NOW} view="all" />);
+        const open = screen.getByRole('table', { name: 'Open to you' });
+        expect(within(open).getAllByText('Fill-in, one session')[0].closest('.plus-status')).toHaveClass('plus-status--info');
+        expect(within(open).getAllByText('Weekly · 22 sessions')[0].closest('.plus-status')).toHaveClass('plus-status--neutral');
+        const all = screen.getByRole('table', { name: 'All sessions' });
+        expect(within(all).getAllByText('You are on this')[0].closest('.plus-status')).toHaveClass('plus-status--success');
+        expect(within(all).getByText('Weekly · Full').closest('.plus-status')).toHaveClass('plus-status--neutral');
+        expect(within(screen.getByRole('navigation', { name: 'Main' })).getByText('3:30 pm · Ms. Whitaker')).toBeInTheDocument();
+    });
+
     it('draws the tutor Sidebar with Sessions selected in the own-Frame page', () => {
         render(<SessionsPage now={SESSIONS_DEFAULT_NOW} />);
         const nav = screen.getByRole('navigation', { name: 'Main' });

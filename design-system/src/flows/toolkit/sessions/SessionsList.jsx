@@ -14,6 +14,9 @@ import { Table } from '@/templates';
 
 import { JOIN_OPENS_MINUTES_BEFORE, SESSIONS_DEFAULT_NOW } from '../fixtures.js';
 
+/** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
+export const PART_PATTERNS = ['Filtering', 'Empty'];
+
 // The pills over the Schedule.
 export const VIEWS = [
     { key: 'mine', label: 'Mine' },
@@ -27,11 +30,14 @@ const inline = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inlin
 /** A row's Type or Status tag, by what the row is. */
 const KIND_TAGS = {
     'fill-in': { text: 'Fill-in, one session', appearance: 'info' },
-    weekly: { text: 'Weekly · 22 sessions', appearance: 'neutral' },
     full: { text: 'Weekly · Full', appearance: 'neutral' },
     mine: { text: 'You are on this', appearance: 'success' },
 };
-const tagOf = (row) => KIND_TAGS[row.full ? 'full' : row.kind];
+const tagOf = (row) => {
+    if (row.full) return KIND_TAGS.full;
+    if (row.kind === 'weekly') return { text: `Weekly · ${row.sessions} sessions`, appearance: 'neutral' };
+    return KIND_TAGS[row.kind];
+};
 
 // "now" as a Date, from an ISO string or a Date.
 const toDate = (now) => (now instanceof Date ? now : new Date(now));
@@ -47,10 +53,10 @@ const joinTime = (start) => {
 };
 
 /** School in medium weight, then teacher and period in subtle text. */
-const schoolAndPeriod = (row, separator = ' · ') => (
+const schoolAndPeriod = (row) => (
     <span>
         <span style={medium}>{row.school}</span>
-        <span style={{ color: 'var(--ds-text-subtlest)' }}>{separator}</span>
+        <span style={{ color: 'var(--ds-text-subtlest)' }}>{' · '}</span>
         <span style={subtle}>{row.period}</span>
     </span>
 );
@@ -212,7 +218,6 @@ const mineRow = (row, today, { onOpenSession }) => {
 const OpenTitle = ({ count }) => (
     <span style={inline}>
         <span>Open to you</span>
-        {' '}
         <CountTag value={count} showZero label={`${count} open`} />
     </span>
 );
