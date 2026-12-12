@@ -4,7 +4,7 @@
 
 A Flow in Toolkit: one user story as a series of Screens built from Core.
 
-Toolkit › Feedback: the tutor's two-week wrap. The page header holds "Period:", which steps back through two-week periods. Under it, the reflection streak: a flame, how many sessions in a row had a reflection on time, a dot per session and a summary. Then two lists, Doing well and Try next, of items from AI (at most two a period, each with a meter, an excerpt from the session and "Was this helpful?") and from the supervisor (with their note and Reply). Items are closed on one line and open one at a time. Submit rating reports `{ rating, answer }` through `onRate` and folds the item to a "Rated …" tag; Send reply reports the text through `onReply` and adds it to the thread. Data lives in memory and resets on reload.
+Toolkit › Feedback: the tutor's two-week wrap. The page header holds "Period:", which steps back through two-week periods. Under it, the reflection streak: a flame, how many sessions in a row had a reflection on time, a dot per session and a summary. Then two lists, Doing well and Try next, of items from AI (at most two a period, each with a meter, an excerpt from the session and a FeedbackRating) and from the supervisor (with their note and Reply). Items are closed on one line and open one at a time. A rating reports `{ rating }` (Helpful) or `{ rating, comment }` (Send after Not helpful or Inaccurate) through `onRate` and folds the item to a "Rated …" tag; Send reply reports the text through `onReply` and adds it to the thread. Data lives in memory and resets on reload.
 
 **Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Indicators (`ds guide indicators`), Forms (`ds guide forms`), Overflow (`ds guide overflow`), Loading (`ds guide loading`), Errors (`ds guide errors`), Empty (`ds guide empty`), Navigation (`ds guide navigation`); 0 Screens.
 
@@ -19,7 +19,7 @@ Toolkit › Feedback: the tutor's two-week wrap. The page header holds "Period:"
 Each Screen sits in the Flow's Frame (`design-system/src/flows/toolkit/feedback/FeedbackPage.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Frame`, `Page`, `Section`
-- **Components:** `Accordion`, `AiIcon`, `Avatar`, `Button`, `Comment`, `EmptyState`, `EvidenceBlock`, `FilterButton`, `Heading`, `Icon`, `PageHeader`, `PopupSelect`, `RadioGroup`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `Tooltip`, `VisuallyHidden`
+- **Components:** `Accordion`, `AiIcon`, `Avatar`, `Button`, `Comment`, `EmptyState`, `EvidenceBlock`, `FeedbackRating`, `FilterButton`, `Heading`, `Icon`, `PageHeader`, `PopupSelect`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `VisuallyHidden`
 
 ## Screens
 

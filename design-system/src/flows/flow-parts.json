@@ -439,7 +439,7 @@
       "name": "Feedback item",
       "componentName": "FeedbackItem",
       "flow": "Toolkit",
-      "description": "Feedback item: one Doing well or Try next item. Closed, it is one line: the sentence, the meter on an AI item, who wrote it and whether the supervisor approved it. Open, it says why it matters, then the excerpt behind an AI item and its rating, or the supervisor's note and a Reply, and Learn more when the item has a lesson or a clip. Submit rating folds the item to a \"Rated …\" tag. Each item is its own Accordion container; the page opens one at a time through `isOpen` and `onOpenChange`.",
+      "description": "Feedback item: one Doing well or Try next item. Closed, it is one line: the sentence, the meter on an AI item, who wrote it and whether the supervisor approved it. Open, it says why it matters, then the excerpt behind an AI item and its rating, or the supervisor's note and a Reply, and Learn more when the item has a lesson or a clip. The rating is Core `FeedbackRating`: Helpful, or Send after Not helpful or Inaccurate, folds the item to a \"Rated …\" tag and puts focus on its row. Each item is its own Accordion container; the page opens one at a time through `isOpen` and `onOpenChange`.",
       "source": "design-system/src/flows/toolkit/feedback/FeedbackItem.jsx",
       "storyFile": "design-system/src/flows/toolkit/feedback/FeedbackItem.stories.jsx",
       "builtFrom": {
@@ -450,12 +450,13 @@
           "Button",
           "Comment",
           "EvidenceBlock",
+          "FeedbackRating",
           "Heading",
           "Icon",
-          "RadioGroup",
           "StatusTag",
           "Tag",
-          "TextArea"
+          "TextArea",
+          "VisuallyHidden"
         ],
         "templates": [],
         "patterns": [
@@ -486,8 +487,7 @@
       "builtFrom": {
         "components": [
           "Heading",
-          "Icon",
-          "Tooltip"
+          "Icon"
         ],
         "templates": [],
         "patterns": [
