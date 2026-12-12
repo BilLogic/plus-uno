@@ -40,7 +40,8 @@ export const Library = {
         await expect(canvas.getByText('5 clips')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'See all 5' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Competency: All' })).toBeInTheDocument();
-        await expect(canvas.queryByText(/likes?$/)).toBeNull();
+        // The whole byline, so a likes count added to it would fail here.
+        await expect(canvas.getByText('Maya R. · Middle school', { selector: 'span' })).toBeInTheDocument();
 
         await userEvent.click(canvas.getByRole('button', { name: 'Suggest a clip' }));
         await expect(args.onSuggest).toHaveBeenCalled();
@@ -56,7 +57,7 @@ export const SeeAll = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('button', { name: 'Competency: Motivation to Learn' })).toBeInTheDocument();
-        await expect(canvas.getByText('5 of 12 clips')).toBeInTheDocument();
+        await expect(canvas.getByText('5 of 12 clips', { selector: '.plus-section-row__count' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Reset filters' })).toBeInTheDocument();
         await expect(canvas.queryAllByRole('heading', { level: 3 })).toHaveLength(0);
     },
@@ -117,7 +118,8 @@ export const Loading = {
     args: { state: 'loading' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(await canvas.findByLabelText('Loading clips')).toHaveAttribute('aria-busy', 'true');
+        await expect(await canvas.findByText('Loading clips…')).toHaveAttribute('role', 'status');
+        await expect(canvasElement.querySelector('[aria-busy="true"]')).not.toBeNull();
         await expect(canvas.getByRole('searchbox', { name: 'Search clips' })).toBeInTheDocument();
     },
 };

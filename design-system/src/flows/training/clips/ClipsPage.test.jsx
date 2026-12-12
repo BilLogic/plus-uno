@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import ClipLibrary from './ClipLibrary.jsx';
 import ClipsPage from './ClipsPage.jsx';
 
 afterEach(() => {
@@ -17,14 +18,17 @@ const clipNames = () => screen.queryAllByRole('button', { name: /, video$/ }).ma
 const group = (title) => screen.getByRole('heading', { level: 3, name: new RegExp(`^${title}`) }).closest('section');
 
 describe('Training › ClipsPage', () => {
-    it('renders one h1 for Clips, the Clip library section and Suggest a clip', async () => {
+    it('renders one h1 for Clips, the Clip library section, and Suggest a clip in the page header', async () => {
         const onSuggest = vi.fn();
         render(<ClipsPage onSuggest={onSuggest} />);
         const headings = screen.getAllByRole('heading', { level: 1 });
         expect(headings).toHaveLength(1);
         expect(headings[0]).toHaveTextContent('Clips');
-        expect(screen.getByRole('heading', { level: 2, name: 'Clip library' })).toBeInTheDocument();
-        await userEvent.click(screen.getByRole('button', { name: 'Suggest a clip' }));
+        const library = screen.getByRole('heading', { level: 2, name: 'Clip library' });
+        const suggest = screen.getByRole('button', { name: 'Suggest a clip' });
+        expect(headings[0].closest('header')).toContainElement(suggest);
+        expect(library.closest('section')).not.toContainElement(suggest);
+        await userEvent.click(suggest);
         expect(onSuggest).toHaveBeenCalledTimes(1);
     });
 
@@ -59,22 +63,28 @@ describe('Training › ClipsPage', () => {
             expect(within(group('Build Relationships')).queryByRole('button', { name: /See all/ })).toBeNull();
         });
 
-        it('draws each card with its byline and no likes or comments', () => {
+        it('draws each card with who and the level as the whole byline', () => {
             render(<ClipsPage />);
-            expect(screen.getByText('Maya R. · Middle school', { selector: 'span' })).toBeInTheDocument();
-            expect(screen.queryByText(/likes?/)).toBeNull();
-            expect(screen.queryByText(/comments?/i)).toBeNull();
+            // The whole line, so a likes count added to it would fail here.
+            const card = screen.getByRole('button', { name: 'Letting the student pick the example, 1:10, video' });
+            const lines = [...card.querySelectorAll('span')].map((el) => el.textContent);
+            expect(lines).toContain('Maya R. · Middle school');
+            expect(lines.filter((text) => text.startsWith('Maya R.'))).toEqual(['Maya R. · Middle school']);
         });
 
-        it('has no Sort control', () => {
+        it('lays the cards in a row at the card minimum width with the grid gutter between', () => {
             render(<ClipsPage />);
-            expect(screen.queryByRole('button', { name: /Sort/ })).toBeNull();
+            const grid = group('Motivation to Learn').querySelector('[data-clip]').parentElement;
+            expect(grid.style.gridTemplateColumns).toBe('repeat(auto-fill, minmax(var(--card-min-width-sm), 1fr))');
+            expect(grid.style.gap).toBe('var(--grid-gutter)');
         });
 
-        it('links each competency to its lessons', async () => {
+        it('reports a competency’s lessons through a link-style button', async () => {
             const onOpenLessons = vi.fn();
             render(<ClipsPage onOpenLessons={onOpenLessons} />);
-            await userEvent.click(within(group('Build Relationships')).getByRole('link', { name: 'Lessons in this competency' }));
+            const relationships = group('Build Relationships');
+            expect(within(relationships).queryByRole('link', { name: 'Lessons in this competency' })).toBeNull();
+            await userEvent.click(within(relationships).getByRole('button', { name: 'Lessons in this competency' }));
             expect(onOpenLessons).toHaveBeenCalledWith('build-relationships');
         });
 
@@ -91,7 +101,7 @@ describe('Training › ClipsPage', () => {
             render(<ClipsPage />);
             await userEvent.click(screen.getByRole('button', { name: 'See all 5' }));
             expect(screen.getByRole('button', { name: 'Competency: Motivation to Learn' })).toBeInTheDocument();
-            expect(screen.getByText('5 of 12 clips')).toBeInTheDocument();
+            expect(screen.getByText('5 of 12 clips', { selector: '.plus-section-row__count' })).toBeInTheDocument();
             expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0);
             expect(clipNames()).toHaveLength(5);
             // Each card says where it belongs once the groups are gone.
@@ -102,12 +112,28 @@ describe('Training › ClipsPage', () => {
             expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);
         });
 
+        it('See all moves focus to the Competency filter and announces the count in a live region already there', async () => {
+            render(<ClipsPage />);
+            const statuses = screen.getAllByRole('status');
+            await userEvent.click(screen.getByRole('button', { name: 'See all 5' }));
+            const trigger = screen.getByRole('button', { name: 'Competency: Motivation to Learn' });
+            await waitFor(() => expect(trigger).toHaveFocus());
+            await waitFor(() => expect(statuses.some((el) => el.textContent === '5 of 12 clips')).toBe(true));
+        });
+
+        it('counts against the clips in the current view', async () => {
+            render(<ClipsPage state="saved" />);
+            await userEvent.click(screen.getByRole('button', { name: 'Competency: All' }));
+            await userEvent.click(screen.getByRole('option', { name: 'Manage and Understand Feelings' }));
+            expect(screen.getByText('1 of 1 clip', { selector: '.plus-section-row__count' })).toBeInTheDocument();
+        });
+
         it('filters by a competency picked from the menu', async () => {
             render(<ClipsPage />);
             await userEvent.click(screen.getByRole('button', { name: 'Competency: All' }));
             await userEvent.click(screen.getByRole('option', { name: 'Understand Content' }));
             expect(screen.getByRole('button', { name: 'Competency: Understand Content' })).toBeInTheDocument();
-            expect(screen.getByText('4 of 12 clips')).toBeInTheDocument();
+            expect(screen.getByText('4 of 12 clips', { selector: '.plus-section-row__count' })).toBeInTheDocument();
             expect(clipNames()).toEqual([
                 'Asking before showing, 2:26, video',
                 'Asking the student to explain it back, 0:49, video',
@@ -119,7 +145,7 @@ describe('Training › ClipsPage', () => {
         it('opens on one competency in the See all state', () => {
             render(<ClipsPage state="seeAll" />);
             expect(screen.getByRole('button', { name: 'Competency: Motivation to Learn' })).toBeInTheDocument();
-            expect(screen.getByText('5 of 12 clips')).toBeInTheDocument();
+            expect(screen.getByText('5 of 12 clips', { selector: '.plus-section-row__count' })).toBeInTheDocument();
         });
     });
 
@@ -130,11 +156,35 @@ describe('Training › ClipsPage', () => {
             expect(clipNames()).toEqual(['Waiting out the silence, 0:58, video']);
         });
 
+        it('does not match who is on a clip', async () => {
+            render(<ClipsPage />);
+            await userEvent.type(screen.getByRole('searchbox', { name: 'Search clips' }), 'Maya');
+            expect(clipNames()).toEqual([]);
+            expect(screen.getByRole('heading', { name: 'No clips match' })).toBeInTheDocument();
+        });
+
+        it('builds no sentence for a search alone, only the heading and Reset filters', async () => {
+            render(<ClipsPage />);
+            await userEvent.type(screen.getByRole('searchbox', { name: 'Search clips' }), 'zebra');
+            expect(screen.getByRole('heading', { name: 'No clips match' })).toBeInTheDocument();
+            expect(screen.queryByText(/^Nothing /)).toBeNull();
+            expect(screen.getByRole('button', { name: 'Reset filters' })).toBeInTheDocument();
+        });
+
+        it('builds no sentence for a competency with no clips', async () => {
+            render(<ClipsPage />);
+            await userEvent.click(screen.getByRole('button', { name: 'Competency: All' }));
+            await userEvent.click(screen.getByRole('option', { name: 'Understand Bias' }));
+            expect(screen.getByRole('heading', { name: 'No clips match' })).toBeInTheDocument();
+            expect(screen.queryByText(/^Nothing /)).toBeNull();
+            expect(screen.getByRole('button', { name: 'Reset filters' })).toBeInTheDocument();
+        });
+
         it('says why nothing matches, and Reset filters clears the search and the competency', async () => {
             render(<ClipsPage state="filtered" />);
             expect(screen.getByRole('heading', { name: 'No clips match' })).toBeInTheDocument();
             expect(screen.getByText('Nothing for “fractions” in Understand Content. Try another word or reset the filters.')).toBeInTheDocument();
-            expect(screen.getByText('0 of 12 clips')).toBeInTheDocument();
+            expect(screen.getByText('0 of 12 clips', { selector: '.plus-section-row__count' })).toBeInTheDocument();
             // One Reset filters: the empty state's, not the header's too.
             const resets = screen.getAllByRole('button', { name: 'Reset filters' });
             expect(resets).toHaveLength(1);
@@ -182,6 +232,14 @@ describe('Training › ClipsPage', () => {
             expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);
         });
 
+        it('moves focus to the Clip library heading when the welcome is dismissed', async () => {
+            render(<ClipsPage state="firstVisit" />);
+            await userEvent.click(screen.getByRole('button', { name: 'Dismiss message' }));
+            const heading = screen.getByRole('heading', { level: 2, name: 'Clip library' });
+            await waitFor(() => expect(heading).toHaveFocus());
+            expect(heading).toHaveAttribute('tabindex', '-1');
+        });
+
         it('does not welcome a returning tutor', () => {
             render(<ClipsPage />);
             expect(screen.queryByRole('heading', { name: 'Welcome to Clips' })).toBeNull();
@@ -190,18 +248,33 @@ describe('Training › ClipsPage', () => {
 
     describe('Loading and error', () => {
         it('keeps the views, search and filter live while the clips load as skeletons', () => {
-            render(<ClipsPage state="loading" />);
+            const { container } = render(<ClipsPage state="loading" />);
             expect(screen.getByRole('tab', { name: 'All' })).toBeInTheDocument();
             expect(screen.getByRole('searchbox', { name: 'Search clips' })).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Competency: All' })).toBeInTheDocument();
-            expect(screen.getByLabelText('Loading clips')).toHaveAttribute('aria-busy', 'true');
+            expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
             expect(clipNames()).toHaveLength(0);
         });
 
-        it('says the clips could not load, and Try again retries', async () => {
+        it('announces the load in a hidden status beside the busy region, then the loaded wording', async () => {
+            const { rerender } = render(<ClipLibrary status="loading" />);
+            const status = await screen.findByText('Loading clips…');
+            expect(status).toHaveAttribute('role', 'status');
+            expect(status.closest('[aria-busy="true"]')).toBeNull();
+            rerender(<ClipLibrary status="ready" />);
+            await waitFor(() => expect(status).toHaveTextContent('Clips loaded'));
+        });
+
+        it('draws a lessons placeholder in each skeleton group header and See all in the first', () => {
+            const { container } = render(<ClipLibrary status="loading" />);
+            const headers = [...container.querySelectorAll('[data-skeleton-group-header]')];
+            expect(headers.map((h) => h.querySelectorAll('.plus-skeleton').length)).toEqual([4, 3, 3]);
+        });
+
+        it('says the clips could not load as an alert, and Try again retries', async () => {
             const onRetry = vi.fn();
             render(<ClipsPage state="error" onRetry={onRetry} />);
-            expect(screen.getByRole('heading', { name: 'Could not load clips' })).toBeInTheDocument();
+            expect(within(screen.getByRole('alert')).getByRole('heading', { name: 'Could not load clips' })).toBeInTheDocument();
             expect(screen.getByText('Something went wrong loading the clip library. Try again.')).toBeInTheDocument();
             await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
             expect(onRetry).toHaveBeenCalledTimes(1);

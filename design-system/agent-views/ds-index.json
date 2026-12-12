@@ -49987,8 +49987,8 @@
 				"CompetencyTag",
 				"EmptyState",
 				"Frame",
-				"LinkButton",
 				"Page",
+				"PageHeader",
 				"PopupSelect",
 				"SearchField",
 				"Section",
@@ -49996,7 +49996,8 @@
 				"Sidebar",
 				"Skeleton",
 				"Tabs",
-				"Tile"
+				"Tile",
+				"VisuallyHidden"
 			],
 			"patterns": [
 				"Filtering",
@@ -50031,7 +50032,7 @@
 					"Each Screen sits in the Flow's Frame (`design-system/src/flows/training/clips/ClipsPage.jsx`), so what it draws belongs to every Screen below.\n",
 					"\n",
 					"- **Template:** `Card`, `Frame`, `Page`, `Section`\n",
-					"- **Components:** `Button`, `CompetencyTag`, `EmptyState`, `LinkButton`, `PopupSelect`, `SearchField`, `SectionMessage`, `Sidebar`, `Skeleton`, `Tabs`, `Tile`\n",
+					"- **Components:** `Button`, `CompetencyTag`, `EmptyState`, `PageHeader`, `PopupSelect`, `SearchField`, `SectionMessage`, `Sidebar`, `Skeleton`, `Tabs`, `Tile`, `VisuallyHidden`\n",
 					"\n",
 					"## Screens\n",
 					"\n",

@@ -10,16 +10,17 @@ const GROUP = '#clips-motivation-to-learn';
 const FIRST_CARD = `${GROUP} [data-clip]`;
 
 export const ANATOMY = [
-    { label: 'View', selector: '[role="tablist"][aria-label="Clips"]', component: 'Tabs, pill', description: '"All" and "Saved"', side: 'top', at: 'start' },
+    { label: 'View', selector: '[role="tablist"]', component: 'Tabs, pill', description: '"All" and "Saved"', side: 'top', at: 'start' },
     { label: 'Search', selector: 'input[type="search"]', component: 'SearchField', description: '"Search clips"', side: 'top', at: 'start' },
     { label: 'Filter', selector: 'button[aria-haspopup]', component: 'FilterButton, PopupSelect', description: '"Competency: All" when off, "Competency: Understand Content" when active', side: 'top', at: 'middle' },
-    { label: 'Suggest a clip', selector: '.plus-template-section-actions button', component: 'Button, primary', description: 'Starts a suggestion', side: 'top', at: 'end' },
+    // Drawn only once a filter is applied (the Filter on state), so it has no marker on the default library.
+    { label: 'Count', selector: '.plus-section-row__count', component: 'Section count', description: '"4 of 12 clips" in subtle tabular text; shows only once a filter is applied', side: 'top', at: 'end' },
     { label: 'Group heading', selector: `${GROUP} h3`, component: 'Section, subsection', description: 'The competency, then its clip count in subtle tabular text', side: 'start', at: 'middle' },
-    { label: 'Lessons link', selector: `${GROUP} a`, component: 'LinkButton, with an icon', description: '"Lessons in this competency"', side: 'end', at: 'middle' },
-    { label: 'See all', selector: `${GROUP} .plus-template-section-actions button`, component: 'Button, subtle', description: 'Opens the competency alone; only when a group has more than four: "See all 5"', side: 'end', at: 'middle' },
+    { label: 'Lessons link', selector: `${GROUP} .plus-template-section-actions button:first-child`, component: 'Button, link, with an icon', description: '"Lessons in this competency"', side: 'end', at: 'middle' },
+    { label: 'See all', selector: `${GROUP} .plus-template-section-actions button:last-child`, component: 'Button, subtle', description: 'Opens the competency alone; only when a group has more than four: "See all 5"', side: 'end', at: 'middle' },
     { label: 'Thumbnail', selector: `${FIRST_CARD} .plus-template-card-image`, component: 'Card image, Tile', description: 'A placeholder still in the competency’s accent, a play mark and the length', side: 'start', at: 'end' },
     { label: 'Title and byline', selector: `${FIRST_CARD} .plus-template-card-content`, component: 'Card', description: 'The title in medium weight, then who and the level in subtle text', side: 'bottom', at: 'start' },
-    { label: 'Clip card', selector: FIRST_CARD, component: 'Card', description: 'Four across; a fifth clip goes behind See all', side: 'bottom', at: 'middle' },
+    { label: 'Clip card', selector: FIRST_CARD, component: 'Card', description: 'As many across as keep the card at its minimum width; a fifth clip goes behind See all', side: 'bottom', at: 'middle' },
 ];
 
 export const RULES = [
@@ -37,7 +38,6 @@ const DEFAULT_PROPS = {
     onViewChange: fn(),
     onCompetencyChange: fn(),
     onSearchChange: fn(),
-    onSuggest: fn(),
     onOpenClip: fn(),
     onOpenLessons: fn(),
     onRetry: fn(),
@@ -99,6 +99,15 @@ export const PartPageStory = {
 
         const propsBlock = canvasElement.querySelector('[data-testid="part-properties"]');
         expect(propsBlock).not.toBeNull();
+
+        // Every part resolves on the default library, except the Count, which the Filter on state draws.
+        const anatomy = canvasElement.querySelector('section[aria-labelledby="heading-anatomy"]');
+        ANATOMY.filter((p) => p.label !== 'Count').forEach((p) => {
+            expect(anatomy.querySelector(p.selector), `${p.label}: its element exists`).not.toBeNull();
+        });
+        expect(anatomy.querySelector('.plus-section-row__count')).toBeNull();
+        const states = canvasElement.querySelector('section[aria-labelledby="heading-states"]');
+        expect(states.querySelector('.plus-section-row__count')).not.toBeNull();
     },
 };
 
@@ -111,7 +120,7 @@ export const Library = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByRole('button', { name: 'See all 5' })).toBeInTheDocument();
-        await userEvent.click(canvas.getAllByRole('link', { name: 'Lessons in this competency' })[0]);
+        await userEvent.click(canvas.getAllByRole('button', { name: 'Lessons in this competency' })[0]);
         await expect(args.onOpenLessons).toHaveBeenCalledWith('motivation-to-learn');
     },
 };
@@ -124,7 +133,7 @@ export const FilterOn = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByRole('button', { name: 'Competency: Understand Content' })).toBeInTheDocument();
-        await expect(canvas.getByText('4 of 12 clips')).toBeInTheDocument();
+        await expect(canvas.getByText('4 of 12 clips', { selector: '.plus-section-row__count' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Reset filters' })).toBeInTheDocument();
     },
 };
@@ -149,7 +158,7 @@ export const NoMatch = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByRole('heading', { name: 'No clips match' })).toBeInTheDocument();
-        await expect(canvas.getByText('0 of 12 clips')).toBeInTheDocument();
+        await expect(canvas.getByText('0 of 12 clips', { selector: '.plus-section-row__count' })).toBeInTheDocument();
     },
 };
 
@@ -172,7 +181,8 @@ export const Loading = {
     render: (args) => <ClipLibrary {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(canvas.getByLabelText('Loading clips')).toHaveAttribute('aria-busy', 'true');
+        await expect(canvasElement.querySelector('[aria-busy="true"]')).not.toBeNull();
+        await expect(await canvas.findByText('Loading clips…')).toHaveAttribute('role', 'status');
         await expect(canvas.getByRole('searchbox', { name: 'Search clips' })).toBeInTheDocument();
     },
 };
@@ -184,6 +194,7 @@ export const LoadError = {
     render: (args) => <ClipLibrary {...args} />,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
+        await expect(within(canvas.getByRole('alert')).getByRole('heading', { name: 'Could not load clips' })).toBeInTheDocument();
         await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
         await expect(args.onRetry).toHaveBeenCalled();
     },

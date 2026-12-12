@@ -1,14 +1,14 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
     Button,
     EmptyState,
-    LinkButton,
     PopupSelect,
     SearchField,
     Skeleton,
     Tabs,
+    VisuallyHidden,
 } from '@/components';
 import { Card, Section } from '@/templates';
 
@@ -16,7 +16,7 @@ import ClipCard from './ClipCard.jsx';
 import { CLIPS, COMPETENCIES } from './fixtures.js';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
-export const PART_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading'];
+export const PART_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Navigation'];
 
 /** The view tabs over the library. */
 export const VIEWS = [
@@ -27,10 +27,11 @@ export const VIEWS = [
 /** A competency group shows this many clips; the rest wait behind See all. */
 export const GROUP_LIMIT = 4;
 
+// Cards in a row: as many as keep each card at its minimum width, with the grid gutter between.
 const GRID = {
     display: 'grid',
-    gridTemplateColumns: `repeat(${GROUP_LIMIT}, minmax(0, 1fr))`,
-    gap: 'var(--inline-xl)',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(var(--card-min-width-sm), 1fr))',
+    gap: 'var(--grid-gutter)',
 };
 
 const subtleCount = {
@@ -52,26 +53,33 @@ const useHeld = (value, initial, onChange) => {
     return [held, set];
 };
 
-/** The text a search reads: the title, who is on it, the competency and the lesson it shows. */
-const searchText = (clip, competency) => [clip.title, clip.by, competency?.title, clip.lesson].join(' ').toLowerCase();
+/** The text a search reads: the title, the competency and the lesson it shows. */
+const searchText = (clip, competency) => [clip.title, competency?.title, clip.lesson].join(' ').toLowerCase();
 
-/** The skeletons while the clips load: three groups, at the real size of a heading and its cards. */
+/**
+ * The skeletons while the clips load: three groups, at the real size of a
+ * heading, its count, the lessons link (and See all in the first), and its cards.
+ */
 const LoadingGroups = () => (
-    <div role="status" aria-busy="true" aria-label="Loading clips" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
+    <div aria-busy="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
         {[4, 2, 4].map((cards, g) => (
             // eslint-disable-next-line react/no-array-index-key
             <div key={g} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-                    <Skeleton shape="text" width="15%" height={24} />
-                    <Skeleton shape="text" width="4%" height={16} />
+                <div data-skeleton-group-header style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                    <Skeleton shape="text" width="var(--width-1000)" height="var(--height-150)" />
+                    <Skeleton shape="text" width="4%" height="var(--height-100)" />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-xl)', marginInlineStart: 'auto' }}>
+                        <Skeleton shape="text" width="var(--width-1000)" height="var(--height-100)" />
+                        {g === 0 ? <Skeleton shape="rect" width="var(--width-500)" height="var(--control-md)" /> : null}
+                    </div>
                 </div>
                 <div style={GRID}>
                     {Array.from({ length: cards }, (_, i) => (
                         // eslint-disable-next-line react/no-array-index-key
                         <Card key={i} surface="sunken" imageRatio="16:9" image={<Skeleton shape="rect" width="100%" height="100%" />}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                <Skeleton shape="text" width="80%" height={20} />
-                                <Skeleton shape="text" width="55%" height={16} />
+                                <Skeleton shape="text" width="80%" height="var(--height-125)" />
+                                <Skeleton shape="text" width="55%" height="var(--height-100)" />
                             </div>
                         </Card>
                     ))}
@@ -93,16 +101,12 @@ const CompetencyGroup = ({ competency, clips, onSeeAll, onOpenLessons, onOpenCli
         )}
         actions={(
             <>
-                <LinkButton
-                    href={`#lessons-${competency.id}`}
-                    appearance="subtle"
+                <Button
+                    appearance="link"
                     spacing="compact"
                     iconBefore="book"
                     text="Lessons in this competency"
-                    onClick={(event) => {
-                        event.preventDefault();
-                        onOpenLessons?.(competency.id);
-                    }}
+                    onClick={() => onOpenLessons?.(competency.id)}
                 />
                 {clips.length > GROUP_LIMIT ? (
                     <Button appearance="subtle" text={`See all ${clips.length}`} onClick={() => onSeeAll(competency.id)} />
@@ -131,6 +135,7 @@ CompetencyGroup.propTypes = {
  * filter on one bar, then one group of clips for each competency. Filtering,
  * searching or the Saved view drops the groups for one grid whose cards carry
  * their competency tag; the count follows the bar once a competency is picked.
+ * Suggest a clip sits in the page header, outside the library.
  */
 export const ClipLibrary = ({
     clips = CLIPS,
@@ -146,12 +151,12 @@ export const ClipLibrary = ({
     search: searchProp,
     defaultSearch = '',
     onSearchChange,
-    onSuggest,
     onOpenClip,
     onOpenLessons,
     onRetry,
 }) => {
     const menuId = useId();
+    const libraryId = useId();
     const [view, setView] = useHeld(viewProp, defaultView, onViewChange);
     const [competencyId, setCompetency] = useHeld(competencyProp, defaultCompetency, onCompetencyChange);
     const [search, setSearch] = useHeld(searchProp, defaultSearch, onSearchChange);
@@ -170,25 +175,61 @@ export const ClipLibrary = ({
     const isReady = status === 'ready';
     const hasNoMatches = isReady && isFiltered && shown.length === 0;
 
+    // The count is out of the clips in this view: every clip under All, the saved ones under Saved.
+    const viewTotal = view === 'saved' ? clips.filter((clip) => savedIds.includes(clip.id)).length : clips.length;
+    const count = picked && isReady ? `${shown.length} of ${viewTotal} ${clipWord(viewTotal)}` : undefined;
+
     const resetFilters = () => {
         setCompetency('all');
         setSearch('');
     };
 
-    const noMatchText = () => {
-        const where = [query ? `for “${search.trim()}”` : null, picked ? `in ${picked.title}` : null].filter(Boolean).join(' ');
-        return `Nothing ${where}. Try another word or reset the filters.`;
+    // See all swaps the group (and its button) for one grid, so focus goes to the filter it just set.
+    const isFocusingFilter = useRef(false);
+    const seeAll = (id) => {
+        isFocusingFilter.current = true;
+        setCompetency(id);
     };
+    useEffect(() => {
+        if (!isFocusingFilter.current) return;
+        isFocusingFilter.current = false;
+        document.getElementById(libraryId)?.querySelector('button[aria-haspopup]')?.focus();
+    }, [competencyId, libraryId]);
+
+    // One hidden status, always mounted, its text set after mount: the load ("Loading clips…", then
+    // "Clips loaded"), and the count when a filter first applies, since the bar's count mounts with its text.
+    const [announcement, setAnnouncement] = useState('');
+    const wasLoading = useRef(false);
+    useEffect(() => {
+        if (status === 'loading') {
+            wasLoading.current = true;
+            setAnnouncement('Loading clips…');
+        } else if (wasLoading.current) {
+            wasLoading.current = false;
+            setAnnouncement(status === 'ready' ? 'Clips loaded' : '');
+        }
+    }, [status]);
+    const wasCounting = useRef(false);
+    useEffect(() => {
+        if (count && !wasCounting.current) setAnnouncement(count);
+        else if (!count && wasCounting.current) setAnnouncement('');
+        wasCounting.current = Boolean(count);
+    }, [count]);
+
+    // Only the drawn sentence is built: a search inside a competency.
+    const noMatchText = query && picked ? `Nothing for “${search.trim()}” in ${picked.title}. Try another word or reset the filters.` : undefined;
 
     const body = () => {
         if (status === 'loading') return <LoadingGroups />;
         if (status === 'error') {
             return (
-                <EmptyState
-                    header="Could not load clips"
-                    description="Something went wrong loading the clip library. Try again."
-                    primaryAction={<Button appearance="default" text="Try again" onClick={onRetry} />}
-                />
+                <div role="alert">
+                    <EmptyState
+                        header="Could not load clips"
+                        description="Something went wrong loading the clip library. Try again."
+                        primaryAction={<Button appearance="default" text="Try again" onClick={onRetry} />}
+                    />
+                </div>
             );
         }
         if (hasNoMatches) {
@@ -196,7 +237,7 @@ export const ClipLibrary = ({
                 <EmptyState
                     icon="magnifying-glass"
                     header="No clips match"
-                    description={noMatchText()}
+                    description={noMatchText}
                     primaryAction={<Button appearance="default" text="Reset filters" onClick={resetFilters} />}
                 />
             );
@@ -220,7 +261,7 @@ export const ClipLibrary = ({
                         key={g.competency.id}
                         competency={g.competency}
                         clips={g.clips}
-                        onSeeAll={setCompetency}
+                        onSeeAll={seeAll}
                         onOpenLessons={onOpenLessons}
                         onOpenClip={onOpenClip}
                     />
@@ -236,40 +277,43 @@ export const ClipLibrary = ({
     };
 
     return (
-        <Section
-            title="Clip library"
-            actions={<Button appearance="primary" text="Suggest a clip" onClick={onSuggest} />}
-            layout={isReady && isGrouped && !hasNoMatches ? 'subsections' : 'single'}
-            views={(
-                <Tabs appearance="pill" activeKey={view} onSelect={setView} aria-label="Clips">
-                    {VIEWS.map((v) => <Tabs.Tab key={v.key} eventKey={v.key}>{v.label}</Tabs.Tab>)}
-                </Tabs>
-            )}
-            search={<SearchField placeholder="Search clips" spacing="compact" value={search} onValueChange={setSearch} />}
-            filters={[{
-                key: 'competency',
-                label: 'Competency',
-                text: picked ? picked.title : 'All',
-                isSelected: Boolean(picked),
-                menu: (trigger) => (
-                    <PopupSelect
-                        id={menuId}
-                        label="Competency"
-                        trigger={trigger}
-                        value={competencyId}
-                        options={[{ value: 'all', label: 'All' }, ...competencies.map((c) => ({ value: c.id, label: c.title }))]}
-                        onChange={setCompetency}
-                        isSearchable={false}
-                        marker="check"
-                    />
-                ),
-            }]}
-            count={picked && isReady ? `${shown.length} of ${clips.length} ${clipWord(clips.length)}` : undefined}
-            onClearAll={resetFilters}
-            hasNoMatches={hasNoMatches}
-        >
-            {body()}
-        </Section>
+        <>
+            <Section
+                id={libraryId}
+                title="Clip library"
+                layout={isReady && isGrouped && !hasNoMatches ? 'subsections' : 'single'}
+                views={(
+                    <Tabs appearance="pill" activeKey={view} onSelect={setView} aria-label="Clips">
+                        {VIEWS.map((v) => <Tabs.Tab key={v.key} eventKey={v.key}>{v.label}</Tabs.Tab>)}
+                    </Tabs>
+                )}
+                search={<SearchField placeholder="Search clips" spacing="compact" value={search} onValueChange={setSearch} />}
+                filters={[{
+                    key: 'competency',
+                    label: 'Competency',
+                    text: picked ? picked.title : 'All',
+                    isSelected: Boolean(picked),
+                    menu: (trigger) => (
+                        <PopupSelect
+                            id={menuId}
+                            label="Competency"
+                            trigger={trigger}
+                            value={competencyId}
+                            options={[{ value: 'all', label: 'All' }, ...competencies.map((c) => ({ value: c.id, label: c.title }))]}
+                            onChange={setCompetency}
+                            isSearchable={false}
+                            marker="check"
+                        />
+                    ),
+                }]}
+                count={count}
+                onClearAll={resetFilters}
+                hasNoMatches={hasNoMatches}
+            >
+                {body()}
+            </Section>
+            <VisuallyHidden role="status">{announcement}</VisuallyHidden>
+        </>
     );
 };
 
@@ -315,11 +359,9 @@ ClipLibrary.propTypes = {
     defaultSearch: PropTypes.string,
     /** Called with the search text on every edit. */
     onSearchChange: PropTypes.func,
-    /** Suggest a clip, at the end of the library's title row. */
-    onSuggest: PropTypes.func,
     /** Called with a clip's id when its card is opened. */
     onOpenClip: PropTypes.func,
-    /** Called with a competency id from its "Lessons in this competency" link. */
+    /** Called with a competency id from its "Lessons in this competency" button. */
     onOpenLessons: PropTypes.func,
     /** Try again, when the clips could not load. */
     onRetry: PropTypes.func,

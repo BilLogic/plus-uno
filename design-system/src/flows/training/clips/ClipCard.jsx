@@ -45,9 +45,27 @@ ClipThumbnail.propTypes = {
     color: PropTypes.string.isRequired,
 };
 
+/** The title stops at two lines, with an ellipsis. */
+const TWO_LINES = {
+    display: '-webkit-box',
+    WebkitBoxOrient: 'vertical',
+    WebkitLineClamp: 2,
+    overflow: 'hidden',
+    maxInlineSize: '100%',
+};
+
+/** Who and the level stay on one line, with an ellipsis. */
+const ONE_LINE = {
+    display: 'block',
+    maxInlineSize: '100%',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+};
+
 /**
- * One clip in the library: the thumbnail, the title in medium weight, then who
- * and the level in subtle text. In a single-grid view (Saved, filtered or
+ * One clip in the library: the thumbnail, the title in medium weight (two lines
+ * at most), then who and the level in subtle text on one line. In a single-grid view (Saved, filtered or
  * searched) the card also carries its competency tag, since the groups are gone.
  */
 export const ClipCard = ({ clip, competency, hasCompetencyTag = false, onOpen }) => {
@@ -71,10 +89,10 @@ export const ClipCard = ({ clip, competency, hasCompetencyTag = false, onOpen })
             imageRatio="16:9"
         >
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--stack-sm)', minInlineSize: 0 }}>
-                <span className="body-default" style={{ fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
+                <span className="body-default" style={{ ...TWO_LINES, fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
                     {clip.title}
                 </span>
-                <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                <span className="body-sm" style={{ ...ONE_LINE, color: 'var(--ds-text-subtle)' }}>
                     {`${clip.by} · ${clip.level}`}
                 </span>
                 {hasCompetencyTag ? <CompetencyTag subject={competency.subject} text={competency.title} /> : null}

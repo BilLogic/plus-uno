@@ -19,7 +19,7 @@ Training › Clips: the view-only library of session clips, grouped by the eight
 Each Screen sits in the Flow's Frame (`design-system/src/flows/training/clips/ClipsPage.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Card`, `Frame`, `Page`, `Section`
-- **Components:** `Button`, `CompetencyTag`, `EmptyState`, `LinkButton`, `PopupSelect`, `SearchField`, `SectionMessage`, `Sidebar`, `Skeleton`, `Tabs`, `Tile`
+- **Components:** `Button`, `CompetencyTag`, `EmptyState`, `PageHeader`, `PopupSelect`, `SearchField`, `SectionMessage`, `Sidebar`, `Skeleton`, `Tabs`, `Tile`, `VisuallyHidden`
 
 ## Screens
 

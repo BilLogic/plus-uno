@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { SectionMessage, Sidebar } from '@/components';
+import { Button, PageHeader, SectionMessage, Sidebar } from '@/components';
 import { Frame, Page } from '@/templates';
 
 import ClipLibrary from './ClipLibrary.jsx';
@@ -44,18 +44,35 @@ ClipsSidebar.propTypes = {
 };
 
 /**
- * The body of the Clips page (everything inside the Frame): a welcome on the
- * first visit, then the Clip library.
+ * The body of the Clips page (everything inside the Frame): the page header
+ * with Suggest a clip, a welcome on the first visit, then the Clip library.
  */
 export const ClipsPageBody = ({ state = 'library', clips = CLIPS, onSuggest, onOpenClip, onOpenLessons, onRetry }) => {
     const data = CLIPS_PAGE[state];
     const [isWelcomeOpen, setWelcomeOpen] = useState(Boolean(data.isFirstVisit));
+    const bodyRef = useRef(null);
+    const isFocusingLibrary = useRef(false);
+
+    // The welcome leaves from under focus, so focus goes on to the library's heading.
+    useEffect(() => {
+        if (isWelcomeOpen || !isFocusingLibrary.current) return;
+        isFocusingLibrary.current = false;
+        const heading = [...(bodyRef.current?.querySelectorAll('h2') ?? [])].find((h) => h.textContent === 'Clip library');
+        if (!heading) return;
+        heading.tabIndex = -1;
+        heading.focus();
+    }, [isWelcomeOpen]);
+
+    const dismissWelcome = () => {
+        isFocusingLibrary.current = true;
+        setWelcomeOpen(false);
+    };
 
     return (
-        <Page title="Clips">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)' }}>
+        <Page header={<PageHeader title="Clips" actions={<Button appearance="primary" text="Suggest a clip" onClick={onSuggest} />} />}>
+            <div ref={bodyRef} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)' }}>
                 {isWelcomeOpen ? (
-                    <SectionMessage appearance="info" title="Welcome to Clips" onDismiss={() => setWelcomeOpen(false)}>
+                    <SectionMessage appearance="info" title="Welcome to Clips" onDismiss={dismissWelcome}>
                         Short video moments from real PLUS sessions, grouped by competency. Student names are muted and faces are blurred.
                     </SectionMessage>
                 ) : null}
@@ -68,7 +85,6 @@ export const ClipsPageBody = ({ state = 'library', clips = CLIPS, onSuggest, onO
                     defaultView={data.view}
                     defaultCompetency={data.competency}
                     defaultSearch={data.search}
-                    onSuggest={onSuggest}
                     onOpenClip={onOpenClip}
                     onOpenLessons={onOpenLessons}
                     onRetry={onRetry}
@@ -86,11 +102,11 @@ ClipsPageBody.propTypes = {
     state: PropTypes.oneOf(Object.keys(CLIPS_PAGE)),
     /** Every clip in the library, newest first. */
     clips: PropTypes.arrayOf(PropTypes.object),
-    /** Suggest a clip. */
+    /** Suggest a clip, in the page header. */
     onSuggest: PropTypes.func,
     /** Called with a clip's id when its card is opened. */
     onOpenClip: PropTypes.func,
-    /** Called with a competency id from its "Lessons in this competency" link. */
+    /** Called with a competency id from its "Lessons in this competency" button. */
     onOpenLessons: PropTypes.func,
     /** Try again, when the clips could not load. */
     onRetry: PropTypes.func,
