@@ -53,7 +53,7 @@ const ROWS_PER_PAGE = 8;
 // compact Decide button. Reason sets none, so the table gives it all the width left beside the selection
 // column; it wraps.
 const WIDTH = {
-    tutor: 'calc(var(--width-500) * 1.9)',
+    tutor: 'calc(var(--width-500) * 2.05)',
     session: 'calc(var(--width-500) * 2.625)',
     notice: 'calc(var(--width-500) * 1.25)',
     unexcused: 'calc(var(--width-500) * 2.2)',
