@@ -17,13 +17,19 @@ import SessionsPage from './SessionsPage.jsx';
  * Thu, Nov 19, 1:52 pm. Take session goes straight through: the fill-in
  * leaves Open to you for Mine, tagged Fill-in, and its own Flag offers Undo
  * on a countdown (`onUndoTake` hears it); when another tutor took it first, a
- * warning Flag says so. A row's action reports its row through
- * `onTakeSession` (with the table it was pressed in), `onSignUp`, `onOpenSession`,
- * `onStartReflection`, `onUpload` or `onOpenReflection`; nothing opens yet. Data lives in memory
- * and resets on reload.
+ * warning Flag says so. Sign up opens one Modal for the weekly slot; its
+ * primary Button signs the tutor up (`onSignUp` hears it, with the table),
+ * the slot leaves Open to you, its sessions land in Mine tagged New, and a
+ * Flag offers View in schedule and Add to calendar (`onAddToCalendar` hears
+ * it); a slot that filled meanwhile says so in the same Modal and signs no one
+ * up (`onSlotFilled` hears it instead). Every other row action reports its row
+ * through `onOpenSession`, `onStartReflection`, `onUpload` or
+ * `onOpenReflection`; nothing opens yet. Data lives in memory and resets on
+ * reload.
  *
- * One story per drawn board (1.1 open to you, 1.2 nothing open, 1.3 Earlier) and
- * per preset of taking a fill-in (taken, taken by someone else), each ending
+ * One story per drawn board (1.1 open to you, 1.2 nothing open, 1.3 Earlier),
+ * per preset of taking a fill-in (taken, taken by someone else) and per
+ * board of signing up (one step, the slot filled, signed up), each ending
  * on its state; walks beyond them are `Test: …` stories, kept out of the
  * sidebar. A story with a play is a test: `Sessions.test.jsx` runs each one
  * on jsdom, and the Storybook run in the browser.
@@ -41,6 +47,8 @@ export default {
         onTakeSession: fn(),
         onUndoTake: fn(),
         onSignUp: fn(),
+        onSlotFilled: fn(),
+        onAddToCalendar: fn(),
         onOpenSession: fn(),
         onStartReflection: fn(),
         onUpload: fn(),
@@ -247,6 +255,163 @@ export const TakenBySomeoneElse = {
     },
 };
 
+const SIGN_UP_WESTVIEW = 'Sign up, Westview K-8, Tue from Dec 1';
+const SIGNED_UP = 'You’re signed up for Tuesdays';
+
+/** The Modal's facts as label: value pairs, in reading order. */
+const factsOf = (dialog) => [...dialog.querySelectorAll('.plus-facts__row')]
+    .map((row) => `${row.querySelector('dt').textContent}: ${row.querySelector('dd').textContent}`);
+
+/** Opens the Westview K-8 Tuesdays' Modal from Open to you. */
+const openWestviewSignUp = async (canvasElement) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: SIGN_UP_WESTVIEW }));
+    return dialogNamed(canvasElement, 'Sign up for Tuesdays?');
+};
+
+/**
+ * Sign up, one step: the tutor pressed Sign up on the Westview K-8 Tuesdays.
+ * One 6-column Modal asks "Sign up for Tuesdays?", names the slot as its row
+ * does, and lists When, Dates, Tutors, the tutor's other Tuesday session with
+ * no overlap, and that students and Zoom show after sign-up. Not now and Sign
+ * up for Tuesdays close it.
+ */
+export const SignUpOneStep = {
+    name: 'Sign up, one step',
+    play: async ({ canvasElement, args }) => {
+        const dialog = await openWestviewSignUp(canvasElement);
+        await expect(dialog).toHaveClass('plus-dialog-width-6-col');
+        await expect(dialog).toHaveTextContent('Westview K-8 · Ms. Adeyemi, period 6');
+        await expect(factsOf(dialog)).toEqual([
+            'When: Tuesdays, 2:15 to 3:15',
+            'Dates: Dec 1 to May 25 · 22 sessions, skipping school breaks',
+            'Tutors: 2 of 5 · lead 1 of 1',
+            'Your Tuesdays: Lincoln Middle, 3:30 to 4:30. No overlap.',
+            'Students and Zoom: Shown after you sign up',
+        ]);
+        await expect(within(dialog).getByRole('button', { name: 'Not now' })).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Sign up for Tuesdays' })).toBeEnabled();
+        await expect(args.onSignUp).not.toHaveBeenCalled();
+    },
+};
+
+/**
+ * The slot filled while deciding: another tutor took the last spot on the
+ * Westview K-8 Tuesdays while the Modal was open. Sign up for Tuesdays finds
+ * it full: the same Modal says "This slot just filled", Tutors reads "5 of 5 ·
+ * full", and the primary Button becomes See other slots. The tutor is not
+ * signed up, and no Flag shows.
+ */
+export const SlotFilledWhileDeciding = {
+    name: 'The slot filled while deciding',
+    args: { state: 'slotFilled' },
+    play: async ({ canvasElement, args }) => {
+        const dialog = await openWestviewSignUp(canvasElement);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up for Tuesdays' }));
+
+        const message = await within(dialog).findByRole('alert');
+        await expect(message).toHaveTextContent('This slot just filled');
+        await expect(message).toHaveTextContent('Another tutor took the last spot while you were deciding. You are not signed up.');
+        await expect(factsOf(dialog)).toContain('Tutors: 5 of 5 · full');
+        await expect(within(dialog).getByRole('button', { name: 'See other slots' })).toBeInTheDocument();
+        await expect(within(dialog).queryByRole('button', { name: 'Sign up for Tuesdays' })).toBeNull();
+        await expect(args.onSignUp).not.toHaveBeenCalled();
+        await expect(args.onSlotFilled).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Westview K-8' }), { from: 'open' });
+        await expect(within(canvasElement).queryByText(SIGNED_UP)).toBeNull();
+    },
+};
+
+/**
+ * Signed up: the Tuesdays are in your schedule. Sign up for Tuesdays signed
+ * the tutor up in one step: a Flag says so with View in schedule and Add to
+ * calendar, focus on View in schedule; the slot has left Open to you (6 now);
+ * and Mine, shown over the Semester, lists the new Tuesdays tagged New.
+ */
+export const SignedUp = {
+    name: 'Signed up: the Tuesdays are in your schedule',
+    args: { range: 'semester' },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const dialog = await openWestviewSignUp(canvasElement);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up for Tuesdays' }));
+        await expect(args.onSignUp).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Westview K-8' }), { from: 'open' });
+        await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull());
+
+        const flag = await flagOf(canvas, SIGNED_UP);
+        await expect(flag).toHaveTextContent('Westview K-8, 2:15 to 3:15, from Dec 1. The sessions are in your schedule.');
+        await expect(within(flag).getByRole('button', { name: 'Add to calendar' })).toBeInTheDocument();
+        await waitFor(() => expect(within(flag).getByRole('button', { name: 'View in schedule' })).toHaveFocus());
+
+        await expect(canvas.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6');
+        await expect(dates(canvas, 'Open to you')).toEqual(['Fri, Nov 20', 'Wed, Nov 25', 'Wed from Dec 2', 'Mon, Dec 7']);
+        const added = bodyRows(canvas, 'Your sessions').filter((row) => within(row).queryByText('New'));
+        await expect(added.map((row) => row.cells[0].textContent)).toEqual(['Tue, Dec 1', 'Tue, Dec 8']);
+    },
+};
+
+/**
+ * View in schedule closes the signed-up Flag and turns the Schedule to Mine
+ * over the Semester, with focus on the first new Tuesday; Add to calendar
+ * reports the slot and leaves the Flag. All sessions reads "You signed up"
+ * with one more tutor.
+ */
+export const ViewInSchedule = {
+    name: 'Test: sign up, then View in schedule',
+    tags: TEST,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const dialog = await openWestviewSignUp(canvasElement);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up for Tuesdays' }));
+        const flag = await flagOf(canvas, SIGNED_UP);
+
+        await userEvent.click(within(flag).getByRole('button', { name: 'Add to calendar' }));
+        await expect(args.onAddToCalendar).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Westview K-8' }));
+        await expect(canvas.getByText(SIGNED_UP)).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: This week');
+
+        await userEvent.click(within(flag).getByRole('button', { name: 'View in schedule' }));
+        await waitFor(() => expect(canvas.queryByText(SIGNED_UP)).toBeNull());
+        await expect(pill(canvas, 'Mine')).toHaveAttribute('aria-selected', 'true');
+        await expect(canvas.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: Semester');
+        const first = rowFor(canvas, 'Your sessions', 'Tue, Dec 1');
+        await expect(within(first).getByText('New').closest('[tabindex="0"]')).toHaveAccessibleDescription('You signed up for Tuesdays');
+        await waitFor(() => expect(within(first).getByRole('button', { name: 'Westview K-8' })).toHaveFocus());
+
+        await userEvent.click(pill(canvas, 'All sessions'));
+        const westview = rowFor(canvas, 'All sessions', 'Ms. Adeyemi, period 6');
+        await expect(westview).toHaveTextContent('3 of 5');
+        await expect(westview).toHaveTextContent('You signed up');
+        await expect(within(westview).queryAllByRole('button')).toHaveLength(0);
+    },
+};
+
+/**
+ * See other slots on a filled slot closes the Modal for Open to you: the slot
+ * has left it, focus is on the next row's Sign up, and All sessions reads
+ * "Weekly · Full" with every spot taken.
+ */
+export const SeeOtherSlots = {
+    name: 'Test: a filled slot, then See other slots',
+    tags: TEST,
+    args: { state: 'slotFilled' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const dialog = await openWestviewSignUp(canvasElement);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up for Tuesdays' }));
+        await userEvent.click(within(dialog).getByRole('button', { name: 'See other slots' }));
+
+        await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull());
+        await expect(canvas.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6');
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Sign up, Roosevelt Middle, Wed from Dec 2' })).toHaveFocus());
+
+        await userEvent.click(pill(canvas, 'All sessions'));
+        const westview = rowFor(canvas, 'All sessions', 'Ms. Adeyemi, period 6');
+        await expect(westview).toHaveTextContent('5 of 5');
+        await expect(westview).toHaveTextContent('Weekly · Full');
+        await expect(within(westview).queryAllByRole('button')).toHaveLength(0);
+    },
+};
+
 /**
  * Take a fill-in, then Undo: the row comes back to Open to you (7 again),
  * leaves Mine, reads "Fill-in, one session" with Take session in All
@@ -324,10 +489,22 @@ export const PageOpenToYou = {
     },
 };
 
+/** The open Modal with this name, found on the whole page: it draws in a portal, outside the story's canvas. */
+const dialogNamed = async (canvasElement, name) => within(canvasElement.ownerDocument.body).findByRole('dialog', { name });
+
+/** Presses a Sign up, then Not now in the Modal it opens, and waits for focus to come back to the Sign up. */
+const notNow = async (canvasElement, signUp, title) => {
+    await userEvent.click(signUp);
+    await userEvent.click(within(await dialogNamed(canvasElement, title)).getByRole('button', { name: 'Not now' }));
+    await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(signUp).toHaveFocus());
+};
+
 /**
- * The seam test: each row action reports its row through its callback, and
- * nothing opens. Take session and Sign up in Open to you and All sessions,
- * Open session and the school's name on today's row.
+ * The seam test: each row action reports its row through its callback.
+ * Take session in Open to you and All sessions, Open session and the
+ * school's name on today's row; Sign up opens its Modal, which Not now
+ * closes without signing the tutor up.
  */
 export const RowActions = {
     name: 'Test: row actions',
@@ -346,19 +523,17 @@ export const RowActions = {
 
         await userEvent.click(canvas.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' }));
         await expect(args.onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Fri, Nov 20' }), { from: 'open' });
-        await userEvent.click(canvas.getByRole('button', { name: 'Sign up, Roosevelt Middle, Wed from Dec 2' }));
-        await expect(args.onSignUp).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Roosevelt Middle', date: 'Wed from Dec 2' }));
+        // Sign up opens its Modal; Not now closes it, and only its primary Button signs the tutor up.
+        await notNow(canvasElement, canvas.getByRole('button', { name: 'Sign up, Roosevelt Middle, Wed from Dec 2' }), 'Sign up for Wednesdays?');
 
         await userEvent.click(pill(canvas, 'All sessions'));
         const all = within(table(canvas, 'All sessions'));
         await userEvent.click(all.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' }));
         await expect(args.onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Roosevelt Middle', date: 'Wed, Nov 25' }), { from: 'all' });
-        await userEvent.click(all.getByRole('button', { name: 'Sign up, Westview K-8, Tue from Dec 1' }));
-        await expect(args.onSignUp).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Westview K-8', date: 'Tue from Dec 1' }));
+        await notNow(canvasElement, all.getByRole('button', { name: 'Sign up, Westview K-8, Tue from Dec 1' }), 'Sign up for Tuesdays?');
 
         await expect(args.onTakeSession).toHaveBeenCalledTimes(2);
-        await expect(args.onSignUp).toHaveBeenCalledTimes(2);
-        await expect(canvas.queryByRole('dialog')).toBeNull();
+        await expect(args.onSignUp).not.toHaveBeenCalled();
     },
 };
 

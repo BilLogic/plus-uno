@@ -48,6 +48,7 @@ const KIND_TAGS = {
     full: { text: 'Weekly · Full', appearance: 'neutral' },
     mine: { text: 'You are on this', appearance: 'success' },
     took: { text: 'You took this', appearance: 'success' },
+    signed: { text: 'You signed up', appearance: 'success' },
 };
 const tagOf = (row) => {
     if (row.full) return KIND_TAGS.full;
@@ -97,7 +98,7 @@ const joinTime = (start) => {
 };
 
 /** A value the caller may hold (`value` with `onChange`), or the list holds itself from `initial`. */
-const useControllable = (value, initial, onChange) => {
+export const useControllable = (value, initial, onChange) => {
     const [own, setOwn] = useState(initial);
     const isControlled = value !== undefined;
     const set = (next) => {
@@ -164,13 +165,13 @@ export const actionLabel = (row) => {
 };
 
 /**
- * The one Button an open row offers. Its name adds the school and date. Take
- * session also says which table it was pressed in, `from`: `open` or `all`.
+ * The one Button an open row offers. Its name adds the school and date, and
+ * its callback says which table it was pressed in, `from`: `open` or `all`.
  */
 const rowAction = (row, { onTakeSession, onSignUp }, from) => {
     const text = actionText(row);
     if (!text) return null;
-    const onClick = row.kind === 'fill-in' ? () => onTakeSession?.(row, { from }) : () => onSignUp?.(row);
+    const onClick = row.kind === 'fill-in' ? () => onTakeSession?.(row, { from }) : () => onSignUp?.(row, { from });
     return <Button text={text} spacing="compact" aria-label={actionLabel(row)} onClick={onClick} />;
 };
 
@@ -650,7 +651,7 @@ SessionsList.propTypes = {
      * `upload` with its `uploadTip`, and an optional `escalation`, `{ state, tip }`), a `countTip` for its count, and whether it starts open.
      */
     earlier: earlierShape,
-    /** All sessions: every session a tutor could join, the tutor's own (`kind: 'mine'`), fill-ins they took (`kind: 'took'`) and full slots (`full`) included. */
+    /** All sessions: every session a tutor could join, the tutor's own (`kind: 'mine'`), fill-ins they took (`kind: 'took'`), slots they signed up for (`kind: 'signed'`) and full slots (`full`) included. */
     all: PropTypes.arrayOf(sessionShape),
     /** The fixed "now" (an ISO string or a Date): which row is today and when its Zoom opens. */
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
@@ -668,7 +669,7 @@ SessionsList.propTypes = {
     onSearchChange: PropTypes.func,
     /** A fill-in's Take session: called with the row and the table it was pressed in, `{ from }`: `open` (Open to you) or `all` (All sessions). */
     onTakeSession: PropTypes.func,
-    /** A weekly slot's Sign up: called with the row. */
+    /** A weekly slot's Sign up: called with the row and the table it was pressed in, `{ from }`: `open` or `all`. */
     onSignUp: PropTypes.func,
     /** Today's Open session, or a scheduled session's school name: called with the row. */
     onOpenSession: PropTypes.func,
