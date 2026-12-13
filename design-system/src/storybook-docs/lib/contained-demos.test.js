@@ -40,6 +40,33 @@ describe('findEscapes', () => {
         expect(findEscapes(canvas)[0]).toMatch(/fixed to the screen/);
     });
 
+    it("ignores a field's floating list inside an in-place Blanket in the canvas", () => {
+        const canvas = mount('<div id="canvas"><div class="plus-modal-blanket plus-modal-blanket-inline">'
+            + '<div role="dialog" style="width:10px;height:10px">Form</div>'
+            + '<div class="plus-listbox plus-listbox--floating" style="position:fixed;width:10px;height:10px">Illness</div>'
+            + '</div></div>');
+        expect(findEscapes(canvas)).toEqual([]);
+    });
+
+    it('flags a floating list fixed in the canvas with no Blanket around it', () => {
+        const canvas = mount('<div id="canvas"><div class="plus-listbox plus-listbox--floating" style="position:fixed;width:10px;height:10px">Illness</div></div>');
+        expect(findEscapes(canvas)).toEqual(['fixed to the screen: div.plus-listbox.plus-listbox--floating "Illness"']);
+    });
+
+    it('flags a floating list whose Blanket is outside the canvas', () => {
+        const canvas = mount('<div class="plus-modal-blanket" style="display:none"><div id="canvas">'
+            + '<div class="plus-listbox plus-listbox--floating" style="position:fixed;width:10px;height:10px">Illness</div>'
+            + '</div></div>');
+        expect(findEscapes(canvas)).toEqual(['fixed to the screen: div.plus-listbox.plus-listbox--floating "Illness"']);
+    });
+
+    it('flags any other element fixed inside an in-place Blanket', () => {
+        const canvas = mount('<div id="canvas"><div class="plus-modal-blanket plus-modal-blanket-inline">'
+            + '<div class="toast" style="position:fixed;width:10px;height:10px">Saved</div>'
+            + '</div></div>');
+        expect(findEscapes(canvas)).toEqual(['fixed to the screen: div.toast "Saved"']);
+    });
+
     it('ignores a visually hidden 1px input', () => {
         const canvas = mount('<div id="canvas"><input style="position:fixed;width:1px;height:1px"></div>');
         expect(findEscapes(canvas)).toEqual([]);

@@ -7,7 +7,9 @@ import { useTooltipEscapeClaim } from '@/lib/overlay';
  * The layer an in-place (`inline`) Modal draws on inside a flow: it covers its
  * positioned container over the Blanket's layer, and while `show` is on,
  * Escape anywhere inside it calls `onClose`, a press a Tooltip inside would
- * otherwise stop at its trigger included. An inline Modal carries no keyboard
+ * otherwise stop at its trigger included. A press something inside already
+ * handled (`defaultPrevented`, as an open Select list marks the Escape that
+ * closes it) is left alone, so the first Escape closes only the list. An inline Modal carries no keyboard
  * handling of its own, so the layer adds it. Closed, the layer lets presses
  * through while the Modal plays its exit.
  *
@@ -20,7 +22,8 @@ const InPlaceModalLayer = ({ show = false, onClose, children }) => {
     useTooltipEscapeClaim(root, show, (event) => onClose?.(event));
 
     const handleKeyDown = (event) => {
-        if (event.key === 'Escape' && show) {
+        // A press a layer inside already took (an open list closing) is not one for the Modal.
+        if (event.key === 'Escape' && show && !event.defaultPrevented) {
             event.stopPropagation();
             onClose?.(event);
         }

@@ -1,4 +1,5 @@
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { findEscapes } from '@/storybook-docs/lib/contained-demos.js';
 
 import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW } from '../fixtures.js';
 import SessionsPage from './SessionsPage.jsx';
@@ -24,12 +25,17 @@ import SessionsPage from './SessionsPage.jsx';
  * it); a slot that filled meanwhile says so in the same Modal and signs no one
  * up (`onSlotFilled` hears it instead). Every other row action reports its row
  * through `onOpenSession`, `onStartReflection`, `onUpload` or
- * `onOpenReflection`; nothing opens yet. Data lives in memory and resets on
- * reload.
+ * `onOpenReflection`; nothing opens yet. A scheduled session's More actions
+ * calls it off or asks for a swap from one Modal, "Can’t make it?", with a
+ * required Reason and, under 12 hours out, a warning; sending (`onCallOff`
+ * hears it) leaves a Flag, the row's status shows the call-off, and the menu
+ * keeps only Withdraw call-off (`onWithdrawCallOff`), which restores the row.
+ * Data lives in memory and resets on reload.
  *
  * One story per drawn board (1.1 open to you, 1.2 nothing open, 1.3 Earlier),
- * per preset of taking a fill-in (taken, taken by someone else) and per
- * board of signing up (one step, the slot filled, signed up), each ending
+ * per preset of taking a fill-in (taken, taken by someone else), per
+ * board of signing up (one step, the slot filled, signed up) and per preset
+ * of calling off (menu, form, late, sent, withdraw, excused), each ending
  * on its state; walks beyond them are `Test: …` stories, kept out of the
  * sidebar. A story with a play is a test: `Sessions.test.jsx` runs each one
  * on jsdom, and the Storybook run in the browser.
@@ -49,6 +55,8 @@ export default {
         onSignUp: fn(),
         onSlotFilled: fn(),
         onAddToCalendar: fn(),
+        onCallOff: fn(),
+        onWithdrawCallOff: fn(),
         onOpenSession: fn(),
         onStartReflection: fn(),
         onUpload: fn(),
@@ -676,3 +684,372 @@ export const EarlierActions = {
         await expect(canvas.queryByRole('dialog')).toBeNull();
     },
 };
+
+/* ---------- Call off or ask for a swap ---------- */
+
+// Thu, Nov 19 at 1:48 pm, when the boards send the call-off. The presets show Next week, where Monday's session is.
+const CALL_OFF_ARGS = { now: '2026-11-19T13:48:00', range: 'next' };
+const MORE_MONDAY = 'More actions, Westview K-8, Mon, Nov 23';
+const CANT_MAKE_IT = 'Can’t make it?';
+
+/** A row's More actions button, by its name. */
+const moreButton = (canvasElement, more) => within(canvasElement).findByRole('button', { name: more });
+
+/**
+ * The item texts of the menu a row's More actions opened: the popup its
+ * trigger controls, so a menu another story or row left open is never read.
+ * The menu renders outside the canvas.
+ */
+const menuItemsOf = async (trigger) => {
+    const doc = trigger.ownerDocument;
+    let menu = null;
+    await waitFor(() => {
+        menu = doc.getElementById(trigger.getAttribute('aria-controls') ?? '');
+        expect(menu?.querySelector('[role="menuitem"]')).toBeTruthy();
+    });
+    return [...menu.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent);
+};
+
+/** Opens a row's More actions and returns its items. */
+const openMenu = async (canvasElement, more = MORE_MONDAY) => {
+    const trigger = await moreButton(canvasElement, more);
+    await userEvent.click(trigger);
+    return menuItemsOf(trigger);
+};
+
+/** Opens a row's More actions, unless it is open already, and picks `item`. */
+const pickFromMenu = async (canvasElement, item, more = MORE_MONDAY) => {
+    const trigger = await moreButton(canvasElement, more);
+    if (trigger.getAttribute('aria-expanded') !== 'true') await userEvent.click(trigger);
+    await menuItemsOf(trigger);
+    const menu = canvasElement.ownerDocument.getElementById(trigger.getAttribute('aria-controls'));
+    await userEvent.click(within(menu).getByRole('menuitem', { name: item }));
+};
+
+/** Closes the open row menu with Escape, so no menu is left open when the story ends. */
+const closeMenu = async (canvasElement, more = MORE_MONDAY) => {
+    const trigger = await moreButton(canvasElement, more);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+};
+
+/**
+ * Waits for the Flag with this title to leave. A leaving Flag stays mounted
+ * until its exit motion ends, marked `data-leaving`; gone counts too.
+ */
+const expectFlagLeaving = (canvas, title) => waitFor(() => {
+    const flag = canvas.queryByText(title)?.closest('.plus-flag');
+    expect(!flag || flag.hasAttribute('data-leaving'), `the "${title}" Flag is leaving`).toBe(true);
+});
+
+/**
+ * Picks Illness, the one reason the boards draw. While the list shows, the
+ * docs guard counts nothing: the list sits in the Modal's in-place Blanket.
+ */
+const chooseIllness = async (canvasElement, dialog) => {
+    await userEvent.click(within(dialog).getByRole('combobox', { name: /^Reason/ }));
+    const illness = await within(canvasElement.ownerDocument.body).findByRole('option', { name: 'Illness' });
+    // The list counts as shown once its entry motion ends, however long that takes.
+    await Promise.all((illness.closest('.plus-listbox--floating').getAnimations?.() ?? []).map((motion) => motion.finished.catch(() => {})));
+    await expect(findEscapes(canvasElement)).toEqual([]);
+    await userEvent.click(illness);
+    // The list leaves on its exit motion, which runs slowly in a window without focus.
+    await waitFor(() => expect(canvasElement.ownerDocument.body.querySelector('.plus-listbox--floating')).toBeNull(), { timeout: 5000 });
+};
+
+/** Calls off Monday's session at Westview K-8, more than 12 hours out, and waits for the Modal to close. */
+const callOffMonday = async (canvasElement) => {
+    await pickFromMenu(canvasElement, 'Call off this session');
+    const dialog = await dialogNamed(canvasElement, CANT_MAKE_IT);
+    await chooseIllness(canvasElement, dialog);
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Call off session' }));
+    await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull());
+};
+
+/** The tag with this text in a row, by the element that holds its tip. */
+const tipTagOf = (row, text) => within(row).getByText(text).closest('[tabindex="0"]');
+
+/**
+ * Call off: the row menu. On a scheduled session that is not today's and not
+ * canceled, More actions offers Call off this session and Ask for a swap.
+ * Today's session and the ones the school canceled have none.
+ */
+export const CallOffMenu = {
+    name: 'Call off: the row menu',
+    args: CALL_OFF_ARGS,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(within(rowFor(canvas, 'Your sessions', 'Nov 26 and 27')).queryAllByRole('button')).toHaveLength(0);
+        await expect(await openMenu(canvasElement)).toEqual(['Call off this session', 'Ask for a swap']);
+    },
+};
+
+/**
+ * Call off: the form. Call off this session opens one 8-column Modal, "Can’t
+ * make it?", on Monday's session at Westview K-8, more than 12 hours out:
+ * Ask for a swap or Call off (chosen from the menu), each with one line on
+ * what happens, and a Reason, here Illness. Keep session sends nothing; Call
+ * off session sends it.
+ */
+export const CallOffForm = {
+    name: 'Call off: the form',
+    args: CALL_OFF_ARGS,
+    play: async ({ canvasElement, args }) => {
+        const sent = args.onCallOff.mock.calls.length;
+        await pickFromMenu(canvasElement, 'Call off this session');
+        const dialog = await dialogNamed(canvasElement, CANT_MAKE_IT);
+        await expect(dialog).toHaveClass('plus-dialog-width-8-col');
+        await expect(dialog).toHaveTextContent('Mon, Nov 23 · 1:45 to 2:45 pm · Westview K-8, Mr. Okafor');
+        await expect(within(dialog).queryByText('Starts in under 12 hours')).toBeNull();
+        await expect(within(dialog).getByRole('radio', { name: /^Call off/ })).toHaveAttribute('aria-checked', 'true');
+        await chooseIllness(canvasElement, dialog);
+        await expect(within(dialog).getByRole('combobox', { name: /^Reason/ })).toHaveTextContent('Illness');
+        await expect(within(dialog).getByRole('button', { name: 'Keep session' })).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Call off session' })).toBeEnabled();
+        await expect(args.onCallOff.mock.calls.length, 'nothing is sent yet').toBe(sent);
+    },
+};
+
+/**
+ * Call off: late. Under 12 hours before a session the same Modal opens with
+ * a warning: "Starts in under 12 hours", and the supervisor records Excused
+ * or Unexcused. Read from "now", Tue, Nov 24 at 10:30 pm: the tutor took the
+ * Roosevelt Middle fill-in for Wed, Nov 25 at 10:00, then asks for a swap.
+ */
+export const CallOffLate = {
+    name: 'Call off: late',
+    args: { now: '2026-11-24T22:30:00', range: 'next' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' }));
+        await pickFromMenu(canvasElement, 'Ask for a swap', 'More actions, Roosevelt Middle, Wed, Nov 25');
+        const dialog = await dialogNamed(canvasElement, CANT_MAKE_IT);
+        await expect(dialog).toHaveTextContent('Wed, Nov 25 · 10:00 to 11:00 am · Roosevelt Middle, Mr. Haddad');
+        const notice = within(dialog).getByText('Starts in under 12 hours').closest('.plus-section-message');
+        await expect(notice).toHaveTextContent('Sam R. records Excused or Unexcused.');
+        await expect(within(dialog).getByRole('radio', { name: /^Ask for a swap/ })).toHaveAttribute('aria-checked', 'true');
+        await chooseIllness(canvasElement, dialog);
+        await expect(within(dialog).getByRole('button', { name: 'Ask for a swap' })).toBeEnabled();
+    },
+};
+
+/**
+ * Call off: sent. Call off session, more than 12 hours out, is approved at
+ * once: a Flag says "Call-off approved", the row reads "Called off · Auto"
+ * with when it was sent in its tip, and focus is back on the row's More
+ * actions.
+ */
+export const CallOffSent = {
+    name: 'Call off: sent',
+    args: CALL_OFF_ARGS,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await callOffMonday(canvasElement);
+        await expect(args.onCallOff).toHaveBeenLastCalledWith(
+            expect.objectContaining({ school: 'Westview K-8', date: 'Mon, Nov 23' }),
+            { mode: 'calloff', reason: 'illness', late: false },
+        );
+        await expect(await flagOf(canvas, 'Call-off approved')).toHaveTextContent('Sam R. is told.');
+        const monday = rowFor(canvas, 'Your sessions', 'Mon, Nov 23');
+        await expect(tipTagOf(monday, 'Called off · Auto'))
+            .toHaveAccessibleDescription('Sent Thu Nov 19, 1:48 pm. More than 12 hours out, so it is approved automatically. Sam R. is told.');
+        await waitFor(() => expect(within(monday).getByRole('button', { name: MORE_MONDAY })).toHaveFocus());
+    },
+};
+
+/**
+ * Call off: withdraw. Once a call-off is sent, the row's More actions holds
+ * only Withdraw call-off; picking it takes the call-off back: its Flag
+ * leaves and the row reads "Moved from 2:15" again.
+ */
+export const CallOffWithdraw = {
+    name: 'Call off: withdraw',
+    args: CALL_OFF_ARGS,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await callOffMonday(canvasElement);
+        await flagOf(canvas, 'Call-off approved');
+        await expect(await openMenu(canvasElement)).toEqual(['Withdraw call-off']);
+        await pickFromMenu(canvasElement, 'Withdraw call-off');
+        await expect(args.onWithdrawCallOff).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Mon, Nov 23' }));
+        await expectFlagLeaving(canvas, 'Call-off approved');
+        await expect(rowFor(canvas, 'Your sessions', 'Mon, Nov 23')).toHaveTextContent('Moved from 2:15');
+    },
+};
+
+/**
+ * Call off: excused. The supervisor recorded today's late call-off at
+ * Lincoln Middle as Excused: the row reads "Called off · Excused", its tip
+ * says when, and no menu is left. The decision comes from the host
+ * (`callOffs`), read on Thu, Nov 19 at 3:10 pm.
+ */
+export const CallOffExcused = {
+    name: 'Call off: excused',
+    args: {
+        now: '2026-11-19T15:10:00',
+        callOffs: {
+            'lincoln-middle-whitaker-nov-19': {
+                mode: 'calloff',
+                reason: 'illness',
+                sentAt: '2026-11-19T13:48:00',
+                decision: { outcome: 'excused', at: '2026-11-19T15:05:00' },
+            },
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const today = rowFor(canvas, 'Your sessions', 'Thu, Nov 19');
+        await expect(tipTagOf(today, 'Called off · Excused'))
+            .toHaveAccessibleDescription('Sam R. recorded it as Excused Thu Nov 19, 3:05 pm.');
+        await expect(within(today).queryByRole('button', { name: /^More actions/ })).toBeNull();
+    },
+};
+
+/**
+ * Call off, then withdraw: the menu offers Call off this session; Send with
+ * no reason marks Reason; with Illness the call-off is sent, approved, and
+ * the row reads "Called off · Auto". Withdraw call-off takes it back: the Flag
+ * leaves, the row reads "Moved from 2:15" again, and the menu offers both
+ * items once more.
+ */
+export const CallOffThenWithdraw = {
+    name: 'Test: call off, then withdraw',
+    tags: TEST,
+    args: CALL_OFF_ARGS,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const sent = args.onCallOff.mock.calls.length;
+        await pickFromMenu(canvasElement, 'Call off this session');
+        const dialog = await dialogNamed(canvasElement, CANT_MAKE_IT);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Call off session' }));
+        const reason = within(dialog).getByRole('combobox', { name: /^Reason/ });
+        await expect(reason).toHaveAttribute('aria-invalid', 'true');
+        await expect(dialog).toHaveTextContent('Choose a reason.');
+        await waitFor(() => expect(reason).toHaveFocus());
+        await expect(args.onCallOff.mock.calls.length, 'a blocked Send sends nothing').toBe(sent);
+
+        await chooseIllness(canvasElement, dialog);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Call off session' }));
+        await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull());
+        await flagOf(canvas, 'Call-off approved');
+        await expect(rowFor(canvas, 'Your sessions', 'Mon, Nov 23')).toHaveTextContent('Called off · Auto');
+
+        await pickFromMenu(canvasElement, 'Withdraw call-off');
+        await expect(args.onWithdrawCallOff).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Mon, Nov 23' }));
+        await expectFlagLeaving(canvas, 'Call-off approved');
+        const monday = rowFor(canvas, 'Your sessions', 'Mon, Nov 23');
+        await expect(monday).toHaveTextContent('Moved from 2:15');
+        await expect(monday).not.toHaveTextContent('Called off');
+        await waitFor(() => expect(within(monday).getByRole('button', { name: MORE_MONDAY })).toHaveFocus());
+        await expect(await openMenu(canvasElement)).toEqual(['Call off this session', 'Ask for a swap']);
+        await closeMenu(canvasElement);
+    },
+};
+
+/** The lines a cell's visible text runs to: the distinct line boxes its text sits on, hidden text left out. */
+const linesOf = (el) => {
+    const doc = el.ownerDocument;
+    const walker = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const tops = new Set();
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent.trim() || node.parentElement.closest('.visually-hidden')) continue;
+        const range = doc.createRange();
+        range.selectNodeContents(node);
+        [...range.getClientRects()].filter((r) => r.width > 0).forEach((r) => tops.add(Math.round(r.top)));
+    }
+    return tops.size;
+};
+
+/** What a table gets wrong: a clipped body cell or anything in one, a status tag on more than one line, a header on more than one line. */
+const tableFaults = (tableEl) => {
+    // Text read and not seen is meant to be one pixel wide: a tip read as a description, a count's name.
+    const clipped = [...tableEl.querySelectorAll('tbody td, tbody td *')]
+        .filter((el) => !el.closest('.visually-hidden, .plus-count__label'))
+        .filter((el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX !== 'visible')
+        .map((el) => `clipped: ${el.textContent.trim()}`);
+    const tags = [...tableEl.querySelectorAll('tbody .plus-status')]
+        .filter((tag) => linesOf(tag) > 1)
+        .map((tag) => `tag on ${linesOf(tag)} lines: ${tag.textContent.trim()}`);
+    const headers = [...tableEl.querySelectorAll('thead th')]
+        .filter((th) => linesOf(th) > 1)
+        .map((th) => `header on ${linesOf(th)} lines: ${th.textContent.trim()}`);
+    return [...new Set([...clipped, ...tags, ...headers])];
+};
+
+/** Both tables as they stand, Open to you and the Schedule's, each with what it gets wrong. */
+const pageFaults = (canvas, schedule) => ({
+    'Open to you': tableFaults(table(canvas, 'Open to you')),
+    [schedule]: tableFaults(table(canvas, schedule)),
+});
+const NO_FAULTS = (schedule) => ({ 'Open to you': [], [schedule]: [] });
+
+/** Measures on a 1280 screen, in the page's own fonts, once the Sidebar is docked open beside the page. */
+const AT_1280 = {
+    tags: [...TEST, 'measures-layout'],
+    render: (args) => (
+        <div style={{ inlineSize: 1280, blockSize: 800 }}>
+            <SessionsPage {...args} />
+        </div>
+    ),
+};
+const readyToMeasure = async (canvasElement) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole('heading', { level: 1, name: 'Sessions' });
+    await canvasElement.ownerDocument.fonts?.ready;
+    const nav = canvas.getByRole('navigation', { name: 'Main' });
+    await expect(nav.closest('[inert]'), 'the Sidebar is live').toBeNull();
+    await expect(within(nav).getByText('Sessions'), 'the Sidebar is open, its labels showing').toBeVisible();
+    return canvas;
+};
+
+/**
+ * On a 1280 screen with the Sidebar open and no call-off: every body cell in
+ * Open to you and the Schedule shows its whole text and every header reads on
+ * one line, in Mine over each range (today's row, with its Today tag,
+ * included) and in All sessions. Read on Thu, Nov 19.
+ */
+export const TestTablesFitAt1280 = {
+    ...AT_1280,
+    name: 'Test: tables fit at 1280',
+    play: async ({ canvasElement }) => {
+        const canvas = await readyToMeasure(canvasElement);
+        for (const label of ['This week', 'Next week', 'This month', 'Semester']) {
+            if (label !== 'This week') await chooseRange(canvasElement, label);
+            await expect(pageFaults(canvas, 'Your sessions'), `Mine, ${label}`).toEqual(NO_FAULTS('Your sessions'));
+        }
+        await userEvent.click(pill(canvas, 'All sessions'));
+        await expect(pageFaults(canvas, 'All sessions'), 'All sessions').toEqual(NO_FAULTS('All sessions'));
+    },
+};
+
+/**
+ * The same with call-offs in Mine: the longest statuses (Called off ·
+ * Unexcused, Pending · Sam R.) and More actions on the rows that offer it,
+ * then All sessions, which shows no call-off. Read on Tue, Nov 24 at 9:10 am.
+ */
+export const TestCallOffFitsAt1280 = {
+    ...AT_1280,
+    name: 'Test: call-off statuses fit at 1280',
+    args: {
+        now: '2026-11-24T09:10:00',
+        range: 'next',
+        callOffs: {
+            'westview-k-8-okafor-nov-23': {
+                mode: 'calloff',
+                reason: 'illness',
+                sentAt: '2026-11-23T08:00:00',
+                decision: { outcome: 'unexcused', at: '2026-11-23T10:05:00' },
+            },
+            'lincoln-middle-whitaker-nov-24': { mode: 'swap', reason: 'illness', sentAt: '2026-11-24T09:00:00' },
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = await readyToMeasure(canvasElement);
+        await expect(await canvas.findByText('Called off · Unexcused')).toBeInTheDocument();
+        await expect(canvas.getByText('Pending · Sam R.')).toBeInTheDocument();
+        await expect(pageFaults(canvas, 'Your sessions'), 'Mine, Next week').toEqual(NO_FAULTS('Your sessions'));
+        await userEvent.click(pill(canvas, 'All sessions'));
+        await expect(pageFaults(canvas, 'All sessions'), 'All sessions').toEqual(NO_FAULTS('All sessions'));
+    },
+};
+
