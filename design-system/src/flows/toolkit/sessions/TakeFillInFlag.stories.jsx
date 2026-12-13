@@ -21,8 +21,11 @@ export const RULES = [
     'A first fill-in goes straight through, with no consent form; agreements are accepted at sign-up.',
 ];
 
-/** The Lincoln Middle fill-in on Fri, Nov 20, the one every state is about. */
+/** The Lincoln Middle fill-in on Fri, Nov 20, the one every take state is about. */
 const LINCOLN = SESSIONS_PAGE.open.open[0];
+
+/** The Westview K-8 Tuesdays, the weekly slot the signed-up state is about. */
+const WESTVIEW = SESSIONS_PAGE.open.open.find((row) => row.id === 'westview-k-8-adeyemi-tuesdays');
 
 const DEFAULT_PROPS = {
     results: [{ id: 'taken', result: 'taken', session: LINCOLN }],
@@ -95,4 +98,21 @@ export const TakenBySomeoneElse = {
     name: 'Taken by someone else',
     args: { results: [{ id: 'taken-first', result: 'takenFirst', session: LINCOLN }] },
     render: (args) => <TakeFillInFlag {...args} />,
+};
+
+/** Signed up for a weekly slot: the default Flag, no countdown, with View in schedule and Add to calendar, held still so it can be read. */
+export const SignedUp = {
+    name: 'Signed up',
+    args: {
+        results: [{ id: 'signed-up', result: 'signedUp', session: WESTVIEW }],
+        onViewInSchedule: fn(),
+        onAddToCalendar: fn(),
+    },
+    render: (args) => <TakeFillInFlag {...args} />,
+    play: async ({ canvasElement }) => {
+        const flag = canvasElement.querySelector(FLAG);
+        await expect(flag).toHaveTextContent('You’re signed up for Tuesdays');
+        await expect(flag).toHaveTextContent('Westview K-8, 2:15 to 3:15, from Dec 1. The sessions are in your schedule.');
+        await expect(flag.querySelector('.plus-flag-timer'), 'no countdown: nothing to undo').toBeNull();
+    },
 };
