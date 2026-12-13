@@ -5,7 +5,7 @@ import { Button, ButtonItem, DropdownMenu, Heading, PageHeader, Sidebar } from '
 import { Frame, Page } from '@/templates';
 
 import ApprovalsQueue from './ApprovalsQueue.jsx';
-import { CALL_OFFS, INBOX_COUNT, SUPERVISOR_ACCOUNT, sessionsSidebarGroups } from './fixtures.js';
+import { AUTOMATED, CALL_OFFS, DECIDED, INBOX_COUNT, SUPERVISOR_ACCOUNT, sessionsSidebarGroups } from './fixtures.js';
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Navigation', 'Filtering', 'Search', 'Empty', 'Common actions', 'Notifications'];
@@ -46,17 +46,23 @@ SessionsHeader.propTypes = {
 /**
  * Admin › Sessions, its Approvals slice: where a supervisor decides late
  * call-offs and weekly changes, Excused or Unexcused, in the Frame with the
- * supervisor Sidebar. The Sidebar's Sessions count follows the queue.
+ * supervisor Sidebar. The Sidebar's Sessions count follows the queue. A
+ * View select switches the queue to this week's Decided and Automated
+ * call-offs, and selected rows are decided together from the bulk bar.
  * Everything is read from the fixtures into memory and reported through
  * callbacks.
  */
 const SessionsPage = ({
     callOffs = CALL_OFFS,
+    decided = DECIDED,
+    automated = AUTOMATED,
     account = SUPERVISOR_ACCOUNT,
     inboxCount = INBOX_COUNT,
+    defaultView,
     defaultScope,
     defaultSearch,
     defaultSelectedId,
+    defaultSelectedIds,
     onLoadTerm,
     onExportView,
     onDecide,
@@ -64,45 +70,56 @@ const SessionsPage = ({
     onMakeLead,
     onOpenTutor,
     onSeeAutomated,
+    onViewChange,
     onInbox = () => {},
 }) => {
     const [host, setHost] = useState(null);
     const [waiting, setWaiting] = useState(callOffs);
+    // While the bulk Unexcused Modal is open, the page behind it is out of reach.
+    const [covered, setCovered] = useState(false);
     const toDecide = waiting.filter((c) => c.isMine).length;
 
     return (
         <div ref={setHost} style={{ position: 'relative', inlineSize: '100%', minBlockSize: '100%' }}>
-            <Frame
-                sidebarDocked
-                sidebar={(
-                    <Sidebar
-                        storageKey={null}
-                        groups={sessionsSidebarGroups(toDecide)}
-                        activeId="admin-sessions"
-                        account={account}
-                        inboxCount={inboxCount}
-                        onInbox={onInbox}
-                    />
-                )}
-            >
-                <Page header={<SessionsHeader onLoadTerm={onLoadTerm} onExportView={onExportView} />}>
-                    {host && (
-                        <ApprovalsQueue
-                            callOffs={callOffs}
-                            defaultScope={defaultScope}
-                            defaultSearch={defaultSearch}
-                            defaultSelectedId={defaultSelectedId}
-                            panelContainer={host}
-                            onDecide={onDecide}
-                            onUndo={onUndo}
-                            onQueueChange={setWaiting}
-                            onMakeLead={onMakeLead}
-                            onOpenTutor={onOpenTutor}
-                            onSeeAutomated={onSeeAutomated}
+            <div inert={covered ? true : undefined} aria-hidden={covered ? true : undefined} style={{ blockSize: '100%' }}>
+                <Frame
+                    sidebarDocked
+                    sidebar={(
+                        <Sidebar
+                            storageKey={null}
+                            groups={sessionsSidebarGroups(toDecide)}
+                            activeId="admin-sessions"
+                            account={account}
+                            inboxCount={inboxCount}
+                            onInbox={onInbox}
                         />
                     )}
-                </Page>
-            </Frame>
+                >
+                    <Page header={<SessionsHeader onLoadTerm={onLoadTerm} onExportView={onExportView} />}>
+                        {host && (
+                            <ApprovalsQueue
+                                callOffs={callOffs}
+                                decided={decided}
+                                automated={automated}
+                                defaultView={defaultView}
+                                defaultScope={defaultScope}
+                                defaultSearch={defaultSearch}
+                                defaultSelectedId={defaultSelectedId}
+                                defaultSelectedIds={defaultSelectedIds}
+                                panelContainer={host}
+                                onDecide={onDecide}
+                                onUndo={onUndo}
+                                onQueueChange={setWaiting}
+                                onMakeLead={onMakeLead}
+                                onOpenTutor={onOpenTutor}
+                                onSeeAutomated={onSeeAutomated}
+                                onViewChange={onViewChange}
+                                onCoverChange={setCovered}
+                            />
+                        )}
+                    </Page>
+                </Frame>
+            </div>
         </div>
     );
 };
@@ -110,6 +127,12 @@ const SessionsPage = ({
 SessionsPage.propTypes = {
     /** Every request waiting for a decision. Defaults to the fixtures' six, three of them the supervisor's own. */
     callOffs: ApprovalsQueue.propTypes.callOffs,
+    /** This week's decided call-offs, for the Decided view. Defaults to the fixtures' nine, eight of them the supervisor's own. */
+    decided: ApprovalsQueue.propTypes.decided,
+    /** The call-offs the rule approved, for the Automated view. Defaults to the fixtures' eighteen, fourteen of them the supervisor's own. */
+    automated: ApprovalsQueue.propTypes.automated,
+    /** The view the queue opens on: `to-decide`, `decided` or `automated`. */
+    defaultView: PropTypes.oneOf(['to-decide', 'decided', 'automated']),
     /** The signed-in supervisor. */
     account: PropTypes.shape({
         id: PropTypes.string,
@@ -124,11 +147,13 @@ SessionsPage.propTypes = {
     defaultSearch: PropTypes.string,
     /** The request whose decision Panel is open at first. */
     defaultSelectedId: PropTypes.string,
+    /** The requests selected at first, by id: the bulk bar shows while any is. */
+    defaultSelectedIds: PropTypes.arrayOf(PropTypes.string),
     /** More › Load term. */
     onLoadTerm: PropTypes.func,
     /** More › Export this view. */
     onExportView: PropTypes.func,
-    /** Called once a decision holds, with the request and `excused` (when its Flag's time ends or it is dismissed), `unexcused`, `approved` or `declined`. */
+    /** Called once a decision holds, with the request and `excused` (when its Flag's time ends or it is dismissed), `unexcused`, `approved` or `declined`; a bulk decision reports once per call-off. */
     onDecide: PropTypes.func,
     /** Called with the request when Undo on its excused Flag puts it back in the queue. */
     onUndo: PropTypes.func,
@@ -136,8 +161,10 @@ SessionsPage.propTypes = {
     onMakeLead: PropTypes.func,
     /** Called with the request from "Open <tutor>'s page". */
     onOpenTutor: PropTypes.func,
-    /** Called from "See automated" on Nothing to decide. */
+    /** Called from "See automated" on Nothing to decide, which also switches to the Automated view. */
     onSeeAutomated: PropTypes.func,
+    /** Called with `to-decide`, `decided` or `automated` when the View select changes. */
+    onViewChange: PropTypes.func,
     /** The Sidebar's bell. */
     onInbox: PropTypes.func,
 };

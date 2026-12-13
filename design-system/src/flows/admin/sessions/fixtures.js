@@ -2,7 +2,8 @@
  * Sample data for the Admin Sessions flow, Approvals tab: the call-offs and
  * weekly changes waiting for Sam Rivera on Thu, Nov 19 at 1:52 pm Eastern.
  * Three are for Sam's own tutors (Carnegie Mellon, surnames A to K); the
- * other three show under All tutors.
+ * other three show under All tutors. The Decided and Automated views read
+ * this week's decided and automatically approved call-offs.
  *
  * Every name and record is fictional, and nothing here is read from or written
  * to a backend. A screen or story copies what it needs into memory.
@@ -157,6 +158,70 @@ export const CALL_OFFS = [
 
 /** Sam's own call-offs to decide: the three under My tutors. */
 export const MY_CALL_OFFS = CALL_OFFS.filter((c) => c.isMine);
+
+/** The status views over the queue, in the View select beside Search. */
+export const VIEW_OPTIONS = [
+    { value: 'to-decide', label: 'To decide' },
+    { value: 'decided', label: 'Decided' },
+    { value: 'automated', label: 'Automated' },
+];
+
+/**
+ * Call-offs decided this week, newest first: by a supervisor (Excused or
+ * Unexcused) or by the rule (Auto).
+ *
+ * - `session` reads in one line: when, then the school's short name.
+ * - `outcome`: `excused`, `unexcused` or `auto`.
+ * - `decidedBy`: who decided and when; for `auto`, `decidedAt` is when the rule approved it.
+ * - `note`: the reason or what the decider wrote.
+ */
+export const DECIDED = [
+    { id: 'grace-kim', name: 'Grace Kim', session: 'Thu 9:10 am · Roosevelt', outcome: 'excused', decidedBy: 'You · Thu 8:02 am', note: 'Doctor appointment', isMine: true },
+    { id: 'ben-carter-wed', name: 'Ben Carter', session: 'Wed 1:40 pm · Lincoln', outcome: 'unexcused', decidedBy: 'You · Wed 11:15 am', note: 'No reason given', isMine: true },
+    { id: 'evan-brooks-auto', name: 'Evan Brooks', session: 'Fri 10:20 am · Madison', outcome: 'auto', decidedAt: 'Thu 1:10 pm', note: 'One-time, 12 h or more', isMine: true },
+    { id: 'nia-gordon', name: 'Nia Gordon', session: 'Wed 9:10 am · Roosevelt', outcome: 'excused', decidedBy: 'You · Wed 11:40 am', note: 'Asked 40 minutes before; decided after the session', isMine: true },
+    { id: 'farah-haddad', name: 'Farah Haddad', session: 'Tue 2:10 pm · Washington', outcome: 'excused', decidedBy: 'You · Tue 10:05 am', note: 'Family emergency', isMine: true },
+    { id: 'daniel-ahn-auto', name: 'Daniel Ahn', session: 'Tue 9:10 am · Kennedy', outcome: 'auto', decidedAt: 'Mon 5:12 pm', note: 'One-time, 12 h or more', isMine: true },
+    { id: 'aisha-bello', name: 'Aisha Bello', session: 'Tue 8:10 am · Garfield', outcome: 'excused', decidedBy: 'You · Mon 6:40 pm', note: 'Swapped with Hugo Baker', isMine: true },
+    { id: 'leo-adair', name: 'Leo Adair', session: 'Mon 8:40 am · Washington', outcome: 'excused', decidedBy: 'You · Mon 10:02 am', note: 'Asked 20 minutes before; decided after the session', isMine: true },
+    { id: 'theo-lang-mon', name: 'Theo Lang', session: 'Mon 12:50 pm · Carver', outcome: 'unexcused', decidedBy: 'Dana Morris · Mon 9:00 am', note: 'Overslept', isMine: false },
+];
+
+/** The one rule that approves a call-off without a supervisor. */
+export const AUTO_RULE = 'One-time, 12 h or more';
+
+/**
+ * Call-offs the rule approved automatically, newest first by `decidedAt`, so
+ * the first page under My tutors is the eight the board draws. One pair keeps
+ * the board's first page rather than the clock: Jamal Evans (Mon 11:10 am)
+ * before Mina Fischer (Mon 11:15 am).
+ *
+ * - `session` reads in one line: when, then the school's short name.
+ * - `noticeHours`: how many hours before the session the tutor asked.
+ * - `decidedAt`: when the rule approved it.
+ */
+export const AUTOMATED = [
+    ['noah-kim', 'Noah Kim', 'Fri 10:20 am · Madison', 21, 1, 'Thu 1:12 pm', 'Doctor appointment.', false],
+    ['ethan-cole', 'Ethan Cole', 'Fri 11:00 am · Jefferson', 22, 0, 'Thu 1:12 pm', 'Job interview.', false],
+    ['evan-brooks', 'Evan Brooks', 'Fri 10:20 am · Madison', 21, 0, 'Thu 1:10 pm', 'Midterm moved.', true],
+    ['ben-carter', 'Ben Carter', 'Fri 9:10 am · Roosevelt', 20, 2, 'Thu 1:02 pm', 'Car trouble again.', true],
+    ['rhea-patel-fri', 'Rhea Patel', 'Fri 8:10 am · Garfield', 19, 0, 'Thu 12:55 pm', 'Family visit.', false],
+    ['theo-lang', 'Theo Lang', 'Fri 8:10 am · Garfield', 18, 2, 'Wed 2:40 pm', 'Wrong school.', false],
+    ['omar-hassan', 'Omar Hassan', 'Thu 8:10 am · Kennedy', 24, 0, 'Wed 8:05 am', 'Dentist appointment.', true],
+    ['tessa-ito', 'Tessa Ito', 'Wed 12:50 pm · Lincoln', 30, 0, 'Tue 6:50 am', 'Lab exam.', true],
+    ['hugo-baker', 'Hugo Baker', 'Wed 8:10 am · Garfield', 27, 0, 'Tue 5:10 am', 'Dentist appointment.', true],
+    ['mia-castro', 'Mia Castro', 'Wed 10:20 am · Jefferson', 30, 0, 'Tue 4:20 am', 'Family visit.', true],
+    ['daniel-ahn', 'Daniel Ahn', 'Tue 9:10 am · Kennedy', 16, 0, 'Mon 5:12 pm', 'Picked the wrong day.', true],
+    ['jamal-evans', 'Jamal Evans', 'Tue 1:10 pm · Lakeview', 26, 0, 'Mon 11:10 am', 'Lab moved to Tuesday.', true],
+    ['mina-fischer', 'Mina Fischer', 'Tue 9:10 am · Washington', 22, 0, 'Mon 11:15 am', 'Interview.', true],
+    ['lucas-grant', 'Lucas Grant', 'Tue 2:10 pm · Adams', 28, 1, 'Mon 10:10 am', 'Family trip.', true],
+    ['zoe-hale', 'Zoe Hale', 'Mon 8:10 am · Roosevelt', 15, 0, 'Sun 5:10 pm', 'Sick.', true],
+    ['ana-duarte', 'Ana Duarte', 'Mon 10:20 am · Madison', 20, 0, 'Sun 2:20 pm', 'Midterm review.', true],
+    ['kai-ellis', 'Kai Ellis', 'Mon 8:10 am · Garfield', 18, 1, 'Sun 2:10 pm', 'Car trouble.', true],
+    ['ravi-gill', 'Ravi Gill', 'Mon 1:40 pm · Carver', 26, 0, 'Sun 11:40 am', 'Moving day.', true],
+].map(([id, name, session, noticeHours, unexcused, decidedAt, reason, isMine]) => ({
+    id, name, session, noticeHours, rule: AUTO_RULE, unexcused, decidedAt, reason, isMine,
+}));
 
 /**
  * The supervisor Sidebar from Admin › Tutors, with the Sessions row counting

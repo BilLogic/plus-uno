@@ -2,8 +2,8 @@ import React from 'react';
 import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import ApprovalsQueue, { DecisionPanel } from './ApprovalsQueue.jsx';
-import { CALL_OFFS } from './fixtures.js';
+import ApprovalsQueue, { DecisionPanel, UnexcusedModal } from './ApprovalsQueue.jsx';
+import { AUTOMATED, CALL_OFFS, DECIDED } from './fixtures.js';
 import * as stories from './ApprovalsQueue.stories.jsx';
 
 const Q = '[data-testid="approvals-queue"]';
@@ -14,9 +14,9 @@ export const ANATOMY = [
     { label: 'Section', selector: `${Q} .plus-template-section`, component: 'Section, Table', description: 'Search and filters over a table; a visually hidden heading names it for screen readers', side: 'top', at: 'start' },
     { label: 'Rule note', selector: `${Q} .plus-template-section-description`, component: 'Page-specific', description: '"Under 12 h you decide. 12 h or more is approved automatically."', side: 'top', at: 'middle' },
     { label: 'Search', selector: `${Q} .plus-search-field`, component: 'SearchField, compact', description: 'Searches requests by tutor, school, or reason', side: 'start', at: 'middle' },
-    { label: 'Filters', selector: `${Q} button:has(.plus-filter-btn__label)`, component: 'FilterButton, PopupSelect', description: 'Scope, School, Type, right after Search', side: 'top', at: 'end' },
-    { label: 'Header row', selector: `${Q} thead tr`, component: 'DynamicTable', description: 'Sortable columns: Tutor, Session, Notice, Unexcused this term, Coverage, Reason', side: 'end', at: 'start' },
-    { label: 'Row', selector: FIRST_ROW, component: 'DynamicTable, Avatar', description: 'One request: tutor, session, notice, unexcused this term, coverage, reason', side: 'start', at: 'middle' },
+    { label: 'Filters', selector: `${Q} button:has(.plus-filter-btn__label)`, component: 'FilterButton, PopupSelect', description: 'View (To decide, Decided, Automated), Scope, School, Type, right after Search', side: 'top', at: 'end' },
+    { label: 'Header row', selector: `${Q} thead tr`, component: 'DynamicTable, Checkbox', description: 'Select-all checkbox and sortable columns: Tutor, Session, Notice, Unexcused this term, Coverage, Reason', side: 'end', at: 'start' },
+    { label: 'Row', selector: FIRST_ROW, component: 'DynamicTable, Checkbox, Avatar', description: 'One request: select box, tutor, session, notice, unexcused this term, coverage, reason', side: 'start', at: 'middle' },
     { label: 'Coverage', selector: `${FIRST_ROW} .plus-status`, component: 'StatusTag or Page-specific', description: '"No lead" in a tag, or who covers it as "4 of 4"', side: 'end', at: 'middle' },
     { label: 'Decide', selector: `${FIRST_ROW} td:last-child button`, component: 'Button, default, compact', description: 'Opens the decision Panel for that row', side: 'end', at: 'middle' },
     { label: 'Footer pager', selector: `${Q} nav`, component: 'DynamicTable, Pagination', description: 'Row range and page controls under the table', side: 'end', at: 'end' },
@@ -26,16 +26,21 @@ export const RULES = [
     'Call-offs under 12 hours wait for a decision; 12 hours or more is approved automatically and listed under Automated.',
     'A decision is Excused or Unexcused; Unexcused adds 1 to the tutor’s Unexcused this term count.',
     'A filled call-off is still the supervisor’s to decide.',
+    'Selected call-offs are decided together from the bulk bar: Excused at once, Unexcused after one confirming Modal. A weekly change is decided in the Panel only. Only rows in view count, and a bulk decision clears the selection.',
+    'Decided and Automated are read only.',
 ];
 
 const DEFAULT_PROPS = {
     callOffs: CALL_OFFS,
+    decided: DECIDED,
+    automated: AUTOMATED,
     defaultScope: 'mine',
     onDecide: fn(),
     onUndo: fn(),
     onMakeLead: fn(),
     onOpenTutor: fn(),
     onSeeAutomated: fn(),
+    onViewChange: fn(),
 };
 
 const renderPage = () => (
@@ -120,5 +125,30 @@ export const WeeklyChangeRequest = {
 export const NothingToDecide = {
     name: 'Nothing to decide',
     args: { callOffs: [] },
+    render: (args) => <ApprovalsQueue {...args} />,
+};
+
+export const RowsSelected = {
+    name: 'Rows selected',
+    args: { defaultSelectedIds: ['amelia-blue', 'nina-becker'] },
+    render: (args) => <ApprovalsQueue {...args} />,
+};
+
+const UNEXCUSED = [request('amelia-blue'), request('nina-becker')];
+
+export const CountSeveralAsUnexcused = {
+    name: 'Count several as Unexcused',
+    render: () => <UnexcusedModal requests={UNEXCUSED} onConfirm={fn()} onCancel={fn()} />,
+};
+
+export const Decided = {
+    name: 'Decided',
+    args: { defaultView: 'decided' },
+    render: (args) => <ApprovalsQueue {...args} />,
+};
+
+export const Automated = {
+    name: 'Automated',
+    args: { defaultView: 'automated' },
     render: (args) => <ApprovalsQueue {...args} />,
 };
