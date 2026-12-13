@@ -3,8 +3,10 @@ import { act, cleanup, render, screen, waitFor, within } from '@testing-library/
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW } from '../fixtures.js';
+import { SCHOOL_BREAKS, SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE, slotDays } from '../fixtures.js';
 import SessionsPage, { SessionsPageBody } from './SessionsPage.jsx';
+import SignUpModal from './SignUpModal.jsx';
+import useSessionsSession, { sessionsOfSlot } from './useSessionsSession.js';
 
 afterEach(() => {
     cleanup();
@@ -776,6 +778,329 @@ describe('SessionsPageBody', () => {
         });
     });
 
+    describe('Sign up for a weekly slot', () => {
+        const SIGN_UP_WESTVIEW = 'Sign up, Westview K-8, Tue from Dec 1';
+        const SIGNED_UP = 'You’re signed up for Tuesdays';
+        const openTable = () => screen.getByRole('table', { name: 'Open to you' });
+        const openHeading = () => screen.getByRole('heading', { level: 2, name: /^Open to you/ });
+        const flagOf = (title) => screen.getByText(title).closest('.plus-flag');
+        /** The Modal's facts as label: value pairs, in reading order. */
+        const factsOf = (dialog) => [...dialog.querySelectorAll('.plus-facts__row')]
+            .map((row) => `${row.querySelector('dt').textContent}: ${row.querySelector('dd').textContent}`);
+
+        it('opens one 6-column Modal that names the slot, its facts and whether it fits the week', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
+
+            const dialog = await screen.findByRole('dialog', { name: 'Sign up for Tuesdays?' });
+            expect(dialog).toHaveClass('plus-dialog-width-6-col');
+            expect(dialog).toHaveTextContent('Westview K-8 · Ms. Adeyemi, period 6');
+            expect(factsOf(dialog)).toEqual([
+                'When: Tuesdays, 2:15 to 3:15',
+                'Dates: Dec 1 to May 25 · 22 sessions, skipping school breaks',
+                'Tutors: 2 of 5 · lead 1 of 1',
+                'Your Tuesdays: Lincoln Middle, 3:30 to 4:30. No overlap.',
+                'Students and Zoom: Shown after you sign up',
+            ]);
+            const footer = within(dialog).getAllByRole('button').map((b) => b.textContent).filter(Boolean);
+            expect(footer.slice(-2)).toEqual(['Not now', 'Sign up for Tuesdays']);
+            expect(within(dialog).getByRole('button', { name: 'Sign up for Tuesdays' })).toBeEnabled();
+            expect(within(dialog).queryByRole('alert')).toBeNull();
+        });
+
+        it('Not now and Close change nothing and hand focus back to the row\'s Sign up', async () => {
+            const user = userEvent.setup();
+            const onSignUp = vi.fn();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} onSignUp={onSignUp} />);
+
+            await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
+            await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Not now' }));
+            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            await waitFor(() => expect(screen.getByRole('button', { name: SIGN_UP_WESTVIEW })).toHaveFocus());
+
+            await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
+            await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Close' }));
+            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            await waitFor(() => expect(screen.getByRole('button', { name: SIGN_UP_WESTVIEW })).toHaveFocus());
+
+            expect(onSignUp).not.toHaveBeenCalled();
+            expect(openHeading()).toHaveTextContent('7');
+            expect(screen.queryByText(SIGNED_UP)).toBeNull();
+        });
+
+        it('signs the tutor up in one step: a Flag with the next actions, and the slot leaves Open to you', async () => {
+            const user = userEvent.setup();
+            const onSignUp = vi.fn();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} onSignUp={onSignUp} />);
+            await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
+            await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sign up for Tuesdays' }));
+
+            expect(onSignUp).toHaveBeenCalledWith(expect.objectContaining({ school: 'Westview K-8', date: 'Tue from Dec 1' }), { from: 'open' });
+            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            const flag = flagOf(SIGNED_UP);
+            expect(flag).toHaveAttribute('role', 'status');
+            expect(flag).toHaveTextContent('Westview K-8, 2:15 to 3:15, from Dec 1. The sessions are in your schedule.');
+            // Nothing to undo, so no countdown: the default Flag, its green check and Dismiss.
+            expect(flag.querySelector('.plus-flag-timer')).toBeNull();
+            expect(flag.querySelector('.plus-flag-icon')).not.toBeNull();
+            expect(within(flag).getByRole('button', { name: 'Dismiss flag' })).toBeInTheDocument();
+            expect(within(flag).getAllByRole('button').map((b) => b.textContent).filter(Boolean)).toEqual(['View in schedule', 'Add to calendar']);
+            await waitFor(() => expect(within(flag).getByRole('button', { name: 'View in schedule' })).toHaveFocus());
+
+            expect(openHeading()).toHaveTextContent('6');
+            expect(within(openTable()).queryByRole('button', { name: SIGN_UP_WESTVIEW })).toBeNull();
+
+            await user.click(screen.getByRole('tab', { name: 'All sessions' }));
+            const westview = rowFor(screen.getByRole('table', { name: 'All sessions' }), 'Ms. Adeyemi, period 6');
+            expect(westview).toHaveTextContent('3 of 5');
+            expect(within(westview).getByText('You signed up').closest('.plus-status')).toHaveClass('plus-status--success');
+            expect(within(westview).queryAllByRole('button')).toHaveLength(0);
+        });
+
+        it('View in schedule shows the new Tuesdays in Mine tagged New, with focus on the first', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
+            await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sign up for Tuesdays' }));
+            await user.click(within(flagOf(SIGNED_UP)).getByRole('button', { name: 'View in schedule' }));
+
+            expect(screen.queryByText(SIGNED_UP)).toBeNull();
+            expect(screen.getByRole('tab', { name: 'Mine' })).toHaveAttribute('aria-selected', 'true');
+            expect(screen.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: Semester');
+            const mine = screen.getByRole('table', { name: 'Your sessions' });
+            const added = bodyRows(mine).filter((row) => within(row).queryByText('New'));
+            expect(added.map(firstCellText)).toEqual(['Tue, Dec 1', 'Tue, Dec 8']);
+            expect(added[0]).toHaveTextContent('2:15 to 3:15');
+            expect(added[0]).toHaveTextContent('Ms. Adeyemi, period 6');
+            expect(added[0]).toHaveTextContent('Set at session start');
+            const tag = within(added[0]).getByText('New');
+            expect(tag.closest('.plus-status')).toHaveClass('plus-status--success');
+            expect(tag.closest('[tabindex="0"]')).toHaveAccessibleDescription('You signed up for Tuesdays');
+            await waitFor(() => expect(within(added[0]).getByRole('button', { name: 'Westview K-8' })).toHaveFocus());
+        });
+
+        it('Add to calendar reports the slot through onAddToCalendar: the Flag and the sign-up stay', async () => {
+            const user = userEvent.setup();
+            const onAddToCalendar = vi.fn();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} onAddToCalendar={onAddToCalendar} />);
+            await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
+            await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sign up for Tuesdays' }));
+            await user.click(within(flagOf(SIGNED_UP)).getByRole('button', { name: 'Add to calendar' }));
+
+            expect(onAddToCalendar).toHaveBeenCalledTimes(1);
+            expect(onAddToCalendar).toHaveBeenCalledWith(expect.objectContaining({ school: 'Westview K-8', date: 'Tue from Dec 1' }));
+            expect(flagOf(SIGNED_UP)).toBeInTheDocument();
+            expect(screen.queryByRole('dialog')).toBeNull();
+            expect(screen.getByRole('tab', { name: 'Mine' })).toHaveAttribute('aria-selected', 'true');
+            expect(screen.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: This week');
+        });
+
+        it('when the slot filled meanwhile, the same Modal says so and never signs the tutor up', async () => {
+            const user = userEvent.setup();
+            const onSignUp = vi.fn();
+            const onSlotFilled = vi.fn();
+            render(<SessionsPageBody state="slotFilled" now={SESSIONS_DEFAULT_NOW} onSignUp={onSignUp} onSlotFilled={onSlotFilled} />);
+            await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
+            const dialog = await screen.findByRole('dialog', { name: 'Sign up for Tuesdays?' });
+            await user.click(within(dialog).getByRole('button', { name: 'Sign up for Tuesdays' }));
+
+            // The tutor is not signed up, so onSignUp stays quiet and the filled slot reports on its own.
+            expect(onSignUp).not.toHaveBeenCalled();
+            expect(onSlotFilled).toHaveBeenCalledWith(expect.objectContaining({ school: 'Westview K-8' }), { from: 'open' });
+            const message = within(dialog).getByRole('alert');
+            expect(message).toHaveTextContent('This slot just filled');
+            expect(message).toHaveTextContent('Another tutor took the last spot while you were deciding. You are not signed up.');
+            expect(factsOf(dialog)).toContain('Tutors: 5 of 5 · full');
+            expect(within(dialog).queryByRole('button', { name: 'Sign up for Tuesdays' })).toBeNull();
+            expect(screen.queryByText(SIGNED_UP)).toBeNull();
+
+            await user.click(within(dialog).getByRole('button', { name: 'See other slots' }));
+            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            expect(openHeading()).toHaveTextContent('6');
+            await waitFor(() => expect(screen.getByRole('button', { name: 'Sign up, Roosevelt Middle, Wed from Dec 2' })).toHaveFocus());
+            expect(screen.queryByText(SIGNED_UP)).toBeNull();
+
+            await user.click(screen.getByRole('tab', { name: 'All sessions' }));
+            const westview = rowFor(screen.getByRole('table', { name: 'All sessions' }), 'Ms. Adeyemi, period 6');
+            expect(westview).toHaveTextContent('5 of 5');
+            expect(westview).toHaveTextContent('Weekly · Full');
+            expect(within(westview).queryAllByRole('button')).toHaveLength(0);
+        });
+
+        it('Not now on a filled slot closes it the same way: the slot reads full, focus on the row in its place', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody state="slotFilled" now={SESSIONS_DEFAULT_NOW} />);
+            await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
+            const dialog = await screen.findByRole('dialog');
+            await user.click(within(dialog).getByRole('button', { name: 'Sign up for Tuesdays' }));
+            await user.click(within(dialog).getByRole('button', { name: 'Not now' }));
+
+            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            expect(within(openTable()).queryByRole('button', { name: SIGN_UP_WESTVIEW })).toBeNull();
+            await waitFor(() => expect(screen.getByRole('button', { name: 'Sign up, Roosevelt Middle, Wed from Dec 2' })).toHaveFocus());
+        });
+
+        it('builds the Modal and the Flag from any weekly slot, and reports the table it was pressed in', async () => {
+            const user = userEvent.setup();
+            const onSignUp = vi.fn();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} onSignUp={onSignUp} />);
+            await user.click(screen.getByRole('tab', { name: 'All sessions' }));
+            await user.click(screen.getByRole('button', { name: 'Sign up, Roosevelt Middle, Wed, from Dec 2' }));
+
+            const dialog = await screen.findByRole('dialog', { name: 'Sign up for Wednesdays?' });
+            expect(dialog).toHaveTextContent('Roosevelt Middle · Mr. Haddad, period 4');
+            // The tutor has no other Wednesday sessions, so there is no fit line to draw.
+            expect(factsOf(dialog)).toEqual([
+                'When: Wednesdays, 1:00 to 2:00',
+                'Dates: Dec 2 to May 26 · 22 sessions, skipping school breaks',
+                'Tutors: 3 of 5 · lead 1 of 1',
+                'Students and Zoom: Shown after you sign up',
+            ]);
+            await user.click(within(dialog).getByRole('button', { name: 'Sign up for Wednesdays' }));
+
+            expect(onSignUp).toHaveBeenCalledWith(expect.objectContaining({ school: 'Roosevelt Middle' }), { from: 'all' });
+            expect(flagOf('You’re signed up for Wednesdays'))
+                .toHaveTextContent('Roosevelt Middle, 1:00 to 2:00, from Dec 2. The sessions are in your schedule.');
+            const roosevelt = rowFor(screen.getByRole('table', { name: 'All sessions' }), 'Mr. Haddad, period 4');
+            expect(roosevelt).toHaveTextContent('You signed up');
+            expect(roosevelt).toHaveTextContent('4 of 5');
+            expect(openHeading()).toHaveTextContent('6');
+        });
+
+        it('leaves the fit line out when a slot signed up this visit overlaps, never a false "No overlap"', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
+            await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sign up for Tuesdays' }));
+            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+            // Hawthorne Middle meets 1:40 to 2:40 on Tuesdays, over the Westview K-8 Tuesdays at 2:15.
+            const pager = screen.getByRole('navigation', { name: 'Open to you pages' });
+            await user.click(within(pager).getByRole('button', { name: /2/ }));
+            await user.click(screen.getByRole('button', { name: 'Sign up, Hawthorne Middle, Tue from Dec 8' }));
+            const dialog = await screen.findByRole('dialog', { name: 'Sign up for Tuesdays?' });
+            expect(factsOf(dialog).map((fact) => fact.split(':')[0])).toEqual(['When', 'Dates', 'Tutors', 'Students and Zoom']);
+            expect(dialog).not.toHaveTextContent('No overlap');
+        });
+
+        it('reads the fit line from the tutor\'s schedule as it stands now, a slot signed up this visit included', async () => {
+            // A Tuesday slot that meets before both the tutor's Lincoln Middle Tuesday and the Westview K-8 Tuesdays.
+            const westview = SESSIONS_PAGE.open.open.find((row) => row.id === 'westview-k-8-adeyemi-tuesdays');
+            const morning = { ...westview, id: 'morning-tuesdays', school: 'Carver Middle', period: 'Mr. Grant, period 2', time: '10:00 to 11:00' };
+            const data = { ...SESSIONS_PAGE.open, open: [westview, morning], all: [] };
+            const Harness = () => {
+                const session = useSessionsSession(data);
+                const [slot, setSlot] = useState(null);
+                return (
+                    <div style={{ position: 'relative' }}>
+                        <button type="button" onClick={() => session.signUp(westview)}>Sign up Westview</button>
+                        <button type="button" onClick={() => setSlot(morning)}>Open morning</button>
+                        <SignUpModal slot={slot} show={Boolean(slot)} week={session.week} />
+                    </div>
+                );
+            };
+            const user = userEvent.setup();
+            render(<Harness />);
+            await user.click(screen.getByRole('button', { name: 'Sign up Westview' }));
+            await user.click(screen.getByRole('button', { name: 'Open morning' }));
+            expect(factsOf(await screen.findByRole('dialog'))).toContain(
+                'Your Tuesdays: Westview K-8, 2:15 to 3:15; Lincoln Middle, 3:30 to 4:30. No overlap.',
+            );
+        });
+
+        it('adds as many New sessions as the Modal counts for every weekly slot, school breaks skipped', () => {
+            const weekly = [...SESSIONS_PAGE.open.open, ...SESSIONS_PAGE.open.all].filter((row) => row.kind === 'weekly');
+            expect(weekly.length).toBeGreaterThan(0);
+            for (const slot of weekly) {
+                const added = sessionsOfSlot(slot);
+                expect(added, slot.id).toHaveLength(slot.sessions);
+                expect(added.every((row) => row.tag.text === 'New')).toBe(true);
+                expect(slotDays(slot).some((day) => SCHOOL_BREAKS.some((b) => day >= b.from && day <= b.to)), slot.id).toBe(false);
+            }
+            const westview = weekly.find((row) => row.id === 'westview-k-8-adeyemi-tuesdays');
+            expect(westview.sessions).toBe(22);
+            expect(westview.skipsBreaks).toBe(true);
+        });
+
+        it('says "skipping school breaks" only when a break falls inside the slot', () => {
+            const westview = SESSIONS_PAGE.open.open.find((row) => row.id === 'westview-k-8-adeyemi-tuesdays');
+            const winter = { ...westview, sortDate: '2027-01-05', lastDay: '2027-02-09' };
+            const days = slotDays(winter);
+            render(<SignUpModal slot={{ ...winter, sessions: days.length, skipsBreaks: false }} show />);
+            expect(factsOf(screen.getByRole('dialog'))).toContain(`Dates: Jan 5 to Feb 9 · ${days.length} sessions`);
+            expect(days).toHaveLength(6);
+        });
+
+        it('lets the signed-up Flag leave on the default Flag timing, the sign-up kept', async () => {
+            vi.useFakeTimers({ shouldAdvanceTime: true });
+            try {
+                const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+                render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+                await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
+                await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sign up for Tuesdays' }));
+                expect(screen.getByText(SIGNED_UP)).toBeInTheDocument();
+                act(() => screen.getByRole('searchbox', { name: 'Search sessions' }).focus());
+                await act(async () => { vi.advanceTimersByTime(8100); });
+                await waitFor(() => expect(screen.queryByText(SIGNED_UP)).toBeNull());
+                expect(openHeading()).toHaveTextContent('6');
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+
+        it('focuses the Modal\'s first control, Close, on open', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
+            const dialog = await screen.findByRole('dialog');
+            await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus());
+        });
+
+        it('Escape closes the Modal, signs no one up and hands focus back to the row\'s Sign up', async () => {
+            const user = userEvent.setup();
+            const onSignUp = vi.fn();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} onSignUp={onSignUp} />);
+            await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
+            await screen.findByRole('dialog');
+            await user.keyboard('{Escape}');
+            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            await waitFor(() => expect(screen.getByRole('button', { name: SIGN_UP_WESTVIEW })).toHaveFocus());
+            expect(onSignUp).not.toHaveBeenCalled();
+            expect(openHeading()).toHaveTextContent('7');
+        });
+
+        it('makes the whole Frame behind the Modal inert while it is open, and live again once it closes', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPage now={SESSIONS_DEFAULT_NOW} />);
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+            expect(nav.closest('[inert]')).toBeNull();
+            await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
+            const dialog = await screen.findByRole('dialog');
+
+            expect(nav.closest('[inert]')).not.toBeNull();
+            expect(nav.closest('[aria-hidden="true"]')).not.toBeNull();
+            expect(screen.getByRole('table', { name: 'Open to you', hidden: true }).closest('[inert]')).not.toBeNull();
+            expect(dialog.closest('[inert]')).toBeNull();
+
+            await user.click(within(dialog).getByRole('button', { name: 'Not now' }));
+            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            expect(nav.closest('[inert]')).toBeNull();
+            await waitFor(() => expect(screen.getByRole('button', { name: SIGN_UP_WESTVIEW })).toHaveFocus());
+        });
+
+        it('gives each sign-up its own Flag in the one stack, newest on top, beside a take', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            await user.click(screen.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' }));
+            await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
+            await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sign up for Tuesdays' }));
+
+            const titles = [...document.querySelectorAll('.plus-flag .plus-flag-title')].map((t) => t.textContent);
+            expect(titles).toEqual([SIGNED_UP, 'You\'re on Lincoln Middle, Fri Nov 20']);
+        });
+    });
+
     describe('callbacks', () => {
         it('reports each row action with its row, and opens nothing itself', async () => {
             const user = userEvent.setup();
@@ -799,17 +1124,16 @@ describe('SessionsPageBody', () => {
 
             await user.click(screen.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' }));
             expect(onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Fri, Nov 20' }), { from: 'open' });
-            await user.click(screen.getByRole('button', { name: 'Sign up, Westview K-8, Tue from Dec 1' }));
-            expect(onSignUp).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Westview K-8', date: 'Tue from Dec 1' }));
 
             await user.click(screen.getByRole('tab', { name: 'All sessions' }));
             const all = screen.getByRole('table', { name: 'All sessions' });
             await user.click(within(all).getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' }));
             expect(onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Roosevelt Middle', date: 'Wed, Nov 25' }), { from: 'all' });
-            await user.click(within(all).getByRole('button', { name: 'Sign up, Roosevelt Middle, Wed, from Dec 2' }));
-            expect(onSignUp).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Roosevelt Middle', date: 'Wed, from Dec 2' }));
             expect(onTakeSession).toHaveBeenCalledTimes(2);
-            expect(onSignUp).toHaveBeenCalledTimes(2);
+            // Sign up opens its Modal; the tutor is signed up, and onSignUp hears it, only from the Modal's primary Button.
+            await user.click(within(all).getByRole('button', { name: 'Sign up, Roosevelt Middle, Wed, from Dec 2' }));
+            expect(await screen.findByRole('dialog', { name: 'Sign up for Wednesdays?' })).toBeInTheDocument();
+            expect(onSignUp).not.toHaveBeenCalled();
         });
 
         it('selects a pill and calls onViewChange when uncontrolled', async () => {
