@@ -332,3 +332,16 @@ test('a brief whose words are split between flows gets no flow, even when the ki
   assert.equal(nearestFlow({ brief: 'a supervisor evaluates a student feedback survey', ...kit }, flows), null);
   assert.equal(nearestFlow({ brief: 'a tutor answers a feedback survey', ...kit }, flows)?.flow?.name, 'Survey');
 });
+
+test('a flow that answers the brief only through what it is built from is no worked example', () => {
+  const flows = [
+    entry('Wizard', 'A tutor answers questions one step at a time.', [...SHELL, 'ProgressTracker', 'Toggle', 'TextArea'], ['Notifications']),
+    entry('List', 'A supervisor reads every tutor in a table.', [...SHELL, 'Table', 'DynamicTable', 'EmptyState']),
+    entry('Sign in', 'A visitor signs in with an account.', [...SHELL, 'TextField', 'Card']),
+  ];
+  const kit = { parts: ['Toggle', 'ProgressTracker', 'TextArea'], patterns: ['Notifications'] };
+  // "toggles" and "notifications" are the Wizard's parts, which the kit already counts; nothing it says about itself answers.
+  assert.equal(nearestFlow({ brief: 'build a settings area with toggles for notifications', ...kit }, flows), null);
+  // One word of its own purpose is enough to stand.
+  assert.equal(nearestFlow({ brief: 'build a tutor settings area with toggles for notifications', ...kit }, flows)?.flow?.name, 'Wizard');
+});
