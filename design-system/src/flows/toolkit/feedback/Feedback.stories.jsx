@@ -1,0 +1,234 @@
+import { expect, fn, userEvent, within } from 'storybook/test';
+
+import FeedbackPage from './FeedbackPage.jsx';
+
+/**
+ * Toolkit › Feedback: the tutor's two-week wrap. The page header holds
+ * "Period:", which steps back through two-week periods. Under it, the
+ * reflection streak: a flame, how many sessions in a row had a reflection
+ * on time, a dot per session and a summary. Then two lists, Doing well and
+ * Try next, of items from AI (at most two a period, each with a meter, an
+ * excerpt from the session and a FeedbackRating) and from the supervisor
+ * (with their note and Reply). Items are closed on one line and open one at
+ * a time. A rating reports `{ rating }` (Helpful) or `{ rating, comment }`
+ * (Send after Not helpful or Inaccurate) through `onRate` and folds the item
+ * to a "Rated …" tag; Send reply reports the text through `onReply` and adds
+ * it to the thread. Data lives in memory and resets on reload.
+ *
+ * One story per drawn board (1 to 1.5), each ending on its board; walks
+ * beyond a board are `Test: …` stories, kept out of the sidebar. A story
+ * with a play is a test: `Feedback.test.jsx` runs each one on jsdom, and the
+ * Storybook run in the browser.
+ *
+ * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/feedback/Feedback.stories.jsx
+ */
+export default {
+    title: 'Flows/Toolkit/Feedback',
+    component: FeedbackPage,
+    tags: ['!autodocs'],
+    parameters: { layout: 'fullscreen', fullPage: true },
+    args: {
+        state: 'current',
+        onPeriodChange: fn(),
+        onRetry: fn(),
+        onRate: fn(),
+        onReply: fn(),
+        onLearnMore: fn(),
+        onInbox: fn(),
+    },
+    render: (args) => (
+        <div style={{ blockSize: '100vh' }}>
+            <FeedbackPage {...args} />
+        </div>
+    ),
+};
+
+/** Walks beyond a drawn board: run as tests, left out of the Storybook sidebar. */
+const TEST = ['!dev'];
+
+const SELF_TALK = /^Next time a student says/;
+const FIRST_STEP = /^Plan one step to name/;
+
+const list = (canvas, name) => canvas.getByRole('region', { name });
+/** An item row is the button that opens it. */
+const rows = (canvas, name) => within(list(canvas, name)).getAllByRole('button').filter((button) => button.hasAttribute('aria-expanded'));
+const summary = (canvas) => canvas.getByText(/ reflections on time/);
+
+/** The tutor Sidebar with the Feedback row selected. */
+const expectFeedbackSelected = async (canvas) => {
+    const nav = canvas.getByRole('navigation', { name: 'Main' });
+    const row = within(nav).getAllByText('Feedback')[0].closest('a, button');
+    await expect(row).toHaveAttribute('aria-current', 'page');
+};
+
+/**
+ * Board 1, Feedback: streak, doing well, try next. Nov 2 to 13: a
+ * six-session streak, one dot late of eight; Doing well holds the AI item
+ * on greeting Kiera; Try next the AI item on negative self-talk and Sam
+ * R.'s first step. Every item is closed.
+ */
+export const Current = {
+    name: 'Feedback: streak, doing well, try next',
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Feedback' })).toBeInTheDocument();
+        await expectFeedbackSelected(canvas);
+        await expect(canvas.getByRole('button', { name: /^Period: / })).toHaveTextContent('Period: Nov 2 to 13');
+        await expect(canvas.getByRole('heading', { level: 2, name: 'You’re on a 6-session streak' })).toBeInTheDocument();
+        await expect(canvas.getByRole('img', { name: '7 of 8 sessions had a reflection on time' })).toBeInTheDocument();
+        await expect(summary(canvas)).toHaveTextContent('8 sessions · 7 reflections on time · you tried last time’s tip with Kiera');
+        await expect(rows(canvas, 'Doing well')).toHaveLength(1);
+        await expect(rows(canvas, 'Try next')).toHaveLength(2);
+        for (const row of [...rows(canvas, 'Doing well'), ...rows(canvas, 'Try next')]) await expect(row).toHaveAttribute('aria-expanded', 'false');
+        await expect(canvas.getByRole('button', { name: SELF_TALK })).toHaveTextContent('3 of 8 sessions');
+        await expect(canvas.getByRole('button', { name: FIRST_STEP })).toHaveTextContent('Sam R.');
+    },
+};
+
+/**
+ * Board 1.1, an earlier period, from the period select: Oct 19 to 30, a
+ * four-session streak over seven sessions, one AI item to try and two of
+ * Sam R.'s to keep doing.
+ */
+export const Earlier = {
+    name: 'An earlier period, from the period select',
+    args: { state: 'earlier' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('button', { name: /^Period: / })).toHaveTextContent('Period: Oct 19 to 30');
+        await expect(canvas.getByRole('heading', { level: 2, name: 'You’re on a 4-session streak' })).toBeInTheDocument();
+        await expect(summary(canvas)).toHaveTextContent('7 sessions · 6 reflections on time');
+        await expect(rows(canvas, 'Try next')).toHaveLength(1);
+        await expect(rows(canvas, 'Doing well')).toHaveLength(2);
+    },
+};
+
+/**
+ * Board 1.2, new tutor, example: no period yet and no streak; the page says
+ * when the first feedback arrives and shows two example AI items, tagged
+ * Example, with no approval and no rating.
+ */
+export const NewTutor = {
+    name: 'New tutor, example',
+    args: { state: 'new' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'Your first feedback arrives after your first two weeks of sessions' })).toBeInTheDocument();
+        await expect(canvas.getByText('Here is an example of what it will look like.')).toBeInTheDocument();
+        await expect(canvas.queryByRole('button', { name: /^Period: / })).toBeNull();
+        await expect(canvas.getAllByText('Example')).toHaveLength(2);
+        await expect(canvas.queryByRole('img', { name: /^Approved/ })).toBeNull();
+    },
+};
+
+/**
+ * Board 1.3, no recordings this period: supervisor items only. Sam R.'s
+ * first step is open on its note, with Reply; nothing is written by AI, so
+ * there is no excerpt and no rating.
+ */
+export const NoRecordings = {
+    name: 'No recordings this period: supervisor items only',
+    args: { state: 'noRecordings' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const open = await canvas.findByRole('button', { name: FIRST_STEP });
+        await expect(open).toHaveAttribute('aria-expanded', 'true');
+        await expect(canvas.getByRole('article')).toHaveTextContent('Try this with Kiera first. You already know how she sounds when she is stuck.');
+        await expect(canvas.getByRole('button', { name: 'Reply' })).toBeInTheDocument();
+        await expect(canvas.queryByText('AI')).toBeNull();
+        await expect(canvas.queryByRole('group', { name: 'Rate this item' })).toBeNull();
+        await expect(rows(canvas, 'Doing well')).toHaveLength(2);
+    },
+};
+
+/** Board 1.4, loading: the shapes of the streak and both lists, and a status that says so. */
+export const Loading = {
+    name: 'Loading',
+    args: { state: 'loading' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('status')).toHaveTextContent('Loading feedback…');
+        await expect(canvas.queryByRole('region', { name: 'Doing well' })).toBeNull();
+    },
+};
+
+/** Board 1.5, error: the feedback did not load, with Try again. */
+export const LoadError = {
+    name: 'Error',
+    args: { state: 'error' },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const alert = await canvas.findByRole('alert');
+        await expect(within(alert).getByRole('heading', { name: 'Your feedback didn’t load' })).toBeInTheDocument();
+        await expect(alert).toHaveTextContent('Check your connection, then try again.');
+        await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+        await expect(args.onRetry).toHaveBeenCalledTimes(1);
+    },
+};
+
+/**
+ * Rate an AI item with evidence: open it, read why and the excerpt, pick
+ * Not helpful, write what would have helped and Send; the item folds to
+ * "Rated Not helpful" with focus on its row.
+ */
+export const RateAnItem = {
+    name: 'Test: rate an AI item',
+    tags: TEST,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const row = await canvas.findByRole('button', { name: SELF_TALK });
+        await userEvent.click(row);
+        await expect(row).toHaveAttribute('aria-expanded', 'true');
+        await expect(canvas.getByText('Omar · Mon, Nov 2 · 2:31')).toBeInTheDocument();
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Not helpful' }));
+        const field = canvas.getByRole('textbox', { name: /^What would have helped\?/ });
+        await userEvent.type(field, 'Show me how to word the question so it does not sound like a test.');
+        await userEvent.click(canvas.getByRole('button', { name: 'Send' }));
+
+        await expect(args.onRate).toHaveBeenLastCalledWith(
+            expect.objectContaining({ id: 'self-talk' }),
+            { rating: 'not-helpful', comment: 'Show me how to word the question so it does not sound like a test.' },
+        );
+        await expect(row).toHaveAttribute('aria-expanded', 'false');
+        await expect(row).toHaveTextContent('Rated Not helpful');
+        await expect(row).toHaveFocus();
+    },
+};
+
+/** Reply to a supervisor item: open it, press Reply, write and send; the reply joins the thread under the note. */
+export const ReplyToSupervisor = {
+    name: 'Test: reply to a supervisor item',
+    tags: TEST,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: FIRST_STEP }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Reply' }));
+        await userEvent.type(canvas.getByRole('textbox', { name: 'Reply to Sam R.' }), 'Will do. I have it on my Get ready list.');
+        await userEvent.click(canvas.getByRole('button', { name: 'Send reply' }));
+        await expect(canvas.getByRole('button', { name: 'Reply' })).toHaveFocus();
+
+        await expect(args.onReply).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'first-step' }), 'Will do. I have it on my Get ready list.');
+        const thread = canvas.getAllByRole('article');
+        await expect(thread).toHaveLength(2);
+        await expect(thread[1]).toHaveTextContent('Jordan Diaz');
+        await expect(thread[1]).toHaveTextContent('Will do. I have it on my Get ready list.');
+    },
+};
+
+/** Check an earlier period: pick Oct 19 to 30 under "Period:"; its streak and items replace the current ones. */
+export const PickEarlierPeriod = {
+    name: 'Test: check an earlier period',
+    tags: TEST,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: /^Period: / }));
+        const body = within(canvasElement.ownerDocument.body);
+        await userEvent.click(await body.findByRole('option', { name: 'Oct 19 to 30' }));
+
+        await expect(args.onPeriodChange).toHaveBeenLastCalledWith('oct-19');
+        await expect(canvas.getByRole('button', { name: /^Period: / })).toHaveTextContent('Period: Oct 19 to 30');
+        await expect(canvas.getByRole('heading', { level: 2, name: 'You’re on a 4-session streak' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: /^Greet each student by name/ })).toBeInTheDocument();
+    },
+};

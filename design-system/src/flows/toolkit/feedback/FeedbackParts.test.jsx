@@ -1,0 +1,33 @@
+import React from 'react';
+import { cleanup, render } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { ANATOMY as ItemAnatomy, PartPageStory as ItemStory } from './FeedbackItem.stories.jsx';
+import { ANATOMY as StreakAnatomy, PartPageStory as StreakStory } from './FeedbackStreak.stories.jsx';
+
+afterEach(() => {
+    cleanup();
+    document.body.innerHTML = '';
+});
+
+/** Every anatomy marker on a Part page points at something the live Part draws. */
+const expectAnatomyResolves = (anatomy) => {
+    expect(anatomy.length).toBeGreaterThan(0);
+    for (const item of anatomy) {
+        expect(document.querySelector(item.selector), `"${item.label}" (${item.selector})`).toBeInTheDocument();
+    }
+};
+
+describe('Flows › Toolkit › Feedback Parts', () => {
+    it('renders the Feedback item Part page, and every anatomy selector resolves', () => {
+        render(<ItemStory.render />);
+        expect(document.querySelector('section[aria-labelledby="heading-the-part"] [data-testid="feedback-item"]')).toBeInTheDocument();
+        expectAnatomyResolves(ItemAnatomy);
+    });
+
+    it('renders the Feedback streak Part page, and every anatomy selector resolves', () => {
+        render(<StreakStory.render />);
+        expect(document.querySelector('section[aria-labelledby="heading-the-part"] [data-testid="feedback-streak"]')).toBeInTheDocument();
+        expectAnatomyResolves(StreakAnatomy);
+    });
+});
