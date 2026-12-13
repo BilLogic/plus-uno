@@ -96,7 +96,7 @@ export const SUPERVISOR_SIDEBAR_GROUPS = [
         id: 'admin',
         title: 'Admin',
         items: [
-            { id: 'coaching', text: 'Coaching', icon: 'flag', count: 14, countLabel: '14 compliance items' },
+            { id: 'coaching', text: 'Coaching', icon: 'flag', count: 14, countLabel: '14 recordings to review' },
             { id: 'tutors', text: 'Tutors', icon: 'users' },
             { id: 'admin-sessions', text: 'Sessions', icon: 'calendar', count: 4, countLabel: '4 sessions' },
             { id: 'admin-students', text: 'Students', icon: 'user' },

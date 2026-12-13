@@ -371,13 +371,21 @@ const FLOW_WORDS_ALONE = 0.7;
 const FLOW_WORDS_ALONE_COUNT = 3;
 /** How close to the best words reading a flow must come to stay a candidate. */
 const FLOW_WORDS_NEAR = 0.9;
+/**
+ * How many of the brief's words the flow must answer with what it says about itself: its area, name, purpose
+ * and Screens. A word answered only by a part or pattern name is the kit's reading taken twice, so a brief
+ * for toggles got whichever flow draws a Toggle. Set on the same briefs, between a brief labeled for no flow
+ * that reached `FLOW_FIT` this way (0) and the fewest of any right pick (2), as measured with 23 flows.
+ */
+const FLOW_WORDS_OWN = 1;
 
 /**
  * The flow nearest a brief, as a worked example, or null when none is near
  * enough. Two readings: flows whose words come within `FLOW_WORDS_NEAR` of
  * the best are candidates, the two readings multiplied pick among them, and
  * the pick must reach `FLOW_FIT`, or `FLOW_WORDS_ALONE` on its words, and
- * at least `FLOW_WORDS_SHARE` of what the flows can answer:
+ * at least `FLOW_WORDS_SHARE` of what the flows can answer, `FLOW_WORDS_OWN`
+ * of them with what it says about itself:
  *
  * - **Words**: the brief against each flow's area, name, purpose, Screens, parts and
  *   declared patterns, ranked as the lookup ranks pages. This is what tells one
@@ -389,6 +397,9 @@ const FLOW_WORDS_NEAR = 0.9;
  *   whichever flow the kit's noisier picks happen to land in.
  * - **Share**: the pick's share of the brief's words that any flow answers,
  *   so a brief whose words are split between flows gets no flow.
+ * - **Own words**: the brief's words the pick answers with its area, name,
+ *   purpose or Screens, so a flow that matches only by the names of its parts,
+ *   which the kit already counted, is no example.
  *
  * @param {{brief: string, parts: string[], patterns: string[]}} kit the brief's words, component and template names, and pattern names
  * @param {ReturnType<typeof flowIndexEntries>} flows
@@ -439,5 +450,8 @@ export function nearestFlow(kit, flows) {
   delete near[0].at;
   const pickWords = answerable.filter((word) => pickSaid.has(word));
   const share = answerableWeight ? pickWords.reduce((sum, word) => sum + rarity(word), 0) / answerableWeight : 0;
-  return (near[0].score >= FLOW_FIT || (near[0].wordShare >= FLOW_WORDS_ALONE && near[0].answered >= FLOW_WORDS_ALONE_COUNT)) && share >= FLOW_WORDS_SHARE ? near[0] : null;
+  const about = text(near[0].flow);
+  const itself = new Set(tokenize([about.name, about.summary, ...near[0].flow.screens.map((s) => s.name)].join(' ')));
+  const own = briefWords.filter((word) => itself.has(word)).length;
+  return (near[0].score >= FLOW_FIT || (near[0].wordShare >= FLOW_WORDS_ALONE && near[0].answered >= FLOW_WORDS_ALONE_COUNT)) && share >= FLOW_WORDS_SHARE && own >= FLOW_WORDS_OWN ? near[0] : null;
 }
