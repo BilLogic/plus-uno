@@ -20,9 +20,30 @@ export { CallOffModal, RANGES, SessionsList, SignUpModal, TakeFillInFlag, VIEWS,
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Overflow', 'Indicators', 'Navigation', 'Notifications', 'Common actions', 'Forms'];
 
+/** Today's session on Thu, Nov 19, open as a tab under the Sessions row from sign-in. */
+export const TODAY_SESSION_TAB = { id: 'lincoln-middle-today', label: '3:30 pm · Ms. Whitaker', tooltip: 'Lincoln Middle' };
+
+/** Today's session on Fri, Nov 13, the day `uploadStopped` is drawn on. */
+const NOV_13_SESSION_TAB = { id: 'westview-today', label: '2:15 pm · Mr. Okafor', tooltip: 'Westview K-8' };
+
+/** The session tabs the Open tabs board draws: today's, and Monday's session the tutor opened. */
+export const OPEN_SESSION_TABS = [
+    TODAY_SESSION_TAB,
+    { id: 'westview-mon-nov-23', label: 'Mon · Mr. Okafor', tooltip: 'Westview K-8' },
+];
+
+/** The session tab open from sign-in on the day a drawn state is drawn on. */
+export const todaysSessionTabs = (state = 'open') => [state === 'uploadStopped' ? NOV_13_SESSION_TAB : TODAY_SESSION_TAB];
+
+/** How many reflections the Earlier group of a drawn state owes, which the Sidebar's Reflections row counts. */
+export const owedReflectionsOf = (state = 'open') => SESSIONS_PAGE[state].earlier.rows.filter((row) => row.reflection === 'owed').length;
+
+/** The Reflections row count's name: "1 reflection to file", "2 reflections to file". */
+export const owedReflectionsLabel = (count) => (count === 1 ? '1 reflection to file' : `${count} reflections to file`);
+
 /** Today's session, open as a tab under the Sessions row. */
 export const SESSIONS_SIDEBAR_TABS = {
-    sessions: [{ id: 'lincoln-middle-today', label: '3:30 pm · Ms. Whitaker', tooltip: 'Lincoln Middle' }],
+    sessions: [TODAY_SESSION_TAB],
 };
 
 /**
@@ -65,7 +86,7 @@ const focusFirst = (...elements) => {
  * behind it inert and hidden from assistive tech while the Modal is open.
  * Without it (the body alone), the Modal draws in place over the page body.
  */
-const SessionsOverlay = createContext(null);
+export const SessionsOverlay = createContext(null);
 
 /** The table each `from` names: Open to you, or the Schedule that holds All sessions. */
 const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule' };
@@ -103,14 +124,11 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule' };
  * goes back to the row's More actions each time.
  */
 const SessionsPageContent = ({
-    state, now, onTakeSession, onUndoTake, onSignUp, onSlotFilled, onAddToCalendar, onCallOff, onWithdrawCallOff, callOffs,
+    state, session, now, onAddToCalendar,
     view: viewProp, onViewChange, range: rangeProp, onRangeChange, ...listProps
 }) => {
     // A state drawn on another day reads its own "now" unless one is given.
     const pageNow = now ?? SESSIONS_PAGE[state].now ?? SESSIONS_DEFAULT_NOW;
-    const session = useSessionsSession(SESSIONS_PAGE[state], {
-        onTakeSession, onUndoTake, onSignUp, onSlotFilled, onCallOff, onWithdrawCallOff, callOffs,
-    });
     // Held here as well as in the list, so View in schedule can turn the Schedule to the new sessions.
     const [view, setView] = useControllable(viewProp, VIEWS[0].key, onViewChange);
     const [range, setRange] = useControllable(rangeProp, RANGES[0].key, onRangeChange);
@@ -317,15 +335,9 @@ const SessionsPageContent = ({
 
 SessionsPageContent.propTypes = {
     state: PropTypes.oneOf(Object.keys(SESSIONS_PAGE)).isRequired,
+    session: PropTypes.object.isRequired,
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
-    onTakeSession: PropTypes.func,
-    onUndoTake: PropTypes.func,
-    onSignUp: PropTypes.func,
-    onSlotFilled: PropTypes.func,
     onAddToCalendar: PropTypes.func,
-    onCallOff: PropTypes.func,
-    onWithdrawCallOff: PropTypes.func,
-    callOffs: PropTypes.objectOf(callOffShape),
     view: PropTypes.oneOf(VIEWS.map((v) => v.key)),
     onViewChange: PropTypes.func,
     range: PropTypes.oneOf(RANGES.map((r) => r.key)),
@@ -336,14 +348,43 @@ SessionsPageContent.propTypes = {
  * The body of the Sessions page (everything inside the Frame): Open to you,
  * then the Schedule, and the Flags each take leaves top right.
  */
-export const SessionsPageBody = ({ state = 'open', ...props }) => (
+/** The page's own session, when no host holds one: a drawn state starts it afresh. */
+const OwnSessionsPageContent = ({
+    state, onTakeSession, onUndoTake, onSignUp, onSlotFilled, onCallOff, onWithdrawCallOff, callOffs, ...props
+}) => {
+    const session = useSessionsSession(SESSIONS_PAGE[state], {
+        onTakeSession, onUndoTake, onSignUp, onSlotFilled, onCallOff, onWithdrawCallOff, callOffs,
+    });
+    return <SessionsPageContent state={state} session={session} {...props} />;
+};
+
+OwnSessionsPageContent.propTypes = {
+    state: PropTypes.oneOf(Object.keys(SESSIONS_PAGE)).isRequired,
+    onTakeSession: PropTypes.func,
+    onUndoTake: PropTypes.func,
+    onSignUp: PropTypes.func,
+    onSlotFilled: PropTypes.func,
+    onCallOff: PropTypes.func,
+    onWithdrawCallOff: PropTypes.func,
+    callOffs: PropTypes.objectOf(callOffShape),
+};
+
+export const SessionsPageBody = ({ state = 'open', session, ...props }) => (
     <Page title="Sessions">
-        {/* A drawn state starts the page afresh: what was taken, the range, search and Earlier group. */}
-        <SessionsPageContent key={state} state={state} {...props} />
+        {/* A drawn state starts the page afresh: what was taken, the range, search and Earlier group. A host's session outlives the page. */}
+        {session
+            ? <SessionsPageContent key={state} state={state} session={session} {...props} />
+            : <OwnSessionsPageContent key={state} state={state} {...props} />}
     </Page>
 );
 
 SessionsPageBody.propTypes = {
+    /**
+     * The page's session from `useSessionsSession`, when a host holds it, as the app does so that what was taken,
+     * signed up for and called off outlives a move to another area or a drill into a reflection. The host then
+     * hears the take, sign-up and call-off callbacks through its own hook. When omitted, the page holds its own.
+     */
+    session: PropTypes.object,
     /** Which drawn state the page opens in: `open` (seven sessions open to the tutor), `nothingOpen` (nothing open), `earlier` (the last two weeks open under Earlier, a reflection owed), `uploadStopped` (Fri, Nov 13, an upload stopped), `takenFirst` (another tutor already took the Lincoln Middle fill-in) or `slotFilled` (the Westview K-8 Tuesdays fill while the tutor decides). */
     state: PropTypes.oneOf(Object.keys(SESSIONS_PAGE)),
     /** The fixed "now" (an ISO string or a Date): which row is today and when its Zoom opens. Defaults to the state's own day: Thu, Nov 19, or Fri, Nov 13 for `uploadStopped`. */

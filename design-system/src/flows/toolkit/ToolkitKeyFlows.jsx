@@ -19,11 +19,16 @@ export const PART_LINKS = {
     'Submitted modal': 'flows-toolkit-parts-submitted-modal--part-page-story',
     'Report what happened': 'flows-toolkit-parts-report-what-happened--part-page-story',
     'No-show': 'flows-toolkit-parts-no-show--part-page-story',
+    'Sessions list': 'flows-toolkit-parts-sessions-list--part-page-story',
+    'Take a fill-in': 'flows-toolkit-parts-take-a-fill-in--part-page-story',
+    'Sign up': 'flows-toolkit-parts-sign-up--part-page-story',
+    'Call off': 'flows-toolkit-parts-call-off--part-page-story',
 };
 
 /**
- * Key flows across Toolkit: Reflections, Reflection, Report what happened, and No-show.
- * Walk titles, steps, Part links, and "Done when" lines copied from TKR-Flows.txt.
+ * Key flows across Toolkit: Reflections, Reflection, Report what happened, No-show, and Sessions.
+ * Walk titles, steps, Part links, and "Done when" lines copied from TKR-Flows.txt; the Sessions
+ * walks from the Toolkit Sessions flow board.
  */
 export const KEY_FLOWS = [
     {
@@ -149,6 +154,58 @@ export const KEY_FLOWS = [
         doneWhen: 'Done when 8.5 No-show: sent (E-Missed__sent.dc.html) confirms the reason and notes were sent to Sam R., who decides if the absence is excused.',
         storyId: 'flows-toolkit-no-show--untouched',
         linkText: 'Open in No-show →',
+    },
+    {
+        id: 'sessions-take-or-sign-up',
+        title: 'As a tutor, I want to pick up an open fill-in or sign up for a weekly slot so that I can add sessions that fit my week.',
+        category: 'Happy path',
+        tagColor: 'green',
+        steps: [
+            {
+                number: 1,
+                text: 'Scan Open to you (or Schedule set to All sessions) for an open fill-in or weekly slot; if nothing fits, the empty block notes that new fill-ins also post to #sessions-in-need.',
+                parts: ['Sessions list'],
+            },
+            {
+                number: 2,
+                text: 'For a one-session fill-in, click Take session; it goes straight through and confirms with a Flag offering Undo, or shows a warning Flag if another tutor took it first.',
+                parts: ['Take a fill-in'],
+            },
+            {
+                number: 3,
+                text: 'For a weekly slot, click Sign up. One Modal shows when, the dates, who is on it and whether it fits the week; click Sign up for Tuesdays. If the last spot filled meanwhile, the same Modal says so and See other slots returns to Open to you. After sign-up a Flag confirms, the slot leaves Open to you and its Tuesdays show in the Schedule tagged New.',
+                parts: ['Sign up'],
+            },
+        ],
+        doneWhen: 'Done when the confirmation Flag appears ("You\'re on Lincoln Middle, Fri Nov 20" or "You are signed up") and the session is added to the schedule.',
+        storyId: 'flows-toolkit-sessions--open-to-you-schedule',
+        linkText: 'Open in Sessions →',
+    },
+    {
+        id: 'sessions-swap-or-call-off',
+        title: 'As a tutor, I want to ask for a swap or call off a session I cannot attend so that Sam R. is notified and another tutor can cover.',
+        category: 'Happy path',
+        tagColor: 'green',
+        steps: [
+            {
+                number: 1,
+                text: 'Open the row menu (⋯) on a scheduled session and choose Ask for a swap or Call off this session.',
+                parts: ['Sessions list', 'Call off'],
+            },
+            {
+                number: 2,
+                text: 'In the Can\'t make it? modal, select Ask for a swap or Call off, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Call off session or Ask for a swap.',
+                parts: ['Call off'],
+            },
+            {
+                number: 3,
+                text: 'Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu.',
+                parts: ['Call off'],
+            },
+        ],
+        doneWhen: 'Done when the call-off or swap Flag appears and the session row displays its call-off status.',
+        storyId: 'flows-toolkit-sessions--call-off-menu',
+        linkText: 'Open in Call off →',
     },
 ];
 

@@ -94,7 +94,7 @@ const neighborOf = (rows, row) => {
  * visit, the fill-ins another tutor took first (`gone`), the weekly slots
  * that filled while the tutor decided (`filled`), and the Flags that report
  * each take and sign-up.
- * Held in one hook so the app can hold it later. Reads the drawn state's
+ * Held in one hook so the app can hold it across areas and drills. Reads the drawn state's
  * `data` and returns the lists as the page shows them, with the handlers.
  *
  * - `take(row, { from })`: a fill-in goes straight through. It leaves Open to
@@ -122,6 +122,8 @@ const neighborOf = (rows, row) => {
  *   id and whether it was late.
  * - `withdraw(row)`: takes a call-off back, and its Flag with it; the row
  *   reads as before. `onWithdrawCallOff` hears it.
+ * - `reset()`: forgets everything this visit took, signed up for and called
+ *   off, and every Flag; the app calls it on Log out.
  *
  * `callOffs` is the call-offs as they stand, by session id, each
  * `{ mode, reason, sentAt, decision? }`: those the host holds (`callOffs`,
@@ -242,8 +244,19 @@ export const useSessionsSession = (data, {
         onWithdrawCallOff?.(row);
     };
 
+    const reset = () => {
+        setTaken([]);
+        setSent({});
+        setWithdrawn([]);
+        callOffFlags.current = {};
+        setGone([]);
+        setSignedUp([]);
+        setFilled([]);
+        queue.clear();
+    };
+
     return {
-        open, all, mine, week, callOffs, flags: queue.visible, take, undo, dismiss, signUp, markFull, callOff, withdraw,
+        open, all, mine, week, callOffs, flags: queue.visible, take, undo, dismiss, signUp, markFull, callOff, withdraw, reset,
     };
 };
 

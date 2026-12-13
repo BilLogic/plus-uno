@@ -126,6 +126,14 @@ describe('Flows › Toolkit › ToolkitKeyFlows', () => {
             expect(link).toHaveAttribute('href', `./?path=/story/${flow.storyId}`);
         }
     });
+
+    it('walks Sessions: take or sign up, and swap or call off', () => {
+        render(<ToolkitKeyFlows />);
+        expect(screen.getByText('As a tutor, I want to pick up an open fill-in or sign up for a weekly slot so that I can add sessions that fit my week.')).toBeInTheDocument();
+        expect(screen.getByText('As a tutor, I want to ask for a swap or call off a session I cannot attend so that Sam R. is notified and another tutor can cover.')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Open walk in Sessions' })).toHaveAttribute('href', './?path=/story/flows-toolkit-sessions--open-to-you-schedule');
+        expect(screen.getByRole('link', { name: 'Open walk in Call off' })).toHaveAttribute('href', './?path=/story/flows-toolkit-sessions--call-off-menu');
+    });
 });
 
 describe('Flows › Toolkit › Parts', () => {

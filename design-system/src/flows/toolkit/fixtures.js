@@ -576,6 +576,38 @@ const earlierSession = (date, day, school, reflection, escalation = null, extra 
     };
 };
 
+const SHORT_DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const SHORT_MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * The session an earlier row's reflection opens on: the reflection sample
+ * moved to that row's school, teacher, students, date and time, due 24 hours
+ * after the session ended. A row whose upload stopped has its recording
+ * stopped on one file (`failed`).
+ */
+export const reflectionSessionOf = (row) => {
+    const westview = row.school === WESTVIEW_CLASS.school;
+    const [start, end] = row.time.split(' to ');
+    const [year, month, day] = row.day.split('-').map(Number);
+    const dueDay = new Date(year, month - 1, day + 1);
+    return {
+        ...REFLECTION_SESSION,
+        id: row.id,
+        school: row.school,
+        teacher: westview ? WESTVIEW_CLASS.teacher : REFLECTION_SESSION.teacher,
+        date: row.date,
+        time: row.time,
+        startLabel: `${row.date.replace(',', '')} ${start}`,
+        due: `${SHORT_DAY_NAMES[dueDay.getDay()]}, ${SHORT_MONTH_NAMES[dueDay.getMonth()]} ${dueDay.getDate()} at ${end} PM`,
+        recording: {
+            ...REFLECTION_SESSION.recording,
+            state: row.reflection === 'upload' ? 'failed' : REFLECTION_SESSION.recording.state,
+            folderName: `Zoom ${row.day} ${row.start.replace(':', '.')}`,
+        },
+        students: westview ? WESTVIEW_CLASS.students : REFLECTION_SESSION.students,
+    };
+};
+
 /** Earlier this week on Thu, Nov 19: both reflected. */
 const EARLIER_THIS_WEEK = {
     label: 'Earlier this week',

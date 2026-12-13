@@ -8,6 +8,7 @@ import { answerStudents } from '../toolkit/reflection/StudentsStep.play.js';
 import { answerWrapUp } from '../toolkit/reflection/WrapUpStep.play.js';
 import { answerReport } from '../toolkit/report/ReportFlow.play.js';
 import { TUTOR } from '../toolkit/fixtures.js';
+import { OPEN_SESSION_TABS } from '../toolkit/sessions/SessionsPage.jsx';
 import { MY_TUTORS, SUPERVISOR_ACCOUNT } from '../admin/tutors/fixtures.js';
 import {
     JOURNEY_ASSIGNED,
@@ -22,14 +23,14 @@ import {
     JOURNEY_LESSON_CONTENT,
 } from '../training/lessons/lessonFixtures.js';
 import { CERTIFICATE_EARNED_TODO_ITEMS } from '../home/fixtures.js';
-import { logIn, walkSupervisor, walkTutor } from './AppFlow.play.js';
+import { logIn, openSessions, walkSupervisor, walkTutor } from './AppFlow.play.js';
 import AppFlow from './AppFlow.jsx';
 
 /**
  * Flows › App › App journey: the connected app hosting the built Flows under
  * one Frame. State is in memory: reload starts at Log in, the URL never
  * changes. Log in leads into the app; a tutor lands on Home; the
- * Sidebar moves between Home, Reflections and Lessons with Go to another area fade;
+ * Sidebar moves between Home, Sessions, Reflections and Lessons with Go to another area fade;
  * rows for unbuilt areas do nothing; Log out returns to Log in.
  */
 export default {
@@ -161,6 +162,63 @@ export const TestChangeAreaLessonsAndBack = {
     },
 };
 
+/**
+ * Open tabs: Sessions in the app on Next week, with today's session and
+ * Monday's open as tabs under the Sessions row. Close takes one tab away;
+ * Close all takes every one.
+ */
+export const OpenTabs = {
+    name: 'Open tabs',
+    args: {
+        hasAccepted: true,
+        initialSignedIn: true,
+        initialArea: 'sessions',
+        sessionTabs: OPEN_SESSION_TABS,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Sessions' });
+        const nav = canvas.getByRole('navigation', { name: 'Main' });
+        const tabs = within(nav).getByRole('list', { name: 'Open Sessions' });
+        expect(within(tabs).getByRole('button', { name: '3:30 pm · Ms. Whitaker' })).toBeInTheDocument();
+        expect(within(tabs).getByRole('button', { name: 'Mon · Mr. Okafor' })).toBeInTheDocument();
+
+        await userEvent.click(canvas.getByRole('button', { name: /^Show: / }));
+        await waitFor(() => expect(within(document.body).getAllByRole('option', { name: 'Next week' }).length).toBeGreaterThan(0));
+        await userEvent.click(within(document.body).getAllByRole('option', { name: 'Next week' }).at(-1));
+        await waitFor(() => expect(canvas.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: Next week'));
+    },
+};
+
+/** Test walk: Close takes one session tab away, Close all the rest, and Log out brings today's back. */
+export const TestCloseSessionTabs = {
+    name: 'Test: close session tabs',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+        initialSignedIn: true,
+        initialArea: 'home',
+        sessionTabs: OPEN_SESSION_TABS,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+        await openSessions(canvasElement);
+        const nav = canvas.getByRole('navigation', { name: 'Main' });
+
+        // A tab's Close shows while the pointer is over its row or focus is in it.
+        within(nav).getByRole('button', { name: 'Mon · Mr. Okafor' }).focus();
+        await userEvent.click(await within(nav).findByRole('button', { name: 'Close Mon · Mr. Okafor' }));
+        await waitFor(() => expect(within(nav).queryByRole('button', { name: 'Mon · Mr. Okafor' })).toBeNull(), { timeout: 5000 });
+        expect(within(nav).getByRole('button', { name: '3:30 pm · Ms. Whitaker' })).toBeInTheDocument();
+
+        within(nav).getByRole('button', { name: '3:30 pm · Ms. Whitaker' }).focus();
+        await userEvent.click(await within(nav).findByRole('button', { name: 'Close 3:30 pm · Ms. Whitaker' }));
+        await waitFor(() => expect(within(nav).queryByRole('list', { name: 'Open Sessions' })).toBeNull(), { timeout: 5000 });
+        expect(canvas.getByRole('heading', { level: 1, name: 'Sessions' })).toBeInTheDocument();
+    },
+};
+
 /** Test walk: choosing an unbuilt area does nothing. */
 export const TestUnbuiltRowDoesNothing = {
     name: 'Test: a row for an unbuilt area does nothing',
@@ -181,8 +239,8 @@ export const TestUnbuiltRowDoesNothing = {
 
         const nav = canvas.getByRole('navigation', { name: 'Main' });
 
-        // Click Sessions row (unbuilt area)
-        await userEvent.click(within(nav).getByRole('button', { name: 'Sessions' }));
+        // Click Onboarding row (unbuilt area)
+        await userEvent.click(within(nav).getByRole('button', { name: 'Onboarding' }));
         expect(canvas.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
         expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
 
