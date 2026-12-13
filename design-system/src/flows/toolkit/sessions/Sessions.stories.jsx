@@ -750,7 +750,7 @@ const chooseIllness = async (canvasElement, dialog) => {
     await userEvent.click(within(dialog).getByRole('combobox', { name: /^Reason/ }));
     const illness = await within(canvasElement.ownerDocument.body).findByRole('option', { name: 'Illness' });
     // The list counts as shown once its entry motion ends, however long that takes.
-    await Promise.all(illness.closest('.plus-listbox--floating').getAnimations().map((motion) => motion.finished.catch(() => {})));
+    await Promise.all((illness.closest('.plus-listbox--floating').getAnimations?.() ?? []).map((motion) => motion.finished.catch(() => {})));
     await expect(findEscapes(canvasElement)).toEqual([]);
     await userEvent.click(illness);
     // The list leaves on its exit motion, which runs slowly in a window without focus.
