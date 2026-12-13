@@ -42,6 +42,7 @@ export const ReflectionFlowBody = ({
     from = 'sessions',
     readOnly = false,
     onLeave,
+    onSubmit,
     onSidebarChange,
     hasOwnFrame = false,
 }) => {
@@ -83,8 +84,10 @@ export const ReflectionFlowBody = ({
     const goOn = () => {
         const gaps = gapsOf(step);
         if (!gaps.length) {
-            if (isLast) setSubmitted(true);
-            else setAt(at + 1);
+            if (isLast) {
+                setSubmitted(true);
+                onSubmit?.(answers);
+            } else setAt(at + 1);
             return;
         }
         // Gaps here come first; otherwise go to the step the first gap names.
@@ -263,6 +266,8 @@ ReflectionFlowBody.propTypes = {
     readOnly: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's way back. */
     onLeave: PropTypes.func,
+    /** Called with the answers when Submit sends the reflection, as the confirmation opens. */
+    onSubmit: PropTypes.func,
     /** Optional: called with the flow's inner Sidebar config when hosted in an outer Frame. */
     onSidebarChange: PropTypes.func,
     /** Whether the flow renders its own Frame (default false for body). */

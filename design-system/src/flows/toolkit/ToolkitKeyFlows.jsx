@@ -205,7 +205,7 @@ export const KEY_FLOWS = [
         ],
         doneWhen: 'Done when the call-off or swap Flag appears and the session row displays its call-off status.',
         storyId: 'flows-toolkit-sessions--call-off-menu',
-        linkText: 'Open in Call off →',
+        linkText: 'Open in Sessions →',
     },
 ];
 

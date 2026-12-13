@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import { Sidebar } from '@/components';
 import { Frame, Page } from '@/templates';
 
-import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TUTOR } from '../fixtures.js';
+import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TODAY_SESSION_TAB, TUTOR } from '../fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS } from '../reflections/ReflectionsPage.jsx';
 import SessionsList, { OPEN_TITLE, RANGES, VIEWS, actionLabel, useControllable } from './SessionsList.jsx';
 import CallOffModal from './CallOffModal.jsx';
@@ -20,8 +20,7 @@ export { CallOffModal, RANGES, SessionsList, SignUpModal, TakeFillInFlag, VIEWS,
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Overflow', 'Indicators', 'Navigation', 'Notifications', 'Common actions', 'Forms'];
 
-/** Today's session on Thu, Nov 19, open as a tab under the Sessions row from sign-in. */
-export const TODAY_SESSION_TAB = { id: 'lincoln-middle-today', label: '3:30 pm · Ms. Whitaker', tooltip: 'Lincoln Middle' };
+export { TODAY_SESSION_TAB };
 
 /** Today's session on Fri, Nov 13, the day `uploadStopped` is drawn on. */
 const NOV_13_SESSION_TAB = { id: 'westview-today', label: '2:15 pm · Mr. Okafor', tooltip: 'Westview K-8' };
@@ -35,8 +34,8 @@ export const OPEN_SESSION_TABS = [
 /** The session tab open from sign-in on the day a drawn state is drawn on. */
 export const todaysSessionTabs = (state = 'open') => [state === 'uploadStopped' ? NOV_13_SESSION_TAB : TODAY_SESSION_TAB];
 
-/** How many reflections the Earlier group of a drawn state owes, which the Sidebar's Reflections row counts. */
-export const owedReflectionsOf = (state = 'open') => SESSIONS_PAGE[state].earlier.rows.filter((row) => row.reflection === 'owed').length;
+/** How many reflections an Earlier group owes, which the Sidebar's Reflections row counts. */
+export const owedReflectionsOf = (earlier) => earlier.rows.filter((row) => row.reflection === 'owed').length;
 
 /** The Reflections row count's name: "1 reflection to file", "2 reflections to file". */
 export const owedReflectionsLabel = (count) => (count === 1 ? '1 reflection to file' : `${count} reflections to file`);
@@ -312,7 +311,7 @@ const SessionsPageContent = ({
                 <SessionsList
                     open={session.open}
                     mine={session.mine}
-                    earlier={SESSIONS_PAGE[state].earlier}
+                    earlier={session.earlier ?? SESSIONS_PAGE[state].earlier}
                     all={session.all}
                     now={pageNow}
                     view={view}
@@ -344,10 +343,6 @@ SessionsPageContent.propTypes = {
     onRangeChange: PropTypes.func,
 };
 
-/**
- * The body of the Sessions page (everything inside the Frame): Open to you,
- * then the Schedule, and the Flags each take leaves top right.
- */
 /** The page's own session, when no host holds one: a drawn state starts it afresh. */
 const OwnSessionsPageContent = ({
     state, onTakeSession, onUndoTake, onSignUp, onSlotFilled, onCallOff, onWithdrawCallOff, callOffs, ...props
@@ -369,6 +364,10 @@ OwnSessionsPageContent.propTypes = {
     callOffs: PropTypes.objectOf(callOffShape),
 };
 
+/**
+ * The body of the Sessions page (everything inside the Frame): Open to you,
+ * then the Schedule, and the Flags each take leaves top right.
+ */
 export const SessionsPageBody = ({ state = 'open', session, ...props }) => (
     <Page title="Sessions">
         {/* A drawn state starts the page afresh: what was taken, the range, search and Earlier group. A host's session outlives the page. */}

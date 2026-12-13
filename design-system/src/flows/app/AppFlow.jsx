@@ -157,7 +157,15 @@ const AppFlow = ({
     const sessionsDrillController = useDrillStack({ key: 'sessions' });
     const sessionsSession = useSessionsSession(SESSIONS_PAGE[sessionsState]);
     const openSessionTabs = (sessionTabs ?? todaysSessionTabs(sessionsState)).filter((tab) => !closedSessionTabs.includes(tab.id));
-    const owedReflections = owedReflectionsOf(sessionsState);
+    const owedReflections = owedReflectionsOf(sessionsSession.earlier);
+    // A new drawn state (a Storybook control) starts the app's Sessions afresh, as the standalone page does.
+    const drawnSessionsState = useRef(sessionsState);
+    useEffect(() => {
+        if (drawnSessionsState.current === sessionsState) return;
+        drawnSessionsState.current = sessionsState;
+        sessionsSession.reset();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [sessionsState]);
 
     const handleLessonDone = (completedLessonId) => {
         // Clear returnOriginId on Finish if in lessons area so DrillStack does not light the top card or focus it.
@@ -668,10 +676,11 @@ const AppFlow = ({
                                         controller={sessionsDrillController}
                                         renderView={(entry, controller) => {
                                             if (entry.key === 'form') {
-                                                const { form, session: reflectionSession } = entry;
+                                                const { form, row, session: reflectionSession } = entry;
                                                 const shared = {
                                                     from: 'sessions',
                                                     session: reflectionSession,
+                                                    onSubmit: () => sessionsSession.reflect(row),
                                                     onLeave: () => controller.climb(),
                                                     onSidebarChange: setFormSidebar,
                                                 };

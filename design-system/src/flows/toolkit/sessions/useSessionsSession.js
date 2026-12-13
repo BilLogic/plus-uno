@@ -122,6 +122,8 @@ const neighborOf = (rows, row) => {
  *   id and whether it was late.
  * - `withdraw(row)`: takes a call-off back, and its Flag with it; the row
  *   reads as before. `onWithdrawCallOff` hears it.
+ * - `earlier` is the Earlier group with each session reflected this visit
+ *   reading Reflected; `reflect(row)` marks one, as its reflection is sent.
  * - `reset()`: forgets everything this visit took, signed up for and called
  *   off, and every Flag; the app calls it on Log out.
  *
@@ -149,6 +151,7 @@ export const useSessionsSession = (data, {
     const [gone, setGone] = useState([]);
     const [signedUp, setSignedUp] = useState([]);
     const [filled, setFilled] = useState([]);
+    const [reflected, setReflected] = useState([]);
     const queue = useFlagQueue();
     const seq = useRef(0);
 
@@ -171,6 +174,10 @@ export const useSessionsSession = (data, {
         ...ownWeek,
         ...signedUp.map((id) => byId.get(id)).map((slot) => ({ weekday: weekdayOf(slot), school: slot.school, time: slot.time })),
     ];
+    const earlier = data.earlier && {
+        ...data.earlier,
+        rows: data.earlier.rows.map((row) => (reflected.includes(row.id) ? { ...row, reflection: 'reflected' } : row)),
+    };
     const callOffs = Object.fromEntries(Object.entries({ ...sent, ...heldCallOffs })
         .filter(([id]) => !withdrawn.includes(id)));
     const add = (setList, id) => setList((ids) => (ids.includes(id) ? ids : [...ids, id]));
@@ -244,6 +251,8 @@ export const useSessionsSession = (data, {
         onWithdrawCallOff?.(row);
     };
 
+    const reflect = (row) => setReflected((ids) => (ids.includes(row.id) ? ids : [...ids, row.id]));
+
     const reset = () => {
         setTaken([]);
         setSent({});
@@ -252,11 +261,12 @@ export const useSessionsSession = (data, {
         setGone([]);
         setSignedUp([]);
         setFilled([]);
+        setReflected([]);
         queue.clear();
     };
 
     return {
-        open, all, mine, week, callOffs, flags: queue.visible, take, undo, dismiss, signUp, markFull, callOff, withdraw, reset,
+        open, all, mine, week, callOffs, earlier, flags: queue.visible, take, undo, dismiss, signUp, markFull, callOff, withdraw, reflect, reset,
     };
 };
 

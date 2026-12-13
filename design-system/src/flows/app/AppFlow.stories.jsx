@@ -23,7 +23,7 @@ import {
     JOURNEY_LESSON_CONTENT,
 } from '../training/lessons/lessonFixtures.js';
 import { CERTIFICATE_EARNED_TODO_ITEMS } from '../home/fixtures.js';
-import { logIn, openSessions, walkSupervisor, walkTutor } from './AppFlow.play.js';
+import { logIn, logOut, openSessions, walkSupervisor, walkTutor } from './AppFlow.play.js';
 import AppFlow from './AppFlow.jsx';
 
 /**
@@ -164,8 +164,7 @@ export const TestChangeAreaLessonsAndBack = {
 
 /**
  * Open tabs: Sessions in the app on Next week, with today's session and
- * Monday's open as tabs under the Sessions row. Close takes one tab away;
- * Close all takes every one.
+ * Monday's open as tabs under the Sessions row.
  */
 export const OpenTabs = {
     name: 'Open tabs',
@@ -190,7 +189,7 @@ export const OpenTabs = {
     },
 };
 
-/** Test walk: Close takes one session tab away, Close all the rest, and Log out brings today's back. */
+/** Test walk: Close takes one session tab away, Log out brings it back, and Close all takes every one. */
 export const TestCloseSessionTabs = {
     name: 'Test: close session tabs',
     tags: TEST,
@@ -204,7 +203,7 @@ export const TestCloseSessionTabs = {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
         await openSessions(canvasElement);
-        const nav = canvas.getByRole('navigation', { name: 'Main' });
+        let nav = canvas.getByRole('navigation', { name: 'Main' });
 
         // A tab's Close shows while the pointer is over its row or focus is in it.
         within(nav).getByRole('button', { name: 'Mon · Mr. Okafor' }).focus();
@@ -212,10 +211,18 @@ export const TestCloseSessionTabs = {
         await waitFor(() => expect(within(nav).queryByRole('button', { name: 'Mon · Mr. Okafor' })).toBeNull(), { timeout: 5000 });
         expect(within(nav).getByRole('button', { name: '3:30 pm · Ms. Whitaker' })).toBeInTheDocument();
 
-        within(nav).getByRole('button', { name: '3:30 pm · Ms. Whitaker' }).focus();
-        await userEvent.click(await within(nav).findByRole('button', { name: 'Close 3:30 pm · Ms. Whitaker' }));
+        await logOut(canvasElement);
+        await userEvent.click(canvas.getByRole('button', { name: 'Continue with Google' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+        nav = canvas.getByRole('navigation', { name: 'Main' });
+        expect(within(nav).getByRole('button', { name: 'Mon · Mr. Okafor' })).toBeInTheDocument();
+        expect(within(nav).getByRole('button', { name: '3:30 pm · Ms. Whitaker' })).toBeInTheDocument();
+
+        // Close all shows while the pointer is over the Sessions row or focus is in it.
+        within(nav).getByRole('button', { name: 'Sessions' }).focus();
+        await userEvent.click(await within(nav).findByRole('button', { name: 'Close all 2 sessions tabs' }));
         await waitFor(() => expect(within(nav).queryByRole('list', { name: 'Open Sessions' })).toBeNull(), { timeout: 5000 });
-        expect(canvas.getByRole('heading', { level: 1, name: 'Sessions' })).toBeInTheDocument();
+        expect(canvas.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
     },
 };
 
