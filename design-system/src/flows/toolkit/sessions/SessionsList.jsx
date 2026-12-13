@@ -16,7 +16,10 @@ import {
 } from '@/components';
 import { Table } from '@/templates';
 
-import { JOIN_OPENS_MINUTES_BEFORE, SESSIONS_DEFAULT_NOW } from '../fixtures.js';
+import { JOIN_OPENS_MINUTES_BEFORE, SESSIONS_DEFAULT_NOW, SUPERVISOR } from '../fixtures.js';
+import { callOffShape, callOffTag, hasCallOffMenu } from './callOff.js';
+import { dayOf, pad, toDate } from './slotDates.js';
+import CallOffMenu from './CallOffMenu.jsx';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Filtering', 'Empty', 'Overflow'];
@@ -40,6 +43,8 @@ export const RANGES = [
 
 const subtle = { color: 'var(--ds-text-subtle)' };
 const medium = { fontWeight: 'var(--type-weight-medium)' };
+/** Teacher and period stay together, so a cell that wraps drops them to the second line whole. */
+const periodText = { ...subtle, whiteSpace: 'nowrap' };
 const inline = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' };
 
 /** A row's Type or Status tag, by what the row is. */
@@ -81,13 +86,6 @@ const ESCALATION_TAGS = {
 
 /** Whether an earlier session still needs the tutor: a reflection owed or an upload stopped. */
 const needsYou = (row) => Boolean(REFLECTION_LEFT[row.reflection]);
-
-// "now" as a Date, from an ISO string or a Date.
-const toDate = (now) => (now instanceof Date ? now : new Date(now));
-/** A number as two digits: 9 reads "09". */
-export const pad = (n) => String(n).padStart(2, '0');
-/** A Date's day as `YYYY-MM-DD`, in local time. */
-export const dayOf = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
 /** "15:30" less the join window, as the boards write a time: "3:15". */
 const joinTime = (start) => {
@@ -133,7 +131,7 @@ DescribedButton.propTypes = {
 };
 
 /** A StatusTag that takes focus, with a tooltip that is also its accessible description. */
-const TipTag = ({ id, tip, appearance, children }) => (
+export const TipTag = ({ id, tip, appearance, children }) => (
     <>
         <Tooltip text={tip}>
             <span tabIndex={0} aria-describedby={id}>
@@ -177,21 +175,24 @@ const rowAction = (row, { onTakeSession, onSignUp }, from) => {
 
 // The columns. Every column but School and period sets a width, so the
 // school, teacher and period, the longest text in a row, take the room left.
-// The widths are steps of the smallest width token: a date with its Today
-// tag, a time range, a count of tutors or a line about students, a tag, and
-// one compact Button.
+// The widths are steps of the smallest width token: a date (in Mine with its
+// Today tag), a time range, a count of tutors or a line about students
+// ("Set at session start"), a tag, and one compact Button. They are sized to
+// read whole on a 1280 screen with the Sidebar open, where Mine leaves School
+// and period too little room for one line, so there it wraps (`SCHOOL_WRAPS`).
 const WIDTH = {
     date: 'calc(var(--width-500) * 1.75)',
+    mineDate: 'var(--width-1000)',
     time: 'calc(var(--width-500) * 1.5)',
     tutors: 'calc(var(--width-500) * 1.5)',
-    students: 'calc(var(--width-500) * 1.75)',
+    students: 'var(--width-1000)',
     tag: 'var(--width-1000)',
     longTag: 'var(--width-1400)',
     action: 'calc(var(--width-500) * 1.75)',
 };
-const head = (people, peopleWidth, kind, kindWidth) => ({
+const head = (dateWidth, people, peopleWidth, kind, kindWidth) => ({
     cells: [
-        { key: 'date', content: 'Date', isSortable: true, width: WIDTH.date },
+        { key: 'date', content: 'Date', isSortable: true, width: dateWidth },
         { key: 'time', content: 'Time', isSortable: true, width: WIDTH.time },
         { key: 'school', content: 'School and period', isSortable: true },
         { key: 'people', content: people, isSortable: true, width: peopleWidth },
@@ -199,9 +200,12 @@ const head = (people, peopleWidth, kind, kindWidth) => ({
         { key: 'action', content: 'Action', width: WIDTH.action },
     ],
 });
-const OPEN_HEAD = head('Tutors', WIDTH.tutors, 'Type', WIDTH.tag);
-const ALL_HEAD = head('Tutors', WIDTH.tutors, 'Status', WIDTH.tag);
-const MINE_HEAD = head('Students', WIDTH.students, 'Status', WIDTH.longTag);
+const OPEN_HEAD = head(WIDTH.date, 'Tutors', WIDTH.tutors, 'Type', WIDTH.tag);
+const ALL_HEAD = head(WIDTH.date, 'Tutors', WIDTH.tutors, 'Status', WIDTH.tag);
+const MINE_HEAD = head(WIDTH.mineDate, 'Students', WIDTH.students, 'Status', WIDTH.longTag);
+
+/** A Mine row's School and period cell wraps to a second line when the row has too little room for one. */
+const SCHOOL_WRAPS = { overflow: 'wrap' };
 
 /** A row of Open to you or All sessions (`from`: `open` or `all`): date, time, school and period, tutors, its tag, and its action if it has one. */
 const openRow = (row, handlers, from) => {
@@ -219,26 +223,33 @@ const openRow = (row, handlers, from) => {
     };
 };
 
-/** The words a Mine row is found by: what it shows, its tag included. */
-const mineSearchText = (row) => [
+/** The words a Mine row is found by: what it shows, its tag (or its call-off's) included. */
+const mineSearchText = (row, callOff) => [
     row.date, row.time, row.school, row.period, row.students,
-    row.canceled ? 'Canceled by the school' : '', row.tag?.text,
+    row.canceled ? 'Canceled by the school' : '', (callOff ?? row.tag)?.text,
 ].join(' ');
 
 /**
  * A row of Mine. Today's row is tagged Today, says when its Zoom opens and
  * offers Open session; a session the school canceled says so, subdued, with
  * nothing to press, and one the school moved carries its tag. Otherwise the
- * school's name opens the session.
+ * school's name opens the session. A session still ahead, on another day,
+ * offers More actions to call it off or ask for a swap; once a call-off is
+ * sent its status says so, with a tip, and the menu offers only Withdraw
+ * call-off, until the supervisor decides it.
  */
-const mineRow = (row, today, { onOpenSession }) => {
+const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { now, callOff, supervisor }) => {
     const isToday = row.day === today;
     const canceled = Boolean(row.canceled);
     const join = joinTime(row.start);
     const openTip = isToday ? 'Open the session: Get ready, then Join Zoom' : 'Open the session';
+    const calledOff = callOffTag(row, callOff, supervisor);
     let status;
     let statusKey;
-    if (canceled) {
+    if (calledOff) {
+        status = <TipTag id={`${row.id}-call-off`} tip={calledOff.tip} appearance={calledOff.appearance}>{calledOff.text}</TipTag>;
+        statusKey = calledOff.text;
+    } else if (canceled) {
         status = <TipTag id={`${row.id}-canceled`} tip={row.canceled} appearance="warning">Canceled by the school</TipTag>;
         statusKey = 'Canceled by the school';
     } else if (row.tag) {
@@ -251,6 +262,22 @@ const mineRow = (row, today, { onOpenSession }) => {
         status = <span style={subtle}>{isToday ? `Join opens ${join}` : 'Scheduled'}</span>;
         statusKey = 'Scheduled';
     }
+    const rowActionOf = () => {
+        if (isToday && !canceled) {
+            return (
+                <DescribedButton
+                    id={`${row.id}-join-tip`}
+                    tip={`Opens at ${join}, ${JOIN_OPENS_MINUTES_BEFORE} minutes before the session`}
+                    text="Open session"
+                    spacing="compact"
+                    aria-label={`Open session, ${row.school}, ${row.date}`}
+                    onClick={() => onOpenSession?.(row)}
+                />
+            );
+        }
+        if (!hasCallOffMenu(row, now, callOff)) return null;
+        return <CallOffMenu row={row} isSent={Boolean(callOff)} onCallOff={onCallOff} onWithdraw={onWithdrawCallOff} />;
+    };
     return {
         key: row.id,
         cells: [
@@ -271,6 +298,7 @@ const mineRow = (row, today, { onOpenSession }) => {
             },
             {
                 key: row.school,
+                ...SCHOOL_WRAPS,
                 content: (
                     <span>
                         {canceled ? (
@@ -285,7 +313,7 @@ const mineRow = (row, today, { onOpenSession }) => {
                             />
                         )}
                         {' '}
-                        <span style={subtle}>{row.period}</span>
+                        <span style={periodText}>{row.period}</span>
                     </span>
                 ),
             },
@@ -294,16 +322,7 @@ const mineRow = (row, today, { onOpenSession }) => {
             {
                 key: 'action',
                 align: 'end',
-                content: isToday && !canceled ? (
-                    <DescribedButton
-                        id={`${row.id}-join-tip`}
-                        tip={`Opens at ${join}, ${JOIN_OPENS_MINUTES_BEFORE} minutes before the session`}
-                        text="Open session"
-                        spacing="compact"
-                        aria-label={`Open session, ${row.school}, ${row.date}`}
-                        onClick={() => onOpenSession?.(row)}
-                    />
-                ) : null,
+                content: rowActionOf(),
             },
         ],
     };
@@ -358,7 +377,7 @@ const earlierRow = (row, handlers) => {
         cells: [
             { key: `${row.day} ${row.start}`, content: <span style={medium}>{row.date}</span> },
             { key: row.start, content: row.time },
-            { key: row.school, content: schoolAndPeriod(row) },
+            { key: row.school, ...SCHOOL_WRAPS, content: schoolAndPeriod(row) },
             { key: row.students, content: <span style={subtle}>{row.students}</span> },
             {
                 key: left ? left.tag : 'Reflected',
@@ -498,6 +517,10 @@ const SessionsList = ({
     onStartReflection,
     onUpload,
     onOpenReflection,
+    callOffs = {},
+    supervisor = SUPERVISOR.name,
+    onCallOff,
+    onWithdrawCallOff,
 }) => {
     const [view, setView] = useControllable(viewProp, 'mine', onViewChange);
     const [rangeKey, setRange] = useControllable(rangeProp, 'week', onRangeChange);
@@ -505,14 +528,17 @@ const SessionsList = ({
     const [isEarlierOpen, setEarlierOpen] = useState(Boolean(earlier.defaultOpen));
     const [sort, setSort] = useState({ key: 'date', order: 'ascending' });
     const rangeMenuId = useId();
-    const handlers = { onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection };
+    const handlers = {
+        onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection, onCallOff, onWithdrawCallOff,
+    };
+    const callOffOf = (row) => callOffTag(row, callOffs[row.id], supervisor);
     const today = dayOf(toDate(now));
     const range = RANGES.find((r) => r.key === rangeKey) ?? RANGES[0];
 
     const query = search.trim().toLowerCase();
     const matches = (text) => !query || text.toLowerCase().includes(query);
     const weeks = (mine[range.key] ?? [])
-        .map((week) => ({ ...week, rows: week.rows.filter((row) => matches(mineSearchText(row))) }))
+        .map((week) => ({ ...week, rows: week.rows.filter((row) => matches(mineSearchText(row, callOffOf(row)))) }))
         .filter((week) => week.rows.length > 0);
     const sessionCount = weeks.reduce((n, week) => n + week.rows.length, 0);
     const hasEarlier = range.hasEarlier && earlier.rows.length > 0;
@@ -532,7 +558,7 @@ const SessionsList = ({
         ...sortGroup(earlierShown.map((row) => earlierRow(row, handlers)), sort),
         ...weeksInOrder.flatMap((week) => [
             ...(range.hasBands ? [bandRow(week.band)] : []),
-            ...sortGroup(week.rows.map((row) => mineRow(row, today, handlers)), sort),
+            ...sortGroup(week.rows.map((row) => mineRow(row, today, handlers, { now, callOff: callOffs[row.id], supervisor })), sort),
         ]),
     ];
 
@@ -679,6 +705,17 @@ SessionsList.propTypes = {
     onUpload: PropTypes.func,
     /** A reflected session's read-only open: called with the row. */
     onOpenReflection: PropTypes.func,
+    /**
+     * The call-offs on the tutor's sessions, by session id: each `{ mode, reason, sentAt, decision? }`, where `decision`
+     * is the supervisor's, `{ outcome: 'excused' | 'unexcused', at }`. A row's status shows its call-off.
+     */
+    callOffs: PropTypes.objectOf(callOffShape),
+    /** The supervisor's name, as a call-off's status and tip write it. */
+    supervisor: PropTypes.string,
+    /** Call off this session or Ask for a swap in a row's More actions: called with the row and the choice, `calloff` or `swap`. */
+    onCallOff: PropTypes.func,
+    /** Withdraw call-off in a row's More actions: called with the row. */
+    onWithdrawCallOff: PropTypes.func,
 };
 
 export { SessionsList };

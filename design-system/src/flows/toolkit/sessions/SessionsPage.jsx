@@ -8,14 +8,17 @@ import { Frame, Page } from '@/templates';
 import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TUTOR } from '../fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS } from '../reflections/ReflectionsPage.jsx';
 import SessionsList, { OPEN_TITLE, RANGES, VIEWS, actionLabel, useControllable } from './SessionsList.jsx';
+import CallOffModal from './CallOffModal.jsx';
+import { callOffShape } from './callOff.js';
+import { moreLabel } from './CallOffMenu.jsx';
 import SignUpModal from './SignUpModal.jsx';
 import TakeFillInFlag, { TAKE_FILL_IN_FLAGS } from './TakeFillInFlag.jsx';
 import useSessionsSession from './useSessionsSession.js';
 
-export { RANGES, SessionsList, SignUpModal, TakeFillInFlag, VIEWS, useSessionsSession };
+export { CallOffModal, RANGES, SessionsList, SignUpModal, TakeFillInFlag, VIEWS, useSessionsSession };
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
-export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Overflow', 'Indicators', 'Navigation', 'Notifications', 'Common actions'];
+export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Overflow', 'Indicators', 'Navigation', 'Notifications', 'Common actions', 'Forms'];
 
 /** Today's session, open as a tab under the Sessions row. */
 export const SESSIONS_SIDEBAR_TABS = {
@@ -91,19 +94,30 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule' };
  * the row now in its place; after View in schedule, on the first new session.
  * Every chain ends on the Open to you title, outside the Flags, so focus
  * never rests on a Flag that is leaving or a row that is gone.
+ *
+ * Call off this session or Ask for a swap in a row's More actions opens the
+ * call-off Modal on that choice. Keep session, Close or Escape sends nothing;
+ * its primary Button, with a reason, sends the call-off at "now": its Flag
+ * joins the stack, the row's status shows it, and the menu keeps only
+ * Withdraw call-off, which restores the row and takes the Flag away. Focus
+ * goes back to the row's More actions each time.
  */
 const SessionsPageContent = ({
-    state, now, onTakeSession, onUndoTake, onSignUp, onSlotFilled, onAddToCalendar,
+    state, now, onTakeSession, onUndoTake, onSignUp, onSlotFilled, onAddToCalendar, onCallOff, onWithdrawCallOff, callOffs,
     view: viewProp, onViewChange, range: rangeProp, onRangeChange, ...listProps
 }) => {
     // A state drawn on another day reads its own "now" unless one is given.
     const pageNow = now ?? SESSIONS_PAGE[state].now ?? SESSIONS_DEFAULT_NOW;
-    const session = useSessionsSession(SESSIONS_PAGE[state], { onTakeSession, onUndoTake, onSignUp, onSlotFilled });
+    const session = useSessionsSession(SESSIONS_PAGE[state], {
+        onTakeSession, onUndoTake, onSignUp, onSlotFilled, onCallOff, onWithdrawCallOff, callOffs,
+    });
     // Held here as well as in the list, so View in schedule can turn the Schedule to the new sessions.
     const [view, setView] = useControllable(viewProp, VIEWS[0].key, onViewChange);
     const [range, setRange] = useControllable(rangeProp, RANGES[0].key, onRangeChange);
     // The weekly slot whose Modal is open, or closing: `{ row, from, filled, open }`.
     const [signing, setSigning] = useState(null);
+    // The session whose call-off Modal is open, or closing: `{ row, mode, open }`.
+    const [callingOff, setCallingOff] = useState(null);
     const overlay = useContext(SessionsOverlay);
     const pageRef = useRef(null);
     const focusAfterRender = useRef(null);
@@ -166,6 +180,34 @@ const SessionsPageContent = ({
         setSigning(next);
         overlay?.setCovered(Boolean(next.open));
     };
+    const showCallOff = (next) => {
+        setCallingOff(next);
+        overlay?.setCovered(Boolean(next.open));
+    };
+
+    // A row's More actions in the Schedule, where focus goes back after the call-off Modal or Withdraw.
+    const focusMore = (row) => () => focusFirst(buttonNamed(byTestId(TABLE_OF.all), moreLabel(row)), openTitle());
+
+    const openCallOff = (row, mode) => showCallOff({ row, mode, open: true });
+
+    // Keep session, Close or Escape: nothing is sent.
+    const closeCallOff = () => {
+        if (!callingOff?.open) return;
+        focusAfterRender.current = focusMore(callingOff.row);
+        showCallOff({ ...callingOff, open: false });
+    };
+
+    const sendCallOff = ({ mode, reason }) => {
+        if (!callingOff?.open) return;
+        session.callOff(callingOff.row, { mode, reason, at: pageNow });
+        focusAfterRender.current = focusMore(callingOff.row);
+        showCallOff({ ...callingOff, open: false });
+    };
+
+    const withdrawCallOff = (row) => {
+        session.withdraw(row);
+        focusAfterRender.current = focusMore(row);
+    };
 
     const openSignUp = (row, { from = 'open' } = {}) => showSignUp({ row, from, filled: false, open: true, opener: document.activeElement });
 
@@ -226,7 +268,17 @@ const SessionsPageContent = ({
             onSeeOtherSlots={closeSignUp}
         />
     );
-    const covered = Boolean(signing?.open);
+    const callOffModal = (
+        <CallOffModal
+            session={callingOff?.row}
+            show={Boolean(callingOff?.open)}
+            mode={callingOff?.mode}
+            now={pageNow}
+            onClose={closeCallOff}
+            onSend={sendCallOff}
+        />
+    );
+    const covered = Boolean(signing?.open || callingOff?.open);
 
     return (
         <div ref={pageRef} style={{ display: 'contents' }}>
@@ -251,10 +303,14 @@ const SessionsPageContent = ({
                     onRangeChange={setRange}
                     onTakeSession={take}
                     onSignUp={openSignUp}
+                    callOffs={session.callOffs}
+                    onCallOff={openCallOff}
+                    onWithdrawCallOff={withdrawCallOff}
                     {...listProps}
                 />
             </div>
             {overlay?.host ? createPortal(modal, overlay.host) : modal}
+            {overlay?.host ? createPortal(callOffModal, overlay.host) : callOffModal}
         </div>
     );
 };
@@ -267,6 +323,9 @@ SessionsPageContent.propTypes = {
     onSignUp: PropTypes.func,
     onSlotFilled: PropTypes.func,
     onAddToCalendar: PropTypes.func,
+    onCallOff: PropTypes.func,
+    onWithdrawCallOff: PropTypes.func,
+    callOffs: PropTypes.objectOf(callOffShape),
     view: PropTypes.oneOf(VIEWS.map((v) => v.key)),
     onViewChange: PropTypes.func,
     range: PropTypes.oneOf(RANGES.map((r) => r.key)),
@@ -311,6 +370,16 @@ SessionsPageBody.propTypes = {
     onSlotFilled: PropTypes.func,
     /** Add to calendar on the signed-up Flag: called with the slot. The page adds nothing to a calendar itself, and the Flag stays. */
     onAddToCalendar: PropTypes.func,
+    /** A call-off sent from its Modal: called with the session and `{ mode, reason, late }`, where `mode` is `calloff` or `swap` and `late` says it is under 12 hours before the session. The page shows the result itself. */
+    onCallOff: PropTypes.func,
+    /** Withdraw call-off in a row's More actions: called with the session. The page restores the row itself. */
+    onWithdrawCallOff: PropTypes.func,
+    /**
+     * The call-offs the host holds, by session id: each `{ mode, reason, sentAt, decision? }`, `sentAt` when it was sent
+     * and `decision` the supervisor's, `{ outcome: 'excused' | 'unexcused', at }`. Read on every render, so a decision
+     * recorded after the page opens shows in its row; those sent this visit join them, and the host's record wins.
+     */
+    callOffs: PropTypes.objectOf(callOffShape),
     /** Today's Open session, or a scheduled session's school name: called with the row. */
     onOpenSession: PropTypes.func,
     /** An earlier session's Start reflection, when its reflection is owed: called with the row. */
@@ -324,16 +393,18 @@ SessionsPageBody.propTypes = {
 /**
  * Toolkit › Sessions: what is open to the tutor and their own schedule, in
  * the Frame with the PLUS Sidebar. Everything is read from the Toolkit
- * fixtures in memory. Take session takes a fill-in in place, with Undo, and
- * Sign up signs the tutor up for a weekly slot from its Modal; every other
- * row action reports its row through a callback, and nothing opens yet.
+ * fixtures in memory. Take session takes a fill-in in place, with Undo,
+ * Sign up signs the tutor up for a weekly slot from its Modal, and a
+ * scheduled session's More actions calls it off or asks for a swap from the
+ * call-off Modal, with Withdraw call-off after; every other row action
+ * reports its row through a callback, and nothing opens yet.
  */
 const SessionsPage = ({ onInbox = () => {}, ...bodyProps }) => {
     const [host, setHost] = useState(null);
     const [covered, setCovered] = useState(false);
     return (
         <div style={{ position: 'relative', blockSize: '100%' }}>
-            {/* The sign-up Modal covers the whole Frame: the Sidebar and page behind it are inert and hidden from assistive tech. */}
+            {/* The sign-up or call-off Modal covers the whole Frame: the Sidebar and page behind it are inert and hidden from assistive tech. */}
             <div inert={covered || undefined} aria-hidden={covered || undefined} style={{ blockSize: '100%' }}>
                 <SessionsOverlay.Provider value={{ host, setCovered }}>
                     <Frame sidebarDocked sidebar={<SessionsSidebar onInbox={onInbox} />}>

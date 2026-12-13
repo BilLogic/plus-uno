@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SCHOOL_BREAKS, SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE, slotDays } from '../fixtures.js';
 import SessionsPage, { SessionsPageBody } from './SessionsPage.jsx';
+import CallOffModal from './CallOffModal.jsx';
 import SignUpModal from './SignUpModal.jsx';
 import useSessionsSession, { sessionsOfSlot } from './useSessionsSession.js';
 
@@ -1196,5 +1197,320 @@ describe('SessionsPageBody', () => {
         const nav = screen.getByRole('navigation', { name: 'Main' });
         const sessions = within(nav).getAllByText('Sessions')[0].closest('a, button');
         expect(sessions).toHaveAttribute('aria-current', 'page');
+    });
+});
+
+describe('Call off a session', () => {
+    // Thu, Nov 19 at 1:48 pm, when the boards send the call-off.
+    const NOW = '2026-11-19T13:48:00';
+    const MORE_MON = 'More actions, Westview K-8, Mon, Nov 23';
+    const schedule = () => screen.getByRole('table', { name: 'Your sessions' });
+    const monRow = () => rowFor(schedule(), 'Mon, Nov 23');
+    const flagOf = (title) => screen.getByText(title).closest('.plus-flag');
+    const tagOf = (row, text) => within(row).getByText(text).closest('.plus-status');
+    const tipOf = (row, text) => within(row).getByText(text).closest('[tabindex="0"]');
+    // The open row menu's items: its popup holds a menu group of its own, so both read as menus.
+    const menuItems = async () => {
+        await waitFor(() => expect(document.querySelector('.plus-dropdown-menu')).not.toBeNull());
+        return document.querySelector('.plus-dropdown-menu').querySelectorAll('[role="menuitem"]');
+    };
+    const menuTexts = async () => [...await menuItems()].map((item) => item.textContent);
+    const reasonField = (dialog) => within(dialog).getByRole('combobox', { name: /^Reason/ });
+
+    /** Opens the row menu by its More actions and picks `item`; returns the Modal when one opens. */
+    const pick = async (user, more, item) => {
+        await user.click(screen.getByRole('button', { name: more }));
+        await user.click(await screen.findByRole('menuitem', { name: item }));
+    };
+    const chooseReason = async (user, dialog, reason = 'Illness') => {
+        await user.click(reasonField(dialog));
+        await user.click(await screen.findByRole('option', { name: reason }));
+    };
+    /** Calls off Monday's session at Westview K-8, more than 12 hours out, from Next week. */
+    const callOffMonday = async (user, mode = 'Call off this session') => {
+        await pick(user, MORE_MON, mode);
+        const dialog = await screen.findByRole('dialog', { name: 'Can’t make it?' });
+        await chooseReason(user, dialog);
+        await user.click(within(dialog).getByRole('button', { name: mode === 'Ask for a swap' ? 'Ask for a swap' : 'Call off session' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    };
+
+    it('offers More actions only on scheduled rows that are not today\'s and not canceled', async () => {
+        const user = userEvent.setup();
+        const { rerender } = render(<SessionsPageBody now={NOW} />);
+        expect(within(rowFor(schedule(), 'Thu, Nov 19')).queryByRole('button', { name: /^More actions/ })).toBeNull();
+        expect(within(rowFor(schedule(), 'Fri, Nov 20')).queryByRole('button', { name: /^More actions/ })).toBeNull();
+
+        rerender(<SessionsPageBody now={NOW} range="next" />);
+        expect(within(monRow()).getByRole('button', { name: MORE_MON })).toBeInTheDocument();
+        expect(within(rowFor(schedule(), 'Tue, Nov 24')).getByRole('button', { name: 'More actions, Lincoln Middle, Tue, Nov 24' })).toBeInTheDocument();
+        expect(within(rowFor(schedule(), 'Nov 26 and 27')).queryAllByRole('button')).toHaveLength(0);
+
+        await user.click(screen.getByRole('button', { name: MORE_MON }));
+        expect(await menuTexts()).toEqual(['Call off this session', 'Ask for a swap']);
+    });
+
+    it('opens one 8-column Modal that names the session and offers the two choices, Call off chosen from the menu', async () => {
+        const user = userEvent.setup();
+        render(<SessionsPageBody now={NOW} range="next" />);
+        await pick(user, MORE_MON, 'Call off this session');
+
+        const dialog = await screen.findByRole('dialog', { name: 'Can’t make it?' });
+        expect(dialog).toHaveClass('plus-dialog-width-8-col');
+        expect(dialog).toHaveTextContent('Mon, Nov 23 · 1:45 to 2:45 pm · Westview K-8, Mr. Okafor');
+        expect(within(dialog).queryByText('Starts in under 12 hours')).toBeNull();
+
+        const group = within(dialog).getByRole('radiogroup', { name: 'What do you need?' });
+        const swap = within(group).getByRole('radio', { name: /^Ask for a swap/ });
+        const callOff = within(group).getByRole('radio', { name: /^Call off/ });
+        expect(group).toHaveTextContent('Other tutors see it. Sam R. still reviews it if someone fills in.');
+        expect(group).toHaveTextContent('Sam R. is told right away, even if someone fills in.');
+        expect(callOff).toHaveAttribute('aria-checked', 'true');
+        expect(swap).toHaveAttribute('aria-checked', 'false');
+        await waitFor(() => expect(callOff).toHaveFocus());
+
+        expect(reasonField(dialog)).toHaveAttribute('aria-required', 'true');
+        expect(dialog).toHaveTextContent('Choose a reason');
+        const footer = within(dialog).getAllByRole('button').map((b) => b.textContent).filter(Boolean);
+        expect(footer.slice(-2)).toEqual(['Keep session', 'Call off session']);
+
+        await user.click(swap);
+        expect(within(dialog).getByRole('button', { name: 'Ask for a swap' })).toBeInTheDocument();
+        expect(within(dialog).queryByRole('button', { name: 'Call off session' })).toBeNull();
+    });
+
+    it('opens with Ask for a swap chosen when the tutor picks it from the menu', async () => {
+        const user = userEvent.setup();
+        render(<SessionsPageBody now={NOW} range="next" />);
+        await pick(user, MORE_MON, 'Ask for a swap');
+        const dialog = await screen.findByRole('dialog', { name: 'Can’t make it?' });
+        expect(within(dialog).getByRole('radio', { name: /^Ask for a swap/ })).toHaveAttribute('aria-checked', 'true');
+        expect(within(dialog).getByRole('button', { name: 'Ask for a swap' })).toBeInTheDocument();
+    });
+
+    it('needs a Reason to send: Send marks it and moves focus to it, and a picked reason clears the mark', async () => {
+        const user = userEvent.setup();
+        const onCallOff = vi.fn();
+        render(<SessionsPageBody now={NOW} range="next" onCallOff={onCallOff} />);
+        await pick(user, MORE_MON, 'Call off this session');
+        const dialog = await screen.findByRole('dialog', { name: 'Can’t make it?' });
+
+        const send = within(dialog).getByRole('button', { name: 'Call off session' });
+        expect(send).toBeEnabled();
+        await user.click(send);
+        expect(screen.getByRole('dialog', { name: 'Can’t make it?' })).toBeInTheDocument();
+        expect(reasonField(dialog)).toHaveAttribute('aria-invalid', 'true');
+        expect(dialog).toHaveTextContent('Choose a reason.');
+        await waitFor(() => expect(reasonField(dialog)).toHaveFocus());
+        expect(onCallOff).not.toHaveBeenCalled();
+
+        await chooseReason(user, dialog);
+        expect(reasonField(dialog)).not.toHaveAttribute('aria-invalid', 'true');
+        expect(dialog).not.toHaveTextContent('Choose a reason.');
+    });
+
+    it('sends a call-off 12 or more hours out: approved at once, with its Flag, the row status and its tip', async () => {
+        const user = userEvent.setup();
+        const onCallOff = vi.fn();
+        render(<SessionsPageBody now={NOW} range="next" onCallOff={onCallOff} />);
+        expect(monRow()).toHaveTextContent('Moved from 2:15');
+        await callOffMonday(user);
+
+        expect(onCallOff).toHaveBeenCalledWith(
+            expect.objectContaining({ school: 'Westview K-8', date: 'Mon, Nov 23' }),
+            { mode: 'calloff', reason: 'illness', late: false },
+        );
+        const flag = flagOf('Call-off approved');
+        expect(flag).toHaveTextContent('Sam R. is told.');
+        expect(flag.querySelector('.plus-flag-timer')).toBeNull();
+
+        expect(monRow()).not.toHaveTextContent('Moved from 2:15');
+        expect(tagOf(monRow(), 'Called off · Auto')).toHaveClass('plus-status--neutral');
+        expect(tipOf(monRow(), 'Called off · Auto')).toHaveAccessibleDescription(
+            'Sent Thu Nov 19, 1:48 pm. More than 12 hours out, so it is approved automatically. Sam R. is told.',
+        );
+        await waitFor(() => expect(within(monRow()).getByRole('button', { name: MORE_MON })).toHaveFocus());
+
+        await user.click(within(monRow()).getByRole('button', { name: MORE_MON }));
+        expect(await menuTexts()).toEqual(['Withdraw call-off']);
+    });
+
+    it('shows the same Flag and status for a swap, and reports the mode', async () => {
+        const user = userEvent.setup();
+        const onCallOff = vi.fn();
+        render(<SessionsPageBody now={NOW} range="next" onCallOff={onCallOff} />);
+        await callOffMonday(user, 'Ask for a swap');
+        expect(onCallOff).toHaveBeenCalledWith(expect.objectContaining({ date: 'Mon, Nov 23' }), { mode: 'swap', reason: 'illness', late: false });
+        expect(flagOf('Call-off approved')).toBeInTheDocument();
+        expect(within(monRow()).getByText('Called off · Auto')).toBeInTheDocument();
+    });
+
+    it('Withdraw call-off restores the row: its own status, both menu items, and no Flag', async () => {
+        const user = userEvent.setup();
+        const onWithdrawCallOff = vi.fn();
+        render(<SessionsPageBody now={NOW} range="next" onWithdrawCallOff={onWithdrawCallOff} />);
+        await callOffMonday(user);
+        await pick(user, MORE_MON, 'Withdraw call-off');
+
+        expect(onWithdrawCallOff).toHaveBeenCalledWith(expect.objectContaining({ date: 'Mon, Nov 23' }));
+        await waitFor(() => expect(screen.queryByText('Call-off approved')).toBeNull());
+        expect(monRow()).toHaveTextContent('Moved from 2:15');
+        expect(within(monRow()).queryByText('Called off · Auto')).toBeNull();
+        await user.click(within(monRow()).getByRole('button', { name: MORE_MON }));
+        expect(await menuTexts()).toEqual(['Call off this session', 'Ask for a swap']);
+    });
+
+    it('Keep session, Close and Escape send nothing and hand focus back to the row\'s More actions', async () => {
+        const user = userEvent.setup();
+        const onCallOff = vi.fn();
+        render(<SessionsPageBody now={NOW} range="next" onCallOff={onCallOff} />);
+        for (const close of ['Keep session', 'Close', '{Escape}']) {
+            await pick(user, MORE_MON, 'Call off this session');
+            const dialog = await screen.findByRole('dialog', { name: 'Can’t make it?' });
+            if (close === '{Escape}') await user.keyboard(close);
+            else await user.click(within(dialog).getByRole('button', { name: close }));
+            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            await waitFor(() => expect(screen.getByRole('button', { name: MORE_MON })).toHaveFocus());
+        }
+        expect(onCallOff).not.toHaveBeenCalled();
+        expect(monRow()).toHaveTextContent('Moved from 2:15');
+    });
+
+    it('Escape with the Reason list open closes only the list; a second Escape closes the Modal', async () => {
+        const user = userEvent.setup();
+        render(<SessionsPage now={NOW} range="next" />);
+        await pick(user, MORE_MON, 'Call off this session');
+        const dialog = await screen.findByRole('dialog', { name: 'Can’t make it?' });
+        await user.click(reasonField(dialog));
+        expect(await screen.findByRole('option', { name: 'Illness' })).toBeInTheDocument();
+
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('option', { name: 'Illness' })).toBeNull());
+        expect(screen.getByRole('dialog', { name: 'Can’t make it?' })).toBeInTheDocument();
+
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+        await waitFor(() => expect(screen.getByRole('button', { name: MORE_MON })).toHaveFocus());
+    });
+
+    it('takes a decision the host records after mount: the row\'s tag and tip change and its menu goes', async () => {
+        const sent = { mode: 'calloff', reason: 'illness', sentAt: '2026-11-19T08:00:00' };
+        const { rerender } = render(<SessionsPageBody now={NOW} range="next" callOffs={{ 'westview-k-8-okafor-nov-23': sent }} />);
+        expect(tagOf(monRow(), 'Called off · Auto')).toHaveClass('plus-status--neutral');
+        expect(within(monRow()).getByRole('button', { name: MORE_MON })).toBeInTheDocument();
+
+        rerender(<SessionsPageBody
+            now={NOW}
+            range="next"
+            callOffs={{ 'westview-k-8-okafor-nov-23': { ...sent, decision: { outcome: 'excused', at: '2026-11-19T10:05:00' } } }}
+        />);
+        expect(within(monRow()).queryByText('Called off · Auto')).toBeNull();
+        expect(tipOf(monRow(), 'Called off · Excused')).toHaveAccessibleDescription('Sam R. recorded it as Excused Thu Nov 19, 10:05 am.');
+        expect(within(monRow()).queryByRole('button', { name: /^More actions/ })).toBeNull();
+    });
+
+    it('takes a decision the host records on a call-off sent this visit', async () => {
+        const user = userEvent.setup();
+        const { rerender } = render(<SessionsPageBody now={NOW} range="next" />);
+        await callOffMonday(user);
+        expect(within(monRow()).getByText('Called off · Auto')).toBeInTheDocument();
+        rerender(<SessionsPageBody
+            now={NOW}
+            range="next"
+            callOffs={{
+                'westview-k-8-okafor-nov-23': {
+                    mode: 'calloff', reason: 'illness', sentAt: NOW, decision: { outcome: 'unexcused', at: '2026-11-19T14:05:00' },
+                },
+            }}
+        />);
+        expect(tagOf(monRow(), 'Called off · Unexcused')).toHaveClass('plus-status--danger');
+        expect(within(monRow()).queryByRole('button', { name: /^More actions/ })).toBeNull();
+    });
+
+    it('warns under 12 hours out, read from now, and sends it to the supervisor: Pending until decided', async () => {
+        const user = userEvent.setup();
+        const onCallOff = vi.fn();
+        // Tue, Nov 24 at 10:30 pm: a fill-in the tutor takes for Wed, Nov 25 at 10:00 starts in 11 and a half hours.
+        render(<SessionsPageBody now="2026-11-24T22:30:00" range="next" onCallOff={onCallOff} />);
+        await user.click(screen.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' }));
+        const more = 'More actions, Roosevelt Middle, Wed, Nov 25';
+        await pick(user, more, 'Ask for a swap');
+
+        const dialog = await screen.findByRole('dialog', { name: 'Can’t make it?' });
+        expect(dialog).toHaveTextContent('Wed, Nov 25 · 10:00 to 11:00 am · Roosevelt Middle, Mr. Haddad');
+        const notice = within(dialog).getByText('Starts in under 12 hours').closest('.plus-section-message');
+        expect(notice).toHaveTextContent('Sam R. records Excused or Unexcused.');
+        await chooseReason(user, dialog);
+        await user.click(within(dialog).getByRole('button', { name: 'Ask for a swap' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+        expect(onCallOff).toHaveBeenCalledWith(expect.objectContaining({ school: 'Roosevelt Middle' }), { mode: 'swap', reason: 'illness', late: true });
+        expect(flagOf('Call-off sent to Sam R.')).toHaveTextContent('You hear back in Slack.');
+        const row = rowFor(schedule(), 'Wed, Nov 25');
+        expect(tagOf(row, 'Pending · Sam R.')).toHaveClass('plus-status--warning');
+        expect(tipOf(row, 'Pending · Sam R.')).toHaveAccessibleDescription(
+            'Sent Tue Nov 24, 10:30 pm. Under 12 hours: Sam R. records Excused or Unexcused. It stays open, with reminders to Sam R., until then.',
+        );
+        await user.click(within(row).getByRole('button', { name: more }));
+        expect(await menuTexts()).toEqual(['Withdraw call-off']);
+    });
+
+    it('shows the supervisor\'s decision, Excused or Unexcused, with its tip and no menu left', () => {
+        const callOffs = {
+            'westview-k-8-okafor-nov-23': { mode: 'calloff', reason: 'illness', sentAt: '2026-11-23T09:00:00', decision: { outcome: 'excused', at: '2026-11-23T10:05:00' } },
+            'lincoln-middle-whitaker-nov-24': { mode: 'calloff', reason: 'illness', sentAt: '2026-11-24T08:00:00', decision: { outcome: 'unexcused', at: '2026-11-24T09:15:00' } },
+        };
+        render(<SessionsPageBody now={NOW} range="next" callOffs={callOffs} />);
+        expect(tagOf(monRow(), 'Called off · Excused')).toHaveClass('plus-status--neutral');
+        expect(tipOf(monRow(), 'Called off · Excused')).toHaveAccessibleDescription('Sam R. recorded it as Excused Mon Nov 23, 10:05 am.');
+        expect(within(monRow()).queryByRole('button', { name: /^More actions/ })).toBeNull();
+        const tue = rowFor(schedule(), 'Tue, Nov 24');
+        expect(tagOf(tue, 'Called off · Unexcused')).toHaveClass('plus-status--danger');
+        expect(tipOf(tue, 'Called off · Unexcused')).toHaveAccessibleDescription('Sam R. recorded it as Unexcused Tue Nov 24, 9:15 am.');
+        expect(within(tue).queryByRole('button', { name: /^More actions/ })).toBeNull();
+    });
+
+    it('makes the whole Frame behind the Modal inert while it is open', async () => {
+        const user = userEvent.setup();
+        render(<SessionsPage now={NOW} range="next" />);
+        const nav = screen.getByRole('navigation', { name: 'Main' });
+        await pick(user, MORE_MON, 'Call off this session');
+        const dialog = await screen.findByRole('dialog', { name: 'Can’t make it?' });
+        expect(nav.closest('[inert]')).not.toBeNull();
+        expect(dialog.closest('[inert]')).toBeNull();
+        await user.click(within(dialog).getByRole('button', { name: 'Keep session' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+        expect(nav.closest('[inert]')).toBeNull();
+    });
+
+    describe('the 12-hour line, read from now', () => {
+        const tuesday = SESSIONS_PAGE.open.mine.next[0].rows.find((row) => row.day === '2026-11-24');
+        const notice = () => screen.queryByText('Starts in under 12 hours');
+
+        it('leaves the notice out at exactly 12 hours and shows it a minute later', () => {
+            // Tue, Nov 24 at 3:30 pm: 12 hours before is 3:30 am the same day.
+            const { rerender } = render(<CallOffModal session={tuesday} show now="2026-11-24T03:30:00" />);
+            expect(notice()).toBeNull();
+            rerender(<CallOffModal session={tuesday} show now="2026-11-24T03:31:00" />);
+            expect(notice()).not.toBeNull();
+        });
+
+        it('names the session "Today" on its own day, with the teacher from its period', () => {
+            render(<CallOffModal session={tuesday} show now="2026-11-24T09:00:00" />);
+            expect(screen.getByRole('dialog')).toHaveTextContent('Today · 3:30 to 4:30 pm · Lincoln Middle, Ms. Whitaker');
+        });
+
+        it('reads am or pm from the row\'s 24-hour start, whatever the hour', () => {
+            const at = (start, time) => ({ ...tuesday, start, time });
+            const { rerender } = render(<CallOffModal session={at('06:30', '6:30 to 7:30')} show now={NOW} />);
+            expect(screen.getByRole('dialog')).toHaveTextContent('Tue, Nov 24 · 6:30 to 7:30 am · Lincoln Middle, Ms. Whitaker');
+            rerender(<CallOffModal session={at('19:00', '7:00 to 8:00')} show now={NOW} />);
+            expect(screen.getByRole('dialog')).toHaveTextContent('Tue, Nov 24 · 7:00 to 8:00 pm ·');
+        });
+
+        it('marks both halves of the day for a session that crosses noon', () => {
+            render(<CallOffModal session={{ ...tuesday, start: '11:30', time: '11:30 to 12:30' }} show now={NOW} />);
+            expect(screen.getByRole('dialog')).toHaveTextContent('Tue, Nov 24 · 11:30 am to 12:30 pm · Lincoln Middle, Ms. Whitaker');
+        });
     });
 });
