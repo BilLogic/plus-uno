@@ -7,6 +7,7 @@ import { Button } from '@/components';
 
 import { PEAK_ROSTER, WORKING_RECORDED } from '../fixtures.js';
 import SessionFlow from './SessionFlow.jsx';
+import { attendanceOf, engagementOf, pick as pickIn } from './studentRowsTesting.js';
 import useSessionView from './useSessionView.js';
 
 /**
@@ -39,12 +40,13 @@ const stage = (name) => within(within(nav()).getByRole('list', { name: 'Session 
     .getByRole('button', { name: new RegExp(`^${name}`) });
 const footer = () => screen.getByRole('group', { name: 'Session stages' });
 const title = (name) => screen.findByRole('heading', { level: 1, name });
-const attendance = (name) => screen.getByRole('button', { name: new RegExp(`^Attendance for ${name}`) });
-const engagement = (name) => screen.getByRole('button', { name: new RegExp(`^Engagement for ${name}`) });
-const pick = async (user, trigger, value) => {
-    await user.click(trigger);
-    await user.click(await screen.findByRole('menuitem', { name: value }));
-    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+const attendance = (name) => attendanceOf(screen, name);
+const engagement = (name) => engagementOf(screen, name);
+const pick = (user, trigger, value) => pickIn(user, screen, trigger, value);
+/** Picks a value in one of Reflect's Session information selects. */
+const choose = async (user, field, option) => {
+    await user.click(screen.getByRole('combobox', { name: field }));
+    await user.click(await screen.findByRole('option', { name: option }));
 };
 const switchTo = async (user, name) => {
     await user.click(within(nav()).getByRole('button', { name: /^Switch session/ }));
@@ -55,8 +57,8 @@ describe('Flows › Toolkit › Session view › Work with students', () => {
     it('lists the session\'s students with nothing recorded yet, under a hidden Students heading', async () => {
         renderFlow();
         await title('Work with students');
-        expect(screen.getByRole('heading', { level: 2, name: 'Students' }).closest('.visually-hidden, [class*="hidden"]')).not.toBeNull();
         const table = screen.getByRole('table', { name: 'Students' });
+        expect(table.closest('section')).toContainElement(screen.getByRole('heading', { level: 2, name: 'Students' }));
         expect(within(table).getAllByRole('row')).toHaveLength(6);
         expect(attendance('Iris Calloway')).toHaveAccessibleName('Attendance for Iris Calloway: Not set');
         expect(within(footer()).getByRole('button', { name: 'Back: Get ready' })).toBeInTheDocument();
@@ -114,6 +116,45 @@ describe('Flows › Toolkit › Session view › Work with students', () => {
         expect(screen.getByRole('combobox', { name: 'Attendance for Wren Haddad' })).not.toHaveTextContent(/Present|Late|Absent/);
     });
 
+    it('carries a change made in Work with students into Reflect after a Reflect draft exists', async () => {
+        const user = userEvent.setup();
+        renderFlow({ initialRecorded: WORKING_RECORDED });
+        await title('Work with students');
+        await user.click(stage('Reflect'));
+        await title('Session information');
+        // A draft now exists: the tutor changed something in Reflect.
+        await user.click(screen.getByRole('switch', { name: 'I did not record this session' }));
+
+        await user.click(stage('Work with students'));
+        await title('Work with students');
+        await pick(user, attendance('Wren Haddad'), 'Present');
+        await pick(user, engagement('Wren Haddad'), 'Not engaged');
+
+        await user.click(stage('Reflect'));
+        await title('Session information');
+        expect(screen.getByRole('combobox', { name: 'Attendance for Wren Haddad' })).toHaveTextContent('Present');
+        expect(screen.getByRole('combobox', { name: 'Engagement for Wren Haddad' })).toHaveTextContent('Not engaged');
+        expect(screen.getByRole('switch', { name: 'I did not record this session' }), 'the rest of the draft is kept').toBeChecked();
+    });
+
+    it('carries a change made in Reflect\'s Session information back to Work with students', async () => {
+        const user = userEvent.setup();
+        renderFlow({ initialRecorded: WORKING_RECORDED });
+        await title('Work with students');
+        await user.click(within(footer()).getByRole('button', { name: 'Next: Reflect' }));
+        await title('Session information');
+        await choose(user, 'Attendance for Wren Haddad', 'Late');
+        await choose(user, 'Engagement for Wren Haddad', 'Fully engaged');
+        await choose(user, 'Attendance for Iris Calloway', 'Absent');
+
+        await user.click(stage('Work with students'));
+        await title('Work with students');
+        expect(attendance('Wren Haddad')).toHaveAccessibleName('Attendance for Wren Haddad: Late');
+        expect(engagement('Wren Haddad')).toHaveAccessibleName('Engagement for Wren Haddad: Fully engaged');
+        expect(attendance('Iris Calloway')).toHaveAccessibleName('Attendance for Iris Calloway: Absent');
+        expect(engagement('Iris Calloway')).toBeNull();
+    });
+
     it('takes a roster, a loading or failed load, and hands a student to Notes and goals', async () => {
         const user = userEvent.setup();
         const onOpenStudent = vi.fn();
@@ -121,8 +162,8 @@ describe('Flows › Toolkit › Session view › Work with students', () => {
         const { unmount } = renderFlow({ roster: PEAK_ROSTER, onOpenStudent });
         await title('Work with students');
         expect(within(screen.getByRole('table', { name: 'Students' })).getAllByRole('row')).toHaveLength(12);
-        await user.click(screen.getByRole('button', { name: 'Notes and goals, Callum Pierce' }));
-        expect(onOpenStudent).toHaveBeenCalledWith(expect.objectContaining({ id: 'callum-pierce' }));
+        await user.click(screen.getByRole('button', { name: 'Notes and goals, Isla Grant' }));
+        expect(onOpenStudent).toHaveBeenCalledWith(expect.objectContaining({ id: 'isla-grant' }));
         unmount();
 
         renderFlow({ rosterStatus: 'error', onRetryRoster });

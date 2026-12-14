@@ -5,6 +5,7 @@ import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import StudentRows from './StudentRows.jsx';
 import { PEAK_RECORDED, PEAK_ROSTER, PRE_SESSION_ROSTER, WORKING_RECORDED } from '../fixtures.js';
 import * as stories from './StudentRows.stories.jsx';
+import { attendanceOf, drawsNothing, engagementOf } from './studentRowsTesting.js';
 
 const LIST = '[data-testid="student-rows"]';
 const ROW = `${LIST} tbody tr`;
@@ -17,7 +18,7 @@ export const ANATOMY = [
     { label: 'Column heads', selector: `${LIST} thead tr`, component: 'DynamicTable head', description: 'Student, Attendance, Engagement and Goals; the row action has no header', side: 'top', at: 'middle' },
     { label: 'Avatar', selector: `${FIRST_ROW} [data-cell="student"] .plus-avatar`, component: 'Avatar, 32', description: 'Initials on the student’s tint', side: 'start', at: 'middle' },
     { label: 'Student name', selector: `${FIRST_ROW} [data-cell="student"] .body-default`, component: 'DynamicTable title cell', description: 'The full name, in the row’s title cell', side: 'top', at: 'start' },
-    { label: 'Attendance', selector: `${FIRST_ROW} [data-cell="attendance"]`, component: 'StatusTag (menu)', description: 'Present (success), Late (warning) or Absent (danger); "Not set" (neutral) until marked', side: 'top', at: 'middle' },
+    { label: 'Attendance', selector: `${FIRST_ROW} [data-cell="attendance"]`, component: 'StatusTag (menu)', description: 'Present (success), Late (warning) or Absent (danger); "Not set" (neutral) until marked; a trailing angle-down glyph shows it opens a list', side: 'top', at: 'middle' },
     { label: 'Engagement', selector: `${FIRST_ROW} [data-cell="engagement"]`, component: 'StatusTag (menu)', description: 'Fully engaged (success), Partially engaged (warning) or Not engaged (danger)', side: 'top', at: 'end' },
     { label: 'Row action', selector: `${FIRST_ROW} td:last-child button`, component: 'IconButton, subtle', description: 'The same on every row: tooltip "Notes and goals", named "Notes and goals, student"; opens the student', side: 'end', at: 'middle' },
     { label: 'Goal status', selector: `${FIRST_ROW} [data-cell="goals"]`, component: 'StatusTag', description: 'A plain tag the system sets: "To set", "Check due", "Update due" (warning) or "Checked" (success)', side: 'bottom', at: 'middle' },
@@ -30,8 +31,9 @@ export const RULES = [
     'An absent student has no engagement: the cell is empty, and a value set before is cleared. The goal tag and the row action stay.',
     'The "Students" heading is visually hidden, since the page title says enough on a single-section view.',
     'No sorting, selection, search or pages: every assigned student stays in view, in a fixed order, through the session.',
+    'Attendance, Engagement, Goals and the row action keep their width; the student’s name truncates first. If they still do not fit, Student stays sticky and the table scrolls.',
     'Goals is a plain tag the system sets, with no menu; the one row action, Notes and goals, opens the student.',
-    'What is marked here arrives in the reflection’s Session information already filled in.',
+    'What is marked here arrives in the reflection’s Session information already filled in, and a change made there shows here.',
 ];
 
 const DEFAULT_PROPS = {
@@ -58,7 +60,7 @@ const renderPage = () => (
 
 /** Menus draw in the page's layer, outside the story's canvas. */
 const page = (canvasElement) => within(canvasElement.ownerDocument.body);
-const tag = (canvas, field, name) => canvas.getByRole('button', { name: new RegExp(`^${field} for ${name}`) });
+const tag = (canvas, field, name) => (field === 'Attendance' ? attendanceOf : engagementOf)(canvas, name);
 
 /**
  * Toolkit › Parts › Student rows: the Students list in Work with students,
@@ -85,6 +87,9 @@ export const PartPageStory = {
     play: async ({ canvasElement }) => {
         const live = canvasElement.querySelector(`section[aria-labelledby="heading-the-part"] ${LIST}`);
         await expect(live).not.toBeNull();
+        // The Students heading names the list but draws nothing.
+        await expect(drawsNothing(within(live).getByRole('heading', { name: 'Students' }))).toBe(true);
+        await expect(drawsNothing(within(live).getByRole('table', { name: 'Students' })), 'the measure itself').toBe(false);
         await expect(within(live).getByRole('button', { name: 'Attendance for Iris Calloway: Present' })).toBeInTheDocument();
     },
 };
@@ -129,7 +134,7 @@ export const Absent = {
     args: { students: [LENA] },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(canvas.queryByRole('button', { name: /^Engagement for/ })).toBeNull();
+        await expect(engagementOf(canvas, LENA.name)).toBeNull();
         await expect(canvas.getByText('Check due')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Notes and goals, Lena Duarte' })).toBeInTheDocument();
     },
@@ -151,9 +156,9 @@ export const EngagementListOpen = {
     name: 'Engagement list open',
     parameters: {
         a11y: {
-            config: {
-                // The open trigger draws on the warning tone's pressed ground, which Core's StatusTag gives too little contrast (4.11:1); a Core token fix, not this Part's.
-                rules: [{ id: 'color-contrast', enabled: false }],
+            context: {
+                // The open trigger alone is left out: it draws on the warning tone's pressed ground, which Core's StatusTag gives too little contrast (4.11:1); a Core token fix, not this Part's.
+                exclude: ['[data-base-ui-focus-guard]', '[data-cell="engagement"][data-popup-open]'],
             },
         },
     },
@@ -190,6 +195,9 @@ export const LoadError = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByText('Could not load students for this session. Try again, or reload the page.')).toBeInTheDocument();
+        const message = canvasElement.querySelector(`${LIST} .plus-section-message`);
+        const table = canvas.getByRole('table', { name: 'Students' });
+        await expect(message.getBoundingClientRect().width, 'the message spans the table').toBeGreaterThan(table.getBoundingClientRect().width * 0.9);
         await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
         await expect(args.onRetry).toHaveBeenCalled();
     },

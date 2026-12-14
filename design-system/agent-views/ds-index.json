@@ -50213,7 +50213,8 @@
 				"Sidebar",
 				"Skeleton",
 				"StatusTag",
-				"Table"
+				"Table",
+				"VisuallyHidden"
 			],
 			"patterns": [
 				"Navigation",
@@ -50243,7 +50244,7 @@
 					"Each Screen sits in the Flow's Frame (`design-system/src/flows/toolkit/session/SessionFlow.jsx`), so what it draws belongs to every Screen below.\n",
 					"\n",
 					"- **Template:** `Frame`, `FrameToggle`, `Page`, `Section`, `Table`\n",
-					"- **Components:** `Avatar`, `Button`, `ButtonItem`, `Checkbox`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `LinkButton`, `PageHeader`, `Popup`, `SectionMessage`, `Sidebar`, `Skeleton`, `StatusTag`\n",
+					"- **Components:** `Avatar`, `Button`, `ButtonItem`, `Checkbox`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `LinkButton`, `PageHeader`, `Popup`, `SectionMessage`, `Sidebar`, `Skeleton`, `StatusTag`, `VisuallyHidden`\n",
 					"\n",
 					"## Screens\n",
 					"\n",

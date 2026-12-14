@@ -3,6 +3,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { GET_READY_TIPS, JOIN_AND_RECORD_STEPS, PEAK_RECORDED, PEAK_ROSTER, WORKING_RECORDED } from '../fixtures.js';
 import SessionFlow from './SessionFlow.jsx';
+import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from './studentRowsTesting.js';
 
 /**
  * Toolkit › Session view: the tutor's view of one session, from Get ready to
@@ -224,15 +225,9 @@ export const TestSwitchSessions = {
     },
 };
 
-const attendanceOf = (canvas, name) => canvas.getByRole('button', { name: new RegExp(`^Attendance for ${name}`) });
-const engagementOf = (canvas, name) => canvas.queryByRole('button', { name: new RegExp(`^Engagement for ${name}`) });
 const studentsTable = (canvas) => canvas.getByRole('table', { name: 'Students' });
 /** Picks a value from a row's tag menu and waits for the menu to close. */
-const pick = async (canvasElement, trigger, value) => {
-    await userEvent.click(trigger);
-    await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: value }));
-    await waitFor(() => expect(page(canvasElement).queryByRole('menu')).toBeNull());
-};
+const pick = (canvasElement, trigger, value) => pickIn(userEvent, page(canvasElement), trigger, value);
 
 /**
  * Board 6.1, Work with students. The tutor's five students partway through
@@ -250,6 +245,8 @@ export const WorkWithStudents = {
         await expect(engagementOf(canvas, 'Lena Duarte')).toBeNull();
         await expect(within(studentsTable(canvas)).getAllByRole('button', { name: /^Notes and goals, / })).toHaveLength(5);
         await expect(within(footer(canvas)).getByRole('button', { name: 'Next: Reflect' })).toBeInTheDocument();
+        // The Students heading names the list but draws nothing: the page title says enough.
+        await expect(drawsNothing(canvas.getByRole('heading', { level: 2, name: 'Students' }))).toBe(true);
     },
 };
 
@@ -284,9 +281,9 @@ export const WorkEngagementOpen = {
     name: 'Work with students: engagement list open',
     parameters: {
         a11y: {
-            config: {
-                // The open trigger draws on the warning tone's pressed ground, which Core's StatusTag gives too little contrast (4.11:1); a Core token fix, not this Part's.
-                rules: [{ id: 'color-contrast', enabled: false }],
+            context: {
+                // The open trigger alone is left out: it draws on the warning tone's pressed ground, which Core's StatusTag gives too little contrast (4.11:1); a Core token fix, not this Part's.
+                exclude: ['[data-base-ui-focus-guard]', '[data-cell="engagement"][data-popup-open]'],
             },
         },
     },
@@ -331,7 +328,11 @@ export const WorkLoadError = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Work with students');
-        await expect(canvas.getByText('Could not load students for this session. Try again, or reload the page.')).toBeInTheDocument();
+        const text = canvas.getByText('Could not load students for this session. Try again, or reload the page.');
+        const message = text.closest('.plus-section-message');
+        const tableWidth = studentsTable(canvas).getBoundingClientRect().width;
+        // Measured where there is layout (the browser run); jsdom draws nothing.
+        if (tableWidth > 0) await expect(message.getBoundingClientRect().width, 'the message spans the table').toBeGreaterThan(tableWidth * 0.9);
         await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
         await expect(args.onRetryRoster).toHaveBeenCalledTimes(1);
     },

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -10,16 +10,14 @@ import {
     SectionMessage,
     Skeleton,
     StatusTag,
+    VisuallyHidden,
 } from '@/components';
 import { Table } from '@/templates';
 
 import { ATTENDANCE_OPTIONS, ENGAGEMENT_OPTIONS, GOAL_STATUSES } from '../fixtures.js';
-import { SESSION_INFORMATION_FIXTURES } from '../reflection/SessionInformationStep.fixtures.js';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Empty', 'Loading', 'Errors'];
-
-const { avatarColors: AVATAR_COLORS } = SESSION_INFORMATION_FIXTURES;
 
 /** Each recorded value's tone; "Not set" is neutral. */
 const TONE = {
@@ -40,7 +38,7 @@ const NOT_SET = 'Not set';
 const WIDTH = {
     tag: 'var(--width-1500)',
     goals: 'calc(var(--width-1000) * 0.9)',
-    action: 'calc(var(--width-500) / 2)',
+    action: 'var(--control-md)',
 };
 
 const HEAD = {
@@ -106,7 +104,7 @@ const studentRow = (student, row, { onRecord, onOpenStudent }) => {
                 key: 'student',
                 content: (
                     <span style={inline} data-cell="student">
-                        <Avatar initials={student.initials} size={32} color={AVATAR_COLORS[student.id] ?? student.color} />
+                        <Avatar initials={student.initials} size={32} color={student.color} />
                         <span className="body-default" style={truncate}>{student.name}</span>
                     </span>
                 ),
@@ -182,13 +180,49 @@ const SKELETON_ROWS = Array.from({ length: 5 }, (_, index) => ({
     ],
 }));
 
+/** What is recorded for one student: attendance, and engagement once attendance is set (none when absent). */
+export const recordedShape = PropTypes.shape({
+    attendance: PropTypes.oneOf(ATTENDANCE_OPTIONS),
+    engagement: PropTypes.oneOf(ENGAGEMENT_OPTIONS),
+});
+
+/** The load error, drawn across the whole table under the head row. */
+const LoadError = ({ onRetry }) => (
+    // The table's message box shrinks to its content. One grid track that may grow to the screen's width, and
+    // shrink to nothing, lets the box take the whole row without widening the table.
+    <span style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 100vw)' }}>
+        <SectionMessage
+            appearance="danger"
+            dismissible={false}
+            actions={[{ text: 'Try again', onClick: () => onRetry?.() }]}
+        >
+            Could not load students for this session. Try again, or reload the page.
+        </SectionMessage>
+    </span>
+);
+
+LoadError.propTypes = { onRetry: PropTypes.func };
+
+/** What the status beside the list says: loading, then loaded once it has been loading; nothing for a list that opens loaded. */
+const useLoadStatus = (isLoading) => {
+    const [hasLoaded, setHasLoaded] = useState(false);
+    const [wasLoading, setWasLoading] = useState(isLoading);
+    if (isLoading !== wasLoading) {
+        setWasLoading(isLoading);
+        if (!isLoading) setHasLoaded(true);
+    }
+    if (isLoading) return 'Loading students…';
+    return hasLoaded ? 'Students loaded' : '';
+};
+
 /**
  * The Students list in Work with students: one row per student to mark
  * attendance and engagement, with each student's goal status and the Notes
  * and goals button. Attendance comes first; engagement stays disabled until
  * it is set and is empty for an absent student. The list keeps the session's
  * fixed order: no sorting, selection, search or pages. Its "Students" heading
- * is hidden, since the page title says enough.
+ * is hidden, since the page title says enough. The Student column stays put
+ * when the table is too narrow and scrolls sideways.
  */
 const StudentRows = ({
     students = [],
@@ -198,35 +232,34 @@ const StudentRows = ({
     onOpenStudent,
     onRetry,
 }) => {
+    const isLoading = status === 'loading';
+    const loadStatus = useLoadStatus(isLoading);
     let rows = [];
-    if (status === 'loading') rows = SKELETON_ROWS;
+    if (isLoading) rows = SKELETON_ROWS;
     else if (status === 'ready') rows = students.map((s) => studentRow(s, recorded[s.id] ?? {}, { onRecord, onOpenStudent }));
 
     return (
-        <Table data-testid="student-rows" title="Students" isTitleHidden>
-            <DynamicTable
-                label="Students"
-                head={HEAD}
-                rows={rows}
-                state={status === 'error' ? 'error' : undefined}
-                emptyView={(
-                    <EmptyState
-                        spacing="compact"
-                        header="No students are assigned to you yet"
-                        description="Your lead assigns them before the session, and they appear here with attendance, goals and notes."
-                    />
-                )}
-                errorView={(
-                    <SectionMessage
-                        appearance="danger"
-                        dismissible={false}
-                        actions={[{ text: 'Try again', onClick: () => onRetry?.() }]}
-                    >
-                        Could not load students for this session. Try again, or reload the page.
-                    </SectionMessage>
-                )}
-            />
-        </Table>
+        <>
+            {/* The busy list's status sits beside it, not inside it, so it is read while the list is busy. */}
+            <VisuallyHidden role="status">{loadStatus}</VisuallyHidden>
+            <Table data-testid="student-rows" title="Students" isTitleHidden aria-busy={isLoading ? 'true' : undefined}>
+                <DynamicTable
+                    label="Students"
+                    head={HEAD}
+                    rows={rows}
+                    isFrozen
+                    state={status === 'error' ? 'error' : undefined}
+                    emptyView={(
+                        <EmptyState
+                            spacing="compact"
+                            header="No students are assigned to you yet"
+                            description="Your lead assigns them before the session, and they appear here with attendance, goals and notes."
+                        />
+                    )}
+                    errorView={<LoadError onRetry={onRetry} />}
+                />
+            </Table>
+        </>
     );
 };
 
@@ -242,10 +275,7 @@ StudentRows.propTypes = {
     /** The session's roster, in its fixed order: `{ id, name, initials, color, goalStatus }` each. */
     students: PropTypes.arrayOf(studentShape),
     /** What is recorded so far, by student id: `{ attendance, engagement }`; a student left out is not set. */
-    recorded: PropTypes.objectOf(PropTypes.shape({
-        attendance: PropTypes.oneOf(ATTENDANCE_OPTIONS),
-        engagement: PropTypes.oneOf(ENGAGEMENT_OPTIONS),
-    })),
+    recorded: PropTypes.objectOf(recordedShape),
     /** `ready`, or `loading` (placeholder rows) or `error` (the message with Try again) under the column heads. */
     status: PropTypes.oneOf(['ready', 'loading', 'error']),
     /** Called with a student's id and their new `{ attendance, engagement }` when the tutor picks a value. */

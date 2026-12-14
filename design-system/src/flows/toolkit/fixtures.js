@@ -9,6 +9,7 @@
 
 import { CLIPS } from '../training/clips/fixtures.js';
 import { dateOf, MONTHS, SHORT_WEEKDAYS } from './sessions/slotDates.js';
+import { TUTOR_STUDENTS } from './students/fixtures.js';
 
 /** Attendance as the session records it, in the order the boards list it. */
 export const ATTENDANCE_OPTIONS = ['Present', 'Late', 'Absent'];
@@ -698,16 +699,26 @@ const GOAL_STATUS_OF = {
     'omar-aziz': 'Check due',
 };
 
+/** Each student's avatar tint, following the boards' roster tints; a student left out takes the default. */
+const TINT_OF = {
+    'iris-calloway': 'purple',
+    'mateo-brandt': 'teal',
+    'wren-haddad': 'yellow',
+    'tobias-kerr': 'green',
+    'lena-duarte': 'blue',
+};
+
 /**
  * A session's roster as Work with students lists it before anything is
- * recorded: the session's students, each with their goal status, and
- * attendance and engagement not set.
+ * recorded: the session's students, each with their tint and goal status,
+ * and attendance and engagement not set.
  */
-export const rosterOf = (session) => session.students.map(({ id, name, firstName, initials }) => ({
+export const rosterOf = (session) => session.students.map(({ id, name, firstName, initials, color }) => ({
     id,
     name,
     firstName,
     initials,
+    color: color ?? TINT_OF[id] ?? 'blue',
     attendance: null,
     engagement: null,
     goalStatus: GOAL_STATUS_OF[id] ?? null,
@@ -728,31 +739,35 @@ export const WORKING_RECORDED = {
     'lena-duarte': { attendance: 'Absent', engagement: null },
 };
 
-/** Six more students for the busiest session a tutor has: every name is invented. */
+/** The six more students the busiest session adds, from the tutor's own students, with their goal status and what is recorded. */
 const PEAK_EXTRA = [
-    { id: 'dalia-marsh', name: 'Dalia Marsh', initials: 'DM', color: 'green', goalStatus: 'Checked', engagement: 'Fully engaged' },
-    { id: 'ezra-quill', name: 'Ezra Quill', initials: 'EQ', color: 'magenta', goalStatus: 'Checked', engagement: 'Fully engaged' },
-    { id: 'noor-bettany', name: 'Noor Bettany', initials: 'NB', color: 'blue', goalStatus: 'Check due', engagement: 'Fully engaged' },
-    { id: 'felix-arden', name: 'Felix Arden', initials: 'FA', color: 'gray', goalStatus: 'Check due', engagement: 'Fully engaged' },
-    { id: 'sana-whitlow', name: 'Sana Whitlow', initials: 'SW', color: 'purple', goalStatus: 'Check due', engagement: 'Not engaged' },
-    { id: 'callum-pierce', name: 'Callum Pierce', initials: 'CP', color: 'teal', goalStatus: 'Check due', engagement: 'Fully engaged' },
-];
+    ['jayden-cole', 'Checked', 'Fully engaged'],
+    ['amara-okoye', 'Checked', 'Fully engaged'],
+    ['lucas-ferreira', 'Check due', 'Fully engaged'],
+    ['sofia-garcia', 'Check due', 'Fully engaged'],
+    ['noah-turner', 'Check due', 'Not engaged'],
+    ['isla-grant', 'Check due', 'Fully engaged'],
+].map(([id, goalStatus, engagement]) => ({ student: TUTOR_STUDENTS.find((s) => s.id === id), goalStatus, engagement }));
 
-/** The peak: eleven students, today's five first, the rest invented. */
+/** The peak: eleven students, today's five first. */
 export const PEAK_ROSTER = [
     ...PRE_SESSION_ROSTER,
-    ...PEAK_EXTRA.map(({ engagement: _recorded, ...student }) => ({
-        ...student,
-        firstName: student.name.split(' ')[0],
+    ...PEAK_EXTRA.map(({ student: { id, name, initials, color }, goalStatus }) => ({
+        id,
+        name,
+        firstName: name.split(' ')[0],
+        initials,
+        color,
         attendance: null,
         engagement: null,
+        goalStatus,
     })),
 ];
 
 /** What the peak roster has recorded: the working five, then the other six present. */
 export const PEAK_RECORDED = {
     ...WORKING_RECORDED,
-    ...Object.fromEntries(PEAK_EXTRA.map((s) => [s.id, { attendance: 'Present', engagement: s.engagement }])),
+    ...Object.fromEntries(PEAK_EXTRA.map(({ student, engagement }) => [student.id, { attendance: 'Present', engagement }])),
 };
 
 /** The session tabs that stand for one of today's sessions, and the session each opens. */

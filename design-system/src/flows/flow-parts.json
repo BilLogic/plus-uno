@@ -1004,7 +1004,7 @@
       "name": "Student rows",
       "componentName": "StudentRows",
       "flow": "Toolkit",
-      "description": "The Students list in Work with students: one row per student to mark attendance and engagement, with each student's goal status and the Notes and goals button. Attendance comes first; engagement stays disabled until it is set and is empty for an absent student. The list keeps the session's fixed order: no sorting, selection, search or pages. Its \"Students\" heading is hidden, since the page title says enough.",
+      "description": "The Students list in Work with students: one row per student to mark attendance and engagement, with each student's goal status and the Notes and goals button. Attendance comes first; engagement stays disabled until it is set and is empty for an absent student. The list keeps the session's fixed order: no sorting, selection, search or pages. Its \"Students\" heading is hidden, since the page title says enough. The Student column stays put when the table is too narrow and scrolls sideways.",
       "source": "design-system/src/flows/toolkit/session/StudentRows.jsx",
       "storyFile": "design-system/src/flows/toolkit/session/StudentRows.stories.jsx",
       "builtFrom": {
@@ -1016,7 +1016,8 @@
           "IconButton",
           "SectionMessage",
           "Skeleton",
-          "StatusTag"
+          "StatusTag",
+          "VisuallyHidden"
         ],
         "templates": [
           "Table"

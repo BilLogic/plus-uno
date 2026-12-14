@@ -5,8 +5,6 @@ import { Button, Sidebar } from '@/components';
 import { Frame } from '@/templates';
 
 import {
-    ATTENDANCE_OPTIONS,
-    ENGAGEMENT_OPTIONS,
     GET_READY_TIPS,
     GOAL_STATUSES,
     JOIN_AND_RECORD_STEPS,
@@ -22,7 +20,7 @@ import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
 import { ReflectionFlowBody } from '../reflection/ReflectionFlow.jsx';
 import GetReady from './GetReady.jsx';
 import SessionHeader from './SessionHeader.jsx';
-import StudentRows from './StudentRows.jsx';
+import StudentRows, { recordedShape } from './StudentRows.jsx';
 import useSessionView, { isChecklistDone, isStageDone } from './useSessionView.js';
 
 /** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -58,12 +56,32 @@ const reflectedSession = (session, roster, recorded) => ({
     })),
 });
 
+const SESSION_INFORMATION = 'session-information';
+
+/** Work with students' record as Session information's attendance answer, one row per student. */
+const attendanceAnswer = (roster, recorded) => Object.fromEntries(roster.map((student) => [
+    student.id,
+    { attendance: recorded[student.id]?.attendance ?? null, engagement: recorded[student.id]?.engagement ?? null },
+]));
+
+/**
+ * The answers Reflect opens with: the draft as Reflect last reported it,
+ * with Session information's attendance always read from what the view has
+ * recorded, the one record both stages show.
+ */
+const reflectAnswers = (draftAnswers, roster, recorded) => {
+    const info = draftAnswers?.[SESSION_INFORMATION];
+    if (!info) return draftAnswers;
+    return { ...draftAnswers, [SESSION_INFORMATION]: { ...info, attendance: attendanceAnswer(roster, recorded) } };
+};
+
 /**
  * The body of the session view (everything inside the Frame): the stage the
  * tutor is on, with Save and exit, Back and Next along the foot. Get ready
  * and Work with students draw their title row; Reflect is the Reflection
- * flow's body at Session information, with its own footer, its attendance
- * and engagement as Work with students recorded them. It reports its inner
+ * flow's body at Session information, with its own footer. Attendance and
+ * engagement are one record per session, which both Work with students and
+ * Session information show and change. It reports its inner
  * Sidebar (`onSidebarChange`) to a host that owns the Frame.
  */
 export const SessionFlowBody = ({
@@ -200,15 +218,28 @@ export const SessionFlowBody = ({
         [isReflect, shown, state.recorded, students]
     );
 
+    // Reflect's draft is kept as it reports it; a change to a student's attendance or engagement there goes to the record.
+    const saveReflectDraft = (draft) => {
+        store.saveDraft(shown.id, draft);
+        const marked = draft.answers?.[SESSION_INFORMATION]?.attendance ?? {};
+        Object.entries(marked).forEach(([studentId, row]) => {
+            const was = state.recorded[studentId] ?? {};
+            const next = { attendance: row.attendance ?? null, engagement: row.engagement ?? null };
+            if ((was.attendance ?? null) !== next.attendance || (was.engagement ?? null) !== next.engagement) {
+                store.record(shown.id, studentId, next);
+            }
+        });
+    };
+
     const content = isReflect ? (
         <ReflectionFlowBody
             key={shown.id}
             session={reflectSession}
             initialScreen={state.draft?.screen}
-            initialAnswers={state.draft?.answers}
+            initialAnswers={reflectAnswers(state.draft?.answers, students, state.recorded)}
             onLeave={leave}
             onSubmit={() => store.markReflected(shown.id)}
-            onDraftChange={(draft) => store.saveDraft(shown.id, draft)}
+            onDraftChange={saveReflectDraft}
         />
     ) : (
         <FlowShell
@@ -308,10 +339,7 @@ const bodyPropTypes = {
     /** The Get ready steps already checked when the opened session first shows (`JOIN_AND_RECORD_STEPS` ids), such as the room range step once the lead has finished assignments. */
     initialChecked: PropTypes.arrayOf(PropTypes.oneOf(JOIN_AND_RECORD_STEPS.map((step) => step.id))),
     /** What Work with students has recorded in the opened session when it first shows, by student id (`{ attendance, engagement }`): a drawn board's story. */
-    initialRecorded: PropTypes.objectOf(PropTypes.shape({
-        attendance: PropTypes.oneOf(ATTENDANCE_OPTIONS),
-        engagement: PropTypes.oneOf(ENGAGEMENT_OPTIONS),
-    })),
+    initialRecorded: PropTypes.objectOf(recordedShape),
     /** The opened session's students as Work with students lists them (`rosterOf`); defaults to the session's own. */
     roster: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,

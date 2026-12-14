@@ -3,8 +3,10 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { PEAK_ROSTER, PRE_SESSION_ROSTER, WORKING_RECORDED } from '../fixtures.js';
-import StudentRows, { PART_PATTERNS } from './StudentRows.jsx';
+import { PEAK_ROSTER, PRE_SESSION_ROSTER, rosterOf, REFLECTION_SESSION, WORKING_RECORDED } from '../fixtures.js';
+import { TUTOR_STUDENTS } from '../students/fixtures.js';
+import StudentRows from './StudentRows.jsx';
+import { attendanceOf, engagementOf, pick as pickIn } from './studentRowsTesting.js';
 
 /**
  * Work with students' rows as a tutor marks them: attendance first, then
@@ -31,22 +33,15 @@ const Host = ({ initial = {}, ...props }) => {
 
 const table = () => screen.getByRole('table', { name: 'Students' });
 const rowOf = (name) => within(table()).getByRole('row', { name: new RegExp(name) });
-const attendance = (name) => screen.getByRole('button', { name: new RegExp(`^Attendance for ${name}`) });
-const engagement = (name) => screen.queryByRole('button', { name: new RegExp(`^Engagement for ${name}`) });
-const pick = async (user, trigger, value) => {
-    await user.click(trigger);
-    await user.click(await screen.findByRole('menuitem', { name: value }));
-    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
-};
+const attendance = (name) => attendanceOf(screen, name);
+const engagement = (name) => engagementOf(screen, name);
+const pick = (user, trigger, value) => pickIn(user, screen, trigger, value);
 
 describe('Flows › Toolkit › Session view › Student rows', () => {
-    it('declares its patterns', () => {
-        expect(PART_PATTERNS).toEqual(expect.arrayContaining(['Empty', 'Loading', 'Errors']));
-    });
-
     it('draws Student, Attendance, Engagement, Goals and one unlabeled action, under a hidden Students heading', () => {
         render(<Host />);
-        expect(screen.getByRole('heading', { name: 'Students' })).toBeInTheDocument();
+        // The heading heads the list; that it draws nothing is measured in the browser (the stories' plays).
+        expect(screen.getByTestId('student-rows')).toContainElement(screen.getByRole('heading', { name: 'Students' }));
         const heads = within(table()).getAllByRole('columnheader').map((h) => h.textContent.trim());
         expect(heads.slice(0, 4)).toEqual(['Student', 'Attendance', 'Engagement', 'Goals']);
         expect(heads).toHaveLength(5);
@@ -121,6 +116,8 @@ describe('Flows › Toolkit › Session view › Student rows', () => {
         render(<Host onOpenStudent={onOpenStudent} />);
         const buttons = screen.getAllByRole('button', { name: /^Notes and goals, / });
         expect(buttons).toHaveLength(PRE_SESSION_ROSTER.length);
+        await user.hover(screen.getByRole('button', { name: 'Notes and goals, Mateo Brandt' }));
+        expect(await screen.findByRole('tooltip')).toHaveTextContent(/^Notes and goals$/);
         await user.click(screen.getByRole('button', { name: 'Notes and goals, Mateo Brandt' }));
         expect(onOpenStudent).toHaveBeenCalledWith(expect.objectContaining({ id: 'mateo-brandt' }));
     });
@@ -132,11 +129,30 @@ describe('Flows › Toolkit › Session view › Student rows', () => {
         expect(screen.queryByRole('columnheader')).toBeNull();
     });
 
-    it('draws placeholder rows under the column heads while students load', () => {
-        render(<Host status="loading" />);
+    it('draws placeholder rows under the column heads while students load, busy, and says so beside the list', () => {
+        const { rerender } = render(<Host status="loading" />);
         expect(within(table()).getAllByRole('columnheader')).toHaveLength(5);
         expect(screen.queryByRole('button', { name: /^Attendance for/ })).toBeNull();
         expect(table().querySelectorAll('.plus-skeleton').length).toBeGreaterThan(0);
+        const region = screen.getByTestId('student-rows');
+        expect(region).toHaveAttribute('aria-busy', 'true');
+        const status = screen.getByRole('status');
+        expect(status).toHaveTextContent('Loading students…');
+        expect(region).not.toContainElement(status);
+
+        rerender(<Host status="ready" />);
+        expect(screen.getByTestId('student-rows')).not.toHaveAttribute('aria-busy');
+        expect(screen.getByRole('status')).toHaveTextContent('Students loaded');
+    });
+
+    it('says nothing when the list opens loaded', () => {
+        render(<Host />);
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    });
+
+    it('freezes the Student column, so the table scrolls under it when it cannot fit', () => {
+        render(<Host />);
+        expect(table().closest('.plus-table-shell--sticky-column')).not.toBeNull();
     });
 
     it('says when students did not load, with Try again', async () => {
@@ -153,5 +169,21 @@ describe('Flows › Toolkit › Session view › Student rows', () => {
         render(<Host students={PEAK_ROSTER} />);
         expect(PEAK_ROSTER).toHaveLength(11);
         expect(within(table()).getAllByRole('row')).toHaveLength(12);
+    });
+
+    it('builds the peak from today\'s five and six of the tutor\'s own students, with their tints', () => {
+        const ids = ['jayden-cole', 'amara-okoye', 'lucas-ferreira', 'sofia-garcia', 'noah-turner', 'isla-grant'];
+        expect(PEAK_ROSTER.slice(5).map((s) => s.id)).toEqual(ids);
+        PEAK_ROSTER.slice(5).forEach((s) => {
+            const known = TUTOR_STUDENTS.find((t) => t.id === s.id);
+            expect(s).toMatchObject({ name: known.name, initials: known.initials, color: known.color });
+        });
+    });
+
+    it('gives each roster student their tint, which the avatar draws', () => {
+        const roster = rosterOf(REFLECTION_SESSION);
+        expect(roster.map((s) => s.color)).toEqual(['purple', 'teal', 'yellow', 'green', 'blue']);
+        const { container } = render(<Host />);
+        expect(container.querySelector('tbody tr:first-child .plus-avatar')).toHaveClass('plus-avatar--purple');
     });
 });
