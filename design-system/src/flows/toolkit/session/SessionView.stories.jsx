@@ -110,7 +110,6 @@ export const GetReady = {
         await expect(canvas.getByText(GET_READY_TIPS.lastFeedback.text)).toHaveAccessibleDescription(GET_READY_TIPS.lastFeedback.source);
         await expect(canvas.getByRole('button', { name: 'Learn more' })).toHaveAccessibleDescription(GET_READY_TIPS.lastFeedback.learnMore.holds);
         await expect(checkedStates(canvas)).toEqual(['false', 'false', 'false', 'false']);
-        await expect(step(canvas, 2)).toHaveAttribute('aria-readonly', 'true');
         await expect(within(footer(canvas)).getByRole('button', { name: 'Next: Work with students' })).toBeEnabled();
     },
 };
@@ -147,24 +146,22 @@ export const GetReadyAssignmentsReady = {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Get ready');
         await expect(checkedStates(canvas)).toEqual(['false', 'false', 'true', 'false']);
-        await expect(step(canvas, 2)).toHaveAttribute('aria-readonly', 'true');
     },
 };
 
 /**
- * Test: with assignments ready, the tutor checks the other three steps; a
- * beat later the view is on Work with students with focus on its title, and
- * Get ready shows done.
+ * Test: the tutor checks all four steps by hand; a beat later the view is on
+ * Work with students with focus on its title, and Get ready shows done.
  */
 export const TestChecklistWalk = {
     name: 'Test: check every step and move on',
     tags: ['!dev'],
-    args: { initialChecked: ['room-range'] },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Get ready');
         await userEvent.click(step(canvas, 0));
         await userEvent.click(step(canvas, 1));
+        await userEvent.click(step(canvas, 2));
         await userEvent.click(step(canvas, 3));
         await expect(checkedStates(canvas)).toEqual(['true', 'true', 'true', 'true']);
 

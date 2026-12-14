@@ -2923,7 +2923,7 @@
             "soft",
             "tile"
           ],
-          "description": "`plain` (default) draws the box and label inline; `card` draws a bordered row; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end.",
+          "description": "`plain` (default) draws the box and label inline; `card` draws a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end.",
           "deprecated": null
         },
         {

@@ -7,6 +7,7 @@
  * Plain data only: a flow screen reads these values and owns how it shows them.
  */
 
+import { CLIPS } from '../training/clips/fixtures.js';
 import { dateOf, MONTHS, SHORT_WEEKDAYS } from './sessions/slotDates.js';
 
 /** Attendance as the session records it, in the order the boards list it. */
@@ -151,6 +152,9 @@ export const SESSION_STAGES = [
     { id: 'reflect', text: 'Reflect' },
 ];
 
+/** The clip behind the last feedback's tip: a tutor asking the student to explain it back. */
+const EXPLAIN_IT_BACK = CLIPS.find((clip) => clip.id === 'explain-it-back');
+
 /**
  * The tip Get ready opens with, one line carried from the tutor's last
  * feedback. `source` says where it came from (the tip's tooltip). `learnMore`
@@ -163,7 +167,7 @@ export const GET_READY_TIPS = {
         id: 'last-feedback',
         text: `Next time, try asking ${STUDENTS[0].firstName} to walk you through her work before you move on.`,
         source: `From your Nov 2 to 13 feedback · AI Coach, approved by ${SUPERVISOR.name} · Seen in 3 sessions, ${STUDENTS[0].firstName} is on your likely list`,
-        learnMore: { holds: 'Lesson · Asking students to explain their work · 6 min. Clip · How Diego did it · 0:42' },
+        learnMore: { holds: `Lesson · Asking students to explain their work · 6 min. Clip · How ${EXPLAIN_IT_BACK.by.split(' ')[0]} did it · 0:42` },
     },
     supervisorItem: {
         id: 'supervisor-item',
@@ -181,8 +185,8 @@ export const GET_READY_TIPS = {
 
 /**
  * Get ready's Join and record checklist, in order. `sub` is a step's second
- * line; `isAutomatic` marks the step that checks itself when the lead tutor
- * finishes assignments, which the tutor does not check by hand.
+ * line. The room range step also checks itself when the lead tutor finishes
+ * assignments; the tutor can still check it by hand.
  */
 export const JOIN_AND_RECORD_STEPS = [
     { id: 'join', text: "Join the room in Zoom and tell your lead tutor you've joined" },
@@ -195,7 +199,6 @@ export const JOIN_AND_RECORD_STEPS = [
         id: 'room-range',
         text: 'Wait for your lead tutor to share your room range in the Zoom chat',
         sub: 'Checks itself when your lead finishes assignments.',
-        isAutomatic: true,
     },
     { id: 'rooms', text: 'Move each student into their own room' },
 ];

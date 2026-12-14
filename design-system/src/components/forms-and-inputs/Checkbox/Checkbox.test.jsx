@@ -121,3 +121,26 @@ describe('Checkbox soft appearance', () => {
         expect(onChange).not.toHaveBeenCalled();
     });
 });
+
+describe('Checkbox card appearance', () => {
+    it('checks and unchecks from a click on its description or its padding, and not when read-only', async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+        const { container } = render(
+            <>
+                <Checkbox label="Card fractions" description="Card description" appearance="card" onChange={onChange} />
+                <Checkbox label="Read-only card" description="Read-only card description" appearance="card" isReadOnly />
+            </>
+        );
+        const box = screen.getByRole('checkbox', { name: 'Card fractions' });
+
+        await user.click(screen.getByText('Card description'));
+        expect(box).toHaveAttribute('aria-checked', 'true');
+        await user.click(container.querySelector('.plus-choice-card'));
+        expect(box).toHaveAttribute('aria-checked', 'false');
+        expect(onChange).toHaveBeenCalledTimes(2);
+
+        await user.click(screen.getByText('Read-only card description'));
+        expect(screen.getByRole('checkbox', { name: 'Read-only card' })).toHaveAttribute('aria-checked', 'false');
+    });
+});

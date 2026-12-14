@@ -11,15 +11,15 @@ const [JOIN, RECORD, ROOM_RANGE] = JOIN_AND_RECORD_STEPS;
 const ROW = '.plus-choice-card';
 
 export const ANATOMY = [
-    { label: 'Row', selector: ROW, component: 'Checkbox, card', description: 'One step, bordered; the box or the words check it', side: 'top', at: 'start', holds: true },
+    { label: 'Row', selector: ROW, component: 'Checkbox, card', description: 'One step, bordered; one click anywhere on the row checks it', side: 'top', at: 'start', holds: true },
     { label: 'Box', selector: `${ROW} .plus-form-checkbox`, component: 'Checkbox', description: 'Checked when the step is done', side: 'start', at: 'middle' },
     { label: 'Step', selector: `${ROW} .plus-form-checkbox-label`, component: 'Checkbox label', description: 'The step in words: what to do in Zoom', side: 'top', at: 'middle' },
     { label: 'Second line', selector: `${ROW} .plus-field-caption`, component: 'Checkbox description', description: 'Optional: says more about the step, such as how to record', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [
-    'One click on the box or the step checks it; a second click unchecks it.',
-    'The step that checks itself follows the lead tutor: it checks when they finish assignments, and the tutor reads it but does not check it by hand.',
+    'One click anywhere on the row checks it; another unchecks it.',
+    'The tracked step checks itself when the lead finishes assignments; a tutor can still check it by hand.',
     'Once every step is checked, the view moves on to Work with students a beat later, with focus on its title.',
     'Tutors record locally in Zoom (“Record on this Computer”) and upload the file by hand in Reflect, since Zoom is separate from PLUS.',
 ];
@@ -28,7 +28,6 @@ const DEFAULT_PROPS = {
     text: RECORD.text,
     sub: RECORD.sub,
     isChecked: false,
-    isAutomatic: false,
     onChange: fn(),
 };
 
@@ -48,7 +47,7 @@ const renderPage = () => (
 /**
  * Toolkit › Parts › Checklist row: one step of Get ready's Join and record
  * checklist, the Core Checkbox drawn as a bordered row, with an optional
- * second line. The step that checks itself is read-only.
+ * second line. One click anywhere on the row checks it.
  */
 export default {
     title: 'Flows/Toolkit/Parts/Checklist row',
@@ -99,21 +98,21 @@ export const WithSecondLine = {
     name: 'With a second line',
 };
 
-/** The step that checks itself, waiting on the lead tutor: read-only, not checked. */
-export const ChecksItselfWaiting = {
-    name: 'Checks itself: waiting',
-    args: { text: ROOM_RANGE.text, sub: ROOM_RANGE.sub, isAutomatic: true },
+/** The tracked step, waiting on the lead tutor; the tutor can still check it by hand. */
+export const TrackedStepWaiting = {
+    name: 'Tracked step: waiting',
+    args: { text: ROOM_RANGE.text, sub: ROOM_RANGE.sub },
     play: async ({ canvasElement }) => {
         const box = within(canvasElement).getByRole('checkbox', { name: ROOM_RANGE.text });
-        await expect(box).toHaveAttribute('aria-readonly', 'true');
+        await expect(box).not.toHaveAttribute('aria-readonly', 'true');
         await expect(box).not.toBeChecked();
     },
 };
 
-/** The step that checks itself, once the lead has finished assignments. */
-export const ChecksItselfDone = {
-    name: 'Checks itself: done',
-    args: { text: ROOM_RANGE.text, sub: ROOM_RANGE.sub, isAutomatic: true, isChecked: true },
+/** The tracked step, checked itself once the lead finished assignments. */
+export const TrackedStepChecked = {
+    name: 'Tracked step: checked itself',
+    args: { text: ROOM_RANGE.text, sub: ROOM_RANGE.sub, isChecked: true },
     play: async ({ canvasElement }) => {
         await expect(within(canvasElement).getByRole('checkbox', { name: ROOM_RANGE.text })).toBeChecked();
     },

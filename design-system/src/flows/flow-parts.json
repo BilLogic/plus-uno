@@ -564,7 +564,7 @@
       "name": "Checklist row",
       "componentName": "ChecklistRow",
       "flow": "Toolkit",
-      "description": "One step of a session's setup checklist: a bordered row with a checkbox and the step in words, and an optional second line under it. The tutor checks it with the box or the words. A step that checks itself (it follows something someone else does, such as the lead finishing assignments) is read-only: the tutor can read it and reach it, but not change it.",
+      "description": "One step of a session's setup checklist: a bordered row with a checkbox and the step in words, and an optional second line under it. One click anywhere on the row checks it; another unchecks it.",
       "source": "design-system/src/flows/toolkit/session/ChecklistRow.jsx",
       "storyFile": "design-system/src/flows/toolkit/session/ChecklistRow.stories.jsx",
       "builtFrom": {
@@ -581,8 +581,8 @@
         "Unchecked",
         "Checked",
         "WithSecondLine",
-        "ChecksItselfWaiting",
-        "ChecksItselfDone"
+        "TrackedStepWaiting",
+        "TrackedStepChecked"
       ]
     },
     "DueBanner": {

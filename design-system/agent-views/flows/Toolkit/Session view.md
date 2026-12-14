@@ -19,7 +19,7 @@ Toolkit › Session view: the tutor's view of one session, from Get ready to Ref
 Each Screen sits in the Flow's Frame (`design-system/src/flows/toolkit/session/SessionFlow.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Frame`, `FrameToggle`, `Page`, `Section`
-- **Components:** `Button`, `ButtonItem`, `Checkbox`, `DropdownMenu`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `LinkButton`, `PageHeader`, `Popup`, `Sidebar`, `Tooltip`
+- **Components:** `Button`, `ButtonItem`, `Checkbox`, `DropdownMenu`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `LinkButton`, `PageHeader`, `Popup`, `Sidebar`
 
 ## Screens
 

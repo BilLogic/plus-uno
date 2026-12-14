@@ -5,20 +5,16 @@ import { Checkbox } from '@/components';
 
 /**
  * One step of a session's setup checklist: a bordered row with a checkbox
- * and the step in words, and an optional second line under it. The tutor
- * checks it with the box or the words. A step that checks itself (it
- * follows something someone else does, such as the lead finishing
- * assignments) is read-only: the tutor can read it and reach it, but not
- * change it.
+ * and the step in words, and an optional second line under it. One click
+ * anywhere on the row checks it; another unchecks it.
  */
-const ChecklistRow = ({ id, text, sub, isChecked = false, isAutomatic = false, onChange }) => (
+const ChecklistRow = ({ id, text, sub, isChecked = false, onChange }) => (
     <Checkbox
         id={id}
         appearance="card"
         label={text}
         description={sub || undefined}
         isChecked={isChecked}
-        isReadOnly={isAutomatic}
         onChange={(event) => onChange?.(event.target.checked)}
     />
 );
@@ -32,8 +28,6 @@ ChecklistRow.propTypes = {
     sub: PropTypes.string,
     /** Whether the step is done. */
     isChecked: PropTypes.bool,
-    /** Whether the step checks itself, so the tutor cannot change it. */
-    isAutomatic: PropTypes.bool,
     /** Called with the new checked value when the tutor checks or unchecks the step. */
     onChange: PropTypes.func,
 };

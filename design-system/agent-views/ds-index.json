@@ -6514,7 +6514,7 @@
 						"soft",
 						"tile"
 					],
-					"description": "`plain` (default) draws the box and label inline; `card` draws a bordered row; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end.",
+					"description": "`plain` (default) draws the box and label inline; `card` draws a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end.",
 					"deprecated": null
 				},
 				{
@@ -6775,7 +6775,7 @@
 					"| `isRequired` | bool | `false` | Set aria-required on the checkbox |\n",
 					"| `description` | node | — | Secondary text under the label. It describes the box and does not name it. |\n",
 					"| `illustration` | node | — | Decorative picture shown above the label when `appearance` is `tile`. |\n",
-					"| `appearance` | enum | `'plain'` | `plain` (default) draws the box and label inline; `card` draws a bordered row; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. |\n",
+					"| `appearance` | enum | `'plain'` | `plain` (default) draws the box and label inline; `card` draws a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. |\n",
 					"| `onChange` | func | — | Called with `{ target: { name, value, checked } }` when the box is toggled. |\n",
 					"| `onFocus` | func | — | Called with the focus event when the checkbox gains focus. |\n",
 					"| `onBlur` | func | — | Called with the blur event when the checkbox loses focus. |\n",
@@ -50205,8 +50205,7 @@
 				"PageHeader",
 				"Popup",
 				"Section",
-				"Sidebar",
-				"Tooltip"
+				"Sidebar"
 			],
 			"patterns": [
 				"Navigation",
@@ -50236,7 +50235,7 @@
 					"Each Screen sits in the Flow's Frame (`design-system/src/flows/toolkit/session/SessionFlow.jsx`), so what it draws belongs to every Screen below.\n",
 					"\n",
 					"- **Template:** `Frame`, `FrameToggle`, `Page`, `Section`\n",
-					"- **Components:** `Button`, `ButtonItem`, `Checkbox`, `DropdownMenu`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `LinkButton`, `PageHeader`, `Popup`, `Sidebar`, `Tooltip`\n",
+					"- **Components:** `Button`, `ButtonItem`, `Checkbox`, `DropdownMenu`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `LinkButton`, `PageHeader`, `Popup`, `Sidebar`\n",
 					"\n",
 					"## Screens\n",
 					"\n",

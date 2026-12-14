@@ -13,9 +13,11 @@ import useSessionView from './useSessionView.js';
  * Get ready as a tutor meets it: the tip from their last feedback, then the
  * Join and record checklist. Checking all four steps moves the view on to
  * Work with students after a beat, and the checklist stays as the tutor left
- * it across stages, sessions and Save and exit.
+ * it across stages, sessions and Save and exit. Every test ends on real
+ * timers with none left pending, so their order does not matter.
  */
 afterEach(() => {
+    vi.clearAllTimers();
     vi.useRealTimers();
     cleanup();
     document.body.innerHTML = '';
@@ -42,11 +44,90 @@ const title = (name) => screen.findByRole('heading', { level: 1, name });
 const checklist = () => screen.getByRole('region', { name: 'Join and record' });
 const step = (n) => within(checklist()).getByRole('checkbox', { name: STEPS[n] });
 
-/** Fake timers that still let the page's own short waits run, and a tutor who presses at their pace. */
+/** A host that keeps the sessions, as the app does, and shows Open session while the view is closed. `held.view` is its store. */
+const held = {};
+const Host = () => {
+    const view = useSessionView();
+    held.view = view;
+    const [open, setOpen] = useState(true);
+    return open
+        ? <SessionFlow view={view} onLeave={() => setOpen(false)} />
+        : <Button text="Open session" onClick={() => setOpen(true)} />;
+};
+const renderHosted = () => render(<div style={{ blockSize: '100vh' }}><Host /></div>);
+
+/**
+ * Fake timeouts that still let the page's own short waits run, and a tutor
+ * who presses at their pace. The clock itself stays real: a faked `Date`
+ * left behind would put the next test's menus out of step.
+ */
 const withClock = () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout'] });
     return userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 };
+
+describe('Get ready: moving on by itself', () => {
+    it('moves on to Work with students a beat after the last step, focus on its title and Get ready done', async () => {
+        const user = withClock();
+        renderFlow({ initialChecked: ['room-range'] });
+        await title('Get ready');
+        await user.click(step(0));
+        await user.click(step(1));
+        await user.click(step(3));
+        expect(screen.getByRole('heading', { level: 1, name: 'Get ready' }), 'not before the beat').toBeInTheDocument();
+
+        await act(async () => { vi.advanceTimersByTime(520); });
+        const work = await title('Work with students');
+        await waitFor(() => expect(work).toHaveFocus());
+        expect(stage('Work with students')).toHaveAttribute('aria-current', 'page');
+        expect(stage('Get ready')).toHaveTextContent('Done');
+    });
+
+    it('stays put when the tutor unchecks a step within the beat', async () => {
+        const user = withClock();
+        renderFlow({ initialChecked: ['room-range'] });
+        await title('Get ready');
+        await user.click(step(0));
+        await user.click(step(1));
+        await user.click(step(3));
+        await user.click(step(3));
+        await act(async () => { vi.advanceTimersByTime(2000); });
+        expect(screen.getByRole('heading', { level: 1, name: 'Get ready' })).toBeInTheDocument();
+        expect(stage('Get ready')).not.toHaveTextContent('Done');
+    });
+
+    it('moves on when the tutor checks all four by hand, the room range step too', async () => {
+        const user = withClock();
+        renderFlow();
+        await title('Get ready');
+        for (const n of [0, 1, 2, 3]) await user.click(step(n));
+        await act(async () => { vi.advanceTimersByTime(520); });
+        await title('Work with students');
+    });
+
+    it('keeps its beat when something else in the session store changes during it', async () => {
+        const user = withClock();
+        renderHosted();
+        await title('Get ready');
+        for (const n of [0, 1, 2, 3]) await user.click(step(n));
+        await act(async () => { vi.advanceTimersByTime(300); });
+        act(() => held.view.requestLead('westview-today', '4:00'));
+        await act(async () => { vi.advanceTimersByTime(220); });
+        await title('Work with students');
+    });
+
+    it('moves nothing after Save and exit within the beat', async () => {
+        const user = withClock();
+        renderHosted();
+        await title('Get ready');
+        for (const n of [0, 1, 2, 3]) await user.click(step(n));
+        await user.click(within(footer()).getByRole('link', { name: 'Save and exit' }));
+        await act(async () => { vi.advanceTimersByTime(2000); });
+        await user.click(screen.getByRole('button', { name: 'Open session' }));
+        await title('Get ready');
+        expect(stage('Work with students')).not.toHaveAttribute('aria-current', 'page');
+    });
+});
 
 describe('Get ready: the tip', () => {
     it('opens on the tip from the last feedback, its source and Learn more saying what each holds', async () => {
@@ -96,7 +177,7 @@ describe('Get ready: Join and record', () => {
         expect(step(3)).not.toHaveAccessibleDescription();
     });
 
-    it('lets the tutor check a step by its box or its words, and not the step that checks itself', async () => {
+    it('lets the tutor check a step anywhere on its row, the step that checks itself too', async () => {
         const user = userEvent.setup();
         renderFlow();
         await title('Get ready');
@@ -104,19 +185,18 @@ describe('Get ready: Join and record', () => {
         expect(step(0)).toBeChecked();
         await user.click(screen.getByText(STEPS[1]));
         expect(step(1)).toBeChecked();
+        await user.click(screen.getByText('Checks itself when your lead finishes assignments.'));
+        expect(step(2)).toBeChecked();
+        expect(step(2)).not.toHaveAttribute('aria-readonly', 'true');
         await user.click(step(0));
         expect(step(0)).not.toBeChecked();
-
-        expect(step(2)).toHaveAttribute('aria-readonly', 'true');
-        await user.click(step(2));
-        expect(step(2)).not.toBeChecked();
     });
 
     it('comes with the room range step checked once the lead has finished assignments', async () => {
         renderFlow({ initialChecked: ['room-range'] });
         await title('Get ready');
         expect(step(2)).toBeChecked();
-        expect(step(2)).toHaveAttribute('aria-readonly', 'true');
+        expect(step(1)).not.toBeChecked();
     });
 
     it('keeps the checklist across stages and sessions', async () => {
@@ -143,62 +223,12 @@ describe('Get ready: Join and record', () => {
 
     it('keeps the checklist through Save and exit when the host holds the sessions', async () => {
         const user = userEvent.setup();
-        const Host = () => {
-            const view = useSessionView();
-            const [open, setOpen] = useState(true);
-            return open
-                ? <SessionFlow view={view} onLeave={() => setOpen(false)} />
-                : <Button text="Open session" onClick={() => setOpen(true)} />;
-        };
-        render(<div style={{ blockSize: '100vh' }}><Host /></div>);
+        renderHosted();
         await title('Get ready');
         await user.click(step(3));
         await user.click(within(footer()).getByRole('link', { name: 'Save and exit' }));
         await user.click(screen.getByRole('button', { name: 'Open session' }));
         await title('Get ready');
         expect(step(3)).toBeChecked();
-    });
-});
-
-// Last in the file: a fake clock leaves the menus' timers behind it, so nothing after these opens a menu.
-describe('Get ready: moving on by itself', () => {
-    it('moves on to Work with students a beat after the last step, focus on its title and Get ready done', async () => {
-        const user = withClock();
-        renderFlow({ initialChecked: ['room-range'] });
-        await title('Get ready');
-        await user.click(step(0));
-        await user.click(step(1));
-        await user.click(step(3));
-        expect(screen.getByRole('heading', { level: 1, name: 'Get ready' }), 'not before the beat').toBeInTheDocument();
-
-        await act(async () => { vi.advanceTimersByTime(520); });
-        const work = await title('Work with students');
-        await waitFor(() => expect(work).toHaveFocus());
-        expect(stage('Work with students')).toHaveAttribute('aria-current', 'page');
-        expect(stage('Get ready')).toHaveTextContent('Done');
-    });
-
-    it('stays put when the tutor unchecks a step within the beat', async () => {
-        const user = withClock();
-        renderFlow({ initialChecked: ['room-range'] });
-        await title('Get ready');
-        await user.click(step(0));
-        await user.click(step(1));
-        await user.click(step(3));
-        await user.click(step(3));
-        await act(async () => { vi.advanceTimersByTime(2000); });
-        expect(screen.getByRole('heading', { level: 1, name: 'Get ready' })).toBeInTheDocument();
-        expect(stage('Get ready')).not.toHaveTextContent('Done');
-    });
-
-    it('does not move on while the room range step is still waiting on the lead', async () => {
-        const user = withClock();
-        renderFlow();
-        await title('Get ready');
-        await user.click(step(0));
-        await user.click(step(1));
-        await user.click(step(3));
-        await act(async () => { vi.advanceTimersByTime(2000); });
-        expect(screen.getByRole('heading', { level: 1, name: 'Get ready' })).toBeInTheDocument();
     });
 });

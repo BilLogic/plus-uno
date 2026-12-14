@@ -89,12 +89,15 @@ export const SessionFlowBody = ({
 
     // Every step checked by the tutor's own hand: a beat later the view moves on to Work with students.
     // Unchecking a step, or leaving, within the beat stops it.
+    // The wait keys on readiness and the session alone; `go` is read through a ref, since it changes with every store change.
     const readyToMove = stage.id === GET_READY && isChecklistDone(state.checked);
+    const goRef = useRef(go);
+    useEffect(() => { goRef.current = go; }, [go]);
     useEffect(() => {
         if (!readyToMove || !armed.current) return undefined;
-        const timer = setTimeout(() => go(SESSION_STAGES[1].id), GET_READY_ADVANCE_MS);
+        const timer = setTimeout(() => goRef.current(SESSION_STAGES[1].id), GET_READY_ADVANCE_MS);
         return () => clearTimeout(timer);
-    }, [go, readyToMove]);
+    }, [readyToMove, shown.id]);
 
     useEffect(() => {
         if (!moved.current) return;
