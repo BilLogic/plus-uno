@@ -9,6 +9,7 @@
 
 import { CLIPS } from '../training/clips/fixtures.js';
 import { dateOf, MONTHS, SHORT_WEEKDAYS } from './sessions/slotDates.js';
+import { TUTOR_STUDENTS } from './students/fixtures.js';
 
 /** Attendance as the session records it, in the order the boards list it. */
 export const ATTENDANCE_OPTIONS = ['Present', 'Late', 'Absent'];
@@ -684,6 +685,90 @@ export const TODAYS_SESSIONS = [WESTVIEW_TODAY, REFLECTION_SESSION];
 
 /** The time a lead tutor request is sent, as the boards draw it. */
 export const LEAD_REQUEST_TIME = '3:58';
+
+/** A student's goal status as the system sets it, in Work with students' Goals column. Checked is done; the rest are due. */
+export const GOAL_STATUSES = ['To set', 'Check due', 'Update due', 'Checked'];
+
+/** Each student's goal status before today's session, by student id. */
+const GOAL_STATUS_OF = {
+    'iris-calloway': 'Update due',
+    'mateo-brandt': 'Checked',
+    'wren-haddad': 'To set',
+    'tobias-kerr': 'Check due',
+    'lena-duarte': 'Check due',
+    'omar-aziz': 'Check due',
+};
+
+/** Each student's avatar tint, following the boards' roster tints; a student left out takes the default. */
+const TINT_OF = {
+    'iris-calloway': 'purple',
+    'mateo-brandt': 'teal',
+    'wren-haddad': 'yellow',
+    'tobias-kerr': 'green',
+    'lena-duarte': 'blue',
+};
+
+/**
+ * A session's roster as Work with students lists it before anything is
+ * recorded: the session's students, each with their tint and goal status,
+ * and attendance and engagement not set.
+ */
+export const rosterOf = (session) => session.students.map(({ id, name, firstName, initials, color }) => ({
+    id,
+    name,
+    firstName,
+    initials,
+    color: color ?? TINT_OF[id] ?? 'blue',
+    attendance: null,
+    engagement: null,
+    goalStatus: GOAL_STATUS_OF[id] ?? null,
+}));
+
+/** Today's Lincoln Middle roster before the session: the reflection's five students, nothing recorded yet. */
+export const PRE_SESSION_ROSTER = rosterOf(REFLECTION_SESSION);
+
+/**
+ * What the tutor has recorded partway through the session, by student id
+ * (`{ attendance, engagement }`): Iris and Mateo present, Tobias late, Lena
+ * absent, and Wren not marked yet.
+ */
+export const WORKING_RECORDED = {
+    'iris-calloway': { attendance: 'Present', engagement: 'Partially engaged' },
+    'mateo-brandt': { attendance: 'Present', engagement: 'Fully engaged' },
+    'tobias-kerr': { attendance: 'Late', engagement: 'Partially engaged' },
+    'lena-duarte': { attendance: 'Absent', engagement: null },
+};
+
+/** The six more students the busiest session adds, from the tutor's own students, with their goal status and what is recorded. */
+const PEAK_EXTRA = [
+    ['jayden-cole', 'Checked', 'Fully engaged'],
+    ['amara-okoye', 'Checked', 'Fully engaged'],
+    ['lucas-ferreira', 'Check due', 'Fully engaged'],
+    ['sofia-garcia', 'Check due', 'Fully engaged'],
+    ['noah-turner', 'Check due', 'Not engaged'],
+    ['isla-grant', 'Check due', 'Fully engaged'],
+].map(([id, goalStatus, engagement]) => ({ student: TUTOR_STUDENTS.find((s) => s.id === id), goalStatus, engagement }));
+
+/** The peak: eleven students, today's five first. */
+export const PEAK_ROSTER = [
+    ...PRE_SESSION_ROSTER,
+    ...PEAK_EXTRA.map(({ student: { id, name, initials, color }, goalStatus }) => ({
+        id,
+        name,
+        firstName: name.split(' ')[0],
+        initials,
+        color,
+        attendance: null,
+        engagement: null,
+        goalStatus,
+    })),
+];
+
+/** What the peak roster has recorded: the working five, then the other six present. */
+export const PEAK_RECORDED = {
+    ...WORKING_RECORDED,
+    ...Object.fromEntries(PEAK_EXTRA.map(({ student, engagement }) => [student.id, { attendance: 'Present', engagement }])),
+};
 
 /** The session tabs that stand for one of today's sessions, and the session each opens. */
 const TODAYS_SESSION_OF_TAB = { [TODAY_SESSION_TAB.id]: REFLECTION_SESSION.id, [WESTVIEW_TODAY.id]: WESTVIEW_TODAY.id };

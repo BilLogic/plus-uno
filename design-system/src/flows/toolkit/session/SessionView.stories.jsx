@@ -1,8 +1,9 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import { GET_READY_TIPS, JOIN_AND_RECORD_STEPS } from '../fixtures.js';
+import { GET_READY_TIPS, JOIN_AND_RECORD_STEPS, PEAK_RECORDED, PEAK_ROSTER, WORKING_RECORDED } from '../fixtures.js';
 import SessionFlow from './SessionFlow.jsx';
+import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from './studentRowsTesting.js';
 
 /**
  * Toolkit › Session view: the tutor's view of one session, from Get ready to
@@ -13,7 +14,10 @@ import SessionFlow from './SessionFlow.jsx';
  * shows a tick. The foot has Save and exit, then Back and Next named after
  * the stage each leads to. Get ready opens on a tip from the tutor's last
  * feedback, then Join and record, four steps in Zoom, one of which checks
- * itself; once all four are checked the view goes on by itself.
+ * itself; once all four are checked the view goes on by itself. Work with
+ * students marks attendance and engagement from tag menus, beside each goal
+ * status and Notes and goals; what is marked arrives in Reflect's Session
+ * information.
  * Each stage's title row has a More menu with
  * Request lead tutor, which opens Need help?: where to ask first, and a way
  * to post the request; once sent, a "Lead tutor requested" tag with its time
@@ -22,10 +26,12 @@ import SessionFlow from './SessionFlow.jsx';
  * Choosing another session in the switcher shows it where the tutor left
  * it. Data lives in memory and resets on reload.
  *
- * One story per drawn board (5.1 Get ready, 6.2 the tutor's session
- * switcher), per Get ready state (first session, a supervisor's tip,
- * assignments ready) and per Need help? state (the menu open, the request
- * popup, the request sent), each ending on its state, and the whole flow. A story with a play is a
+ * One story per drawn board (5.1 Get ready, 6.1 Work with students, 6.2 the
+ * tutor's session switcher), per Get ready state (first session, a
+ * supervisor's tip, assignments ready), per Work with students state (before
+ * attendance, a list open, no students, loading, the load failed, the peak)
+ * and per Need help? state (the menu open, the request popup, the request
+ * sent), each ending on its state, and the whole flow. A story with a play is a
  * test: `SessionView.test.jsx` runs each one on jsdom, and the Storybook run
  * in the browser.
  *
@@ -40,6 +46,8 @@ export default {
         onLeave: fn(),
         onRequestLead: fn(),
         onLearnMore: fn(),
+        onOpenStudent: fn(),
+        onRetryRoster: fn(),
     },
     render: (args) => (
         <div style={{ blockSize: '100vh' }}>
@@ -217,6 +225,184 @@ export const TestSwitchSessions = {
     },
 };
 
+const studentsTable = (canvas) => canvas.getByRole('table', { name: 'Students' });
+/** Picks a value from a row's tag menu and waits for the menu to close. */
+const pick = (canvasElement, trigger, value) => pickIn(userEvent, page(canvasElement), trigger, value);
+
+/**
+ * Board 6.1, Work with students. The tutor's five students partway through
+ * the session: Iris and Mateo present, Wren not marked, Tobias late, Lena
+ * absent with no engagement; each with their goal status and Notes and goals.
+ */
+export const WorkWithStudents = {
+    name: 'Work with students',
+    args: { initialStage: 'work-with-students', initialRecorded: WORKING_RECORDED },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await expect(attendanceOf(canvas, 'Iris Calloway')).toHaveAccessibleName('Attendance for Iris Calloway: Present');
+        await expect(attendanceOf(canvas, 'Wren Haddad')).toHaveAccessibleName('Attendance for Wren Haddad: Not set');
+        await expect(engagementOf(canvas, 'Lena Duarte')).toBeNull();
+        await expect(within(studentsTable(canvas)).getAllByRole('button', { name: /^Notes and goals, / })).toHaveLength(5);
+        await expect(within(footer(canvas)).getByRole('button', { name: 'Next: Reflect' })).toBeInTheDocument();
+        // The Students heading names the list but draws nothing: the page title says enough.
+        await expect(drawsNothing(canvas.getByRole('heading', { level: 2, name: 'Students' }))).toBe(true);
+    },
+};
+
+/** Work with students, before attendance: no one marked yet, so every engagement waits. */
+export const WorkBeforeAttendance = {
+    name: 'Work with students: before attendance',
+    args: { initialStage: 'work-with-students' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        const engagements = within(studentsTable(canvas)).getAllByRole('button', { name: /^Engagement for .*: Not set$/ });
+        await expect(engagements).toHaveLength(5);
+        engagements.forEach((tag) => expect(tag).toBeDisabled());
+    },
+};
+
+/** Work with students, the attendance list open on Wren: Present, Late and Absent. */
+export const WorkAttendanceOpen = {
+    name: 'Work with students: attendance list open',
+    args: { initialStage: 'work-with-students', initialRecorded: WORKING_RECORDED },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await userEvent.click(attendanceOf(canvas, 'Wren Haddad'));
+        const options = await page(canvasElement).findAllByRole('menuitem');
+        await expect(options.map((o) => o.textContent)).toEqual(['Present', 'Late', 'Absent']);
+    },
+};
+
+/** Work with students, the engagement list open on Iris: the level only. */
+export const WorkEngagementOpen = {
+    name: 'Work with students: engagement list open',
+    parameters: {
+        a11y: {
+            context: {
+                // The open trigger alone is left out: it draws on the warning tone's pressed ground, which Core's StatusTag gives too little contrast (4.11:1); a Core token fix, not this Part's.
+                exclude: ['[data-base-ui-focus-guard]', '[data-cell="engagement"][data-popup-open]'],
+            },
+        },
+    },
+    args: { initialStage: 'work-with-students', initialRecorded: WORKING_RECORDED },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await userEvent.click(engagementOf(canvas, 'Iris Calloway'));
+        const options = await page(canvasElement).findAllByRole('menuitem');
+        await expect(options.map((o) => o.textContent)).toEqual(['Fully engaged', 'Partially engaged', 'Not engaged']);
+    },
+};
+
+/** Work with students, no students yet: the lead assigns them before the session. */
+export const WorkNoStudents = {
+    name: 'Work with students: no students yet',
+    args: { initialStage: 'work-with-students', roster: [] },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await expect(canvas.getByText('No students are assigned to you yet')).toBeInTheDocument();
+        await expect(canvas.getByText('Your lead assigns them before the session, and they appear here with attendance, goals and notes.')).toBeInTheDocument();
+    },
+};
+
+/** Work with students, loading: placeholder rows under the column heads. */
+export const WorkLoading = {
+    name: 'Work with students: loading',
+    args: { initialStage: 'work-with-students', rosterStatus: 'loading' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await expect(within(studentsTable(canvas)).getAllByRole('columnheader')).toHaveLength(5);
+        await expect(studentsTable(canvas).querySelectorAll('.plus-skeleton').length).toBeGreaterThan(0);
+    },
+};
+
+/** Work with students, the load failed: the danger message with Try again under the column heads. */
+export const WorkLoadError = {
+    name: 'Work with students: load error',
+    args: { initialStage: 'work-with-students', rosterStatus: 'error' },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        const text = canvas.getByText('Could not load students for this session. Try again, or reload the page.');
+        const message = text.closest('.plus-section-message');
+        const tableWidth = studentsTable(canvas).getBoundingClientRect().width;
+        // Measured where there is layout (the browser run); jsdom draws nothing.
+        if (tableWidth > 0) await expect(message.getBoundingClientRect().width, 'the message spans the table').toBeGreaterThan(tableWidth * 0.9);
+        await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
+        await expect(args.onRetryRoster).toHaveBeenCalledTimes(1);
+    },
+};
+
+/** Work with students, the peak: eleven students; the list grows and nothing else changes. */
+export const WorkPeak = {
+    name: 'Work with students: peak of 11',
+    args: { initialStage: 'work-with-students', roster: PEAK_ROSTER, initialRecorded: PEAK_RECORDED },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await expect(within(studentsTable(canvas)).getAllByRole('row')).toHaveLength(12);
+    },
+};
+
+/** Test: the tutor marks Wren present, then engaged; Notes and goals hands her over. */
+export const TestMarkAttendanceThenEngagement = {
+    name: 'Test: mark attendance, then engagement',
+    tags: ['!dev'],
+    args: { initialStage: 'work-with-students' },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await expect(engagementOf(canvas, 'Wren Haddad')).toBeDisabled();
+        await pick(canvasElement, attendanceOf(canvas, 'Wren Haddad'), 'Present');
+        await expect(attendanceOf(canvas, 'Wren Haddad')).toHaveAccessibleName('Attendance for Wren Haddad: Present');
+        await expect(engagementOf(canvas, 'Wren Haddad')).toBeEnabled();
+        await pick(canvasElement, engagementOf(canvas, 'Wren Haddad'), 'Fully engaged');
+        await expect(engagementOf(canvas, 'Wren Haddad')).toHaveAccessibleName('Engagement for Wren Haddad: Fully engaged');
+        await userEvent.click(canvas.getByRole('button', { name: 'Notes and goals, Wren Haddad' }));
+        await expect(args.onOpenStudent).toHaveBeenCalledWith(expect.objectContaining({ id: 'wren-haddad' }));
+    },
+};
+
+/** Test: marking Iris absent empties her engagement and clears it; her goal tag and Notes and goals stay. */
+export const TestAbsentEmptiesEngagement = {
+    name: 'Test: absent empties engagement',
+    tags: ['!dev'],
+    args: { initialStage: 'work-with-students', initialRecorded: WORKING_RECORDED },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await pick(canvasElement, attendanceOf(canvas, 'Iris Calloway'), 'Absent');
+        await expect(engagementOf(canvas, 'Iris Calloway')).toBeNull();
+        const row = within(studentsTable(canvas)).getByRole('row', { name: /Iris Calloway/ });
+        await expect(within(row).getByText('Update due')).toBeInTheDocument();
+        await expect(within(row).getByRole('button', { name: 'Notes and goals, Iris Calloway' })).toBeInTheDocument();
+        await pick(canvasElement, attendanceOf(canvas, 'Iris Calloway'), 'Present');
+        await expect(engagementOf(canvas, 'Iris Calloway'), 'the earlier engagement was cleared').toHaveAccessibleName('Engagement for Iris Calloway: Not set');
+    },
+};
+
+/** Test: Next: Reflect opens Session information with what was marked; Wren, not marked, stays blank. */
+export const TestReflectCarriesRecorded = {
+    name: 'Test: Reflect shows what was marked',
+    tags: ['!dev'],
+    args: { initialStage: 'work-with-students', initialRecorded: WORKING_RECORDED },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await userEvent.click(within(footer(canvas)).getByRole('button', { name: 'Next: Reflect' }));
+        await pageTitle(canvas, 'Session information');
+        await expect(canvas.getByText('2 present · 1 late · 1 absent')).toBeInTheDocument();
+        await expect(canvas.getByRole('combobox', { name: 'Attendance for Tobias Kerr' })).toHaveTextContent('Late');
+        await expect(canvas.getByRole('combobox', { name: 'Engagement for Mateo Brandt' })).toHaveTextContent('Fully engaged');
+        await expect(canvas.getByRole('combobox', { name: 'Attendance for Wren Haddad' })).not.toHaveTextContent(/Present|Late|Absent/);
+    },
+};
+
 /** Need help?, the menu open: More beside the stage's title holds one item, Request lead tutor. */
 export const NeedHelpMenuOpen = {
     name: 'Need help?: menu open',
@@ -376,5 +562,34 @@ export const TestFitsAt1280 = {
         await userEvent.click(within(help).getByRole('button', { name: 'Request lead tutor' }));
         await canvas.findByText('Lead tutor requested · 3:58');
         await expect(pageFaults(canvasElement, canvas), 'Lead tutor requested').toEqual([]);
+    },
+};
+
+
+/** What the Students table gets wrong: the table wider than its box, a tag's label clipped, a name cut short. */
+const tableFaults = (canvas) => {
+    const table = studentsTable(canvas);
+    const box = table.closest('.plus-dynamic-table');
+    const wide = table.getBoundingClientRect().width > box.getBoundingClientRect().width + 1 ? ['table wider than its box'] : [];
+    const clipped = [...table.querySelectorAll('.plus-status__label, [data-cell="student"] .body-default')]
+        .filter((el) => el.scrollWidth > el.clientWidth)
+        .map((el) => `clipped: ${el.textContent.trim()}`);
+    return [...wide, ...clipped];
+};
+
+/**
+ * On a 1280 screen with the Sidebar open, Work with students at its peak of
+ * eleven students: the table fits its box with no sideways scroll, every
+ * name and tag reads whole, and the page is no wider than the screen.
+ */
+export const TestStudentRowsFitAt1280 = {
+    ...AT_1280,
+    name: 'Test: Work with students fits at 1280',
+    args: { initialStage: 'work-with-students', roster: PEAK_ROSTER, initialRecorded: PEAK_RECORDED },
+    play: async ({ canvasElement }) => {
+        const canvas = await readyToMeasure(canvasElement, 'Work with students');
+        await expect(studentsTable(canvas), 'the rows are drawn').toBeVisible();
+        await expect(tableFaults(canvas), 'Students').toEqual([]);
+        await expect(pageFaults(canvasElement, canvas), 'Work with students').toEqual([]);
     },
 };
