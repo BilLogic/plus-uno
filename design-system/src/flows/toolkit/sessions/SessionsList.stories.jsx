@@ -24,7 +24,8 @@ export const ANATOMY = [
 
 export const RULES = [
     'Open to you lists what fits the tutor’s week and says so when nothing does.',
-    'The Schedule shows the same row as a list; Mine and All sessions switch which sessions it lists.',
+    'The Schedule shows the same row as a list, or a week grid in Calendar; Mine and All sessions switch which sessions it lists.',
+    'The week grid runs Monday to Friday with an all-day row for canceled days and closed schools; its hour lines follow the week’s sessions, four hours at least, and an open fill-in is drawn dashed with Take session.',
     'Mine shows a range under "Show:", narrows to a search with a count of the sessions listed, and folds earlier sessions under one Earlier row whose count warns when one needs the tutor.',
 ];
 
@@ -38,6 +39,8 @@ const DEFAULT_PROPS = {
     onViewChange: fn(),
     onRangeChange: fn(),
     onSearchChange: fn(),
+    onFormatChange: fn(),
+    onWeekChange: fn(),
     onTakeSession: fn(),
     onSignUp: fn(),
     onOpenSession: fn(),
@@ -114,6 +117,18 @@ export const ScheduleMine = {
 export const ScheduleAllSessions = {
     name: 'Schedule, list: All sessions',
     args: { view: 'all' },
+    render: (args) => <SessionsList {...args} />,
+};
+
+export const ScheduleCalendar = {
+    name: 'Schedule, calendar',
+    args: { view: 'mine', format: 'calendar' },
+    render: (args) => <SessionsList {...args} />,
+};
+
+export const ScheduleCalendarAllSessions = {
+    name: 'Schedule, calendar: All sessions',
+    args: { view: 'all', format: 'calendar' },
     render: (args) => <SessionsList {...args} />,
 };
 

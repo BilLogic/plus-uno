@@ -865,7 +865,7 @@
       "name": "Sessions list",
       "componentName": "SessionsList",
       "flow": "Toolkit",
-      "description": "The Sessions list: Open to you (fill-ins and weekly slots that fit the tutor's week, one action per row) and the Schedule below it, Mine or All sessions as a list. Mine shows a range, searched, with the earlier sessions folded under one row.",
+      "description": "The Sessions list: Open to you (fill-ins and weekly slots that fit the tutor's week, one action per row) and the Schedule below it, Mine or All sessions as a list or a week Calendar. Mine shows a range, searched, with the earlier sessions folded under one row. The Calendar shows one week, Monday to Friday, with Today, Previous week and Next week.",
       "source": "design-system/src/flows/toolkit/sessions/SessionsList.jsx",
       "storyFile": "design-system/src/flows/toolkit/sessions/SessionsList.stories.jsx",
       "builtFrom": {
@@ -881,6 +881,7 @@
           "IconButton",
           "PopupSelect",
           "SearchField",
+          "SegmentedControl",
           "StatusTag",
           "Tabs",
           "Tooltip"
@@ -901,6 +902,8 @@
         "OpenToYou",
         "ScheduleMine",
         "ScheduleAllSessions",
+        "ScheduleCalendar",
+        "ScheduleCalendarAllSessions",
         "NothingOpen",
         "EarlierReflected",
         "EarlierOwed",

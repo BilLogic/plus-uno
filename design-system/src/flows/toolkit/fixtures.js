@@ -461,7 +461,9 @@ const WESTVIEW_OKAFOR = { school: 'Westview K-8', period: 'Mr. Okafor', start: '
  * the page can tell which is today and when its Zoom opens. `students` is who
  * the session expects; until it starts, the students are set at its start.
  * `canceled` holds the school's note when the school called it off, and `tag`
- * a status the school set, such as a move.
+ * a status the school set, such as a move. A canceled session also holds what
+ * the Calendar's all-day row says of it, `allDay`: `{ text, tip }`, with the
+ * `days` it covers when it runs past its own.
  */
 const mySession = (id, date, day, base, extra = {}) => ({
     id, date, day, students: 'Set at session start', canceled: null, ...base, ...extra,
@@ -490,6 +492,7 @@ const MY_WEEK = [
     mySession('westview-k-8-okafor-nov-20', 'Fri, Nov 20', '2026-11-20', WESTVIEW_OKAFOR, {
         students: '',
         canceled: 'No need to call off. It does not count against you.',
+        allDay: { text: 'Westview K-8 canceled', tip: 'The school is closed. No need to call off; it does not count against you.' },
     }),
 ];
 
@@ -506,6 +509,7 @@ const MY_NEXT_WEEK = [
     }, {
         students: '',
         canceled: 'Every session these two days is canceled. No need to call off.',
+        allDay: { text: 'Thanksgiving', tip: 'Schools closed. No need to call off.', days: ['2026-11-26', '2026-11-27'] },
     }),
 ];
 
@@ -679,6 +683,65 @@ const MY_RANGES_NOV_13 = {
     ],
 };
 
+/** A session at one of the other schools the busy weeks draw, from its time as the boards write it. */
+const otherSchool = (school, period) => (time) => ({ school, period, start: startOf(time), time });
+const CARVER_GRANT = otherSchool('Carver Middle', 'Mr. Grant, period 2');
+const HAWTHORNE_ALVAREZ = otherSchool('Hawthorne Middle', 'Ms. Alvarez, period 4');
+const ROOSEVELT_HADDAD = otherSchool('Roosevelt Middle', 'Mr. Haddad, period 3');
+const atTime = (base) => (time) => ({ ...base, start: startOf(time), time });
+const WESTVIEW_AT = atTime(WESTVIEW_OKAFOR);
+const LINCOLN_AT = atTime(LINCOLN_WHITAKER);
+
+/**
+ * A busy week, Dec 7 to 11: nine sessions, as many as nine in ten tutors
+ * have at most, one of them a fill-in the tutor took.
+ */
+const MY_BUSY_WEEK = [
+    mySession('busy-carver-dec-7', 'Mon, Dec 7', '2026-12-07', CARVER_GRANT('12:50 to 1:50')),
+    mySession('busy-westview-dec-7', 'Mon, Dec 7', '2026-12-07', WESTVIEW_AT('2:15 to 3:15')),
+    mySession('busy-hawthorne-dec-8', 'Tue, Dec 8', '2026-12-08', HAWTHORNE_ALVAREZ('1:40 to 2:40')),
+    mySession('busy-lincoln-dec-8', 'Tue, Dec 8', '2026-12-08', LINCOLN_AT('3:30 to 4:30')),
+    mySession('busy-roosevelt-dec-9', 'Wed, Dec 9', '2026-12-09', ROOSEVELT_HADDAD('10:00 to 11:00'), { tag: { text: 'Fill-in', appearance: 'info' } }),
+    mySession('busy-hawthorne-dec-10', 'Thu, Dec 10', '2026-12-10', HAWTHORNE_ALVAREZ('1:40 to 2:40')),
+    mySession('busy-lincoln-dec-10', 'Thu, Dec 10', '2026-12-10', LINCOLN_AT('3:30 to 4:30')),
+    mySession('busy-carver-dec-11', 'Fri, Dec 11', '2026-12-11', CARVER_GRANT('12:50 to 1:50')),
+    mySession('busy-westview-dec-11', 'Fri, Dec 11', '2026-12-11', WESTVIEW_AT('2:15 to 3:15')),
+];
+
+/**
+ * The most sessions a tutor has in a week, Dec 14 to 18: 23, five a day
+ * Monday to Wednesday and four on Thursday and Friday, across six times of
+ * day and five schools. Monday's second has a call-off approved.
+ */
+const MY_MAX_WEEK = (() => {
+    const schools = [CARVER_GRANT, WESTVIEW_AT, HAWTHORNE_ALVAREZ, LINCOLN_AT, ROOSEVELT_HADDAD];
+    const times = ['8:00 to 9:00', '9:30 to 10:30', '11:00 to 12:00', '12:50 to 1:50', '2:15 to 3:15', '3:30 to 4:30'];
+    const days = [['Mon, Dec 14', '2026-12-14', 5], ['Tue, Dec 15', '2026-12-15', 5], ['Wed, Dec 16', '2026-12-16', 5], ['Thu, Dec 17', '2026-12-17', 4], ['Fri, Dec 18', '2026-12-18', 4]];
+    const rows = [];
+    days.forEach(([date, day, count], d) => {
+        for (let k = 0; k < count; k += 1) {
+            const n = rows.length;
+            const extra = d === 0 && k === 1 ? {
+                tag: { text: 'Call-off approved', appearance: 'success', tip: 'Called off 12 or more hours ahead. It is approved automatically and Sam R. is told right away.' },
+            } : {};
+            rows.push(mySession(`max-${day}-${k}`, date, day, schools[(n + k) % schools.length](times[(k + (d % 2)) % times.length]), extra));
+        }
+    });
+    return rows;
+})();
+
+/** Mine with a busy week in the Semester in place of the week of Dec 7. */
+const MY_RANGES_BUSY = {
+    ...MY_RANGES,
+    semester: [...MY_RANGES.semester.slice(0, 3), { band: 'Dec 7 to 11', rows: MY_BUSY_WEEK }],
+};
+
+/** Mine with the most sessions in a week in the Semester, the week of Dec 14. */
+const MY_RANGES_MAX = {
+    ...MY_RANGES,
+    semester: [...MY_RANGES.semester, { band: 'Dec 14 to 18', rows: MY_MAX_WEEK }],
+};
+
 /**
  * The Lincoln Middle fill-in on Fri, Nov 20, already taken by another tutor
  * while the page was open: its Take session finds it gone. `alreadyTaken`
@@ -700,7 +763,8 @@ const slotFilled = (rows) => rows.map((row) => (row.id === WESTVIEW_ADEYEMI_TUES
  * `uploadStopped` (on Fri, Nov 13, read with `SESSIONS_NOV_13_NOW`: one
  * reflection owed and one upload stopped), and `takenFirst` (as `open`, but
  * another tutor already took the Lincoln Middle fill-in), and `slotFilled` (as
- * `open`, but the Westview K-8 Tuesdays fill while the tutor decides). Each holds `open`
+ * `open`, but the Westview K-8 Tuesdays fill while the tutor decides), `busyWeek` (as `open`, with nine
+ * sessions in the week of Dec 7) and `mostInAWeek` (as `open`, with 23 sessions in the week of Dec 14). Each holds `open`
  * (Open to you), `mine` (the Schedule's Mine, by range), `earlier` (the Earlier group: its
  * label, its rows, whether it starts open) and `all` (the Schedule's All
  * sessions). A state drawn on another day than Thu, Nov 19 also holds its
@@ -713,4 +777,6 @@ export const SESSIONS_PAGE = {
     uploadStopped: { open: OPEN_TO_YOU, mine: MY_RANGES_NOV_13, earlier: EARLIER_NOV_13, all: ALL_SESSIONS, now: SESSIONS_NOV_13_NOW },
     takenFirst: { open: takenFirst(OPEN_TO_YOU), mine: MY_RANGES, earlier: EARLIER_THIS_WEEK, all: takenFirst(ALL_SESSIONS) },
     slotFilled: { open: slotFilled(OPEN_TO_YOU), mine: MY_RANGES, earlier: EARLIER_THIS_WEEK, all: slotFilled(ALL_SESSIONS) },
+    busyWeek: { open: OPEN_TO_YOU, mine: MY_RANGES_BUSY, earlier: EARLIER_THIS_WEEK, all: ALL_SESSIONS },
+    mostInAWeek: { open: OPEN_TO_YOU, mine: MY_RANGES_MAX, earlier: EARLIER_THIS_WEEK, all: ALL_SESSIONS },
 };

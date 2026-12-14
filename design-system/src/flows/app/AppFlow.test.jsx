@@ -1686,6 +1686,31 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(await screen.findByRole('menuitem', { name: 'Call off this session' })).toBeInTheDocument();
             expect(screen.queryByRole('menuitem', { name: 'Withdraw call-off' })).toBeNull();
         });
+
+        it('keeps the Calendar and its week across areas, and Log out turns the Schedule back to List', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} hasAccepted={true} />);
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            await openSessions(user);
+
+            // The area holds its arrival frame until its motion settles; the switch shows once it does.
+            await user.click(screen.getByRole('button', { name: 'Calendar' }));
+            await waitFor(() => expect(screen.getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true'));
+            await user.click(screen.getByRole('button', { name: 'Next week' }));
+            expect(screen.getByText('Nov 23 to 27')).toBeInTheDocument();
+
+            await user.click(within(nav()).getByRole('button', { name: 'Home' }));
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            await openSessions(user);
+            expect(screen.getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true');
+            expect(screen.getByText('Nov 23 to 27')).toBeInTheDocument();
+
+            await signOutAndIn(user);
+            await openSessions(user);
+            expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true');
+            await user.click(screen.getByRole('button', { name: 'Calendar' }));
+            expect(await screen.findByText('Nov 16 to 20')).toBeInTheDocument();
+        });
     });
 
     describe('Story play loop', () => {

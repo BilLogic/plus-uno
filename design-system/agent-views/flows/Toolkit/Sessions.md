@@ -12,14 +12,14 @@ Toolkit › Sessions: what is open to the tutor and their own schedule on one pa
 
 **Source:** `design-system/src/flows/toolkit/sessions/`
 
-**Stories:** `design-system/src/flows/toolkit/sessions/Sessions.stories.jsx` — OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignedUp, ViewInSchedule, SeeOtherSlots, TakeThenUndo, SwitchToAllSessions, PageOpenToYou, RowActions, ChangeRange, SearchSchedule, OpenEarlier, EarlierActions, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, CallOffExcused, CallOffThenWithdraw, TestTablesFitAt1280, TestCallOffFitsAt1280
+**Stories:** `design-system/src/flows/toolkit/sessions/Sessions.stories.jsx` — OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignedUp, ViewInSchedule, SeeOtherSlots, TakeThenUndo, SwitchToAllSessions, PageOpenToYou, RowActions, ChangeRange, SearchSchedule, OpenEarlier, EarlierActions, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, CallOffExcused, CallOffThenWithdraw, TestTablesFitAt1280, TestCallOffFitsAt1280, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarWalk
 
 ## Flow frame
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/toolkit/sessions/SessionsPage.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Frame`, `Modal`, `Page`, `Table`
-- **Components:** `Button`, `ButtonItem`, `CloseButton`, `CountTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Facts`, `FilterButton`, `FlagGroup`, `Icon`, `IconButton`, `PopupSelect`, `RadioGroup`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `StatusTag`, `Tabs`, `Tooltip`
+- **Components:** `Button`, `ButtonItem`, `CloseButton`, `CountTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Facts`, `FilterButton`, `FlagGroup`, `Icon`, `IconButton`, `PopupSelect`, `RadioGroup`, `SearchField`, `SectionMessage`, `SegmentedControl`, `Select`, `Sidebar`, `StatusTag`, `Tabs`, `Tooltip`
 
 ## Screens
 
