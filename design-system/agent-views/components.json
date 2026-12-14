@@ -5143,13 +5143,15 @@
         "Hovered",
         "Pressed",
         "Focused",
-        "Overflow"
+        "Overflow",
+        "TestBodyFieldFocusRing"
       ],
       "tokens": [
         "--body-default",
         "--body-default-tracking",
         "--border-width-default",
         "--dialog-body-min-height",
+        "--dialog-body-ring-room",
         "--dialog-inline-sm",
         "--dialog-max-height",
         "--dialog-pad",
@@ -5162,6 +5164,8 @@
         "--ds-surface-material-overlay",
         "--ds-text",
         "--ds-text-subtle",
+        "--focus-ring-offset",
+        "--focus-ring-width",
         "--heading-md",
         "--heading-md-tracking",
         "--plus-overlay-max-height"
