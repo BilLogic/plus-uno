@@ -4,22 +4,28 @@ import PropTypes from 'prop-types';
 import { Button, Sidebar } from '@/components';
 import { Frame } from '@/templates';
 
-import { LEAD_REQUEST_TIME, REFLECTION_SESSION, SESSION_STAGES, TODAYS_SESSIONS } from '../fixtures.js';
+import { GET_READY_TIPS, JOIN_AND_RECORD_STEPS, LEAD_REQUEST_TIME, REFLECTION_SESSION, SESSION_STAGES, TODAYS_SESSIONS } from '../fixtures.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
 import { ReflectionFlowBody } from '../reflection/ReflectionFlow.jsx';
+import GetReady from './GetReady.jsx';
 import SessionHeader from './SessionHeader.jsx';
-import useSessionView, { isStageDone } from './useSessionView.js';
+import useSessionView, { isChecklistDone, isStageDone } from './useSessionView.js';
 
 /** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Navigation', 'Common actions'];
 
+const GET_READY = SESSION_STAGES[0].id;
 const REFLECT = 'reflect';
 
+/** How long the checked list stays on screen before the view moves on to Work with students, as the board times it. */
+export const GET_READY_ADVANCE_MS = 520;
+
 /** A story's or host's starting state for the opened session, leaving out what it does not set. */
-const seedOf = (id, stage, leadRequestedAt) => {
-    const given = Object.fromEntries(Object.entries({ stage, leadRequestedAt }).filter(([, value]) => value != null));
+const seedOf = (id, stage, leadRequestedAt, checkedIds) => {
+    const checked = checkedIds ? Object.fromEntries(checkedIds.map((stepId) => [stepId, true])) : undefined;
+    const given = Object.fromEntries(Object.entries({ stage, leadRequestedAt, checked }).filter(([, value]) => value != null));
     return Object.keys(given).length ? { [id]: given } : undefined;
 };
 
@@ -36,18 +42,23 @@ export const SessionFlowBody = ({
     view,
     initialStage,
     initialLeadRequestedAt,
+    initialChecked,
+    tip = GET_READY_TIPS.lastFeedback,
     leadRequestTime = LEAD_REQUEST_TIME,
     onLeave,
     onRequestLead,
+    onLearnMore,
     onSidebarChange,
     hasOwnFrame = false,
 }) => {
-    const own = useSessionView(seedOf(session.id, initialStage, initialLeadRequestedAt));
+    const own = useSessionView(seedOf(session.id, initialStage, initialLeadRequestedAt, initialChecked));
     const store = view ?? own;
     const [shownId, setShownId] = useState(session.id);
     const root = useRef(null);
     // Set by a move the tutor makes, so the stage's title takes focus once it is drawn; never on first open.
     const moved = useRef(false);
+    // Set when the tutor checks a step, so only their own last check moves the view on, never a list that opens complete.
+    const armed = useRef(false);
 
     // The switcher lists today's sessions, and this session where it falls if it is not among them.
     const list = useMemo(() => switcherSessions(sessions, session), [session, sessions]);
@@ -61,13 +72,32 @@ export const SessionFlowBody = ({
 
     const go = useCallback((stageId) => {
         moved.current = true;
+        armed.current = false;
         store.goTo(shown.id, stageId);
     }, [store, shown.id]);
 
     const choose = useCallback((id) => {
         moved.current = true;
+        armed.current = false;
         setShownId(id);
     }, []);
+
+    const checkStep = (stepId, value) => {
+        armed.current = value;
+        store.check(shown.id, stepId, value);
+    };
+
+    // Every step checked by the tutor's own hand: a beat later the view moves on to Work with students.
+    // Unchecking a step, or leaving, within the beat stops it.
+    // The wait keys on readiness and the session alone; `go` is read through a ref, since it changes with every store change.
+    const readyToMove = stage.id === GET_READY && isChecklistDone(state.checked);
+    const goRef = useRef(go);
+    useEffect(() => { goRef.current = go; }, [go]);
+    useEffect(() => {
+        if (!readyToMove || !armed.current) return undefined;
+        const timer = setTimeout(() => goRef.current(SESSION_STAGES[1].id), GET_READY_ADVANCE_MS);
+        return () => clearTimeout(timer);
+    }, [readyToMove, shown.id]);
 
     useEffect(() => {
         if (!moved.current) return;
@@ -79,10 +109,10 @@ export const SessionFlowBody = ({
     }, [shown.id, state.stage]);
 
     // Keyed on what the ticks read, so a draft typed in Reflect leaves the Sidebar as it is.
-    const { furthest, reflected } = state;
+    const { furthest, reflected, checked } = state;
     const rows = useMemo(
-        () => SESSION_STAGES.map((s) => ({ ...s, done: isStageDone({ furthest, reflected }, s.id) })),
-        [furthest, reflected]
+        () => SESSION_STAGES.map((s) => ({ ...s, done: isStageDone({ furthest, reflected, checked }, s.id) })),
+        [checked, furthest, reflected]
     );
 
     const inner = useMemo(() => ({
@@ -165,7 +195,11 @@ export const SessionFlowBody = ({
                     onClick={() => go(next.id)}
                 />,
             ]}
-        />
+        >
+            {stage.id === GET_READY ? (
+                <GetReady tip={tip} checked={state.checked} onCheck={checkStep} onLearnMore={onLearnMore} />
+            ) : null}
+        </FlowShell>
     );
 
     const body = (
@@ -199,12 +233,14 @@ const bodyPropTypes = {
     sessions: PropTypes.arrayOf(sessionShape),
     /**
      * Optional: the host's `useSessionView()`, which keeps each session's
-     * stage and request while the view is closed. Without it the view keeps
-     * its own, from `initialStage` and `initialLeadRequestedAt`.
+     * stage, checklist and request while the view is closed. Without it the
+     * view keeps its own, from `initialStage`, `initialChecked` and
+     * `initialLeadRequestedAt`.
      */
     view: PropTypes.shape({
         stateOf: PropTypes.func.isRequired,
         goTo: PropTypes.func.isRequired,
+        check: PropTypes.func.isRequired,
         requestLead: PropTypes.func.isRequired,
         markReflected: PropTypes.func.isRequired,
         saveDraft: PropTypes.func.isRequired,
@@ -213,12 +249,23 @@ const bodyPropTypes = {
     initialStage: PropTypes.oneOf(SESSION_STAGES.map((s) => s.id)),
     /** When a lead tutor was already requested in the opened session, such as "3:58": a drawn board's story. */
     initialLeadRequestedAt: PropTypes.string,
+    /** The Get ready steps already checked when the opened session first shows (`JOIN_AND_RECORD_STEPS` ids), such as the room range step once the lead has finished assignments. */
+    initialChecked: PropTypes.arrayOf(PropTypes.oneOf(JOIN_AND_RECORD_STEPS.map((step) => step.id))),
+    /** The tip Get ready opens with (`GET_READY_TIPS`): from the last feedback by default. */
+    tip: PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        text: PropTypes.string.isRequired,
+        source: PropTypes.string,
+        learnMore: PropTypes.shape({ holds: PropTypes.string }),
+    }),
     /** The time a new lead tutor request is posted at. */
     leadRequestTime: PropTypes.string,
     /** Called by every way out: the Sidebar's Back, Save and exit, and Reflect's own ways back. */
     onLeave: PropTypes.func,
     /** Called with the session when the tutor sends Request lead tutor. */
     onRequestLead: PropTypes.func,
+    /** Called with the tip when the tutor presses its Learn more. */
+    onLearnMore: PropTypes.func,
     /**
      * Optional: called with `{ inner, activeId, onSelect, toggleInPage }` when hosted in an outer Frame,
      * the hosted flows' `{ inner }` with what a stage list adds; null on leaving.

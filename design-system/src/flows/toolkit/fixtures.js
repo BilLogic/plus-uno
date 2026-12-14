@@ -7,6 +7,7 @@
  * Plain data only: a flow screen reads these values and owns how it shows them.
  */
 
+import { CLIPS } from '../training/clips/fixtures.js';
 import { dateOf, MONTHS, SHORT_WEEKDAYS } from './sessions/slotDates.js';
 
 /** Attendance as the session records it, in the order the boards list it. */
@@ -149,6 +150,57 @@ export const SESSION_STAGES = [
     { id: 'get-ready', text: 'Get ready' },
     { id: 'work-with-students', text: 'Work with students' },
     { id: 'reflect', text: 'Reflect' },
+];
+
+/** The clip behind the last feedback's tip: a tutor asking the student to explain it back. */
+const EXPLAIN_IT_BACK = CLIPS.find((clip) => clip.id === 'explain-it-back');
+
+/**
+ * The tip Get ready opens with, one line carried from the tutor's last
+ * feedback. `source` says where it came from (the tip's tooltip). `learnMore`
+ * is null when there is no lesson behind the tip; its `holds` names the lesson
+ * and clip (Learn more's tooltip), null where none is drawn. The
+ * first-session tip is a general one with no earlier feedback to name.
+ */
+export const GET_READY_TIPS = {
+    lastFeedback: {
+        id: 'last-feedback',
+        text: `Next time, try asking ${STUDENTS[0].firstName} to walk you through her work before you move on.`,
+        source: `From your Nov 2 to 13 feedback · AI Coach, approved by ${SUPERVISOR.name} · Seen in 3 sessions, ${STUDENTS[0].firstName} is on your likely list`,
+        learnMore: { holds: `Lesson · Asking students to explain their work · 6 min. Clip · How ${EXPLAIN_IT_BACK.by.split(' ')[0]} did it · 0:42` },
+    },
+    supervisorItem: {
+        id: 'supervisor-item',
+        text: 'Plan one step to name when a student says “I can’t do this.”',
+        source: `From your Nov 2 to 13 feedback · ${SUPERVISOR.name} · Before the session`,
+        learnMore: null,
+    },
+    firstSession: {
+        id: 'first-session',
+        text: 'Ask a student to explain their thinking out loud. It shows you where they are stuck.',
+        source: null,
+        learnMore: { holds: null },
+    },
+};
+
+/**
+ * Get ready's Join and record checklist, in order. `sub` is a step's second
+ * line. The room range step also checks itself when the lead tutor finishes
+ * assignments; the tutor can still check it by hand.
+ */
+export const JOIN_AND_RECORD_STEPS = [
+    { id: 'join', text: "Join the room in Zoom and tell your lead tutor you've joined" },
+    {
+        id: 'record',
+        text: 'Start a local Zoom recording in your first breakout room',
+        sub: 'Choose Record on this computer. Zoom saves the file when you leave so you can upload it in Reflect.',
+    },
+    {
+        id: 'room-range',
+        text: 'Wait for your lead tutor to share your room range in the Zoom chat',
+        sub: 'Checks itself when your lead finishes assignments.',
+    },
+    { id: 'rooms', text: 'Move each student into their own room' },
 ];
 
 /** The tutor signed in on the Toolkit pages, as the Sidebar's account row shows them. */

@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { GET_READY_TIPS, JOIN_AND_RECORD_STEPS } from '../fixtures.js';
 import SessionFlow from './SessionFlow.jsx';
 
 /**
@@ -10,7 +11,10 @@ import SessionFlow from './SessionFlow.jsx';
  * order, and the stages Get ready, Work with students and Reflect. Every
  * stage can be pressed at any time, and each one the tutor has moved past
  * shows a tick. The foot has Save and exit, then Back and Next named after
- * the stage each leads to. Each stage's title row has a More menu with
+ * the stage each leads to. Get ready opens on a tip from the tutor's last
+ * feedback, then Join and record, four steps in Zoom, one of which checks
+ * itself; once all four are checked the view goes on by itself.
+ * Each stage's title row has a More menu with
  * Request lead tutor, which opens Need help?: where to ask first, and a way
  * to post the request; once sent, a "Lead tutor requested" tag with its time
  * takes the menu's place. Reflect opens the Reflection flow at Session
@@ -18,9 +22,10 @@ import SessionFlow from './SessionFlow.jsx';
  * Choosing another session in the switcher shows it where the tutor left
  * it. Data lives in memory and resets on reload.
  *
- * One story per drawn board (6.2 the tutor's session switcher) and per
- * Need help? state (the menu open, the request popup, the request sent),
- * each ending on its state, and the whole flow. A story with a play is a
+ * One story per drawn board (5.1 Get ready, 6.2 the tutor's session
+ * switcher), per Get ready state (first session, a supervisor's tip,
+ * assignments ready) and per Need help? state (the menu open, the request
+ * popup, the request sent), each ending on its state, and the whole flow. A story with a play is a
  * test: `SessionView.test.jsx` runs each one on jsdom, and the Storybook run
  * in the browser.
  *
@@ -34,6 +39,7 @@ export default {
     args: {
         onLeave: fn(),
         onRequestLead: fn(),
+        onLearnMore: fn(),
     },
     render: (args) => (
         <div style={{ blockSize: '100vh' }}>
@@ -85,6 +91,87 @@ export const WholeFlow = {
         await userEvent.click(stage(canvas, 'Get ready'));
         await pageTitle(canvas, 'Get ready');
         await expect(stage(canvas, 'Get ready')).toHaveAttribute('aria-current', 'page');
+    },
+};
+
+const checklist = (canvas) => canvas.getByRole('region', { name: 'Join and record' });
+const step = (canvas, n) => within(checklist(canvas)).getByRole('checkbox', { name: JOIN_AND_RECORD_STEPS[n].text });
+const checkedStates = (canvas) => within(checklist(canvas)).getAllByRole('checkbox').map((box) => box.getAttribute('aria-checked'));
+
+/**
+ * Board 5.1, Get ready. The tip from the tutor's last feedback, its source
+ * in the tooltip, with Learn more; then Join and record, nothing checked yet.
+ */
+export const GetReady = {
+    name: 'Get ready',
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Get ready');
+        await expect(canvas.getByText(GET_READY_TIPS.lastFeedback.text)).toHaveAccessibleDescription(GET_READY_TIPS.lastFeedback.source);
+        await expect(canvas.getByRole('button', { name: 'Learn more' })).toHaveAccessibleDescription(GET_READY_TIPS.lastFeedback.learnMore.holds);
+        await expect(checkedStates(canvas)).toEqual(['false', 'false', 'false', 'false']);
+        await expect(within(footer(canvas)).getByRole('button', { name: 'Next: Work with students' })).toBeEnabled();
+    },
+};
+
+/** Get ready, first session: no earlier session to recall, so the tip is a general one, with Learn more. */
+export const GetReadyFirstSession = {
+    name: 'Get ready: first session',
+    args: { tip: GET_READY_TIPS.firstSession },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Get ready');
+        await expect(canvas.getByText(GET_READY_TIPS.firstSession.text)).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Learn more' })).toBeInTheDocument();
+    },
+};
+
+/** Get ready, tip from a supervisor item: the supervisor's item, its source in the tooltip, and no Learn more. */
+export const GetReadySupervisorTip = {
+    name: 'Get ready: tip from a supervisor item',
+    args: { tip: GET_READY_TIPS.supervisorItem },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Get ready');
+        await expect(canvas.getByText(GET_READY_TIPS.supervisorItem.text)).toHaveAccessibleDescription(GET_READY_TIPS.supervisorItem.source);
+        await expect(canvas.queryByRole('button', { name: 'Learn more' })).toBeNull();
+    },
+};
+
+/** Get ready, assignments ready: the lead finished assignments, so the room range step checked itself. */
+export const GetReadyAssignmentsReady = {
+    name: 'Get ready: assignments ready',
+    args: { initialChecked: ['room-range'] },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Get ready');
+        await expect(checkedStates(canvas)).toEqual(['false', 'false', 'true', 'false']);
+    },
+};
+
+/**
+ * Test: the tutor checks all four steps by hand; a beat later the view is on
+ * Work with students with focus on its title, and Get ready shows done.
+ */
+export const TestChecklistWalk = {
+    name: 'Test: check every step and move on',
+    tags: ['!dev'],
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Get ready');
+        await userEvent.click(step(canvas, 0));
+        await userEvent.click(step(canvas, 1));
+        await userEvent.click(step(canvas, 2));
+        await userEvent.click(step(canvas, 3));
+        await expect(checkedStates(canvas)).toEqual(['true', 'true', 'true', 'true']);
+
+        const work = await canvas.findByRole('heading', { level: 1, name: 'Work with students' }, { timeout: 3000 });
+        await waitFor(() => expect(work).toHaveFocus());
+        await expect(stage(canvas, 'Get ready')).toHaveTextContent('Done');
+
+        await userEvent.click(within(footer(canvas)).getByRole('button', { name: 'Back: Get ready' }));
+        await pageTitle(canvas, 'Get ready');
+        await expect(checkedStates(canvas), 'the checklist is kept').toEqual(['true', 'true', 'true', 'true']);
     },
 };
 
@@ -234,7 +321,16 @@ const pageFaults = (canvasElement, canvas) => {
     const row = beside && Math.abs(top(beside) - top(title)) > 4 ? [`title row wraps: ${beside.textContent.trim() || 'More'}`] : [];
     const surface = canvasElement.querySelector('.plus-frame__surface');
     const wide = surface && surface.scrollWidth > surface.clientWidth ? ['page wider than the screen'] : [];
-    return [...clipped, ...row, ...wide, ...(linesOf(title) > 1 ? ['title on more than one line'] : [])];
+    // Get ready: each step reads whole inside its row, and the tip's Learn more on one line.
+    const steps = canvas.queryByRole('region', { name: 'Join and record' });
+    const rows = steps
+        ? [...steps.querySelectorAll('.plus-choice-card')]
+            .filter((row) => row.scrollWidth > row.clientWidth)
+            .map((row) => `step clipped: ${row.textContent.trim()}`)
+        : [];
+    const learn = canvas.queryByRole('button', { name: 'Learn more' });
+    const learnFaults = learn && (learn.scrollWidth > learn.clientWidth || linesOf(learn) > 1) ? ['Learn more clipped'] : [];
+    return [...clipped, ...row, ...wide, ...rows, ...learnFaults, ...(linesOf(title) > 1 ? ['title on more than one line'] : [])];
 };
 
 /** Test stories: run by the test runners, kept out of the sidebar. */
@@ -262,13 +358,16 @@ const readyToMeasure = async (canvasElement, name) => {
 /**
  * On a 1280 screen with the Sidebar open: on each stage before Reflect, the
  * title row stays one line with More beside it, and again with the
- * "Lead tutor requested" tag; every action in the foot reads whole on one line.
+ * "Lead tutor requested" tag; every action in the foot reads whole on one
+ * line; on Get ready, each step reads whole in its row and the tip's Learn
+ * more stays on one line.
  */
 export const TestFitsAt1280 = {
     ...AT_1280,
     name: 'Test: the session view fits at 1280',
     play: async ({ canvasElement }) => {
         let canvas = await readyToMeasure(canvasElement, 'Get ready');
+        await expect(canvas.getByRole('region', { name: 'Join and record' }), 'Get ready is drawn').toBeVisible();
         await expect(pageFaults(canvasElement, canvas), 'Get ready').toEqual([]);
         await userEvent.click(within(footer(canvas)).getByRole('button', { name: 'Next: Work with students' }));
         canvas = await readyToMeasure(canvasElement, 'Work with students');

@@ -560,6 +560,31 @@
         "CaughtUp"
       ]
     },
+    "ChecklistRow": {
+      "name": "Checklist row",
+      "componentName": "ChecklistRow",
+      "flow": "Toolkit",
+      "description": "One step of a session's setup checklist: a bordered row with a checkbox and the step in words, and an optional second line under it. One click anywhere on the row checks it; another unchecks it.",
+      "source": "design-system/src/flows/toolkit/session/ChecklistRow.jsx",
+      "storyFile": "design-system/src/flows/toolkit/session/ChecklistRow.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Checkbox"
+        ],
+        "templates": [],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Session view"
+      ],
+      "states": [
+        "Unchecked",
+        "Checked",
+        "WithSecondLine",
+        "TrackedStepWaiting",
+        "TrackedStepChecked"
+      ]
+    },
     "DueBanner": {
       "name": "Due banner",
       "componentName": "DueBanner",
