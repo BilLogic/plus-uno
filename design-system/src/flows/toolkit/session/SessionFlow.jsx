@@ -4,37 +4,67 @@ import PropTypes from 'prop-types';
 import { Button, Sidebar } from '@/components';
 import { Frame } from '@/templates';
 
-import { GET_READY_TIPS, JOIN_AND_RECORD_STEPS, LEAD_REQUEST_TIME, REFLECTION_SESSION, SESSION_STAGES, TODAYS_SESSIONS } from '../fixtures.js';
+import {
+    ATTENDANCE_OPTIONS,
+    ENGAGEMENT_OPTIONS,
+    GET_READY_TIPS,
+    GOAL_STATUSES,
+    JOIN_AND_RECORD_STEPS,
+    LEAD_REQUEST_TIME,
+    REFLECTION_SESSION,
+    rosterOf,
+    SESSION_STAGES,
+    TODAYS_SESSIONS,
+} from '../fixtures.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
 import { ReflectionFlowBody } from '../reflection/ReflectionFlow.jsx';
 import GetReady from './GetReady.jsx';
 import SessionHeader from './SessionHeader.jsx';
+import StudentRows from './StudentRows.jsx';
 import useSessionView, { isChecklistDone, isStageDone } from './useSessionView.js';
 
 /** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Navigation', 'Common actions'];
 
 const GET_READY = SESSION_STAGES[0].id;
+const WORK = SESSION_STAGES[1].id;
 const REFLECT = 'reflect';
 
 /** How long the checked list stays on screen before the view moves on to Work with students, as the board times it. */
 export const GET_READY_ADVANCE_MS = 520;
 
 /** A story's or host's starting state for the opened session, leaving out what it does not set. */
-const seedOf = (id, stage, leadRequestedAt, checkedIds) => {
+const seedOf = (id, stage, leadRequestedAt, checkedIds, recorded) => {
     const checked = checkedIds ? Object.fromEntries(checkedIds.map((stepId) => [stepId, true])) : undefined;
-    const given = Object.fromEntries(Object.entries({ stage, leadRequestedAt, checked }).filter(([, value]) => value != null));
+    const given = Object.fromEntries(Object.entries({ stage, leadRequestedAt, checked, recorded }).filter(([, value]) => value != null));
     return Object.keys(given).length ? { [id]: given } : undefined;
 };
+
+/**
+ * The session as Reflect opens it: each student with what Work with students
+ * recorded, and a student not marked there left unset.
+ */
+const reflectedSession = (session, roster, recorded) => ({
+    ...session,
+    students: roster.map(({ goalStatus: _goal, color: _color, ...student }) => ({
+        note: null,
+        attendanceReason: '',
+        ...session.students.find((s) => s.id === student.id),
+        ...student,
+        attendance: recorded[student.id]?.attendance ?? null,
+        engagement: recorded[student.id]?.engagement ?? null,
+    })),
+});
 
 /**
  * The body of the session view (everything inside the Frame): the stage the
  * tutor is on, with Save and exit, Back and Next along the foot. Get ready
  * and Work with students draw their title row; Reflect is the Reflection
- * flow's body at Session information, with its own footer. It reports its
- * inner Sidebar (`onSidebarChange`) to a host that owns the Frame.
+ * flow's body at Session information, with its own footer, its attendance
+ * and engagement as Work with students recorded them. It reports its inner
+ * Sidebar (`onSidebarChange`) to a host that owns the Frame.
  */
 export const SessionFlowBody = ({
     session = REFLECTION_SESSION,
@@ -43,15 +73,20 @@ export const SessionFlowBody = ({
     initialStage,
     initialLeadRequestedAt,
     initialChecked,
+    initialRecorded,
+    roster,
+    rosterStatus = 'ready',
     tip = GET_READY_TIPS.lastFeedback,
     leadRequestTime = LEAD_REQUEST_TIME,
     onLeave,
     onRequestLead,
     onLearnMore,
+    onOpenStudent,
+    onRetryRoster,
     onSidebarChange,
     hasOwnFrame = false,
 }) => {
-    const own = useSessionView(seedOf(session.id, initialStage, initialLeadRequestedAt, initialChecked));
+    const own = useSessionView(seedOf(session.id, initialStage, initialLeadRequestedAt, initialChecked, initialRecorded));
     const store = view ?? own;
     const [shownId, setShownId] = useState(session.id);
     const root = useRef(null);
@@ -68,6 +103,10 @@ export const SessionFlowBody = ({
     const at = SESSION_STAGES.findIndex((s) => s.id === state.stage);
     const stage = SESSION_STAGES[at];
     const isReflect = stage.id === REFLECT;
+    // A given roster and its loading state belong to the opened session; another session lists its own students.
+    const isOpened = shown.id === session.id;
+    const students = useMemo(() => (isOpened && roster ? roster : rosterOf(shown)), [isOpened, roster, shown]);
+    const studentsStatus = isOpened ? rosterStatus : 'ready';
     const leave = useCallback(() => onLeave?.(), [onLeave]);
 
     const go = useCallback((stageId) => {
@@ -156,10 +195,15 @@ export const SessionFlowBody = ({
     const prev = SESSION_STAGES[at - 1];
     const next = SESSION_STAGES[at + 1];
 
+    const reflectSession = useMemo(
+        () => (isReflect ? reflectedSession(shown, students, state.recorded) : null),
+        [isReflect, shown, state.recorded, students]
+    );
+
     const content = isReflect ? (
         <ReflectionFlowBody
             key={shown.id}
-            session={shown}
+            session={reflectSession}
             initialScreen={state.draft?.screen}
             initialAnswers={state.draft?.answers}
             onLeave={leave}
@@ -199,6 +243,16 @@ export const SessionFlowBody = ({
             {stage.id === GET_READY ? (
                 <GetReady tip={tip} checked={state.checked} onCheck={checkStep} onLearnMore={onLearnMore} />
             ) : null}
+            {stage.id === WORK ? (
+                <StudentRows
+                    students={students}
+                    recorded={state.recorded}
+                    status={studentsStatus}
+                    onRecord={(studentId, row) => store.record(shown.id, studentId, row)}
+                    onOpenStudent={onOpenStudent}
+                    onRetry={onRetryRoster}
+                />
+            ) : null}
         </FlowShell>
     );
 
@@ -233,14 +287,16 @@ const bodyPropTypes = {
     sessions: PropTypes.arrayOf(sessionShape),
     /**
      * Optional: the host's `useSessionView()`, which keeps each session's
-     * stage, checklist and request while the view is closed. Without it the
-     * view keeps its own, from `initialStage`, `initialChecked` and
+     * stage, checklist, recorded attendance and engagement, and request while
+     * the view is closed. Without it the view keeps its own, from
+     * `initialStage`, `initialChecked`, `initialRecorded` and
      * `initialLeadRequestedAt`.
      */
     view: PropTypes.shape({
         stateOf: PropTypes.func.isRequired,
         goTo: PropTypes.func.isRequired,
         check: PropTypes.func.isRequired,
+        record: PropTypes.func.isRequired,
         requestLead: PropTypes.func.isRequired,
         markReflected: PropTypes.func.isRequired,
         saveDraft: PropTypes.func.isRequired,
@@ -251,6 +307,20 @@ const bodyPropTypes = {
     initialLeadRequestedAt: PropTypes.string,
     /** The Get ready steps already checked when the opened session first shows (`JOIN_AND_RECORD_STEPS` ids), such as the room range step once the lead has finished assignments. */
     initialChecked: PropTypes.arrayOf(PropTypes.oneOf(JOIN_AND_RECORD_STEPS.map((step) => step.id))),
+    /** What Work with students has recorded in the opened session when it first shows, by student id (`{ attendance, engagement }`): a drawn board's story. */
+    initialRecorded: PropTypes.objectOf(PropTypes.shape({
+        attendance: PropTypes.oneOf(ATTENDANCE_OPTIONS),
+        engagement: PropTypes.oneOf(ENGAGEMENT_OPTIONS),
+    })),
+    /** The opened session's students as Work with students lists them (`rosterOf`); defaults to the session's own. */
+    roster: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        name: PropTypes.string.isRequired,
+        initials: PropTypes.string.isRequired,
+        goalStatus: PropTypes.oneOf(GOAL_STATUSES),
+    })),
+    /** Whether the opened session's students are `ready`, still `loading`, or failed to load (`error`). */
+    rosterStatus: PropTypes.oneOf(['ready', 'loading', 'error']),
     /** The tip Get ready opens with (`GET_READY_TIPS`): from the last feedback by default. */
     tip: PropTypes.shape({
         id: PropTypes.string.isRequired,
@@ -266,6 +336,10 @@ const bodyPropTypes = {
     onRequestLead: PropTypes.func,
     /** Called with the tip when the tutor presses its Learn more. */
     onLearnMore: PropTypes.func,
+    /** Called with the student when the tutor presses a row's Notes and goals. */
+    onOpenStudent: PropTypes.func,
+    /** Try again, when the opened session's students did not load. */
+    onRetryRoster: PropTypes.func,
     /**
      * Optional: called with `{ inner, activeId, onSelect, toggleInPage }` when hosted in an outer Frame,
      * the hosted flows' `{ inner }` with what a stage list adds; null on leaving.
@@ -284,7 +358,9 @@ SessionFlowBody.propTypes = bodyPropTypes;
  * each always pressable, with a tick on each the tutor has moved past. Each
  * stage's title row carries the More menu with Request lead tutor; the foot
  * carries Save and exit, then Back and Next named after the neighboring
- * stage. Reflect opens the Reflection flow at Session information.
+ * stage. Work with students lists the session's students, to mark attendance
+ * and engagement; Reflect opens the Reflection flow at Session information,
+ * with what was marked there.
  *
  * It keeps where the tutor is in each session in memory (`useSessionView`),
  * so switching sessions, or leaving and coming back in the app, finds each

@@ -6,12 +6,14 @@ const indexOfStage = (id) => SESSION_STAGES.findIndex((stage) => stage.id === id
 
 /**
  * A session as the tutor first opens it: on Get ready, nothing checked or
- * moved past, no reflection sent or drafted and no lead tutor asked for.
- * `checked` holds Get ready's checklist by step id; `furthest` is the index
+ * moved past, no reflection sent or drafted, no lead tutor asked for and
+ * no student marked. `checked` holds Get ready's checklist by step id;
+ * `recorded` holds Work with students' attendance and engagement by student
+ * id (`{ attendance, engagement }`); `furthest` is the index
  * of the furthest stage the tutor has been on; `draft` is the reflection as
  * Reflect last reported it (`{ screen, answers }`).
  */
-const FRESH = { stage: SESSION_STAGES[0].id, checked: {}, furthest: 0, reflected: false, draft: null, leadRequestedAt: null };
+const FRESH = { stage: SESSION_STAGES[0].id, checked: {}, recorded: {}, furthest: 0, reflected: false, draft: null, leadRequestedAt: null };
 
 /** A session's state as given: a stage given alone counts as reached. */
 const startOf = (given = {}) => ({
@@ -24,9 +26,10 @@ const startOf = (given = {}) => ({
  * What the tutor did in each session they opened, kept in memory by session
  * id, so leaving a session and coming back, or switching to another session
  * and back, finds it as it was: the stage they were on, Get ready's
- * checklist, the stages they moved past, the reflection's step and answers,
- * whether it was sent, and when they asked for a lead tutor. `initial` seeds
- * sessions by id (`{ stage, checked, leadRequestedAt }`), as a story draws
+ * checklist, each student's attendance and engagement, the stages they moved
+ * past, the reflection's step and answers, whether it was sent, and when they
+ * asked for a lead tutor. `initial` seeds sessions by id
+ * (`{ stage, checked, recorded, leadRequestedAt }`), as a story draws
  * them; `reset` returns to it, as Log out does.
  */
 const useSessionView = (initial) => {
@@ -50,6 +53,11 @@ const useSessionView = (initial) => {
         checked: { ...s.checked, [stepId]: value },
     })), [change]);
 
+    const record = useCallback((id, studentId, row) => change(id, (s) => ({
+        ...s,
+        recorded: { ...s.recorded, [studentId]: row },
+    })), [change]);
+
     const requestLead = useCallback((id, time) => change(id, (s) => ({ ...s, leadRequestedAt: time })), [change]);
 
     const markReflected = useCallback((id) => change(id, (s) => ({ ...s, reflected: true })), [change]);
@@ -59,8 +67,8 @@ const useSessionView = (initial) => {
     const reset = useCallback(() => setById(seed), [seed]);
 
     return useMemo(
-        () => ({ stateOf, goTo, check, requestLead, markReflected, saveDraft, reset }),
-        [check, goTo, markReflected, requestLead, reset, saveDraft, stateOf]
+        () => ({ stateOf, goTo, check, record, requestLead, markReflected, saveDraft, reset }),
+        [check, goTo, markReflected, record, requestLead, reset, saveDraft, stateOf]
     );
 };
 

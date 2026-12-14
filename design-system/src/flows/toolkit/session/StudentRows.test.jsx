@@ -1,0 +1,157 @@
+import React, { useState } from 'react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { PEAK_ROSTER, PRE_SESSION_ROSTER, WORKING_RECORDED } from '../fixtures.js';
+import StudentRows, { PART_PATTERNS } from './StudentRows.jsx';
+
+/**
+ * Work with students' rows as a tutor marks them: attendance first, then
+ * engagement, which waits for attendance and drops out for an absent student;
+ * each student's goal status as a plain tag; and the one row action.
+ */
+afterEach(() => {
+    cleanup();
+    document.body.innerHTML = '';
+});
+
+/** A host that keeps what is recorded, as the session view does. */
+const Host = ({ initial = {}, ...props }) => {
+    const [recorded, setRecorded] = useState(initial);
+    return (
+        <StudentRows
+            students={PRE_SESSION_ROSTER}
+            recorded={recorded}
+            onRecord={(studentId, row) => setRecorded((all) => ({ ...all, [studentId]: row }))}
+            {...props}
+        />
+    );
+};
+
+const table = () => screen.getByRole('table', { name: 'Students' });
+const rowOf = (name) => within(table()).getByRole('row', { name: new RegExp(name) });
+const attendance = (name) => screen.getByRole('button', { name: new RegExp(`^Attendance for ${name}`) });
+const engagement = (name) => screen.queryByRole('button', { name: new RegExp(`^Engagement for ${name}`) });
+const pick = async (user, trigger, value) => {
+    await user.click(trigger);
+    await user.click(await screen.findByRole('menuitem', { name: value }));
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+};
+
+describe('Flows › Toolkit › Session view › Student rows', () => {
+    it('declares its patterns', () => {
+        expect(PART_PATTERNS).toEqual(expect.arrayContaining(['Empty', 'Loading', 'Errors']));
+    });
+
+    it('draws Student, Attendance, Engagement, Goals and one unlabeled action, under a hidden Students heading', () => {
+        render(<Host />);
+        expect(screen.getByRole('heading', { name: 'Students' })).toBeInTheDocument();
+        const heads = within(table()).getAllByRole('columnheader').map((h) => h.textContent.trim());
+        expect(heads.slice(0, 4)).toEqual(['Student', 'Attendance', 'Engagement', 'Goals']);
+        expect(heads).toHaveLength(5);
+        expect(within(table()).getAllByRole('row')).toHaveLength(1 + PRE_SESSION_ROSTER.length);
+        expect(screen.queryByRole('checkbox'), 'no selection').toBeNull();
+        expect(screen.queryByRole('searchbox'), 'no search').toBeNull();
+        expect(screen.queryByRole('navigation'), 'no pager').toBeNull();
+        expect(within(table()).queryAllByRole('button', { name: /sort/i }), 'no sorting').toEqual([]);
+    });
+
+    it('opens on attendance and engagement Not set, engagement disabled until attendance is set', () => {
+        render(<Host />);
+        expect(attendance('Iris Calloway')).toHaveAccessibleName('Attendance for Iris Calloway: Not set');
+        expect(attendance('Iris Calloway')).toBeEnabled();
+        expect(engagement('Iris Calloway')).toHaveAccessibleName('Engagement for Iris Calloway: Not set');
+        expect(engagement('Iris Calloway')).toBeDisabled();
+    });
+
+    it('lists Present, Late and Absent, then Fully, Partially and Not engaged once attendance is set', async () => {
+        const user = userEvent.setup();
+        render(<Host />);
+        await user.click(attendance('Wren Haddad'));
+        const options = await screen.findAllByRole('menuitem');
+        expect(options.map((o) => o.textContent)).toEqual(['Present', 'Late', 'Absent']);
+        await user.click(options[0]);
+        await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+        expect(attendance('Wren Haddad')).toHaveAccessibleName('Attendance for Wren Haddad: Present');
+        expect(engagement('Wren Haddad')).toBeEnabled();
+
+        await user.click(engagement('Wren Haddad'));
+        const levels = await screen.findAllByRole('menuitem');
+        expect(levels.map((o) => o.textContent)).toEqual(['Fully engaged', 'Partially engaged', 'Not engaged']);
+        await user.click(levels[2]);
+        await waitFor(() => expect(engagement('Wren Haddad')).toHaveAccessibleName('Engagement for Wren Haddad: Not engaged'));
+    });
+
+    it('draws each value in its tone', () => {
+        render(<Host initial={WORKING_RECORDED} />);
+        expect(attendance('Iris Calloway')).toHaveClass('plus-status--success');
+        expect(attendance('Tobias Kerr')).toHaveClass('plus-status--warning');
+        expect(attendance('Lena Duarte')).toHaveClass('plus-status--danger');
+        expect(attendance('Wren Haddad')).toHaveClass('plus-status--neutral');
+        expect(engagement('Mateo Brandt')).toHaveClass('plus-status--success');
+        expect(engagement('Iris Calloway')).toHaveClass('plus-status--warning');
+    });
+
+    it('empties engagement for an absent student and clears a value set before, keeping the goal tag and the action', async () => {
+        const user = userEvent.setup();
+        render(<Host initial={{ 'iris-calloway': { attendance: 'Present', engagement: 'Partially engaged' } }} />);
+        await pick(user, attendance('Iris Calloway'), 'Absent');
+        expect(engagement('Iris Calloway')).toBeNull();
+        expect(within(rowOf('Iris Calloway')).getByText('Update due')).toBeInTheDocument();
+        expect(within(rowOf('Iris Calloway')).getByRole('button', { name: 'Notes and goals, Iris Calloway' })).toBeInTheDocument();
+
+        await pick(user, attendance('Iris Calloway'), 'Present');
+        expect(engagement('Iris Calloway'), 'back from Absent, engagement starts again').toHaveAccessibleName('Engagement for Iris Calloway: Not set');
+    });
+
+    it('shows each goal status as a plain tag: Checked in success, the rest in warning', () => {
+        render(<Host />);
+        const goal = (name, text) => within(rowOf(name)).getByText(text).closest('.plus-status');
+        expect(goal('Iris Calloway', 'Update due')).toHaveClass('plus-status--warning');
+        expect(goal('Mateo Brandt', 'Checked')).toHaveClass('plus-status--success');
+        expect(goal('Wren Haddad', 'To set')).toHaveClass('plus-status--warning');
+        expect(goal('Tobias Kerr', 'Check due')).toHaveClass('plus-status--warning');
+        expect(goal('Iris Calloway', 'Update due').tagName).not.toBe('BUTTON');
+    });
+
+    it('has one Notes and goals button per row, which hands the student over', async () => {
+        const user = userEvent.setup();
+        const onOpenStudent = vi.fn();
+        render(<Host onOpenStudent={onOpenStudent} />);
+        const buttons = screen.getAllByRole('button', { name: /^Notes and goals, / });
+        expect(buttons).toHaveLength(PRE_SESSION_ROSTER.length);
+        await user.click(screen.getByRole('button', { name: 'Notes and goals, Mateo Brandt' }));
+        expect(onOpenStudent).toHaveBeenCalledWith(expect.objectContaining({ id: 'mateo-brandt' }));
+    });
+
+    it('says so when no students are assigned', () => {
+        render(<Host students={[]} />);
+        expect(screen.getByText('No students are assigned to you yet')).toBeInTheDocument();
+        expect(screen.getByText('Your lead assigns them before the session, and they appear here with attendance, goals and notes.')).toBeInTheDocument();
+        expect(screen.queryByRole('columnheader')).toBeNull();
+    });
+
+    it('draws placeholder rows under the column heads while students load', () => {
+        render(<Host status="loading" />);
+        expect(within(table()).getAllByRole('columnheader')).toHaveLength(5);
+        expect(screen.queryByRole('button', { name: /^Attendance for/ })).toBeNull();
+        expect(table().querySelectorAll('.plus-skeleton').length).toBeGreaterThan(0);
+    });
+
+    it('says when students did not load, with Try again', async () => {
+        const user = userEvent.setup();
+        const onRetry = vi.fn();
+        render(<Host status="error" onRetry={onRetry} />);
+        expect(within(table()).getAllByRole('columnheader')).toHaveLength(5);
+        expect(screen.getByText('Could not load students for this session. Try again, or reload the page.')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Try again' }));
+        expect(onRetry).toHaveBeenCalledTimes(1);
+    });
+
+    it('lists a peak of 11 students with nothing else changing', () => {
+        render(<Host students={PEAK_ROSTER} />);
+        expect(PEAK_ROSTER).toHaveLength(11);
+        expect(within(table()).getAllByRole('row')).toHaveLength(12);
+    });
+});
