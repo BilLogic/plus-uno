@@ -1,7 +1,7 @@
 import React from 'react';
 import { expectHovered, expectPressed, expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import { expect, userEvent, within } from 'storybook/test';
-import { Button, Dialog, DIALOG_WIDTHS, DIALOG_WIDTH_PX, FooterActions, IconButton } from '@/components';
+import { Button, Dialog, DIALOG_WIDTHS, DIALOG_WIDTH_PX, FooterActions, IconButton, TextArea } from '@/components';
 import { Do, Dont, DoDont } from '@/storybook-docs/foundation-blocks.jsx';
 import { FigureScreen } from '@/storybook-docs/ds-docs-layout.jsx';
 import { footerTracks } from '@/storybook-docs/lib/full-bleed-footer.jsx';
@@ -596,5 +596,37 @@ export const Overflow = {
         await expectInsideWell(heading, panel);
         await expectInsideWell(canvas.getByRole('button', { name: 'Close' }), panel);
         await expectNoSilentClip(panel);
+    },
+};
+
+/**
+ * Focus ring room: the body scrolls, so it clips whatever is drawn past its
+ * edge. A field as wide as the body draws its focus ring outside itself, so
+ * the body keeps room for the ring on every side and the ring shows whole.
+ */
+export const TestBodyFieldFocusRing = {
+    name: 'Test: a full-width field keeps its whole focus ring',
+    render: () => (
+        <Dialog width="6-col" title="Add a note" onClose={() => {}}>
+            <TextArea label="Note" rows={3} />
+        </Dialog>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const input = canvas.getByRole('textbox', { name: 'Note' });
+        await userEvent.click(input);
+        // The ring is the outline of whichever box draws it: the control or its field wrapper.
+        let ringed = input;
+        while (ringed && getComputedStyle(ringed).outlineStyle === 'none') ringed = ringed.parentElement;
+        await expect(ringed, 'something draws a focus ring').toBeTruthy();
+        const style = getComputedStyle(ringed);
+        const reach = parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset));
+        await expect(reach, 'the ring is drawn outside the field').toBeGreaterThan(0);
+        const ring = ringed.getBoundingClientRect();
+        const body = canvasElement.querySelector('.plus-dialog-body').getBoundingClientRect();
+        await expect(ring.left - reach, 'the ring\'s left edge is inside the body').toBeGreaterThanOrEqual(body.left - 0.5);
+        await expect(ring.right + reach, 'the ring\'s right edge is inside the body').toBeLessThanOrEqual(body.right + 0.5);
+        await expect(ring.top - reach, 'the ring\'s top edge is inside the body').toBeGreaterThanOrEqual(body.top - 0.5);
+        await expect(ring.bottom + reach, 'the ring\'s bottom edge is inside the body').toBeLessThanOrEqual(body.bottom + 0.5);
     },
 };
