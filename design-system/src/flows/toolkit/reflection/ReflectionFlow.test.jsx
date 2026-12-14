@@ -121,6 +121,24 @@ describe('ReflectionFlow, the shell', () => {
         expect(screen.getByRole('status')).toHaveTextContent('Saved');
     });
 
+    it('reports the draft to a host as it changes: the screen and the answers, not on opening', async () => {
+        const user = userEvent.setup();
+        const onDraftChange = vi.fn();
+        render(<ReflectionFlow onDraftChange={onDraftChange} />);
+        await title('Session information');
+        expect(onDraftChange).not.toHaveBeenCalled();
+
+        await user.click(screen.getByRole('button', { name: 'Attach the recording' }));
+        expect(onDraftChange).toHaveBeenLastCalledWith({
+            screen: 'session-information',
+            answers: expect.objectContaining({ 'session-information': { attached: true } }),
+        });
+
+        await user.click(screen.getByRole('button', { name: 'Next: Students' }));
+        await title('How did each student do?');
+        expect(onDraftChange).toHaveBeenLastCalledWith(expect.objectContaining({ screen: 'students' }));
+    });
+
     it('draws a step\'s titleAside beside its title, and Back to Reflections when opened from there', async () => {
         render(<ReflectionFlow initialScreen="students" from="reflections" />);
         const heading = await title('How did each student do?');

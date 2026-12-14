@@ -290,9 +290,11 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
             },
             { key: row.students, content: <span style={subtle}>{row.students}</span> },
             { key: statusKey, content: status },
+            // Where the session view opened from: climbing back out returns focus to this cell's Button.
             {
                 key: 'action',
                 align: 'end',
+                'data-drill-row': row.id,
                 content: rowActionOf(),
             },
         ],

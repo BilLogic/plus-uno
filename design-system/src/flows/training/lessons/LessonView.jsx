@@ -213,7 +213,7 @@ export const LessonViewBody = ({
     }), [isReady, lesson?.sections]);
 
     useEffect(() => {
-        onSidebarChange?.(sidebarInner);
+        onSidebarChange?.({ inner: sidebarInner });
         return () => onSidebarChange?.(null);
     }, [onSidebarChange, sidebarInner]);
 
@@ -523,7 +523,7 @@ LessonViewBody.propTypes = {
     onOpenSection: PropTypes.func,
     /** Handler called by Try again in the error state. */
     onRetry: PropTypes.func,
-    /** Callback when the inner Sidebar configuration changes. */
+    /** Optional: called with `{ inner }`, the inner Sidebar config, when hosted in an outer Frame (null on leaving). */
     onSidebarChange: PropTypes.func,
     /** When false, skips rendering Frame around the view so the host app Frame can be used. */
     hasOwnFrame: PropTypes.bool,

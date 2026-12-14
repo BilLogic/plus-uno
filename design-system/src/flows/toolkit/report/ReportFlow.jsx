@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import { Button, Link, PageHeader, SectionMessage, Sidebar } from '@/components';
 
 import { REPORT_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
+import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import ReportForm, { EMPTY_ANSWERS, FIELD_IDS, questionsLeft, recordingMissing } from './ReportForm.jsx';
@@ -75,9 +76,9 @@ export const ReportFlowBody = ({
         setSent(true);
     };
 
-    // The switcher lists today's sessions, as the board does, and this session if it is not among them; this session is selected.
+    // The switcher lists today's sessions, as the board does, and this session where it falls if it is not among them; this session is selected.
     const sessions = useMemo(
-        () => (TUTOR_SESSIONS.some((s) => s.id === session.id) ? TUTOR_SESSIONS : [...TUTOR_SESSIONS, session]),
+        () => switcherSessions(TUTOR_SESSIONS, session),
         [session]
     );
 
@@ -92,12 +93,12 @@ export const ReportFlowBody = ({
         switcher: {
             label: 'Switch session',
             value: session.id,
-            options: sessions.map((s) => ({ id: s.id, text: `${s.school} · ${s.teacher} · ${s.startLabel}` })),
+            options: switcherOptions(sessions),
         },
     }), [sent, session.id, sessions]);
 
     useEffect(() => {
-        onSidebarChange?.(sidebarInner);
+        onSidebarChange?.({ inner: sidebarInner });
         return () => onSidebarChange?.(null);
     }, [onSidebarChange, sidebarInner]);
 
@@ -169,7 +170,7 @@ ReportFlowBody.propTypes = {
     initialAnswers: PropTypes.object,
     /** Called by every way out: the Sidebar's Back to Reflections, Save and exit, and the Modal's Back to reflections. */
     onLeave: PropTypes.func,
-    /** Optional: called with the flow's inner Sidebar config when hosted in an outer Frame. */
+    /** Optional: called with `{ inner }`, the inner Sidebar config, when hosted in an outer Frame (null on leaving). */
     onSidebarChange: PropTypes.func,
     /** Whether the flow renders its own Frame (default false for body). */
     hasOwnFrame: PropTypes.bool,

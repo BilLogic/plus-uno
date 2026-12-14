@@ -614,6 +614,51 @@ export const reflectionSessionOf = (row) => {
 /** Today's session on Thu, Nov 19, open as a tab under the Sidebar Sessions row from sign-in. */
 export const TODAY_SESSION_TAB = { id: 'lincoln-middle-today', label: '3:30 pm · Ms. Whitaker', tooltip: 'Lincoln Middle' };
 
+/** Today's Westview K-8 session at 2:15, as the session view opens it: the reflection sample moved to Westview's class and time. */
+const WESTVIEW_TODAY = {
+    ...REFLECTION_SESSION,
+    id: TUTOR_SESSIONS[0].id,
+    school: WESTVIEW_CLASS.school,
+    teacher: WESTVIEW_CLASS.teacher,
+    time: '2:15 to 3:15',
+    startLabel: TUTOR_SESSIONS[0].startLabel,
+    due: 'Fri, Nov 20 at 3:15 PM',
+    recording: { ...REFLECTION_SESSION.recording, folderName: 'Zoom 2026-11-18 14.15' },
+    students: WESTVIEW_CLASS.students,
+};
+
+/** The sessions the tutor signed up for today, in time order: what the session view's switcher lists. Their ids are `TUTOR_SESSIONS`'. */
+export const TODAYS_SESSIONS = [WESTVIEW_TODAY, REFLECTION_SESSION];
+
+/** The time a lead tutor request is sent, as the boards draw it. */
+export const LEAD_REQUEST_TIME = '3:58';
+
+/** The session tabs that stand for one of today's sessions, and the session each opens. */
+const TODAYS_SESSION_OF_TAB = { [TODAY_SESSION_TAB.id]: REFLECTION_SESSION.id, [WESTVIEW_TODAY.id]: WESTVIEW_TODAY.id };
+
+/**
+ * The session the session view opens for a Sessions row, Home's session or a
+ * session tab. Today's session at a school is the one the switcher lists, so
+ * however the tutor opens it, it is the same session with the same progress.
+ * Another day's row opens that day's session; another tab opens its school's
+ * class on the day its label names.
+ */
+export const sessionViewOf = (entry) => {
+    const today = SESSIONS_DEFAULT_NOW.slice(0, 10);
+    const isToday = entry.day === today || entry.date === today;
+    const todaysId = TODAYS_SESSION_OF_TAB[entry.id]
+        ?? (isToday ? TODAYS_SESSIONS.find((s) => s.school === entry.school)?.id : undefined);
+    const todays = TODAYS_SESSIONS.find((s) => s.id === todaysId);
+    if (todays) return todays;
+    if (entry.day && entry.time) return reflectionSessionOf(entry);
+    const school = entry.school ?? entry.tooltip;
+    const base = TODAYS_SESSIONS.find((s) => s.school === school) ?? REFLECTION_SESSION;
+    const day = entry.label?.split(' · ')[0];
+    // A tab with no label to date it keeps the session it is drawn from as it is.
+    if (!day) return { ...base, id: entry.id };
+    return { ...base, id: entry.id, date: day, startLabel: `${day} ${base.time.split(' to ')[0]}` };
+};
+
 /** Earlier this week on Thu, Nov 19: both reflected. */
 const EARLIER_THIS_WEEK = {
     label: 'Earlier this week',
