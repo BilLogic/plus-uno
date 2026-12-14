@@ -112,6 +112,10 @@ function runSuite() {
     // (scripts/lib/storybook-watchdog.mjs). Without it a hung page held the job
     // to its time limit with no file named.
     '--reporter=./scripts/lib/storybook-watchdog.mjs',
+    // Drops each story's attached accessibility report from the JSON report,
+    // which otherwise grows past the longest string the runtime can hold
+    // (scripts/lib/storybook-report-size.mjs). The gate reads none of it.
+    '--reporter=./scripts/lib/storybook-report-size.mjs',
     `--outputFile=${out}`,
   ];
   console.log(`[storybook] npx ${args.join(' ')}\n`);
