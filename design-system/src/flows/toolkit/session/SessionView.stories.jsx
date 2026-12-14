@@ -421,6 +421,19 @@ const openPopup = async (canvasElement, name) => {
 };
 const noteOf = (dialog) => within(dialog).getByRole('textbox', { name: 'Today’s note' });
 
+/** The focus ring of a focused control, drawn by it or by its field wrapper, shows whole inside the pop-up's scrolling body. */
+const expectWholeFocusRing = async (dialog, control) => {
+    let ringed = control;
+    while (ringed && getComputedStyle(ringed).outlineStyle === 'none') ringed = ringed.parentElement;
+    await expect(ringed, 'something draws a focus ring').toBeTruthy();
+    const style = getComputedStyle(ringed);
+    const reach = parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset));
+    const ring = ringed.getBoundingClientRect();
+    const body = dialog.querySelector('.plus-dialog-body').getBoundingClientRect();
+    await expect(ring.left - reach, 'the ring\'s left edge shows').toBeGreaterThanOrEqual(body.left - 0.5);
+    await expect(ring.right + reach, 'the ring\'s right edge shows').toBeLessThanOrEqual(body.right + 0.5);
+};
+
 /**
  * Student pop-up board 1: Notes and goals pressed on Iris's row opens one
  * 8-column Modal on Tips and notes, her goal status and sessions left in
@@ -451,6 +464,7 @@ export const StudentPopupNoteEmpty = {
         await waitFor(() => expect(noteOf(dialog)).toHaveFocus());
         await expect(noteOf(dialog)).toHaveAttribute('placeholder', 'What did Iris do well, or find hard?');
         await expect(within(dialog).getByText('Notes save as you type')).toBeInTheDocument();
+        await expectWholeFocusRing(dialog, noteOf(dialog));
     },
 };
 
@@ -499,6 +513,13 @@ export const StudentPopupTipOpen = {
         await userEvent.click(popup.getByRole('button', { name: /^Try\s?Have her explain/ }));
         const confidence = await popup.findByText('High confidence');
         await expect(confidence.closest('[tabindex="0"]')).toHaveAccessibleDescription('3 tutors, 5 sessions · last seen Nov 12');
+        // The open row grows to hold its reason: nothing is cut off or drawn over the next row.
+        const item = confidence.closest('.plus-accordion-item');
+        await waitFor(() => expect(confidence.getBoundingClientRect().bottom, 'the open tip holds all of its reason')
+            .toBeLessThanOrEqual(item.getBoundingClientRect().bottom + 0.5));
+        const next = item.nextElementSibling;
+        await expect(confidence.getBoundingClientRect().bottom, 'the reason is not drawn over the next tip')
+            .toBeLessThanOrEqual(next.getBoundingClientRect().top + 0.5);
     },
 };
 
