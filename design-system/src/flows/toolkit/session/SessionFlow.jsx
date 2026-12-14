@@ -1,0 +1,246 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import PropTypes from 'prop-types';
+
+import { Button, Sidebar } from '@/components';
+import { Frame } from '@/templates';
+
+import { LEAD_REQUEST_TIME, REFLECTION_SESSION, SESSION_STAGES, TODAYS_SESSIONS } from '../fixtures.js';
+import FlowShell from '../../shared/FlowShell.jsx';
+import SaveAndExit from '../../shared/SaveAndExit.jsx';
+import { ReflectionFlowBody } from '../reflection/ReflectionFlow.jsx';
+import SessionHeader from './SessionHeader.jsx';
+import useSessionView, { isStageDone } from './useSessionView.js';
+
+/** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
+export const FLOW_PATTERNS = ['Navigation', 'Common actions'];
+
+const REFLECT = 'reflect';
+
+/** The switcher's line for a session: its school, teacher and start, as Reflect's switcher writes it. */
+const switcherText = (s) => `${s.school} · ${s.teacher} · ${s.startLabel}`;
+
+/** A story's or host's starting state for the opened session, leaving out what it does not set. */
+const seedOf = (id, stage, leadRequestedAt) => {
+    const given = Object.fromEntries(Object.entries({ stage, leadRequestedAt }).filter(([, value]) => value != null));
+    return Object.keys(given).length ? { [id]: given } : undefined;
+};
+
+/**
+ * The body of the session view (everything inside the Frame): the stage the
+ * tutor is on, with Save and exit, Back and Next along the foot. Get ready
+ * and Work with students draw their title row; Reflect is the Reflection
+ * flow's body at Session information, with its own footer. It reports its
+ * inner Sidebar (`onSidebarChange`) to a host that owns the Frame.
+ */
+export const SessionFlowBody = ({
+    session = REFLECTION_SESSION,
+    sessions = TODAYS_SESSIONS,
+    view,
+    initialStage,
+    initialLeadRequestedAt,
+    leadRequestTime = LEAD_REQUEST_TIME,
+    onLeave,
+    onRequestLead,
+    onSidebarChange,
+    hasOwnFrame = false,
+}) => {
+    const own = useSessionView(seedOf(session.id, initialStage, initialLeadRequestedAt));
+    const store = view ?? own;
+    const [shownId, setShownId] = useState(session.id);
+    const root = useRef(null);
+    // Set by a move the tutor makes, so the stage's title takes focus once it is drawn; never on first open.
+    const moved = useRef(false);
+
+    // The switcher lists today's sessions, and this session if it is not among them.
+    const list = useMemo(
+        () => (sessions.some((s) => s.id === session.id) ? sessions : [...sessions, session]),
+        [session, sessions]
+    );
+    const shown = list.find((s) => s.id === shownId) ?? session;
+    // Read once per change, so the Sidebar the view reports to its host only changes when the session does.
+    const state = useMemo(() => store.stateOf(shown.id), [store, shown.id]);
+    const at = SESSION_STAGES.findIndex((s) => s.id === state.stage);
+    const stage = SESSION_STAGES[at];
+    const isReflect = stage.id === REFLECT;
+    const leave = useCallback(() => onLeave?.(), [onLeave]);
+
+    const go = useCallback((stageId) => {
+        moved.current = true;
+        store.goTo(shown.id, stageId);
+    }, [store, shown.id]);
+
+    const choose = useCallback((id) => {
+        moved.current = true;
+        setShownId(id);
+    }, []);
+
+    useEffect(() => {
+        if (!moved.current) return;
+        moved.current = false;
+        const title = root.current?.querySelector('h1');
+        if (!title) return;
+        title.tabIndex = -1;
+        title.focus({ preventScroll: true });
+    }, [shown.id, state.stage]);
+
+    const rows = useMemo(() => SESSION_STAGES.map((s) => ({ ...s, done: isStageDone(state, s.id) })), [state]);
+
+    const inner = useMemo(() => ({
+        areaLabel: 'Sessions',
+        label: 'Session stages',
+        rows,
+        switcher: {
+            label: 'Switch session',
+            value: shown.id,
+            options: list.map((s) => ({ id: s.id, text: switcherText(s) })),
+            onChange: choose,
+        },
+    }), [choose, list, rows, shown.id]);
+
+    const report = useMemo(
+        () => ({ inner, activeId: stage.id, onSelect: go, toggleInPage: isReflect }),
+        [go, inner, isReflect, stage.id]
+    );
+
+    useEffect(() => {
+        onSidebarChange?.(report);
+        return () => onSidebarChange?.(null);
+    }, [onSidebarChange, report]);
+
+    const sidebar = (
+        <Sidebar
+            user="tutor"
+            storageKey={null}
+            activeId={stage.id}
+            inner={inner}
+            onBack={leave}
+            onSelect={go}
+        />
+    );
+
+    const requestLead = () => {
+        store.requestLead(shown.id, leadRequestTime);
+        onRequestLead?.(shown);
+    };
+
+    const prev = SESSION_STAGES[at - 1];
+    const next = SESSION_STAGES[at + 1];
+
+    const content = isReflect ? (
+        <ReflectionFlowBody
+            key={shown.id}
+            session={shown}
+            onLeave={leave}
+            onSubmit={() => store.markReflected(shown.id)}
+        />
+    ) : (
+        <FlowShell
+            hasOwnFrame={false}
+            sidebar={sidebar}
+            header={(
+                <SessionHeader
+                    title={stage.text}
+                    requestedAt={state.leadRequestedAt}
+                    onRequestLead={requestLead}
+                />
+            )}
+            actionsLabel="Session stages"
+            leadingAction={<SaveAndExit appearance="link" spacing="default" onExit={leave} />}
+            actions={[
+                <Button
+                    key="back"
+                    text={prev ? `Back: ${prev.text}` : 'Back'}
+                    spacing="default"
+                    isDisabled={!prev}
+                    onClick={() => go(prev.id)}
+                />,
+                <Button
+                    key="next"
+                    text={`Next: ${next.text}`}
+                    appearance="primary"
+                    spacing="default"
+                    onClick={() => go(next.id)}
+                />,
+            ]}
+        />
+    );
+
+    const body = (
+        <div ref={root} data-session-view style={{ display: 'contents' }}>
+            {content}
+        </div>
+    );
+
+    if (!hasOwnFrame) return body;
+
+    return (
+        <div style={{ blockSize: '100%' }}>
+            <Frame surfaceDirect toggleInPage={isReflect} sidebarDocked sidebar={sidebar}>
+                {body}
+            </Frame>
+        </div>
+    );
+};
+
+const sessionShape = PropTypes.shape({
+    id: PropTypes.string.isRequired,
+    school: PropTypes.string.isRequired,
+    teacher: PropTypes.string.isRequired,
+    startLabel: PropTypes.string.isRequired,
+});
+
+const bodyPropTypes = {
+    /** The session opened; defaults to today's Lincoln Middle session. */
+    session: sessionShape,
+    /** Today's sessions the switcher lists, in time order; the opened session joins them if it is not among them. */
+    sessions: PropTypes.arrayOf(sessionShape),
+    /**
+     * Optional: the host's `useSessionView()`, which keeps each session's
+     * stage and request while the view is closed. Without it the view keeps
+     * its own, from `initialStage` and `initialLeadRequestedAt`.
+     */
+    view: PropTypes.shape({
+        stateOf: PropTypes.func.isRequired,
+        goTo: PropTypes.func.isRequired,
+        requestLead: PropTypes.func.isRequired,
+        markReflected: PropTypes.func.isRequired,
+    }),
+    /** The stage the opened session starts on, when the view keeps its own state: a drawn board's story. */
+    initialStage: PropTypes.oneOf(SESSION_STAGES.map((s) => s.id)),
+    /** When a lead tutor was already requested in the opened session, such as "3:58": a drawn board's story. */
+    initialLeadRequestedAt: PropTypes.string,
+    /** The time a new lead tutor request is posted at. */
+    leadRequestTime: PropTypes.string,
+    /** Called by every way out: the Sidebar's Back, Save and exit, and Reflect's own ways back. */
+    onLeave: PropTypes.func,
+    /** Called with the session when the tutor sends Request lead tutor. */
+    onRequestLead: PropTypes.func,
+    /** Optional: called with `{ inner, activeId, onSelect, toggleInPage }` when hosted in an outer Frame. */
+    onSidebarChange: PropTypes.func,
+    /** Whether the view renders its own Frame (default false for body). */
+    hasOwnFrame: PropTypes.bool,
+};
+
+SessionFlowBody.propTypes = bodyPropTypes;
+
+/**
+ * The tutor's session view: one session from Get ready to Reflect in the
+ * Frame. The Sidebar's inner mode has Back to Sessions, the switcher listing
+ * today's sessions, and the stages Get ready, Work with students and Reflect,
+ * each always pressable, with a tick on each the tutor has moved past. Each
+ * stage's title row carries the More menu with Request lead tutor; the foot
+ * carries Save and exit, then Back and Next named after the neighboring
+ * stage. Reflect opens the Reflection flow at Session information.
+ *
+ * It keeps where the tutor is in each session in memory (`useSessionView`),
+ * so switching sessions, or leaving and coming back in the app, finds each
+ * as it was. Nothing changes the URL, so a reload starts over.
+ */
+const SessionFlow = (props) => (
+    <SessionFlowBody {...props} hasOwnFrame />
+);
+
+const { onSidebarChange: _hostOnly, hasOwnFrame: _frameOnly, ...flowPropTypes } = bodyPropTypes;
+SessionFlow.propTypes = flowPropTypes;
+
+export default SessionFlow;

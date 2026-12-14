@@ -6,12 +6,14 @@ import { AreaStage, DrillStack, Frame, PanelOverlay, useDrillStack } from '@/tem
 
 import { LOGIN_USER } from '../login/fixtures.js';
 import LoginFlow from '../login/LoginFlow.jsx';
-import { reflectionSessionOf, SESSIONS_PAGE } from '../toolkit/fixtures.js';
+import { reflectionSessionOf, sessionViewOf, SESSIONS_PAGE } from '../toolkit/fixtures.js';
 import { BANNER, ReflectionsPageBody, REFLECTIONS_SIDEBAR_GROUPS } from '../toolkit/reflections/ReflectionsPage.jsx';
 import {
     owedReflectionsLabel, owedReflectionsOf, RANGES, SessionsOverlay, SessionsPageBody, todaysSessionTabs, useSessionsSession, VIEWS,
 } from '../toolkit/sessions/SessionsPage.jsx';
 import { ReflectionFlowBody } from '../toolkit/reflection/ReflectionFlow.jsx';
+import { SessionFlowBody } from '../toolkit/session/SessionFlow.jsx';
+import useSessionView from '../toolkit/session/useSessionView.js';
 import { SUBMITTED_REFLECTION_ANSWERS } from '../toolkit/reflection/ReflectionFlow.fixtures.js';
 import { NoShowFlowBody } from '../toolkit/no-show/NoShowFlow.jsx';
 import { ReportFlowBody } from '../toolkit/report/ReportFlow.jsx';
@@ -56,6 +58,11 @@ export const FLOW_PATTERNS = ['Navigation'];
  * and any session tab given in `sessionTabs`, sit under the Sidebar Sessions
  * row with Close and Close all, and the Reflections row counts the
  * reflections the Sessions Earlier group owes.
+ *
+ * Open session on Sessions (its button or the school's name), Home's Today
+ * card and a tutor's session tab all open the session view in Sessions;
+ * Back and Save and exit return to Sessions. What the tutor did in each
+ * session is kept here until Log out.
  */
 const AppFlow = ({
     role = 'tutor',
@@ -159,6 +166,9 @@ const AppFlow = ({
     const lessonsDrillController = useDrillStack({ key: 'lessons' });
     const sessionsDrillController = useDrillStack({ key: 'sessions' });
     const sessionsSession = useSessionsSession(SESSIONS_PAGE[sessionsState]);
+    const sessionView = useSessionView();
+    // Set when a session view opened with no row to return to: climbing out puts focus on the Sessions title.
+    const [focusSessionsTitle, setFocusSessionsTitle] = useState(false);
     const openSessionTabs = (sessionTabs ?? todaysSessionTabs(sessionsState)).filter((tab) => !closedSessionTabs.includes(tab.id));
     const owedReflections = owedReflectionsOf(sessionsSession.earlier);
     // A new drawn state (a Storybook control) starts the app's Sessions afresh, as the standalone page does.
@@ -271,6 +281,27 @@ const AppFlow = ({
         }
     }, [currentDrillController.depth, area]);
 
+    // Out of a session view opened from Home or a tab, with no row to go back to: the Sessions title takes focus once the view is gone.
+    useEffect(() => {
+        if (!focusSessionsTitle || sessionsDrillController.depth > 0) return undefined;
+        let observer = null;
+        const tryFocus = () => {
+            if (rootRef.current?.querySelector('[data-drill-record]')) return false;
+            const h1 = rootRef.current?.querySelector('[data-area-view="sessions"] h1');
+            if (!h1) return false;
+            h1.tabIndex = -1;
+            h1.focus({ preventScroll: true });
+            observer?.disconnect();
+            setFocusSessionsTitle(false);
+            return true;
+        };
+        if (!tryFocus() && typeof MutationObserver !== 'undefined' && rootRef.current) {
+            observer = new MutationObserver(() => { tryFocus(); });
+            observer.observe(rootRef.current, { childList: true, subtree: true });
+        }
+        return () => observer?.disconnect();
+    }, [focusSessionsTitle, sessionsDrillController.depth]);
+
     useEffect(() => {
         if (!completionFlag) return;
         const h1 = rootRef.current?.querySelector('h1');
@@ -288,7 +319,8 @@ const AppFlow = ({
 
         const tryFocus = () => {
             const view = rootRef.current?.querySelector(`[data-area-view="${stageKey}"]`);
-            const h1 = view?.querySelector('h1');
+            // An area entered on a drilled view (a session opened from Home) draws its list leaving: its title is not the page's.
+            const h1 = [...(view?.querySelectorAll('h1') ?? [])].find((el) => !el.closest('[data-drill-list-exiting]'));
             if (!h1) return false;
 
             h1.tabIndex = -1;
@@ -325,6 +357,7 @@ const AppFlow = ({
         lessonsDrillController.climbTo(0);
         sessionsDrillController.climbTo(0);
         sessionsSession.reset();
+        sessionView.reset();
         setSessionsView(VIEWS[0].key);
         setSessionsRange(RANGES[0].key);
         setSessionsSearch('');
@@ -357,6 +390,8 @@ const AppFlow = ({
         if (isDrilled) {
             if (area === 'lessons' || (area === 'home' && currentDrillController.current?.screen === 'lesson')) {
                 session.handleOpenSection(rowId);
+            } else {
+                formSidebar?.onSelect?.(rowId);
             }
             return;
         }
@@ -376,10 +411,31 @@ const AppFlow = ({
         // Unbuilt areas do nothing
     };
 
+    // The session view, in Sessions: from a Sessions row it grows out of the row's action cell, which takes focus back on the way out.
+    const openSessionView = (entry, row = null) => {
+        const actionCell = row ? rootRef.current?.querySelector(`[data-drill-row="${CSS.escape(String(row.id))}"]`) : null;
+        if (area !== 'sessions') {
+            setCompletionFlag(false);
+            setArea('sessions');
+        }
+        sessionsDrillController.drill(
+            { key: 'session', session: sessionViewOf(entry), hasOrigin: Boolean(row) },
+            row ? { fromElement: actionCell?.closest('tr') ?? actionCell, originId: row.id } : {}
+        );
+    };
+
+    // Every way out of the session view lands on Sessions; one opened with no row to return to puts focus on its title.
+    const climbOutOfSessionView = (entry) => {
+        sessionsDrillController.climb();
+        if (!entry.hasOrigin) setFocusSessionsTitle(true);
+    };
+
     const handleOpenTabSelect = (tab) => {
         if (currentRole === 'supervisor') {
             if (area !== 'tutors') setArea('tutors');
             tutorsSession.handleSelectTab(tab);
+        } else {
+            openSessionView(tab);
         }
     };
 
@@ -446,7 +502,7 @@ const AppFlow = ({
     const activeId = currentRole === 'supervisor'
         ? (area === 'home' ? 'home' : tutorsSession.sidebarActiveId)
         : (isDrilled
-            ? (isDrilledLesson ? session.activeSectionId : (area === 'sessions' ? 'sessions' : 'toolkit-reflections'))
+            ? (isDrilledLesson ? session.activeSectionId : (formSidebar?.activeId ?? (area === 'sessions' ? 'sessions' : 'toolkit-reflections')))
             : ({ lessons: 'lessons', reflections: 'toolkit-reflections', sessions: 'sessions' }[area] ?? 'home'));
 
     const userFirstName = currentAccount?.firstName
@@ -486,7 +542,8 @@ const AppFlow = ({
                             <Frame
                                 areaKey={area}
                                 sidebarDocked
-                                toggleInPage={isDrilled && (currentDrillController.current?.form === 'write' || currentDrillController.current?.form === 'view')}
+                                toggleInPage={isDrilled && (currentDrillController.current?.form === 'write' || currentDrillController.current?.form === 'view'
+                                    || (currentDrillController.current?.key === 'session' && Boolean(formSidebar?.toggleInPage)))}
                                 sidebar={(
                                     <Sidebar
                                         user={currentRole === 'supervisor' ? 'supervisor' : 'tutor'}
@@ -513,6 +570,8 @@ const AppFlow = ({
                                                 } else if (area === 'tutors') {
                                                     tutorsSession.drillController.climb();
                                                     onBackToList?.();
+                                                } else if (currentDrillController.current?.key === 'session') {
+                                                    climbOutOfSessionView(currentDrillController.current);
                                                 } else {
                                                     currentDrillController.climb();
                                                 }
@@ -651,7 +710,10 @@ const AppFlow = ({
                                                     account={currentAccount}
                                                     todoItems={homeTodoItems}
                                                     onClaimCertificate={certificateModal.claim}
-                                                    onOpenSession={onOpenSession}
+                                                    onOpenSession={() => {
+                                                        openSessionView(homeSession);
+                                                        onOpenSession?.(homeSession);
+                                                    }}
                                                     onJoinZoom={onJoinZoom}
                                                     onBackToSession={onBackToSession}
                                                     onWriteReflection={(item) => {
@@ -680,6 +742,19 @@ const AppFlow = ({
                                     <DrillStack
                                         controller={sessionsDrillController}
                                         renderView={(entry, controller) => {
+                                            if (entry.key === 'session') {
+                                                return (
+                                                    <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
+                                                        <SessionFlowBody
+                                                            session={entry.session}
+                                                            view={sessionView}
+                                                            onLeave={() => climbOutOfSessionView(entry)}
+                                                            onSidebarChange={setFormSidebar}
+                                                        />
+                                                    </div>
+                                                );
+                                            }
+
                                             if (entry.key === 'form') {
                                                 const { form, row, session: reflectionSession } = entry;
                                                 const shared = {
@@ -719,6 +794,7 @@ const AppFlow = ({
                                                     onFormatChange={setSessionsFormat}
                                                     week={sessionsWeek}
                                                     onWeekChange={setSessionsWeek}
+                                                    onOpenSession={(row) => openSessionView(row, row)}
                                                     onStartReflection={openSessionReflection('write', controller)}
                                                     onUpload={openSessionReflection('upload', controller)}
                                                     onOpenReflection={openSessionReflection('view', controller)}

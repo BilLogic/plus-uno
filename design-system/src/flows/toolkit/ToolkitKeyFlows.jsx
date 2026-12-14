@@ -26,9 +26,9 @@ export const PART_LINKS = {
 };
 
 /**
- * Key flows across Toolkit: Reflections, Reflection, Report what happened, No-show, and Sessions.
+ * Key flows across Toolkit: Reflections, Reflection, Report what happened, No-show, Sessions and the session view.
  * Walk titles, steps, Part links, and "Done when" lines copied from TKR-Flows.txt; the Sessions
- * walks from the Toolkit Sessions flow board.
+ * walks from the Toolkit Sessions flow board; the session view's walk from its spec's user stories.
  */
 export const KEY_FLOWS = [
     {
@@ -206,6 +206,33 @@ export const KEY_FLOWS = [
         doneWhen: 'Done when the call-off or swap Flag appears and the session row displays its call-off status.',
         storyId: 'flows-toolkit-sessions--call-off-menu',
         linkText: 'Open in Sessions →',
+    },
+    {
+        id: 'session-view',
+        title: 'As a tutor, I want "Open session" on Sessions and on Home to open the session, so that I can run it.',
+        category: 'Happy path',
+        tagColor: 'green',
+        steps: [
+            {
+                number: 1,
+                text: 'Open today\'s session from Sessions (Open session or the school\'s name), from Home\'s Today card, or from its tab under Sessions in the Sidebar. It opens on Get ready.',
+            },
+            {
+                number: 2,
+                text: 'Move between Get ready, Work with students and Reflect with Back and Next, each named after the stage it leads to, or press any stage in the Sidebar; each stage moved past shows a check. The session switcher moves between the sessions signed up for today.',
+            },
+            {
+                number: 3,
+                text: 'To get help, choose Request lead tutor from the More menu beside the title. Need help? says to ask in the room first and where the request posts; once sent, a "Lead tutor requested" tag shows the time.',
+            },
+            {
+                number: 4,
+                text: 'Reflect opens the reflection at Session information. Save and exit, or Back in the Sidebar, returns to Sessions, and the session is kept as it was.',
+            },
+        ],
+        doneWhen: 'Done when the tutor has moved through the session\'s stages to Reflect, and leaving and coming back finds the session as they left it.',
+        storyId: 'flows-toolkit-session-view--whole-flow',
+        linkText: 'Open in Session view →',
     },
 ];
 

@@ -56,9 +56,10 @@ describe('Flows › Toolkit › ToolkitOverview', () => {
         expect(within(screensSection).getByText('No-show')).toBeInTheDocument();
         expect(within(screensSection).getByText('Report what happened')).toBeInTheDocument();
         expect(within(screensSection).getByText('Students')).toBeInTheDocument();
+        expect(screenNames[1]).toBe('Session view');
 
         const screenDescriptions = Array.from(screensSection.querySelectorAll('p')).map((p) => p.textContent);
-        expect(screenDescriptions).toHaveLength(6);
+        expect(screenDescriptions).toHaveLength(7);
         screenDescriptions.forEach((desc) => {
             expect(desc[0]).toBe(desc[0].toUpperCase());
             expect(desc).not.toMatch(/onOpen|onWriteReflection/);
@@ -125,6 +126,12 @@ describe('Flows › Toolkit › ToolkitKeyFlows', () => {
             const links = screen.getAllByRole('link', { name: `Open walk in ${flow.linkText.replace(/Open in | →/g, '')}` });
             expect(links.map((link) => link.getAttribute('href'))).toContain(`./?path=/story/${flow.storyId}`);
         }
+    });
+
+    it('walks the session view from opening a session to Reflect', () => {
+        render(<ToolkitKeyFlows />);
+        expect(screen.getByText('As a tutor, I want "Open session" on Sessions and on Home to open the session, so that I can run it.')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Open walk in Session view' })).toHaveAttribute('href', './?path=/story/flows-toolkit-session-view--whole-flow');
     });
 
     it('walks Sessions: take or sign up, and swap or call off', () => {
