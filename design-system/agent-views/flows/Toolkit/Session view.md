@@ -4,7 +4,7 @@
 
 A Flow in Toolkit: one user story as a series of Screens built from Core.
 
-Toolkit › Session view: the tutor's view of one session, from Get ready to Reflect. The Sidebar's inner mode has Back to Sessions, the session switcher listing the sessions the tutor signed up for today, in time order, and the stages Get ready, Work with students and Reflect. Every stage can be pressed at any time, and each one the tutor has moved past shows a tick. The foot has Save and exit, then Back and Next named after the stage each leads to. Each stage's title row has a More menu with Request lead tutor, which opens Need help?: where to ask first, and a way to post the request; once sent, a "Lead tutor requested" tag with its time takes the menu's place. Reflect opens the Reflection flow at Session information, with the same stages in the Sidebar and no More menu. Choosing another session in the switcher shows it where the tutor left it. Data lives in memory and resets on reload.
+Toolkit › Session view: the tutor's view of one session, from Get ready to Reflect. The Sidebar's inner mode has Back to Sessions, the session switcher listing the sessions the tutor signed up for today, in time order, and the stages Get ready, Work with students and Reflect. Every stage can be pressed at any time, and each one the tutor has moved past shows a tick. The foot has Save and exit, then Back and Next named after the stage each leads to. Get ready opens on a tip from the tutor's last feedback, then Join and record, four steps in Zoom, one of which checks itself; once all four are checked the view goes on by itself. Each stage's title row has a More menu with Request lead tutor, which opens Need help?: where to ask first, and a way to post the request; once sent, a "Lead tutor requested" tag with its time takes the menu's place. Reflect opens the Reflection flow at Session information, with the same stages in the Sidebar and no More menu. Choosing another session in the switcher shows it where the tutor left it. Data lives in memory and resets on reload.
 
 **Summary:** main template `Frame`; patterns the Flow declares: Navigation (`ds guide navigation`), Common actions (`ds guide common-actions`); 0 Screens.
 
@@ -12,14 +12,14 @@ Toolkit › Session view: the tutor's view of one session, from Get ready to Ref
 
 **Source:** `design-system/src/flows/toolkit/session/`
 
-**Stories:** `design-system/src/flows/toolkit/session/SessionView.stories.jsx` — WholeFlow, SessionSwitcherTutor, TestSwitchSessions, NeedHelpMenuOpen, NeedHelpRequest, TestNotNow, TestRequestLead, NeedHelpRequested, TestFitsAt1280
+**Stories:** `design-system/src/flows/toolkit/session/SessionView.stories.jsx` — WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssignmentsReady, TestChecklistWalk, SessionSwitcherTutor, TestSwitchSessions, NeedHelpMenuOpen, NeedHelpRequest, TestNotNow, TestRequestLead, NeedHelpRequested, TestFitsAt1280
 
 ## Flow frame
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/toolkit/session/SessionFlow.jsx`), so what it draws belongs to every Screen below.
 
-- **Template:** `Frame`, `FrameToggle`, `Page`
-- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `FooterActions`, `Heading`, `IconButton`, `LinkButton`, `PageHeader`, `Popup`, `Sidebar`
+- **Template:** `Frame`, `FrameToggle`, `Page`, `Section`
+- **Components:** `Button`, `ButtonItem`, `Checkbox`, `DropdownMenu`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `LinkButton`, `PageHeader`, `Popup`, `Sidebar`, `Tooltip`
 
 ## Screens
 
