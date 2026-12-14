@@ -1464,10 +1464,18 @@ describe('Flows › App › App journey (AppFlow)', () => {
     describe('Sessions in the app', { timeout: 30_000 }, () => {
         const nav = () => screen.getByRole('navigation', { name: 'Main' });
         const sessionsRow = () => within(nav()).getByRole('button', { name: 'Sessions' });
-        const openSessions = async (user) => {
+        // The Schedule opens on Calendar; most of these tests read its list, so they turn it to List. The area
+        // holds its arrival frame until its motion settles, so the switch shows the pick once it does.
+        const showFormat = async (user, name) => {
+            const button = () => within(screen.getByTestId('sessions-schedule')).getByRole('button', { name });
+            if (button().getAttribute('aria-pressed') !== 'true') await user.click(button());
+            await waitFor(() => expect(button()).toHaveAttribute('aria-pressed', 'true'));
+        };
+        const openSessions = async (user, { format = 'List' } = {}) => {
             await user.click(sessionsRow());
             const h1 = await screen.findByRole('heading', { level: 1, name: 'Sessions' });
             await waitFor(() => expect(h1).toHaveFocus());
+            if (format) await showFormat(user, format);
             return h1;
         };
         // A listbox that closed may stay mounted until its exit motion ends, so the open one is the last.
@@ -1524,6 +1532,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
         it('Start reflection drills into the Reflection Flow and the Sidebar back returns focus to the row', async () => {
             const user = userEvent.setup();
             render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" sessionsState="earlier" />);
+            await showFormat(user, 'List');
             const sidebarBefore = nav();
 
             await user.click(screen.getByRole('button', { name: 'Start reflection, Lincoln Middle, Tue, Nov 17' }));
@@ -1539,6 +1548,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
         it('Upload opens the reflection at its recording, and Save and exit returns focus to the row', async () => {
             const user = userEvent.setup();
             render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" sessionsState="uploadStopped" />);
+            await showFormat(user, 'List');
 
             await user.click(screen.getByRole('button', { name: 'Upload, Lincoln Middle, Thu, Nov 12' }));
             await screen.findByRole('heading', { level: 1, name: 'Session information' });
@@ -1552,6 +1562,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
         it('a reflected session opens its reflection read-only and the Sidebar back returns focus to the row', async () => {
             const user = userEvent.setup();
             render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" sessionsState="earlier" />);
+            await showFormat(user, 'List');
 
             await user.click(screen.getByRole('button', { name: 'Open the Thu, Nov 12 reflection' }));
             await screen.findByRole('heading', { level: 1, name: 'How did each student do?' });
@@ -1685,6 +1696,33 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(screen.getByRole('button', { name: 'More actions, Westview K-8, Mon, Nov 23' }));
             expect(await screen.findByRole('menuitem', { name: 'Call off this session' })).toBeInTheDocument();
             expect(screen.queryByRole('menuitem', { name: 'Withdraw call-off' })).toBeNull();
+        });
+
+        it('opens the Schedule on Calendar, keeps List or Calendar and the week across areas, and Log out turns it back to Calendar', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} hasAccepted={true} />);
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            await openSessions(user, { format: null });
+            expect(screen.getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true');
+            await user.click(screen.getByRole('button', { name: 'Next week' }));
+            expect(await screen.findByText('Nov 23 to 27')).toBeInTheDocument();
+
+            await user.click(within(nav()).getByRole('button', { name: 'Home' }));
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            await openSessions(user, { format: null });
+            expect(screen.getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true');
+            expect(screen.getByText('Nov 23 to 27')).toBeInTheDocument();
+
+            await showFormat(user, 'List');
+            await user.click(within(nav()).getByRole('button', { name: 'Home' }));
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            await openSessions(user, { format: null });
+            expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true');
+
+            await signOutAndIn(user);
+            await openSessions(user, { format: null });
+            expect(screen.getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true');
+            expect(await screen.findByText('Nov 16 to 20')).toBeInTheDocument();
         });
     });
 

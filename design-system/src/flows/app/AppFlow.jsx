@@ -123,6 +123,9 @@ const AppFlow = ({
     const [sessionsView, setSessionsView] = useState(VIEWS[0].key);
     const [sessionsRange, setSessionsRange] = useState(RANGES[0].key);
     const [sessionsSearch, setSessionsSearch] = useState('');
+    // The Schedule's format and the Calendar's week: the week is unset until the tutor moves it, so it opens on today's.
+    const [sessionsFormat, setSessionsFormat] = useState('calendar');
+    const [sessionsWeek, setSessionsWeek] = useState(undefined);
     const [closedSessionTabs, setClosedSessionTabs] = useState([]);
     const [sessionsHost, setSessionsHost] = useState(null);
     const [sessionsCovered, setSessionsCovered] = useState(false);
@@ -325,6 +328,8 @@ const AppFlow = ({
         setSessionsView(VIEWS[0].key);
         setSessionsRange(RANGES[0].key);
         setSessionsSearch('');
+        setSessionsFormat('calendar');
+        setSessionsWeek(undefined);
         setClosedSessionTabs([]);
         session.resetSession();
         tutorsSession.resetSession();
@@ -710,6 +715,10 @@ const AppFlow = ({
                                                     onRangeChange={setSessionsRange}
                                                     search={sessionsSearch}
                                                     onSearchChange={setSessionsSearch}
+                                                    format={sessionsFormat}
+                                                    onFormatChange={setSessionsFormat}
+                                                    week={sessionsWeek}
+                                                    onWeekChange={setSessionsWeek}
                                                     onStartReflection={openSessionReflection('write', controller)}
                                                     onUpload={openSessionReflection('upload', controller)}
                                                     onOpenReflection={openSessionReflection('view', controller)}

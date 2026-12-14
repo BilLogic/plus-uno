@@ -5,17 +5,23 @@ import PropTypes from 'prop-types';
 import { Sidebar } from '@/components';
 import { Frame, Page } from '@/templates';
 
-import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TODAY_SESSION_TAB, TUTOR } from '../fixtures.js';
+import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TODAY_SESSION_TAB, TUTOR, slotDays } from '../fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS } from '../reflections/ReflectionsPage.jsx';
-import SessionsList, { OPEN_TITLE, RANGES, VIEWS, actionLabel, useControllable } from './SessionsList.jsx';
+import SessionsList, {
+    FORMATS, OPEN_TITLE, RANGES, VIEWS, actionLabel, useControllable,
+} from './SessionsList.jsx';
 import CallOffModal from './CallOffModal.jsx';
 import { callOffShape } from './callOff.js';
 import { moreLabel } from './CallOffMenu.jsx';
 import SignUpModal from './SignUpModal.jsx';
 import TakeFillInFlag, { TAKE_FILL_IN_FLAGS } from './TakeFillInFlag.jsx';
 import useSessionsSession from './useSessionsSession.js';
+import { mondayOf } from './slotDates.js';
+import { weekOfNow } from './weekGrid.js';
 
-export { CallOffModal, RANGES, SessionsList, SignUpModal, TakeFillInFlag, VIEWS, useSessionsSession };
+export {
+    CallOffModal, FORMATS, RANGES, SessionsList, SignUpModal, TakeFillInFlag, VIEWS, useSessionsSession,
+};
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Overflow', 'Indicators', 'Navigation', 'Notifications', 'Common actions', 'Forms'];
@@ -87,8 +93,8 @@ const focusFirst = (...elements) => {
  */
 export const SessionsOverlay = createContext(null);
 
-/** The table each `from` names: Open to you, or the Schedule that holds All sessions. */
-const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule' };
+/** The table each `from` names: Open to you, or the Schedule that holds All sessions and the Calendar. */
+const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule', calendar: 'sessions-schedule' };
 
 /**
  * The page's sessions with what the tutor took and signed up for, held by
@@ -113,7 +119,9 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule' };
  * first, a slot found full, or when the tutor closes a Flag, on the action of
  * the row now in its place; after View in schedule, on the first new session.
  * Every chain ends on the Open to you title, outside the Flags, so focus
- * never rests on a Flag that is leaving or a row that is gone.
+ * never rests on a Flag that is leaving or a row that is gone. Take session
+ * and Sign up in the Calendar do what they do in the lists, and focus comes
+ * back to the Calendar the same way.
  *
  * Call off this session or Ask for a swap in a row's More actions opens the
  * call-off Modal on that choice. Keep session, Close or Escape sends nothing;
@@ -124,13 +132,16 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule' };
  */
 const SessionsPageContent = ({
     state, session, now, onAddToCalendar,
-    view: viewProp, onViewChange, range: rangeProp, onRangeChange, ...listProps
+    view: viewProp, onViewChange, range: rangeProp, onRangeChange,
+    format: formatProp, defaultFormat = 'calendar', onFormatChange, week: weekProp, onWeekChange, ...listProps
 }) => {
     // A state drawn on another day reads its own "now" unless one is given.
     const pageNow = now ?? SESSIONS_PAGE[state].now ?? SESSIONS_DEFAULT_NOW;
     // Held here as well as in the list, so View in schedule can turn the Schedule to the new sessions.
     const [view, setView] = useControllable(viewProp, VIEWS[0].key, onViewChange);
     const [range, setRange] = useControllable(rangeProp, RANGES[0].key, onRangeChange);
+    const [format, setFormat] = useControllable(formatProp, defaultFormat, onFormatChange);
+    const [week, setWeek] = useControllable(weekProp, weekOfNow(pageNow), onWeekChange);
     // The weekly slot whose Modal is open, or closing: `{ row, from, filled, open }`.
     const [signing, setSigning] = useState(null);
     // The session whose call-off Modal is open, or closing: `{ row, mode, open }`.
@@ -254,17 +265,19 @@ const SessionsPageContent = ({
         focusAfterRender.current = () => focusFirst(flagButton(id, 'View in schedule'), openTitle());
     };
 
-    // View in schedule turns the Schedule to Mine over the Semester and lands on the slot's first new session.
+    // View in schedule opens Mine on the Calendar at the slot's first week, the list's range on the Semester, and lands on that slot's first new session.
     const viewInSchedule = (flagId) => {
         const flag = session.dismiss(flagId);
         if (!flag) return;
         setView('mine');
         setRange('semester');
+        setFormat('calendar');
+        setWeek(mondayOf(slotDays(flag.session)[0]));
         focusAfterRender.current = () => {
             const schedule = byTestId(TABLE_OF.all);
-            const first = [...(schedule?.querySelectorAll('tbody tr') ?? [])].find((tr) => tr.textContent.includes(flag.session.period)
-                && [...tr.querySelectorAll('.plus-status')].some((tag) => tag.textContent === 'New'));
-            return focusFirst(first?.querySelector('button'), schedule?.querySelector('tbody button'), openTitle());
+            const first = [...(schedule?.querySelectorAll('[data-block-kind="new"]') ?? [])]
+                .find((block) => block.dataset.rowId === flag.session.id);
+            return focusFirst(first?.querySelector('button'), openTitle());
         };
     };
 
@@ -318,6 +331,10 @@ const SessionsPageContent = ({
                     onViewChange={setView}
                     range={range}
                     onRangeChange={setRange}
+                    format={format}
+                    onFormatChange={setFormat}
+                    week={week}
+                    onWeekChange={setWeek}
                     onTakeSession={take}
                     onSignUp={openSignUp}
                     callOffs={session.callOffs}
@@ -341,6 +358,11 @@ SessionsPageContent.propTypes = {
     onViewChange: PropTypes.func,
     range: PropTypes.oneOf(RANGES.map((r) => r.key)),
     onRangeChange: PropTypes.func,
+    format: PropTypes.oneOf(FORMATS.map((f) => f.key)),
+    defaultFormat: PropTypes.oneOf(FORMATS.map((f) => f.key)),
+    onFormatChange: PropTypes.func,
+    week: PropTypes.string,
+    onWeekChange: PropTypes.func,
 };
 
 /** The page's own session, when no host holds one: a drawn state starts it afresh. */
@@ -384,7 +406,7 @@ SessionsPageBody.propTypes = {
      * hears the take, sign-up and call-off callbacks through its own hook. When omitted, the page holds its own.
      */
     session: PropTypes.object,
-    /** Which drawn state the page opens in: `open` (seven sessions open to the tutor), `nothingOpen` (nothing open), `earlier` (the last two weeks open under Earlier, a reflection owed), `uploadStopped` (Fri, Nov 13, an upload stopped), `takenFirst` (another tutor already took the Lincoln Middle fill-in) or `slotFilled` (the Westview K-8 Tuesdays fill while the tutor decides). */
+    /** Which drawn state the page opens in: `open` (seven sessions open to the tutor), `nothingOpen` (nothing open), `earlier` (the last two weeks open under Earlier, a reflection owed), `uploadStopped` (Fri, Nov 13, an upload stopped), `takenFirst` (another tutor already took the Lincoln Middle fill-in), `slotFilled` (the Westview K-8 Tuesdays fill while the tutor decides), `busyWeek` (nine sessions in the week of Dec 7) or `mostInAWeek` (23 sessions in the week of Dec 14). */
     state: PropTypes.oneOf(Object.keys(SESSIONS_PAGE)),
     /** The fixed "now" (an ISO string or a Date): which row is today and when its Zoom opens. Defaults to the state's own day: Thu, Nov 19, or Fri, Nov 13 for `uploadStopped`. */
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
@@ -400,11 +422,21 @@ SessionsPageBody.propTypes = {
     search: PropTypes.string,
     /** Called with the search text on every edit. */
     onSearchChange: PropTypes.func,
-    /** A fill-in's Take session: called with the row and the table it was pressed in, `{ from }`: `open` or `all`. The page takes it itself and shows the result. */
+    /** The Schedule's format, `list` or `calendar`. When omitted, the page manages its own, from `defaultFormat`; View in schedule turns it to Calendar. */
+    format: PropTypes.oneOf(FORMATS.map((f) => f.key)),
+    /** The format the page opens in when it manages its own: `calendar`, as the board draws the Schedule, or `list`. */
+    defaultFormat: PropTypes.oneOf(FORMATS.map((f) => f.key)),
+    /** Called with the format's key when the tutor picks another, or View in schedule turns it to Calendar. */
+    onFormatChange: PropTypes.func,
+    /** The week the Calendar shows, by its Monday (`YYYY-MM-DD`). When omitted, the page manages its own, from the week `now` falls in. */
+    week: PropTypes.string,
+    /** Called with the new week's Monday on Today, Previous week, Next week and View in schedule. */
+    onWeekChange: PropTypes.func,
+    /** A fill-in's Take session: called with the row and where it was pressed, `{ from }`: `open`, `all` or `calendar`. The page takes it itself and shows the result. */
     onTakeSession: PropTypes.func,
-    /** Undo on a taken Flag: called with the fill-in given back and the table it was taken from, `{ from }`: `open` or `all`. */
+    /** Undo on a taken Flag: called with the fill-in given back and where it was taken, `{ from }`: `open`, `all` or `calendar`. */
     onUndoTake: PropTypes.func,
-    /** A weekly slot's sign-up, once the tutor is signed up from its Modal's primary Button: called with the slot and the table its Sign up was pressed in, `{ from }`: `open` or `all`. The page signs the tutor up itself and shows the result. Not called when the slot filled meanwhile. */
+    /** A weekly slot's sign-up, once the tutor is signed up from its Modal's primary Button: called with the slot and where its Sign up was pressed, `{ from }`: `open`, `all` or `calendar`. The page signs the tutor up itself and shows the result. Not called when the slot filled meanwhile. */
     onSignUp: PropTypes.func,
     /** A weekly slot found full when the tutor pressed its Modal's primary Button: called with the slot and the table, `{ from }`. No one is signed up; the Modal says the slot just filled. */
     onSlotFilled: PropTypes.func,

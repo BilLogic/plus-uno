@@ -6,27 +6,9 @@ import { SUPERVISOR, TUTOR_WEEKLY, signedUpSession, slotDays, takenFillIn } from
 import { actionLabel } from './SessionsList.jsx';
 import { isLate } from './callOff.js';
 import {
-    MONTHS, SHORT_WEEKDAYS, dateOf, dayOf, toDate, weekdayOf, weekdaysOf,
+    dateLabel as labelOf, dateOf, mondayOf, toDate, weekLabel as bandOf, weekdayOf, weekdaysOf,
 } from './slotDates.js';
 
-/** The Monday of a day's week, as `YYYY-MM-DD`: two days in one week share it. */
-export const mondayOf = (day) => {
-    const date = dateOf(day);
-    date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
-    return dayOf(date);
-};
-
-/** A week's band as the Schedule writes one, Monday to Friday: "Nov 23 to 27", or "Nov 30 to Dec 4" across a month. */
-const bandOf = (monday) => {
-    const start = dateOf(monday);
-    const end = new Date(start);
-    end.setDate(start.getDate() + 4);
-    const to = end.getMonth() === start.getMonth() ? end.getDate() : `${MONTHS[end.getMonth()]} ${end.getDate()}`;
-    return `${MONTHS[start.getMonth()]} ${start.getDate()} to ${to}`;
-};
-
-/** "Tue, Dec 1", as the Schedule writes a session's date. */
-const labelOf = (date) => `${SHORT_WEEKDAYS[date.getDay()]}, ${MONTHS[date.getMonth()]} ${date.getDate()}`;
 
 /**
  * The sessions a weekly slot adds to Mine once the tutor signs up: one on

@@ -10,6 +10,7 @@ import {
     IconButton,
     PopupSelect,
     SearchField,
+    SegmentedControl,
     StatusTag,
     Tabs,
     Tooltip,
@@ -18,8 +19,11 @@ import { Table } from '@/templates';
 
 import { JOIN_OPENS_MINUTES_BEFORE, SESSIONS_DEFAULT_NOW, SUPERVISOR } from '../fixtures.js';
 import { callOffShape, callOffTag, hasCallOffMenu } from './callOff.js';
-import { dayOf, pad, toDate } from './slotDates.js';
+import { dayOf, joinTime as joinTimeBefore, toDate } from './slotDates.js';
 import CallOffMenu from './CallOffMenu.jsx';
+import { DescribedButton, TipTag } from './describedControls.jsx';
+import SessionsWeekGrid, { WeekNav } from './SessionsWeekGrid.jsx';
+import { scheduleOf, shiftWeek, weekOfNow } from './weekGrid.js';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Filtering', 'Empty', 'Overflow'];
@@ -28,6 +32,12 @@ export const PART_PATTERNS = ['Filtering', 'Empty', 'Overflow'];
 export const VIEWS = [
     { key: 'mine', label: 'Mine' },
     { key: 'all', label: 'All sessions' },
+];
+
+// The Schedule's formats, as its switch names them: a week grid, or the list.
+export const FORMATS = [
+    { key: 'calendar', label: 'Calendar' },
+    { key: 'list', label: 'List' },
 ];
 
 /**
@@ -88,12 +98,7 @@ const ESCALATION_TAGS = {
 const needsYou = (row) => Boolean(REFLECTION_LEFT[row.reflection]);
 
 /** "15:30" less the join window, as the boards write a time: "3:15". */
-const joinTime = (start) => {
-    const [h, m] = start.split(':').map(Number);
-    const minutes = h * 60 + m - JOIN_OPENS_MINUTES_BEFORE;
-    const hour = Math.floor(minutes / 60) % 12 || 12;
-    return `${hour}:${pad(minutes % 60)}`;
-};
+const joinTime = (start) => joinTimeBefore(start, JOIN_OPENS_MINUTES_BEFORE);
 
 /** A value the caller may hold (`value` with `onChange`), or the list holds itself from `initial`. */
 export const useControllable = (value, initial, onChange) => {
@@ -114,40 +119,6 @@ const schoolAndPeriod = (row) => (
         <span style={subtle}>{row.period}</span>
     </span>
 );
-
-/** A Button with a tooltip that is also its accessible description. */
-const DescribedButton = ({ id, tip, ...buttonProps }) => (
-    <>
-        <Tooltip text={tip}>
-            <Button aria-describedby={id} {...buttonProps} />
-        </Tooltip>
-        <span id={id} className="visually-hidden">{tip}</span>
-    </>
-);
-
-DescribedButton.propTypes = {
-    id: PropTypes.string.isRequired,
-    tip: PropTypes.string.isRequired,
-};
-
-/** A StatusTag that takes focus, with a tooltip that is also its accessible description. */
-export const TipTag = ({ id, tip, appearance, children }) => (
-    <>
-        <Tooltip text={tip}>
-            <span tabIndex={0} aria-describedby={id}>
-                <StatusTag appearance={appearance}>{children}</StatusTag>
-            </span>
-        </Tooltip>
-        <span id={id} className="visually-hidden">{tip}</span>
-    </>
-);
-
-TipTag.propTypes = {
-    id: PropTypes.string.isRequired,
-    tip: PropTypes.string.isRequired,
-    appearance: PropTypes.string,
-    children: PropTypes.node.isRequired,
-};
 
 /** The one action an open row offers, if any: Take session on a fill-in, Sign up on a weekly slot with a spot left. */
 const actionText = (row) => {
@@ -497,8 +468,9 @@ const NO_EARLIER = { label: '', rows: [] };
 /**
  * The Sessions list: Open to you (fill-ins and weekly slots that fit the
  * tutor's week, one action per row) and the Schedule below it, Mine or All
- * sessions as a list. Mine shows a range, searched, with the earlier sessions
- * folded under one row.
+ * sessions as a list or a week Calendar. Mine shows a range, searched, with
+ * the earlier sessions folded under one row. The Calendar shows one week,
+ * Monday to Friday, with Today, Previous week and Next week.
  */
 const SessionsList = ({
     open = [],
@@ -512,6 +484,11 @@ const SessionsList = ({
     onRangeChange,
     search: searchProp,
     onSearchChange,
+    format: formatProp,
+    defaultFormat = 'calendar',
+    onFormatChange,
+    week: weekProp,
+    onWeekChange,
     onTakeSession,
     onSignUp,
     onOpenSession,
@@ -526,6 +503,8 @@ const SessionsList = ({
     const [view, setView] = useControllable(viewProp, 'mine', onViewChange);
     const [rangeKey, setRange] = useControllable(rangeProp, 'week', onRangeChange);
     const [search, setSearch] = useControllable(searchProp, '', onSearchChange);
+    const [format, setFormat] = useControllable(formatProp, defaultFormat, onFormatChange);
+    const [week, setWeek] = useControllable(weekProp, weekOfNow(now), onWeekChange);
     const [isEarlierOpen, setEarlierOpen] = useState(Boolean(earlier.defaultOpen));
     const [sort, setSort] = useState({ key: 'date', order: 'ascending' });
     const rangeMenuId = useId();
@@ -565,7 +544,9 @@ const SessionsList = ({
 
     // Composed in the search slot because the Section ends the row with its `count` only once a filter is
     // applied, and the range is never applied in that sense: it always holds a value, yet the count always shows.
-    const scheduleTools = view === 'mine' ? (
+    const isCalendar = format === 'calendar';
+    const weekNav = <WeekNav monday={week} onToday={() => setWeek(weekOfNow(now))} onShift={(by) => setWeek(shiftWeek(week, by))} />;
+    const listTools = view === 'mine' ? (
         <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', flexWrap: 'wrap' }}>
             <SearchField placeholder="Search sessions" spacing="compact" value={search} onValueChange={setSearch} />
             <PopupSelect
@@ -583,6 +564,8 @@ const SessionsList = ({
             </span>
         </span>
     ) : null;
+    // The Calendar's controls stand where the list's search and range do, in Mine and All sessions alike.
+    const scheduleTools = isCalendar ? weekNav : listTools;
 
     return (
         <>
@@ -611,9 +594,29 @@ const SessionsList = ({
                         {VIEWS.map((v) => <Tabs.Tab key={v.key} eventKey={v.key}>{v.label}</Tabs.Tab>)}
                     </Tabs>
                 )}
+                format={(
+                    <SegmentedControl
+                        label="Schedule format"
+                        spacing="compact"
+                        options={FORMATS.map((f) => ({ value: f.key, label: f.label }))}
+                        value={format}
+                        onChange={setFormat}
+                    />
+                )}
                 search={scheduleTools}
             >
-                {view === 'all' ? (
+                {isCalendar ? (
+                    <SessionsWeekGrid
+                        schedule={scheduleOf({ mine, earlier, all, today })}
+                        monday={week}
+                        view={view}
+                        today={today}
+                        now={now}
+                        onTakeSession={onTakeSession}
+                        onSignUp={onSignUp}
+                        onOpenSession={onOpenSession}
+                    />
+                ) : view === 'all' ? (
                     <DynamicTable
                         key="all"
                         label="All sessions"
@@ -694,9 +697,19 @@ SessionsList.propTypes = {
     search: PropTypes.string,
     /** Called with the search text on every edit. */
     onSearchChange: PropTypes.func,
-    /** A fill-in's Take session: called with the row and the table it was pressed in, `{ from }`: `open` (Open to you) or `all` (All sessions). */
+    /** The Schedule's format, `list` or `calendar`. When omitted, the list manages its own, from `defaultFormat`. */
+    format: PropTypes.oneOf(FORMATS.map((f) => f.key)),
+    /** The format the list opens in when it manages its own: `calendar`, as the board draws the Schedule, or `list`. */
+    defaultFormat: PropTypes.oneOf(FORMATS.map((f) => f.key)),
+    /** Called with the format's key when the tutor picks another in the Calendar and List switch. */
+    onFormatChange: PropTypes.func,
+    /** The week the Calendar shows, by its Monday (`YYYY-MM-DD`). When omitted, the list manages its own, from the week `now` falls in. */
+    week: PropTypes.string,
+    /** Called with the new week's Monday on Today, Previous week and Next week. */
+    onWeekChange: PropTypes.func,
+    /** A fill-in's Take session: called with the row and where it was pressed, `{ from }`: `open` (Open to you), `all` (All sessions) or `calendar`. */
     onTakeSession: PropTypes.func,
-    /** A weekly slot's Sign up: called with the row and the table it was pressed in, `{ from }`: `open` or `all`. */
+    /** A weekly slot's Sign up: called with the row and where it was pressed, `{ from }`: `open`, `all` or `calendar`. */
     onSignUp: PropTypes.func,
     /** Today's Open session, or a scheduled session's school name: called with the row. */
     onOpenSession: PropTypes.func,

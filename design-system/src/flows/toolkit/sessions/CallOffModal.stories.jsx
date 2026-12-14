@@ -8,7 +8,7 @@ import { SESSIONS_PAGE, SUPERVISOR } from '../fixtures.js';
 import { callOffShape, callOffTag } from './callOff.js';
 import CallOffMenu from './CallOffMenu.jsx';
 import CallOffModal from './CallOffModal.jsx';
-import { TipTag } from './SessionsList.jsx';
+import { TipTag } from './describedControls.jsx';
 import TakeFillInFlag, { TAKE_FILL_IN_FLAGS } from './TakeFillInFlag.jsx';
 import * as stories from './CallOffModal.stories.jsx';
 

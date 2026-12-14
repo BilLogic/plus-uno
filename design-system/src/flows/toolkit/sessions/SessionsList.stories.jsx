@@ -7,6 +7,7 @@ import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE } from '../fix
 import * as stories from './SessionsList.stories.jsx';
 
 const OPEN = '[data-testid="sessions-open"]';
+const SCHEDULE = '[data-testid="sessions-schedule"]';
 const FIRST_ROW = `${OPEN} tbody tr:first-child`;
 
 export const ANATOMY = [
@@ -20,11 +21,13 @@ export const ANATOMY = [
     { label: 'Type', selector: `${FIRST_ROW} .plus-status`, component: 'StatusTag', description: '"Fill-in, one session" (info) or "Weekly · 22 sessions" (neutral)', side: 'end', at: 'middle' },
     { label: 'Action', selector: `${FIRST_ROW} button`, component: 'Button, default', description: 'One per row: "Take session" for a fill-in, "Sign up" for a weekly slot', side: 'end', at: 'middle' },
     { label: 'Pager', selector: `${OPEN} nav`, component: 'Pagination', description: 'Shows the range and pages through open sessions', side: 'end', at: 'end' },
+    { label: 'Schedule filters', selector: `${SCHEDULE} .plus-section-row--views`, component: 'Tabs (pill) and SegmentedControl', description: 'Mine and All sessions, then Calendar and List', side: 'top', at: 'end' },
+    { label: 'Week grid', selector: `${SCHEDULE} [role="group"][aria-label^="Calendar"]`, component: 'Calendar, page-specific', description: 'Schedule, Calendar: Monday to Friday with an all-day row; an open fill-in is drawn dashed with a Take session button', side: 'start', at: 'middle' },
 ];
 
 export const RULES = [
     'Open to you lists what fits the tutor’s week and says so when nothing does.',
-    'The Schedule shows the same row as a list; Mine and All sessions switch which sessions it lists.',
+    'The Schedule shows the same row as a list, or a week grid in Calendar; Mine and All sessions switch which sessions it lists.',
     'Mine shows a range under "Show:", narrows to a search with a count of the sessions listed, and folds earlier sessions under one Earlier row whose count warns when one needs the tutor.',
 ];
 
@@ -38,6 +41,8 @@ const DEFAULT_PROPS = {
     onViewChange: fn(),
     onRangeChange: fn(),
     onSearchChange: fn(),
+    onFormatChange: fn(),
+    onWeekChange: fn(),
     onTakeSession: fn(),
     onSignUp: fn(),
     onOpenSession: fn(),
@@ -107,13 +112,20 @@ export const OpenToYou = {
 
 export const ScheduleMine = {
     name: 'Schedule, list: Mine',
-    args: { view: 'mine' },
+    args: { view: 'mine', defaultFormat: 'list' },
     render: (args) => <SessionsList {...args} />,
 };
 
 export const ScheduleAllSessions = {
     name: 'Schedule, list: All sessions',
-    args: { view: 'all' },
+    args: { view: 'all', defaultFormat: 'list' },
+    render: (args) => <SessionsList {...args} />,
+};
+
+/** Schedule, calendar: the week grid, Mine or All sessions; the pills switch between them here. */
+export const ScheduleCalendar = {
+    name: 'Schedule, calendar',
+    args: { view: undefined, defaultFormat: 'calendar' },
     render: (args) => <SessionsList {...args} />,
 };
 
@@ -125,13 +137,13 @@ export const NothingOpen = {
 
 export const EarlierReflected = {
     name: 'Schedule, list: Earlier, reflected',
-    args: { earlier: { ...SESSIONS_PAGE.open.earlier, defaultOpen: true } },
+    args: { earlier: { ...SESSIONS_PAGE.open.earlier, defaultOpen: true }, defaultFormat: 'list' },
     render: (args) => <SessionsList {...args} />,
 };
 
 export const EarlierOwed = {
     name: 'Schedule, list: Earlier, reflection owed',
-    args: { earlier: SESSIONS_PAGE.earlier.earlier },
+    args: { earlier: SESSIONS_PAGE.earlier.earlier, defaultFormat: 'list' },
     render: (args) => <SessionsList {...args} />,
 };
 
@@ -141,6 +153,7 @@ export const EarlierUploadStopped = {
         mine: SESSIONS_PAGE.uploadStopped.mine,
         earlier: SESSIONS_PAGE.uploadStopped.earlier,
         now: SESSIONS_NOV_13_NOW,
+        defaultFormat: 'list',
     },
     render: (args) => <SessionsList {...args} />,
 };
