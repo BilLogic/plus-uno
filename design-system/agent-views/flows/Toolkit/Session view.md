@@ -12,7 +12,7 @@ Toolkit › Session view: the tutor's view of one session, from Get ready to Ref
 
 **Source:** `design-system/src/flows/toolkit/session/`
 
-**Stories:** `design-system/src/flows/toolkit/session/SessionView.stories.jsx` — WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssignmentsReady, TestChecklistWalk, SessionSwitcherTutor, TestSwitchSessions, WorkWithStudents, WorkBeforeAttendance, WorkAttendanceOpen, WorkEngagementOpen, WorkNoStudents, WorkLoading, WorkLoadError, WorkPeak, TestMarkAttendanceThenEngagement, TestAbsentEmptiesEngagement, TestReflectCarriesRecorded, StudentPopupOpened, StudentPopupNoteEmpty, StudentPopupTyping, StudentPopupSaved, StudentPopupNoTips, StudentPopupTipOpen, StudentPopupAllNotes, StudentPopupSaveFailed, StudentPopupTooLong, StudentPopupGoals, NeedHelpMenuOpen, NeedHelpRequest, TestNotNow, TestRequestLead, NeedHelpRequested, TestFitsAt1280, TestStudentRowsFitAt1280
+**Stories:** `design-system/src/flows/toolkit/session/SessionView.stories.jsx` — WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssignmentsReady, TestChecklistWalk, SessionSwitcherTutor, TestSwitchSessions, WorkWithStudents, WorkBeforeAttendance, WorkAttendanceOpen, WorkEngagementOpen, WorkNoStudents, WorkLoading, WorkLoadError, WorkPeak, TestMarkAttendanceThenEngagement, TestAbsentEmptiesEngagement, TestReflectCarriesRecorded, StudentPopupOpened, StudentPopupNoteEmpty, StudentPopupTyping, StudentPopupSaved, StudentPopupNoNotes, StudentPopupTipOpen, StudentPopupAllNotes, StudentPopupSaveFailed, StudentPopupTooLong, StudentPopupGoals, NeedHelpMenuOpen, NeedHelpRequest, TestNotNow, TestRequestLead, NeedHelpRequested, TestFitsAt1280, TestStudentRowsFitAt1280
 
 ## Flow frame
 

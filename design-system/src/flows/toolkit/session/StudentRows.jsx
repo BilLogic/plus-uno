@@ -29,8 +29,8 @@ const TONE = {
     'Not engaged': 'danger',
 };
 
-/** Checked is done; every other goal status is due. */
-const goalTone = (status) => (status === 'Checked' ? 'success' : 'warning');
+/** Checked is done (success); every other goal status is due (warning). The student pop-up's header uses it too. */
+export const goalTone = (status) => (status === 'Checked' ? 'success' : 'warning');
 
 const NOT_SET = 'Not set';
 

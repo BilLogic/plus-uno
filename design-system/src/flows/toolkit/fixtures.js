@@ -772,7 +772,7 @@ export const PEAK_RECORDED = {
 
 /**
  * Each student's sessions left this period, by student id, as the student
- * pop-up's header tag counts them. A student left out shows no count.
+ * pop-up's header tag counts them; every student in today's sessions has one.
  */
 export const SESSIONS_LEFT = {
     'iris-calloway': 3,
@@ -786,6 +786,7 @@ export const SESSIONS_LEFT = {
     'sofia-garcia': 3,
     'noah-turner': 4,
     'isla-grant': 3,
+    'omar-aziz': 2,
 };
 
 /** When the AI summary behind every student's tips was last updated. */

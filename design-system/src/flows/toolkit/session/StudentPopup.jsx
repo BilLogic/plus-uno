@@ -21,6 +21,7 @@ import { Modal, Section } from '@/templates';
 import { GOAL_STATUSES, TIPS_UPDATED } from '../fixtures.js';
 import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
 import { DescribedText } from '../sessions/describedControls.jsx';
+import { goalTone } from './StudentRows.jsx';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Empty', 'Errors', 'Forms'];
@@ -50,9 +51,6 @@ export const confidenceOf = ({ tutors, sessions }) => {
     return 'Low';
 };
 
-/** Checked is done; every other goal status is due, as Work with students' Goals column draws them. */
-const goalTone = (status) => (status === 'Checked' ? 'success' : 'warning');
-
 const HEADER_ROW = { display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', minWidth: 0 };
 const TAGS = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', flexWrap: 'wrap' };
 const CLOSE = { marginInlineStart: 'auto' };
@@ -69,15 +67,23 @@ const NOTES = { display: 'flex', flexDirection: 'column' };
 
 /**
  * Today's note saving as the tutor types: `NOTE_SAVE_AFTER_MS` after typing
- * stops it goes to `onSaveNote`, then "Saved" holds `NOTE_SAVED_FOR_MS`. A
- * failed save waits for Try again; a note over `NOTE_MAX` waits until it is
- * shortened. One still waiting when the pop-up closes saves at once.
+ * stops it goes to `onSaveNote`, then "Saved" holds `NOTE_SAVED_FOR_MS`.
+ * Saves go one at a time, in order: text typed while one is on its way is
+ * sent once it settles, and only the newest text's result shows. A failed
+ * save waits for Try again, still keeping what is typed after it; a note
+ * over `NOTE_MAX` waits until it is shortened. Text still waiting when the
+ * pop-up closes is sent at once.
  */
 const useNoteSave = ({ studentId, note, show, onSaveNote, initialStatus }) => {
     const [status, setStatus] = useState(initialStatus ?? 'idle');
     const timer = useRef(null);
+    // The newest text not yet sent, or null.
     const waiting = useRef(null);
+    // Counts each change of the note, so a save's result shows only while it still speaks for the note.
     const run = useRef(0);
+    const inFlight = useRef(false);
+    // The wait ran out while a save was on its way: send the newest text once it settles.
+    const queued = useRef(false);
     const alive = useRef(true);
     const latest = useRef({ studentId, onSaveNote });
     latest.current = { studentId, onSaveNote };
@@ -98,20 +104,26 @@ const useNoteSave = ({ studentId, note, show, onSaveNote, initialStatus }) => {
     const send = (text) => {
         clear();
         waiting.current = null;
-        run.current += 1;
+        queued.current = false;
+        inFlight.current = true;
         const thisRun = run.current;
         setStatus('saving');
-        call(text).then(
-            () => {
-                if (!alive.current || thisRun !== run.current) return;
-                setStatus('saved');
-                timer.current = setTimeout(() => setStatus('idle'), NOTE_SAVED_FOR_MS);
-            },
-            () => {
-                if (!alive.current || thisRun !== run.current) return;
+        const settle = (ok) => {
+            inFlight.current = false;
+            if (!alive.current) return;
+            if (thisRun !== run.current) {
+                // Newer text came in meanwhile: it goes next, if its wait already ran out.
+                if (queued.current && waiting.current !== null) send(waiting.current);
+                return;
+            }
+            if (!ok) {
                 setStatus('failed');
-            },
-        );
+                return;
+            }
+            setStatus('saved');
+            timer.current = setTimeout(() => setStatus('idle'), NOTE_SAVED_FOR_MS);
+        };
+        call(text).then(() => settle(true), () => settle(false));
     };
 
     const flush = () => {
@@ -119,26 +131,31 @@ const useNoteSave = ({ studentId, note, show, onSaveNote, initialStatus }) => {
         const text = waiting.current;
         clear();
         waiting.current = null;
+        queued.current = false;
         call(text).catch(() => {});
     };
 
     const change = (text) => {
-        // A failed note keeps its message and waits for Try again.
+        run.current += 1;
+        const saveable = text.length <= NOTE_MAX;
+        waiting.current = saveable ? text : null;
+        // A failed note keeps its message and waits for Try again; what is typed is still kept to send on close.
         if (status === 'failed') return;
         clear();
-        // A save already on its way no longer speaks for the note.
-        run.current += 1;
-        if (text.length > NOTE_MAX) {
-            waiting.current = null;
+        queued.current = false;
+        if (!saveable) {
             setStatus('idle');
             return;
         }
-        waiting.current = text;
         setStatus('typing');
-        timer.current = setTimeout(() => send(text), NOTE_SAVE_AFTER_MS);
+        timer.current = setTimeout(() => {
+            timer.current = null;
+            if (inFlight.current) queued.current = true;
+            else send(waiting.current);
+        }, NOTE_SAVE_AFTER_MS);
     };
 
-    // Closing with a save still waiting sends it now: the note is never left behind.
+    // Closing with text still waiting sends it now: the note is never left behind.
     useEffect(() => {
         if (!show) flush();
     });
@@ -152,7 +169,12 @@ const useNoteSave = ({ studentId, note, show, onSaveNote, initialStatus }) => {
         };
     }, []);
 
-    return { status, change, retry: () => send(note) };
+    const retry = () => {
+        run.current += 1;
+        send(note);
+    };
+
+    return { status, change, retry };
 };
 
 /** The info button beside Tips: its tooltip, also its description, says who sees tips and notes. */
@@ -243,7 +265,6 @@ const StudentPopup = ({
     const [tab, setTab] = useState(initialTab);
     const [view, setView] = useState(initialView);
     const idPrefix = useId();
-    const titleId = `${idPrefix}-title`;
     const tipsPanel = useRef(null);
     const notesView = useRef(null);
     const focusNext = useRef(null);
@@ -303,7 +324,7 @@ const StudentPopup = ({
 
     const header = (
         <div style={HEADER_ROW}>
-            <Heading size="md" id={titleId}>{student.name}</Heading>
+            <Heading size="md">{student.name}</Heading>
             <span style={TAGS}>
                 {student.goalStatus ? <StatusTag appearance={goalTone(student.goalStatus)}>{student.goalStatus}</StatusTag> : null}
                 {sessionsLeft != null ? <Tag text={`${sessionsLeft} sessions left`} /> : null}
@@ -403,7 +424,7 @@ const StudentPopup = ({
                 width="8-col"
                 height="fill"
                 header={header}
-                aria-labelledby={titleId}
+                ariaLabel={student.name}
                 tabs={tabs}
                 activeTab={tab}
                 onTabChange={setTab}

@@ -33,7 +33,7 @@ import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from './stud
  * supervisor's tip, assignments ready), per Work with students state (before
  * attendance, a list open, no students, loading, the load failed, the peak),
  * per student pop-up board (the pop-up opened from a row, the note field
- * empty, typing, saved) and state (no tips yet, a tip open, All notes, the
+ * empty, typing, saved) and state (no notes yet, a tip open, All notes, the
  * save failed, too long, Goals), and per Need help? state (the menu open, the request popup, the request
  * sent), each ending on its state, and the whole flow. A story with a play is a
  * test: `SessionView.test.jsx` runs each one on jsdom, and the Storybook run
@@ -478,9 +478,9 @@ export const StudentPopupSaved = {
     },
 };
 
-/** Student pop-up, no tips yet: Wren, whom no tutor has reflected on. */
-export const StudentPopupNoTips = {
-    name: 'Student pop-up: no tips yet',
+/** Student pop-up, no notes yet: Wren, whom no tutor has written a note about. */
+export const StudentPopupNoNotes = {
+    name: 'Student pop-up: no notes yet',
     args: POPUP_ARGS,
     play: async ({ canvasElement }) => {
         const popup = within(await openPopup(canvasElement, 'Wren Haddad'));

@@ -974,13 +974,18 @@
         "components": [
           "Accordion",
           "AiIcon",
+          "Avatar",
           "Button",
+          "ButtonItem",
           "CloseButton",
           "Comment",
+          "DynamicTable",
           "EmptyState",
           "Heading",
           "Icon",
           "IconButton",
+          "SectionMessage",
+          "Skeleton",
           "StatusTag",
           "Tag",
           "TextArea",
@@ -988,7 +993,8 @@
         ],
         "templates": [
           "Modal",
-          "Section"
+          "Section",
+          "Table"
         ],
         "patterns": [
           "Empty",
@@ -1007,7 +1013,7 @@
         "TooLong",
         "TipOpen",
         "EveryConfidence",
-        "NoTipsYet",
+        "NoNotesYet",
         "AllNotes",
         "Goals"
       ]

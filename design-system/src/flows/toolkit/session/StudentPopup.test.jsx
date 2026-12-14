@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PRE_SESSION_ROSTER, SESSIONS_LEFT, STUDENT_NOTES, STUDENT_TIPS } from '../fixtures.js';
+import { PRE_SESSION_ROSTER, SESSIONS_LEFT, STUDENT_NOTES, STUDENT_TIPS, TODAYS_SESSIONS } from '../fixtures.js';
 import StudentPopup, { NOTE_MAX, NOTE_SAVE_AFTER_MS, NOTE_SAVED_FOR_MS } from './StudentPopup.jsx';
 
 /**
@@ -47,6 +47,8 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
     it('opens on Tips and notes with the student\'s name, goal status and sessions left', () => {
         render(<Harness />);
         const dialog = screen.getByRole('dialog', { name: 'Iris Calloway' });
+        // Named through the Modal's own ariaLabel, which a custom header needs.
+        expect(dialog).toHaveAttribute('aria-label', 'Iris Calloway');
         expect(within(dialog).getByRole('heading', { level: 1, name: 'Iris Calloway' })).toBeInTheDocument();
         expect(within(dialog).getByText('Update due').closest('.plus-status')).toHaveClass('plus-status--warning');
         expect(within(dialog).getByText('3 sessions left')).toBeInTheDocument();
@@ -145,6 +147,11 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         expect(onClose).toHaveBeenCalledTimes(2);
     });
 
+    it('has a sessions-left count for every student in today’s sessions, so every header shows the tag', () => {
+        const missing = TODAYS_SESSIONS.flatMap((session) => session.students).filter((s) => SESSIONS_LEFT[s.id] == null).map((s) => s.name);
+        expect(missing).toEqual([]);
+    });
+
     describe('Today’s note', () => {
         beforeEach(() => { vi.useFakeTimers(); });
         afterEach(() => { vi.useRealTimers(); });
@@ -227,6 +234,82 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
             fireEvent.change(field(), { target: { value: 'Left early.' } });
             rerender(<Harness onSaveNote={onSaveNote} show={false} />);
             expect(onSaveNote).toHaveBeenCalledWith('iris-calloway', 'Left early.');
+        });
+
+        /** A save the test settles by hand: `resolve` or `reject` each call in turn. */
+        const handSaves = () => {
+            const calls = [];
+            const onSaveNote = vi.fn(() => new Promise((resolve, reject) => { calls.push({ resolve, reject }); }));
+            return { onSaveNote, calls };
+        };
+        const failedMessage = () => screen.queryByText('Didn’t save. Your note is safe here.');
+
+        it('keeps text typed after a failed save waiting, and closing sends it', async () => {
+            const { onSaveNote, calls } = handSaves();
+            const { rerender } = render(<Harness onSaveNote={onSaveNote} />);
+            type('Quiet');
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS); });
+            calls[0].reject(new Error('offline'));
+            await settle();
+            expect(failedMessage()).toBeInTheDocument();
+
+            type('Quiet during word problems.');
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS * 2); });
+            expect(onSaveNote, 'a failed note waits for Try again').toHaveBeenCalledTimes(1);
+            rerender(<Harness onSaveNote={onSaveNote} show={false} />);
+            expect(onSaveNote).toHaveBeenCalledTimes(2);
+            expect(onSaveNote).toHaveBeenLastCalledWith('iris-calloway', 'Quiet during word problems.');
+        });
+
+        it('sends text typed after a failed save when the pop-up goes away', async () => {
+            const { onSaveNote, calls } = handSaves();
+            const { unmount } = render(<Harness onSaveNote={onSaveNote} />);
+            type('Quiet');
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS); });
+            calls[0].reject(new Error('offline'));
+            await settle();
+            type('Quiet, then fine.');
+            unmount();
+            expect(onSaveNote).toHaveBeenLastCalledWith('iris-calloway', 'Quiet, then fine.');
+        });
+
+        it('saves text typed while a save is in flight after it, and Saved speaks for the newest', async () => {
+            const { onSaveNote, calls } = handSaves();
+            render(<Harness onSaveNote={onSaveNote} />);
+            type('Quiet');
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS); });
+            expect(onSaveNote).toHaveBeenCalledTimes(1);
+            type('Quiet during word problems.');
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS); });
+            expect(onSaveNote, 'the newer save waits for the one in flight').toHaveBeenCalledTimes(1);
+
+            calls[0].resolve();
+            await settle();
+            expect(screen.queryByText('Saved'), 'the older save does not say Saved for newer text').toBeNull();
+            expect(onSaveNote).toHaveBeenCalledTimes(2);
+            expect(onSaveNote).toHaveBeenLastCalledWith('iris-calloway', 'Quiet during word problems.');
+            calls[1].resolve();
+            await settle();
+            expect(screen.getByText('Saved')).toBeInTheDocument();
+        });
+
+        it('lets a late failure for older text neither flag nor block the newer text', async () => {
+            const { onSaveNote, calls } = handSaves();
+            render(<Harness onSaveNote={onSaveNote} />);
+            type('Quiet');
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS); });
+            type('Quiet during word problems.');
+            calls[0].reject(new Error('offline'));
+            await settle();
+            expect(failedMessage()).toBeNull();
+            expect(field()).not.toHaveAttribute('aria-invalid', 'true');
+            expect(field()).toHaveValue('Quiet during word problems.');
+
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS); });
+            expect(onSaveNote).toHaveBeenLastCalledWith('iris-calloway', 'Quiet during word problems.');
+            calls[1].resolve();
+            await settle();
+            expect(screen.getByText('Saved')).toBeInTheDocument();
         });
     });
 });

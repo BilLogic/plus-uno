@@ -279,17 +279,23 @@ export const SessionFlowBody = ({
     };
     useEffect(() => () => overlay?.setCovered(false), [overlay]);
 
+    // The pop-up keeps the control that opened it, to hand focus back to on close.
     const openStudent = (student) => {
-        showPopup({ student, open: true, key: (popup?.key ?? 0) + 1 });
+        showPopup({ student, open: true, key: (popup?.key ?? 0) + 1, opener: document.activeElement });
         onOpenStudent?.(student);
     };
 
-    // Close or Escape: focus goes back to the row's Notes and goals once the page is live again.
+    // Close or Escape: focus goes back to the control that opened the pop-up once the page is live
+    // again, or, when that is gone, to the row's Notes and goals.
     const closePopup = () => {
         if (!popup?.open) return;
-        const label = `Notes and goals, ${popup.student.name}`;
-        focusAfterRender.current = () => [...(root.current?.querySelectorAll('button[aria-label]') ?? [])]
-            .find((button) => button.getAttribute('aria-label') === label)?.focus();
+        const { opener, student } = popup;
+        const label = `Notes and goals, ${student.name}`;
+        focusAfterRender.current = () => {
+            const row = [...(root.current?.querySelectorAll('button[aria-label]') ?? [])]
+                .find((button) => button.getAttribute('aria-label') === label);
+            (opener?.isConnected && opener !== opener.ownerDocument.body ? opener : row)?.focus();
+        };
         showPopup({ ...popup, open: false });
     };
 

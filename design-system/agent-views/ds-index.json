@@ -50245,7 +50245,7 @@
 					"\n",
 					"**Source:** `design-system/src/flows/toolkit/session/`\n",
 					"\n",
-					"**Stories:** `design-system/src/flows/toolkit/session/SessionView.stories.jsx` — WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssignmentsReady, TestChecklistWalk, SessionSwitcherTutor, TestSwitchSessions, WorkWithStudents, WorkBeforeAttendance, WorkAttendanceOpen, WorkEngagementOpen, WorkNoStudents, WorkLoading, WorkLoadError, WorkPeak, TestMarkAttendanceThenEngagement, TestAbsentEmptiesEngagement, TestReflectCarriesRecorded, StudentPopupOpened, StudentPopupNoteEmpty, StudentPopupTyping, StudentPopupSaved, StudentPopupNoTips, StudentPopupTipOpen, StudentPopupAllNotes, StudentPopupSaveFailed, StudentPopupTooLong, StudentPopupGoals, NeedHelpMenuOpen, NeedHelpRequest, TestNotNow, TestRequestLead, NeedHelpRequested, TestFitsAt1280, TestStudentRowsFitAt1280\n",
+					"**Stories:** `design-system/src/flows/toolkit/session/SessionView.stories.jsx` — WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssignmentsReady, TestChecklistWalk, SessionSwitcherTutor, TestSwitchSessions, WorkWithStudents, WorkBeforeAttendance, WorkAttendanceOpen, WorkEngagementOpen, WorkNoStudents, WorkLoading, WorkLoadError, WorkPeak, TestMarkAttendanceThenEngagement, TestAbsentEmptiesEngagement, TestReflectCarriesRecorded, StudentPopupOpened, StudentPopupNoteEmpty, StudentPopupTyping, StudentPopupSaved, StudentPopupNoNotes, StudentPopupTipOpen, StudentPopupAllNotes, StudentPopupSaveFailed, StudentPopupTooLong, StudentPopupGoals, NeedHelpMenuOpen, NeedHelpRequest, TestNotNow, TestRequestLead, NeedHelpRequested, TestFitsAt1280, TestStudentRowsFitAt1280\n",
 					"\n",
 					"## Flow frame\n",
 					"\n",

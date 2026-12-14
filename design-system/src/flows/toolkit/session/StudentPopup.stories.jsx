@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { expect, fn, within } from 'storybook/test';
+import PropTypes from 'prop-types';
+import { expect, fn, waitFor, within } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import StudentPopup from './StudentPopup.jsx';
@@ -30,12 +31,15 @@ export const ANATOMY = [
     { label: 'Sessions left', selector: `${DIALOG} .plus-tag`, component: 'Tag', description: '"{n} sessions left", neutral', side: 'top', at: 'middle' },
     { label: 'Close', selector: `${DIALOG} .plus-close-btn`, component: 'CloseButton', description: 'Closes the pop-up; focus goes back to the row’s Notes and goals', side: 'top', at: 'end' },
     { label: 'Tabs', selector: `${DIALOG} [role="tablist"]`, component: 'Modal tabs', description: 'Tips and notes (open first) and Goals', side: 'start', at: 'start' },
+    { label: 'Tips', selector: `${TIPS} .plus-template-section-header h2`, component: 'Heading (Section header)', description: 'Names the tips; its description opens with the AI sparkle', side: 'start', at: 'start' },
     { label: 'AI summary line', selector: `${TIPS} [data-ai-summary]`, component: 'AiIcon and text', description: '"AI summary of {n} notes from {m} tutors · Updated {date}"', side: 'start', at: 'middle' },
     { label: 'Who sees this', selector: `${TIPS} button[aria-label="Who sees this"]`, component: 'IconButton, subtle', description: 'Its tooltip says tutors and supervisors see tips and notes', side: 'end', at: 'start' },
     { label: 'Tip row', selector: `${TIPS} .plus-accordion-item`, component: 'AccordionItem', description: 'Try, Watch or Avoid with its icon, and the tip on one line', side: 'start', at: 'middle' },
     { label: 'Confidence', selector: `${TIPS} [data-confidence]`, component: 'Tag, gray', description: 'High, Medium or Low confidence; its tooltip names the tutors, sessions and when it was last seen', side: 'end', at: 'middle' },
+    { label: 'Notes', selector: `${NOTES} .plus-template-section-header h2`, component: 'Heading (Section header)', description: 'Names the notes section', side: 'start', at: 'middle' },
     { label: 'See all notes', selector: `${NOTES} .plus-template-section-header button`, component: 'Button, subtle', description: 'Turns the Modal into All notes', side: 'end', at: 'middle' },
-    { label: 'Today’s note', selector: `${NOTES} textarea`, component: 'TextArea', description: 'Saves as the tutor types; "Saved" with a check once it does', side: 'bottom', at: 'middle' },
+    { label: 'Today’s note', selector: `${NOTES} textarea`, component: 'TextArea', description: 'Today’s note for this student; it saves as the tutor types', side: 'bottom', at: 'middle' },
+    { label: 'Save status', selector: `${NOTES} .plus-field-caption`, component: 'TextArea caption', description: '"Saved" with a check after the note saves; "Notes save as you type" while it is empty', side: 'bottom', at: 'end' },
 ];
 
 export const RULES = [
@@ -57,13 +61,15 @@ const DEFAULT_PROPS = {
 };
 
 /**
- * The pop-up over a stand-in screen, still, as the docs draw it: it covers
- * its positioned container. It keeps its own note, so a story can type.
+ * The pop-up over a stand-in screen, as the docs draw it: it covers its
+ * positioned container. It keeps its own note, so a story can type. Still
+ * (inert) unless `isFocused`, which leaves it live so the pop-up's own open
+ * focus puts the focus ring on Today's note, as the Typing state draws it.
  */
-const Framed = ({ note: initialNote = '', onNoteChange, ...props }) => {
+const Framed = ({ note: initialNote = '', onNoteChange, isFocused = false, ...props }) => {
     const [note, setNote] = useState(initialNote);
     return (
-        <div inert style={{ position: 'relative', blockSize: 'var(--size-5400)', width: '100%' }}>
+        <div inert={!isFocused || undefined} style={{ position: 'relative', blockSize: 'var(--size-5400)', width: '100%' }}>
             <StudentPopup
                 {...props}
                 note={note}
@@ -72,7 +78,11 @@ const Framed = ({ note: initialNote = '', onNoteChange, ...props }) => {
         </div>
     );
 };
-Framed.propTypes = StudentPopup.propTypes;
+Framed.propTypes = {
+    ...StudentPopup.propTypes,
+    /** Leaves the pop-up live, so Today's note takes the focus ring as it opens. */
+    isFocused: PropTypes.bool,
+};
 
 const renderPage = () => (
     <PartPage
@@ -134,12 +144,13 @@ export const NoteEmpty = {
     },
 };
 
-/** Typing: a note written, not yet saved; no caption. */
+/** Typing: a note written, not yet saved; the field has the focus ring and no caption. */
 export const Typing = {
     name: 'Typing',
-    args: { note: 'Quiet during word problems' },
+    args: { note: 'Quiet during word problems', isFocused: true },
     play: async ({ canvasElement }) => {
         await expect(field(canvasElement)).toHaveValue('Quiet during word problems');
+        await waitFor(() => expect(field(canvasElement)).toHaveFocus());
         await expect(dialogOf(canvasElement).queryByText('Notes save as you type')).toBeNull();
     },
 };
@@ -198,9 +209,9 @@ export const EveryConfidence = {
     },
 };
 
-/** No tips yet: a student no tutor has reflected on. */
-export const NoTipsYet = {
-    name: 'No tips yet',
+/** No notes yet: a student no tutor has written a note about, so there are no tips and no See all notes. */
+export const NoNotesYet = {
+    name: 'No notes yet',
     args: forStudent(WREN),
     play: async ({ canvasElement }) => {
         const dialog = dialogOf(canvasElement);
