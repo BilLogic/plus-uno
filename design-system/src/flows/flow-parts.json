@@ -963,6 +963,55 @@
         "SlotFilled"
       ]
     },
+    "StudentPopup": {
+      "name": "Student pop-up",
+      "componentName": "StudentPopup",
+      "flow": "Toolkit",
+      "description": "The student pop-up: one 8-column Modal for a student in Work with students, opened from the row's Notes and goals. Its header holds the student's full name, their goal status as the row words it, the sessions left this period and Close; under it, the tabs Tips and notes and Goals.",
+      "source": "design-system/src/flows/toolkit/session/StudentPopup.jsx",
+      "storyFile": "design-system/src/flows/toolkit/session/StudentPopup.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Accordion",
+          "AiIcon",
+          "Button",
+          "CloseButton",
+          "Comment",
+          "EmptyState",
+          "Heading",
+          "Icon",
+          "IconButton",
+          "StatusTag",
+          "Tag",
+          "TextArea",
+          "VisuallyHidden"
+        ],
+        "templates": [
+          "Modal",
+          "Section"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Forms"
+        ]
+      },
+      "whereUsed": [
+        "Session view"
+      ],
+      "states": [
+        "NoteEmpty",
+        "Typing",
+        "Saved",
+        "SaveFailed",
+        "TooLong",
+        "TipOpen",
+        "EveryConfidence",
+        "NoTipsYet",
+        "AllNotes",
+        "Goals"
+      ]
+    },
     "StudentQuestions": {
       "name": "Student questions",
       "componentName": "StudentQuestions",

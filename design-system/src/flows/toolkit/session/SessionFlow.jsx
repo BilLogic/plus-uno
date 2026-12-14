@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
 import { Button, Sidebar } from '@/components';
@@ -12,14 +13,19 @@ import {
     REFLECTION_SESSION,
     rosterOf,
     SESSION_STAGES,
+    SESSIONS_LEFT,
+    STUDENT_NOTES,
+    STUDENT_TIPS,
     TODAYS_SESSIONS,
 } from '../fixtures.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
 import { ReflectionFlowBody } from '../reflection/ReflectionFlow.jsx';
+import { SessionsOverlay } from '../sessions/SessionsPage.jsx';
 import GetReady from './GetReady.jsx';
 import SessionHeader from './SessionHeader.jsx';
+import StudentPopup from './StudentPopup.jsx';
 import StudentRows, { recordedShape } from './StudentRows.jsx';
 import useSessionView, { isChecklistDone, isStageDone } from './useSessionView.js';
 
@@ -42,21 +48,27 @@ const seedOf = (id, stage, leadRequestedAt, checkedIds, recorded) => {
 
 /**
  * The session as Reflect opens it: each student with what Work with students
- * recorded, and a student not marked there left unset.
+ * recorded, and a student not marked there left unset. Each student's
+ * Session note is the Today's note the view keeps, handed over as an answer,
+ * so the session carries none of its own.
  */
 const reflectedSession = (session, roster, recorded) => ({
     ...session,
     students: roster.map(({ goalStatus: _goal, color: _color, ...student }) => ({
-        note: null,
         attendanceReason: '',
         ...session.students.find((s) => s.id === student.id),
         ...student,
+        note: null,
         attendance: recorded[student.id]?.attendance ?? null,
         engagement: recorded[student.id]?.engagement ?? null,
     })),
 });
 
 const SESSION_INFORMATION = 'session-information';
+const STUDENTS_STEP = 'students';
+
+/** The notes the view keeps, as the Students step's notes answer: only what was written. */
+const notesAnswer = (notes = {}) => Object.fromEntries(Object.entries(notes).filter(([, text]) => text));
 
 /** Work with students' record as Session information's attendance answer, one row per student. */
 const attendanceAnswer = (roster, recorded) => Object.fromEntries(roster.map((student) => [
@@ -67,12 +79,18 @@ const attendanceAnswer = (roster, recorded) => Object.fromEntries(roster.map((st
 /**
  * The answers Reflect opens with: the draft as Reflect last reported it,
  * with Session information's attendance always read from what the view has
- * recorded, the one record both stages show.
+ * recorded, and the Students step's notes from each student's Today's note:
+ * one record each, which both stages show.
  */
-const reflectAnswers = (draftAnswers, roster, recorded) => {
-    const info = draftAnswers?.[SESSION_INFORMATION];
-    if (!info) return draftAnswers;
-    return { ...draftAnswers, [SESSION_INFORMATION]: { ...info, attendance: attendanceAnswer(roster, recorded) } };
+const reflectAnswers = (draftAnswers, roster, recorded, notes) => {
+    let answers = draftAnswers;
+    const info = answers?.[SESSION_INFORMATION];
+    if (info) answers = { ...answers, [SESSION_INFORMATION]: { ...info, attendance: attendanceAnswer(roster, recorded) } };
+    const written = notesAnswer(notes);
+    if (Object.keys(written).length || answers?.[STUDENTS_STEP]?.notes) {
+        answers = { ...answers, [STUDENTS_STEP]: { ...answers?.[STUDENTS_STEP], notes: written } };
+    }
+    return answers;
 };
 
 /**
@@ -81,8 +99,11 @@ const reflectAnswers = (draftAnswers, roster, recorded) => {
  * and Work with students draw their title row; Reflect is the Reflection
  * flow's body at Session information, with its own footer. Attendance and
  * engagement are one record per session, which both Work with students and
- * Session information show and change. It reports its inner
- * Sidebar (`onSidebarChange`) to a host that owns the Frame.
+ * Session information show and change; so is each student's Today's note,
+ * written in the student pop-up and shown as Reflect's Session note. It
+ * reports its inner Sidebar (`onSidebarChange`) to a host that owns the
+ * Frame, and draws the pop-up on the host's layer (`SessionsOverlay`) when
+ * there is one.
  */
 export const SessionFlowBody = ({
     session = REFLECTION_SESSION,
@@ -100,6 +121,7 @@ export const SessionFlowBody = ({
     onRequestLead,
     onLearnMore,
     onOpenStudent,
+    onSaveNote,
     onRetryRoster,
     onSidebarChange,
     hasOwnFrame = false,
@@ -107,7 +129,11 @@ export const SessionFlowBody = ({
     const own = useSessionView(seedOf(session.id, initialStage, initialLeadRequestedAt, initialChecked, initialRecorded));
     const store = view ?? own;
     const [shownId, setShownId] = useState(session.id);
+    // The student whose pop-up is open, or closing: `{ student, open, key }`.
+    const [popup, setPopup] = useState(null);
+    const overlay = useContext(SessionsOverlay);
     const root = useRef(null);
+    const focusAfterRender = useRef(null);
     // Set by a move the tutor makes, so the stage's title takes focus once it is drawn; never on first open.
     const moved = useRef(false);
     // Set when the tutor checks a step, so only their own last check moves the view on, never a list that opens complete.
@@ -155,6 +181,12 @@ export const SessionFlowBody = ({
         const timer = setTimeout(() => goRef.current(SESSION_STAGES[1].id), GET_READY_ADVANCE_MS);
         return () => clearTimeout(timer);
     }, [readyToMove, shown.id]);
+
+    useEffect(() => {
+        const focus = focusAfterRender.current;
+        focusAfterRender.current = null;
+        focus?.();
+    });
 
     useEffect(() => {
         if (!moved.current) return;
@@ -229,14 +261,61 @@ export const SessionFlowBody = ({
                 store.record(shown.id, studentId, next);
             }
         });
+        syncReflectNotes(draft);
     };
+
+    // A change to a student's Session note there goes to their Today's note.
+    const syncReflectNotes = (draft) => {
+        const written = draft.answers?.[STUDENTS_STEP]?.notes ?? {};
+        Object.entries(written).forEach(([studentId, text]) => {
+            if ((state.notes[studentId] ?? '') !== (text ?? '')) store.saveNote(shown.id, studentId, text ?? '');
+        });
+    };
+
+    // The pop-up covers the page while it is open: everything behind it is inert, the host's whole Frame when it has one.
+    const showPopup = (next) => {
+        setPopup(next);
+        overlay?.setCovered(Boolean(next.open));
+    };
+    useEffect(() => () => overlay?.setCovered(false), [overlay]);
+
+    const openStudent = (student) => {
+        showPopup({ student, open: true, key: (popup?.key ?? 0) + 1 });
+        onOpenStudent?.(student);
+    };
+
+    // Close or Escape: focus goes back to the row's Notes and goals once the page is live again.
+    const closePopup = () => {
+        if (!popup?.open) return;
+        const label = `Notes and goals, ${popup.student.name}`;
+        focusAfterRender.current = () => [...(root.current?.querySelectorAll('button[aria-label]') ?? [])]
+            .find((button) => button.getAttribute('aria-label') === label)?.focus();
+        showPopup({ ...popup, open: false });
+    };
+
+    const covered = Boolean(popup?.open);
+    const popupStudent = popup?.student;
+    const studentPopup = popupStudent ? (
+        <StudentPopup
+            key={popup.key}
+            student={popupStudent}
+            show={popup.open}
+            sessionsLeft={SESSIONS_LEFT[popupStudent.id]}
+            tips={STUDENT_TIPS[popupStudent.id]}
+            notes={STUDENT_NOTES[popupStudent.id]}
+            note={state.notes[popupStudent.id] ?? ''}
+            onNoteChange={(text) => store.saveNote(shown.id, popupStudent.id, text)}
+            onSaveNote={onSaveNote}
+            onClose={closePopup}
+        />
+    ) : null;
 
     const content = isReflect ? (
         <ReflectionFlowBody
             key={shown.id}
             session={reflectSession}
             initialScreen={state.draft?.screen}
-            initialAnswers={reflectAnswers(state.draft?.answers, students, state.recorded)}
+            initialAnswers={reflectAnswers(state.draft?.answers, students, state.recorded, state.notes)}
             onLeave={leave}
             onSubmit={() => store.markReflected(shown.id)}
             onDraftChange={saveReflectDraft}
@@ -280,26 +359,36 @@ export const SessionFlowBody = ({
                     recorded={state.recorded}
                     status={studentsStatus}
                     onRecord={(studentId, row) => store.record(shown.id, studentId, row)}
-                    onOpenStudent={onOpenStudent}
+                    onOpenStudent={openStudent}
                     onRetry={onRetryRoster}
                 />
             ) : null}
         </FlowShell>
     );
 
-    const body = (
+    // Drawn in place, the pop-up covers the view's own positioned box; on a host's layer, the host's.
+    const inPlace = !overlay?.host;
+    const page = (
         <div ref={root} data-session-view style={{ display: 'contents' }}>
-            {content}
+            <div inert={(inPlace && !hasOwnFrame && covered) || undefined} aria-hidden={(inPlace && !hasOwnFrame && covered) || undefined} style={{ display: 'contents' }}>
+                {content}
+            </div>
+            {inPlace && !hasOwnFrame ? studentPopup : null}
         </div>
     );
+    const hostPopup = overlay?.host && studentPopup ? createPortal(studentPopup, overlay.host) : null;
 
-    if (!hasOwnFrame) return body;
+    if (!hasOwnFrame) return <>{page}{hostPopup}</>;
 
     return (
-        <div style={{ blockSize: '100%' }}>
-            <Frame surfaceDirect toggleInPage={isReflect} sidebarDocked sidebar={sidebar}>
-                {body}
-            </Frame>
+        <div style={{ blockSize: '100%', position: 'relative' }}>
+            {/* The student pop-up covers the whole Frame: the Sidebar and page behind it are inert and hidden from assistive tech. */}
+            <div inert={(inPlace && covered) || undefined} aria-hidden={(inPlace && covered) || undefined} style={{ blockSize: '100%' }}>
+                <Frame surfaceDirect toggleInPage={isReflect} sidebarDocked sidebar={sidebar}>
+                    {page}
+                </Frame>
+            </div>
+            {inPlace ? studentPopup : hostPopup}
         </div>
     );
 };
@@ -318,7 +407,7 @@ const bodyPropTypes = {
     sessions: PropTypes.arrayOf(sessionShape),
     /**
      * Optional: the host's `useSessionView()`, which keeps each session's
-     * stage, checklist, recorded attendance and engagement, and request while
+     * stage, checklist, recorded attendance and engagement, Today's notes and request while
      * the view is closed. Without it the view keeps its own, from
      * `initialStage`, `initialChecked`, `initialRecorded` and
      * `initialLeadRequestedAt`.
@@ -328,6 +417,7 @@ const bodyPropTypes = {
         goTo: PropTypes.func.isRequired,
         check: PropTypes.func.isRequired,
         record: PropTypes.func.isRequired,
+        saveNote: PropTypes.func.isRequired,
         requestLead: PropTypes.func.isRequired,
         markReflected: PropTypes.func.isRequired,
         saveDraft: PropTypes.func.isRequired,
@@ -364,8 +454,10 @@ const bodyPropTypes = {
     onRequestLead: PropTypes.func,
     /** Called with the tip when the tutor presses its Learn more. */
     onLearnMore: PropTypes.func,
-    /** Called with the student when the tutor presses a row's Notes and goals. */
+    /** Called with the student when the tutor presses a row's Notes and goals, which opens the student pop-up. */
     onOpenStudent: PropTypes.func,
+    /** Saves a student's Today's note: called with the student's id and the text; reject to show the failure. Resolves by default. */
+    onSaveNote: PropTypes.func,
     /** Try again, when the opened session's students did not load. */
     onRetryRoster: PropTypes.func,
     /**
