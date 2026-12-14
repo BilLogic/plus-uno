@@ -121,10 +121,21 @@ describe('Flows › Toolkit › ToolkitKeyFlows', () => {
 
         for (const flow of KEY_FLOWS) {
             expect(screen.getByText(flow.title)).toBeInTheDocument();
-            const link = screen.getByRole('link', { name: `Open walk in ${flow.linkText.replace(/Open in | →/g, '')}` });
-            expect(link).toBeInTheDocument();
-            expect(link).toHaveAttribute('href', `./?path=/story/${flow.storyId}`);
+            // Two walks can open in the same Flow, so the link is the one with this walk's story.
+            const links = screen.getAllByRole('link', { name: `Open walk in ${flow.linkText.replace(/Open in | →/g, '')}` });
+            expect(links.map((link) => link.getAttribute('href'))).toContain(`./?path=/story/${flow.storyId}`);
         }
+    });
+
+    it('walks Sessions: take or sign up, and swap or call off', () => {
+        render(<ToolkitKeyFlows />);
+        expect(screen.getByText('As a tutor, I want to pick up an open fill-in or sign up for a weekly slot so that I can add sessions that fit my week.')).toBeInTheDocument();
+        expect(screen.getByText('As a tutor, I want to ask for a swap or call off a session I cannot attend so that Sam R. is notified and another tutor can cover.')).toBeInTheDocument();
+        const links = screen.getAllByRole('link', { name: 'Open walk in Sessions' }).map((link) => link.getAttribute('href'));
+        expect(links).toEqual([
+            './?path=/story/flows-toolkit-sessions--open-to-you-schedule',
+            './?path=/story/flows-toolkit-sessions--call-off-menu',
+        ]);
     });
 });
 

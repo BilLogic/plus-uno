@@ -6,8 +6,11 @@ import { AreaStage, DrillStack, Frame, PanelOverlay, useDrillStack } from '@/tem
 
 import { LOGIN_USER } from '../login/fixtures.js';
 import LoginFlow from '../login/LoginFlow.jsx';
-import { REFLECTION_SESSION } from '../toolkit/fixtures.js';
-import { BANNER, ReflectionsPageBody, REFLECTIONS_SIDEBAR_GROUPS, REFLECTIONS_SIDEBAR_TABS } from '../toolkit/reflections/ReflectionsPage.jsx';
+import { reflectionSessionOf, SESSIONS_PAGE } from '../toolkit/fixtures.js';
+import { BANNER, ReflectionsPageBody, REFLECTIONS_SIDEBAR_GROUPS } from '../toolkit/reflections/ReflectionsPage.jsx';
+import {
+    owedReflectionsLabel, owedReflectionsOf, RANGES, SessionsOverlay, SessionsPageBody, todaysSessionTabs, useSessionsSession, VIEWS,
+} from '../toolkit/sessions/SessionsPage.jsx';
 import { ReflectionFlowBody } from '../toolkit/reflection/ReflectionFlow.jsx';
 import { SUBMITTED_REFLECTION_ANSWERS } from '../toolkit/reflection/ReflectionFlow.fixtures.js';
 import { NoShowFlowBody } from '../toolkit/no-show/NoShowFlow.jsx';
@@ -46,6 +49,13 @@ export const FLOW_PATTERNS = ['Navigation'];
  *
  * Moving between Log in and the app uses the same Go to another area fade via
  * AreaStage keyed on signed-out vs signed-in.
+ *
+ * A tutor's Sessions holds its session here, so what was taken, signed up
+ * for and called off, the range and the search outlive a move to another
+ * area or a drill into a reflection; Log out resets them. Today's session,
+ * and any session tab given in `sessionTabs`, sit under the Sidebar Sessions
+ * row with Close and Close all, and the Reflections row counts the
+ * reflections the Sessions Earlier group owes.
  */
 const AppFlow = ({
     role = 'tutor',
@@ -77,6 +87,8 @@ const AppFlow = ({
     onLessonExit,
     onFeedbackError,
     reflectionsState,
+    sessionsState = 'open',
+    sessionTabs,
     inboxCount,
     onInbox = () => {},
     tutors = MY_TUTORS,
@@ -108,6 +120,12 @@ const AppFlow = ({
     const [reflectionsView, setReflectionsView] = useState('all');
     const [lessonsFilter, setLessonsFilter] = useState('all');
     const [completionFlag, setCompletionFlag] = useState(false);
+    const [sessionsView, setSessionsView] = useState(VIEWS[0].key);
+    const [sessionsRange, setSessionsRange] = useState(RANGES[0].key);
+    const [sessionsSearch, setSessionsSearch] = useState('');
+    const [closedSessionTabs, setClosedSessionTabs] = useState([]);
+    const [sessionsHost, setSessionsHost] = useState(null);
+    const [sessionsCovered, setSessionsCovered] = useState(false);
 
     const rootRef = useRef(null);
 
@@ -136,6 +154,18 @@ const AppFlow = ({
     const homeDrillController = useDrillStack({ key: 'home' });
     const reflectionsDrillController = useDrillStack({ key: 'reflections' });
     const lessonsDrillController = useDrillStack({ key: 'lessons' });
+    const sessionsDrillController = useDrillStack({ key: 'sessions' });
+    const sessionsSession = useSessionsSession(SESSIONS_PAGE[sessionsState]);
+    const openSessionTabs = (sessionTabs ?? todaysSessionTabs(sessionsState)).filter((tab) => !closedSessionTabs.includes(tab.id));
+    const owedReflections = owedReflectionsOf(sessionsSession.earlier);
+    // A new drawn state (a Storybook control) starts the app's Sessions afresh, as the standalone page does.
+    const drawnSessionsState = useRef(sessionsState);
+    useEffect(() => {
+        if (drawnSessionsState.current === sessionsState) return;
+        drawnSessionsState.current = sessionsState;
+        sessionsSession.reset();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [sessionsState]);
 
     const handleLessonDone = (completedLessonId) => {
         // Clear returnOriginId on Finish if in lessons area so DrillStack does not light the top card or focus it.
@@ -195,7 +225,9 @@ const AppFlow = ({
             ? tutorsSession.drillController
             : area === 'home'
                 ? homeDrillController
-                : reflectionsDrillController;
+                : area === 'sessions'
+                    ? sessionsDrillController
+                    : reflectionsDrillController;
 
     const stageKey = signedIn ? area : 'signed-out';
     const prevScreenRef = useRef(stageKey);
@@ -288,6 +320,12 @@ const AppFlow = ({
         homeDrillController.climbTo(0);
         reflectionsDrillController.climbTo(0);
         lessonsDrillController.climbTo(0);
+        sessionsDrillController.climbTo(0);
+        sessionsSession.reset();
+        setSessionsView(VIEWS[0].key);
+        setSessionsRange(RANGES[0].key);
+        setSessionsSearch('');
+        setClosedSessionTabs([]);
         session.resetSession();
         tutorsSession.resetSession();
         setLessonsFilter('all');
@@ -320,6 +358,9 @@ const AppFlow = ({
         if (rowId === 'home') {
             setCompletionFlag(false);
             setArea('home');
+        } else if (rowId === 'sessions') {
+            setCompletionFlag(false);
+            setArea('sessions');
         } else if (rowId === 'toolkit-reflections') {
             setCompletionFlag(false);
             setArea('reflections');
@@ -340,7 +381,25 @@ const AppFlow = ({
     const handleCloseTab = (tab) => {
         if (currentRole === 'supervisor') {
             tutorsSession.handleCloseTab(tab);
+        } else {
+            setClosedSessionTabs((ids) => (ids.includes(tab.id) ? ids : [...ids, tab.id]));
         }
+    };
+
+    // A tutor's Close all on the Sessions row closes every session tab.
+    const handleCloseAllSessionTabs = () => {
+        setClosedSessionTabs((ids) => [...new Set([...ids, ...openSessionTabs.map((tab) => tab.id)])]);
+    };
+
+    // A reflection opened from a Sessions row: Start reflection, Upload, or a reflected session's read-only open.
+    const openSessionReflection = (form, controller) => (row) => {
+        // The row grows into the reflection; climbing back out lands on the action cell that opened it.
+        const actionCell = rootRef.current?.querySelector(`[data-drill-row="${CSS.escape(String(row.id))}"]`);
+        const fromElement = actionCell?.closest('tr') ?? actionCell;
+        controller.drill(
+            { key: 'form', form, row, session: reflectionSessionOf(row) },
+            { fromElement, originId: row.id }
+        );
     };
 
     const topLesson = session.lessonsList.find((l) => l.status === 'in-progress' || (l.progress != null && l.progress > 0 && l.status !== 'done'))
@@ -382,20 +441,30 @@ const AppFlow = ({
     const activeId = currentRole === 'supervisor'
         ? (area === 'home' ? 'home' : tutorsSession.sidebarActiveId)
         : (isDrilled
-            ? (isDrilledLesson ? session.activeSectionId : 'toolkit-reflections')
-            : (area === 'lessons' ? 'lessons' : (area === 'reflections' ? 'toolkit-reflections' : 'home')));
+            ? (isDrilledLesson ? session.activeSectionId : (area === 'sessions' ? 'sessions' : 'toolkit-reflections'))
+            : ({ lessons: 'lessons', reflections: 'toolkit-reflections', sessions: 'sessions' }[area] ?? 'home'));
 
     const userFirstName = currentAccount?.firstName
         ?? (currentAccount?.name === LOGIN_USER.name ? LOGIN_USER.firstName : currentAccount?.name?.split(' ')[0])
         ?? LOGIN_USER.firstName;
 
+    // The Reflections row counts the reflections the Sessions Earlier group owes.
+    const tutorSidebarGroups = useMemo(() => (owedReflections > 0
+        ? REFLECTIONS_SIDEBAR_GROUPS.map((group) => ({
+            ...group,
+            items: group.items.map((item) => (item.id === 'toolkit-reflections'
+                ? { ...item, count: owedReflections, countLabel: owedReflectionsLabel(owedReflections) }
+                : item)),
+        }))
+        : REFLECTIONS_SIDEBAR_GROUPS), [owedReflections]);
+
     const sidebarGroups = currentRole === 'supervisor'
         ? SUPERVISOR_SIDEBAR_GROUPS
-        : REFLECTIONS_SIDEBAR_GROUPS;
+        : tutorSidebarGroups;
 
     const sidebarTabs = currentRole === 'supervisor'
         ? tutorsSession.sidebarTabs
-        : REFLECTIONS_SIDEBAR_TABS;
+        : { sessions: openSessionTabs };
 
     return (
         <div ref={(el) => { rootRef.current = el; setHost(el); }} style={{ blockSize: '100%', position: 'relative' }}>
@@ -403,9 +472,10 @@ const AppFlow = ({
                 {signedIn ? (
                     <>
                         {/* The certificate modal covers the whole Frame: the Sidebar and page behind it are inert and hidden from assistive tech. */}
+                        {/* So does a Sessions Modal (sign up, call off), drawn in the host after it. */}
                         <div
-                            inert={certificateModal.isOpen ? true : undefined}
-                            aria-hidden={certificateModal.isOpen ? true : undefined}
+                            inert={certificateModal.isOpen || sessionsCovered ? true : undefined}
+                            aria-hidden={certificateModal.isOpen || sessionsCovered ? true : undefined}
                             style={{ blockSize: '100%' }}
                         >
                             <Frame
@@ -427,6 +497,7 @@ const AppFlow = ({
                                         onSelect={handleSelect}
                                         onOpenTabSelect={handleOpenTabSelect}
                                         onCloseTab={handleCloseTab}
+                                        onCloseAllTabs={currentRole === 'supervisor' ? undefined : handleCloseAllSessionTabs}
                                         onSignOut={handleSignOut}
                                     inner={isDrilled ? (formSidebar?.inner ?? formSidebar) : undefined}
                                     onBack={
@@ -599,6 +670,54 @@ const AppFlow = ({
                                         }}
                                     />
                                 )
+                            ) : area === 'sessions' ? (
+                                <SessionsOverlay.Provider value={{ host: sessionsHost, setCovered: setSessionsCovered }}>
+                                    <DrillStack
+                                        controller={sessionsDrillController}
+                                        renderView={(entry, controller) => {
+                                            if (entry.key === 'form') {
+                                                const { form, row, session: reflectionSession } = entry;
+                                                const shared = {
+                                                    from: 'sessions',
+                                                    session: reflectionSession,
+                                                    onSubmit: () => sessionsSession.reflect(row),
+                                                    onLeave: () => controller.climb(),
+                                                    onSidebarChange: setFormSidebar,
+                                                };
+                                                return (
+                                                    <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
+                                                        {form === 'view' ? (
+                                                            <ReflectionFlowBody
+                                                                readOnly
+                                                                initialScreen="students"
+                                                                initialAnswers={SUBMITTED_REFLECTION_ANSWERS}
+                                                                {...shared}
+                                                            />
+                                                        ) : (
+                                                            <ReflectionFlowBody {...shared} />
+                                                        )}
+                                                    </div>
+                                                );
+                                            }
+
+                                            return (
+                                                <SessionsPageBody
+                                                    state={sessionsState}
+                                                    session={sessionsSession}
+                                                    view={sessionsView}
+                                                    onViewChange={setSessionsView}
+                                                    range={sessionsRange}
+                                                    onRangeChange={setSessionsRange}
+                                                    search={sessionsSearch}
+                                                    onSearchChange={setSessionsSearch}
+                                                    onStartReflection={openSessionReflection('write', controller)}
+                                                    onUpload={openSessionReflection('upload', controller)}
+                                                    onOpenReflection={openSessionReflection('view', controller)}
+                                                />
+                                            );
+                                        }}
+                                    />
+                                </SessionsOverlay.Provider>
                             ) : (
                                 <DrillStack
                                     controller={reflectionsDrillController}
@@ -668,6 +787,7 @@ const AppFlow = ({
                             )}
                             </Frame>
                         </div>
+                        <div ref={setSessionsHost} />
                         <CertificateModal
                             show={certificateModal.isOpen}
                             name={currentAccount?.name}
@@ -718,7 +838,7 @@ AppFlow.propTypes = {
     /** Whether the app starts in the signed-in state. */
     initialSignedIn: PropTypes.bool,
     /** Initial area when signed in. */
-    initialArea: PropTypes.oneOf(['home', 'reflections', 'lessons', 'tutors']),
+    initialArea: PropTypes.oneOf(['home', 'reflections', 'sessions', 'lessons', 'tutors']),
     /** Fixed reference now (Date object or ISO string). */
     now: PropTypes.oneOfType([PropTypes.instanceOf(Date), PropTypes.string]),
     /** Session fixture object for Home. */
@@ -772,6 +892,14 @@ AppFlow.propTypes = {
     onFeedbackError: PropTypes.func,
     /** State for ReflectionsPageBody ('owed' or 'caughtUp'). */
     reflectionsState: PropTypes.oneOf(['owed', 'caughtUp']),
+    /** Which drawn state Sessions opens in (`open`, `earlier`, `uploadStopped`...); its Earlier group's owed reflections are what the Reflections row counts. */
+    sessionsState: PropTypes.oneOf(Object.keys(SESSIONS_PAGE)),
+    /** The session tabs open under the Sidebar Sessions row at sign-in, each `{ id, label, tooltip }`; defaults to today's session. */
+    sessionTabs: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        label: PropTypes.string.isRequired,
+        tooltip: PropTypes.string,
+    })),
     /** Inbox notification count for Sidebar. */
     inboxCount: PropTypes.number,
     /** Notifications bell click handler. */

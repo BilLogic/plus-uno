@@ -107,6 +107,25 @@ export async function goHome(canvasElement, { greeting }) {
 }
 
 /**
+ * Open Sessions from the Sidebar (Go to): the page fades to Sessions, its
+ * title takes focus and Sessions is the current row.
+ */
+export async function openSessions(canvasElement) {
+    const canvas = within(canvasElement);
+    const nav = canvas.getByRole('navigation', { name: 'Main' });
+    const pageStage = canvasElement.querySelector('.plus-frame__surface [data-area-stage]');
+    await userEvent.click(within(nav).getByRole('button', { name: 'Sessions' }));
+
+    const sessionsH1 = await canvas.findByRole('heading', { level: 1, name: 'Sessions' });
+    if (pageStage) {
+        await waitFor(() => expect(pageStage).toHaveAttribute('data-area-key', 'sessions'), { timeout: 4000 });
+        await waitFor(() => expect(pageStage).toHaveAttribute('data-area-phase', 'settled'), { timeout: 4000 });
+    }
+    await waitFor(() => expect(sessionsH1).toHaveFocus(), { timeout: 4000 });
+    expect(within(nav).getByRole('button', { name: 'Sessions' })).toHaveAttribute('aria-current', 'page');
+}
+
+/**
  * Walk tutor: complete journey from Log in to Log out.
  */
 export async function walkTutor(canvasElement, { reduced = false, onDone, onSignOut } = {}) {
@@ -254,7 +273,12 @@ export async function walkTutor(canvasElement, { reduced = false, onDone, onSign
     // 10. Go back to Home via the Sidebar
     await goHome(canvasElement, { greeting: 'Good afternoon, Jordan' });
 
-    // 11. Log out, see Log in
+    // 11. Home to Sessions and back: today's session waits as a tab under the row
+    await openSessions(canvasElement);
+    expect(within(nav).getByRole('button', { name: '3:30 pm · Ms. Whitaker' })).toBeInTheDocument();
+    await goHome(canvasElement, { greeting: 'Good afternoon, Jordan' });
+
+    // 12. Log out, see Log in
     await logOut(canvasElement, { onSignOut });
 }
 

@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { Sidebar } from '@/components';
 import { Frame, Page } from '@/templates';
 
-import { REFLECTIONS_PAGE, TUTOR } from '../fixtures.js';
+import { REFLECTIONS_PAGE, TODAY_SESSION_TAB, TUTOR } from '../fixtures.js';
 import DueBanner, { BANNER } from './DueBanner.jsx';
 import Charts, { NeedsSupportBars } from './Charts.jsx';
 import ReflectionsTable, { VIEWS } from './ReflectionsTable.jsx';
@@ -30,7 +30,7 @@ export const REFLECTIONS_SIDEBAR_GROUPS = [
 
 /** The open tabs the tutor Sidebar draws on Reflections. */
 export const REFLECTIONS_SIDEBAR_TABS = {
-    sessions: [{ id: 'lincoln-middle-today', label: '3:30 · Whitaker', tooltip: 'Lincoln Middle, Ms. Whitaker, 3:30 to 4:30' }],
+    sessions: [TODAY_SESSION_TAB],
 };
 
 /**

@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TUTOR } from '../toolkit/fixtures.js';
+import { OPEN_SESSION_TABS } from '../toolkit/sessions/SessionsPage.jsx';
 import {
     JOURNEY_ASSIGNED,
     JOURNEY_DONE_LESSONS,
@@ -18,6 +19,9 @@ import {
     JOURNEY_LESSON_CONTENT,
 } from '../training/lessons/lessonFixtures.js';
 import AppFlow, { FLOW_PATTERNS } from './AppFlow.jsx';
+import { answerSessionInformation } from '../toolkit/reflection/SessionInformationStep.play.js';
+import { answerStudents } from '../toolkit/reflection/StudentsStep.play.js';
+import { answerWrapUp } from '../toolkit/reflection/WrapUpStep.play.js';
 import * as stories from './AppFlow.stories.jsx';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { MY_TUTORS, SUPERVISOR_ACCOUNT } from '../admin/tutors/fixtures.js';
@@ -233,12 +237,8 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             const nav = screen.getByRole('navigation', { name: 'Main' });
 
-            // Click unbuilt areas
-            await user.click(within(nav).getByRole('button', { name: 'Sessions' }));
-            expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
-            expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
-
-            await user.click(within(nav).getByRole('button', { name: '3:30 · Whitaker' }));
+            // Click unbuilt areas; today's session tab opens the session view, which is not built
+            await user.click(within(nav).getByRole('button', { name: '3:30 pm · Ms. Whitaker' }));
             expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
             expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
 
@@ -1458,6 +1458,233 @@ describe('Flows › App › App journey (AppFlow)', () => {
             const restoredCard = screen.getByRole('button', { name: /Using Motivational Strategies/ });
             expect(within(restoredCard).queryByText('Done')).toBeNull();
             expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument();
+        });
+    });
+
+    describe('Sessions in the app', { timeout: 30_000 }, () => {
+        const nav = () => screen.getByRole('navigation', { name: 'Main' });
+        const sessionsRow = () => within(nav()).getByRole('button', { name: 'Sessions' });
+        const openSessions = async (user) => {
+            await user.click(sessionsRow());
+            const h1 = await screen.findByRole('heading', { level: 1, name: 'Sessions' });
+            await waitFor(() => expect(h1).toHaveFocus());
+            return h1;
+        };
+        // A listbox that closed may stay mounted until its exit motion ends, so the open one is the last.
+        const chooseRange = async (user, name) => {
+            await user.click(screen.getByRole('button', { name: /^Show: / }));
+            await waitFor(() => expect(screen.getAllByRole('option', { name }).length).toBeGreaterThan(0));
+            await user.click(screen.getAllByRole('option', { name }).at(-1));
+            await waitFor(() => expect(screen.getByRole('button', { name: /^Show: / })).toHaveTextContent(`Show: ${name}`));
+        };
+        const signOutAndIn = async (user) => {
+            await user.click(screen.getByRole('button', { name: /account menu/i }));
+            await user.click(await screen.findByRole('menuitem', { name: 'Log out' }));
+            await screen.findByRole('heading', { level: 1, name: 'Log in to PLUS' });
+            await user.click(screen.getByRole('button', { name: 'Continue with Google' }));
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+        };
+
+        it('the Sidebar Sessions row selects Sessions with focus on its title, and Home brings the tutor back', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            const sidebarBefore = nav();
+
+            await openSessions(user);
+            expect(sessionsRow()).toHaveAttribute('aria-current', 'page');
+            expect(nav()).toBe(sidebarBefore);
+            expect(screen.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('7');
+
+            await user.click(within(nav()).getByRole('button', { name: 'Home' }));
+            const home = await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            await waitFor(() => expect(home).toHaveFocus());
+            expect(nav()).toBe(sidebarBefore);
+        });
+
+        it('starts on Sessions when asked', () => {
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" />);
+            expect(screen.getByRole('heading', { level: 1, name: 'Sessions' })).toBeInTheDocument();
+            expect(sessionsRow()).toHaveAttribute('aria-current', 'page');
+        });
+
+        it('Take session works in the app and what was taken stays while the tutor moves between areas', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" />);
+            await user.click(screen.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' }));
+            await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6'));
+
+            await user.click(within(nav()).getByRole('button', { name: 'Home' }));
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            await openSessions(user);
+            expect(screen.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6');
+            expect(screen.queryByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' })).toBeNull();
+        });
+
+        it('Start reflection drills into the Reflection Flow and the Sidebar back returns focus to the row', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" sessionsState="earlier" />);
+            const sidebarBefore = nav();
+
+            await user.click(screen.getByRole('button', { name: 'Start reflection, Lincoln Middle, Tue, Nov 17' }));
+            const formH1 = await screen.findByRole('heading', { level: 1, name: 'Session information' });
+            await waitFor(() => expect(formH1).toHaveFocus(), { timeout: 4000 });
+            expect(nav()).toBe(sidebarBefore);
+
+            await user.click(within(nav()).getByRole('button', { name: 'Sessions' }));
+            await screen.findByRole('heading', { level: 1, name: 'Sessions' });
+            await waitFor(() => expect(screen.getByRole('button', { name: 'Start reflection, Lincoln Middle, Tue, Nov 17' })).toHaveFocus());
+        });
+
+        it('Upload opens the reflection at its recording, and Save and exit returns focus to the row', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" sessionsState="uploadStopped" />);
+
+            await user.click(screen.getByRole('button', { name: 'Upload, Lincoln Middle, Thu, Nov 12' }));
+            await screen.findByRole('heading', { level: 1, name: 'Session information' });
+            expect(screen.getByText('Upload failed')).toBeInTheDocument();
+
+            await user.click(screen.getByRole('link', { name: 'Save and exit' }));
+            await screen.findByRole('heading', { level: 1, name: 'Sessions' });
+            await waitFor(() => expect(screen.getByRole('button', { name: 'Upload, Lincoln Middle, Thu, Nov 12' })).toHaveFocus());
+        });
+
+        it('a reflected session opens its reflection read-only and the Sidebar back returns focus to the row', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" sessionsState="earlier" />);
+
+            await user.click(screen.getByRole('button', { name: 'Open the Thu, Nov 12 reflection' }));
+            await screen.findByRole('heading', { level: 1, name: 'How did each student do?' });
+            expect(screen.getByRole('button', { name: 'Edit reflection' })).toBeInTheDocument();
+
+            await user.click(within(nav()).getByRole('button', { name: 'Sessions' }));
+            await screen.findByRole('heading', { level: 1, name: 'Sessions' });
+            await waitFor(() => expect(screen.getByRole('button', { name: 'Open the Thu, Nov 12 reflection' })).toHaveFocus());
+        });
+
+        it('keeps today\'s session as a tab under Sessions; Close takes it away', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+            const tabs = within(nav()).getByRole('list', { name: 'Open Sessions' });
+            expect(within(tabs).getByRole('button', { name: '3:30 pm · Ms. Whitaker' })).toBeInTheDocument();
+
+            await user.click(within(tabs).getByRole('button', { name: 'Close 3:30 pm · Ms. Whitaker' }));
+            expect(within(nav()).queryByRole('list', { name: 'Open Sessions' })).toBeNull();
+            expect(within(nav()).queryByRole('button', { name: '3:30 pm · Ms. Whitaker' })).toBeNull();
+        });
+
+        it('Close all takes every session tab away', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" sessionTabs={OPEN_SESSION_TABS} />);
+            const tabs = within(nav()).getByRole('list', { name: 'Open Sessions' });
+            expect(within(tabs).getAllByRole('button', { name: /^(3:30 pm · Ms\. Whitaker|Mon · Mr\. Okafor)$/ })).toHaveLength(2);
+
+            await user.click(within(nav()).getByRole('button', { name: 'Close all 2 sessions tabs' }));
+            expect(within(nav()).queryByRole('list', { name: 'Open Sessions' })).toBeNull();
+            expect(screen.getByRole('heading', { level: 1, name: 'Sessions' })).toBeInTheDocument();
+        });
+
+        it('the Reflections row counts the reflections owed in the Earlier group', () => {
+            render(<AppFlow {...defaultProps} initialSignedIn={true} sessionsState="earlier" />);
+            expect(within(within(nav()).getByRole('button', { name: /^Reflections/ })).getByText('1 reflection to file')).toBeInTheDocument();
+            cleanup();
+
+            render(<AppFlow {...defaultProps} initialSignedIn={true} sessionsState="uploadStopped" />);
+            expect(within(nav()).getByText('1 reflection to file')).toBeInTheDocument();
+            cleanup();
+
+            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+            expect(within(nav()).getByRole('button', { name: 'Reflections' })).toBeInTheDocument();
+            expect(within(nav()).queryByText(/reflections? to file/)).toBeNull();
+        });
+
+        it('a reflection submitted from Sessions marks its row Reflected and drops the Reflections count; Log out restores both', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} hasAccepted={true} sessionsState="earlier" />);
+            await openSessions(user);
+            expect(within(nav()).getByText('1 reflection to file')).toBeInTheDocument();
+
+            await user.click(screen.getByRole('button', { name: 'Start reflection, Lincoln Middle, Tue, Nov 17' }));
+            await screen.findByRole('heading', { level: 1, name: 'Session information' });
+            const canvas = within(document.body);
+            await answerSessionInformation(canvas);
+            await user.click(screen.getByRole('button', { name: 'Next: Students' }));
+            await screen.findByRole('heading', { level: 1, name: 'How did each student do?' });
+            await answerStudents(canvas);
+            await user.click(screen.getByRole('button', { name: 'Next: Wrap-up' }));
+            await screen.findByRole('heading', { level: 1, name: 'Wrap-up' });
+            await answerWrapUp(canvas);
+            await user.click(screen.getByRole('button', { name: 'Submit' }));
+            const confirmation = await screen.findByRole('dialog', { name: 'Reflection submitted' });
+            await user.click(within(confirmation).getByRole('button', { name: 'Back to sessions' }));
+
+            await screen.findByRole('heading', { level: 1, name: 'Sessions' });
+            await waitFor(() => expect(screen.getByRole('button', { name: 'Open the Tue, Nov 17 reflection' })).toBeInTheDocument());
+            expect(screen.queryByRole('button', { name: 'Start reflection, Lincoln Middle, Tue, Nov 17' })).toBeNull();
+            expect(within(nav()).queryByText(/reflections? to file/)).toBeNull();
+            expect(within(nav()).getByRole('button', { name: 'Reflections' })).toBeInTheDocument();
+
+            await signOutAndIn(user);
+            expect(within(nav()).getByText('1 reflection to file')).toBeInTheDocument();
+            await openSessions(user);
+            expect(screen.getByRole('button', { name: 'Start reflection, Lincoln Middle, Tue, Nov 17' })).toBeInTheDocument();
+        });
+
+        it('a new drawn state starts the app\'s Sessions afresh', async () => {
+            const user = userEvent.setup();
+            const { rerender } = render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" />);
+            await user.click(screen.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' }));
+            await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6'));
+
+            rerender(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" sessionsState="earlier" />);
+            rerender(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" sessionsState="open" />);
+            await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('7'));
+            expect(screen.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' })).toBeInTheDocument();
+        });
+
+        it('Log out resets what was taken, signed up for, called off, the view, the range, the search and the closed tabs', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} hasAccepted={true} />);
+            await openSessions(user);
+
+            await user.click(screen.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' }));
+            await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6'));
+
+            await user.click(await screen.findByRole('button', { name: 'Sign up, Westview K-8, Tue from Dec 1' }));
+            const signUp = await screen.findByRole('dialog', { name: 'Sign up for Tuesdays?' });
+            await user.click(within(signUp).getByRole('button', { name: 'Sign up for Tuesdays' }));
+            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 5000 });
+            await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('5'));
+
+            await user.click(screen.getByRole('tab', { name: 'All sessions' }));
+            expect(screen.getByRole('tab', { name: 'All sessions' })).toHaveAttribute('aria-selected', 'true');
+            await user.click(screen.getByRole('tab', { name: 'Mine' }));
+            await chooseRange(user, 'Next week');
+            await user.click(screen.getByRole('button', { name: 'More actions, Westview K-8, Mon, Nov 23' }));
+            await user.click(await screen.findByRole('menuitem', { name: 'Call off this session' }));
+            const dialog = await screen.findByRole('dialog', { name: 'Can’t make it?' });
+            await user.click(within(dialog).getByRole('combobox', { name: /^Reason/ }));
+            await user.click(await screen.findByRole('option', { name: 'Illness' }));
+            await user.click(within(dialog).getByRole('button', { name: 'Call off session' }));
+            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            await user.type(screen.getByRole('searchbox', { name: 'Search sessions' }), 'Westview');
+            await user.click(within(nav()).getByRole('button', { name: 'Close 3:30 pm · Ms. Whitaker' }));
+            await user.click(screen.getByRole('tab', { name: 'All sessions' }));
+
+            await signOutAndIn(user);
+            expect(within(nav()).getByRole('button', { name: '3:30 pm · Ms. Whitaker' })).toBeInTheDocument();
+            await openSessions(user);
+            expect(screen.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('7');
+            expect(screen.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' })).toBeInTheDocument();
+            expect(await screen.findByRole('button', { name: 'Sign up, Westview K-8, Tue from Dec 1' })).toBeInTheDocument();
+            expect(screen.getByRole('tab', { name: 'Mine' })).toHaveAttribute('aria-selected', 'true');
+            expect(screen.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: This week');
+            expect(screen.getByRole('searchbox', { name: 'Search sessions' })).toHaveValue('');
+
+            await chooseRange(user, 'Next week');
+            await user.click(screen.getByRole('button', { name: 'More actions, Westview K-8, Mon, Nov 23' }));
+            expect(await screen.findByRole('menuitem', { name: 'Call off this session' })).toBeInTheDocument();
+            expect(screen.queryByRole('menuitem', { name: 'Withdraw call-off' })).toBeNull();
         });
     });
 

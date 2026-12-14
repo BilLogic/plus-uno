@@ -7,6 +7,8 @@
  * Plain data only: a flow screen reads these values and owns how it shows them.
  */
 
+import { dateOf, MONTHS, SHORT_WEEKDAYS } from './sessions/slotDates.js';
+
 /** Attendance as the session records it, in the order the boards list it. */
 export const ATTENDANCE_OPTIONS = ['Present', 'Late', 'Absent'];
 
@@ -575,6 +577,38 @@ const earlierSession = (date, day, school, reflection, escalation = null, extra 
         ...extra,
     };
 };
+
+/**
+ * The session an earlier row's reflection opens on: the reflection sample
+ * moved to that row's school, teacher, students, date and time, due 24 hours
+ * after the session ended. A row whose upload stopped has its recording
+ * stopped on one file (`failed`).
+ */
+export const reflectionSessionOf = (row) => {
+    const westview = row.school === WESTVIEW_CLASS.school;
+    const [start, end] = row.time.split(' to ');
+    const dueDay = dateOf(row.day);
+    dueDay.setDate(dueDay.getDate() + 1);
+    return {
+        ...REFLECTION_SESSION,
+        id: row.id,
+        school: row.school,
+        teacher: westview ? WESTVIEW_CLASS.teacher : REFLECTION_SESSION.teacher,
+        date: row.date,
+        time: row.time,
+        startLabel: `${row.date.replace(',', '')} ${start}`,
+        due: `${SHORT_WEEKDAYS[dueDay.getDay()]}, ${MONTHS[dueDay.getMonth()]} ${dueDay.getDate()} at ${end} PM`,
+        recording: {
+            ...REFLECTION_SESSION.recording,
+            state: row.reflection === 'upload' ? 'failed' : REFLECTION_SESSION.recording.state,
+            folderName: `Zoom ${row.day} ${row.start.replace(':', '.')}`,
+        },
+        students: westview ? WESTVIEW_CLASS.students : REFLECTION_SESSION.students,
+    };
+};
+
+/** Today's session on Thu, Nov 19, open as a tab under the Sidebar Sessions row from sign-in. */
+export const TODAY_SESSION_TAB = { id: 'lincoln-middle-today', label: '3:30 pm · Ms. Whitaker', tooltip: 'Lincoln Middle' };
 
 /** Earlier this week on Thu, Nov 19: both reflected. */
 const EARLIER_THIS_WEEK = {

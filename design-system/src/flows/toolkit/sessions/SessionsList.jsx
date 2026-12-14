@@ -394,7 +394,8 @@ const earlierRow = (row, handlers) => {
                     </span>
                 ),
             },
-            { key: 'action', align: 'end', content: action },
+            // Where a reflection opened from: climbing back out returns focus to this cell's Button, past the row's tags.
+            { key: 'action', align: 'end', 'data-drill-row': row.id, content: action },
         ],
     };
 };
