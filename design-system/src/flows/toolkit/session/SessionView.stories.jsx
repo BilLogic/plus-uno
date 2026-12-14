@@ -430,6 +430,8 @@ const expectWholeFocusRing = async (dialog, control) => {
     const reach = parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset));
     const ring = ringed.getBoundingClientRect();
     const body = dialog.querySelector('.plus-dialog-body').getBoundingClientRect();
+    // Measured where there is layout (the browser run); jsdom draws nothing.
+    if (!body.width) return;
     await expect(ring.left - reach, 'the ring\'s left edge shows').toBeGreaterThanOrEqual(body.left - 0.5);
     await expect(ring.right + reach, 'the ring\'s right edge shows').toBeLessThanOrEqual(body.right + 0.5);
 };
@@ -515,6 +517,7 @@ export const StudentPopupTipOpen = {
         await expect(confidence.closest('[tabindex="0"]')).toHaveAccessibleDescription('3 tutors, 5 sessions · last seen Nov 12');
         // The open row grows to hold its reason: nothing is cut off or drawn over the next row.
         const item = confidence.closest('.plus-accordion-item');
+        if (!item.getBoundingClientRect().width) return;
         await waitFor(() => expect(confidence.getBoundingClientRect().bottom, 'the open tip holds all of its reason')
             .toBeLessThanOrEqual(item.getBoundingClientRect().bottom + 0.5));
         const next = item.nextElementSibling;

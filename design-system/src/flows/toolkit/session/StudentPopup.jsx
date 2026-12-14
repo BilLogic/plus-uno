@@ -57,8 +57,8 @@ const CLOSE = { marginInlineStart: 'auto' };
 const PANEL = { display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-lg)' };
 const STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--modal-stack-md)' };
 const AI_LINE = { display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' };
-const TIP_HEAD = { display: 'grid', gridTemplateColumns: 'var(--width-500) minmax(0, 1fr)', columnGap: 'var(--inline-md)', alignItems: 'center', minWidth: 0 };
-const TIP_KIND = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' };
+// The kind takes a fixed column so the three tips' lines start together.
+const TIP_HEAD = { display: 'grid', gridTemplateColumns: 'calc(var(--width-500) * 3 / 4) minmax(0, 1fr)', columnGap: 'var(--inline-md)', alignItems: 'center', minWidth: 0 };
 const TRUNCATE = { minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
 const TIP_BODY = { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--stack-md)' };
 const PARAGRAPH = { margin: 0 };
@@ -200,12 +200,11 @@ const tipItem = (tip, index, idPrefix) => {
     const level = confidenceOf(tip);
     return {
         eventKey: String(index),
+        // The icon sits in the Accordion's own leading slot, so its room and its gap to the text are the system's.
+        elemBefore: <Icon name={icon.name} color={icon.color} />,
         header: (
             <span style={TIP_HEAD} data-tip={tip.kind}>
-                <span style={TIP_KIND}>
-                    <Icon name={icon.name} color={icon.color} />
-                    {tip.kind}
-                </span>
+                <span>{tip.kind}</span>
                 <span style={TRUNCATE}>{tip.text}</span>
             </span>
         ),
