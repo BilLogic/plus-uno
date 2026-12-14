@@ -7,6 +7,7 @@ import { Frame } from '@/templates';
 import { LEAD_REQUEST_TIME, REFLECTION_SESSION, SESSION_STAGES, TODAYS_SESSIONS } from '../fixtures.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
+import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
 import { ReflectionFlowBody } from '../reflection/ReflectionFlow.jsx';
 import SessionHeader from './SessionHeader.jsx';
 import useSessionView, { isStageDone } from './useSessionView.js';
@@ -15,9 +16,6 @@ import useSessionView, { isStageDone } from './useSessionView.js';
 export const FLOW_PATTERNS = ['Navigation', 'Common actions'];
 
 const REFLECT = 'reflect';
-
-/** The switcher's line for a session: its school, teacher and start, as Reflect's switcher writes it. */
-const switcherText = (s) => `${s.school} · ${s.teacher} · ${s.startLabel}`;
 
 /** A story's or host's starting state for the opened session, leaving out what it does not set. */
 const seedOf = (id, stage, leadRequestedAt) => {
@@ -51,11 +49,8 @@ export const SessionFlowBody = ({
     // Set by a move the tutor makes, so the stage's title takes focus once it is drawn; never on first open.
     const moved = useRef(false);
 
-    // The switcher lists today's sessions, and this session if it is not among them.
-    const list = useMemo(
-        () => (sessions.some((s) => s.id === session.id) ? sessions : [...sessions, session]),
-        [session, sessions]
-    );
+    // The switcher lists today's sessions, and this session where it falls if it is not among them.
+    const list = useMemo(() => switcherSessions(sessions, session), [session, sessions]);
     const shown = list.find((s) => s.id === shownId) ?? session;
     // Read once per change, so the Sidebar the view reports to its host only changes when the session does.
     const state = useMemo(() => store.stateOf(shown.id), [store, shown.id]);
@@ -83,7 +78,12 @@ export const SessionFlowBody = ({
         title.focus({ preventScroll: true });
     }, [shown.id, state.stage]);
 
-    const rows = useMemo(() => SESSION_STAGES.map((s) => ({ ...s, done: isStageDone(state, s.id) })), [state]);
+    // Keyed on what the ticks read, so a draft typed in Reflect leaves the Sidebar as it is.
+    const { furthest, reflected } = state;
+    const rows = useMemo(
+        () => SESSION_STAGES.map((s) => ({ ...s, done: isStageDone({ furthest, reflected }, s.id) })),
+        [furthest, reflected]
+    );
 
     const inner = useMemo(() => ({
         areaLabel: 'Sessions',
@@ -92,7 +92,7 @@ export const SessionFlowBody = ({
         switcher: {
             label: 'Switch session',
             value: shown.id,
-            options: list.map((s) => ({ id: s.id, text: switcherText(s) })),
+            options: switcherOptions(list),
             onChange: choose,
         },
     }), [choose, list, rows, shown.id]);
@@ -130,8 +130,11 @@ export const SessionFlowBody = ({
         <ReflectionFlowBody
             key={shown.id}
             session={shown}
+            initialScreen={state.draft?.screen}
+            initialAnswers={state.draft?.answers}
             onLeave={leave}
             onSubmit={() => store.markReflected(shown.id)}
+            onDraftChange={(draft) => store.saveDraft(shown.id, draft)}
         />
     ) : (
         <FlowShell
@@ -204,6 +207,7 @@ const bodyPropTypes = {
         goTo: PropTypes.func.isRequired,
         requestLead: PropTypes.func.isRequired,
         markReflected: PropTypes.func.isRequired,
+        saveDraft: PropTypes.func.isRequired,
     }),
     /** The stage the opened session starts on, when the view keeps its own state: a drawn board's story. */
     initialStage: PropTypes.oneOf(SESSION_STAGES.map((s) => s.id)),
@@ -215,7 +219,10 @@ const bodyPropTypes = {
     onLeave: PropTypes.func,
     /** Called with the session when the tutor sends Request lead tutor. */
     onRequestLead: PropTypes.func,
-    /** Optional: called with `{ inner, activeId, onSelect, toggleInPage }` when hosted in an outer Frame. */
+    /**
+     * Optional: called with `{ inner, activeId, onSelect, toggleInPage }` when hosted in an outer Frame,
+     * the hosted flows' `{ inner }` with what a stage list adds; null on leaving.
+     */
     onSidebarChange: PropTypes.func,
     /** Whether the view renders its own Frame (default false for body). */
     hasOwnFrame: PropTypes.bool,

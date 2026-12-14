@@ -1,7 +1,9 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, ButtonItem, DropdownMenu, Heading, IconButton, PageHeader, Popup, StatusTag, Tooltip } from '@/components';
+import { Button, ButtonItem, DropdownMenu, Heading, IconButton, PageHeader, Popup } from '@/components';
+
+import { TipTag } from '../sessions/describedControls.jsx';
 
 /** The ways to get help the Need help? popup lists, in its order: where to ask, and what each route does. */
 export const HELP_ROWS = [
@@ -24,7 +26,7 @@ const subtle = { margin: 0, color: 'var(--ds-text-subtle)' };
  * lead tutor sends the request, and the tag that replaces the menu takes
  * focus, with when the request was posted in its tooltip.
  */
-const SessionHeader = ({ title, requestedAt = null, showMenu = true, onRequestLead }) => {
+const SessionHeader = ({ title, requestedAt = null, onRequestLead }) => {
     const [helpOpen, setHelpOpen] = useState(false);
     const row = useRef(null);
     const tagId = useId();
@@ -47,8 +49,8 @@ const SessionHeader = ({ title, requestedAt = null, showMenu = true, onRequestLe
     useEffect(() => {
         if (!requestedAt || !asked.current) return;
         asked.current = false;
-        row.current?.querySelector('[data-lead-requested]')?.focus();
-    }, [requestedAt]);
+        row.current?.querySelector(`[aria-describedby="${CSS.escape(tagId)}"]`)?.focus();
+    }, [requestedAt, tagId]);
 
     const tip = `Posted to #in-session-support at ${requestedAt}.`;
 
@@ -59,23 +61,15 @@ const SessionHeader = ({ title, requestedAt = null, showMenu = true, onRequestLe
                 <span ref={row} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
                     <Heading size="xxl">{title}</Heading>
                     {requestedAt ? (
-                        <>
-                            <Tooltip text={tip}>
-                                <span tabIndex={0} data-lead-requested aria-describedby={tagId}>
-                                    <StatusTag appearance="neutral">{`Lead tutor requested · ${requestedAt}`}</StatusTag>
-                                </span>
-                            </Tooltip>
-                            <span id={tagId} className="visually-hidden">{tip}</span>
-                        </>
-                    ) : null}
-                    {showMenu && !requestedAt ? (
+                        <TipTag id={tagId} tip={tip} appearance="neutral">{`Lead tutor requested · ${requestedAt}`}</TipTag>
+                    ) : (
                         <DropdownMenu
                             placement="bottom-start"
                             trigger={<IconButton icon="ellipsis" label={MORE} tooltip={MORE} appearance="subtle" />}
                         >
                             <ButtonItem onClick={() => setHelpOpen(true)}>Request lead tutor</ButtonItem>
                         </DropdownMenu>
-                    ) : null}
+                    )}
                     <Popup
                         anchor={row}
                         show={helpOpen}
@@ -116,8 +110,6 @@ SessionHeader.propTypes = {
     title: PropTypes.string.isRequired,
     /** When the lead tutor request was posted, such as "3:58"; null until the tutor asks. */
     requestedAt: PropTypes.string,
-    /** Whether the More menu shows: hidden on Reflect. */
-    showMenu: PropTypes.bool,
     /** Request lead tutor in the Need help? popup. */
     onRequestLead: PropTypes.func,
 };

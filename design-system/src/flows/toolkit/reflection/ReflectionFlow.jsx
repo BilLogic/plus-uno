@@ -5,6 +5,7 @@ import { Button, Heading, Link, PageHeader, ProgressTracker, SectionMessage, Sid
 import { StepStage } from '@/templates';
 
 import { REFLECTION_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
+import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit, { SavedStatus } from '../../shared/SaveAndExit.jsx';
 import SubmittedConfirmation from './SubmittedConfirmation.jsx';
@@ -43,6 +44,7 @@ export const ReflectionFlowBody = ({
     readOnly = false,
     onLeave,
     onSubmit,
+    onDraftChange,
     onSidebarChange,
     hasOwnFrame = false,
 }) => {
@@ -67,6 +69,15 @@ export const ReflectionFlowBody = ({
     const isLast = at === lastStep;
     const saved = !submitted && (reopened || JSON.stringify(answers) !== JSON.stringify(start));
     const leave = useCallback(() => onLeave?.(), [onLeave]);
+
+    // A host that keeps the draft while the flow is closed hears each change: the screen the tutor is on and every answer.
+    const draftChange = useRef(onDraftChange);
+    draftChange.current = onDraftChange;
+    const screen = submitted ? SUBMITTED : REFLECTION_SCREENS[at];
+    useEffect(() => {
+        if (answers === start && screen === initialScreen) return;
+        draftChange.current?.({ screen, answers });
+    }, [answers, initialScreen, screen, start]);
 
     const gapsOf = (s) => s.validate(answers[s.id], { session, flowAnswers: answers });
     const ownGaps = (s) => gapsOf(s).filter((gap) => (gap.step ?? s.id) === s.id);
@@ -133,9 +144,9 @@ export const ReflectionFlowBody = ({
         <PageHeader title={step.title} />
     );
 
-    // The switcher lists today's sessions, and this session if it is not among them.
+    // The switcher lists today's sessions, and this session where it falls if it is not among them.
     const sessions = useMemo(
-        () => (TUTOR_SESSIONS.some((s) => s.id === session.id) ? TUTOR_SESSIONS : [...TUTOR_SESSIONS, session]),
+        () => switcherSessions(TUTOR_SESSIONS, session),
         [session]
     );
 
@@ -146,12 +157,12 @@ export const ReflectionFlowBody = ({
         switcher: {
             label: 'Switch session',
             value: session.id,
-            options: sessions.map((s) => ({ id: s.id, text: `${s.school} · ${s.teacher} · ${s.startLabel}` })),
+            options: switcherOptions(sessions),
         },
     }), [entry.backLabel, reopened, session.id, sessions, submitted]);
 
     useEffect(() => {
-        onSidebarChange?.(sidebarInner);
+        onSidebarChange?.({ inner: sidebarInner });
         return () => onSidebarChange?.(null);
     }, [onSidebarChange, sidebarInner]);
 
@@ -268,7 +279,13 @@ ReflectionFlowBody.propTypes = {
     onLeave: PropTypes.func,
     /** Called with the answers when Submit sends the reflection, as the confirmation opens. */
     onSubmit: PropTypes.func,
-    /** Optional: called with the flow's inner Sidebar config when hosted in an outer Frame. */
+    /**
+     * Optional: called with `{ screen, answers }` each time the tutor moves or
+     * changes an answer (not on opening), so a host can keep the draft and
+     * hand it back through `initialScreen` and `initialAnswers`.
+     */
+    onDraftChange: PropTypes.func,
+    /** Optional: called with `{ inner }`, the inner Sidebar config, when hosted in an outer Frame (null on leaving). */
     onSidebarChange: PropTypes.func,
     /** Whether the flow renders its own Frame (default false for body). */
     hasOwnFrame: PropTypes.bool,

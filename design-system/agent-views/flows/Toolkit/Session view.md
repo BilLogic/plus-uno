@@ -12,14 +12,14 @@ Toolkit › Session view: the tutor's view of one session, from Get ready to Ref
 
 **Source:** `design-system/src/flows/toolkit/session/`
 
-**Stories:** `design-system/src/flows/toolkit/session/SessionView.stories.jsx` — WholeFlow, SessionSwitcherTutor, TestSwitchSessions, NeedHelpMenuOpen, NeedHelpRequest, TestNotNow, TestRequestLead, NeedHelpRequested
+**Stories:** `design-system/src/flows/toolkit/session/SessionView.stories.jsx` — WholeFlow, SessionSwitcherTutor, TestSwitchSessions, NeedHelpMenuOpen, NeedHelpRequest, TestNotNow, TestRequestLead, NeedHelpRequested, TestFitsAt1280
 
 ## Flow frame
 
 Each Screen sits in the Flow's Frame (`design-system/src/flows/toolkit/session/SessionFlow.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Frame`, `FrameToggle`, `Page`
-- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `FooterActions`, `Heading`, `IconButton`, `LinkButton`, `PageHeader`, `Popup`, `Sidebar`, `StatusTag`, `Tooltip`
+- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `FooterActions`, `Heading`, `IconButton`, `LinkButton`, `PageHeader`, `Popup`, `Sidebar`
 
 ## Screens
 

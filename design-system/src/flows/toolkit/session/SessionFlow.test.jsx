@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { REFLECTION_SESSION, sessionViewOf, TODAYS_SESSIONS } from '../fixtures.js';
 import SessionFlow, { FLOW_PATTERNS, SessionFlowBody } from './SessionFlow.jsx';
 
 /**
@@ -154,6 +155,35 @@ describe('Flows › Toolkit › Session view', () => {
         expect(onLeave).toHaveBeenCalledTimes(2);
     });
 
+    it('keeps each session\'s reflection draft when the tutor leaves Reflect or switches session', async () => {
+        const user = userEvent.setup();
+        renderFlow();
+        await title('Get ready');
+        await user.click(stage('Reflect'));
+        await title('Session information');
+        const noRecording = () => screen.getByRole('switch', { name: 'I did not record this session' });
+        await user.click(noRecording());
+        expect(noRecording()).toBeChecked();
+
+        await user.click(stage('Get ready'));
+        await title('Get ready');
+        await user.click(stage('Reflect'));
+        await title('Session information');
+        expect(noRecording()).toBeChecked();
+
+        await user.click(within(nav()).getByRole('button', { name: /^Switch session/ }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Westview K-8 · Mr. Okafor · today 2:15' }));
+        await title('Get ready');
+        await user.click(stage('Reflect'));
+        await title('Session information');
+        expect(noRecording()).not.toBeChecked();
+
+        await user.click(within(nav()).getByRole('button', { name: /^Switch session/ }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Lincoln Middle · Ms. Whitaker · today 3:30' }));
+        await title('Session information');
+        expect(noRecording()).toBeChecked();
+    });
+
     it('hosted, reports its inner Sidebar with the current stage and a way to press a stage', async () => {
         const onSidebarChange = vi.fn();
         render(<SessionFlowBody onSidebarChange={onSidebarChange} />);
@@ -165,5 +195,24 @@ describe('Flows › Toolkit › Session view', () => {
         expect(report.inner.rows.map((r) => r.text)).toEqual(['Get ready', 'Work with students', 'Reflect']);
         expect(report.inner.switcher.value).toBe('lincoln-middle-nov-18');
         expect(report.toggleInPage).toBe(false);
+    });
+});
+
+describe('sessionViewOf, the session a way in opens', () => {
+    it('opens today\'s session for its tab', () => {
+        expect(sessionViewOf({ id: TODAYS_SESSIONS[0].id })).toBe(TODAYS_SESSIONS[0]);
+    });
+
+    it('keeps the base session\'s start for a tab with no label and no row', () => {
+        const opened = sessionViewOf({ id: 'somewhere-mon-nov-23' });
+        expect(opened.id).toBe('somewhere-mon-nov-23');
+        expect(opened.startLabel).toBe(REFLECTION_SESSION.startLabel);
+        expect(opened.startLabel).not.toMatch(/undefined/);
+    });
+
+    it('dates a tab from its label', () => {
+        const opened = sessionViewOf({ id: 'westview-mon-nov-23', label: 'Mon Nov 23 · Mr. Okafor', tooltip: 'Westview K-8' });
+        expect(opened.school).toBe('Westview K-8');
+        expect(opened.startLabel).toBe('Mon Nov 23 2:15');
     });
 });

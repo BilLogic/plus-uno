@@ -418,6 +418,8 @@ const AppFlow = ({
             setCompletionFlag(false);
             setArea('sessions');
         }
+        // From the top of Sessions' stack, whatever was open in it, so Back always lands on Sessions.
+        sessionsDrillController.climbTo(0);
         sessionsDrillController.drill(
             { key: 'session', session: sessionViewOf(entry), hasOrigin: Boolean(row) },
             row ? { fromElement: actionCell?.closest('tr') ?? actionCell, originId: row.id } : {}
@@ -561,7 +563,7 @@ const AppFlow = ({
                                         onCloseTab={handleCloseTab}
                                         onCloseAllTabs={currentRole === 'supervisor' ? undefined : handleCloseAllSessionTabs}
                                         onSignOut={handleSignOut}
-                                    inner={isDrilled ? (formSidebar?.inner ?? formSidebar) : undefined}
+                                    inner={isDrilled ? formSidebar?.inner : undefined}
                                     onBack={
                                         isDrilled
                                             ? () => {

@@ -128,9 +128,10 @@ describe('Flows › Toolkit › ToolkitKeyFlows', () => {
         }
     });
 
-    it('walks the session view from opening a session to Reflect', () => {
+    it('walks the session view from the board: running a session, its first step', () => {
         render(<ToolkitKeyFlows />);
-        expect(screen.getByText('As a tutor, I want "Open session" on Sessions and on Home to open the session, so that I can run it.')).toBeInTheDocument();
+        expect(screen.getByText('As a tutor, I want to prepare in Zoom, mark attendance and engagement, write notes, and run goal check-ins so that my session data carries into Reflect.')).toBeInTheDocument();
+        expect(screen.queryByText(/Report an issue/)).toBeNull();
         expect(screen.getByRole('link', { name: 'Open walk in Session view' })).toHaveAttribute('href', './?path=/story/flows-toolkit-session-view--whole-flow');
     });
 

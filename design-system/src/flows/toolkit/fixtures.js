@@ -654,6 +654,8 @@ export const sessionViewOf = (entry) => {
     const school = entry.school ?? entry.tooltip;
     const base = TODAYS_SESSIONS.find((s) => s.school === school) ?? REFLECTION_SESSION;
     const day = entry.label?.split(' · ')[0];
+    // A tab with no label to date it keeps the session it is drawn from as it is.
+    if (!day) return { ...base, id: entry.id };
     return { ...base, id: entry.id, date: day, startLabel: `${day} ${base.time.split(' to ')[0]}` };
 };
 

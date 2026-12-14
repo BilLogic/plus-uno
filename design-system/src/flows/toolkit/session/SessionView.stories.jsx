@@ -94,7 +94,7 @@ export const WholeFlow = {
  * Lincoln Middle session chosen.
  */
 export const SessionSwitcherTutor = {
-    name: '6.2 Session switcher: tutor',
+    name: 'Session switcher: tutor',
     args: { initialStage: 'work-with-students' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -120,6 +120,8 @@ export const TestSwitchSessions = {
         await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: 'Westview K-8 · Mr. Okafor · today 2:15' }));
         await pageTitle(canvas, 'Get ready');
         await expect(stage(canvas, 'Get ready')).not.toHaveTextContent('Done');
+        // The first menu has finished closing before the switcher opens again.
+        await waitFor(() => expect(page(canvasElement).queryByRole('menu')).toBeNull());
 
         await userEvent.click(within(nav(canvas)).getByRole('button', { name: /^Switch session/ }));
         await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: 'Lincoln Middle · Ms. Whitaker · today 3:30' }));
@@ -203,5 +205,77 @@ export const NeedHelpRequested = {
         const tag = canvas.getByText('Lead tutor requested · 3:58').closest('[tabindex="0"]');
         await expect(tag).toHaveAccessibleDescription('Posted to #in-session-support at 3:58.');
         await expect(canvas.queryByRole('button', { name: 'More' })).toBeNull();
+    },
+};
+
+/** The lines an element's visible text runs to: the distinct line boxes its text sits on, hidden text left out. */
+const linesOf = (el) => {
+    const doc = el.ownerDocument;
+    const walker = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const tops = new Set();
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent.trim() || node.parentElement.closest('.visually-hidden')) continue;
+        const range = doc.createRange();
+        range.selectNodeContents(node);
+        [...range.getClientRects()].filter((r) => r.width > 0).forEach((r) => tops.add(Math.round(r.top)));
+    }
+    return tops.size;
+};
+
+/** What the page gets wrong: a footer action clipped or on more than one line, a title row that wraps, a page wider than the screen. */
+const pageFaults = (canvasElement, canvas) => {
+    const actions = within(footer(canvas)).getAllByRole('link').concat(within(footer(canvas)).getAllByRole('button'));
+    const clipped = actions
+        .filter((el) => el.scrollWidth > el.clientWidth || linesOf(el) > 1)
+        .map((el) => `action: ${el.textContent.trim()}`);
+    const title = canvas.getByRole('heading', { level: 1 });
+    const beside = canvas.queryByRole('button', { name: 'More' }) ?? canvas.queryByText(/^Lead tutor requested/);
+    const top = (el) => Math.round(el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2);
+    const row = beside && Math.abs(top(beside) - top(title)) > 4 ? [`title row wraps: ${beside.textContent.trim() || 'More'}`] : [];
+    const surface = canvasElement.querySelector('.plus-frame__surface');
+    const wide = surface && surface.scrollWidth > surface.clientWidth ? ['page wider than the screen'] : [];
+    return [...clipped, ...row, ...wide, ...(linesOf(title) > 1 ? ['title on more than one line'] : [])];
+};
+
+/** Test stories: run by the test runners, kept out of the sidebar. */
+const TEST = ['!dev'];
+
+/** Measures on a 1280 screen, in the page's own fonts, once the Sidebar is docked open beside the page. */
+const AT_1280 = {
+    tags: [...TEST, 'measures-layout'],
+    render: (args) => (
+        <div style={{ inlineSize: 1280, blockSize: 800 }}>
+            <SessionFlow {...args} />
+        </div>
+    ),
+};
+
+const readyToMeasure = async (canvasElement, name) => {
+    const canvas = within(canvasElement);
+    await pageTitle(canvas, name);
+    await canvasElement.ownerDocument.fonts?.ready;
+    await expect(nav(canvas).closest('[inert]'), 'the Sidebar is live').toBeNull();
+    await expect(within(nav(canvas)).getByRole('button', { name: 'Sessions' }), 'the Sidebar is open, Back to Sessions showing').toBeVisible();
+    return canvas;
+};
+
+/**
+ * On a 1280 screen with the Sidebar open: on each stage before Reflect, the
+ * title row stays one line with More beside it, and again with the
+ * "Lead tutor requested" tag; every action in the foot reads whole on one line.
+ */
+export const TestFitsAt1280 = {
+    ...AT_1280,
+    name: 'Test: the session view fits at 1280',
+    play: async ({ canvasElement }) => {
+        let canvas = await readyToMeasure(canvasElement, 'Get ready');
+        await expect(pageFaults(canvasElement, canvas), 'Get ready').toEqual([]);
+        await userEvent.click(within(footer(canvas)).getByRole('button', { name: 'Next: Work with students' }));
+        canvas = await readyToMeasure(canvasElement, 'Work with students');
+        await expect(pageFaults(canvasElement, canvas), 'Work with students').toEqual([]);
+        const help = await openNeedHelp(canvasElement);
+        await userEvent.click(within(help).getByRole('button', { name: 'Request lead tutor' }));
+        await canvas.findByText('Lead tutor requested · 3:58');
+        await expect(pageFaults(canvasElement, canvas), 'Lead tutor requested').toEqual([]);
     },
 };

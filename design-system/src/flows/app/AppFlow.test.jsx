@@ -1828,7 +1828,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(screen.queryByText(/Lead tutor requested/)).toBeNull();
         });
 
-        it('Reflect opens the reflection at Session information inside the session view, and its Save and exit returns to Sessions', async () => {
+        it('Reflect opens the reflection at Session information inside the session view; Save and exit returns to Sessions and keeps the draft', async () => {
             const user = userEvent.setup();
             render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" />);
             await openList(user);
@@ -1840,9 +1840,15 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await waitFor(() => expect(h1).toHaveFocus());
             expect(stage('Reflect')).toHaveAttribute('aria-current', 'page');
             expect(stage('Get ready')).toHaveTextContent('Done');
+            const noRecording = () => screen.getByRole('switch', { name: 'I did not record this session' });
+            await user.click(noRecording());
 
             await user.click(screen.getByRole('link', { name: 'Save and exit' }));
             await sessionsTitle();
+
+            await user.click(screen.getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }));
+            await screen.findByRole('heading', { level: 1, name: 'Session information' });
+            expect(noRecording()).toBeChecked();
         });
     });
 

@@ -28,7 +28,7 @@ export const PART_LINKS = {
 /**
  * Key flows across Toolkit: Reflections, Reflection, Report what happened, No-show, Sessions and the session view.
  * Walk titles, steps, Part links, and "Done when" lines copied from TKR-Flows.txt; the Sessions
- * walks from the Toolkit Sessions flow board; the session view's walk from its spec's user stories.
+ * walks from the Toolkit Sessions flow board, the session view's walk among them (its first step so far).
  */
 export const KEY_FLOWS = [
     {
@@ -209,28 +209,16 @@ export const KEY_FLOWS = [
     },
     {
         id: 'session-view',
-        title: 'As a tutor, I want "Open session" on Sessions and on Home to open the session, so that I can run it.',
+        title: 'As a tutor, I want to prepare in Zoom, mark attendance and engagement, write notes, and run goal check-ins so that my session data carries into Reflect.',
         category: 'Happy path',
         tagColor: 'green',
         steps: [
             {
                 number: 1,
-                text: 'Open today\'s session from Sessions (Open session or the school\'s name), from Home\'s Today card, or from its tab under Sessions in the Sidebar. It opens on Get ready.',
-            },
-            {
-                number: 2,
-                text: 'Move between Get ready, Work with students and Reflect with Back and Next, each named after the stage it leads to, or press any stage in the Sidebar; each stage moved past shows a check. The session switcher moves between the sessions signed up for today.',
-            },
-            {
-                number: 3,
-                text: 'To get help, choose Request lead tutor from the More menu beside the title. Need help? says to ask in the room first and where the request posts; once sent, a "Lead tutor requested" tag shows the time.',
-            },
-            {
-                number: 4,
-                text: 'Reflect opens the reflection at Session information. Save and exit, or Back in the Sidebar, returns to Sessions, and the session is kept as it was.',
+                text: 'Enter Get ready, review the tip from last time, check off the Join and record steps (room range auto-checks once the lead finishes assignments), and click Next: Work with students; use the ⋯ menu for Request lead tutor if needed.',
             },
         ],
-        doneWhen: 'Done when the tutor has moved through the session\'s stages to Reflect, and leaving and coming back finds the session as they left it.',
+        doneWhen: 'Done when every present or late student has attendance, engagement, a completed check-in (Goals set, Goals checked, or Goals updated), and their session note carried into Reflect.',
         storyId: 'flows-toolkit-session-view--whole-flow',
         linkText: 'Open in Session view →',
     },

@@ -6,10 +6,11 @@ const indexOfStage = (id) => SESSION_STAGES.findIndex((stage) => stage.id === id
 
 /**
  * A session as the tutor first opens it: on Get ready, nothing moved past,
- * no reflection sent and no lead tutor asked for. `furthest` is the index of
- * the furthest stage the tutor has been on.
+ * no reflection sent or drafted and no lead tutor asked for. `furthest` is
+ * the index of the furthest stage the tutor has been on; `draft` is the
+ * reflection as Reflect last reported it (`{ screen, answers }`).
  */
-const FRESH = { stage: SESSION_STAGES[0].id, furthest: 0, reflected: false, leadRequestedAt: null };
+const FRESH = { stage: SESSION_STAGES[0].id, furthest: 0, reflected: false, draft: null, leadRequestedAt: null };
 
 /** A session's state as given: a stage given alone counts as reached. */
 const startOf = (given = {}) => ({
@@ -22,7 +23,7 @@ const startOf = (given = {}) => ({
  * What the tutor did in each session they opened, kept in memory by session
  * id, so leaving a session and coming back, or switching to another session
  * and back, finds it as it was: the stage they were on, the stages they moved
- * past, whether the reflection was sent, and when they asked for a lead
+ * past, the reflection's step and answers, whether it was sent, and when they asked for a lead
  * tutor. `initial` seeds sessions by id (`{ stage, leadRequestedAt }`), as a
  * story draws them; `reset` returns to it, as Log out does.
  */
@@ -46,9 +47,14 @@ const useSessionView = (initial) => {
 
     const markReflected = useCallback((id) => change(id, (s) => ({ ...s, reflected: true })), [change]);
 
+    const saveDraft = useCallback((id, draft) => change(id, (s) => ({ ...s, draft })), [change]);
+
     const reset = useCallback(() => setById(seed), [seed]);
 
-    return useMemo(() => ({ stateOf, goTo, requestLead, markReflected, reset }), [goTo, markReflected, requestLead, reset, stateOf]);
+    return useMemo(
+        () => ({ stateOf, goTo, requestLead, markReflected, saveDraft, reset }),
+        [goTo, markReflected, requestLead, reset, saveDraft, stateOf]
+    );
 };
 
 /** Whether a stage shows done: the tutor has moved past it, or, for Reflect, sent the reflection. */
