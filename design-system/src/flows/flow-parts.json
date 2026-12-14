@@ -903,7 +903,6 @@
         "ScheduleMine",
         "ScheduleAllSessions",
         "ScheduleCalendar",
-        "ScheduleCalendarAllSessions",
         "NothingOpen",
         "EarlierReflected",
         "EarlierOwed",

@@ -58,6 +58,8 @@ export default {
     args: {
         state: 'open',
         now: SESSIONS_DEFAULT_NOW,
+        // The Schedule opens on Calendar; these stories read its list unless one says otherwise.
+        defaultFormat: 'list',
         onTakeSession: fn(),
         onUndoTake: fn(),
         onSignUp: fn(),
@@ -392,7 +394,7 @@ export const ViewInSchedule = {
         await expect(canvas.getByText('Nov 30 to Dec 4')).toBeInTheDocument();
         const first = canvas.getByRole('list', { name: 'Tue, Dec 1' });
         await expect(within(first).getByText('New').closest('[tabindex="0"]')).toHaveAccessibleDescription('You signed up for Tuesdays');
-        await waitFor(() => expect(within(first).getByRole('button', { name: 'Westview K-8' })).toHaveFocus());
+        await waitFor(() => expect(within(first).getByRole('button', { name: 'Westview K-8, Tue, Dec 1' })).toHaveFocus());
 
         await userEvent.click(canvas.getByRole('button', { name: 'List' }));
         await expect(canvas.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: Semester');
@@ -1212,3 +1214,25 @@ export const CalendarWalk = calendarStory({
         await waitFor(() => expect(within(calendarOf(canvas)).getByRole('button', { name: TAKE_LINCOLN })).toHaveFocus());
     },
 });
+
+/**
+ * On a 1280 screen, the week with the most sessions: every block's time and
+ * school stay inside the block, and a school too long for its column ends in
+ * an ellipsis rather than being cut mid-letter.
+ */
+export const TestBlockTitlesFit = {
+    ...AT_1280,
+    name: 'Test: block titles fit their column at 1280',
+    args: { state: 'mostInAWeek', defaultFormat: 'calendar', week: '2026-12-14' },
+    play: async ({ canvasElement }) => {
+        await readyToMeasure(canvasElement);
+        const titles = [...canvasElement.querySelectorAll('[data-block-title]')];
+        await expect(titles).toHaveLength(23);
+        const spilled = titles.filter((title) => title.scrollWidth > title.clientWidth).map((title) => title.textContent);
+        await expect(spilled, 'block titles wider than their block').toEqual([]);
+        const labels = titles.map((title) => title.querySelector('.plus-btn-text')).filter(Boolean);
+        const cut = labels.filter((label) => label.scrollWidth > label.clientWidth);
+        await expect(cut.length, 'some schools are too long for their column, so the ellipsis is exercised').toBeGreaterThan(0);
+        cut.forEach((label) => expect(getComputedStyle(label).textOverflow).toBe('ellipsis'));
+    },
+};

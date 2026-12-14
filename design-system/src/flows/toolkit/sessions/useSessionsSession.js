@@ -9,7 +9,6 @@ import {
     dateLabel as labelOf, dateOf, mondayOf, toDate, weekLabel as bandOf, weekdayOf, weekdaysOf,
 } from './slotDates.js';
 
-export { mondayOf };
 
 /**
  * The sessions a weekly slot adds to Mine once the tutor signs up: one on

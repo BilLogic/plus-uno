@@ -22,17 +22,16 @@ export const shiftWeek = (monday, weeks) => addDays(monday, weeks * 7);
 export const weekOfNow = (now) => mondayOf(dayOf(toDate(now)));
 
 /**
- * The kinds of block, and whether Mine shows them: `past` (a session of the
- * tutor's already behind them), `today`, `mine` (one still ahead), `new` (a
- * session of a weekly slot the tutor signed up for this visit), `open` (a
- * fill-in anyone may take) and `sign` (a session of a weekly slot with a spot
- * left). All sessions shows every kind; Mine leaves out `open` and `sign`.
+ * The kinds of block Mine shows: `past` (a session of the tutor's already
+ * behind them), `today`, `mine` (one still ahead) and `new` (a session of a
+ * weekly slot the tutor signed up for this visit). All sessions adds `open`
+ * (a fill-in anyone may take) and `sign` (a session of a weekly slot with a
+ * spot left).
  */
-export const BLOCK_KINDS = ['past', 'today', 'mine', 'new', 'open', 'sign'];
 const IN_MINE = new Set(['past', 'today', 'mine', 'new']);
 
 /** Whether a view (`mine` or `all`) shows a block. */
-export const isShown = (block, view) => view === 'all' || IN_MINE.has(block.kind);
+const isShown = (block, view) => view === 'all' || IN_MINE.has(block.kind);
 
 const blockOf = (row, day, kind, extra = {}) => {
     const [start, end] = hoursOf(row.time);
@@ -82,7 +81,7 @@ export const scheduleOf = ({ mine = {}, earlier, all = [], today }) => {
 };
 
 /** The hours a grid spans when its week has no session: four from noon. */
-export const EMPTY_WEEK_HOURS = { from: 12, to: 16 };
+const EMPTY_WEEK_HOURS = { from: 12, to: 16 };
 
 /**
  * The hours the grid spans for a week's blocks: from the earliest start to
@@ -101,6 +100,14 @@ export const hourRange = (blocks) => {
 
 /** An hour line's label: "10 am", "12 pm", "4 pm". */
 export const hourLabel = (hour) => `${hour > 12 ? hour - 12 : hour} ${hour >= 12 ? 'pm' : 'am'}`;
+
+/** The moment `now` as the clock reads it: "1:52 pm". */
+export const clockLabel = (now) => {
+    const date = toDate(now);
+    const hour = date.getHours();
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${hour > 12 ? hour - 12 : hour || 12}:${minutes} ${hour >= 12 ? 'pm' : 'am'}`;
+};
 
 /** The moment `now` in hours on a 24-hour clock: 1:52 pm is 13.87. */
 export const hoursOfNow = (now) => {

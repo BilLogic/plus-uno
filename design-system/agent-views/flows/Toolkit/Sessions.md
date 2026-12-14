@@ -12,7 +12,7 @@ Toolkit › Sessions: what is open to the tutor and their own schedule on one pa
 
 **Source:** `design-system/src/flows/toolkit/sessions/`
 
-**Stories:** `design-system/src/flows/toolkit/sessions/Sessions.stories.jsx` — OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignedUp, ViewInSchedule, SeeOtherSlots, TakeThenUndo, SwitchToAllSessions, PageOpenToYou, RowActions, ChangeRange, SearchSchedule, OpenEarlier, EarlierActions, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, CallOffExcused, CallOffThenWithdraw, TestTablesFitAt1280, TestCallOffFitsAt1280, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarWalk
+**Stories:** `design-system/src/flows/toolkit/sessions/Sessions.stories.jsx` — OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignedUp, ViewInSchedule, SeeOtherSlots, TakeThenUndo, SwitchToAllSessions, PageOpenToYou, RowActions, ChangeRange, SearchSchedule, OpenEarlier, EarlierActions, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, CallOffExcused, CallOffThenWithdraw, TestTablesFitAt1280, TestCallOffFitsAt1280, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarWalk, TestBlockTitlesFit
 
 ## Flow frame
 

@@ -50245,7 +50245,7 @@
 					"\n",
 					"**Source:** `design-system/src/flows/toolkit/sessions/`\n",
 					"\n",
-					"**Stories:** `design-system/src/flows/toolkit/sessions/Sessions.stories.jsx` — OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignedUp, ViewInSchedule, SeeOtherSlots, TakeThenUndo, SwitchToAllSessions, PageOpenToYou, RowActions, ChangeRange, SearchSchedule, OpenEarlier, EarlierActions, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, CallOffExcused, CallOffThenWithdraw, TestTablesFitAt1280, TestCallOffFitsAt1280, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarWalk\n",
+					"**Stories:** `design-system/src/flows/toolkit/sessions/Sessions.stories.jsx` — OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignedUp, ViewInSchedule, SeeOtherSlots, TakeThenUndo, SwitchToAllSessions, PageOpenToYou, RowActions, ChangeRange, SearchSchedule, OpenEarlier, EarlierActions, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, CallOffExcused, CallOffThenWithdraw, TestTablesFitAt1280, TestCallOffFitsAt1280, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarWalk, TestBlockTitlesFit\n",
 					"\n",
 					"## Flow frame\n",
 					"\n",

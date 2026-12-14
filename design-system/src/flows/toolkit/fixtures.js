@@ -722,7 +722,7 @@ const MY_MAX_WEEK = (() => {
         for (let k = 0; k < count; k += 1) {
             const n = rows.length;
             const extra = d === 0 && k === 1 ? {
-                tag: { text: 'Call-off approved', appearance: 'success', tip: 'Called off 12 or more hours ahead. It is approved automatically and Sam R. is told right away.' },
+                tag: { text: 'Call-off approved', appearance: 'success', tip: `Called off 12 or more hours ahead. It is approved automatically and ${SUPERVISOR.name} is told right away.` },
             } : {};
             rows.push(mySession(`max-${day}-${k}`, date, day, schools[(n + k) % schools.length](times[(k + (d % 2)) % times.length]), extra));
         }

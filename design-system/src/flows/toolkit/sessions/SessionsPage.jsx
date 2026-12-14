@@ -133,14 +133,14 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule', calendar: 's
 const SessionsPageContent = ({
     state, session, now, onAddToCalendar,
     view: viewProp, onViewChange, range: rangeProp, onRangeChange,
-    format: formatProp, onFormatChange, week: weekProp, onWeekChange, ...listProps
+    format: formatProp, defaultFormat = 'calendar', onFormatChange, week: weekProp, onWeekChange, ...listProps
 }) => {
     // A state drawn on another day reads its own "now" unless one is given.
     const pageNow = now ?? SESSIONS_PAGE[state].now ?? SESSIONS_DEFAULT_NOW;
     // Held here as well as in the list, so View in schedule can turn the Schedule to the new sessions.
     const [view, setView] = useControllable(viewProp, VIEWS[0].key, onViewChange);
     const [range, setRange] = useControllable(rangeProp, RANGES[0].key, onRangeChange);
-    const [format, setFormat] = useControllable(formatProp, 'list', onFormatChange);
+    const [format, setFormat] = useControllable(formatProp, defaultFormat, onFormatChange);
     const [week, setWeek] = useControllable(weekProp, weekOfNow(pageNow), onWeekChange);
     // The weekly slot whose Modal is open, or closing: `{ row, from, filled, open }`.
     const [signing, setSigning] = useState(null);
@@ -265,7 +265,7 @@ const SessionsPageContent = ({
         focusAfterRender.current = () => focusFirst(flagButton(id, 'View in schedule'), openTitle());
     };
 
-    // View in schedule opens Mine on the Calendar at the slot's first week, the list's range on the Semester, and lands on its first new session.
+    // View in schedule opens Mine on the Calendar at the slot's first week, the list's range on the Semester, and lands on that slot's first new session.
     const viewInSchedule = (flagId) => {
         const flag = session.dismiss(flagId);
         if (!flag) return;
@@ -275,7 +275,8 @@ const SessionsPageContent = ({
         setWeek(mondayOf(slotDays(flag.session)[0]));
         focusAfterRender.current = () => {
             const schedule = byTestId(TABLE_OF.all);
-            const first = schedule?.querySelector('[data-block-kind="new"]');
+            const first = [...(schedule?.querySelectorAll('[data-block-kind="new"]') ?? [])]
+                .find((block) => block.dataset.rowId === flag.session.id);
             return focusFirst(first?.querySelector('button'), openTitle());
         };
     };
@@ -358,6 +359,7 @@ SessionsPageContent.propTypes = {
     range: PropTypes.oneOf(RANGES.map((r) => r.key)),
     onRangeChange: PropTypes.func,
     format: PropTypes.oneOf(FORMATS.map((f) => f.key)),
+    defaultFormat: PropTypes.oneOf(FORMATS.map((f) => f.key)),
     onFormatChange: PropTypes.func,
     week: PropTypes.string,
     onWeekChange: PropTypes.func,
@@ -420,8 +422,10 @@ SessionsPageBody.propTypes = {
     search: PropTypes.string,
     /** Called with the search text on every edit. */
     onSearchChange: PropTypes.func,
-    /** The Schedule's format, `list` or `calendar`. When omitted, the page manages its own, from List; View in schedule turns it to Calendar. */
+    /** The Schedule's format, `list` or `calendar`. When omitted, the page manages its own, from `defaultFormat`; View in schedule turns it to Calendar. */
     format: PropTypes.oneOf(FORMATS.map((f) => f.key)),
+    /** The format the page opens in when it manages its own: `calendar`, as the board draws the Schedule, or `list`. */
+    defaultFormat: PropTypes.oneOf(FORMATS.map((f) => f.key)),
     /** Called with the format's key when the tutor picks another, or View in schedule turns it to Calendar. */
     onFormatChange: PropTypes.func,
     /** The week the Calendar shows, by its Monday (`YYYY-MM-DD`). When omitted, the page manages its own, from the week `now` falls in. */

@@ -1,18 +1,16 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import {
-    Button, IconButton, StatusTag, Tooltip,
-} from '@/components';
+import { Button, IconButton, StatusTag } from '@/components';
 
 import { JOIN_OPENS_MINUTES_BEFORE } from '../fixtures.js';
-// The list's focusable tag with its tip; imported only to render, so the two modules may import each other.
-import { TipTag } from './SessionsList.jsx';
+import { DescribedButton, TipTag } from './describedControls.jsx';
 import { joinTime, weekLabel } from './slotDates.js';
-import { hourLabel, hoursOfNow, weekOf } from './weekGrid.js';
+import { clockLabel, hourLabel, hoursOfNow, weekOf } from './weekGrid.js';
 
-/** The height of one hour in the grid. */
-const HOUR = 'calc(var(--height-300) * 1.5)';
+/** The height of one hour in the grid, declared once on the grid as `--week-hour`. */
+const HOUR_HEIGHT = 'calc(var(--height-300) * 1.5)';
+const HOUR = 'var(--week-hour)';
 /** The width of the column of hour labels, and of the all-day row's label. */
 const AXIS = 'var(--width-500)';
 const LINE = 'var(--border-width-default) solid var(--ds-border)';
@@ -20,6 +18,9 @@ const LINE = 'var(--border-width-default) solid var(--ds-border)';
 const subtle = { color: 'var(--ds-text-subtle)' };
 const tabular = { fontVariantNumeric: 'tabular-nums' };
 const inline = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' };
+/** A row in a block that wraps onto a second line rather than clip in a narrow column. */
+const wraps = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--inline-sm)', maxInlineSize: '100%' };
+const bare = { listStyle: 'none', margin: 0, padding: 0 };
 const columns = { display: 'grid', gridTemplateColumns: `${AXIS} repeat(5, minmax(0, 1fr))` };
 
 /** How each kind of block reads: its fill, its edge, and its text. */
@@ -37,12 +38,13 @@ const idOf = (block) => `week-${block.key.replace(/[^a-z0-9]+/gi, '-')}`;
 
 /**
  * One block: its time and school, and what it offers. The tutor's own
- * sessions name the school as a link to the session; today's says when its
- * Zoom opens and offers Open session; an open fill-in offers Take session and
- * a weekly slot Sign up, named as the lists name them; a session signed up
- * for this visit carries its New tag.
+ * sessions name the school as a link to the session, named with its day and
+ * described as the list describes it; today's says when its Zoom opens and
+ * offers Open session; an open fill-in offers Take session and a weekly slot
+ * Sign up, named as the lists name them; a session signed up for this visit
+ * carries its New tag. A school too long for its column ends in an ellipsis.
  */
-const Block = ({ block, range, onTakeSession, onSignUp, onOpenSession }) => {
+const Block = ({ block, dayLabel, range, onTakeSession, onSignUp, onOpenSession }) => {
     const { row, kind } = block;
     const look = LOOK[kind];
     const id = idOf(block);
@@ -51,6 +53,7 @@ const Block = ({ block, range, onTakeSession, onSignUp, onOpenSession }) => {
     return (
         <li
             data-block-kind={kind}
+            data-row-id={row.id}
             style={{
                 position: 'absolute',
                 insetInline: 'var(--inline-sm)',
@@ -67,27 +70,35 @@ const Block = ({ block, range, onTakeSession, onSignUp, onOpenSession }) => {
                 ...look,
             }}
         >
-            <span className="body-sm" style={{ ...inline, maxInlineSize: '100%', minInlineSize: 0 }}>
+            <span className="body-sm" style={{ ...inline, maxInlineSize: '100%', minInlineSize: 0 }} data-block-title>
                 <span style={{ ...tabular, whiteSpace: 'nowrap' }}>{block.time}</span>
                 {isOwn ? (
-                    <Button appearance="link" spacing="compact" text={row.school} onClick={() => onOpenSession?.(row)} />
+                    <DescribedButton
+                        id={`${id}-open-tip`}
+                        tip={kind === 'today' ? 'Open the session: Get ready, then Join Zoom' : 'Open the session'}
+                        appearance="link"
+                        spacing="compact"
+                        text={row.school}
+                        aria-label={`${row.school}, ${dayLabel}`}
+                        // Shrinks with its column, so its label can end in an ellipsis.
+                        style={{ minInlineSize: 0 }}
+                        onClick={() => onOpenSession?.(row)}
+                    />
                 ) : (
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.school}</span>
                 )}
             </span>
             {kind === 'today' ? (
-                <span style={inline}>
+                <span style={wraps}>
                     <span className="body-sm" style={subtle}>{`Join opens ${join}`}</span>
-                    <Tooltip text={`Opens at ${join}, ${JOIN_OPENS_MINUTES_BEFORE} minutes before the session`}>
-                        <Button
-                            text="Open session"
-                            spacing="compact"
-                            aria-label={`Open session, ${row.school}, ${row.date}`}
-                            aria-describedby={`${id}-join`}
-                            onClick={() => onOpenSession?.(row)}
-                        />
-                    </Tooltip>
-                    <span id={`${id}-join`} className="visually-hidden">{`Opens at ${join}, ${JOIN_OPENS_MINUTES_BEFORE} minutes before the session`}</span>
+                    <DescribedButton
+                        id={`${id}-join`}
+                        tip={`Opens at ${join}, ${JOIN_OPENS_MINUTES_BEFORE} minutes before the session`}
+                        text="Open session"
+                        spacing="compact"
+                        aria-label={`Open session, ${row.school}, ${dayLabel}`}
+                        onClick={() => onOpenSession?.(row)}
+                    />
                 </span>
             ) : null}
             {kind === 'open' ? (
@@ -114,6 +125,7 @@ const rangeShape = PropTypes.shape({ from: PropTypes.number.isRequired, to: Prop
 
 Block.propTypes = {
     block: blockShape.isRequired,
+    dayLabel: PropTypes.string.isRequired,
     range: rangeShape.isRequired,
     onTakeSession: PropTypes.func,
     onSignUp: PropTypes.func,
@@ -147,7 +159,7 @@ WeekNav.propTypes = {
  * for canceled days and closed schools, and hour lines that span the week's
  * sessions. Each session is a block placed by its day and hours, read as
  * drawn: past, today, the tutor's own, new, an open fill-in (dashed) and a
- * weekly slot with a spot left (dotted). A line marks now on today. Mine
+ * weekly slot with a spot left (dotted). A line marks now on today, named for the time. Mine
  * shows the tutor's sessions; All sessions adds the fill-ins and weekly slots.
  */
 const SessionsWeekGrid = ({
@@ -159,7 +171,7 @@ const SessionsWeekGrid = ({
     const showNow = nowAt >= range.from && nowAt <= range.to;
     const bodyHeight = `calc(${HOUR} * ${range.to - range.from})`;
     return (
-        <div role="group" aria-label={`Calendar, ${weekLabel(monday)}`} style={{ borderBlockStart: LINE }}>
+        <div role="group" aria-label={`Calendar, ${weekLabel(monday)}`} style={{ '--week-hour': HOUR_HEIGHT, borderBlockStart: LINE }}>
             <div style={{ ...columns, borderBlockEnd: LINE }}>
                 <span />
                 {days.map((d) => (
@@ -172,11 +184,17 @@ const SessionsWeekGrid = ({
             <div style={{ ...columns, borderBlockEnd: LINE }}>
                 <span className="body-sm" style={{ color: 'var(--ds-text-subtlest)', paddingBlock: 'var(--stack-sm)' }}>All day</span>
                 {days.map((d) => (
-                    <span key={d.day} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', padding: 'var(--stack-sm)', minInlineSize: 0, borderInlineStart: LINE }}>
+                    <ul
+                        key={d.day}
+                        aria-label={`All day, ${d.label}`}
+                        style={{ ...bare, display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', padding: 'var(--stack-sm)', minInlineSize: 0, borderInlineStart: LINE }}
+                    >
                         {d.notes.map((note) => (
-                            <TipTag key={note.key} id={`week-note-${note.key}`} tip={note.tip} appearance="warning">{note.text}</TipTag>
+                            <li key={note.key}>
+                                <TipTag id={`week-note-${note.key}`} tip={note.tip} appearance="warning">{note.text}</TipTag>
+                            </li>
                         ))}
-                    </span>
+                    </ul>
                 ))}
             </div>
             <div style={columns}>
@@ -201,15 +219,16 @@ const SessionsWeekGrid = ({
                                 style={{ position: 'absolute', insetInline: 0, insetBlockStart: `calc(${HOUR} * ${hour - range.from})`, borderBlockStart: LINE }}
                             />
                         ))}
-                        <ul aria-label={d.label} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                        <ul aria-label={d.label} style={bare}>
                             {d.blocks.map((block) => (
-                                <Block key={block.key} block={block} range={range} onTakeSession={onTakeSession} onSignUp={onSignUp} onOpenSession={onOpenSession} />
+                                <Block key={block.key} block={block} dayLabel={d.label} range={range} onTakeSession={onTakeSession} onSignUp={onSignUp} onOpenSession={onOpenSession} />
                             ))}
                         </ul>
                         {d.day === today && showNow ? (
                             <span
                                 data-now
-                                aria-hidden="true"
+                                role="img"
+                                aria-label={`Now, ${clockLabel(now)}`}
                                 style={{
                                     position: 'absolute',
                                     insetInline: 0,

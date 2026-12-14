@@ -21,6 +21,7 @@ import { JOIN_OPENS_MINUTES_BEFORE, SESSIONS_DEFAULT_NOW, SUPERVISOR } from '../
 import { callOffShape, callOffTag, hasCallOffMenu } from './callOff.js';
 import { dayOf, joinTime as joinTimeBefore, toDate } from './slotDates.js';
 import CallOffMenu from './CallOffMenu.jsx';
+import { DescribedButton, TipTag } from './describedControls.jsx';
 import SessionsWeekGrid, { WeekNav } from './SessionsWeekGrid.jsx';
 import { scheduleOf, shiftWeek, weekOfNow } from './weekGrid.js';
 
@@ -118,40 +119,6 @@ const schoolAndPeriod = (row) => (
         <span style={subtle}>{row.period}</span>
     </span>
 );
-
-/** A Button with a tooltip that is also its accessible description. */
-const DescribedButton = ({ id, tip, ...buttonProps }) => (
-    <>
-        <Tooltip text={tip}>
-            <Button aria-describedby={id} {...buttonProps} />
-        </Tooltip>
-        <span id={id} className="visually-hidden">{tip}</span>
-    </>
-);
-
-DescribedButton.propTypes = {
-    id: PropTypes.string.isRequired,
-    tip: PropTypes.string.isRequired,
-};
-
-/** A StatusTag that takes focus, with a tooltip that is also its accessible description. */
-export const TipTag = ({ id, tip, appearance, children }) => (
-    <>
-        <Tooltip text={tip}>
-            <span tabIndex={0} aria-describedby={id}>
-                <StatusTag appearance={appearance}>{children}</StatusTag>
-            </span>
-        </Tooltip>
-        <span id={id} className="visually-hidden">{tip}</span>
-    </>
-);
-
-TipTag.propTypes = {
-    id: PropTypes.string.isRequired,
-    tip: PropTypes.string.isRequired,
-    appearance: PropTypes.string,
-    children: PropTypes.node.isRequired,
-};
 
 /** The one action an open row offers, if any: Take session on a fill-in, Sign up on a weekly slot with a spot left. */
 const actionText = (row) => {
@@ -518,6 +485,7 @@ const SessionsList = ({
     search: searchProp,
     onSearchChange,
     format: formatProp,
+    defaultFormat = 'calendar',
     onFormatChange,
     week: weekProp,
     onWeekChange,
@@ -535,7 +503,7 @@ const SessionsList = ({
     const [view, setView] = useControllable(viewProp, 'mine', onViewChange);
     const [rangeKey, setRange] = useControllable(rangeProp, 'week', onRangeChange);
     const [search, setSearch] = useControllable(searchProp, '', onSearchChange);
-    const [format, setFormat] = useControllable(formatProp, 'list', onFormatChange);
+    const [format, setFormat] = useControllable(formatProp, defaultFormat, onFormatChange);
     const [week, setWeek] = useControllable(weekProp, weekOfNow(now), onWeekChange);
     const [isEarlierOpen, setEarlierOpen] = useState(Boolean(earlier.defaultOpen));
     const [sort, setSort] = useState({ key: 'date', order: 'ascending' });
@@ -729,8 +697,10 @@ SessionsList.propTypes = {
     search: PropTypes.string,
     /** Called with the search text on every edit. */
     onSearchChange: PropTypes.func,
-    /** The Schedule's format, `list` or `calendar`. When omitted, the list manages its own, from List. */
+    /** The Schedule's format, `list` or `calendar`. When omitted, the list manages its own, from `defaultFormat`. */
     format: PropTypes.oneOf(FORMATS.map((f) => f.key)),
+    /** The format the list opens in when it manages its own: `calendar`, as the board draws the Schedule, or `list`. */
+    defaultFormat: PropTypes.oneOf(FORMATS.map((f) => f.key)),
     /** Called with the format's key when the tutor picks another in the Calendar and List switch. */
     onFormatChange: PropTypes.func,
     /** The week the Calendar shows, by its Monday (`YYYY-MM-DD`). When omitted, the list manages its own, from the week `now` falls in. */

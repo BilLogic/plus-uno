@@ -124,7 +124,7 @@ const AppFlow = ({
     const [sessionsRange, setSessionsRange] = useState(RANGES[0].key);
     const [sessionsSearch, setSessionsSearch] = useState('');
     // The Schedule's format and the Calendar's week: the week is unset until the tutor moves it, so it opens on today's.
-    const [sessionsFormat, setSessionsFormat] = useState('list');
+    const [sessionsFormat, setSessionsFormat] = useState('calendar');
     const [sessionsWeek, setSessionsWeek] = useState(undefined);
     const [closedSessionTabs, setClosedSessionTabs] = useState([]);
     const [sessionsHost, setSessionsHost] = useState(null);
@@ -328,7 +328,7 @@ const AppFlow = ({
         setSessionsView(VIEWS[0].key);
         setSessionsRange(RANGES[0].key);
         setSessionsSearch('');
-        setSessionsFormat('list');
+        setSessionsFormat('calendar');
         setSessionsWeek(undefined);
         setClosedSessionTabs([]);
         session.resetSession();

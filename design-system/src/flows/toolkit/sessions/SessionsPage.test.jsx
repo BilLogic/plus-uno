@@ -4,10 +4,14 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SCHOOL_BREAKS, SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE, slotDays } from '../fixtures.js';
-import SessionsPage, { SessionsPageBody } from './SessionsPage.jsx';
+import Page, { SessionsPageBody as PageBody } from './SessionsPage.jsx';
 import CallOffModal from './CallOffModal.jsx';
 import SignUpModal from './SignUpModal.jsx';
 import useSessionsSession, { sessionsOfSlot } from './useSessionsSession.js';
+
+// The Schedule opens on Calendar; most of these tests read its list, so they start it on List.
+const SessionsPageBody = (props) => <PageBody defaultFormat="list" {...props} />;
+const SessionsPage = (props) => <Page defaultFormat="list" {...props} />;
 
 afterEach(() => {
     cleanup();
@@ -872,7 +876,7 @@ describe('SessionsPageBody', () => {
             expect(screen.getByText('Nov 30 to Dec 4')).toBeInTheDocument();
             const tuesday = screen.getByRole('list', { name: 'Tue, Dec 1' });
             expect(within(tuesday).getByText('New').closest('[tabindex="0"]')).toHaveAccessibleDescription('You signed up for Tuesdays');
-            await waitFor(() => expect(within(tuesday).getByRole('button', { name: 'Westview K-8' })).toHaveFocus());
+            await waitFor(() => expect(within(tuesday).getByRole('button', { name: 'Westview K-8, Tue, Dec 1' })).toHaveFocus());
 
             await user.click(screen.getByRole('button', { name: 'List' }));
             expect(screen.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: Semester');
@@ -1530,6 +1534,14 @@ describe('Schedule, Calendar', () => {
     const hours = () => [...grid().querySelectorAll('[data-hour]')].map((el) => el.textContent);
     const toCalendar = (user) => user.click(within(schedule()).getByRole('button', { name: 'Calendar' }));
 
+    it('opens on Calendar, as the board draws it', () => {
+        render(<PageBody now={SESSIONS_DEFAULT_NOW} />);
+        const format = within(schedule()).getByRole('group', { name: 'Schedule format' });
+        expect(within(format).getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true');
+        expect(grid()).toHaveAccessibleName('Calendar, Nov 16 to 20');
+        expect(screen.queryByRole('table', { name: 'Your sessions' })).toBeNull();
+    });
+
     it('switches with a Calendar and List SegmentedControl beside Mine and All sessions; List is as built', async () => {
         const user = userEvent.setup();
         render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
@@ -1555,6 +1567,7 @@ describe('Schedule, Calendar', () => {
 
         expect(within(schedule()).getByText('Nov 16 to 20')).toBeInTheDocument();
         expect(within(grid()).getAllByRole('list').map((list) => list.getAttribute('aria-label'))).toEqual([
+            'All day, Mon, Nov 16', 'All day, Tue, Nov 17', 'All day, Wed, Nov 18', 'All day, Thu, Nov 19', 'All day, Fri, Nov 20',
             'Mon, Nov 16', 'Tue, Nov 17', 'Wed, Nov 18', 'Thu, Nov 19', 'Fri, Nov 20',
         ]);
         expect(within(grid()).getAllByText('Today')).toHaveLength(1);
@@ -1565,17 +1578,19 @@ describe('Schedule, Calendar', () => {
         expect(day('Tue, Nov 17')).toHaveTextContent('3:30 to 4:30Lincoln Middle');
         const today = day('Thu, Nov 19');
         expect(today).toHaveTextContent('Join opens 3:15');
+        // The school opens the session, named with its date and described as the list describes it.
+        expect(within(today).getByRole('button', { name: 'Lincoln Middle, Thu, Nov 19' }))
+            .toHaveAccessibleDescription('Open the session: Get ready, then Join Zoom');
         expect(within(today).getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }))
             .toHaveAccessibleDescription('Opens at 3:15, 15 minutes before the session');
     });
 
-    it('marks now on today with a line hidden from assistive tech', async () => {
+    it('marks now on today with a line named for the time', async () => {
         const user = userEvent.setup();
         render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
         await toCalendar(user);
-        const line = grid().querySelector('[data-now]');
-        expect(line).not.toBeNull();
-        expect(line).toHaveAttribute('aria-hidden', 'true');
+        const line = within(grid()).getByRole('img', { name: 'Now, 1:52 pm' });
+        expect(line).toHaveAttribute('data-now');
         expect(day('Thu, Nov 19').parentElement.contains(line)).toBe(true);
     });
 
@@ -1627,11 +1642,15 @@ describe('Schedule, Calendar', () => {
 
         const canceled = within(grid()).getByText('Westview K-8 canceled');
         expect(canceled.closest('[tabindex="0"]')).toHaveAccessibleDescription('The school is closed. No need to call off; it does not count against you.');
+        // Each day's all-day notes are a list named for that day.
+        expect(within(grid()).getByRole('list', { name: 'All day, Fri, Nov 20' })).toContainElement(canceled);
         expect(day('Fri, Nov 20')).not.toHaveTextContent('Westview K-8');
 
         await user.click(within(schedule()).getByRole('button', { name: 'Next week' }));
         const closed = within(grid()).getAllByText('Thanksgiving');
         expect(closed).toHaveLength(2);
+        expect(within(grid()).getByRole('list', { name: 'All day, Thu, Nov 26' })).toContainElement(closed[0]);
+        expect(within(grid()).getByRole('list', { name: 'All day, Fri, Nov 27' })).toContainElement(closed[1]);
         closed.forEach((note) => expect(note.closest('[tabindex="0"]')).toHaveAccessibleDescription('Schools closed. No need to call off.'));
     });
 
@@ -1646,7 +1665,7 @@ describe('Schedule, Calendar', () => {
         const flag = screen.getByText('You\'re on Lincoln Middle, Fri Nov 20').closest('.plus-flag');
         await waitFor(() => expect(within(flag).getByRole('button', { name: 'Undo' })).toHaveFocus());
         expect(within(day('Fri, Nov 20')).queryByRole('button', { name: TAKE_LINCOLN })).toBeNull();
-        expect(within(day('Fri, Nov 20')).getByRole('button', { name: 'Lincoln Middle' })).toBeInTheDocument();
+        expect(within(day('Fri, Nov 20')).getByRole('button', { name: 'Lincoln Middle, Fri, Nov 20' })).toBeInTheDocument();
 
         await user.click(within(flag).getByRole('button', { name: 'Undo' }));
         expect(screen.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('7');
@@ -1681,10 +1700,30 @@ describe('Schedule, Calendar', () => {
         expect(screen.getByRole('tab', { name: 'Mine' })).toHaveAttribute('aria-selected', 'true');
         expect(within(schedule()).getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true');
         expect(within(schedule()).getByText('Nov 30 to Dec 4')).toBeInTheDocument();
-        await waitFor(() => expect(within(day('Tue, Dec 1')).getByRole('button', { name: 'Westview K-8' })).toHaveFocus());
+        await waitFor(() => expect(within(day('Tue, Dec 1')).getByRole('button', { name: 'Westview K-8, Tue, Dec 1' })).toHaveFocus());
     });
 
-    it('draws a busy week and the most sessions in a week, every block whole', () => {
+    it('View in schedule lands on the slot it was signed up for, not the first new one in the week', async () => {
+        const user = userEvent.setup();
+        render(<PageBody now={SESSIONS_DEFAULT_NOW} view="all" />);
+        const signUp = async (name, title, confirm) => {
+            await user.click(within(screen.getByTestId('sessions-open')).getByRole('button', { name }));
+            const dialog = await screen.findByRole('dialog', { name: title });
+            await user.click(within(dialog).getByRole('button', { name: confirm }));
+            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+        };
+        await signUp(SIGN_UP_WESTVIEW, 'Sign up for Tuesdays?', 'Sign up for Tuesdays');
+        await signUp(/^Sign up, Roosevelt Middle/, 'Sign up for Wednesdays?', 'Sign up for Wednesdays');
+
+        const flag = screen.getByText('You’re signed up for Wednesdays').closest('.plus-flag');
+        await user.click(within(flag).getByRole('button', { name: 'View in schedule' }));
+        expect(grid()).toHaveAccessibleName('Calendar, Nov 30 to Dec 4');
+        // Both slots start this week; Tuesday's comes first, yet focus goes to the Wednesdays.
+        expect(within(day('Tue, Dec 1')).getByText('New')).toBeInTheDocument();
+        await waitFor(() => expect(within(day('Wed, Dec 2')).getByRole('button', { name: 'Roosevelt Middle, Wed, Dec 2' })).toHaveFocus());
+    });
+
+    it('draws a busy week of nine sessions from 10 am, and the most sessions in a week, 23 from 8 am', () => {
         const { unmount } = render(<SessionsPageBody state="busyWeek" now={SESSIONS_DEFAULT_NOW} format="calendar" week="2026-12-07" />);
         expect(within(grid()).getAllByRole('listitem')).toHaveLength(9);
         expect(hours()).toEqual(['10 am', '11 am', '12 pm', '1 pm', '2 pm', '3 pm', '4 pm']);

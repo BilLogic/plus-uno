@@ -163,8 +163,8 @@ export const TestChangeAreaLessonsAndBack = {
 };
 
 /**
- * Open tabs: Sessions in the app on Next week, with today's session and
- * Monday's open as tabs under the Sessions row.
+ * Open tabs: Sessions in the app, its Schedule turned to List on Next week,
+ * with today's session and Monday's open as tabs under the Sessions row.
  */
 export const OpenTabs = {
     name: 'Open tabs',
@@ -182,6 +182,9 @@ export const OpenTabs = {
         expect(within(tabs).getByRole('button', { name: '3:30 pm · Ms. Whitaker' })).toBeInTheDocument();
         expect(within(tabs).getByRole('button', { name: 'Mon · Mr. Okafor' })).toBeInTheDocument();
 
+        // The Schedule opens on Calendar; this story reads its list.
+        await userEvent.click(canvas.getByRole('button', { name: 'List' }));
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true'));
         await userEvent.click(canvas.getByRole('button', { name: /^Show: / }));
         await waitFor(() => expect(within(document.body).getAllByRole('option', { name: 'Next week' }).length).toBeGreaterThan(0));
         await userEvent.click(within(document.body).getAllByRole('option', { name: 'Next week' }).at(-1));
