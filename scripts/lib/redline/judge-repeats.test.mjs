@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { judge } from './judge.mjs';
+import { PART_CLASSES } from './parts.mjs';
+import { RULES } from './rules/index.mjs';
+
+const RULE = RULES.find((r) => r.id === 'repeated-facts');
+
+let next = 0;
+/** One place that sets text: its own words, the phrase it sits in, and where it sits. */
+const say = (text, { phrase = text, phraseId, place = {}, ...props } = {}) => {
+  const id = `t${++next}`;
+  return {
+    id,
+    parent: null,
+    textOnly: true,
+    selector: props.selector ?? `span.${id}`,
+    label: text,
+    tag: 'span',
+    role: null,
+    box: { left: 0, top: 0, width: 100, height: 20 },
+    text,
+    phrase,
+    phraseId: phraseId ?? `p-${id}`,
+    place: { nav: false, selectedNav: false, heading: false, dialog: null, objects: [], disclosure: null, ...place },
+    classes: [],
+    ...props,
+  };
+};
+
+const run = (elements) => judge({ width: 1440, height: 900, elements }, { steps: [], heights: {}, rules: [RULE] });
+
+test('the rule is report-only and cites the Screens section of the Language guideline', () => {
+  assert.equal(RULE.severity, 'report');
+  assert.match(RULE.source, /content\/language\.md § Screens$/);
+});
+
+// identical text
+
+test('repeated-facts: the same words in two places are one finding that names both', () => {
+  const [finding, ...rest] = run([say('Goals for next session', { selector: 'h2.title' }), say('Goals for next session', { selector: 'p.helper' })]);
+  assert.equal(rest.length, 0);
+  assert.equal(finding.rule, 'repeated-facts');
+  assert.equal(finding.severity, 'report');
+  assert.equal(finding.selector, 'h2.title');
+  assert.match(finding.measured, /also at p\.helper/);
+  assert.equal(finding.offset, 1);
+});
+
+test('repeated-facts: case and spacing do not hide a repeat; three copies are still one finding', () => {
+  const findings = run([say('Add a goal'), say('add  a goal'), say('Add a goal ')]);
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].offset, 2);
+});
+
+test('repeated-facts: edge: different words, or a lone symbol repeated, are not a repeat', () => {
+  assert.deepEqual(run([say('Goals'), say('Notes'), say('·'), say('·'), say('12'), say('12')]), []);
+});
+
+// exemptions
+
+test('repeated-facts: not a repeat: a summary and its detail at different depths', () => {
+  const summary = say('Absences this term', { place: { disclosure: null } });
+  const detail = say('Absences this term', { place: { disclosure: 'd1' } });
+  assert.deepEqual(run([summary, detail]), []);
+});
+
+test('repeated-facts: edge: two places inside the same disclosure are still a repeat', () => {
+  assert.equal(run([say('Absences this term', { place: { disclosure: 'd1' } }), say('Absences this term', { place: { disclosure: 'd1' } })]).length, 1);
+});
+
+test('repeated-facts: not a repeat: wayfinding, the selected navigation item and the page title', () => {
+  const item = say('Sessions', { place: { nav: true, selectedNav: true } });
+  const title = say('Sessions', { place: { heading: true } });
+  assert.deepEqual(run([item, title]), []);
+  assert.deepEqual(run([title, item]), [], 'whichever comes first');
+});
+
+test('repeated-facts: edge: an unselected navigation item next to a heading is still a repeat; a selected one next to body text is too', () => {
+  assert.equal(run([say('Sessions', { place: { nav: true } }), say('Sessions', { place: { heading: true } })]).length, 1);
+  assert.equal(run([say('Sessions', { place: { nav: true, selectedNav: true } }), say('Sessions')]).length, 1);
+});
+
+test('repeated-facts: not a repeat: a Dialog naming what it acts on', () => {
+  const row = say('Ana P.');
+  const dialog = say('Ana P.', { place: { dialog: 'g1' } });
+  assert.deepEqual(run([row, dialog]), []);
+});
+
+test('repeated-facts: not a repeat: the same label on separate rows', () => {
+  const rows = ['o1', 'o2', 'o3'].map((o) => say('Unexcused', { place: { objects: [o] } }));
+  assert.deepEqual(run(rows), []);
+});
+
+test('repeated-facts: edge: a row and the Card that holds it are not separate objects', () => {
+  const inRow = say('Unexcused', { place: { objects: ['o1', 'o9'] } });
+  const inCard = say('Unexcused', { place: { objects: ['o9'] } });
+  assert.equal(run([inRow, inCard]).length, 1);
+});
+
+test('repeated-facts: edge: a place that is in no row next to one in a row is still a repeat', () => {
+  assert.equal(run([say('Unexcused', { place: { objects: ['o1'] } }), say('Unexcused')]).length, 1);
+});
+
+test('repeated-facts: not a repeat: a filter tab and the status its rows show', () => {
+  assert.equal(run([say('Submitted', { place: { nav: true } }), say('Submitted', { place: { objects: ['o1'] } })]).length, 0);
+});
+
+test('repeated-facts: edge: a tab next to body text outside any row is still a repeat', () => {
+  assert.equal(run([say('Submitted', { place: { nav: true } }), say('Submitted')]).length, 1);
+});
+
+test('repeated-facts: the page under an open Modal is out of reach, so it is not compared', () => {
+  const blanket = { ...say('x'), id: 'b1', textOnly: false, text: null, place: null, classes: [PART_CLASSES.blanket] };
+  const under = say('Remove Ana P.?');
+  const inside = say('Remove Ana P.?', { parent: blanket.id });
+  const inside2 = say('Cancel', { parent: blanket.id });
+  assert.deepEqual(run([blanket, under, inside, inside2]), []);
+});
+
+// the same number with its noun
+
+test('repeated-facts: a Count tag and a toolbar count of the same thing are one finding that names both', () => {
+  const tabLabel = say('Unexcused', { phrase: 'Unexcused 12', phraseId: 'tab', selector: 'button.plus-tab > span.plus-tab-label' });
+  const count = say('12', { phrase: 'Unexcused 12', phraseId: 'tab', selector: 'span.plus-count__value' });
+  const toolbar = say('12 unexcused absences', { selector: 'p.toolbar-count' });
+  const [finding, ...rest] = run([tabLabel, count, toolbar]);
+  assert.equal(rest.length, 0, 'the tab says its number once');
+  assert.equal(finding.selector, 'span.plus-count__value');
+  assert.match(finding.measured, /also at p\.toolbar-count "12 unexcused absences"/);
+});
+
+test('repeated-facts: a number beside a different noun, or a different number, is not a repeat', () => {
+  const tab = say('12', { phrase: 'Unexcused 12', phraseId: 'tab' });
+  assert.deepEqual(run([tab, say('12 open sessions')]), []);
+  assert.deepEqual(run([tab, say('13 unexcused absences')]), []);
+});
+
+test('repeated-facts: edge: times, dates and years are not counts', () => {
+  assert.deepEqual(run([say('Session 3:30 PM ET'), say('Reminder 3:30 PM ET today session'), say('Wed, Nov 13 session'), say('Nov 13 session notes'), say('Fall 2026 session'), say('Spring 2026 session')]), []);
+});
+
+test('repeated-facts: the number exemptions hold: summary and detail, a Dialog, separate rows', () => {
+  const count = (n, place) => say('12 unexcused absences', { phrase: '12 unexcused absences', phraseId: `n${n}`, place });
+  assert.deepEqual(run([count(1, {}), count(2, { disclosure: 'd1' })]), [], 'a collapsed summary and its list');
+  assert.deepEqual(run([count(1, {}), count(2, { dialog: 'g1' })]), [], 'a Dialog');
+  assert.deepEqual(run([count(1, { objects: ['o1'] }), count(2, { objects: ['o2'] })]), [], 'two rows');
+  assert.equal(run([count(1, {}), count(2, {})]).length, 1, 'and the same two in the open are a repeat');
+});
+
+test('repeated-facts: the finding shape is the shared one, at the width measured', () => {
+  const [finding] = run([say('Goals'), say('Goals')]);
+  assert.deepEqual(Object.keys(finding).sort(), ['expected', 'label', 'measured', 'offset', 'rule', 'selector', 'severity', 'source', 'width']);
+  assert.equal(finding.width, 1440);
+});

@@ -17,8 +17,11 @@ import { RULES } from './rules/index.mjs';
  */
 export function judge(measurement, { rules = RULES, ...values }) {
   const findings = [];
+  // An element measured only for its text is no layout box: the layout rules never see it.
+  const texts = measurement.texts ?? measurement.elements.filter((e) => e.text);
+  const seen = { ...measurement, elements: measurement.elements.filter((e) => !e.textOnly), texts };
   for (const rule of rules) {
-    for (const found of rule.judge(measurement, values)) {
+    for (const found of rule.judge(seen, values)) {
       findings.push({
         rule: rule.id,
         // A rule may grade its own findings (a failure and a weaker report); otherwise its default stands.

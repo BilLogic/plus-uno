@@ -118,7 +118,8 @@ test('measure: returns the boxes, gaps, insets, rows and controls the judge need
       <div class="pos plus-dropdown-menu-positioner" data-side="bottom" data-align="start"><div class="plus-dropdown-menu" role="menu" id="m1">Edit</div></div>
       <div id="plus-docs-fab-root"><button class="plus-btn plus-btn--primary">Docs</button></div>
     </body></html>`);
-    const parts = await page.evaluate(measure, MEASURE_PARTS);
+    // The layout rules never see an element measured only for its text.
+    const parts = (await page.evaluate(measure, MEASURE_PARTS)).filter((e) => !e.textOnly);
     const one = (pred, what) => {
       const found = parts.filter(pred);
       assert.equal(found.length, 1, `one ${what}`);
@@ -226,6 +227,36 @@ test('fixture: the reflection form before its redesign reports exactly its two f
       const filled = judge({ width, height: 900, elements }, values).filter((f) => f.rule === 'one-filled');
       assert.deepEqual(filled.map((f) => f.label), ['Save draft', 'Submit reflection'], `at ${width}`);
       await page.close();
+    }
+  } finally {
+    await browser.close();
+    stop();
+  }
+});
+
+/**
+ * The repeated-facts fixture: a tab counting its absences in a Count tag and
+ * a toolbar saying the same count in a sentence report exactly one repeat at
+ * every width; the same screen with the count in one home reports none.
+ */
+test('fixture: a Count tag and a toolbar count report exactly one repeated fact', { skip: fixtureSkip, timeout: 300_000 }, async () => {
+  assert.equal(noBrowser, null, 'the browser this run requires is missing');
+  const { chromium } = await import('playwright');
+  const { base, stop } = await startStorybook();
+  const browser = await chromium.launch();
+  const values = { steps: spacingSteps(), heights: controlHeights(), layers: layerSteps(LAYER_LADDER), popup: popupPlacement(), modal: modalFit() };
+  try {
+    for (const width of [1440, 1280, 1024, 768]) {
+      for (const [story, expected] of [['get-started-redline-fixtures--count-repeated-in-toolbar', 1], ['get-started-redline-fixtures--count-once', 0]]) {
+        const page = await browser.newPage({ viewport: { width, height: 900 } });
+        await page.goto(`${base}/iframe.html?id=${story}&viewMode=story`, { waitUntil: 'load' });
+        await page.waitForSelector('.redline-fixture-repeat .plus-btn', { timeout: 60_000 });
+        await page.evaluate(() => document.fonts.ready);
+        const elements = await page.evaluate(measure, MEASURE_PARTS);
+        const repeats = judge({ width, height: 900, elements }, values).filter((f) => f.rule === 'repeated-facts');
+        assert.equal(repeats.length, expected, `${story} at ${width}: ${JSON.stringify(repeats)}`);
+        await page.close();
+      }
     }
   } finally {
     await browser.close();

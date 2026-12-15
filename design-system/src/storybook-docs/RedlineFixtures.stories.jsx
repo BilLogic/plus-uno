@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Button, TextField } from '@/components';
+import { Button, CountTag, Tabs, TextField } from '@/components';
 
 /**
  * Known-bad screens for the redline check (`npm run redline`). Each story
@@ -55,6 +55,38 @@ export const ReflectionBeforeRedesign = () => (
         <div className="redline-fixture-row">
             <Button appearance="primary" text="Save draft" />
             <Button appearance="primary" text="Submit reflection" className="redline-fixture-tall" />
+        </div>
+    </div>
+);
+
+const TOOLBAR_ROW = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--card-stack-lg)' };
+
+/**
+ * A tab that counts its absences in a Count tag, and a toolbar under it that
+ * says the same count in a sentence: one fact, two homes.
+ */
+export const CountRepeatedInToolbar = () => (
+    <div className="redline-fixture-repeat" style={{ maxWidth: 'var(--content-width)', padding: 'var(--page-pad)' }}>
+        <Tabs defaultActiveKey="unexcused">
+            <Tabs.Tab eventKey="unexcused">Unexcused <CountTag value={12} /></Tabs.Tab>
+            <Tabs.Tab eventKey="excused">Excused</Tabs.Tab>
+        </Tabs>
+        <div style={TOOLBAR_ROW}>
+            <p style={{ margin: 0 }}>12 unexcused absences</p>
+            <Button text="Export" />
+        </div>
+    </div>
+);
+
+/** The same screen with the count in its one home: the tab. The toolbar keeps the action. */
+export const CountOnce = () => (
+    <div className="redline-fixture-repeat" style={{ maxWidth: 'var(--content-width)', padding: 'var(--page-pad)' }}>
+        <Tabs defaultActiveKey="unexcused">
+            <Tabs.Tab eventKey="unexcused">Unexcused <CountTag value={12} /></Tabs.Tab>
+            <Tabs.Tab eventKey="excused">Excused</Tabs.Tab>
+        </Tabs>
+        <div style={TOOLBAR_ROW}>
+            <Button text="Export" />
         </div>
     </div>
 );
