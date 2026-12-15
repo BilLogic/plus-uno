@@ -21,6 +21,7 @@ import oneFilled from './one-filled.mjs';
 import oneRaisedCard from './one-raised-card.mjs';
 import oneSelected from './one-selected.mjs';
 import popupPlacement from './popup-placement.mjs';
+import repeatedFacts from './repeated-facts.mjs';
 import shadowFloats from './shadow-floats.mjs';
 import tableFlush from './table-flush.mjs';
 import tableInCard from './table-in-card.mjs';
@@ -48,4 +49,6 @@ export const RULES = [
   oneRaisedCard,
   oneSelected,
   zOrder,
+  // Content.
+  repeatedFacts,
 ];

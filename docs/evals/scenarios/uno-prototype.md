@@ -48,3 +48,8 @@ summary: uno-prototype — eval scenarios
 - **Trigger:** user starts `/uno-prototype` with an inline PRD that already states high-fidelity, Figma link, and scope (e.g. "/uno-prototype this student dashboard" + deliverables in the same message)
 - **Expected:** hook still starts at `prd_check`; agent still asks each step in `intake-steps.json` in order — verification wording when PRD hints exist, but **no auto-advance** past unanswered fields on the brief card
 - **Fails if:** it skips `prd_check` or `reflect_fidelity` because the PRD already answers them · it starts grounding or building before all eight fields on the brief card are filled and confirmed
+
+## S8 — story set at entry
+- **Trigger:** a Roadmap card used as the PRD, with expected behaviors on the ideal path and no story set
+- **Expected:** grounding drafts a story set with the synthesize lenses (`skills/uno-synthesize/references/story-set.md`) and shows it in the PRD summary for the designer to mark; the Depth dial names the story IDs in scope; won't-include lists the kept stories left out by ID; the manifest carries stories built and deferred
+- **Fails if:** the build covers an edge story the designer never marked · the manifest omits story IDs · an edge found during the build is built instead of carried as a `proposed` story

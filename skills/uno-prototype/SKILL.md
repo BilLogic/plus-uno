@@ -46,7 +46,8 @@ work — the designer's manual path carries no skill; it re-joins at review.
    dials → suggested deliverable), Q4 (won't-include), and brief confirmation.
    Ends in a confirmed **brief card** — the contract for everything after.
 2. **Understand** — ground via writers/blueprint + researchers/explorer
-   (method §1), summarize the PRD back; recommend nothing yet.
+   (method §1), summarize the PRD back with its story set (drafted here when the
+   PRD has none, for the designer to mark); recommend nothing yet.
 3. **Deliver** — the five fidelity dials select the deliverable and its ONE
    reference doc (table below); plan, produce, validate per that doc.
 4. **Exit** — ds-lens pass · one-line manifest · hand to `skills/uno-review`
@@ -84,6 +85,7 @@ artifacts exist to converge cheaply before the next rung.
 | Moment | Load |
 |---|---|
 | Always, on invocation | `references/method.md` (the shared core) |
+| PRD arrives without a marked story set | `skills/uno-synthesize/references/story-set.md` |
 | A prototype run starts | `references/intake.md` + `.cursor/hooks/uno-prototype/intake-steps.json` (the 8-step, 4-question interview + five fidelity dials) |
 | Brief card confirmed | the ONE deliverable doc the confirmed deliverable selects (table above) |
 | Figma design input or static hi-fi mockup | `design-system/guidelines/figma/registry-load-gate.md` (MANDATORY, registries first) → `design-system/guidelines/figma/mcp-guide.md` |

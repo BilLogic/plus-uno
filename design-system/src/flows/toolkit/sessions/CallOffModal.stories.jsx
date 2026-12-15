@@ -52,7 +52,7 @@ const DEFAULT_PROPS = {
 
 /** The Modal over a stand-in screen, still, as the docs draw it: it covers its positioned container. */
 const Framed = (props) => (
-    <div inert style={{ position: 'relative', minHeight: 'var(--size-5400)', width: '100%' }}>
+    <div inert style={{ position: 'relative', minHeight: 'var(--size-4000)', width: '100%' }}>
         <CallOffModal {...props} />
     </div>
 );
