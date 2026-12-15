@@ -75,20 +75,12 @@ const withAnswer = (answers, key, studentId, value) => ({ ...answers, [key]: { .
  * blocks Next. A follow-up answer belongs to its question: a new Goal progress
  * that changes the question clears the answer.
  */
-export const StudentsScreen = ({ session, answers: given, onAnswersChange, flowAnswers, showErrors }) => {
-    // The stage holds the screen's arrival props while the step slides in, so the screen keeps its own copy of the answers.
-    const [own, setOwn] = useState({ given, answers: given });
-    let answers = own.answers;
-    if (own.given !== given) {
-        answers = given;
-        setOwn({ given, answers: given });
-    }
+export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers, showErrors }) => {
     // Timers and async updates write to the answers as they are now, not as they were.
     const latest = useRef(answers);
     useLayoutEffect(() => { latest.current = answers; });
     const commit = (next) => {
         latest.current = next;
-        setOwn((o) => ({ ...o, answers: next }));
         onAnswersChange(next);
         return next;
     };

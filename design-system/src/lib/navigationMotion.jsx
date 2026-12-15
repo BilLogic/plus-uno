@@ -663,9 +663,11 @@ export function StepStage({ step, axis, maxSteps, labels = [], className = '', s
     const [lockedPlacement] = useState(() => axis ?? resolveStepAxis({ maxSteps, labels }));
     const currentRef = useRef(null);
     const prevRef = useRef(null);
+    const latestChildrenRef = useRef(children);
 
     const [state, setState] = useState(() => ({
         step,
+        previousStep: null,
         current: children,
         previous: null,
         direction: 1,
@@ -677,15 +679,18 @@ export function StepStage({ step, axis, maxSteps, labels = [], className = '', s
         const direction = step > state.step ? 1 : -1;
         setState({
             step,
+            previousStep: state.step,
             current: children,
-            previous: reduced ? null : state.current,
+            previous: reduced ? null : latestChildrenRef.current,
             direction,
             phase: reduced ? 'fading' : 'sliding',
             seq: state.seq + 1,
         });
     }
 
-    const liveCurrent = step === state.step && state.phase === 'settled' ? children : state.current;
+    latestChildrenRef.current = children;
+
+    const liveCurrent = step === state.step ? children : state.current;
 
     useLayoutEffect(() => {
         if (state.phase === 'settled') return undefined;
@@ -698,7 +703,7 @@ export function StepStage({ step, axis, maxSteps, labels = [], className = '', s
             if (!active) return;
             currEl.style.removeProperty('transform');
             currEl.style.removeProperty('opacity');
-            setState((s) => (s.seq === state.seq ? { ...s, previous: null, phase: 'settled' } : s));
+            setState((s) => (s.seq === state.seq ? { ...s, previous: null, previousStep: null, phase: 'settled' } : s));
         };
 
         if (state.phase === 'fading') {
@@ -739,11 +744,11 @@ export function StepStage({ step, axis, maxSteps, labels = [], className = '', s
             style={style}
         >
             {state.previous ? (
-                <div ref={prevRef} data-step-role="previous" inert aria-hidden="true">
+                <div key={state.previousStep} ref={prevRef} data-step-role="previous" inert aria-hidden="true">
                     {state.previous}
                 </div>
             ) : null}
-            <div ref={currentRef} data-step-role="current" data-step-index={state.step}>
+            <div key={state.step} ref={currentRef} data-step-role="current" data-step-index={state.step}>
                 {liveCurrent}
             </div>
         </div>
