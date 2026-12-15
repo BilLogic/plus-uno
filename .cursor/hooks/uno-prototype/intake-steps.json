@@ -51,7 +51,7 @@
       "progressLabel": "PRD gate · 1 of 2",
       "question": "Do you have a PRD?",
       "options": ["Yes", "No"],
-      "guidance": "Show the one-line flow map first and explain that a PRD (Notion link, local .md path, or inline text with user flows and acceptance criteria) is required at entry. If the designer answers No, write \"No\" to prd_check on the brief card and route them to skills/uno-synthesize (or @uno-bot in Slack)."
+      "guidance": "First look for a PRD already in this conversation: a link or path the designer gave, or one uno wrote earlier (uno-synthesize output). If there is one, ask neither PRD question: write \"Yes\" to prd_check and its link or path to prd_paste in this one turn, then run Step 1 and name that PRD as the source. Otherwise show the one-line flow map first and explain that a PRD (Notion link, local .md path, or inline text with user flows and acceptance criteria) is required at entry. If the designer answers No, write \"No\" to prd_check on the brief card and route them to skills/uno-synthesize (or @uno-bot in Slack)."
     },
     {
       "id": "prd_paste",
@@ -59,7 +59,7 @@
       "type": "upload",
       "progressLabel": "PRD gate · 2 of 2",
       "question": "Paste a PRD link or text, or attach a PRD file.",
-      "guidance": "Record the PRD reference or summary in prd_paste on the brief card. Before asking Q1, complete Step 1 (Understand): ground against uno-blueprint and prior art, and check whether the screen already exists in code and which canvas surface the runtime has (references/routing.md), and summarize the PRD back without recommending a deliverable yet."
+      "guidance": "Skip this step when the PRD was already recorded from the conversation. Record the PRD reference or summary in prd_paste on the brief card. Before asking Q1, complete Step 1 (Understand): ground against uno-blueprint and prior art, and check whether the screen already exists in code and which canvas surface the runtime has (references/routing.md), and summarize the PRD back without recommending a deliverable yet."
     },
     {
       "id": "reflect_learn",

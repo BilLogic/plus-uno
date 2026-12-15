@@ -59,11 +59,19 @@ missing-context items (method §4) visibly alongside the output.
 2. **One step per message — no exceptions.** In hooked sessions, write the
    designer's answer to the current step's field in `.cursor/hooks/briefings/<session>.json`
    before asking the next empty step. Filling more than one field in a single
-   turn triggers a hook warning.
+   turn triggers a hook warning, except the two PRD fields together.
 3. **Verify rather than skip when pre-answered.** When the PRD or conversation
    already answers the current step, present that answer as the recommended
    one-tap confirm (quoting where it came from) rather than skipping the step or
    asking cold.
+   The PRD gate is the exception: a PRD already in hand answers both PRD steps,
+   so ask neither question. Two cases count. A PRD link or path in the start
+   message: the hook fills `prd_check` and `prd_paste` from it. A PRD uno wrote
+   earlier in the same conversation (uno-synthesize output): write `Yes` to
+   `prd_check` and its link or path to `prd_paste` in one turn. Either way the
+   first question is Q1, after the Step 1 summary names that PRD as its source.
+   With no PRD in hand the gate holds: ask `prd_check`, and a No routes to
+   uno-synthesize.
 4. **Stay in intake until `reflect_confirm` is filled.** Only after the brief
    card is confirmed do you load the selected deliverable reference (§ Handoff
    below) and proceed to Step 3 (Plan) → Step 4 (Generate).
