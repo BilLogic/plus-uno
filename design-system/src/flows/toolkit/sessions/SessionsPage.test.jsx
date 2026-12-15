@@ -285,7 +285,7 @@ describe('SessionsPageBody', () => {
             expect(firstCellText(page2Rows[1])).toBe('Wed, Dec 16');
         });
 
-        it('returns to page 1 when sort or search changes', async () => {
+        it('returns to page 1 when the sort, the search or the range changes', async () => {
             const user = userEvent.setup();
             render(<SessionsPageBody state="mostInAWeek" now={SESSIONS_DEFAULT_NOW} />);
             await chooseRange(user, 'Semester');
@@ -294,20 +294,24 @@ describe('SessionsPageBody', () => {
             await user.click(within(pager).getByRole('button', { name: 'Page 2' }));
             expect(screen.getByText('26–38 of 38')).toBeInTheDocument();
 
-            // Changing sort returns to page 1
             await user.click(within(mine()).getByRole('button', { name: /^Date/ }));
             expect(screen.getByText('1–25 of 38')).toBeInTheDocument();
 
-            // Go to page 2 again
             await user.click(within(pager).getByRole('button', { name: 'Page 2' }));
             expect(screen.getByText('26–38 of 38')).toBeInTheDocument();
 
-            // Changing search returns to page 1
             const searchField = screen.getByRole('searchbox', { name: 'Search sessions' });
             await user.type(searchField, 'Lincoln');
             const schedule = screen.getByTestId('sessions-schedule');
             expect(within(schedule).queryByText(/26–/)).toBeNull();
             expect(within(schedule).getByText('1–11 of 11')).toBeInTheDocument();
+
+            await user.clear(searchField);
+            await user.click(within(screen.getByRole('navigation', { name: 'Your sessions pages' })).getByRole('button', { name: 'Page 2' }));
+            expect(screen.getByText('26–38 of 38')).toBeInTheDocument();
+            await chooseRange(user, 'This week');
+            await chooseRange(user, 'Semester');
+            expect(screen.getByText('1–25 of 38')).toBeInTheDocument();
         });
 
         it('sorts Date descending week by week, latest week first, with the Earlier row kept on top', async () => {

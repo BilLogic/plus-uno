@@ -49,7 +49,24 @@ export const RANGES = [
     { key: 'semester', label: 'Semester', hasBands: true, hasEarlier: true },
 ];
 
+/** Sessions on one page of Mine; band rows don't count. */
 const MINE_ROWS_PER_PAGE = 25;
+
+/**
+ * One page of grouped sessions, from session `start` up to `end`, counted across the groups. A group's band
+ * sits over whichever of its sessions the page holds, so a band repeats at the top of a page its group
+ * continues onto and never ends a page alone.
+ */
+const pageOfGroups = (groups, start, end) => {
+    let offset = 0;
+    return groups.flatMap(({ band, rows }) => {
+        const from = Math.max(start - offset, 0);
+        const to = Math.min(end - offset, rows.length);
+        offset += rows.length;
+        if (from >= to) return [];
+        return [...(band ? [band] : []), ...rows.slice(from, to)];
+    });
+};
 
 const subtle = { color: 'var(--ds-text-subtle)' };
 const medium = { fontWeight: 'var(--type-weight-medium)' };
@@ -486,8 +503,6 @@ const SessionsList = ({
     onFormatChange,
     week: weekProp,
     onWeekChange,
-    page: pageProp,
-    onPageChange,
     onTakeSession,
     onSignUp,
     onOpenSession,
@@ -505,19 +520,9 @@ const SessionsList = ({
     const [format, setFormat] = useControllable(formatProp, defaultFormat, onFormatChange);
     const [week, setWeek] = useControllable(weekProp, weekOfNow(now), onWeekChange);
     const [sort, setSort] = useState({ key: 'date', order: 'ascending' });
-    const [page, setPage] = useControllable(pageProp, 1, onPageChange);
+    const [page, setPage] = useState(1);
 
-    const [prevRangeKey, setPrevRangeKey] = useState(rangeKey);
-    if (rangeKey !== prevRangeKey) {
-        setPrevRangeKey(rangeKey);
-        setPage(1);
-    }
-    const [prevSearch, setPrevSearch] = useState(search);
-    if (search !== prevSearch) {
-        setPrevSearch(search);
-        setPage(1);
-    }
-
+    // A new range, search or sort starts the list again from page 1.
     const handleRangeChange = (next) => {
         setRange(next);
         setPage(1);
@@ -578,26 +583,7 @@ const SessionsList = ({
         });
     });
 
-    let sessionOffset = 0;
-    const mineRows = [];
-    if (!noMatch) {
-        for (const group of groups) {
-            const groupStart = sessionOffset;
-            const groupEnd = groupStart + group.rows.length;
-            sessionOffset = groupEnd;
-
-            const visibleStart = Math.max(groupStart, startIndex);
-            const visibleEnd = Math.min(groupEnd, endIndex);
-
-            if (visibleStart < visibleEnd) {
-                const visibleSessions = group.rows.slice(visibleStart - groupStart, visibleEnd - groupStart);
-                if (group.band) {
-                    mineRows.push(group.band);
-                }
-                mineRows.push(...visibleSessions);
-            }
-        }
-    }
+    const mineRows = noMatch ? [] : pageOfGroups(groups, startIndex, endIndex);
 
     const isCalendar = format === 'calendar';
     const weekNav = <WeekNav monday={week} onToday={() => setWeek(weekOfNow(now))} onShift={(by) => setWeek(shiftWeek(week, by))} />;
@@ -770,10 +756,6 @@ SessionsList.propTypes = {
     week: PropTypes.string,
     /** Called with the new week's Monday on Today, Previous week and Next week. */
     onWeekChange: PropTypes.func,
-    /** The page Mine shows. When omitted, the list manages its own, from page 1. */
-    page: PropTypes.number,
-    /** Called with the new page index when the tutor navigates pages. */
-    onPageChange: PropTypes.func,
     /** A fill-in's Take session: called with the row and where it was pressed, `{ from }`: `open` (Open to you), `all` (All sessions) or `calendar`. */
     onTakeSession: PropTypes.func,
     /** A weekly slot's Sign up: called with the row and where it was pressed, `{ from }`: `open`, `all` or `calendar`. */
