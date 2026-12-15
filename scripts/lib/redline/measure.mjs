@@ -46,6 +46,16 @@
  * control whose `aria-controls` names it, or the one it is labelled by, or
  * the one control on the page that reports it is expanded.
  *
+ * Text: every element that sets text of its own carries `text` (its own text
+ * nodes, joined, apart from text visually hidden to 1px). An element measured
+ * only for its text is marked `textOnly`: it has a box, its text, the `phrase`
+ * (the whole visible text of the control, row, cell or paragraph it sits in,
+ * up to 120 characters) with that phrase's `phraseId`, and its `place` (inside
+ * navigation, inside the selected item of one, the page title, a Dialog, which
+ * repeated objects such as rows, Cards, forms and selects it sits in, whether
+ * one is a row, and which disclosure it
+ * is revealed by). The rules that read layout never see a text-only element.
+ *
  * The docs chrome Storybook mounts beside every story (`#plus-docs-fab-root`)
  * is not the page, and is not measured.
  *
@@ -310,8 +320,95 @@ export function measure(parts = {}) {
     };
   };
 
+  // Text: what an element sets itself, and where it sits.
+  const NO_TEXT = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'TITLE', 'OPTION']);
+  const normalizeSpace = (t) => t.replace(/\s+/g, ' ').trim();
+  /** Whether `el` or an ancestor is clipped to a pixel: text for screen readers only. */
+  const clipped = (el) => {
+    for (let node = el; node && node !== document.body; node = node.parentElement) {
+      const r = node.getBoundingClientRect();
+      if ((r.width <= 1 || r.height <= 1) && getComputedStyle(node).overflow !== 'visible') return true;
+    }
+    return false;
+  };
+  /** The visible text nodes under `root` (its own when not `deep`), joined: not text clipped for screen readers. */
+  const textNodes = (root, deep) => {
+    const found = [];
+    const take = (node) => {
+      if (!node.textContent.trim() || clipped(node.parentElement)) return;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      if ([...range.getClientRects()].some((r) => r.width > 1 && r.height > 1)) found.push(normalizeSpace(node.textContent));
+    };
+    if (deep) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) if (!NO_TEXT.has(node.parentElement?.tagName)) take(node);
+    } else {
+      for (const node of root.childNodes) if (node.nodeType === Node.TEXT_NODE) take(node);
+    }
+    return found.join(' ');
+  };
+  const ownTextOf = (el) => (NO_TEXT.has(el.tagName) ? '' : textNodes(el, false));
+  const PHRASE = 'button, a, [role=tab], [role=button], [role=menuitem], [role=option], li, label, th, td, p, h1, h2, h3, h4, h5, h6, [role=heading], legend, summary';
+  const phraseIds = new Map();
+  const phraseOf = (el) => {
+    let scope = el.closest(PHRASE) ?? el;
+    let text = textNodes(scope, true);
+    if (text.length > 120) {
+      scope = el;
+      text = ownTextOf(el);
+    }
+    if (!phraseIds.has(scope)) phraseIds.set(scope, `p${phraseIds.size + 1}`);
+    return { phrase: text.slice(0, 120), phraseId: phraseIds.get(scope) };
+  };
+  const GROUP = 'nav, [role=navigation], [role=tablist], [role=menu]';
+  const ROW = 'li, tr, [role=row], [role=listitem], [role=option], [role=treeitem]';
+  // A repeated object: a row, a Card, or a form, select or menu trigger the same label can sit in separately.
+  const OBJECT = `${ROW}, .plus-template-card, form, fieldset, select, [role=combobox], [role=listbox], [role=radiogroup], [aria-haspopup]:not([aria-haspopup=false])`;
+  const objectIds = new Map();
+  const assignId = (map, node, prefix) => {
+    if (!map.has(node)) map.set(node, `${prefix}${map.size + 1}`);
+    return map.get(node);
+  };
+  const disclosed = new Map();
+  for (const trigger of document.querySelectorAll('[aria-expanded][aria-controls]')) {
+    if (trigger.getAttribute('role') === 'tab') continue;
+    for (const id of trigger.getAttribute('aria-controls').split(/\s+/)) {
+      const target = id ? document.getElementById(id) : null;
+      if (target) assignId(disclosed, target, 'd');
+    }
+  }
+  /** Where a piece of text sits: what the exemptions for a repeat read. */
+  const placeOf = (el) => {
+    const group = el.closest(GROUP);
+    const objects = [];
+    for (let node = el.closest(OBJECT); node; node = node.parentElement?.closest(OBJECT)) objects.push(assignId(objectIds, node, 'o'));
+    let disclosure = null;
+    for (let node = el; node && !disclosure; node = node.parentElement) {
+      if (disclosed.has(node)) disclosure = disclosed.get(node);
+      else if (node.tagName === 'DETAILS') disclosure = assignId(disclosed, node, 'd');
+    }
+    const dialog = el.closest('[role=dialog], [role=alertdialog], .plus-dialog, .plus-modal');
+    return {
+      nav: Boolean(group),
+      selectedNav: Boolean(group) && Boolean(el.closest('[aria-current]:not([aria-current=false]), [aria-selected=true]')),
+      title: Boolean(el.closest('h1, [role=heading][aria-level="1"]')),
+      rows: Boolean(el.closest(ROW)),
+      dialog: dialog ? assignId(objectIds, dialog, 'g') : null,
+      objects,
+      disclosure,
+    };
+  };
+
+  /** What an element says: its own text, the phrase it sits in and where it sits; null when it sets no text. */
+  const textFacts = (el) => {
+    const text = ownTextOf(el);
+    return text ? { text, ...phraseOf(el), place: placeOf(el) } : null;
+  };
+
   // Pass one: what to measure. A control's drawn box stands in for the control.
   const picked = new Map();
+  const textOnly = [];
   for (const el of document.body.querySelectorAll('*')) {
     if (el.closest('svg') || el.closest('#plus-docs-fab-root') || !visible(el)) continue;
     const kind = kindOf(el);
@@ -333,6 +430,7 @@ export function measure(parts = {}) {
       zOf(cs) !== null ||
       isSelected(el);
     if (wanted) picked.set(el, { control: null, source: el });
+    else if (ownTextOf(el)) textOnly.push(el);
   }
 
   // Pass two: measure each, with its nearest measured ancestor as its parent.
@@ -348,6 +446,7 @@ export function measure(parts = {}) {
     const nav = navOf.get(el) ?? navOf.get(source);
     const heading = headings.get(el);
     const isTable = el.matches('table, [role=table], [role=grid], [role=treegrid]');
+    const said = textFacts(source);
     const isPopup = POPUPS.some((c) => el.classList.contains(c));
     out.push({
       id: ids.get(el),
@@ -382,7 +481,26 @@ export function measure(parts = {}) {
       heading: heading ? { ...boxOf(heading), label: labelOf(heading) } : null,
       table: isTable ? tableOf(el) : null,
       popup: isPopup ? popupOf(el) : null,
+      text: null,
+      ...said,
     });
   }
+  // Text-only elements: parented to the nearest element measured above, never one of the layout rules' own.
+  textOnly.forEach((el, i) => {
+    let parent = null;
+    for (let node = el.parentElement; node && !parent; node = node.parentElement) parent = ids.get(node) ?? null;
+    const said = textFacts(el);
+    out.push({
+      id: `t${i + 1}`,
+      parent,
+      textOnly: true,
+      selector: selectorOf(el),
+      label: said.text.slice(0, 60),
+      tag: el.tagName.toLowerCase(),
+      role: el.getAttribute('role'),
+      box: boxOf(el),
+      ...said,
+    });
+  });
   return out;
 }
