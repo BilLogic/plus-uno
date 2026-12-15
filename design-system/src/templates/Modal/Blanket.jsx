@@ -37,6 +37,10 @@ const Blanket = ({
         ...(inline && screenHeight != null
             ? { '--plus-overlay-screen-height': typeof screenHeight === 'number' ? `${screenHeight}px` : screenHeight }
             : {}),
+        // The blanket content box already excludes blanket padding once.
+        ...(inline && typeof screenHeight === 'string' && screenHeight.endsWith('%')
+            ? { '--plus-overlay-max-height': '100%' }
+            : {}),
         ...style,
     };
 
