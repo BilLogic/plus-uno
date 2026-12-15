@@ -54,10 +54,10 @@ fixed at 0 to 100.
     rows={[
         ['Bar', <>One per item in <C>data</C>; length is <C>y</C>, filled with <C>--chart-brand</C>.</>],
         ['Target', <>A tick across the bar at <C>target</C> in <C>--chart-gray-boldest</C> so it reads on every band.</>],
-        ['Bands', <>Fixed, non-configurable ranges: 0–60 in <C>--ds-background-danger</C>, 60–80 in <C>--ds-background-warning</C>, 80–100 in <C>--ds-background-success</C>.</>],
+        ['Bands', <>Fixed ranges: 0–60 in <C>--ds-background-danger</C>, 60–80 in <C>--ds-background-warning</C>, 80–100 in <C>--ds-background-success</C>. <C>bands={'{false}'}</C> leaves them out, for bars against their targets alone.</>],
         ['Category axis', <>Names each row from <C>categories</C>.</>],
-        ['Value axis', 'Fixed from 0 to 100.'],
-        ['Tooltip', <>Shows the value and target as <C>78 (target: 85)</C>.</>],
+        ['Value axis', <>From 0 to <C>max</C>, 100 by default. <C>valueAxis={'{false}'}</C> hides its numbers.</>],
+        ['Tooltip', <>Shows the value and target as <C>78 (target: 85)</C>, or as <C>20 of 40 min</C> when <C>unit</C> is set.</>],
     ]}
 />
 
