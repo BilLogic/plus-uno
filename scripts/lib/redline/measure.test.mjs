@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import path from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { judge } from './judge.mjs';
 import { measure } from './measure.mjs';
@@ -162,5 +165,70 @@ test('measure: returns the boxes, gaps, insets, rows and controls the judge need
     assert.ok(!found.has('one-selected') && !found.has('table-flush') && !found.has('z-order') && !found.has('one-filled'));
   } finally {
     await browser.close();
+  }
+});
+
+/**
+ * The known-bad fixture, rendered by Storybook: the reflection form before
+ * its redesign must report exactly its two filled buttons at every width.
+ * `REDLINE_STORYBOOK_URL` points it at a running Storybook; without one it
+ * starts its own, so it runs only where a browser is required (or a URL is
+ * given) and `test:scripts` skips it.
+ */
+const FIXTURE = 'get-started-redline-fixtures--reflection-before-redesign';
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const storybookUrl = process.env.REDLINE_STORYBOOK_URL ?? null;
+
+async function startStorybook() {
+  if (storybookUrl) return { base: storybookUrl.replace(/\/$/, ''), stop: () => {} };
+  const port = 4300 + (process.pid % 200);
+  const server = spawn('npm', ['run', 'storybook:preview'], { cwd: REPO_ROOT, env: { ...process.env, PORT: String(port) }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+  let log = '';
+  server.stdout.on('data', (d) => (log += d));
+  server.stderr.on('data', (d) => (log += d));
+  // npm starts Storybook as its own child: end the whole group, or the server outlives the test.
+  const stop = () => {
+    try {
+      process.kill(-server.pid, 'SIGTERM');
+    } catch {
+      // already gone
+    }
+  };
+  const base = `http://localhost:${port}`;
+  const deadline = Date.now() + 180_000;
+  while (Date.now() < deadline) {
+    try {
+      if ((await fetch(`${base}/index.json`)).ok) return { base, stop };
+    } catch {
+      // not up yet
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  stop();
+  throw new Error(`no Storybook answered at ${base} within 180s:\n${log.slice(-2000)}`);
+}
+
+const fixtureSkip = !required && !storybookUrl ? 'needs a Storybook: set REDLINE_REQUIRE_BROWSER=1 or REDLINE_STORYBOOK_URL' : noBrowser && !required ? `needs a browser: ${noBrowser}` : false;
+
+test('fixture: the reflection form before its redesign reports exactly its two filled buttons', { skip: fixtureSkip, timeout: 300_000 }, async () => {
+  assert.equal(noBrowser, null, 'the browser this run requires is missing');
+  const { chromium } = await import('playwright');
+  const { base, stop } = await startStorybook();
+  const browser = await chromium.launch();
+  const values = { steps: spacingSteps(), heights: controlHeights(), layers: layerSteps(LAYER_LADDER), popup: popupPlacement(), modal: modalFit() };
+  try {
+    for (const width of [1440, 1280, 1024, 768]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      await page.goto(`${base}/iframe.html?id=${FIXTURE}&viewMode=story`, { waitUntil: 'load' });
+      await page.waitForSelector('.redline-fixture-reflection .plus-btn', { timeout: 60_000 });
+      await page.evaluate(() => document.fonts.ready);
+      const elements = await page.evaluate(measure, MEASURE_PARTS);
+      const filled = judge({ width, height: 900, elements }, values).filter((f) => f.rule === 'one-filled');
+      assert.deepEqual(filled.map((f) => f.label), ['Save draft', 'Submit reflection'], `at ${width}`);
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+    stop();
   }
 });

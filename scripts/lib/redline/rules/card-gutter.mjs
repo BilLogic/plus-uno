@@ -6,7 +6,7 @@
  */
 
 import { is } from '../parts.mjs';
-import { TOLERANCE, byId, round, sameLine } from './shared.mjs';
+import { TOLERANCE, groupBy, indexById, round, sameLine } from './shared.mjs';
 
 export default {
   id: 'card-gutter',
@@ -14,18 +14,16 @@ export default {
   severity: 'report',
   source: 'design-system/src/templates/Card/Card.mdx § Cards in a row',
   judge({ elements }) {
-    const index = byId(elements);
+    const index = indexById(elements);
     const padOf = new Map();
     for (const inner of elements) {
       const card = is(inner, 'cardInner') ? index.get(inner.parent) : null;
       if (card && is(card, 'card') && !padOf.has(card.id)) padOf.set(card.id, inner.inset[3]);
     }
-    const byParent = new Map();
-    for (const card of elements) {
-      if (!is(card, 'card') || !padOf.has(card.id)) continue;
-      if (!byParent.has(card.parent)) byParent.set(card.parent, []);
-      byParent.get(card.parent).push(card);
-    }
+    const byParent = groupBy(
+      elements.filter((card) => is(card, 'card') && padOf.has(card.id)),
+      (card) => card.parent,
+    );
     const findings = [];
     for (const [parentId, cards] of byParent) {
       const parent = index.get(parentId);

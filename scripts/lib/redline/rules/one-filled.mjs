@@ -9,7 +9,7 @@
  */
 
 import { FILLED_BUTTON_CLASSES, is } from '../parts.mjs';
-import { view } from './shared.mjs';
+import { elementsInView } from './shared.mjs';
 
 const filled = (e) => e.control === 'button' && !e.disabled && e.classes?.some((c) => FILLED_BUTTON_CLASSES.includes(c));
 
@@ -19,7 +19,7 @@ export default {
   severity: 'report',
   source: 'design-system/src/components/forms-and-inputs/Button/Button.mdx § Use one primary action per area.',
   judge({ elements }) {
-    const buttons = view(elements, (e) => is(e, 'blanket')).filter(filled);
+    const buttons = elementsInView(elements, (e) => is(e, 'blanket')).filter(filled);
     if (buttons.length < 2) return [];
     return buttons.map((b) => ({
       selector: b.selector,

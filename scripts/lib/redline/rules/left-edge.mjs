@@ -9,8 +9,9 @@
  * nested list is a deeper level, not an indent). A row of tabs side by side
  * has no shared left edge and is not judged.
  *
- * Static containers align by their boxes: the blocks a column lays out share
- * its left edge. A block that bleeds out by the same amount on both sides
+ * Static containers (`STATIC_CONTAINERS`: the Card's inner box, the Section
+ * message's content column) align by their boxes: the blocks they lay out
+ * share their left edge. A block that bleeds out by the same amount on both sides
  * (the Sidebar's account row) is a bleed, not an indent, and a column that
  * centers or end-aligns its children has chosen no left edge.
  *
@@ -18,18 +19,14 @@
  * share.
  */
 
-import { TOLERANCE, mode, round, sameLine } from './shared.mjs';
+import { STATIC_CONTAINERS, is } from '../parts.mjs';
+import { TOLERANCE, groupBy, mode, round, sameLine } from './shared.mjs';
 
 const LEFT_ALIGNED = new Set(['normal', 'stretch', 'flex-start', 'start', 'self-start', 'left']);
 
 function navigation(elements) {
-  const sets = new Map();
-  for (const e of elements) {
-    if (!e.nav || e.lead === null || e.lead === undefined || !e.nav.region) continue;
-    const key = `${e.nav.region}|${e.nav.depth}`;
-    if (!sets.has(key)) sets.set(key, []);
-    sets.get(key).push(e);
-  }
+  const listed = elements.filter((e) => e.nav?.region && e.lead !== null && e.lead !== undefined);
+  const sets = groupBy(listed, (e) => `${e.nav.region}|${e.nav.depth}`);
   const findings = [];
   for (const members of sets.values()) {
     if (members.length < 2) continue;
@@ -54,7 +51,8 @@ function navigation(elements) {
 function containers(elements) {
   const findings = [];
   for (const c of elements) {
-    if (c.direction !== 'column' || c.wrap || !c.items || c.items.length < 2 || c.nav) continue;
+    if (!STATIC_CONTAINERS.some((part) => is(c, part))) continue;
+    if (c.direction !== 'column' || c.wrap || !c.items || c.items.length < 2) continue;
     if (c.align && !LEFT_ALIGNED.has(c.align)) continue;
     const edge = mode(c.items.map((i) => i.left));
     const right = mode(c.items.map((i) => i.left + i.width));
@@ -77,7 +75,7 @@ function containers(elements) {
 
 export default {
   id: 'left-edge',
-  description: 'Lists and navigation share one text-and-icon edge with highlights hanging outside; static blocks share one box edge; outliers named.',
+  description: 'Lists and navigation share one text-and-icon edge with highlights hanging outside; the blocks in a static container share one box edge; outliers named.',
   severity: 'report',
   source: 'design-system/src/components/navigation/Sidebar/Sidebar.mdx § Parts',
   judge({ elements }) {

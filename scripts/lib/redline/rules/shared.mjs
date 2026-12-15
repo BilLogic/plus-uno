@@ -17,26 +17,54 @@ export function mainGap(element) {
 }
 
 /** Elements by id, for walking `parent`. */
-export const byId = (elements) => new Map(elements.map((e) => [e.id, e]));
+export const indexById = (elements) => new Map(elements.map((e) => [e.id, e]));
 
 /** The measured ancestors of an element, nearest first. */
 export function* ancestors(element, index) {
   for (let a = index.get(element.parent); a; a = index.get(a.parent)) yield a;
 }
 
+/** The nearest ancestor that matches `pred`, or undefined. */
+export function findAncestor(element, index, pred) {
+  for (const a of ancestors(element, index)) if (pred(a)) return a;
+  return undefined;
+}
+
+/** Whether some ancestor matches `pred`. */
+export const hasAncestor = (element, index, pred) => findAncestor(element, index, pred) !== undefined;
+
+/** `items` in a Map by `keyOf(item)`, each key's items in their order; an item whose key is undefined is left out. */
+export function groupBy(items, keyOf) {
+  const groups = new Map();
+  for (const item of items) {
+    const key = keyOf(item);
+    if (key === undefined) continue;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  }
+  return groups;
+}
+
 /** Whether two boxes share some of their height: they sit on one line. */
 export const sameLine = (a, b) => a.top < b.top + b.height && b.top < a.top + a.height;
 
-/** The value most of `values` sit on, within the tolerance; on a tie, the first met. */
-export function mode(values) {
+/**
+ * The values the most of `values` sit on, within the tolerance, in the order
+ * first met: one value when one wins, several on a tie.
+ */
+export function modes(values) {
   const counts = [];
   for (const v of values) {
     const hit = counts.find((c) => Math.abs(c.value - v) <= TOLERANCE);
     if (hit) hit.n += 1;
     else counts.push({ value: v, n: 1 });
   }
-  return counts.reduce((best, c) => (c.n > best.n ? c : best), counts[0])?.value;
+  const most = Math.max(0, ...counts.map((c) => c.n));
+  return counts.filter((c) => c.n === most).map((c) => c.value);
 }
+
+/** The value most of `values` sit on, within the tolerance; on a tie, the first met. */
+export const mode = (values) => modes(values)[0];
 
 /**
  * Whether a box shadow draws a shadow: a layer that is not inset, has a blur
@@ -64,10 +92,10 @@ export function dropsShadow(shadow) {
  * when there is one (the topmost, when there are several), since the page
  * under a Blanket is out of reach; otherwise the whole page.
  */
-export function view(elements, isBlanket) {
-  const index = byId(elements);
+export function elementsInView(elements, isBlanket) {
+  const index = indexById(elements);
   const blankets = elements.filter(isBlanket);
   if (!blankets.length) return elements;
   const top = blankets.reduce((a, b) => ((b.zIndex ?? 0) >= (a.zIndex ?? 0) ? b : a));
-  return elements.filter((e) => [...ancestors(e, index)].includes(top));
+  return elements.filter((e) => hasAncestor(e, index, (a) => a === top));
 }

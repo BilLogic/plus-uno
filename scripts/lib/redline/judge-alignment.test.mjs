@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { judge } from './judge.mjs';
 import { LAYER_LADDER, PART_CLASSES } from './parts.mjs';
 import { RULES } from './rules/index.mjs';
-import { dropsShadow } from './rules/shared.mjs';
+import { dropsShadow, groupBy, hasAncestor, indexById, modes } from './rules/shared.mjs';
 import { layerSteps, modalFit, popupPlacement } from './tokens.mjs';
 
 /** The values as the tokens resolve today, written out so the tests read like the redlines. */
@@ -71,6 +71,22 @@ test('the ladder, the Popup placement and the Modal fit are read from the token 
   assert.deepEqual(modalFit(), MODAL);
 });
 
+// shared helpers
+
+test('shared: hasAncestor walks every level up; groupBy keeps order and drops undefined keys; modes returns every tie', () => {
+  const root = el();
+  const mid = el({ parent: root.id });
+  const leaf = el({ parent: mid.id });
+  const index = indexById([root, mid, leaf]);
+  assert.equal(hasAncestor(leaf, index, (a) => a === root), true);
+  assert.equal(hasAncestor(root, index, () => true), false, 'the root has no ancestors');
+  const groups = groupBy([1, 2, 3, 4, 5], (n) => (n === 5 ? undefined : n % 2));
+  assert.deepEqual([...groups.entries()], [[1, [1, 3]], [0, [2, 4]]]);
+  assert.deepEqual(modes([10, 10.4, 20]), [10]);
+  assert.deepEqual(modes([10, 20, 30]), [10, 20, 30]);
+  assert.deepEqual(modes([]), []);
+});
+
 // left-edge: navigation and lists
 
 /** The Sidebar at x 0: rows from 12, section titles, icon slots and text-only labels on 20. */
@@ -131,7 +147,7 @@ test('left-edge: tabs side by side share no left edge and are not judged', () =>
 
 // left-edge: static containers
 
-const column = (items, props = {}) => el({ display: 'flex', direction: 'column', children: items.length, items, ...props });
+const column = (items, props = {}) => part('cardInner', { display: 'flex', direction: 'column', children: items.length, items, ...props });
 
 test('left-edge: blocks in a column on one box edge pass', () => {
   assert.deepEqual(run([column([item(24, 0, 600, 80), item(24, 96, 600, 120), item(24, 232, 300, 40)])], 'left-edge'), []);
@@ -148,6 +164,15 @@ test('left-edge: a block indented off the column edge is named', () => {
 test('left-edge: a block bleeding out equally on both sides is a bleed, not an outlier', () => {
   // The Sidebar's account row bleeds 12 past the pad on both sides.
   assert.deepEqual(run([column([item(12, 0, 216, 32), item(12, 40, 216, 32), item(0, 600, 240, 53)])], 'left-edge'), []);
+});
+
+test("left-edge: a Section message's content column is a static container too", () => {
+  const content = part('sectionMessageContent', { display: 'flex', direction: 'column', children: 2, items: [item(52, 16, 400, 20), item(60, 44, 392, 20, { label: 'Actions' })] });
+  assert.deepEqual(run([content], 'left-edge').map((f) => f.label), ['Actions']);
+});
+
+test('left-edge: a flex column outside the static containers is not judged', () => {
+  assert.deepEqual(run([el({ display: 'flex', direction: 'column', children: 2, items: [item(24, 0, 600, 80), item(36, 96, 588, 120)] })], 'left-edge'), []);
 });
 
 test('left-edge: a centered column has chosen no left edge', () => {
@@ -173,6 +198,19 @@ test('center-line: a breadcrumb sitting 3 low beside the toggle is named', () =>
 test('center-line: half a pixel off center is on the line; just past is not', () => {
   assert.deepEqual(run([rowOf([item(0, 0, 32, 32), item(40, 6.5, 100, 20)])], 'center-line'), []);
   assert.equal(run([rowOf([item(0, 0, 32, 32), item(40, 6.6, 100, 20)])], 'center-line').length, 1);
+});
+
+test('center-line: on a tie no item is blamed by order: the row is named once with every item', () => {
+  const row = rowOf([item(0, 0, 32, 32, { label: 'Toggle' }), item(40, 9, 100, 20, { label: 'Title' })], { selector: 'div.header' });
+  const [finding, ...rest] = run([row], 'center-line');
+  assert.equal(rest.length, 0);
+  assert.equal(finding.selector, 'div.header');
+  assert.equal(finding.label, 'Toggle | Title');
+  assert.equal(finding.measured, '16, 19');
+  assert.equal(finding.offset, 3);
+  assert.match(finding.expected, /no line holds more of them \(16, 19\)/);
+  // Three items on three centers: still one finding.
+  assert.equal(run([rowOf([item(0, 0, 32, 32), item(40, 9, 100, 20), item(150, 0, 20, 20)])], 'center-line').length, 1);
 });
 
 test('center-line: a block of rows, wrapped text and a baseline row are left out', () => {
@@ -242,15 +280,30 @@ test('card-in-card: Cards side by side pass; a Card inside a Card is named', () 
   assert.match(finding.measured, /inside the Card .*"Week"/);
 });
 
-test('card-in-card: a Card two levels down is still inside', () => {
-  const outer = part('card');
+test('card-in-card: edge: a Card two levels down is still inside, and three deep each names its nearest Card', () => {
+  const outer = part('card', { label: 'Week' });
   const wrap = el({ parent: outer.id });
   assert.equal(run([outer, wrap, part('card', { parent: wrap.id })], 'card-in-card').length, 1);
+  const middle = part('card', { parent: outer.id, label: 'Day' });
+  const findings = run([outer, middle, part('card', { parent: middle.id, label: 'Session' })], 'card-in-card');
+  assert.deepEqual(findings.map((f) => f.label), ['Day', 'Session']);
+  assert.match(findings[1].measured, /"Day"/);
 });
 
-test('table-in-card: a Table in a Section passes; one in a Card is named once', () => {
+test('table-in-card: a Table in a Section passes', () => {
   const section = part('section');
   assert.deepEqual(run([section, part('table', { parent: section.id })], 'table-in-card'), []);
+});
+
+test('table-in-card: a Table in a Card is named', () => {
+  const card = part('card', { label: 'Roster' });
+  const [finding, ...rest] = run([card, el({ parent: card.id, id: 'wrap1' }), part('table', { parent: 'wrap1', label: 'Students' })], 'table-in-card');
+  assert.equal(rest.length, 0);
+  assert.equal(finding.label, 'Students');
+  assert.match(finding.measured, /inside the Card .*"Roster"/);
+});
+
+test('table-in-card: edge: the template wrapper and its table in a Card are one table, named once', () => {
   const card = part('card');
   const wrapper = part('tableTemplate', { parent: card.id, label: 'Students' });
   const findings = run([card, wrapper, part('table', { parent: wrapper.id })], 'table-in-card');
@@ -284,6 +337,14 @@ test('shadow-floats: a Modal in the docs stand-in Blanket is still an overlay', 
   assert.deepEqual(run([blanket, part('modal', { parent: blanket.id, shadow: RAISED })], 'shadow-floats'), []);
 });
 
+test('shadow-floats: edge: a box deep inside a Popup surface may cast a shadow; a clear or ring shadow in the flow is not named', () => {
+  const positioner = part('popupPositioner', { zIndex: 400, floats: true });
+  const surface = part('popup', { parent: positioner.id });
+  const inner = el({ parent: surface.id });
+  assert.deepEqual(run([positioner, surface, inner, el({ parent: inner.id, shadow: RAISED })], 'shadow-floats'), []);
+  assert.deepEqual(run([el({ shadow: 'rgba(0, 0, 0, 0) 0px 8px 16px 0px' }), el({ shadow: 'rgb(0, 0, 0) 0px 0px 0px 2px' })], 'shadow-floats'), []);
+});
+
 test('shadow-floats: a shadow on a box in the page flow is named', () => {
   const [finding, ...rest] = run([el({ shadow: RAISED, label: 'Stats', selector: 'div.stats' }), el({ shadow: 'rgb(0, 0, 0) 0px 0px 0px 2px' })], 'shadow-floats');
   assert.equal(rest.length, 0);
@@ -291,9 +352,20 @@ test('shadow-floats: a shadow on a box in the page flow is named', () => {
   assert.equal(finding.measured, RAISED);
 });
 
-test('one-raised-card: one raised Card passes; every floating Card after the first is named', () => {
-  const raised = (label) => part('card', { classes: [PART_CLASSES.cardRaised], label });
+const raised = (label, props = {}) => part('card', { classes: [PART_CLASSES.cardRaised], label, ...props });
+
+test('one-raised-card: one raised Card among sunken ones passes', () => {
   assert.deepEqual(run([raised('Today'), part('card'), part('card')], 'one-raised-card'), []);
+});
+
+test('one-raised-card: edge: an open Modal is the view, so a raised Card on the page under it does not count against one inside', () => {
+  const blanket = part('blanket', { zIndex: 500 });
+  const modal = part('modal', { parent: blanket.id });
+  assert.deepEqual(run([raised('Page card'), blanket, modal, raised('In the Modal', { parent: modal.id })], 'one-raised-card'), []);
+  assert.equal(run([blanket, modal, raised('A', { parent: modal.id }), raised('B', { parent: modal.id })], 'one-raised-card').length, 1);
+});
+
+test('one-raised-card: every floating Card after the first is named', () => {
   const findings = run([raised('Today'), raised('This week'), part('card', { classes: [PART_CLASSES.cardDragging], label: 'Dragged' })], 'one-raised-card');
   assert.deepEqual(findings.map((f) => f.label), ['This week', 'Dragged']);
   assert.match(findings[0].expected, /"Today" floats first/);
@@ -314,27 +386,27 @@ test('one-selected: two current rows in one nav are both named', () => {
   assert.match(findings[0].expected, /one selected item in nav\.sidebar; 2 here/);
 });
 
-test('one-selected: a tablist inside a nav keeps its own selection', () => {
+test('one-selected: edge: a tablist inside a nav keeps its own selection', () => {
   const nav = el({ tag: 'nav' });
   const tabs = el({ parent: nav.id, role: 'tablist' });
   assert.deepEqual(run([nav, el({ parent: nav.id, selected: true }), tabs, el({ parent: tabs.id, selected: true })], 'one-selected'), []);
 });
 
-test('one-selected: selected items outside any navigation group are not judged', () => {
+test('one-selected: edge: selected items outside any navigation group are not judged', () => {
   assert.deepEqual(run([el({ selected: true }), el({ selected: true })], 'one-selected'), []);
 });
 
 // z-order
 
-test('z-order: every carrier on its step passes, with a local offset inside a step', () => {
+test('z-order: every carrier exactly on its own step passes', () => {
   const blanket = part('blanket', { zIndex: 500, position: 'fixed' });
   assert.deepEqual(
     run(
       [
         part('sidebarRaised', { zIndex: 200 }),
-        part('panelPeek', { zIndex: 203 }),
-        part('panelLayer', { zIndex: 300 }),
+        part('panelOverlay', { zIndex: 200 }),
         part('popupPositioner', { zIndex: 400 }),
+        part('listbox', { zIndex: 400 }),
         blanket,
         part('modal', { parent: blanket.id, zIndex: 510 }),
         part('flagContainer', { zIndex: 600 }),
@@ -346,18 +418,30 @@ test('z-order: every carrier on its step passes, with a local offset inside a st
   );
 });
 
-test('z-order: a menu under the Blanket, and a Tooltip below a Flag, are named with their offsets', () => {
-  const findings = run([part('menuPositioner', { zIndex: 1, label: 'Actions' }), part('tooltipPositioner', { zIndex: 600, label: 'Copy link' })], 'z-order');
+test('z-order: the ladder is strict: a layer at 300, off the ladder, is named with the value and the nearest step', () => {
+  const [finding, ...rest] = run([part('panelLayer', { zIndex: 300, label: 'Panel' })], 'z-order');
+  assert.equal(rest.length, 0);
+  assert.equal(finding.measured, 300);
+  assert.equal(finding.offset, 100);
+  assert.match(finding.expected, /^z-index 200 \(--layer-navigation\), the overlay step; 300 is off the ladder; the nearest step is overlay at 200/);
+  // A local offset inside a step is off the ladder too.
+  assert.equal(run([part('panelPeek', { zIndex: 203 })], 'z-order').length, 1);
+});
+
+test("z-order: a carrier on another step's value is named with the step it took", () => {
+  const findings = run([part('menuPositioner', { zIndex: 500, label: 'Actions' }), part('tooltipPositioner', { zIndex: 600, label: 'Copy link' })], 'z-order');
   assert.equal(findings.length, 2);
-  assert.match(findings[0].expected, /menu step: 400 \(--layer-popup\) up to below the Blanket at 500/);
-  assert.equal(findings[0].offset, -399);
-  assert.match(findings[1].expected, /Tooltip step: 800/);
+  assert.match(findings[0].expected, /z-index 400 \(--layer-popup\), the menu step; on the Blanket step instead/);
+  assert.equal(findings[0].offset, 100);
+  assert.match(findings[1].expected, /the Tooltip step; on the Flag step instead/);
   assert.equal(findings[1].offset, -200);
 });
 
-test('z-order: the edge of a step: at the next step up is off, one below it is on', () => {
-  assert.equal(run([part('popupPositioner', { zIndex: 500 })], 'z-order').length, 1);
-  assert.deepEqual(run([part('popupPositioner', { zIndex: 499 })], 'z-order'), []);
+test('z-order: edge: one off its step is named; a value between two steps names the nearer; equidistant names the lower', () => {
+  assert.equal(run([part('popupPositioner', { zIndex: 401 })], 'z-order').length, 1);
+  assert.match(run([part('popupPositioner', { zIndex: 1 })], 'z-order')[0].expected, /nearest step is overlay at 200/);
+  assert.match(run([part('popupPositioner', { zIndex: 499 })], 'z-order')[0].expected, /nearest step is Blanket at 500/);
+  assert.match(run([part('popupPositioner', { zIndex: 300 })], 'z-order')[0].expected, /nearest step is overlay at 200/);
 });
 
 test('z-order: a Modal is a carrier only on a real Blanket, and the stand-in Blanket is not a layer', () => {
@@ -376,7 +460,7 @@ test('popup-placement: a menu 4 below its trigger, on its start edge, 160 to 320
 
 test('popup-placement: 8 below the trigger is named; half a pixel is on it', () => {
   const [finding] = run([menu({ box: box(40, 80, 226, 106) })], 'popup-placement');
-  assert.match(finding.expected, /hangs 4 from its trigger on the bottom/);
+  assert.match(finding.expected, /hangs 4 \(--popup-offset\) from its trigger on the bottom/);
   assert.equal(finding.measured, 8);
   assert.equal(finding.offset, 4);
   assert.deepEqual(run([menu({ box: box(40, 76.5, 226, 106) })], 'popup-placement'), []);
@@ -393,7 +477,7 @@ test("popup-placement: a layer off the trigger's edge is named, unless it was pu
 
 test('popup-placement: closer than 8 to the screen edge is named', () => {
   const [finding] = run([menu({ box: box(1220, 76, 226, 106), popup: { side: 'bottom', align: 'end', trigger: box(1390, 40, 56, 32) } })], 'popup-placement').filter((f) => /screen/.test(f.expected));
-  assert.match(finding.expected, /at least 8 from the screen's right edge/);
+  assert.match(finding.expected, /at least 8 \(--popup-gap-screen\) from the screen's right edge/);
   assert.equal(finding.offset, -14);
 });
 
@@ -430,7 +514,7 @@ test('modal-fit: a Modal 16 from the sides and 64 from top and bottom, with an 8
 test('modal-fit: a Modal 40 from the top and bottom is named on both sides', () => {
   const findings = run(modalIn(box(0, 0, 1440, 900), box(460, 40, 520, 820)), 'modal-fit');
   assert.deepEqual(findings.map((f) => f.offset), [-24, -24]);
-  assert.match(findings[0].expected, /at least 64 from the screen's top edge/);
+  assert.match(findings[0].expected, /at least 64 \(--blanket-pad-y\) from the screen's top edge/);
 });
 
 test('modal-fit: under 640 tall the top and bottom need only 24', () => {
@@ -444,7 +528,7 @@ test('modal-fit: under 640 tall the top and bottom need only 24', () => {
 test('modal-fit: closer than 16 to the side, and a body under 80, are named', () => {
   const findings = run(modalIn(box(0, 0, 1024, 900), box(8, 64, 1008, 400), 60), 'modal-fit');
   assert.deepEqual(findings.map((f) => f.offset), [-8, -8, -20]);
-  assert.match(findings[2].expected, /body at least 80 tall/);
+  assert.match(findings[2].expected, /body at least 80 \(--modal-body-min-height\) tall/);
   assert.deepEqual(run(modalIn(box(0, 0, 1024, 900), box(15.5, 64, 993, 400), 79.5), 'modal-fit'), []);
 });
 

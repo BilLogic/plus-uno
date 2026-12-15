@@ -19,7 +19,7 @@
  * as clear, so 7.6 passes and 7.4 is weak.
  */
 
-import { TOLERANCE, byId, mainGap, round } from './shared.mjs';
+import { TOLERANCE, groupBy, indexById, mainGap, round } from './shared.mjs';
 
 /** Below this margin over the inside gap, groups separate only weakly. */
 const CLEAR_MARGIN = 8;
@@ -30,14 +30,14 @@ export default {
   severity: 'fail',
   source: 'design-system/src/styles/Spacing.mdx § Space between groups is larger than space inside them',
   judge({ elements }) {
-    const index = byId(elements);
-    const groupsOf = new Map();
-    for (const inner of elements) {
-      const outer = index.get(inner.parent);
-      if (!outer || !inner.direct || !inner.direction || outer.direction !== inner.direction || !(mainGap(inner) > 0)) continue;
-      if (!groupsOf.has(outer.id)) groupsOf.set(outer.id, []);
-      groupsOf.get(outer.id).push(inner);
-    }
+    const index = indexById(elements);
+    const groupsOf = groupBy(
+      elements.filter((inner) => {
+        const outer = index.get(inner.parent);
+        return outer && inner.direct && inner.direction && outer.direction === inner.direction && mainGap(inner) > 0;
+      }),
+      (inner) => inner.parent,
+    );
     const findings = [];
     for (const [id, groups] of groupsOf) {
       const outer = index.get(id);

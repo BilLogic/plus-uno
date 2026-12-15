@@ -7,9 +7,13 @@
  * share. An item that is itself a block of rows, or sets more than one line
  * of text, has no single center and is left out, as is a row aligned on its
  * text baseline, which lines up type of different sizes on purpose.
+ *
+ * When no one line wins (as many items on one center as on another), no item
+ * is to blame over another: the row is named once, with every item and its
+ * center.
  */
 
-import { TOLERANCE, mode, round } from './shared.mjs';
+import { TOLERANCE, modes, round } from './shared.mjs';
 
 const center = (box) => box.top + box.height / 2;
 
@@ -25,7 +29,18 @@ export default {
       if (row.align && /baseline/.test(row.align)) continue;
       const items = row.items.filter((i) => !i.stack && (i.lines ?? 0) <= 1 && i.height > 0);
       if (items.length < 2) continue;
-      const line = mode(items.map(center));
+      const lines = modes(items.map(center));
+      if (lines.length > 1) {
+        findings.push({
+          selector: row.selector,
+          label: items.map((i) => i.label).join(' | '),
+          expected: `items on one center line; no line holds more of them (${lines.map(round).join(', ')})`,
+          measured: items.map((i) => round(center(i))).join(', '),
+          offset: round(Math.max(...lines) - Math.min(...lines)),
+        });
+        continue;
+      }
+      const [line] = lines;
       for (const item of items) {
         const offset = round(center(item) - line);
         if (Math.abs(offset) <= TOLERANCE) continue;

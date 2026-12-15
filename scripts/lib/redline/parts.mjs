@@ -41,6 +41,8 @@ export const PART_CLASSES = {
   // A Card on the raised surface or being dragged: the floating cards (templates/Card/Card.jsx).
   cardRaised: 'plus-template-card--surface-raised',
   cardDragging: 'plus-template-card--dragging',
+  // components/messaging/SectionMessage/SectionMessage.jsx: the column that stacks its title, text and actions.
+  sectionMessageContent: 'plus-section-message-content',
 };
 
 /**
@@ -54,7 +56,7 @@ export const FILLED_BUTTON_CLASSES = ['primary', 'warning', 'danger', 'discovery
  * The overlay ladder, bottom to top, and the parts that carry each step. Each
  * step's value is the `--layer-*` token named here, read from the token
  * source (`layerSteps` in tokens.mjs). A carrier sits on its step when its
- * z-index is at least the step and below the next step up.
+ * z-index is the step's value.
  */
 export const LAYER_LADDER = [
   { step: 'overlay', token: '--layer-navigation', carriers: ['sidebarRaised', 'panelOverlay', 'panelPeek', 'panelLayer'] },
@@ -64,6 +66,20 @@ export const LAYER_LADDER = [
   { step: 'Flag', token: '--layer-flag', carriers: ['flagContainer'] },
   { step: 'Tooltip', token: '--layer-tooltip', carriers: ['tooltipPositioner'] },
 ];
+
+/**
+ * The parts that float over the page: every layer's carrier, the docs'
+ * in-place stand-in Blanket, the Popup surfaces and the floating Cards. A box
+ * inside one of these may cast a shadow.
+ */
+export const OVERLAY_PARTS = [...new Set([...LAYER_LADDER.flatMap((s) => s.carriers), 'blanketInline', 'popup', 'menu', 'listbox', 'cardRaised', 'cardDragging'])];
+
+/**
+ * The static containers whose blocks align by their boxes: the Card's inner
+ * box and the Section message's content column. The read-only record block
+ * has no component yet; it joins here when it does.
+ */
+export const STATIC_CONTAINERS = ['cardInner', 'sectionMessageContent'];
 
 /** The surfaces a Popup rule judges against their trigger. */
 export const POPUP_SURFACES = ['popup', 'menu', 'listbox'].map((k) => PART_CLASSES[k]);

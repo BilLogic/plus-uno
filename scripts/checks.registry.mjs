@@ -1002,8 +1002,8 @@ export const EXCLUDED = [
     pkg: 'root',
     trigger: 'storybook-gate',
     kind: 'spawn',
-    spawnReason: '`node --test` over a real Chromium page; the result is that run\'s exit code.',
-    reason: 'it needs Playwright Chromium, which only the storybook-gate container ships, so it runs there; test:scripts skips it.',
+    spawnReason: '`node --test` over a real Chromium page and the fixture story; the result is that run\'s exit code.',
+    reason: 'it needs Playwright Chromium and a Storybook server, which only the storybook-gate container runs, so it runs there; test:scripts skips it.',
   },
   {
     name: 'test:design-system',
@@ -1098,8 +1098,9 @@ export const WORKFLOW_STEPS = [
     name: "npm run test:redline-measure",
     note: [
       "The redline check's measure step in a real Chromium: a tiny form must come",
-      "back with every box, gap and control the judge reads. Seconds, so it runs",
-      "first in this job, the one that already measures pages at four widths.",
+      "back with every box, gap and control the judge reads, and the known-bad",
+      "fixture story must report its two filled buttons. It starts its own",
+      "Storybook; it runs first in this job, which already measures pages at four widths.",
     ],
     runs: ["test:redline-measure"],
   },

@@ -1,9 +1,9 @@
 /**
- * A Popup hangs `offset` (4) from its trigger, aligned to the trigger's edge
- * on the side it sits, and at least `screenGap` (8) from the screen edge. A
- * menu (a menu or a list of options) is at least as wide as its trigger, and
- * from `minWidth` to `maxWidth` (160 to 320) unless the trigger is wider still.
- * The values come from the `--popup-*` tokens (`popup`).
+ * A Popup hangs `--popup-offset` from its trigger, aligned to the trigger's
+ * edge on the side it sits, and at least `--popup-gap-screen` from the screen
+ * edge. A menu (a menu or a list of options) is at least as wide as its
+ * trigger, and from `--popup-min-width` to `--popup-max-width` unless the
+ * trigger is wider still. The values are read from those tokens (`popup`).
  *
  * The side and alignment are the ones the positioner reports; with none
  * reported, the side is read from where the layer sits and either edge
@@ -15,67 +15,82 @@ import { TOLERANCE, round } from './shared.mjs';
 
 const right = (b) => b.left + b.width;
 const bottom = (b) => b.top + b.height;
+const finding = (e, expected, measured, offset) => ({ selector: e.selector, label: e.label, expected, measured: round(measured), offset: round(offset) });
 
-function gapFrom(p, t, side) {
-  if (side === 'bottom') return p.top - bottom(t);
-  if (side === 'top') return t.top - bottom(p);
-  if (side === 'right') return p.left - right(t);
-  return t.left - right(p);
+/** The side the layer sits on: the one the positioner reports, else read from the boxes. */
+function sideOf(p, t, reported) {
+  if (reported) return reported;
+  if (p.top >= bottom(t) - TOLERANCE) return 'bottom';
+  if (p.left >= right(t) - TOLERANCE) return 'right';
+  if (bottom(p) <= t.top + TOLERANCE) return 'top';
+  return 'left';
 }
 
-/** How far the layer's edge sits from the trigger's edge it should align to, or null when aligned. */
-function misalignment(p, t, side, align) {
-  const across = side === 'top' || side === 'bottom';
-  const start = across ? p.left - t.left : p.top - t.top;
-  const end = across ? right(p) - right(t) : bottom(p) - bottom(t);
-  const middle = across ? p.left + p.width / 2 - (t.left + t.width / 2) : p.top + p.height / 2 - (t.top + t.height / 2);
-  if (align === 'start') return Math.abs(start) <= TOLERANCE ? null : { edge: 'start', offset: start };
-  if (align === 'end') return Math.abs(end) <= TOLERANCE ? null : { edge: 'end', offset: end };
-  if (align === 'center') return Math.abs(middle) <= TOLERANCE ? null : { edge: 'center', offset: middle };
-  if (Math.abs(start) <= TOLERANCE || Math.abs(end) <= TOLERANCE) return null;
-  return { edge: Math.abs(start) <= Math.abs(end) ? 'start' : 'end', offset: Math.abs(start) <= Math.abs(end) ? start : end };
+/** At least the screen gap from every screen edge, whatever its trigger. */
+function onScreen(e, { width, height }, popup) {
+  const p = e.box;
+  const room = { left: p.left, top: p.top, right: width - right(p), bottom: height - bottom(p) };
+  return Object.entries(room)
+    .filter(([, have]) => have < popup.screenGap - TOLERANCE)
+    .map(([side, have]) => finding(e, `at least ${popup.screenGap} (--popup-gap-screen) from the screen's ${side} edge`, have, have - popup.screenGap));
+}
+
+/** The offset from the trigger on the side it sits. */
+function hang(e, t, side, popup) {
+  const p = e.box;
+  const gap = { bottom: p.top - bottom(t), top: t.top - bottom(p), right: p.left - right(t), left: t.left - right(p) }[side];
+  if (Math.abs(gap - popup.offset) <= TOLERANCE) return [];
+  return [finding(e, `hangs ${popup.offset} (--popup-offset) from its trigger on the ${side}`, gap, gap - popup.offset)];
+}
+
+/** On the trigger's edge across the side it sits, unless pushed there to keep the screen gap. */
+function aligned(e, t, across, screen, popup) {
+  const p = e.box;
+  const [lo, size, total] = across ? ['left', 'width', screen.width] : ['top', 'height', screen.height];
+  const start = p[lo] - t[lo];
+  const end = p[lo] + p[size] - (t[lo] + t[size]);
+  const middle = p[lo] + p[size] / 2 - (t[lo] + t[size] / 2);
+  const within = (n) => Math.abs(n) <= TOLERANCE;
+  const align = e.popup.align;
+  let off = null;
+  if (align === 'start') off = within(start) ? null : { edge: 'start', offset: start };
+  else if (align === 'end') off = within(end) ? null : { edge: 'end', offset: end };
+  else if (align === 'center') off = within(middle) ? null : { edge: 'center', offset: middle };
+  else if (!within(start) && !within(end)) off = Math.abs(start) <= Math.abs(end) ? { edge: 'start', offset: start } : { edge: 'end', offset: end };
+  if (!off) return [];
+  const kept = within(p[lo] - popup.screenGap) || within(total - (p[lo] + p[size]) - popup.screenGap);
+  return kept ? [] : [finding(e, `aligned to the trigger's ${off.edge} edge`, off.offset, off.offset)];
+}
+
+/** A menu's width: at least its trigger, within the menu widths unless the trigger is wider. */
+function menuWidth(e, t, popup) {
+  if (e.role !== 'menu' && e.role !== 'listbox') return [];
+  const w = e.box.width;
+  const least = Math.max(popup.minWidth, t.width);
+  const most = Math.max(popup.maxWidth, t.width);
+  if (w < least - TOLERANCE) return [finding(e, `a menu at least ${round(least)} wide (--popup-min-width, or its trigger's width when wider)`, w, w - least)];
+  if (w > most + TOLERANCE) return [finding(e, `a menu at most ${round(most)} wide (--popup-max-width, or its trigger's width when wider)`, w, w - most)];
+  return [];
 }
 
 export default {
   id: 'popup-placement',
-  description: 'A Popup hangs 4 from its trigger, on its edge, 8 from the screen; a menu is at least the trigger and 160 to 320 wide.',
+  description: "A Popup hangs --popup-offset from its trigger, on its edge, at least --popup-gap-screen from the screen; a menu is at least the trigger's width, from --popup-min-width to --popup-max-width.",
   severity: 'report',
   source:
     "design-system/src/templates/Popup/Popup.mdx § Hang a Popup 4 below its trigger, aligned to the trigger's edge on the side where it sits. and § Make a menu at least as wide as its trigger, from 160 up to 320.",
   judge({ elements, width, height }, { popup }) {
     if (!popup) return [];
+    const screen = { width, height: height ?? Infinity };
     const findings = [];
-    const add = (e, expected, measured, offset) => findings.push({ selector: e.selector, label: e.label, expected, measured: round(measured), offset: round(offset) });
     for (const e of elements) {
       if (!e.popup) continue;
-      const p = e.box;
+      findings.push(...onScreen(e, screen, popup));
       const t = e.popup.trigger;
-      const screenW = width;
-      const screenH = height ?? Infinity;
-      // On screen, whatever its trigger.
-      const sides = { left: p.left, top: p.top, right: screenW - right(p), bottom: screenH - bottom(p) };
-      for (const [side, room] of Object.entries(sides)) {
-        if (room < popup.screenGap - TOLERANCE) add(e, `at least ${popup.screenGap} from the screen's ${side} edge`, room, room - popup.screenGap);
-      }
       if (!t) continue;
-      const side = e.popup.side ?? (p.top >= bottom(t) - TOLERANCE ? 'bottom' : p.left >= right(t) - TOLERANCE ? 'right' : bottom(p) <= t.top + TOLERANCE ? 'top' : 'left');
-      const gap = gapFrom(p, t, side);
-      if (Math.abs(gap - popup.offset) > TOLERANCE) add(e, `hangs ${popup.offset} from its trigger on the ${side}`, gap, gap - popup.offset);
-      const off = misalignment(p, t, side, e.popup.align);
-      if (off) {
-        const across = side === 'top' || side === 'bottom';
-        const kept = across
-          ? Math.abs(p.left - popup.screenGap) <= TOLERANCE || Math.abs(screenW - right(p) - popup.screenGap) <= TOLERANCE
-          : Math.abs(p.top - popup.screenGap) <= TOLERANCE || Math.abs(screenH - bottom(p) - popup.screenGap) <= TOLERANCE;
-        if (!kept) add(e, `aligned to the trigger's ${off.edge} edge`, off.offset, off.offset);
-      }
-      const menu = e.role === 'menu' || e.role === 'listbox';
-      if (menu) {
-        const least = Math.max(popup.minWidth, t.width);
-        const most = Math.max(popup.maxWidth, t.width);
-        if (p.width < least - TOLERANCE) add(e, `a menu at least ${round(least)} wide (${popup.minWidth}, or its trigger's width when wider)`, p.width, p.width - least);
-        if (p.width > most + TOLERANCE) add(e, `a menu at most ${round(most)} wide (${popup.maxWidth}, or its trigger's width when wider)`, p.width, p.width - most);
-      }
+      const side = sideOf(e.box, t, e.popup.side);
+      const across = side === 'top' || side === 'bottom';
+      findings.push(...hang(e, t, side, popup), ...aligned(e, t, across, screen, popup), ...menuWidth(e, t, popup));
     }
     return findings;
   },

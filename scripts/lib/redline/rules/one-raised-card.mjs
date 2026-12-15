@@ -7,7 +7,7 @@
  */
 
 import { is } from '../parts.mjs';
-import { view } from './shared.mjs';
+import { elementsInView } from './shared.mjs';
 
 export default {
   id: 'one-raised-card',
@@ -15,7 +15,7 @@ export default {
   severity: 'report',
   source: 'design-system/src/styles/ElevationLayerSystem.mdx § Raised',
   judge({ elements }) {
-    const cards = view(elements, (e) => is(e, 'blanket')).filter((e) => is(e, 'card') && (is(e, 'cardRaised') || is(e, 'cardDragging')));
+    const cards = elementsInView(elements, (e) => is(e, 'blanket')).filter((e) => is(e, 'card') && (is(e, 'cardRaised') || is(e, 'cardDragging')));
     if (cards.length < 2) return [];
     const [first, ...rest] = cards;
     return rest.map((c) => ({
