@@ -8,9 +8,6 @@ import {
 } from '../feed.js';
 import './CalendarSyncModal.css';
 
-/** How long the Google-state message stays before it leaves on its own (Handoff Spec: about 8 seconds). */
-export const GOOGLE_MESSAGE_MS = 8000;
-
 /**
  * Where the PRD and Handoff Spec give no wording, the slot shows this marker
  * instead of invented copy. The README lists each one as an open question.
@@ -19,15 +16,15 @@ const Pending = ({ children }) => <span className="calendar-sync__pending">[Copy
 Pending.propTypes = { children: PropTypes.node.isRequired };
 
 /**
- * The Calendar Sync Modal (Card 1986): subscribe-only, the same from every
+ * The Calendar sync Modal (Card 1986): subscribe-only, the same from every
  * entry point, never scoped to one session. Two choices, Use GCal and Use iCal,
  * and one message slot under them.
  *
  * `message` is what the slot shows:
  * - `null` — the default (Only Sync) state
- * - `google` — after Copy Link: the link is on the clipboard
- * - `clipboardDenied` — Copy Link with no clipboard permission: the feed link as selectable text
- * - `webcalFailed` — Open In Apple where no handler fired: falls back to Copy Link
+ * - `google` — after Copy link or Open in Google (stays until the Modal closes): the link is on the clipboard
+ * - `clipboardDenied` — Copy link with no clipboard permission: the feed link as selectable text
+ * - `webcalFailed` — Open in Apple where no handler fired: falls back to Copy link
  */
 const CalendarSyncModal = ({ show, onClose }) => {
     const [message, setMessage] = useState(null);
@@ -39,16 +36,14 @@ const CalendarSyncModal = ({ show, onClose }) => {
         if (show) setMessage(null);
     }, [show]);
 
-    // The Google state leaves on its own after about 8 seconds.
-    useEffect(() => {
-        if (message !== 'google') return undefined;
-        const timer = window.setTimeout(() => setMessage(null), GOOGLE_MESSAGE_MS);
-        return () => window.clearTimeout(timer);
-    }, [message]);
-
     const copyLink = async (onCopied) => {
         const copied = await copyToClipboard(url, { denied: forced.clipboardDenied });
         setMessage(copied ? onCopied : 'clipboardDenied');
+    };
+
+    const openInGoogle = async () => {
+        await copyLink('google');
+        window.open(GOOGLE_ADD_BY_URL, '_blank', 'noopener');
     };
 
     const openInApple = async () => {
@@ -62,7 +57,7 @@ const CalendarSyncModal = ({ show, onClose }) => {
             onClose={onClose}
             width="6-col"
             showBottomButtons={false}
-            title="Sync to Calendar"
+            title="Calendar sync"
             description={(
                 <>
                     Automatically sync all of your sessions to your favorite calendar app.
@@ -72,27 +67,22 @@ const CalendarSyncModal = ({ show, onClose }) => {
             )}
         >
             <div className="calendar-sync__body">
-                <div className="calendar-sync__choices">
-                    <CalendarChoice
-                        icon="fa-brands fa-google"
-                        name="Use GCal"
-                        action="Copy Link"
-                        actionIcon="link"
-                        tooltip="Updates every 8–24 hours. No manual refresh."
-                        onAction={() => copyLink('google')}
-                    />
-                    <CalendarChoice
-                        icon="fa-brands fa-apple"
-                        name="Use iCal"
-                        action="Open In Apple"
-                        actionIcon="arrow-up-right-from-square"
-                        tooltip="Updates about hourly. You can refresh anytime."
-                        onAction={openInApple}
-                    />
-                </div>
+                <CalendarChoice
+                    name="Google"
+                    caveat="Updates every 8–24 hours. No manual refresh."
+                    actions={[
+                        { text: 'Copy link', icon: 'link', onClick: () => copyLink('google') },
+                        { text: 'Open in Google', icon: 'arrow-up-right-from-square', onClick: openInGoogle },
+                    ]}
+                />
+                <CalendarChoice
+                    name="Apple"
+                    caveat="Updates about hourly. You can refresh anytime."
+                    actions={[{ text: 'Open in Apple', icon: 'arrow-up-right-from-square', onClick: openInApple }]}
+                />
 
                 {message === 'google' && (
-                    <SectionMessage appearance="success" title="Link Copied!" headingLevel={2} onDismiss={() => setMessage(null)}>
+                    <SectionMessage appearance="success" title="Link copied" headingLevel={2}>
                         Paste into
                         {' '}
                         <Link href={GOOGLE_ADD_BY_URL} isOpenInNewWindow>Google Calendar</Link>
@@ -110,7 +100,7 @@ const CalendarSyncModal = ({ show, onClose }) => {
                 )}
 
                 {message === 'webcalFailed' && (
-                    <SectionMessage appearance="success" title="Link Copied!" headingLevel={2} onDismiss={() => setMessage(null)}>
+                    <SectionMessage appearance="success" title="Link copied" headingLevel={2}>
                         <Pending>what an Apple user does when Apple Calendar did not open</Pending>
                     </SectionMessage>
                 )}

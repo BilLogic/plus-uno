@@ -1,7 +1,17 @@
-.calendar-choice__body {
+.calendar-choice {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: var(--card-stack-md);
-    text-align: center;
+    gap: var(--stack-sm);
+}
+
+.calendar-choice__caveat {
+    margin: 0;
+    font: var(--body-sm);
+    color: var(--ds-text-subtle);
+}
+
+.calendar-choice__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--modal-inline-md);
 }

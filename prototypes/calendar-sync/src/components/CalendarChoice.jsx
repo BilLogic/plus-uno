@@ -1,39 +1,35 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Button, Heading, Tile, Tooltip } from '@/components';
-import { Card } from '@/templates';
+import { Button, Heading } from '@/components';
 import './CalendarChoice.css';
 
 /**
- * One calendar app in the Calendar Sync Modal: its mark, its name and the one
- * action that subscribes it, with the refresh caveat in a tooltip on the action.
- * Used twice, for Google and Apple.
+ * One calendar app in the Calendar sync Modal: its name, the refresh caveat as
+ * visible text, and the actions that subscribe it. Used twice, for Google and Apple.
  */
-const CalendarChoice = ({ icon, name, action, actionIcon, tooltip, onAction }) => (
-    <Card className="calendar-choice">
-        <div className="calendar-choice__body">
-            <Tile icon={icon} size={48} hasBorder />
-            <Heading as="h2" size="xs">{name}</Heading>
-            <Tooltip text={tooltip} delayShow={300}>
-                <Button text={action} iconBefore={actionIcon} spacing="compact" onClick={onAction} />
-            </Tooltip>
+const CalendarChoice = ({ name, caveat, actions }) => (
+    <div className="calendar-choice">
+        <Heading as="h2" size="xs">{name}</Heading>
+        <p className="calendar-choice__caveat">{caveat}</p>
+        <div className="calendar-choice__actions">
+            {actions.map(({ text, icon, onClick }) => (
+                <Button key={text} text={text} iconBefore={icon} spacing="compact" onClick={onClick} />
+            ))}
         </div>
-    </Card>
+    </div>
 );
 
 CalendarChoice.propTypes = {
-    /** Font Awesome Free class list for the app's mark, such as `fa-brands fa-google`. */
-    icon: PropTypes.string.isRequired,
-    /** The choice's name: Use GCal or Use iCal. */
+    /** The choice's name: Google or Apple. */
     name: PropTypes.string.isRequired,
-    /** The action's label: Copy Link or Open In Apple. */
-    action: PropTypes.string.isRequired,
-    /** Font Awesome Free glyph before the action's label. */
-    actionIcon: PropTypes.string,
-    /** The refresh caveat, word for word from the PRD. */
-    tooltip: PropTypes.string.isRequired,
-    /** Called when the action is pressed. */
-    onAction: PropTypes.func.isRequired,
+    /** The refresh caveat, word for word from the PRD, always visible. */
+    caveat: PropTypes.string.isRequired,
+    /** The actions that subscribe this calendar: label, Font Awesome Free glyph, handler. */
+    actions: PropTypes.arrayOf(PropTypes.shape({
+        text: PropTypes.string.isRequired,
+        icon: PropTypes.string,
+        onClick: PropTypes.func.isRequired,
+    })).isRequired,
 };
 
 export default CalendarChoice;
