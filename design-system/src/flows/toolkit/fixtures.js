@@ -860,18 +860,11 @@ export const STUDENT_NOTES = {
     ],
 };
 
-/**
- * The goal cycle each due goal status runs: To set sets first goals, Update
- * due updates them, Check due reads them back.
- */
-export const GOAL_CYCLE_OF = { 'To set': 'set', 'Update due': 'update', 'Check due': 'check' };
-
 /** The weeks a student's goal history shows, oldest first; the last is this week, so far. */
 export const GOAL_WEEKS = ['Nov 3–9', 'Nov 10–16', 'Nov 17–23'];
 
-/** Goals in a check cycle that met both goals last week. */
+/** Goals that met both goals last week. */
 const CHECK_GOALS_HIGH = {
-    cycle: 'check',
     strategyPrompted: false,
     effort: 40,
     progress: 3,
@@ -880,9 +873,8 @@ const CHECK_GOALS_HIGH = {
     strategy: null,
 };
 
-/** Goals in a check cycle that fell short last week. */
+/** Goals that fell short last week. */
 const CHECK_GOALS_LOW = {
-    cycle: 'check',
     strategyPrompted: false,
     effort: 30,
     progress: 3,
@@ -893,16 +885,18 @@ const CHECK_GOALS_LOW = {
 
 /**
  * Each student's goals, by student id, for the student pop-up's Goals tab
- * and the goal check-in. `cycle` is the check-in the student runs (`set`,
- * `update` or `check`); `strategyPrompted` adds the Strategy step; `effort`
+ * and the goal check-in, whose cycle follows the goal status
+ * (`cycleOf` in the goal check-in). `strategyPrompted` adds the Strategy
+ * step outside a check cycle; `effort`
  * (minutes a week) and `progress` (skills a week) are this week's goals,
  * null until first set; `past` is `[achieved, target]` for each week before
  * this one, oldest first; `soFar` what is achieved this week; `strategy`
- * the student's `{ if, then }` plan, or null. A student left out has no goals.
+ * the student's `{ if, then }` plan, or null. Every student whose goal
+ * status is Check due, Update due or Checked has goals; a student To set
+ * has none yet.
  */
 export const STUDENT_GOALS = {
     'iris-calloway': {
-        cycle: 'update',
         strategyPrompted: true,
         effort: 25,
         progress: 2,
@@ -911,7 +905,6 @@ export const STUDENT_GOALS = {
         strategy: null,
     },
     'wren-haddad': {
-        cycle: 'set',
         strategyPrompted: true,
         effort: null,
         progress: null,
@@ -923,6 +916,12 @@ export const STUDENT_GOALS = {
     'lena-duarte': CHECK_GOALS_HIGH,
     'mateo-brandt': CHECK_GOALS_LOW,
     'omar-aziz': CHECK_GOALS_LOW,
+    'jayden-cole': CHECK_GOALS_HIGH,
+    'amara-okoye': CHECK_GOALS_LOW,
+    'lucas-ferreira': CHECK_GOALS_HIGH,
+    'sofia-garcia': CHECK_GOALS_LOW,
+    'noah-turner': CHECK_GOALS_LOW,
+    'isla-grant': CHECK_GOALS_HIGH,
 };
 
 /** The session tabs that stand for one of today's sessions, and the session each opens. */

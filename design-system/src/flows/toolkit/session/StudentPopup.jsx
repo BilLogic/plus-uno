@@ -6,11 +6,11 @@ import {
     AiIcon,
     BulletChart,
     Button,
-    CHART_LIST_GAP,
     CHART_LIST_LINE_HEIGHT,
     CloseButton,
     Comment,
     EmptyState,
+    FooterActions,
     Heading,
     Icon,
     IconButton,
@@ -25,7 +25,7 @@ import { GOAL_STATUSES, GOAL_WEEKS, TIPS_UPDATED } from '../fixtures.js';
 import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
 import { DescribedText } from '../sessions/describedControls.jsx';
 import { goalTone } from './StudentRows.jsx';
-import GoalCheckin, { amountOf, goalsShape, strategySentence, useGoalCheckin } from './GoalCheckin.jsx';
+import GoalCheckin, { amountOf, cycleOf, goalsShape, strategySentence, useGoalCheckin } from './GoalCheckin.jsx';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Empty', 'Errors', 'Forms'];
@@ -79,13 +79,15 @@ export const GOAL_HISTORY_CAPTION = 'Goal history: achieved and target each week
  * `{ label, soFar, effort, progress }`, the goals as `[achieved, target]`.
  */
 export const goalHistoryOf = (goals) => {
-    const past = goals.past ?? { effort: [], progress: [] };
     const thisWeek = GOAL_WEEKS.length - 1;
-    const weeks = past.effort.map((effort, index) => ({
-        label: GOAL_WEEKS[thisWeek - past.effort.length + index],
+    // Only the weeks the history has names for: the latest ones before this week.
+    const effort = (goals.past?.effort ?? []).slice(-thisWeek);
+    const progress = (goals.past?.progress ?? []).slice(-thisWeek);
+    const weeks = effort.map((pair, index) => ({
+        label: GOAL_WEEKS[thisWeek - effort.length + index],
         soFar: false,
-        effort,
-        progress: past.progress[index],
+        effort: pair,
+        progress: progress[index],
     }));
     if (goals.soFar) {
         weeks.push({
@@ -100,15 +102,42 @@ export const goalHistoryOf = (goals) => {
 
 const ofTarget = (key, [achieved, target]) => `${achieved} of ${amountOf(key, target)}`;
 
-/** One goal's weekly history as a bullet chart: each week's share of its target, the target the mark at 100. */
-const GoalChart = ({ goalKey, weeks }) => (
-    <BulletChart
-        sort={false}
-        categories={weeks.map((week) => (week.soFar ? `${week.label}, so far` : week.label))}
-        data={weeks.map((week) => ({ y: Math.min(100, Math.round((week[goalKey][0] / week[goalKey][1]) * 100)), target: 100 }))}
-        height={weeks.length * 2 * (CHART_LIST_LINE_HEIGHT + CHART_LIST_GAP)}
-    />
-);
+/** The chart's unit for each goal, as "x of y" reads it. */
+const CHART_UNIT = { effort: 'min', progress: 'skills' };
+
+/**
+ * One goal's weekly history as its chart reads it, in the goal's own units:
+ * `data` (achieved against the target), `categories` (each week over "x of
+ * y min", this week marked "so far"), `max` (the largest value or target, so a week over target
+ * stands above its line) and `unit`.
+ */
+export const goalChartOf = (goalKey, weeks) => ({
+    data: weeks.map((week) => ({ y: week[goalKey][0], target: week[goalKey][1] })),
+    // This week takes "so far" on a line of its own, so no label wraps in the half-width chart.
+    categories: weeks.map((week) => [week.label, week.soFar ? 'so far' : null, ofTarget(goalKey, week[goalKey])].filter(Boolean).join('<br>')),
+    max: Math.max(...weeks.flatMap((week) => week[goalKey])),
+    unit: CHART_UNIT[goalKey],
+});
+
+/** One goal's weekly history: upright columns against their goal lines, each week's "x of y" under it, named for the goal. */
+const GoalChart = ({ goalKey, weeks }) => {
+    const { data, categories, max, unit } = goalChartOf(goalKey, weeks);
+    return (
+        <div role="group" aria-label={`${goalKey === 'effort' ? 'Effort' : 'Progress'} goal, each week`}>
+            <BulletChart
+                vertical
+                sort={false}
+                bands={false}
+                valueAxis={false}
+                categories={categories}
+                data={data}
+                max={max}
+                unit={unit}
+                height={10 * CHART_LIST_LINE_HEIGHT}
+            />
+        </div>
+    );
+};
 
 GoalChart.propTypes = {
     goalKey: PropTypes.oneOf(['effort', 'progress']).isRequired,
@@ -184,7 +213,7 @@ GoalsTab.propTypes = {
 };
 
 /** The goals a student without any falls back to, so the check-in's state has something to hold; it is never shown. */
-const NO_GOALS = { cycle: 'set', strategyPrompted: false, effort: null, progress: null, past: { effort: [], progress: [] }, soFar: null, strategy: null };
+const NO_GOALS = { strategyPrompted: false, effort: null, progress: null, past: { effort: [], progress: [] }, soFar: null, strategy: null };
 
 /**
  * Today's note saving as the tutor types: `NOTE_SAVE_AFTER_MS` after typing
@@ -391,6 +420,9 @@ const StudentPopup = ({
     const [view, setView] = useState(initialView);
     const idPrefix = useId();
     const headerRow = useRef(null);
+    const goalButton = useRef(null);
+    const [checkinFocus, setCheckinFocus] = useState(false);
+    const [shareHiddenHere, setShareHiddenHere] = useState(false);
     const tipsPanel = useRef(null);
     const notesView = useRef(null);
     const focusNext = useRef(null);
@@ -405,35 +437,37 @@ const StudentPopup = ({
     const first = student.firstName ?? student.name.split(' ')[0];
     const shortName = `${first} ${student.name.split(' ').at(-1)[0]}.`;
 
-    /** Focus on the footer's button with this text, once the read view is drawn. */
-    const focusFooter = (text) => () => [...(headerRow.current?.closest('[role="dialog"]')?.querySelectorAll('button') ?? [])]
-        .find((button) => button.textContent === text)?.focus();
+    /** Focus on the read view's goal check-in button, Start goal check-in or Edit goals, once it is drawn. */
+    const focusGoalButton = () => goalButton.current?.focus();
 
+    // The cycle follows the goal status; once Checked, Edit goals updates the goals.
     const checkin = useGoalCheckin({
         goals: goals ?? NO_GOALS,
+        cycle: cycleOf(student.goalStatus),
         firstName: first,
         initial: initialCheckin,
         onBack: () => {
-            focusNext.current = focusFooter('Start goal check-in');
+            focusNext.current = focusGoalButton;
             setView('main');
         },
         onFinish: (result) => {
-            focusNext.current = focusFooter('Edit goals');
+            focusNext.current = focusGoalButton;
             onFinishCheckin?.(student.id, result);
             setTab('goals');
             setView('main');
         },
     });
 
+    // The check-in puts focus on its first question as it opens.
     const startCheckin = () => {
         checkin.start();
-        focusNext.current = () => {
-            const question = headerRow.current?.closest('[role="dialog"]')?.querySelector('[data-goal-checkin] h2');
-            if (!question) return;
-            question.tabIndex = -1;
-            question.focus({ preventScroll: true });
-        };
+        setCheckinFocus(true);
         setView('checkin');
+    };
+
+    const hideShare = () => {
+        setShareHiddenHere(true);
+        onHideShare?.();
     };
 
     // Open, focus goes to Today's note, the first field.
@@ -570,14 +604,26 @@ const StudentPopup = ({
     ] : undefined;
 
     // The read views end on the check-in's way in: Edit goals once the student is checked. The check-in has its own Back and Next.
-    let footer = {};
-    if (inCheckin) footer = { secondaryButton: checkin.secondaryButton, primaryButton: checkin.primaryButton };
-    else if (goals) {
-        footer = {
-            primaryButton: student.goalStatus === 'Checked'
-                ? { text: 'Edit goals', appearance: 'default', onClick: startCheckin }
-                : { text: 'Start goal check-in', onClick: startCheckin },
-        };
+    let footer;
+    if (inCheckin) {
+        footer = (
+            <FooterActions>
+                <Button text={checkin.secondaryButton.text} onClick={checkin.secondaryButton.onClick} />
+                <Button text={checkin.primaryButton.text} appearance="primary" onClick={checkin.primaryButton.onClick} />
+            </FooterActions>
+        );
+    } else if (goals) {
+        const checked = student.goalStatus === 'Checked';
+        footer = (
+            <FooterActions>
+                <Button
+                    ref={goalButton}
+                    text={checked ? 'Edit goals' : 'Start goal check-in'}
+                    appearance={checked ? 'default' : 'primary'}
+                    onClick={startCheckin}
+                />
+            </FooterActions>
+        );
     }
 
     return (
@@ -595,10 +641,17 @@ const StudentPopup = ({
                 activeTab={tab}
                 onTabChange={setTab}
                 onClose={onClose}
-                {...footer}
+                footer={footer}
             >
                 {view === 'notes' ? allNotes : null}
-                {inCheckin ? <GoalCheckin {...checkin.props} showShare={!shareHidden} onHideShare={onHideShare} /> : null}
+                {inCheckin ? (
+                    <GoalCheckin
+                        {...checkin.props}
+                        autoFocus={checkinFocus}
+                        showShare={!(shareHidden || shareHiddenHere)}
+                        onHideShare={hideShare}
+                    />
+                ) : null}
             </Modal>
         </InPlaceModalLayer>
     );
@@ -645,11 +698,12 @@ StudentPopup.propTypes = {
     initialTab: PropTypes.oneOf(['tips', 'goals']),
     /** The view it opens on: `main` (the tabs), `notes` (All notes) or `checkin` (the goal check-in): a drawn state's story. */
     initialView: PropTypes.oneOf(['main', 'notes', 'checkin']),
-    /** Where the goal check-in opens on `checkin`: `{ step, draft, tried }`, as `useGoalCheckin` takes it. */
+    /** Where the goal check-in opens on `checkin`: `{ step, draft, tried, listOpen }`, as `useGoalCheckin` takes it. */
     initialCheckin: PropTypes.shape({
         step: PropTypes.oneOf(['progress', 'effort', 'strategy']),
         draft: PropTypes.object,
         tried: PropTypes.bool,
+        listOpen: PropTypes.oneOf(['if', 'then']),
     }),
     /** The tip rows open when it first shows, by index (`'0'`, `'1'`, `'2'`): a drawn state's story. */
     initialOpenTips: PropTypes.arrayOf(PropTypes.string),

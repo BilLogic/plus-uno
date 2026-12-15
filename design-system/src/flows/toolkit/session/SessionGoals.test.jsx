@@ -68,7 +68,7 @@ describe('Flows › Toolkit › Session view › Goal check-in', () => {
         await title('Work with students');
         const dialog = await open(user, 'Iris Calloway');
         await press(user, 'Start goal check-in');
-        await press(user, 'Increase Progress goal');
+        await press(user, 'Increase Progress goal, skills a week');
         await press(user, 'Next');
         await press(user, 'Next');
         await user.click(within(dialog).getByRole('combobox', { name: 'If I…' }));

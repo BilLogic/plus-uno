@@ -625,7 +625,7 @@ export const GoalCheckinUpdate = {
         await expect(page(canvasElement).getAllByRole('dialog')).toHaveLength(1);
         await expect(checkin.getByText('Share your screen now. Iris can safely see this view.')).toBeInTheDocument();
         await expect(stepsOf(dialog)).toEqual(['Progress', 'Effort', 'Strategy']);
-        await expect(checkin.getByRole('textbox', { name: 'Progress goal' })).toHaveValue('2');
+        await expect(checkin.getByRole('textbox', { name: 'Progress goal, skills a week' })).toHaveValue('2');
         await expect(checkin.getByText('Last week: 2 of 3 skills')).toBeInTheDocument();
     },
 };
@@ -637,7 +637,7 @@ export const GoalCheckinSet = {
     play: async ({ canvasElement }) => {
         const dialog = await startCheckin(canvasElement, 'Wren Haddad');
         await expect(stepsOf(dialog)).toEqual(['Progress', 'Effort', 'Strategy']);
-        await expect(within(dialog).getByRole('textbox', { name: 'Progress goal' })).toHaveValue('2');
+        await expect(within(dialog).getByRole('textbox', { name: 'Progress goal, skills a week' })).toHaveValue('2');
         await expect(within(dialog).queryByText(/Last week/)).toBeNull();
     },
 };
@@ -924,6 +924,35 @@ const AT_1280_900 = {
     ),
 };
 
+/** Two boxes overlap by more than a hairline. */
+const overlaps = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+
+/**
+ * What is cut or crowded on the Goals tab: each chart's week labels and
+ * "x of y" lines whole inside their Section, apart from each other, and the
+ * two Sections apart.
+ */
+const goalsTabFaults = (dialog) => {
+    const faults = [];
+    const sections = [...dialog.querySelectorAll('[data-testid^="student-popup-goal-"]')];
+    if (sections.length === 2 && overlaps(sections[0].getBoundingClientRect(), sections[1].getBoundingClientRect())) faults.push('Effort and Progress overlap');
+    for (const section of sections) {
+        const box = section.getBoundingClientRect();
+        const labels = [...section.querySelectorAll('.highcharts-xaxis-labels text, .highcharts-xaxis-labels span')].map((el) => [el, el.getBoundingClientRect()]);
+        if (!labels.length) faults.push(`${section.dataset.testid}: no week labels drawn`);
+        labels.forEach(([el, r], i) => {
+            // The chart shortens a label too long for its column with an ellipsis, or wraps it: each week keeps its drawn lines.
+            if (el.textContent.includes('…')) faults.push(`${section.dataset.testid}: "${el.textContent}" is shortened`);
+            const lines = new Set([...el.querySelectorAll('tspan')].map((t) => Math.round(t.getBoundingClientRect().top))).size;
+            const drawn = el.textContent.includes('so far') ? 3 : 2;
+            if (lines > drawn) faults.push(`${section.dataset.testid}: "${el.textContent}" wraps onto ${lines} lines`);
+            if (r.left < box.left - 0.5 || r.right > box.right + 0.5 || r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5) faults.push(`${section.dataset.testid}: "${el.textContent}" is cut`);
+            labels.slice(i + 1).forEach(([other, o]) => { if (overlaps(r, o)) faults.push(`${section.dataset.testid}: "${el.textContent}" overlaps "${other.textContent}"`); });
+        });
+    }
+    return faults;
+};
+
 /** Whether the pop-up's body holds everything without scrolling. */
 const bodyScrolls = (dialog) => {
     const body = dialog.querySelector('.plus-dialog-body');
@@ -949,6 +978,7 @@ export const TestGoalCheckinFitsAt1280 = {
         await within(dialog).findByText('Goal this week: 25 min');
         await waitFor(() => expect(dialog.querySelectorAll('.highcharts-container')).toHaveLength(2));
         note(dialog, 'Goals tab');
+        await waitFor(() => expect(goalsTabFaults(dialog), 'nothing on the Goals tab is cut or overlapping').toEqual([]));
 
         await userEvent.click(within(dialog).getByRole('button', { name: 'Start goal check-in' }));
         dialog = await page(canvasElement).findByRole('dialog', { name: 'Iris C.' });
@@ -1015,7 +1045,7 @@ export const TestGoalCheckinFocusRings = {
         const body = dialog.querySelector('.plus-dialog-body');
         const checkin = within(dialog);
 
-        const field = checkin.getByRole('textbox', { name: 'Progress goal' });
+        const field = checkin.getByRole('textbox', { name: 'Progress goal, skills a week' });
         await focusByKeyboard(field);
         await expectRingInside(field, body, 'number field');
         const slider = checkin.getByRole('slider', { name: 'Progress goal' });

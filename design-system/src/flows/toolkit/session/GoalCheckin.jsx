@@ -17,6 +17,12 @@ export const PART_PATTERNS = ['Forms', 'Errors'];
 /** The goal check-in's cycles: set first goals, update them, or read them back. */
 export const GOAL_CYCLES = ['set', 'update', 'check'];
 
+/** The cycle each due goal status runs: To set sets first goals, Update due updates them, Check due reads them back. */
+export const GOAL_CYCLE_OF = { 'To set': 'set', 'Update due': 'update', 'Check due': 'check' };
+
+/** The cycle a goal check-in runs for a goal status; Edit goals, once Checked, updates them. */
+export const cycleOf = (goalStatus) => GOAL_CYCLE_OF[goalStatus] ?? 'update';
+
 /** The lowest and highest goal each number step takes: minutes a week for effort, skills a week for progress. */
 export const GOAL_RANGES = { effort: { min: 10, max: 60 }, progress: { min: 1, max: 5 } };
 
@@ -64,8 +70,14 @@ const VERB = { effort: 'put in', progress: 'finish' };
 /** An amount with its unit: "1 skill", "3 skills", "40 min". */
 export const amountOf = (key, n) => `${n} ${UNIT[key][n === 1 ? 0 : 1]}`;
 
-/** The check-in's steps for the student's goals: Progress and Effort, then Strategy when the student is prompted for one. */
-export const checkinSteps = (goals) => (goals.strategyPrompted ? ['progress', 'effort', 'strategy'] : ['progress', 'effort']);
+/**
+ * The check-in's steps for the student's goals and cycle: Progress and
+ * Effort, then Strategy when the student is prompted for one, never in a
+ * check cycle.
+ */
+export const checkinSteps = (goals, cycle) => (
+    goals.strategyPrompted && cycle !== 'check' ? ['progress', 'effort', 'strategy'] : ['progress', 'effort']
+);
 
 /** Last week's `[achieved, target]` for a goal, or null when there is no week before this one. */
 export const lastWeekOf = (goals, key) => goals.past?.[key]?.at(-1) ?? null;
@@ -73,10 +85,10 @@ export const lastWeekOf = (goals, key) => goals.past?.[key]?.at(-1) ?? null;
 /** "Last week: 20 of 40 min". */
 const lastWeekText = (key, [achieved, target]) => `Last week: ${achieved} of ${amountOf(key, target)}`;
 
-/** A typed goal as a number inside its range, or `fallback` when the field is empty. */
-const numberOf = (key, text, fallback) => {
+/** A typed goal as a number inside its range, or null when the field holds no number. */
+const numberOf = (key, text) => {
     const n = parseInt(String(text), 10);
-    if (Number.isNaN(n)) return fallback;
+    if (Number.isNaN(n)) return null;
     const { min, max } = GOAL_RANGES[key];
     return Math.min(max, Math.max(min, n));
 };
@@ -95,6 +107,9 @@ const draftOf = (goals) => {
     return { effort: String(start.effort), progress: String(start.progress), if: ifChoice, ifOwn, then: thenChoice, thenOwn };
 };
 
+/** The goals the draft's number fields last held, so an emptied field keeps its goal. */
+const heldOf = (draft) => ({ effort: numberOf('effort', draft.effort), progress: numberOf('progress', draft.progress) });
+
 /** The strategy the draft picks, Other read as what was written: `{ if, then }`, either empty when missing. */
 const strategyOf = (draft) => ({
     if: draft.if === OTHER ? draft.ifOwn.trim() : draft.if,
@@ -112,35 +127,51 @@ const aboutThem = (text) => text.replace(/\bmyself\b/g, 'themselves').replace(/\
 /**
  * The student's plan read about them, as the Goals tab shows it: "If Iris
  * gets distracted by people or noise around them, then Iris will move to a
- * quieter spot or put on headphones."
+ * quieter spot or put on headphones." A plan with either side in the
+ * student's own words shows as they wrote it, in quotes.
  */
 export const strategySentence = (firstName, strategy) => {
+    const written = !IF_OPTIONS.includes(strategy.if) || !THEN_OPTIONS.includes(strategy.then);
+    if (written) return `“${planSentence(strategy)}”`;
     const obstacle = aboutThem(strategy.if).replace(/^(get|feel|start)\b/, '$1s').replace(/^don't\b/, "doesn't");
     return `If ${firstName} ${obstacle}, then ${firstName} will ${aboutThem(strategy.then)}.`;
 };
 
 /**
- * The goal check-in's state: the step it is on, what has been chosen, and
- * whether Finish was pressed with the strategy missing. It returns the
- * props for `GoalCheckin` and the Modal footer's two buttons: Back (on the
- * first step, `onBack`) and Next, then "Finish goal check-in", which calls
- * `onFinish` with `{ effort, progress, strategy }`. A check cycle reads its
- * goals back unchanged. `start` begins again from the student's goals.
- * `initial` (`{ step, draft, tried }`) is where it first opens, as a drawn
+ * The goal check-in's state: the step it is on and the furthest reached,
+ * what has been chosen, and whether Finish was pressed with the strategy
+ * missing. `cycle` (`cycleOf` the goal status) sets the steps: a check cycle
+ * reads its goals back unchanged. It returns the props for `GoalCheckin` and
+ * the Modal footer's two buttons: Back (on the first step, `onBack`) and
+ * Next, then "Finish goal check-in", which calls `onFinish` with
+ * `{ effort, progress, strategy }`. An emptied number field keeps its last
+ * goal. `start` begins again from the student's goals. `initial`
+ * (`{ step, draft, tried, listOpen }`) is where it first opens, as a drawn
  * state's story shows it.
  */
-export const useGoalCheckin = ({ goals, firstName, initial = {}, onBack, onFinish }) => {
-    const [at, setAt] = useState(() => Math.max(0, checkinSteps(goals).indexOf(initial.step)));
+export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, onFinish }) => {
+    const steps = checkinSteps(goals, cycle);
+    const opening = Math.max(0, steps.indexOf(initial.step));
+    const [at, setAt] = useState(opening);
+    const [furthest, setFurthest] = useState(opening);
     const [draft, setDraft] = useState(() => ({ ...draftOf(goals), ...initial.draft }));
+    const [held, setHeld] = useState(() => heldOf({ ...draftOf(goals), ...initial.draft }));
     const [tried, setTried] = useState(Boolean(initial.tried));
-    const steps = checkinSteps(goals);
     const step = steps[Math.min(at, steps.length - 1)];
     const isLast = at >= steps.length - 1;
 
     const start = () => {
+        const fresh = draftOf(goals);
         setAt(0);
-        setDraft(draftOf(goals));
+        setFurthest(0);
+        setDraft(fresh);
+        setHeld(heldOf(fresh));
         setTried(false);
+    };
+
+    const goTo = (index) => {
+        setAt(index);
+        setFurthest((was) => Math.max(was, index));
     };
 
     const back = () => {
@@ -150,18 +181,25 @@ export const useGoalCheckin = ({ goals, firstName, initial = {}, onBack, onFinis
     };
 
     const finish = () => {
-        const strategy = goals.strategyPrompted ? strategyOf(draft) : goals.strategy;
-        if (goals.strategyPrompted && !isComplete(strategy)) {
+        const strategy = steps.includes('strategy') ? strategyOf(draft) : goals.strategy;
+        if (steps.includes('strategy') && !isComplete(strategy)) {
             setTried(true);
             return;
         }
-        const startAt = goals.effort == null ? SET_START : goals;
-        const edits = goals.cycle !== 'check';
+        const edits = cycle !== 'check';
         onFinish?.({
-            effort: edits ? numberOf('effort', draft.effort, startAt.effort) : goals.effort,
-            progress: edits ? numberOf('progress', draft.progress, startAt.progress) : goals.progress,
+            effort: edits ? held.effort : goals.effort,
+            progress: edits ? held.progress : goals.progress,
             strategy,
         });
+    };
+
+    const changeDraft = (patch) => {
+        setDraft((was) => ({ ...was, ...patch }));
+        const typed = Object.fromEntries(['effort', 'progress']
+            .filter((key) => key in patch && numberOf(key, patch[key]) != null)
+            .map((key) => [key, numberOf(key, patch[key])]));
+        if (Object.keys(typed).length) setHeld((was) => ({ ...was, ...typed }));
     };
 
     return {
@@ -169,41 +207,52 @@ export const useGoalCheckin = ({ goals, firstName, initial = {}, onBack, onFinis
         props: {
             firstName,
             goals,
+            cycle,
             step,
+            furthest: steps[furthest],
             draft,
+            held,
             tried,
-            onStepChange: (key) => setAt(steps.indexOf(key)),
-            onDraftChange: (patch) => setDraft((was) => ({ ...was, ...patch })),
+            listOpen: initial.listOpen,
+            onStepChange: (key) => goTo(steps.indexOf(key)),
+            onDraftChange: changeDraft,
         },
         secondaryButton: { text: 'Back', onClick: back },
         primaryButton: isLast
             ? { text: 'Finish goal check-in', onClick: finish }
-            : { text: 'Next', onClick: () => setAt(at + 1) },
+            : { text: 'Next', onClick: () => goTo(at + 1) },
     };
 };
 
 const COLUMN = { display: 'flex', flexDirection: 'column', gap: 'var(--modal-stack-md)' };
 const STEP = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' };
+// In an inline Modal an open list takes no layer of its own, so the step keeps its raised pieces (a caption's swap) under it.
+const STRATEGY = { ...STEP, isolation: 'isolate' };
 const LIMITS = { display: 'flex', justifyContent: 'space-between', color: 'var(--ds-text-subtle)' };
 const TEXT = { margin: 0 };
 const SUBTLE = { margin: 0, color: 'var(--ds-text-subtle)' };
 
 /** A number step: the question, the goal as a number with its unit and steppers, a slider moving with it, its limits and last week. */
-const NumberStep = ({ goalKey, value, lastWeek, headingRef, onChange }) => {
+const NumberStep = ({ goalKey, value, held, lastWeek, headingRef, onChange }) => {
     const { min, max } = GOAL_RANGES[goalKey];
     const label = `${STEP_LABEL[goalKey]} goal`;
+    // An emptied field keeps its goal: the slider holds it, and leaving the field puts it back.
+    const restore = () => {
+        if (numberOf(goalKey, value) == null && held != null) onChange(String(held));
+    };
     return (
         <div style={STEP} data-step={goalKey}>
             <Heading ref={headingRef} as="h2" size="lg">{QUESTION[goalKey]}</Heading>
             <TextField
                 type="number"
-                label={label}
+                label={`${label}, ${AFFIX[goalKey]}`}
                 isLabelHidden
                 value={value}
                 min={min}
                 max={max}
                 elemAfterInput={AFFIX[goalKey]}
                 onChange={(event) => onChange(event.target.value)}
+                onBlur={restore}
             />
             <div>
                 <Range
@@ -211,15 +260,15 @@ const NumberStep = ({ goalKey, value, lastWeek, headingRef, onChange }) => {
                     showLabel={false}
                     min={min}
                     max={max}
-                    value={numberOf(goalKey, value, min)}
+                    value={numberOf(goalKey, value) ?? held ?? min}
                     onChange={(next) => onChange(String(next))}
                 />
-                <div className="body-sm" style={LIMITS} aria-hidden="true">
+                <div className="body-sm" style={LIMITS} aria-hidden="true" data-limits>
                     <span>{amountOf(goalKey, min)}</span>
                     <span>{amountOf(goalKey, max)}</span>
                 </div>
             </div>
-            {lastWeek ? <p className="body-default" style={SUBTLE}>{lastWeekText(goalKey, lastWeek)}</p> : null}
+            {lastWeek ? <p className="body-default" style={SUBTLE} data-last-week>{lastWeekText(goalKey, lastWeek)}</p> : null}
         </div>
     );
 };
@@ -227,6 +276,7 @@ const NumberStep = ({ goalKey, value, lastWeek, headingRef, onChange }) => {
 NumberStep.propTypes = {
     goalKey: PropTypes.oneOf(['effort', 'progress']).isRequired,
     value: PropTypes.string.isRequired,
+    held: PropTypes.number,
     lastWeek: PropTypes.arrayOf(PropTypes.number),
     headingRef: PropTypes.object,
     onChange: PropTypes.func.isRequired,
@@ -259,12 +309,20 @@ CheckStep.propTypes = {
 const toOptions = (list) => list.map((text) => ({ value: text, label: text }));
 
 /** The Strategy step: "If I…" and "Then I will…", Other opening Write your own, and the plan read back once both are chosen. */
-const StrategyStep = ({ draft, tried, headingRef, onChange }) => {
+const StrategyStep = ({ draft, tried, listOpen, headingRef, onChange }) => {
     const strategy = strategyOf(draft);
     const complete = isComplete(strategy);
-    const missing = tried && !complete;
+    // Finish with a choice missing marks each empty field; the caption, now the error, sits under the last of them.
+    const missing = {
+        if: tried && !draft.if,
+        ifOwn: tried && draft.if === OTHER && !strategy.if,
+        then: tried && !draft.then,
+        thenOwn: tried && draft.then === OTHER && !strategy.then,
+    };
+    const lastMissing = ['thenOwn', 'then', 'ifOwn', 'if'].find((key) => missing[key]);
+    const errorOf = (key) => (key === lastMissing ? STRATEGY_CAPTION : undefined);
     return (
-        <div style={STEP} data-step="strategy">
+        <div style={STRATEGY} data-step="strategy">
             <Heading ref={headingRef} as="h2" size="lg">How will you reach your goals?</Heading>
             <Select
                 label="If I…"
@@ -273,7 +331,9 @@ const StrategyStep = ({ draft, tried, headingRef, onChange }) => {
                 value={draft.if || null}
                 isSearchable={false}
                 clearable={false}
-                isInvalid={tried && !draft.if}
+                isInvalid={missing.if}
+                errorMessage={errorOf('if')}
+                defaultOpen={listOpen === 'if'}
                 onChange={(value) => onChange({ if: value ?? '' })}
             />
             {draft.if === OTHER ? (
@@ -282,7 +342,8 @@ const StrategyStep = ({ draft, tried, headingRef, onChange }) => {
                     isLabelHidden
                     placeholder="Write your own"
                     value={draft.ifOwn}
-                    isInvalid={tried && !strategy.if}
+                    isInvalid={missing.ifOwn}
+                    errorMessage={errorOf('ifOwn')}
                     onChange={(event) => onChange({ ifOwn: event.target.value })}
                 />
             ) : null}
@@ -293,9 +354,10 @@ const StrategyStep = ({ draft, tried, headingRef, onChange }) => {
                 value={draft.then || null}
                 isSearchable={false}
                 clearable={false}
-                caption={complete ? undefined : STRATEGY_CAPTION}
-                isInvalid={missing}
-                errorMessage={missing ? STRATEGY_CAPTION : undefined}
+                caption={complete || lastMissing ? undefined : STRATEGY_CAPTION}
+                isInvalid={missing.then}
+                errorMessage={errorOf('then')}
+                defaultOpen={listOpen === 'then'}
                 onChange={(value) => onChange({ then: value ?? '' })}
             />
             {draft.then === OTHER ? (
@@ -304,7 +366,8 @@ const StrategyStep = ({ draft, tried, headingRef, onChange }) => {
                     isLabelHidden
                     placeholder="Write your own"
                     value={draft.thenOwn}
-                    isInvalid={tried && !strategy.then}
+                    isInvalid={missing.thenOwn}
+                    errorMessage={errorOf('thenOwn')}
                     onChange={(event) => onChange({ thenOwn: event.target.value })}
                 />
             ) : null}
@@ -316,6 +379,7 @@ const StrategyStep = ({ draft, tried, headingRef, onChange }) => {
 StrategyStep.propTypes = {
     draft: PropTypes.object.isRequired,
     tried: PropTypes.bool,
+    listOpen: PropTypes.oneOf(['if', 'then']),
     headingRef: PropTypes.object,
     onChange: PropTypes.func.isRequired,
 };
@@ -337,18 +401,26 @@ StrategyStep.propTypes = {
 const GoalCheckin = ({
     firstName,
     goals,
+    cycle,
     step,
+    furthest,
     draft,
+    held = {},
     tried = false,
+    listOpen,
     showShare = true,
+    autoFocus = false,
     onStepChange,
     onDraftChange,
     onHideShare,
 }) => {
     const heading = useRef(null);
     const drawn = useRef(false);
-    const steps = checkinSteps(goals);
+    const [hiddenHere, setHiddenHere] = useState(false);
+    const steps = checkinSteps(goals, cycle);
     const at = steps.indexOf(step);
+    const reached = Math.max(at, steps.indexOf(furthest));
+    const shareShown = showShare && !hiddenHere;
 
     const focusHeading = () => {
         const el = heading.current;
@@ -357,10 +429,11 @@ const GoalCheckin = ({
         el.focus({ preventScroll: true });
     };
 
-    // A move to another step, never the first draw, puts focus on the step's question.
+    // A move to another step puts focus on the step's question; the first draw does only when `autoFocus`.
     useEffect(() => {
         if (!drawn.current) {
             drawn.current = true;
+            if (autoFocus) focusHeading();
             return;
         }
         focusHeading();
@@ -369,34 +442,36 @@ const GoalCheckin = ({
     // Hiding the message takes its button away: focus goes to the question.
     const hidden = useRef(false);
     useEffect(() => {
-        if (showShare || !hidden.current) return;
+        if (shareShown || !hidden.current) return;
         hidden.current = false;
         focusHeading();
-    }, [showShare]);
+    }, [shareShown]);
 
+    // Every step reached, before or after this one, opens again.
     const items = steps.map((key, index) => {
         let status = 'unvisited';
-        if (index < at) status = 'visited';
-        else if (index === at) status = 'current';
+        if (index === at) status = 'current';
+        else if (index <= reached) status = 'visited';
         return {
             id: key,
             label: STEP_LABEL[key],
             status,
-            onClick: index < at ? () => onStepChange?.(key) : undefined,
+            onClick: index !== at && index <= reached ? () => onStepChange?.(key) : undefined,
         };
     });
 
     let body;
     if (step === 'strategy') {
-        body = <StrategyStep draft={draft} tried={tried} headingRef={heading} onChange={(patch) => onDraftChange?.(patch)} />;
-    } else if (goals.cycle === 'check') {
+        body = <StrategyStep draft={draft} tried={tried} listOpen={listOpen} headingRef={heading} onChange={(patch) => onDraftChange?.(patch)} />;
+    } else if (cycle === 'check') {
         body = <CheckStep goalKey={step} goal={goals[step]} lastWeek={lastWeekOf(goals, step)} headingRef={heading} />;
     } else {
         body = (
             <NumberStep
                 goalKey={step}
                 value={draft[step]}
-                lastWeek={goals.cycle === 'set' ? null : lastWeekOf(goals, step)}
+                held={held[step]}
+                lastWeek={cycle === 'set' ? null : lastWeekOf(goals, step)}
                 headingRef={heading}
                 onChange={(value) => onDraftChange?.({ [step]: value })}
             />
@@ -405,7 +480,7 @@ const GoalCheckin = ({
 
     return (
         <div style={COLUMN} data-goal-checkin>
-            {showShare ? (
+            {shareShown ? (
                 <SectionMessage
                     appearance="info"
                     dismissible={false}
@@ -413,6 +488,7 @@ const GoalCheckin = ({
                         text: "Don't show again",
                         onClick: () => {
                             hidden.current = true;
+                            setHiddenHere(true);
                             onHideShare?.();
                         },
                     }]}
@@ -430,7 +506,6 @@ const pairShape = PropTypes.arrayOf(PropTypes.number);
 
 /** A student's goals (`STUDENT_GOALS`). */
 export const goalsShape = PropTypes.shape({
-    cycle: PropTypes.oneOf(GOAL_CYCLES).isRequired,
     strategyPrompted: PropTypes.bool,
     effort: PropTypes.number,
     progress: PropTypes.number,
@@ -442,10 +517,14 @@ export const goalsShape = PropTypes.shape({
 GoalCheckin.propTypes = {
     /** The student's first name, as the share message says it. */
     firstName: PropTypes.string.isRequired,
-    /** The student's goals: their cycle, whether Strategy is asked, this week's goals and the weeks before. */
+    /** The student's goals: whether Strategy is asked, this week's goals and the weeks before. */
     goals: goalsShape.isRequired,
+    /** The cycle run, `cycleOf` the goal status: `set`, `update` or `check`. */
+    cycle: PropTypes.oneOf(GOAL_CYCLES).isRequired,
     /** The step shown: `progress`, `effort` or `strategy`. */
     step: PropTypes.oneOf(['progress', 'effort', 'strategy']).isRequired,
+    /** The furthest step reached; every step up to it opens again from the tracker. */
+    furthest: PropTypes.oneOf(['progress', 'effort', 'strategy']),
     /** What has been chosen: `{ effort, progress }` as typed, `{ if, ifOwn, then, thenOwn }` for Strategy. */
     draft: PropTypes.shape({
         effort: PropTypes.string,
@@ -455,10 +534,16 @@ GoalCheckin.propTypes = {
         then: PropTypes.string,
         thenOwn: PropTypes.string,
     }).isRequired,
+    /** The goals the number fields last held, kept while a field is empty: `{ effort, progress }`. */
+    held: PropTypes.shape({ effort: PropTypes.number, progress: PropTypes.number }),
     /** Finish was pressed with the strategy missing: the caption turns into the error and each missing choice is marked. */
     tried: PropTypes.bool,
-    /** Whether the share-your-screen message shows. */
+    /** The Strategy choice whose list opens drawn, `'if'` or `'then'`: a drawn state's story. */
+    listOpen: PropTypes.oneOf(['if', 'then']),
+    /** Whether the share-your-screen message shows. Don't show again hides it here even with no `onHideShare`. */
     showShare: PropTypes.bool,
+    /** Put focus on the first step's question as it opens, as Start goal check-in does. */
+    autoFocus: PropTypes.bool,
     /** Called with a finished step's key when it is pressed in the tracker. */
     onStepChange: PropTypes.func,
     /** Called with what changed in the draft. */
