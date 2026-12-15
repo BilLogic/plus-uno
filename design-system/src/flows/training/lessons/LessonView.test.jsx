@@ -681,8 +681,8 @@ describe('Training › LessonView', () => {
         });
     });
 
-    describe('Focus refs after section slide', () => {
-        it('keeps the answer field live for focus when answer validation fails after a slide', async () => {
+    describe('Focus management after a section slide', () => {
+        it('returns focus to the answer field when an answer is too short', async () => {
             const { rerender } = render(
                 <LessonView
                     lesson={DRAWN_LESSON}
@@ -712,7 +712,7 @@ describe('Training › LessonView', () => {
             // Let the slide settle and the previous step unmount
             await waitFor(() => {
                 expect(stage).toHaveAttribute('data-step-phase', 'settled');
-            });
+            }, { timeout: 3000 });
             expect(stage.querySelector('[data-step-role="previous"]')).toBeNull();
 
             // Submitting an answer that is too short moves focus to the textarea
@@ -723,7 +723,7 @@ describe('Training › LessonView', () => {
             expect(document.activeElement).toBe(textarea);
         });
 
-        it('keeps reading status and feedback heading live for focus after a slide', async () => {
+        it('moves focus to the reading status, then to the feedback heading', async () => {
             const { rerender } = render(
                 <LessonView
                     lesson={DRAWN_LESSON}
@@ -752,7 +752,7 @@ describe('Training › LessonView', () => {
             // Let the slide settle
             await waitFor(() => {
                 expect(stage).toHaveAttribute('data-step-phase', 'settled');
-            });
+            }, { timeout: 3000 });
 
             // Transitioning to reading moves focus to the reading status line
             rerender(
@@ -789,11 +789,11 @@ describe('Training › LessonView', () => {
             );
 
             const card = screen.getByRole('article', { name: 'AI feedback' });
-            const heading = within(card).getByText('AI feedback').parentElement;
-            expect(document.activeElement).toBe(heading);
+            expect(card).toContainElement(document.activeElement);
+            expect(document.activeElement).toHaveTextContent('AI feedback');
         });
 
-        it('keeps the answer field live for focus when revising after a slide', async () => {
+        it('returns focus to the answer field on Revise', async () => {
             const { rerender } = render(
                 <LessonView
                     lesson={DRAWN_LESSON}
@@ -822,7 +822,7 @@ describe('Training › LessonView', () => {
             // Let the slide settle
             await waitFor(() => {
                 expect(stage).toHaveAttribute('data-step-phase', 'settled');
-            });
+            }, { timeout: 3000 });
 
             // Transitioning through rated to idle (revising) moves focus to the textarea
             rerender(

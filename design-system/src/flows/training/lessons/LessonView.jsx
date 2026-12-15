@@ -30,22 +30,22 @@ export const FLOW_PATTERNS = [
     'Disabled',
 ];
 
-/** A ref whose target element stays live when an outgoing section unmounts from the stage. */
-function useLiveRef() {
+/**
+ * A ref that two sections can share while one slides in and the other slides away: it holds the section in
+ * view, and the section leaving the stage does not empty it. Each element clears only itself as it unmounts
+ * (a ref cleanup, React 19).
+ */
+const useLiveRef = () => {
     const ref = useRef(null);
     const setRef = useCallback((element) => {
-        if (element) {
-            ref.current = element;
-            return () => {
-                if (ref.current === element) {
-                    ref.current = null;
-                }
-            };
-        }
-        return undefined;
+        if (!element) return undefined;
+        ref.current = element;
+        return () => {
+            if (ref.current === element) ref.current = null;
+        };
     }, []);
     return [ref, setRef];
-}
+};
 
 /**
  * The body of the Lesson View: sections, scenario, question, feedback and actions.
