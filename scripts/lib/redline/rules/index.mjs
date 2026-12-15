@@ -17,7 +17,7 @@ import groupGap from './group-gap.mjs';
 import headingGap from './heading-gap.mjs';
 import leftEdge from './left-edge.mjs';
 import modalFit from './modal-fit.mjs';
-import oneFilled from './one-filled.mjs';
+import onePrimary from './one-primary.mjs';
 import oneRaisedCard from './one-raised-card.mjs';
 import oneSelected from './one-selected.mjs';
 import popupPlacement from './popup-placement.mjs';
@@ -42,7 +42,7 @@ export const RULES = [
   popupPlacement,
   modalFit,
   // Structure.
-  oneFilled,
+  onePrimary,
   cardInCard,
   tableInCard,
   shadowFloats,

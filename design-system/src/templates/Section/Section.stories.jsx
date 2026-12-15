@@ -325,7 +325,7 @@ export const SearchInHeader = {
     },
 };
 
-/** A Search-only Section ends row 3 with the count, and a filtered one shows it only once a filter is applied. */
+/** With Search present, row 3 ends with the count, whether or not a filter is applied; Reset filters joins it once one is. */
 export const CountBesideSearch = {
     name: 'Count beside Search',
     render: () => (
@@ -338,6 +338,7 @@ export const CountBesideSearch = {
                 search={<SearchField mode="active" spacing="compact" placeholder="Search sessions" value="" onValueChange={() => {}} />}
                 filters={[{ key: 'status', label: 'Status', text: 'All', onClick: () => {} }]}
                 count="9 sessions"
+                onClearAll={() => {}}
             >
                 <p>Rows</p>
             </Section>
@@ -346,9 +347,10 @@ export const CountBesideSearch = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const status = canvas.getAllByRole('status');
-        await expect(status, 'only the Search-only Section shows a count').toHaveLength(1);
+        await expect(status, 'each Section with Search shows its count').toHaveLength(2);
         await expect(status[0]).toHaveTextContent('6 students');
-        await expect(canvas.queryByText('9 sessions'), 'a filtered Section with nothing applied shows no count').toBeNull();
+        await expect(status[1], 'the count shows with no filter applied').toHaveTextContent('9 sessions');
+        await expect(canvas.queryByRole('button', { name: 'Reset filters' }), 'nothing is applied, so there is nothing to reset').toBeNull();
     },
 };
 
