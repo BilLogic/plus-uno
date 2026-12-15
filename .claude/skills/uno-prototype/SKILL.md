@@ -4,9 +4,10 @@ description: >
   Turns a PRD or direction into a design artifact at a chosen fidelity —
   grounds the brief against uno-blueprint, sets the five fidelity dimensions
   (Visual, Interaction, Breadth, Depth, Data/Content), then routes to the
-  matching deliverable: flow map, wireframe, concept image, storyboard, static
-  hi-fi mockup in Figma, interactive prompt-spec, or coded build on the design
-  system. Use when the user invokes /uno-prototype or has an approved
+  matching deliverable: flow map, wireframe, concept image, storyboard, canvas
+  artifact (Claude Design first), static hi-fi mockup in Figma, interactive
+  prompt-spec, or coded build on the design system — a screen that already
+  exists in code leads with a coded build on its Flow or a canvas artifact. Use when the user invokes /uno-prototype or has an approved
   requirement and needs a reviewable artifact. Not for critique (uno-review),
   sharing/handoff (uno-publish), or writing the PRD itself (uno-synthesize).
 argument-hint: "[prd-required] [fidelity]"

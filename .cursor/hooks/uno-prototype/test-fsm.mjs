@@ -73,7 +73,7 @@ try {
 
   // Hooked path offers every deliverable (including data-flow map, static hi-fi mockup, hi-fi build).
   const artifactStep = STEPS.find((s) => s.id === 'reflect_artifact');
-  for (const required of ['data-flow map', 'static hi-fi mockup', 'hi-fi build on the design system']) {
+  for (const required of ['data-flow map', 'static hi-fi mockup', 'hi-fi build on the design system', 'canvas artifact']) {
     assert.ok(DELIVERABLES.includes(required), `DELIVERABLES includes ${required}`);
     assert.ok(artifactStep.options.includes(required), `reflect_artifact options includes ${required}`);
   }
@@ -246,6 +246,8 @@ try {
     /Write an interactive\/functional-shaped prompt-spec/i,
     'wireframe Route C does not treat static wireframes as interactive',
   );
+  assert.match(skillText, /references\/deliverables\/canvas-artifact\.md/);
+  assert.match(skillText, /references\/routing\.md/);
   assert.match(agentsText, /when the hook points at the brief card/);
 
   console.log('uno-prototype intake runner tests passed.');
