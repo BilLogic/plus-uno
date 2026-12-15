@@ -198,6 +198,14 @@ try {
   assert.doesNotMatch(linkNext.agent_message || '', /WARNING/);
   assert.equal(extractPrdRef('/uno-prototype see skills/uno-prototype/SKILL.md and AGENTS.md'), null);
 
+  assert.equal(extractPrdRef('/uno-prototype see notes.md'), null);
+  // A start that carries a link while the card is open and the PRD gate unanswered fills it.
+  const sOpen = 'prd-link-after-bare';
+  run('/uno-prototype', sOpen);
+  const openLink = run(`/uno-prototype ${notionUrl}`, sOpen);
+  assert.match(openLink.agent_message || '', /current step = reflect_learn/);
+  assert.equal(readCard(sOpen, tmpDir).prd_paste, notionUrl);
+
   // A PRD uno wrote earlier in the conversation: the agent fills both PRD fields in one turn, no warning.
   const sWritten = 'prd-written-earlier';
   const writtenStart = run('/uno-prototype', sWritten);

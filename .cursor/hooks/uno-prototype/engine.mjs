@@ -131,7 +131,8 @@ export function extractPrdRef(prompt) {
   const text = String(prompt || '');
   const notion = text.match(/https?:\/\/(?:[\w-]+\.)?notion\.(?:so|site)\/[^\s<>)\]"']+/i);
   const local = text.match(/(?:^|[\s(])((?:\.{0,2}\/|~\/)?[\w./@-]+\.md)(?=$|[\s),.;:])/i);
-  const localRef = local?.[1] && !NON_PRD_PATH.test(local[1]) ? local[1] : null;
+  const localRef =
+    local?.[1] && !NON_PRD_PATH.test(local[1]) && /\/|prd/i.test(local[1]) ? local[1] : null;
   const ref = notion?.[0] || localRef || null;
   return ref ? ref.replace(/[.,;:]+$/, '') : null;
 }
@@ -383,6 +384,17 @@ export function handleSubmit(input) {
       agent_message:
         'No PRD yet — stopping the uno-prototype workflow. Create a PRD first with skills/uno-synthesize (or message @uno-bot in Slack), then run /uno-prototype again.',
     };
+  }
+
+  // A PRD link in a fresh start, while the PRD gate is still unanswered, answers it.
+  const startRef = started && !isFilled(card, 'prd_paste') ? extractPrdRef(own) : null;
+  if (startRef) {
+    card.prd_check = 'Yes';
+    card.prd_paste = startRef;
+    card._seen = filledStepsOf(card).length;
+    card.idle = 0;
+    writeCard(sessionId, card, dir);
+    return { continue: true, agent_message: startMessage(card, file) };
   }
 
   const filled = filledStepsOf(card);
