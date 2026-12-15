@@ -37,10 +37,10 @@ const Blanket = ({
         ...(inline && screenHeight != null
             ? { '--plus-overlay-screen-height': typeof screenHeight === 'number' ? `${screenHeight}px` : screenHeight }
             : {}),
-        // The blanket content box already excludes blanket padding once.
-        ...(inline && typeof screenHeight === 'string' && screenHeight.endsWith('%')
-            ? { '--plus-overlay-max-height': '100%' }
-            : {}),
+        // With a screen height set, the blanket is a box of that height whose content box already leaves its
+        // padding out, so the layer may fill it. Taking the padding off the screen height again would count
+        // it twice whenever that height is a percentage, which resolves against the content box.
+        ...(inline && screenHeight != null ? { '--plus-overlay-max-height': '100%' } : {}),
         ...style,
     };
 

@@ -1213,7 +1213,8 @@ export const BlanketConfirmOverPanel = {
     },
 };
 
-export const InlinePercentHeight = {
+/** An in-place Modal on a screen whose height is a percentage counts the blanket padding once: it shows whole in a frame that fits it. */
+export const BlanketPercentHeight = {
     render: () => (
         <div style={{ position: 'relative', height: '340px' /* demo frame */ }}>
             <Modal inline show screenHeight="100%" width="6-col" title="Move session" footer={footerActions} onClose={() => {}}>
@@ -1236,6 +1237,10 @@ export const InlinePercentHeight = {
         }
         await expect(modalRect.bottom, 'panel bottom is inside the frame').toBeLessThanOrEqual(frameRect.bottom);
         await expect(body.scrollHeight, 'body does not scroll').toBeLessThanOrEqual(body.clientHeight);
+        // The cap itself: the frame less the blanket padding above and below, once.
+        const cap = frameRect.height - 2 * tokenLength(canvasElement, '--blanket-pad-y');
+        await expect(modalRect.height, 'the panel stays under the cap').toBeLessThanOrEqual(cap);
+        await expect(modalRect.top - frameRect.top, 'the padding above shows once').toBeGreaterThanOrEqual(tokenLength(canvasElement, '--blanket-pad-y'));
     },
 };
 
