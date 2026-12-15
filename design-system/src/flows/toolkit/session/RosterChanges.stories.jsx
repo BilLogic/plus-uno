@@ -42,30 +42,31 @@ export const ANATOMY = [
     { label: 'Title', selector: `${DIALOG} h1`, component: 'Heading', description: '"Report a roster change: {student}"', side: 'top', at: 'start' },
     { label: 'Subline', selector: `${DIALOG} [id$="-report-subline"]`, component: 'Text, small, subtle', description: 'Who approves, and that the student stays on the roster until then; with the matcher, which students it lists', side: 'top', at: 'middle' },
     { label: 'Close', selector: `${DIALOG} .plus-close-btn`, component: 'CloseButton', description: 'Closes the pop-up; nothing is sent', side: 'top', at: 'end' },
-    { label: 'What changed?', selector: `${REPORT} .plus-radio-group`, component: 'RadioGroup', description: 'Moved to another class, Left the school, Same student as another record, Something else', side: 'start', at: 'start' },
-    { label: 'Follow-up field', selector: `${REPORT} .plus-text-field__control`, component: 'TextField', description: '"Which class now?" for a move; the record matcher for the same student', side: 'end', at: 'middle' },
+    { label: 'What changed?', selector: `${REPORT} [role="radiogroup"]`, component: 'RadioGroup', description: 'Moved to another class, Left the school, Same student as another record, Something else', side: 'start', at: 'start' },
+    { label: 'Which class now?', selector: `${REPORT} [data-report-detail]`, component: 'TextField, in the option\'s reveal', description: 'Under Moved to another class, once it is picked', side: 'end', at: 'middle' },
     { label: 'Anything to add?', selector: `${REPORT} textarea`, component: 'TextArea, optional', description: 'A note sent with the request', side: 'end', at: 'end' },
     { label: 'Not now', selector: `${DIALOG} .plus-dialog-footer button:first-child`, component: 'Button, default', description: 'Back to the pop-up, nothing sent', side: 'start', at: 'end' },
     { label: 'Send', selector: `${DIALOG} .plus-dialog-footer button:last-child`, component: 'Button, primary', description: '"Send to {supervisor}"; with something missing, marks the field to fix', side: 'end', at: 'end' },
     { label: 'Pop-up More menu', selector: '[role="menu"]', component: 'DropdownMenu', description: `${OTHER_STATES}from More in the student pop-up's header: Edit preferred name and Report a roster change`, side: 'end', at: 'start' },
     { label: 'Preferred name editor', selector: `${DIALOG} [data-name-edit]`, component: 'Flow-local form: TextField and Buttons', description: `${OTHER_STATES}in place of the pop-up's title: Preferred name, the legal name under it, Save and Cancel`, side: 'end', at: 'start' },
-    { label: 'Record matcher', selector: `${REPORT} [data-record-matcher]`, component: 'Flow-local: RadioGroup, card', description: `${OTHER_STATES}the school's other records with initials, grade, teacher and when last seen; the picked one tagged Selected`, side: 'end', at: 'middle' },
-    { label: 'Walk-in prompt', selector: '[data-walk-in]', component: 'SectionMessage, info, with RadioGroup', description: `${OTHER_STATES}under the list for a student added today: is this their usual class?`, side: 'end', at: 'end' },
-    { label: 'Roster tag', selector: '[data-roster-tag]', component: 'StatusTag with Tooltip', description: `${OTHER_STATES}beside the name: Added today (neutral) or Move pending (warning), its tooltip saying who and when`, side: 'end', at: 'middle' },
+    { label: 'Record matcher', selector: `${REPORT} [data-record-matcher]`, component: 'Flow-local: RadioGroup, card, in the option\'s reveal', description: `${OTHER_STATES}under Same student as another record: the school's other records, each with initials, then name over grade, teacher and when last seen; the picked one tagged Selected`, side: 'end', at: 'middle' },
+    { label: 'Walk-in prompt', selector: '[data-walk-in]', component: 'SectionMessage, info, with ButtonGroup', description: `${OTHER_STATES}under the list for a student added today: is this their usual class? Each answer is a button`, side: 'end', at: 'end' },
+    { label: 'Roster tag', selector: '[data-roster-tag]', component: 'StatusTag with Tooltip', description: `${OTHER_STATES}beside the name, or under it when the column is narrow: Added today (info) or Move pending (warning), its tooltip saying who and when`, side: 'end', at: 'middle' },
     { label: 'Result Flag', selector: '.plus-flag', component: 'Flag', description: `${OTHER_STATES}top right: the name saved, with Undo, or the request sent`, side: 'end', at: 'start' },
-    { label: 'Outcome message', selector: '[data-roster-outcome]', component: 'SectionMessage, success or warning', description: `${OTHER_STATES}above Students at the next session, when the supervisor approves or declines; each dismisses on its own`, side: 'end', at: 'start' },
+    { label: 'Outcome message', selector: '[data-roster-outcome]', component: 'SectionMessage, success or warning', description: `${OTHER_STATES}above Students at the next session, when the supervisor approves or declines`, side: 'end', at: 'start' },
+    { label: 'Dismiss', selector: '[data-roster-outcome] .plus-section-message-action', component: 'SectionMessage action', description: `${OTHER_STATES}on each outcome message; focus goes to the next message, or the page's title`, side: 'end', at: 'end' },
 ];
 
 export const RULES = [
-    'Report a roster change switches the open student pop-up to the report; it never opens a second Modal. Not now returns to the pop-up; Close closes it with nothing sent.',
-    'What changed? picks one of four. Moved to another class asks which class now; Same student as another record asks which record, listing only the school’s own students. Left the school and Something else ask nothing more. The note is optional.',
-    'Send goes to the session’s supervisor. Sent with something missing, the report stays, marks the field to fix and moves focus to it.',
-    'Nothing changes on the roster until the supervisor approves: the student stays, tagged Move pending, its tooltip saying who it went to and when, and a Flag at the top right confirms.',
-    'Edit preferred name opens the Preferred name field in place of the pop-up’s title, with the legal name under it, Save and Cancel; Enter saves and Escape cancels. Saved, the name shows everywhere in the session view (the row, the pop-up, the goal check-in and Reflect), and a Flag at the top right offers Undo while its timer runs.',
-    'A student added during the session is tagged Added today and stays on the roster. Under the list, a prompt asks whether this is their usual class; any answer sends it and the prompt goes. Tutors add no students here.',
-    'The next session shows the supervisor’s decisions above Students: approved in success, declined in warning with the reason. Each dismisses on its own.',
-    'A Flag goes when a student pop-up opens over it; what it confirms holds.',
-    'Reflect’s wrap-up lists the session’s roster changes: each change sent, pending, then each preferred name saved.',
+    'Report a roster change switches the open student pop-up to the report; it never opens a second Modal. Not now goes back to the pop-up and keeps what was filled in until the pop-up closes. Close closes it with nothing sent.',
+    'Single choices use RadioGroup, never a row of custom chips. A choice that needs more asks under itself: Moved to another class asks which class now, and Same student as another record asks which record, from the school\'s own students only. Left the school and Something else ask nothing more.',
+    'Optional fields are marked (optional), as Anything to add? is.',
+    'Send goes to the session\'s supervisor with only the answers for the change picked. Sent with something missing, the report stays, marks the field to fix and moves focus to it.',
+    'Nothing changes on the roster until the supervisor approves: the student stays, tagged Move pending, and the tooltip says who it went to and when. While a report waits, the student\'s More menu offers no second one.',
+    'Edit preferred name puts the Preferred name field in place of the pop-up\'s title, with Save and Cancel beside it and the legal name under it. Enter saves and Escape cancels. Saved, the name shows everywhere in the session view, and a Flag offers Undo; Undo puts the old name back and focus goes to the student\'s row. Saving the name emptied or unchanged is a Cancel.',
+    'A student added during the session is tagged Added today and stays on the roster. Under the list, a prompt asks whether this is their usual class; each answer is a button, and pressing one sends it and the prompt goes.',
+    'The next session shows the supervisor\'s decisions above Students: approved in success, declined in warning with the reason. Each has a Dismiss.',
+    'Reflect\'s wrap-up lists the session\'s roster changes: each change sent, pending, then each preferred name saved.',
 ];
 
 /** Today's roster as the list draws it, with each student's tag. */
@@ -232,8 +233,9 @@ export const WalkIn = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(within(canvas.getByRole('row', { name: /Ana Silva/ })).getByText('Added today')).toBeInTheDocument();
-        await expect(canvas.getByRole('heading', { name: 'Is this Ana’s usual class?' })).toBeInTheDocument();
-        await expect(canvas.getByText('Helps your supervisor keep Ms. Whitaker’s roster right.')).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { name: "Is this Ana's usual class?" })).toBeInTheDocument();
+        await expect(canvas.getByText("Helps your supervisor keep Ms. Whitaker's roster right.")).toBeInTheDocument();
+        await expect(within(canvas.getByRole('group', { name: "Is this Ana's usual class?" })).getAllByRole('button')).toHaveLength(3);
     },
 };
 
@@ -282,8 +284,9 @@ export const ReportMoved = {
     name: 'Report a roster change: moved',
     play: async ({ canvasElement }) => {
         const dialog = dialogOf(canvasElement);
-        await expect(dialog.getByRole('radio', { name: 'Moved to another class' })).toHaveAttribute('aria-checked', 'true');
-        await expect(dialog.getByRole('textbox', { name: 'Which class now?' })).toHaveValue("Mr. Osei's class");
+        const group = within(dialog.getByRole('radiogroup', { name: 'What changed?' }));
+        await expect(group.getByRole('radio', { name: 'Moved to another class' })).toHaveAttribute('aria-checked', 'true');
+        await expect(group.getByRole('textbox', { name: 'Which class now?' })).toHaveValue("Mr. Osei's class");
         await expect(dialog.getByText('Goes to Sam R. to approve. Lena stays on this roster until then.')).toBeInTheDocument();
         await expect(dialog.getByRole('button', { name: 'Send to Sam R.' })).toBeInTheDocument();
     },
@@ -308,13 +311,13 @@ export const Sent = {
     args: {
         scene: 'list',
         students: rowsOf(PRE_SESSION_ROSTER, { reports: { [LENA.id]: { ...MOVE, at: REPORT_SENT_TIME } } }),
-        flag: { title: 'Sent to Sam R.', children: 'Lena stays on this roster until it’s approved.' },
+        flag: { title: 'Sent to Sam R.', children: "Lena stays on this roster until it's approved." },
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const tag = within(canvas.getByRole('row', { name: /Lena Duarte/ })).getByText('Move pending');
-        await expect(tag.closest('[tabindex="0"]')).toHaveAccessibleDescription('Sent to Sam R. at 3:52 PM. Lena stays here until it’s approved.');
-        await expect(canvas.getByText('Lena stays on this roster until it’s approved.')).toBeInTheDocument();
+        await expect(tag.closest('[tabindex="0"]')).toHaveAccessibleDescription("Sent to Sam R. at 3:52 PM. Lena stays here until it's approved.");
+        await expect(canvas.getByText("Lena stays on this roster until it's approved.")).toBeInTheDocument();
     },
 };
 
@@ -329,7 +332,8 @@ export const Outcome = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByText("Sam R. approved: Lena Duarte moved to Mr. Osei's class.")).toBeInTheDocument();
-        await expect(canvas.getByText('Sam R. declined your request for Wren Haddad: “The schedule change starts in January.”')).toBeInTheDocument();
+        await expect(canvas.getByText('Sam R. declined your request for Wren Haddad: "The schedule change starts in January."')).toBeInTheDocument();
+        await expect(canvas.getAllByRole('button', { name: 'Dismiss' })).toHaveLength(2);
         await expect(canvas.queryByRole('row', { name: /Lena Duarte/ })).toBeNull();
     },
 };

@@ -19,7 +19,7 @@ Toolkit › Session view: the tutor's view of one session, from Get ready to Ref
 Each Screen sits in the Flow's Frame (`design-system/src/flows/toolkit/session/SessionFlow.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Frame`, `FrameToggle`, `Modal`, `Page`, `Section`, `Table`
-- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonItem`, `Checkbox`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `LinkButton`, `PageHeader`, `Popup`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `VisuallyHidden`
+- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `Checkbox`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `LinkButton`, `PageHeader`, `Popup`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `VisuallyHidden`
 
 ## Screens
 

@@ -1,7 +1,7 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Avatar, Button, RadioGroup, SectionMessage, StatusTag, TextArea, TextField } from '@/components';
+import { Avatar, Button, ButtonGroup, RadioGroup, SectionMessage, StatusTag, TextArea, TextField } from '@/components';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Forms', 'Errors', 'Notifications'];
@@ -17,7 +17,7 @@ export const ROSTER_CHANGE_KINDS = [
 /** A report before anything is picked. */
 export const EMPTY_REPORT = { change: null, detail: '', match: null, note: '' };
 
-/** The walk-in prompt's answers, as its radio group lists them. */
+/** The walk-in prompt's answers, in the order its buttons show them. */
 export const WALK_IN_ANSWERS = ['Yes, usual class', 'Only visiting today', 'Not sure'];
 
 const firstOf = (name) => name.split(' ')[0];
@@ -38,10 +38,10 @@ export const shownAs = (student, saved) => {
 export const rosterTagOf = (student, { report, walkIn, supervisor }) => {
     const first = student.firstName ?? student.name.split(' ')[0];
     if (report) {
-        return { text: 'Move pending', appearance: 'warning', tip: `Sent to ${supervisor} at ${report.at}. ${first} stays here until it’s approved.` };
+        return { text: 'Move pending', appearance: 'warning', tip: `Sent to ${supervisor} at ${report.at}. ${first} stays here until it's approved.` };
     }
     if (walkIn) {
-        return { text: 'Added today', appearance: 'neutral', tip: `${walkIn.addedBy} added ${first} at ${walkIn.at}. ${first} stays on this roster.` };
+        return { text: 'Added today', appearance: 'info', tip: `${walkIn.addedBy} added ${first} at ${walkIn.at}. ${first} stays on this roster.` };
     }
     return undefined;
 };
@@ -58,6 +58,13 @@ export const reportChangeText = (report, records = []) => {
     return `Something else · ${at}`;
 };
 
+/** A report as it is sent: only the answers that belong to the change picked. */
+export const reportToSend = (report) => ({
+    ...report,
+    detail: report.change === 'moved' ? report.detail.trim() : '',
+    match: report.change === 'same' ? report.match : null,
+});
+
 /** What a report is still missing, by field, in the order the form asks; none when it can be sent. */
 export const reportErrors = (report) => {
     const errors = {};
@@ -68,45 +75,38 @@ export const reportErrors = (report) => {
 };
 
 const STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' };
-const EDIT_ROW = { display: 'flex', alignItems: 'flex-start', gap: 'var(--inline-md)', flexWrap: 'wrap' };
+const EDITOR = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' };
+// The field carries no caption, so its box ends the column and Save and Cancel line up with it from the bottom.
+const EDIT_ROW = { display: 'flex', alignItems: 'flex-end', gap: 'var(--inline-md)', flexWrap: 'wrap' };
 const NAME_FIELD = { inlineSize: 'var(--field-width-md)', maxInlineSize: '100%' };
-const BUTTONS = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-md)' };
-const RECORD_LABEL = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-md)', flexWrap: 'wrap' };
+const HELPER = { margin: 0, color: 'var(--ds-text-subtle)' };
+const RECORD_LABEL = { display: 'flex', alignItems: 'flex-start', gap: 'var(--inline-md)' };
+const RECORD_TEXT = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' };
+const RECORD_NAME = { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--inline-md)' };
 const LINE = { margin: 0, color: 'var(--ds-text-subtle)' };
 
 /**
- * The preferred-name editor the student pop-up's More menu opens under its
- * title: the Preferred name field, starting from the name the student goes
- * by now, with the legal name under it, then Save and Cancel beside the
- * field. It takes focus as it opens. Enter saves and Escape cancels, without
- * closing the pop-up.
+ * The preferred-name editor the student pop-up's More menu opens in place of
+ * its title: the Preferred name field, starting from the name the student
+ * goes by now, Save and Cancel beside it, and the legal name under it. It
+ * takes focus as it opens. Enter saves and Escape cancels, without closing
+ * the pop-up; Save with the name emptied or unchanged is a Cancel.
  */
 export const PreferredNameEdit = ({ legalName, defaultValue = '', onSave, onCancel }) => {
     const [value, setValue] = useState(defaultValue);
-    const row = useRef(null);
     const input = useRef(null);
-    const buttons = useRef(null);
+    const helperId = `${useId()}-legal`;
 
     useEffect(() => {
         input.current?.focus();
         input.current?.select();
     }, []);
 
-    // Save and Cancel line up with the field's box, under its label: measured from the field as drawn.
-    useLayoutEffect(() => {
-        const align = () => {
-            const box = row.current?.querySelector('.plus-field');
-            if (!box || !buttons.current) return;
-            const rect = box.getBoundingClientRect();
-            // Measured where there is layout; jsdom draws nothing.
-            if (!rect.width) return;
-            buttons.current.style.marginBlockStart = `${rect.top - row.current.getBoundingClientRect().top}px`;
-        };
-        align();
-        row.current?.ownerDocument.fonts?.ready.then(align);
-    }, []);
-
-    const save = () => onSave?.(value.trim());
+    const save = () => {
+        const name = value.trim();
+        if (!name || name === defaultValue) onCancel?.();
+        else onSave?.(name);
+    };
 
     const keyDown = (event) => {
         if (event.key === 'Enter') {
@@ -120,24 +120,26 @@ export const PreferredNameEdit = ({ legalName, defaultValue = '', onSave, onCanc
         }
     };
 
+    // The legal name sits under the whole row, so it does not push the field above Save and Cancel; the field names it as its description.
     return (
-        <div ref={row} style={EDIT_ROW} data-name-edit>
-            <div style={NAME_FIELD}>
-                <TextField
-                    label="Preferred name"
-                    spacing="compact"
-                    value={value}
-                    inputRef={input}
-                    caption={`Legal name stays ${legalName}.`}
-                    autoComplete="off"
-                    onChange={(event) => setValue(event.target.value)}
-                    onKeyDown={keyDown}
-                />
-            </div>
-            <span ref={buttons} style={BUTTONS}>
+        <div style={EDITOR} data-name-edit>
+            <div style={EDIT_ROW}>
+                <div style={NAME_FIELD}>
+                    <TextField
+                        label="Preferred name"
+                        spacing="compact"
+                        value={value}
+                        inputRef={input}
+                        autoComplete="off"
+                        aria-describedby={helperId}
+                        onChange={(event) => setValue(event.target.value)}
+                        onKeyDown={keyDown}
+                    />
+                </div>
                 <Button text="Save" appearance="primary" onClick={save} />
                 <Button text="Cancel" onClick={onCancel} />
-            </span>
+            </div>
+            <p id={helperId} className="body-sm" style={HELPER}>{`Legal name stays ${legalName}.`}</p>
         </div>
     );
 };
@@ -147,7 +149,7 @@ PreferredNameEdit.propTypes = {
     legalName: PropTypes.string.isRequired,
     /** The name the field starts from: the first name the student goes by now. */
     defaultValue: PropTypes.string,
-    /** Save, or Enter: called with the name as typed, trimmed. */
+    /** Save, or Enter: called with the name as typed, trimmed, when it is new. */
     onSave: PropTypes.func,
     /** Cancel, or Escape. */
     onCancel: PropTypes.func,
@@ -164,8 +166,8 @@ const recordShape = PropTypes.shape({
 
 /**
  * The record matcher: "Which record?", the school's other student records
- * as cards to pick one from, each with its initials, name, and grade,
- * teacher and when last seen; the picked one is tagged Selected.
+ * as cards to pick one from, each with its initials, then its name over its
+ * grade, teacher and when last seen; the picked one is tagged Selected.
  */
 export const RecordMatcher = ({ records, value, error, onChange }) => (
     <RadioGroup
@@ -177,15 +179,20 @@ export const RecordMatcher = ({ records, value, error, onChange }) => (
         data-record-matcher
         options={records.map((record) => ({
             value: record.id,
+            // The detail goes in the label, under the name and beside the avatar; the radio's own caption would start under the avatar.
             label: (
                 <span style={RECORD_LABEL}>
                     <Avatar initials={record.initials} size={24} />
-                    <span>{record.name}</span>
-                    {/* The radio says it is picked; the tag shows it. */}
-                    {record.id === value ? <span aria-hidden="true"><StatusTag appearance="info">Selected</StatusTag></span> : null}
+                    <span style={RECORD_TEXT}>
+                        <span style={RECORD_NAME}>
+                            {record.name}
+                            {/* The radio says it is picked; the tag shows it. */}
+                            {record.id === value ? <span aria-hidden="true"><StatusTag appearance="info">Selected</StatusTag></span> : null}
+                        </span>
+                        <span className="body-sm" style={LINE}>{`${record.grade} · ${record.teacher} · last seen ${record.lastSeen}`}</span>
+                    </span>
                 </span>
             ),
-            description: `${record.grade} · ${record.teacher} · last seen ${record.lastSeen}`,
         }))}
     />
 );
@@ -209,12 +216,26 @@ RecordMatcher.propTypes = {
  *
  * The report: "What changed?" picks one of four; a move asks which class
  * now, and the same student as another record asks which record, from the
- * school's own students. A note is optional.
+ * school's own students, each under the choice it follows. A note is optional.
  * Nothing changes on the roster until the supervisor approves. Sent with
  * something missing, the form stays and marks the field to fix.
  */
 const RosterChanges = ({ report = EMPTY_REPORT, records = [], errors = {}, onChange }) => {
     const set = (part) => onChange?.({ ...report, ...part });
+    const follow = {
+        moved: (
+            <TextField
+                label="Which class now?"
+                value={report.detail}
+                isInvalid={Boolean(errors.detail)}
+                errorMessage={errors.detail}
+                autoComplete="off"
+                data-report-detail
+                onChange={(event) => set({ detail: event.target.value })}
+            />
+        ),
+        same: <RecordMatcher records={records} value={report.match} error={errors.match} onChange={(match) => set({ match })} />,
+    };
     return (
         <div style={STACK} data-roster-report>
             <RadioGroup
@@ -222,21 +243,8 @@ const RosterChanges = ({ report = EMPTY_REPORT, records = [], errors = {}, onCha
                 value={report.change}
                 error={errors.change}
                 onChange={(change) => set({ change })}
-                options={ROSTER_CHANGE_KINDS}
+                options={ROSTER_CHANGE_KINDS.map((kind) => (follow[kind.value] ? { ...kind, reveal: follow[kind.value] } : kind))}
             />
-            {report.change === 'moved' ? (
-                <TextField
-                    label="Which class now?"
-                    value={report.detail}
-                    isInvalid={Boolean(errors.detail)}
-                    errorMessage={errors.detail}
-                    autoComplete="off"
-                    onChange={(event) => set({ detail: event.target.value })}
-                />
-            ) : null}
-            {report.change === 'same' ? (
-                <RecordMatcher records={records} value={report.match} error={errors.match} onChange={(match) => set({ match })} />
-            ) : null}
             <TextArea
                 label="Anything to add?"
                 labelMarker="optional"
@@ -267,21 +275,22 @@ RosterChanges.propTypes = {
 /**
  * The walk-in prompt under the Students list, for a student added during
  * the session: asks whether this is their usual class, for the supervisor
- * keeping the teacher's roster. Any answer sends it and the prompt goes.
+ * keeping the teacher's roster. Each answer is a button that sends on one
+ * press, and the prompt goes.
  */
 export const WalkInPrompt = ({ student, teacher, onAnswer }) => {
     const first = student.firstName ?? firstOf(student.name);
-    const question = `Is this ${first}’s usual class?`;
+    const question = `Is this ${first}'s usual class?`;
     return (
         <SectionMessage appearance="info" title={question} headingLevel={3} dismissible={false} data-walk-in={student.id}>
-            <p style={LINE}>{`Helps your supervisor keep ${teacher}’s roster right.`}</p>
-            <RadioGroup
-                aria-label={question}
-                orientation="inline"
-                value={null}
-                onChange={(answer) => onAnswer?.(student.id, answer)}
-                options={WALK_IN_ANSWERS}
-            />
+            <div style={STACK}>
+                <p style={LINE}>{`Helps your supervisor keep ${teacher}'s roster right.`}</p>
+                <ButtonGroup label={question}>
+                    {WALK_IN_ANSWERS.map((answer) => (
+                        <Button key={answer} text={answer} spacing="compact" onClick={() => onAnswer?.(student.id, answer)} />
+                    ))}
+                </ButtonGroup>
+            </div>
         </SectionMessage>
     );
 };
@@ -302,19 +311,20 @@ WalkInPrompt.propTypes = {
 /** An outcome as its message words it. */
 export const outcomeText = (outcome, supervisor) => (outcome.decision === 'approved'
     ? `${supervisor} approved: ${outcome.student} moved to ${outcome.toClass}.`
-    : `${supervisor} declined your request for ${outcome.student}: “${outcome.reason}”`);
+    : `${supervisor} declined your request for ${outcome.student}: "${outcome.reason}"`);
 
 /**
  * What the supervisor decided on roster changes sent last session, above
  * Students at the next session: approved in success, declined in warning
- * with the reason. Each dismisses on its own.
+ * with the reason. Each has its own Dismiss.
  */
 export const RosterOutcomes = ({ outcomes, supervisor, onDismiss }) => outcomes.map((outcome) => (
     <SectionMessage
         key={outcome.id}
         appearance={outcome.decision === 'approved' ? 'success' : 'warning'}
-        onDismiss={() => onDismiss?.(outcome.id)}
-        data-roster-outcome={outcome.decision}
+        dismissible={false}
+        actions={[{ text: 'Dismiss', onClick: () => onDismiss?.(outcome.id) }]}
+        data-roster-outcome={outcome.id}
     >
         {outcomeText(outcome, supervisor)}
     </SectionMessage>
@@ -331,7 +341,7 @@ RosterOutcomes.propTypes = {
     })).isRequired,
     /** Who decided: the session's supervisor. */
     supervisor: PropTypes.string.isRequired,
-    /** Called with an outcome's id once its message is dismissed. */
+    /** Dismiss: called with the outcome's id. */
     onDismiss: PropTypes.func,
 };
 

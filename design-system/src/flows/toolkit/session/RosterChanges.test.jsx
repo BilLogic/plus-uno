@@ -1,6 +1,6 @@
 import React from 'react';
 import { composeStories } from '@storybook/react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,6 +11,7 @@ import RosterChanges, {
     PreferredNameEdit,
     reportChangeText,
     reportErrors,
+    reportToSend,
     rosterTagOf,
     shownAs,
 } from './RosterChanges.jsx';
@@ -59,16 +60,23 @@ describe('Flows › Toolkit › Parts › Roster changes', () => {
         const walkIn = { addedBy: 'Jordan', at: '3:41 PM' };
         expect(rosterTagOf(IRIS, { supervisor: 'Sam R.' })).toBeUndefined();
         expect(rosterTagOf(IRIS, { walkIn, supervisor: 'Sam R.' })).toEqual({
-            text: 'Added today', appearance: 'neutral', tip: 'Jordan added Iris at 3:41 PM. Iris stays on this roster.',
+            text: 'Added today', appearance: 'info', tip: 'Jordan added Iris at 3:41 PM. Iris stays on this roster.',
         });
         expect(rosterTagOf(IRIS, { walkIn, report: { at: '3:52 PM' }, supervisor: 'Sam R.' })).toEqual({
-            text: 'Move pending', appearance: 'warning', tip: 'Sent to Sam R. at 3:52 PM. Iris stays here until it’s approved.',
+            text: 'Move pending', appearance: 'warning', tip: "Sent to Sam R. at 3:52 PM. Iris stays here until it's approved.",
         });
+    });
+
+    it('sends only the answers that belong to the change picked', () => {
+        const filled = { change: 'left', detail: "Mr. Osei's class", match: 'lena-ortiz', note: 'Moved away.' };
+        expect(reportToSend(filled)).toEqual({ change: 'left', detail: '', match: null, note: 'Moved away.' });
+        expect(reportToSend({ ...filled, change: 'moved', detail: '  Room 12 ' })).toEqual({ change: 'moved', detail: 'Room 12', match: null, note: 'Moved away.' });
+        expect(reportToSend({ ...filled, change: 'same' })).toEqual({ change: 'same', detail: '', match: 'lena-ortiz', note: 'Moved away.' });
     });
 
     it('words the supervisor’s decisions', () => {
         expect(outcomeText({ decision: 'approved', student: 'Lena Duarte', toClass: "Mr. Osei's class" }, 'Sam R.')).toBe("Sam R. approved: Lena Duarte moved to Mr. Osei's class.");
-        expect(outcomeText({ decision: 'declined', student: 'Wren Haddad', reason: 'Not this term.' }, 'Sam R.')).toBe('Sam R. declined your request for Wren Haddad: “Not this term.”');
+        expect(outcomeText({ decision: 'declined', student: 'Wren Haddad', reason: 'Not this term.' }, 'Sam R.')).toBe('Sam R. declined your request for Wren Haddad: "Not this term."');
     });
 
     it('saves the trimmed name on Enter and cancels on Escape without the key reaching the pop-up', async () => {
@@ -90,14 +98,28 @@ describe('Flows › Toolkit › Parts › Roster changes', () => {
         expect(outside).not.toHaveBeenCalled();
     });
 
+    it('treats Save with the name emptied or unchanged as Cancel', async () => {
+        const user = userEvent.setup();
+        const onSave = vi.fn();
+        const onCancel = vi.fn();
+        render(<PreferredNameEdit legalName="Iris Calloway" defaultValue="Iris" onSave={onSave} onCancel={onCancel} />);
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+        const field = screen.getByRole('textbox', { name: 'Preferred name' });
+        await user.clear(field);
+        await user.type(field, '   {Enter}');
+        expect(onCancel).toHaveBeenCalledTimes(2);
+        expect(onSave).not.toHaveBeenCalled();
+    });
+
     it('marks the field to fix and shows the follow-up the choice asks for', () => {
         const { rerender } = render(<RosterChanges report={EMPTY_REPORT} errors={{ change: 'Pick what changed' }} />);
         expect(screen.getByText('Pick what changed')).toBeInTheDocument();
         expect(screen.queryByRole('textbox', { name: 'Which class now?' })).toBeNull();
         rerender(<RosterChanges report={{ ...EMPTY_REPORT, change: 'moved' }} errors={{ detail: 'Add the class' }} />);
-        expect(screen.getByRole('textbox', { name: 'Which class now?' })).toHaveAttribute('aria-invalid', 'true');
+        const group = screen.getByRole('radiogroup', { name: 'What changed?' });
+        expect(within(group).getByRole('textbox', { name: 'Which class now?' })).toHaveAttribute('aria-invalid', 'true');
         rerender(<RosterChanges report={{ ...EMPTY_REPORT, change: 'same' }} records={MATCH_RECORDS} />);
-        expect(screen.getByRole('radiogroup', { name: 'Which record?' })).toBeInTheDocument();
+        expect(within(group).getByRole('radiogroup', { name: 'Which record?' })).toBeInTheDocument();
         expect(screen.queryByRole('textbox', { name: 'Which class now?' })).toBeNull();
     });
 

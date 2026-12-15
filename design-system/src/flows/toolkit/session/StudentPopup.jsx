@@ -23,11 +23,11 @@ import {
 } from '@/components';
 import { Modal, Section } from '@/templates';
 
-import { GOAL_STATUSES, GOAL_WEEKS, SUPERVISOR, TIPS_UPDATED } from '../fixtures.js';
+import { GOAL_STATUSES, GOAL_WEEKS, REFLECTION_SESSION, SUPERVISOR, TIPS_UPDATED } from '../fixtures.js';
 import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
 import { DescribedText } from '../sessions/describedControls.jsx';
 import { goalTone } from './StudentRows.jsx';
-import RosterChanges, { EMPTY_REPORT, PreferredNameEdit, reportErrors } from './RosterChanges.jsx';
+import RosterChanges, { EMPTY_REPORT, PreferredNameEdit, reportErrors, reportToSend } from './RosterChanges.jsx';
 import GoalCheckin, { amountOf, cycleOf, goalsShape, strategySentence, useGoalCheckin } from './GoalCheckin.jsx';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -401,8 +401,10 @@ const tipItem = (tip, index, idPrefix) => {
  * newest first, with Back; it never opens a second Modal.
  *
  * The header's More menu has Edit preferred name, which opens the name
- * editor under the title, and Report a roster change, which turns the same
- * Modal into the report, with Not now back to the tabs.
+ * editor in place of the title, and Report a roster change, which turns the
+ * same Modal into the report, with Not now back to the tabs and the draft
+ * kept until the pop-up closes. While a report waits for approval
+ * (`reportPending`) the menu offers no second one.
  *
  * It draws in place (`inline`) on the flows' in-place Modal layer, covering
  * its positioned container; the host makes what is behind it inert and puts
@@ -430,8 +432,9 @@ const StudentPopup = ({
     onNoteChange,
     onSaveNote = () => Promise.resolve(),
     supervisor = SUPERVISOR.name,
-    school,
+    school = REFLECTION_SESSION.school,
     records = [],
+    reportPending = false,
     initialReport,
     initialNameEdit = false,
     initialMoreOpen = false,
@@ -493,9 +496,11 @@ const StudentPopup = ({
         onHideShare?.();
     };
 
-    // Open, focus goes to Today's note, the first field.
+    // Open, focus goes to Today's note, the first field; a story that opens on the name editor or the More menu keeps focus there.
     useEffect(() => {
-        if (show) tipsPanel.current?.querySelector('textarea')?.focus();
+        if (show && !initialNameEdit && !initialMoreOpen) tipsPanel.current?.querySelector('textarea')?.focus();
+        // Read on opening only.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [show]);
 
     // Focus follows a move between Tips and notes and All notes once the view it names is drawn.
@@ -506,6 +511,15 @@ const StudentPopup = ({
     });
 
     const [editingName, setEditingName] = useState(initialNameEdit);
+    // A story that opens on the More menu opens it once the pop-up is drawn, so the menu's layer lands above the pop-up's.
+    const [moreOpen, setMoreOpen] = useState(false);
+    useEffect(() => {
+        if (!initialMoreOpen) return undefined;
+        const frame = requestAnimationFrame(() => setMoreOpen(true));
+        return () => cancelAnimationFrame(frame);
+        // Once, on opening.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     const editName = () => setEditingName(true);
     const focusMore = () => headerRow.current?.querySelector(`button[aria-label="${MORE}"]`)?.focus();
 
@@ -516,12 +530,13 @@ const StudentPopup = ({
     const reportBody = useRef(null);
     const sublineId = `${idPrefix}-report-subline`;
     const firstRadio = (selector = '') => reportBody.current?.querySelector(`${selector} [role="radio"]`);
+    // The choice the group's tab stop is on: the one picked, or the first.
+    const changeRadio = () => reportBody.current?.querySelector('[role="radio"][aria-checked="true"]') ?? firstRadio();
+    // The draft holds while the pop-up is open, so Not now and back finds it as it was; a pop-up opens fresh.
     const startReport = () => {
-        setReport(EMPTY_REPORT);
-        setTried(false);
         setEditingName(false);
         // A frame later: a radio group focused while it mounts loses its tab stop.
-        focusNext.current = () => requestAnimationFrame(() => firstRadio()?.focus());
+        focusNext.current = () => requestAnimationFrame(() => changeRadio()?.focus());
         setView('report');
     };
     const notNow = () => {
@@ -532,13 +547,13 @@ const StudentPopup = ({
     const send = () => {
         const missing = reportErrors(report);
         if (missing.change) firstRadio()?.focus();
-        else if (missing.detail) reportBody.current?.querySelector('input[type="text"], input:not([type])')?.focus();
+        else if (missing.detail) reportBody.current?.querySelector('[data-report-detail]')?.focus();
         else if (missing.match) firstRadio('[data-record-matcher]')?.focus();
         if (Object.keys(missing).length) {
             setTried(true);
             return;
         }
-        onSendReport?.(student.id, report);
+        onSendReport?.(student.id, reportToSend(report));
     };
 
     const seeAll = () => {
@@ -604,12 +619,14 @@ const StudentPopup = ({
             <span style={END}>
                 {view === 'main' ? (
                     <DropdownMenu
-                        defaultOpen={initialMoreOpen}
+                        isOpen={moreOpen}
+                        onOpenChange={setMoreOpen}
                         placement="bottom-end"
-                        trigger={<IconButton icon="ellipsis" label={MORE} tooltip={MORE} appearance="subtle" />}
+                        trigger={<IconButton icon="ellipsis" label={MORE} appearance="subtle" />}
                     >
                         <ButtonItem onClick={editName}>Edit preferred name</ButtonItem>
-                        <ButtonItem onClick={startReport}>Report a roster change</ButtonItem>
+                        {/* One report at a time: while one waits for approval, the menu offers none. */}
+                        {reportPending ? null : <ButtonItem onClick={startReport}>Report a roster change</ButtonItem>}
                     </DropdownMenu>
                 ) : null}
                 <CloseButton label="Close" onClick={onClose} />
@@ -619,7 +636,7 @@ const StudentPopup = ({
     const inReport = view === 'report';
     // The line under the report's title says who decides; once the matcher shows, which students it lists.
     const subline = report.change === 'same'
-        ? `Goes to ${supervisor} to approve. Only ${school ?? 'this school’s'} students show here.`
+        ? `Goes to ${supervisor} to approve. Only ${school} students show here.`
         : `Goes to ${supervisor} to approve. ${first} stays on this roster until then.`;
     let header = titleRow;
     if (inReport) {
@@ -850,6 +867,8 @@ StudentPopup.propTypes = {
     supervisor: PropTypes.string,
     /** The session's school, whose students alone the record matcher lists. */
     school: PropTypes.string,
+    /** Whether a roster change sent for this student still waits for approval: the More menu then offers none. */
+    reportPending: PropTypes.bool,
     /** The school's other student records, for the record matcher (`MATCH_RECORDS`): `{ id, name, initials, grade, teacher, lastSeen }` each. */
     records: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,
