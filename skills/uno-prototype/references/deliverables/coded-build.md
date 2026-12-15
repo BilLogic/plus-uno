@@ -86,7 +86,8 @@ the shape script and records the rest as unavailable, not as failures:
   clean — scripts can pass while the page is visibly broken; the browser is
   the check of record for UI.
 
-**Exit (required):** not done until **reviewers/ds-lens** has run: each
-finding fixed or listed with its rule. The report lists findings and fixes,
-then the manifest: fidelity · tools · PRD link · `ds check` result · other
-failures. Hand to `skills/uno-review`.
+**Exit (required):** done means **reviewers/ds-lens** has run and each
+finding is fixed or listed with its rule. The report lists findings and
+fixes; the manifest: fidelity · tools · PRD link · `ds check`
+(`check:ds-usage`) result (`clean` or escapes) · other
+failures. Then `skills/uno-review` (stage lens).

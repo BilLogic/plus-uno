@@ -52,8 +52,9 @@ work — the designer's manual path carries no skill; it re-joins at review.
    mark); recommend nothing yet.
 3. **Deliver** — the five fidelity dials select the deliverable and its ONE
    reference doc (table below); plan, produce, validate per that doc.
-4. **Exit** — ds-lens pass (required on a coded build: findings fixed or listed in the report) · one-line manifest · hand to `skills/uno-review`
-   (method §5). Iteration or a failed review re-enters at the reflection
+4. **Exit** — ds-lens pass (required on a coded build:
+   `references/deliverables/coded-build.md`) · one-line manifest · hand to
+   `skills/uno-review` (method §5). Iteration or a failed review re-enters at the reflection
    (`reflect_learn`), not at "fix the artifact".
 
 Always optimize for **learning, not completeness**: the successful prototype is

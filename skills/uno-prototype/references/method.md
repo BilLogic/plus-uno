@@ -198,8 +198,8 @@ Before any artifact leaves the skill:
    deliverables carry their validation inside the spec (§3).
 2. **DS-lens validation pass** — a conformance check at the artifact's own
    fidelity (no token nits on a flow sketch; full rigor on a hi-fi build).
-   Required on a coded build: it does not report done until ds-lens has run
-   and each finding is fixed or listed. Major findings loop back to the route
+   A coded build's exit rule lives in
+   `references/deliverables/coded-build.md`. Major findings loop back to the route
    decision (§2).
 3. **Artifact manifest** — one line: fidelity · tools used · PRD link · issue link ·
    stories built (IDs) and stories deferred (IDs), plus any unresolved check failures
