@@ -94,7 +94,8 @@ test('the Table page names the footer gap its styles use and when the count show
   assert.match(read('design-system/src/templates/Table/Table.scss'), /gap: var\(--table-inline\)/);
   assert.match(page, /gap between the table and the footer slot/);
   assert.doesNotMatch(page, /Gap between the table and footer, and inside/);
-  assert.match(page, /once a filter is applied/);
+  assert.match(page, /at the end of the Search row/);
+  assert.doesNotMatch(page, /count once a filter is applied/);
   assert.doesNotMatch(page, /The count sits in the Section header,|Search, filters and the record count live/);
 });
 
