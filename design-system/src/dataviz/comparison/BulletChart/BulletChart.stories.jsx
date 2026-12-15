@@ -114,6 +114,6 @@ export const WithBands = {
         await waitFor(() => {
             expect(canvasElement.querySelector('.highcharts-container')).not.toBeNull();
         });
-        expect(canvasElement.querySelectorAll('.highcharts-plot-band')).toHaveLength(3);
+        await expect(canvasElement.querySelectorAll('.highcharts-plot-band')).toHaveLength(3);
     },
 };

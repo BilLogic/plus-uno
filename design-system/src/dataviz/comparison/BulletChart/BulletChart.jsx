@@ -99,7 +99,7 @@ BulletChart.propTypes = {
     height: PropTypes.number,
     /** Sort categories from most to least by default; pass false for ordinal or temporal axes. */
     sort: PropTypes.bool,
-    /** The danger, warning and success ranges behind the bars, on a 0 to 100 scale. Drawn only when asked. */
+    /** The danger, warning and success ranges behind the bars, on a 0 to 100 scale. Off by default; pass true to draw them. */
     bands: PropTypes.bool,
     /** The top of the value scale. Defaults to 100; pass the largest value the bars can reach when the values are not percentages. */
     max: PropTypes.number,

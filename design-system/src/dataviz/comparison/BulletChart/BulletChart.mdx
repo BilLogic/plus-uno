@@ -52,7 +52,7 @@ fixed at 0 to 100.
     head={['Part', 'What it does']}
     rows={[
         ['Bar', <>One per item in <C>data</C>; length is <C>y</C>, filled with <C>--chart-brand</C>.</>],
-        ['Target', <>A tick across the bar at <C>target</C> in <C>--chart-gray-boldest</C> so it reads on every band.</>],
+        ['Target', <>A tick across the bar at <C>target</C> in <C>--chart-gray-boldest</C> so it reads against the bar and any band.</>],
         ['Bands', <>Drawn only when <C>bands</C> is passed. Fixed ranges: 0–60 in <C>--ds-background-danger</C>, 60–80 in <C>--ds-background-warning</C>, 80–100 in <C>--ds-background-success</C>.</>],
         ['Category axis', <>Names each row from <C>categories</C>.</>],
         ['Value axis', <>From 0 to <C>max</C>, 100 by default. <C>valueAxis={'{false}'}</C> hides its numbers.</>],
@@ -83,7 +83,15 @@ roughly 60 to 80 px per row.
 />
 ```
 
-<DocsCanvasShell attachSourceBelow description={<>Pass <C>bands</C> to draw the three quality ranges behind the bars.</>}>
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Quality bands
+
+Bands are off by default. Pass `bands` to draw the danger, warning and success ranges behind the bars, on the 0 to 100 scale.
+
+<DocsCanvasShell attachSourceBelow description={<>The same three metrics over their quality ranges.</>}>
     <Canvas of={BulletChartStories.WithBands} story={{ inline: true }} layout="padded" sourceState="hidden" />
 </DocsCanvasShell>
 
