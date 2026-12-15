@@ -157,8 +157,9 @@ jobs:
 
       # >>> GENERATED (docs-fit-links-checks) by scripts/generate-check-scripts.mjs from scripts/checks.registry.mjs — do not edit between the markers; run `npm run generate:check-registry`.
       # The redline check's measure step in a real Chromium: a tiny form must come
-      # back with every box, gap and control the judge reads. Seconds, so it runs
-      # first in this job, the one that already measures pages at four widths.
+      # back with every box, gap and control the judge reads, and the known-bad
+      # fixture story must report its two filled buttons. It starts its own
+      # Storybook; it runs first in this job, which already measures pages at four widths.
       - name: npm run test:redline-measure
         run: npm run test:redline-measure
 

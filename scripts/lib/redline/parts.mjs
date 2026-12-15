@@ -1,0 +1,104 @@
+/**
+ * The design-system parts the redline rules recognize, by the class names the
+ * components render. Each name is read from its component's source; a rename
+ * there has to land here, or the rule that needs the part stops seeing it.
+ *
+ * The measure step is handed `MEASURE_PARTS` so it measures these boxes, and
+ * the judge reads `kindOf` to tell a Card from a Table from a Modal. Nothing
+ * here is a number.
+ */
+
+/** One class per part; an element is the part when it carries the class. */
+export const PART_CLASSES = {
+  // templates/Card/Card.jsx: the root and the inner box that carries `--card-pad`.
+  card: 'plus-template-card',
+  cardInner: 'plus-template-card-inner',
+  // templates/Section/Section.jsx: the root, and the columns a table can span.
+  section: 'plus-template-section',
+  // components/text-and-data-display/Table/TableParts.jsx, and the Table template's wrapper.
+  table: 'plus-table',
+  tableTemplate: 'plus-table-template',
+  // templates/Modal: the Blanket, its docs stand-in, and the Dialog it holds.
+  blanket: 'plus-modal-blanket',
+  blanketInline: 'plus-modal-blanket-inline',
+  modal: 'plus-modal',
+  dialog: 'plus-dialog',
+  dialogBody: 'plus-dialog-body',
+  // The Popup family: the positioners carry the layer, the surfaces are what a reader sees.
+  popupPositioner: 'plus-popup-positioner',
+  menuPositioner: 'plus-dropdown-menu-positioner',
+  tooltipPositioner: 'plus-tooltip-positioner',
+  popup: 'plus-popup',
+  menu: 'plus-dropdown-menu',
+  listbox: 'plus-listbox',
+  // components/messaging/Flag/Flag.scss: the container carries the layer.
+  flagContainer: 'plus-flag-container',
+  // The floating Sidebar and Panels (templates/Frame/Frame.scss, templates/Panel/Panel.scss).
+  sidebarRaised: 'plus-frame__sidebar--raised',
+  panelOverlay: 'plus-frame__panel--overlay',
+  panelPeek: 'plus-frame__panel--peek',
+  panelLayer: 'plus-panel-overlay',
+  // A Card on the raised surface or being dragged: the floating cards (templates/Card/Card.jsx).
+  cardRaised: 'plus-template-card--surface-raised',
+  cardDragging: 'plus-template-card--dragging',
+  // components/messaging/SectionMessage/SectionMessage.jsx: the column that stacks its title, text and actions.
+  sectionMessageContent: 'plus-section-message-content',
+};
+
+/**
+ * The Button appearances drawn on a bold fill (Button.scss: each takes a
+ * `-bold` background). `default` is a soft neutral fill, and `subtle`, `link`
+ * and `danger-link` draw none.
+ */
+export const FILLED_BUTTON_CLASSES = ['primary', 'warning', 'danger', 'discovery', 'ai'].map((a) => `plus-btn--${a}`);
+
+/**
+ * The overlay ladder, bottom to top, and the parts that carry each step. Each
+ * step's value is the `--layer-*` token named here, read from the token
+ * source (`layerSteps` in tokens.mjs). A carrier sits on its step when its
+ * z-index is the step's value.
+ */
+export const LAYER_LADDER = [
+  { step: 'overlay', token: '--layer-navigation', carriers: ['sidebarRaised', 'panelOverlay', 'panelPeek', 'panelLayer'] },
+  { step: 'menu', token: '--layer-popup', carriers: ['popupPositioner', 'menuPositioner', 'listbox'] },
+  { step: 'Blanket', token: '--layer-blanket', carriers: ['blanket'] },
+  { step: 'Modal', token: '--layer-modal', carriers: ['modal'] },
+  { step: 'Flag', token: '--layer-flag', carriers: ['flagContainer'] },
+  { step: 'Tooltip', token: '--layer-tooltip', carriers: ['tooltipPositioner'] },
+];
+
+/**
+ * The parts that float over the page: every layer's carrier, the docs'
+ * in-place stand-in Blanket, the Popup surfaces and the floating Cards. A box
+ * inside one of these may cast a shadow.
+ */
+export const OVERLAY_PARTS = [...new Set([...LAYER_LADDER.flatMap((s) => s.carriers), 'blanketInline', 'popup', 'menu', 'listbox', 'cardRaised', 'cardDragging'])];
+
+/**
+ * The static containers whose blocks align by their boxes: the Card's inner
+ * box and the Section message's content column. The read-only record block
+ * has no component yet; it joins here when it does.
+ */
+export const STATIC_CONTAINERS = ['cardInner', 'sectionMessageContent'];
+
+/** The surfaces a Popup rule judges against their trigger. */
+export const POPUP_SURFACES = ['popup', 'menu', 'listbox'].map((k) => PART_CLASSES[k]);
+
+/** The Section columns a table spans: the edge its first and last cells meet. */
+export const SECTION_EDGES = [
+  'plus-template-section-main',
+  'plus-template-section-side',
+  'plus-template-section-list',
+  'plus-template-section-detail-content',
+  'plus-template-section-content',
+];
+
+/** What the measure step is handed: the classes to measure, the Section edges, the Popup surfaces. */
+export const MEASURE_PARTS = {
+  pick: [...new Set(Object.values(PART_CLASSES))],
+  edges: SECTION_EDGES,
+  popups: POPUP_SURFACES,
+};
+
+/** Whether a measured element carries a part's class. */
+export const is = (element, part) => Boolean(element.classes?.includes(PART_CLASSES[part]));

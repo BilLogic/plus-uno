@@ -10,14 +10,15 @@
 import { RULES } from './rules/index.mjs';
 
 /**
- * @param {{ width: number, elements: object[] }} measurement one page at one width
- * @param {{ rules?: object[], steps: number[], heights: Record<string, number[]> }} options
- *   `steps` is the spacing scale in px; `heights` the allowed control heights per kind
+ * @param {{ width: number, height?: number, elements: object[] }} measurement one page at one viewport size
+ * @param {{ rules?: object[], steps: number[], heights: Record<string, number[]>, layers?: object[], popup?: object, modal?: object }} options
+ *   `steps` is the spacing scale in px; `heights` the allowed control heights per kind; `layers` the
+ *   overlay ladder; `popup` where a Popup hangs; `modal` how a Modal fits the screen (all from tokens.mjs)
  */
-export function judge(measurement, { rules = RULES, steps, heights }) {
+export function judge(measurement, { rules = RULES, ...values }) {
   const findings = [];
   for (const rule of rules) {
-    for (const found of rule.judge(measurement, { steps, heights })) {
+    for (const found of rule.judge(measurement, values)) {
       findings.push({
         rule: rule.id,
         // A rule may grade its own findings (a failure and a weaker report); otherwise its default stands.

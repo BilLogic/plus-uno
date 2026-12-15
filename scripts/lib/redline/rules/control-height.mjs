@@ -12,7 +12,7 @@
  * controls share is the row's, and each one off it is named.
  */
 
-import { TOLERANCE, byId, nearest, round } from './shared.mjs';
+import { TOLERANCE, indexById, nearest, round } from './shared.mjs';
 
 const list = (values) => `${values.slice(0, -1).join(', ')} or ${values.at(-1)}`;
 
@@ -51,7 +51,7 @@ export default {
         });
       }
     }
-    const index = byId(elements);
+    const index = indexById(elements);
     const controlsWithin = new Map();
     for (const c of controls) for (let a = index.get(c.parent); a; a = index.get(a.parent)) controlsWithin.set(a.id, (controlsWithin.get(a.id) ?? 0) + 1);
     const rowOf = (c) => {

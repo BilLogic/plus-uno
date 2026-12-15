@@ -40,7 +40,7 @@ const control = (kind, height, props = {}) =>
   el({ tag: kind === 'button' ? 'button' : 'input', control: kind, box: { left: 0, top: 0, width: 80, height }, ...props });
 
 const run = (elements, only) =>
-  judge({ width: 1440, elements }, { steps: STEPS, heights: HEIGHTS, rules: only ? RULES.filter((r) => r.id === only) : RULES });
+  judge({ width: 1440, height: 900, elements }, { steps: STEPS, heights: HEIGHTS, rules: only ? RULES.filter((r) => r.id === only) : RULES });
 
 test('the spacing steps are read from the token source, not restated', () => {
   assert.deepEqual(spacingSteps(), STEPS);
@@ -51,8 +51,27 @@ test('the control heights resolve from the token source: buttons 24 / 32 / 48, f
 });
 
 test('every rule has an id, a description, a severity, a source and a judge', () => {
-  assert.deepEqual(RULES.map((r) => r.id), ['token-step', 'group-gap', 'control-height']);
-  assert.deepEqual(RULES.map((r) => r.severity), ['report', 'fail', 'report']);
+  assert.deepEqual(RULES.map((r) => r.id), [
+    'token-step',
+    'group-gap',
+    'control-height',
+    'heading-gap',
+    'card-gutter',
+    'left-edge',
+    'center-line',
+    'table-flush',
+    'popup-placement',
+    'modal-fit',
+    'one-filled',
+    'card-in-card',
+    'table-in-card',
+    'shadow-floats',
+    'one-raised-card',
+    'one-selected',
+    'z-order',
+  ]);
+  // Only group-gap has been seen both ways; every other rule starts as a report.
+  assert.deepEqual(RULES.filter((r) => r.severity !== 'report').map((r) => r.id), ['group-gap']);
   for (const rule of RULES) {
     assert.equal(typeof rule.description, 'string');
     assert.ok(rule.source);
@@ -61,11 +80,13 @@ test('every rule has an id, a description, a severity, a source and a judge', ()
 });
 
 test('every rule cites the repo doc that owns it, and the section it names is in that doc', () => {
+  // A section is a docs block's title, or a Markdown heading.
+  const headed = (doc, section) => doc.includes(`title="${section}"`) || doc.split('\n').some((line) => /^#{1,6} /.test(line) && line.replace(/^#{1,6} /, '').trim() === section);
   for (const rule of RULES) {
     const [file, ...sections] = rule.source.split(' § ');
     const doc = fs.readFileSync(new URL(`../../../${file}`, import.meta.url), 'utf8');
     for (const section of sections.join(' § ').split(' and § ').filter(Boolean)) {
-      assert.ok(doc.includes(`title="${section}"`), `${rule.id}: ${file} has no section "${section}"`);
+      assert.ok(headed(doc, section), `${rule.id}: ${file} has no section "${section}"`);
     }
   }
 });
@@ -93,7 +114,7 @@ test('token-step: a 14 gap is not a step, and the finding names the steps either
 });
 
 test('token-step: an off-scale inset is named with its side', () => {
-  const [finding] = run([el({ inset: [7, 12, 6, 12] })], 'token-step');
+  const [finding] = run([el({ display: 'flex', inset: [7, 12, 6, 12] })], 'token-step');
   assert.match(finding.expected, /inset-top/);
   assert.equal(finding.measured, 7);
   assert.equal(finding.offset, 1);
@@ -102,6 +123,11 @@ test('token-step: an off-scale inset is named with its side', () => {
 test('token-step: within half a pixel of a step is on it; just past is not', () => {
   assert.deepEqual(run([column(12.5), row(7.5)], 'token-step'), []);
   assert.equal(run([column(12.6)], 'token-step').length, 1);
+});
+
+test('token-step: a box measured for another rule (a list row, a shadowed block) is not a layout box, so its inset is not judged', () => {
+  assert.deepEqual(run([el({ inset: [7, 12, 6, 12] })], 'token-step'), []);
+  assert.equal(run([el({ control: 'button', inset: [7, 12, 6, 12] })], 'token-step').length, 1);
 });
 
 test('token-step: a gap on a container with one child lays nothing out, so it is not judged', () => {

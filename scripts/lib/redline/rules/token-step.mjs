@@ -44,6 +44,8 @@ export default {
         if (element.direction !== 'column' || element.wrap) gaps.add(element.columnGap);
         for (const gap of gaps) findings.push(judgeValue(gap, 'gap', element, steps));
       }
+      // The layout boxes and controls are judged; the parts measured for other rules (a list item, a shadowed box) are not.
+      if (!/flex|grid/.test(element.display ?? '') && !element.control) continue;
       element.inset.forEach((value, i) => findings.push(judgeValue(value, SIDES[i], element, steps)));
     }
     return findings.filter(Boolean);

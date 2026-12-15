@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import path from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { judge } from './judge.mjs';
 import { measure } from './measure.mjs';
-import { controlHeights, spacingSteps } from './tokens.mjs';
+import { LAYER_LADDER, MEASURE_PARTS } from './parts.mjs';
+import { controlHeights, layerSteps, modalFit, popupPlacement, spacingSteps } from './tokens.mjs';
 
 /** Why the page cannot be rendered here, or null: playwright will not load, or its Chromium is missing. */
 async function browserMissing() {
@@ -80,9 +84,151 @@ test('measure: returns the boxes, gaps, insets, rows and controls the judge need
     assert.equal(elements.filter((e) => e.tag === 'textarea').length, 0, 'a text area is not a single-line field');
 
     // And the judge reads it: equal gaps and off-scale heights come out.
-    const rules = new Set(judge({ width: 800, elements }, { steps: spacingSteps(), heights: controlHeights() }).map((f) => f.rule));
+    const values = { steps: spacingSteps(), heights: controlHeights(), layers: layerSteps(LAYER_LADDER), popup: popupPlacement(), modal: modalFit() };
+    const rules = new Set(judge({ width: 800, height: 600, elements }, values).map((f) => f.rule));
     assert.deepEqual([...rules].sort(), ['control-height', 'group-gap']);
+
+    // A second page: navigation, a Section's table, a raised Card, an open menu and the docs chrome.
+    await page.setContent(`<!doctype html><html><head><style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 14px/20px sans-serif; }
+      ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+      nav { width: 240px; padding: 12px; }
+      .group { display: flex; flex-direction: column; gap: 2px; }
+      .title, .row { display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; border: 0; background: none; font: inherit; width: 100%; }
+      .slot { display: inline-block; width: 24px; height: 24px; }
+      .plus-template-section { margin: 0 24px; }
+      table { border-collapse: collapse; width: 100%; }
+      .plus-template-card { width: 200px; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1); }
+      .plus-template-card-inner { display: flex; padding: 16px; }
+      .pos { position: absolute; z-index: 400; left: 300px; top: 340px; }
+      .plus-dropdown-menu { width: 180px; height: 80px; }
+      #trigger { position: absolute; left: 300px; top: 304px; width: 100px; height: 32px; }
+      #plus-docs-fab-root button { position: fixed; right: 0; bottom: 0; }
+    </style></head><body>
+      <nav aria-label="Main">
+        <div class="group" role="group" aria-labelledby="t1">
+          <div class="title"><span id="t1">Training</span></div>
+          <ul><li><a class="row" href="#a" aria-current="page"><span class="slot"></span><span>Lessons</span></a></li><li><button class="row"><span>Onboarding</span></button></li></ul>
+        </div>
+      </nav>
+      <div class="plus-template-section"><div class="plus-template-section-content"><table class="plus-table"><tr><td>Name</td><td>Grade</td></tr></table></div></div>
+      <div class="plus-template-card plus-template-card--surface-raised"><div class="plus-template-card-inner">Today</div></div>
+      <button id="trigger" aria-controls="m1" aria-expanded="true">Actions</button>
+      <div class="pos plus-dropdown-menu-positioner" data-side="bottom" data-align="start"><div class="plus-dropdown-menu" role="menu" id="m1">Edit</div></div>
+      <div id="plus-docs-fab-root"><button class="plus-btn plus-btn--primary">Docs</button></div>
+    </body></html>`);
+    const parts = await page.evaluate(measure, MEASURE_PARTS);
+    const one = (pred, what) => {
+      const found = parts.filter(pred);
+      assert.equal(found.length, 1, `one ${what}`);
+      return found[0];
+    };
+
+    const nav = one((e) => e.tag === 'nav', 'nav region');
+    const title = one((e) => e.nav?.part === 'title', 'list heading');
+    assert.deepEqual(title.nav, { region: nav.id, depth: 1, part: 'title' });
+    assert.equal(title.lead, 20, "the heading's text starts inside its 8 pad");
+    const rows = parts.filter((e) => e.nav?.part === 'row');
+    assert.deepEqual(rows.map((r) => [r.label, r.nav.depth, r.lead, r.box.left]), [['Lessons', 1, 20, 12], ['Onboarding', 1, 20, 12]], 'a row leads with its icon slot or its text; its box is its highlight');
+    assert.equal(rows[0].selected, true, 'aria-current marks the selected row');
+    assert.equal(rows[1].selected, false);
+    const list = one((e) => e.heading, 'labelled list');
+    assert.equal(list.heading.label, 'Training');
+    assert.equal(list.heading.top + list.heading.height, 44);
+    assert.deepEqual(list.items.map((i) => i.top), [46, 80], 'the list lists its items');
+    assert.equal(list.items[0].lines, 1);
+
+    const table = one((e) => e.tag === 'table', 'table');
+    assert.deepEqual(table.table.cells, { left: 24, right: 776 });
+    assert.deepEqual(table.table.edge, { left: 24, right: 776 }, 'the Section column it spans');
+    assert.equal(table.table.overflows, false);
+    assert.ok(table.classes.includes('plus-table'));
+
+    const card = one((e) => e.classes.includes('plus-template-card'), 'card');
+    assert.ok(card.classes.includes('plus-template-card--surface-raised'));
+    assert.match(card.shadow, /16px/);
+    assert.equal(card.floats, false, 'a card in the page flow does not float');
+    assert.equal(one((e) => e.parent === card.id, 'card inner').inset[3], 16);
+
+    const positioner = one((e) => e.classes.includes('plus-dropdown-menu-positioner'), 'positioner');
+    assert.equal(positioner.zIndex, 400);
+    assert.equal(positioner.floats, true);
+    const menu = one((e) => e.popup, 'popup surface');
+    assert.deepEqual(menu.popup, { side: 'bottom', align: 'start', trigger: { left: 300, top: 304, width: 100, height: 32 } });
+    assert.equal(menu.role, 'menu');
+
+    assert.equal(parts.filter((e) => e.label === 'Docs').length, 0, 'the docs chrome is not the page');
+    const found = new Set(judge({ width: 800, height: 600, elements: parts }, values).map((f) => f.rule));
+    assert.ok(found.has('heading-gap'), 'the heading sits as close as the rows');
+    assert.ok(!found.has('left-edge'), 'heading and rows share the text edge');
+    assert.ok(!found.has('one-selected') && !found.has('table-flush') && !found.has('z-order') && !found.has('one-filled'));
   } finally {
     await browser.close();
+  }
+});
+
+/**
+ * The known-bad fixture, rendered by Storybook: the reflection form before
+ * its redesign must report exactly its two filled buttons at every width.
+ * `REDLINE_STORYBOOK_URL` points it at a running Storybook; without one it
+ * starts its own, so it runs only where a browser is required (or a URL is
+ * given) and `test:scripts` skips it.
+ */
+const FIXTURE = 'get-started-redline-fixtures--reflection-before-redesign';
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const storybookUrl = process.env.REDLINE_STORYBOOK_URL ?? null;
+
+async function startStorybook() {
+  if (storybookUrl) return { base: storybookUrl.replace(/\/$/, ''), stop: () => {} };
+  const port = 4300 + (process.pid % 200);
+  const server = spawn('npm', ['run', 'storybook:preview'], { cwd: REPO_ROOT, env: { ...process.env, PORT: String(port) }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+  let log = '';
+  server.stdout.on('data', (d) => (log += d));
+  server.stderr.on('data', (d) => (log += d));
+  // npm starts Storybook as its own child: end the whole group, or the server outlives the test.
+  const stop = () => {
+    try {
+      process.kill(-server.pid, 'SIGTERM');
+    } catch {
+      // already gone
+    }
+  };
+  const base = `http://localhost:${port}`;
+  const deadline = Date.now() + 180_000;
+  while (Date.now() < deadline) {
+    try {
+      if ((await fetch(`${base}/index.json`)).ok) return { base, stop };
+    } catch {
+      // not up yet
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  stop();
+  throw new Error(`no Storybook answered at ${base} within 180s:\n${log.slice(-2000)}`);
+}
+
+const fixtureSkip = !required && !storybookUrl ? 'needs a Storybook: set REDLINE_REQUIRE_BROWSER=1 or REDLINE_STORYBOOK_URL' : noBrowser && !required ? `needs a browser: ${noBrowser}` : false;
+
+test('fixture: the reflection form before its redesign reports exactly its two filled buttons', { skip: fixtureSkip, timeout: 300_000 }, async () => {
+  assert.equal(noBrowser, null, 'the browser this run requires is missing');
+  const { chromium } = await import('playwright');
+  const { base, stop } = await startStorybook();
+  const browser = await chromium.launch();
+  const values = { steps: spacingSteps(), heights: controlHeights(), layers: layerSteps(LAYER_LADDER), popup: popupPlacement(), modal: modalFit() };
+  try {
+    for (const width of [1440, 1280, 1024, 768]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      await page.goto(`${base}/iframe.html?id=${FIXTURE}&viewMode=story`, { waitUntil: 'load' });
+      await page.waitForSelector('.redline-fixture-reflection .plus-btn', { timeout: 60_000 });
+      await page.evaluate(() => document.fonts.ready);
+      const elements = await page.evaluate(measure, MEASURE_PARTS);
+      const filled = judge({ width, height: 900, elements }, values).filter((f) => f.rule === 'one-filled');
+      assert.deepEqual(filled.map((f) => f.label), ['Save draft', 'Submit reflection'], `at ${width}`);
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+    stop();
   }
 });
