@@ -7,8 +7,7 @@ import { RefTable, C } from '@/storybook-docs/foundation-blocks.jsx';
 <Meta of={BulletChartStories} />
 
 <Title />
-Compares each metric's value against its target as a horizontal bar and tick
-over three shaded quality bands.
+Compares each metric's value against its target as a horizontal bar and tick.
 
 <ResourcesBlock
     githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/dataviz/comparison/BulletChart"
@@ -20,7 +19,7 @@ over three shaded quality bands.
 
 ## Overview
 
-<DocsCanvasShell attachSourceBelow description={<>Three metrics, each a bar against its target tick over the danger, warning and success bands.</>}>
+<DocsCanvasShell attachSourceBelow description={<>Three metrics, each a bar against its target tick.</>}>
     <Canvas of={BulletChartStories.Overview} story={{ inline: true }} layout="padded" sourceState="hidden" />
 </DocsCanvasShell>
 
@@ -53,8 +52,8 @@ fixed at 0 to 100.
     head={['Part', 'What it does']}
     rows={[
         ['Bar', <>One per item in <C>data</C>; length is <C>y</C>, filled with <C>--chart-brand</C>.</>],
-        ['Target', <>A tick across the bar at <C>target</C> in <C>--chart-gray-boldest</C> so it reads on every band.</>],
-        ['Bands', <>Fixed ranges: 0–60 in <C>--ds-background-danger</C>, 60–80 in <C>--ds-background-warning</C>, 80–100 in <C>--ds-background-success</C>. <C>bands={'{false}'}</C> leaves them out, for bars against their targets alone.</>],
+        ['Target', <>A tick across the bar at <C>target</C> in <C>--chart-gray-boldest</C> so it reads against the bar and any band.</>],
+        ['Bands', <>Drawn only when <C>bands</C> is passed. Fixed ranges: 0–60 in <C>--ds-background-danger</C>, 60–80 in <C>--ds-background-warning</C>, 80–100 in <C>--ds-background-success</C>.</>],
         ['Category axis', <>Names each row from <C>categories</C>.</>],
         ['Value axis', <>From 0 to <C>max</C>, 100 by default. <C>valueAxis={'{false}'}</C> hides its numbers.</>],
         ['Tooltip', <>Shows the value and target as <C>78 (target: 85)</C>, or as <C>20 of 40 min</C> when <C>unit</C> is set.</>],
@@ -88,11 +87,23 @@ roughly 60 to 80 px per row.
 
 <div className="sb-ds-doc-section">
 
+## Quality bands
+
+Bands are off by default. Pass `bands` to draw the danger, warning and success ranges behind the bars, on the 0 to 100 scale.
+
+<DocsCanvasShell attachSourceBelow description={<>The same three metrics over their quality ranges.</>}>
+    <Canvas of={BulletChartStories.WithBands} story={{ inline: true }} layout="padded" sourceState="hidden" />
+</DocsCanvasShell>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Color and accessibility
 
-- **Fixed colors.** Bars use `--chart-brand`, targets use `--chart-gray-boldest`, and bands use the danger, warning and success backgrounds; no color is assigned per row.
+- **Fixed colors.** Bars use `--chart-brand`, targets use `--chart-gray-boldest`, and, when shown, bands use the danger, warning and success backgrounds; no color is assigned per row.
 - **Position carries the value.** Bar length and tick position on the shared axis show distance from the goal without hue.
-- **Unlabeled status bands.** The red and green bands carry no printed labels and are easily confused under color-vision deficiency. State what the bands mean in surrounding text and never rely on them alone to flag a row.
+- **Unlabeled status bands.** When bands are shown, the red and green bands carry no printed labels and are easily confused under color-vision deficiency. State what the bands mean in surrounding text and never rely on them alone to flag a row.
 - **Fixed band thresholds.** Thresholds stay at 60 and 80 for every row. If a metric uses different thresholds, put it in its own chart or in `BarChart`.
 - **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type and axes, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
 - **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup template's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
