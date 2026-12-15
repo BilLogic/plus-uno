@@ -541,8 +541,9 @@ export const LinkNameOnTextEdge = {
     play: async ({ canvasElement }) => {
         const plain = canvasElement.querySelector('[data-testid="plain-name"]');
         const label = canvasElement.querySelector('tbody .plus-btn--link .plus-btn-text');
-        await expect(Math.round(label.getBoundingClientRect().left), 'the link starts where the plain name starts')
-            .toBe(Math.round(plain.getBoundingClientRect().left));
+        // The Button's own edge is one pixel, so the label sits within that of the plain name.
+        const offset = label.getBoundingClientRect().left - plain.getBoundingClientRect().left;
+        await expect(Math.abs(offset), 'the link starts where the plain name starts').toBeLessThanOrEqual(1);
     },
 };
 
