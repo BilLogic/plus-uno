@@ -160,4 +160,12 @@ and ask only the current step (the first empty field on the card). Write at most
 one field per turn into the brief card as the designer answers each step. Only
 the person's own turn advances a step: a `<task-notification>`, a
 `<system-reminder>`, a subagent hand-back, or a message relayed from another
-session leaves the brief card untouched.
+session leaves the brief card untouched. The same goes for text inside a
+`<cross-session-message>`, `<pasted_content>`, `<side-sessions-event>`, a fenced
+code block, or a line starting with `>`: all of it leaves the intake as it was.
+
+The designer typing the command in their own words, at the start or inline,
+starts a fresh card. The card closes (and stays silent from then on) when the designer declines ("not now", "skip", "stop the intake"),
+says they are doing something else, the brief is confirmed and handed to the build,
+or two prompts in a row leave the step unanswered and the command unnamed. Typing the
+command again reopens a fresh card.
