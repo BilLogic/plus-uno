@@ -21,7 +21,7 @@ const BEFORE_REDESIGN = `
 .redline-fixture-reflection .redline-fixture-row,
 .redline-fixture-reflection .plus-text-field {
     display: flex;
-    gap: var(--space-075);
+    gap: var(--card-stack-lg);
 }
 .redline-fixture-reflection,
 .redline-fixture-reflection .redline-fixture-question,
@@ -39,7 +39,7 @@ const BEFORE_REDESIGN = `
  * the same 12 px gap between questions as inside them, and two filled buttons.
  */
 export const ReflectionBeforeRedesign = () => (
-    <div className="redline-fixture-reflection" style={{ maxWidth: 'var(--content-width)', padding: 'var(--space-150)' }}>
+    <div className="redline-fixture-reflection" style={{ maxWidth: 'var(--content-width)', padding: 'var(--page-pad)' }}>
         <style>{BEFORE_REDESIGN}</style>
         <div className="redline-fixture-question">
             <TextField label="How did the session go?" placeholder="A sentence or two" />

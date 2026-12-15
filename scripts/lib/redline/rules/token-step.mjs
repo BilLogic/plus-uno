@@ -9,7 +9,7 @@
  * judged there and not twice.
  */
 
-import { TOLERANCE, round } from './shared.mjs';
+import { TOLERANCE, nearest, round } from './shared.mjs';
 
 /** The steps either side of a value, as the finding's expected text. */
 function between(value, steps) {
@@ -22,8 +22,7 @@ function between(value, steps) {
 
 function judgeValue(value, what, element, steps) {
   if (!(value > 0)) return null;
-  const nearest = steps.reduce((best, s) => (Math.abs(s - value) < Math.abs(best - value) ? s : best), steps[0]);
-  const offset = round(value - nearest);
+  const offset = round(value - nearest(value, steps));
   if (Math.abs(offset) <= TOLERANCE) return null;
   return { selector: element.selector, label: element.label, expected: `${what} on ${between(value, steps)}`, measured: round(value), offset };
 }

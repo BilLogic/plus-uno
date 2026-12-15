@@ -10,13 +10,11 @@
  * controls share is the row's, and each one off it is named.
  */
 
-import { TOLERANCE, byId, round } from './shared.mjs';
+import { TOLERANCE, byId, nearest, round } from './shared.mjs';
 
 const ALLOWED = { button: [24, 32, 48], field: [32, 40] };
 
 const list = (values) => `${values.slice(0, -1).join(', ')} or ${values.at(-1)}`;
-
-const nearest = (value, values) => values.reduce((best, v) => (Math.abs(v - value) < Math.abs(best - value) ? v : best));
 
 const overlaps = (a, b) => a.top < b.top + b.height && b.top < a.top + a.height;
 

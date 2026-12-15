@@ -20,7 +20,7 @@ import { measure } from './lib/redline/measure.mjs';
 import { spacingSteps } from './lib/redline/tokens.mjs';
 
 /** The widths a reader's window produces, as the docs hero fit check measures. */
-export const WIDTHS = [1440, 1280, 1024, 768];
+const WIDTHS = [1440, 1280, 1024, 768];
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -58,10 +58,10 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     await page.goto(url, { waitUntil: 'load' });
     await page.waitForLoadState('networkidle').catch(() => {});
-    await page.evaluate(() => document.fonts.ready);
-    // Storybook mounts the story after load; wait for its root to hold something.
+    // Storybook mounts the story after load; wait for its root to hold something, then for the fonts it asked for.
     await page.waitForFunction(() => (document.querySelector('#storybook-root') ?? document.body).childElementCount > 0, null, { timeout: 30_000 }).catch(() => {});
     await page.waitForTimeout(300);
+    await page.evaluate(() => document.fonts.ready);
     const elements = await page.evaluate(measure);
     measured += elements.length;
     findings.push(...judge({ width, elements }, { steps }));

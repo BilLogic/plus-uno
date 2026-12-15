@@ -1,9 +1,12 @@
 /** Shared by the redline rules: rounding and the elements a rule reads. */
 
-/** Half a pixel: layout is fractional, and the Sidebar artifact judged its redlines to this. */
+/** Half a pixel: layout is fractional, and the Sidebar refresh redlines were judged to this. */
 export const TOLERANCE = 0.5;
 
 export const round = (n) => Math.round(n * 100) / 100;
+
+/** The value in `values` closest to `value`. */
+export const nearest = (value, values) => values.reduce((best, v) => (Math.abs(v - value) < Math.abs(best - value) ? v : best));
 
 /** The gap a flex or grid container lays out between its children along its main axis, or 0. */
 export function mainGap(element) {
