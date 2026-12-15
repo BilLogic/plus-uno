@@ -9,10 +9,18 @@
  *
  * Returns one line per escape; empty when the demo is contained.
  */
-/** Visible and bigger than a visually hidden 1px box (Base UI parks its hidden inputs that way). */
+/** Clipped from every side to nothing: Base UI's visually hidden style, whatever size the box is drawn at. */
+const CLIPPED_TO_NOTHING = /^inset\(50%\)$/;
+
+/**
+ * Visible and bigger than a visually hidden 1px box (Base UI parks its hidden
+ * inputs that way), and not clipped to nothing (the Range thumb's input keeps
+ * Base UI's clip at a full control size).
+ */
 const isShown = (el, win) => {
     const style = win.getComputedStyle(el);
     if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+    if (CLIPPED_TO_NOTHING.test(style.clipPath)) return false;
     const box = el.getBoundingClientRect();
     return box.width > 2 && box.height > 2;
 };

@@ -19,7 +19,9 @@ import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from './stud
  * status and Notes and goals; what is marked arrives in Reflect's Session
  * information. Notes and goals opens a pop-up with tips, All notes, Goals
  * and Today's note, which saves as it is typed and reaches Reflect as the
- * Session note.
+ * Session note. Start goal check-in switches the pop-up to the goal
+ * check-in, safe to share with the student; Finish returns to Goals and
+ * turns the row's Goals tag to Checked.
  * Each stage's title row has a More menu with
  * Request lead tutor, which opens Need help?: where to ask first, and a way
  * to post the request; once sent, a "Lead tutor requested" tag with its time
@@ -34,7 +36,8 @@ import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from './stud
  * attendance, a list open, no students, loading, the load failed, the peak),
  * per student pop-up board (the pop-up opened from a row, the note field
  * empty, typing, saved) and state (no notes yet, a tip open, All notes, the
- * save failed, too long, Goals), and per Need help? state (the menu open, the request popup, the request
+ * save failed, too long), per goal check-in preset (review, update, set,
+ * check, plan), and per Need help? state (the menu open, the request popup, the request
  * sent), each ending on its state, and the whole flow. A story with a play is a
  * test: `SessionView.test.jsx` runs each one on jsdom, and the Storybook run
  * in the browser.
@@ -567,15 +570,156 @@ export const StudentPopupTooLong = {
     },
 };
 
-/** Student pop-up, Goals: the empty state until the first goal check-in. */
-export const StudentPopupGoals = {
-    name: 'Student pop-up: goals',
+/* ---------- The goal check-in ---------- */
+
+/** Opens a student's pop-up and presses Start goal check-in; resolves to the pop-up, now the check-in. */
+const startCheckin = async (canvasElement, name) => {
+    const dialog = await openPopup(canvasElement, name);
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Start goal check-in' }));
+    const [first, last] = name.split(' ');
+    return page(canvasElement).findByRole('dialog', { name: `${first} ${last[0]}.` });
+};
+const stepsOf = (dialog) => within(within(dialog).getByRole('navigation', { name: 'Goal check-in steps' })).getAllByRole('listitem')
+    .map((li) => li.textContent.replace('Completed', '').trim());
+const currentStep = (dialog) => dialog.querySelector('[aria-current="step"]').closest('li').textContent.replace('Completed', '').trim();
+const press = (dialog, name) => userEvent.click(within(dialog).getByRole('button', { name }));
+/** Picks an option in one of the Strategy step's Selects; the list draws in the page's layer. */
+const choose = async (canvasElement, dialog, field, option) => {
+    await userEvent.click(within(dialog).getByRole('combobox', { name: field }));
+    await userEvent.click(await page(canvasElement).findByRole('option', { name: option }));
+};
+
+/**
+ * Goal check-in, review: Iris's Goals tab before her check-in. Effort and
+ * Progress with this week's goal and a bullet chart of the weeks so far, the
+ * same history as a table for screen readers, no strategy set yet, and Start
+ * goal check-in.
+ */
+export const GoalCheckinReview = {
+    name: 'Goal check-in: review',
     args: POPUP_ARGS,
     play: async ({ canvasElement }) => {
-        const popup = within(await openPopup(canvasElement, 'Iris Calloway'));
+        const dialog = await openPopup(canvasElement, 'Iris Calloway');
+        const popup = within(dialog);
         await userEvent.click(popup.getByRole('tab', { name: 'Goals' }));
-        await expect(await popup.findByText('No goals yet')).toBeInTheDocument();
-        await expect(popup.getByText('Goals show up here after Iris’s first goal check-in.')).toBeInTheDocument();
+        await expect(await popup.findByText('Goal this week: 25 min')).toBeInTheDocument();
+        await expect(popup.getByText('Goal this week: 2 skills')).toBeInTheDocument();
+        await expect(popup.getByRole('table', { name: 'Goal history: achieved and target each week' })).toBeInTheDocument();
+        await expect(popup.getByText('No strategy set yet')).toBeInTheDocument();
+        await expect(popup.queryByText('Eligible for reward')).toBeNull();
+        await expect(popup.getByRole('button', { name: 'Start goal check-in' })).toBeInTheDocument();
+    },
+};
+
+/**
+ * Goal check-in, update: Start goal check-in switches Iris's pop-up to the
+ * check-in in the same Modal, named "Iris C.": the share message, the steps
+ * Progress, Effort and Strategy, and her progress goal with last week.
+ */
+export const GoalCheckinUpdate = {
+    name: 'Goal check-in: update',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const dialog = await startCheckin(canvasElement, 'Iris Calloway');
+        const checkin = within(dialog);
+        await expect(page(canvasElement).getAllByRole('dialog')).toHaveLength(1);
+        await expect(checkin.getByText('Share your screen now. Iris can safely see this view.')).toBeInTheDocument();
+        await expect(stepsOf(dialog)).toEqual(['Progress', 'Effort', 'Strategy']);
+        await expect(checkin.getByRole('textbox', { name: 'Progress goal, skills a week' })).toHaveValue('2');
+        await expect(checkin.getByText('Last week: 2 of 3 skills')).toBeInTheDocument();
+    },
+};
+
+/** Goal check-in, set: Wren's first goals, the same three steps, starting values and no last week. */
+export const GoalCheckinSet = {
+    name: 'Goal check-in: set',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const dialog = await startCheckin(canvasElement, 'Wren Haddad');
+        await expect(stepsOf(dialog)).toEqual(['Progress', 'Effort', 'Strategy']);
+        await expect(within(dialog).getByRole('textbox', { name: 'Progress goal, skills a week' })).toHaveValue('2');
+        await expect(within(dialog).queryByText(/Last week/)).toBeNull();
+    },
+};
+
+/** Goal check-in, check: Tobias's two read-only steps, this week's goal and last week's bar. */
+export const GoalCheckinCheck = {
+    name: 'Goal check-in: check',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const dialog = await startCheckin(canvasElement, 'Tobias Kerr');
+        const checkin = within(dialog);
+        await expect(stepsOf(dialog)).toEqual(['Progress', 'Effort']);
+        await expect(checkin.getByText("This week, you'll finish 3 skills")).toBeInTheDocument();
+        await expect(checkin.getByRole('progressbar', { name: 'Progress goal, last week' })).toBeInTheDocument();
+        await expect(checkin.queryByRole('textbox')).toBeNull();
+    },
+};
+
+/** Goal check-in, plan: Iris's Strategy step, both choices made and the plan read back, ready to finish. */
+export const GoalCheckinPlan = {
+    name: 'Goal check-in: plan',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const dialog = await startCheckin(canvasElement, 'Iris Calloway');
+        await press(dialog, 'Next');
+        await press(dialog, 'Next');
+        await expect(currentStep(dialog)).toBe('Strategy');
+        await choose(canvasElement, dialog, 'If I…', 'get distracted by people or noise around me');
+        await choose(canvasElement, dialog, 'Then I will…', 'move to a quieter spot or put on headphones');
+        await expect(within(dialog).getByText('If I get distracted by people or noise around me, then I will move to a quieter spot or put on headphones.')).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Finish goal check-in' })).toBeInTheDocument();
+    },
+};
+
+/** Test: Finish goal check-in returns to the pop-up's Goals tab and marks Tobias Checked, in the header and on his row. */
+export const TestFinishGoalCheckin = {
+    name: 'Test: finish a goal check-in',
+    tags: ['!dev'],
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const dialog = await startCheckin(canvasElement, 'Tobias Kerr');
+        await press(dialog, 'Next');
+        await press(dialog, 'Finish goal check-in');
+        const popup = within(await page(canvasElement).findByRole('dialog', { name: 'Tobias Kerr' }));
+        await expect(popup.getByRole('tab', { name: 'Goals' })).toHaveAttribute('aria-selected', 'true');
+        await expect(popup.getByText('Checked').closest('.plus-status')).toHaveClass('plus-status--success');
+        await waitFor(() => expect(popup.getByRole('button', { name: 'Edit goals' })).toHaveFocus());
+        await userEvent.click(popup.getByRole('button', { name: 'Close' }));
+        const row = within(canvasElement).getByRole('row', { name: /Tobias Kerr/ });
+        await waitFor(() => expect(within(row).getByText('Checked')).toBeInTheDocument());
+    },
+};
+
+/** Test: Back on the first step returns to the pop-up, focus on Start goal check-in. */
+export const TestCheckinBack = {
+    name: 'Test: Back leaves the goal check-in',
+    tags: ['!dev'],
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const dialog = await startCheckin(canvasElement, 'Iris Calloway');
+        await press(dialog, 'Back');
+        const popup = within(await page(canvasElement).findByRole('dialog', { name: 'Iris Calloway' }));
+        await expect(popup.getByRole('tab', { name: 'Tips and notes' })).toBeInTheDocument();
+        await waitFor(() => expect(popup.getByRole('button', { name: 'Start goal check-in' })).toHaveFocus());
+    },
+};
+
+/** Test: Finish with the strategy missing turns the caption into an error and marks both choices. */
+export const TestStrategyMissing = {
+    name: 'Test: the strategy is missing',
+    tags: ['!dev'],
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const dialog = await startCheckin(canvasElement, 'Iris Calloway');
+        await press(dialog, 'Next');
+        await press(dialog, 'Next');
+        await press(dialog, 'Finish goal check-in');
+        // The page may also echo the error in a live region; the field's own copy is the one in an alert.
+        await expect(within(dialog).getAllByText('Pick one for each to finish').some((el) => el.closest('[role="alert"]'))).toBe(true);
+        await expect(within(dialog).getByRole('combobox', { name: 'If I…' })).toHaveAttribute('aria-invalid', 'true');
+        await expect(within(dialog).getByRole('combobox', { name: 'Then I will…' })).toHaveAttribute('aria-invalid', 'true');
+        await expect(currentStep(dialog), 'it stays on Strategy').toBe('Strategy');
     },
 };
 
@@ -767,5 +911,158 @@ export const TestStudentRowsFitAt1280 = {
         await expect(studentsTable(canvas), 'the rows are drawn').toBeVisible();
         await expect(tableFaults(canvas), 'Students').toEqual([]);
         await expect(pageFaults(canvasElement, canvas), 'Work with students').toEqual([]);
+    },
+};
+
+/** Measures on a 1280 by 900 screen, the size the student pop-up is drawn for. */
+const AT_1280_900 = {
+    tags: [...TEST, 'measures-layout'],
+    render: (args) => (
+        <div style={{ inlineSize: 1280, blockSize: 900 }}>
+            <SessionFlow {...args} />
+        </div>
+    ),
+};
+
+/** Two boxes overlap by more than a hairline. */
+const overlaps = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+
+/**
+ * What is cut or crowded on the Goals tab: each chart's week labels and
+ * "x of y" lines whole inside their Section, apart from each other, and the
+ * two Sections apart.
+ */
+const goalsTabFaults = (dialog) => {
+    const faults = [];
+    const sections = [...dialog.querySelectorAll('[data-testid^="student-popup-goal-"]')];
+    if (sections.length === 2 && overlaps(sections[0].getBoundingClientRect(), sections[1].getBoundingClientRect())) faults.push('Effort and Progress overlap');
+    for (const section of sections) {
+        const box = section.getBoundingClientRect();
+        const labels = [...section.querySelectorAll('.highcharts-xaxis-labels text, .highcharts-xaxis-labels span')].map((el) => [el, el.getBoundingClientRect()]);
+        if (!labels.length) faults.push(`${section.dataset.testid}: no week labels drawn`);
+        labels.forEach(([el, r], i) => {
+            // The chart shortens a label too long for its column with an ellipsis, or wraps it: each week keeps its drawn lines.
+            if (el.textContent.includes('…')) faults.push(`${section.dataset.testid}: "${el.textContent}" is shortened`);
+            const lines = new Set([...el.querySelectorAll('tspan')].map((t) => Math.round(t.getBoundingClientRect().top))).size;
+            const drawn = el.textContent.includes('so far') ? 3 : 2;
+            if (lines > drawn) faults.push(`${section.dataset.testid}: "${el.textContent}" wraps onto ${lines} lines`);
+            if (r.left < box.left - 0.5 || r.right > box.right + 0.5 || r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5) faults.push(`${section.dataset.testid}: "${el.textContent}" is cut`);
+            labels.slice(i + 1).forEach(([other, o]) => { if (overlaps(r, o)) faults.push(`${section.dataset.testid}: "${el.textContent}" overlaps "${other.textContent}"`); });
+        });
+    }
+    return faults;
+};
+
+/** Whether the pop-up's body holds everything without scrolling. */
+const bodyScrolls = (dialog) => {
+    const body = dialog.querySelector('.plus-dialog-body');
+    return body.scrollHeight > body.clientHeight + 1;
+};
+
+/**
+ * On a 1280 by 900 screen, the full-height pop-up holds Iris's Goals tab
+ * and every step of each cycle (update, set and check), the Strategy step
+ * with its plan read back and with its error, without the body scrolling.
+ */
+export const TestGoalCheckinFitsAt1280 = {
+    ...AT_1280_900,
+    name: 'Test: the goal check-in fits at 1280 by 900',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        await canvasElement.ownerDocument.fonts?.ready;
+        const faults = [];
+        const note = (dialog, where) => { if (bodyScrolls(dialog)) faults.push(where); };
+
+        let dialog = await openPopup(canvasElement, 'Iris Calloway');
+        await userEvent.click(within(dialog).getByRole('tab', { name: 'Goals' }));
+        await within(dialog).findByText('Goal this week: 25 min');
+        await waitFor(() => expect(dialog.querySelectorAll('.highcharts-container')).toHaveLength(2));
+        note(dialog, 'Goals tab');
+        await waitFor(() => expect(goalsTabFaults(dialog), 'nothing on the Goals tab is cut or overlapping').toEqual([]));
+
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Start goal check-in' }));
+        dialog = await page(canvasElement).findByRole('dialog', { name: 'Iris C.' });
+        note(dialog, 'update: Progress');
+        await press(dialog, 'Next');
+        note(dialog, 'update: Effort');
+        await press(dialog, 'Next');
+        await press(dialog, 'Finish goal check-in');
+        note(dialog, 'update: Strategy, missing');
+        await choose(canvasElement, dialog, 'If I…', 'get distracted by videos, games, or other apps');
+        await choose(canvasElement, dialog, 'Then I will…', 'set a short timer and just start for 10 minutes');
+        note(dialog, 'update: Strategy, chosen');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+
+        for (const [name, short, steps] of [['Wren Haddad', 'Wren H.', 3], ['Tobias Kerr', 'Tobias K.', 2]]) {
+            const popup = await openPopup(canvasElement, name);
+            await userEvent.click(within(popup).getByRole('button', { name: 'Start goal check-in' }));
+            const checkin = await page(canvasElement).findByRole('dialog', { name: short });
+            for (let at = 1; at <= steps; at += 1) {
+                note(checkin, `${name}: step ${at}`);
+                if (at < steps) await press(checkin, 'Next');
+            }
+            await userEvent.click(within(checkin).getByRole('button', { name: 'Close' }));
+        }
+        await expect(faults, 'each view fits the pop-up without scrolling').toEqual([]);
+    },
+};
+
+/** Puts focus on a control by keyboard, so it draws its focus ring: from the control before it, Tab. */
+const focusByKeyboard = async (control) => {
+    control.focus();
+    await userEvent.tab({ shift: true });
+    await userEvent.tab();
+    await expect(control).toHaveFocus();
+};
+
+/** The focus ring of a focused control, drawn by it or a wrapper, shows whole on every side inside `box`. */
+const expectRingInside = async (control, box, what) => {
+    let ringed = control;
+    while (ringed && getComputedStyle(ringed).outlineStyle === 'none') ringed = ringed.parentElement;
+    await expect(ringed, `${what}: something draws a focus ring`).toBeTruthy();
+    const style = getComputedStyle(ringed);
+    const reach = parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset));
+    const ring = ringed.getBoundingClientRect();
+    const edge = box.getBoundingClientRect();
+    await expect(ring.left - reach, `${what}: the ring's left edge shows`).toBeGreaterThanOrEqual(edge.left - 0.5);
+    await expect(ring.right + reach, `${what}: the ring's right edge shows`).toBeLessThanOrEqual(edge.right + 0.5);
+    await expect(ring.top - reach, `${what}: the ring's top edge shows`).toBeGreaterThanOrEqual(edge.top - 0.5);
+    await expect(ring.bottom + reach, `${what}: the ring's bottom edge shows`).toBeLessThanOrEqual(edge.bottom + 0.5);
+};
+
+/**
+ * On a 1280 by 900 screen, in the goal check-in: the number field, the
+ * slider, both Strategy Selects and the footer's Back and Next each show
+ * their whole focus ring, none cut by the body or the footer.
+ */
+export const TestGoalCheckinFocusRings = {
+    ...AT_1280_900,
+    name: 'Test: the goal check-in keeps whole focus rings',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const dialog = await startCheckin(canvasElement, 'Iris Calloway');
+        // The body scrolls and so clips; the footer does not, so its buttons answer to the dialog, which clips at its edge.
+        const body = dialog.querySelector('.plus-dialog-body');
+        const checkin = within(dialog);
+
+        const field = checkin.getByRole('textbox', { name: 'Progress goal, skills a week' });
+        await focusByKeyboard(field);
+        await expectRingInside(field, body, 'number field');
+        const slider = checkin.getByRole('slider', { name: 'Progress goal' });
+        await focusByKeyboard(slider);
+        await expectRingInside(slider, body, 'slider');
+        for (const name of ['Back', 'Next']) {
+            const button = checkin.getByRole('button', { name });
+            await focusByKeyboard(button);
+            await expectRingInside(button, dialog, name);
+        }
+
+        await press(dialog, 'Next');
+        await press(dialog, 'Next');
+        for (const name of ['If I…', 'Then I will…']) {
+            const select = checkin.getByRole('combobox', { name });
+            await focusByKeyboard(select);
+            await expectRingInside(select, body, name);
+        }
     },
 };
