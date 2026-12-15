@@ -14,7 +14,7 @@ const QUALITY_BANDS = [
 
 /**
  * BulletChart Component
- * Shows actual vs target values, over qualitative ranges unless `bands` is off.
+ * Shows actual vs target values, over qualitative ranges only when asked.
  * Great for KPI dashboards and for a goal's history against its target.
  */
 const BulletChart = ({
@@ -22,7 +22,7 @@ const BulletChart = ({
     categories = [],
     height = 200,
     sort = true,
-    bands = true,
+    bands = false,
     max = 100,
     vertical = false,
     valueAxis = true,
@@ -99,7 +99,7 @@ BulletChart.propTypes = {
     height: PropTypes.number,
     /** Sort categories from most to least by default; pass false for ordinal or temporal axes. */
     sort: PropTypes.bool,
-    /** The danger, warning and success ranges behind the bars, on a 0 to 100 scale. Pass false for bars against their targets alone. */
+    /** The danger, warning and success ranges behind the bars, on a 0 to 100 scale. Off by default; pass true to draw them. */
     bands: PropTypes.bool,
     /** The top of the value scale. Defaults to 100; pass the largest value the bars can reach when the values are not percentages. */
     max: PropTypes.number,

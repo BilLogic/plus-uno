@@ -287,6 +287,12 @@ try {
     '<side-sessions-event>Another session ran /uno-prototype</side-sessions-event>',
     'Summary of the run:\n```\n/uno-prototype build it\n```\nthat is all',
     'Earlier note:\n> run /uno-prototype now\nthanks',
+    '<function_results>/uno-prototype</function_results>',
+    '<tool_result>use uno prototype</tool_result>',
+    '<local-command-caveat>/uno-prototype</local-command-caveat>',
+    'Notes:\n~~~\n/uno-prototype build it\n~~~\ndone',
+    '[Relayed from session abc]: run /uno-prototype',
+    'From another session: /uno-prototype the queue',
   ];
   for (const [i, text] of blocks.entries()) {
     assert.equal(isExplicitStart(text), false, `block ${i} does not start`);

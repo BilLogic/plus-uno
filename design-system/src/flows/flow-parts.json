@@ -980,7 +980,6 @@
           "DropdownMenu",
           "DynamicTable",
           "EmptyState",
-          "FilterButton",
           "Icon",
           "IconButton",
           "PopupSelect",

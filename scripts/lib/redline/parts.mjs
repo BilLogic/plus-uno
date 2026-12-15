@@ -56,10 +56,14 @@ export const FILLED_BUTTON_CLASSES = ['primary', 'warning', 'danger', 'discovery
  * The overlay ladder, bottom to top, and the parts that carry each step. Each
  * step's value is the `--layer-*` token named here, read from the token
  * source (`layerSteps` in tokens.mjs). A carrier sits on its step when its
- * z-index is the step's value.
+ * z-index is the step's value, or one of the step's `offsets`. A part named
+ * under two steps may sit on either.
  */
 export const LAYER_LADDER = [
-  { step: 'overlay', token: '--layer-navigation', carriers: ['sidebarRaised', 'panelOverlay', 'panelPeek', 'panelLayer'] },
+  // The Frame's offsets inside the navigation step (the hover strips just below it, a peeking or overlay Panel just above it) are accepted there.
+  { step: 'overlay', token: '--layer-navigation', carriers: ['sidebarRaised', 'panelOverlay', 'panelPeek', 'panelLayer'], offsets: ['--layer-frame-edge', '--layer-frame-panel-peek'] },
+  // A floating Panel and the full-screen AI chat: right on this step on their own, or on the Frame offset inside the Frame.
+  { step: 'dialog', token: '--layer-dialog', carriers: ['panelOverlay', 'panelPeek', 'panelLayer'], offsets: [] },
   { step: 'menu', token: '--layer-popup', carriers: ['popupPositioner', 'menuPositioner', 'listbox'] },
   { step: 'Blanket', token: '--layer-blanket', carriers: ['blanket'] },
   { step: 'Modal', token: '--layer-modal', carriers: ['modal'] },

@@ -129,9 +129,9 @@ Table.propTypes = {
         onClick: PropTypes.func,
         menu: PropTypes.func,
     })),
-    /** How many rows match, such as "3 of 12", once a filter is applied; passed to the Section
+    /** How many rows match, such as "12 sessions" or "3 of 12": it ends the Search row whenever Search is present, and Reset filters joins it once a filter is applied; passed to the Section
      * @ds-context Used in: Table.count (ds guide table)
-     * @ds-context Governed by: Filtering (ds guide filtering)
+     * @ds-context Governed by: Filtering (ds guide filtering); Search (ds guide search)
      */
     count: PropTypes.node,
     /** Runs when "Reset filters" is pressed; the button shows once a filter is applied; passed to the Section */
