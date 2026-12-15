@@ -406,7 +406,7 @@ SessionsPageBody.propTypes = {
      * hears the take, sign-up and call-off callbacks through its own hook. When omitted, the page holds its own.
      */
     session: PropTypes.object,
-    /** Which drawn state the page opens in: `open` (seven sessions open to the tutor), `nothingOpen` (nothing open), `earlier` (the last two weeks open under Earlier, a reflection owed), `uploadStopped` (Fri, Nov 13, an upload stopped), `takenFirst` (another tutor already took the Lincoln Middle fill-in), `slotFilled` (the Westview K-8 Tuesdays fill while the tutor decides), `busyWeek` (nine sessions in the week of Dec 7) or `mostInAWeek` (23 sessions in the week of Dec 14). */
+    /** Which drawn state the page opens in: `open` (seven sessions open to the tutor), `nothingOpen` (nothing open), `earlier` (the last two weeks under Earlier, a reflection owed), `uploadStopped` (Fri, Nov 13, an upload stopped), `takenFirst` (another tutor already took the Lincoln Middle fill-in), `slotFilled` (the Westview K-8 Tuesdays fill while the tutor decides), `busyWeek` (nine sessions in the week of Dec 7) or `mostInAWeek` (23 sessions in the week of Dec 14). */
     state: PropTypes.oneOf(Object.keys(SESSIONS_PAGE)),
     /** The fixed "now" (an ISO string or a Date): which row is today and when its Zoom opens. Defaults to the state's own day: Thu, Nov 19, or Fri, Nov 13 for `uploadStopped`. */
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),

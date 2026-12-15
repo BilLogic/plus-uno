@@ -97,7 +97,7 @@ const rowFor = (canvas, name, text) => {
     return row;
 };
 
-/** The first cell of each row, a row header (a week's band, the Earlier toggle) or a cell: the dates, top to bottom. */
+/** The first cell of each row, a row header (a week's band, the Earlier band) or a cell: the dates, top to bottom. */
 const dates = (canvas, name) => bodyRows(canvas, name).map((row) => row.cells[0].textContent);
 
 /** The Schedule's count, read from its live region: the Earlier count can carry the same words. */
@@ -112,14 +112,16 @@ const expectSessionsSelected = async (canvas) => {
     await expect(sessions).toHaveAttribute('aria-current', 'page');
 };
 
-/** The Schedule as Mine draws it this week: the Earlier row, folded, then today's session and the one the school canceled. */
+/** The Schedule as Mine draws it this week: the Earlier band with earlier rows, the week band, then today's session and the one the school canceled. */
 const expectMineThisWeek = async (canvas) => {
     await expect(canvas.getByRole('heading', { level: 2, name: 'Schedule' })).toBeInTheDocument();
     await expect(pill(canvas, 'Mine')).toHaveAttribute('aria-selected', 'true');
     await expect(canvas.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: This week');
     await expect(scheduleCount(canvas)).toHaveTextContent('2 sessions');
-    await expect(dates(canvas, 'Your sessions')).toEqual(['Earlier this week 22 sessions', 'Thu, Nov 19Today', 'Fri, Nov 20']);
-    await expect(canvas.getByRole('button', { name: /^Earlier this week/ })).toHaveAttribute('aria-expanded', 'false');
+    await expect(dates(canvas, 'Your sessions')).toEqual([
+        'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
+    ]);
+    await expect(canvas.queryByRole('button', { name: /^Earlier/ })).toBeNull();
     const today = rowFor(canvas, 'Your sessions', 'Thu, Nov 19');
     await expect(today).toHaveTextContent('Likely: 3 students');
     await expect(today).toHaveTextContent('Join opens 3:15');
@@ -179,24 +181,24 @@ export const NothingOpen = {
 };
 
 /**
- * Board 1.3, Earlier: a reflection opens from its session. The Earlier row
- * holds the last two weeks, open: five reflected sessions, Iris's concern
+ * Board 1.3, Earlier: a reflection opens from its session. The Earlier band
+ * holds the last two weeks: five reflected sessions, Iris's concern
  * from Nov 12 closed, and Tuesday's reflection owed, so its count warns
  * "1 need you". The owed row offers Start reflection; a reflected one opens
- * its reflection, read only. This week's two sessions follow.
+ * its reflection, read only. This week's two sessions follow under their band.
  */
 export const Earlier = {
     name: 'Earlier: a reflection opens from its session',
     args: { state: 'earlier' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const toggle = await canvas.findByRole('button', { name: /^Earlier/ });
-        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-        await expect(toggle).toHaveTextContent('Earlier · last 2 weeks 1 need you');
+        await expect(canvas.queryByRole('button', { name: /^Earlier/ })).toBeNull();
+        const band = await canvas.findByRole('rowheader', { name: /^Earlier/ });
+        await expect(band).toHaveTextContent('Earlier · last 2 weeks 1 need you');
         await expect(dates(canvas, 'Your sessions')).toEqual([
             'Earlier · last 2 weeks 1 need you',
             'Mon, Nov 9', 'Tue, Nov 10', 'Thu, Nov 12', 'Fri, Nov 13', 'Mon, Nov 16', 'Tue, Nov 17',
-            'Thu, Nov 19Today', 'Fri, Nov 20',
+            'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
         ]);
         const escalated = rowFor(canvas, 'Your sessions', 'Thu, Nov 12');
         await expect(escalated).toHaveTextContent('Reflected');
@@ -241,7 +243,9 @@ export const Taken = {
 
         await expect(canvas.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6');
         await expect(dates(canvas, 'Open to you')).toEqual(['Wed, Nov 25', 'Tue from Dec 1', 'Wed from Dec 2', 'Mon, Dec 7']);
-        await expect(dates(canvas, 'Your sessions')).toEqual(['Earlier this week 22 sessions', 'Thu, Nov 19Today', 'Fri, Nov 20', 'Fri, Nov 20']);
+        await expect(dates(canvas, 'Your sessions')).toEqual([
+            'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19Today', 'Fri, Nov 20', 'Fri, Nov 20',
+        ]);
         const fillIn = rowFor(canvas, 'Your sessions', 'Ms. Park, period 5');
         await expect(fillIn).toHaveTextContent('12:30 to 1:30');
         await expect(within(fillIn).getByText('Fill-in')).toBeInTheDocument();
@@ -591,7 +595,7 @@ export const ChangeRange = {
 
         await chooseRange(canvasElement, 'This month');
         await expect(dates(canvas, 'Your sessions')).toEqual([
-            'Earlier this week 22 sessions',
+            'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17',
             'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
             'Nov 23 to 27', 'Mon, Nov 23', 'Tue, Nov 24', 'Nov 26 and 27',
             'Nov 30', 'Mon, Nov 30',
@@ -625,7 +629,7 @@ export const SearchSchedule = {
         await userEvent.type(field, 'westview');
         await expect(args.onSearchChange).toHaveBeenLastCalledWith('westview');
         await expect(dates(canvas, 'Your sessions')).toEqual([
-            'Earlier this week 22 sessions', 'This week', 'Fri, Nov 20', 'Nov 23 to 27', 'Mon, Nov 23', 'Nov 30', 'Mon, Nov 30',
+            'Earlier this week 22 sessions', 'Mon, Nov 16', 'This week', 'Fri, Nov 20', 'Nov 23 to 27', 'Mon, Nov 23', 'Nov 30', 'Mon, Nov 30',
         ]);
         await expect(canvas.getByText('3 sessions')).toBeInTheDocument();
 
@@ -642,27 +646,21 @@ export const SearchSchedule = {
 };
 
 /**
- * The Earlier row opens to this week's reflected sessions and closes again,
- * saying which it is each time; its count stays neutral, as nothing there
- * needs the tutor.
+ * Earlier sessions show under their band without a toggle; their count
+ * stays neutral, as nothing there needs the tutor.
  */
 export const OpenEarlier = {
-    name: 'Test: open and close Earlier',
+    name: 'Test: Earlier band and rows',
     tags: TEST,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        const toggle = await canvas.findByRole('button', { name: /^Earlier this week/ });
-        await userEvent.click(toggle);
-        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(canvas.queryByRole('button', { name: /^Earlier/ })).toBeNull();
         await expect(dates(canvas, 'Your sessions')).toEqual([
-            'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'Thu, Nov 19Today', 'Fri, Nov 20',
+            'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
         ]);
         await expect(rowFor(canvas, 'Your sessions', 'Mon, Nov 16')).toHaveTextContent('Reflected');
         await userEvent.click(canvas.getByRole('button', { name: 'Open the Mon, Nov 16 reflection' }));
         await expect(args.onOpenReflection).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Mon, Nov 16' }));
-
-        await userEvent.click(toggle);
-        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
         await expectMineThisWeek(canvas);
     },
 };
@@ -678,9 +676,10 @@ export const EarlierActions = {
     args: { state: 'uploadStopped', now: SESSIONS_NOV_13_NOW },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        const toggle = await canvas.findByRole('button', { name: /^Earlier this week/ });
-        await expect(toggle).toHaveTextContent('Earlier this week 2 need you');
-        await expect(toggle).toHaveAccessibleDescription('Mon Nov 9 is owed; Thu Nov 12 needs its recording.');
+        await expect(canvas.queryByRole('button', { name: /^Earlier/ })).toBeNull();
+        const band = await canvas.findByRole('rowheader', { name: /^Earlier this week/ });
+        await expect(band).toHaveTextContent('Earlier this week 2 need you');
+        await expect(within(band).getByText('Mon Nov 9 is owed; Thu Nov 12 needs its recording.')).toHaveClass('visually-hidden');
 
         const upload = rowFor(canvas, 'Your sessions', 'Thu, Nov 12');
         await expect(within(upload).getByText('Escalation · In review').closest('[tabindex="0"]'))

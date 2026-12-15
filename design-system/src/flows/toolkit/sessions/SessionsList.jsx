@@ -41,7 +41,7 @@ export const FORMATS = [
 
 /**
  * The ranges Mine can show. The longer ones draw a band over each week; every
- * range but Next week folds the earlier sessions under one row at the top.
+ * range but Next week lists the earlier sessions under an Earlier band row at the top.
  */
 export const RANGES = [
     { key: 'week', label: 'This week', hasBands: false, hasEarlier: true },
@@ -414,13 +414,12 @@ const OpenTitle = ({ count }) => (
 OpenTitle.propTypes = { count: PropTypes.number.isRequired };
 
 /**
- * The Earlier group's toggle: its label and a count of its sessions, or, when
- * any needs the tutor, how many do, in the warning color. The count's tip
- * opens over the count and is the toggle's accessible description.
- * `aria-expanded` says whether it is open.
+ * The Earlier group's band row: the label in the band text style, then, inline
+ * after it, a warning count when any earlier row needs the tutor, otherwise
+ * the CountTag. Any countTip is wrapped in a Tooltip and also rendered as
+ * visually-hidden text inside the band cell.
  */
-const EarlierToggle = ({ earlier, isOpen, onToggle }) => {
-    const id = useId();
+const earlierBandRow = (earlier) => {
     const owed = earlier.rows.filter(needsYou).length;
     const count = owed ? (
         // CountTag draws a number only, so the count that says who needs the tutor is a StatusTag.
@@ -431,38 +430,23 @@ const EarlierToggle = ({ earlier, isOpen, onToggle }) => {
             label={`${earlier.rows.length} ${earlier.rows.length === 1 ? 'session' : 'sessions'}`}
         />
     );
-    return (
-        <>
-            <Button
-                appearance="subtle"
-                iconBefore={isOpen ? 'chevron-down' : 'chevron-right'}
-                aria-expanded={isOpen}
-                aria-describedby={earlier.countTip ? id : undefined}
-                onClick={() => onToggle(!isOpen)}
-            >
-                <span style={inline}>
-                    {earlier.label}
-                    {' '}
-                    {earlier.countTip ? <Tooltip text={earlier.countTip}><span>{count}</span></Tooltip> : count}
-                </span>
-            </Button>
-            {earlier.countTip ? <span id={id} className="visually-hidden">{earlier.countTip}</span> : null}
-        </>
+    return spanRow(
+        'earlier',
+        <span style={inline}>
+            <span className="body-sm" style={{ ...medium, ...subtle }}>{earlier.label}</span>
+            {' '}
+            {earlier.countTip ? <Tooltip text={earlier.countTip}><span>{count}</span></Tooltip> : count}
+            {earlier.countTip ? <span className="visually-hidden">{earlier.countTip}</span> : null}
+        </span>,
+        { background: 'var(--ds-surface-sunken)' },
     );
 };
 
 const earlierShape = PropTypes.shape({
     label: PropTypes.string.isRequired,
     countTip: PropTypes.string,
-    defaultOpen: PropTypes.bool,
     rows: PropTypes.arrayOf(PropTypes.object).isRequired,
 });
-
-EarlierToggle.propTypes = {
-    earlier: earlierShape.isRequired,
-    isOpen: PropTypes.bool.isRequired,
-    onToggle: PropTypes.func.isRequired,
-};
 
 const NO_EARLIER = { label: '', rows: [] };
 
@@ -470,7 +454,7 @@ const NO_EARLIER = { label: '', rows: [] };
  * The Sessions list: Open to you (fill-ins and weekly slots that fit the
  * tutor's week, one action per row) and the Schedule below it, Mine or All
  * sessions as a list or a week Calendar. Mine shows a range, searched, with
- * the earlier sessions folded under one row. The Calendar shows one week,
+ * earlier sessions under an Earlier band row. The Calendar shows one week,
  * Monday to Friday, with Today, Previous week and Next week.
  */
 const SessionsList = ({
@@ -506,7 +490,6 @@ const SessionsList = ({
     const [search, setSearch] = useControllable(searchProp, '', onSearchChange);
     const [format, setFormat] = useControllable(formatProp, defaultFormat, onFormatChange);
     const [week, setWeek] = useControllable(weekProp, weekOfNow(now), onWeekChange);
-    const [isEarlierOpen, setEarlierOpen] = useState(Boolean(earlier.defaultOpen));
     const [sort, setSort] = useState({ key: 'date', order: 'ascending' });
     const rangeMenuId = useId();
     const handlers = {
@@ -524,8 +507,9 @@ const SessionsList = ({
     const sessionCount = weeks.reduce((n, week) => n + week.rows.length, 0);
     const hasEarlier = range.hasEarlier && earlier.rows.length > 0;
     const earlierMatches = hasEarlier ? earlier.rows.filter((row) => matches(earlierSearchText(row))) : [];
+    const showEarlierBand = earlierMatches.length > 0;
+    const showWeekBands = range.hasBands || showEarlierBand;
     const noMatch = Boolean(query) && sessionCount === 0 && earlierMatches.length === 0;
-    const earlierShown = isEarlierOpen ? earlierMatches : [];
 
     // Date descending puts the latest week first; the Earlier group stays on top.
     const weeksInOrder = sort.key === 'date' && sort.order === 'descending' ? [...weeks].reverse() : weeks;
@@ -535,10 +519,10 @@ const SessionsList = ({
     };
 
     const mineRows = noMatch ? [] : [
-        ...(hasEarlier ? [spanRow('earlier', <EarlierToggle earlier={earlier} isOpen={isEarlierOpen} onToggle={setEarlierOpen} />)] : []),
-        ...sortGroup(earlierShown.map((row) => earlierRow(row, handlers)), sort),
+        ...(showEarlierBand ? [earlierBandRow(earlier)] : []),
+        ...sortGroup(earlierMatches.map((row) => earlierRow(row, handlers)), sort),
         ...weeksInOrder.flatMap((week) => [
-            ...(range.hasBands ? [bandRow(week.band)] : []),
+            ...(showWeekBands ? [bandRow(week.band)] : []),
             ...sortGroup(week.rows.map((row) => mineRow(row, today, handlers, { now, callOff: callOffs[row.id], supervisor })), sort),
         ]),
     ];
@@ -639,7 +623,7 @@ const SessionsList = ({
                         label="Your sessions"
                         head={MINE_HEAD}
                         rows={mineRows}
-                        totalRows={sessionCount + earlierShown.length}
+                        totalRows={sessionCount + earlierMatches.length}
                         sortKey={sort.key}
                         sortOrder={sort.order}
                         onSort={({ key, sortOrder }) => setSort({ key, order: sortOrder })}
@@ -683,7 +667,7 @@ SessionsList.propTypes = {
     mine: PropTypes.objectOf(PropTypes.arrayOf(weekShape)),
     /**
      * The Earlier group at the top of Mine: its `label`, its `rows` (each with `reflection`: `reflected`, `owed` or
-     * `upload` with its `uploadTip`, and an optional `escalation`, `{ state, tip }`), a `countTip` for its count, and whether it starts open.
+     * `upload` with its `uploadTip`, and an optional `escalation`, `{ state, tip }`), and a `countTip` for its count.
      */
     earlier: earlierShape,
     /** All sessions: every session a tutor could join, the tutor's own (`kind: 'mine'`), fill-ins they took (`kind: 'took'`), slots they signed up for (`kind: 'signed'`) and full slots (`full`) included. */

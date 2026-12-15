@@ -28,7 +28,7 @@ const rowFor = (table, text) => {
 };
 
 /** Column names as drawn; the sorted column also announces its order, which is left off here. */
-/** The first cell of each body row, a row header (a week's band, the Earlier toggle) or a cell. */
+/** The first cell of each body row, a row header (a week's band, the Earlier band) or a cell. */
 const firstCellText = (row) => row.cells[0].textContent;
 
 const columnNames = (table) => within(table).getAllByRole('columnheader').map((th) => th.textContent.replace(/, (not )?sorted( \w+)?$/, ''));
@@ -98,7 +98,7 @@ describe('SessionsPageBody', () => {
             const table = screen.getByRole('table', { name: 'Your sessions' });
             expect(columnNames(table)).toEqual(['Date', 'Time', 'School and period', 'Students', 'Status', 'Action']);
             expect(bodyRows(table).map(firstCellText)).toEqual([
-                'Earlier this week 22 sessions', 'Thu, Nov 19Today', 'Fri, Nov 20',
+                'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
             ]);
 
             const today = rowFor(table, 'Thu, Nov 19');
@@ -118,7 +118,7 @@ describe('SessionsPageBody', () => {
             const tag = within(canceled).getByText('Canceled by the school').closest('[tabindex="0"]');
             expect(tag).toHaveAccessibleDescription('No need to call off. It does not count against you.');
             expect(within(canceled).queryAllByRole('button')).toHaveLength(0);
-            expect(screen.getByText('1–2 of 2')).toBeInTheDocument();
+            expect(screen.getByText('1–4 of 4')).toBeInTheDocument();
         });
 
         it('reads Today and the join time from now, not from fixed text', () => {
@@ -215,7 +215,7 @@ describe('SessionsPageBody', () => {
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
             await chooseRange(user, 'This month');
             expect(firstCells()).toEqual([
-                'Earlier this week 22 sessions',
+                'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17',
                 'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
                 'Nov 23 to 27', 'Mon, Nov 23', 'Tue, Nov 24', 'Nov 26 and 27',
                 'Nov 30', 'Mon, Nov 30',
@@ -242,6 +242,7 @@ describe('SessionsPageBody', () => {
             await user.click(within(mine()).getByRole('button', { name: /^Date/ }));
             expect(firstCells()).toEqual([
                 'Earlier this week 22 sessions',
+                'Tue, Nov 17', 'Mon, Nov 16',
                 'Nov 30', 'Mon, Nov 30',
                 'Nov 23 to 27', 'Nov 26 and 27', 'Tue, Nov 24', 'Mon, Nov 23',
                 'This week', 'Fri, Nov 20', 'Thu, Nov 19Today',
@@ -259,7 +260,7 @@ describe('SessionsPageBody', () => {
             ]);
         });
 
-        it('makes each band and the Earlier toggle the header of its row', async () => {
+        it('makes each band and the Earlier band the header of its row', async () => {
             const user = userEvent.setup();
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
             await chooseRange(user, 'This month');
@@ -296,7 +297,7 @@ describe('SessionsPageBody', () => {
 
             expect(onSearchChange).toHaveBeenLastCalledWith('westview');
             expect(firstCells()).toEqual([
-                'Earlier this week 22 sessions',
+                'Earlier this week 22 sessions', 'Mon, Nov 16',
                 'This week', 'Fri, Nov 20',
                 'Nov 23 to 27', 'Mon, Nov 23',
                 'Nov 30', 'Mon, Nov 30',
@@ -305,7 +306,7 @@ describe('SessionsPageBody', () => {
 
             await user.clear(screen.getByRole('searchbox', { name: 'Search sessions' }));
             await user.type(screen.getByRole('searchbox', { name: 'Search sessions' }), 'Tue, Nov 24');
-            expect(firstCells()).toEqual(['Earlier this week 22 sessions', 'Nov 23 to 27', 'Tue, Nov 24']);
+            expect(firstCells()).toEqual(['Nov 23 to 27', 'Tue, Nov 24']);
             expect(screen.getByText('1 session')).toBeInTheDocument();
         });
 
@@ -340,20 +341,17 @@ describe('SessionsPageBody', () => {
     });
 
     describe('Earlier', () => {
-        const toggle = () => screen.getByRole('button', { name: /^Earlier/ });
+        const band = () => screen.getByRole('rowheader', { name: /^Earlier/ });
         const mine = () => screen.getByRole('table', { name: 'Your sessions' });
 
-        it('folds earlier sessions under one row that opens, closes and says which it is', async () => {
-            const user = userEvent.setup();
+        it('shows earlier sessions under a band row with its count and no toggle', () => {
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
-            expect(toggle()).toHaveAccessibleName('Earlier this week 2 sessions');
-            expect(toggle()).toHaveAttribute('aria-expanded', 'false');
-            expect(within(mine()).queryByText('Mon, Nov 16')).toBeNull();
-            expect(toggle().querySelector('.plus-count')).toHaveClass('plus-count--neutral');
-            expect(toggle().querySelector('.plus-status--warning')).toBeNull();
+            expect(screen.queryByRole('button', { name: /^Earlier/ })).toBeNull();
+            expect(band()).toHaveTextContent('Earlier this week 22 sessions');
+            expect(band()).toHaveAccessibleName('Earlier this week 2 sessions');
+            expect(band().querySelector('.plus-count')).toHaveClass('plus-count--neutral');
+            expect(band().querySelector('.plus-status--warning')).toBeNull();
 
-            await user.click(toggle());
-            expect(toggle()).toHaveAttribute('aria-expanded', 'true');
             const monday = rowFor(mine(), 'Mon, Nov 16');
             expect(monday).toHaveTextContent('2:15 to 3:15');
             expect(monday).toHaveTextContent('Westview K-8 · Mr. Okafor');
@@ -361,21 +359,17 @@ describe('SessionsPageBody', () => {
             expect(monday).toHaveTextContent('Reflected');
             expect(rowFor(mine(), 'Tue, Nov 17')).toHaveTextContent('Iris Calloway +2');
             expect(screen.getByText('1–4 of 4')).toBeInTheDocument();
-
-            await user.click(toggle());
-            expect(toggle()).toHaveAttribute('aria-expanded', 'false');
-            expect(within(mine()).queryByText('Mon, Nov 16')).toBeNull();
         });
 
-        it('opens on the last two weeks with a warning count when a reflection is owed', () => {
+        it('shows the last two weeks with a warning count when a reflection is owed', () => {
             render(<SessionsPageBody state="earlier" now={SESSIONS_DEFAULT_NOW} />);
-            expect(toggle()).toHaveAttribute('aria-expanded', 'true');
-            expect(toggle()).toHaveTextContent('Earlier · last 2 weeks 1 need you');
-            expect(within(toggle()).getByText(/need you$/).closest('.plus-status')).toHaveClass('plus-status--warning');
+            expect(screen.queryByRole('button', { name: /^Earlier/ })).toBeNull();
+            expect(band()).toHaveTextContent('Earlier · last 2 weeks 1 need you');
+            expect(within(band()).getByText(/need you$/).closest('.plus-status')).toHaveClass('plus-status--warning');
             expect(bodyRows(mine()).map(firstCellText)).toEqual([
                 'Earlier · last 2 weeks 1 need you',
                 'Mon, Nov 9', 'Tue, Nov 10', 'Thu, Nov 12', 'Fri, Nov 13', 'Mon, Nov 16', 'Tue, Nov 17',
-                'Thu, Nov 19Today', 'Fri, Nov 20',
+                'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
             ]);
             expect(screen.getByText('1–8 of 8')).toBeInTheDocument();
             expect(screen.getByText('2 sessions')).toBeInTheDocument();
@@ -403,14 +397,15 @@ describe('SessionsPageBody', () => {
         it('reads an upload that stopped and an escalation in review, with the count saying what needs the tutor', async () => {
             const user = userEvent.setup();
             render(<SessionsPageBody state="uploadStopped" now={SESSIONS_NOV_13_NOW} />);
-            expect(toggle()).toHaveTextContent('Earlier this week 2 need you');
-            expect(toggle()).toHaveAccessibleDescription('Mon Nov 9 is owed; Thu Nov 12 needs its recording.');
-            const count = within(toggle()).getByText(/need you$/).closest('.plus-status');
+            expect(screen.queryByRole('button', { name: /^Earlier/ })).toBeNull();
+            expect(band()).toHaveTextContent('Earlier this week 2 need you');
+            expect(within(band()).getByText('Mon Nov 9 is owed; Thu Nov 12 needs its recording.')).toHaveClass('visually-hidden');
+            const count = within(band()).getByText(/need you$/).closest('.plus-status');
             expect(count).toHaveClass('plus-status--warning');
             await user.hover(count);
             expect(await screen.findByRole('tooltip')).toHaveTextContent('Mon Nov 9 is owed; Thu Nov 12 needs its recording.');
             await user.unhover(count);
-            await user.hover(within(toggle()).getByText('Earlier this week'));
+            await user.hover(within(band()).getByText('Earlier this week'));
             await new Promise((resolve) => { setTimeout(resolve, 600); });
             expect(screen.queryByRole('tooltip')).toBeNull();
 
@@ -510,7 +505,7 @@ describe('SessionsPageBody', () => {
 
             const mine = screen.getByRole('table', { name: 'Your sessions' });
             expect(bodyRows(mine).map(firstCellText)).toEqual([
-                'Earlier this week 22 sessions', 'Thu, Nov 19Today', 'Fri, Nov 20', 'Fri, Nov 20',
+                'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19Today', 'Fri, Nov 20', 'Fri, Nov 20',
             ]);
             const fillIn = rowFor(mine, 'Ms. Park, period 5');
             expect(fillIn).toHaveTextContent('12:30 to 1:30');
@@ -559,7 +554,7 @@ describe('SessionsPageBody', () => {
             expect(openHeading()).toHaveTextContent('7');
             expect(openDates()).toEqual(['Fri, Nov 20', 'Wed, Nov 25', 'Tue from Dec 1', 'Wed from Dec 2']);
             expect(bodyRows(screen.getByRole('table', { name: 'Your sessions' })).map(firstCellText)).toEqual([
-                'Earlier this week 22 sessions', 'Thu, Nov 19Today', 'Fri, Nov 20',
+                'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
             ]);
             expect(scheduleCount()).toHaveTextContent('2 sessions');
 
@@ -617,7 +612,7 @@ describe('SessionsPageBody', () => {
             expect(openHeading()).toHaveTextContent('6');
             expect(openDates()).toEqual(['Wed, Nov 25', 'Tue from Dec 1', 'Wed from Dec 2', 'Mon, Dec 7']);
             expect(bodyRows(screen.getByRole('table', { name: 'Your sessions' })).map(firstCellText)).toEqual([
-                'Earlier this week 22 sessions', 'Thu, Nov 19Today', 'Fri, Nov 20',
+                'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
             ]);
             expect(screen.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' })).toHaveFocus();
         });
