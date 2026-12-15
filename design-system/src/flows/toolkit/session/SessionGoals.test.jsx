@@ -97,6 +97,8 @@ describe('Flows › Toolkit › Session view › Goal check-in', () => {
         await press(user, 'Start goal check-in');
         await press(user, "Don't show again");
         await press(user, 'Close');
+        expect(screen.getByRole('dialog', { name: 'Iris Calloway' })).toBeInTheDocument();
+        await press(user, 'Close');
 
         await open(user, 'Tobias Kerr');
         await press(user, 'Start goal check-in');
@@ -170,7 +172,7 @@ describe('Flows › Toolkit › Session view › Goal check-in', () => {
         expect(within(left).getByText('Checked')).toBeInTheDocument();
         expect(within(left).getByText('Goal this week: 3 skills')).toBeInTheDocument();
 
-        // 2. Leaving via closing the pop-up
+        // 2. Leaving via Close in the check-in header
         await press(user, 'Edit goals');
         checkin = screen.getByRole('dialog', { name: 'Tobias K.' });
         expect(goalTag('Tobias Kerr')).toHaveTextContent('Check due');
@@ -178,7 +180,15 @@ describe('Flows › Toolkit › Session view › Goal check-in', () => {
         await press(user, 'Increase Progress goal, skills a week');
         await press(user, 'Close');
 
+        const leftByClose = screen.getByRole('dialog', { name: 'Tobias Kerr' });
+        expect(within(leftByClose).getByRole('tab', { name: 'Goals' })).toHaveAttribute('aria-selected', 'true');
         expect(goalTag('Tobias Kerr')).toHaveTextContent('Checked');
+        expect(within(leftByClose).getByText('Checked')).toBeInTheDocument();
+        expect(within(leftByClose).getByText('Goal this week: 3 skills')).toBeInTheDocument();
+
+        // Close outside the check-in closes the pop-up
+        await press(user, 'Close');
+        expect(screen.queryByRole('dialog')).toBeNull();
         const reopened = await open(user, 'Tobias Kerr');
         expect(within(reopened).getByText('Checked')).toBeInTheDocument();
         await user.click(within(reopened).getByRole('tab', { name: 'Goals' }));

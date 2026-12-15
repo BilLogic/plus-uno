@@ -25,7 +25,7 @@ const SOME_STEPS = 'Appears in some steps: ';
 
 export const ANATOMY = [
     { label: 'Short name', selector: `${DIALOG} h1`, component: 'Heading', description: 'The student’s first name and last initial, naming the Modal; no status tags while the student can see it', side: 'top', at: 'start' },
-    { label: 'Close', selector: `${DIALOG} .plus-close-btn`, component: 'CloseButton', description: 'Closes the pop-up, check-in and all', side: 'top', at: 'end' },
+    { label: 'Close', selector: `${DIALOG} .plus-close-btn`, component: 'CloseButton', description: 'Leaves the check-in and returns to the Goals tab', side: 'top', at: 'end' },
     { label: 'Share message', selector: `${CHECKIN} .plus-section-message`, component: 'SectionMessage, info', description: '"Share your screen now. {first} can safely see this view."', side: 'top', at: 'middle' },
     { label: 'Don’t show again', selector: `${CHECKIN} .plus-section-message-action`, component: 'SectionMessage action', description: 'Hides the message for the rest of the session view', side: 'end', at: 'start' },
     { label: 'Current step', selector: `${CHECKIN} nav[aria-label="Goal check-in steps"] [aria-current="step"]`, component: 'ProgressTracker item', description: 'Where the student is in the cycle; every step reached opens again', side: 'start', at: 'start' },

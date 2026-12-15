@@ -296,6 +296,22 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
             expect(screen.getByRole('button', { name: 'Start goal check-in' })).toHaveFocus();
         });
 
+        it('leaves the check-in for the Goals tab on Close, without closing the pop-up', async () => {
+            const user = userEvent.setup();
+            const onClose = vi.fn();
+            render(<Harness onClose={onClose} />);
+            await user.click(screen.getByRole('button', { name: 'Start goal check-in' }));
+            expect(screen.getByRole('dialog', { name: 'Iris C.' })).toBeInTheDocument();
+
+            await user.click(screen.getByRole('button', { name: 'Close' }));
+
+            const dialog = screen.getByRole('dialog', { name: 'Iris Calloway' });
+            expect(dialog).toBeInTheDocument();
+            expect(within(dialog).getByRole('tab', { name: 'Goals' })).toHaveAttribute('aria-selected', 'true');
+            expect(within(dialog).getByRole('button', { name: 'Start goal check-in' })).toHaveFocus();
+            expect(onClose).not.toHaveBeenCalled();
+        });
+
         it('keeps the share message hidden once Don’t show again is pressed', async () => {
             const user = userEvent.setup();
             render(<Harness />);
