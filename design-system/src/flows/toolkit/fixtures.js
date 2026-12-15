@@ -686,6 +686,47 @@ export const TODAYS_SESSIONS = [WESTVIEW_TODAY, REFLECTION_SESSION];
 /** The time a lead tutor request is sent, as the boards draw it. */
 export const LEAD_REQUEST_TIME = '3:58';
 
+/** When a preferred name is saved in the student pop-up, as Reflect's wrap-up times it. */
+export const NAME_SAVED_TIME = '3:44 PM';
+
+/** When a roster change is sent to the supervisor, as the row's Move pending tag and the wrap-up time it. */
+export const REPORT_SENT_TIME = '3:52 PM';
+
+/**
+ * The other Lincoln Middle student records a roster change can name as the
+ * same student: only the school's own students, with their grade, teacher
+ * and when they were last seen.
+ */
+export const MATCH_RECORDS = [
+    { id: 'lena-duarte-osei', name: 'Lena Duarte', initials: 'LD', grade: 'Grade 7', teacher: 'Mr. Osei', lastSeen: 'Nov 12' },
+    { id: 'lena-ortiz-park', name: 'Lena Ortiz', initials: 'LO', grade: 'Grade 8', teacher: 'Ms. Park', lastSeen: 'Oct 30' },
+];
+
+/**
+ * A student added to today's Lincoln Middle roster during the session, from
+ * the tutor's own students: who added them and when, and what the tutor has
+ * recorded for them.
+ */
+export const WALK_IN = (() => {
+    const { id, name, initials, color } = TUTOR_STUDENTS.find((s) => s.id === 'ana-silva');
+    return {
+        student: { id, name, firstName: name.split(' ')[0], initials, color, attendance: null, engagement: null, goalStatus: 'To set' },
+        addedBy: TUTOR.name.split(' ')[0],
+        at: '3:41 PM',
+        recorded: { attendance: 'Present', engagement: 'Fully engaged' },
+    };
+})();
+
+/**
+ * What the supervisor decided on roster changes sent last session, as the
+ * next session shows them above Students: Lena's move approved (she has left
+ * this roster), and a request for Wren declined, with the reason.
+ */
+export const ROSTER_OUTCOMES = [
+    { id: 'lena-move-approved', decision: 'approved', student: 'Lena Duarte', toClass: "Mr. Osei's class" },
+    { id: 'wren-move-declined', decision: 'declined', student: 'Wren Haddad', reason: 'The schedule change starts in January.' },
+];
+
 /** A student's goal status as the system sets it, in Work with students' Goals column. Checked is done; the rest are due. */
 export const GOAL_STATUSES = ['To set', 'Check due', 'Update due', 'Checked'];
 

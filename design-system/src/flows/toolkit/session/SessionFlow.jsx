@@ -2,7 +2,7 @@ import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } 
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
-import { Button, Sidebar } from '@/components';
+import { Button, FlagGroup, Icon, Sidebar } from '@/components';
 import { Frame } from '@/templates';
 
 import {
@@ -10,13 +10,17 @@ import {
     GOAL_STATUSES,
     JOIN_AND_RECORD_STEPS,
     LEAD_REQUEST_TIME,
+    MATCH_RECORDS,
+    NAME_SAVED_TIME,
     REFLECTION_SESSION,
+    REPORT_SENT_TIME,
     rosterOf,
     SESSION_STAGES,
     SESSIONS_LEFT,
     STUDENT_GOALS,
     STUDENT_NOTES,
     STUDENT_TIPS,
+    SUPERVISOR,
     TODAYS_SESSIONS,
 } from '../fixtures.js';
 import FlowShell from '../../shared/FlowShell.jsx';
@@ -26,6 +30,7 @@ import { ReflectionFlowBody } from '../reflection/ReflectionFlow.jsx';
 import { SessionsOverlay } from '../sessions/SessionsPage.jsx';
 import GetReady from './GetReady.jsx';
 import SessionHeader from './SessionHeader.jsx';
+import { reportChangeText, RosterOutcomes, rosterTagOf, shownAs, WalkInPrompt } from './RosterChanges.jsx';
 import StudentPopup from './StudentPopup.jsx';
 import StudentRows, { recordedShape } from './StudentRows.jsx';
 import useSessionView, { isChecklistDone, isStageDone } from './useSessionView.js';
@@ -34,6 +39,10 @@ import useSessionView, { isChecklistDone, isStageDone } from './useSessionView.j
 export const FLOW_PATTERNS = ['Navigation', 'Common actions'];
 
 const GET_READY = SESSION_STAGES[0].id;
+const NONE = [];
+
+/** Work with students: the outcome messages, the Students list, then any walk-in prompt. */
+const WORK_STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' };
 const WORK = SESSION_STAGES[1].id;
 const REFLECT = 'reflect';
 
@@ -41,9 +50,9 @@ const REFLECT = 'reflect';
 export const GET_READY_ADVANCE_MS = 520;
 
 /** A story's or host's starting state for the opened session, leaving out what it does not set. */
-const seedOf = (id, stage, leadRequestedAt, checkedIds, recorded) => {
+const seedOf = (id, stage, leadRequestedAt, checkedIds, recorded, names, reports) => {
     const checked = checkedIds ? Object.fromEntries(checkedIds.map((stepId) => [stepId, true])) : undefined;
-    const given = Object.fromEntries(Object.entries({ stage, leadRequestedAt, checked, recorded }).filter(([, value]) => value != null));
+    const given = Object.fromEntries(Object.entries({ stage, leadRequestedAt, checked, recorded, names, reports }).filter(([, value]) => value != null));
     return Object.keys(given).length ? { [id]: given } : undefined;
 };
 
@@ -53,9 +62,10 @@ const seedOf = (id, stage, leadRequestedAt, checkedIds, recorded) => {
  * Session note is the Today's note the view keeps, handed over as an answer,
  * so the session carries none of its own.
  */
-const reflectedSession = (session, roster, recorded) => ({
+const reflectedSession = (session, roster, recorded, rosterChanges) => ({
     ...session,
-    students: roster.map(({ goalStatus: _goal, color: _color, ...student }) => ({
+    rosterChanges,
+    students: roster.map(({ goalStatus: _goal, color: _color, tag: _tag, legalName: _legal, ...student }) => ({
         attendanceReason: '',
         ...session.students.find((s) => s.id === student.id),
         ...student,
@@ -64,6 +74,25 @@ const reflectedSession = (session, roster, recorded) => ({
         engagement: recorded[student.id]?.engagement ?? null,
     })),
 });
+
+/**
+ * The session's roster changes as Reflect's wrap-up lists them: each roster
+ * change sent, pending the supervisor, then each preferred name saved.
+ */
+const rosterChangesOf = (roster, { reports, names }) => [
+    ...roster.filter((s) => reports[s.id]).map((s) => ({
+        id: `${s.id}-report`,
+        student: s.name,
+        change: reportChangeText(reports[s.id], MATCH_RECORDS),
+        status: 'pending',
+    })),
+    ...roster.filter((s) => names[s.id]).map((s) => ({
+        id: `${s.id}-name`,
+        student: s.name,
+        change: `Preferred name, was ${names[s.id].was} · saved ${names[s.id].at}`,
+        status: 'saved',
+    })),
+];
 
 const SESSION_INFORMATION = 'session-information';
 const STUDENTS_STEP = 'students';
@@ -114,10 +143,18 @@ export const SessionFlowBody = ({
     initialLeadRequestedAt,
     initialChecked,
     initialRecorded,
+    initialNames,
+    initialReports,
+    initialPopup,
+    initialFlag,
     roster,
     rosterStatus = 'ready',
+    walkIns = NONE,
+    outcomes = NONE,
     tip = GET_READY_TIPS.lastFeedback,
     leadRequestTime = LEAD_REQUEST_TIME,
+    nameSavedTime = NAME_SAVED_TIME,
+    reportSentTime = REPORT_SENT_TIME,
     onLeave,
     onRequestLead,
     onLearnMore,
@@ -127,11 +164,13 @@ export const SessionFlowBody = ({
     onSidebarChange,
     hasOwnFrame = false,
 }) => {
-    const own = useSessionView(seedOf(session.id, initialStage, initialLeadRequestedAt, initialChecked, initialRecorded));
+    const own = useSessionView(seedOf(session.id, initialStage, initialLeadRequestedAt, initialChecked, initialRecorded, initialNames, initialReports));
     const store = view ?? own;
     const [shownId, setShownId] = useState(session.id);
-    // The student whose pop-up is open, or closing: `{ student, open, key }`.
-    const [popup, setPopup] = useState(null);
+    // The student whose pop-up is open, or closing: `{ student, open, key }`; a drawn board's story may open on one.
+    const [popup, setPopup] = useState(() => (initialPopup
+        ? { student: rosterOf(session).find((s) => s.id === initialPopup.studentId), open: true, key: 1, opener: null, preset: initialPopup }
+        : null));
     const overlay = useContext(SessionsOverlay);
     const root = useRef(null);
     const focusAfterRender = useRef(null);
@@ -150,11 +189,26 @@ export const SessionFlowBody = ({
     const isReflect = stage.id === REFLECT;
     // A given roster and its loading state belong to the opened session; another session lists its own students.
     const isOpened = shown.id === session.id;
-    // A student whose goal check-in is finished in this session shows Checked, on the row and in the pop-up.
-    const checkedGoals = state.goals;
-    const students = useMemo(() => (isOpened && roster ? roster : rosterOf(shown)).map((student) => (
-        checkedGoals[student.id] ? { ...student, goalStatus: 'Checked' } : student
-    )), [checkedGoals, isOpened, roster, shown]);
+    // A student whose goal check-in is finished in this session shows Checked, on the row and in the pop-up;
+    // one with a preferred name saved shows by it; a walk-in or a student with a roster change sent carries its tag.
+    const supervisor = (shown.supervisor ?? SUPERVISOR).name;
+    const { goals: checkedGoals, names, reports } = state;
+    const shownWalkIns = isOpened ? walkIns : NONE;
+    const students = useMemo(() => [
+        ...(isOpened && roster ? roster : rosterOf(shown)),
+        ...shownWalkIns.map((walkIn) => walkIn.student),
+    ].map((student) => {
+        const walkIn = shownWalkIns.find((w) => w.student.id === student.id);
+        const named = shownAs(checkedGoals[student.id] ? { ...student, goalStatus: 'Checked' } : student, names[student.id]);
+        const tag = rosterTagOf(named, { report: reports[student.id], walkIn, supervisor });
+        return tag ? { ...named, tag } : named;
+    }), [checkedGoals, isOpened, names, reports, roster, shown, shownWalkIns, supervisor]);
+    const [flags, setFlags] = useState([]);
+    const [dismissedOutcomes, setDismissedOutcomes] = useState([]);
+    // Read by focus moves that run after a change has drawn, when the students' names may have changed.
+    const studentsNow = useRef(students);
+    studentsNow.current = students;
+    const shownOutcomes = isOpened ? outcomes.filter((o) => !dismissedOutcomes.includes(o.id)) : NONE;
     const studentsStatus = isOpened ? rosterStatus : 'ready';
     const leave = useCallback(() => onLeave?.(), [onLeave]);
 
@@ -251,8 +305,8 @@ export const SessionFlowBody = ({
     const next = SESSION_STAGES[at + 1];
 
     const reflectSession = useMemo(
-        () => (isReflect ? reflectedSession(shown, students, state.recorded) : null),
-        [isReflect, shown, state.recorded, students]
+        () => (isReflect ? reflectedSession(shown, students, state.recorded, rosterChangesOf(students, state)) : null),
+        [isReflect, shown, state, students]
     );
 
     // Reflect's draft is kept as it reports it; a change to a student's attendance or engagement there goes to the record.
@@ -283,9 +337,27 @@ export const SessionFlowBody = ({
         overlay?.setCovered(Boolean(next.open));
     };
     useEffect(() => () => overlay?.setCovered(false), [overlay]);
+    // A story that opens on a pop-up covers the page from the first draw.
+    useEffect(() => {
+        if (initialPopup) overlay?.setCovered(true);
+        // Once, on first draw.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    /** Focus on a student's row action, Notes and goals, once the row is drawn with the name it has then. */
+    const focusRowAction = (studentId) => {
+        focusAfterRender.current = () => {
+            const student = studentsNow.current.find((s) => s.id === studentId);
+            const label = `Notes and goals, ${student?.name}`;
+            [...(root.current?.querySelectorAll('button[aria-label]') ?? [])]
+                .find((button) => button.getAttribute('aria-label') === label)?.focus();
+        };
+    };
 
     // The pop-up keeps the control that opened it, to hand focus back to on close.
+    // A Flag still showing goes as a pop-up opens over it: what it confirms holds, and it never covers the pop-up's controls.
     const openStudent = (student) => {
+        setFlags([]);
         showPopup({ student, open: true, key: (popup?.key ?? 0) + 1, opener: document.activeElement });
         onOpenStudent?.(student);
     };
@@ -302,6 +374,95 @@ export const SessionFlowBody = ({
             (opener?.isConnected && opener !== opener.ownerDocument.body ? opener : row)?.focus();
         };
         showPopup({ ...popup, open: false });
+    };
+
+    // The Flag a saved preferred name raises: Undo puts back the name it had before, and focus goes to the student's row.
+    const nameFlag = (studentId, legalFirst, name, before) => {
+        const id = `name-${studentId}-${Date.now()}`;
+        const dismiss = () => setFlags((all) => all.filter((f) => f.id !== id));
+        return {
+            id,
+            icon: <Icon name="circle-check" color="success" />,
+            title: 'Preferred name saved.',
+            children: `${legalFirst} shows as ${name} everywhere tutors see them.`,
+            actions: [{
+                text: 'Undo',
+                onClick: () => {
+                    store.savePreferredName(shown.id, studentId, before ?? null);
+                    focusRowAction(studentId);
+                    dismiss();
+                },
+            }],
+            // Undo with a timer: the countdown shows how long Undo stays, and the name holds when it ends.
+            timer: true,
+            onDismiss: dismiss,
+        };
+    };
+
+    // The Flag a sent roster change raises.
+    const sentFlag = (studentId, first) => {
+        const id = `sent-${studentId}-${Date.now()}`;
+        return {
+            id,
+            icon: <Icon name="circle-check" color="success" />,
+            title: `Sent to ${supervisor}`,
+            children: `${first} stays on this roster until it's approved.`,
+            // A request sent to someone: the one confirm that plays a sound.
+            sound: 'done.sent',
+            onDismiss: () => setFlags((list) => list.filter((f) => f.id !== id)),
+        };
+    };
+
+    // A story that opens on a Flag draws it as the action that raises it would.
+    useEffect(() => {
+        if (!initialFlag) return;
+        const student = students.find((s) => s.id === initialFlag.studentId);
+        const legalFirst = student.legalName.split(' ')[0];
+        setFlags([initialFlag.kind === 'name'
+            ? nameFlag(student.id, legalFirst, student.firstName, null)
+            : sentFlag(student.id, student.firstName ?? legalFirst)]);
+        // Once, on first draw.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    // Save on the preferred-name editor, with a name that is new: it shows everywhere at once, the pop-up closes, and a Flag offers Undo.
+    const savePreferredName = (studentId, name) => {
+        const legalFirst = students.find((s) => s.id === studentId).legalName.split(' ')[0];
+        const before = names[studentId];
+        store.savePreferredName(shown.id, studentId, name === legalFirst ? null : { name, was: legalFirst, at: nameSavedTime });
+        closePopup();
+        setFlags((all) => [...all.filter((f) => !f.id.startsWith(`name-${studentId}-`)), nameFlag(studentId, legalFirst, name, before)]);
+    };
+
+    // Send on Report a roster change: the pop-up closes, the row is tagged Move pending, and a Flag confirms.
+    const sendReport = (studentId, report) => {
+        const student = students.find((s) => s.id === studentId);
+        store.sendReport(shown.id, studentId, { ...report, at: reportSentTime });
+        closePopup();
+        setFlags((all) => [...all, sentFlag(studentId, student.firstName ?? student.name.split(' ')[0])]);
+    };
+
+    // Dismiss on an outcome message: focus goes to the next message still showing, or else to the page's title.
+    const dismissOutcome = (id) => {
+        const rest = shownOutcomes.filter((o) => o.id !== id);
+        focusAfterRender.current = () => {
+            const next = rest.length ? root.current?.querySelector(`[data-roster-outcome="${rest[0].id}"] button`) : null;
+            if (next) {
+                next.focus();
+                return;
+            }
+            const heading = root.current?.querySelector('h1');
+            if (!heading) return;
+            heading.tabIndex = -1;
+            heading.focus({ preventScroll: true });
+        };
+        setDismissedOutcomes((all) => [...all, id]);
+    };
+
+    // An answer sends the walk-in prompt away; focus goes to the student's Added today tag, which stays.
+    const answerWalkIn = (studentId, answer) => {
+        store.answerWalkIn(shown.id, studentId, answer);
+        focusAfterRender.current = () => root.current?.querySelector(`[data-roster-tag="${studentId}"] [tabindex="0"]`)?.focus();
     };
 
     const covered = Boolean(popup?.open);
@@ -324,6 +485,16 @@ export const SessionFlowBody = ({
             note={state.notes[popupStudent.id] ?? ''}
             onNoteChange={(text) => store.saveNote(shown.id, popupStudent.id, text)}
             onSaveNote={onSaveNote}
+            supervisor={supervisor}
+            school={shown.school}
+            records={MATCH_RECORDS}
+            reportPending={Boolean(reports[popupStudent.id])}
+            initialView={popup.preset?.view}
+            initialReport={popup.preset?.report}
+            initialNameEdit={popup.preset?.nameEdit}
+            initialMoreOpen={popup.preset?.moreOpen}
+            onSavePreferredName={savePreferredName}
+            onSendReport={sendReport}
             onClose={closePopup}
         />
     ) : null;
@@ -372,14 +543,29 @@ export const SessionFlowBody = ({
                 <GetReady tip={tip} checked={state.checked} onCheck={checkStep} onLearnMore={onLearnMore} />
             ) : null}
             {stage.id === WORK ? (
-                <StudentRows
-                    students={students}
-                    recorded={state.recorded}
-                    status={studentsStatus}
-                    onRecord={(studentId, row) => store.record(shown.id, studentId, row)}
-                    onOpenStudent={openStudent}
-                    onRetry={onRetryRoster}
-                />
+                <div style={WORK_STACK}>
+                    <RosterOutcomes
+                        outcomes={shownOutcomes}
+                        supervisor={supervisor}
+                        onDismiss={dismissOutcome}
+                    />
+                    <StudentRows
+                        students={students}
+                        recorded={state.recorded}
+                        status={studentsStatus}
+                        onRecord={(studentId, row) => store.record(shown.id, studentId, row)}
+                        onOpenStudent={openStudent}
+                        onRetry={onRetryRoster}
+                    />
+                    {studentsStatus === 'ready' ? shownWalkIns.filter((w) => !state.walkIns[w.student.id]).map(({ student }) => (
+                        <WalkInPrompt
+                            key={student.id}
+                            student={students.find((s) => s.id === student.id) ?? student}
+                            teacher={shown.teacher}
+                            onAnswer={answerWalkIn}
+                        />
+                    )) : null}
+                </div>
             ) : null}
         </FlowShell>
     );
@@ -392,6 +578,7 @@ export const SessionFlowBody = ({
                 {content}
             </div>
             {inPlace && !hasOwnFrame ? studentPopup : null}
+            {flags.length ? <FlagGroup position="top-end" containerPosition="absolute" data-testid="session-flags" flags={flags} /> : null}
         </div>
     );
     const hostPopup = overlay?.host && studentPopup ? createPortal(studentPopup, overlay.host) : null;
@@ -425,7 +612,7 @@ const bodyPropTypes = {
     sessions: PropTypes.arrayOf(sessionShape),
     /**
      * Optional: the host's `useSessionView()`, which keeps each session's
-     * stage, checklist, recorded attendance and engagement, Today's notes, goal check-ins and request while
+     * stage, checklist, recorded attendance and engagement, Today's notes, goal check-ins, preferred names, roster changes, walk-in answers and request while
      * the view is closed. Without it the view keeps its own, from
      * `initialStage`, `initialChecked`, `initialRecorded` and
      * `initialLeadRequestedAt`.
@@ -437,6 +624,9 @@ const bodyPropTypes = {
         record: PropTypes.func.isRequired,
         saveNote: PropTypes.func.isRequired,
         finishCheckin: PropTypes.func.isRequired,
+        savePreferredName: PropTypes.func.isRequired,
+        sendReport: PropTypes.func.isRequired,
+        answerWalkIn: PropTypes.func.isRequired,
         hideShare: PropTypes.func.isRequired,
         requestLead: PropTypes.func.isRequired,
         markReflected: PropTypes.func.isRequired,
@@ -450,6 +640,23 @@ const bodyPropTypes = {
     initialChecked: PropTypes.arrayOf(PropTypes.oneOf(JOIN_AND_RECORD_STEPS.map((step) => step.id))),
     /** What Work with students has recorded in the opened session when it first shows, by student id (`{ attendance, engagement }`): a drawn board's story. */
     initialRecorded: PropTypes.objectOf(recordedShape),
+    /** Preferred names already saved in the opened session when it first shows, by student id (`{ name, was, at }`): a drawn board's story. */
+    initialNames: PropTypes.objectOf(PropTypes.shape({ name: PropTypes.string.isRequired, was: PropTypes.string, at: PropTypes.string })),
+    /** Roster changes already sent in the opened session when it first shows, by student id (`{ change, detail, match, note, at }`): a drawn board's story. */
+    initialReports: PropTypes.objectOf(PropTypes.shape({ change: PropTypes.string.isRequired, at: PropTypes.string })),
+    /**
+     * A student pop-up open when the view first shows, for a drawn board's story: `{ studentId, view, report, nameEdit, moreOpen }`,
+     * the pop-up's own opening states (`main` or `report`, the report as filled, the name editor or the More menu open).
+     */
+    initialPopup: PropTypes.shape({
+        studentId: PropTypes.string.isRequired,
+        view: PropTypes.oneOf(['main', 'report']),
+        report: PropTypes.object,
+        nameEdit: PropTypes.bool,
+        moreOpen: PropTypes.bool,
+    }),
+    /** A Flag showing when the view first shows, as the action that raises it would draw it: `{ kind: 'name' | 'sent', studentId }`, a drawn board's story. */
+    initialFlag: PropTypes.shape({ kind: PropTypes.oneOf(['name', 'sent']).isRequired, studentId: PropTypes.string.isRequired }),
     /** The opened session's students as Work with students lists them (`rosterOf`); defaults to the session's own. */
     roster: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,
@@ -459,6 +666,20 @@ const bodyPropTypes = {
     })),
     /** Whether the opened session's students are `ready`, still `loading`, or failed to load (`error`). */
     rosterStatus: PropTypes.oneOf(['ready', 'loading', 'error']),
+    /** Students added to the opened session's roster today (`WALK_IN`): `{ student, addedBy, at }` each. Each is listed last, tagged Added today, with the usual-class prompt under the list until it is answered. */
+    walkIns: PropTypes.arrayOf(PropTypes.shape({
+        student: PropTypes.shape({ id: PropTypes.string.isRequired, name: PropTypes.string.isRequired }).isRequired,
+        addedBy: PropTypes.string.isRequired,
+        at: PropTypes.string.isRequired,
+    })),
+    /** What the supervisor decided on roster changes sent last session (`ROSTER_OUTCOMES`), shown above Students until dismissed: a drawn board's story. */
+    outcomes: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        decision: PropTypes.oneOf(['approved', 'declined']).isRequired,
+        student: PropTypes.string.isRequired,
+        toClass: PropTypes.string,
+        reason: PropTypes.string,
+    })),
     /** The tip Get ready opens with (`GET_READY_TIPS`): from the last feedback by default. */
     tip: PropTypes.shape({
         id: PropTypes.string.isRequired,
@@ -468,6 +689,10 @@ const bodyPropTypes = {
     }),
     /** The time a new lead tutor request is posted at. */
     leadRequestTime: PropTypes.string,
+    /** The time a preferred name is saved at, as the wrap-up lists it. */
+    nameSavedTime: PropTypes.string,
+    /** The time a roster change is sent at, as the Move pending tag and the wrap-up give it. */
+    reportSentTime: PropTypes.string,
     /** Called by every way out: the Sidebar's Back, Save and exit, and Reflect's own ways back. */
     onLeave: PropTypes.func,
     /** Called with the session when the tutor sends Request lead tutor. */

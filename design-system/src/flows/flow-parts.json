@@ -872,6 +872,45 @@
         "Sent"
       ]
     },
+    "RosterChanges": {
+      "name": "Roster changes",
+      "componentName": "RosterChanges",
+      "flow": "Toolkit",
+      "description": "Roster changes in the session view. Report a roster change is the form the student pop-up switches to from its More menu, sent to the supervisor to approve; around it, the preferred-name editor, the record matcher, the walk-in prompt and the supervisor's decisions at the next session.",
+      "source": "design-system/src/flows/toolkit/session/RosterChanges.jsx",
+      "storyFile": "design-system/src/flows/toolkit/session/RosterChanges.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "ButtonGroup",
+          "RadioGroup",
+          "SectionMessage",
+          "StatusTag",
+          "TextArea",
+          "TextField"
+        ],
+        "templates": [],
+        "patterns": [
+          "Errors",
+          "Forms",
+          "Notifications"
+        ]
+      },
+      "whereUsed": [
+        "Session view"
+      ],
+      "states": [
+        "WalkIn",
+        "PopupMore",
+        "EditName",
+        "NameSaved",
+        "ReportMoved",
+        "ReportSame",
+        "Sent",
+        "Outcome"
+      ]
+    },
     "RosterRecapSection": {
       "name": "Roster changes you sent",
       "componentName": "RosterRecapSection",
@@ -1017,9 +1056,11 @@
           "Avatar",
           "BulletChart",
           "Button",
+          "ButtonGroup",
           "ButtonItem",
           "CloseButton",
           "Comment",
+          "DropdownMenu",
           "DynamicTable",
           "EmptyState",
           "FooterActions",
@@ -1028,6 +1069,7 @@
           "IconButton",
           "ProgressBar",
           "ProgressTracker",
+          "RadioGroup",
           "Range",
           "SectionMessage",
           "Select",

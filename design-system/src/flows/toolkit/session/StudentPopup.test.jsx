@@ -65,7 +65,7 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         expect(within(dialog).getByRole('tab', { name: 'Tips and notes' })).toHaveAttribute('aria-selected', 'true');
         expect(within(dialog).getByRole('tab', { name: 'Goals' })).toHaveAttribute('aria-selected', 'false');
         expect(within(dialog).getByRole('button', { name: 'Close' })).toBeInTheDocument();
-        expect(within(dialog).queryByRole('button', { name: 'More' }), 'the More menu comes later').toBeNull();
+        expect(within(dialog).getByRole('button', { name: 'More' })).toHaveAttribute('aria-haspopup', 'menu');
         expect(within(dialog).getByRole('button', { name: 'Start goal check-in' })).toBeInTheDocument();
     });
 

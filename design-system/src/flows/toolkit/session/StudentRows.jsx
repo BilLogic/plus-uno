@@ -15,6 +15,7 @@ import {
 import { Table } from '@/templates';
 
 import { ATTENDANCE_OPTIONS, ENGAGEMENT_OPTIONS, GOAL_STATUSES } from '../fixtures.js';
+import { TipTag } from '../sessions/describedControls.jsx';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Empty', 'Loading', 'Errors'];
@@ -53,6 +54,7 @@ const HEAD = {
 
 const inline = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-md)', minWidth: 0, maxWidth: '100%' };
 const truncate = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 };
+const nameAndTag = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--inline-md)', rowGap: 'var(--stack-sm)', minWidth: 0 };
 
 /**
  * A field's StatusTag menu: the value in its tone, or "Not set", opening the
@@ -85,7 +87,8 @@ FieldMenu.propTypes = {
 };
 
 /**
- * A student's row: avatar and full name, attendance, engagement, goal status
+ * A student's row: avatar and full name (with its roster tag, when it has
+ * one, which says more on hover and focus), attendance, engagement, goal status
  * and the Notes and goals button. Engagement waits for attendance and drops
  * out for an absent student; the goal tag and the button always stay.
  */
@@ -105,7 +108,15 @@ const studentRow = (student, row, { onRecord, onOpenStudent }) => {
                 content: (
                     <span style={inline} data-cell="student">
                         <Avatar initials={student.initials} size={32} color={student.color} />
-                        <span className="body-default" style={truncate}>{student.name}</span>
+                        {student.tag ? (
+                            // With a roster tag the name stays whole: the tag drops under it when the column is narrow.
+                            <span style={nameAndTag}>
+                                <span className="body-default">{student.name}</span>
+                                <span data-roster-tag={student.id}>
+                                    <TipTag id={`${student.id}-roster-tag`} tip={student.tag.tip} appearance={student.tag.appearance}>{student.tag.text}</TipTag>
+                                </span>
+                            </span>
+                        ) : <span className="body-default" style={truncate}>{student.name}</span>}
                     </span>
                 ),
             },
@@ -269,10 +280,16 @@ const studentShape = PropTypes.shape({
     initials: PropTypes.string.isRequired,
     color: PropTypes.string,
     goalStatus: PropTypes.oneOf(GOAL_STATUSES),
+    /** A tag beside the name, such as Added today or Move pending: `{ text, appearance, tip }`, the tip its tooltip and description. */
+    tag: PropTypes.shape({
+        text: PropTypes.string.isRequired,
+        appearance: PropTypes.string,
+        tip: PropTypes.string.isRequired,
+    }),
 });
 
 StudentRows.propTypes = {
-    /** The session's roster, in its fixed order: `{ id, name, initials, color, goalStatus }` each. */
+    /** The session's roster, in its fixed order: `{ id, name, initials, color, goalStatus, tag }` each. */
     students: PropTypes.arrayOf(studentShape),
     /** What is recorded so far, by student id: `{ attendance, engagement }`; a student left out is not set. */
     recorded: PropTypes.objectOf(recordedShape),
