@@ -14,7 +14,7 @@ Also asked as: dialog panel, dialog layout.
 
 **Source:** `design-system/src/components/messaging/Dialog/Dialog.jsx`
 
-**Stories:** `design-system/src/components/messaging/Dialog/Dialog.stories.jsx` — Width4Col, Width6Col, Width8Col, Width10Col, HeightHug, HeightFill, HeaderOptions, WithoutCloseButton, Tabs, Loading, Content, Layout, Interactive, Overview, FooterLayouts, SizeToContent, Rest, Hovered, Pressed, Focused, Overflow, TestBodyFieldFocusRing
+**Stories:** `design-system/src/components/messaging/Dialog/Dialog.stories.jsx` — Width4Col, Width6Col, Width8Col, Width10Col, HeightHug, HeightFill, HeaderOptions, WithoutCloseButton, Tabs, Loading, Content, Layout, Interactive, Overview, FooterLayouts, SizeToContent, Rest, Hovered, Pressed, Focused, Overflow, TestBodyFieldFocusRing, TestBodyScrollbar
 
 **Storybook page:** `design-system/src/components/messaging/Dialog/Dialog.mdx`
 

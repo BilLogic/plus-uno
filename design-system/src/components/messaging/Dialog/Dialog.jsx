@@ -6,6 +6,8 @@ import FooterActions from '@/components/forms-and-inputs/FooterActions';
 import Skeleton from '@/components/loading/Skeleton';
 import Tabs from '@/components/navigation/Tabs';
 import { HeadingLevelContext } from '@/lib/headingLevel';
+// The body scrolls on the system's own thin scrollbar.
+import '@/components/layout-and-structure/ScrollBar/ScrollBar.scss';
 import './Dialog.scss';
 
 /** Safe CSS length / custom-property patterns for Dialog width. */
@@ -274,7 +276,7 @@ const Dialog = React.forwardRef(({
 
                 <div
                     ref={setRefs}
-                    className="plus-dialog-body"
+                    className="plus-dialog-body plus-scrollbar"
                     aria-busy={loading ? 'true' : undefined}
                     {...bodyAriaProps}
                 >

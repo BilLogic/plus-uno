@@ -5144,7 +5144,8 @@
         "Pressed",
         "Focused",
         "Overflow",
-        "TestBodyFieldFocusRing"
+        "TestBodyFieldFocusRing",
+        "TestBodyScrollbar"
       ],
       "tokens": [
         "--body-default",
