@@ -46,7 +46,7 @@ f. Playground or WIP pages in Figma → summon **writers/figma**
    (obeys `docs/connectors/figma/overview.md`).
 
 `AGENTS.md` § Hard rules apply in full; `ds check` (`check:ds-usage`) is their
-gate in code. Build only what the plan names, not every screen the PRD lists.
+gate in code. Build only what the plan names.
 
 ## Outside plus-uno
 
@@ -79,14 +79,14 @@ the shape script and records the rest as unavailable, not as failures:
 - Stories touched → Storybook MCP `test-run` (a11y included).
 - **Sample data against the PRD:** check each row the screens show against the
   PRD's rules and acceptance criteria (windows, thresholds, counts, statuses,
-  role scope). A "2 Stuck notes" flag on students seen outside the PRD's
-  3-week window breaks one. Report each breaking row (row · rule), fix it.
+  role scope), e.g. a "2 Stuck notes" flag on students outside the PRD's
+  3-week window. Report each breaking row (row · rule), fix it.
 - Open the running preview: pages render, key interactions work, console
   clean — scripts can pass while the page is visibly broken; the browser is
   the check of record for UI.
 
 **Exit (required):** done means **reviewers/ds-lens** has run and each
-finding is fixed or listed with its rule. The manifest: fidelity · tools · PRD link · `ds check`
+finding is fixed or listed with its rule. The report lists both; manifest: fidelity · tools · PRD link · `ds check`
 (`check:ds-usage`) result (`clean` or escapes) · sample rows that broke a PRD
 rule · other
 failures. Then `skills/uno-review` (stage lens).
