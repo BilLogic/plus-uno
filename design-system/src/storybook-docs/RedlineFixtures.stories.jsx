@@ -50,6 +50,7 @@ export const ReflectionBeforeRedesign = () => (
                 <TextField label="Goal for next session" placeholder="Add a goal" />
                 <Button text="Add" />
             </div>
+            <TextField label="Support you need" placeholder="Optional" />
         </div>
         <div className="redline-fixture-row">
             <Button appearance="primary" text="Save draft" />

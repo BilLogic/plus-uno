@@ -19,7 +19,8 @@ export function judge(measurement, { rules = RULES, steps }) {
     for (const found of rule.judge(measurement, { steps })) {
       findings.push({
         rule: rule.id,
-        severity: rule.severity,
+        // A rule may grade its own findings (a failure and a weaker report); otherwise its default stands.
+        severity: found.severity ?? rule.severity,
         selector: found.selector,
         label: found.label,
         expected: found.expected,
@@ -42,7 +43,7 @@ export function summarize(findings) {
   const distinct = new Map();
   for (const f of findings) {
     byRule[f.rule] = (byRule[f.rule] ?? 0) + 1;
-    const key = `${f.rule}|${f.selector}|${f.expected}|${f.measured}`;
+    const key = `${f.rule}|${f.selector}|${f.label}|${f.expected}|${f.measured}`;
     if (!distinct.has(key)) {
       const { width, ...rest } = f;
       distinct.set(key, { ...rest, widths: [] });

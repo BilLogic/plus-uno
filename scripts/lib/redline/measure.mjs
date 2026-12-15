@@ -9,7 +9,8 @@
  * clear border, like the one a PLUS button keeps for its outline appearances,
  * is slack; a border on one side is a divider the space is measured from), its role,
  * its data hook and the id of its nearest measured ancestor, so the judge can
- * walk groups and rows without a DOM. `positioned` marks an element taken out
+ * walk groups and rows without a DOM. `direct` says that ancestor is its DOM
+ * parent, so it is one of the children that ancestor lays out. `positioned` marks an element taken out
  * of flow (absolute or fixed), which its parent's layout does not place.
  *
  * A control is a button (`button`, `role="button"`, a button-type input) or a
@@ -119,10 +120,12 @@ export function measure() {
     const r = el.getBoundingClientRect();
     let parent = null;
     for (let node = el.parentElement; node && !parent; node = node.parentElement) parent = ids.get(node) ?? null;
+    const direct = parent !== null && ids.get(el.parentElement) === parent;
     const flex = /flex/.test(cs.display);
     out.push({
       id: ids.get(el),
       parent,
+      direct,
       selector: selectorOf(el),
       label: labelOf(source),
       tag: source.tagName.toLowerCase(),

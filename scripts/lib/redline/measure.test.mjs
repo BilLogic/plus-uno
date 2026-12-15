@@ -18,9 +18,13 @@ async function browserMissing() {
 }
 
 const noBrowser = await browserMissing();
+// `npm run test:redline-measure` sets this in the storybook-gate job, whose container ships Chromium:
+// there a missing browser is a failure, not a skip. `test:scripts` runs without one and skips.
+const required = process.env.REDLINE_REQUIRE_BROWSER === '1';
 
 // The one browser test: a tiny form, measured for real, holds what the judge reads.
-test('measure: returns the boxes, gaps, insets, rows and controls the judge needs', { skip: noBrowser ? `needs a browser: ${noBrowser}` : false }, async () => {
+test('measure: returns the boxes, gaps, insets, rows and controls the judge needs', { skip: noBrowser && !required ? `needs a browser: ${noBrowser}` : false }, async () => {
+  assert.equal(noBrowser, null, 'the browser this run requires is missing');
   const { chromium } = await import('playwright');
   const browser = await chromium.launch();
   try {
@@ -39,7 +43,8 @@ test('measure: returns the boxes, gaps, insets, rows and controls the judge need
     </style></head><body>
       <div class="form" data-redline="form">
         <div class="question"><label>Name</label><div class="frame"><input placeholder="Your name"></div></div>
-        <div class="row"><button>Save</button><button>Send</button><button class="over" aria-label="Close">x</button></div>
+        <div class="question"><label>Notes</label><label>Optional</label></div>
+        <div class="row"><span class="wrap"><button>Save</button></span><button>Send</button><button class="over" aria-label="Close">x</button></div>
         <div class="divided">Account</div>
         <textarea>not a single-line field</textarea>
       </div>
@@ -51,12 +56,13 @@ test('measure: returns the boxes, gaps, insets, rows and controls the judge need
     assert.ok(form, 'the form is measured and carries its hook');
     assert.equal(form.direction, 'column');
     assert.equal(form.rowGap, 12);
-    assert.equal(form.children, 4);
+    assert.equal(form.children, 5);
     assert.deepEqual(form.inset, [24, 24, 24, 24]);
     assert.equal(form.parent, null);
 
-    const question = find((e) => e.selector.endsWith('div.question'));
+    const question = find((e) => e.selector.endsWith('div.question') && elements.some((c) => c.parent === e.id));
     assert.equal(question.parent, form.id);
+    assert.equal(question.direct, true);
 
     const field = find((e) => e.control === 'field');
     assert.equal(field.label, 'Your name');
@@ -67,6 +73,7 @@ test('measure: returns the boxes, gaps, insets, rows and controls the judge need
     const buttons = elements.filter((e) => e.control === 'button');
     assert.deepEqual(buttons.map((b) => b.label), ['Save', 'Send', 'Close']);
     assert.equal(buttons[0].box.height, 30);
+    assert.equal(buttons[0].direct, false, 'reached through an unmeasured wrapper');
     assert.equal(buttons[0].inset[3], 12, 'a clear border is not counted');
     assert.equal(buttons[2].positioned, true);
     assert.equal(find((e) => e.selector.endsWith('div.divided')).inset[0], 8, 'a one-side divider is not counted');

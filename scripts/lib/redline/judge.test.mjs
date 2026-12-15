@@ -13,6 +13,7 @@ let next = 0;
 const el = (props = {}) => ({
   id: `e${++next}`,
   parent: null,
+  direct: true,
   selector: props.selector ?? `div.e${next}`,
   label: props.label ?? `e${next}`,
   tag: 'div',
@@ -42,11 +43,11 @@ test('the spacing steps are read from the token source, not restated', () => {
   assert.deepEqual(spacingSteps(), STEPS);
 });
 
-test('every rule has an id, a description, a report severity, a source and a judge', () => {
+test('every rule has an id, a description, a severity, a source and a judge', () => {
   assert.deepEqual(RULES.map((r) => r.id), ['token-step', 'group-gap', 'control-height']);
+  assert.deepEqual(RULES.map((r) => r.severity), ['report', 'fail', 'report']);
   for (const rule of RULES) {
     assert.equal(typeof rule.description, 'string');
-    assert.equal(rule.severity, 'report');
     assert.ok(rule.source);
     assert.equal(typeof rule.judge, 'function');
   }
@@ -98,48 +99,67 @@ test('token-step: a value past the top of the scale is named as above it', () =>
 
 // group-gap
 
-test('group-gap: a group inside a column 2 to 3 times its own gap passes', () => {
-  const form = column(24);
-  assert.deepEqual(run([form, column(8, { parent: form.id }), column(12, { parent: form.id })], 'group-gap'), []);
+const groups = (outer, ...inner) => {
+  const o = column(outer, { selector: 'form', children: inner.length });
+  return [o, ...inner.map((g, i) => column(g, { parent: o.id, selector: `form > div.q${i}` }))];
+};
+
+test('group-gap: a gap between groups 8 or more above the gap inside passes', () => {
+  assert.deepEqual(run(groups(24, 8, 12), 'group-gap'), []);
 });
 
-test('group-gap: equal 12 gaps inside and between groups is the failure', () => {
-  const form = column(12, { selector: 'form' });
-  const question = column(12, { parent: form.id, selector: 'form > div.question' });
-  const [finding, ...rest] = run([form, question], 'group-gap');
-  assert.equal(rest.length, 0);
+test('group-gap: the Sidebar, rows 2 apart in groups 16 apart, passes; there is no upper limit', () => {
+  assert.deepEqual(run(groups(16, 2, 2, 2), 'group-gap'), []);
+  assert.deepEqual(run(groups(80, 2, 2), 'group-gap'), []);
+});
+
+test('group-gap: equal 12 gaps inside and between groups fail', () => {
+  const [finding, ...rest] = run(groups(12, 12, 12), 'group-gap');
+  assert.equal(rest.length, 0, 'one finding per container, not one per group');
+  assert.equal(finding.severity, 'fail');
   assert.equal(finding.selector, 'form');
   assert.equal(finding.measured, 12);
-  assert.match(finding.expected, /24 to 36/);
-  assert.equal(finding.offset, -12);
+  assert.match(finding.expected, /larger than the 12 inside/);
+  assert.equal(finding.offset, 0);
 });
 
-test('group-gap: a gap between groups more than 3 times the inside gap is reported too', () => {
-  const page = column(40);
-  const [finding] = run([page, column(8, { parent: page.id })], 'group-gap');
-  assert.equal(finding.measured, 40);
-  assert.equal(finding.offset, 16);
+test('group-gap: a gap between groups smaller than the gap inside fails', () => {
+  const [finding] = run(groups(8, 12, 4), 'group-gap');
+  assert.equal(finding.severity, 'fail');
+  assert.match(finding.expected, /12 inside form > div\.q0/, 'measured against the widest gap inside');
+  assert.equal(finding.offset, -4);
 });
 
-test('group-gap: the edge sits half a pixel past each end of the range', () => {
-  const at = (outer, inner) => {
-    const o = column(outer);
-    return run([o, column(inner, { parent: o.id })], 'group-gap').length;
-  };
-  assert.equal(at(15.5, 8), 0);
-  assert.equal(at(15.4, 8), 1);
-  assert.equal(at(24.5, 8), 0);
-  assert.equal(at(24.6, 8), 1);
+test('group-gap: larger by less than 8 is reported as weak separation, not failed', () => {
+  const [finding] = run(groups(16, 12, 12), 'group-gap');
+  assert.equal(finding.severity, 'report');
+  assert.match(finding.expected, /at least 20.*weak separation/);
+  assert.equal(finding.measured, 16);
+  assert.equal(finding.offset, -4);
+});
+
+test('group-gap: the edges sit half a pixel either side of equal and of 8 more', () => {
+  const severities = (outer, inner) => run(groups(outer, inner, inner), 'group-gap').map((f) => f.severity);
+  assert.deepEqual(severities(12.5, 12), ['fail']);
+  assert.deepEqual(severities(12.6, 12), ['report']);
+  assert.deepEqual(severities(19.4, 12), ['report']);
+  assert.deepEqual(severities(19.5, 12), []);
+});
+
+test('group-gap: lists nested inside items beside other content are part of those items, not groups', () => {
+  const list = column(2, { selector: 'ul.list', children: 4 });
+  const tabs = (label) => column(2, { parent: list.id, direct: false, selector: 'li > ul.tabs', label });
+  assert.deepEqual(run([list, tabs('Sessions'), tabs('Students')], 'group-gap'), []);
+});
+
+test('group-gap: a heading above one list is not between groups', () => {
+  const group = column(2, { selector: 'div.group' });
+  assert.deepEqual(run([group, column(2, { parent: group.id, selector: 'ul.list' })], 'group-gap'), []);
 });
 
 test('group-gap: a row of buttons inside a column is another axis, so it is not compared', () => {
-  const form = column(12);
-  assert.deepEqual(run([form, row(12, { parent: form.id })], 'group-gap'), []);
-});
-
-test('group-gap: an outer gap that lays out one child is not between groups', () => {
-  const wrap = column(12, { children: 1 });
-  assert.deepEqual(run([wrap, column(12, { parent: wrap.id })], 'group-gap'), []);
+  const form = column(12, { children: 3 });
+  assert.deepEqual(run([form, row(12, { parent: form.id }), row(12, { parent: form.id })], 'group-gap'), []);
 });
 
 // control-height
@@ -258,7 +278,7 @@ test('control-height: controls stacked in a column are not one row', () => {
 // summary
 
 test('summarize counts findings by rule and names each distinct element once across widths', () => {
-  const findings = [1440, 768].flatMap((width) => judge({ width, elements: [column(14, { selector: 'div.x' })] }, { steps: STEPS }));
+  const findings = [1440, 768].flatMap((width) => judge({ width, elements: [column(14, { selector: 'div.x', label: 'x' })] }, { steps: STEPS }));
   const summary = summarize(findings);
   assert.deepEqual(summary.byRule, { 'token-step': 2 });
   assert.equal(summary.total, 2);
@@ -266,7 +286,12 @@ test('summarize counts findings by rule and names each distinct element once acr
   assert.deepEqual(summary.distinct[0].widths, [1440, 768]);
 });
 
+test('summarize keeps two elements apart when they share a selector but not a label', () => {
+  const findings = judge({ width: 1440, elements: [control('field', 38, { selector: 'div.plus-field', label: 'Name' }), control('field', 38, { selector: 'div.plus-field', label: 'Notes' })] }, { steps: STEPS });
+  assert.equal(summarize(findings).distinct.length, 2);
+});
+
 test('summarize lists a width once when two like elements share a selector', () => {
-  const findings = judge({ width: 1440, elements: [column(14, { selector: 'li' }), column(14, { selector: 'li' })] }, { steps: STEPS });
+  const findings = judge({ width: 1440, elements: [column(14, { selector: 'li', label: 'x' }), column(14, { selector: 'li', label: 'x' })] }, { steps: STEPS });
   assert.deepEqual(summarize(findings).distinct[0].widths, [1440]);
 });
