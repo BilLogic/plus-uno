@@ -33,8 +33,8 @@ b. Scaffold: `bash skills/uno-prototype/scripts/scaffold-prototype.sh <slug>`
    (`docs/engineering/setup.md`; config: `skills/uno-prototype/examples/vite-config-example.js`).
 c. **Follow the staged build** (`design-system/guidelines/overview.md`):
    **1. Template → 2. Blocks → 3. Pieces → 4. Polish → 5. Motion**.
-   Look names up with `ds find` / `ds get` / `ds tokens` (or MCP tools), the kit's
-   worked example (`ds guide flow <name>`) first.
+   Look names up with `ds find` / `ds get` / `ds tokens` (or MCP tools),
+   the kit's worked example (`ds guide flow <name>`) first.
 d. **One human check-in after the Template stage.** Once Stage 1 (Template) is
    in place — the outer shell (`Frame` with `Sidebar`, `Page`, `Modal`,
    `Panel`, `Popup`) and what fills each slot — pause for one check-in with the
