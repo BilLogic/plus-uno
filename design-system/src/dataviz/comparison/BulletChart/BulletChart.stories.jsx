@@ -12,6 +12,11 @@ export default {
         categories: { control: 'object', description: 'Metric labels' },
         height: { control: 'number', description: 'Chart height in pixels' },
         sort: { control: 'boolean', description: 'Sort categories from most to least by default; pass false for ordinal or temporal axes' },
+        bands: { control: 'boolean', description: 'The danger, warning and success ranges behind the bars' },
+        max: { control: 'number', description: 'The top of the value scale' },
+        vertical: { control: 'boolean', description: 'Stand the bars upright' },
+        valueAxis: { control: 'boolean', description: "Show the value scale's numbers" },
+        unit: { control: 'text', description: "The values' unit, shown in the tooltip" },
     },
 };
 
@@ -73,5 +78,27 @@ export const Interactive = {
         data: [{ y: 86, target: 90 }],
         height: 120,
         sort: true,
+    },
+};
+
+/** Bars against their targets alone: no quality bands, the values' own scale, upright, one column a week. */
+export const WithoutBands = {
+    name: 'Without bands',
+    args: {
+        categories: ['Week 1', 'Week 2', 'Week 3'],
+        data: [{ y: 40, target: 40 }, { y: 20, target: 40 }, { y: 14, target: 25 }],
+        height: 160,
+        sort: false,
+        bands: false,
+        max: 60,
+        vertical: true,
+        valueAxis: false,
+        unit: 'min',
+    },
+    play: async ({ canvasElement }) => {
+        await waitFor(() => expect(canvasElement.querySelector('.highcharts-bullet-target')).not.toBeNull());
+        await expect(canvasElement.querySelectorAll('.highcharts-plot-band')).toHaveLength(0);
+        await expect(canvasElement.querySelector('.highcharts-axis-title')).toBeNull();
+        await expect(canvasElement.querySelectorAll('.highcharts-bullet-target')).toHaveLength(3);
     },
 };
