@@ -23,7 +23,7 @@ const say = (text, { phrase = text, phraseId, place = {}, ...props } = {}) => {
     text,
     phrase,
     phraseId: phraseId ?? `p-${id}`,
-    place: { nav: false, selectedNav: false, heading: false, dialog: null, objects: [], disclosure: null, ...place },
+    place: { nav: false, selectedNav: false, title: false, dialog: null, objects: [], rows: false, disclosure: null, ...place },
     classes: [],
     ...props,
   };
@@ -70,16 +70,25 @@ test('repeated-facts: edge: two places inside the same disclosure are still a re
   assert.equal(run([say('Absences this term', { place: { disclosure: 'd1' } }), say('Absences this term', { place: { disclosure: 'd1' } })]).length, 1);
 });
 
+test('repeated-facts: edge: two copies in two different collapsed panels are still a repeat', () => {
+  assert.equal(run([say('Absences this term', { place: { disclosure: 'd1' } }), say('Absences this term', { place: { disclosure: 'd2' } })]).length, 1);
+});
+
 test('repeated-facts: not a repeat: wayfinding, the selected navigation item and the page title', () => {
   const item = say('Sessions', { place: { nav: true, selectedNav: true } });
-  const title = say('Sessions', { place: { heading: true } });
+  const title = say('Sessions', { place: { title: true } });
   assert.deepEqual(run([item, title]), []);
   assert.deepEqual(run([title, item]), [], 'whichever comes first');
 });
 
 test('repeated-facts: edge: an unselected navigation item next to a heading is still a repeat; a selected one next to body text is too', () => {
-  assert.equal(run([say('Sessions', { place: { nav: true } }), say('Sessions', { place: { heading: true } })]).length, 1);
+  assert.equal(run([say('Sessions', { place: { nav: true } }), say('Sessions', { place: { title: true } })]).length, 1);
   assert.equal(run([say('Sessions', { place: { nav: true, selectedNav: true } }), say('Sessions')]).length, 1);
+});
+
+test('repeated-facts: edge: the selected navigation item next to a section heading that is not the page title is a repeat', () => {
+  const item = say('Sessions', { place: { nav: true, selectedNav: true } });
+  assert.equal(run([item, say('Sessions')]).length, 1);
 });
 
 test('repeated-facts: not a repeat: a Dialog naming what it acts on', () => {
@@ -103,12 +112,31 @@ test('repeated-facts: edge: a place that is in no row next to one in a row is st
   assert.equal(run([say('Unexcused', { place: { objects: ['o1'] } }), say('Unexcused')]).length, 1);
 });
 
-test('repeated-facts: not a repeat: a filter tab and the status its rows show', () => {
-  assert.equal(run([say('Submitted', { place: { nav: true } }), say('Submitted', { place: { objects: ['o1'] } })]).length, 0);
+test('repeated-facts: not a repeat: a selected filter tab and the status its rows show', () => {
+  const tab = say('Submitted', { place: { nav: true, selectedNav: true } });
+  assert.equal(run([tab, say('Submitted', { place: { objects: ['o1'], rows: true } })]).length, 0);
+});
+
+test('repeated-facts: edge: an unselected tab, or a tab against text in a Card rather than a row, is still a repeat', () => {
+  assert.equal(run([say('Submitted', { place: { nav: true } }), say('Submitted', { place: { objects: ['o1'], rows: true } })]).length, 1);
+  assert.equal(run([say('Submitted', { place: { nav: true, selectedNav: true, objects: ['c1'] } }), say('Submitted', { place: { objects: ['c1'] } })]).length, 1);
 });
 
 test('repeated-facts: edge: a tab next to body text outside any row is still a repeat', () => {
-  assert.equal(run([say('Submitted', { place: { nav: true } }), say('Submitted')]).length, 1);
+  assert.equal(run([say('Submitted', { place: { nav: true, selectedNav: true } }), say('Submitted')]).length, 1);
+});
+
+test('repeated-facts: a Count tag and a toolbar count inside one Card are reported', () => {
+  const tabLabel = say('Unexcused', { phrase: 'Unexcused 12', phraseId: 'tab', place: { nav: true, selectedNav: true, objects: ['c1'] } });
+  const count = say('12', { phrase: 'Unexcused 12', phraseId: 'tab', place: { nav: true, selectedNav: true, objects: ['c1'] } });
+  const toolbar = say('12 unexcused absences', { place: { objects: ['c1'] } });
+  assert.equal(run([tabLabel, count, toolbar]).length, 1);
+});
+
+test('repeated-facts: not a repeat: the same option label in separate selects, the same button on separate forms', () => {
+  assert.deepEqual(run([say('All', { place: { objects: ['s1'] } }), say('All', { place: { objects: ['s2'] } })]), []);
+  assert.deepEqual(run([say('Cancel', { place: { objects: ['f1'] } }), say('Cancel', { place: { objects: ['f2'] } })]), []);
+  assert.equal(run([say('Cancel', { place: { objects: ['f1'] } }), say('Cancel', { place: { objects: ['f1'] } })]).length, 1, 'twice in one area');
 });
 
 test('repeated-facts: the page under an open Modal is out of reach, so it is not compared', () => {
@@ -135,6 +163,14 @@ test('repeated-facts: a number beside a different noun, or a different number, i
   const tab = say('12', { phrase: 'Unexcused 12', phraseId: 'tab' });
   assert.deepEqual(run([tab, say('12 open sessions')]), []);
   assert.deepEqual(run([tab, say('13 unexcused absences')]), []);
+});
+
+test('repeated-facts: a number matches whole, and only beside the same noun', () => {
+  assert.equal(run([say('8 sessions'), say('3 of 8 sessions')]).length, 1, 'the same count inside a ratio');
+  assert.deepEqual(run([say('2 sessions'), say('12 sessions')]), [], '2 is not in 12');
+  assert.deepEqual(run([say('3 of 5 skills'), say('2 of 3 skills')]), [], 'the noun follows the number');
+  assert.equal(run([say('8 sessions · 7 reflections'), say('8 sessions · 7 reflections')]).length, 1);
+  assert.equal(run([say('done · about 2 hr 10 min left'), say('done · about 2 hr 10 min left')]).length, 1);
 });
 
 test('repeated-facts: edge: times, dates and years are not counts', () => {

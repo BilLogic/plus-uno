@@ -263,3 +263,38 @@ test('fixture: a Count tag and a toolbar count report exactly one repeated fact'
     stop();
   }
 });
+
+/**
+ * `placeOf` against real DOM: what each exemption of the repeated-facts rule
+ * reads (rows, the page title, disclosure, separate selects and forms).
+ */
+test('measure: where text sits: title, row, selected tab, disclosure, form and select', { skip: noBrowser && !required ? `needs a browser: ${noBrowser}` : false }, async () => {
+  assert.equal(noBrowser, null, 'the browser this run requires is missing');
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 800 } });
+    await page.setContent(`<body>
+      <h1>Page title</h1><h2>Section title</h2>
+      <div role="tablist"><button role="tab" aria-selected="true">Tab one</button><button role="tab">Tab two</button></div>
+      <ul><li>Row text</li></ul>
+      <button aria-expanded="false" aria-controls="panel-a">Open</button><div id="panel-a">Panel text</div>
+      <p>Open text</p>
+      <form><button type="button">Cancel form one</button></form><form><button type="button">Cancel form two</button></form>
+      <div role="combobox">Select one</div><div role="combobox">Select two</div>
+    </body>`);
+    const elements = await page.evaluate(measure, MEASURE_PARTS);
+    const placeOf = (text) => elements.find((e) => e.text === text)?.place;
+    assert.equal(placeOf('Page title').title, true);
+    assert.equal(placeOf('Section title').title, false);
+    assert.deepEqual([placeOf('Tab one').nav, placeOf('Tab one').selectedNav, placeOf('Tab two').selectedNav], [true, true, false]);
+    assert.equal(placeOf('Row text').rows, true);
+    assert.equal(placeOf('Open text').rows, false);
+    assert.notEqual(placeOf('Panel text').disclosure, null);
+    assert.equal(placeOf('Open text').disclosure, null);
+    assert.notEqual(placeOf('Cancel form one').objects[0], placeOf('Cancel form two').objects[0]);
+    assert.notEqual(placeOf('Select one').objects[0], placeOf('Select two').objects[0]);
+  } finally {
+    await browser.close();
+  }
+});
