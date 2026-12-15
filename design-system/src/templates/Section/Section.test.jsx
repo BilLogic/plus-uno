@@ -342,7 +342,7 @@ describe('Section header rows', () => {
         expect(rows(container)).toHaveLength(1);
     });
 
-    it('ends row 3 with the count and Reset filters once a filter is applied', () => {
+    it('ends row 3 with the count, and Reset filters joins once a filter is applied', () => {
         const onClearAll = vi.fn();
         const applied = filters.map((f, i) => ({ ...f, isSelected: i < 2 }));
         render(<Section title="Sessions" search={<div />} filters={applied} count="3 of 12" onClearAll={onClearAll}>Body</Section>);
@@ -358,8 +358,9 @@ describe('Section header rows', () => {
         expect(screen.getByText('0 of 12')).toBeInTheDocument();
     });
 
-    it('shows no count or Reset filters while nothing is applied', () => {
-        render(<Section title="Sessions" search={<div />} filters={filters} count="12 of 12" onClearAll={() => {}}>Body</Section>);
+    it('shows the count without Reset filters while nothing is applied', () => {
+        render(<Section title="Sessions" search={<div />} filters={filters} count="12 sessions" onClearAll={() => {}}>Body</Section>);
+        expect(screen.getByRole('status')).toHaveTextContent('12 sessions');
         expect(screen.queryByRole('button', { name: 'Reset filters' })).toBeNull();
     });
 
@@ -370,6 +371,7 @@ describe('Section header rows', () => {
                 search={<div />}
                 filters={[{ key: 'status', label: 'Status', text: 'All', isSelected: false }]}
                 count="12 sessions"
+                onClearAll={() => {}}
             >
                 Body
             </Section>,

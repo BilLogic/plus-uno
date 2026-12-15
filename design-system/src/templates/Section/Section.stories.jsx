@@ -338,6 +338,7 @@ export const CountBesideSearch = {
                 search={<SearchField mode="active" spacing="compact" placeholder="Search sessions" value="" onValueChange={() => {}} />}
                 filters={[{ key: 'status', label: 'Status', text: 'All', onClick: () => {} }]}
                 count="9 sessions"
+                onClearAll={() => {}}
             >
                 <p>Rows</p>
             </Section>
