@@ -1213,6 +1213,37 @@ export const BlanketConfirmOverPanel = {
     },
 };
 
+/** An in-place Modal on a screen whose height is a percentage counts the blanket padding once: it shows whole in a frame that fits it. */
+export const BlanketPercentHeight = {
+    render: () => (
+        <div style={{ position: 'relative', height: '340px' /* demo frame */ }}>
+            <Modal inline show screenHeight="100%" width="6-col" title="Move session" footer={footerActions} onClose={() => {}}>
+                {bodyCopy}
+            </Modal>
+        </div>
+    ),
+    play: async ({ canvas, canvasElement }) => {
+        await settleAnimations(canvasElement);
+        const [modal] = dialogs(canvas);
+        const frame = canvasElement.firstElementChild;
+        const body = modal.querySelector('.plus-dialog-body');
+        const footer = modal.querySelector('.plus-dialog-footer');
+        const modalRect = modal.getBoundingClientRect();
+        const frameRect = frame.getBoundingClientRect();
+        const buttons = within(footer).getAllByRole('button');
+        for (const button of buttons) {
+            const buttonRect = button.getBoundingClientRect();
+            await expect(buttonRect.bottom, 'every footer button bottom is at or above panel bottom').toBeLessThanOrEqual(modalRect.bottom);
+        }
+        await expect(modalRect.bottom, 'panel bottom is inside the frame').toBeLessThanOrEqual(frameRect.bottom);
+        await expect(body.scrollHeight, 'body does not scroll').toBeLessThanOrEqual(body.clientHeight);
+        // The cap itself: the frame less the blanket padding above and below, once.
+        const cap = frameRect.height - 2 * tokenLength(canvasElement, '--blanket-pad-y');
+        await expect(modalRect.height, 'the panel stays under the cap').toBeLessThanOrEqual(cap);
+        await expect(modalRect.top - frameRect.top, 'the padding above shows once').toBeGreaterThanOrEqual(tokenLength(canvasElement, '--blanket-pad-y'));
+    },
+};
+
 const MotionOverlay = () => {
     const [open, setOpen] = useState(false);
     return (
