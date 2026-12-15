@@ -32,10 +32,18 @@ const FOREIGN_BLOCK_TAGS = [
   'task-notification',
   'side-sessions-event',
   'local-command-stdout',
+  'local-command-caveat',
+  'function_results',
+  'tool_result',
 ];
+
+/** Plain-text relay headers: the line is another session's, not the designer's. */
+const RELAY_LINE = /^\s*(?:\[relayed\b[^\]\n]*\]|(?:relayed|forwarded)\b[^\n]*:|from (?:another|a different|the other) session\b[^\n]*:).*$/gim;
 
 const COMMAND_NAME = String.raw`uno[-: ]prototype`;
 const COMMAND_RE = new RegExp(String.raw`(?:^|[^\w/-])\/?${COMMAND_NAME}\b`, 'i');
+const COMMAND_ONLY_RE = new RegExp(String.raw`^\s*\/?${COMMAND_NAME}\s*$`, 'i');
+const COMMAND_TAG_RE = new RegExp(String.raw`<command-name>\s*\/?${COMMAND_NAME}\s*</command-name>`, 'i');
 
 const DECLINE_ALWAYS =
   /^\s*(?:(?:no,? )?not now|no thanks|no thank you|stop( the)? (?:uno[-: ]prototype )?(?:intake|questions)|(?:never ?mind|cancel|skip)(?: (?:this|it|the intake))?|(?:i'?m|i am|we'?re|we are|let'?s be) (?:doing|working on) something else|doing something else|something else (?:now|instead))[\s.!]*$/i;
@@ -55,7 +63,7 @@ function ownText(prompt) {
       .replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, 'gi'), ' ')
       .replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*$`, 'i'), ' ');
   }
-  return text.replace(/```[\s\S]*?```/g, ' ').replace(/^\s*>.*$/gm, ' ');
+  return text.replace(RELAY_LINE, ' ').replace(/(```|~~~)[\s\S]*?\1/g, ' ').replace(/^\s*>.*$/gm, ' ');
 }
 
 /**
@@ -66,7 +74,7 @@ function ownText(prompt) {
 function stripQuoted(prompt) {
   return ownText(prompt)
     .replace(/`([^`\r\n]+)`/g, (_m, inner) =>
-      new RegExp(String.raw`^\s*\/?${COMMAND_NAME}\s*$`, 'i').test(inner) ? ` ${inner} ` : ' ',
+      COMMAND_ONLY_RE.test(inner) ? ` ${inner} ` : ' ',
     )
     .replace(/"[^"\r\n]{8,}"/g, ' ')
     .replace(/“[^”\r\n]{8,}”/g, ' ');
@@ -79,7 +87,7 @@ function stripQuoted(prompt) {
  */
 export function isExplicitStart(prompt) {
   if (!prompt || MACHINE_TURN.test(prompt)) return false;
-  if (/<command-name>\s*\/?uno[-:]prototype\s*<\/command-name>/i.test(prompt)) return true;
+  if (COMMAND_TAG_RE.test(prompt)) return true;
   const text = stripQuoted(prompt);
   if (COMMAND_RE.test(text)) return true;
   return /(?:^|[\s(])@?skills\/uno-prototype\b/i.test(text);
