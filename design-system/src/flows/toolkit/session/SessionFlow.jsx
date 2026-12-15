@@ -189,20 +189,21 @@ export const SessionFlowBody = ({
     const isReflect = stage.id === REFLECT;
     // A given roster and its loading state belong to the opened session; another session lists its own students.
     const isOpened = shown.id === session.id;
-    // A student whose goal check-in is finished in this session shows Checked, on the row and in the pop-up;
-    // one with a preferred name saved shows by it; a walk-in or a student with a roster change sent carries its tag.
+    // A student whose goal check-in is finished in this session shows Checked, on the row and in the pop-up,
+    // unless their goals are being edited; one with a preferred name saved shows by it; a walk-in or a
+    // student with a roster change sent carries its tag.
     const supervisor = (shown.supervisor ?? SUPERVISOR).name;
-    const { goals: checkedGoals, names, reports } = state;
+    const { goals: checkedGoals, names, reports, editingGoal } = state;
     const shownWalkIns = isOpened ? walkIns : NONE;
     const students = useMemo(() => [
         ...(isOpened && roster ? roster : rosterOf(shown)),
         ...shownWalkIns.map((walkIn) => walkIn.student),
     ].map((student) => {
         const walkIn = shownWalkIns.find((w) => w.student.id === student.id);
-        const named = shownAs(checkedGoals[student.id] ? { ...student, goalStatus: 'Checked' } : student, names[student.id]);
+        const named = shownAs(checkedGoals[student.id] && editingGoal !== student.id ? { ...student, goalStatus: 'Checked' } : student, names[student.id]);
         const tag = rosterTagOf(named, { report: reports[student.id], walkIn, supervisor });
         return tag ? { ...named, tag } : named;
-    }), [checkedGoals, isOpened, names, reports, roster, shown, shownWalkIns, supervisor]);
+    }), [checkedGoals, editingGoal, isOpened, names, reports, roster, shown, shownWalkIns, supervisor]);
     const [flags, setFlags] = useState([]);
     const [dismissedOutcomes, setDismissedOutcomes] = useState([]);
     // Read by focus moves that run after a change has drawn, when the students' names may have changed.
@@ -366,6 +367,7 @@ export const SessionFlowBody = ({
     // again, or, when that is gone, to the row's Notes and goals.
     const closePopup = () => {
         if (!popup?.open) return;
+        store.clearGoalEdit?.(shown.id);
         const { opener, student } = popup;
         const label = `Notes and goals, ${student.name}`;
         focusAfterRender.current = () => {
@@ -482,6 +484,8 @@ export const SessionFlowBody = ({
             shareHidden={state.shareHidden}
             onHideShare={() => store.hideShare(shown.id)}
             onFinishCheckin={(studentId, result) => store.finishCheckin(shown.id, studentId, result)}
+            onEditGoals={(studentId) => store.startGoalEdit?.(shown.id, studentId)}
+            onLeaveEdit={(studentId) => store.clearGoalEdit?.(shown.id)}
             note={state.notes[popupStudent.id] ?? ''}
             onNoteChange={(text) => store.saveNote(shown.id, popupStudent.id, text)}
             onSaveNote={onSaveNote}
@@ -624,6 +628,8 @@ const bodyPropTypes = {
         record: PropTypes.func.isRequired,
         saveNote: PropTypes.func.isRequired,
         finishCheckin: PropTypes.func.isRequired,
+        startGoalEdit: PropTypes.func,
+        clearGoalEdit: PropTypes.func,
         savePreferredName: PropTypes.func.isRequired,
         sendReport: PropTypes.func.isRequired,
         answerWalkIn: PropTypes.func.isRequired,

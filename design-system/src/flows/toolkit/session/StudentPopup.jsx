@@ -428,6 +428,8 @@ const StudentPopup = ({
     shareHidden = false,
     onHideShare,
     onFinishCheckin,
+    onEditGoals,
+    onLeaveEdit,
     onNoteChange,
     onSaveNote = () => Promise.resolve(),
     supervisor = SUPERVISOR.name,
@@ -465,18 +467,23 @@ const StudentPopup = ({
     /** Focus on the read view's goal check-in button, Start goal check-in or Edit goals, once it is drawn. */
     const focusGoalButton = () => goalButton.current?.focus();
 
-    // The cycle follows the goal status; once Checked, Edit goals updates the goals.
+    const [editing, setEditing] = useState(false);
+
+    // The cycle follows the goal status; editing, or once Checked, Edit goals updates the goals.
     const checkin = useGoalCheckin({
         goals: goals ?? NO_GOALS,
-        cycle: cycleOf(student.goalStatus),
+        cycle: editing || student.goalStatus === 'Checked' ? 'update' : cycleOf(student.goalStatus),
         firstName: first,
         initial: initialCheckin,
         onBack: () => {
             focusNext.current = focusGoalButton;
+            setEditing(false);
+            onLeaveEdit?.(student.id);
             setView('main');
         },
         onFinish: (result) => {
             focusNext.current = focusGoalButton;
+            setEditing(false);
             onFinishCheckin?.(student.id, result);
             setTab('goals');
             setView('main');
@@ -485,9 +492,18 @@ const StudentPopup = ({
 
     // The check-in puts focus on its first question as it opens.
     const startCheckin = () => {
+        if (student.goalStatus === 'Checked') {
+            setEditing(true);
+            onEditGoals?.(student.id);
+        }
         checkin.start();
         setCheckinFocus(true);
         setView('checkin');
+    };
+
+    const handleClose = (event) => {
+        setEditing(false);
+        onClose?.(event);
     };
 
     const hideShare = () => {
@@ -628,7 +644,7 @@ const StudentPopup = ({
                         {reportPending ? null : <ButtonItem onClick={startReport}>Report a roster change</ButtonItem>}
                     </DropdownMenu>
                 ) : null}
-                <CloseButton label="Close" onClick={onClose} />
+                <CloseButton label="Close" onClick={handleClose} />
             </span>
         </div>
     );
@@ -751,7 +767,7 @@ const StudentPopup = ({
     }
 
     return (
-        <InPlaceModalLayer show={show} onClose={onClose}>
+        <InPlaceModalLayer show={show} onClose={handleClose}>
             <Modal
                 show={show}
                 inline
@@ -765,7 +781,7 @@ const StudentPopup = ({
                 tabs={tabs}
                 activeTab={tab}
                 onTabChange={setTab}
-                onClose={onClose}
+                onClose={handleClose}
                 footer={footer}
             >
                 {view === 'notes' ? allNotes : null}
@@ -858,6 +874,10 @@ StudentPopup.propTypes = {
     onHideShare: PropTypes.func,
     /** Finish goal check-in: called with the student's id and `{ effort, progress, strategy }`; the host marks the student Checked. */
     onFinishCheckin: PropTypes.func,
+    /** Edit goals: called with the student's id when Edit goals opens. */
+    onEditGoals: PropTypes.func,
+    /** Leave goal edit: called with the student's id when the edit is left without saving. */
+    onLeaveEdit: PropTypes.func,
     /** Called with the note's text on every change. */
     onNoteChange: PropTypes.func,
     /** Saves the note: called with the student's id and the text; reject to show the failure. Resolves by default. */

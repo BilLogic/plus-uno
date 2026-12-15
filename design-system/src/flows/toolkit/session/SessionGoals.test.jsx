@@ -29,7 +29,7 @@ const Host = () => {
 };
 
 const title = (name) => screen.findByRole('heading', { level: 1, name });
-const goalTag = (name) => within(screen.getByRole('row', { name: new RegExp(name) })).getByText(/To set|Check due|Update due|Checked/);
+const goalTag = (name) => within(screen.getByRole('row', { name: new RegExp(name), hidden: true })).getByText(/To set|Check due|Update due|Checked/);
 const open = async (user, name) => {
     await user.click(screen.getByRole('button', { name: `Notes and goals, ${name}` }));
     return screen.findByRole('dialog', { name });
@@ -101,5 +101,90 @@ describe('Flows › Toolkit › Session view › Goal check-in', () => {
         await press(user, 'Start goal check-in');
         expect(screen.getByRole('heading', { level: 2, name: 'Your progress goal' })).toBeInTheDocument();
         expect(screen.queryByText(/Share your screen now/)).toBeNull();
+    });
+
+    it('un-checks a checked student on the row and in the pop-up header while editing goals', async () => {
+        const user = userEvent.setup();
+        render(<div style={{ blockSize: '100vh' }}><SessionFlow initialStage="work-with-students" initialRecorded={WORKING_RECORDED} /></div>);
+        await title('Work with students');
+        await checkTobias(user);
+
+        const dialog = screen.getByRole('dialog', { name: 'Tobias Kerr' });
+        expect(goalTag('Tobias Kerr')).toHaveTextContent('Checked');
+        expect(within(dialog).getByText('Checked')).toBeInTheDocument();
+
+        await press(user, 'Edit goals');
+        const checkin = screen.getByRole('dialog', { name: 'Tobias K.' });
+        expect(within(checkin).getByRole('textbox', { name: 'Progress goal, skills a week' })).toBeInTheDocument();
+        expect(goalTag('Tobias Kerr')).toHaveTextContent('Check due');
+        expect(within(checkin).queryByText('Checked')).toBeNull();
+    });
+
+    it('returns the student to Checked with the edited update kept after saving', async () => {
+        const user = userEvent.setup();
+        render(<div style={{ blockSize: '100vh' }}><SessionFlow initialStage="work-with-students" initialRecorded={WORKING_RECORDED} /></div>);
+        await title('Work with students');
+        await checkTobias(user);
+
+        const dialog = screen.getByRole('dialog', { name: 'Tobias Kerr' });
+        expect(goalTag('Tobias Kerr')).toHaveTextContent('Checked');
+        expect(within(dialog).getByText('Checked')).toBeInTheDocument();
+
+        await press(user, 'Edit goals');
+        const checkin = screen.getByRole('dialog', { name: 'Tobias K.' });
+        expect(goalTag('Tobias Kerr')).toHaveTextContent('Check due');
+        expect(within(checkin).queryByText('Checked')).toBeNull();
+
+        await press(user, 'Increase Progress goal, skills a week');
+        await press(user, 'Next');
+        await press(user, 'Finish goal check-in');
+
+        const saved = screen.getByRole('dialog', { name: 'Tobias Kerr' });
+        expect(goalTag('Tobias Kerr')).toHaveTextContent('Checked');
+        expect(within(saved).getByText('Checked')).toBeInTheDocument();
+        expect(within(saved).getByText('Goal this week: 4 skills')).toBeInTheDocument();
+
+        await press(user, 'Close');
+        expect(goalTag('Tobias Kerr')).toHaveTextContent('Checked');
+    });
+
+    it('keeps the earlier update and returns the student to Checked on leaving without saving', async () => {
+        const user = userEvent.setup();
+        render(<div style={{ blockSize: '100vh' }}><SessionFlow initialStage="work-with-students" initialRecorded={WORKING_RECORDED} /></div>);
+        await title('Work with students');
+        await checkTobias(user);
+
+        const dialog = screen.getByRole('dialog', { name: 'Tobias Kerr' });
+        expect(goalTag('Tobias Kerr')).toHaveTextContent('Checked');
+        expect(within(dialog).getByText('Checked')).toBeInTheDocument();
+
+        // 1. Leaving via the check-in's own way out (Back)
+        await press(user, 'Edit goals');
+        let checkin = screen.getByRole('dialog', { name: 'Tobias K.' });
+        expect(goalTag('Tobias Kerr')).toHaveTextContent('Check due');
+        expect(within(checkin).queryByText('Checked')).toBeNull();
+
+        await press(user, 'Increase Progress goal, skills a week');
+        await press(user, 'Back');
+
+        const left = screen.getByRole('dialog', { name: 'Tobias Kerr' });
+        expect(goalTag('Tobias Kerr')).toHaveTextContent('Checked');
+        expect(within(left).getByText('Checked')).toBeInTheDocument();
+        expect(within(left).getByText('Goal this week: 3 skills')).toBeInTheDocument();
+
+        // 2. Leaving via closing the pop-up
+        await press(user, 'Edit goals');
+        checkin = screen.getByRole('dialog', { name: 'Tobias K.' });
+        expect(goalTag('Tobias Kerr')).toHaveTextContent('Check due');
+        expect(within(checkin).queryByText('Checked')).toBeNull();
+
+        await press(user, 'Increase Progress goal, skills a week');
+        await press(user, 'Close');
+
+        expect(goalTag('Tobias Kerr')).toHaveTextContent('Checked');
+        const reopened = await open(user, 'Tobias Kerr');
+        expect(within(reopened).getByText('Checked')).toBeInTheDocument();
+        await user.click(within(reopened).getByRole('tab', { name: 'Goals' }));
+        expect(within(reopened).getByText('Goal this week: 3 skills')).toBeInTheDocument();
     });
 });
