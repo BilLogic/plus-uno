@@ -668,7 +668,6 @@ export function StepStage({ step, axis, maxSteps, labels = [], className = '', s
     const [state, setState] = useState(() => ({
         step,
         previousStep: null,
-        current: children,
         previous: null,
         direction: 1,
         phase: 'settled',
@@ -680,7 +679,6 @@ export function StepStage({ step, axis, maxSteps, labels = [], className = '', s
         setState({
             step,
             previousStep: state.step,
-            current: children,
             previous: reduced ? null : latestChildrenRef.current,
             direction,
             phase: reduced ? 'fading' : 'sliding',
@@ -688,9 +686,11 @@ export function StepStage({ step, axis, maxSteps, labels = [], className = '', s
         });
     }
 
-    latestChildrenRef.current = children;
-
-    const liveCurrent = step === state.step ? children : state.current;
+    // The step in view always draws its live children. The last committed ones are kept so the step
+    // left behind can hold still on them while it slides away.
+    useLayoutEffect(() => {
+        latestChildrenRef.current = children;
+    });
 
     useLayoutEffect(() => {
         if (state.phase === 'settled') return undefined;
@@ -749,7 +749,7 @@ export function StepStage({ step, axis, maxSteps, labels = [], className = '', s
                 </div>
             ) : null}
             <div key={state.step} ref={currentRef} data-step-role="current" data-step-index={state.step}>
-                {liveCurrent}
+                {children}
             </div>
         </div>
     );
