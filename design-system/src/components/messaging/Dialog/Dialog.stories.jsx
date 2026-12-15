@@ -638,7 +638,7 @@ export const TestBodyFieldFocusRing = {
 export const TestBodyScrollbar = {
     name: 'Test: a long body scrolls on the thin scrollbar',
     render: () => (
-        <div style={{ '--dialog-max-height': 'var(--height-2000)' }}>
+        <div style={{ '--dialog-max-height': '320px' /* demo frame */ }}>
             <Dialog width="6-col" title="Session notes" onClose={() => {}}>
                 {Array.from({ length: 24 }, (_, i) => (
                     <p key={i} className="body-default">Practice set {i + 1}: fractions on a number line.</p>
