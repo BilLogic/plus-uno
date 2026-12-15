@@ -11,6 +11,9 @@ High Visual with none–low Interaction routes here, rather than to a coded buil
 in `prototypes/`. The goal is to evaluate visual direction, hierarchy, or
 realistic content on the design system without building working state.
 
+**Where this applies:** runtimes without Claude Design. In Claude the same brief
+routes to `canvas-artifact.md` (`references/routing.md` § 2).
+
 **Execution mode: MCP-direct on the design system.** UNO composes static frames
 in Figma using bound DS components and variables via **writers/figma**
 (`docs/connectors/figma/overview.md` — file placement, page sections,

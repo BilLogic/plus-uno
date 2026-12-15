@@ -55,6 +55,10 @@ No path from PRD to prototyping skips grounding, at any fidelity.
   Summarize long records — grounding is scoped retrieval, never a blueprint dump.
 - Sweep for prior art: existing components, specs, and prototypes
   touching the same surface.
+- **Already in code? Which canvas surface?** Search `design-system/agent-views/flows/`
+  for the screen and detect the runtime's canvas surface (Claude Design first);
+  both change which deliverable leads (`references/routing.md`). Record the
+  results in the snapshot.
 - **Figma grounding when a frame is in play — the runtimes are NOT symmetric:**
   the **IDE** connects to Figma directly (design context, screenshots, variable
   reads, gated write-back; see `design-system/guidelines/figma/mcp-guide.md`). **uno-bot**
@@ -81,7 +85,8 @@ grounding; never re-run the full ritual out of habit.
 ## 2. Choose the route
 
 The designer chooses; UNO routes — and never gold-plates past the ask. The
-confirmed artifact selects the deliverable: a **flow map**, **wireframe or
+leads come from `references/routing.md` and the dials. The confirmed artifact
+selects the deliverable: a **flow map**, **wireframe, canvas artifact or
 static mockup**, **concept image**, **storyboard**, or **interactive proof**
 exits as a prompt-spec (or, where sanctioned, a directly-produced WIP
 artifact); a **hi-fi build** is executed directly on the design system. Each
