@@ -5760,6 +5760,7 @@
         "Widths",
         "ColumnsSizeToContent",
         "LongTextInLaterColumn",
+        "LinkNameOnTextEdge",
         "LinkNameTruncates",
         "NarrowPage",
         "Selection",

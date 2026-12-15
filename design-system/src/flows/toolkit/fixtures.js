@@ -1003,7 +1003,6 @@ const EARLIER_THIS_WEEK = {
 /** The last two weeks on Thu, Nov 19: Tuesday's reflection is owed, and Iris's concern from Nov 12 is closed. */
 const EARLIER_TWO_WEEKS = {
     label: 'Earlier · last 2 weeks',
-    defaultOpen: true,
     rows: [
         earlierSession('Mon, Nov 9', '2026-11-09', 'westview', 'reflected'),
         earlierSession('Tue, Nov 10', '2026-11-10', 'lincoln', 'reflected'),
@@ -1021,7 +1020,6 @@ const EARLIER_TWO_WEEKS = {
 const EARLIER_NOV_13 = {
     label: 'Earlier this week',
     countTip: 'Mon Nov 9 is owed; Thu Nov 12 needs its recording.',
-    defaultOpen: true,
     rows: [
         earlierSession('Mon, Nov 9', '2026-11-09', 'westview', 'owed'),
         earlierSession('Tue, Nov 10', '2026-11-10', 'lincoln', 'reflected'),
@@ -1136,7 +1134,7 @@ const slotFilled = (rows) => rows.map((row) => (row.id === WESTVIEW_ADEYEMI_TUES
 /**
  * The tutor's Toolkit › Sessions page in its drawn states: `open` (seven
  * sessions open to the tutor), `nothingOpen` (none fits their week),
- * `earlier` (the last two weeks open under Earlier, one reflection owed),
+ * `earlier` (the last two weeks under the Earlier band, one reflection owed),
  * `uploadStopped` (on Fri, Nov 13, read with `SESSIONS_NOV_13_NOW`: one
  * reflection owed and one upload stopped), and `takenFirst` (as `open`, but
  * another tutor already took the Lincoln Middle fill-in), and `slotFilled` (as

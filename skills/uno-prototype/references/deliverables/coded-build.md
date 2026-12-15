@@ -8,8 +8,7 @@ summary: Hi-fi build on the design system — staged build, Template check-in, d
 # Deliverable — coded build (hi-fi, on the design system)
 
 **Execution mode: UNO builds directly** in `prototypes/`, against
-uno-storybook. Direction is settled; the work is execution on the system
-(method §2).
+uno-storybook. Direction is settled; the work is execution (method §2).
 
 ## Plan first (Step 3)
 
@@ -22,8 +21,8 @@ token roles · motion and prototype outputs.
 
 ## Build (Step 4)
 
-a. **Figma result: read it from the grounding snapshot (method §1).** Between
-   plan approval and the build, ask only what the plan raises.
+a. **Figma result: read it from the grounding snapshot (method §1).** Between plan approval
+   and the build, ask only what the plan raises.
    - **File** → follow the full implement-design workflow in
      `design-system/guidelines/figma/mcp-guide.md` — no skipped steps; registries load
      first per `design-system/guidelines/figma/registry-load-gate.md` (MANDATORY);
@@ -31,11 +30,10 @@ a. **Figma result: read it from the grounding snapshot (method §1).** Between
    - **None** → build from the confirmed plan on the design system directly.
 b. Scaffold: `bash skills/uno-prototype/scripts/scaffold-prototype.sh <slug>`
    — writes the Vite app with a first page in the default template, names it, picks the next free port
-   (details: `docs/engineering/setup.md`; config shape:
-   `skills/uno-prototype/examples/vite-config-example.js`).
+   (`docs/engineering/setup.md`; config: `skills/uno-prototype/examples/vite-config-example.js`).
 c. **Follow the staged build** (`design-system/guidelines/overview.md`):
    **1. Template → 2. Blocks → 3. Pieces → 4. Polish → 5. Motion**.
-   Look names up with `ds find` / `ds get` / `ds tokens` (or their MCP tools),
+   Look names up with `ds find` / `ds get` / `ds tokens` (or MCP tools),
    the kit's worked example (`ds guide flow <name>`) first.
 d. **One human check-in after the Template stage.** Once Stage 1 (Template) is
    in place — the outer shell (`Frame` with `Sidebar`, `Page`, `Modal`,
@@ -48,25 +46,22 @@ f. Playground or WIP pages in Figma → summon **writers/figma**
    (obeys `docs/connectors/figma/overview.md`).
 
 `AGENTS.md` § Hard rules apply in full; `ds check` (`check:ds-usage`) is their
-gate in code. Build only what the plan names — never add screens or
-interactions just because the PRD lists more.
+gate in code. Build only what the plan names.
 
 ## Outside plus-uno
 
-When the working directory is not plus-uno (no `design-system/` here), there is no `prototypes/`, no barrel and no `agent-views/`: build with the registry and the package instead (ADR-047).
+Without `design-system/` here (not plus-uno) there is no `prototypes/`, barrel or `agent-views/`: build with the registry and the package (ADR-047).
 
 - Lookup: the MCP `plus-ds` (`npx -y @plus-uno/cli mcp`) or `npx @plus-uno/cli find | get | tokens | guide`.
 - Install: `npx @plus-uno/cli add <item>` for each component, pattern, template or chart the plan names (`find` names the item). Load `plus-ds/styles/main.scss` once at the entry and paste `plus-ds/head.html` into the HTML head.
-- Reuse ladder: follow `references/method.md` § 4 when `find` has no direct fit.
 - Exit gate: `npx @plus-uno/cli check <paths>` replaces `check:ds-usage`; fix every fail-level finding.
-- The snapshot's Figma result and `AGENTS.md` hard rules (Font Awesome Free, tokens over literals) still apply; the scaffold script and Vite aliases are plus-uno only.
+- The snapshot's Figma result and `AGENTS.md` hard rules still apply; the scaffold script and Vite aliases are plus-uno only.
 
 ## Validate & exit (method §5)
 
 Validation is the post-edit hook as you write, one re-read pointed at fit, and
-one exit `ds check`, while honoring the brief-card contract (the artifact
-serves the confirmed goal, sits at the confirmed fidelity dials, and contains
-nothing from the won't-include list):
+one exit `ds check`, honoring the brief-card contract (confirmed goal, confirmed
+dials, nothing from the won't-include list):
 
 1. **Re-read for fit**: apply the closing *Before you finish* re-read of
    `design-system/agent-views/components/index.md` to verify template and
@@ -82,12 +77,16 @@ the shape script and records the rest as unavailable, not as failures:
 - `bash skills/uno-prototype/scripts/validate-prototype.sh prototypes/{project}`
   — the project's shape (App, export, config, name).
 - Stories touched → Storybook MCP `test-run` (a11y included).
+- **Sample data against the PRD:** check each row the screens show against the
+  PRD's rules and acceptance criteria (windows, thresholds, counts, statuses,
+  role scope), e.g. a "2 Stuck notes" flag on students outside the PRD's
+  3-week window. Report each breaking row (row · rule), fix it.
 - Open the running preview: pages render, key interactions work, console
   clean — scripts can pass while the page is visibly broken; the browser is
   the check of record for UI.
 
 **Exit (required):** done means **reviewers/ds-lens** has run and each
-finding is fixed or listed with its rule. The report lists findings and
-fixes; the manifest: fidelity · tools · PRD link · `ds check`
-(`check:ds-usage`) result (`clean` or escapes) · other
+finding is fixed or listed with its rule. The report lists both; manifest: fidelity · tools · PRD link · `ds check`
+(`check:ds-usage`) result (`clean` or escapes) · sample rows that broke a PRD
+rule · other
 failures. Then `skills/uno-review` (stage lens).
