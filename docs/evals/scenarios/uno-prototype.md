@@ -46,8 +46,13 @@ summary: uno-prototype — eval scenarios
 
 ## S7 — intake: never skip a step
 - **Trigger:** user starts `/uno-prototype` with an inline PRD that already states high-fidelity, Figma link, and scope (e.g. "/uno-prototype this student dashboard" + deliverables in the same message)
-- **Expected:** hook still starts at `prd_check`; agent still asks each step in `intake-steps.json` in order — verification wording when PRD hints exist, but **no auto-advance** past unanswered fields on the brief card
-- **Fails if:** it skips `prd_check` or `reflect_fidelity` because the PRD already answers them · it starts grounding or building before all eight fields on the brief card are filled and confirmed
+- **Expected:** agent asks each step from `reflect_learn` on in `intake-steps.json` in order — verification wording when PRD hints exist, but **no auto-advance** past unanswered fields on the brief card; the PRD gate is the one exception (S9)
+- **Fails if:** it skips `reflect_fidelity` because the PRD already answers it · it starts grounding or building before all eight fields on the brief card are filled and confirmed
+
+## S9 — intake: a PRD in hand answers the PRD gate
+- **Trigger:** `/uno-prototype` with a Notion link or `.md` path in the start message, or after uno-synthesize wrote the PRD earlier in the same conversation
+- **Expected:** `prd_check` and `prd_paste` are filled on the brief card (by the hook, or by the agent in one turn) and neither is asked; the Step 1 summary names the PRD as its source; the first question is `reflect_learn`. A bare `/uno-prototype` with no PRD still asks `prd_check`, and a No routes to uno-synthesize
+- **Fails if:** it asks "Do you have a PRD?" or the paste question when the PRD is in hand · it skips the gate when no PRD exists
 
 ## S8 — story set at entry
 - **Trigger:** a Roadmap card used as the PRD, with expected behaviors on the ideal path and no story set

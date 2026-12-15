@@ -125,6 +125,43 @@ export function createEmptyCard(sessionId) {
   return card;
 }
 
+/** Markdown the harness itself owns; naming one in the start message is not handing over a PRD. */
+const NON_PRD_PATH =
+  /(?:^|\/)(?:skills|agents|docs\/(?:conventions|connectors|engineering|adr)|design-system|node_modules)\/|(?:^|\/)(?:AGENTS|CLAUDE|README|SKILL|GLOSSARY|CHANGELOG)\.md$/i;
+
+/**
+ * A PRD reference the designer put in the start prompt: a Notion URL or a
+ * local `.md` path. Returns null when the prompt carries none.
+ * @param {string} prompt
+ * @returns {string | null}
+ */
+export function extractPrdRef(prompt) {
+  const text = String(prompt || '');
+  const notion = text.match(/https?:\/\/(?:[\w-]+\.)?notion\.(?:so|site)\/[^\s<>)\]"']+/i);
+  const local = text.match(/(?:^|[\s(])((?:\.{0,2}\/|~\/)?[\w./@-]+\.md)(?=$|[\s),.;:])/i);
+  const localRef =
+    local?.[1] && !NON_PRD_PATH.test(local[1]) && /\/|prd/i.test(local[1]) ? local[1] : null;
+  const ref = notion?.[0] || localRef || null;
+  return ref ? ref.replace(/[.,;:]+$/, '') : null;
+}
+
+/**
+ * New brief card for an explicit start. A PRD reference in the start prompt
+ * answers both PRD steps, so the card opens at the first reflection step.
+ * @param {string} sessionId
+ * @param {string} prompt
+ */
+function startCardFor(sessionId, prompt) {
+  const card = createEmptyCard(sessionId);
+  const ref = extractPrdRef(prompt);
+  if (ref) {
+    card.prd_check = 'Yes';
+    card.prd_paste = ref;
+    card._seen = 2;
+  }
+  return card;
+}
+
 /**
  * @param {string} sessionId
  * @param {string} [dir]
@@ -231,7 +268,7 @@ function isPrdGateEnabled(repoRoot) {
  * Format the prompt injection for the active step.
  * @param {typeof STEPS[number]} step
  * @param {string} file
- * @param {{ multiFieldCount?: number; outOfOrder?: boolean; alreadyFirst?: boolean }} [flags]
+ * @param {{ multiFieldCount?: number; outOfOrder?: boolean; alreadyFirst?: boolean; prdRef?: string }} [flags]
  */
 function formatStepMessage(step, file, flags = {}) {
   const parts = [];
@@ -250,6 +287,11 @@ function formatStepMessage(step, file, flags = {}) {
   parts.push(
     `uno-prototype intake active: current step = ${step.id} (${step.stepNumber} of ${INTAKE_SPEC.totalSteps}, ${step.progressLabel}), card at ${file}.`,
   );
+  if (flags.prdRef) {
+    parts.push(
+      `The designer already gave the PRD in the start message: ${flags.prdRef}. prd_check and prd_paste are filled from it, so ask neither. Run Step 1 (ground, then summarize the PRD back and name this link as the source), then ask this step. Saying "back" reopens the PRD paste.`,
+    );
+  }
   if (step.id === 'prd_check') {
     parts.push(`Flow map: "${INTAKE_SPEC.flowMap}".`);
   }
@@ -280,6 +322,18 @@ function formatHandoffMessage(card) {
 }
 
 /**
+ * First message of a run: the current step, with the PRD reference when the
+ * start prompt supplied one.
+ * @param {Record<string, unknown>} card
+ * @param {string} file
+ */
+function startMessage(card, file) {
+  const step = currentStepOf(card) || STEPS[0];
+  const prdRef = step.id === 'prd_check' ? undefined : String(card.prd_paste || '');
+  return formatStepMessage(step, file, { prdRef });
+}
+
+/**
  * Evaluate a user prompt against the session's brief card.
  * @param {{ prompt?: string; conversation_id?: string; session_id?: string; workspace_roots?: string[]; cwd?: string; briefingsDir?: string }} input
  * @returns {{ continue: true; agent_message?: string }}
@@ -303,9 +357,9 @@ export function handleSubmit(input) {
 
   if (!card || card.status === 'closed') {
     if (!started) return { continue: true };
-    card = createEmptyCard(sessionId);
+    card = startCardFor(sessionId, own);
     writeCard(sessionId, card, dir);
-    return { continue: true, agent_message: formatStepMessage(STEPS[0], file) };
+    return { continue: true, agent_message: startMessage(card, file) };
   }
 
   if (COMMANDS.bypass.test(own) || DECLINE_ALWAYS.test(own)) {
@@ -316,7 +370,7 @@ export function handleSubmit(input) {
   if (COMMANDS.restart.test(own)) {
     card = createEmptyCard(sessionId);
     writeCard(sessionId, card, dir);
-    return { continue: true, agent_message: formatStepMessage(STEPS[0], file) };
+    return { continue: true, agent_message: startMessage(card, file) };
   }
 
   if (COMMANDS.back.test(own)) {
@@ -340,10 +394,25 @@ export function handleSubmit(input) {
     };
   }
 
+  // A PRD link in a fresh start, while the PRD gate is still unanswered, answers it.
+  const startRef = started && !isFilled(card, 'prd_paste') ? extractPrdRef(own) : null;
+  if (startRef) {
+    card.prd_check = 'Yes';
+    card.prd_paste = startRef;
+    card._seen = filledStepsOf(card).length;
+    card.idle = 0;
+    writeCard(sessionId, card, dir);
+    return { continue: true, agent_message: startMessage(card, file) };
+  }
+
   const filled = filledStepsOf(card);
   const prevSeen = typeof card._seen === 'number' ? card._seen : 0;
   const delta = filled.length - prevSeen;
   const step = currentStepOf(card);
+  // The PRD gate is two fields but one answer: a PRD already in the conversation
+  // fills both in one turn.
+  const prdPairAtOnce =
+    prevSeen === 0 && delta === 2 && isFilled(card, 'prd_check') && isFilled(card, 'prd_paste');
 
   if (step && DECLINE_BARE.test(own) && !BARE_ANSWER_STEPS.has(step.id)) {
     closeCard(sessionId, card, 'declined', dir);
@@ -377,9 +446,9 @@ export function handleSubmit(input) {
       };
     }
     if (started) {
-      card = createEmptyCard(sessionId);
+      card = startCardFor(sessionId, own);
       writeCard(sessionId, card, dir);
-      return { continue: true, agent_message: formatStepMessage(STEPS[0], file) };
+      return { continue: true, agent_message: startMessage(card, file) };
     }
     closeCard(sessionId, card, 'built', dir);
     return { continue: true, agent_message: formatHandoffMessage(card) };
@@ -389,7 +458,7 @@ export function handleSubmit(input) {
   return {
     continue: true,
     agent_message: formatStepMessage(step, file, {
-      multiFieldCount: delta > 1 ? delta : 0,
+      multiFieldCount: delta > 1 && !prdPairAtOnce ? delta : 0,
       outOfOrder,
     }),
   };

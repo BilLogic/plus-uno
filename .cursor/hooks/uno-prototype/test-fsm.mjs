@@ -15,6 +15,7 @@ import {
   currentStepOf,
   DELIVERABLES,
   DIMENSIONS,
+  extractPrdRef,
   handleSubmit,
   IDLE_PROMPT_LIMIT,
   INTAKE_SPEC,
@@ -159,9 +160,10 @@ try {
   run('/uno-prototype', sMulti);
   fillField(sMulti, 'prd_check', 'Yes');
   fillField(sMulti, 'prd_paste', 'Inline PRD');
+  fillField(sMulti, 'reflect_learn', 'validate usability');
   const multiOut = run('here is everything', sMulti);
-  assert.match(multiOut.agent_message || '', /WARNING: More than one field was filled in a turn \(2 fields/);
-  assert.match(multiOut.agent_message || '', /current step = reflect_learn/);
+  assert.match(multiOut.agent_message || '', /WARNING: More than one field was filled in a turn \(3 fields/);
+  assert.match(multiOut.agent_message || '', /current step = reflect_artifact_open/);
 
   // Out-of-order fill warning (later field filled while earlier is empty).
   const sOrder = 'out-of-order';
@@ -178,6 +180,51 @@ try {
   const noPrdOut = run('no prd yet', sNoPrd);
   assert.match(noPrdOut.agent_message || '', /skills\/uno-synthesize/);
   assert.equal(readCard(sNoPrd, tmpDir).status, 'closed');
+
+  // PRD link in the start message answers both PRD steps; a bare start still asks both.
+  const notionUrl = 'https://www.notion.so/plus/Calendar-Sync-PRD-0123abcd';
+  assert.equal(extractPrdRef(`/uno-prototype ${notionUrl}.`), notionUrl);
+  assert.equal(extractPrdRef('/uno-prototype docs/prds/calendar-sync.md please'), 'docs/prds/calendar-sync.md');
+  assert.equal(extractPrdRef('/uno-prototype'), null);
+  const sLink = 'prd-in-start';
+  const linkOut = run(`/uno-prototype ${notionUrl}`, sLink);
+  assert.match(linkOut.agent_message || '', /current step = reflect_learn/);
+  assert.match(linkOut.agent_message || '', new RegExp(notionUrl));
+  assert.doesNotMatch(linkOut.agent_message || '', /WARNING/);
+  const linkCard = readCard(sLink, tmpDir);
+  assert.equal(linkCard.prd_check, 'Yes');
+  assert.equal(linkCard.prd_paste, notionUrl);
+  const linkNext = run('validate usability', sLink);
+  assert.doesNotMatch(linkNext.agent_message || '', /WARNING/);
+  assert.equal(extractPrdRef('/uno-prototype see skills/uno-prototype/SKILL.md and AGENTS.md'), null);
+
+  assert.equal(extractPrdRef('/uno-prototype see notes.md'), null);
+  // A start that carries a link while the card is open and the PRD gate unanswered fills it.
+  const sOpen = 'prd-link-after-bare';
+  run('/uno-prototype', sOpen);
+  const openLink = run(`/uno-prototype ${notionUrl}`, sOpen);
+  assert.match(openLink.agent_message || '', /current step = reflect_learn/);
+  assert.equal(readCard(sOpen, tmpDir).prd_paste, notionUrl);
+
+  // A PRD uno wrote earlier in the conversation: the agent fills both PRD fields in one turn, no warning.
+  const sWritten = 'prd-written-earlier';
+  const writtenStart = run('/uno-prototype', sWritten);
+  assert.match(writtenStart.agent_message || '', /uno wrote earlier/);
+  fillField(sWritten, 'prd_check', 'Yes');
+  fillField(sWritten, 'prd_paste', 'docs/prds/calendar-sync.md');
+  const writtenNext = run('go ahead', sWritten);
+  assert.match(writtenNext.agent_message || '', /current step = reflect_learn/);
+  assert.doesNotMatch(writtenNext.agent_message || '', /WARNING/);
+  assert.equal(readCard(sWritten, tmpDir).prd_paste, 'docs/prds/calendar-sync.md');
+
+  // No PRD: the gate holds, both PRD steps are asked, and a later field filled early still warns.
+  const bare = run('/uno-prototype', 'bare-start');
+  assert.match(bare.agent_message || '', /current step = prd_check/);
+  assert.equal(readCard('bare-start', tmpDir).prd_check, '');
+  fillField('bare-start', 'prd_paste', 'a pasted PRD body');
+  const gated = run('here it is', 'bare-start');
+  assert.match(gated.agent_message || '', /WARNING/);
+  assert.match(gated.agent_message || '', /current step = prd_check/);
 
   // 8. Machine turns never start or advance the card.
   const sMachine = 'machine-session';
