@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import { expect, fn, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import StudentPopup from './StudentPopup.jsx';
 import { PRE_SESSION_ROSTER, SESSIONS_LEFT, STUDENT_GOALS, STUDENT_NOTES, STUDENT_TIPS } from '../fixtures.js';
 import * as stories from './StudentPopup.stories.jsx';
+import { NO_PAST_NOTES, SIX_PAST_NOTES, TWO_PAST_NOTES } from './pastNotesFixtures.js';
 
 const studentOf = (id) => {
     const { name, firstName, goalStatus } = PRE_SESSION_ROSTER.find((s) => s.id === id);
@@ -21,6 +22,9 @@ const forStudent = (student) => ({
     notes: STUDENT_NOTES[student.id] ?? [],
     goals: STUDENT_GOALS[student.id],
 });
+
+/** A made-up student with the notes a past-notes story needs, in place of a roster student. */
+const forFictional = ({ student, notes }) => ({ student, sessionsLeft: 4, tips: [], notes, goals: undefined });
 
 const DIALOG = '[role="dialog"]';
 const TIPS = '[data-testid="student-popup-tips"]';
@@ -40,6 +44,7 @@ export const ANATOMY = [
     { label: 'Notes', selector: `${NOTES} .plus-template-section-header h2`, component: 'Heading (Section header)', description: 'Names the notes section', side: 'start', at: 'middle' },
     { label: 'See all notes', selector: `${NOTES} .plus-template-section-header button`, component: 'Button, subtle', description: 'Turns the Modal into All notes', side: 'end', at: 'middle' },
     { label: 'Today’s note', selector: `${NOTES} textarea`, component: 'TextArea', description: 'Today’s note for this student; it saves as the tutor types', side: 'bottom', at: 'middle' },
+    { label: 'Your past notes', selector: `${NOTES} [data-testid="student-popup-past-notes"]`, component: 'Accordion, grouped', description: '"Your past notes ({count})", collapsed under Today’s note: the tutor’s own earlier notes, dated and read-only, newest first', side: 'end', at: 'end' },
     { label: 'Save status', selector: `${NOTES} .plus-field-caption`, component: 'TextArea caption', description: '"Saved" with a check after the note saves; "Notes save as you type" while it is empty', side: 'bottom', at: 'end' },
     { label: 'Goal check-in', selector: `${DIALOG} .plus-dialog-footer button`, component: 'Button, primary', description: '"Start goal check-in"; "Edit goals" (default) once the student is Checked. It switches this Modal to the goal check-in', side: 'bottom', at: 'end' },
 ];
@@ -50,6 +55,7 @@ export const RULES = [
     'Tips are an AI summary of every tutor’s notes, grouped Try, Watch and Avoid. Confidence is High at 3 or more tutors and 5 or more sessions, Medium at 2 and 3, Low below.',
     'Today’s note saves 800 ms after typing stops, and "Saved" shows for 2 seconds. A failed save keeps the text and offers Try again; a note over 500 characters does not save until shortened.',
     'Today’s note is kept with the session for each student: it is still there after closing, a stage change or Save and exit, and arrives in Reflect as the student’s Session note.',
+    'Your past notes sits under Today’s note, collapsed, with the count of the tutor’s own earlier notes (not today’s, not blank ones). It opens to the latest 3, newest first, each dated and read-only; with 4 or more, Show all {count} notes opens the rest in place and Show fewer notes folds them back. With none, the section is not drawn.',
     'Goals shows Effort and Progress, each with this week’s goal and a bullet chart of the weeks so far (the same history as a table for screen readers), and, for a student prompted for one, the strategy or "No strategy set yet". Before the first goal check-in it shows its empty state.',
     'Start goal check-in, or Edit goals once the student is Checked, switches this Modal to the goal check-in (its own Part).',
 ];
@@ -142,7 +148,7 @@ export const NoteEmpty = {
     name: 'Note empty',
     play: async ({ canvasElement }) => {
         const dialog = dialogOf(canvasElement);
-        await expect(field(canvasElement)).toHaveAttribute('placeholder', 'What did Iris do well, or find hard?');
+        await expect(field(canvasElement)).toHaveAttribute('placeholder', 'Add notes about this student. They show up in your session reflection.');
         await expect(dialog.getByText('Notes save as you type')).toBeInTheDocument();
     },
 };
@@ -272,5 +278,50 @@ export const GoalsEmpty = {
         await expect(dialog.getByText('No goals yet')).toBeInTheDocument();
         await expect(dialog.getByText('Goals show up here after Wren’s first goal check-in.')).toBeInTheDocument();
         await expect(dialog.getByRole('button', { name: 'Start goal check-in' })).toBeInTheDocument();
+    },
+};
+
+/** Your past notes: a student the tutor has not written about before, so the section is not drawn. */
+export const PastNotesNone = {
+    name: 'Past notes, none',
+    args: { ...forFictional(NO_PAST_NOTES) },
+    play: async ({ canvasElement }) => {
+        const dialog = dialogOf(canvasElement);
+        await expect(dialog.queryByRole('button', { name: /^Your past notes/ })).toBeNull();
+    },
+};
+
+/** Your past notes: two of the tutor's own, collapsed; the other tutor's note does not count. */
+export const PastNotesTwo = {
+    name: 'Past notes, two',
+    args: { ...forFictional(TWO_PAST_NOTES) },
+    play: async ({ canvasElement }) => {
+        const dialog = dialogOf(canvasElement);
+        await expect(dialog.getByRole('button', { name: 'Your past notes (2)' })).toHaveAttribute('aria-expanded', 'false');
+    },
+};
+
+/** Your past notes: six written, one blank, so five count; open to the latest 3. */
+export const PastNotesLatestThree = {
+    name: 'Past notes, latest 3',
+    args: { ...forFictional(SIX_PAST_NOTES) },
+    play: async ({ canvasElement }) => {
+        const dialog = dialogOf(canvasElement);
+        await userEvent.click(dialog.getByRole('button', { name: 'Your past notes (5)' }));
+        await expect(dialog.getByRole('button', { name: 'Show all 5 notes' })).toBeInTheDocument();
+        await expect(dialog.queryByText(/Phone out during/)).toBeNull();
+    },
+};
+
+/** Your past notes: Show all opens the rest in place; Show fewer is the way back. */
+export const PastNotesShowAll = {
+    name: 'Past notes, show all',
+    args: { ...forFictional(SIX_PAST_NOTES) },
+    play: async ({ canvasElement }) => {
+        const dialog = dialogOf(canvasElement);
+        await userEvent.click(dialog.getByRole('button', { name: 'Your past notes (5)' }));
+        await userEvent.click(dialog.getByRole('button', { name: 'Show all 5 notes' }));
+        await expect(dialog.getByText(/First session/)).toBeInTheDocument();
+        await expect(dialog.getByRole('button', { name: 'Show fewer notes' })).toBeInTheDocument();
     },
 };

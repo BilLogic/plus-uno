@@ -28,6 +28,7 @@ import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
 import { DescribedText } from '../sessions/describedControls.jsx';
 import { goalTone } from './StudentRows.jsx';
 import RosterChanges, { EMPTY_REPORT, PreferredNameEdit, reportErrors, reportToSend } from './RosterChanges.jsx';
+import PastNotes from './PastNotes.jsx';
 import GoalCheckin, { amountOf, cycleOf, goalsShape, strategySentence, useGoalCheckin } from './GoalCheckin.jsx';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -174,6 +175,7 @@ const GoalsTab = ({ goals, firstName }) => {
     const weeks = goalHistoryOf(goals);
     return (
         <div style={PANEL} data-panel="goals">
+            <Heading size="sm" as="h2">Goals</Heading>
             <div style={GOAL_COLUMNS}>
                 {['effort', 'progress'].map((key) => (
                     <Section
@@ -683,7 +685,7 @@ const StudentPopup = ({
                 <TextArea
                     label="Today’s note"
                     isLabelHidden
-                    placeholder={`What did ${first} do well, or find hard?`}
+                    placeholder="Add notes about this student. They show up in your session reflection."
                     rows={3}
                     value={note}
                     onChange={(event) => {
@@ -695,6 +697,7 @@ const StudentPopup = ({
                     errorMessage={errorMessage}
                 />
                 <VisuallyHidden role="status">{saved ? 'Note saved' : ''}</VisuallyHidden>
+                <PastNotes notes={notes} />
             </Section>
         </div>
     );
