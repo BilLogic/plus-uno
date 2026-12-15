@@ -442,6 +442,14 @@ test('z-order: the Frame offsets, one below and three above navigation, are acce
   assert.deepEqual(run([part('panelPeek', { zIndex: 203 }), part('panelOverlay', { zIndex: 203 }), part('sidebarRaised', { zIndex: 199 })], 'z-order'), []);
 });
 
+test('z-order: a Panel above the dialog step reports its offset from the nearest accepted value', () => {
+  assert.equal(run([part('panelLayer', { zIndex: 310 })], 'z-order')[0].offset, 10);
+});
+
+test('z-order: a peeking Panel and a Panel on the dialog step both pass', () => {
+  assert.deepEqual(run([part('panelPeek', { zIndex: 300 }), part('panelPeek', { zIndex: 203 })], 'z-order'), []);
+});
+
 test('z-order: a value off the ladder is still named with its nearest step', () => {
   const [finding, ...rest] = run([part('panelLayer', { zIndex: 250, label: 'Panel' })], 'z-order');
   assert.equal(rest.length, 0);

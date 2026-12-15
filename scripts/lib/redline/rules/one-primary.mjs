@@ -14,6 +14,7 @@
 import { FILLED_BUTTON_CLASSES, is } from '../parts.mjs';
 import { elementsInView, findAncestor, groupBy, indexById } from './shared.mjs';
 
+const PAGE = Symbol('page');
 const AREAS = ['section', 'card', 'modal'];
 const filled = (e) => e.control === 'button' && !e.disabled && e.classes?.some((c) => FILLED_BUTTON_CLASSES.includes(c));
 
@@ -25,7 +26,7 @@ export default {
   judge({ elements }) {
     const index = indexById(elements);
     const buttons = elementsInView(elements, (e) => is(e, 'blanket')).filter(filled);
-    const areaOf = (b) => findAncestor(b, index, (a) => AREAS.some((part) => is(a, part)))?.id ?? 'page';
+    const areaOf = (b) => findAncestor(b, index, (a) => AREAS.some((part) => is(a, part)))?.id ?? PAGE;
     const findings = [];
     for (const group of groupBy(buttons, areaOf).values()) {
       if (group.length < 2) continue;

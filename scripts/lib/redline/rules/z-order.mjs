@@ -38,17 +38,18 @@ export default {
       const steps = layers.filter((s) => s.carriers.some((part) => is(e, part)));
       if (!steps.length) continue;
       const step = steps[0];
+      const accepted = steps.flatMap((s) => [s.value, ...(s.accepts ?? [])]);
       if (step.carriers.includes('modal')) {
         const parent = index.get(e.parent);
         if (!parent || !is(parent, 'blanket') || is(parent, 'blanketInline')) continue;
       }
-      if (steps.some((s) => [s.value, ...(s.accepts ?? [])].some((v) => Math.abs(e.zIndex - v) <= TOLERANCE))) continue;
+      if (accepted.some((v) => Math.abs(e.zIndex - v) <= TOLERANCE)) continue;
       findings.push({
         selector: e.selector,
         label: e.label,
         expected: `z-index ${steps.map((s) => `${s.value} (${s.token}), the ${s.step} step`).join(' or ')}; ${whereItSits(e.zIndex, layers)}`,
         measured: e.zIndex,
-        offset: round(e.zIndex - step.value),
+        offset: round(e.zIndex - nearest(e.zIndex, accepted)),
       });
     }
     return findings;
