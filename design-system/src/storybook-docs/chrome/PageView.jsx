@@ -140,6 +140,10 @@ export const usePageView = (mode = 'always') => {
     if (fullScreen || !showBar) scale = 1;
     // A story's own canvas at real size: the drawn window is the viewport (see BrowserFrame).
     const windowed = !inDocs && !fullScreen && scale === 1;
+    // Filling the window changes the page's own height, so it is read again in the same frame as the switch.
+    useLayoutEffect(() => {
+        if (pageRef.current) setPageHeight(pageRef.current.scrollHeight);
+    }, [windowed]);
     return { windowed, overflowsDown, zoom, setZoom, fullScreen, setFullScreen, layerRef, wellRef, pageRef, layoutWidth, pageHeight, scale, showBar, needed };
 };
 
