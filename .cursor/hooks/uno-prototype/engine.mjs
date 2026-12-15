@@ -21,33 +21,68 @@ const COMMANDS = {
 const MACHINE_TURN =
   /^\s*<(?:task-notification|system-reminder|local-command-stdout|command-message)\b|^\s*\[Request interrupted\b/;
 
+/** Consecutive prompts that neither engage the step nor name the command before the card closes. */
+export const IDLE_PROMPT_LIMIT = 2;
+
+/** Blocks the designer did not type: relayed, pasted, tool output and system text. */
+const FOREIGN_BLOCK_TAGS = [
+  'cross-session-message',
+  'pasted_content',
+  'system-reminder',
+  'task-notification',
+  'side-sessions-event',
+  'local-command-stdout',
+];
+
+const COMMAND_NAME = String.raw`uno[-: ]prototype`;
+const COMMAND_RE = new RegExp(String.raw`(?:^|[^\w/-])\/?${COMMAND_NAME}\b`, 'i');
+
+const DECLINE_ALWAYS =
+  /^\s*(?:(?:no,? )?not now|no thanks|no thank you|stop( the)? (?:uno[-: ]prototype )?(?:intake|questions)|(?:never ?mind|cancel|skip)(?: (?:this|it|the intake))?|(?:i'?m|i am|we'?re|we are|let'?s be) (?:doing|working on) something else|doing something else|something else (?:now|instead))[\s.!]*$/i;
+const DECLINE_BARE = /^\s*(?:no|nope|skip|nah)[\s.!]*$/i;
+/** Steps whose natural answer can be a bare "no" or "skip". */
+const BARE_ANSWER_STEPS = new Set(['prd_check', 'reflect_exclude', 'reflect_confirm']);
+
 /**
- * Strip quoted text and non-invocation code spans so mentions of `/uno-prototype`
+ * Drop everything the designer did not type: relayed, pasted, tool-output and
+ * system blocks, fenced code and quoted lines.
+ * @param {string} prompt
+ */
+function ownText(prompt) {
+  let text = String(prompt);
+  for (const tag of FOREIGN_BLOCK_TAGS) {
+    text = text
+      .replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, 'gi'), ' ')
+      .replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*$`, 'i'), ' ');
+  }
+  return text.replace(/```[\s\S]*?```/g, ' ').replace(/^\s*>.*$/gm, ' ');
+}
+
+/**
+ * Strip quoted text and non-invocation code spans so mentions of the command
  * inside a report or quote do not start the intake.
  * @param {string} prompt
  */
 function stripQuoted(prompt) {
-  return prompt
-    .replace(/```[\s\S]*?```/g, ' ')
+  return ownText(prompt)
     .replace(/`([^`\r\n]+)`/g, (_m, inner) =>
-      /^\s*\/?uno[-:]prototype\s*$/i.test(inner) ? ` ${inner} ` : ' ',
+      new RegExp(String.raw`^\s*\/?${COMMAND_NAME}\s*$`, 'i').test(inner) ? ` ${inner} ` : ' ',
     )
-    .replace(/^\s*>.*$/gm, ' ')
     .replace(/"[^"\r\n]{8,}"/g, ' ')
-    .replace(/\u201c[^\u201d\r\n]{8,}\u201d/g, ' ');
+    .replace(/“[^”\r\n]{8,}”/g, ' ');
 }
 
 /**
- * Explicit `/uno-prototype` start only (no keyword heuristics).
+ * The command in the designer's own text, at the start or inline
+ * (`/uno-prototype`, "uno prototype", "uno-prototype", `skills/uno-prototype`).
  * @param {string} prompt
  */
 export function isExplicitStart(prompt) {
   if (!prompt || MACHINE_TURN.test(prompt)) return false;
   if (/<command-name>\s*\/?uno[-:]prototype\s*<\/command-name>/i.test(prompt)) return true;
   const text = stripQuoted(prompt);
-  if (/(?:^|[\s(])\/uno[-:]prototype\b/i.test(text)) return true;
-  if (/(?:^|[\s(])@?skills\/uno-prototype\b/i.test(text)) return true;
-  return /^\s*(?:please\s+)?(?:use|run|invoke|start)\s+uno[-:]prototype\b/i.test(text);
+  if (COMMAND_RE.test(text)) return true;
+  return /(?:^|[\s(])@?skills\/uno-prototype\b/i.test(text);
 }
 
 /**
@@ -77,6 +112,8 @@ export function createEmptyCard(sessionId) {
   const card = { sessionId };
   for (const step of STEPS) card[step.id] = '';
   card._seen = 0;
+  card.status = 'open';
+  card.idle = 0;
   return card;
 }
 
@@ -112,6 +149,31 @@ export function writeCard(sessionId, card, dir = BRIEFINGS_DIR) {
 export function removeCard(sessionId, dir = BRIEFINGS_DIR) {
   const file = cardPath(sessionId, dir);
   if (fs.existsSync(file)) fs.unlinkSync(file);
+}
+
+/**
+ * Mark the card closed (kept on disk): a closed card never injects.
+ * @param {string} sessionId
+ * @param {Record<string, unknown>} card
+ * @param {string} reason
+ * @param {string} dir
+ */
+function closeCard(sessionId, card, reason, dir) {
+  card.status = 'closed';
+  card.closedReason = reason;
+  writeCard(sessionId, card, dir);
+}
+
+/**
+ * Does the designer's own text engage the step in view?
+ * @param {string} text
+ * @param {typeof STEPS[number] | null} step
+ */
+function engagesStep(text, step) {
+  if (!step?.options?.length) return false;
+  const lower = text.toLowerCase();
+  const escape = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return step.options.some((opt) => new RegExp(`\\b${escape(opt.toLowerCase())}\\b`).test(lower));
 }
 
 /**
@@ -223,29 +285,35 @@ export function handleSubmit(input) {
   if (!prompt || !sessionId || MACHINE_TURN.test(prompt)) return { continue: true };
   if (!isPrdGateEnabled(repoRoot)) return { continue: true };
 
+  // Only the designer's own words count; relayed and pasted blocks change nothing.
+  const own = ownText(prompt).trim();
+  if (!own) return { continue: true };
+
   const file = cardPath(sessionId, dir);
   let card = readCard(sessionId, dir);
+  const started = isExplicitStart(prompt);
 
-  if (COMMANDS.bypass.test(prompt)) {
-    removeCard(sessionId, dir);
+  if (!card || card.status === 'closed') {
+    if (!started) return { continue: true };
+    card = createEmptyCard(sessionId);
+    writeCard(sessionId, card, dir);
+    return { continue: true, agent_message: formatStepMessage(STEPS[0], file) };
+  }
+
+  if (COMMANDS.bypass.test(own) || DECLINE_ALWAYS.test(own)) {
+    closeCard(sessionId, card, 'declined', dir);
     return { continue: true };
   }
 
-  if (!card) {
-    if (!isExplicitStart(prompt)) return { continue: true };
+  if (COMMANDS.restart.test(own)) {
     card = createEmptyCard(sessionId);
     writeCard(sessionId, card, dir);
     return { continue: true, agent_message: formatStepMessage(STEPS[0], file) };
   }
 
-  if (COMMANDS.restart.test(prompt)) {
-    card = createEmptyCard(sessionId);
-    writeCard(sessionId, card, dir);
-    return { continue: true, agent_message: formatStepMessage(STEPS[0], file) };
-  }
-
-  if (COMMANDS.back.test(prompt)) {
+  if (COMMANDS.back.test(own)) {
     const { moved } = stepBack(card);
+    card.idle = 0;
     writeCard(sessionId, card, dir);
     const step = currentStepOf(card) || STEPS[0];
     return {
@@ -256,7 +324,7 @@ export function handleSubmit(input) {
 
   // Check if the agent recorded "No" for prd_check.
   if (typeof card.prd_check === 'string' && /^no\b/i.test(card.prd_check.trim())) {
-    removeCard(sessionId, dir);
+    closeCard(sessionId, card, 'no-prd', dir);
     return {
       continue: true,
       agent_message:
@@ -268,13 +336,30 @@ export function handleSubmit(input) {
   const prevSeen = typeof card._seen === 'number' ? card._seen : 0;
   const delta = filled.length - prevSeen;
   const step = currentStepOf(card);
+
+  if (step && DECLINE_BARE.test(own) && !BARE_ANSWER_STEPS.has(step.id)) {
+    closeCard(sessionId, card, 'declined', dir);
+    return { continue: true };
+  }
+
+  // Idle count: the card advanced, the command was named, or the step's own vocabulary was used.
+  const bareAnswer = Boolean(step) && BARE_ANSWER_STEPS.has(step.id) && DECLINE_BARE.test(own);
+  const engaged = delta !== 0 || started || bareAnswer || engagesStep(own, step);
+  const idle = engaged ? 0 : (typeof card.idle === 'number' ? card.idle : 0) + 1;
+  if (step && idle >= IDLE_PROMPT_LIMIT) {
+    card._seen = filled.length;
+    closeCard(sessionId, card, 'idle', dir);
+    return { continue: true };
+  }
+  card.idle = idle;
+
   const firstEmptyIdx = step ? STEPS.indexOf(step) : STEPS.length;
   const outOfOrder = STEPS.slice(firstEmptyIdx + 1).some((s) => isFilled(card, s.id));
 
   card._seen = filled.length;
 
   // All fields filled: if more than one field was filled in the final turn,
-  // flag the violation; otherwise release the card and hand off to the build.
+  // flag the violation; otherwise hand off to the build and close the card.
   if (!step) {
     if (delta > 1) {
       writeCard(sessionId, card, dir);
@@ -283,12 +368,12 @@ export function handleSubmit(input) {
         agent_message: formatStepMessage(STEPS[STEPS.length - 1], file, { multiFieldCount: delta }),
       };
     }
-    if (isExplicitStart(prompt)) {
+    if (started) {
       card = createEmptyCard(sessionId);
       writeCard(sessionId, card, dir);
       return { continue: true, agent_message: formatStepMessage(STEPS[0], file) };
     }
-    removeCard(sessionId, dir);
+    closeCard(sessionId, card, 'built', dir);
     return { continue: true, agent_message: formatHandoffMessage(card) };
   }
 
