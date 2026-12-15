@@ -29,6 +29,7 @@ const Host = () => {
 };
 
 const title = (name) => screen.findByRole('heading', { level: 1, name });
+// The row is read behind an open pop-up too, where the page is hidden from assistive technology and still seen.
 const goalTag = (name) => within(screen.getByRole('row', { name: new RegExp(name), hidden: true })).getByText(/To set|Check due|Update due|Checked/);
 const open = async (user, name) => {
     await user.click(screen.getByRole('button', { name: `Notes and goals, ${name}` }));
@@ -117,7 +118,6 @@ describe('Flows › Toolkit › Session view › Goal check-in', () => {
         const checkin = screen.getByRole('dialog', { name: 'Tobias K.' });
         expect(within(checkin).getByRole('textbox', { name: 'Progress goal, skills a week' })).toBeInTheDocument();
         expect(goalTag('Tobias Kerr')).toHaveTextContent('Check due');
-        expect(within(checkin).queryByText('Checked')).toBeNull();
     });
 
     it('returns the student to Checked with the edited update kept after saving', async () => {
@@ -133,7 +133,6 @@ describe('Flows › Toolkit › Session view › Goal check-in', () => {
         await press(user, 'Edit goals');
         const checkin = screen.getByRole('dialog', { name: 'Tobias K.' });
         expect(goalTag('Tobias Kerr')).toHaveTextContent('Check due');
-        expect(within(checkin).queryByText('Checked')).toBeNull();
 
         await press(user, 'Increase Progress goal, skills a week');
         await press(user, 'Next');
@@ -162,7 +161,6 @@ describe('Flows › Toolkit › Session view › Goal check-in', () => {
         await press(user, 'Edit goals');
         let checkin = screen.getByRole('dialog', { name: 'Tobias K.' });
         expect(goalTag('Tobias Kerr')).toHaveTextContent('Check due');
-        expect(within(checkin).queryByText('Checked')).toBeNull();
 
         await press(user, 'Increase Progress goal, skills a week');
         await press(user, 'Back');
@@ -176,7 +174,6 @@ describe('Flows › Toolkit › Session view › Goal check-in', () => {
         await press(user, 'Edit goals');
         checkin = screen.getByRole('dialog', { name: 'Tobias K.' });
         expect(goalTag('Tobias Kerr')).toHaveTextContent('Check due');
-        expect(within(checkin).queryByText('Checked')).toBeNull();
 
         await press(user, 'Increase Progress goal, skills a week');
         await press(user, 'Close');

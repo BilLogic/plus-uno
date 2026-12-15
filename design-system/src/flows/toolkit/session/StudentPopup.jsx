@@ -467,23 +467,25 @@ const StudentPopup = ({
     /** Focus on the read view's goal check-in button, Start goal check-in or Edit goals, once it is drawn. */
     const focusGoalButton = () => goalButton.current?.focus();
 
-    const [editing, setEditing] = useState(false);
+    // Edit goals is open. The host shows the student un-checked meanwhile, so the status alone no longer
+    // says the check-in is an update: this does.
+    const [editingGoals, setEditingGoals] = useState(false);
 
-    // The cycle follows the goal status; editing, or once Checked, Edit goals updates the goals.
+    // The cycle follows the goal status; Edit goals, once Checked, updates the goals.
     const checkin = useGoalCheckin({
         goals: goals ?? NO_GOALS,
-        cycle: editing || student.goalStatus === 'Checked' ? 'update' : cycleOf(student.goalStatus),
+        cycle: editingGoals ? 'update' : cycleOf(student.goalStatus),
         firstName: first,
         initial: initialCheckin,
         onBack: () => {
             focusNext.current = focusGoalButton;
-            setEditing(false);
-            onLeaveEdit?.(student.id);
+            if (editingGoals) onLeaveEdit?.(student.id);
+            setEditingGoals(false);
             setView('main');
         },
         onFinish: (result) => {
             focusNext.current = focusGoalButton;
-            setEditing(false);
+            setEditingGoals(false);
             onFinishCheckin?.(student.id, result);
             setTab('goals');
             setView('main');
@@ -493,7 +495,7 @@ const StudentPopup = ({
     // The check-in puts focus on its first question as it opens.
     const startCheckin = () => {
         if (student.goalStatus === 'Checked') {
-            setEditing(true);
+            setEditingGoals(true);
             onEditGoals?.(student.id);
         }
         checkin.start();
@@ -502,7 +504,7 @@ const StudentPopup = ({
     };
 
     const handleClose = (event) => {
-        setEditing(false);
+        setEditingGoals(false);
         onClose?.(event);
     };
 
@@ -874,9 +876,9 @@ StudentPopup.propTypes = {
     onHideShare: PropTypes.func,
     /** Finish goal check-in: called with the student's id and `{ effort, progress, strategy }`; the host marks the student Checked. */
     onFinishCheckin: PropTypes.func,
-    /** Edit goals: called with the student's id when Edit goals opens. */
+    /** Edit goals: called with the student's id as Edit goals opens; the host shows the student un-checked until the update is saved. */
     onEditGoals: PropTypes.func,
-    /** Leave goal edit: called with the student's id when the edit is left without saving. */
+    /** Leave the goal edit: called with the student's id on Back out of an edit; the earlier update stands and the student is Checked again. */
     onLeaveEdit: PropTypes.func,
     /** Called with the note's text on every change. */
     onNoteChange: PropTypes.func,

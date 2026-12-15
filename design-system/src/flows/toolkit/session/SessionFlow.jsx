@@ -236,6 +236,9 @@ export const SessionFlowBody = ({
     const readyToMove = stage.id === GET_READY && isChecklistDone(state.checked);
     const goRef = useRef(go);
     useEffect(() => { goRef.current = go; }, [go]);
+    // An edit never outlives the view it opened in: leaving the session ends it, and the student reads Checked again.
+    const { clearGoalEdit } = store;
+    useEffect(() => () => clearGoalEdit(shown.id), [clearGoalEdit, shown.id]);
     useEffect(() => {
         if (!readyToMove || !armed.current) return undefined;
         const timer = setTimeout(() => goRef.current(SESSION_STAGES[1].id), GET_READY_ADVANCE_MS);
@@ -367,7 +370,7 @@ export const SessionFlowBody = ({
     // again, or, when that is gone, to the row's Notes and goals.
     const closePopup = () => {
         if (!popup?.open) return;
-        store.clearGoalEdit?.(shown.id);
+        store.clearGoalEdit(shown.id);
         const { opener, student } = popup;
         const label = `Notes and goals, ${student.name}`;
         focusAfterRender.current = () => {
@@ -484,8 +487,8 @@ export const SessionFlowBody = ({
             shareHidden={state.shareHidden}
             onHideShare={() => store.hideShare(shown.id)}
             onFinishCheckin={(studentId, result) => store.finishCheckin(shown.id, studentId, result)}
-            onEditGoals={(studentId) => store.startGoalEdit?.(shown.id, studentId)}
-            onLeaveEdit={(studentId) => store.clearGoalEdit?.(shown.id)}
+            onEditGoals={(studentId) => store.startGoalEdit(shown.id, studentId)}
+            onLeaveEdit={(studentId) => store.clearGoalEdit(shown.id, studentId)}
             note={state.notes[popupStudent.id] ?? ''}
             onNoteChange={(text) => store.saveNote(shown.id, popupStudent.id, text)}
             onSaveNote={onSaveNote}
@@ -628,8 +631,8 @@ const bodyPropTypes = {
         record: PropTypes.func.isRequired,
         saveNote: PropTypes.func.isRequired,
         finishCheckin: PropTypes.func.isRequired,
-        startGoalEdit: PropTypes.func,
-        clearGoalEdit: PropTypes.func,
+        startGoalEdit: PropTypes.func.isRequired,
+        clearGoalEdit: PropTypes.func.isRequired,
         savePreferredName: PropTypes.func.isRequired,
         sendReport: PropTypes.func.isRequired,
         answerWalkIn: PropTypes.func.isRequired,

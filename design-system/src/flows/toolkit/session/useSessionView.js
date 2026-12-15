@@ -86,10 +86,10 @@ const useSessionView = (initial) => {
         editingGoal: studentId,
     })), [change]);
 
-    const clearGoalEdit = useCallback((id) => change(id, (s) => ({
-        ...s,
-        editingGoal: null,
-    })), [change]);
+    // Named with a student, it ends only that student's edit; with none, whichever is open.
+    const clearGoalEdit = useCallback((id, studentId) => change(id, (s) => (
+        studentId && s.editingGoal !== studentId ? s : { ...s, editingGoal: null }
+    )), [change]);
 
     // Null takes the name away, back to the legal one.
     const savePreferredName = useCallback((id, studentId, entry) => change(id, (s) => {
