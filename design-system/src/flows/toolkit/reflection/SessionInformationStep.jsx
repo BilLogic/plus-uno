@@ -148,7 +148,7 @@ const SessionInformationStep = {
     }),
     Screen: SessionInformationScreen,
     /** Blank attendance or engagement, then a recording that is neither added nor declined. */
-    validate: (answers = {}, { session }) => {
+    validate: (answers = {}, { session, submitTried } = {}) => {
         const gaps = [];
         const attendance = answers.attendance ?? {};
         const { noAttendance, noEngagement } = attendanceGaps(session, attendance);
@@ -160,6 +160,9 @@ const SessionInformationStep = {
         }
         if (!RECORDING_RESOLVED.includes(answers.recording?.state)) {
             gaps.push({ id: RECORDING_FIELD_ID, label: 'Recording: attach the Zoom recording' });
+        }
+        if (!submitTried) {
+            return gaps.map((gap) => ({ ...gap, summary: false }));
         }
         return gaps;
     },

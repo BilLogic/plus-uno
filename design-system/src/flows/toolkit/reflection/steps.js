@@ -54,15 +54,20 @@ import WrapUpStep from './WrapUpStep.jsx';
  *   unused. It shows each answer as text and takes none. Only a step with a
  *   `View` opens read-only: the flow's `readOnly` does nothing on any other,
  *   so no step shows its form under Edit reflection. Students alone draws one.
- * - `validate(answers, { session, flowAnswers })` — the gaps that hold the
- *   tutor here, as `{ id, label, step? }[]`; an empty list lets Next (or
- *   Submit, on the last step) go on. `id` is the DOM id of the control or
- *   section to fix, which the summary's link moves focus to; `label` is the
- *   summary's line ("Recording: attach the Zoom recording"). A gap on another
+ * - `validate(answers, { session, flowAnswers, submitTried })` — the gaps
+ *   that hold the tutor here, as `{ id, label?, step?, summary? }[]`; an
+ *   empty list lets Next (or Submit, on the last step) go on. `id` is the
+ *   DOM id of the control or section to fix, which the summary's link moves
+ *   focus to; `label` is the summary's line ("Recording: attach the Zoom
+ *   recording"). A gap may carry `summary: false`: it still blocks, the step
+ *   still marks it in place (`showErrors`), but the shell leaves it out of
+ *   the summary, and `label` is optional on such a gap. `submitTried` is
+ *   true once Submit on the last step found any gap. A gap on another
  *   step names it in `step`: Submit then goes to that step and shows its
  *   gaps there, as the boards return to Session information while the
  *   recording is unresolved. The shell draws the summary ("Fix N things to
- *   continue") from the shown step's own gaps.
+ *   continue") from the shown step's own gaps that do not carry
+ *   `summary: false`.
  *
  * Answers other steps may read (keep these shapes):
  *

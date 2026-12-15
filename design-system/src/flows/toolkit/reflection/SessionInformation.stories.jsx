@@ -104,7 +104,7 @@ export const DidNotRecord = {
     args: { initialAnswers: withRecording({ state: 'not-recorded', percent: 0 }) },
 };
 
-/** 2.5 — Next with no recording and no "did not record": the summary and the error under the toggle say what is missing, and the tutor stays. */
+/** 2.5 — Next with no recording and no "did not record": the error under the toggle marks the gap in place with no summary, and the tutor stays. */
 export const NextWithoutRecording = {
     name: 'Next without recording',
     play: async ({ canvasElement }) => {
@@ -112,8 +112,7 @@ export const NextWithoutRecording = {
         await pageTitle(canvas, 'Session information');
         await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
 
-        await canvas.findByText('Fix 1 thing to continue');
-        await expect(canvas.getByRole('link', { name: 'Recording: attach the Zoom recording' })).toBeInTheDocument();
+        await expect(canvas.queryByText(/^Fix \d+ things? to continue$/)).toBeNull();
         const message = fieldError(canvas, 'Add the Zoom folder, or say you did not record.');
         await expect(message).toBeInTheDocument();
         const toggle = canvas.getByRole('switch', { name: 'I did not record this session' });
@@ -139,8 +138,7 @@ const pressNextOnMissingWren = async (canvas) => {
     await expect(fieldError(canvas, 'Mark attendance for Wren.')).toBeNull();
 
     await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
-    await canvas.findByText('Fix 1 thing to continue');
-    await expect(canvas.getByRole('link', { name: 'Students: mark attendance for Wren' })).toBeInTheDocument();
+    await expect(canvas.queryByText(/^Fix \d+ things? to continue$/)).toBeNull();
     await expect(fieldError(canvas, 'Mark attendance for Wren.')).toBeInTheDocument();
     await expect(canvas.getByRole('combobox', { name: 'Attendance for Wren Haddad' })).toHaveAttribute('aria-invalid', 'true');
     await expect(canvas.getByRole('combobox', { name: 'Engagement for Wren Haddad' })).toHaveAttribute('aria-disabled', 'true');
@@ -181,7 +179,7 @@ export const UploadFailedThenRetry = {
         await expect(canvas.getByText('Upload failed')).toBeInTheDocument();
 
         await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
-        await canvas.findByText('Fix 1 thing to continue');
+        await expect(canvas.queryByText(/^Fix \d+ things? to continue$/)).toBeNull();
         const message = fieldError(canvas, "The recording didn't upload. Retry it to continue.");
         await expect(message).toBeInTheDocument();
         await expect(follows(canvas.getByRole('group', { name: 'Files in this folder' }), message), 'the error comes after the file list').toBe(true);
@@ -205,7 +203,7 @@ export const NextWithoutRecordingThenDidNotRecord = {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Session information');
         await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
-        await canvas.findByText('Fix 1 thing to continue');
+        await expect(canvas.queryByText(/^Fix \d+ things? to continue$/)).toBeNull();
         await expect(fieldError(canvas, 'Add the Zoom folder, or say you did not record.')).toBeInTheDocument();
 
         await userEvent.click(canvas.getByRole('switch', { name: 'I did not record this session' }));
@@ -248,7 +246,7 @@ export const MissingValuesInFlow = {
         await answerSessionInformation(canvas);
 
         await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
-        await canvas.findByText('Fix 1 thing to continue');
+        await expect(canvas.queryByText(/^Fix \d+ things? to continue$/)).toBeNull();
         await expect(fieldError(canvas, 'Mark attendance for Wren.')).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 1, name: 'Session information' })).toBeInTheDocument();
     },
@@ -284,5 +282,27 @@ export const UploadResumes = {
         await canvas.findByText('Uploading · 18%');
         await canvas.findByText('512 MB', {}, { timeout: 5000 });
         await expect(canvas.getByRole('img', { name: 'Uploaded' })).toBeInTheDocument();
+    },
+};
+
+const SESSION_DONE = { rating: 4, worked: ['Clear structure'], concern: { choices: ['No'], description: '' } };
+
+/** After Submit was tried on Wrap-up with the recording unresolved, the flow returns to Session information and shows the summary. */
+export const FailedSubmitReturnsWithSummary = {
+    name: 'Test: failed submit returns to Session information with summary',
+    tags: TEST,
+    args: {
+        initialScreen: 'wrap-up',
+        initialAnswers: {
+            'wrap-up': SESSION_DONE,
+            'session-information': SessionInformationStep.initialAnswers(REFLECTION_SESSION),
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Submit' }));
+        await pageTitle(canvas, 'Session information');
+        await canvas.findByText('Fix 1 thing to continue');
+        await expect(canvas.getByRole('link', { name: 'Recording: attach the Zoom recording' })).toBeInTheDocument();
     },
 };
