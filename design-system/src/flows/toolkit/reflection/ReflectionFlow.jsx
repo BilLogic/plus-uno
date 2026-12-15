@@ -103,10 +103,9 @@ export const ReflectionFlowBody = ({
             } else setAt(at + 1);
             return;
         }
+        // Submit found a gap: from here on, steps may list their gaps in the summary.
         const nextSubmitTried = submitTried || isLast;
-        if (isLast && !submitTried) {
-            setSubmitTried(true);
-        }
+        if (isLast) setSubmitTried(true);
         // Gaps here come first; otherwise go to the step the first gap names.
         const target = gaps.some((gap) => (gap.step ?? step.id) === step.id) ? step.id : gaps[0].step;
         const targetStep = REFLECTION_STEPS[indexOfStep(target)];

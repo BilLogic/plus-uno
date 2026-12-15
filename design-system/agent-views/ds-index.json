@@ -49991,7 +49991,7 @@
 					"### 1. Session information\n",
 					"\n",
 					"- **Screen id:** `session-information`\n",
-					"- **Story:** `Flows/Toolkit/Reflection/Session information` — Default, Uploading, UploadFailed, Uploaded, DidNotRecord, NextWithoutRecording, MissingValues, HappyPath, UploadFailedThenRetry, NextWithoutRecordingThenDidNotRecord, MissingValuesThenMarked, MissingValuesInFlow, RemoveRecording, UploadResumes\n",
+					"- **Story:** `Flows/Toolkit/Reflection/Session information` — Default, Uploading, UploadFailed, Uploaded, DidNotRecord, NextWithoutRecording, MissingValues, HappyPath, UploadFailedThenRetry, NextWithoutRecordingThenDidNotRecord, MissingValuesThenMarked, MissingValuesInFlow, RemoveRecording, UploadResumes, FailedSubmitReturnsWithSummary\n",
 					"- **Source:** `design-system/src/flows/toolkit/reflection/SessionInformationStep.jsx`\n",
 					"- **Template:** `Card`, `Frame`, `FrameToggle`, `Page`, `StepStage`\n",
 					"- **Patterns:** none (declared)\n",

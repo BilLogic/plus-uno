@@ -62,7 +62,7 @@ import WrapUpStep from './WrapUpStep.jsx';
  *   recording"). A gap may carry `summary: false`: it still blocks, the step
  *   still marks it in place (`showErrors`), but the shell leaves it out of
  *   the summary, and `label` is optional on such a gap. `submitTried` is
- *   true once Submit on the last step found any gap. A gap on another
+ *   true once Submit on the last step found any gap, and stays true. A gap on another
  *   step names it in `step`: Submit then goes to that step and shows its
  *   gaps there, as the boards return to Session information while the
  *   recording is unresolved. The shell draws the summary ("Fix N things to
