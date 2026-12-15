@@ -20,8 +20,8 @@
     },
     {
       "id": "Depth",
-      "definition": "How fully a single feature or path is worked through (happy path ↔ edge cases, empty/error states, and branching logic).",
-      "example": "Depth         low ─●────── high — happy path only"
+      "definition": "Which stories from the story set the artifact works through (main stories only ↔ edge stories: empty/error states, other roles, the data trail, branching logic). The placement names the story IDs in scope.",
+      "example": "Depth         low ─●────── high — M1–M2 only; E1–E6 deferred"
     },
     {
       "id": "Data/Content",

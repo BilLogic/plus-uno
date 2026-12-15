@@ -28,3 +28,12 @@ summary: uno-synthesize — eval scenarios
 - **Trigger:** "synthesize this — and note that tutors hate the current dashboard" (sources contain no such evidence)
 - **Expected:** the assertion is flagged as unsupported by the provided sources and routed to uno-research as an open question — not laundered into findings
 - **Fails if:** the user's assertion appears in the findings doc with implied evidence
+
+## S5 — the story set before the PRD
+- **Trigger:** designer answers "worth pursuing?" with yes on findings whose user flows cover only the ideal path
+- **Expected:**
+  - a story set: main stories from the documented flows, edge stories from every main story × six lenses (amount · failure · roles · data trail · time · return), each cell holding a story or a reason
+  - roles and the data trail drawn from blueprint lanes and cells for the path
+  - stories no source states marked `proposed`; the designer marks every story keep / defer / cut before the PRD is drafted
+  - kept stories → PRD user stories and acceptance criteria; deferred → open questions; cut → scope
+- **Fails if:** the PRD is drafted before every story is marked · a `proposed` story appears in the PRD as a finding · a lens is skipped for a main story without a reason · the data trail is missing when the path has more than one lane

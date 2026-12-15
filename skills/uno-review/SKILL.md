@@ -9,7 +9,7 @@ description: >
   "critique", "check against the design system", "poke holes", "run design QA",
   when an artifact exits uno-prototype, before uno-publish hands off, or when
   Dev Status flips to Ready for QA (RTT). Mandatory input: a one-line artifact
-  manifest (fidelity / tools / PRD link). It never fixes what it finds — fixes
+  manifest (fidelity / tools / PRD link / stories built and deferred). It never fixes what it finds — fixes
   route to uno-prototype (artifact) or uno-maintain (harness/docs).
 argument-hint: "[artifact + manifest (fidelity / tools / PRD link)]"
 allowed-tools: Read, Grep, Glob, Bash, Task
@@ -42,7 +42,7 @@ Suggest proactively when the user says "done", "ready to share", or is about to 
    - Design QA → summon **reviewers/design-qa** with the Roadmap card; it resolves the card's Figma file (its number in the title's `Card <n> & <m>`) → its 📐 Specs pages and walks the QA build against them with the Design QA checklist.
 4. **Coded artifacts:** ds-lens runs `check:ds-usage` itself and reports its escapes by rule ID (`agents/reviewers/ds-lens.md`); hand it the two greps the checker does not cover, raw HTML controls and missing `.map()` keys, as evidence (`references/catch-patterns.md`).
 4b. **Figma write-back artifacts:** run `npm run validate:figma-writeback` + `npm run audit:figma-writeback` on the prototype manifest; fail the review if either fails.
-5. **Merge findings** — dedupe cross-lens overlaps, keep each finding's severity · lens · evidence · reference · re-entry point (method.md § Findings & severity).
+5. **Merge findings** — dedupe cross-lens overlaps, keep each finding's severity · lens · evidence · reference · re-entry point (method.md § Findings & severity); attach uno-lens's story coverage table (method.md § Story coverage).
 6. **Verdict** per method.md § Verdict & re-entry: `Issues? = Yes` only at severity major+; minors travel as advisory; Design QA blockers hold `Ready for Prod`.
 7. **Score the run** — summon **reviewers/rubric-applier** with `docs/evals/rubrics/uno-review.md`; it scores the dimensions and checks the gates. Golden scenarios this skill must pass: `docs/evals/scenarios/uno-review.md`.
 
