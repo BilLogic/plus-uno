@@ -12,7 +12,7 @@ export default {
         categories: { control: 'object', description: 'Metric labels' },
         height: { control: 'number', description: 'Chart height in pixels' },
         sort: { control: 'boolean', description: 'Sort categories from most to least by default; pass false for ordinal or temporal axes' },
-        bands: { control: 'boolean', description: 'The danger, warning and success ranges behind the bars' },
+        bands: { control: 'boolean', description: 'Draw the danger, warning and success ranges behind the bars (off by default)' },
         max: { control: 'number', description: 'The top of the value scale' },
         vertical: { control: 'boolean', description: 'Stand the bars upright' },
         valueAxis: { control: 'boolean', description: "Show the value scale's numbers" },
@@ -53,7 +53,7 @@ export const Overview = {
             <section style={sectionStyle}>
                 <Heading as="h3" size="sm">Program goals against targets</Heading>
                 <p style={captionStyle}>
-                    Shows actual vs. target with quality ranges in the danger, warning and success backgrounds.
+                    Shows each value against its target tick.
                 </p>
                 <BulletChart {...kpiData} />
             </section>
@@ -63,6 +63,7 @@ export const Overview = {
         await waitFor(() => {
             expect(canvasElement.querySelector('.highcharts-container')).not.toBeNull();
         });
+        expect(canvasElement.querySelectorAll('.highcharts-plot-band')).toHaveLength(0);
         for (const label of canvasElement.querySelectorAll('.highcharts-axis-labels text')) {
             if (!label.textContent?.trim()) continue;
             const style = getComputedStyle(label);
@@ -81,15 +82,14 @@ export const Interactive = {
     },
 };
 
-/** Bars against their targets alone: no quality bands, the values' own scale, upright, one column a week. */
-export const WithoutBands = {
-    name: 'Without bands',
+/** Bars against their targets on the values' own scale, upright, one column a week. */
+export const OwnScale = {
+    name: 'Own scale',
     args: {
         categories: ['Week 1', 'Week 2', 'Week 3'],
         data: [{ y: 40, target: 40 }, { y: 20, target: 40 }, { y: 14, target: 25 }],
         height: 160,
         sort: false,
-        bands: false,
         max: 60,
         vertical: true,
         valueAxis: false,
@@ -100,5 +100,20 @@ export const WithoutBands = {
         await expect(canvasElement.querySelectorAll('.highcharts-plot-band')).toHaveLength(0);
         await expect(canvasElement.querySelector('.highcharts-axis-title')).toBeNull();
         await expect(canvasElement.querySelectorAll('.highcharts-bullet-target')).toHaveLength(3);
+    },
+};
+
+/** Asks for the three quality ranges behind the bars. */
+export const WithBands = {
+    name: 'With bands',
+    args: {
+        ...kpiData,
+        bands: true,
+    },
+    play: async ({ canvasElement }) => {
+        await waitFor(() => {
+            expect(canvasElement.querySelector('.highcharts-container')).not.toBeNull();
+        });
+        await expect(canvasElement.querySelectorAll('.highcharts-plot-band')).toHaveLength(3);
     },
 };

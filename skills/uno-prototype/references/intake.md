@@ -173,8 +173,7 @@ session leaves the brief card untouched. The same goes for text inside a
 code block, or a line starting with `>`: all of it leaves the intake as it was.
 
 The designer typing the command in their own words, at the start or inline,
-starts a fresh card. The card closes (`status: "closed"`, kept on disk, silent from
-then on) when the designer declines ("not now", "skip", "stop the intake"),
+starts a fresh card. The card closes (and stays silent from then on) when the designer declines ("not now", "skip", "stop the intake"),
 says they are doing something else, the brief is confirmed and handed to the build,
 or two prompts in a row leave the step unanswered and the command unnamed. Typing the
-command again reopens a fresh card. To stop the intake, close the card.
+command again reopens a fresh card.

@@ -64,7 +64,7 @@ export const ListWithFilters = {
                             isSelected: status !== 'All',
                             onClick: () => setStatus(STATUS_CYCLE[(STATUS_CYCLE.indexOf(status) + 1) % STATUS_CYCLE.length]),
                         }]}
-                        count={`${rows.length} of ${sessions.length}`}
+                        count={rows.length === sessions.length ? `${sessions.length} sessions` : `${rows.length} of ${sessions.length}`}
                         onClearAll={reset}
                         hasNoMatches={!rows.length}
                         empty={!rows.length}
