@@ -11,7 +11,7 @@ Poke holes in a design at the right depth for its stage. **Diagnose only — thi
 
 ## Intake — the artifact manifest (mandatory)
 
-Every designer-initiated review starts from a one-line manifest: **fidelity (low / mid / high / coded) · tools used · PRD link · issue link** (the prototype's GitHub issue, which holds any prompt-spec). Every prototyping path exit produces one; for hand-crafted work the designer supplies it. The manifest may also carry unresolved check failures (the prototype method §5.3 sends them forward — treat them as pre-flagged findings, not surprises). Fidelity arrives from prototyping as dial settings, which collapse to the low / mid / high / coded label used here. No manifest → ask for it before reviewing — the manifest is what makes the review stage-appropriate. **Exemption:** the auto-triggered Design QA path (Ready-for-QA) derives its context from the Roadmap card + its file's 📐 Specs pages instead of a manifest. One artifact per review; no side-by-side comparisons.
+Every designer-initiated review starts from a one-line manifest: **fidelity (low / mid / high / coded) · tools used · PRD link · issue link** (the prototype's GitHub issue, which holds any prompt-spec) **· stories built and deferred, by ID** (from the PRD's story set; a manifest without them still gets reviewed, and the missing IDs become the first finding). Every prototyping path exit produces one; for hand-crafted work the designer supplies it. The manifest may also carry unresolved check failures (the prototype method §5.3 sends them forward — treat them as pre-flagged findings, not surprises). Fidelity arrives from prototyping as dial settings, which collapse to the low / mid / high / coded label used here. No manifest → ask for it before reviewing — the manifest is what makes the review stage-appropriate. **Exemption:** the auto-triggered Design QA path (Ready-for-QA) derives its context from the Roadmap card + its file's 📐 Specs pages instead of a manifest. One artifact per review; no side-by-side comparisons.
 
 ## Three scenarios
 
@@ -38,9 +38,26 @@ Lenses run **in parallel** and stay in-lane — no lens comments outside its own
 What each lens applies (the rules live in the docs, not here):
 
 - `reviewers/ds-lens` — coded artifacts: `check:ds-usage` escapes first, reported by rule ID as the checker gives them; then components, layout and hierarchy vs the DS agent-views and `AGENTS.md` § Hard rules, for what no checker sees.
-- `reviewers/uno-lens` — artifact vs PRD + uno-blueprint constraints, queried live at review time.
+- `reviewers/uno-lens` — artifact vs PRD, its story set, and uno-blueprint constraints, queried live at review time (§ Story coverage).
 - `reviewers/a11y-lens` — `design-system/src/styles/Accessibility.mdx`: WCAG AA contrast, 44×44 targets, keyboard reach, focus order + visibility, semantic HTML / screen readers, color-not-alone, reduced motion.
 - `reviewers/design-qa` — the 📐 Specs pages' Dev Mode annotations (`docs/connectors/figma/overview.md`) + the Design QA checklist (Notion 🧩 Templates): components, tokens, spacing, typography, states, interaction behavior.
+
+## Story coverage
+
+uno-lens walks the PRD's story set against the artifact and marks every kept
+story **built**, **deferred** (the manifest says so, and the dials explain it)
+or **missing** (in scope by the manifest, absent from the artifact). A missing
+story is a **major**: a required state the artifact skipped.
+
+While walking, it reads with the six lenses
+(`skills/uno-synthesize/references/story-set.md`), the data trail across roles
+first. An edge it finds that no story in the set covers is a **story gap**: a new
+`proposed` story, reported as an advisory with its re-entry point at
+`uno-synthesize` (the story set and the PRD), not at the artifact. A story gap
+stays advisory; the designer decides whether the set grows.
+
+The coverage table (story · mark · evidence) travels with the verdict, so the
+handoff can see which stories are still unanswered.
 
 ## Findings & severity
 
@@ -49,8 +66,8 @@ Every finding carries **severity · lens · evidence (what's in the artifact) ·
 | Severity | Meaning | Effect |
 |---|---|---|
 | **blocker** | a hard rule broken, WCAG AA break, non-existent component or prop, spec contradiction | flips the gate; in Design QA, holds `Ready for Prod` |
-| **major** | unjustified divergence from PRD / DS patterns, hierarchy skipping, missing required state | flips the gate |
-| **minor** | terminology drift, copy-case, polish | advisory — travels with the artifact, never blocks |
+| **major** | unjustified divergence from PRD / DS patterns, hierarchy skipping, missing required state, a kept story in scope and missing | flips the gate |
+| **minor** | terminology drift, copy-case, polish, a story gap (re-enters at uno-synthesize) | advisory — travels with the artifact, never blocks |
 
 **Touched-file debt.** A coded build that edits a file carrying recorded `check:ds-usage` debt fixes the escapes in that file before review passes. Compare the touched files with the recorded baseline; report remaining fail-level escapes as blockers and route their repair through the artifact workflow. The review remains diagnose-only.
 

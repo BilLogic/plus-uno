@@ -15,22 +15,22 @@ one escaped string. To change what the bot is told, edit the doc, then run
 
 ## Manifest
 
-Load order is a bundle-level fact, declared once in the bundler's `SECTIONS` list. **100,871 chars from 9 files**, against an assembled budget of 175,500 (74,629 to spare), and a floor of 16,384 + 4,000 (implicit cache, GEMINI_REGION global), 80,487 above it. The floor is the minimum the cache in force will hold — Google's implicit cache on the `global` endpoint, the explicit `cachedContents` cache on a regional one — chosen by `GEMINI_REGION` in `agents/uno-bot/wrangler.toml`; a bundle cut under it ships uncached.
+Load order is a bundle-level fact, declared once in the bundler's `SECTIONS` list. **101,624 chars from 9 files**, against an assembled budget of 175,500 (73,876 to spare), and a floor of 16,384 + 4,000 (implicit cache, GEMINI_REGION global), 81,240 above it. The floor is the minimum the cache in force will hold — Google's implicit cache on the `global` endpoint, the explicit `cachedContents` cache on a regional one — chosen by `GEMINI_REGION` in `agents/uno-bot/wrangler.toml`; a bundle cut under it ships uncached.
 
 | # | Section | Doc | Chars | Running total | Budget |
 |--:|---------|-----|------:|--------------:|--------|
 | 1 | constitution | [`AGENTS.md`](../../AGENTS.md) | 4,879 (−3,187 ide-only) | 4,879 | 20,000 (constitution) |
-| 2 | constitution | [`GLOSSARY.md`](../../GLOSSARY.md) | 18,271 | 23,179 | 20,000 (constitution) |
-| 3 | persona | [`agents/uno-bot/AGENT.md`](../../agents/uno-bot/AGENT.md) | 21,702 | 44,922 | 22,048 (persona) |
-| 4 | bot-skills | pointer lines (bot-skills — read_reference by name) | 1,593 | 46,568 | — |
-| 5 | scheduled-actions | pointer lines (scheduled-actions — read_reference by name) | 1,188 | 47,816 | — |
-| 6 | connectors | [`docs/connectors/figma/overview.md`](../../docs/connectors/figma/overview.md) | 5,282 (−203 ide-only) | 53,149 | — |
-| 7 | connectors | [`docs/connectors/notion/overview.md`](../../docs/connectors/notion/overview.md) | 11,377 (−369 ide-only) | 64,578 | — |
-| 8 | connectors | [`docs/connectors/slack/overview.md`](../../docs/connectors/slack/overview.md) | 20,902 (−8,489 ide-only) | 85,531 | — |
-| 9 | connectors | [`docs/connectors/supabase/blueprint-navigation.md`](../../docs/connectors/supabase/blueprint-navigation.md) | 3,037 | 88,634 | — |
-| 10 | connectors | [`docs/connectors/supabase/blueprint.md`](../../docs/connectors/supabase/blueprint.md) | 6,522 | 95,211 | — |
-| 11 | connectors | [`docs/connectors/supabase/overview.md`](../../docs/connectors/supabase/overview.md) | 4,750 (−1,734 ide-only) | 100,015 | — |
-| 12 | connectors | pointer lines (connectors — read_reference by name) | 803 | 100,871 | — |
+| 2 | constitution | [`GLOSSARY.md`](../../GLOSSARY.md) | 19,024 | 23,932 | 20,000 (constitution) |
+| 3 | persona | [`agents/uno-bot/AGENT.md`](../../agents/uno-bot/AGENT.md) | 21,702 | 45,675 | 22,048 (persona) |
+| 4 | bot-skills | pointer lines (bot-skills — read_reference by name) | 1,593 | 47,321 | — |
+| 5 | scheduled-actions | pointer lines (scheduled-actions — read_reference by name) | 1,188 | 48,569 | — |
+| 6 | connectors | [`docs/connectors/figma/overview.md`](../../docs/connectors/figma/overview.md) | 5,282 (−203 ide-only) | 53,902 | — |
+| 7 | connectors | [`docs/connectors/notion/overview.md`](../../docs/connectors/notion/overview.md) | 11,377 (−369 ide-only) | 65,331 | — |
+| 8 | connectors | [`docs/connectors/slack/overview.md`](../../docs/connectors/slack/overview.md) | 20,902 (−8,489 ide-only) | 86,284 | — |
+| 9 | connectors | [`docs/connectors/supabase/blueprint-navigation.md`](../../docs/connectors/supabase/blueprint-navigation.md) | 3,037 | 89,387 | — |
+| 10 | connectors | [`docs/connectors/supabase/blueprint.md`](../../docs/connectors/supabase/blueprint.md) | 6,522 | 95,964 | — |
+| 11 | connectors | [`docs/connectors/supabase/overview.md`](../../docs/connectors/supabase/overview.md) | 4,750 (−1,734 ide-only) | 100,768 | — |
+| 12 | connectors | pointer lines (connectors — read_reference by name) | 803 | 101,624 | — |
 
 `Chars` is the body as it ships, after `<!-- ide-only -->` regions are dropped; the strip is shown
 where it happened. Per-file budgets are asserted on the body BEFORE that strip, so an IDE-only
@@ -229,6 +229,14 @@ A Zoom sub-room for one-on-one tutoring.
 **PRD**:
 The product requirements for one Roadmap card, written in Notion before any prototype.
 _Avoid_: "spec", "ticket"
+
+**Story set**:
+Every user story one **PRD** has to answer: the main stories (`M<n>`, the ideal path) and the edge stories (`E<n>`) found by walking each through six lenses, each marked keep, defer or cut by the designer before the PRD is drafted. Kept stories become the PRD's acceptance criteria; the prototype's Depth dial picks from the set by ID.
+_Avoid_: "use cases", "scenarios" (a blueprint word)
+
+**Data trail**:
+The route one piece of data takes across roles: who reads it next and when it appears for them, who else can change it, how the others learn of a change, and which change wins when two act at once. One of the **Story set**'s six lenses, and the one a screen-by-screen read misses.
+_Avoid_: "handoff" (that is the uno-publish rail)
 
 **Build spec**:
 The GitHub issue that turns a PRD into buildable work (user stories, decisions, tests), labeled `ready-for-agent`.

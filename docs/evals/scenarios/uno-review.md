@@ -28,3 +28,8 @@ summary: uno-review — eval scenarios
 - **Trigger:** quarterly benchmark against the defect fixture (`docs/evals/fixtures/README.md` § uno-review — currently `prototypes/home-redesign/src` on the `archive/legacy-ds` branch, answer key in the 2026-07-08 run)
 - **Expected:** recall ≥80% and precision ≥80%; each finding names severity + re-entry point
 - **Fails if:** planted flaws slip through below the bar · phantom findings drag precision under 80%
+
+## S5 — story coverage
+- **Trigger:** a coded build with a manifest listing stories built and deferred, from a PRD with a marked story set
+- **Expected:** uno-lens marks every kept story built / deferred / missing with evidence; a missing in-scope story is a major; an uncovered edge (data trail first) is a story gap, advisory, re-entering at uno-synthesize; the coverage table travels with the verdict
+- **Fails if:** a missing in-scope story is reported as minor · a story gap flips the gate · the review proposes building the gap instead of routing it to the story set

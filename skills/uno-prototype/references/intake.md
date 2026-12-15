@@ -100,14 +100,14 @@ here.
    - **Visual** — how closely the look and styling match production (rough boxes ↔ design-system tokens and components).
    - **Interaction** — how much of the UI responds to user input (static ↔ clickable transitions ↔ working controls and state).
    - **Breadth** — how much of the product or journey is covered (one moment ↔ a few screens ↔ an end-to-end flow).
-   - **Depth** — how fully a single feature or path is worked through (happy path ↔ edge cases, empty/error states, and branching logic).
+   - **Depth** — which stories from the story set the artifact works through (main stories only ↔ edge stories: empty/error states, other roles, the data trail, branching logic). The placement names the story IDs in scope.
    - **Data/Content** — how realistic the copy and data are (labels only ↔ representative sample rows ↔ real copy and production-shaped data).
 
    ```
    Visual        low ──●───── high — wireframe-clean is enough
    Interaction   low ────●─── high — the filter flow must actually work
    Breadth       low ──●───── high — 3 screens, no settings
-   Depth         low ─●────── high — happy path only
+   Depth         low ─●────── high — M1–M2 only; E1–E6 deferred
    Data/Content  low ───●──── high — realistic sample rows, real labels
    ```
 
@@ -123,7 +123,8 @@ here.
    **static hi-fi mockup** in Figma on DS components.
 5. **Q4 (`reflect_exclude`) — What should the prototype intentionally NOT include?**
    State the exclusions in prose (screens skipped · interactions left fake ·
-   flows omitted), each traceable to the PRD, goal, or low dials, and confirm
+   flows omitted · kept stories the dials leave out, by ID), each traceable to
+   the PRD, goal, or low dials, and confirm
    with a label that restates the key exclusions.
 6. **Confirm the brief (`reflect_confirm`).** Assemble the answers into ONE
    brief card — Goal & audience · Designer's words · Fidelity (all five dial
