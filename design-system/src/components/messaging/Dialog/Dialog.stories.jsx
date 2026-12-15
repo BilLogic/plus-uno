@@ -630,3 +630,27 @@ export const TestBodyFieldFocusRing = {
         await expect(ring.bottom + reach, 'the ring\'s bottom edge is inside the body').toBeLessThanOrEqual(body.bottom + 0.5);
     },
 };
+
+/**
+ * A body longer than the Dialog scrolls inside it. It scrolls on the system's
+ * own scrollbar (thin, the border color, no track), never the browser's wide one.
+ */
+export const TestBodyScrollbar = {
+    name: 'Test: a long body scrolls on the thin scrollbar',
+    render: () => (
+        <div style={{ '--dialog-max-height': 'var(--height-2000)' }}>
+            <Dialog width="6-col" title="Session notes" onClose={() => {}}>
+                {Array.from({ length: 24 }, (_, i) => (
+                    <p key={i} className="body-default">Practice set {i + 1}: fractions on a number line.</p>
+                ))}
+            </Dialog>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const body = canvasElement.querySelector('.plus-dialog-body');
+        await expect(body.scrollHeight, 'the body is longer than the Dialog').toBeGreaterThan(body.clientHeight);
+        const style = getComputedStyle(body);
+        await expect(style.scrollbarWidth).toBe('thin');
+        await expect(style.scrollbarColor.endsWith('rgba(0, 0, 0, 0)'), 'the track is clear').toBe(true);
+    },
+};
