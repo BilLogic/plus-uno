@@ -95,12 +95,17 @@ const BrowserFrame = ({ browser = 'none', view = 'auto', children }) => {
 };
 
 const DrawnFrame = ({ browser, viewMode, children }) => {
-    const view = usePageView(viewMode);
+    const pageView = usePageView(viewMode);
+    // In a story's own canvas the drawn window is the viewport: it fills the real window's height and the page
+    // gets what the bar leaves, so an app screen sized by the viewport scrolls inside its Page area, not the real window.
+    const view = { ...pageView, fills: pageView.windowed };
     const ids = usePageViewIds();
+    const layer = layerProps(view, ids, 'plus-browser-view');
+    if (view.fills) layer.className += ' plus-browser-view--fills';
     return (
         <BrowserContext.Provider value>
             <PageViewProvider value>
-                <div {...layerProps(view, ids, 'plus-browser-view')}>
+                <div {...layer}>
                     {view.showBar && <PageViewBar view={view} ids={ids} />}
                     <div className={`plus-browser-frame plus-browser-frame--${browser}`} data-browser={browser}>
                         <div className="plus-browser-frame__chrome" aria-hidden="true">

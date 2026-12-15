@@ -932,9 +932,10 @@ export const TestStudentRowsFitAt1280 = {
     },
 };
 
-/** Measures on a 1280 by 900 screen, the size the student pop-up is drawn for. */
+/** Measures on a 1280 by 900 screen, the size the student pop-up is drawn for: bare, since a drawn browser bar would take its height from the screen. */
 const AT_1280_900 = {
     tags: [...TEST, 'measures-layout'],
+    parameters: { browserFrame: 'none' },
     render: (args) => (
         <div style={{ inlineSize: 1280, blockSize: 900 }}>
             <SessionFlow {...args} />
