@@ -83,9 +83,12 @@ Gate: PRD required (method §0) — if `prd_check` is `No`, stop and route to
 (method §1): summon `writers/blueprint` for the card's flows and constraints,
 and `researchers/explorer` for prior art; record the grounding snapshot,
 including whether the screen already exists in code and which canvas surface
-the runtime has (`references/routing.md`). Then
+the runtime has (`references/routing.md`), and the Figma file (method §1). Then
 summarize the PRD: feature overview · primary users · core workflow · design
-constraints · remaining uncertainties. **Recommend nothing yet.**
+constraints · the Figma file result, which the designer can correct in their
+next reply · remaining uncertainties. When method §1 leaves the Figma file
+open, its one question closes that summary message; it belongs to Step 1,
+outside the four questions. **Recommend nothing yet.**
 
 ## Step 2 — the four questions (steps 3–8 in `intake-steps.json`)
 

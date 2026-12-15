@@ -105,9 +105,8 @@ rung optional; WIP artifacts exist to converge cheaply before the next rung.
 
 - **The intake owns its eight steps and four questions** (`references/intake.md`,
   `.cursor/hooks/uno-prototype/intake-steps.json`) — one step per message, never
-  skipped, never batched; ends only at the confirmed brief card. The "do you
-  have a Figma file?" question belongs to the coded-build doc, asked right
-  before generation.
+  skipped, never batched; ends only at the confirmed brief card. The Figma
+  file is settled during grounding (method §1); the plan and build read the result.
 - **PRD gate is never skipped** (method §0). Exit the hook with
   `terminate this process` / `skip PRD upload` — that releases the workflow,
   it does not grant a PRD bypass.

@@ -393,6 +393,14 @@ try {
   assert.match(intakeText, /eight steps/i);
   assert.match(intakeText, /four questions/i);
   assert.match(skillText, /Static hi-fi mockup, Figma MCP on DS components/);
+  const codedBuildText = fs.readFileSync(
+    path.join(repoRoot, 'skills/uno-prototype/references/deliverables/coded-build.md'),
+    'utf8',
+  );
+  const methodText = fs.readFileSync(path.join(repoRoot, 'skills/uno-prototype/references/method.md'), 'utf8');
+  assert.match(methodText, /Is there a Figma file\? Settle it here/, 'grounding settles the Figma question');
+  assert.doesNotMatch(codedBuildText, /Ask for a Figma file first/, 'the build never asks the Figma question');
+  assert.doesNotMatch(skillText, /belongs to the coded-build doc/, 'SKILL.md does not place the question at the build');
   assert.match(skillText, /references\/deliverables\/static-mockup\.md/);
   assert.ok(fs.existsSync(staticMockupPath), 'static-mockup.md deliverable reference exists');
   assert.doesNotMatch(
