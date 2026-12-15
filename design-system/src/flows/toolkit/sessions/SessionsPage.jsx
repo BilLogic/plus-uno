@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
-import { Sidebar } from '@/components';
+import { PageHeader, Sidebar } from '@/components';
 import { Frame, Page } from '@/templates';
 
 import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TODAY_SESSION_TAB, TUTOR, slotDays } from '../fixtures.js';
@@ -390,8 +390,8 @@ OwnSessionsPageContent.propTypes = {
  * The body of the Sessions page (everything inside the Frame): Open to you,
  * then the Schedule, and the Flags each take leaves top right.
  */
-export const SessionsPageBody = ({ state = 'open', session, ...props }) => (
-    <Page title="Sessions">
+export const SessionsPageBody = ({ state = 'open', session, actions, ...props }) => (
+    <Page {...(actions ? { header: <PageHeader title="Sessions" actions={actions} /> } : { title: 'Sessions' })}>
         {/* A drawn state starts the page afresh: what was taken, the range, search and Earlier group. A host's session outlives the page. */}
         {session
             ? <SessionsPageContent key={state} state={state} session={session} {...props} />
@@ -408,6 +408,8 @@ SessionsPageBody.propTypes = {
     session: PropTypes.object,
     /** Which drawn state the page opens in: `open` (seven sessions open to the tutor), `nothingOpen` (nothing open), `earlier` (the last two weeks open under Earlier, a reflection owed), `uploadStopped` (Fri, Nov 13, an upload stopped), `takenFirst` (another tutor already took the Lincoln Middle fill-in), `slotFilled` (the Westview K-8 Tuesdays fill while the tutor decides), `busyWeek` (nine sessions in the week of Dec 7) or `mostInAWeek` (23 sessions in the week of Dec 14). */
     state: PropTypes.oneOf(Object.keys(SESSIONS_PAGE)),
+    /** Page-level controls at the end of the title row, passed to the page's PageHeader. When omitted, the page shows its title alone. */
+    actions: PropTypes.node,
     /** The fixed "now" (an ISO string or a Date): which row is today and when its Zoom opens. Defaults to the state's own day: Thu, Nov 19, or Fri, Nov 13 for `uploadStopped`. */
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
     /** The Schedule's pill, `mine` or `all`. When omitted, the list manages its own. */

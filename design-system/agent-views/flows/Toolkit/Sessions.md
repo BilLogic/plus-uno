@@ -19,7 +19,7 @@ Toolkit › Sessions: what is open to the tutor and their own schedule on one pa
 Each Screen sits in the Flow's Frame (`design-system/src/flows/toolkit/sessions/SessionsPage.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Frame`, `Modal`, `Page`, `Table`
-- **Components:** `Button`, `ButtonItem`, `CloseButton`, `CountTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Facts`, `FilterButton`, `FlagGroup`, `Icon`, `IconButton`, `PopupSelect`, `RadioGroup`, `SearchField`, `SectionMessage`, `SegmentedControl`, `Select`, `Sidebar`, `StatusTag`, `Tabs`, `Tooltip`
+- **Components:** `Button`, `ButtonItem`, `CloseButton`, `CountTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Facts`, `FilterButton`, `FlagGroup`, `Icon`, `IconButton`, `PageHeader`, `PopupSelect`, `RadioGroup`, `SearchField`, `SectionMessage`, `SegmentedControl`, `Select`, `Sidebar`, `StatusTag`, `Tabs`, `Tooltip`
 
 ## Screens
 

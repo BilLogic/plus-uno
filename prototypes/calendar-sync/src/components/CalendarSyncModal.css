@@ -1,0 +1,31 @@
+.calendar-sync__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--modal-stack-md);
+}
+
+/* Two Cards side by side while each keeps its small minimum width; one column below that. */
+.calendar-sync__choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr));
+    gap: var(--modal-stack-md) var(--modal-inline-md);
+}
+
+/* The clipboard-denied fallback: the feed link as text the tutor can select, wrapping rather than clipping. */
+.calendar-sync__fallback {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-sm);
+}
+
+.calendar-sync__link {
+    margin: 0;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+/* A slot the PRD left unwritten: reads as a placeholder, never as settled copy. */
+.calendar-sync__pending {
+    color: var(--ds-text-warning);
+    font-style: italic;
+}

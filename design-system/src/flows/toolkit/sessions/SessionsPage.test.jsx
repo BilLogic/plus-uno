@@ -1208,6 +1208,17 @@ describe('SessionsPageBody', () => {
         const sessions = within(nav).getAllByText('Sessions')[0].closest('a, button');
         expect(sessions).toHaveAttribute('aria-current', 'page');
     });
+
+    it('puts page actions at the end of the title row, and shows the title alone without them', () => {
+        const { unmount } = render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} actions={<button type="button">Calendar Sync</button>} />);
+        const header = screen.getByRole('heading', { level: 1, name: 'Sessions' }).closest('header');
+        expect(within(header).getByRole('button', { name: 'Calendar Sync' })).toBeInTheDocument();
+        unmount();
+
+        render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+        expect(screen.getByRole('heading', { level: 1, name: 'Sessions' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Calendar Sync' })).not.toBeInTheDocument();
+    });
 });
 
 describe('Call off a session', () => {

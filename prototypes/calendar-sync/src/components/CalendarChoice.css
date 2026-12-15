@@ -1,0 +1,7 @@
+.calendar-choice__body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--card-stack-md);
+    text-align: center;
+}
