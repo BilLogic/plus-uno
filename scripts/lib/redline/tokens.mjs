@@ -64,11 +64,25 @@ const pxOf = (corpus, name) => {
  */
 export function layerSteps(ladder, options = {}) {
   const corpus = tokenCorpus({ ...options, prefix: '--layer-' });
-  return ladder.map(({ step, token, carriers }) => {
-    const value = Number(corpus.get(token)?.value);
-    if (!Number.isFinite(value)) throw new Error(`redline: ${token} is not a number in the token source`);
-    return { step, token, value, carriers };
-  });
+  const resolve = (token, seen = []) => {
+    const raw = corpus.get(token)?.value ?? '';
+    const direct = Number(raw);
+    if (raw !== '' && Number.isFinite(direct)) return direct;
+    // A Frame offset: `calc(var(--layer-navigation) + 3)`.
+    const calc = /^calc\(var\((--[\w-]+)\)\s*([+-])\s*(\d+)\)$/.exec(raw);
+    if (calc && !seen.includes(token)) {
+      const base = resolve(calc[1], [...seen, token]);
+      if (Number.isFinite(base)) return calc[2] === '+' ? base + Number(calc[3]) : base - Number(calc[3]);
+    }
+    throw new Error(`redline: ${token} is not a number in the token source`);
+  };
+  return ladder.map(({ step, token, carriers, offsets = [] }) => ({
+    step,
+    token,
+    value: resolve(token),
+    carriers,
+    accepts: offsets.map((t) => resolve(t)),
+  }));
 }
 
 /**

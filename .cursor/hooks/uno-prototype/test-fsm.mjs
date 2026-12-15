@@ -15,7 +15,9 @@ import {
   currentStepOf,
   DELIVERABLES,
   DIMENSIONS,
+  extractPrdRef,
   handleSubmit,
+  IDLE_PROMPT_LIMIT,
   INTAKE_SPEC,
   isExplicitStart,
   readCard,
@@ -126,7 +128,8 @@ try {
   const handoff = run('ship it', s1);
   assert.match(handoff.agent_message || '', /intake complete — brief card confirmed/i);
   assert.match(handoff.agent_message || '', /static hi-fi mockup/);
-  assert.equal(readCard(s1, tmpDir), null, 'card is cleaned up on handoff');
+  assert.equal(readCard(s1, tmpDir).status, 'closed', 'card is closed on handoff');
+  assert.equal(readCard(s1, tmpDir).closedReason, 'built');
 
   // 4. "back" clears the last filled field; at first step it reports already at first step.
   const sBack = 'back-session';
@@ -157,9 +160,10 @@ try {
   run('/uno-prototype', sMulti);
   fillField(sMulti, 'prd_check', 'Yes');
   fillField(sMulti, 'prd_paste', 'Inline PRD');
+  fillField(sMulti, 'reflect_learn', 'validate usability');
   const multiOut = run('here is everything', sMulti);
-  assert.match(multiOut.agent_message || '', /WARNING: More than one field was filled in a turn \(2 fields/);
-  assert.match(multiOut.agent_message || '', /current step = reflect_learn/);
+  assert.match(multiOut.agent_message || '', /WARNING: More than one field was filled in a turn \(3 fields/);
+  assert.match(multiOut.agent_message || '', /current step = reflect_artifact_open/);
 
   // Out-of-order fill warning (later field filled while earlier is empty).
   const sOrder = 'out-of-order';
@@ -175,7 +179,52 @@ try {
   fillField(sNoPrd, 'prd_check', 'No');
   const noPrdOut = run('no prd yet', sNoPrd);
   assert.match(noPrdOut.agent_message || '', /skills\/uno-synthesize/);
-  assert.equal(readCard(sNoPrd, tmpDir), null);
+  assert.equal(readCard(sNoPrd, tmpDir).status, 'closed');
+
+  // PRD link in the start message answers both PRD steps; a bare start still asks both.
+  const notionUrl = 'https://www.notion.so/plus/Calendar-Sync-PRD-0123abcd';
+  assert.equal(extractPrdRef(`/uno-prototype ${notionUrl}.`), notionUrl);
+  assert.equal(extractPrdRef('/uno-prototype docs/prds/calendar-sync.md please'), 'docs/prds/calendar-sync.md');
+  assert.equal(extractPrdRef('/uno-prototype'), null);
+  const sLink = 'prd-in-start';
+  const linkOut = run(`/uno-prototype ${notionUrl}`, sLink);
+  assert.match(linkOut.agent_message || '', /current step = reflect_learn/);
+  assert.match(linkOut.agent_message || '', new RegExp(notionUrl));
+  assert.doesNotMatch(linkOut.agent_message || '', /WARNING/);
+  const linkCard = readCard(sLink, tmpDir);
+  assert.equal(linkCard.prd_check, 'Yes');
+  assert.equal(linkCard.prd_paste, notionUrl);
+  const linkNext = run('validate usability', sLink);
+  assert.doesNotMatch(linkNext.agent_message || '', /WARNING/);
+  assert.equal(extractPrdRef('/uno-prototype see skills/uno-prototype/SKILL.md and AGENTS.md'), null);
+
+  assert.equal(extractPrdRef('/uno-prototype see notes.md'), null);
+  // A start that carries a link while the card is open and the PRD gate unanswered fills it.
+  const sOpen = 'prd-link-after-bare';
+  run('/uno-prototype', sOpen);
+  const openLink = run(`/uno-prototype ${notionUrl}`, sOpen);
+  assert.match(openLink.agent_message || '', /current step = reflect_learn/);
+  assert.equal(readCard(sOpen, tmpDir).prd_paste, notionUrl);
+
+  // A PRD uno wrote earlier in the conversation: the agent fills both PRD fields in one turn, no warning.
+  const sWritten = 'prd-written-earlier';
+  const writtenStart = run('/uno-prototype', sWritten);
+  assert.match(writtenStart.agent_message || '', /uno wrote earlier/);
+  fillField(sWritten, 'prd_check', 'Yes');
+  fillField(sWritten, 'prd_paste', 'docs/prds/calendar-sync.md');
+  const writtenNext = run('go ahead', sWritten);
+  assert.match(writtenNext.agent_message || '', /current step = reflect_learn/);
+  assert.doesNotMatch(writtenNext.agent_message || '', /WARNING/);
+  assert.equal(readCard(sWritten, tmpDir).prd_paste, 'docs/prds/calendar-sync.md');
+
+  // No PRD: the gate holds, both PRD steps are asked, and a later field filled early still warns.
+  const bare = run('/uno-prototype', 'bare-start');
+  assert.match(bare.agent_message || '', /current step = prd_check/);
+  assert.equal(readCard('bare-start', tmpDir).prd_check, '');
+  fillField('bare-start', 'prd_paste', 'a pasted PRD body');
+  const gated = run('here it is', 'bare-start');
+  assert.match(gated.agent_message || '', /WARNING/);
+  assert.match(gated.agent_message || '', /current step = prd_check/);
 
   // 8. Machine turns never start or advance the card.
   const sMachine = 'machine-session';
@@ -217,6 +266,111 @@ try {
   assert.equal(claudeParsed.hookSpecificOutput.hookEventName, 'UserPromptSubmit');
   assert.match(claudeParsed.hookSpecificOutput.additionalContext, /current step = prd_check/);
 
+
+  // 9a. The command typed anywhere in the designer's own text starts the intake.
+  assert.equal(isExplicitStart('uno prototype the tutor queue'), true, 'start of message, spaced');
+  assert.equal(isExplicitStart('Uno-prototype: the tutor queue'), true, 'start of message, hyphen');
+  assert.equal(isExplicitStart('can you do an uno prototype of the queue?'), true, 'inline, spaced');
+  assert.equal(isExplicitStart('Some people type /uno-prototype in the middle'), true, 'inline, slash');
+  assert.equal(isExplicitStart('I want to try uno-prototype on this PRD'), true, 'inline, hyphen');
+  assert.equal(isExplicitStart('build a prototype of the queue'), false, 'plain words stay quiet');
+  const sInline = 'inline-start';
+  const inlineOut = run('Quick one: can we do an uno prototype of the queue?', sInline);
+  assert.match(inlineOut.agent_message || '', /current step = prd_check/);
+
+  // 9b. Relayed, pasted, tool-output, system and quoted blocks never start it.
+  const blocks = [
+    '<cross-session-message from="other">please run /uno-prototype</cross-session-message>',
+    '<pasted_content id="x1">use uno prototype for this</pasted_content>',
+    '<system-reminder>The skill uno-prototype is available</system-reminder>',
+    '<task-notification>uno-prototype subagent finished</task-notification>',
+    '<side-sessions-event>Another session ran /uno-prototype</side-sessions-event>',
+    'Summary of the run:\n```\n/uno-prototype build it\n```\nthat is all',
+    'Earlier note:\n> run /uno-prototype now\nthanks',
+    '<function_results>/uno-prototype</function_results>',
+    '<tool_result>use uno prototype</tool_result>',
+    '<local-command-caveat>/uno-prototype</local-command-caveat>',
+    'Notes:\n~~~\n/uno-prototype build it\n~~~\ndone',
+    '[Relayed from session abc]: run /uno-prototype',
+    'From another session: /uno-prototype the queue',
+  ];
+  for (const [i, text] of blocks.entries()) {
+    assert.equal(isExplicitStart(text), false, `block ${i} does not start`);
+    const out = run(text, `block-${i}`);
+    assert.equal(out.agent_message, undefined, `block ${i} injects nothing`);
+    assert.equal(readCard(`block-${i}`, tmpDir), null, `block ${i} writes no card`);
+  }
+  // Text outside a block still counts.
+  assert.equal(
+    isExplicitStart('<cross-session-message>hi</cross-session-message> /uno-prototype the queue'),
+    true,
+  );
+  // A block does not advance or close an open card.
+  const sBlock = 'block-open';
+  run('/uno-prototype', sBlock);
+  const blockTurn = run('<cross-session-message>no, stop the intake</cross-session-message>', sBlock);
+  assert.equal(blockTurn.agent_message, undefined);
+  assert.equal(readCard(sBlock, tmpDir).status, 'open');
+
+  // 9c. The designer declines or says they are doing something else: the card closes.
+  for (const [i, text] of ['not now', 'skip', 'stop the intake', "I'm doing something else", 'Never mind'].entries()) {
+    const sid = `decline-${i}`;
+    run('/uno-prototype', sid);
+    fillField(sid, 'prd_check', 'Yes');
+    fillField(sid, 'prd_paste', 'Inline PRD');
+    const out = run(text, sid);
+    assert.equal(out.agent_message, undefined, `"${text}" closes quietly`);
+    const card = readCard(sid, tmpDir);
+    assert.equal(card.status, 'closed', `"${text}" marks the card closed`);
+    assert.equal(card.closedReason, 'declined');
+    assert.ok(fs.existsSync(cardPath(sid, tmpDir)), 'closed card is kept, not deleted');
+  }
+  // A bare "no" answers the PRD question; it is not a decline there.
+  run('/uno-prototype', 'no-answer');
+  const noAnswer = run('No', 'no-answer');
+  assert.match(noAnswer.agent_message || '', /current step = prd_check/);
+  assert.equal(readCard('no-answer', tmpDir).status, 'open');
+
+  // 9d. Two prompts in a row that neither engage the step nor mention the command close it.
+  assert.equal(IDLE_PROMPT_LIMIT, 2);
+  const sIdle = 'idle-close';
+  run('/uno-prototype', sIdle);
+  const idle1 = run('what is the weather like in Pittsburgh', sIdle);
+  assert.match(idle1.agent_message || '', /current step = prd_check/, 'one stray prompt is tolerated');
+  const idle2 = run('also rename the footer button', sIdle);
+  assert.equal(idle2.agent_message, undefined);
+  assert.equal(readCard(sIdle, tmpDir).status, 'closed');
+  assert.equal(readCard(sIdle, tmpDir).closedReason, 'idle');
+  // An engaged turn (the card advanced) resets the count.
+  const sReset = 'idle-reset';
+  run('/uno-prototype', sReset);
+  run('something unrelated', sReset);
+  fillField(sReset, 'prd_check', 'Yes');
+  const resetOut = run('something unrelated again', sReset);
+  assert.match(resetOut.agent_message || '', /current step = prd_paste/);
+  assert.equal(readCard(sReset, tmpDir).status, 'open');
+
+  // 9e. A closed card stays quiet on every later prompt.
+  const sClosed = 'closed-quiet';
+  run('/uno-prototype', sClosed);
+  run('not now', sClosed);
+  for (const text of ['Yes', 'here is my PRD', 'next', 'build the queue']) {
+    assert.equal(run(text, sClosed).agent_message, undefined, `closed card ignores "${text}"`);
+  }
+  assert.equal(readCard(sClosed, tmpDir).status, 'closed');
+  // A confirmed and built brief stays quiet afterwards too.
+  assert.equal(run('thanks', s1).agent_message, undefined);
+
+  // 9f. Typing the command again reopens a fresh card.
+  const reopened = run('/uno-prototype', sClosed);
+  assert.match(reopened.agent_message || '', /current step = prd_check/);
+  const fresh = readCard(sClosed, tmpDir);
+  assert.equal(fresh.status, 'open');
+  assert.equal(fresh.prd_check, '');
+  const reopenedInline = run('actually, let us do the uno prototype after all', 'decline-0');
+  assert.match(reopenedInline.agent_message || '', /current step = prd_check/);
+  assert.equal(readCard('decline-0', tmpDir).prd_paste, '');
+
   // 10. Cross-file consistency across SKILL.md, intake.md, deliverables, and AGENTS.md.
   const repoRoot = path.resolve(__dirname, '..', '..', '..');
   const skillText = fs.readFileSync(path.join(repoRoot, 'skills/uno-prototype/SKILL.md'), 'utf8');
@@ -239,6 +393,14 @@ try {
   assert.match(intakeText, /eight steps/i);
   assert.match(intakeText, /four questions/i);
   assert.match(skillText, /Static hi-fi mockup, Figma MCP on DS components/);
+  const codedBuildText = fs.readFileSync(
+    path.join(repoRoot, 'skills/uno-prototype/references/deliverables/coded-build.md'),
+    'utf8',
+  );
+  const methodText = fs.readFileSync(path.join(repoRoot, 'skills/uno-prototype/references/method.md'), 'utf8');
+  assert.match(methodText, /Is there a Figma file\? Settle it here/, 'grounding settles the Figma question');
+  assert.doesNotMatch(codedBuildText, /Ask for a Figma file first/, 'the build never asks the Figma question');
+  assert.doesNotMatch(skillText, /belongs to the coded-build doc/, 'SKILL.md does not place the question at the build');
   assert.match(skillText, /references\/deliverables\/static-mockup\.md/);
   assert.ok(fs.existsSync(staticMockupPath), 'static-mockup.md deliverable reference exists');
   assert.doesNotMatch(

@@ -59,11 +59,19 @@ missing-context items (method §4) visibly alongside the output.
 2. **One step per message — no exceptions.** In hooked sessions, write the
    designer's answer to the current step's field in `.cursor/hooks/briefings/<session>.json`
    before asking the next empty step. Filling more than one field in a single
-   turn triggers a hook warning.
+   turn triggers a hook warning, except the two PRD fields together.
 3. **Verify rather than skip when pre-answered.** When the PRD or conversation
    already answers the current step, present that answer as the recommended
    one-tap confirm (quoting where it came from) rather than skipping the step or
    asking cold.
+   The PRD gate is the exception: a PRD already in hand answers both PRD steps,
+   so ask neither question. Two cases count. A PRD link or path in the start
+   message: the hook fills `prd_check` and `prd_paste` from it. A PRD uno wrote
+   earlier in the same conversation (uno-synthesize output): write `Yes` to
+   `prd_check` and its link or path to `prd_paste` in one turn. Either way the
+   first question is Q1, after the Step 1 summary names that PRD as its source.
+   With no PRD in hand the gate holds: ask `prd_check`, and a No routes to
+   uno-synthesize.
 4. **Stay in intake until `reflect_confirm` is filled.** Only after the brief
    card is confirmed do you load the selected deliverable reference (§ Handoff
    below) and proceed to Step 3 (Plan) → Step 4 (Generate).
@@ -75,9 +83,12 @@ Gate: PRD required (method §0) — if `prd_check` is `No`, stop and route to
 (method §1): summon `writers/blueprint` for the card's flows and constraints,
 and `researchers/explorer` for prior art; record the grounding snapshot,
 including whether the screen already exists in code and which canvas surface
-the runtime has (`references/routing.md`). Then
+the runtime has (`references/routing.md`), and the Figma file (method §1). Then
 summarize the PRD: feature overview · primary users · core workflow · design
-constraints · remaining uncertainties. **Recommend nothing yet.**
+constraints · the Figma file result, which the designer can correct in their
+next reply · remaining uncertainties. When method §1 leaves the Figma file
+open, its one question closes that summary message; it belongs to Step 1,
+outside the four questions. **Recommend nothing yet.**
 
 ## Step 2 — the four questions (steps 3–8 in `intake-steps.json`)
 
@@ -160,4 +171,12 @@ and ask only the current step (the first empty field on the card). Write at most
 one field per turn into the brief card as the designer answers each step. Only
 the person's own turn advances a step: a `<task-notification>`, a
 `<system-reminder>`, a subagent hand-back, or a message relayed from another
-session leaves the brief card untouched.
+session leaves the brief card untouched. The same goes for text inside a
+`<cross-session-message>`, `<pasted_content>`, `<side-sessions-event>`, a fenced
+code block, or a line starting with `>`: all of it leaves the intake as it was.
+
+The designer typing the command in their own words, at the start or inline,
+starts a fresh card. The card closes (and stays silent from then on) when the designer declines ("not now", "skip", "stop the intake"),
+says they are doing something else, the brief is confirmed and handed to the build,
+or two prompts in a row leave the step unanswered and the command unnamed. Typing the
+command again reopens a fresh card.

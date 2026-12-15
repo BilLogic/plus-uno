@@ -52,8 +52,9 @@ work — the designer's manual path carries no skill; it re-joins at review.
    mark); recommend nothing yet.
 3. **Deliver** — the five fidelity dials select the deliverable and its ONE
    reference doc (table below); plan, produce, validate per that doc.
-4. **Exit** — ds-lens pass · one-line manifest · hand to `skills/uno-review`
-   (method §5). Iteration or a failed review re-enters at the reflection
+4. **Exit** — ds-lens pass (required on a coded build:
+   `references/deliverables/coded-build.md`) · one-line manifest · hand to
+   `skills/uno-review` (method §5). Iteration or a failed review re-enters at the reflection
    (`reflect_learn`), not at "fix the artifact".
 
 Always optimize for **learning, not completeness**: the successful prototype is
@@ -104,9 +105,8 @@ rung optional; WIP artifacts exist to converge cheaply before the next rung.
 
 - **The intake owns its eight steps and four questions** (`references/intake.md`,
   `.cursor/hooks/uno-prototype/intake-steps.json`) — one step per message, never
-  skipped, never batched; ends only at the confirmed brief card. The "do you
-  have a Figma file?" question belongs to the coded-build doc, asked right
-  before generation.
+  skipped, never batched; ends only at the confirmed brief card. The Figma
+  file is settled during grounding (method §1); the plan and build read the result.
 - **PRD gate is never skipped** (method §0). Exit the hook with
   `terminate this process` / `skip PRD upload` — that releases the workflow,
   it does not grant a PRD bypass.

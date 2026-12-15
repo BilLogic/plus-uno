@@ -69,6 +69,15 @@ No path from PRD to prototyping skips grounding, at any fidelity.
   component, the bot grounds token values through `github_read` on
   `design-system/src/tokens/`; exact frame measurements and visual math route
   to the IDE (full statement: `agents/uno-bot/AGENT.md § My lane`).
+- **Is there a Figma file? Settle it here, once.** Read what grounding already
+  touched: a `figma.com` link in the PRD, the Roadmap card, the start message or
+  the conversation; the blueprint and prior-art sweep; a Figma MCP in the
+  session. Record one result in the snapshot: **file** (link and node, when
+  given) or **none**. When the sources settle it, state the result in the PRD
+  summary. When they leave it open, ask one question, in that same summary
+  message: *"Do you already have a Figma file you want to
+  build upon?"* Headless runs record **none** as a numbered assumption. Every
+  later stage reads the snapshot.
 - **Story set.** A PRD from uno-synthesize carries a marked story set (main
   stories `M<n>`, edge stories `E<n>`). A PRD that arrives without one, such as a
   Roadmap card or an older PRD, gets one drafted here with the same lenses and
@@ -198,7 +207,9 @@ Before any artifact leaves the skill:
    deliverables carry their validation inside the spec (§3).
 2. **DS-lens validation pass** — a conformance check at the artifact's own
    fidelity (no token nits on a flow sketch; full rigor on a hi-fi build).
-   Major findings loop back to the route decision (§2).
+   A coded build's exit rule lives in
+   `references/deliverables/coded-build.md`. Major findings loop back to the route
+   decision (§2).
 3. **Artifact manifest** — one line: fidelity · tools used · PRD link · issue link ·
    stories built (IDs) and stories deferred (IDs), plus any unresolved check failures
    and any new `proposed` stories. A coded build adds the `ds check`

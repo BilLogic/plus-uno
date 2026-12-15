@@ -22,13 +22,13 @@ token roles · motion and prototype outputs.
 
 ## Build (Step 4)
 
-a. **Ask for a Figma file first — one question, before any build:** *"Do you
-   already have a Figma file you want to build upon?"*
-   - **Yes** → get the link, then follow the full implement-design workflow in
+a. **Figma result: read it from the grounding snapshot (method §1).** Between
+   plan approval and the build, ask only what the plan raises.
+   - **File** → follow the full implement-design workflow in
      `design-system/guidelines/figma/mcp-guide.md` — no skipped steps; registries load
      first per `design-system/guidelines/figma/registry-load-gate.md` (MANDATORY);
      variables translate to tokens via `design-system/figma/token-registry.json`.
-   - **No** → build from the confirmed plan on the design system directly.
+   - **None** → build from the confirmed plan on the design system directly.
 b. Scaffold: `bash skills/uno-prototype/scripts/scaffold-prototype.sh <slug>`
    — writes the Vite app with a first page in the default template, names it, picks the next free port
    (details: `docs/engineering/setup.md`; config shape:
@@ -59,7 +59,7 @@ When the working directory is not plus-uno (no `design-system/` here), there is 
 - Install: `npx @plus-uno/cli add <item>` for each component, pattern, template or chart the plan names (`find` names the item). Load `plus-ds/styles/main.scss` once at the entry and paste `plus-ds/head.html` into the HTML head.
 - Reuse ladder: follow `references/method.md` § 4 when `find` has no direct fit.
 - Exit gate: `npx @plus-uno/cli check <paths>` replaces `check:ds-usage`; fix every fail-level finding.
-- The Figma question and `AGENTS.md` hard rules (Font Awesome Free, tokens over literals) still apply; the scaffold script and Vite aliases are plus-uno only.
+- The snapshot's Figma result and `AGENTS.md` hard rules (Font Awesome Free, tokens over literals) still apply; the scaffold script and Vite aliases are plus-uno only.
 
 ## Validate & exit (method §5)
 
@@ -86,7 +86,8 @@ the shape script and records the rest as unavailable, not as failures:
   clean — scripts can pass while the page is visibly broken; the browser is
   the check of record for UI.
 
-**Exit:** summon **reviewers/ds-lens** for the conformance pass · write the
-one-line artifact manifest: fidelity · tools · PRD link · `ds check`
-(`check:ds-usage`) result (`clean`, or remaining escapes by rule) · any other
-unresolved check failures · hand to `skills/uno-review` for the stage lens.
+**Exit (required):** done means **reviewers/ds-lens** has run and each
+finding is fixed or listed with its rule. The report lists findings and
+fixes; the manifest: fidelity · tools · PRD link · `ds check`
+(`check:ds-usage`) result (`clean` or escapes) · other
+failures. Then `skills/uno-review` (stage lens).
