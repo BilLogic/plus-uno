@@ -22,7 +22,8 @@
 
 import { judge, summarize } from './lib/redline/judge.mjs';
 import { measure } from './lib/redline/measure.mjs';
-import { controlHeights, spacingSteps } from './lib/redline/tokens.mjs';
+import { LAYER_LADDER, MEASURE_PARTS } from './lib/redline/parts.mjs';
+import { controlHeights, layerSteps, modalFit, popupPlacement, spacingSteps } from './lib/redline/tokens.mjs';
 
 /** The widths a reader's window produces, as the docs hero fit check measures. */
 const WIDTHS = [1440, 1280, 1024, 768];
@@ -54,23 +55,31 @@ try {
   process.exit(1);
 }
 
-const steps = spacingSteps();
-const heights = controlHeights();
+/** The viewport height every width is measured at. */
+const HEIGHT = 900;
+
+const values = {
+  steps: spacingSteps(),
+  heights: controlHeights(),
+  layers: layerSteps(LAYER_LADDER),
+  popup: popupPlacement(),
+  modal: modalFit(),
+};
 const browser = await chromium.launch();
 const findings = [];
 let measured = 0;
 try {
   for (const width of widths) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    const page = await browser.newPage({ viewport: { width, height: HEIGHT } });
     await page.goto(url, { waitUntil: 'load' });
     await page.waitForLoadState('networkidle').catch(() => {});
     // Storybook mounts the story after load; wait for its root to hold something, then for the fonts it asked for.
     await page.waitForFunction(() => (document.querySelector('#storybook-root') ?? document.body).childElementCount > 0, null, { timeout: 30_000 }).catch(() => {});
     await page.waitForTimeout(300);
     await page.evaluate(() => document.fonts.ready);
-    const elements = await page.evaluate(measure);
+    const elements = await page.evaluate(measure, MEASURE_PARTS);
     measured += elements.length;
-    findings.push(...judge({ width, elements }, { steps, heights }));
+    findings.push(...judge({ width, height: HEIGHT, elements }, values));
     await page.close();
   }
 } finally {
