@@ -28,7 +28,7 @@ export const ANATOMY = [
 export const RULES = [
     'Open to you lists what fits the tutor’s week and says so when nothing does.',
     'The Schedule shows the same row as a list, or a week grid in Calendar; Mine and All sessions switch which sessions it lists.',
-    'Mine shows a range under "Show:", narrows to a search with a count of the sessions listed, and folds earlier sessions under one Earlier row whose count warns when one needs the tutor.',
+    'Mine shows a range under "Show:", narrows to a search with a count of the sessions listed, and lists earlier sessions under an Earlier band row whose count warns when one needs the tutor.',
 ];
 
 const DEFAULT_PROPS = {
@@ -137,7 +137,7 @@ export const NothingOpen = {
 
 export const EarlierReflected = {
     name: 'Schedule, list: Earlier, reflected',
-    args: { earlier: { ...SESSIONS_PAGE.open.earlier, defaultOpen: true }, defaultFormat: 'list' },
+    args: { earlier: SESSIONS_PAGE.open.earlier, defaultFormat: 'list' },
     render: (args) => <SessionsList {...args} />,
 };
 
