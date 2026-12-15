@@ -1,6 +1,6 @@
 import React from 'react';
 import { composeStories } from '@storybook/react';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -668,6 +668,185 @@ describe('Training › LessonView', () => {
             rerender(
                 <LessonView
                     lesson={DRAWN_LESSON}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    feedbackStatus="idle"
+                    feedbackUsed={1}
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            const textarea = screen.getByRole('textbox', { name: 'What would you say to Kiera?' });
+            expect(document.activeElement).toBe(textarea);
+        });
+    });
+
+    describe('Focus refs after section slide', () => {
+        it('keeps the answer field live for focus when answer validation fails after a slide', async () => {
+            const { rerender } = render(
+                <LessonView
+                    lesson={DRAWN_LESSON}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={SHORT_ANSWER}
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            // Move to another section so a slide runs
+            rerender(
+                <LessonView
+                    lesson={{
+                        ...DRAWN_LESSON,
+                        currentSectionId: 'try-it-a-student-who-gives-up',
+                    }}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={SHORT_ANSWER}
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            const stage = document.querySelector('[data-step-stage]');
+            expect(stage).toHaveAttribute('data-step-phase', 'sliding');
+            expect(stage.querySelector('[data-step-role="previous"]')).not.toBeNull();
+
+            // Let the slide settle and the previous step unmount
+            await waitFor(() => {
+                expect(stage).toHaveAttribute('data-step-phase', 'settled');
+            });
+            expect(stage.querySelector('[data-step-role="previous"]')).toBeNull();
+
+            // Submitting an answer that is too short moves focus to the textarea
+            const getFeedbackBtn = screen.getByRole('button', { name: 'Get feedback' });
+            await userEvent.click(getFeedbackBtn);
+
+            const textarea = screen.getByRole('textbox', { name: 'What would you say to Kiera?' });
+            expect(document.activeElement).toBe(textarea);
+        });
+
+        it('keeps reading status and feedback heading live for focus after a slide', async () => {
+            const { rerender } = render(
+                <LessonView
+                    lesson={DRAWN_LESSON}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            // Move to another section so a slide runs
+            rerender(
+                <LessonView
+                    lesson={{
+                        ...DRAWN_LESSON,
+                        currentSectionId: 'try-it-a-student-who-gives-up',
+                    }}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            const stage = document.querySelector('[data-step-stage]');
+            expect(stage).toHaveAttribute('data-step-phase', 'sliding');
+
+            // Let the slide settle
+            await waitFor(() => {
+                expect(stage).toHaveAttribute('data-step-phase', 'settled');
+            });
+
+            // Transitioning to reading moves focus to the reading status line
+            rerender(
+                <LessonView
+                    lesson={{
+                        ...DRAWN_LESSON,
+                        currentSectionId: 'try-it-a-student-who-gives-up',
+                    }}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    feedbackStatus="reading"
+                    feedbackUsed={1}
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            const readingStatus = screen.getByLabelText('Getting feedback');
+            expect(document.activeElement).toBe(readingStatus);
+
+            // AI feedback arrival moves focus to the feedback heading
+            rerender(
+                <LessonView
+                    lesson={{
+                        ...DRAWN_LESSON,
+                        currentSectionId: 'try-it-a-student-who-gives-up',
+                    }}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    feedbackStatus="shown"
+                    feedback={DRAWN_FEEDBACK_1}
+                    feedbackUsed={1}
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            const card = screen.getByRole('article', { name: 'AI feedback' });
+            const heading = within(card).getByText('AI feedback').parentElement;
+            expect(document.activeElement).toBe(heading);
+        });
+
+        it('keeps the answer field live for focus when revising after a slide', async () => {
+            const { rerender } = render(
+                <LessonView
+                    lesson={DRAWN_LESSON}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            // Move to another section so a slide runs
+            rerender(
+                <LessonView
+                    lesson={{
+                        ...DRAWN_LESSON,
+                        currentSectionId: 'try-it-a-student-who-gives-up',
+                    }}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            const stage = document.querySelector('[data-step-stage]');
+            expect(stage).toHaveAttribute('data-step-phase', 'sliding');
+
+            // Let the slide settle
+            await waitFor(() => {
+                expect(stage).toHaveAttribute('data-step-phase', 'settled');
+            });
+
+            // Transitioning through rated to idle (revising) moves focus to the textarea
+            rerender(
+                <LessonView
+                    lesson={{
+                        ...DRAWN_LESSON,
+                        currentSectionId: 'try-it-a-student-who-gives-up',
+                    }}
+                    question={DRAWN_QUESTION}
+                    defaultAnswer={DRAWN_ANSWER}
+                    feedbackStatus="rated"
+                    feedback={DRAWN_FEEDBACK_1}
+                    feedbackUsed={1}
+                    rating="helpful"
+                    onSaveAndExit={vi.fn()}
+                />,
+            );
+
+            rerender(
+                <LessonView
+                    lesson={{
+                        ...DRAWN_LESSON,
+                        currentSectionId: 'try-it-a-student-who-gives-up',
+                    }}
                     question={DRAWN_QUESTION}
                     defaultAnswer={DRAWN_ANSWER}
                     feedbackStatus="idle"

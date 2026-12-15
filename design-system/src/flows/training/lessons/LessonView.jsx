@@ -30,6 +30,23 @@ export const FLOW_PATTERNS = [
     'Disabled',
 ];
 
+/** A ref whose target element stays live when an outgoing section unmounts from the stage. */
+function useLiveRef() {
+    const ref = useRef(null);
+    const setRef = useCallback((element) => {
+        if (element) {
+            ref.current = element;
+            return () => {
+                if (ref.current === element) {
+                    ref.current = null;
+                }
+            };
+        }
+        return undefined;
+    }, []);
+    return [ref, setRef];
+}
+
 /**
  * The body of the Lesson View: sections, scenario, question, feedback and actions.
  */
@@ -65,9 +82,9 @@ export const LessonViewBody = ({
     const root = useRef(null);
     const h1Ref = useRef(null);
     const nextButtonRef = useRef(null);
-    const feedbackHeadingRef = useRef(null);
-    const readingStatusRef = useRef(null);
-    const textareaRef = useRef(null);
+    const [feedbackHeadingRef, setFeedbackHeadingRef] = useLiveRef();
+    const [readingStatusRef, setReadingStatusRef] = useLiveRef();
+    const [textareaRef, setTextareaRef] = useLiveRef();
     const nextReasonId = useId();
 
     const lessonTitle = lesson.title;
@@ -391,9 +408,9 @@ export const LessonViewBody = ({
                             onGetFeedback={handleGetFeedback}
                             onSubmitRating={onSubmitRating}
                             onRevise={onRevise}
-                            headingRef={feedbackHeadingRef}
-                            readingStatusRef={readingStatusRef}
-                            textareaRef={textareaRef}
+                            headingRef={setFeedbackHeadingRef}
+                            readingStatusRef={setReadingStatusRef}
+                            textareaRef={setTextareaRef}
                         >
                             {children}
                         </QuestionBlock>
