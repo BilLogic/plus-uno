@@ -1,0 +1,315 @@
+import React, { useState } from 'react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { PRE_SESSION_ROSTER, SESSIONS_LEFT, STUDENT_NOTES, STUDENT_TIPS, TODAYS_SESSIONS } from '../fixtures.js';
+import StudentPopup, { NOTE_MAX, NOTE_SAVE_AFTER_MS, NOTE_SAVED_FOR_MS } from './StudentPopup.jsx';
+
+/**
+ * The student pop-up on jsdom: one Modal with Tips and notes and Goals, the
+ * All notes view in the same Modal, and Today's note saving as the tutor
+ * types, on fake timers.
+ */
+const student = (id) => PRE_SESSION_ROSTER.find((s) => s.id === id);
+const IRIS = student('iris-calloway');
+const WREN = student('wren-haddad');
+
+/** The pop-up open on a student, holding the note as its host does. */
+const Harness = ({ who = IRIS, initialNote = '', ...props }) => {
+    const [note, setNote] = useState(initialNote);
+    return (
+        <div style={{ position: 'relative', blockSize: '100vh' }}>
+            <StudentPopup
+                show
+                student={who}
+                sessionsLeft={SESSIONS_LEFT[who.id]}
+                tips={STUDENT_TIPS[who.id] ?? []}
+                notes={STUDENT_NOTES[who.id] ?? []}
+                note={note}
+                onNoteChange={setNote}
+                {...props}
+            />
+        </div>
+    );
+};
+
+const field = () => screen.getByRole('textbox', { name: 'Today’s note' });
+/** Lets the save's promise settle under fake timers. */
+const settle = () => act(async () => { await Promise.resolve(); await Promise.resolve(); });
+
+afterEach(() => {
+    cleanup();
+    document.body.innerHTML = '';
+});
+
+describe('Flows › Toolkit › Session view › Student pop-up', () => {
+    it('opens on Tips and notes with the student\'s name, goal status and sessions left', () => {
+        render(<Harness />);
+        const dialog = screen.getByRole('dialog', { name: 'Iris Calloway' });
+        // Named through the Modal's own ariaLabel, which a custom header needs.
+        expect(dialog).toHaveAttribute('aria-label', 'Iris Calloway');
+        expect(within(dialog).getByRole('heading', { level: 1, name: 'Iris Calloway' })).toBeInTheDocument();
+        expect(within(dialog).getByText('Update due').closest('.plus-status')).toHaveClass('plus-status--warning');
+        expect(within(dialog).getByText('3 sessions left')).toBeInTheDocument();
+        expect(within(dialog).getByRole('tab', { name: 'Tips and notes' })).toHaveAttribute('aria-selected', 'true');
+        expect(within(dialog).getByRole('tab', { name: 'Goals' })).toHaveAttribute('aria-selected', 'false');
+        expect(within(dialog).getByRole('button', { name: 'Close' })).toBeInTheDocument();
+        expect(within(dialog).queryByRole('button', { name: 'More' }), 'the More menu comes later').toBeNull();
+        expect(within(dialog).queryByRole('button', { name: /goal check-in|Edit goals/ }), 'no goal check-in yet').toBeNull();
+    });
+
+    it('focuses Today’s note on open, empty, with its placeholder and caption', () => {
+        render(<Harness />);
+        expect(field()).toHaveFocus();
+        expect(field()).toHaveValue('');
+        expect(field()).toHaveAttribute('placeholder', 'What did Iris do well, or find hard?');
+        expect(field()).toHaveAttribute('rows', '3');
+        expect(screen.getByText('Notes save as you type')).toBeInTheDocument();
+    });
+
+    it('sums up the tips, says who sees them in a tooltip, and groups them Try, Watch, Avoid', () => {
+        render(<Harness />);
+        expect(screen.getByText('AI summary of 14 notes from 5 tutors · Updated Nov 12')).toBeInTheDocument();
+        const who = screen.getByRole('button', { name: 'Who sees this' });
+        expect(who).toHaveAccessibleDescription('Tutors and supervisors see tips and notes.');
+        expect(screen.queryByText(/Only tutors/)).toBeNull();
+        const rows = screen.getAllByRole('button', { expanded: false }).filter((b) => b.closest('.plus-accordion'));
+        expect(rows.map((b) => b.textContent)).toEqual([
+            'TryHave her explain 3×2 as adding 2 three times',
+            'WatchCheck in when she starts filming',
+            'AvoidLooking it up before she tries',
+        ]);
+        expect(screen.queryByText('Was this tip helpful?')).toBeNull();
+    });
+
+    it('opens a tip to its reason and a confidence tag whose tooltip names the evidence', async () => {
+        const user = userEvent.setup();
+        render(<Harness />);
+        await user.click(screen.getByRole('button', { name: /^Avoid\s?Looking it up/ }));
+        expect(screen.getByText(/When she looks an answer up first/)).toBeInTheDocument();
+        const tag = screen.getByText('High confidence');
+        expect(tag.closest('[tabindex="0"]')).toHaveAccessibleDescription('4 tutors, 8 sessions · last seen Nov 9');
+    });
+
+    it('reads confidence from tutors and sessions: High at 3 and 5, Medium at 2 and 3, else Low', async () => {
+        const user = userEvent.setup();
+        render(<Harness who={student('mateo-brandt')} initialOpenTips={['0', '1', '2']} />);
+        await user.click(screen.getByRole('tab', { name: 'Tips and notes' }));
+        expect(screen.getByText('High confidence')).toBeInTheDocument();
+        expect(screen.getByText('Low confidence')).toBeInTheDocument();
+        expect(screen.getByText('Medium confidence')).toBeInTheDocument();
+    });
+
+    it('shows the tips empty state and hides See all notes for a student with no notes yet', () => {
+        render(<Harness who={WREN} />);
+        expect(screen.getByText('No tips yet')).toBeInTheDocument();
+        expect(screen.getByText('Tips show up here once tutors reflect on Wren.')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Who sees this' })).toBeInTheDocument();
+        expect(screen.queryByText(/AI summary/)).toBeNull();
+        expect(screen.queryByRole('button', { name: 'See all notes' })).toBeNull();
+    });
+
+    it('switches the same Modal to All notes, newest first, and Back returns', async () => {
+        const user = userEvent.setup();
+        render(<Harness />);
+        await user.click(screen.getByRole('button', { name: 'See all notes' }));
+        expect(screen.getAllByRole('dialog')).toHaveLength(1);
+        expect(screen.getByRole('heading', { name: 'All notes' })).toBeInTheDocument();
+        expect(screen.getByText('All notes about Iris from every tutor, newest first.')).toBeInTheDocument();
+        expect(screen.queryByRole('tab')).toBeNull();
+        const notes = screen.getAllByRole('article');
+        expect(notes).toHaveLength(STUDENT_NOTES['iris-calloway'].length);
+        expect(notes[0]).toHaveTextContent('YouNov 12Gets distracted at the start');
+        expect(notes.at(-1)).toHaveTextContent('Oct 8');
+        expect(screen.getByRole('button', { name: 'Back' })).toHaveFocus();
+
+        await user.click(screen.getByRole('button', { name: 'Back' }));
+        expect(screen.getByRole('tab', { name: 'Tips and notes' })).toHaveAttribute('aria-selected', 'true');
+        expect(screen.getByRole('button', { name: 'See all notes' })).toHaveFocus();
+    });
+
+    it('shows only the empty state on Goals', async () => {
+        const user = userEvent.setup();
+        render(<Harness />);
+        await user.click(screen.getByRole('tab', { name: 'Goals' }));
+        expect(screen.getByText('No goals yet')).toBeInTheDocument();
+        expect(screen.getByText('Goals show up here after Iris’s first goal check-in.')).toBeInTheDocument();
+        expect(screen.queryByText('Eligible for reward')).toBeNull();
+    });
+
+    it('closes from Close and Escape', async () => {
+        const user = userEvent.setup();
+        const onClose = vi.fn();
+        render(<Harness onClose={onClose} />);
+        await user.click(screen.getByRole('button', { name: 'Close' }));
+        await user.keyboard('{Escape}');
+        expect(onClose).toHaveBeenCalledTimes(2);
+    });
+
+    it('has a sessions-left count for every student in today’s sessions, so every header shows the tag', () => {
+        const missing = TODAYS_SESSIONS.flatMap((session) => session.students).filter((s) => SESSIONS_LEFT[s.id] == null).map((s) => s.name);
+        expect(missing).toEqual([]);
+    });
+
+    describe('Today’s note', () => {
+        beforeEach(() => { vi.useFakeTimers(); });
+        afterEach(() => { vi.useRealTimers(); });
+        // Typed with fireEvent: user-event waits on a timer of its own, which fake timers hold.
+        const type = (text) => fireEvent.change(field(), { target: { value: text } });
+
+        it('saves 800 ms after typing stops, then says Saved for 2 s', async () => {
+            const onSaveNote = vi.fn(() => Promise.resolve());
+            render(<Harness onSaveNote={onSaveNote} />);
+            type('Quiet');
+            expect(screen.queryByText('Notes save as you type'), 'no caption while typing').toBeNull();
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS - 1); });
+            expect(onSaveNote).not.toHaveBeenCalled();
+            act(() => { vi.advanceTimersByTime(1); });
+            expect(onSaveNote).toHaveBeenCalledWith('iris-calloway', 'Quiet');
+            await settle();
+            expect(screen.getByText('Saved')).toBeInTheDocument();
+            expect(screen.getByText('Note saved')).toHaveAttribute('role', 'status');
+
+            act(() => { vi.advanceTimersByTime(NOTE_SAVED_FOR_MS - 1); });
+            expect(screen.getByText('Saved')).toBeInTheDocument();
+            act(() => { vi.advanceTimersByTime(1); });
+            expect(screen.queryByText('Saved')).toBeNull();
+            expect(screen.queryByText('Note saved')).toBeNull();
+            expect(onSaveNote).toHaveBeenCalledTimes(1);
+        });
+
+        it('waits for typing to stop: each keystroke restarts the wait', async () => {
+            const onSaveNote = vi.fn(() => Promise.resolve());
+            render(<Harness onSaveNote={onSaveNote} />);
+            type('Qu');
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS - 100); });
+            type('Quiet');
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS - 100); });
+            expect(onSaveNote).not.toHaveBeenCalled();
+            act(() => { vi.advanceTimersByTime(100); });
+            expect(onSaveNote).toHaveBeenCalledTimes(1);
+            expect(onSaveNote).toHaveBeenCalledWith('iris-calloway', 'Quiet');
+        });
+
+        it('keeps the note when a save fails, and Try again saves it', async () => {
+            const onSaveNote = vi.fn()
+                .mockImplementationOnce(() => Promise.reject(new Error('offline')))
+                .mockImplementation(() => Promise.resolve());
+            render(<Harness onSaveNote={onSaveNote} />);
+            type('Quiet during word problems.');
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS); });
+            await settle();
+            expect(screen.getByText('Didn’t save. Your note is safe here.')).toBeInTheDocument();
+            expect(field()).toHaveValue('Quiet during word problems.');
+            expect(field()).toHaveAttribute('aria-invalid', 'true');
+
+            fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+            await settle();
+            expect(onSaveNote).toHaveBeenCalledTimes(2);
+            expect(onSaveNote).toHaveBeenLastCalledWith('iris-calloway', 'Quiet during word problems.');
+            expect(screen.queryByText('Didn’t save. Your note is safe here.')).toBeNull();
+            expect(screen.getByText('Saved')).toBeInTheDocument();
+            expect(field()).not.toHaveAttribute('aria-invalid', 'true');
+        });
+
+        it('blocks the save past 500 characters, and saves once shortened', async () => {
+            const onSaveNote = vi.fn(() => Promise.resolve());
+            render(<Harness onSaveNote={onSaveNote} />);
+            fireEvent.change(field(), { target: { value: 'a'.repeat(NOTE_MAX + 1) } });
+            expect(screen.getByText('Shorten to 500 characters to save')).toBeInTheDocument();
+            expect(field()).toHaveAttribute('aria-invalid', 'true');
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS * 2); });
+            expect(onSaveNote).not.toHaveBeenCalled();
+
+            fireEvent.change(field(), { target: { value: 'a'.repeat(NOTE_MAX) } });
+            expect(screen.queryByText('Shorten to 500 characters to save')).toBeNull();
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS); });
+            expect(onSaveNote).toHaveBeenCalledWith('iris-calloway', 'a'.repeat(NOTE_MAX));
+        });
+
+        it('saves a note still waiting when the pop-up closes', () => {
+            const onSaveNote = vi.fn(() => Promise.resolve());
+            const { rerender } = render(<Harness onSaveNote={onSaveNote} />);
+            fireEvent.change(field(), { target: { value: 'Left early.' } });
+            rerender(<Harness onSaveNote={onSaveNote} show={false} />);
+            expect(onSaveNote).toHaveBeenCalledWith('iris-calloway', 'Left early.');
+        });
+
+        /** A save the test settles by hand: `resolve` or `reject` each call in turn. */
+        const handSaves = () => {
+            const calls = [];
+            const onSaveNote = vi.fn(() => new Promise((resolve, reject) => { calls.push({ resolve, reject }); }));
+            return { onSaveNote, calls };
+        };
+        const failedMessage = () => screen.queryByText('Didn’t save. Your note is safe here.');
+
+        it('keeps text typed after a failed save waiting, and closing sends it', async () => {
+            const { onSaveNote, calls } = handSaves();
+            const { rerender } = render(<Harness onSaveNote={onSaveNote} />);
+            type('Quiet');
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS); });
+            calls[0].reject(new Error('offline'));
+            await settle();
+            expect(failedMessage()).toBeInTheDocument();
+
+            type('Quiet during word problems.');
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS * 2); });
+            expect(onSaveNote, 'a failed note waits for Try again').toHaveBeenCalledTimes(1);
+            rerender(<Harness onSaveNote={onSaveNote} show={false} />);
+            expect(onSaveNote).toHaveBeenCalledTimes(2);
+            expect(onSaveNote).toHaveBeenLastCalledWith('iris-calloway', 'Quiet during word problems.');
+        });
+
+        it('sends text typed after a failed save when the pop-up goes away', async () => {
+            const { onSaveNote, calls } = handSaves();
+            const { unmount } = render(<Harness onSaveNote={onSaveNote} />);
+            type('Quiet');
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS); });
+            calls[0].reject(new Error('offline'));
+            await settle();
+            type('Quiet, then fine.');
+            unmount();
+            expect(onSaveNote).toHaveBeenLastCalledWith('iris-calloway', 'Quiet, then fine.');
+        });
+
+        it('saves text typed while a save is in flight after it, and Saved speaks for the newest', async () => {
+            const { onSaveNote, calls } = handSaves();
+            render(<Harness onSaveNote={onSaveNote} />);
+            type('Quiet');
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS); });
+            expect(onSaveNote).toHaveBeenCalledTimes(1);
+            type('Quiet during word problems.');
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS); });
+            expect(onSaveNote, 'the newer save waits for the one in flight').toHaveBeenCalledTimes(1);
+
+            calls[0].resolve();
+            await settle();
+            expect(screen.queryByText('Saved'), 'the older save does not say Saved for newer text').toBeNull();
+            expect(onSaveNote).toHaveBeenCalledTimes(2);
+            expect(onSaveNote).toHaveBeenLastCalledWith('iris-calloway', 'Quiet during word problems.');
+            calls[1].resolve();
+            await settle();
+            expect(screen.getByText('Saved')).toBeInTheDocument();
+        });
+
+        it('lets a late failure for older text neither flag nor block the newer text', async () => {
+            const { onSaveNote, calls } = handSaves();
+            render(<Harness onSaveNote={onSaveNote} />);
+            type('Quiet');
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS); });
+            type('Quiet during word problems.');
+            calls[0].reject(new Error('offline'));
+            await settle();
+            expect(failedMessage()).toBeNull();
+            expect(field()).not.toHaveAttribute('aria-invalid', 'true');
+            expect(field()).toHaveValue('Quiet during word problems.');
+
+            act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS); });
+            expect(onSaveNote).toHaveBeenLastCalledWith('iris-calloway', 'Quiet during word problems.');
+            calls[1].resolve();
+            await settle();
+            expect(screen.getByText('Saved')).toBeInTheDocument();
+        });
+    });
+});

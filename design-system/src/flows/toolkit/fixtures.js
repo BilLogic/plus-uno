@@ -770,6 +770,96 @@ export const PEAK_RECORDED = {
     ...Object.fromEntries(PEAK_EXTRA.map(({ student, engagement }) => [student.id, { attendance: 'Present', engagement }])),
 };
 
+/**
+ * Each student's sessions left this period, by student id, as the student
+ * pop-up's header tag counts them; every student in today's sessions has one.
+ */
+export const SESSIONS_LEFT = {
+    'iris-calloway': 3,
+    'mateo-brandt': 3,
+    'wren-haddad': 4,
+    'tobias-kerr': 3,
+    'lena-duarte': 2,
+    'jayden-cole': 3,
+    'amara-okoye': 3,
+    'lucas-ferreira': 4,
+    'sofia-garcia': 3,
+    'noah-turner': 4,
+    'isla-grant': 3,
+    'omar-aziz': 2,
+};
+
+/** When the AI summary behind every student's tips was last updated. */
+export const TIPS_UPDATED = 'Nov 12';
+
+/**
+ * The student pop-up's tips, by student id: an AI summary of every tutor's
+ * notes about the student, one tip each for Try, Watch and Avoid, each a
+ * thing the tutor does. `text` is the row's one line; `why` the paragraph
+ * the open row shows; `tutors`, `sessions` and `lastSeen` the evidence its
+ * confidence is read from. A student left out has no tips yet.
+ */
+export const STUDENT_TIPS = {
+    'iris-calloway': [
+        { kind: 'Try', text: 'Have her explain 3×2 as adding 2 three times', why: 'Asking her to talk through a problem shows you which facts she already knows and where a step is missing. Try “Walk me through 3×2 by adding 2 three times.” Let her finish before you step in, so you can see her own method.', tutors: 3, sessions: 5, lastSeen: 'Nov 12' },
+        { kind: 'Watch', text: 'Check in when she starts filming', why: 'When she starts filming, she is often losing focus or feeling stuck. A short, friendly check-in lets her choose to keep going or pause, and it brought her back last time. Try “Ready to keep going, or want a quick pause?”', tutors: 2, sessions: 3, lastSeen: 'Nov 12' },
+        { kind: 'Avoid', text: 'Looking it up before she tries', why: 'When she looks an answer up first, you miss what she was thinking. Giving her a moment to try shows you where to help. Try “Before we look it up, what do you think comes first?”', tutors: 4, sessions: 8, lastSeen: 'Nov 9' },
+    ],
+    'tobias-kerr': [
+        { kind: 'Try', text: 'Have him read each problem back before he starts', why: 'Reading the problem back catches mix-ups, like units, before they cost him points. It also gets him talking early. Try “Read the problem back to me before we start.”', tutors: 2, sessions: 4, lastSeen: 'Nov 10' },
+        { kind: 'Watch', text: 'Check in after two wrong answers', why: 'After two wrong answers he can lose confidence. Letting him choose a hint or another try keeps him in control and moving. Try “Want a hint, or one more try?”', tutors: 3, sessions: 3, lastSeen: 'Oct 27' },
+        { kind: 'Avoid', text: 'Giving the answer before he shares what he tried', why: 'His first step tells you where he is stuck, so hear it before you explain. Try “What did you try first?”', tutors: 2, sessions: 5, lastSeen: 'Nov 3' },
+    ],
+    'mateo-brandt': [
+        { kind: 'Try', text: 'Start with one easy problem', why: 'An easy first win helps him settle in and start talking. Pick one he can do quickly, then build from there. Try “Let’s start with this one.”', tutors: 3, sessions: 6, lastSeen: 'Nov 10' },
+        { kind: 'Watch', text: 'Check in when he goes quiet', why: 'When he goes quiet, a small, specific question helps him say where he is without feeling put on the spot. Try “Which part are you looking at?”', tutors: 2, sessions: 2, lastSeen: 'Nov 3' },
+        { kind: 'Avoid', text: 'Moving on before he names the stuck step', why: 'Naming the stuck step shows you exactly what to explain, and it is easy to skip. Wait for him to name it before you move on. Try “Which step feels stuck?”', tutors: 2, sessions: 3, lastSeen: 'Nov 12' },
+    ],
+};
+
+/**
+ * Every tutor's notes about each student, newest first, by student id:
+ * `{ when, author, text }`, with "You" for the signed-in tutor. A student
+ * left out has no notes yet.
+ */
+export const STUDENT_NOTES = {
+    'iris-calloway': [
+        { when: 'Nov 12', author: 'You', text: 'Gets distracted at the start and needs a check-in to begin. Once going, she finished two problems on her own.' },
+        { when: 'Nov 12', author: 'Priya S.', text: 'Filmed part of the session. A quick "ready to focus or pause?" brought her back.' },
+        { when: 'Nov 11', author: 'Marcus L.', text: 'Strong on fractions, slower on word problems. Reading the problem together first helps.' },
+        { when: 'Nov 9', author: 'Dana R.', text: 'Asked to Google a formula. Had her say her thinking first, then it went fine.' },
+        { when: 'Nov 5', author: 'You', text: 'Breakthrough with the area model. She explained 3×4 as three rows of four without prompting.' },
+        { when: 'Nov 5', author: 'Sam T.', text: 'Quiet today. Warmed up after one easy problem.' },
+        { when: 'Nov 4', author: 'Priya S.', text: 'Checked her facts with 3×2 as repeated addition. It stuck.' },
+        { when: 'Oct 29', author: 'You', text: 'Phone out during the second problem. A quick pause and a reset worked.' },
+        { when: 'Oct 28', author: 'Marcus L.', text: 'Rushed ahead twice. Asked her to say the first step out loud.' },
+        { when: 'Oct 26', author: 'Dana R.', text: 'Good session. Finished the worksheet early.' },
+        { when: 'Oct 22', author: 'You', text: 'Skipped ahead twice. Asked her to say the first step out loud before writing.' },
+        { when: 'Oct 21', author: 'Sam T.', text: 'Needed a break halfway through, then came back focused.' },
+        { when: 'Oct 15', author: 'Priya S.', text: 'Struggled with word problems. Shorter sentences helped.' },
+        { when: 'Oct 8', author: 'You', text: 'First session. Quiet at first, then warmed up after one easy problem.' },
+    ],
+    'tobias-kerr': [
+        { when: 'Nov 12', author: 'You', text: 'Finished early and asked for harder problems. Moved on to two-step equations.' },
+        { when: 'Nov 10', author: 'Priya S.', text: 'Rushed the units twice. Reading the problem back fixed it.' },
+        { when: 'Nov 5', author: 'You', text: 'Rushed the units twice. Reading the problem back fixed it.' },
+        { when: 'Nov 3', author: 'Marcus L.', text: 'Gave answers fast, some wrong. Asked what he tried first.' },
+        { when: 'Oct 29', author: 'You', text: 'Good session. Explained his steps clearly without being asked.' },
+        { when: 'Oct 27', author: 'Dana R.', text: 'Wanted hints after two wrong answers. Offered one or another try.' },
+        { when: 'Oct 22', author: 'You', text: 'Needed a reminder to show his work.' },
+        { when: 'Oct 20', author: 'Priya S.', text: 'Strong on equations. Slower on units.' },
+        { when: 'Oct 13', author: 'Marcus L.', text: 'First session with Tobias. Confident, a little fast.' },
+    ],
+    'mateo-brandt': [
+        { when: 'Nov 12', author: 'You', text: 'Quiet until the third problem. Asking which step felt stuck got him talking.' },
+        { when: 'Nov 10', author: 'Dana R.', text: 'Started with an easy problem and he opened up.' },
+        { when: 'Nov 5', author: 'You', text: 'Warmed up with one easy problem, then handled the rest well.' },
+        { when: 'Nov 3', author: 'Sam T.', text: 'Went quiet on a hard problem. Looked at it together.' },
+        { when: 'Oct 29', author: 'You', text: 'Left five minutes early for a pickup.' },
+        { when: 'Oct 27', author: 'Dana R.', text: 'Good focus today.' },
+    ],
+};
+
 /** The session tabs that stand for one of today's sessions, and the session each opens. */
 const TODAYS_SESSION_OF_TAB = { [TODAY_SESSION_TAB.id]: REFLECTION_SESSION.id, [WESTVIEW_TODAY.id]: WESTVIEW_TODAY.id };
 

@@ -17,7 +17,9 @@ import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from './stud
  * itself; once all four are checked the view goes on by itself. Work with
  * students marks attendance and engagement from tag menus, beside each goal
  * status and Notes and goals; what is marked arrives in Reflect's Session
- * information.
+ * information. Notes and goals opens a pop-up with tips, All notes, Goals
+ * and Today's note, which saves as it is typed and reaches Reflect as the
+ * Session note.
  * Each stage's title row has a More menu with
  * Request lead tutor, which opens Need help?: where to ask first, and a way
  * to post the request; once sent, a "Lead tutor requested" tag with its time
@@ -29,8 +31,10 @@ import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from './stud
  * One story per drawn board (5.1 Get ready, 6.1 Work with students, 6.2 the
  * tutor's session switcher), per Get ready state (first session, a
  * supervisor's tip, assignments ready), per Work with students state (before
- * attendance, a list open, no students, loading, the load failed, the peak)
- * and per Need help? state (the menu open, the request popup, the request
+ * attendance, a list open, no students, loading, the load failed, the peak),
+ * per student pop-up board (the pop-up opened from a row, the note field
+ * empty, typing, saved) and state (no notes yet, a tip open, All notes, the
+ * save failed, too long, Goals), and per Need help? state (the menu open, the request popup, the request
  * sent), each ending on its state, and the whole flow. A story with a play is a
  * test: `SessionView.test.jsx` runs each one on jsdom, and the Storybook run
  * in the browser.
@@ -47,6 +51,7 @@ export default {
         onRequestLead: fn(),
         onLearnMore: fn(),
         onOpenStudent: fn(),
+        onSaveNote: fn(() => Promise.resolve()),
         onRetryRoster: fn(),
     },
     render: (args) => (
@@ -400,6 +405,177 @@ export const TestReflectCarriesRecorded = {
         await expect(canvas.getByRole('combobox', { name: 'Attendance for Tobias Kerr' })).toHaveTextContent('Late');
         await expect(canvas.getByRole('combobox', { name: 'Engagement for Mateo Brandt' })).toHaveTextContent('Fully engaged');
         await expect(canvas.getByRole('combobox', { name: 'Attendance for Wren Haddad' })).not.toHaveTextContent(/Present|Late|Absent/);
+    },
+};
+
+/* ---------- The student pop-up ---------- */
+
+const POPUP_ARGS = { initialStage: 'work-with-students', initialRecorded: WORKING_RECORDED };
+
+/** Presses a row's Notes and goals on Work with students; resolves to the pop-up it opens. */
+const openPopup = async (canvasElement, name) => {
+    const canvas = within(canvasElement);
+    await pageTitle(canvas, 'Work with students');
+    await userEvent.click(canvas.getByRole('button', { name: `Notes and goals, ${name}` }));
+    return page(canvasElement).findByRole('dialog', { name });
+};
+const noteOf = (dialog) => within(dialog).getByRole('textbox', { name: 'Today’s note' });
+
+/** The focus ring of a focused control, drawn by it or by its field wrapper, shows whole inside the pop-up's scrolling body. */
+const expectWholeFocusRing = async (dialog, control) => {
+    let ringed = control;
+    while (ringed && getComputedStyle(ringed).outlineStyle === 'none') ringed = ringed.parentElement;
+    await expect(ringed, 'something draws a focus ring').toBeTruthy();
+    const style = getComputedStyle(ringed);
+    const reach = parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset));
+    const ring = ringed.getBoundingClientRect();
+    const body = dialog.querySelector('.plus-dialog-body').getBoundingClientRect();
+    // Measured where there is layout (the browser run); jsdom draws nothing.
+    if (!body.width) return;
+    await expect(ring.left - reach, 'the ring\'s left edge shows').toBeGreaterThanOrEqual(body.left - 0.5);
+    await expect(ring.right + reach, 'the ring\'s right edge shows').toBeLessThanOrEqual(body.right + 0.5);
+};
+
+/**
+ * Student pop-up board 1: Notes and goals pressed on Iris's row opens one
+ * 8-column Modal on Tips and notes, her goal status and sessions left in
+ * the header, the page behind it inert.
+ */
+export const StudentPopupOpened = {
+    name: 'Student pop-up: opened from a row',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const dialog = await openPopup(canvasElement, 'Iris Calloway');
+        const popup = within(dialog);
+        await expect(popup.getByRole('heading', { level: 1, name: 'Iris Calloway' })).toBeInTheDocument();
+        await expect(popup.getByText('Update due').closest('.plus-status')).toHaveClass('plus-status--warning');
+        await expect(popup.getByText('3 sessions left')).toBeInTheDocument();
+        await expect(popup.getByRole('tab', { name: 'Tips and notes' })).toHaveAttribute('aria-selected', 'true');
+        await expect(popup.getByText('AI summary of 14 notes from 5 tutors · Updated Nov 12')).toBeInTheDocument();
+        await expect(page(canvasElement).getAllByRole('dialog')).toHaveLength(1);
+        await expect(canvasElement.querySelector('nav').closest('[inert]'), 'the page behind is inert').not.toBeNull();
+    },
+};
+
+/** Student pop-up board 2: Today's note empty and focused, with "Notes save as you type". */
+export const StudentPopupNoteEmpty = {
+    name: 'Student pop-up: note empty',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const dialog = await openPopup(canvasElement, 'Iris Calloway');
+        await waitFor(() => expect(noteOf(dialog)).toHaveFocus());
+        await expect(noteOf(dialog)).toHaveAttribute('placeholder', 'What did Iris do well, or find hard?');
+        await expect(within(dialog).getByText('Notes save as you type')).toBeInTheDocument();
+        await expectWholeFocusRing(dialog, noteOf(dialog));
+    },
+};
+
+/** Student pop-up board 3: typing; the caption gives way to the note. */
+export const StudentPopupTyping = {
+    name: 'Student pop-up: typing',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const dialog = await openPopup(canvasElement, 'Iris Calloway');
+        await userEvent.type(noteOf(dialog), 'Quiet during word problems');
+        await expect(noteOf(dialog)).toHaveValue('Quiet during word problems');
+        await expect(within(dialog).queryByText('Notes save as you type')).toBeNull();
+    },
+};
+
+/** Student pop-up board 4: saved; "Saved" with a check once typing stops. */
+export const StudentPopupSaved = {
+    name: 'Student pop-up: saved',
+    args: POPUP_ARGS,
+    play: async ({ args, canvasElement }) => {
+        const dialog = await openPopup(canvasElement, 'Iris Calloway');
+        await userEvent.type(noteOf(dialog), 'Quiet during word problems.');
+        await expect(await within(dialog).findByText('Saved', {}, { timeout: 3000 })).toBeInTheDocument();
+        await expect(args.onSaveNote).toHaveBeenCalledWith('iris-calloway', 'Quiet during word problems.');
+    },
+};
+
+/** Student pop-up, no notes yet: Wren, whom no tutor has written a note about. */
+export const StudentPopupNoNotes = {
+    name: 'Student pop-up: no notes yet',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const popup = within(await openPopup(canvasElement, 'Wren Haddad'));
+        await expect(popup.getByText('No tips yet')).toBeInTheDocument();
+        await expect(popup.getByText('Tips show up here once tutors reflect on Wren.')).toBeInTheDocument();
+        await expect(popup.queryByRole('button', { name: 'See all notes' })).toBeNull();
+    },
+};
+
+/** Student pop-up, a tip open: why it works, and its confidence tag, whose tooltip names the evidence. */
+export const StudentPopupTipOpen = {
+    name: 'Student pop-up: tip open',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const popup = within(await openPopup(canvasElement, 'Iris Calloway'));
+        await userEvent.click(popup.getByRole('button', { name: /^Try\s?Have her explain/ }));
+        const confidence = await popup.findByText('High confidence');
+        await expect(confidence.closest('[tabindex="0"]')).toHaveAccessibleDescription('3 tutors, 5 sessions · last seen Nov 12');
+        // The open row grows to hold its reason: nothing is cut off or drawn over the next row.
+        const item = confidence.closest('.plus-accordion-item');
+        if (!item.getBoundingClientRect().width) return;
+        await waitFor(() => expect(confidence.getBoundingClientRect().bottom, 'the open tip holds all of its reason')
+            .toBeLessThanOrEqual(item.getBoundingClientRect().bottom + 0.5));
+        const next = item.nextElementSibling;
+        await expect(confidence.getBoundingClientRect().bottom, 'the reason is not drawn over the next tip')
+            .toBeLessThanOrEqual(next.getBoundingClientRect().top + 0.5);
+    },
+};
+
+/** Student pop-up, All notes: the same Modal, every tutor's notes newest first, with Back. */
+export const StudentPopupAllNotes = {
+    name: 'Student pop-up: all notes',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const popup = within(await openPopup(canvasElement, 'Iris Calloway'));
+        await userEvent.click(popup.getByRole('button', { name: 'See all notes' }));
+        await expect(await popup.findByRole('heading', { name: 'All notes' })).toBeInTheDocument();
+        await expect(popup.getAllByRole('article')).toHaveLength(14);
+        await expect(popup.getByRole('button', { name: 'Back' })).toHaveFocus();
+        await expect(page(canvasElement).getAllByRole('dialog')).toHaveLength(1);
+    },
+};
+
+/** Student pop-up, the save failed: the note kept, with Try again. */
+export const StudentPopupSaveFailed = {
+    name: 'Student pop-up: save failed',
+    args: { ...POPUP_ARGS, onSaveNote: fn(() => Promise.reject(new Error('offline'))) },
+    play: async ({ canvasElement }) => {
+        const dialog = await openPopup(canvasElement, 'Iris Calloway');
+        await userEvent.type(noteOf(dialog), 'Quiet during word problems.');
+        await expect(await within(dialog).findByText('Didn’t save. Your note is safe here.', {}, { timeout: 3000 })).toBeInTheDocument();
+        await expect(noteOf(dialog)).toHaveValue('Quiet during word problems.');
+        await expect(within(dialog).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    },
+};
+
+/** Student pop-up, too long: over 500 characters, the note waits to be shortened. */
+export const StudentPopupTooLong = {
+    name: 'Student pop-up: too long',
+    args: { ...POPUP_ARGS, onSaveNote: fn(() => Promise.resolve()) },
+    play: async ({ args, canvasElement }) => {
+        const dialog = await openPopup(canvasElement, 'Iris Calloway');
+        await userEvent.click(noteOf(dialog));
+        await userEvent.paste('Quiet during word problems, then '.repeat(16).trim());
+        await expect(within(dialog).getByText('Shorten to 500 characters to save')).toBeInTheDocument();
+        await expect(noteOf(dialog)).toHaveAttribute('aria-invalid', 'true');
+        await expect(args.onSaveNote).not.toHaveBeenCalled();
+    },
+};
+
+/** Student pop-up, Goals: the empty state until the first goal check-in. */
+export const StudentPopupGoals = {
+    name: 'Student pop-up: goals',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const popup = within(await openPopup(canvasElement, 'Iris Calloway'));
+        await userEvent.click(popup.getByRole('tab', { name: 'Goals' }));
+        await expect(await popup.findByText('No goals yet')).toBeInTheDocument();
+        await expect(popup.getByText('Goals show up here after Iris’s first goal check-in.')).toBeInTheDocument();
     },
 };
 
