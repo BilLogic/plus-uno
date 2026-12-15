@@ -1010,7 +1010,9 @@ export const TestGoalCheckinFitsAt1280 = {
         await choose(canvasElement, dialog, 'If I…', 'get distracted by videos, games, or other apps');
         await choose(canvasElement, dialog, 'Then I will…', 'set a short timer and just start for 10 minutes');
         note(dialog, 'update: Strategy, chosen');
-        await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Close check-in' }));
+        const irisPopup = await page(canvasElement).findByRole('dialog', { name: 'Iris Calloway' });
+        await userEvent.click(within(irisPopup).getByRole('button', { name: 'Close' }));
 
         for (const [name, short, steps] of [['Wren Haddad', 'Wren H.', 3], ['Tobias Kerr', 'Tobias K.', 2]]) {
             const popup = await openPopup(canvasElement, name);
@@ -1020,7 +1022,9 @@ export const TestGoalCheckinFitsAt1280 = {
                 note(checkin, `${name}: step ${at}`);
                 if (at < steps) await press(checkin, 'Next');
             }
-            await userEvent.click(within(checkin).getByRole('button', { name: 'Close' }));
+            await userEvent.click(within(checkin).getByRole('button', { name: 'Close check-in' }));
+            const left = await page(canvasElement).findByRole('dialog', { name });
+            await userEvent.click(within(left).getByRole('button', { name: 'Close' }));
         }
         await expect(faults, 'each view fits the pop-up without scrolling').toEqual([]);
     },

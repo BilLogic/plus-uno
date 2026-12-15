@@ -471,18 +471,23 @@ const StudentPopup = ({
     // says the check-in is an update: this does.
     const [editingGoals, setEditingGoals] = useState(false);
 
+    // Leaving the check-in (Back on the first step; Close or Escape on any step) returns to the Goals tab with
+    // focus on its button. The pop-up stays open, so the tutor keeps their place with the student.
+    const leaveCheckin = () => {
+        focusNext.current = focusGoalButton;
+        if (editingGoals) onLeaveEdit?.(student.id);
+        setEditingGoals(false);
+        setTab('goals');
+        setView('main');
+    };
+
     // The cycle follows the goal status; Edit goals, once Checked, updates the goals.
     const checkin = useGoalCheckin({
         goals: goals ?? NO_GOALS,
         cycle: editingGoals ? 'update' : cycleOf(student.goalStatus),
         firstName: first,
         initial: initialCheckin,
-        onBack: () => {
-            focusNext.current = focusGoalButton;
-            if (editingGoals) onLeaveEdit?.(student.id);
-            setEditingGoals(false);
-            setView('main');
-        },
+        onBack: leaveCheckin,
         onFinish: (result) => {
             focusNext.current = focusGoalButton;
             setEditingGoals(false);
@@ -646,7 +651,7 @@ const StudentPopup = ({
                         {reportPending ? null : <ButtonItem onClick={startReport}>Report a roster change</ButtonItem>}
                     </DropdownMenu>
                 ) : null}
-                <CloseButton label="Close" onClick={handleClose} />
+                <CloseButton label={inCheckin ? 'Close check-in' : 'Close'} onClick={inCheckin ? leaveCheckin : handleClose} />
             </span>
         </div>
     );
@@ -769,7 +774,7 @@ const StudentPopup = ({
     }
 
     return (
-        <InPlaceModalLayer show={show} onClose={handleClose}>
+        <InPlaceModalLayer show={show} onClose={inCheckin ? leaveCheckin : handleClose}>
             <Modal
                 show={show}
                 inline
@@ -783,6 +788,8 @@ const StudentPopup = ({
                 tabs={tabs}
                 activeTab={tab}
                 onTabChange={setTab}
+                // A stray press outside cannot throw away a check-in half filled.
+                blanket={inCheckin ? 'static' : true}
                 onClose={handleClose}
                 footer={footer}
             >
@@ -878,7 +885,7 @@ StudentPopup.propTypes = {
     onFinishCheckin: PropTypes.func,
     /** Edit goals: called with the student's id as Edit goals opens; the host shows the student un-checked until the update is saved. */
     onEditGoals: PropTypes.func,
-    /** Leave the goal edit: called with the student's id on Back out of an edit; the earlier update stands and the student is Checked again. */
+    /** Leave the goal edit: called with the student's id on Back or Close out of an edit; the earlier update stands and the student is Checked again. */
     onLeaveEdit: PropTypes.func,
     /** Called with the note's text on every change. */
     onNoteChange: PropTypes.func,
@@ -903,7 +910,7 @@ StudentPopup.propTypes = {
     onSavePreferredName: PropTypes.func,
     /** Send on Report a roster change, once nothing is missing: called with the student's id and `{ change, detail, match, note }`. */
     onSendReport: PropTypes.func,
-    /** Close, Escape or a press on the Blanket. */
+    /** Close, Escape or a press on the Blanket. During the goal check-in, Close and Escape leave the check-in first and a press on the Blanket does nothing. */
     onClose: PropTypes.func,
 };
 

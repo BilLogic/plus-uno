@@ -296,6 +296,67 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
             expect(screen.getByRole('button', { name: 'Start goal check-in' })).toHaveFocus();
         });
 
+        it('leaves the check-in for the Goals tab on Close, without closing the pop-up', async () => {
+            const user = userEvent.setup();
+            const onClose = vi.fn();
+            render(<Harness onClose={onClose} />);
+            await user.click(screen.getByRole('button', { name: 'Start goal check-in' }));
+            expect(screen.getByRole('dialog', { name: 'Iris C.' })).toBeInTheDocument();
+
+            await user.click(screen.getByRole('button', { name: 'Close check-in' }));
+
+            const dialog = screen.getByRole('dialog', { name: 'Iris Calloway' });
+            expect(dialog).toBeInTheDocument();
+            expect(within(dialog).getByRole('tab', { name: 'Goals' })).toHaveAttribute('aria-selected', 'true');
+            expect(within(dialog).getByRole('button', { name: 'Start goal check-in' })).toHaveFocus();
+            expect(onClose).not.toHaveBeenCalled();
+        });
+
+        it('leaves the check-in on Escape, and closes the pop-up on the next', async () => {
+            const user = userEvent.setup();
+            const onClose = vi.fn();
+            render(<Harness onClose={onClose} />);
+            await user.click(screen.getByRole('button', { name: 'Start goal check-in' }));
+            await user.click(screen.getByRole('button', { name: 'Next' }));
+
+            await user.keyboard('{Escape}');
+
+            const dialog = screen.getByRole('dialog', { name: 'Iris Calloway' });
+            expect(within(dialog).getByRole('tab', { name: 'Goals' })).toHaveAttribute('aria-selected', 'true');
+            expect(within(dialog).getByRole('button', { name: 'Start goal check-in' })).toHaveFocus();
+            expect(onClose).not.toHaveBeenCalled();
+
+            await user.keyboard('{Escape}');
+            expect(onClose).toHaveBeenCalledTimes(1);
+        });
+
+        it('keeps a check-in open through a press outside the pop-up', async () => {
+            const user = userEvent.setup();
+            const onClose = vi.fn();
+            const { container } = render(<Harness onClose={onClose} />);
+            await user.click(screen.getByRole('button', { name: 'Start goal check-in' }));
+
+            await user.click(container.querySelector('.plus-modal-blanket'));
+            expect(screen.getByRole('dialog', { name: 'Iris C.' })).toBeInTheDocument();
+            expect(onClose).not.toHaveBeenCalled();
+
+            await user.click(screen.getByRole('button', { name: 'Close check-in' }));
+            await user.click(container.querySelector('.plus-modal-blanket'));
+            expect(onClose).toHaveBeenCalledTimes(1);
+        });
+
+        it('starts the check-in over after it was left partway', async () => {
+            const user = userEvent.setup();
+            render(<Harness />);
+            await user.click(screen.getByRole('button', { name: 'Start goal check-in' }));
+            const first = within(screen.getByRole('dialog', { name: 'Iris C.' })).getByRole('heading', { level: 2 }).textContent;
+            await user.click(screen.getByRole('button', { name: 'Next' }));
+            await user.click(screen.getByRole('button', { name: 'Close check-in' }));
+
+            await user.click(screen.getByRole('button', { name: 'Start goal check-in' }));
+            expect(within(screen.getByRole('dialog', { name: 'Iris C.' })).getByRole('heading', { level: 2 })).toHaveTextContent(first);
+        });
+
         it('keeps the share message hidden once Don’t show again is pressed', async () => {
             const user = userEvent.setup();
             render(<Harness />);
