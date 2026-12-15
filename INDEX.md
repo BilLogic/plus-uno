@@ -38,7 +38,7 @@ Adding a doc changes this file; editing this file changes nothing.
 | [`skills/uno-publish/SKILL.md`](skills/uno-publish/SKILL.md) | The method — rails, gates, contracts — is references/method.md |
 | [`skills/uno-research/SKILL.md`](skills/uno-research/SKILL.md) | Gather context that doesn't exist yet |
 | [`skills/uno-review/SKILL.md`](skills/uno-review/SKILL.md) | reviewers/ds-lens · reviewers/uno-lens · reviewers/a11y-lens · reviewers/design-qa · reviewers/rubric-applier — defined in agents/ (see agents/README.md) |
-| [`skills/uno-synthesize/SKILL.md`](skills/uno-synthesize/SKILL.md) | The procedure lives in references/method.md (always load): ingest → findings toll gate → STOP at the designer's two gates → PRD → paired |
+| [`skills/uno-synthesize/SKILL.md`](skills/uno-synthesize/SKILL.md) | The procedure lives in references/method.md (always load): ingest → findings toll gate → STOP at the designer's two gates → story set → PRD → paired |
 
 ## Agents — what skills summon
 
@@ -53,7 +53,7 @@ Adding a doc changes this file; editing this file changes nothing.
 | [`agents/reviewers/design-qa.md`](agents/reviewers/design-qa.md) | Catches spec-vs-implementation drift before ship: walks the QA site against the 📐 Specs pages of the Roadmap card's Figma file, using the Design QA checklist |
 | [`agents/reviewers/ds-lens.md`](agents/reviewers/ds-lens.md) | Judges an artifact against the design system — check:ds-usage findings by rule ID, then component fit, layout and hierarchy. |
 | [`agents/reviewers/rubric-applier.md`](agents/reviewers/rubric-applier.md) | The one agent that turns 'is this good?' into numbers: given an artifact + a rubric name, scores every dimension 1–5, checks every hard gate pass/fail, and returns the scored verdict |
-| [`agents/reviewers/uno-lens.md`](agents/reviewers/uno-lens.md) | Judges whether the artifact does what the PRD says and violates no known blueprint constraint (target: docs/evals/rubrics/uno-review.md → groundingfidelity) |
+| [`agents/reviewers/uno-lens.md`](agents/reviewers/uno-lens.md) | Judges whether the artifact does what the PRD and its story set say, and violates no known blueprint constraint (target: docs/evals/rubrics/uno-review.md → groundingfidelity) |
 | [`agents/uno-bot/AGENT.md`](agents/uno-bot/AGENT.md) | The Worker persona delta — how uno-bot differs from the constitution. |
 | [`agents/uno-bot/harness-bundle.md`](agents/uno-bot/harness-bundle.md) | Generated readable companion to the baked Worker prompt — the load-order manifest plus the assembled harness as markdown. |
 | [`agents/uno-bot/migrations/README.md`](agents/uno-bot/migrations/README.md) | The Worker's own database migrations — the uno-bot-usage D1 schema under usage/ and how to apply it — and why the blueprint's retrieval schema is not here. |

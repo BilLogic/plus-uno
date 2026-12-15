@@ -9846,6 +9846,7 @@
         "BlanketInteractive",
         "BlanketLayers",
         "BlanketConfirmOverPanel",
+        "BlanketPercentHeight",
         "MotionOpenClose",
         "MotionReduced",
         "BlanketMotionOpenClose",

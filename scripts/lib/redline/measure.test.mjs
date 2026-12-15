@@ -118,7 +118,8 @@ test('measure: returns the boxes, gaps, insets, rows and controls the judge need
       <div class="pos plus-dropdown-menu-positioner" data-side="bottom" data-align="start"><div class="plus-dropdown-menu" role="menu" id="m1">Edit</div></div>
       <div id="plus-docs-fab-root"><button class="plus-btn plus-btn--primary">Docs</button></div>
     </body></html>`);
-    const parts = await page.evaluate(measure, MEASURE_PARTS);
+    // The layout rules never see an element measured only for its text.
+    const parts = (await page.evaluate(measure, MEASURE_PARTS)).filter((e) => !e.textOnly);
     const one = (pred, what) => {
       const found = parts.filter(pred);
       assert.equal(found.length, 1, `one ${what}`);
@@ -230,5 +231,70 @@ test('fixture: the reflection form before its redesign reports exactly its two f
   } finally {
     await browser.close();
     stop();
+  }
+});
+
+/**
+ * The repeated-facts fixture: a tab counting its absences in a Count tag and
+ * a toolbar saying the same count in a sentence report exactly one repeat at
+ * every width; the same screen with the count in one home reports none.
+ */
+test('fixture: a Count tag and a toolbar count report exactly one repeated fact', { skip: fixtureSkip, timeout: 300_000 }, async () => {
+  assert.equal(noBrowser, null, 'the browser this run requires is missing');
+  const { chromium } = await import('playwright');
+  const { base, stop } = await startStorybook();
+  const browser = await chromium.launch();
+  const values = { steps: spacingSteps(), heights: controlHeights(), layers: layerSteps(LAYER_LADDER), popup: popupPlacement(), modal: modalFit() };
+  try {
+    for (const width of [1440, 1280, 1024, 768]) {
+      for (const [story, expected] of [['get-started-redline-fixtures--count-repeated-in-toolbar', 1], ['get-started-redline-fixtures--count-once', 0]]) {
+        const page = await browser.newPage({ viewport: { width, height: 900 } });
+        await page.goto(`${base}/iframe.html?id=${story}&viewMode=story`, { waitUntil: 'load' });
+        await page.waitForSelector('.redline-fixture-repeat .plus-btn', { timeout: 60_000 });
+        await page.evaluate(() => document.fonts.ready);
+        const elements = await page.evaluate(measure, MEASURE_PARTS);
+        const repeats = judge({ width, height: 900, elements }, values).filter((f) => f.rule === 'repeated-facts');
+        assert.equal(repeats.length, expected, `${story} at ${width}: ${JSON.stringify(repeats)}`);
+        await page.close();
+      }
+    }
+  } finally {
+    await browser.close();
+    stop();
+  }
+});
+
+/**
+ * `placeOf` against real DOM: what each exemption of the repeated-facts rule
+ * reads (rows, the page title, disclosure, separate selects and forms).
+ */
+test('measure: where text sits: title, row, selected tab, disclosure, form and select', { skip: noBrowser && !required ? `needs a browser: ${noBrowser}` : false }, async () => {
+  assert.equal(noBrowser, null, 'the browser this run requires is missing');
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 800 } });
+    await page.setContent(`<body>
+      <h1>Page title</h1><h2>Section title</h2>
+      <div role="tablist"><button role="tab" aria-selected="true">Tab one</button><button role="tab">Tab two</button></div>
+      <ul><li>Row text</li></ul>
+      <button aria-expanded="false" aria-controls="panel-a">Open</button><div id="panel-a">Panel text</div>
+      <p>Open text</p>
+      <form><button type="button">Cancel form one</button></form><form><button type="button">Cancel form two</button></form>
+      <div role="combobox">Select one</div><div role="combobox">Select two</div>
+    </body>`);
+    const elements = await page.evaluate(measure, MEASURE_PARTS);
+    const placeOf = (text) => elements.find((e) => e.text === text)?.place;
+    assert.equal(placeOf('Page title').title, true);
+    assert.equal(placeOf('Section title').title, false);
+    assert.deepEqual([placeOf('Tab one').nav, placeOf('Tab one').selectedNav, placeOf('Tab two').selectedNav], [true, true, false]);
+    assert.equal(placeOf('Row text').rows, true);
+    assert.equal(placeOf('Open text').rows, false);
+    assert.notEqual(placeOf('Panel text').disclosure, null);
+    assert.equal(placeOf('Open text').disclosure, null);
+    assert.notEqual(placeOf('Cancel form one').objects[0], placeOf('Cancel form two').objects[0]);
+    assert.notEqual(placeOf('Select one').objects[0], placeOf('Select two').objects[0]);
+  } finally {
+    await browser.close();
   }
 });
