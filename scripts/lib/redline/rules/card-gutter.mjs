@@ -10,9 +10,9 @@ import { TOLERANCE, groupBy, indexById, round, sameLine } from './shared.mjs';
 
 export default {
   id: 'card-gutter',
-  description: 'Cards side by side sit as far apart as their pad.',
+  description: 'Cards side by side sit as far apart as their pad (the grid gutter, --card-pad; Card.mdx § Cards in a row).',
   severity: 'report',
-  source: 'design-system/src/templates/Card/Card.mdx § Cards in a row',
+  source: 'design-system/src/styles/Spacing.mdx § Gutter',
   judge({ elements }) {
     const index = indexById(elements);
     const padOf = new Map();
