@@ -12,7 +12,6 @@ import {
     SegmentedControl,
     StatusTag,
     Tabs,
-    Tooltip,
 } from '@/components';
 import { Table } from '@/templates';
 
@@ -20,7 +19,7 @@ import { JOIN_OPENS_MINUTES_BEFORE, SESSIONS_DEFAULT_NOW, SUPERVISOR } from '../
 import { callOffShape, callOffTag, hasCallOffMenu } from './callOff.js';
 import { dayOf, joinTime as joinTimeBefore, toDate } from './slotDates.js';
 import CallOffMenu from './CallOffMenu.jsx';
-import { DescribedButton, TipTag } from './describedControls.jsx';
+import { DescribedButton, DescribedText, TipTag } from './describedControls.jsx';
 import SessionsWeekGrid, { WeekNav } from './SessionsWeekGrid.jsx';
 import { scheduleOf, shiftWeek, weekOfNow } from './weekGrid.js';
 
@@ -59,8 +58,6 @@ const inline = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inlin
 const dateAndTag = { ...inline, whiteSpace: 'nowrap' };
 /** Two tags that do not fit side by side stack, so neither is cut off and the column keeps its width. */
 const stackingTags = { ...inline, flexWrap: 'wrap' };
-/** A time or a short list of names stays on one line and whole; a table too narrow for its rows scrolls sideways. */
-const oneLine = { whiteSpace: 'nowrap' };
 
 /** A row's Type or Status tag, by what the row is. */
 const KIND_TAGS = {
@@ -155,7 +152,7 @@ const rowAction = (row, { onTakeSession, onSignUp }, from) => {
 // Today tag), a time range, a count of tutors or a line about students
 // ("Set at session start"), a tag, and one compact Button. They are sized to
 // read whole on a 1280 screen with the Sidebar open, where Mine leaves School
-// and period too little room for one line, so there it wraps (`SCHOOL_WRAPS`).
+// and period too little room for one line, so there it wraps (`NO_ELLIPSIS`).
 const WIDTH = {
     date: 'calc(var(--width-500) * 1.75)',
     mineDate: 'var(--width-1000)',
@@ -180,15 +177,13 @@ const OPEN_HEAD = head(WIDTH.date, 'Tutors', WIDTH.tutors, 'Type', WIDTH.tag);
 const ALL_HEAD = head(WIDTH.date, 'Tutors', WIDTH.tutors, 'Status', WIDTH.tag);
 const MINE_HEAD = head(WIDTH.mineDate, 'Students', WIDTH.students, 'Status', WIDTH.longTag);
 
-/** A Mine row's School and period cell wraps to a second line when the row has too little room for one. */
-const SCHOOL_WRAPS = { overflow: 'wrap' };
-
 /**
- * A Mine cell keeps its content whole: it never ends a tag, a Button, a time
- * or a name in an ellipsis. A second tag drops to its own line, and a column
- * is at least as wide as what it holds.
+ * A Mine cell that does not end in an ellipsis. School and period wraps to a
+ * second line when the row has too little room for one; a cell of tags or a
+ * Button keeps them whole, text being what an ellipsis is for.
  */
-const KEEPS_WHOLE = { overflow: 'wrap' };
+const NO_ELLIPSIS = { overflow: 'wrap' };
+
 
 /** A row of Open to you or All sessions (`from`: `open` or `all`): date, time, school and period, tutors, its tag, and its action if it has one. */
 const openRow = (row, handlers, from) => {
@@ -266,7 +261,7 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
         cells: [
             {
                 key: `${row.day} ${row.start}`,
-                ...KEEPS_WHOLE,
+                ...NO_ELLIPSIS,
                 content: (
                     <span style={dateAndTag}>
                         <span style={medium}>{row.date}</span>
@@ -276,14 +271,13 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
             },
             {
                 key: row.start,
-                ...KEEPS_WHOLE,
                 content: canceled
-                    ? <span style={{ ...oneLine, color: 'var(--ds-text-subtlest)', textDecoration: 'line-through' }}>{row.time}</span>
-                    : <span style={oneLine}>{row.time}</span>,
+                    ? <span style={{ color: 'var(--ds-text-subtlest)', textDecoration: 'line-through' }}>{row.time}</span>
+                    : row.time,
             },
             {
                 key: row.school,
-                ...SCHOOL_WRAPS,
+                ...NO_ELLIPSIS,
                 content: (
                     <span>
                         {canceled ? (
@@ -302,13 +296,13 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
                     </span>
                 ),
             },
-            { key: row.students, ...KEEPS_WHOLE, content: <span style={{ ...subtle, ...oneLine }}>{row.students}</span> },
-            { key: statusKey, ...KEEPS_WHOLE, content: status },
+            { key: row.students, content: <span style={subtle}>{row.students}</span> },
+            { key: statusKey, ...NO_ELLIPSIS, content: status },
             // Where the session view opened from: climbing back out returns focus to this cell's Button.
             {
                 key: 'action',
                 align: 'end',
-                ...KEEPS_WHOLE,
+                ...NO_ELLIPSIS,
                 'data-drill-row': row.id,
                 content: rowActionOf(),
             },
@@ -364,12 +358,12 @@ const earlierRow = (row, handlers) => {
         key: row.id,
         cells: [
             { key: `${row.day} ${row.start}`, content: <span style={medium}>{row.date}</span> },
-            { key: row.start, ...KEEPS_WHOLE, content: <span style={oneLine}>{row.time}</span> },
-            { key: row.school, ...SCHOOL_WRAPS, content: schoolAndPeriod(row) },
-            { key: row.students, ...KEEPS_WHOLE, content: <span style={{ ...subtle, ...oneLine }}>{row.students}</span> },
+            { key: row.start, content: row.time },
+            { key: row.school, ...NO_ELLIPSIS, content: schoolAndPeriod(row) },
+            { key: row.students, content: <span style={subtle}>{row.students}</span> },
             {
                 key: left ? left.tag : 'Reflected',
-                ...KEEPS_WHOLE,
+                ...NO_ELLIPSIS,
                 content: (
                     <span style={stackingTags}>
                         {left ? (
@@ -384,21 +378,25 @@ const earlierRow = (row, handlers) => {
                 ),
             },
             // Where a reflection opened from: climbing back out returns focus to this cell's Button, past the row's tags.
-            { key: 'action', align: 'end', ...KEEPS_WHOLE, 'data-drill-row': row.id, content: action },
+            { key: 'action', align: 'end', ...NO_ELLIPSIS, 'data-drill-row': row.id, content: action },
         ],
     };
 };
 
-/** A row across every column, headed by its one cell: the Earlier group's toggle, or a week's band. */
+/** A row across every column, headed by its one cell: the Earlier band, or a week's band. */
 const spanRow = (key, content, style) => ({
     key,
     cells: [{ key, role: 'rowheader', colSpan: MINE_HEAD.cells.length, overflow: 'wrap', style, content }],
 });
 
-/** The week's band over its rows, on the longer ranges. */
-const bandRow = (band) => spanRow(
-    `band-${band}`,
-    <span className="body-sm" style={{ ...medium, ...subtle }}>{band}</span>,
+/** A band over its rows: a week's on the longer ranges, or the Earlier band, whose count follows its label. */
+const bandRow = (band, after, key = `band-${band}`) => spanRow(
+    key,
+    <span style={inline}>
+        <span className="body-sm" style={{ ...medium, ...subtle }}>{band}</span>
+        {after ? ' ' : null}
+        {after}
+    </span>,
     { background: 'var(--ds-surface-sunken)' },
 );
 
@@ -431,31 +429,26 @@ const OpenTitle = ({ count }) => (
 OpenTitle.propTypes = { count: PropTypes.number.isRequired };
 
 /**
- * The Earlier group's band row: the label in the band text style, then, inline
- * after it, a warning count when any earlier row needs the tutor, otherwise
- * the CountTag. Any countTip is wrapped in a Tooltip and also rendered as
- * visually-hidden text inside the band cell.
+ * The Earlier band: its label, then a count of its sessions, or, when any
+ * needs the tutor, how many do, in the warning color. A count with a tip takes
+ * focus and shows the tip, which is also its description.
  */
-const earlierBandRow = (earlier) => {
+const earlierBandRow = (earlier, shown) => {
+    // The warning counts every earlier session that needs the tutor, whatever a search hides.
     const owed = earlier.rows.filter(needsYou).length;
     const count = owed ? (
         // CountTag draws a number only, so the count that says who needs the tutor is a StatusTag.
         <StatusTag appearance="warning">{`${owed} need you`}</StatusTag>
     ) : (
         <CountTag
-            value={earlier.rows.length}
-            label={`${earlier.rows.length} ${earlier.rows.length === 1 ? 'session' : 'sessions'}`}
+            value={shown}
+            label={`${shown} ${shown === 1 ? 'session' : 'sessions'}`}
         />
     );
-    return spanRow(
+    return bandRow(
+        earlier.label,
+        earlier.countTip ? <DescribedText id="sessions-earlier-count-tip" tip={earlier.countTip}>{count}</DescribedText> : count,
         'earlier',
-        <span style={inline}>
-            <span className="body-sm" style={{ ...medium, ...subtle }}>{earlier.label}</span>
-            {' '}
-            {earlier.countTip ? <Tooltip text={earlier.countTip}><span>{count}</span></Tooltip> : count}
-            {earlier.countTip ? <span className="visually-hidden">{earlier.countTip}</span> : null}
-        </span>,
-        { background: 'var(--ds-surface-sunken)' },
     );
 };
 
@@ -536,7 +529,7 @@ const SessionsList = ({
     };
 
     const mineRows = noMatch ? [] : [
-        ...(showEarlierBand ? [earlierBandRow(earlier)] : []),
+        ...(showEarlierBand ? [earlierBandRow(earlier, earlierMatches.length)] : []),
         ...sortGroup(earlierMatches.map((row) => earlierRow(row, handlers)), sort),
         ...weeksInOrder.flatMap((week) => [
             ...(showWeekBands ? [bandRow(week.band)] : []),

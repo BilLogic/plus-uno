@@ -145,8 +145,9 @@
 }
 
 // A link that names the record starts on the cell's text edge, in line with
-// the plain text of the rows around it and of any line under it.
-.plus-table tbody .plus-table-cell-text :is(.plus-btn--link, .plus-btn--danger-link) {
+// the plain text of the rows around it and of any line under it. Text-aligned
+// cells only: a link in an end-aligned action cell keeps its padding.
+.plus-table tbody .plus-table-cell--align-text .plus-table-cell-text :is(.plus-btn--link, .plus-btn--danger-link) {
     padding-inline: 0;
 }
 

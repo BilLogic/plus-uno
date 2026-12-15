@@ -297,7 +297,7 @@ describe('SessionsPageBody', () => {
 
             expect(onSearchChange).toHaveBeenLastCalledWith('westview');
             expect(firstCells()).toEqual([
-                'Earlier this week 22 sessions', 'Mon, Nov 16',
+                'Earlier this week 11 session', 'Mon, Nov 16',
                 'This week', 'Fri, Nov 20',
                 'Nov 23 to 27', 'Mon, Nov 23',
                 'Nov 30', 'Mon, Nov 30',
@@ -399,7 +399,8 @@ describe('SessionsPageBody', () => {
             render(<SessionsPageBody state="uploadStopped" now={SESSIONS_NOV_13_NOW} />);
             expect(screen.queryByRole('button', { name: /^Earlier/ })).toBeNull();
             expect(band()).toHaveTextContent('Earlier this week 2 need you');
-            expect(within(band()).getByText('Mon Nov 9 is owed; Thu Nov 12 needs its recording.')).toHaveClass('visually-hidden');
+            expect(within(band()).getByText(/need you$/).closest('[tabindex="0"]'))
+                .toHaveAccessibleDescription('Mon Nov 9 is owed; Thu Nov 12 needs its recording.');
             const count = within(band()).getByText(/need you$/).closest('.plus-status');
             expect(count).toHaveClass('plus-status--warning');
             await user.hover(count);

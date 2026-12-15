@@ -527,6 +527,25 @@ export const LongTextInLaterColumn = {
         await expect(scroll.scrollWidth, 'nothing scrolls sideways').toBeLessThanOrEqual(scroll.clientWidth);    }
 };
 
+/** A name drawn as a link starts on the same edge as a name in plain text, in the row above or below it. */
+export const LinkNameOnTextEdge = {
+    args: {
+        label: 'Schools',
+        head: { cells: [{ key: 'name', content: 'School' }, { key: 'status', content: 'Status' }] },
+        rows: [
+            { key: 'plain', cells: [{ content: <span data-testid="plain-name">Lincoln Middle</span> }, { content: 'Closed' }] },
+            { key: 'link', cells: [{ content: <Button appearance="link" text="Westview K-8" onClick={() => {}} /> }, { content: 'Open' }] },
+        ],
+    },
+    parameters: { docs: { description: { story: 'A link that names the record carries no side padding in a cell, so its label lines up with the plain text around it.' } } },
+    play: async ({ canvasElement }) => {
+        const plain = canvasElement.querySelector('[data-testid="plain-name"]');
+        const label = canvasElement.querySelector('tbody .plus-btn--link .plus-btn-text');
+        await expect(Math.round(label.getBoundingClientRect().left), 'the link starts where the plain name starts')
+            .toBe(Math.round(plain.getBoundingClientRect().left));
+    },
+};
+
 /** A name drawn as a link in the first column ends in an ellipsis when the column runs out of room. */
 export const LinkNameTruncates = {
     render: (args) => (

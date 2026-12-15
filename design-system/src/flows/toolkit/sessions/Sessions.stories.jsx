@@ -13,8 +13,8 @@ import SessionsPage from './SessionsPage.jsx';
  * sessions (Mine), today's tagged Today with when its Zoom opens, or every
  * session a tutor could join (All sessions). Mine shows a range ("Show:" This
  * week, Next week, This month or Semester, the longer ones under a band per
- * week), narrows to a search with a count of the sessions listed, and folds
- * the earlier sessions under one Earlier row whose count warns when one needs
+ * week), narrows to a search with a count of the sessions listed, and lists
+ * the earlier sessions under an Earlier band whose count warns when one needs
  * the tutor. Which row is today is read from `now`, which the stories fix at
  * Thu, Nov 19, 1:52 pm. Take session goes straight through: the fill-in
  * leaves Open to you for Mine, tagged Fill-in, and its own Flag offers Undo
@@ -629,7 +629,7 @@ export const SearchSchedule = {
         await userEvent.type(field, 'westview');
         await expect(args.onSearchChange).toHaveBeenLastCalledWith('westview');
         await expect(dates(canvas, 'Your sessions')).toEqual([
-            'Earlier this week 22 sessions', 'Mon, Nov 16', 'This week', 'Fri, Nov 20', 'Nov 23 to 27', 'Mon, Nov 23', 'Nov 30', 'Mon, Nov 30',
+            'Earlier this week 11 session', 'Mon, Nov 16', 'This week', 'Fri, Nov 20', 'Nov 23 to 27', 'Mon, Nov 23', 'Nov 30', 'Mon, Nov 30',
         ]);
         await expect(canvas.getByText('3 sessions')).toBeInTheDocument();
 
@@ -649,7 +649,7 @@ export const SearchSchedule = {
  * Earlier sessions show under their band without a toggle; their count
  * stays neutral, as nothing there needs the tutor.
  */
-export const OpenEarlier = {
+export const EarlierBand = {
     name: 'Test: Earlier band and rows',
     tags: TEST,
     play: async ({ canvasElement, args }) => {
@@ -679,7 +679,8 @@ export const EarlierActions = {
         await expect(canvas.queryByRole('button', { name: /^Earlier/ })).toBeNull();
         const band = await canvas.findByRole('rowheader', { name: /^Earlier this week/ });
         await expect(band).toHaveTextContent('Earlier this week 2 need you');
-        await expect(within(band).getByText('Mon Nov 9 is owed; Thu Nov 12 needs its recording.')).toHaveClass('visually-hidden');
+        await expect(within(band).getByText(/need you$/).closest('[tabindex="0"]'))
+            .toHaveAccessibleDescription('Mon Nov 9 is owed; Thu Nov 12 needs its recording.');
 
         const upload = rowFor(canvas, 'Your sessions', 'Thu, Nov 12');
         await expect(within(upload).getByText('Escalation · In review').closest('[tabindex="0"]'))
