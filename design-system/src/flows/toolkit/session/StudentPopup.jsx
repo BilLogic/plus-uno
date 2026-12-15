@@ -6,9 +6,11 @@ import {
     AiIcon,
     BulletChart,
     Button,
+    ButtonItem,
     CHART_LIST_LINE_HEIGHT,
     CloseButton,
     Comment,
+    DropdownMenu,
     EmptyState,
     FooterActions,
     Heading,
@@ -21,10 +23,11 @@ import {
 } from '@/components';
 import { Modal, Section } from '@/templates';
 
-import { GOAL_STATUSES, GOAL_WEEKS, TIPS_UPDATED } from '../fixtures.js';
+import { GOAL_STATUSES, GOAL_WEEKS, SUPERVISOR, TIPS_UPDATED } from '../fixtures.js';
 import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
 import { DescribedText } from '../sessions/describedControls.jsx';
 import { goalTone } from './StudentRows.jsx';
+import RosterChanges, { EMPTY_REPORT, PreferredNameEdit, reportErrors } from './RosterChanges.jsx';
 import GoalCheckin, { amountOf, cycleOf, goalsShape, strategySentence, useGoalCheckin } from './GoalCheckin.jsx';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -45,6 +48,9 @@ const KIND_ICON = {
     Avoid: { name: 'ban', color: 'subtle' },
 };
 
+/** The header menu's trigger, by its accessible name. */
+const MORE = 'More';
+
 /** Who sees tips and notes, as the info button's tooltip says it. */
 export const VISIBILITY = 'Tutors and supervisors see tips and notes.';
 
@@ -55,9 +61,14 @@ export const confidenceOf = ({ tutors, sessions }) => {
     return 'Low';
 };
 
+const NO_ERRORS = {};
+const SUBLINE = { margin: 0, color: 'var(--ds-text-subtle)' };
+// The report's line sits under its title row, inside the header.
+const HEADER_STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--dialog-stack-sm)' };
 const HEADER_ROW = { display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', minWidth: 0 };
 const TAGS = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', flexWrap: 'wrap' };
-const CLOSE = { marginInlineStart: 'auto' };
+// More and Close sit together at the row's end.
+const END = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', marginInlineStart: 'auto' };
 const PANEL = { display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-lg)' };
 const STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--modal-stack-md)' };
 const AI_LINE = { display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' };
@@ -389,6 +400,10 @@ const tipItem = (tip, index, idPrefix) => {
  * See all notes turns the same Modal into All notes, every tutor's notes,
  * newest first, with Back; it never opens a second Modal.
  *
+ * The header's More menu has Edit preferred name, which opens the name
+ * editor under the title, and Report a roster change, which turns the same
+ * Modal into the report, with Not now back to the tabs.
+ *
  * It draws in place (`inline`) on the flows' in-place Modal layer, covering
  * its positioned container; the host makes what is behind it inert and puts
  * focus back when it closes. Open, it focuses Today's note. The note itself
@@ -414,6 +429,14 @@ const StudentPopup = ({
     onFinishCheckin,
     onNoteChange,
     onSaveNote = () => Promise.resolve(),
+    supervisor = SUPERVISOR.name,
+    school,
+    records = [],
+    initialReport,
+    initialNameEdit = false,
+    initialMoreOpen = false,
+    onSavePreferredName,
+    onSendReport,
     onClose,
 }) => {
     const [tab, setTab] = useState(initialTab);
@@ -482,6 +505,42 @@ const StudentPopup = ({
         focus?.();
     });
 
+    const [editingName, setEditingName] = useState(initialNameEdit);
+    const editName = () => setEditingName(true);
+    const focusMore = () => headerRow.current?.querySelector(`button[aria-label="${MORE}"]`)?.focus();
+
+    // Report a roster change switches this Modal to the report; Not now comes back to the tabs.
+    const [report, setReport] = useState(initialReport ?? EMPTY_REPORT);
+    const [tried, setTried] = useState(false);
+    const errors = tried ? reportErrors(report) : NO_ERRORS;
+    const reportBody = useRef(null);
+    const sublineId = `${idPrefix}-report-subline`;
+    const firstRadio = (selector = '') => reportBody.current?.querySelector(`${selector} [role="radio"]`);
+    const startReport = () => {
+        setReport(EMPTY_REPORT);
+        setTried(false);
+        setEditingName(false);
+        // A frame later: a radio group focused while it mounts loses its tab stop.
+        focusNext.current = () => requestAnimationFrame(() => firstRadio()?.focus());
+        setView('report');
+    };
+    const notNow = () => {
+        focusNext.current = focusMore;
+        setView('main');
+    };
+    // Sent with something missing, the form stays and focus goes to the field to fix.
+    const send = () => {
+        const missing = reportErrors(report);
+        if (missing.change) firstRadio()?.focus();
+        else if (missing.detail) reportBody.current?.querySelector('input[type="text"], input:not([type])')?.focus();
+        else if (missing.match) firstRadio('[data-record-matcher]')?.focus();
+        if (Object.keys(missing).length) {
+            setTried(true);
+            return;
+        }
+        onSendReport?.(student.id, report);
+    };
+
     const seeAll = () => {
         focusNext.current = () => notesView.current?.querySelector('button')?.focus();
         setView('notes');
@@ -515,20 +574,62 @@ const StudentPopup = ({
     const ordered = TIP_KINDS.flatMap((kind) => tips.filter((tip) => tip.kind === kind));
 
     const inCheckin = view === 'checkin';
-    const header = (
+    let titleText = student.name;
+    if (inCheckin) titleText = shortName;
+    else if (view === 'report') titleText = `Report a roster change: ${student.name}`;
+    const nameEdit = editingName && view === 'main' ? (
+        <PreferredNameEdit
+            legalName={student.legalName ?? student.name}
+            defaultValue={first}
+            onSave={(name) => {
+                setEditingName(false);
+                onSavePreferredName?.(student.id, name);
+            }}
+            onCancel={() => {
+                focusNext.current = focusMore;
+                setEditingName(false);
+            }}
+        />
+    ) : null;
+    // Editing, the name editor takes the title's place, so the header grows by the field alone.
+    const titleRow = (
         <div ref={headerRow} style={HEADER_ROW}>
-            <Heading size="md">{inCheckin ? shortName : student.name}</Heading>
-            {inCheckin ? null : (
+            {nameEdit ?? <Heading size="md">{titleText}</Heading>}
+            {nameEdit || inCheckin || view === 'report' ? null : (
                 <span style={TAGS}>
                     {student.goalStatus ? <StatusTag appearance={goalTone(student.goalStatus)}>{student.goalStatus}</StatusTag> : null}
                     {sessionsLeft != null ? <Tag text={`${sessionsLeft} sessions left`} /> : null}
                 </span>
             )}
-            <span style={CLOSE}>
+            <span style={END}>
+                {view === 'main' ? (
+                    <DropdownMenu
+                        defaultOpen={initialMoreOpen}
+                        placement="bottom-end"
+                        trigger={<IconButton icon="ellipsis" label={MORE} tooltip={MORE} appearance="subtle" />}
+                    >
+                        <ButtonItem onClick={editName}>Edit preferred name</ButtonItem>
+                        <ButtonItem onClick={startReport}>Report a roster change</ButtonItem>
+                    </DropdownMenu>
+                ) : null}
                 <CloseButton label="Close" onClick={onClose} />
             </span>
         </div>
     );
+    const inReport = view === 'report';
+    // The line under the report's title says who decides; once the matcher shows, which students it lists.
+    const subline = report.change === 'same'
+        ? `Goes to ${supervisor} to approve. Only ${school ?? 'this school’s'} students show here.`
+        : `Goes to ${supervisor} to approve. ${first} stays on this roster until then.`;
+    let header = titleRow;
+    if (inReport) {
+        header = (
+            <div style={HEADER_STACK}>
+                {titleRow}
+                <p id={sublineId} className="body-sm" style={SUBLINE}>{subline}</p>
+            </div>
+        );
+    }
 
     const tipsAndNotes = (
         <div ref={tipsPanel} style={PANEL} data-panel="tips-and-notes">
@@ -605,7 +706,14 @@ const StudentPopup = ({
 
     // The read views end on the check-in's way in: Edit goals once the student is checked. The check-in has its own Back and Next.
     let footer;
-    if (inCheckin) {
+    if (inReport) {
+        footer = (
+            <FooterActions>
+                <Button text="Not now" onClick={notNow} />
+                <Button text={`Send to ${supervisor}`} appearance="primary" onClick={send} />
+            </FooterActions>
+        );
+    } else if (inCheckin) {
         footer = (
             <FooterActions>
                 <Button text={checkin.secondaryButton.text} onClick={checkin.secondaryButton.onClick} />
@@ -636,7 +744,8 @@ const StudentPopup = ({
                 width="8-col"
                 height="fill"
                 header={header}
-                ariaLabel={inCheckin ? shortName : student.name}
+                ariaLabel={titleText}
+                aria-describedby={inReport ? sublineId : undefined}
                 tabs={tabs}
                 activeTab={tab}
                 onTabChange={setTab}
@@ -644,6 +753,11 @@ const StudentPopup = ({
                 footer={footer}
             >
                 {view === 'notes' ? allNotes : null}
+                {inReport ? (
+                    <div ref={reportBody}>
+                        <RosterChanges report={report} records={records} errors={errors} onChange={setReport} />
+                    </div>
+                ) : null}
                 {inCheckin ? (
                     <GoalCheckin
                         {...checkin.props}
@@ -673,11 +787,13 @@ const noteShape = PropTypes.shape({
 });
 
 StudentPopup.propTypes = {
-    /** The student, as Work with students lists them: `{ id, name, firstName, goalStatus }`. */
+    /** The student, as Work with students lists them: `{ id, name, firstName, legalName, goalStatus }`, by their preferred name once one is saved. */
     student: PropTypes.shape({
         id: PropTypes.string.isRequired,
         name: PropTypes.string.isRequired,
         firstName: PropTypes.string,
+        /** The legal name, which the preferred-name editor says stays; the name itself when none is saved. */
+        legalName: PropTypes.string,
         goalStatus: PropTypes.oneOf(GOAL_STATUSES),
     }).isRequired,
     /** Whether the pop-up is open. */
@@ -696,8 +812,19 @@ StudentPopup.propTypes = {
     note: PropTypes.string,
     /** The tab it opens on: `tips` (Tips and notes) or `goals`: a drawn state's story. */
     initialTab: PropTypes.oneOf(['tips', 'goals']),
-    /** The view it opens on: `main` (the tabs), `notes` (All notes) or `checkin` (the goal check-in): a drawn state's story. */
-    initialView: PropTypes.oneOf(['main', 'notes', 'checkin']),
+    /** The view it opens on: `main` (the tabs), `notes` (All notes), `checkin` (the goal check-in) or `report` (Report a roster change): a drawn state's story. */
+    initialView: PropTypes.oneOf(['main', 'notes', 'checkin', 'report']),
+    /** How Report a roster change is filled when it opens on `report`: `{ change, detail, match, note }`, a drawn state's story. */
+    initialReport: PropTypes.shape({
+        change: PropTypes.oneOf(['moved', 'left', 'same', 'other']),
+        detail: PropTypes.string,
+        match: PropTypes.string,
+        note: PropTypes.string,
+    }),
+    /** Whether it opens with the preferred-name editor open: a drawn state's story. */
+    initialNameEdit: PropTypes.bool,
+    /** Whether it opens with the header's More menu open: a drawn state's story. */
+    initialMoreOpen: PropTypes.bool,
     /** Where the goal check-in opens on `checkin`: `{ step, draft, tried, listOpen }`, as `useGoalCheckin` takes it. */
     initialCheckin: PropTypes.shape({
         step: PropTypes.oneOf(['progress', 'effort', 'strategy']),
@@ -719,6 +846,23 @@ StudentPopup.propTypes = {
     onNoteChange: PropTypes.func,
     /** Saves the note: called with the student's id and the text; reject to show the failure. Resolves by default. */
     onSaveNote: PropTypes.func,
+    /** Who approves a roster change, as Send names them: the session's supervisor. */
+    supervisor: PropTypes.string,
+    /** The session's school, whose students alone the record matcher lists. */
+    school: PropTypes.string,
+    /** The school's other student records, for the record matcher (`MATCH_RECORDS`): `{ id, name, initials, grade, teacher, lastSeen }` each. */
+    records: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        name: PropTypes.string.isRequired,
+        initials: PropTypes.string.isRequired,
+        grade: PropTypes.string.isRequired,
+        teacher: PropTypes.string.isRequired,
+        lastSeen: PropTypes.string.isRequired,
+    })),
+    /** Save on the preferred-name editor: called with the student's id and the name typed, trimmed. */
+    onSavePreferredName: PropTypes.func,
+    /** Send on Report a roster change, once nothing is missing: called with the student's id and `{ change, detail, match, note }`. */
+    onSendReport: PropTypes.func,
     /** Close, Escape or a press on the Blanket. */
     onClose: PropTypes.func,
 };

@@ -13,11 +13,15 @@ const indexOfStage = (id) => SESSION_STAGES.findIndex((stage) => stage.id === id
  * note from the student pop-up, by student id; `goals` holds each finished
  * goal check-in, by student id (`{ effort, progress, strategy }`), which
  * marks the student Checked; `shareHidden` is set once Don't show again
- * hides the goal check-in's share message; `furthest` is the index
+ * hides the goal check-in's share message; `names` holds each preferred
+ * name saved, by student id (`{ name, was, at }`); `reports` each roster
+ * change sent to the supervisor, by student id (`{ change, detail, match,
+ * note, at }`); `walkIns` each walk-in's usual-class answer, by student id;
+ * `furthest` is the index
  * of the furthest stage the tutor has been on; `draft` is the reflection as
  * Reflect last reported it (`{ screen, answers }`).
  */
-const FRESH = { stage: SESSION_STAGES[0].id, checked: {}, recorded: {}, notes: {}, goals: {}, shareHidden: false, furthest: 0, reflected: false, draft: null, leadRequestedAt: null };
+const FRESH = { stage: SESSION_STAGES[0].id, checked: {}, recorded: {}, notes: {}, goals: {}, shareHidden: false, names: {}, reports: {}, walkIns: {}, furthest: 0, reflected: false, draft: null, leadRequestedAt: null };
 
 /** A session's state as given: a stage given alone counts as reached. */
 const startOf = (given = {}) => ({
@@ -31,10 +35,11 @@ const startOf = (given = {}) => ({
  * id, so leaving a session and coming back, or switching to another session
  * and back, finds it as it was: the stage they were on, Get ready's
  * checklist, each student's attendance and engagement, each student's
- * Today's note and finished goal check-in, whether the share message was
+ * Today's note and finished goal check-in, preferred names saved, roster
+ * changes sent and walk-ins answered, whether the share message was
  * hidden, the stages they moved past, the reflection's step and answers, whether it was sent, and when they
  * asked for a lead tutor. `initial` seeds sessions by id
- * (`{ stage, checked, recorded, notes, goals, shareHidden, leadRequestedAt }`), as a story draws
+ * (`{ stage, checked, recorded, notes, goals, names, reports, walkIns, shareHidden, leadRequestedAt }`), as a story draws
  * them; `reset` returns to it, as Log out does.
  */
 const useSessionView = (initial) => {
@@ -73,6 +78,22 @@ const useSessionView = (initial) => {
         goals: { ...s.goals, [studentId]: result },
     })), [change]);
 
+    // Null takes the name away, back to the legal one.
+    const savePreferredName = useCallback((id, studentId, entry) => change(id, (s) => {
+        const { [studentId]: _old, ...names } = s.names;
+        return { ...s, names: entry ? { ...names, [studentId]: entry } : names };
+    }), [change]);
+
+    const sendReport = useCallback((id, studentId, report) => change(id, (s) => ({
+        ...s,
+        reports: { ...s.reports, [studentId]: report },
+    })), [change]);
+
+    const answerWalkIn = useCallback((id, studentId, answer) => change(id, (s) => ({
+        ...s,
+        walkIns: { ...s.walkIns, [studentId]: answer },
+    })), [change]);
+
     const hideShare = useCallback((id) => change(id, (s) => ({ ...s, shareHidden: true })), [change]);
 
     const requestLead = useCallback((id, time) => change(id, (s) => ({ ...s, leadRequestedAt: time })), [change]);
@@ -84,8 +105,8 @@ const useSessionView = (initial) => {
     const reset = useCallback(() => setById(seed), [seed]);
 
     return useMemo(
-        () => ({ stateOf, goTo, check, record, saveNote, finishCheckin, hideShare, requestLead, markReflected, saveDraft, reset }),
-        [check, finishCheckin, goTo, hideShare, markReflected, record, requestLead, reset, saveDraft, saveNote, stateOf]
+        () => ({ stateOf, goTo, check, record, saveNote, finishCheckin, savePreferredName, sendReport, answerWalkIn, hideShare, requestLead, markReflected, saveDraft, reset }),
+        [answerWalkIn, check, finishCheckin, goTo, hideShare, markReflected, record, requestLead, reset, saveDraft, saveNote, savePreferredName, sendReport, stateOf]
     );
 };
 

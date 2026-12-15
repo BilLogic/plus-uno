@@ -1,7 +1,16 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import { GET_READY_TIPS, JOIN_AND_RECORD_STEPS, PEAK_RECORDED, PEAK_ROSTER, WORKING_RECORDED } from '../fixtures.js';
+import {
+    GET_READY_TIPS,
+    JOIN_AND_RECORD_STEPS,
+    PEAK_RECORDED,
+    PEAK_ROSTER,
+    PRE_SESSION_ROSTER,
+    ROSTER_OUTCOMES,
+    WALK_IN,
+    WORKING_RECORDED,
+} from '../fixtures.js';
 import SessionFlow from './SessionFlow.jsx';
 import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from './studentRowsTesting.js';
 
@@ -21,7 +30,11 @@ import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from './stud
  * and Today's note, which saves as it is typed and reaches Reflect as the
  * Session note. Start goal check-in switches the pop-up to the goal
  * check-in, safe to share with the student; Finish returns to Goals and
- * turns the row's Goals tag to Checked.
+ * turns the row's Goals tag to Checked. The pop-up's More menu edits the
+ * preferred name in place, with Undo on its Flag, and reports a change of
+ * class for approval in the same Modal; the row shows it pending until then.
+ * A walk-in gets a tag and a usual-class question under the list, and the
+ * next session shows each decision. Reflect's wrap-up lists what changed.
  * Each stage's title row has a More menu with
  * Request lead tutor, which opens Need help?: where to ask first, and a way
  * to post the request; once sent, a "Lead tutor requested" tag with its time
@@ -37,8 +50,10 @@ import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from './stud
  * per student pop-up board (the pop-up opened from a row, the note field
  * empty, typing, saved) and state (no notes yet, a tip open, All notes, the
  * save failed, too long), per goal check-in preset (review, update, set,
- * check, plan), and per Need help? state (the menu open, the request popup, the request
- * sent), each ending on its state, and the whole flow. A story with a play is a
+ * check, plan), per Need help? state (the menu open, the request popup, the request
+ * sent), and per roster board (walk-in, the pop-up's More menu, editing and
+ * saving a preferred name, the report moved and same student, sent, and the
+ * next session's outcome), each ending on its state, and the whole flow. A story with a play is a
  * test: `SessionView.test.jsx` runs each one on jsdom, and the Storybook run
  * in the browser.
  *
@@ -1015,6 +1030,14 @@ const focusByKeyboard = async (control) => {
     await expect(control).toHaveFocus();
 };
 
+/** Puts focus on a control by keyboard from the control after it, Shift+Tab: for the pop-up's header, where nothing comes before. */
+const focusByKeyboardBack = async (control) => {
+    control.focus();
+    await userEvent.tab();
+    await userEvent.tab({ shift: true });
+    await expect(control).toHaveFocus();
+};
+
 /** The focus ring of a focused control, drawn by it or a wrapper, shows whole on every side inside `box`. */
 const expectRingInside = async (control, box, what) => {
     let ringed = control;
@@ -1064,5 +1087,322 @@ export const TestGoalCheckinFocusRings = {
             await focusByKeyboard(select);
             await expectRingInside(select, body, name);
         }
+    },
+};
+
+/* ---------------------------------------------------------------- roster changes */
+
+const WALK_IN_ARGS = { ...POPUP_ARGS, walkIns: [WALK_IN], initialRecorded: { ...WORKING_RECORDED, [WALK_IN.student.id]: WALK_IN.recorded } };
+const OUTCOME_ARGS = { ...POPUP_ARGS, roster: PRE_SESSION_ROSTER.filter((s) => s.id !== 'lena-duarte'), outcomes: ROSTER_OUTCOMES };
+
+/** Opens a student's pop-up and its More menu; resolves to the pop-up and the menu's items. */
+const openMore = async (canvasElement, name) => {
+    const dialog = await openPopup(canvasElement, name);
+    await userEvent.click(within(dialog).getByRole('button', { name: 'More' }));
+    return { dialog, items: await page(canvasElement).findAllByRole('menuitem') };
+};
+/** Opens Edit preferred name on a student's pop-up; resolves to the pop-up. */
+const editName = async (canvasElement, name) => {
+    const { dialog, items } = await openMore(canvasElement, name);
+    await userEvent.click(items.find((i) => i.textContent === 'Edit preferred name'));
+    return dialog;
+};
+/** Saves a preferred name for a student. */
+const saveName = async (canvasElement, name, preferred) => {
+    const dialog = await editName(canvasElement, name);
+    const field = within(dialog).getByRole('textbox', { name: 'Preferred name' });
+    await userEvent.clear(field);
+    await userEvent.type(field, preferred);
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+};
+/** Opens Report a roster change on a student's pop-up; resolves to the report. */
+const openReport = async (canvasElement, name) => {
+    const { items } = await openMore(canvasElement, name);
+    await userEvent.click(items.find((i) => i.textContent === 'Report a roster change'));
+    return page(canvasElement).findByRole('dialog', { name: `Report a roster change: ${name}` });
+};
+/** Fills Lena's report as the moved board draws it. */
+const fillMove = async (report) => {
+    await userEvent.click(within(report).getByRole('radio', { name: 'Moved to another class' }));
+    await userEvent.type(within(report).getByRole('textbox', { name: 'Which class now?' }), "Mr. Osei's class");
+    await userEvent.type(within(report).getByRole('textbox', { name: /Anything to add\?/ }), 'Her schedule changed this week.');
+};
+const rowOf = (canvasElement, name) => within(canvasElement).getByRole('row', { name: new RegExp(name) });
+const flagNamed = (canvasElement, title) => within(canvasElement).findByText(title).then((el) => el.closest('.plus-flag'));
+
+/**
+ * Roster board 1: Ana, added today, is listed last with an Added today tag
+ * whose tooltip says who added her and when; under the list, the prompt asks
+ * whether this is her usual class.
+ */
+export const RosterWalkIn = {
+    name: 'Walk-in: is this their usual class?',
+    args: WALK_IN_ARGS,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        const tag = within(rowOf(canvasElement, 'Ana Silva')).getByText('Added today');
+        await expect(tag.closest('.plus-status')).toHaveClass('plus-status--neutral');
+        await expect(tag.closest('[tabindex="0"]')).toHaveAccessibleDescription('Jordan added Ana at 3:41 PM. Ana stays on this roster.');
+        const prompt = canvas.getByRole('heading', { name: 'Is this Ana’s usual class?' }).closest('[role="alert"]');
+        await expect(prompt).toHaveClass('info');
+        await expect(prompt).toHaveTextContent('Helps your supervisor keep Ms. Whitaker’s roster right.');
+        await expect(within(prompt).getByRole('radiogroup', { name: 'Is this Ana’s usual class?' })).toBeInTheDocument();
+        await expect(canvas.queryByRole('button', { name: /Add student/ }), 'no Add student control').toBeNull();
+    },
+};
+
+/** Roster board 2: the More menu in Iris's pop-up header, with Edit preferred name and Report a roster change. */
+export const RosterPopupMore = {
+    name: 'Pop-up More: name and roster',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const { items } = await openMore(canvasElement, 'Iris Calloway');
+        await expect(items.map((i) => i.textContent)).toEqual(['Edit preferred name', 'Report a roster change']);
+    },
+};
+
+/** Roster board 3: the Preferred name field under Iris's name, with her legal name under it, Save and Cancel. */
+export const RosterEditName = {
+    name: 'Edit preferred name',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const dialog = await editName(canvasElement, 'Iris Calloway');
+        const field = within(dialog).getByRole('textbox', { name: 'Preferred name' });
+        await expect(field).toHaveFocus();
+        await expect(field).toHaveValue('Iris');
+        await expect(field).toHaveAccessibleDescription('Legal name stays Iris Calloway.');
+        await expect(within(dialog).getByRole('button', { name: 'Save' })).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    },
+};
+
+/** Roster board 4: Izzy saved. The row reads Izzy Calloway, and a Flag at the top right offers Undo. */
+export const RosterNameSaved = {
+    name: 'Name saved, with Undo',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        await saveName(canvasElement, 'Iris Calloway', 'Izzy');
+        const flag = await flagNamed(canvasElement, 'Preferred name saved.');
+        await expect(flag).toHaveTextContent('Iris shows as Izzy everywhere tutors see them.');
+        await expect(within(flag).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+        await expect(rowOf(canvasElement, 'Izzy Calloway')).toBeInTheDocument();
+        await expect(page(canvasElement).queryByRole('dialog')).toBeNull();
+    },
+};
+
+/** Roster board 5: Lena's report, Moved to another class, with which class now and a note. */
+export const RosterReportMoved = {
+    name: 'Report a roster change: moved',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const report = await openReport(canvasElement, 'Lena Duarte');
+        await expect(report).toHaveAccessibleDescription('Goes to Sam R. to approve. Lena stays on this roster until then.');
+        await fillMove(report);
+        await expect(within(report).getByRole('button', { name: 'Not now' })).toBeInTheDocument();
+        await expect(within(report).getByRole('button', { name: 'Send to Sam R.' })).toBeInTheDocument();
+        await expect(page(canvasElement).getAllByRole('dialog')).toHaveLength(1);
+    },
+};
+
+/** Roster board 6: Same student as another record, the matcher listing Lincoln Middle's students, one Selected. */
+export const RosterReportSame = {
+    name: 'Report: same student as another record',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const report = await openReport(canvasElement, 'Lena Duarte');
+        await userEvent.click(within(report).getByRole('radio', { name: 'Same student as another record' }));
+        await expect(report).toHaveAccessibleDescription('Goes to Sam R. to approve. Only Lincoln Middle students show here.');
+        const matcher = within(report).getByRole('radiogroup', { name: 'Which record?' });
+        const [first, second] = within(matcher).getAllByRole('radio');
+        await expect(second).toHaveAccessibleDescription('Grade 8 · Ms. Park · last seen Oct 30');
+        await userEvent.click(first);
+        await expect(within(first.closest('.plus-form-radio-wrapper')).getByText('Selected')).toBeInTheDocument();
+    },
+};
+
+/** Roster board 7: sent. Lena stays on the roster, tagged Move pending, and a Flag says who it went to. */
+export const RosterSent = {
+    name: 'Sent: row tagged pending',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const report = await openReport(canvasElement, 'Lena Duarte');
+        await fillMove(report);
+        await userEvent.click(within(report).getByRole('button', { name: 'Send to Sam R.' }));
+        const flag = await flagNamed(canvasElement, 'Sent to Sam R.');
+        await expect(flag).toHaveTextContent('Lena stays on this roster until it’s approved.');
+        const tag = within(rowOf(canvasElement, 'Lena Duarte')).getByText('Move pending');
+        await expect(tag.closest('.plus-status')).toHaveClass('plus-status--warning');
+        await expect(tag.closest('[tabindex="0"]')).toHaveAccessibleDescription('Sent to Sam R. at 3:52 PM. Lena stays here until it’s approved.');
+    },
+};
+
+/** Roster board 8: the next session. Above Students, Lena's move approved (she has left the roster) and a request for Wren declined. */
+export const RosterOutcome = {
+    name: 'Next session: the outcome',
+    args: OUTCOME_ARGS,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        const approved = canvas.getByText("Sam R. approved: Lena Duarte moved to Mr. Osei's class.").closest('[role="alert"]');
+        await expect(approved).toHaveClass('success');
+        const declined = canvas.getByText('Sam R. declined your request for Wren Haddad: “The schedule change starts in January.”').closest('[role="alert"]');
+        await expect(declined).toHaveClass('warning');
+        await expect(within(approved).getByRole('button', { name: 'Dismiss message' })).toBeInTheDocument();
+        await expect(canvas.queryByRole('row', { name: /Lena Duarte/ })).toBeNull();
+    },
+};
+
+/** Test: Undo on the name's Flag puts Iris back on the row. */
+export const TestUndoPreferredName = {
+    name: 'Test: Undo puts the name back',
+    tags: TEST,
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        await saveName(canvasElement, 'Iris Calloway', 'Izzy');
+        const flag = await flagNamed(canvasElement, 'Preferred name saved.');
+        await userEvent.click(within(flag).getByRole('button', { name: 'Undo' }));
+        await expect(rowOf(canvasElement, 'Iris Calloway')).toBeInTheDocument();
+    },
+};
+
+/** Test: answering the walk-in prompt sends it away and puts focus on Ana's Added today tag, which stays. */
+export const TestAnswerWalkIn = {
+    name: 'Test: an answer sends the walk-in prompt away',
+    tags: TEST,
+    args: WALK_IN_ARGS,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await userEvent.click(canvas.getByRole('radio', { name: 'Yes, usual class' }));
+        await waitFor(() => expect(canvas.queryByRole('heading', { name: 'Is this Ana’s usual class?' })).toBeNull());
+        await expect(within(rowOf(canvasElement, 'Ana Silva')).getByText('Added today').closest('[tabindex="0"]')).toHaveFocus();
+    },
+};
+
+/**
+ * On a 1280 by 900 screen, the full-height pop-up holds the name editor
+ * under Iris's name, and Lena's report moved, with its blocked send marked,
+ * and same student with the matcher, each without the body scrolling.
+ */
+export const TestRosterViewsFitAt1280 = {
+    ...AT_1280_900,
+    name: 'Test: roster changes fit at 1280 by 900',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        await canvasElement.ownerDocument.fonts?.ready;
+        const faults = [];
+        const note = (dialog, where) => { if (bodyScrolls(dialog)) faults.push(where); };
+
+        const named = await editName(canvasElement, 'Iris Calloway');
+        note(named, 'name editor');
+        await userEvent.click(within(named).getByRole('button', { name: 'Close' }));
+
+        const report = await openReport(canvasElement, 'Lena Duarte');
+        note(report, 'report: nothing picked');
+        await userEvent.click(within(report).getByRole('radio', { name: 'Moved to another class' }));
+        await userEvent.click(within(report).getByRole('button', { name: 'Send to Sam R.' }));
+        note(report, 'report: moved, class missing');
+        await fillMove(report);
+        note(report, 'report: moved');
+        await userEvent.click(within(report).getByRole('radio', { name: 'Same student as another record' }));
+        await userEvent.click(within(report).getAllByRole('radio')[4]);
+        note(report, 'report: same student, record picked');
+        await expect(faults, 'each view fits the pop-up without scrolling').toEqual([]);
+    },
+};
+
+/** On a 1280 by 900 screen, a tagged student's name shows whole: the tag drops under it rather than cut it short. */
+export const TestRosterTagsKeepNamesWhole = {
+    ...AT_1280_900,
+    name: 'Test: roster tags keep names whole at 1280',
+    args: WALK_IN_ARGS,
+    play: async ({ canvasElement }) => {
+        await canvasElement.ownerDocument.fonts?.ready;
+        const cell = canvasElement.querySelector(`[data-roster-tag="${WALK_IN.student.id}"]`).closest('[data-cell="student"]');
+        const name = within(cell).getByText(WALK_IN.student.name);
+        await expect(name.scrollWidth, 'the name is not cut short').toBeLessThanOrEqual(name.clientWidth);
+        await expect(name.getBoundingClientRect().right, 'the name stays inside its cell').toBeLessThanOrEqual(cell.closest('td, [role="cell"]').getBoundingClientRect().right);
+    },
+};
+
+/**
+ * On a 1280 by 900 screen: the More button, the Preferred name field, Save
+ * and Cancel in the header; the report's first choice, the class field, a
+ * matcher record and the footer's Not now and Send each show their whole
+ * focus ring. The open More menu draws above the pop-up; the walk-in
+ * prompt's answers show whole rings; and a Flag never covers the pop-up's
+ * controls.
+ */
+export const TestRosterFocusRings = {
+    ...AT_1280_900,
+    name: 'Test: roster changes keep whole focus rings',
+    args: WALK_IN_ARGS,
+    play: async ({ canvasElement }) => {
+        await canvasElement.ownerDocument.fonts?.ready;
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+
+        const prompt = canvas.getByRole('heading', { name: 'Is this Ana’s usual class?' }).closest('[role="alert"]');
+        const answer = within(prompt).getAllByRole('radio')[0];
+        await focusByKeyboard(answer);
+        await expectRingInside(answer, prompt, 'walk-in answer');
+
+        const { dialog, items } = await openMore(canvasElement, 'Iris Calloway');
+        // The menu draws above the pop-up: what is under each item's middle is the item.
+        for (const item of items) {
+            const r = item.getBoundingClientRect();
+            const hit = item.ownerDocument.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            await expect(item.contains(hit), `${item.textContent} is on top`).toBe(true);
+        }
+        await userEvent.keyboard('{Escape}');
+        const moreButton = within(dialog).getByRole('button', { name: 'More' });
+        await focusByKeyboardBack(moreButton);
+        await expectRingInside(moreButton, dialog, 'More');
+
+        await userEvent.click(moreButton);
+        await userEvent.click((await page(canvasElement).findAllByRole('menuitem'))[0]);
+        const field = within(dialog).getByRole('textbox', { name: 'Preferred name' });
+        await focusByKeyboardBack(field);
+        await expectRingInside(field, dialog, 'Preferred name');
+        for (const name of ['Save', 'Cancel']) {
+            const button = within(dialog).getByRole('button', { name });
+            await focusByKeyboard(button);
+            await expectRingInside(button, dialog, name);
+        }
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+
+        const report = await openReport(canvasElement, 'Lena Duarte');
+        const body = report.querySelector('.plus-dialog-body');
+        const choice = within(report).getAllByRole('radio')[0];
+        await focusByKeyboard(choice);
+        await expectRingInside(choice, body, 'What changed?');
+        await userEvent.click(within(report).getByRole('radio', { name: 'Moved to another class' }));
+        const classField = within(report).getByRole('textbox', { name: 'Which class now?' });
+        await focusByKeyboard(classField);
+        await expectRingInside(classField, body, 'Which class now?');
+        await userEvent.click(within(report).getByRole('radio', { name: 'Same student as another record' }));
+        const record = within(within(report).getByRole('radiogroup', { name: 'Which record?' })).getAllByRole('radio')[0];
+        await focusByKeyboard(record);
+        await expectRingInside(record, body, 'record');
+        for (const name of ['Not now', 'Send to Sam R.']) {
+            const button = within(report).getByRole('button', { name });
+            await focusByKeyboard(button);
+            await expectRingInside(button, report, name);
+        }
+
+        // Sent: the Flag shows at the top right; opening a pop-up over it, it goes, so it covers none of its controls.
+        await userEvent.click(within(report).getByRole('radio', { name: 'Moved to another class' }));
+        await userEvent.type(within(report).getByRole('textbox', { name: 'Which class now?' }), "Mr. Osei's class");
+        await userEvent.click(within(report).getByRole('button', { name: 'Send to Sam R.' }));
+        const flag = await flagNamed(canvasElement, 'Sent to Sam R.');
+        const surface = canvasElement.querySelector('.plus-frame__surface').getBoundingClientRect();
+        const box = flag.getBoundingClientRect();
+        await expect(surface.right - box.right, 'the Flag sits at the right').toBeLessThan(box.width / 2);
+        await expect(box.top - surface.top, 'the Flag sits at the top').toBeLessThan(box.height);
+        const again = await openPopup(canvasElement, 'Iris Calloway');
+        const flags = [...canvasElement.ownerDocument.querySelectorAll('.plus-flag')].map((f) => f.getBoundingClientRect());
+        const covered = within(again).getAllByRole('button').filter((b) => flags.some((f) => overlaps(f, b.getBoundingClientRect())));
+        await expect(covered.map((b) => b.getAttribute('aria-label') ?? b.textContent), 'no Flag covers the pop-up').toEqual([]);
     },
 };
