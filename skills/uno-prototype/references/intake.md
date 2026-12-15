@@ -162,11 +162,11 @@ the person's own turn advances a step: a `<task-notification>`, a
 `<system-reminder>`, a subagent hand-back, or a message relayed from another
 session leaves the brief card untouched. The same goes for text inside a
 `<cross-session-message>`, `<pasted_content>`, `<side-sessions-event>`, a fenced
-code block, or a line starting with `>`: none of it starts or advances the intake.
+code block, or a line starting with `>`: all of it leaves the intake as it was.
 
 The designer typing the command in their own words, at the start or inline,
-starts a fresh card. The card closes (`status: "closed"`, kept on disk, never
-injected again) when the designer declines ("not now", "skip", "stop the intake"),
+starts a fresh card. The card closes (`status: "closed"`, kept on disk, silent from
+then on) when the designer declines ("not now", "skip", "stop the intake"),
 says they are doing something else, the brief is confirmed and handed to the build,
-or two prompts in a row neither answer the step nor name the command. Typing the
-command again reopens a fresh card. Never delete the card to stop the intake.
+or two prompts in a row leave the step unanswered and the command unnamed. Typing the
+command again reopens a fresh card. To stop the intake, close the card.
