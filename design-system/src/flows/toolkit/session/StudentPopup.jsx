@@ -138,7 +138,6 @@ const GoalChart = ({ goalKey, weeks }) => {
             <BulletChart
                 vertical
                 sort={false}
-                bands={false}
                 valueAxis={false}
                 categories={categories}
                 data={data}
