@@ -1,0 +1,88 @@
+/**
+ * Controls use the allowed heights, and controls on one row share a height.
+ *
+ * Buttons are 24, 32 or 48; single-line fields 32 or 40. A row is the
+ * controls a flex row lays out side by side, their vertical extents
+ * overlapping. A control belongs to the nearest flex row above it, reached
+ * through wrappers that hold no other control (a field inside its label
+ * stack sits in the row the stack sits in). One positioned out of flow, like
+ * a button laid over a row, is not laid out by it. The height most of a row's
+ * controls share is the row's, and each one off it is named.
+ */
+
+import { TOLERANCE, byId, round } from './shared.mjs';
+
+const ALLOWED = { button: [24, 32, 48], field: [32, 40] };
+
+const list = (values) => `${values.slice(0, -1).join(', ')} or ${values.at(-1)}`;
+
+const nearest = (value, values) => values.reduce((best, v) => (Math.abs(v - value) < Math.abs(best - value) ? v : best));
+
+const overlaps = (a, b) => a.top < b.top + b.height && b.top < a.top + a.height;
+
+/** The height most controls in a row share; on a tie, the taller. */
+function rowHeight(controls) {
+  const counts = new Map();
+  for (const c of controls) {
+    const h = round(c.box.height);
+    const key = [...counts.keys()].find((k) => Math.abs(k - h) <= TOLERANCE) ?? h;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
+}
+
+export default {
+  id: 'control-height',
+  description: 'Buttons are 24, 32 or 48 and fields 32 or 40; controls on one row share a height.',
+  severity: 'report',
+  source: 'Reflection craft case: buttons 24 / 32 / 48, fields 32 / 40, one height per row',
+  needs: ['control', 'box', 'parent', 'direction'],
+  judge({ elements }) {
+    const findings = [];
+    const controls = elements.filter((e) => ALLOWED[e.control]);
+    for (const c of controls) {
+      const allowed = ALLOWED[c.control];
+      const height = c.box.height;
+      const to = nearest(height, allowed);
+      if (Math.abs(height - to) > TOLERANCE) {
+        findings.push({
+          selector: c.selector,
+          label: c.label,
+          expected: `${c.control} height ${list(allowed)}`,
+          measured: round(height),
+          offset: round(height - to),
+        });
+      }
+    }
+    const index = byId(elements);
+    const held = new Map();
+    for (const c of controls) for (let a = index.get(c.parent); a; a = index.get(a.parent)) held.set(a.id, (held.get(a.id) ?? 0) + 1);
+    const rowOf = (c) => {
+      if (c.positioned) return null;
+      for (let a = index.get(c.parent); a; a = index.get(a.parent)) {
+        if (a.direction === 'row') return a.id;
+        if (a.positioned || held.get(a.id) > 1) return null;
+      }
+      return null;
+    };
+    const rows = new Map();
+    for (const c of controls) {
+      const row = rowOf(c);
+      if (!row) continue;
+      if (!rows.has(row)) rows.set(row, []);
+      rows.get(row).push(c);
+    }
+    for (const members of rows.values()) {
+      // Only the controls that sit side by side: a wrapped second line is its own row.
+      const line = members.filter((c) => members.some((o) => o !== c && overlaps(c.box, o.box)));
+      if (line.length < 2) continue;
+      const shared = rowHeight(line);
+      for (const c of line) {
+        const offset = round(c.box.height - shared);
+        if (Math.abs(offset) <= TOLERANCE) continue;
+        findings.push({ selector: c.selector, label: c.label, expected: `one height per row: ${shared}`, measured: round(c.box.height), offset });
+      }
+    }
+    return findings;
+  },
+};
