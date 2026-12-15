@@ -6,18 +6,23 @@
  * 768 unless `--widths` says otherwise), waits for its fonts, measures it in
  * the page (`scripts/lib/redline/measure.mjs`) and judges the measurements
  * against the rule registry (`scripts/lib/redline/judge.mjs`). The spacing
- * steps come from the token source. It never fails on a finding: it exits 0
- * whatever it finds, and 1 only when the page could not be measured.
+ * steps and control heights come from the token source. Findings are graded
+ * `fail` or `report`, but the command does not gate yet: it exits 0 whatever
+ * it finds, and 1 only when the page could not be measured.
+ *
+ * `--json` prints every finding as the judge returns it, one per width, and
+ * the folded summary (counts, and each distinct finding with its widths)
+ * under its own key.
  *
  * Usage:
  *   npm run redline -- --url http://localhost:4200/iframe.html?id=<story-id>
  *   npm run redline -- --url <url> --widths 1440,768
- *   npm run redline -- --url <url> --json        the findings and summary as JSON
+ *   npm run redline -- --url <url> --json        the per-width findings and the summary as JSON
  */
 
 import { judge, summarize } from './lib/redline/judge.mjs';
 import { measure } from './lib/redline/measure.mjs';
-import { spacingSteps } from './lib/redline/tokens.mjs';
+import { controlHeights, spacingSteps } from './lib/redline/tokens.mjs';
 
 /** The widths a reader's window produces, as the docs hero fit check measures. */
 const WIDTHS = [1440, 1280, 1024, 768];
@@ -50,6 +55,7 @@ try {
 }
 
 const steps = spacingSteps();
+const heights = controlHeights();
 const browser = await chromium.launch();
 const findings = [];
 let measured = 0;
@@ -64,7 +70,7 @@ try {
     await page.evaluate(() => document.fonts.ready);
     const elements = await page.evaluate(measure);
     measured += elements.length;
-    findings.push(...judge({ width, elements }, { steps }));
+    findings.push(...judge({ width, elements }, { steps, heights }));
     await page.close();
   }
 } finally {
@@ -78,7 +84,7 @@ if (!measured) {
 
 const summary = summarize(findings);
 if (json) {
-  console.log(JSON.stringify({ url, widths, summary: { total: summary.total, byRule: summary.byRule }, findings: summary.distinct }, null, 2));
+  console.log(JSON.stringify({ url, widths, findings, summary }, null, 2));
 } else {
   const counts = Object.entries(summary.byRule).map(([rule, n]) => `${rule} ${n}`).join(', ') || 'none';
   console.log(`[redline] ${url}`);

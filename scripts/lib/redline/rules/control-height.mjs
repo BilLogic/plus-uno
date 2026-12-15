@@ -1,7 +1,9 @@
 /**
  * Controls use the allowed heights, and controls on one row share a height.
  *
- * Buttons are 24, 32 or 48; single-line fields 32 or 40. A row is the
+ * A Button's height is one of the control roles it binds, a single-line
+ * field's one of its own (24, 32 or 48 and 32 or 40 today; the judge is
+ * handed them from the token source, `controlHeights`). A row is the
  * controls a flex row lays out side by side, their vertical extents
  * overlapping. A control belongs to the nearest flex row above it, reached
  * through wrappers that hold no other control (a field inside its label
@@ -11,8 +13,6 @@
  */
 
 import { TOLERANCE, byId, nearest, round } from './shared.mjs';
-
-const ALLOWED = { button: [24, 32, 48], field: [32, 40] };
 
 const list = (values) => `${values.slice(0, -1).join(', ')} or ${values.at(-1)}`;
 
@@ -31,15 +31,14 @@ function rowHeight(controls) {
 
 export default {
   id: 'control-height',
-  description: 'Buttons are 24, 32 or 48 and fields 32 or 40; controls on one row share a height.',
+  description: 'Each control is one of the heights its kind binds; controls on one row share a height.',
   severity: 'report',
-  source: 'Reflection craft case: buttons 24 / 32 / 48, fields 32 / 40, one height per row',
-  needs: ['control', 'box', 'parent', 'direction'],
-  judge({ elements }) {
+  source: 'design-system/src/styles/Dimensions.mdx § Controls side by side',
+  judge({ elements }, { heights }) {
     const findings = [];
-    const controls = elements.filter((e) => ALLOWED[e.control]);
+    const controls = elements.filter((e) => heights[e.control]);
     for (const c of controls) {
-      const allowed = ALLOWED[c.control];
+      const allowed = heights[c.control];
       const height = c.box.height;
       const to = nearest(height, allowed);
       if (Math.abs(height - to) > TOLERANCE) {
@@ -53,13 +52,13 @@ export default {
       }
     }
     const index = byId(elements);
-    const held = new Map();
-    for (const c of controls) for (let a = index.get(c.parent); a; a = index.get(a.parent)) held.set(a.id, (held.get(a.id) ?? 0) + 1);
+    const controlsWithin = new Map();
+    for (const c of controls) for (let a = index.get(c.parent); a; a = index.get(a.parent)) controlsWithin.set(a.id, (controlsWithin.get(a.id) ?? 0) + 1);
     const rowOf = (c) => {
       if (c.positioned) return null;
       for (let a = index.get(c.parent); a; a = index.get(a.parent)) {
         if (a.direction === 'row') return a.id;
-        if (a.positioned || held.get(a.id) > 1) return null;
+        if (a.positioned || controlsWithin.get(a.id) > 1) return null;
       }
       return null;
     };

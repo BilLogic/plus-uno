@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import { judge } from './judge.mjs';
 import { measure } from './measure.mjs';
-import { spacingSteps } from './tokens.mjs';
+import { controlHeights, spacingSteps } from './tokens.mjs';
 
 /** Why the page cannot be rendered here, or null: playwright will not load, or its Chromium is missing. */
 async function browserMissing() {
@@ -80,7 +80,7 @@ test('measure: returns the boxes, gaps, insets, rows and controls the judge need
     assert.equal(elements.filter((e) => e.tag === 'textarea').length, 0, 'a text area is not a single-line field');
 
     // And the judge reads it: equal gaps and off-scale heights come out.
-    const rules = new Set(judge({ width: 800, elements }, { steps: spacingSteps() }).map((f) => f.rule));
+    const rules = new Set(judge({ width: 800, elements }, { steps: spacingSteps(), heights: controlHeights() }).map((f) => f.rule));
     assert.deepEqual([...rules].sort(), ['control-height', 'group-gap']);
   } finally {
     await browser.close();

@@ -13,6 +13,10 @@
  * the groups do not read apart, as in the pre-redesign Reflection form's
  * equal 12s. Larger by less than 8 is reported as weak separation. There is
  * no upper limit: the Sidebar's rows 2 apart in groups 16 apart pass.
+ *
+ * Both edges carry the half-pixel layout tolerance: a margin up to 0.5 still
+ * counts as equal, and a margin of 7.5 (8 minus the tolerance) already counts
+ * as clear, so 7.6 passes and 7.4 is weak.
  */
 
 import { TOLERANCE, byId, mainGap, round } from './shared.mjs';
@@ -24,8 +28,7 @@ export default {
   id: 'group-gap',
   description: 'The gap between groups is larger than the gap inside them: equal or smaller fails, larger by under 8 is weak.',
   severity: 'fail',
-  source: 'Reflection craft case and Bill’s ruling on the spacing source: inside a group is smaller than between groups',
-  needs: ['parent', 'direct', 'direction', 'rowGap', 'columnGap', 'children'],
+  source: 'design-system/src/styles/Spacing.mdx § Space between groups is larger than space inside them',
   judge({ elements }) {
     const index = byId(elements);
     const groupsOf = new Map();
@@ -38,12 +41,12 @@ export default {
     const findings = [];
     for (const [id, groups] of groupsOf) {
       const outer = index.get(id);
-      const around = mainGap(outer);
-      if (groups.length < 2 || !(around > 0)) continue;
-      // The widest gap inside any group is the one the gap around them must clear.
+      const between = mainGap(outer);
+      if (groups.length < 2 || !(between > 0)) continue;
+      // The widest gap inside any group is the one the gap between them must clear.
       const widest = groups.reduce((a, b) => (mainGap(b) > mainGap(a) ? b : a));
       const inside = mainGap(widest);
-      const margin = around - inside;
+      const margin = between - inside;
       if (margin >= CLEAR_MARGIN - TOLERANCE) continue;
       const fails = margin <= TOLERANCE;
       findings.push({
@@ -53,7 +56,7 @@ export default {
         expected: fails
           ? `gap between groups larger than the ${round(inside)} inside ${widest.selector}`
           : `gap between groups at least ${round(inside + CLEAR_MARGIN)} (8 more than the ${round(inside)} inside ${widest.selector}); weak separation`,
-        measured: round(around),
+        measured: round(between),
         offset: round(fails ? margin : margin - CLEAR_MARGIN),
       });
     }

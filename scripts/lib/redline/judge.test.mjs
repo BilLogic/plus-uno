@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { test } from 'node:test';
 
 import { judge, summarize } from './judge.mjs';
 import { RULES } from './rules/index.mjs';
-import { spacingSteps } from './tokens.mjs';
+import { controlHeights, spacingSteps } from './tokens.mjs';
 
 /** The spacing scale as `_scales.scss` declares it, so the tests read like the redlines. */
 const STEPS = [0, 1, 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48, 64, 80];
+/** The control heights as the `--control-*` roles resolve. */
+const HEIGHTS = { button: [24, 32, 48], field: [32, 40] };
 
 let next = 0;
 /** One measured element, with only what a test cares about filled in. */
@@ -37,10 +40,14 @@ const control = (kind, height, props = {}) =>
   el({ tag: kind === 'button' ? 'button' : 'input', control: kind, box: { left: 0, top: 0, width: 80, height }, ...props });
 
 const run = (elements, only) =>
-  judge({ width: 1440, elements }, { steps: STEPS, rules: only ? RULES.filter((r) => r.id === only) : RULES });
+  judge({ width: 1440, elements }, { steps: STEPS, heights: HEIGHTS, rules: only ? RULES.filter((r) => r.id === only) : RULES });
 
 test('the spacing steps are read from the token source, not restated', () => {
   assert.deepEqual(spacingSteps(), STEPS);
+});
+
+test('the control heights resolve from the token source: buttons 24 / 32 / 48, fields 32 / 40', () => {
+  assert.deepEqual(controlHeights(), HEIGHTS);
 });
 
 test('every rule has an id, a description, a severity, a source and a judge', () => {
@@ -50,6 +57,16 @@ test('every rule has an id, a description, a severity, a source and a judge', ()
     assert.equal(typeof rule.description, 'string');
     assert.ok(rule.source);
     assert.equal(typeof rule.judge, 'function');
+  }
+});
+
+test('every rule cites the repo doc that owns it, and the section it names is in that doc', () => {
+  for (const rule of RULES) {
+    const [file, ...sections] = rule.source.split(' § ');
+    const doc = fs.readFileSync(new URL(`../../../${file}`, import.meta.url), 'utf8');
+    for (const section of sections.join(' § ').split(' and § ').filter(Boolean)) {
+      assert.ok(doc.includes(`title="${section}"`), `${rule.id}: ${file} has no section "${section}"`);
+    }
   }
 });
 
@@ -144,6 +161,12 @@ test('group-gap: the edges sit half a pixel either side of equal and of 8 more',
   assert.deepEqual(severities(12.6, 12), ['report']);
   assert.deepEqual(severities(19.4, 12), ['report']);
   assert.deepEqual(severities(19.5, 12), []);
+});
+
+test('group-gap: weak separation ends at 8 minus the half-pixel tolerance: 7.4 is weak, 7.6 is clear', () => {
+  const severities = (margin) => run(groups(12 + margin, 12, 12), 'group-gap').map((f) => f.severity);
+  assert.deepEqual(severities(7.4), ['report']);
+  assert.deepEqual(severities(7.6), []);
 });
 
 test('group-gap: lists nested inside items beside other content are part of those items, not groups', () => {
@@ -278,7 +301,7 @@ test('control-height: controls stacked in a column are not one row', () => {
 // summary
 
 test('summarize counts findings by rule and names each distinct element once across widths', () => {
-  const findings = [1440, 768].flatMap((width) => judge({ width, elements: [column(14, { selector: 'div.x', label: 'x' })] }, { steps: STEPS }));
+  const findings = [1440, 768].flatMap((width) => judge({ width, elements: [column(14, { selector: 'div.x', label: 'x' })] }, { steps: STEPS, heights: HEIGHTS }));
   const summary = summarize(findings);
   assert.deepEqual(summary.byRule, { 'token-step': 2 });
   assert.equal(summary.total, 2);
@@ -287,11 +310,11 @@ test('summarize counts findings by rule and names each distinct element once acr
 });
 
 test('summarize keeps two elements apart when they share a selector but not a label', () => {
-  const findings = judge({ width: 1440, elements: [control('field', 38, { selector: 'div.plus-field', label: 'Name' }), control('field', 38, { selector: 'div.plus-field', label: 'Notes' })] }, { steps: STEPS });
+  const findings = judge({ width: 1440, elements: [control('field', 38, { selector: 'div.plus-field', label: 'Name' }), control('field', 38, { selector: 'div.plus-field', label: 'Notes' })] }, { steps: STEPS, heights: HEIGHTS });
   assert.equal(summarize(findings).distinct.length, 2);
 });
 
 test('summarize lists a width once when two like elements share a selector', () => {
-  const findings = judge({ width: 1440, elements: [column(14, { selector: 'li', label: 'x' }), column(14, { selector: 'li', label: 'x' })] }, { steps: STEPS });
+  const findings = judge({ width: 1440, elements: [column(14, { selector: 'li', label: 'x' }), column(14, { selector: 'li', label: 'x' })] }, { steps: STEPS, heights: HEIGHTS });
   assert.deepEqual(summarize(findings).distinct[0].widths, [1440]);
 });

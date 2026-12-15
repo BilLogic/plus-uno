@@ -33,8 +33,7 @@ export default {
   id: 'token-step',
   description: 'Every gap and inset (padding, plus a framing border) is a step on the spacing scale.',
   severity: 'report',
-  source: 'Reflection craft case: every gap and size is a token step',
-  needs: ['rowGap', 'columnGap', 'children', 'inset'],
+  source: 'design-system/src/styles/Spacing.mdx § Overview and § Template tokens',
   judge({ elements }, { steps }) {
     const findings = [];
     for (const element of elements) {

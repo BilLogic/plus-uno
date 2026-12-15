@@ -11,12 +11,13 @@ import { RULES } from './rules/index.mjs';
 
 /**
  * @param {{ width: number, elements: object[] }} measurement one page at one width
- * @param {{ rules?: object[], steps: number[] }} options `steps` is the spacing scale in px
+ * @param {{ rules?: object[], steps: number[], heights: Record<string, number[]> }} options
+ *   `steps` is the spacing scale in px; `heights` the allowed control heights per kind
  */
-export function judge(measurement, { rules = RULES, steps }) {
+export function judge(measurement, { rules = RULES, steps, heights }) {
   const findings = [];
   for (const rule of rules) {
-    for (const found of rule.judge(measurement, { steps })) {
+    for (const found of rule.judge(measurement, { steps, heights })) {
       findings.push({
         rule: rule.id,
         // A rule may grade its own findings (a failure and a weaker report); otherwise its default stands.

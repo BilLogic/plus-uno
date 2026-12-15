@@ -172,9 +172,9 @@ Use the same token for the same relationship everywhere. A slightly-off value us
 
 When a gap is unclear, start a step larger and step down until related things read together. A little too much space reads better than a little too little.
 
-### Space between groups is never smaller than space inside them
+### Space between groups is larger than space inside them
 
-The gap between two groups is at least the gap within each, or the groups blur together.
+Group, then separate: the gap between two groups is larger than the gap within each. An equal or smaller gap blurs the groups together; one less than 8 larger separates them only weakly. There is no upper limit: Sidebar rows 2 apart sit in groups 16 apart. The redline check (`npm run redline`) measures this on a rendered page.
 
 ### The gap inside never exceeds the pad
 
