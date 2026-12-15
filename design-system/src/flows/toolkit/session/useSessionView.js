@@ -12,7 +12,9 @@ const indexOfStage = (id) => SESSION_STAGES.findIndex((stage) => stage.id === id
  * id (`{ attendance, engagement }`); `notes` holds each student's Today's
  * note from the student pop-up, by student id; `goals` holds each finished
  * goal check-in, by student id (`{ effort, progress, strategy }`), which
- * marks the student Checked; `shareHidden` is set once Don't show again
+ * marks the student Checked; `editingGoal` holds the student whose check-in
+ * is being edited, which un-checks them until the update is saved;
+ * `shareHidden` is set once Don't show again
  * hides the goal check-in's share message; `names` holds each preferred
  * name saved, by student id (`{ name, was, at }`); `reports` each roster
  * change sent to the supervisor, by student id (`{ change, detail, match,
@@ -21,7 +23,7 @@ const indexOfStage = (id) => SESSION_STAGES.findIndex((stage) => stage.id === id
  * of the furthest stage the tutor has been on; `draft` is the reflection as
  * Reflect last reported it (`{ screen, answers }`).
  */
-const FRESH = { stage: SESSION_STAGES[0].id, checked: {}, recorded: {}, notes: {}, goals: {}, shareHidden: false, names: {}, reports: {}, walkIns: {}, furthest: 0, reflected: false, draft: null, leadRequestedAt: null };
+const FRESH = { stage: SESSION_STAGES[0].id, checked: {}, recorded: {}, notes: {}, goals: {}, editingGoal: null, shareHidden: false, names: {}, reports: {}, walkIns: {}, furthest: 0, reflected: false, draft: null, leadRequestedAt: null };
 
 /** A session's state as given: a stage given alone counts as reached. */
 const startOf = (given = {}) => ({
@@ -76,7 +78,18 @@ const useSessionView = (initial) => {
     const finishCheckin = useCallback((id, studentId, result) => change(id, (s) => ({
         ...s,
         goals: { ...s.goals, [studentId]: result },
+        editingGoal: null,
     })), [change]);
+
+    const startGoalEdit = useCallback((id, studentId) => change(id, (s) => ({
+        ...s,
+        editingGoal: studentId,
+    })), [change]);
+
+    // Named with a student, it ends only that student's edit; with none, whichever is open.
+    const clearGoalEdit = useCallback((id, studentId) => change(id, (s) => (
+        studentId && s.editingGoal !== studentId ? s : { ...s, editingGoal: null }
+    )), [change]);
 
     // Null takes the name away, back to the legal one.
     const savePreferredName = useCallback((id, studentId, entry) => change(id, (s) => {
@@ -105,8 +118,8 @@ const useSessionView = (initial) => {
     const reset = useCallback(() => setById(seed), [seed]);
 
     return useMemo(
-        () => ({ stateOf, goTo, check, record, saveNote, finishCheckin, savePreferredName, sendReport, answerWalkIn, hideShare, requestLead, markReflected, saveDraft, reset }),
-        [answerWalkIn, check, finishCheckin, goTo, hideShare, markReflected, record, requestLead, reset, saveDraft, saveNote, savePreferredName, sendReport, stateOf]
+        () => ({ stateOf, goTo, check, record, saveNote, finishCheckin, startGoalEdit, clearGoalEdit, savePreferredName, sendReport, answerWalkIn, hideShare, requestLead, markReflected, saveDraft, reset }),
+        [answerWalkIn, check, clearGoalEdit, finishCheckin, goTo, hideShare, markReflected, record, requestLead, reset, saveDraft, saveNote, savePreferredName, sendReport, startGoalEdit, stateOf]
     );
 };
 
