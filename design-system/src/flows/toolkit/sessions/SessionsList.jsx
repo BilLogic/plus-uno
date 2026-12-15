@@ -49,6 +49,8 @@ export const RANGES = [
     { key: 'semester', label: 'Semester', hasBands: true, hasEarlier: true },
 ];
 
+const MINE_ROWS_PER_PAGE = 25;
+
 const subtle = { color: 'var(--ds-text-subtle)' };
 const medium = { fontWeight: 'var(--type-weight-medium)' };
 /** Teacher and period stay together, so a cell that wraps drops them to the second line whole. */
@@ -484,6 +486,8 @@ const SessionsList = ({
     onFormatChange,
     week: weekProp,
     onWeekChange,
+    page: pageProp,
+    onPageChange,
     onTakeSession,
     onSignUp,
     onOpenSession,
@@ -501,6 +505,31 @@ const SessionsList = ({
     const [format, setFormat] = useControllable(formatProp, defaultFormat, onFormatChange);
     const [week, setWeek] = useControllable(weekProp, weekOfNow(now), onWeekChange);
     const [sort, setSort] = useState({ key: 'date', order: 'ascending' });
+    const [page, setPage] = useControllable(pageProp, 1, onPageChange);
+
+    const [prevRangeKey, setPrevRangeKey] = useState(rangeKey);
+    if (rangeKey !== prevRangeKey) {
+        setPrevRangeKey(rangeKey);
+        setPage(1);
+    }
+    const [prevSearch, setPrevSearch] = useState(search);
+    if (search !== prevSearch) {
+        setPrevSearch(search);
+        setPage(1);
+    }
+
+    const handleRangeChange = (next) => {
+        setRange(next);
+        setPage(1);
+    };
+    const handleSearchChange = (next) => {
+        setSearch(next);
+        setPage(1);
+    };
+    const handleSort = ({ key, sortOrder }) => {
+        setSort({ key, order: sortOrder });
+        setPage(1);
+    };
     const rangeMenuId = useId();
     const handlers = {
         onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection, onCallOff, onWithdrawCallOff,
@@ -526,22 +555,55 @@ const SessionsList = ({
     const resetFilters = () => {
         setSearch('');
         setRange(RANGES[0].key);
+        setPage(1);
     };
 
-    const mineRows = noMatch ? [] : [
-        ...(showEarlierBand ? [earlierBandRow(earlier, earlierMatches.length)] : []),
-        ...sortGroup(earlierMatches.map((row) => earlierRow(row, handlers)), sort),
-        ...weeksInOrder.flatMap((week) => [
-            ...(showWeekBands ? [bandRow(week.band)] : []),
-            ...sortGroup(week.rows.map((row) => mineRow(row, today, handlers, { now, callOff: callOffs[row.id], supervisor })), sort),
-        ]),
-    ];
+    const totalSessions = sessionCount + earlierMatches.length;
+    const totalPages = Math.max(1, Math.ceil(totalSessions / MINE_ROWS_PER_PAGE));
+    const currentPage = Math.min(Math.max(1, page), totalPages);
+    const startIndex = (currentPage - 1) * MINE_ROWS_PER_PAGE;
+    const endIndex = startIndex + MINE_ROWS_PER_PAGE;
+
+    const groups = [];
+    if (earlierMatches.length > 0) {
+        groups.push({
+            band: showEarlierBand ? earlierBandRow(earlier, earlierMatches.length) : null,
+            rows: sortGroup(earlierMatches.map((row) => earlierRow(row, handlers)), sort),
+        });
+    }
+    weeksInOrder.forEach((week) => {
+        groups.push({
+            band: showWeekBands ? bandRow(week.band) : null,
+            rows: sortGroup(week.rows.map((row) => mineRow(row, today, handlers, { now, callOff: callOffs[row.id], supervisor })), sort),
+        });
+    });
+
+    let sessionOffset = 0;
+    const mineRows = [];
+    if (!noMatch) {
+        for (const group of groups) {
+            const groupStart = sessionOffset;
+            const groupEnd = groupStart + group.rows.length;
+            sessionOffset = groupEnd;
+
+            const visibleStart = Math.max(groupStart, startIndex);
+            const visibleEnd = Math.min(groupEnd, endIndex);
+
+            if (visibleStart < visibleEnd) {
+                const visibleSessions = group.rows.slice(visibleStart - groupStart, visibleEnd - groupStart);
+                if (group.band) {
+                    mineRows.push(group.band);
+                }
+                mineRows.push(...visibleSessions);
+            }
+        }
+    }
 
     const isCalendar = format === 'calendar';
     const weekNav = <WeekNav monday={week} onToday={() => setWeek(weekOfNow(now))} onShift={(by) => setWeek(shiftWeek(week, by))} />;
     const isMineList = !isCalendar && view === 'mine';
     const searchControl = isCalendar ? weekNav : isMineList ? (
-        <SearchField placeholder="Search sessions" spacing="compact" value={search} onValueChange={setSearch} />
+        <SearchField placeholder="Search sessions" spacing="compact" value={search} onValueChange={handleSearchChange} />
     ) : undefined;
     const filters = isMineList ? [
         {
@@ -555,7 +617,7 @@ const SessionsList = ({
                     trigger={trigger}
                     value={range.key}
                     options={RANGES.map((r) => ({ value: r.key, label: r.label }))}
-                    onChange={setRange}
+                    onChange={handleRangeChange}
                     isSearchable={false}
                     marker="check"
                 />
@@ -633,11 +695,13 @@ const SessionsList = ({
                         label="Your sessions"
                         head={MINE_HEAD}
                         rows={mineRows}
-                        totalRows={sessionCount + earlierMatches.length}
+                        totalRows={totalSessions}
                         sortKey={sort.key}
                         sortOrder={sort.order}
-                        onSort={({ key, sortOrder }) => setSort({ key, order: sortOrder })}
-                        rowsPerPage={25}
+                        onSort={handleSort}
+                        page={currentPage}
+                        onSetPage={setPage}
+                        rowsPerPage={MINE_ROWS_PER_PAGE}
                         state={noMatch ? 'no results' : undefined}
                         noResultsView={(
                             <EmptyState
@@ -706,6 +770,10 @@ SessionsList.propTypes = {
     week: PropTypes.string,
     /** Called with the new week's Monday on Today, Previous week and Next week. */
     onWeekChange: PropTypes.func,
+    /** The page Mine shows. When omitted, the list manages its own, from page 1. */
+    page: PropTypes.number,
+    /** Called with the new page index when the tutor navigates pages. */
+    onPageChange: PropTypes.func,
     /** A fill-in's Take session: called with the row and where it was pressed, `{ from }`: `open` (Open to you), `all` (All sessions) or `calendar`. */
     onTakeSession: PropTypes.func,
     /** A weekly slot's Sign up: called with the row and where it was pressed, `{ from }`: `open`, `all` or `calendar`. */
