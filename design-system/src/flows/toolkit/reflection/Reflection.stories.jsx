@@ -46,6 +46,9 @@ export const WholeFlow = {
 
         await pageTitle(canvas, 'How did each student do?');
         await expect(current()).toHaveTextContent('Students');
+        // Once the step has slid in, only the step in view is left on the stage.
+        await waitFor(() => expect(canvasElement.querySelector('[data-step-stage]')).toHaveAttribute('data-step-phase', 'settled'));
+        await expect(canvasElement.querySelector('[data-step-role="previous"]'), 'the step left behind is gone').toBeNull();
         await answerStudents(canvas);
         await userEvent.click(canvas.getByRole('button', { name: 'Next: Wrap-up' }));
 
