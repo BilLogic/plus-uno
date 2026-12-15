@@ -163,7 +163,7 @@ test('measure: returns the boxes, gaps, insets, rows and controls the judge need
     const found = new Set(judge({ width: 800, height: 600, elements: parts }, values).map((f) => f.rule));
     assert.ok(found.has('heading-gap'), 'the heading sits as close as the rows');
     assert.ok(!found.has('left-edge'), 'heading and rows share the text edge');
-    assert.ok(!found.has('one-selected') && !found.has('table-flush') && !found.has('z-order') && !found.has('one-filled'));
+    assert.ok(!found.has('one-selected') && !found.has('table-flush') && !found.has('z-order') && !found.has('one-primary'));
   } finally {
     await browser.close();
   }
@@ -224,7 +224,7 @@ test('fixture: the reflection form before its redesign reports exactly its two f
       await page.waitForSelector('.redline-fixture-reflection .plus-btn', { timeout: 60_000 });
       await page.evaluate(() => document.fonts.ready);
       const elements = await page.evaluate(measure, MEASURE_PARTS);
-      const filled = judge({ width, height: 900, elements }, values).filter((f) => f.rule === 'one-filled');
+      const filled = judge({ width, height: 900, elements }, values).filter((f) => f.rule === 'one-primary');
       assert.deepEqual(filled.map((f) => f.label), ['Save draft', 'Submit reflection'], `at ${width}`);
       await page.close();
     }

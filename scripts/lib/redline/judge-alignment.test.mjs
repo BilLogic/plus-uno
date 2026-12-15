@@ -9,12 +9,13 @@ import { layerSteps, modalFit, popupPlacement } from './tokens.mjs';
 
 /** The values as the tokens resolve today, written out so the tests read like the redlines. */
 const LAYERS = [
-  { step: 'overlay', token: '--layer-navigation', value: 200, carriers: LAYER_LADDER[0].carriers },
-  { step: 'menu', token: '--layer-popup', value: 400, carriers: LAYER_LADDER[1].carriers },
-  { step: 'Blanket', token: '--layer-blanket', value: 500, carriers: LAYER_LADDER[2].carriers },
-  { step: 'Modal', token: '--layer-modal', value: 510, carriers: LAYER_LADDER[3].carriers },
-  { step: 'Flag', token: '--layer-flag', value: 600, carriers: LAYER_LADDER[4].carriers },
-  { step: 'Tooltip', token: '--layer-tooltip', value: 800, carriers: LAYER_LADDER[5].carriers },
+  { step: 'overlay', token: '--layer-navigation', value: 200, carriers: LAYER_LADDER[0].carriers, accepts: [199, 203] },
+  { step: 'dialog', token: '--layer-dialog', value: 300, carriers: LAYER_LADDER[1].carriers, accepts: [] },
+  { step: 'menu', token: '--layer-popup', value: 400, carriers: LAYER_LADDER[2].carriers, accepts: [] },
+  { step: 'Blanket', token: '--layer-blanket', value: 500, carriers: LAYER_LADDER[3].carriers, accepts: [] },
+  { step: 'Modal', token: '--layer-modal', value: 510, carriers: LAYER_LADDER[4].carriers, accepts: [] },
+  { step: 'Flag', token: '--layer-flag', value: 600, carriers: LAYER_LADDER[5].carriers, accepts: [] },
+  { step: 'Tooltip', token: '--layer-tooltip', value: 800, carriers: LAYER_LADDER[6].carriers, accepts: [] },
 ];
 const POPUP = { offset: 4, screenGap: 8, minWidth: 160, maxWidth: 320 };
 const MODAL = { padX: 16, padY: 64, shortPadY: 24, shortBelow: 640, bodyMin: 80 };
@@ -244,30 +245,45 @@ test('table-flush: a table outside a Section is not judged', () => {
   assert.deepEqual(run([table({ left: 40, right: 1000 }, null)], 'table-flush'), []);
 });
 
-// one-filled
+// one-primary
 
 const button = (appearance, props = {}) => el({ tag: 'button', control: 'button', classes: ['plus-btn', `plus-btn--${appearance}`], box: box(0, 0, 80, 32), ...props });
 
-test('one-filled: one primary beside default and subtle buttons passes', () => {
-  assert.deepEqual(run([button('primary'), button('default'), button('subtle'), button('link')], 'one-filled'), []);
+test('one-primary: one primary beside default and subtle buttons passes', () => {
+  assert.deepEqual(run([button('primary'), button('default'), button('subtle'), button('link')], 'one-primary'), []);
 });
 
-test('one-filled: two filled buttons are both named', () => {
-  const findings = run([button('primary', { label: 'Save draft' }), button('danger', { label: 'Submit reflection' })], 'one-filled');
+test('one-primary: two filled buttons in one area are both named', () => {
+  const findings = run([button('primary', { label: 'Save draft' }), button('danger', { label: 'Submit reflection' })], 'one-primary');
   assert.deepEqual(findings.map((f) => f.label), ['Save draft', 'Submit reflection']);
-  assert.match(findings[0].expected, /one enabled filled button.*2 here \(Save draft, Submit reflection\)/);
+  assert.match(findings[0].expected, /one enabled Primary per area.*2 here \(Save draft, Submit reflection\)/);
   assert.equal(findings[0].measured, 2);
 });
 
-test('one-filled: a disabled filled button does not count', () => {
-  assert.deepEqual(run([button('primary'), button('primary', { disabled: true })], 'one-filled'), []);
+test('one-primary: two Primary in different areas pass; two in one Section or Card fail', () => {
+  const a = part('card');
+  const b = part('card');
+  assert.deepEqual(run([a, b, button('primary', { parent: a.id }), button('primary', { parent: b.id })], 'one-primary'), []);
+  const section = part('section');
+  const inner = part('card', { parent: section.id });
+  assert.deepEqual(run([section, inner, button('primary', { parent: section.id }), button('primary', { parent: inner.id })], 'one-primary'), []);
+  assert.equal(run([a, button('primary', { parent: a.id }), button('ai', { parent: a.id })], 'one-primary').length, 2);
+  assert.equal(run([section, button('primary', { parent: section.id }), button('primary', { parent: section.id })], 'one-primary').length, 2);
 });
 
-test('one-filled: an open Modal is the view; the page under its Blanket is out of reach', () => {
+test('one-primary: buttons outside any area share the page, the page header with its actions', () => {
+  assert.equal(run([button('primary'), button('primary')], 'one-primary').length, 2);
+});
+
+test('one-primary: a disabled filled button does not count', () => {
+  assert.deepEqual(run([button('primary'), button('primary', { disabled: true })], 'one-primary'), []);
+});
+
+test('one-primary: an open Modal is an area; the page under its Blanket is out of reach', () => {
   const blanket = part('blanket', { zIndex: 500 });
   const modal = part('modal', { parent: blanket.id });
-  assert.deepEqual(run([button('primary', { label: 'Page action' }), blanket, modal, button('primary', { parent: modal.id, label: 'Confirm' })], 'one-filled'), []);
-  assert.equal(run([blanket, modal, button('primary', { parent: modal.id }), button('ai', { parent: modal.id })], 'one-filled').length, 2);
+  assert.deepEqual(run([button('primary', { label: 'Page action' }), blanket, modal, button('primary', { parent: modal.id, label: 'Confirm' })], 'one-primary'), []);
+  assert.equal(run([blanket, modal, button('primary', { parent: modal.id }), button('ai', { parent: modal.id })], 'one-primary').length, 2);
 });
 
 // card-in-card and table-in-card
@@ -418,14 +434,22 @@ test('z-order: every carrier exactly on its own step passes', () => {
   );
 });
 
-test('z-order: the ladder is strict: a layer at 300, off the ladder, is named with the value and the nearest step', () => {
-  const [finding, ...rest] = run([part('panelLayer', { zIndex: 300, label: 'Panel' })], 'z-order');
+test('z-order: the dialog step is real: a Panel at 300 passes', () => {
+  assert.deepEqual(run([part('panelLayer', { zIndex: 300 }), part('panelOverlay', { zIndex: 300 })], 'z-order'), []);
+});
+
+test('z-order: the Frame offsets, one below and three above navigation, are accepted', () => {
+  assert.deepEqual(run([part('panelPeek', { zIndex: 203 }), part('panelOverlay', { zIndex: 203 }), part('sidebarRaised', { zIndex: 199 })], 'z-order'), []);
+});
+
+test('z-order: a value off the ladder is still named with its nearest step', () => {
+  const [finding, ...rest] = run([part('panelLayer', { zIndex: 250, label: 'Panel' })], 'z-order');
   assert.equal(rest.length, 0);
-  assert.equal(finding.measured, 300);
-  assert.equal(finding.offset, 100);
-  assert.match(finding.expected, /^z-index 200 \(--layer-navigation\), the overlay step; 300 is off the ladder; the nearest step is overlay at 200/);
-  // A local offset inside a step is off the ladder too.
-  assert.equal(run([part('panelPeek', { zIndex: 203 })], 'z-order').length, 1);
+  assert.equal(finding.measured, 250);
+  assert.match(finding.expected, /250 is off the ladder; the nearest step is overlay at 200/);
+  assert.match(run([part('panelPeek', { zIndex: 204 })], 'z-order')[0].expected, /nearest step is overlay at 200/);
+  // 300 is a step, but not the popup's.
+  assert.match(run([part('popupPositioner', { zIndex: 300 })], 'z-order')[0].expected, /on the dialog step instead/);
 });
 
 test("z-order: a carrier on another step's value is named with the step it took", () => {
@@ -441,8 +465,7 @@ test('z-order: edge: one off its step is named; a value between two steps names 
   assert.equal(run([part('popupPositioner', { zIndex: 401 })], 'z-order').length, 1);
   assert.match(run([part('popupPositioner', { zIndex: 1 })], 'z-order')[0].expected, /nearest step is overlay at 200/);
   assert.match(run([part('popupPositioner', { zIndex: 499 })], 'z-order')[0].expected, /nearest step is Blanket at 500/);
-  assert.match(run([part('popupPositioner', { zIndex: 300 })], 'z-order')[0].expected, /nearest step is overlay at 200/);
-});
+  });
 
 test('z-order: a Modal is a carrier only on a real Blanket, and the stand-in Blanket is not a layer', () => {
   const inline = part('blanket', { classes: [PART_CLASSES.blanketInline], zIndex: 1 });
