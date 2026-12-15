@@ -55,6 +55,12 @@ const medium = { fontWeight: 'var(--type-weight-medium)' };
 /** Teacher and period stay together, so a cell that wraps drops them to the second line whole. */
 const periodText = { ...subtle, whiteSpace: 'nowrap' };
 const inline = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' };
+/** A date and its Today tag stay on one line, so the Date column is as wide as the two. */
+const dateAndTag = { ...inline, whiteSpace: 'nowrap' };
+/** Two tags that do not fit side by side stack, so neither is cut off and the column keeps its width. */
+const stackingTags = { ...inline, flexWrap: 'wrap' };
+/** A time or a short list of names stays on one line and whole; a table too narrow for its rows scrolls sideways. */
+const oneLine = { whiteSpace: 'nowrap' };
 
 /** A row's Type or Status tag, by what the row is. */
 const KIND_TAGS = {
@@ -177,6 +183,13 @@ const MINE_HEAD = head(WIDTH.mineDate, 'Students', WIDTH.students, 'Status', WID
 /** A Mine row's School and period cell wraps to a second line when the row has too little room for one. */
 const SCHOOL_WRAPS = { overflow: 'wrap' };
 
+/**
+ * A Mine cell keeps its content whole: it never ends a tag, a Button, a time
+ * or a name in an ellipsis. A second tag drops to its own line, and a column
+ * is at least as wide as what it holds.
+ */
+const KEEPS_WHOLE = { overflow: 'wrap' };
+
 /** A row of Open to you or All sessions (`from`: `open` or `all`): date, time, school and period, tutors, its tag, and its action if it has one. */
 const openRow = (row, handlers, from) => {
     const tag = tagOf(row);
@@ -253,8 +266,9 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
         cells: [
             {
                 key: `${row.day} ${row.start}`,
+                ...KEEPS_WHOLE,
                 content: (
-                    <span style={inline}>
+                    <span style={dateAndTag}>
                         <span style={medium}>{row.date}</span>
                         {isToday ? <StatusTag appearance="info">Today</StatusTag> : null}
                     </span>
@@ -262,9 +276,10 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
             },
             {
                 key: row.start,
+                ...KEEPS_WHOLE,
                 content: canceled
-                    ? <span style={{ color: 'var(--ds-text-subtlest)', textDecoration: 'line-through' }}>{row.time}</span>
-                    : row.time,
+                    ? <span style={{ ...oneLine, color: 'var(--ds-text-subtlest)', textDecoration: 'line-through' }}>{row.time}</span>
+                    : <span style={oneLine}>{row.time}</span>,
             },
             {
                 key: row.school,
@@ -287,12 +302,13 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
                     </span>
                 ),
             },
-            { key: row.students, content: <span style={subtle}>{row.students}</span> },
-            { key: statusKey, content: status },
+            { key: row.students, ...KEEPS_WHOLE, content: <span style={{ ...subtle, ...oneLine }}>{row.students}</span> },
+            { key: statusKey, ...KEEPS_WHOLE, content: status },
             // Where the session view opened from: climbing back out returns focus to this cell's Button.
             {
                 key: 'action',
                 align: 'end',
+                ...KEEPS_WHOLE,
                 'data-drill-row': row.id,
                 content: rowActionOf(),
             },
@@ -348,13 +364,14 @@ const earlierRow = (row, handlers) => {
         key: row.id,
         cells: [
             { key: `${row.day} ${row.start}`, content: <span style={medium}>{row.date}</span> },
-            { key: row.start, content: row.time },
+            { key: row.start, ...KEEPS_WHOLE, content: <span style={oneLine}>{row.time}</span> },
             { key: row.school, ...SCHOOL_WRAPS, content: schoolAndPeriod(row) },
-            { key: row.students, content: <span style={subtle}>{row.students}</span> },
+            { key: row.students, ...KEEPS_WHOLE, content: <span style={{ ...subtle, ...oneLine }}>{row.students}</span> },
             {
                 key: left ? left.tag : 'Reflected',
+                ...KEEPS_WHOLE,
                 content: (
-                    <span style={inline}>
+                    <span style={stackingTags}>
                         {left ? (
                             <TipTag id={`${row.id}-left`} tip={left.tip ?? row.uploadTip} appearance="warning">{left.tag}</TipTag>
                         ) : (
@@ -367,7 +384,7 @@ const earlierRow = (row, handlers) => {
                 ),
             },
             // Where a reflection opened from: climbing back out returns focus to this cell's Button, past the row's tags.
-            { key: 'action', align: 'end', 'data-drill-row': row.id, content: action },
+            { key: 'action', align: 'end', ...KEEPS_WHOLE, 'data-drill-row': row.id, content: action },
         ],
     };
 };

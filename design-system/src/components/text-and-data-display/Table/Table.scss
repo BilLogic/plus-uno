@@ -144,6 +144,12 @@
     }
 }
 
+// A link that names the record starts on the cell's text edge, in line with
+// the plain text of the rows around it and of any line under it.
+.plus-table tbody .plus-table-cell-text :is(.plus-btn--link, .plus-btn--danger-link) {
+    padding-inline: 0;
+}
+
 // Wrapping is opt-in, and the row grows by the cell's vertical pad.
 .plus-table tbody .plus-table-cell--wrap {
     padding-block: var(--table-pad-y-cell);
