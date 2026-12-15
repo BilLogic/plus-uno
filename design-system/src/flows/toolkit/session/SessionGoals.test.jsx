@@ -96,7 +96,7 @@ describe('Flows › Toolkit › Session view › Goal check-in', () => {
         await open(user, 'Iris Calloway');
         await press(user, 'Start goal check-in');
         await press(user, "Don't show again");
-        await press(user, 'Close');
+        await press(user, 'Close check-in');
         expect(screen.getByRole('dialog', { name: 'Iris Calloway' })).toBeInTheDocument();
         await press(user, 'Close');
 
@@ -178,10 +178,11 @@ describe('Flows › Toolkit › Session view › Goal check-in', () => {
         expect(goalTag('Tobias Kerr')).toHaveTextContent('Check due');
 
         await press(user, 'Increase Progress goal, skills a week');
-        await press(user, 'Close');
+        await press(user, 'Close check-in');
 
         const leftByClose = screen.getByRole('dialog', { name: 'Tobias Kerr' });
         expect(within(leftByClose).getByRole('tab', { name: 'Goals' })).toHaveAttribute('aria-selected', 'true');
+        expect(within(leftByClose).getByRole('button', { name: 'Edit goals' })).toHaveFocus();
         expect(goalTag('Tobias Kerr')).toHaveTextContent('Checked');
         expect(within(leftByClose).getByText('Checked')).toBeInTheDocument();
         expect(within(leftByClose).getByText('Goal this week: 3 skills')).toBeInTheDocument();

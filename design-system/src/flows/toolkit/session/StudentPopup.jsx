@@ -471,7 +471,8 @@ const StudentPopup = ({
     // says the check-in is an update: this does.
     const [editingGoals, setEditingGoals] = useState(false);
 
-    // Leaving the check-in (Back on the first step, or Close anytime) returns to the Goals tab and focuses its button.
+    // Leaving the check-in (Back on the first step; Close or Escape on any step) returns to the Goals tab with
+    // focus on its button. The pop-up stays open, so the tutor keeps their place with the student.
     const leaveCheckin = () => {
         focusNext.current = focusGoalButton;
         if (editingGoals) onLeaveEdit?.(student.id);
@@ -650,7 +651,7 @@ const StudentPopup = ({
                         {reportPending ? null : <ButtonItem onClick={startReport}>Report a roster change</ButtonItem>}
                     </DropdownMenu>
                 ) : null}
-                <CloseButton label="Close" onClick={inCheckin ? leaveCheckin : handleClose} />
+                <CloseButton label={inCheckin ? 'Close check-in' : 'Close'} onClick={inCheckin ? leaveCheckin : handleClose} />
             </span>
         </div>
     );
@@ -773,7 +774,7 @@ const StudentPopup = ({
     }
 
     return (
-        <InPlaceModalLayer show={show} onClose={handleClose}>
+        <InPlaceModalLayer show={show} onClose={inCheckin ? leaveCheckin : handleClose}>
             <Modal
                 show={show}
                 inline
@@ -787,6 +788,8 @@ const StudentPopup = ({
                 tabs={tabs}
                 activeTab={tab}
                 onTabChange={setTab}
+                // A stray press outside cannot throw away a check-in half filled.
+                blanket={inCheckin ? 'static' : true}
                 onClose={handleClose}
                 footer={footer}
             >
@@ -907,7 +910,7 @@ StudentPopup.propTypes = {
     onSavePreferredName: PropTypes.func,
     /** Send on Report a roster change, once nothing is missing: called with the student's id and `{ change, detail, match, note }`. */
     onSendReport: PropTypes.func,
-    /** Close (outside the goal check-in), Escape or a press on the Blanket. */
+    /** Close, Escape or a press on the Blanket. During the goal check-in, Close and Escape leave the check-in first and a press on the Blanket does nothing. */
     onClose: PropTypes.func,
 };
 

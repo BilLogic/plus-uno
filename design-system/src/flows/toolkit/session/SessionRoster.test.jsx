@@ -379,6 +379,7 @@ describe('Flows › Toolkit › Session view › Roster changes', () => {
         await user.click(screen.getByRole('button', { name: 'Start goal check-in' }));
         expect(screen.getByRole('dialog', { name: 'Izzy C.' })).toBeInTheDocument();
         await user.keyboard('{Escape}');
+        await user.keyboard('{Escape}');
 
         await user.click(screen.getByRole('button', { name: 'Next: Reflect' }));
         await title(/Session information/);
