@@ -6,9 +6,8 @@ description: >
   (Visual, Interaction, Breadth, Depth, Data/Content), then routes to the
   matching deliverable: flow map, wireframe, concept image, storyboard, canvas
   artifact (Claude Design first), static hi-fi mockup in Figma, interactive
-  prompt-spec, or coded build on the design system — a screen that already
-  exists in code leads with a coded build on its Flow or a canvas artifact. Use when the user invokes /uno-prototype or has an approved
-  requirement and needs a reviewable artifact. Not for critique (uno-review),
+  prompt-spec, or coded build on the design system. Use when the user invokes
+  /uno-prototype or has an approved requirement and needs a reviewable artifact. Not for critique (uno-review),
   sharing/handoff (uno-publish), or writing the PRD itself (uno-synthesize).
 argument-hint: "[prd-required] [fidelity]"
 allowed-tools: Read, Grep, Glob, Write, Edit, Bash, Task, mcp__figma__*, mcp__figma-plus__*, mcp__figma-parsnip__*, mcp__notion-plus__*
@@ -48,8 +47,9 @@ work — the designer's manual path carries no skill; it re-joins at review.
    Ends in a confirmed **brief card** — the contract for everything after.
 2. **Understand** — ground via writers/blueprint + researchers/explorer
    (method §1), check whether the screen already exists in code and which canvas
-   surface the runtime has (`references/routing.md`), summarize the PRD back with its story set (drafted here when the
-   PRD has none, for the designer to mark); recommend nothing yet.
+   surface the runtime has (`references/routing.md`), summarize the PRD back
+   with its story set (drafted here when the PRD has none, for the designer to
+   mark); recommend nothing yet.
 3. **Deliver** — the five fidelity dials select the deliverable and its ONE
    reference doc (table below); plan, produce, validate per that doc.
 4. **Exit** — ds-lens pass · one-line manifest · hand to `skills/uno-review`
@@ -64,11 +64,10 @@ design question. Help the designer reduce scope, not grow it.
 
 The five fidelity dimensions (`Visual`, `Interaction`, `Breadth`, `Depth`,
 `Data/Content`) choose the deliverable; UNO routes without gold-plating past the
-dials. Two grounding checks change which one **leads** for the same dials
-(`references/routing.md`): a screen that **already exists in code** leads with a
-coded build on its Flow, or a canvas artifact when the question is a look or
-options to compare, with an outside prompt-spec off the table; and the **canvas surface** is
-Claude Design in Claude. **Rule: only Interaction high or Data/Content high sends
+dials. Two grounding checks change which one **leads** for the same dials, and
+`references/routing.md` owns both: whether the screen **already exists in
+code**, and which **canvas surface** the runtime has (Claude Design in Claude).
+**Rule: only Interaction high or Data/Content high sends
 work to a coded build; high Visual with none–low Interaction routes to a canvas
 artifact (the static hi-fi mockup in Figma where there is no Claude Design), not
 a coded build.**
@@ -88,8 +87,6 @@ Prototype ladder: **Claude Design < Figma < code**. WIP ladder inside it: flow
 map → ASCII → concept image / storyboard → canvas artifact (Figma wireframe or
 static mockup where there is no Claude Design) → interactive → coded build. Each
 rung optional; WIP artifacts exist to converge cheaply before the next rung.
-Runtimes without Claude Design fall back to Figma MCP, then the tool's own
-canvas (`references/routing.md` § 2).
 
 ## Load table
 
@@ -131,9 +128,9 @@ canvas (`references/routing.md` § 2).
   change the DS library (uno-maintain).
 - New packages, Figma writes, and blueprint writes require explicit approval
   or the named writer agent — never direct.
-- **Figma MCP unavailable?** On a Figma route the implement-design workflow halts — ask for
-  exported frames/screenshots and say why; never approximate a Figma design
-  from memory.
+- **Figma MCP unavailable?** On a Figma route the implement-design workflow
+  halts — ask for exported frames/screenshots and say why; never approximate a
+  Figma design from memory.
 
 ## Quality bar
 

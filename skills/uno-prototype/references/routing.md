@@ -27,7 +27,7 @@ Record one of three results in the snapshot: **exists** (Flow and path),
 
 | Result | What leads |
 |---|---|
-| **exists** or **partly** | The page is real, so the lead is a **coded build on that Flow**: extend it, reuse its Frame, Screens and stories (`deliverables/coded-build.md`). A **canvas artifact** leads instead when the dials ask for options to compare or a look to settle before any code (Interaction none–mid, many variants). An outside prompt-spec is off the table as the top pick, since it re-draws what the repo already renders. |
+| **exists** or **partly** | The page is real, so the lead is a **coded build on that Flow**: extend it, reuse its Frame, Screens and stories (`deliverables/coded-build.md`). A **canvas artifact** leads instead when the dials ask for options to compare or a look to settle before any code (Interaction none–mid, many variants). The repo already renders the page, so the lead builds on that render. |
 | **new** | The dials choose, per the table in `SKILL.md`. |
 
 A Flow can be extended in place only when it exists; if the index and the folder
@@ -41,13 +41,11 @@ that answers the design question, and climb when it falls short.
 **Claude is the primary runtime.** Where the session offers **Claude Design**,
 that is the canvas surface, and it is the default for every canvas deliverable:
 the canvas artifact (`deliverables/canvas-artifact.md`), the static hi-fi
-mockup, and the interactive prototype. Claude-native skills and tools come
-first for the rest of the run too. Detect it from the session's tools and
+mockup, and the interactive prototype. Detect it from the session's tools and
 skills; when unsure, ask once during grounding. Say which surface you
 picked and why in the snapshot and in the Q3 suggestion.
 
 **Other runtimes (Cursor, Codex, Gemini CLI and the rest)** have no Claude
 Design. Use the Figma MCP when it is connected (`deliverables/static-mockup.md`),
-otherwise the tool's own design or canvas option. Claim only tools the session
-lists; if none of the three exists, say so and offer the ASCII wireframe or the
-coded build.
+otherwise the tool's own design or canvas option. Claim only tools the
+session lists.

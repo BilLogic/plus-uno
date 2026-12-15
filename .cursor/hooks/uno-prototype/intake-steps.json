@@ -134,7 +134,7 @@
         "functional prototype",
         "hi-fi build on the design system"
       ],
-      "guidance": "Acknowledge the designer's framing from Q2 and route from the confirmed five dials using the routing table in skills/uno-prototype/SKILL.md: only Interaction high or Data/Content high sends work to a coded build; high Visual with none–low Interaction routes to a canvas artifact (the static hi-fi mockup in Figma on DS components where the runtime has no Claude Design). A screen that already exists in code leads with a hi-fi build on its Flow or a canvas artifact, never an outside prompt-spec; name the canvas surface picked and why (references/routing.md). Recommend the deliverable the dials select plus 1–2 competing alternatives from the vocabulary, naming the tradeoff for each."
+      "guidance": "Acknowledge the designer's framing from Q2 and route from the confirmed five dials using the routing table in skills/uno-prototype/SKILL.md: only Interaction high or Data/Content high sends work to a coded build; high Visual with none–low Interaction routes to a canvas artifact (the static hi-fi mockup in Figma on DS components where the runtime has no Claude Design). Name the lead and the canvas surface picked and why (references/routing.md). Recommend the deliverable the dials select plus 1–2 competing alternatives from the vocabulary, naming the tradeoff for each."
     },
     {
       "id": "reflect_exclude",

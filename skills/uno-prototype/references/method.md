@@ -85,8 +85,9 @@ grounding; never re-run the full ritual out of habit.
 ## 2. Choose the route
 
 The designer chooses; UNO routes — and never gold-plates past the ask. The
-leads come from `references/routing.md` and the dials. The confirmed artifact selects the deliverable: a **flow map**, **wireframe,
-canvas artifact or static mockup**, **concept image**, **storyboard**, or **interactive proof**
+leads come from `references/routing.md` and the dials. The confirmed artifact
+selects the deliverable: a **flow map**, **wireframe, canvas artifact or
+static mockup**, **concept image**, **storyboard**, or **interactive proof**
 exits as a prompt-spec (or, where sanctioned, a directly-produced WIP
 artifact); a **hi-fi build** is executed directly on the design system. Each
 deliverable's procedure lives in its own reference; every deliverable honors

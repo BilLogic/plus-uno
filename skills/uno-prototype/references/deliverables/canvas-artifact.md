@@ -1,6 +1,6 @@
 ---
 embodiment: ide
-summary: Canvas artifact on the design system — Claude Design first, one artboard per screen, no coded build
+summary: Canvas artifact on the design system — Claude Design first, one artboard per screen, drawn on the existing look
 ---
 
 <!-- ~450 tokens | Load when: the confirmed deliverable is a canvas artifact (the surface is picked in references/routing.md §2) -->
@@ -26,7 +26,7 @@ Open by restating the confirmed brief card, then name:
 - One artboard per screen or state in scope (Breadth and Depth dials; the
   story IDs by name, including empty and error).
 - Real copy and production-shaped rows (Data/Content dial), from the PRD or the
-  Flow's own data — no lorem.
+  Flow's own data.
 - DS components and token roles by name, read from `design-system/agent-views/`
   and `ds find` / `ds get` / `ds tokens`: a component absent from the index does
   not exist (AGENTS.md § Hard rules 1–3).
@@ -36,7 +36,9 @@ Confirm the plan before producing.
 
 ## Produce (Step 4)
 
-Compose the artboards with the system's look: tokens by role, Font Awesome Free
+In Claude Design, create one design canvas artifact with one artboard per
+screen or state, linked screen to screen for the clickable path, and put its
+link in the manifest below. Compose the artboards with the system's look: tokens by role, Font Awesome Free
 icons, PLUS components. Interaction stays at the dial: static, or the one
 clickable path the brief names. Render and look at every artboard, zooming on
 focus rings and cut-off text, before showing it.

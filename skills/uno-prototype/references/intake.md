@@ -18,7 +18,8 @@ won't-include), and `reflect_confirm` (brief card confirmation).
 holds the step list, the question text, the five dimension definitions, and the
 full deliverable vocabulary (`user flow`, `journey map`, `data-flow map`,
 `ASCII wireframe`, `Figma wireframe`, `concept image`, `storyboard`,
-`canvas artifact`, `static hi-fi mockup`, `interactive prototype`, `functional prototype`,
+`canvas artifact`, `static hi-fi mockup`, `interactive prototype`,
+`functional prototype`,
 `hi-fi build on the design system`). Both the hook runner and this reference
 read that file so hooked and manual sessions offer the exact same questions and
 deliverable options.
@@ -72,8 +73,9 @@ missing-context items (method §4) visibly alongside the output.
 Gate: PRD required (method §0) — if `prd_check` is `No`, stop and route to
 `skills/uno-synthesize`. Once the PRD arrives at `prd_paste`, ground first
 (method §1): summon `writers/blueprint` for the card's flows and constraints,
-and `researchers/explorer` for prior art; record the grounding snapshot, including whether the screen already exists in
-code and which canvas surface the runtime has (`references/routing.md`). Then
+and `researchers/explorer` for prior art; record the grounding snapshot,
+including whether the screen already exists in code and which canvas surface
+the runtime has (`references/routing.md`). Then
 summarize the PRD: feature overview · primary users · core workflow · design
 constraints · remaining uncertainties. **Recommend nothing yet.**
 
@@ -122,9 +124,8 @@ here.
    **Rule:** only **Interaction** high or **Data/Content** high routes to a
    coded build; high **Visual** with none–low **Interaction** routes to a
    **canvas artifact** (the **static hi-fi mockup** in Figma on DS components
-   where the runtime has no Claude Design). A screen that already exists in code
-   leads with a coded build on its Flow or a canvas artifact, with an outside
-   prompt-spec off the table; name the surface picked and why (`references/routing.md`).
+   where the runtime has no Claude Design). Name the lead and the surface picked
+   and why (`references/routing.md`).
 5. **Q4 (`reflect_exclude`) — What should the prototype intentionally NOT include?**
    State the exclusions in prose (screens skipped · interactions left fake ·
    flows omitted · kept stories the dials leave out, by ID), each traceable to
