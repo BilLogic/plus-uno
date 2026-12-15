@@ -860,6 +860,71 @@ export const STUDENT_NOTES = {
     ],
 };
 
+/**
+ * The goal cycle each due goal status runs: To set sets first goals, Update
+ * due updates them, Check due reads them back.
+ */
+export const GOAL_CYCLE_OF = { 'To set': 'set', 'Update due': 'update', 'Check due': 'check' };
+
+/** The weeks a student's goal history shows, oldest first; the last is this week, so far. */
+export const GOAL_WEEKS = ['Nov 3–9', 'Nov 10–16', 'Nov 17–23'];
+
+/** Goals in a check cycle that met both goals last week. */
+const CHECK_GOALS_HIGH = {
+    cycle: 'check',
+    strategyPrompted: false,
+    effort: 40,
+    progress: 3,
+    past: { effort: [[40, 40], [42, 40]], progress: [[2, 3], [3, 3]] },
+    soFar: { effort: 31, progress: 2 },
+    strategy: null,
+};
+
+/** Goals in a check cycle that fell short last week. */
+const CHECK_GOALS_LOW = {
+    cycle: 'check',
+    strategyPrompted: false,
+    effort: 30,
+    progress: 3,
+    past: { effort: [[30, 30], [20, 30]], progress: [[2, 3], [1, 3]] },
+    soFar: { effort: 12, progress: 1 },
+    strategy: null,
+};
+
+/**
+ * Each student's goals, by student id, for the student pop-up's Goals tab
+ * and the goal check-in. `cycle` is the check-in the student runs (`set`,
+ * `update` or `check`); `strategyPrompted` adds the Strategy step; `effort`
+ * (minutes a week) and `progress` (skills a week) are this week's goals,
+ * null until first set; `past` is `[achieved, target]` for each week before
+ * this one, oldest first; `soFar` what is achieved this week; `strategy`
+ * the student's `{ if, then }` plan, or null. A student left out has no goals.
+ */
+export const STUDENT_GOALS = {
+    'iris-calloway': {
+        cycle: 'update',
+        strategyPrompted: true,
+        effort: 25,
+        progress: 2,
+        past: { effort: [[15, 40], [20, 40]], progress: [[3, 3], [2, 3]] },
+        soFar: { effort: 14, progress: 1 },
+        strategy: null,
+    },
+    'wren-haddad': {
+        cycle: 'set',
+        strategyPrompted: true,
+        effort: null,
+        progress: null,
+        past: { effort: [], progress: [] },
+        soFar: null,
+        strategy: null,
+    },
+    'tobias-kerr': CHECK_GOALS_HIGH,
+    'lena-duarte': CHECK_GOALS_HIGH,
+    'mateo-brandt': CHECK_GOALS_LOW,
+    'omar-aziz': CHECK_GOALS_LOW,
+};
+
 /** The session tabs that stand for one of today's sessions, and the session each opens. */
 const TODAYS_SESSION_OF_TAB = { [TODAY_SESSION_TAB.id]: REFLECTION_SESSION.id, [WESTVIEW_TODAY.id]: WESTVIEW_TODAY.id };
 

@@ -4,7 +4,7 @@ import { expect, fn, waitFor, within } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import StudentPopup from './StudentPopup.jsx';
-import { PRE_SESSION_ROSTER, SESSIONS_LEFT, STUDENT_NOTES, STUDENT_TIPS } from '../fixtures.js';
+import { PRE_SESSION_ROSTER, SESSIONS_LEFT, STUDENT_GOALS, STUDENT_NOTES, STUDENT_TIPS } from '../fixtures.js';
 import * as stories from './StudentPopup.stories.jsx';
 
 const studentOf = (id) => {
@@ -19,6 +19,7 @@ const forStudent = (student) => ({
     sessionsLeft: SESSIONS_LEFT[student.id],
     tips: STUDENT_TIPS[student.id] ?? [],
     notes: STUDENT_NOTES[student.id] ?? [],
+    goals: STUDENT_GOALS[student.id],
 });
 
 const DIALOG = '[role="dialog"]';
@@ -40,6 +41,7 @@ export const ANATOMY = [
     { label: 'See all notes', selector: `${NOTES} .plus-template-section-header button`, component: 'Button, subtle', description: 'Turns the Modal into All notes', side: 'end', at: 'middle' },
     { label: 'Today’s note', selector: `${NOTES} textarea`, component: 'TextArea', description: 'Today’s note for this student; it saves as the tutor types', side: 'bottom', at: 'middle' },
     { label: 'Save status', selector: `${NOTES} .plus-field-caption`, component: 'TextArea caption', description: '"Saved" with a check after the note saves; "Notes save as you type" while it is empty', side: 'bottom', at: 'end' },
+    { label: 'Goal check-in', selector: `${DIALOG} .plus-dialog-footer button`, component: 'Button, primary', description: '"Start goal check-in"; "Edit goals" (default) once the student is Checked. It switches this Modal to the goal check-in', side: 'bottom', at: 'end' },
 ];
 
 export const RULES = [
@@ -48,7 +50,8 @@ export const RULES = [
     'Tips are an AI summary of every tutor’s notes, grouped Try, Watch and Avoid. Confidence is High at 3 or more tutors and 5 or more sessions, Medium at 2 and 3, Low below.',
     'Today’s note saves 800 ms after typing stops, and "Saved" shows for 2 seconds. A failed save keeps the text and offers Try again; a note over 500 characters does not save until shortened.',
     'Today’s note is kept with the session for each student: it is still there after closing, a stage change or Save and exit, and arrives in Reflect as the student’s Session note.',
-    'Goals shows its empty state until the student’s first goal check-in.',
+    'Goals shows Effort and Progress, each with this week’s goal and a bullet chart of the weeks so far (the same history as a table for screen readers), and, for a student prompted for one, the strategy or "No strategy set yet". Before the first goal check-in it shows its empty state.',
+    'Start goal check-in, or Edit goals once the student is Checked, switches this Modal to the goal check-in (its own Part).',
 ];
 
 const DEFAULT_PROPS = {
@@ -234,13 +237,40 @@ export const AllNotes = {
     },
 };
 
-/** Goals: the empty state until the first goal check-in. */
+/** Goals: Iris's effort and progress goals, the weeks so far as bullet charts, no strategy yet, and Start goal check-in. */
 export const Goals = {
     name: 'Goals',
     args: { initialTab: 'goals' },
     play: async ({ canvasElement }) => {
         const dialog = dialogOf(canvasElement);
+        await expect(dialog.getByText('Goal this week: 25 min')).toBeInTheDocument();
+        await expect(dialog.getByText('Goal this week: 2 skills')).toBeInTheDocument();
+        await expect(dialog.getByRole('table', { name: 'Goal history: achieved and target each week' })).toBeInTheDocument();
+        await expect(dialog.getByText('No strategy set yet')).toBeInTheDocument();
+        await expect(dialog.getByRole('button', { name: 'Start goal check-in' })).toBeInTheDocument();
+    },
+};
+
+/** Goals checked: Mateo, Checked this week, with Edit goals and no Strategy. */
+export const GoalsChecked = {
+    name: 'Goals checked',
+    args: { ...forStudent(MATEO), initialTab: 'goals' },
+    play: async ({ canvasElement }) => {
+        const dialog = dialogOf(canvasElement);
+        await expect(dialog.getByText('Goal this week: 30 min')).toBeInTheDocument();
+        await expect(dialog.queryByRole('heading', { name: 'Strategy' })).toBeNull();
+        await expect(dialog.getByRole('button', { name: 'Edit goals' })).toBeInTheDocument();
+    },
+};
+
+/** Goals empty: Wren has no goals yet; the empty state, and Start goal check-in to set them. */
+export const GoalsEmpty = {
+    name: 'Goals empty',
+    args: { ...forStudent(WREN), initialTab: 'goals' },
+    play: async ({ canvasElement }) => {
+        const dialog = dialogOf(canvasElement);
         await expect(dialog.getByText('No goals yet')).toBeInTheDocument();
-        await expect(dialog.getByText('Goals show up here after Iris’s first goal check-in.')).toBeInTheDocument();
+        await expect(dialog.getByText('Goals show up here after Wren’s first goal check-in.')).toBeInTheDocument();
+        await expect(dialog.getByRole('button', { name: 'Start goal check-in' })).toBeInTheDocument();
     },
 };

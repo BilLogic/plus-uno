@@ -14,6 +14,7 @@ import {
     rosterOf,
     SESSION_STAGES,
     SESSIONS_LEFT,
+    STUDENT_GOALS,
     STUDENT_NOTES,
     STUDENT_TIPS,
     TODAYS_SESSIONS,
@@ -149,7 +150,11 @@ export const SessionFlowBody = ({
     const isReflect = stage.id === REFLECT;
     // A given roster and its loading state belong to the opened session; another session lists its own students.
     const isOpened = shown.id === session.id;
-    const students = useMemo(() => (isOpened && roster ? roster : rosterOf(shown)), [isOpened, roster, shown]);
+    // A student whose goal check-in is finished in this session shows Checked, on the row and in the pop-up.
+    const checkedGoals = state.goals;
+    const students = useMemo(() => (isOpened && roster ? roster : rosterOf(shown)).map((student) => (
+        checkedGoals[student.id] ? { ...student, goalStatus: 'Checked' } : student
+    )), [checkedGoals, isOpened, roster, shown]);
     const studentsStatus = isOpened ? rosterStatus : 'ready';
     const leave = useCallback(() => onLeave?.(), [onLeave]);
 
@@ -300,7 +305,10 @@ export const SessionFlowBody = ({
     };
 
     const covered = Boolean(popup?.open);
-    const popupStudent = popup?.student;
+    // The pop-up shows the student as the rows do now, so a finished check-in shows Checked at once.
+    const popupStudent = popup && (students.find((s) => s.id === popup.student.id) ?? popup.student);
+    const fixtureGoals = popupStudent ? STUDENT_GOALS[popupStudent.id] : undefined;
+    const finished = popupStudent ? state.goals[popupStudent.id] : undefined;
     const studentPopup = popupStudent ? (
         <StudentPopup
             key={popup.key}
@@ -309,6 +317,10 @@ export const SessionFlowBody = ({
             sessionsLeft={SESSIONS_LEFT[popupStudent.id]}
             tips={STUDENT_TIPS[popupStudent.id]}
             notes={STUDENT_NOTES[popupStudent.id]}
+            goals={fixtureGoals && finished ? { ...fixtureGoals, ...finished } : fixtureGoals}
+            shareHidden={state.shareHidden}
+            onHideShare={() => store.hideShare(shown.id)}
+            onFinishCheckin={(studentId, result) => store.finishCheckin(shown.id, studentId, result)}
             note={state.notes[popupStudent.id] ?? ''}
             onNoteChange={(text) => store.saveNote(shown.id, popupStudent.id, text)}
             onSaveNote={onSaveNote}
@@ -413,7 +425,7 @@ const bodyPropTypes = {
     sessions: PropTypes.arrayOf(sessionShape),
     /**
      * Optional: the host's `useSessionView()`, which keeps each session's
-     * stage, checklist, recorded attendance and engagement, Today's notes and request while
+     * stage, checklist, recorded attendance and engagement, Today's notes, goal check-ins and request while
      * the view is closed. Without it the view keeps its own, from
      * `initialStage`, `initialChecked`, `initialRecorded` and
      * `initialLeadRequestedAt`.
@@ -424,6 +436,8 @@ const bodyPropTypes = {
         check: PropTypes.func.isRequired,
         record: PropTypes.func.isRequired,
         saveNote: PropTypes.func.isRequired,
+        finishCheckin: PropTypes.func.isRequired,
+        hideShare: PropTypes.func.isRequired,
         requestLead: PropTypes.func.isRequired,
         markReflected: PropTypes.func.isRequired,
         saveDraft: PropTypes.func.isRequired,

@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PRE_SESSION_ROSTER, SESSIONS_LEFT, STUDENT_NOTES, STUDENT_TIPS, TODAYS_SESSIONS } from '../fixtures.js';
+import { PRE_SESSION_ROSTER, SESSIONS_LEFT, STUDENT_GOALS, STUDENT_NOTES, STUDENT_TIPS, TODAYS_SESSIONS } from '../fixtures.js';
 import StudentPopup, { NOTE_MAX, NOTE_SAVE_AFTER_MS, NOTE_SAVED_FOR_MS } from './StudentPopup.jsx';
 
 /**
@@ -15,19 +15,29 @@ const student = (id) => PRE_SESSION_ROSTER.find((s) => s.id === id);
 const IRIS = student('iris-calloway');
 const WREN = student('wren-haddad');
 
-/** The pop-up open on a student, holding the note as its host does. */
-const Harness = ({ who = IRIS, initialNote = '', ...props }) => {
+/**
+ * The pop-up open on a student, holding the note, the finished goal check-in
+ * and the share message's Don't show again as its host does.
+ */
+const Harness = ({ who = IRIS, initialNote = '', onFinishCheckin, ...props }) => {
     const [note, setNote] = useState(initialNote);
+    const [checked, setChecked] = useState(null);
+    const [shareHidden, setShareHidden] = useState(false);
+    const goals = STUDENT_GOALS[who.id];
     return (
         <div style={{ position: 'relative', blockSize: '100vh' }}>
             <StudentPopup
                 show
-                student={who}
+                student={checked ? { ...who, goalStatus: 'Checked' } : who}
                 sessionsLeft={SESSIONS_LEFT[who.id]}
                 tips={STUDENT_TIPS[who.id] ?? []}
                 notes={STUDENT_NOTES[who.id] ?? []}
+                goals={goals && checked ? { ...goals, ...checked } : goals}
                 note={note}
                 onNoteChange={setNote}
+                shareHidden={shareHidden}
+                onHideShare={() => setShareHidden(true)}
+                onFinishCheckin={(id, result) => { setChecked(result); onFinishCheckin?.(id, result); }}
                 {...props}
             />
         </div>
@@ -56,7 +66,7 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         expect(within(dialog).getByRole('tab', { name: 'Goals' })).toHaveAttribute('aria-selected', 'false');
         expect(within(dialog).getByRole('button', { name: 'Close' })).toBeInTheDocument();
         expect(within(dialog).queryByRole('button', { name: 'More' }), 'the More menu comes later').toBeNull();
-        expect(within(dialog).queryByRole('button', { name: /goal check-in|Edit goals/ }), 'no goal check-in yet').toBeNull();
+        expect(within(dialog).getByRole('button', { name: 'Start goal check-in' })).toBeInTheDocument();
     });
 
     it('focuses Today’s note on open, empty, with its placeholder and caption', () => {
@@ -129,13 +139,124 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         expect(screen.getByRole('button', { name: 'See all notes' })).toHaveFocus();
     });
 
-    it('shows only the empty state on Goals', async () => {
-        const user = userEvent.setup();
-        render(<Harness />);
-        await user.click(screen.getByRole('tab', { name: 'Goals' }));
-        expect(screen.getByText('No goals yet')).toBeInTheDocument();
-        expect(screen.getByText('Goals show up here after Iris’s first goal check-in.')).toBeInTheDocument();
-        expect(screen.queryByText('Eligible for reward')).toBeNull();
+    describe('Goals', () => {
+        const goalsTab = async (user) => {
+            await user.click(screen.getByRole('tab', { name: 'Goals' }));
+            return screen.getByRole('tabpanel');
+        };
+        const section = (panel, name) => within(panel).getByRole('heading', { level: 2, name }).closest('section');
+
+        it('shows this week’s effort and progress goals, the weekly history in a table, and no reward tag', async () => {
+            const user = userEvent.setup();
+            render(<Harness />);
+            const panel = await goalsTab(user);
+            expect(section(panel, 'Effort')).toHaveTextContent('Goal this week: 25 min');
+            expect(section(panel, 'Progress')).toHaveTextContent('Goal this week: 2 skills');
+            const table = within(panel).getByRole('table', { name: 'Goal history: achieved and target each week' });
+            const rows = within(table).getAllByRole('row').map((row) => [...row.children].map((cell) => cell.textContent));
+            expect(rows).toEqual([
+                ['Week', 'Effort', 'Progress'],
+                ['Nov 3–9', '15 of 40 min', '3 of 3 skills'],
+                ['Nov 10–16', '20 of 40 min', '2 of 3 skills'],
+                ['Nov 17–23 (so far)', '14 of 25 min', '1 of 2 skills'],
+            ]);
+            expect(within(panel).queryByText('Eligible for reward')).toBeNull();
+        });
+
+        it('says "No strategy set yet" for a student prompted for one who has none', async () => {
+            const user = userEvent.setup();
+            render(<Harness />);
+            const panel = await goalsTab(user);
+            expect(section(panel, 'Strategy')).toHaveTextContent('No strategy set yet');
+        });
+
+        it('has no Strategy section for a student not prompted for one', async () => {
+            const user = userEvent.setup();
+            render(<Harness who={student('tobias-kerr')} />);
+            const panel = await goalsTab(user);
+            expect(within(panel).queryByRole('heading', { name: 'Strategy' })).toBeNull();
+            expect(section(panel, 'Effort')).toHaveTextContent('Goal this week: 40 min');
+        });
+
+        it('shows the empty state before a student’s first goals', async () => {
+            const user = userEvent.setup();
+            render(<Harness who={WREN} />);
+            const panel = await goalsTab(user);
+            expect(within(panel).getByText('No goals yet')).toBeInTheDocument();
+            expect(within(panel).getByText('Goals show up here after Wren’s first goal check-in.')).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Start goal check-in' })).toBeInTheDocument();
+        });
+
+        it('offers Edit goals, not Start goal check-in, once the student is checked', () => {
+            render(<Harness who={student('mateo-brandt')} />);
+            expect(screen.getByRole('button', { name: 'Edit goals' })).toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Start goal check-in' })).toBeNull();
+        });
+    });
+
+    describe('Goal check-in', () => {
+        it('switches the same Modal to the check-in, named by the short name, with the share message', async () => {
+            const user = userEvent.setup();
+            render(<Harness />);
+            await user.click(screen.getByRole('button', { name: 'Start goal check-in' }));
+            expect(screen.getAllByRole('dialog')).toHaveLength(1);
+            const dialog = screen.getByRole('dialog', { name: 'Iris C.' });
+            expect(within(dialog).getByRole('heading', { level: 1, name: 'Iris C.' })).toBeInTheDocument();
+            expect(within(dialog).queryByRole('tab')).toBeNull();
+            expect(within(dialog).queryByText('Update due'), 'the student-safe view has no status tags').toBeNull();
+            expect(within(dialog).getByText('Share your screen now. Iris can safely see this view.')).toBeInTheDocument();
+            expect(within(dialog).getByRole('heading', { level: 2, name: 'How many skills will you finish each week?' })).toHaveFocus();
+            expect(within(dialog).getByRole('button', { name: 'Back' })).toBeInTheDocument();
+            expect(within(dialog).getByRole('button', { name: 'Next' })).toBeInTheDocument();
+        });
+
+        it('returns to the pop-up from Back on the first step', async () => {
+            const user = userEvent.setup();
+            render(<Harness />);
+            await user.click(screen.getByRole('button', { name: 'Start goal check-in' }));
+            await user.click(screen.getByRole('button', { name: 'Back' }));
+            expect(screen.getByRole('dialog', { name: 'Iris Calloway' })).toBeInTheDocument();
+            expect(screen.getByRole('tab', { name: 'Tips and notes' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Start goal check-in' })).toHaveFocus();
+        });
+
+        it('keeps the share message hidden once Don’t show again is pressed', async () => {
+            const user = userEvent.setup();
+            render(<Harness />);
+            await user.click(screen.getByRole('button', { name: 'Start goal check-in' }));
+            await user.click(screen.getByRole('button', { name: "Don't show again" }));
+            expect(screen.queryByText(/Share your screen now/)).toBeNull();
+            await user.click(screen.getByRole('button', { name: 'Back' }));
+            await user.click(screen.getByRole('button', { name: 'Start goal check-in' }));
+            expect(screen.queryByText(/Share your screen now/)).toBeNull();
+        });
+
+        it('finishes back on Goals with the student Checked, the new goals and the plan, and Edit goals', async () => {
+            const user = userEvent.setup();
+            const onFinishCheckin = vi.fn();
+            render(<Harness onFinishCheckin={onFinishCheckin} />);
+            await user.click(screen.getByRole('button', { name: 'Start goal check-in' }));
+            await user.click(screen.getByRole('button', { name: 'Increase Progress goal' }));
+            await user.click(screen.getByRole('button', { name: 'Next' }));
+            await user.click(screen.getByRole('button', { name: 'Next' }));
+            await user.click(screen.getByRole('combobox', { name: 'If I…' }));
+            await user.click(await screen.findByRole('option', { name: 'get distracted by people or noise around me' }));
+            await user.click(screen.getByRole('combobox', { name: 'Then I will…' }));
+            await user.click(await screen.findByRole('option', { name: 'move to a quieter spot or put on headphones' }));
+            await user.click(screen.getByRole('button', { name: 'Finish goal check-in' }));
+
+            expect(onFinishCheckin).toHaveBeenCalledWith('iris-calloway', {
+                effort: 25,
+                progress: 3,
+                strategy: { if: 'get distracted by people or noise around me', then: 'move to a quieter spot or put on headphones' },
+            });
+            const dialog = screen.getByRole('dialog', { name: 'Iris Calloway' });
+            expect(within(dialog).getByRole('tab', { name: 'Goals' })).toHaveAttribute('aria-selected', 'true');
+            expect(within(dialog).getByText('Checked').closest('.plus-status')).toHaveClass('plus-status--success');
+            expect(within(dialog).getByText('Goal this week: 3 skills')).toBeInTheDocument();
+            expect(within(dialog).getByText('If Iris gets distracted by people or noise around them, then Iris will move to a quieter spot or put on headphones.')).toBeInTheDocument();
+            expect(within(dialog).getByRole('button', { name: 'Edit goals' })).toHaveFocus();
+        });
     });
 
     it('closes from Close and Escape', async () => {

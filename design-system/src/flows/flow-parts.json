@@ -711,6 +711,44 @@
         "UnansweredOnSubmit"
       ]
     },
+    "GoalCheckin": {
+      "name": "Goal check-in",
+      "componentName": "GoalCheckin",
+      "flow": "Toolkit",
+      "description": "The goal check-in: the view the student pop-up switches to, safe to share with the student. A message asks the tutor to share their screen, with Don't show again; the steps tracker names where the check-in is (Progress, Effort and, for a student prompted for one, Strategy), and a finished step opens again. A set or update cycle asks for each goal as a number, with its unit, steppers and a slider moving together, and last week under it (none when setting first goals); a check cycle reads the goals back with last week's bar. Strategy asks \"If I…\" and \"Then I will…\".",
+      "source": "design-system/src/flows/toolkit/session/GoalCheckin.jsx",
+      "storyFile": "design-system/src/flows/toolkit/session/GoalCheckin.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Heading",
+          "ProgressBar",
+          "ProgressTracker",
+          "Range",
+          "SectionMessage",
+          "Select",
+          "TextField"
+        ],
+        "templates": [],
+        "patterns": [
+          "Errors",
+          "Forms"
+        ]
+      },
+      "whereUsed": [
+        "Session view"
+      ],
+      "states": [
+        "ProgressUpdate",
+        "EffortUpdate",
+        "ProgressSet",
+        "ProgressCheck",
+        "EffortCheck",
+        "Strategy",
+        "StrategyMissing",
+        "StrategyChosen",
+        "WriteYourOwn"
+      ]
+    },
     "NoShowForm": {
       "name": "No-show",
       "componentName": "NoShowForm",
@@ -975,6 +1013,7 @@
           "Accordion",
           "AiIcon",
           "Avatar",
+          "BulletChart",
           "Button",
           "ButtonItem",
           "CloseButton",
@@ -984,11 +1023,16 @@
           "Heading",
           "Icon",
           "IconButton",
+          "ProgressBar",
+          "ProgressTracker",
+          "Range",
           "SectionMessage",
+          "Select",
           "Skeleton",
           "StatusTag",
           "Tag",
           "TextArea",
+          "TextField",
           "VisuallyHidden"
         ],
         "templates": [
@@ -1015,7 +1059,9 @@
         "EveryConfidence",
         "NoNotesYet",
         "AllNotes",
-        "Goals"
+        "Goals",
+        "GoalsChecked",
+        "GoalsEmpty"
       ]
     },
     "StudentQuestions": {
