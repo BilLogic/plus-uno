@@ -56,6 +56,21 @@ Write so every student, family and school is included, including those who never
   - Do: "We'll remind you 30 min before."
   - Don't: "A reminder will be sent 30 min before."
 
+## Screens
+
+Say each fact once per view. A fact (a number, name, status, date or instruction) has one home on the screen: where the reader meets it first or acts on it. Other places link to that home or leave the fact out.
+
+- Test each extra copy: hide it. If the reader loses no information and no way to act, delete it.
+  - Do: a tab reads "Unexcused · 12" and the toolbar has no count.
+  - Don't: the tab reads "Unexcused · 12" and the toolbar repeats "12 unexcused absences".
+- The usual repeats: a description that restates the title, helper text that restates the field label, a drawer title that repeats the row it opened from, a count shown both in a Count tag and in a sentence.
+
+Not a repeat:
+- A summary and its detail at different depths, such as a count on a collapsed row and the list it opens to. Progressive disclosure shows one fact at two levels; it fails only when both show the same thing at the same depth.
+- Wayfinding: the selected navigation item and the page title.
+- A Dialog or Modal naming what it acts on, because it covers the page: "Remove Ana P. from Group A?"
+- The same label on separate objects: ten rows each with their own status tag are ten facts.
+
 ## Mechanics
 
 | Topic | Rule | Example |

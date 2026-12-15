@@ -76,6 +76,17 @@ PLUS is “we”. The reader is “you”. Use contractions.
 Do: A promise from someone.
 Don't: Accurate, but no one is making the promise.
 
+## Screens
+
+### Say each fact once
+
+A number, name, status, date or instruction has one home on the screen: where the reader meets it first or acts on it. Hide any other copy; if nothing is lost, delete it.
+
+Do: The count lives on the tab, next to what it counts.
+Don't: The toolbar repeats the Count tag, so the reader reads 12 twice.
+
+Not a repeat: a summary and its detail at different depths (a count on a collapsed row, the list it opens to), the selected navigation item and the page title, a Modal naming what it acts on, and the same label on separate rows.
+
 ## Mechanics
 
 One way to write each thing, so every screen reads the same.
