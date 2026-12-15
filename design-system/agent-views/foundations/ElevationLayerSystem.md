@@ -49,10 +49,12 @@ Floats while the page stays usable: the floating Sidebar and Panel, Popup types,
 
 - **Overlay pair,** no border. The floating Sidebar and Panel wear the overlay material instead of the solid fill: translucent, no blur, with a 1px material edge, and solid under reduced transparency and increased contrast.
 - **Dark mode:** steps lighter.
+- **The dialog step is real.** A floating Panel and the AI chat sit on `--layer-dialog` (300), between navigation and Popup, on their own. Inside the Frame the same Panel takes the Frame offset instead.
+- **The Frame's values beside navigation are offsets, not steps.** The hover strips sit one below it and a peeking or overlay Panel three above it, all inside the navigation step.
 
 #### Stacking
 
-`--layer-navigation` · `--layer-popup` · `--layer-flag` · `--layer-spotlight`
+`--layer-navigation` · `--layer-dialog` · `--layer-popup` · `--layer-flag` · `--layer-spotlight`
 
 ### Layer 4 · Blocking overlay
 
