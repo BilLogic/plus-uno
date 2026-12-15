@@ -56,6 +56,7 @@ export const ReflectionFlowBody = ({
     const [answers, setAnswers] = useState(start);
     const [tried, setTried] = useState(() => Object.fromEntries(initialTried.map((id) => [id, true])));
     const [focusTarget, setFocusTarget] = useState(null);
+    const [submitTried, setSubmitTried] = useState(false);
     // A submitted reflection opened again, on a step that draws a View. It stays a submitted one after Edit reflection.
     const [reopened] = useState(() => readOnly && initialScreen !== SUBMITTED && Boolean(REFLECTION_STEPS[startAt].View));
     // Its step shows read-only until Edit reflection makes the same step editable.
@@ -79,9 +80,10 @@ export const ReflectionFlowBody = ({
         draftChange.current?.({ screen, answers });
     }, [answers, initialScreen, screen, start]);
 
-    const gapsOf = (s) => s.validate(answers[s.id], { session, flowAnswers: answers });
+    const gapsOf = (s) => s.validate(answers[s.id], { session, flowAnswers: answers, submitTried });
     const ownGaps = (s) => gapsOf(s).filter((gap) => (gap.step ?? s.id) === s.id);
     const shownGaps = tried[step.id] ? ownGaps(step) : [];
+    const summaryGaps = shownGaps.filter((gap) => gap.summary !== false);
 
     // Focus follows the move that asked for it, once the screen it names has rendered.
     useEffect(() => {
@@ -101,11 +103,26 @@ export const ReflectionFlowBody = ({
             } else setAt(at + 1);
             return;
         }
+        // Submit found a gap: from here on, steps may list their gaps in the summary.
+        const nextSubmitTried = submitTried || isLast;
+        if (isLast) setSubmitTried(true);
         // Gaps here come first; otherwise go to the step the first gap names.
         const target = gaps.some((gap) => (gap.step ?? step.id) === step.id) ? step.id : gaps[0].step;
+        const targetStep = REFLECTION_STEPS[indexOfStep(target)];
+        const targetGaps = targetStep.validate(answers[target], {
+            session,
+            flowAnswers: answers,
+            submitTried: nextSubmitTried,
+        }).filter((gap) => (gap.step ?? target) === target);
+        const targetSummaryGaps = targetGaps.filter((gap) => gap.summary !== false);
+
         setTried((t) => ({ ...t, [target]: true }));
         if (target !== step.id) setAt(indexOfStep(target));
-        setFocusTarget({ kind: 'id', id: GAPS_ID });
+        if (targetSummaryGaps.length > 0) {
+            setFocusTarget({ kind: 'id', id: GAPS_ID });
+        } else if (targetGaps.length > 0) {
+            setFocusTarget({ kind: 'id', id: targetGaps[0].id });
+        }
     };
 
     const editSubmitted = () => {
@@ -219,13 +236,13 @@ export const ReflectionFlowBody = ({
             {step.help && !submitted ? (
                 <p className="body-default" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>{step.help}</p>
             ) : null}
-            {shownGaps.length ? (
+            {summaryGaps.length ? (
                 <SectionMessage
                     id={GAPS_ID}
                     tabIndex={-1}
                     appearance="danger"
                     dismissible={false}
-                    title={`Fix ${shownGaps.length} thing${shownGaps.length === 1 ? '' : 's'} to continue`}
+                    title={`Fix ${summaryGaps.length} thing${summaryGaps.length === 1 ? '' : 's'} to continue`}
                 >
                     {/* Each link moves focus to its gap's control, so the click is caught on the list. */}
                     <ul
@@ -237,7 +254,7 @@ export const ReflectionFlowBody = ({
                             setFocusTarget({ kind: 'id', id: link.getAttribute('href').slice(1) });
                         }}
                     >
-                        {shownGaps.map((gap) => (
+                        {summaryGaps.map((gap) => (
                             <li key={gap.id}>
                                 <Link href={`#${gap.id}`}>{gap.label}</Link>
                             </li>
