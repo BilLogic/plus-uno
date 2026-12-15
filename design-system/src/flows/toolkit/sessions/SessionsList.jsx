@@ -6,7 +6,6 @@ import {
     CountTag,
     DynamicTable,
     EmptyState,
-    FilterButton,
     IconButton,
     PopupSelect,
     SearchField,
@@ -544,30 +543,32 @@ const SessionsList = ({
         ]),
     ];
 
-    // Composed in the search slot because the Section ends the row with its `count` only once a filter is
-    // applied, and the range is never applied in that sense: it always holds a value, yet the count always shows.
     const isCalendar = format === 'calendar';
     const weekNav = <WeekNav monday={week} onToday={() => setWeek(weekOfNow(now))} onShift={(by) => setWeek(shiftWeek(week, by))} />;
-    const listTools = view === 'mine' ? (
-        <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', flexWrap: 'wrap' }}>
-            <SearchField placeholder="Search sessions" spacing="compact" value={search} onValueChange={setSearch} />
-            <PopupSelect
-                id={rangeMenuId}
-                label="Time range"
-                trigger={<FilterButton label="Show" text={range.label} />}
-                value={range.key}
-                options={RANGES.map((r) => ({ value: r.key, label: r.label }))}
-                onChange={setRange}
-                isSearchable={false}
-                marker="check"
-            />
-            <span className="body-sm" style={subtle} role="status">
-                {`${sessionCount} ${sessionCount === 1 ? 'session' : 'sessions'}`}
-            </span>
-        </span>
-    ) : null;
-    // The Calendar's controls stand where the list's search and range do, in Mine and All sessions alike.
-    const scheduleTools = isCalendar ? weekNav : listTools;
+    const isMineList = !isCalendar && view === 'mine';
+    const searchControl = isCalendar ? weekNav : isMineList ? (
+        <SearchField placeholder="Search sessions" spacing="compact" value={search} onValueChange={setSearch} />
+    ) : undefined;
+    const filters = isMineList ? [
+        {
+            key: 'range',
+            label: 'Show',
+            text: range.label,
+            menu: (trigger) => (
+                <PopupSelect
+                    id={rangeMenuId}
+                    label="Time range"
+                    trigger={trigger}
+                    value={range.key}
+                    options={RANGES.map((r) => ({ value: r.key, label: r.label }))}
+                    onChange={setRange}
+                    isSearchable={false}
+                    marker="check"
+                />
+            ),
+        },
+    ] : undefined;
+    const count = isMineList ? `${sessionCount} ${sessionCount === 1 ? 'session' : 'sessions'}` : undefined;
 
     return (
         <>
@@ -605,7 +606,9 @@ const SessionsList = ({
                         onChange={setFormat}
                     />
                 )}
-                search={scheduleTools}
+                search={searchControl}
+                filters={filters}
+                count={count}
             >
                 {isCalendar ? (
                     <SessionsWeekGrid

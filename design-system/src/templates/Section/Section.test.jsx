@@ -363,6 +363,35 @@ describe('Section header rows', () => {
         expect(screen.queryByRole('button', { name: 'Reset filters' })).toBeNull();
     });
 
+    it('ends the search row with its count when search is present and a filter is unselected', () => {
+        render(
+            <Section
+                title="Sessions"
+                search={<div />}
+                filters={[{ key: 'status', label: 'Status', text: 'All', isSelected: false }]}
+                count="12 sessions"
+            >
+                Body
+            </Section>,
+        );
+        expect(screen.getByRole('status')).toHaveTextContent('12 sessions');
+        expect(screen.queryByRole('button', { name: 'Reset filters' })).toBeNull();
+    });
+
+    it('shows no count when search is absent and a filter is unselected', () => {
+        render(
+            <Section
+                title="Sessions"
+                filters={[{ key: 'status', label: 'Status', text: 'All', isSelected: false }]}
+                count="12 sessions"
+            >
+                Body
+            </Section>,
+        );
+        expect(screen.queryByRole('status')).toBeNull();
+        expect(screen.queryByText('12 sessions')).toBeNull();
+    });
+
     it('folds four or more filters into one Filter button, never three and More filters', () => {
         const onOpenFilters = vi.fn();
         const many = [...filters, { key: 'grade', label: 'Grade', text: 'All', isSelected: true }, { key: 'tutor', label: 'Tutor', text: 'Any' }];
