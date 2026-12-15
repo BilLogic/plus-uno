@@ -66,7 +66,7 @@ missing-context items (method §4) visibly alongside the output.
    asking cold.
    The PRD gate is the exception: a PRD already in hand answers both PRD steps,
    so ask neither question. Two cases count. A PRD link or path in the start
-   message: the hook fills `prd_check` and `prd_paste` from it. A PRD uno wrote
+   message, typed or pasted (a Notion link or a local `.md` path): the hook fills `prd_check` and `prd_paste` from it. A PRD uno wrote
    earlier in the same conversation (uno-synthesize output): write `Yes` to
    `prd_check` and its link or path to `prd_paste` in one turn. Either way the
    first question is Q1, after the Step 1 summary names that PRD as its source.

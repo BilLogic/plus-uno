@@ -206,6 +206,20 @@ try {
   assert.match(openLink.agent_message || '', /current step = reflect_learn/);
   assert.equal(readCard(sOpen, tmpDir).prd_paste, notionUrl);
 
+  // Notion's notion.com domain counts; a closing backtick is not part of the reference.
+  const notionCom = 'https://www.notion.com/plus/Calendar-Sync-PRD-0123abcd';
+  assert.equal(extractPrdRef(`/uno-prototype ${notionCom}`), notionCom);
+  assert.equal(extractPrdRef(`/uno-prototype \`${notionUrl}\``), notionUrl);
+  assert.equal(extractPrdRef('/uno-prototype `docs/prds/calendar-sync.md`'), 'docs/prds/calendar-sync.md');
+  // A pasted PRD link answers both PRD steps; the paste alone never starts the intake.
+  const sPasted = 'prd-pasted-in-start';
+  const pastedOut = run(`/uno-prototype <pasted_content id="p1">${notionCom}</pasted_content>`, sPasted);
+  assert.match(pastedOut.agent_message || '', /current step = reflect_learn/);
+  assert.equal(readCard(sPasted, tmpDir).prd_paste, notionCom);
+  const sPastedOnly = 'prd-pasted-only';
+  assert.equal(run(`<pasted_content id="p2">${notionCom}</pasted_content>`, sPastedOnly).agent_message, undefined);
+  assert.equal(readCard(sPastedOnly, tmpDir), null);
+
   // A PRD uno wrote earlier in the conversation: the agent fills both PRD fields in one turn, no warning.
   const sWritten = 'prd-written-earlier';
   const writtenStart = run('/uno-prototype', sWritten);
