@@ -108,7 +108,7 @@ const SessionHeader = ({ title, requestedAt = null, onRequestLead }) => {
 SessionHeader.propTypes = {
     /** The stage's title, the page's h1. */
     title: PropTypes.string.isRequired,
-    /** When the lead tutor request was posted, such as "3:58"; null until the tutor asks. */
+    /** When the lead tutor request was posted, such as "3:58 PM"; null until the tutor asks. */
     requestedAt: PropTypes.string,
     /** Request lead tutor in the Need help? popup. */
     onRequestLead: PropTypes.func,

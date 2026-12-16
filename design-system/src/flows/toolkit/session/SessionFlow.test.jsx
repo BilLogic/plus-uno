@@ -38,7 +38,7 @@ describe('Flows › Toolkit › Session view', () => {
         renderFlow();
         await title('Get ready');
         expect(within(nav()).getByRole('button', { name: 'Sessions' })).toBeInTheDocument();
-        expect(within(nav()).getByRole('button', { name: 'Switch session: Lincoln Middle · Ms. Whitaker · today 3:30' })).toBeInTheDocument();
+        expect(within(nav()).getByRole('button', { name: 'Switch session: Lincoln Middle · Ms. Whitaker · today 3:30 PM' })).toBeInTheDocument();
         const rows = within(stages()).getAllByRole('button').map((b) => b.textContent);
         expect(rows).toEqual(['Get ready', 'Work with students', 'Reflect']);
         expect(stage('Get ready')).toHaveAttribute('aria-current', 'page');
@@ -91,16 +91,16 @@ describe('Flows › Toolkit › Session view', () => {
         await user.click(within(nav()).getByRole('button', { name: /^Switch session/ }));
         const options = await screen.findAllByRole('menuitem');
         expect(options.map((o) => o.textContent)).toEqual([
-            'Westview K-8 · Mr. Okafor · today 2:15',
-            'Lincoln Middle · Ms. Whitaker · today 3:30',
+            'Westview K-8 · Mr. Okafor · today 2:15 PM',
+            'Lincoln Middle · Ms. Whitaker · today 3:30 PM',
         ]);
-        await user.click(screen.getByRole('menuitem', { name: 'Westview K-8 · Mr. Okafor · today 2:15' }));
+        await user.click(screen.getByRole('menuitem', { name: 'Westview K-8 · Mr. Okafor · today 2:15 PM' }));
         await title('Get ready');
-        expect(within(nav()).getByRole('button', { name: 'Switch session: Westview K-8 · Mr. Okafor · today 2:15' })).toBeInTheDocument();
+        expect(within(nav()).getByRole('button', { name: 'Switch session: Westview K-8 · Mr. Okafor · today 2:15 PM' })).toBeInTheDocument();
         expect(stage('Get ready')).not.toHaveTextContent('Done');
 
         await user.click(within(nav()).getByRole('button', { name: /^Switch session/ }));
-        await user.click(await screen.findByRole('menuitem', { name: 'Lincoln Middle · Ms. Whitaker · today 3:30' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Lincoln Middle · Ms. Whitaker · today 3:30 PM' }));
         await title('Work with students');
         expect(stage('Get ready')).toHaveTextContent('Done');
     });
@@ -134,15 +134,15 @@ describe('Flows › Toolkit › Session view', () => {
         await user.click(within(again).getByRole('button', { name: 'Request lead tutor' }));
         await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Need help?' })).toBeNull());
 
-        const tag = screen.getByText('Lead tutor requested · 3:58').closest('[tabindex="0"]');
-        expect(tag).toHaveAccessibleDescription('Posted to #in-session-support at 3:58.');
+        const tag = screen.getByText('Lead tutor requested · 3:58 PM').closest('[tabindex="0"]');
+        expect(tag).toHaveAccessibleDescription('Posted to #in-session-support at 3:58 PM.');
         await waitFor(() => expect(tag).toHaveFocus());
         expect(screen.queryByRole('button', { name: 'More' }), 'nothing is left to ask for').toBeNull();
         expect(onRequestLead).toHaveBeenCalledTimes(1);
 
         await user.click(within(footer()).getByRole('button', { name: 'Next: Work with students' }));
         await title('Work with students');
-        expect(screen.getByText('Lead tutor requested · 3:58')).toBeInTheDocument();
+        expect(screen.getByText('Lead tutor requested · 3:58 PM')).toBeInTheDocument();
     });
 
     it('leaves by the Sidebar Back and by Save and exit', async () => {
@@ -172,14 +172,14 @@ describe('Flows › Toolkit › Session view', () => {
         expect(noRecording()).toBeChecked();
 
         await user.click(within(nav()).getByRole('button', { name: /^Switch session/ }));
-        await user.click(await screen.findByRole('menuitem', { name: 'Westview K-8 · Mr. Okafor · today 2:15' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Westview K-8 · Mr. Okafor · today 2:15 PM' }));
         await title('Get ready');
         await user.click(stage('Reflect'));
         await title('Session information');
         expect(noRecording()).not.toBeChecked();
 
         await user.click(within(nav()).getByRole('button', { name: /^Switch session/ }));
-        await user.click(await screen.findByRole('menuitem', { name: 'Lincoln Middle · Ms. Whitaker · today 3:30' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Lincoln Middle · Ms. Whitaker · today 3:30 PM' }));
         await title('Session information');
         expect(noRecording()).toBeChecked();
     });
@@ -253,8 +253,8 @@ describe('sessionViewOf, the session a way in opens', () => {
     });
 
     it('dates a tab from its label', () => {
-        const opened = sessionViewOf({ id: 'westview-mon-nov-23', label: 'Mon Nov 23 · Mr. Okafor', tooltip: 'Westview K-8' });
+        const opened = sessionViewOf({ id: 'westview-mon-nov-23', label: 'Mon, Nov 23 · Mr. Okafor', school: 'Westview K-8' });
         expect(opened.school).toBe('Westview K-8');
-        expect(opened.startLabel).toBe('Mon Nov 23 2:15');
+        expect(opened.startLabel).toBe('Mon, Nov 23 2:15 PM');
     });
 });

@@ -492,7 +492,7 @@ export const JourneyWrite = {
         await expect(canvas.getByRole('navigation', { name: 'Reflection steps' })).toBeInTheDocument();
         await expect(canvas.getByText('Reflect · due Thu, Nov 19 at 4:30 PM')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: /^Switch session: / }))
-            .toHaveAccessibleName('Switch session: Lincoln Middle · Ms. Whitaker · Wed Nov 18 3:30');
+            .toHaveAccessibleName('Switch session: Lincoln Middle · Ms. Whitaker · Wed Nov 18 3:30 PM');
         await expect(canvas.getByText('Iris Calloway')).toBeInTheDocument();
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
         await expectBackOn(canvas, 'Write the reflection for Wed, Nov 18');
@@ -539,7 +539,7 @@ export const JourneyExplainAbsence = {
 
         await userEvent.click(canvas.getByRole('button', { name }));
         await expectFormOpen(canvas, 'Missed session');
-        await expect(canvas.getByText(/^Lincoln Middle · Ms\. Whitaker · Thu,? Nov 5, 3:30 to 4:30$/)).toBeInTheDocument();
+        await expect(canvas.getByText(/^Lincoln Middle · Ms\. Whitaker · Thu,? Nov 5, 3:30–4:30 PM$/)).toBeInTheDocument();
         await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
         await expectBackOn(canvas, name);
 
@@ -578,7 +578,7 @@ export const JourneyReport = {
         await expectFormOpen(canvas, 'Report what happened');
         await expect(canvas.getByText('Mon, Nov 9')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: /^Switch session: / }))
-            .toHaveAccessibleName('Switch session: Westview K-8 · Mr. Okafor · Mon Nov 9 2:15');
+            .toHaveAccessibleName('Switch session: Westview K-8 · Mr. Okafor · Mon Nov 9 2:15 PM');
         await expect(canvas.queryByText(/Lincoln Middle/), 'nothing of the Lincoln sample is left').toBeNull();
         await expect(canvas.getByText('Reflect · due Tue, Nov 10 at 3:15 PM')).toBeInTheDocument();
         const footer = within(canvas.getByRole('group', { name: 'Report actions' }));

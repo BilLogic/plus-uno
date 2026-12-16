@@ -372,7 +372,7 @@ export const TestTutorRecord = {
 
         const schedTab = canvas.getByRole('tab', { name: 'Schedule' });
         await userEvent.click(schedTab);
-        await expect(canvas.getByText('Tue 1:40')).toBeInTheDocument();
+        await expect(canvas.getByText('Tue 1:40 PM')).toBeInTheDocument();
 
         // Remove from PLUS: More menu -> Remove from PLUS
         const moreBtn = await canvas.findByRole('button', { name: /More actions/i });
@@ -386,7 +386,7 @@ export const TestTutorRecord = {
         await expect(removeDialog).toBeInTheDocument();
         await expect(
             within(removeDialog).getByText(
-                'He leaves Tue 1:40 Lincoln and Fri 9:10 Roosevelt; both seats go to fill-ins. His reflections and attendance stay in the record.',
+                'He leaves Tue 1:40 PM Lincoln and Fri 9:10 AM Roosevelt; both seats go to fill-ins. His reflections and attendance stay in the record.',
             ),
         ).toBeInTheDocument();
 

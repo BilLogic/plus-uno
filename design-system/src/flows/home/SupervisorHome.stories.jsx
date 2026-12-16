@@ -57,32 +57,32 @@ export const Supervisor = {
         const canvas = within(canvasElement);
 
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();
-        await expect(canvas.getByText(/Thursday, Nov 19, 1:52 pm · Your 28 tutors: CMU, surnames A to K/)).toBeInTheDocument();
+        await expect(canvas.getByText(/Thursday, Nov 19, 1:52 PM · Your 28 tutors: CMU, surnames A to K/)).toBeInTheDocument();
 
         // Today session hero
         await expect(canvas.getByText('Today · 16 sessions at 11 schools')).toBeInTheDocument();
         await expect(canvas.getByText((_, el) => el?.textContent === '2 live now')).toBeInTheDocument();
-        await expect(canvas.getByText(/Hawthorne 1:40 and Lincoln 1:40/)).toBeInTheDocument();
+        await expect(canvas.getByText(/Hawthorne 1:40 PM and Lincoln 1:40 PM/)).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Open schedule' })).toBeInTheDocument();
         await expect(canvas.getByTestId('day-timeline')).toBeInTheDocument();
         await expect(canvas.getByTestId('now-marker')).toBeInTheDocument();
         await expect(canvas.getByText('Needs a fix')).toBeInTheDocument();
-        await expect(canvas.getByText('Garfield 2:10')).toBeInTheDocument();
-        await expect(canvas.getByText('Lincoln 3:30')).toBeInTheDocument();
+        await expect(canvas.getByText('Garfield 2:10 PM')).toBeInTheDocument();
+        await expect(canvas.getByText('Lincoln 3:30 PM')).toBeInTheDocument();
 
         // Fill-ins needed today
         await expect(canvas.getByRole('heading', { level: 2, name: 'Fill-ins needed today' })).toBeInTheDocument();
         await expect(within(canvas.getByTestId('fill-ins-card')).getByText('1')).toBeInTheDocument();
         await expect(canvas.getByText("of today's 16 sessions still looking")).toBeInTheDocument();
-        await expect(canvas.getByText('Garfield Middle, 2:10')).toBeInTheDocument();
+        await expect(canvas.getByText('Garfield Middle, 2:10 PM')).toBeInTheDocument();
 
         // To do
         await expect(canvas.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: /Kind: All/ })).toBeInTheDocument();
-        await expect(canvas.getByText('Amelia Blue · Thu 2:10, Garfield')).toBeInTheDocument();
+        await expect(canvas.getByText('Amelia Blue · Thu 2:10 PM, Garfield')).toBeInTheDocument();
         await expect(canvas.getByText("Prep Thursday's lead debrief")).toBeInTheDocument();
-        await expect(canvas.getByText('Nina Becker · Thu 3:30, Lincoln')).toBeInTheDocument();
-        await expect(canvas.getByText('Diego Alvarez · Fri 1:40, Carver')).toBeInTheDocument();
+        await expect(canvas.getByText('Nina Becker · Thu 3:30 PM, Lincoln')).toBeInTheDocument();
+        await expect(canvas.getByText('Diego Alvarez · Fri 1:40 PM, Carver')).toBeInTheDocument();
         await expect(canvas.getByText('New tutors not done with onboarding')).toBeInTheDocument();
         await expect(canvas.getByText('Remind 3 tutors who owe reflections')).toBeInTheDocument();
         await expect(canvas.getByText('Review flags and follow-ups')).toBeInTheDocument();
@@ -133,7 +133,7 @@ export const SupervisorLoading = {
         const canvas = within(canvasElement);
 
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();
-        await expect(canvas.getByText(/Thursday, Nov 19, 1:52 pm · Your 28 tutors: CMU, surnames A to K/)).toBeInTheDocument();
+        await expect(canvas.getByText(/Thursday, Nov 19, 1:52 PM · Your 28 tutors: CMU, surnames A to K/)).toBeInTheDocument();
 
         // Real headings stay
         await expect(canvas.getByRole('heading', { level: 2, name: 'Fill-ins needed today' })).toBeInTheDocument();
@@ -171,9 +171,9 @@ export const SupervisorError = {
         await expect(canvas.getByText('Review flags and follow-ups')).toBeInTheDocument();
 
         // Failed call-off rows are excluded
-        expect(canvas.queryByText('Amelia Blue · Thu 2:10, Garfield')).toBeNull();
-        expect(canvas.queryByText('Nina Becker · Thu 3:30, Lincoln')).toBeNull();
-        expect(canvas.queryByText('Diego Alvarez · Fri 1:40, Carver')).toBeNull();
+        expect(canvas.queryByText('Amelia Blue · Thu 2:10 PM, Garfield')).toBeNull();
+        expect(canvas.queryByText('Nina Becker · Thu 3:30 PM, Lincoln')).toBeNull();
+        expect(canvas.queryByText('Diego Alvarez · Fri 1:40 PM, Carver')).toBeNull();
     },
 };
 
@@ -254,7 +254,7 @@ export const SupervisorInbox = {
 
         const inboxH2 = within(panel).getByRole('heading', { level: 2, name: 'Inbox' });
         expect(inboxH2).toBeInTheDocument();
-        expect(canvas.getByText('Nina Becker called off Thu 3:30 at Lincoln, 6 hours before')).toBeInTheDocument();
+        expect(canvas.getByText('Nina Becker called off Thu 3:30 PM at Lincoln, 6 hours before')).toBeInTheDocument();
     },
 };
 

@@ -146,11 +146,11 @@ export const Schedule = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const firstTime = await canvas.findByText('Tue 1:40');
-        await expect(canvas.getByText('Tue 1:40')).toBeInTheDocument();
+        const firstTime = await canvas.findByText('Tue 1:40 PM');
+        await expect(canvas.getByText('Tue 1:40 PM')).toBeInTheDocument();
         await expect(canvas.getByText('Lincoln Middle · Ms. Whitaker')).toBeInTheDocument();
         await expect(canvas.getByText('7 of 5 tutors')).toBeInTheDocument();
-        await expect(canvas.getAllByText('Fri 9:10').length).toBeGreaterThanOrEqual(1);
+        await expect(canvas.getAllByText('Fri 9:10 AM').length).toBeGreaterThanOrEqual(1);
         await expect(canvas.getAllByText('Roosevelt Middle · Ms. Park').length).toBeGreaterThanOrEqual(1);
         await expect(canvas.getByText('6 of 5 tutors')).toBeInTheDocument();
     },
@@ -169,7 +169,7 @@ export const RemoveTutor = {
         const canvas = within(canvasElement);
         const dialog = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
         await expect(dialog).toBeInTheDocument();
-        await expect(within(dialog).getByText(/He leaves Tue 1:40 Lincoln and Fri 9:10 Roosevelt/)).toBeInTheDocument();
+        await expect(within(dialog).getByText(/He leaves Tue 1:40 PM Lincoln and Fri 9:10 AM Roosevelt/)).toBeInTheDocument();
         await expect(within(dialog).getByRole('button', { name: 'Remove tutor' })).toBeInTheDocument();
         await expect(within(dialog).getByRole('button', { name: 'Keep tutor' })).toBeInTheDocument();
     },

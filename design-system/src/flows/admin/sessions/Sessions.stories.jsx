@@ -134,8 +134,8 @@ export const Decided = {
         const canvas = within(canvasElement);
         const table = within(await canvas.findByRole('table', { name: 'Decided call-offs' }));
         await expect(canvas.getByRole('button', { name: 'View: Decided' })).toBeInTheDocument();
-        await expect(table.getByText('You · Thu 8:02 am')).toBeInTheDocument();
-        await expect(table.getByText('Rule · Thu 1:10 pm')).toBeInTheDocument();
+        await expect(table.getByText('You · Thu 8:02 AM')).toBeInTheDocument();
+        await expect(table.getByText('Rule · Thu 1:10 PM')).toBeInTheDocument();
         await expect(table.queryByRole('button', { name: /^Decide/ })).toBeNull();
     },
 };
@@ -223,7 +223,7 @@ export const TestExcuseAndUndo = {
         await expect(namesIn(canvas)).toEqual(['Nina Becker', 'Diego Alvarez']);
         const flags = within(await body.findByTestId(EXCUSED_FLAGS));
         await expect(flags.getByText('Excused Amelia Blue')).toBeInTheDocument();
-        await expect(flags.getByText('Garfield 2:10 pm still needs a lead.')).toBeInTheDocument();
+        await expect(flags.getByText('Garfield 2:10 PM still needs a lead.')).toBeInTheDocument();
         // The excuse is reported when the Flag's time ends or it is dismissed, not while Undo is offered.
         await expect(args.onDecide).not.toHaveBeenCalled();
         await userEvent.click(flags.getByRole('button', { name: 'Undo' }));

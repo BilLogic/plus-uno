@@ -36,6 +36,7 @@ import {
 } from '@/templates';
 
 import { NO_HISTORY, SCOPE_OPTIONS, VIEW_OPTIONS } from './fixtures.js';
+import { formatTime } from '../../shared/sessionTimes.js';
 
 /** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Filtering', 'Search', 'Empty', 'Common actions', 'Notifications'];
@@ -48,13 +49,13 @@ export const EXCUSED_FLAGS = 'approvals-excused-flags';
 const ROWS_PER_PAGE = 8;
 
 // Column widths, in steps of the smallest width token, each as narrow as its widest drawn value with the
-// cell's padding: the longest name with its avatar, a weekly change's "Every Fri 1:40 pm · weekly" with its
+// cell's padding: the longest name with its avatar, a weekly change's "Every Fri 1:40 PM · weekly" with its
 // icon, the "Notice", "Unexcused this term" and "Coverage" headers on one line with their sort icons, and the
 // compact Decide button. Reason sets none, so the table gives it all the width left beside the selection
 // column; it wraps.
 const WIDTH = {
     tutor: 'calc(var(--width-500) * 2.05)',
-    session: 'calc(var(--width-500) * 2.625)',
+    session: 'calc(var(--width-500) * 2.66)',
     notice: 'calc(var(--width-500) * 1.25)',
     unexcused: 'calc(var(--width-500) * 2.2)',
     coverage: 'calc(var(--width-500) * 1.375)',
@@ -93,13 +94,8 @@ const firstNameOf = (name) => name.split(' ')[0];
 /** A request's start as a Date, read from its `startsAt` in local time. */
 const startOf = (request) => new Date(request.startsAt);
 
-/** "2:10 pm", as the Flags write a session's time. */
-const timeOf = (request) => {
-    const start = startOf(request);
-    const hours = start.getHours();
-    const minutes = String(start.getMinutes()).padStart(2, '0');
-    return `${hours % 12 || 12}:${minutes} ${hours < 12 ? 'am' : 'pm'}`;
-};
+/** "2:10 PM", as the Flags write a session's time. */
+const timeOf = (request) => formatTime(startOf(request));
 
 /** "Fridays", the weekday a weekly change recurs on. */
 const weekdaysOf = (request) => `${startOf(request).toLocaleDateString('en-US', { weekday: 'long' })}s`;

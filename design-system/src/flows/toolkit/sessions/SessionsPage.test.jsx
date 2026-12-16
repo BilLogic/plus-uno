@@ -1347,7 +1347,7 @@ describe('SessionsPageBody', () => {
         const all = screen.getByRole('table', { name: 'All sessions' });
         expect(within(all).getAllByText('You are on this')[0].closest('.plus-status')).toHaveClass('plus-status--success');
         expect(within(all).getByText('Weekly · Full').closest('.plus-status')).toHaveClass('plus-status--neutral');
-        expect(within(screen.getByRole('navigation', { name: 'Main' })).getByText('3:30 pm · Ms. Whitaker')).toBeInTheDocument();
+        expect(within(screen.getByRole('navigation', { name: 'Main' })).getByText('3:30 PM · Ms. Whitaker')).toBeInTheDocument();
     });
 
     it('draws the tutor Sidebar with Sessions selected in the own-Frame page', () => {

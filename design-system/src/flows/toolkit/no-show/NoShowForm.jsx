@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 
 import { Heading, Select, TextArea } from '@/components';
 import { MISSED_SESSION } from '../fixtures.js';
+import { formatTimeRange } from '../../shared/sessionTimes.js';
 import { NO_SHOW_REASONS } from './NoShowFlow.fixtures.js';
 import SentConfirmation from './SentConfirmation.jsx';
 
@@ -99,7 +100,7 @@ const NoShowForm = ({
             <div data-testid="no-show-title" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                 <Heading size="xxl">Missed session</Heading>
                 <span className="body-default" style={{ color: 'var(--ds-text-subtle)' }}>
-                    {`${session.school} · ${session.teacher} · ${session.date}, ${session.time}`}
+                    {`${session.school} · ${session.teacher} · ${session.date}, ${formatTimeRange(session.time)}`}
                 </span>
             </div>
             {body}

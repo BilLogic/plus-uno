@@ -70,7 +70,7 @@ describe('FeedbackPageBody', () => {
 
             const body = screen.getByRole('region', { name: new RegExp(`^${SELF_TALK.slice(0, 20)}`) });
             expect(within(body).getByText('Negative self-talk is easy to miss in the moment. Naming one thing that went right gives the student somewhere to start.')).toBeInTheDocument();
-            expect(within(body).getByText('Omar · Mon, Nov 2 · 2:31')).toBeInTheDocument();
+            expect(within(body).getByText('Omar · Mon, Nov 2 · 2:31 PM')).toBeInTheDocument();
             expect(within(body).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
                 'Omar: “I got the first one.”',
                 'Omar: Flagged: “I’m just bad at ratios.”',

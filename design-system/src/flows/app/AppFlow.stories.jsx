@@ -179,7 +179,7 @@ export const OpenTabs = {
         await canvas.findByRole('heading', { level: 1, name: 'Sessions' });
         const nav = canvas.getByRole('navigation', { name: 'Main' });
         const tabs = within(nav).getByRole('list', { name: 'Open Sessions' });
-        expect(within(tabs).getByRole('button', { name: '3:30 pm · Ms. Whitaker' })).toBeInTheDocument();
+        expect(within(tabs).getByRole('button', { name: '3:30 PM · Ms. Whitaker' })).toBeInTheDocument();
         expect(within(tabs).getByRole('button', { name: 'Mon · Mr. Okafor' })).toBeInTheDocument();
 
         // The Schedule opens on Calendar; this story reads its list.
@@ -212,14 +212,14 @@ export const TestCloseSessionTabs = {
         within(nav).getByRole('button', { name: 'Mon · Mr. Okafor' }).focus();
         await userEvent.click(await within(nav).findByRole('button', { name: 'Close Mon · Mr. Okafor' }));
         await waitFor(() => expect(within(nav).queryByRole('button', { name: 'Mon · Mr. Okafor' })).toBeNull(), { timeout: 5000 });
-        expect(within(nav).getByRole('button', { name: '3:30 pm · Ms. Whitaker' })).toBeInTheDocument();
+        expect(within(nav).getByRole('button', { name: '3:30 PM · Ms. Whitaker' })).toBeInTheDocument();
 
         await logOut(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Continue with Google' }));
         await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
         nav = canvas.getByRole('navigation', { name: 'Main' });
         expect(within(nav).getByRole('button', { name: 'Mon · Mr. Okafor' })).toBeInTheDocument();
-        expect(within(nav).getByRole('button', { name: '3:30 pm · Ms. Whitaker' })).toBeInTheDocument();
+        expect(within(nav).getByRole('button', { name: '3:30 PM · Ms. Whitaker' })).toBeInTheDocument();
 
         // Close all shows while the pointer is over the Sessions row or focus is in it.
         within(nav).getByRole('button', { name: 'Sessions' }).focus();

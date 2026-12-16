@@ -5,6 +5,7 @@ import { Button, Heading, LinkButton, PageHeader, Select, Sidebar, TextArea } fr
 
 import { MISSED_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
+import { formatTimeRange } from '../../shared/sessionTimes.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import { NO_SHOW_REASONS } from './NoShowFlow.fixtures.js';
 import SentConfirmation from './SentConfirmation.jsx';
@@ -93,7 +94,7 @@ export const NoShowFlowBody = ({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                     <Heading size="xxl">Missed session</Heading>
                     <span className="body-default" style={{ color: 'var(--ds-text-subtle)' }}>
-                        {`${session.school} · ${session.teacher} · ${session.date}, ${session.time}`}
+                        {`${session.school} · ${session.teacher} · ${session.date}, ${formatTimeRange(session.time)}`}
                     </span>
                 </div>
             )}

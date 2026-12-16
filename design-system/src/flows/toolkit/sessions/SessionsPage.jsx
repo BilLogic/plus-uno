@@ -29,7 +29,7 @@ export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Overflow', 'Indic
 export { TODAY_SESSION_TAB };
 
 /** Today's session on Fri, Nov 13, the day `uploadStopped` is drawn on. */
-const NOV_13_SESSION_TAB = { id: 'westview-today', label: '2:15 pm · Mr. Okafor', tooltip: 'Westview K-8' };
+const NOV_13_SESSION_TAB = { id: 'westview-today', label: '2:15 PM · Mr. Okafor', tooltip: 'Westview K-8' };
 
 /** The session tabs the Open tabs board draws: today's, and Monday's session the tutor opened. */
 export const OPEN_SESSION_TABS = [

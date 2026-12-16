@@ -62,9 +62,9 @@ export const OPTION_TIPS = {
 export const SESSION_AI_QUESTION = {
     question: 'Tech friction has come up in your last 2 sessions. What do you think keeps getting in the way?',
     sources: [
-        { key: 'notes', icon: 'user', label: 'Your notes on this session', status: 'Reading your notes', finding: 'Tobias joined at 3:41 after a Wi-Fi drop.' },
+        { key: 'notes', icon: 'user', label: 'Your notes on this session', status: 'Reading your notes', finding: 'Tobias joined at 3:41 PM after a Wi-Fi drop.' },
         { key: 'reflections', icon: 'clock', label: 'Your previous 6 reflections', status: 'Reading 6 reflections', finding: 'Tech friction came up on Nov 12 and Nov 17.' },
-        { key: 'transcript', icon: 'ellipsis', label: 'Session transcript', status: 'Reading the transcript', finding: 'Screen sharing restarted twice before 3:45.' },
+        { key: 'transcript', icon: 'ellipsis', label: 'Session transcript', status: 'Reading the transcript', finding: 'Screen sharing restarted twice before 3:45 PM.' },
         { key: 'recording', icon: 'video', label: 'Session recording', status: 'Checking the recording', finding: 'About 6 minutes went to audio and screen share.' },
     ],
 };

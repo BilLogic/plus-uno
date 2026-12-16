@@ -100,7 +100,7 @@ export const RecordingNo = {
         answers: {
             ...EMPTY_ANSWERS,
             reasons: ['Technical difficulties'],
-            whatHappened: 'School closed early for an assembly; no students joined Zoom after 3:30.',
+            whatHappened: 'School closed early for an assembly; no students joined Zoom after 3:30 PM.',
             hasRecording: 'no',
         },
         showErrors: false,

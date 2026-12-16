@@ -179,7 +179,7 @@ export const RateAnItem = {
         const row = await canvas.findByRole('button', { name: SELF_TALK });
         await userEvent.click(row);
         await expect(row).toHaveAttribute('aria-expanded', 'true');
-        await expect(canvas.getByText('Omar · Mon, Nov 2 · 2:31')).toBeInTheDocument();
+        await expect(canvas.getByText('Omar · Mon, Nov 2 · 2:31 PM')).toBeInTheDocument();
 
         await userEvent.click(canvas.getByRole('button', { name: 'Not helpful' }));
         const field = canvas.getByRole('textbox', { name: /^What would have helped\?/ });

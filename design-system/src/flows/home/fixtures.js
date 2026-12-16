@@ -1,6 +1,7 @@
 import { SUPERVISOR_ACCOUNT as RAW_SUPERVISOR_ACCOUNT } from '../admin/tutors/fixtures.js';
 import { REFLECTION_SESSION, TUTOR as RAW_TUTOR } from '../toolkit/fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS } from '../toolkit/reflections/ReflectionsPage.jsx';
+import { formatTime } from '../shared/sessionTimes.js';
 
 export const TUTOR = {
     ...RAW_TUTOR,
@@ -83,7 +84,7 @@ export const INBOX_ITEMS_TUTOR = [
         kind: 'system',
         icon: 'user-plus',
         title: 'A fill-in is open: Wed Nov 25 at Roosevelt Middle',
-        meta: 'Fill-ins · 8:12 am',
+        meta: 'Fill-ins · 8:12 AM',
         area: 'sessions',
         unread: true,
     },
@@ -93,7 +94,7 @@ export const INBOX_ITEMS_TUTOR = [
         kind: 'system',
         icon: 'circle-check',
         title: "Reflection submitted for Monday's session",
-        meta: 'Reflections · 4:41 pm',
+        meta: 'Reflections · 4:41 PM',
         area: 'toolkit-reflections',
         unread: false,
     },
@@ -130,8 +131,8 @@ export const INBOX_ITEMS_LEAD = [
         name: 'Leah Park',
         initials: 'LP',
         color: 'magenta',
-        title: "Leah Park took Nina Becker's fill-in, Ms. Whitaker 3:30",
-        meta: 'Fill-ins · 11:40 am',
+        title: "Leah Park took Nina Becker's fill-in, Ms. Whitaker 3:30 PM",
+        meta: 'Fill-ins · 11:40 AM',
         area: 'sessions',
         unread: true,
     },
@@ -142,8 +143,8 @@ export const INBOX_ITEMS_LEAD = [
         name: 'Nina Becker',
         initials: 'NB',
         color: 'yellow',
-        title: 'Nina Becker called off your 3:30 with Ms. Whitaker',
-        meta: 'Sessions · 9:05 am',
+        title: 'Nina Becker called off your 3:30 PM with Ms. Whitaker',
+        meta: 'Sessions · 9:05 AM',
         area: 'sessions',
         unread: false,
     },
@@ -155,7 +156,7 @@ export const INBOX_ITEMS_LEAD = [
         initials: 'HB',
         color: 'blue',
         title: 'Hannah Brown joins your Thursday session with Ms. Whitaker',
-        meta: 'Sessions · 2:10 pm',
+        meta: 'Sessions · 2:10 PM',
         area: 'sessions',
         unread: false,
     },
@@ -170,8 +171,8 @@ export const INBOX_ITEMS_SUPERVISOR = [
         name: 'Ben Carter',
         initials: 'BC',
         color: 'gray',
-        title: 'Ben Carter called off Fri 9:10, 20 hours before: approved automatically',
-        meta: 'Call-offs · nothing to decide · 1:02 pm',
+        title: 'Ben Carter called off Fri 9:10 AM, 20 hours before: approved automatically',
+        meta: 'Call-offs · nothing to decide · 1:02 PM',
         area: 'admin-sessions',
         unread: false,
     },
@@ -182,8 +183,8 @@ export const INBOX_ITEMS_SUPERVISOR = [
         name: 'Nina Becker',
         initials: 'NB',
         color: 'yellow',
-        title: 'Nina Becker called off Thu 3:30 at Lincoln, 6 hours before',
-        meta: 'Call-offs · 9:05 am',
+        title: 'Nina Becker called off Thu 3:30 PM at Lincoln, 6 hours before',
+        meta: 'Call-offs · 9:05 AM',
         area: 'admin-sessions',
         unread: true,
     },
@@ -194,8 +195,8 @@ export const INBOX_ITEMS_SUPERVISOR = [
         name: 'Amelia Blue',
         initials: 'AB',
         color: 'blue',
-        title: 'Amelia Blue called off Thu 2:10 at Garfield, 6 hours before',
-        meta: 'Call-offs · 7:40 am',
+        title: 'Amelia Blue called off Thu 2:10 PM at Garfield, 6 hours before',
+        meta: 'Call-offs · 7:40 AM',
         area: 'admin-sessions',
         unread: true,
     },
@@ -204,8 +205,8 @@ export const INBOX_ITEMS_SUPERVISOR = [
         day: 'Yesterday',
         kind: 'system',
         icon: 'triangle-exclamation',
-        title: 'New high escalation: Jalen T., well-being, Carver Wed 2:10',
-        meta: 'Escalations · raised by Grace Kim, Wed 3:12 pm · due today',
+        title: 'New high escalation: Jalen T., well-being, Carver Wed 2:10 PM',
+        meta: 'Escalations · raised by Grace Kim, Wed 3:12 PM · due today',
         area: 'admin-sessions',
         unread: true,
     },
@@ -216,7 +217,7 @@ export const INBOX_ITEMS_SUPERVISOR = [
         name: 'Maya R.',
         initials: 'MR',
         color: 'purple',
-        title: 'Maya R. added Mateo Ruiz to Lincoln Tue 3:30',
+        title: 'Maya R. added Mateo Ruiz to Lincoln Tue 3:30 PM',
         meta: 'Students · missing grade and group · Tue',
         area: 'admin-students',
         unread: true,
@@ -249,7 +250,7 @@ export const INBOX_ITEMS_SUPERVISOR = [
 export const LEAD_DEFAULT_NOW = '2026-11-19T14:40:00';
 
 /** As of note displayed for Lead error state. */
-export const LEAD_AS_OF = 'As of 2:35';
+export const LEAD_AS_OF = 'As of 2:35 PM';
 
 /** Parses Date or ISO string into a Date object; falls back to DEFAULT_NOW. */
 export function toDate(val) {
@@ -282,15 +283,15 @@ export function deriveGreeting(now, name) {
 
 /** Next 5 days tiles for Thu Nov 19. */
 export const DEFAULT_NEXT_DAYS = [
-    { day: 'Thu 19', time: '3:30', status: 'Today', isToday: true },
-    { day: 'Fri 20', time: '2:15', status: 'Canceled', isCanceled: true },
-    { day: 'Mon 23', time: '1:45', status: 'Okafor' },
-    { day: 'Tue 24', time: '3:30', status: 'Whitaker' },
+    { day: 'Thu 19', time: '3:30 PM', status: 'Today', isToday: true },
+    { day: 'Fri 20', time: '2:15 PM', status: 'Canceled', isCanceled: true },
+    { day: 'Mon 23', time: '1:45 PM', status: 'Okafor' },
+    { day: 'Tue 24', time: '3:30 PM', status: 'Whitaker' },
     { day: 'Wed 25', time: '—', status: 'Free', isFree: true },
 ];
 
 /** As of timestamp for Next 5 days when sessions fail to load: as drawn on the board. */
-export const DEFAULT_AS_OF = 'As of 2:40';
+export const DEFAULT_AS_OF = 'As of 2:40 PM';
 
 /** Default session fixture: Lincoln Middle, Ms. Whitaker, 3:30 to 4:30. */
 export const HOME_SESSION_DEFAULT = {
@@ -299,7 +300,7 @@ export const HOME_SESSION_DEFAULT = {
     teacher: 'Ms. Whitaker',
     date: '2026-11-19',
     dateLabel: 'Thursday, Nov 19',
-    time: '3:30 to 4:30',
+    time: '3:30–4:30 PM',
     startTime: '15:30',
     endTime: '16:30',
     days: DEFAULT_NEXT_DAYS,
@@ -312,18 +313,18 @@ export const HOME_SESSION_TWO_SESSIONS = {
     teacher: 'Ms. Whitaker',
     date: '2026-11-19',
     dateLabel: 'Thursday, Nov 19',
-    time: '3:30 to 4:30',
+    time: '3:30–4:30 PM',
     startTime: '15:30',
     endTime: '16:30',
     sessions: [
-        { id: 'alvarez', teacher: 'Alvarez', startTime: '13:40', endTime: '14:40', time: '1:40 to 2:40' },
-        { id: 'whitaker', teacher: 'Ms. Whitaker', startTime: '15:30', endTime: '16:30', time: '3:30 to 4:30', isSelected: true },
+        { id: 'alvarez', teacher: 'Alvarez', startTime: '13:40', endTime: '14:40', time: '1:40–2:40 PM' },
+        { id: 'whitaker', teacher: 'Ms. Whitaker', startTime: '15:30', endTime: '16:30', time: '3:30–4:30 PM', isSelected: true },
     ],
     days: [
-        { day: 'Thu 19', time: '1:40 +1', status: 'Today', isToday: true },
-        { day: 'Fri 20', time: '2:15', status: 'Canceled', isCanceled: true },
-        { day: 'Mon 23', time: '1:45', status: 'Okafor' },
-        { day: 'Tue 24', time: '3:30', status: 'Whitaker' },
+        { day: 'Thu 19', time: '1:40 PM +1', status: 'Today', isToday: true },
+        { day: 'Fri 20', time: '2:15 PM', status: 'Canceled', isCanceled: true },
+        { day: 'Mon 23', time: '1:45 PM', status: 'Okafor' },
+        { day: 'Tue 24', time: '3:30 PM', status: 'Whitaker' },
         { day: 'Wed 25', time: '—', status: 'Free', isFree: true },
     ],
 };
@@ -335,16 +336,16 @@ export const HOME_SESSION_FREE_DAY = {
     teacher: 'Mr. Okafor',
     date: '2026-11-23',
     dateLabel: 'Monday, Nov 23',
-    time: '1:45 to 2:45',
+    time: '1:45–2:45 PM',
     startTime: '13:45',
     endTime: '14:45',
     isFreeDay: true,
     countdown: 'in 4 days',
     days: [
         { day: 'Thu 19', time: '—', status: 'Free', isToday: true, isFree: true },
-        { day: 'Fri 20', time: '2:15', status: 'Canceled', isCanceled: true },
-        { day: 'Mon 23', time: '1:45', status: 'Okafor' },
-        { day: 'Tue 24', time: '3:30', status: 'Whitaker' },
+        { day: 'Fri 20', time: '2:15 PM', status: 'Canceled', isCanceled: true },
+        { day: 'Mon 23', time: '1:45 PM', status: 'Okafor' },
+        { day: 'Tue 24', time: '3:30 PM', status: 'Whitaker' },
         { day: 'Wed 25', time: '—', status: 'Free', isFree: true },
     ],
 };
@@ -356,16 +357,16 @@ export const HOME_SESSION_TODAY_CANCELED = {
     teacher: 'Mr. Okafor',
     date: '2026-11-20',
     dateLabel: 'Friday, Nov 20',
-    time: '2:15 to 3:15',
+    time: '2:15–3:15 PM',
     startTime: '14:15',
     endTime: '15:15',
     isTodayCanceled: true,
     countdown: 'tomorrow',
     days: [
-        { day: 'Thu 19', time: '3:30', status: 'Canceled', isToday: true, isCanceled: true },
-        { day: 'Fri 20', time: '2:15', status: 'Okafor' },
-        { day: 'Mon 23', time: '1:45', status: 'Okafor' },
-        { day: 'Tue 24', time: '3:30', status: 'Whitaker' },
+        { day: 'Thu 19', time: '3:30 PM', status: 'Canceled', isToday: true, isCanceled: true },
+        { day: 'Fri 20', time: '2:15 PM', status: 'Okafor' },
+        { day: 'Mon 23', time: '1:45 PM', status: 'Okafor' },
+        { day: 'Tue 24', time: '3:30 PM', status: 'Whitaker' },
         { day: 'Wed 25', time: '—', status: 'Free', isFree: true },
     ],
 };
@@ -393,7 +394,7 @@ export const DEFAULT_TODO_ITEMS = [
         id: 'reflection-tuesday',
         kind: 'reflection',
         title: "Reflection for Tuesday's session",
-        detail: 'Lincoln Middle, Ms. Whitaker · was due Wed 4:30 pm',
+        detail: 'Lincoln Middle, Ms. Whitaker · was due Wed 4:30 PM',
         actionText: 'Write reflection',
         actionKind: 'reflection',
         isOwed: true,
@@ -404,7 +405,7 @@ export const DEFAULT_TODO_ITEMS = [
             school: 'Lincoln Middle',
             teacher: 'Ms. Whitaker',
             date: '2026-11-17',
-            time: '3:30 to 4:30',
+            time: '3:30–4:30 PM',
         },
     },
     {
@@ -489,7 +490,7 @@ export const BUSIEST_TODO_ITEMS = [
             school: 'Lincoln Middle',
             teacher: 'Ms. Whitaker',
             date: '2026-09-10',
-            time: '3:30 to 4:30',
+            time: '3:30–4:30 PM',
         },
     },
     {
@@ -507,7 +508,7 @@ export const BUSIEST_TODO_ITEMS = [
             school: 'Lincoln Middle',
             teacher: 'Ms. Whitaker',
             date: '2026-09-15',
-            time: '3:30 to 4:30',
+            time: '3:30–4:30 PM',
         },
     },
     {
@@ -525,7 +526,7 @@ export const BUSIEST_TODO_ITEMS = [
             school: 'Lincoln Middle',
             teacher: 'Ms. Whitaker',
             date: '2026-09-17',
-            time: '3:30 to 4:30',
+            time: '3:30–4:30 PM',
         },
     },
     {
@@ -543,7 +544,7 @@ export const BUSIEST_TODO_ITEMS = [
             school: 'Lincoln Middle',
             teacher: 'Ms. Whitaker',
             date: '2026-09-22',
-            time: '3:30 to 4:30',
+            time: '3:30–4:30 PM',
         },
     },
     {
@@ -743,7 +744,7 @@ export const HOME_NOTICES = {
         id: 'fillin',
         appearance: 'primary',
         icon: 'user-plus',
-        title: 'Wed Nov 25, 10:00 to 11:00',
+        title: 'Wed Nov 25, 10:00–11:00 AM',
         description: 'Fill-in open · Roosevelt Middle',
         actionText: 'Take fill-in',
         dismissible: true,
@@ -752,7 +753,7 @@ export const HOME_NOTICES = {
         id: 'filltaken',
         appearance: 'success',
         icon: 'circle-check',
-        title: 'Wed Nov 25, 10:00 to 11:00',
+        title: 'Wed Nov 25, 10:00–11:00 AM',
         description: 'Fill-in taken · Roosevelt Middle',
         actionText: 'See in Sessions',
         dismissible: true,
@@ -762,7 +763,7 @@ export const HOME_NOTICES = {
         appearance: 'primary',
         icon: 'user-plus',
         title: 'Tutors picked up 14 fill-ins',
-        description: 'Fill-ins this week · One is still open: Wed Nov 25, 1:40, Hawthorne Middle',
+        description: 'Fill-ins this week · One is still open: Wed Nov 25, 1:40 PM, Hawthorne Middle',
         actionText: 'See open fill-ins',
         dismissible: true,
     },
@@ -789,7 +790,7 @@ export const HOME_NOTICES = {
         appearance: 'warning',
         icon: 'calendar-xmark',
         title: 'Thu Nov 19, Lincoln Middle is canceled',
-        description: 'Canceled by Sam R. at 2:52 pm · “Lincoln is closing early for a staff meeting. No reflection needed.”',
+        description: 'Canceled by Sam R. at 2:52 PM · “Lincoln is closing early for a staff meeting. No reflection needed.”',
         actionText: 'See in Sessions',
         dismissible: true,
     },
@@ -890,14 +891,7 @@ export const SUPERVISOR_DEFAULT_NOW = '2026-11-19T13:52:00';
 /** Formats the supervisor date line as drawn on the board. */
 export function deriveSupervisorDateLine(now, tutorSubtitle = 'Your 28 tutors: CMU, surnames A to K') {
     const baseDate = deriveDateLine(now);
-    const d = toDate(now);
-    let hours = d.getHours();
-    const minutes = d.getMinutes();
-    const ampm = hours >= 12 ? 'pm' : 'am';
-    hours = hours % 12;
-    hours = hours ? hours : 12;
-    const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
-    const timeStr = `${hours}:${formattedMinutes} ${ampm}`;
+    const timeStr = formatTime(toDate(now));
     return `${baseDate}, ${timeStr} · ${tutorSubtitle}`;
 }
 
@@ -905,9 +899,9 @@ export function deriveSupervisorDateLine(now, tutorSubtitle = 'Your 28 tutors: C
 export const SUPERVISOR_TODAY_HERO = {
     title: 'Today · 16 sessions at 11 schools',
     liveCount: '2 live now',
-    liveLocations: 'Hawthorne 1:40 and Lincoln 1:40',
-    nextSession: 'Next: Garfield 2:10 in 18 min',
-    liveDetail: 'Hawthorne 1:40 and Lincoln 1:40\n·\nNext: Garfield 2:10 in 18 min',
+    liveLocations: 'Hawthorne 1:40 PM and Lincoln 1:40 PM',
+    nextSession: 'Next: Garfield 2:10 PM in 18 min',
+    liveDetail: 'Hawthorne 1:40 PM and Lincoln 1:40 PM\n·\nNext: Garfield 2:10 PM in 18 min',
     scheduleActionLabel: 'Open schedule',
     timelineHours: [8, 10, 12, 14, 16],
     timelineHourLabels: ['8 am', '10 am', '12 pm', '2 pm', '4 pm'],
@@ -930,8 +924,8 @@ export const SUPERVISOR_TODAY_HERO = {
         { time: '16:00', duration: 60, status: 'upcoming' },
     ],
     needsFix: [
-        { id: 'fix-1', tag: 'No lead', appearance: 'warning', text: 'Garfield 2:10' },
-        { id: 'fix-2', tag: 'Call-off', appearance: 'warning', text: 'Lincoln 3:30' },
+        { id: 'fix-1', tag: 'No lead', appearance: 'warning', text: 'Garfield 2:10 PM' },
+        { id: 'fix-2', tag: 'Call-off', appearance: 'warning', text: 'Lincoln 3:30 PM' },
     ],
 };
 
@@ -943,8 +937,8 @@ export const SUPERVISOR_FILL_INS = {
     items: [
         {
             id: 'fill-in-garfield',
-            schoolTime: 'Garfield Middle, 2:10',
-            detail: 'Amelia Blue called off 7:40 am',
+            schoolTime: 'Garfield Middle, 2:10 PM',
+            detail: 'Amelia Blue called off 7:40 AM',
         },
     ],
 };
@@ -955,9 +949,9 @@ export const DEFAULT_SUPERVISOR_TODO_ITEMS = [
         id: 'calloff-amelia-blue',
         kind: 'session-management',
         type: 'Call-off',
-        title: 'Amelia Blue · Thu 2:10, Garfield',
-        detail: 'Called off 7:40 am · Kofi Mensah can lead · 0 unexcused late call-offs this term',
-        due: 'Due 2:10',
+        title: 'Amelia Blue · Thu 2:10 PM, Garfield',
+        detail: 'Called off 7:40 AM · Kofi Mensah can lead · 0 unexcused late call-offs this term',
+        due: 'Due 2:10 PM',
         dueAppearance: 'warning',
         avatar: { initials: 'AB', name: 'Amelia Blue', color: 'blue' },
         actions: [
@@ -972,7 +966,7 @@ export const DEFAULT_SUPERVISOR_TODO_ITEMS = [
         type: 'Debrief',
         title: "Prep Thursday's lead debrief",
         detail: 'Coaching › Debrief · 2 agenda items, 1 open action',
-        due: 'Thu 3:00',
+        due: 'Thu 3:00 PM',
         dueAppearance: 'neutral',
         tile: { icon: 'comment' },
         actions: [
@@ -983,9 +977,9 @@ export const DEFAULT_SUPERVISOR_TODO_ITEMS = [
         id: 'calloff-nina-becker',
         kind: 'session-management',
         type: 'Call-off',
-        title: 'Nina Becker · Thu 3:30, Lincoln',
-        detail: 'Ms. Whitaker · called off 9:05 am · Leah Park fills in · 1 unexcused late call-off this term',
-        due: 'Due 3:30',
+        title: 'Nina Becker · Thu 3:30 PM, Lincoln',
+        detail: 'Ms. Whitaker · called off 9:05 AM · Leah Park fills in · 1 unexcused late call-off this term',
+        due: 'Due 3:30 PM',
         dueAppearance: 'warning',
         avatar: { initials: 'NB', name: 'Nina Becker', color: 'purple' },
         actions: [
@@ -998,7 +992,7 @@ export const DEFAULT_SUPERVISOR_TODO_ITEMS = [
         id: 'change-diego-alvarez',
         kind: 'session-management',
         type: 'Weekly change',
-        title: 'Diego Alvarez · Fri 1:40, Carver',
+        title: 'Diego Alvarez · Fri 1:40 PM, Carver',
         detail: 'From Nov 27 · 5 of 6 seats if approved',
         due: 'Before Nov 26',
         dueAppearance: 'neutral',
@@ -1160,21 +1154,21 @@ export const ONBOARDED_TODO = {
 
 export const ONBOARDED_FILL_IN = {
     title: 'Or start with a fill-in',
-    time: 'Wed Nov 25, 10:00 to 11:00',
+    time: 'Wed Nov 25, 10:00–11:00 AM',
     school: 'Roosevelt Middle',
     actionLabel: 'Take fill-in',
 };
 
 /** Fixtures for the Waiting stage. */
 export const WAITING_FIRST_SESSION = {
-    title: 'Your first session is Tue Dec 1 at 3:30',
+    title: 'Your first session is Tue Dec 1 at 3:30 PM',
     description: 'Lincoln Middle, Ms. Whitaker. Its Zoom link shows here on the day.',
     actionLabel: 'See it in Sessions',
 };
 
 export const WAITING_FILL_IN = {
     title: 'Before then: a fill-in',
-    time: 'Wed Nov 25, 10:00 to 11:00',
+    time: 'Wed Nov 25, 10:00–11:00 AM',
     school: 'Roosevelt Middle',
     actionLabel: 'Take fill-in',
 };
@@ -1186,15 +1180,15 @@ export const LEAD_HOME_SESSION = {
     teacher: 'Ms. Whitaker',
     date: '2026-11-19',
     dateLabel: 'Thursday, Nov 19',
-    time: '3:30 to 4:30',
+    time: '3:30–4:30 PM',
     startTime: '15:30',
     endTime: '16:30',
     isLead: true,
     days: [
-        { day: 'Thu 19', time: '3:30', status: 'Today', isToday: true },
+        { day: 'Thu 19', time: '3:30 PM', status: 'Today', isToday: true },
         { day: 'Fri 20', time: '—', status: 'Free', isFree: true },
         { day: 'Mon 23', time: '—', status: 'Free', isFree: true },
-        { day: 'Tue 24', time: '3:30', status: 'Whitaker' },
+        { day: 'Tue 24', time: '3:30 PM', status: 'Whitaker' },
         { day: 'Wed 25', time: '—', status: 'Free', isFree: true },
     ],
 };
@@ -1206,7 +1200,7 @@ export const LEAD_SESSION_NO_SESSION_TODAY = {
     teacher: 'Ms. Whitaker',
     date: '2026-11-24',
     dateLabel: 'Tuesday, Nov 24',
-    time: '3:30 to 4:30',
+    time: '3:30–4:30 PM',
     startTime: '15:30',
     endTime: '16:30',
     isFreeDay: true,
@@ -1216,7 +1210,7 @@ export const LEAD_SESSION_NO_SESSION_TODAY = {
         { day: 'Thu 19', time: '—', status: 'Today', isToday: true, isFree: true },
         { day: 'Fri 20', time: '—', status: 'Free', isFree: true },
         { day: 'Mon 23', time: '—', status: 'Free', isFree: true },
-        { day: 'Tue 24', time: '3:30', status: 'Whitaker' },
+        { day: 'Tue 24', time: '3:30 PM', status: 'Whitaker' },
         { day: 'Wed 25', time: '—', status: 'Free', isFree: true },
     ],
 };

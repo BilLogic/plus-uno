@@ -72,7 +72,7 @@ describe('Flows › Admin › Sessions page', () => {
         }
         expect(within(queueTable()).getByRole('columnheader', { name: /^Notice/ })).toHaveAttribute('aria-sort', 'ascending');
         expect(within(queueTable()).getByText('No lead')).toBeInTheDocument();
-        expect(within(queueTable()).getByText('Every Fri 1:40 pm · weekly')).toBeInTheDocument();
+        expect(within(queueTable()).getByText('Every Fri 1:40 PM · weekly')).toBeInTheDocument();
         expect(screen.getByText('1–3 of 3')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'View: To decide' })).toBeInTheDocument();
         expect(within(queueTable()).getByRole('checkbox', { name: 'Select all rows' })).toBeInTheDocument();
@@ -152,8 +152,8 @@ describe('Flows › Admin › Sessions page', () => {
         render(<SessionsPage />);
         const p = await openRequest(user, 'Amelia Blue');
         expect(p.getByRole('heading', { name: 'Amelia Blue · call-off' })).toBeInTheDocument();
-        expect(p.getByText('One-time · asked 7:40 am, 6 hours before')).toBeInTheDocument();
-        expect(p.getByText('Thu 2:10 pm · Garfield Middle')).toBeInTheDocument();
+        expect(p.getByText('One-time · asked 7:40 AM, 6 hours before')).toBeInTheDocument();
+        expect(p.getByText('Thu 2:10 PM · Garfield Middle')).toBeInTheDocument();
         expect(p.getByText('5 of 5 without her · no lead')).toBeInTheDocument();
         expect(p.getByText('Excused or Unexcused, the session still needs a lead')).toBeInTheDocument();
         expect(p.getByText('Stays open, with reminders')).toBeInTheDocument();
@@ -206,7 +206,7 @@ describe('Flows › Admin › Sessions page', () => {
 
         const flag = within(flags()).getByRole('status');
         expect(within(flag).getByText('Excused Amelia Blue')).toBeInTheDocument();
-        expect(within(flag).getByText('Garfield 2:10 pm still needs a lead.')).toBeInTheDocument();
+        expect(within(flag).getByText('Garfield 2:10 PM still needs a lead.')).toBeInTheDocument();
         expect(flag.closest('.plus-flag')).toHaveClass('plus-flag--timer');
         // Nothing is reported while Undo is still offered.
         expect(onDecide).not.toHaveBeenCalled();
@@ -262,7 +262,7 @@ describe('Flows › Admin › Sessions page', () => {
         await user.click(p.getByRole('button', { name: 'Excuse, next' }));
         await user.click(within(flags()).getByRole('button', { name: 'Make Kofi lead' }));
         expect(onMakeLead).toHaveBeenCalledWith(expect.objectContaining({ id: 'amelia-blue' }));
-        expect(within(flags()).getByText('Kofi Mensah leads Garfield 2:10 pm.')).toBeInTheDocument();
+        expect(within(flags()).getByText('Kofi Mensah leads Garfield 2:10 PM.')).toBeInTheDocument();
         expect(within(flags()).queryByRole('button', { name: 'Make Kofi lead' })).toBeNull();
     });
 
@@ -420,9 +420,9 @@ describe('Flows › Admin › Sessions page', () => {
             const modal = within(confirmModal());
             expect(modal.getByRole('heading', { name: 'Mark 2 call-offs Unexcused?' })).toBeInTheDocument();
             expect(modal.getByText('Each tutor gets your decision in their Inbox.')).toBeInTheDocument();
-            expect(modal.getByText('Thu 2:10 pm · Garfield')).toBeInTheDocument();
+            expect(modal.getByText('Thu 2:10 PM · Garfield')).toBeInTheDocument();
             expect(modal.getByText('Makes 1 this term')).toBeInTheDocument();
-            expect(modal.getByText('Thu 3:30 pm · Lincoln')).toBeInTheDocument();
+            expect(modal.getByText('Thu 3:30 PM · Lincoln')).toBeInTheDocument();
             expect(modal.getByText('Makes 2 this term')).toBeInTheDocument();
             expect(modal.getByRole('button', { name: 'Not now' })).toBeInTheDocument();
             await waitFor(() => expect(modal.getByRole('button', { name: 'Unexcused, 2' })).toHaveFocus());
@@ -638,13 +638,13 @@ describe('Flows › Admin › Sessions page', () => {
                 expect(within(table).getByRole('columnheader', { name: new RegExp(`^${name}`) })).toBeInTheDocument();
             }
             const grace = within(table).getByText('Grace Kim').closest('tr');
-            expect(within(grace).getByText('Thu 9:10 am · Roosevelt')).toBeInTheDocument();
+            expect(within(grace).getByText('Thu 9:10 AM · Roosevelt')).toBeInTheDocument();
             expect(within(grace).getByText('Excused')).toBeInTheDocument();
-            expect(within(grace).getByText('You · Thu 8:02 am')).toBeInTheDocument();
+            expect(within(grace).getByText('You · Thu 8:02 AM')).toBeInTheDocument();
             expect(within(grace).getByText('Doctor appointment')).toBeInTheDocument();
             const evan = within(table).getByText('Evan Brooks').closest('tr');
             expect(within(evan).getByText('Auto')).toBeInTheDocument();
-            expect(within(evan).getByText('Rule · Thu 1:10 pm')).toBeInTheDocument();
+            expect(within(evan).getByText('Rule · Thu 1:10 PM')).toBeInTheDocument();
             expect(within(table).getByText('Unexcused')).toBeInTheDocument();
             // Sam's own: Dana Morris's decision shows under All tutors only.
             expect(within(table).queryByText('Theo Lang')).toBeNull();
@@ -665,11 +665,11 @@ describe('Flows › Admin › Sessions page', () => {
                 expect(within(table).getByRole('columnheader', { name: new RegExp(`^${name}`) })).toBeInTheDocument();
             }
             const ben = within(table).getByText('Ben Carter').closest('tr');
-            expect(within(ben).getByText('Fri 9:10 am · Roosevelt')).toBeInTheDocument();
+            expect(within(ben).getByText('Fri 9:10 AM · Roosevelt')).toBeInTheDocument();
             expect(within(ben).getByText('20 h')).toBeInTheDocument();
             expect(within(ben).getByText('One-time, 12 h or more')).toBeInTheDocument();
             expect(within(ben).getByText('Auto')).toBeInTheDocument();
-            expect(within(ben).getByText('Thu 1:02 pm')).toBeInTheDocument();
+            expect(within(ben).getByText('Thu 1:02 PM')).toBeInTheDocument();
             expect(screen.getByText('1–8 of 14')).toBeInTheDocument();
             // Newest decision first.
             const [, firstRow] = within(table).getAllByRole('row');

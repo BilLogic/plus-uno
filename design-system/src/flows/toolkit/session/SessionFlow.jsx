@@ -697,7 +697,7 @@ const bodyPropTypes = {
     }),
     /** The stage the opened session starts on, when the view keeps its own state: a drawn board's story. */
     initialStage: PropTypes.oneOf(SESSION_STAGES.map((s) => s.id)),
-    /** When a lead tutor was already requested in the opened session, such as "3:58": a drawn board's story. */
+    /** When a lead tutor was already requested in the opened session, such as "3:58 PM": a drawn board's story. */
     initialLeadRequestedAt: PropTypes.string,
     /** The Get ready steps already checked when the opened session first shows (`JOIN_AND_RECORD_STEPS` ids), such as the room range step once the lead has finished assignments. */
     initialChecked: PropTypes.arrayOf(PropTypes.oneOf(JOIN_AND_RECORD_STEPS.map((step) => step.id))),
