@@ -196,6 +196,39 @@ describe('Flows › Toolkit › Session view', () => {
         expect(report.inner.switcher.value).toBe('lincoln-middle-nov-18');
         expect(report.toggleInPage).toBe(false);
     });
+
+    it('resets failure attempt counters when a pop-up opens or closes, so a second student opened also fails first', async () => {
+        const user = userEvent.setup();
+        renderFlow({
+            initialStage: 'work-with-students',
+            fails: ['report'],
+        });
+        await title('Work with students');
+
+        await user.click(screen.getByRole('button', { name: 'Notes and goals, Iris Calloway' }));
+        const dialog1 = await screen.findByRole('dialog', { name: 'Iris Calloway' });
+        await user.click(within(dialog1).getByRole('button', { name: 'More' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Report a roster change' }));
+        await user.click(screen.getByRole('radio', { name: 'Moved to another class' }));
+        await user.type(screen.getByRole('textbox', { name: 'Which class now?' }), "Mr. Osei's class");
+        await user.click(screen.getByRole('button', { name: /Send to/ }));
+
+        expect(screen.getByText('Report wasn’t sent')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+        await user.click(screen.getByRole('button', { name: 'Notes and goals, Lena Duarte' }));
+        const dialog2 = await screen.findByRole('dialog', { name: 'Lena Duarte' });
+        await user.click(within(dialog2).getByRole('button', { name: 'More' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Report a roster change' }));
+        await user.click(screen.getByRole('radio', { name: 'Moved to another class' }));
+        await user.type(screen.getByRole('textbox', { name: 'Which class now?' }), "Ms. Rivera's class");
+        await user.click(screen.getByRole('button', { name: /Send to/ }));
+
+        expect(screen.getByText('Report wasn’t sent')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    }, 15000);
 });
 
 describe('sessionViewOf, the session a way in opens', () => {

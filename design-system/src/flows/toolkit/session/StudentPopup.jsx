@@ -16,6 +16,7 @@ import {
     Heading,
     Icon,
     IconButton,
+    SectionMessage,
     StatusTag,
     Tag,
     TextArea,
@@ -62,6 +63,8 @@ export const confidenceOf = ({ tutors, sessions }) => {
 };
 
 const NO_ERRORS = {};
+const NONE = [];
+const DEFAULT_SAVE_NOTE = () => Promise.resolve();
 const SUBLINE = { margin: 0, color: 'var(--ds-text-subtle)' };
 // The report's line sits under its title row, inside the header.
 const HEADER_STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--dialog-stack-sm)' };
@@ -236,6 +239,7 @@ const NO_GOALS = { strategyPrompted: false, effort: null, progress: null, past: 
  */
 const useNoteSave = ({ studentId, note, show, onSaveNote, initialStatus }) => {
     const [status, setStatus] = useState(initialStatus ?? 'idle');
+    const [isRetrying, setIsRetrying] = useState(false);
     const timer = useRef(null);
     // The newest text not yet sent, or null.
     const waiting = useRef(null);
@@ -270,6 +274,7 @@ const useNoteSave = ({ studentId, note, show, onSaveNote, initialStatus }) => {
         setStatus('saving');
         const settle = (ok) => {
             inFlight.current = false;
+            setIsRetrying(false);
             if (!alive.current) return;
             if (thisRun !== run.current) {
                 // Newer text came in meanwhile: it goes next, if its wait already ran out.
@@ -330,11 +335,13 @@ const useNoteSave = ({ studentId, note, show, onSaveNote, initialStatus }) => {
     }, []);
 
     const retry = () => {
+        if (inFlight.current) return;
+        setIsRetrying(true);
         run.current += 1;
         send(note);
     };
 
-    return { status, change, retry };
+    return { status, change, retry, isRetrying };
 };
 
 /** The info button beside Tips: its tooltip, also its description, says who sees tips and notes. */
@@ -431,7 +438,7 @@ const StudentPopup = ({
     onEditGoals,
     onLeaveEdit,
     onNoteChange,
-    onSaveNote = () => Promise.resolve(),
+    onSaveNote = DEFAULT_SAVE_NOTE,
     supervisor = SUPERVISOR.name,
     school = REFLECTION_SESSION.school,
     records = [],
@@ -453,7 +460,8 @@ const StudentPopup = ({
     const tipsPanel = useRef(null);
     const notesView = useRef(null);
     const focusNext = useRef(null);
-    const { status, change, retry } = useNoteSave({
+
+    const { status, change, retry, isRetrying } = useNoteSave({
         studentId: student.id,
         note,
         show,
@@ -488,10 +496,10 @@ const StudentPopup = ({
         firstName: first,
         initial: initialCheckin,
         onBack: leaveCheckin,
-        onFinish: (result) => {
+        onFinish: async (result) => {
+            await onFinishCheckin?.(student.id, result);
             focusNext.current = focusGoalButton;
             setEditingGoals(false);
-            onFinishCheckin?.(student.id, result);
             setTab('goals');
             setView('main');
         },
@@ -547,6 +555,8 @@ const StudentPopup = ({
 
     // Report a roster change switches this Modal to the report; Not now comes back to the tabs.
     const [report, setReport] = useState(initialReport ?? EMPTY_REPORT);
+    const [reportFailed, setReportFailed] = useState(false);
+    const [isSendingReport, setIsSendingReport] = useState(false);
     const [tried, setTried] = useState(false);
     const errors = tried ? reportErrors(report) : NO_ERRORS;
     const reportBody = useRef(null);
@@ -557,16 +567,19 @@ const StudentPopup = ({
     // The draft holds while the pop-up is open, so Not now and back finds it as it was; a pop-up opens fresh.
     const startReport = () => {
         setEditingName(false);
+        setReportFailed(false);
         // A frame later: a radio group focused while it mounts loses its tab stop.
         focusNext.current = () => requestAnimationFrame(() => changeRadio()?.focus());
         setView('report');
     };
     const notNow = () => {
         focusNext.current = focusMore;
+        setReportFailed(false);
         setView('main');
     };
     // Sent with something missing, the form stays and focus goes to the field to fix.
-    const send = () => {
+    const send = async () => {
+        if (isSendingReport) return;
         const missing = reportErrors(report);
         if (missing.change) firstRadio()?.focus();
         else if (missing.detail) reportBody.current?.querySelector('[data-report-detail]')?.focus();
@@ -575,7 +588,15 @@ const StudentPopup = ({
             setTried(true);
             return;
         }
-        onSendReport?.(student.id, reportToSend(report));
+        setReportFailed(false);
+        setIsSendingReport(true);
+        try {
+            await onSendReport?.(student.id, reportToSend(report));
+        } catch {
+            setReportFailed(true);
+        } finally {
+            setIsSendingReport(false);
+        }
     };
 
     const seeAll = () => {
@@ -590,7 +611,7 @@ const StudentPopup = ({
     };
 
     const long = note.length > NOTE_MAX;
-    const failed = status === 'failed';
+    const failed = status === 'failed' || isRetrying;
     const saved = !long && status === 'saved';
     let errorMessage;
     if (long) errorMessage = `Shorten to ${NOTE_MAX} characters to save`;
@@ -598,7 +619,13 @@ const StudentPopup = ({
         errorMessage = (
             <span style={INLINE}>
                 Didn’t save. Your note is safe here.
-                <Button text="Try again" appearance="subtle" spacing="compact" onClick={retry} />
+                <Button
+                    text="Try again"
+                    appearance="subtle"
+                    spacing="compact"
+                    onClick={retry}
+                    isLoading={isRetrying}
+                />
             </span>
         );
     }
@@ -614,13 +641,14 @@ const StudentPopup = ({
     let titleText = student.name;
     if (inCheckin) titleText = shortName;
     else if (view === 'report') titleText = `Report a roster change: ${student.name}`;
+
     const nameEdit = editingName && view === 'main' ? (
         <PreferredNameEdit
             legalName={student.legalName ?? student.name}
             defaultValue={first}
-            onSave={(name) => {
+            onSave={async (name) => {
+                await onSavePreferredName?.(student.id, name);
                 setEditingName(false);
-                onSavePreferredName?.(student.id, name);
             }}
             onCancel={() => {
                 focusNext.current = focusMore;
@@ -749,14 +777,24 @@ const StudentPopup = ({
         footer = (
             <FooterActions>
                 <Button text="Not now" onClick={notNow} />
-                <Button text={`Send to ${supervisor}`} appearance="primary" onClick={send} />
+                <Button
+                    text={reportFailed ? 'Try again' : `Send to ${supervisor}`}
+                    appearance="primary"
+                    onClick={send}
+                    isLoading={isSendingReport}
+                />
             </FooterActions>
         );
     } else if (inCheckin) {
         footer = (
             <FooterActions>
                 <Button text={checkin.secondaryButton.text} onClick={checkin.secondaryButton.onClick} />
-                <Button text={checkin.primaryButton.text} appearance="primary" onClick={checkin.primaryButton.onClick} />
+                <Button
+                    text={checkin.primaryButton.text}
+                    appearance="primary"
+                    onClick={checkin.primaryButton.onClick}
+                    isLoading={checkin.primaryButton.isLoading}
+                />
             </FooterActions>
         );
     } else if (goals) {
@@ -795,7 +833,16 @@ const StudentPopup = ({
             >
                 {view === 'notes' ? allNotes : null}
                 {inReport ? (
-                    <div ref={reportBody}>
+                    <div ref={reportBody} style={STACK}>
+                        {reportFailed ? (
+                            <SectionMessage
+                                appearance="danger"
+                                title="Report wasn’t sent"
+                                dismissible={false}
+                            >
+                                Your entries are kept. Check your connection, then Try again.
+                            </SectionMessage>
+                        ) : null}
                         <RosterChanges report={report} records={records} errors={errors} onChange={setReport} />
                     </div>
                 ) : null}

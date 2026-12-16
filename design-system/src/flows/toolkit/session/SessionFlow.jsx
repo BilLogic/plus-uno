@@ -155,15 +155,20 @@ export const SessionFlowBody = ({
     leadRequestTime = LEAD_REQUEST_TIME,
     nameSavedTime = NAME_SAVED_TIME,
     reportSentTime = REPORT_SENT_TIME,
+    fails = NONE,
     onLeave,
     onRequestLead,
     onLearnMore,
     onOpenStudent,
     onSaveNote,
+    onSavePreferredName,
+    onSendReport,
+    onFinishGoalCheckin,
     onRetryRoster,
     onSidebarChange,
     hasOwnFrame = false,
 }) => {
+    const attemptsRef = useRef({ note: 0, preferredName: 0, report: 0, goal: 0 });
     const own = useSessionView(seedOf(session.id, initialStage, initialLeadRequestedAt, initialChecked, initialRecorded, initialNames, initialReports));
     const store = view ?? own;
     const [shownId, setShownId] = useState(session.id);
@@ -361,6 +366,7 @@ export const SessionFlowBody = ({
     // The pop-up keeps the control that opened it, to hand focus back to on close.
     // A Flag still showing goes as a pop-up opens over it: what it confirms holds, and it never covers the pop-up's controls.
     const openStudent = (student) => {
+        attemptsRef.current = { note: 0, preferredName: 0, report: 0, goal: 0 };
         setFlags([]);
         showPopup({ student, open: true, key: (popup?.key ?? 0) + 1, opener: document.activeElement });
         onOpenStudent?.(student);
@@ -370,6 +376,7 @@ export const SessionFlowBody = ({
     // again, or, when that is gone, to the row's Notes and goals.
     const closePopup = () => {
         if (!popup?.open) return;
+        attemptsRef.current = { note: 0, preferredName: 0, report: 0, goal: 0 };
         store.clearGoalEdit(shown.id);
         const { opener, student } = popup;
         const label = `Notes and goals, ${student.name}`;
@@ -439,12 +446,59 @@ export const SessionFlowBody = ({
         setFlags((all) => [...all.filter((f) => !f.id.startsWith(`name-${studentId}-`)), nameFlag(studentId, legalFirst, name, before)]);
     };
 
+    const handleSavePreferredName = async (studentId, name) => {
+        if (fails?.includes('preferredName') && attemptsRef.current.preferredName === 0) {
+            attemptsRef.current.preferredName += 1;
+            throw new Error('Preferred name save failed');
+        }
+        attemptsRef.current.preferredName += 1;
+        if (onSavePreferredName) {
+            await onSavePreferredName(studentId, name);
+        }
+        savePreferredName(studentId, name);
+    };
+
     // Send on Report a roster change: the pop-up closes, the row is tagged Move pending, and a Flag confirms.
     const sendReport = (studentId, report) => {
         const student = students.find((s) => s.id === studentId);
         store.sendReport(shown.id, studentId, { ...report, at: reportSentTime });
         closePopup();
         setFlags((all) => [...all, sentFlag(studentId, student.firstName ?? student.name.split(' ')[0])]);
+    };
+
+    const handleSendReport = async (studentId, report) => {
+        if (fails?.includes('report') && attemptsRef.current.report === 0) {
+            attemptsRef.current.report += 1;
+            throw new Error('Report send failed');
+        }
+        attemptsRef.current.report += 1;
+        if (onSendReport) {
+            await onSendReport(studentId, report);
+        }
+        sendReport(studentId, report);
+    };
+
+    const handleSaveNote = async (studentId, text) => {
+        if (fails?.includes('note') && attemptsRef.current.note === 0) {
+            attemptsRef.current.note += 1;
+            throw new Error('Note save failed');
+        }
+        attemptsRef.current.note += 1;
+        if (onSaveNote) {
+            await onSaveNote(studentId, text);
+        }
+    };
+
+    const handleFinishGoalCheckin = async (studentId, result) => {
+        if (fails?.includes('goal') && attemptsRef.current.goal === 0) {
+            attemptsRef.current.goal += 1;
+            throw new Error('Goal checkin save failed');
+        }
+        attemptsRef.current.goal += 1;
+        if (onFinishGoalCheckin) {
+            await onFinishGoalCheckin(studentId, result);
+        }
+        store.finishCheckin(shown.id, studentId, result);
     };
 
     // Dismiss on an outcome message: focus goes to the next message still showing, or else to the page's title.
@@ -486,12 +540,12 @@ export const SessionFlowBody = ({
             goals={fixtureGoals && finished ? { ...fixtureGoals, ...finished } : fixtureGoals}
             shareHidden={state.shareHidden}
             onHideShare={() => store.hideShare(shown.id)}
-            onFinishCheckin={(studentId, result) => store.finishCheckin(shown.id, studentId, result)}
+            onFinishCheckin={handleFinishGoalCheckin}
             onEditGoals={(studentId) => store.startGoalEdit(shown.id, studentId)}
             onLeaveEdit={(studentId) => store.clearGoalEdit(shown.id, studentId)}
             note={state.notes[popupStudent.id] ?? ''}
             onNoteChange={(text) => store.saveNote(shown.id, popupStudent.id, text)}
-            onSaveNote={onSaveNote}
+            onSaveNote={handleSaveNote}
             supervisor={supervisor}
             school={shown.school}
             records={MATCH_RECORDS}
@@ -500,8 +554,8 @@ export const SessionFlowBody = ({
             initialReport={popup.preset?.report}
             initialNameEdit={popup.preset?.nameEdit}
             initialMoreOpen={popup.preset?.moreOpen}
-            onSavePreferredName={savePreferredName}
-            onSendReport={sendReport}
+            onSavePreferredName={handleSavePreferredName}
+            onSendReport={handleSendReport}
             onClose={closePopup}
         />
     ) : null;
@@ -702,6 +756,8 @@ const bodyPropTypes = {
     nameSavedTime: PropTypes.string,
     /** The time a roster change is sent at, as the Move pending tag and the wrap-up give it. */
     reportSentTime: PropTypes.string,
+    /** Actions that fail on their first attempt: `'note'`, `'preferredName'`, `'report'`, `'goal'`. */
+    fails: PropTypes.arrayOf(PropTypes.oneOf(['note', 'preferredName', 'report', 'goal'])),
     /** Called by every way out: the Sidebar's Back, Save and exit, and Reflect's own ways back. */
     onLeave: PropTypes.func,
     /** Called with the session when the tutor sends Request lead tutor. */
@@ -712,6 +768,12 @@ const bodyPropTypes = {
     onOpenStudent: PropTypes.func,
     /** Saves a student's Today's note: called with the student's id and the text; reject to show the failure. Resolves by default. */
     onSaveNote: PropTypes.func,
+    /** Saves a student's preferred name: called with the student's id and the name; reject to show the failure. */
+    onSavePreferredName: PropTypes.func,
+    /** Sends a roster change: called with the student's id and the report; reject to show the failure. */
+    onSendReport: PropTypes.func,
+    /** Finishes a goal check-in: called with the student's id and the result; reject to show the failure. */
+    onFinishGoalCheckin: PropTypes.func,
     /** Try again, when the opened session's students did not load. */
     onRetryRoster: PropTypes.func,
     /**
