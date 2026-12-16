@@ -34,12 +34,13 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 /** Repo-relative path of the hero registry. */
 export const REGISTRY = 'design-system/src/storybook-docs/docs-landing/hero-registry.jsx';
 
-/** The covered taxonomy roots, resolved through the shared Storybook page index. */
+/** The roots whose docs pages open with a landing. Flows and Screens open with the foundation hero. */
+export const COVERED_ROOTS = ['Foundations', 'Templates', 'Patterns'];
+
+/** The covered pages, resolved through the shared Storybook page index. */
 export function coveredPages(repoRoot) {
-  const taxonomy = JSON.parse(fs.readFileSync(path.join(repoRoot, 'storybook.taxonomy.json'), 'utf8'));
-  const roots = ['Foundations', ...Object.keys(taxonomy.rootSources ?? {})];
   return scanStorybookPages(repoRoot)
-    .filter((p) => p.file.endsWith('.mdx') && roots.includes(p.categoryRoot))
+    .filter((p) => p.file.endsWith('.mdx') && COVERED_ROOTS.includes(p.categoryRoot))
     .map((p) => ({ file: p.file, id: p.docsId.split('--')[0] }));
 }
 

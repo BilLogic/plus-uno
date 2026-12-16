@@ -492,6 +492,13 @@ const preview = {
           ],
           "Flows",
           [
+            "Overview",
+            "Application",
+            "Onboarding",
+            "Pre-session",
+            "In-session",
+            "Post-session",
+            "Program Administration",
             "App",
             [
               "Overview",
@@ -553,6 +560,44 @@ const preview = {
               "Reflection",
               "No-show",
               "Report what happened"
+            ],
+            "Admin",
+            "Home",
+            "Training",
+            "*"
+          ],
+          "Screens",
+          [
+            "Overview",
+            "Login",
+            [
+              "Overview",
+              "*",
+              "Shared parts"
+            ],
+            "Home",
+            [
+              "Overview",
+              "*",
+              "Shared parts"
+            ],
+            "Training",
+            [
+              "Overview",
+              "*",
+              "Shared parts"
+            ],
+            "Toolkit",
+            [
+              "Overview",
+              "*",
+              "Shared parts"
+            ],
+            "Admin",
+            [
+              "Overview",
+              "*",
+              "Shared parts"
             ],
             "*"
           ],

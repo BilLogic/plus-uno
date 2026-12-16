@@ -119,6 +119,14 @@ _Avoid_: "ticket" for a Roadmap card, "task"
 One user story's page in **Figma Flows**, and only that: lanes per user type and annotated screens built from current components. The Figma face of a **Flow**.
 _Avoid_: bare "spec", "wireframe"
 
+**Phase**:
+A stage of the tutor's journey, in time order, as the uno-blueprint names it: Application, Onboarding, Pre-session, In-session, Post-session, Program Administration. It answers when something happens.
+_Avoid_: "step", "stage", "milestone"
+
+**Area**:
+A part of the app a person navigates to: Login, Home, Training, Toolkit, Admin. It answers where something lives.
+_Avoid_: "section", "module", "tab" for an app area
+
 **Ticket draft**:
 Work-in-progress Figma screens for one **Build ticket**, folded into its **Flow spec** when the ticket lands.
 _Avoid_: "spec" for a draft

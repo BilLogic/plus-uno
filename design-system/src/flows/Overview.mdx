@@ -1,0 +1,58 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import {
+    FoundationHero,
+    FoundationContents,
+    FoundationSection,
+} from '@/storybook-docs/foundation-page.jsx';
+import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta title="Flows/Overview" />
+
+<FoundationHero
+    kind="Flows"
+    title="Flows"
+    summary="A Flow is one user goal walked from start to finish across the app's Screens, filed under the phase of the tutor's journey it belongs to."
+/>
+
+<FoundationContents />
+
+<FoundationSection title="When, not where">
+
+Two questions sort the app's docs. When in the tutor's journey does it happen? That is the phase, and it groups Flows. Where in the app does it live? That is the area, and it groups [Screens](?path=/docs/screens-overview--docs). One Screen can serve Flows in several phases: the Lesson screen serves a required lesson in Onboarding and a later lesson in Post-session.
+
+</FoundationSection>
+
+<FoundationSection title="The six phases">
+
+<DocsTable>
+<thead>
+<tr><th>Phase</th><th>What happens</th></tr>
+</thead>
+<tbody>
+<tr><td>Application</td><td>Potential tutors discover PLUS, interview, and receive an offer to join the PLUS team.</td></tr>
+<tr><td>Onboarding</td><td>The tutor goes through required onboarding before joining a tutoring session.</td></tr>
+<tr><td>Pre-session</td><td>A session's roster and materials are settled before it runs: the semester schedule, the call-offs and fill-ins that change it, and the resources the tutor picks out.</td></tr>
+<tr><td>In-session</td><td>Tutors, the lead tutor and the classroom teacher run the live session together, from opening the room to signing it off.</td></tr>
+<tr><td>Post-session</td><td>The tutor closes out the session (reflection, hours, and anything they need to raise), keeps learning, and the cycle returns to Pre-session for the next one.</td></tr>
+<tr><td>Program Administration</td><td>Supervisors run the program alongside every other phase: monitoring tutors and managing sessions, students and groups.</td></tr>
+</tbody>
+</DocsTable>
+
+</FoundationSection>
+
+<FoundationSection title="Reading a Flow">
+
+A Flow is named for the goal, as the person would say it: "Call off a session". A Flow only one role does carries that role in brackets. Its page opens with the happy path, then each other way it can go:
+
+<DocsTable>
+<thead>
+<tr><th>Kind</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td>Happy</td><td>The main route.</td></tr>
+<tr><td>Variant</td><td>An equally normal route, chosen by a condition.</td></tr>
+<tr><td>Exception</td><td>A rule or a failure diverting the route, and the way out of it.</td></tr>
+</tbody>
+</DocsTable>
+
+</FoundationSection>

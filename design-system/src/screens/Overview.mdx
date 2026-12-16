@@ -1,0 +1,55 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import {
+    FoundationHero,
+    FoundationContents,
+    FoundationSection,
+} from '@/storybook-docs/foundation-page.jsx';
+import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta title="Screens/Overview" />
+
+<FoundationHero
+    kind="Screens"
+    title="Screens"
+    summary="A Screen is one page of the app with all its states, filed under the area of the app it lives in, with the Parts it is built from."
+/>
+
+<FoundationContents />
+
+<FoundationSection title="Three layers">
+
+<DocsTable>
+<thead>
+<tr><th>Layer</th><th>What it is</th><th>Grouped by</th></tr>
+</thead>
+<tbody>
+<tr><td>Components</td><td>The design system's building blocks.</td><td>Kind of component</td></tr>
+<tr><td>Screens</td><td>A page of the app, its states, and its Parts.</td><td>App area</td></tr>
+<tr><td>Flows</td><td>One user goal, start to finish, across Screens.</td><td>Phase of the tutor's journey (see [Flows](?path=/docs/flows-overview--docs))</td></tr>
+</tbody>
+</DocsTable>
+
+</FoundationSection>
+
+<FoundationSection title="The five areas">
+
+<DocsTable>
+<thead>
+<tr><th>Area</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td>Login</td><td>Logging in, the agreements before first use, and the demo.</td></tr>
+<tr><td>Home</td><td>Each role's start page, the Inbox, and the profile menu with log out.</td></tr>
+<tr><td>Training</td><td>Onboarding, lessons, and session clips.</td></tr>
+<tr><td>Toolkit</td><td>Sessions, students, reflections, and feedback.</td></tr>
+<tr><td>Admin</td><td>The supervisor's sessions, tutors, and coaching.</td></tr>
+</tbody>
+</DocsTable>
+
+</FoundationSection>
+
+<FoundationSection title="Where a Part goes">
+
+A Part used by one Screen sits under that Screen. A Part shared by two or more Screens in an area sits in that area's Shared parts. A Part used across areas is a candidate for Components, proposed rather than moved.
+
+</FoundationSection>
