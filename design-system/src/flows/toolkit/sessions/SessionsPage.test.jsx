@@ -1931,30 +1931,28 @@ describe('Schedule, Calendar', () => {
             await waitFor(() => expect(addCalBtn).toHaveFocus());
         });
 
-        it('when a flag opened the modal and that flag is dismissed, focus returns to the header Calendar sync button', async () => {
-            const user = userEvent.setup();
-            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+        it('a Flag that opened Calendar sync and timed out meanwhile hands focus to the header Button on close', async () => {
+            vi.useFakeTimers({ shouldAdvanceTime: true });
+            try {
+                const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+                render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+                await user.click(screen.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' }));
+                const flag = (await screen.findByText('Added to your schedule.')).closest('.plus-flag');
+                await user.click(within(flag).getByRole('button', { name: 'Add to calendar' }));
+                const dialog = await screen.findByRole('dialog', { name: 'Calendar sync' });
 
-            const takeBtn = screen.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' });
-            await user.click(takeBtn);
+                // The taken Flag counts down and leaves by itself while the Modal is open, once the pointer is off it.
+                await user.unhover(flag);
+                await act(async () => { vi.advanceTimersByTime(20000); });
+                expect(screen.queryByText('Added to your schedule.')).toBeNull();
 
-            const flag = await screen.findByText('Added to your schedule.');
-            const flagContainer = flag.closest('.plus-flag');
-            const addCalBtn = within(flagContainer).getByRole('button', { name: 'Add to calendar' });
-            await user.click(addCalBtn);
-
-            const dialog = await screen.findByRole('dialog', { name: 'Calendar sync' });
-            expect(dialog).toBeInTheDocument();
-
-            // Flag element is removed from DOM while modal is open
-            flagContainer.remove();
-
-            const closeBtn = within(dialog).getByRole('button', { name: 'Close' });
-            await user.click(closeBtn);
-            expect(screen.queryByRole('dialog', { name: 'Calendar sync' })).toBeNull();
-
-            const headerBtn = screen.getByRole('button', { name: 'Calendar sync' });
-            await waitFor(() => expect(headerBtn).toHaveFocus());
+                await user.click(within(dialog).getByRole('button', { name: 'Close' }));
+                expect(screen.queryByRole('dialog', { name: 'Calendar sync' })).toBeNull();
+                await act(async () => { vi.advanceTimersByTime(100); });
+                expect(screen.getByRole('button', { name: 'Calendar sync' })).toHaveFocus();
+            } finally {
+                vi.useRealTimers();
+            }
         });
     });
 });

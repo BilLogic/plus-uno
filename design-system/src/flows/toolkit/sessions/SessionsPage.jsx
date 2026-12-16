@@ -94,6 +94,10 @@ const focusFirst = (...elements) => {
  */
 export const SessionsOverlay = createContext(null);
 
+/** Stand-ins for the tutor's feed link and the help article: nothing is served at either. A host passes the real ones. */
+const SAMPLE_CALENDAR_FEED = 'https://app.example.edu/calendar/feed/sample-token.ics';
+const SAMPLE_CALENDAR_HELP = 'https://help.example.edu/calendar-sync';
+
 /** The table each `from` names: Open to you, or the Schedule that holds All sessions and the Calendar. */
 const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule', calendar: 'sessions-schedule' };
 
@@ -101,7 +105,8 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule', calendar: 's
  * The page's sessions with what the tutor took and signed up for, held by
  * `useSessionsSession`. Take session goes straight through: the fill-in
  * leaves Open to you, lands in Mine tagged Fill-in and reads "You took this"
- * in All sessions, and its own Flag, with a countdown, offers Undo. A fill-in
+ * in All sessions, and its own Flag, with a countdown, offers Undo and Add to
+ * calendar. A fill-in
  * another tutor took first (`alreadyTaken`) leaves Open to you and All
  * sessions with a warning Flag and lands nowhere.
  *
@@ -109,7 +114,7 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule', calendar: 's
  * Its primary Button signs the tutor up: the slot leaves Open to you, reads
  * "You signed up" in All sessions, its sessions land in Mine tagged New, and
  * its own Flag offers View in schedule, which shows Mine over the Semester,
- * and Add to calendar, which reports the slot. A slot that filled while the
+ * and Add to calendar. A slot that filled while the
  * tutor decided (`alreadyFull`) turns the same Modal into its filled state;
  * however it then closes, the slot leaves Open to you and reads "Weekly ·
  * Full" in All sessions.
@@ -124,6 +129,11 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule', calendar: 's
  * and Sign up in the Calendar do what they do in the lists, and focus comes
  * back to the Calendar the same way.
  *
+ * Calendar sync in the page header, and Add to calendar on a Flag, open the
+ * Calendar sync Modal, the same from each: it subscribes a calendar to all of
+ * the tutor's sessions and is never about one. Close or Escape puts focus
+ * back on what opened it, or on the header Button when that Flag has left.
+ *
  * Call off this session or Ask for a swap in a row's More actions opens the
  * call-off Modal on that choice. Keep session, Close or Escape sends nothing;
  * its primary Button, with a reason, sends the call-off at "now": its Flag
@@ -135,7 +145,7 @@ const SessionsPageContent = ({
     state, session, now, onAddToCalendar,
     view: viewProp, onViewChange, range: rangeProp, onRangeChange,
     format: formatProp, defaultFormat = 'calendar', onFormatChange, week: weekProp, onWeekChange,
-    openCalendarSync, syncOpen, ...listProps
+    onOpenCalendarSync, ...listProps
 }) => {
     // A state drawn on another day reads its own "now" unless one is given.
     const pageNow = now ?? SESSIONS_PAGE[state].now ?? SESSIONS_DEFAULT_NOW;
@@ -283,12 +293,11 @@ const SessionsPageContent = ({
         };
     };
 
-    // Add to calendar hands the slot to the host and opens the Calendar sync Modal.
+    // Add to calendar tells the host which slot and opens Calendar sync, which is never about one slot; the Flag stays.
     const addToCalendar = (flagId) => {
         const flag = session.flags.find((f) => f.id === flagId);
         if (flag) onAddToCalendar?.(flag.session);
-        const opener = flagButton(flagId, 'Add to calendar') || document.activeElement;
-        openCalendarSync?.(opener);
+        onOpenCalendarSync?.(flagButton(flagId, 'Add to calendar'));
     };
 
     const modal = (
@@ -312,7 +321,7 @@ const SessionsPageContent = ({
             onSend={sendCallOff}
         />
     );
-    const covered = Boolean(signing?.open || callingOff?.open || syncOpen);
+    const covered = Boolean(signing?.open || callingOff?.open);
 
     return (
         <div ref={pageRef} style={{ display: 'contents' }}>
@@ -358,6 +367,7 @@ SessionsPageContent.propTypes = {
     session: PropTypes.object.isRequired,
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
     onAddToCalendar: PropTypes.func,
+    onOpenCalendarSync: PropTypes.func,
     view: PropTypes.oneOf(VIEWS.map((v) => v.key)),
     onViewChange: PropTypes.func,
     range: PropTypes.oneOf(RANGES.map((r) => r.key)),
@@ -397,73 +407,37 @@ OwnSessionsPageContent.propTypes = {
 export const SessionsPageBody = ({
     state = 'open',
     session,
-    calendarFeedHref = 'https://app.example.edu/calendar/feed/sample-token.ics',
-    calendarHelpHref = 'https://help.example.edu/calendar-sync',
+    calendarFeedHref = SAMPLE_CALENDAR_FEED,
+    calendarHelpHref = SAMPLE_CALENDAR_HELP,
     calendarSync,
     ...props
 }) => {
     const [syncOpen, setSyncOpen] = useState(false);
-    const [syncOpener, setSyncOpener] = useState(null);
-    const headerActionRef = useRef(null);
+    const headerButton = useRef(null);
+    // What opened Calendar sync: the header Button, or a Flag's Add to calendar.
+    const opener = useRef(null);
     const overlay = useContext(SessionsOverlay);
 
-    const getHeaderButton = () => headerActionRef.current?.querySelector('button') || document.querySelector('.plus-page-header-actions button');
-
-    const openSync = (opener) => {
-        setSyncOpener(opener ?? getHeaderButton());
+    const openSync = (from) => {
+        opener.current = from ?? headerButton.current;
         setSyncOpen(true);
         overlay?.setCovered(true);
     };
 
+    // Focus goes back to what opened it; a Flag that left meanwhile hands it to the header Button.
     const closeSync = () => {
         setSyncOpen(false);
         overlay?.setCovered(false);
-        requestAnimationFrame(() => {
-            if (syncOpener?.isConnected) {
-                syncOpener.focus();
-            } else {
-                getHeaderButton()?.focus();
-            }
-        });
+        requestAnimationFrame(() => (opener.current?.isConnected ? opener.current : headerButton.current)?.focus());
     };
 
     const syncModal = (
-        <CalendarSyncModal
-            show={syncOpen}
-            feedHref={calendarFeedHref}
-            helpHref={calendarHelpHref}
-            onClose={closeSync}
-            {...calendarSync}
-        />
+        <CalendarSyncModal show={syncOpen} feedHref={calendarFeedHref} helpHref={calendarHelpHref} onClose={closeSync} {...calendarSync} />
     );
-
-    const contentProps = {
-        ...props,
-        calendarFeedHref,
-        calendarHelpHref,
-        calendarSync,
-        openCalendarSync: openSync,
-        syncOpen,
-    };
+    const contentProps = { ...props, onOpenCalendarSync: openSync };
 
     return (
-        <Page
-            header={(
-                <PageHeader
-                    title="Sessions"
-                    actions={(
-                        <div ref={headerActionRef} style={{ display: 'contents' }}>
-                            <Button
-                                iconBefore="calendar"
-                                text="Calendar sync"
-                                appearance="default"
-                                onClick={(e) => openSync(e.currentTarget)}
-                            />
-                        </div>
-                    )}
-                />
-            )}
-        >
+        <Page header={<PageHeader title="Sessions" actions={<Button ref={headerButton} text="Calendar sync" onClick={() => openSync()} />} />}>
             {/* A drawn state starts the page afresh: what was taken, the range, search and Earlier group. A host's session outlives the page. */}
             <div inert={syncOpen || undefined} aria-hidden={syncOpen || undefined} style={{ display: 'contents' }}>
                 {session
@@ -516,24 +490,18 @@ SessionsPageBody.propTypes = {
     onSignUp: PropTypes.func,
     /** A weekly slot found full when the tutor pressed its Modal's primary Button: called with the slot and the table, `{ from }`. No one is signed up; the Modal says the slot just filled. */
     onSlotFilled: PropTypes.func,
-    /** Add to calendar on the signed-up Flag: called with the slot. The page adds nothing to a calendar itself, and the Flag stays. */
+    /** Add to calendar on a taken or signed-up Flag: called with the fill-in or slot. The page opens Calendar sync itself, and the Flag stays. */
     onAddToCalendar: PropTypes.func,
     /** A call-off sent from its Modal: called with the session and `{ mode, reason, late }`, where `mode` is `calloff` or `swap` and `late` says it is under 12 hours before the session. The page shows the result itself. */
     onCallOff: PropTypes.func,
     /** Withdraw call-off in a row's More actions: called with the session. The page restores the row itself. */
     onWithdrawCallOff: PropTypes.func,
-    /** The calendar feed link (HTTPS). */
+    /** The tutor's calendar feed link, over HTTPS, which Calendar sync copies and hands to Apple Calendar. A sample link until a host gives the tutor's own. */
     calendarFeedHref: PropTypes.string,
-    /** The Help article link (HTTPS). */
+    /** The help article Calendar sync's Learn more opens. A sample link until a host gives the real one. */
     calendarHelpHref: PropTypes.string,
-    /** Injectable handlers and overrides for the Calendar sync modal. */
-    calendarSync: PropTypes.shape({
-        copy: PropTypes.func,
-        openApple: PropTypes.func,
-        onCopyLink: PropTypes.func,
-        onOpenApple: PropTypes.func,
-        alertMs: PropTypes.number,
-    }),
+    /** How Calendar sync copies and hands over the link, when a host or a test replaces the browser's own: `{ copy, openApple }`. */
+    calendarSync: PropTypes.shape({ copy: PropTypes.func, openApple: PropTypes.func }),
     /**
      * The call-offs the host holds, by session id: each `{ mode, reason, sentAt, decision? }`, `sentAt` when it was sent
      * and `decision` the supervisor's, `{ outcome: 'excused' | 'unexcused', at }`. Read on every render, so a decision
