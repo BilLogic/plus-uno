@@ -80,7 +80,7 @@ const contentVariantGrid = {
 };
 
 const longBody =
-    'Review the session summary before publishing it to the student profile. Note which two-step equation problems Maya K. solved on her own, which steps still needed a prompt, and which practice set is assigned for Thursday at 4:00 PM ET at Lincoln Middle. Families and lead tutors read this note together before the next check-in. ' +
+    'Review the session summary before publishing it to the student profile. Note which two-step equation problems Maya K. solved on her own, which steps still needed a prompt, and which practice set is assigned for Thursday at 4:00 PM at Lincoln Middle. Families and lead tutors read this note together before the next check-in. ' +
     'A Hug dialog scrolls its own body once the content runs past the cap.';
 
 const dialogDocsHostStyle = {

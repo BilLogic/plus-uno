@@ -97,16 +97,16 @@ One way to write each thing, so every screen reads the same.
 | Punctuation | No period in titles, buttons or labels. No exclamation marks in errors. | Reflection submitted |
 | Numbers | Digits in the UI. Spell out one to nine in a sentence. | 3 sessions left |
 | Dates | Shortest clear format. Add the year only in records. | Wed, Nov 13 |
-| Times | 12-hour, with the time zone | 3:30 PM ET |
-| Ranges | En dash, no spaces | 3:30–4:15 PM ET |
+| Times | Local time, 12-hour with AM or PM, no time zone label | 3:30 PM |
+| Ranges | En dash, no spaces; write AM or PM once when shared | 3:30–4:15 PM |
 | Recent | Relative under a week, then the date | 10 min ago · Yesterday · Nov 4 |
 | School calendar | Terms, not quarters | Fall term |
 
-### Always add the time zone
+### Write times in local time
 
-Tutors and schools sit in different zones.
+Write times in the reader's local time, 12-hour with AM or PM, and omit the time zone label.
 
-Do: Means the same thing everywhere.
-Don't: Reads fine, until a tutor in another zone joins an hour late.
+Do: 12-hour clock with AM or PM in local time.
+Don't: Missing AM or PM.
 
 ## Related

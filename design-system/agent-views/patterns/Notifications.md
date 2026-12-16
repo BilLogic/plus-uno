@@ -73,7 +73,7 @@ Notify someone when an action finishes, a condition applies or a decision is nee
 | --- | --- |
 | Flag title names the event: "Session logged." | "Success!" |
 | Flag line gives the next step: "Maya's supervisor will see it Friday." | A bare title with no next step. |
-| Banner is one sentence: "Scheduled maintenance Saturday 2–4 AM ET." | A paragraph in the Banner. |
+| Banner is one sentence: "Scheduled maintenance Saturday 2–4 AM." | A paragraph in the Banner. |
 | Own the problem: "We lost the connection. Your work is kept on this device." | "Connection lost by client." |
 | Actions are verbs: "Undo", "View sessions". | "Click here", "OK". |
 

@@ -61,13 +61,13 @@ export const hasCallOffMenu = (row, now, callOff) => {
         && !isDecided(callOff);
 };
 
-/** "1:48 pm", as the boards write a clock time. */
+/** "1:48 PM", as the boards write a clock time. */
 const clockOf = (date) => {
     const h = date.getHours();
-    return `${h % 12 || 12}:${String(date.getMinutes()).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
+    return `${h % 12 || 12}:${String(date.getMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 };
 
-/** "Thu Nov 19, 1:48 pm": when a call-off was sent or decided. */
+/** "Thu Nov 19, 1:48 PM": when a call-off was sent or decided. */
 export const stampOf = (value) => {
     const date = toDate(value);
     return `${SHORT_WEEKDAYS[date.getDay()]} ${MONTHS[date.getMonth()]} ${date.getDate()}, ${clockOf(date)}`;

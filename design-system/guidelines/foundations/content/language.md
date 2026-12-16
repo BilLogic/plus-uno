@@ -79,11 +79,11 @@ Not a repeat:
 | Punctuation | No period in titles, buttons or labels; no exclamation marks in errors | Reflection submitted |
 | Numbers | Digits in the UI; spell out one to nine in a sentence | 3 sessions left |
 | Dates | Shortest clear format; add the year only in records | Wed, Nov 13 |
-| Times | 12-hour, always with the time zone: tutors and schools sit in different zones | 3:30 PM ET |
-| Ranges | En dash, no spaces | 3:30–4:15 PM ET |
+| Times | Local time, 12-hour with AM or PM, no time zone label; a control that sets a time for people in other time zones names the zone (see the Date time picker's docs) | 3:30 PM |
+| Ranges | En dash, no spaces; write AM or PM once when shared | 3:30–4:15 PM |
 | Recent | Relative under a week, then the date | 10 min ago · Yesterday · Nov 4 |
 | School calendar | Terms, not quarters | Fall term |
 
 Do/Don't for times:
-- Do: "Wed, Nov 13 · 3:30 PM ET"
-- Don't: "Wed, Nov 13 at 3:30 PM"
+- Do: "Wed, Nov 13 · 3:30 PM"
+- Don't: "Wed, Nov 13 at 3:30" (no AM or PM)
