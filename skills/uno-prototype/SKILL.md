@@ -31,7 +31,7 @@ in `agents/` (see `agents/README.md`). Summoned by this skill, never by users.
 **Use when** a **PRD is already available** (usually from uno-synthesize) and
 needs to become an artifact. **PRD is mandatory at entry (method §0)** —
 Notion PRD URL, local `.md` path, or inline PRD body (user flows + acceptance
-criteria minimum). No PRD → stop and invite `skills/uno-synthesize`.
+criteria minimum). No PRD → stop and invite `skills/uno-synthesize`, which also takes a one-sentence ask.
 
 **Not for:** critiquing an artifact (→ `skills/uno-review`) · sharing or
 handoff (→ `skills/uno-publish`) · drafting the PRD (→ `skills/uno-synthesize`)

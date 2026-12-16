@@ -64,8 +64,9 @@ main story × lens holds one or the other.
 Present the set as one table, main stories first, edge stories grouped by the
 main story they came from. Recommend a mark for each with a one-line reason, and
 put the data-trail stories where the designer will see them first: they are the
-most often missed. Ask once for the marks; the designer may answer in bulk
-("keep your recommendations, defer E4").
+most often missed. Ask once for the marks and offer
+**keep the recommendations** as the default answer; the designer may override
+by ID ("keep your recommendations, defer E4").
 
 The check is done when every story carries the designer's mark. Then:
 

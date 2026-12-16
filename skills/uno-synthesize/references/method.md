@@ -23,6 +23,44 @@ write. Two exits, both successes: a drafted PRD, or documented evidence to sunse
   summary with attributions — no findings doc, no PRD ceremony. The full pipeline
   below is for synthesis aimed at a build/no-build decision.
 
+## Entry — one fuzzy sentence
+
+Someone who is not a designer can start here with one sentence ("tutors should
+get a reminder before a lesson"). Synthesize is the front door for it, and it
+gathers before it asks. The estate's own records are existing context, so
+reading them is ingestion; new queries, studies and interviews stay research.
+
+1. **Ground the ask.** Read what today's estate holds on it: the Flows
+   (`design-system/agent-views/flows/index.md`, then the matching Flow), the
+   Storybook components, the blueprint rows for the path, and the Roadmap cards
+   and PRDs near it. Done when the grounding note names each of the four with
+   what it held, or "nothing found".
+2. **Check the ask against today's rules.** Set the sentence beside the
+   limits, deadlines, validations and actions those records already carry (a
+   24-hour due rule, an existing Remind action). Show the person each finding:
+   what the ask says, what today's rule says, the cite. A conflict is a decision
+   (§ Asking). A rule the records only propose is labeled `proposed`, as a
+   question rather than a fact.
+3. **Carry the grounding note into §1 as a source**, then run the pipeline.
+   Match depth to the ask.
+
+## Asking — decisions say so
+
+Each question the designer decides (enough context, worth pursuing, goal and
+audience, a story mark, a conflict with today's rules) opens with **Your call:**
+and offers a recommended answer with its one-line reason, so a person who
+is not a designer can accept it in one reply. A question of fact goes to the
+sources first and to the person second.
+
+## Drafts stay in chat when writes can't land
+
+**Draft-only** runs when writes are declined or unavailable (no connector, the
+designer says no). The findings doc and the PRD stay in chat, labeled
+`draft-only`, and the run continues through every step; the PRD in the
+conversation is a PRD for the prototype hand-off. Say once what was not
+written. The paired write (§5) is listed as pending with its payload, so
+neither half lands alone.
+
 ## 1 · Ingest
 
 Sources arrive as threads, transcripts, meeting notes, docs, analytics pulls, and
@@ -69,7 +107,7 @@ designer's calls, never the agent's:
      Never force a call on thin evidence.
 
 The agent recommends (the findings doc's recommendation section) and asks the gate
-questions; it never answers them. Drafting a PRD on anything short of an explicit
+questions as decisions (§ Asking); it never answers them. Drafting a PRD on anything short of an explicit
 yes is a scenario failure.
 
 ## 4 · Story set, then PRD
@@ -86,7 +124,8 @@ user flows, then edge stories from walking each main story through the six lense
 the data trail across roles included. This is the one place synthesize proposes
 rather than distills: a story no source states is marked `proposed` and stays a
 question until the designer marks it. The step is done when every main story ×
-lens cell holds a story or a reason, and every story carries the designer's mark.
+lens cell holds a story or a reason, and every story carries the designer's mark. Offer **keep the recommendations** as
+the default, so a long set takes one reply (`story-set.md` § The designer's check).
 
 **4b · PRD.** Draft from the documented findings and the checked set — reuse,
 don't re-derive: findings → summary / problem / goals; kept stories → user stories;
@@ -111,7 +150,7 @@ On PRD acceptance, **in the same action**:
    OKR relations (`docs/connectors/notion/overview.md`).
 
 Blueprint writes in an accepted-PRD context are pre-authorized; any other blueprint
-edit routes through uno-maintain.
+edit routes through uno-maintain. A draft-only run does steps 1 and 3 as pending.
 
 ## Variant — update summary (retrospective)
 
