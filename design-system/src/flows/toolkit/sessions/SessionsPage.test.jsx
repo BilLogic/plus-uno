@@ -164,6 +164,7 @@ describe('SessionsPageBody', () => {
         // The Earlier count is also named "2 sessions", so the Schedule's count is read from its live region.
         const scheduleCount = () => screen.getByText(/^\d+ sessions?$/, { selector: '[role="status"]' });
         const firstCells = () => bodyRows(mine()).map(firstCellText);
+        const sessionRows = () => bodyRows(mine()).filter((row) => row.cells.length > 1);
 
         it('opens on This week with a search field and a count of the sessions listed', () => {
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
@@ -233,6 +234,84 @@ describe('SessionsPageBody', () => {
             ]);
             expect(cells.slice(cells.indexOf('Dec 7 to 11') + 1)).toEqual(['Mon, Dec 7', 'Tue, Dec 8', 'Thu, Dec 10', 'Fri, Dec 11']);
             expect(screen.getByText('13 sessions')).toBeInTheDocument();
+        });
+
+        it('pages the Semester range to the next session rows and updates the footer range', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody state="mostInAWeek" now={SESSIONS_DEFAULT_NOW} />);
+            await chooseRange(user, 'Semester');
+
+            const page1Sessions = sessionRows();
+            expect(page1Sessions).toHaveLength(25);
+            const firstRowPage1 = firstCellText(page1Sessions[0]);
+            expect(firstRowPage1).toBe('Mon, Nov 16');
+            expect(screen.getByText('1–25 of 38')).toBeInTheDocument();
+
+            const pager = screen.getByRole('navigation', { name: 'Your sessions pages' });
+            await user.click(within(pager).getByRole('button', { name: 'Page 2' }));
+
+            const page2Sessions = sessionRows();
+            const firstRowPage2 = firstCellText(page2Sessions[0]);
+            expect(screen.getByText('26–38 of 38')).toBeInTheDocument();
+            expect(firstRowPage2).not.toEqual(firstRowPage1);
+
+            const page1RowTexts = page1Sessions.map((r) => r.textContent);
+            const page2RowTexts = page2Sessions.map((r) => r.textContent);
+            expect(page2RowTexts.some((text) => page1RowTexts.includes(text))).toBe(false);
+        });
+
+        it('keeps every band over sessions and repeats a continuing band at the top of page 2', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody state="mostInAWeek" now={SESSIONS_DEFAULT_NOW} />);
+            await chooseRange(user, 'Semester');
+
+            // Page 1:
+            const page1Rows = bodyRows(mine());
+            const page1LastRow = page1Rows[page1Rows.length - 1];
+            expect(page1LastRow.cells.length).toBeGreaterThan(1);
+            expect(sessionRows()).toHaveLength(25);
+            expect(firstCells()).toContain('Dec 14 to 18');
+
+            // Go to page 2:
+            const pager = screen.getByRole('navigation', { name: 'Your sessions pages' });
+            await user.click(within(pager).getByRole('button', { name: 'Page 2' }));
+
+            // Page 2:
+            const page2Rows = bodyRows(mine());
+            expect(sessionRows()).toHaveLength(13);
+            expect(firstCellText(page2Rows[0])).toBe('Dec 14 to 18');
+            expect(page2Rows[0].cells.length).toBe(1);
+            expect(page2Rows[1].cells.length).toBeGreaterThan(1);
+            expect(firstCellText(page2Rows[1])).toBe('Wed, Dec 16');
+        });
+
+        it('returns to page 1 when the sort, the search or the range changes', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody state="mostInAWeek" now={SESSIONS_DEFAULT_NOW} />);
+            await chooseRange(user, 'Semester');
+
+            const pager = screen.getByRole('navigation', { name: 'Your sessions pages' });
+            await user.click(within(pager).getByRole('button', { name: 'Page 2' }));
+            expect(screen.getByText('26–38 of 38')).toBeInTheDocument();
+
+            await user.click(within(mine()).getByRole('button', { name: /^Date/ }));
+            expect(screen.getByText('1–25 of 38')).toBeInTheDocument();
+
+            await user.click(within(pager).getByRole('button', { name: 'Page 2' }));
+            expect(screen.getByText('26–38 of 38')).toBeInTheDocument();
+
+            const searchField = screen.getByRole('searchbox', { name: 'Search sessions' });
+            await user.type(searchField, 'Lincoln');
+            const schedule = screen.getByTestId('sessions-schedule');
+            expect(within(schedule).queryByText(/26–/)).toBeNull();
+            expect(within(schedule).getByText('1–11 of 11')).toBeInTheDocument();
+
+            await user.clear(searchField);
+            await user.click(within(screen.getByRole('navigation', { name: 'Your sessions pages' })).getByRole('button', { name: 'Page 2' }));
+            expect(screen.getByText('26–38 of 38')).toBeInTheDocument();
+            await chooseRange(user, 'This week');
+            await chooseRange(user, 'Semester');
+            expect(screen.getByText('1–25 of 38')).toBeInTheDocument();
         });
 
         it('sorts Date descending week by week, latest week first, with the Earlier row kept on top', async () => {

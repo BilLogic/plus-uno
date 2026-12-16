@@ -49,6 +49,25 @@ export const RANGES = [
     { key: 'semester', label: 'Semester', hasBands: true, hasEarlier: true },
 ];
 
+/** Sessions on one page of Mine; band rows don't count. */
+const MINE_ROWS_PER_PAGE = 25;
+
+/**
+ * One page of grouped sessions, from session `start` up to `end`, counted across the groups. A group's band
+ * sits over whichever of its sessions the page holds, so a band repeats at the top of a page its group
+ * continues onto and never ends a page alone.
+ */
+const pageOfGroups = (groups, start, end) => {
+    let offset = 0;
+    return groups.flatMap(({ band, rows }) => {
+        const from = Math.max(start - offset, 0);
+        const to = Math.min(end - offset, rows.length);
+        offset += rows.length;
+        if (from >= to) return [];
+        return [...(band ? [band] : []), ...rows.slice(from, to)];
+    });
+};
+
 const subtle = { color: 'var(--ds-text-subtle)' };
 const medium = { fontWeight: 'var(--type-weight-medium)' };
 /** Teacher and period stay together, so a cell that wraps drops them to the second line whole. */
@@ -501,6 +520,21 @@ const SessionsList = ({
     const [format, setFormat] = useControllable(formatProp, defaultFormat, onFormatChange);
     const [week, setWeek] = useControllable(weekProp, weekOfNow(now), onWeekChange);
     const [sort, setSort] = useState({ key: 'date', order: 'ascending' });
+    const [page, setPage] = useState(1);
+
+    // A new range, search or sort starts the list again from page 1.
+    const handleRangeChange = (next) => {
+        setRange(next);
+        setPage(1);
+    };
+    const handleSearchChange = (next) => {
+        setSearch(next);
+        setPage(1);
+    };
+    const handleSort = ({ key, sortOrder }) => {
+        setSort({ key, order: sortOrder });
+        setPage(1);
+    };
     const rangeMenuId = useId();
     const handlers = {
         onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection, onCallOff, onWithdrawCallOff,
@@ -526,22 +560,36 @@ const SessionsList = ({
     const resetFilters = () => {
         setSearch('');
         setRange(RANGES[0].key);
+        setPage(1);
     };
 
-    const mineRows = noMatch ? [] : [
-        ...(showEarlierBand ? [earlierBandRow(earlier, earlierMatches.length)] : []),
-        ...sortGroup(earlierMatches.map((row) => earlierRow(row, handlers)), sort),
-        ...weeksInOrder.flatMap((week) => [
-            ...(showWeekBands ? [bandRow(week.band)] : []),
-            ...sortGroup(week.rows.map((row) => mineRow(row, today, handlers, { now, callOff: callOffs[row.id], supervisor })), sort),
-        ]),
-    ];
+    const totalSessions = sessionCount + earlierMatches.length;
+    const totalPages = Math.max(1, Math.ceil(totalSessions / MINE_ROWS_PER_PAGE));
+    const currentPage = Math.min(Math.max(1, page), totalPages);
+    const startIndex = (currentPage - 1) * MINE_ROWS_PER_PAGE;
+    const endIndex = startIndex + MINE_ROWS_PER_PAGE;
+
+    const groups = [];
+    if (earlierMatches.length > 0) {
+        groups.push({
+            band: showEarlierBand ? earlierBandRow(earlier, earlierMatches.length) : null,
+            rows: sortGroup(earlierMatches.map((row) => earlierRow(row, handlers)), sort),
+        });
+    }
+    weeksInOrder.forEach((week) => {
+        groups.push({
+            band: showWeekBands ? bandRow(week.band) : null,
+            rows: sortGroup(week.rows.map((row) => mineRow(row, today, handlers, { now, callOff: callOffs[row.id], supervisor })), sort),
+        });
+    });
+
+    const mineRows = noMatch ? [] : pageOfGroups(groups, startIndex, endIndex);
 
     const isCalendar = format === 'calendar';
     const weekNav = <WeekNav monday={week} onToday={() => setWeek(weekOfNow(now))} onShift={(by) => setWeek(shiftWeek(week, by))} />;
     const isMineList = !isCalendar && view === 'mine';
     const searchControl = isCalendar ? weekNav : isMineList ? (
-        <SearchField placeholder="Search sessions" spacing="compact" value={search} onValueChange={setSearch} />
+        <SearchField placeholder="Search sessions" spacing="compact" value={search} onValueChange={handleSearchChange} />
     ) : undefined;
     const filters = isMineList ? [
         {
@@ -555,7 +603,7 @@ const SessionsList = ({
                     trigger={trigger}
                     value={range.key}
                     options={RANGES.map((r) => ({ value: r.key, label: r.label }))}
-                    onChange={setRange}
+                    onChange={handleRangeChange}
                     isSearchable={false}
                     marker="check"
                 />
@@ -633,11 +681,13 @@ const SessionsList = ({
                         label="Your sessions"
                         head={MINE_HEAD}
                         rows={mineRows}
-                        totalRows={sessionCount + earlierMatches.length}
+                        totalRows={totalSessions}
                         sortKey={sort.key}
                         sortOrder={sort.order}
-                        onSort={({ key, sortOrder }) => setSort({ key, order: sortOrder })}
-                        rowsPerPage={25}
+                        onSort={handleSort}
+                        page={currentPage}
+                        onSetPage={setPage}
+                        rowsPerPage={MINE_ROWS_PER_PAGE}
                         state={noMatch ? 'no results' : undefined}
                         noResultsView={(
                             <EmptyState
