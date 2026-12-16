@@ -446,7 +446,8 @@ export const Interactive = {
 
 /* ---------------------------------------------------------------------------
  * Live modal behavior (portal, focus move, Escape, Blanket press, scroll lock,
- * single-overlay slot, confirm view swap, blocking shadow, z-index layers).
+ * single-overlay slot, confirm view swap, blocking shadow, z-index layers,
+ * an inline list above raised content).
  * ------------------------------------------------------------------------- */
 
 export const LiveBehavior = () => {

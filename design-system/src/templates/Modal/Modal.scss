@@ -52,6 +52,8 @@
         z-index: auto;
     }
 
+    // Inline, nothing here takes a layer, so the panel isolates its own: content raised inside it stays under
+    // a list or popup mounted beside it in the Blanket.
     > .plus-dialog,
     > .plus-modal {
         isolation: isolate;
