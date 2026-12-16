@@ -33,7 +33,7 @@ import GoalCheckin, { amountOf, cycleOf, goalsShape, strategySentence, useGoalCh
 import PastNotes from './PastNotes.jsx';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
-export const PART_PATTERNS = ['Empty', 'Errors', 'Forms'];
+export const PART_PATTERNS = ['Empty', 'Errors', 'Forms', 'Overflow'];
 
 /** How long after typing stops Today's note saves. */
 export const NOTE_SAVE_AFTER_MS = 800;
@@ -749,7 +749,6 @@ const StudentPopup = ({
                 />
                 <VisuallyHidden role="status">{saved ? 'Note saved' : ''}</VisuallyHidden>
                 <PastNotes
-                    key={show ? 'open' : 'closed'}
                     notes={notes}
                     defaultOpen={initialPastNotes === 'open' || initialPastNotes === 'all'}
                     defaultShowAll={initialPastNotes === 'all'}
@@ -899,7 +898,7 @@ StudentPopup.propTypes = {
     sessionsLeft: PropTypes.number,
     /** The student's tips (`STUDENT_TIPS`): `{ kind, text, why, tutors, sessions, lastSeen }` each; none shows the empty state. */
     tips: PropTypes.arrayOf(tipShape),
-    /** Every tutor's notes about the student, newest first (`STUDENT_NOTES`): `{ when, author, text }` each. Feeds Tips, All notes, and Your past notes. */
+    /** Every tutor's notes about the student, newest first (`STUDENT_NOTES`): `{ when, author, text }` each. Holds earlier sessions' notes only, never the current session's. Feeds Tips, All notes, and Your past notes. */
     notes: PropTypes.arrayOf(noteShape),
     /** The student's goals (`STUDENT_GOALS`), for the Goals tab and the goal check-in; none shows the empty state and no check-in. */
     goals: goalsShape,

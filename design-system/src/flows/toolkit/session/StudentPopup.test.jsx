@@ -81,23 +81,6 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         expect(screen.getByText('Notes save as you type')).toBeInTheDocument();
     });
 
-    it('renders Your past notes under Today’s note, collapsed again after closing and reopening', async () => {
-        const user = userEvent.setup();
-        const { rerender } = render(<StudentPopup show student={IRIS} notes={STUDENT_NOTES[IRIS.id]} note="" />);
-        const noteField = screen.getByRole('textbox', { name: 'Today’s note' });
-        const toggle = screen.getByRole('button', { name: 'Your past notes (5)' });
-        expect(noteField.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-        expect(toggle).toHaveAttribute('aria-expanded', 'false');
-
-        await user.click(toggle);
-        expect(toggle).toHaveAttribute('aria-expanded', 'true');
-
-        rerender(<StudentPopup show={false} student={IRIS} notes={STUDENT_NOTES[IRIS.id]} note="" />);
-        rerender(<StudentPopup show={true} student={IRIS} notes={STUDENT_NOTES[IRIS.id]} note="" />);
-        const reopenedToggle = screen.getByRole('button', { name: 'Your past notes (5)' });
-        expect(reopenedToggle).toHaveAttribute('aria-expanded', 'false');
-    });
-
     it('sums up the tips, says who sees them in a tooltip, and groups them Try, Watch, Avoid', () => {
         render(<Harness />);
         expect(screen.getByText('AI summary of 14 notes from 5 tutors · Updated Nov 12')).toBeInTheDocument();

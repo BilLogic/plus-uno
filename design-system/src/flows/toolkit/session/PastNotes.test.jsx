@@ -3,7 +3,6 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { NO_PAST_NOTES, SIX_PAST_NOTES, TWO_PAST_NOTES } from '../fixtures.js';
 import StudentPopup from './StudentPopup.jsx';
 import PastNotes, { pastNotesOf } from './PastNotes.jsx';
 
@@ -17,6 +16,34 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 
+const STUDENT = { id: 'riley-quinn', name: 'Riley Quinn', firstName: 'Riley', goalStatus: 'Checked' };
+
+const ONLY_OTHER_NOTES = [
+    { when: 'Nov 12', author: 'Priya S.', text: 'Likes to read the problem aloud before starting.' },
+    { when: 'Nov 10', author: 'Marcus L.', text: 'Strong on fractions, slower on word problems.' },
+];
+
+const BLANK_OWN_NOTES = [
+    { when: 'Nov 12', author: 'You', text: '' },
+    { when: 'Nov 10', author: 'You', text: '   ' },
+    { when: 'Nov 5', author: 'Marcus L.', text: 'Other tutor note.' },
+];
+
+const THREE_OWN_NOTES = [
+    { when: 'Nov 12', author: 'You', text: 'First own note: solved two-step equations.' },
+    { when: 'Nov 10', author: 'Priya S.', text: 'Other tutor note: needed a break.' },
+    { when: 'Nov 5', author: 'You', text: 'Second own note: worked with area models.' },
+    { when: 'Oct 29', author: 'You', text: 'Third own note: asked for harder problems.' },
+];
+
+const FOUR_OWN_NOTES = [
+    { when: 'Nov 12', author: 'You', text: 'First own note: solved two-step equations.' },
+    { when: 'Nov 10', author: 'Priya S.', text: 'Other tutor note: needed a break.' },
+    { when: 'Nov 8', author: 'You', text: 'Second own note: worked with area models.' },
+    { when: 'Nov 5', author: 'You', text: 'Third own note: asked for harder problems.' },
+    { when: 'Oct 29', author: 'You', text: 'Fourth own note: confident with unit rates.' },
+];
+
 const open = ({ student, notes }, props = {}) => render(
     <div style={{ position: 'relative', blockSize: '100vh' }}>
         <StudentPopup show student={student} notes={notes} note="" {...props} />
@@ -28,21 +55,26 @@ const list = () => screen.queryByTestId('student-popup-past-notes');
 describe('Flows › Toolkit › Session view › Student pop-up › Your past notes', () => {
     describe('pastNotesOf', () => {
         it('keeps the tutor’s own non-blank notes, in the order they arrive', () => {
-            expect(pastNotesOf(SIX_PAST_NOTES.notes).map((n) => n.when)).toEqual(['Nov 12', 'Nov 10', 'Oct 29', 'Oct 22', 'Oct 15']);
+            expect(pastNotesOf(FOUR_OWN_NOTES).map((n) => n.when)).toEqual(['Nov 12', 'Nov 8', 'Nov 5', 'Oct 29']);
         });
 
-        it('drops other tutors’ notes', () => {
-            expect(pastNotesOf(TWO_PAST_NOTES.notes)).toHaveLength(2);
-            expect(pastNotesOf(NO_PAST_NOTES.notes)).toEqual([]);
+        it('other tutors’ notes never count', () => {
+            expect(pastNotesOf(ONLY_OTHER_NOTES)).toEqual([]);
         });
 
-        it('drops a note of only spaces', () => {
-            expect(pastNotesOf([{ when: 'Nov 1', author: 'You', text: '  ' }])).toEqual([]);
+        it('a blank own note and an own note of only spaces do not count', () => {
+            expect(pastNotesOf(BLANK_OWN_NOTES)).toEqual([]);
         });
     });
 
-    it('shows no section, and no count, when the tutor has no earlier notes', () => {
-        open(NO_PAST_NOTES);
+    it('other tutors’ notes never count; a list with only other tutors’ notes renders nothing', () => {
+        open({ student: STUDENT, notes: ONLY_OTHER_NOTES });
+        expect(screen.queryByRole('button', { name: /^Your past notes/ })).toBeNull();
+        expect(list()).toBeNull();
+    });
+
+    it('a blank own note and an own note of only spaces do not count', () => {
+        open({ student: STUDENT, notes: BLANK_OWN_NOTES });
         expect(screen.queryByRole('button', { name: /^Your past notes/ })).toBeNull();
         expect(list()).toBeNull();
     });
@@ -52,85 +84,88 @@ describe('Flows › Toolkit › Session view › Student pop-up › Your past no
         expect(screen.queryByRole('button', { name: /^Your past notes/ })).toBeNull();
     });
 
-    it('opens collapsed, with the count of the tutor’s own notes', () => {
-        open(TWO_PAST_NOTES);
-        expect(toggle(2)).toHaveAttribute('aria-expanded', 'false');
-        expect(screen.queryByText(/Prefers the whiteboard/)).toBeNull();
+    it('starts closed', () => {
+        open({ student: STUDENT, notes: THREE_OWN_NOTES });
+        expect(toggle(3)).toHaveAttribute('aria-expanded', 'false');
+        expect(list()).toBeNull();
     });
 
     it('sits under Today’s note', () => {
-        open(TWO_PAST_NOTES);
+        open({ student: STUDENT, notes: THREE_OWN_NOTES });
         const note = screen.getByRole('textbox', { name: 'Today’s note' });
-        expect(note.compareDocumentPosition(toggle(2)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(note.compareDocumentPosition(toggle(3)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
-    it('expands to the tutor’s notes only, each dated and read-only, newest first', async () => {
+    it('exactly 3 own notes: all 3 shown, no Show all Button', async () => {
         const user = userEvent.setup();
-        open(TWO_PAST_NOTES);
-        await user.click(toggle(2));
-        expect(toggle(2)).toHaveAttribute('aria-expanded', 'true');
+        open({ student: STUDENT, notes: THREE_OWN_NOTES });
+        await user.click(toggle(3));
+        expect(toggle(3)).toHaveAttribute('aria-expanded', 'true');
         const notes = within(list());
         expect(notes.getByText('Nov 12')).toBeInTheDocument();
         expect(notes.getByText('Nov 5')).toBeInTheDocument();
-        expect(notes.getByText(/Prefers the whiteboard/)).toBeInTheDocument();
-        // The other tutor's note on Nov 10 is not the tutor's own.
-        expect(notes.queryByText(/Quick with facts/)).toBeNull();
+        expect(notes.getByText('Oct 29')).toBeInTheDocument();
+        expect(notes.getByText('First own note: solved two-step equations.')).toBeInTheDocument();
+        expect(notes.getByText('Second own note: worked with area models.')).toBeInTheDocument();
+        expect(notes.getByText('Third own note: asked for harder problems.')).toBeInTheDocument();
+        expect(notes.queryByText(/Other tutor note/)).toBeNull();
         expect(within(list()).queryByRole('textbox')).toBeNull();
-        expect(list().textContent.indexOf('Nov 12')).toBeLessThan(list().textContent.indexOf('Nov 5'));
-    });
-
-    it('offers no Show all with 3 or fewer', async () => {
-        const user = userEvent.setup();
-        open(TWO_PAST_NOTES);
-        await user.click(toggle(2));
         expect(screen.queryByRole('button', { name: /^Show all/ })).toBeNull();
     });
 
-    it('opens to the latest 3 of 5, leaving out the blank note from the count', async () => {
+    it('exactly 4 own notes: 3 shown, Button "Show all 4 notes"; after it, 4 shown and "Show fewer notes"; after that, 3 shown', async () => {
         const user = userEvent.setup();
-        open(SIX_PAST_NOTES);
-        await user.click(toggle(5));
+        open({ student: STUDENT, notes: FOUR_OWN_NOTES });
+        await user.click(toggle(4));
         const notes = within(list());
-        expect(notes.getByText(/Finished the worksheet early/)).toBeInTheDocument();
-        expect(notes.getByText(/Needs a check-in to get started/)).toBeInTheDocument();
-        expect(notes.getByText(/Explained his steps clearly/)).toBeInTheDocument();
-        expect(notes.queryByText(/Phone out during/)).toBeNull();
-        expect(notes.queryByText(/First session/)).toBeNull();
-        expect(screen.getByRole('button', { name: 'Show all 5 notes' })).toBeInTheDocument();
-    });
+        expect(notes.getByText('First own note: solved two-step equations.')).toBeInTheDocument();
+        expect(notes.getByText('Second own note: worked with area models.')).toBeInTheDocument();
+        expect(notes.getByText('Third own note: asked for harder problems.')).toBeInTheDocument();
+        expect(notes.queryByText('Fourth own note: confident with unit rates.')).toBeNull();
 
-    it('Show all opens the rest in place, and Show fewer folds them back', async () => {
-        const user = userEvent.setup();
-        open(SIX_PAST_NOTES);
-        await user.click(toggle(5));
-        await user.click(screen.getByRole('button', { name: 'Show all 5 notes' }));
-        const notes = within(list());
-        expect(notes.getByText(/Phone out during/)).toBeInTheDocument();
-        expect(notes.getByText(/First session/)).toBeInTheDocument();
+        const showAll = screen.getByRole('button', { name: 'Show all 4 notes' });
+        expect(showAll).toBeInTheDocument();
+        expect(showAll).toHaveAttribute('aria-expanded', 'false');
+
+        await user.click(showAll);
+        expect(notes.getByText('Fourth own note: confident with unit rates.')).toBeInTheDocument();
         // In place: the same Modal, the same tab, Today's note still there.
         expect(screen.getAllByRole('dialog')).toHaveLength(1);
         expect(screen.getByRole('textbox', { name: 'Today’s note' })).toBeInTheDocument();
 
         const fewer = screen.getByRole('button', { name: 'Show fewer notes' });
+        expect(fewer).toBeInTheDocument();
         expect(fewer).toHaveAttribute('aria-expanded', 'true');
+
         await user.click(fewer);
-        expect(within(list()).queryByText(/Phone out during/)).toBeNull();
-        expect(screen.getByRole('button', { name: 'Show all 5 notes' })).toBeInTheDocument();
+        expect(within(list()).queryByText('Fourth own note: confident with unit rates.')).toBeNull();
+        expect(screen.getByRole('button', { name: 'Show all 4 notes' })).toBeInTheDocument();
     });
 
-    it('keeps the focus on the button that Show all and Show fewer share', async () => {
+    it('Show all and Show fewer by keyboard: focus the Button, press {Enter}, assert the Button still has focus each time', async () => {
         const user = userEvent.setup();
-        open(SIX_PAST_NOTES);
-        await user.click(toggle(5));
-        await user.click(screen.getByRole('button', { name: 'Show all 5 notes' }));
-        expect(screen.getByRole('button', { name: 'Show fewer notes' })).toHaveFocus();
-        await user.click(screen.getByRole('button', { name: 'Show fewer notes' }));
-        expect(screen.getByRole('button', { name: 'Show all 5 notes' })).toHaveFocus();
+        open({ student: STUDENT, notes: FOUR_OWN_NOTES });
+        await user.click(toggle(4));
+        const showAll = screen.getByRole('button', { name: 'Show all 4 notes' });
+        showAll.focus();
+        expect(showAll).toHaveFocus();
+
+        await user.keyboard('{Enter}');
+        const showFewer = screen.getByRole('button', { name: 'Show fewer notes' });
+        expect(showFewer).toBeInTheDocument();
+        expect(showFewer).toHaveFocus();
+
+        await user.keyboard('{Enter}');
+        const showAllAgain = screen.getByRole('button', { name: 'Show all 4 notes' });
+        expect(showAllAgain).toBeInTheDocument();
+        expect(showAllAgain).toHaveFocus();
     });
 
-    it('leaves Today’s note and See all notes as they were', () => {
-        open(SIX_PAST_NOTES);
-        expect(screen.getByRole('textbox', { name: 'Today’s note' })).toHaveAttribute(
+    it('the note field stays editable and carries the new placeholder', () => {
+        open({ student: STUDENT, notes: FOUR_OWN_NOTES });
+        const noteField = screen.getByRole('textbox', { name: 'Today’s note' });
+        expect(noteField).toBeEnabled();
+        expect(noteField).toHaveAttribute(
             'placeholder',
             'Add notes about this student. They show up in your session reflection.',
         );
@@ -138,15 +173,15 @@ describe('Flows › Toolkit › Session view › Student pop-up › Your past no
         expect(screen.getByText('Notes save as you type')).toBeInTheDocument();
     });
 
-    it('starts opened when defaultOpen is true', () => {
-        render(<PastNotes notes={TWO_PAST_NOTES.notes} defaultOpen />);
-        expect(toggle(2)).toHaveAttribute('aria-expanded', 'true');
-        expect(screen.getByText(/Prefers the whiteboard/)).toBeInTheDocument();
+    it('defaultOpen starts the section opened', () => {
+        render(<PastNotes notes={THREE_OWN_NOTES} defaultOpen />);
+        expect(toggle(3)).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByText('First own note: solved two-step equations.')).toBeInTheDocument();
     });
 
-    it('starts with all shown when defaultShowAll is true', () => {
-        render(<PastNotes notes={SIX_PAST_NOTES.notes} defaultOpen defaultShowAll />);
+    it('defaultShowAll starts with all notes shown', () => {
+        render(<PastNotes notes={FOUR_OWN_NOTES} defaultOpen defaultShowAll />);
         expect(screen.getByRole('button', { name: 'Show fewer notes' })).toBeInTheDocument();
-        expect(screen.getByText(/Phone out during/)).toBeInTheDocument();
+        expect(screen.getByText('Fourth own note: confident with unit rates.')).toBeInTheDocument();
     });
 });

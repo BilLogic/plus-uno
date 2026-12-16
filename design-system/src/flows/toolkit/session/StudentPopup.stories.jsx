@@ -5,14 +5,11 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import StudentPopup from './StudentPopup.jsx';
 import {
-    NO_PAST_NOTES,
     PRE_SESSION_ROSTER,
     SESSIONS_LEFT,
-    SIX_PAST_NOTES,
     STUDENT_GOALS,
     STUDENT_NOTES,
     STUDENT_TIPS,
-    TWO_PAST_NOTES,
 } from '../fixtures.js';
 import * as stories from './StudentPopup.stories.jsx';
 
@@ -23,6 +20,7 @@ const studentOf = (id) => {
 const IRIS = studentOf('iris-calloway');
 const MATEO = studentOf('mateo-brandt');
 const WREN = studentOf('wren-haddad');
+const TOBIAS = studentOf('tobias-kerr');
 const forStudent = (student) => ({
     student,
     sessionsLeft: SESSIONS_LEFT[student.id],
@@ -30,6 +28,7 @@ const forStudent = (student) => ({
     notes: STUDENT_NOTES[student.id] ?? [],
     goals: STUDENT_GOALS[student.id],
 });
+const ownNotesOf = (studentId) => (STUDENT_NOTES[studentId] ?? []).filter((n) => n.author === 'You' && n.text.trim() !== '');
 
 const DIALOG = '[role="dialog"]';
 const TIPS = '[data-testid="student-popup-tips"]';
@@ -286,72 +285,65 @@ export const GoalsEmpty = {
     },
 };
 
-/** No past notes: the section is not rendered when the tutor has no earlier notes. */
+/** No past notes: Wren has no earlier notes; the section is absent. */
 export const NoPastNotes = {
     name: 'No past notes',
-    args: {
-        student: NO_PAST_NOTES.student,
-        notes: NO_PAST_NOTES.notes,
-    },
+    args: forStudent(WREN),
     play: async ({ canvasElement }) => {
         const dialog = dialogOf(canvasElement);
         await expect(dialog.queryByRole('button', { name: /^Your past notes/ })).toBeNull();
-        await expect(dialog.queryByText('Likes to read the problem aloud before starting.')).toBeNull();
         await expect(dialog.queryByTestId('student-popup-past-notes')).toBeNull();
     },
 };
 
-/** Past notes: 2 earlier notes from the tutor, collapsed by default. */
+/** Past notes: Mateo has 3 earlier notes from the tutor, closed by default. */
 export const PastNotes = {
     name: 'Past notes',
-    args: {
-        student: TWO_PAST_NOTES.student,
-        notes: TWO_PAST_NOTES.notes,
-        initialPastNotes: 'closed',
-    },
+    args: forStudent(MATEO),
     play: async ({ canvasElement }) => {
         const dialog = dialogOf(canvasElement);
-        const header = dialog.getByRole('button', { name: 'Your past notes (2)' });
+        const header = dialog.getByRole('button', { name: 'Your past notes (3)' });
         await expect(header).toBeInTheDocument();
         await expect(header).toHaveAttribute('aria-expanded', 'false');
         await expect(dialog.queryByTestId('student-popup-past-notes')).toBeNull();
-        await expect(dialog.queryByText('Quick with facts, slower on word problems.')).toBeNull();
-        await expect(dialog.queryByTestId('student-popup-past-notes')?.querySelectorAll('input, textarea')).toBeFalsy();
+        const otherTutorNote = STUDENT_NOTES[MATEO.id].find((n) => n.author !== 'You')?.text;
+        if (otherTutorNote) await expect(dialog.queryByText(otherTutorNote)).toBeNull();
     },
 };
 
-/** Past notes open: 2 notes shown with dates in order, no Show all button. */
+/** Past notes open: Mateo, opened to his 3 notes, with no Show all button. */
 export const PastNotesOpen = {
     name: 'Past notes open',
     args: {
-        student: TWO_PAST_NOTES.student,
-        notes: TWO_PAST_NOTES.notes,
+        ...forStudent(MATEO),
         initialPastNotes: 'open',
     },
     play: async ({ canvasElement }) => {
         const dialog = dialogOf(canvasElement);
-        const header = dialog.getByRole('button', { name: 'Your past notes (2)' });
+        const header = dialog.getByRole('button', { name: 'Your past notes (3)' });
         await expect(header).toHaveAttribute('aria-expanded', 'true');
 
         const list = dialog.getByTestId('student-popup-past-notes');
-        await expect(within(list).getByText('Nov 12')).toBeInTheDocument();
-        await expect(within(list).getByText('Nov 5')).toBeInTheDocument();
-        await expect(within(list).getByText(/Says his name KEET/)).toBeInTheDocument();
-        await expect(within(list).getByText(/Stuck on negative slopes/)).toBeInTheDocument();
-        expect(list.textContent.indexOf('Nov 12')).toBeLessThan(list.textContent.indexOf('Nov 5'));
+        const expected = ownNotesOf(MATEO.id);
+        const dates = [...list.querySelectorAll('.plus-comment-time')].map((el) => el.textContent);
+        expect(dates).toEqual(expected.map((n) => n.when));
 
-        await expect(dialog.queryByText('Quick with facts, slower on word problems.')).toBeNull();
+        for (const note of expected) {
+            await expect(within(list).getByText(note.text)).toBeInTheDocument();
+        }
+
+        const otherTutorNote = STUDENT_NOTES[MATEO.id].find((n) => n.author !== 'You')?.text;
+        await expect(within(list).queryByText(otherTutorNote)).toBeNull();
         await expect(dialog.queryByRole('button', { name: /^Show all/ })).toBeNull();
         await expect(within(list).queryByRole('textbox')).toBeNull();
     },
 };
 
-/** Past notes, four or more: opened, latest 3 shown, Button "Show all 5 notes". */
+/** Past notes, four or more: Iris, opened to the latest 3 of 5 notes, with Show all 5 notes. */
 export const PastNotesFourOrMore = {
     name: 'Past notes, four or more',
     args: {
-        student: SIX_PAST_NOTES.student,
-        notes: SIX_PAST_NOTES.notes,
+        ...forStudent(IRIS),
         initialPastNotes: 'open',
     },
     play: async ({ canvasElement }) => {
@@ -360,20 +352,21 @@ export const PastNotesFourOrMore = {
         await expect(header).toHaveAttribute('aria-expanded', 'true');
 
         const list = dialog.getByTestId('student-popup-past-notes');
-        await expect(within(list).getByText('Nov 12')).toBeInTheDocument();
-        await expect(within(list).getByText('Nov 10')).toBeInTheDocument();
-        await expect(within(list).getByText('Oct 29')).toBeInTheDocument();
-        await expect(within(list).getByText(/Finished the worksheet early/)).toBeInTheDocument();
-        await expect(within(list).getByText(/Needs a check-in to get started/)).toBeInTheDocument();
-        await expect(within(list).getByText(/Explained his steps clearly/)).toBeInTheDocument();
+        const own = ownNotesOf(IRIS.id);
+        const expected = own.slice(0, 3);
+        const dates = [...list.querySelectorAll('.plus-comment-time')].map((el) => el.textContent);
+        expect(dates).toEqual(expected.map((n) => n.when));
 
-        expect(list.textContent.indexOf('Nov 12')).toBeLessThan(list.textContent.indexOf('Nov 10'));
-        expect(list.textContent.indexOf('Nov 10')).toBeLessThan(list.textContent.indexOf('Oct 29'));
+        for (const note of expected) {
+            await expect(within(list).getByText(note.text)).toBeInTheDocument();
+        }
 
-        await expect(within(list).queryByText(/Phone out during/)).toBeNull();
-        await expect(within(list).queryByText(/First session/)).toBeNull();
-        await expect(dialog.queryByText('Rushed the units twice. Reading the problem back fixed it.')).toBeNull();
-        await expect(within(list).queryByText('Nov 5')).toBeNull();
+        for (const unshown of own.slice(3)) {
+            await expect(within(list).queryByText(unshown.text)).toBeNull();
+        }
+
+        const otherTutorNote = STUDENT_NOTES[IRIS.id].find((n) => n.author !== 'You')?.text;
+        await expect(within(list).queryByText(otherTutorNote)).toBeNull();
 
         const showAll = dialog.getByRole('button', { name: 'Show all 5 notes' });
         await expect(showAll).toBeInTheDocument();
@@ -382,12 +375,11 @@ export const PastNotesFourOrMore = {
     },
 };
 
-/** All past notes shown: 5 shown with dates in order, Button "Show fewer notes". */
+/** All past notes shown: Iris, all 5 notes shown, with Show fewer notes. */
 export const AllPastNotesShown = {
     name: 'All past notes shown',
     args: {
-        student: SIX_PAST_NOTES.student,
-        notes: SIX_PAST_NOTES.notes,
+        ...forStudent(IRIS),
         initialPastNotes: 'all',
     },
     play: async ({ canvasElement }) => {
@@ -396,29 +388,16 @@ export const AllPastNotesShown = {
         await expect(header).toHaveAttribute('aria-expanded', 'true');
 
         const list = dialog.getByTestId('student-popup-past-notes');
-        await expect(within(list).getByText('Nov 12')).toBeInTheDocument();
-        await expect(within(list).getByText('Nov 10')).toBeInTheDocument();
-        await expect(within(list).getByText('Oct 29')).toBeInTheDocument();
-        await expect(within(list).getByText('Oct 22')).toBeInTheDocument();
-        await expect(within(list).getByText('Oct 15')).toBeInTheDocument();
-        await expect(within(list).getByText(/Finished the worksheet early/)).toBeInTheDocument();
-        await expect(within(list).getByText(/Needs a check-in to get started/)).toBeInTheDocument();
-        await expect(within(list).getByText(/Explained his steps clearly/)).toBeInTheDocument();
-        await expect(within(list).getByText(/Phone out during/)).toBeInTheDocument();
-        await expect(within(list).getByText(/First session/)).toBeInTheDocument();
+        const expected = ownNotesOf(IRIS.id);
+        const dates = [...list.querySelectorAll('.plus-comment-time')].map((el) => el.textContent);
+        expect(dates).toEqual(expected.map((n) => n.when));
 
-        const i1 = list.textContent.indexOf('Nov 12');
-        const i2 = list.textContent.indexOf('Nov 10');
-        const i3 = list.textContent.indexOf('Oct 29');
-        const i4 = list.textContent.indexOf('Oct 22');
-        const i5 = list.textContent.indexOf('Oct 15');
-        expect(i1).toBeLessThan(i2);
-        expect(i2).toBeLessThan(i3);
-        expect(i3).toBeLessThan(i4);
-        expect(i4).toBeLessThan(i5);
+        for (const note of expected) {
+            await expect(within(list).getByText(note.text)).toBeInTheDocument();
+        }
 
-        await expect(dialog.queryByText('Rushed the units twice. Reading the problem back fixed it.')).toBeNull();
-        await expect(within(list).queryByText('Nov 5')).toBeNull();
+        const otherTutorNote = STUDENT_NOTES[IRIS.id].find((n) => n.author !== 'You')?.text;
+        await expect(within(list).queryByText(otherTutorNote)).toBeNull();
 
         const fewer = dialog.getByRole('button', { name: 'Show fewer notes' });
         await expect(fewer).toBeInTheDocument();
@@ -436,11 +415,10 @@ export const TestPastNotesWalk = {
     name: 'Test: open past notes by keyboard',
     tags: TEST,
     args: {
-        student: SIX_PAST_NOTES.student,
-        notes: SIX_PAST_NOTES.notes,
+        ...forStudent(IRIS),
         isFocused: true,
     },
-    render: (args) => <Framed {...args} isFocused />,
+    render: (args) => <Framed {...args} />,
     play: async ({ canvasElement }) => {
         const dialog = dialogOf(canvasElement);
         const header = dialog.getByRole('button', { name: 'Your past notes (5)' });
@@ -456,20 +434,25 @@ export const TestPastNotesWalk = {
         await userEvent.keyboard('{Enter}');
         await waitFor(() => expect(header).toHaveAttribute('aria-expanded', 'true'));
 
-        // Show all opens the rest in place
+        // Tab to the Show all Button and press Enter
+        await userEvent.tab();
         const showAll = dialog.getByRole('button', { name: 'Show all 5 notes' });
+        await expect(showAll).toHaveFocus();
         await expect(showAll).toHaveAttribute('aria-expanded', 'false');
-        await userEvent.click(showAll);
+        await userEvent.keyboard('{Enter}');
 
+        // Assert it reads "Show fewer notes", is still focused, aria-expanded true
         const showFewer = await dialog.findByRole('button', { name: 'Show fewer notes' });
-        await expect(showFewer).toHaveAttribute('aria-expanded', 'true');
+        await expect(showFewer).toBeInTheDocument();
         await expect(showFewer).toHaveFocus();
+        await expect(showFewer).toHaveAttribute('aria-expanded', 'true');
 
-        // Show fewer folds them back; focus stays on the Button
-        await userEvent.click(showFewer);
+        // Enter again; assert "Show all 5 notes", focused, aria-expanded false
+        await userEvent.keyboard('{Enter}');
         const showAllAgain = await dialog.findByRole('button', { name: 'Show all 5 notes' });
-        await expect(showAllAgain).toHaveAttribute('aria-expanded', 'false');
+        await expect(showAllAgain).toBeInTheDocument();
         await expect(showAllAgain).toHaveFocus();
+        await expect(showAllAgain).toHaveAttribute('aria-expanded', 'false');
         await expect(header).toHaveAttribute('aria-expanded', 'true');
     },
 };
@@ -482,7 +465,7 @@ const fitFaults = (dialog, container) => {
         .map((el) => `clipped: ${el.textContent.trim().slice(0, 40)}`);
     const button = within(dialog).getByRole('button', { name: 'Show fewer notes' });
     const buttonHeight = button.getBoundingClientRect().height;
-    const buttonLineHeight = parseFloat(getComputedStyle(button).lineHeight) || 20;
+    const buttonLineHeight = parseFloat(getComputedStyle(button).lineHeight);
     const wrapped = buttonHeight > 1.5 * buttonLineHeight + 16 ? [`button on two lines: ${button.textContent}`] : [];
     const dialogRect = dialog.getBoundingClientRect();
     const containerRect = container.getBoundingClientRect();
@@ -496,8 +479,7 @@ const fitStory = (width) => ({
     name: `Test: past notes fit at ${width}`,
     tags: [...TEST, 'measures-layout'],
     args: {
-        student: SIX_PAST_NOTES.student,
-        notes: SIX_PAST_NOTES.notes,
+        ...forStudent(IRIS),
         initialPastNotes: 'all',
     },
     render: (args) => (
