@@ -264,7 +264,7 @@ describe('HomePageBody', () => {
     });
 
     describe('Day timeline', () => {
-        it('renders the 8 am to 5 pm timeline with Now marker and session block', () => {
+        it('renders the 8 AM to 5 PM timeline with Now marker and session block', () => {
             const { container } = render(
                 <TodayCard
                     now={DEFAULT_NOW}
@@ -276,7 +276,7 @@ describe('HomePageBody', () => {
             expect(timeline).toBeInTheDocument();
 
             // Hour labels
-            for (const hour of ['8 am', '9 am', '10 am', '11 am', '12 pm', '1 pm', '2 pm', '3 pm', '4 pm', '5 pm']) {
+            for (const hour of ['8 AM', '9 AM', '10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM', '4 PM', '5 PM']) {
                 expect(screen.getByText(hour)).toBeInTheDocument();
             }
 

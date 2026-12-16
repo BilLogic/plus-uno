@@ -11,7 +11,7 @@ import { CLIPS } from '../training/clips/fixtures.js';
 import { LESSONS_27 } from '../training/lessons/fixtures.js';
 import { dateOf, MONTHS, SHORT_WEEKDAYS } from './sessions/slotDates.js';
 import { TUTOR_STUDENTS } from './students/fixtures.js';
-import { formatTime } from '../shared/sessionTimes.js';
+import { formatRowTime, formatTime } from '../shared/sessionTimes.js';
 
 /** Attendance as the session records it, in the order the boards list it. */
 export const ATTENDANCE_OPTIONS = ['Present', 'Late', 'Absent'];
@@ -288,7 +288,7 @@ const LINCOLN_NOV_18 = {
     due: 'Thu, Nov 19 at 4:30 PM',
 };
 
-/** Reflections owed on Thu, Nov 19 at 11:30 am, nearest first. Each is due 24 hours after its session ends. */
+/** Reflections owed on Thu, Nov 19 at 11:30 AM, nearest first. Each is due 24 hours after its session ends. */
 const OWED_REFLECTIONS = [
     reflection(LINCOLN_ROW, 'Wed, Nov 18', '2026-11-18', { owed: 'write', due: 'Due in 5 h', session: LINCOLN_NOV_18 }),
     reflection(LINCOLN_ROW, 'Tue, Nov 3', '2026-11-03', { owed: 'write', due: 'Overdue' }),
@@ -399,7 +399,7 @@ export const REPORT_SESSION = {
 };
 
 /**
- * The fixed "now" the Sessions page reads: Thu, Nov 19 at 1:52 pm. Today's
+ * The fixed "now" the Sessions page reads: Thu, Nov 19 at 1:52 PM. Today's
  * row and its join time are worked out from it, so stories and tests fix it.
  */
 export const SESSIONS_DEFAULT_NOW = '2026-11-19T13:52:00';
@@ -507,7 +507,7 @@ const ALL_SESSIONS = [
 
 /**
  * The fixed "now" of the morning after Iris's well-being concern: Fri, Nov 13
- * at 9:10 am. Mon, Nov 9 is still owed and Thu, Nov 12's recording upload
+ * at 9:10 AM. Mon, Nov 9 is still owed and Thu, Nov 12's recording upload
  * stopped, so the Earlier group holds an Upload.
  */
 export const SESSIONS_NOV_13_NOW = '2026-11-13T09:10:00';
@@ -650,9 +650,10 @@ const earlierSession = (date, day, school, reflection, escalation = null, extra 
  */
 export const reflectionSessionOf = (row) => {
     const westview = row.school === WESTVIEW_CLASS.school;
-    const [start, end] = row.time.split(' to ');
     const dueDay = dateOf(row.day);
     dueDay.setDate(dueDay.getDate() + 1);
+    const rowTime = formatRowTime(row);
+    const end = rowTime?.includes('–') ? rowTime.split('–')[1] : rowTime;
     return {
         ...REFLECTION_SESSION,
         id: row.id,
@@ -660,8 +661,8 @@ export const reflectionSessionOf = (row) => {
         teacher: westview ? WESTVIEW_CLASS.teacher : REFLECTION_SESSION.teacher,
         date: row.date,
         time: row.time,
-        startLabel: `${row.date.replace(',', '')} ${formatTime(start)}`,
-        due: `${SHORT_WEEKDAYS[dueDay.getDay()]}, ${MONTHS[dueDay.getMonth()]} ${dueDay.getDate()} at ${end} PM`,
+        startLabel: `${row.date.replace(',', '')} ${formatTime(row.start ?? row.time.split(' to ')[0])}`,
+        due: `${SHORT_WEEKDAYS[dueDay.getDay()]}, ${MONTHS[dueDay.getMonth()]} ${dueDay.getDate()} at ${end}`,
         recording: {
             ...REFLECTION_SESSION.recording,
             state: row.reflection === 'upload' ? 'failed' : REFLECTION_SESSION.recording.state,

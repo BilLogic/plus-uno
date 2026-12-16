@@ -6,7 +6,7 @@
  */
 
 /** A session note's time as the boards show it, from the session's clock time. */
-export const noteTime = (time) => `${time} PM`;
+export const noteTime = (time) => time;
 
 /** Goal progress this week, as the boards list it, each with its tooltip. */
 export const GOAL_PROGRESS_OPTIONS = [

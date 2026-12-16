@@ -1,7 +1,7 @@
 import { SUPERVISOR_ACCOUNT as RAW_SUPERVISOR_ACCOUNT } from '../admin/tutors/fixtures.js';
 import { REFLECTION_SESSION, TUTOR as RAW_TUTOR } from '../toolkit/fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS } from '../toolkit/reflections/ReflectionsPage.jsx';
-import { formatTime } from '../shared/sessionTimes.js';
+import { formatHour, formatTime } from '../shared/sessionTimes.js';
 
 export const TUTOR = {
     ...RAW_TUTOR,
@@ -40,34 +40,34 @@ export const STAGE_SIDEBAR_GROUPS = [
 /** Fixed reference date for the boards: Thursday, Nov 19, 2026. */
 export const DEFAULT_DATE = '2026-11-19';
 
-/** Fixed reference time for board 1 (Before the session, 35 min before 3:30 pm): 2:55 pm. */
+/** Fixed reference time for board 1 (Before the session, 35 min before 3:30 PM): 2:55 PM. */
 export const DEFAULT_NOW = '2026-11-19T14:55:00';
 
-/** Fixed time for Starts soon (12 min before 3:30 pm): 3:18 pm. */
+/** Fixed time for Starts soon (12 min before 3:30 PM): 3:18 PM. */
 export const NOW_STARTS_SOON = '2026-11-19T15:18:00';
 
-/** Fixed time for Starting now (at 3:30 pm). */
+/** Fixed time for Starting now (at 3:30 PM). */
 export const NOW_STARTING_NOW = '2026-11-19T15:30:00';
 
-/** Fixed time for Live (34 min left before 4:30 pm): 3:56 pm. */
+/** Fixed time for Live (34 min left before 4:30 PM): 3:56 PM. */
 export const NOW_LIVE = '2026-11-19T15:56:00';
 
-/** Fixed time for Ending soon (4 min left before 4:30 pm): 4:26 pm. */
+/** Fixed time for Ending soon (4 min left before 4:30 PM): 4:26 PM. */
 export const NOW_ENDING_SOON = '2026-11-19T16:26:00';
 
-/** Fixed time for Ended (after 4:30 pm): 4:45 pm. */
+/** Fixed time for Ended (after 4:30 PM): 4:45 PM. */
 export const NOW_ENDED = '2026-11-19T16:45:00';
 
 /** Fixed time for Semester over (Friday, Dec 18, 2026): matching its board. */
 export const NOW_SEMESTER_OVER = '2026-12-18T14:55:00';
 
-/** Fixed reference time for New tutor: Monday, Nov 16, 2026 at 9:30 am. */
+/** Fixed reference time for New tutor: Monday, Nov 16, 2026 at 9:30 AM. */
 export const NOW_NEW_TUTOR = '2026-11-16T09:30:00';
 
-/** Fixed reference time for Onboarded tutor: Monday, Nov 23, 2026 at 9:30 am. */
+/** Fixed reference time for Onboarded tutor: Monday, Nov 23, 2026 at 9:30 AM. */
 export const NOW_ONBOARDED = '2026-11-23T09:30:00';
 
-/** Fixed reference time for Waiting tutor: Tuesday, Nov 24, 2026 at 2:30 pm. */
+/** Fixed reference time for Waiting tutor: Tuesday, Nov 24, 2026 at 2:30 PM. */
 export const NOW_WAITING = '2026-11-24T14:30:00';
 
 /** Shared account for the new, onboarded, and waiting tutor. */
@@ -246,7 +246,7 @@ export const INBOX_ITEMS_SUPERVISOR = [
     },
 ];
 
-/** Fixed reference time for Lead tutor (50 min before 3:30 pm): 2:40 pm. */
+/** Fixed reference time for Lead tutor (50 min before 3:30 PM): 2:40 PM. */
 export const LEAD_DEFAULT_NOW = '2026-11-19T14:40:00';
 
 /** As of note displayed for Lead error state. */
@@ -885,7 +885,7 @@ export const DEFAULT_CLIPS = [
     },
 ];
 
-/** Fixed reference time for supervisor Home board: 1:52 pm, Thursday, Nov 19, 2026. */
+/** Fixed reference time for supervisor Home board: 1:52 PM, Thursday, Nov 19, 2026. */
 export const SUPERVISOR_DEFAULT_NOW = '2026-11-19T13:52:00';
 
 /** Formats the supervisor date line as drawn on the board. */
@@ -904,24 +904,24 @@ export const SUPERVISOR_TODAY_HERO = {
     liveDetail: 'Hawthorne 1:40 PM and Lincoln 1:40 PM\n·\nNext: Garfield 2:10 PM in 18 min',
     scheduleActionLabel: 'Open schedule',
     timelineHours: [8, 10, 12, 14, 16],
-    timelineHourLabels: ['8 am', '10 am', '12 pm', '2 pm', '4 pm'],
+    timelineHourLabels: [8, 10, 12, 14, 16].map(formatHour),
     timelineSessions: [
-        { time: '8:00', duration: 60, status: 'completed' },
-        { time: '8:30', duration: 60, status: 'completed' },
-        { time: '8:30', duration: 60, status: 'completed' },
-        { time: '10:00', duration: 60, status: 'completed' },
-        { time: '10:00', duration: 60, status: 'completed' },
-        { time: '10:30', duration: 60, status: 'completed' },
-        { time: '11:30', duration: 60, status: 'completed' },
-        { time: '11:30', duration: 60, status: 'completed' },
-        { time: '13:00', duration: 60, status: 'completed' },
-        { time: '13:00', duration: 60, status: 'completed' },
-        { time: '13:40', duration: 60, status: 'live' },
-        { time: '13:40', duration: 70, status: 'live' },
-        { time: '14:10', duration: 60, status: 'upcoming', needsFix: true },
-        { time: '14:30', duration: 60, status: 'upcoming' },
-        { time: '15:30', duration: 60, status: 'upcoming', needsFix: true },
-        { time: '16:00', duration: 60, status: 'upcoming' },
+        { start: '8:00', duration: 60, status: 'completed' },
+        { start: '8:30', duration: 60, status: 'completed' },
+        { start: '8:30', duration: 60, status: 'completed' },
+        { start: '10:00', duration: 60, status: 'completed' },
+        { start: '10:00', duration: 60, status: 'completed' },
+        { start: '10:30', duration: 60, status: 'completed' },
+        { start: '11:30', duration: 60, status: 'completed' },
+        { start: '11:30', duration: 60, status: 'completed' },
+        { start: '13:00', duration: 60, status: 'completed' },
+        { start: '13:00', duration: 60, status: 'completed' },
+        { start: '13:40', duration: 60, status: 'live' },
+        { start: '13:40', duration: 70, status: 'live' },
+        { start: '14:10', duration: 60, status: 'upcoming', needsFix: true },
+        { start: '14:30', duration: 60, status: 'upcoming' },
+        { start: '15:30', duration: 60, status: 'upcoming', needsFix: true },
+        { start: '16:00', duration: 60, status: 'upcoming' },
     ],
     needsFix: [
         { id: 'fix-1', tag: 'No lead', appearance: 'warning', text: 'Garfield 2:10 PM' },

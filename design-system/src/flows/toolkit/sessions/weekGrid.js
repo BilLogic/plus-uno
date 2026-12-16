@@ -5,6 +5,7 @@
  */
 
 import { slotDays } from '../fixtures.js';
+import { formatHour, formatTime } from './sessionTimes.js';
 import {
     addDays, dateLabel, dateOf, dayOf, hoursOf, mondayOf, toDate, weekdaysOf,
 } from './slotDates.js';
@@ -98,18 +99,13 @@ export const hourRange = (blocks) => {
     return { from, to };
 };
 
-/** An hour line's label: "10 am", "12 pm", "4 pm". */
-export const hourLabel = (hour) => `${hour > 12 ? hour - 12 : hour} ${hour >= 12 ? 'pm' : 'am'}`;
+/** An hour line's label: "10 AM", "12 PM", "4 PM". */
+export const hourLabel = (hour) => formatHour(hour);
 
-/** The moment `now` as the clock reads it: "1:52 pm". */
-export const clockLabel = (now) => {
-    const date = toDate(now);
-    const hour = date.getHours();
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    return `${hour > 12 ? hour - 12 : hour || 12}:${minutes} ${hour >= 12 ? 'pm' : 'am'}`;
-};
+/** The moment `now` as the clock reads it: "1:52 PM". */
+export const clockLabel = (now) => formatTime(toDate(now));
 
-/** The moment `now` in hours on a 24-hour clock: 1:52 pm is 13.87. */
+/** The moment `now` in hours on a 24-hour clock: 1:52 PM is 13.87. */
 export const hoursOfNow = (now) => {
     const date = toDate(now);
     return date.getHours() + date.getMinutes() / 60;

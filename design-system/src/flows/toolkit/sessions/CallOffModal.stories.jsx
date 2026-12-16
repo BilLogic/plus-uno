@@ -35,7 +35,7 @@ const THIS_WEEK = SESSIONS_PAGE.open.mine.week[0].rows;
 const MONDAY = NEXT_WEEK.find((row) => row.day === '2026-11-23');
 /** Today's session at Lincoln Middle, under 12 hours out. */
 const TODAY = THIS_WEEK.find((row) => row.day === '2026-11-19');
-/** Thu, Nov 19 at 1:48 pm, when the boards send the call-off. */
+/** Thu, Nov 19 at 1:48 PM, when the boards send the call-off. */
 const NOW = '2026-11-19T13:48:00';
 const SENT_AT = NOW;
 const DECIDED_AT = '2026-11-19T15:05:00';

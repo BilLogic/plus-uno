@@ -253,8 +253,8 @@ describe('sessionViewOf, the session a way in opens', () => {
     });
 
     it('dates a tab from its label', () => {
-        const opened = sessionViewOf({ id: 'westview-mon-nov-23', label: 'Mon, Nov 23 · Mr. Okafor', school: 'Westview K-8' });
+        const opened = sessionViewOf({ id: 'westview-mon-nov-23', label: 'Mon Nov 23 · Mr. Okafor', tooltip: 'Westview K-8' });
         expect(opened.school).toBe('Westview K-8');
-        expect(opened.startLabel).toBe('Mon, Nov 23 2:15 PM');
+        expect(opened.startLabel).toBe('Mon Nov 23 2:15 PM');
     });
 });

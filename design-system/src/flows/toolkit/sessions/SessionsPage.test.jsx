@@ -1359,7 +1359,7 @@ describe('SessionsPageBody', () => {
 });
 
 describe('Call off a session', () => {
-    // Thu, Nov 19 at 1:48 pm, when the boards send the call-off.
+    // Thu, Nov 19 at 1:48 PM, when the boards send the call-off.
     const NOW = '2026-11-19T13:48:00';
     const MORE_MON = 'More actions, Westview K-8, Mon, Nov 23';
     const schedule = () => screen.getByRole('table', { name: 'Your sessions' });
@@ -1588,7 +1588,7 @@ describe('Call off a session', () => {
     it('warns under 12 hours out, read from now, and sends it to the supervisor: Pending until decided', async () => {
         const user = userEvent.setup();
         const onCallOff = vi.fn();
-        // Tue, Nov 24 at 10:30 pm: a fill-in the tutor takes for Wed, Nov 25 at 10:00 starts in 11 and a half hours.
+        // Tue, Nov 24 at 10:30 PM: a fill-in the tutor takes for Wed, Nov 25 at 10:00 starts in 11 and a half hours.
         render(<SessionsPageBody now="2026-11-24T22:30:00" range="next" onCallOff={onCallOff} />);
         await user.click(screen.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' }));
         const more = 'More actions, Roosevelt Middle, Wed, Nov 25';
@@ -1646,7 +1646,7 @@ describe('Call off a session', () => {
         const notice = () => screen.queryByText('Starts in under 12 hours');
 
         it('leaves the notice out at exactly 12 hours and shows it a minute later', () => {
-            // Tue, Nov 24 at 3:30 pm: 12 hours before is 3:30 am the same day.
+            // Tue, Nov 24 at 3:30 PM: 12 hours before is 3:30 AM the same day.
             const { rerender } = render(<CallOffModal session={tuesday} show now="2026-11-24T03:30:00" />);
             expect(notice()).toBeNull();
             rerender(<CallOffModal session={tuesday} show now="2026-11-24T03:31:00" />);
@@ -1720,7 +1720,7 @@ describe('Schedule, Calendar', () => {
         ]);
         expect(within(grid()).getAllByText('Today')).toHaveLength(1);
         expect(within(grid()).getByText('All day')).toBeInTheDocument();
-        expect(hours()).toEqual(['12 pm', '1 pm', '2 pm', '3 pm', '4 pm']);
+        expect(hours()).toEqual(['12 PM', '1 PM', '2 PM', '3 PM', '4 PM']);
 
         expect(day('Mon, Nov 16')).toHaveTextContent('2:15–3:15 PMWestview K-8');
         expect(day('Tue, Nov 17')).toHaveTextContent('3:30–4:30 PMLincoln Middle');
@@ -1737,7 +1737,7 @@ describe('Schedule, Calendar', () => {
         const user = userEvent.setup();
         render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
         await toCalendar(user);
-        const line = within(grid()).getByRole('img', { name: 'Now, 1:52 pm' });
+        const line = within(grid()).getByRole('img', { name: 'Now, 1:52 PM' });
         expect(line).toHaveAttribute('data-now');
         expect(day('Thu, Nov 19').parentElement.contains(line)).toBe(true);
     });
@@ -1749,7 +1749,7 @@ describe('Schedule, Calendar', () => {
 
         await user.click(within(schedule()).getByRole('button', { name: 'Next week' }));
         expect(within(schedule()).getByText('Nov 23 to 27')).toBeInTheDocument();
-        expect(hours()).toEqual(['10 am', '11 am', '12 pm', '1 pm', '2 pm', '3 pm', '4 pm']);
+        expect(hours()).toEqual(['10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM', '4 PM']);
         expect(within(grid()).queryByText('Today')).toBeNull();
         expect(grid().querySelector('[data-now]')).toBeNull();
 
@@ -1871,16 +1871,16 @@ describe('Schedule, Calendar', () => {
         await waitFor(() => expect(within(day('Wed, Dec 2')).getByRole('button', { name: 'Roosevelt Middle, Wed, Dec 2' })).toHaveFocus());
     });
 
-    it('draws a busy week of nine sessions from 10 am, and the most sessions in a week, 23 from 8 am', () => {
+    it('draws a busy week of nine sessions from 10 AM, and the most sessions in a week, 23 from 8 AM', () => {
         const { unmount } = render(<SessionsPageBody state="busyWeek" now={SESSIONS_DEFAULT_NOW} format="calendar" week="2026-12-07" />);
         expect(within(grid()).getAllByRole('listitem')).toHaveLength(9);
-        expect(hours()).toEqual(['10 am', '11 am', '12 pm', '1 pm', '2 pm', '3 pm', '4 pm']);
+        expect(hours()).toEqual(['10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM', '4 PM']);
         unmount();
 
         render(<SessionsPageBody state="mostInAWeek" now={SESSIONS_DEFAULT_NOW} format="calendar" week="2026-12-14" />);
         expect(within(schedule()).getByText('Dec 14 to 18')).toBeInTheDocument();
         expect(within(grid()).getAllByRole('listitem')).toHaveLength(23);
-        expect(hours()[0]).toBe('8 am');
+        expect(hours()[0]).toBe('8 AM');
         expect(hours()).toHaveLength(9);
     });
 });

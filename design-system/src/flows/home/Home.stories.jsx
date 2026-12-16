@@ -75,8 +75,8 @@ export const Tutor = {
         // Timeline
         await expect(canvas.getByTestId('day-timeline')).toBeInTheDocument();
         await expect(canvas.getByTestId('now-marker')).toBeInTheDocument();
-        await expect(canvas.getByText('8 am')).toBeInTheDocument();
-        await expect(canvas.getByText('5 pm')).toBeInTheDocument();
+        await expect(canvas.getByText('8 AM')).toBeInTheDocument();
+        await expect(canvas.getByText('5 PM')).toBeInTheDocument();
 
         // Next 5 days
         await expect(canvas.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();

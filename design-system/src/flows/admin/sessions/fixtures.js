@@ -1,6 +1,6 @@
 /**
  * Sample data for the Admin Sessions flow, Approvals tab: the call-offs and
- * weekly changes waiting for Sam Rivera on Thu, Nov 19 at 1:52 pm Eastern.
+ * weekly changes waiting for Sam Rivera on Thu, Nov 19 at 1:52 PM.
  * Three are for Sam's own tutors (Carnegie Mellon, surnames A to K); the
  * other three show under All tutors. The Decided and Automated views read
  * this week's decided and automatically approved call-offs.

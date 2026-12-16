@@ -63,4 +63,13 @@ describe('ReflectionsPage', () => {
         expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
         expect(onViewChange).toHaveBeenCalledWith('to-write');
     });
+
+    it('formats row times with en dash and AM/PM in the table cells', () => {
+        render(<ReflectionsPage />);
+        const cells = screen.getAllByRole('cell');
+        const cellTexts = cells.map((cell) => cell.textContent);
+        expect(cellTexts).toContain('3:30–4:30 PM');
+        expect(cellTexts).toContain('2:15–3:15 PM');
+        expect(cellTexts).not.toContain('3:30 to 4:30');
+    });
 });

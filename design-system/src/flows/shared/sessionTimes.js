@@ -4,7 +4,21 @@
  * or afternoon follows the school-hours rule in hoursOf.
  */
 
-import { hoursOf, pad } from '../toolkit/sessions/slotDates.js';
+/** A number as two digits: 9 reads "09". */
+export const pad = (n) => String(n).padStart(2, '0');
+
+/**
+ * A time as the boards write it on a 12-hour clock ("12:30" or "4:30"), on a
+ * 24-hour clock in hours: 12.5, 16.5. Sessions run in school hours, so an
+ * hour before 8 is an afternoon one.
+ */
+export const hoursOfClock = (clock) => {
+    const [hour, minutes] = clock.split(':').map(Number);
+    return (hour < 8 ? hour + 12 : hour) + (minutes || 0) / 60;
+};
+
+/** A session's start and end in hours on a 24-hour clock, from its time as the boards write it: "12:30 to 1:30" is [12.5, 13.5]. */
+export const hoursOf = (time) => time.split(' to ').map(hoursOfClock);
 
 /** A moment in hours on a 24-hour clock as 12-hour parts: 14.25 is `{ hour12: 2, m: '15', period: 'PM' }`. */
 const formatClock = (hours) => {
@@ -15,9 +29,17 @@ const formatClock = (hours) => {
     return { hour12, m: pad(m), period };
 };
 
+/** Formats an hour number on a 24-hour clock as a 12-hour hour label: 8 is "8 AM", 12 is "12 PM", 13 is "1 PM". */
+export const formatHour = (hour) => {
+    const h = Number(hour);
+    const hour12 = h % 12 || 12;
+    const period = h < 12 ? 'AM' : 'PM';
+    return `${hour12} ${period}`;
+};
+
 /**
  * Formats a Date or clock string ("15:30", "1:40", "9:10") as local 12-hour
- * time with AM or PM: "1:40 PM", "9:10 AM".
+ * time with AM or PM: "1:40 PM", "9:10 AM". Already formatted times return unchanged.
  */
 export const formatTime = (value) => {
     if (!value) return '';
@@ -32,9 +54,10 @@ export const formatTime = (value) => {
     if (/^\d{4}-\d{2}-\d{2}T/.test(str)) {
         return formatTime(new Date(str));
     }
-    const [h, m] = str.split(':').map(Number);
-    // School-hours rule: hour before 8 is an afternoon hour
-    const hours = (h < 8 ? h + 12 : h) + (m || 0) / 60;
+    if (/(?:AM|PM)$/.test(str.trim())) {
+        return str.trim();
+    }
+    const hours = hoursOfClock(str);
     const { hour12, m: minutes, period } = formatClock(hours);
     return `${hour12}:${minutes} ${period}`;
 };
@@ -45,13 +68,15 @@ const range = (start, end) => (start.period === end.period
 
 /**
  * A time range with en dash and AM/PM: "2:15–3:15 PM", "11:00 AM–12:00 PM".
- * Leaves "All day" as is.
+ * Leaves "All day" and strings with no " to " as is. Rolls end forward if needed.
  */
 export const formatTimeRange = (time) => {
     if (!time || time === 'All day') return time;
     if (time.includes('–')) return time;
-    const [start, end] = hoursOf(time).map(formatClock);
-    return range(start, end);
+    if (!time.includes(' to ')) return time;
+    let [start, end] = hoursOf(time);
+    while (end <= start) end += 12;
+    return range(formatClock(start % 24), formatClock(end % 24));
 };
 
 /** "15:30" less `minutesBefore`, as a 12-hour time with AM or PM: "3:15 PM". */
@@ -76,5 +101,5 @@ export const formatRowTime = (row) => {
     const [eh, em] = to.split(':').map(Number);
     let end = (eh % 12) + em / 60;
     while (end <= start) end += 12;
-    return range(formatClock(start), formatClock(end % 24));
+    return range(formatClock(start % 24), formatClock(end % 24));
 };

@@ -12,8 +12,9 @@ import {
     HOME_SESSION_DEFAULT,
     toDate,
 } from './fixtures.js';
+import { formatHour } from '../shared/sessionTimes.js';
 
-/** Hours on the day timeline track: 8 am to 5 pm. */
+/** Hours on the day timeline track: 8 AM to 5 PM. */
 const TIMELINE_HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 
 /** Helper for the repeated today-card wrapper container. */
@@ -33,13 +34,6 @@ function renderTodayCardWrapper(leftCard, rightCard) {
             {rightCard}
         </div>
     );
-}
-
-/** Formats an hour number into 12-hour format string (e.g. 8 -> '8 am', 13 -> '1 pm'). */
-function formatHour(h) {
-    if (h === 12) return '12 pm';
-    if (h > 12) return `${h - 12} pm`;
-    return `${h} am`;
 }
 
 /** Parses 'HH:MM' time string into fractional hour (e.g. '15:30' -> 15.5). */
@@ -283,7 +277,7 @@ const TodayCard = ({
         state = 'before';
     }
 
-    // Now marker position (fraction of 8 am -> 5 pm, i.e. 9 hours)
+    // Now marker position (fraction of 8 AM -> 5 PM, i.e. 9 hours)
     const nowHourFraction = nowDate.getHours() + nowDate.getMinutes() / 60;
     const nowPct = Math.max(0, Math.min(100, ((nowHourFraction - 8) / 9) * 100));
 

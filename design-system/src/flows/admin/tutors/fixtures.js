@@ -208,7 +208,7 @@ export const ONBOARDING_TUTORS = [
 function buildAllTutors() {
     // Other drawn tutors from the cast in All tutors:
     const otherDrawn = [
-        ['Zoe Adler', 'Pitt', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 7:50 PM · Riverside'],
+        ['Zoe Adler', 'Pitt', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 7:50 AM · Riverside'],
         ['Ethan Cole', 'Pitt', 'Lead', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Fri 11:00 AM · Jefferson'],
         ['Theo Lang', 'Carnegie Mellon', 'Tutor', 'Active', 2, ONBOARDING_STEPS_TOTAL, 80, 'Fri 8:10 AM · Garfield'],
         ['Kofi Mensah', 'Pitt', 'Lead', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 1:40 PM · Hawthorne'],

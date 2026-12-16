@@ -11,6 +11,7 @@ import {
 } from '@/components';
 import { Table } from '@/templates';
 
+import { formatRowTime } from '../../shared/sessionTimes.js';
 import { OWED_KINDS } from '../fixtures.js';
 
 // The pills over the table, and which rows each keeps.
@@ -58,7 +59,7 @@ const tableRow = (row, onOpen) => {
         'data-drill-row': row.id,
         cells: [
             { key: row.sortDate, content: <span style={{ fontWeight: 'var(--type-weight-medium)' }}>{row.date}</span> },
-            { key: row.sortTime, content: row.time },
+            { key: row.sortTime, content: formatRowTime(row) },
             {
                 key: row.school,
                 content: (

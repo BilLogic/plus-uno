@@ -6,7 +6,7 @@
 
 import PropTypes from 'prop-types';
 
-import { formatRowTime } from './sessionTimes.js';
+import { formatRowTime, formatTime } from './sessionTimes.js';
 import { MONTHS, SHORT_WEEKDAYS, dateOf, dayOf, toDate } from './slotDates.js';
 
 /** Under this many hours before a session starts, a call-off is late: the supervisor decides it. */
@@ -62,16 +62,10 @@ export const hasCallOffMenu = (row, now, callOff) => {
         && !isDecided(callOff);
 };
 
-/** "1:48 PM", as the boards write a clock time. */
-const clockOf = (date) => {
-    const h = date.getHours();
-    return `${h % 12 || 12}:${String(date.getMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
-};
-
 /** "Thu Nov 19, 1:48 PM": when a call-off was sent or decided. */
 export const stampOf = (value) => {
     const date = toDate(value);
-    return `${SHORT_WEEKDAYS[date.getDay()]} ${MONTHS[date.getMonth()]} ${date.getDate()}, ${clockOf(date)}`;
+    return `${SHORT_WEEKDAYS[date.getDay()]} ${MONTHS[date.getMonth()]} ${date.getDate()}, ${formatTime(date)}`;
 };
 
 /**
@@ -84,7 +78,7 @@ const teacherOf = (period) => period.split(',')[0];
 /**
  * The session line under the Modal's title: the date ("Today" on the day
  * itself), the time with its half of the day, then the school and teacher.
- * "Mon, Nov 23 · 1:45 to 2:45 pm · Westview K-8, Mr. Okafor".
+ * "Mon, Nov 23 · 1:45–2:45 PM · Westview K-8, Mr. Okafor".
  */
 export const sessionLine = (row, now) => {
     const date = row.day === dayOf(toDate(now)) ? 'Today' : row.date;

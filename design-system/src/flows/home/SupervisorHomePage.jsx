@@ -13,6 +13,7 @@ import {
 } from '@/components';
 import { Card, Frame, Page, PanelOverlay } from '@/templates';
 import { SUPERVISOR_SIDEBAR_GROUPS } from '../admin/tutors/fixtures.js';
+import { formatHour } from '../shared/sessionTimes.js';
 
 import {
     DEFAULT_SUPERVISOR_TODO_ITEMS,
@@ -114,17 +115,17 @@ export const SupervisorHomePageBody = ({
 
     const renderTimeline = () => {
         const hours = todayHero.timelineHours || [8, 10, 12, 14, 16];
-        const hourLabels = todayHero.timelineHourLabels || ['8 am', '10 am', '12 pm', '2 pm', '4 pm'];
+        const hourLabels = todayHero.timelineHourLabels || hours.map(formatHour);
         const sessions = todayHero.timelineSessions || [];
 
-        const startHour = hours[0]; // 8 am
-        const endHour = 17; // 5 pm
+        const startHour = hours[0]; // 8 AM
+        const endHour = 17; // 5 PM
         const totalMinutes = (endHour - startHour) * 60; // 540 min
 
         // Dynamic greedy lane assignment
         const laneEnds = [];
         const assignedSessions = sessions.map((sess) => {
-            const [h, m] = sess.time.split(':').map(Number);
+            const [h, m] = (sess.start || sess.time).split(':').map(Number);
             const startMin = h * 60 + m;
             const duration = sess.duration || 60;
             const endMin = startMin + duration;
