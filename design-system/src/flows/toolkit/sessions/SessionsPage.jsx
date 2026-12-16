@@ -533,7 +533,6 @@ SessionsPageBody.propTypes = {
         onCopyLink: PropTypes.func,
         onOpenApple: PropTypes.func,
         alertMs: PropTypes.number,
-        handoffMs: PropTypes.number,
     }),
     /**
      * The call-offs the host holds, by session id: each `{ mode, reason, sentAt, decision? }`, `sentAt` when it was sent

@@ -16,7 +16,7 @@ export const GOOGLE_ADD_BY_URL = 'https://calendar.google.com/calendar/u/0/r/set
 export const ALERT_MS = 8000;
 
 /** How long to wait for the system to take the `webcal://` link before treating the handler as absent. */
-export const HANDOFF_MS = 1500;
+const HANDOFF_MS = 1500;
 
 /** Tooltip copy for each calendar choice button. */
 export const TOOLTIP_GCAL = 'Updates every 8–24 hours. No manual refresh.';
@@ -34,19 +34,19 @@ export const APPLE_FALLBACK_ALERT_NO_CLIPBOARD = 'Apple Calendar did not open. C
 const webcalOf = (url) => String(url || '').replace(/^https?:/, 'webcal:');
 
 /**
- * The system takes the link when the window loses focus or hides; true when neither happens in time.
- * A best guess: a handler that opens without taking focus reads as absent, so the fallback alert can show even when Apple Calendar did open.
+ * The system takes the link when the window loses focus or hides; false when neither happens in time.
+ * A best guess: a handler that opens without taking focus reads as absent, so the fallback message can show even when Apple Calendar did open.
  */
-const handoffFailed = (waitMs) => new Promise((resolve) => {
+const handoffTaken = (waitMs) => new Promise((resolve) => {
     let taken = false;
-    const taken_ = () => { taken = true; };
-    const onHide = () => { if (document.hidden) taken_(); };
-    window.addEventListener('blur', taken_);
+    const take = () => { taken = true; };
+    const onHide = () => { if (document.hidden) take(); };
+    window.addEventListener('blur', take);
     document.addEventListener('visibilitychange', onHide);
     window.setTimeout(() => {
-        window.removeEventListener('blur', taken_);
+        window.removeEventListener('blur', take);
         document.removeEventListener('visibilitychange', onHide);
-        resolve(!taken);
+        resolve(taken);
     }, waitMs);
 });
 
@@ -57,8 +57,11 @@ export const defaultCopy = async (text) => {
     await navigator.clipboard.writeText(text);
 };
 
-export const defaultOpenWebcal = (url) => {
+/** Hands the `webcal://` link to the system and resolves with whether something took it. */
+export const defaultOpenApple = (url) => {
+    const taken = handoffTaken(HANDOFF_MS);
     window.location.assign(url);
+    return taken;
 };
 
 const Tile = ({ title, button, tooltip, onPress, testId }) => (
@@ -87,9 +90,8 @@ export const CalendarSyncModal = ({
     feedHref,
     helpHref,
     copy = defaultCopy,
-    openApple = defaultOpenWebcal,
+    openApple = defaultOpenApple,
     alertMs = ALERT_MS,
-    handoffMs = HANDOFF_MS,
     onCopyLink,
     onOpenApple,
 }) => {
@@ -97,7 +99,6 @@ export const CalendarSyncModal = ({
     const feedUrl = feedHref;
     const helpUrl = helpHref;
     const copyText = copy;
-    const openWebcal = openApple;
     // null | 'google' | 'apple'
     const [state, setState] = useState(null);
     const [showLink, setShowLink] = useState(false);
@@ -140,7 +141,7 @@ export const CalendarSyncModal = ({
 
     // Auto-dismissible timer for copied alerts when clipboard succeeded
     useEffect(() => {
-        if (!state || showLink || held) return;
+        if (!state || showLink || held || !Number.isFinite(alertMs)) return;
         const timer = window.setTimeout(leaveAlert, alertMs);
         return () => window.clearTimeout(timer);
     }, [state, showLink, held, copies, alertMs]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -165,12 +166,8 @@ export const CalendarSyncModal = ({
 
     const handleOpenApple = async () => {
         onOpenApple?.(feedUrl);
-        const failedPromise = handoffFailed(handoffMs);
-        openWebcal(webcalOf(feedUrl));
-        const didFail = await failedPromise;
-        if (didFail && mounted.current) {
-            await handleCopy('apple');
-        }
+        const taken = await openApple(webcalOf(feedUrl));
+        if (!taken && mounted.current) await handleCopy('apple');
     };
 
     const alertMessage = state === 'google'
@@ -284,12 +281,10 @@ CalendarSyncModal.propTypes = {
     helpHref: PropTypes.string.isRequired,
     /** Writes the link to the clipboard and resolves, or rejects when the clipboard is refused. */
     copy: PropTypes.func,
-    /** Hands the `webcal://` link to the system. */
+    /** Hands the `webcal://` link to the system; resolves true when something took it, false when nothing did. */
     openApple: PropTypes.func,
-    /** Milliseconds before the copied alert dismisses itself. */
+    /** Milliseconds before the copied message leaves by itself; `Infinity` holds it, for a story that shows the state. */
     alertMs: PropTypes.number,
-    /** Milliseconds to wait for OS blur before falling back. */
-    handoffMs: PropTypes.number,
     /** Callback invoked when the feed link is copied. */
     onCopyLink: PropTypes.func,
     /** Callback invoked when Apple Calendar handoff is attempted. */

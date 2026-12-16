@@ -10,7 +10,6 @@ import CalendarSyncModal, {
     GOOGLE_ADD_BY_URL,
     GOOGLE_ALERT,
     GOOGLE_ALERT_NO_CLIPBOARD,
-    HANDOFF_MS,
     TOOLTIP_GCAL,
     TOOLTIP_ICAL,
 } from './CalendarSyncModal.jsx';
@@ -39,9 +38,8 @@ const DEFAULT_PROPS = {
     helpHref: 'https://help.example.edu/calendar-sync',
     onClose: fn(),
     copy: fn(() => Promise.resolve()),
-    openApple: fn(),
+    openApple: fn(() => Promise.resolve(true)),
     alertMs: ALERT_MS,
-    handoffMs: HANDOFF_MS,
 };
 
 /** The Modal over a stand-in screen, still, as the docs draw it: it covers its positioned container. */
@@ -156,33 +154,41 @@ export const Default = {
     },
 };
 
-/** Link copied confirmation message inside the modal after Copy link is clicked. */
+/** After Copy link: the confirmation with the steps and the Google Calendar link, held so it can be looked at. */
 export const LinkCopied = {
     name: 'Link copied',
+    tags: ['!dev'],
+    render: (args) => <Framed {...args} alertMs={Infinity} />,
+    play: async ({ canvasElement }) => {
+        const dialog = canvasElement.querySelector('[role="dialog"]');
+        const dlg = within(dialog);
+        await userEvent.click(dlg.getByRole('button', { name: 'Copy link' }));
+
+        await expect(await dlg.findByText('Link copied')).toBeInTheDocument();
+        await expect(dialog).toHaveTextContent(GOOGLE_ALERT);
+        const gcalLink = dlg.getByRole('link', { name: 'Open Google Calendar' });
+        await expect(gcalLink).toHaveAttribute('href', GOOGLE_ADD_BY_URL);
+        await expect(gcalLink).toHaveAttribute('target', '_blank');
+    },
+};
+
+/** The confirmation stays while the pointer is on it, then leaves by itself. */
+export const TestLinkCopiedLeaves = {
+    name: 'Test: Link copied leaves by itself',
     tags: ['!dev'],
     render: (args) => <Framed {...args} alertMs={80} />,
     play: async ({ canvasElement }) => {
         const dialog = canvasElement.querySelector('[role="dialog"]');
         const dlg = within(dialog);
-
         const copyBtn = dlg.getByRole('button', { name: 'Copy link' });
         await userEvent.click(copyBtn);
+        const message = await dlg.findByText('Link copied');
 
-        // SectionMessage appears with success copy
-        const successMsg = await dlg.findByText('Link copied');
-        await expect(successMsg).toBeInTheDocument();
-        await expect(dialog).toHaveTextContent(GOOGLE_ALERT);
-        const gcalLink = dlg.getByRole('link', { name: 'Open Google Calendar' });
-        await expect(gcalLink).toHaveAttribute('href', GOOGLE_ADD_BY_URL);
-        await expect(gcalLink).toHaveAttribute('target', '_blank');
-
-        // Hover or focus stays while active
-        await userEvent.hover(successMsg);
+        await userEvent.hover(message);
         await new Promise((resolve) => { setTimeout(resolve, 150); });
         await expect(dlg.getByText('Link copied')).toBeInTheDocument();
-        await userEvent.unhover(successMsg);
+        await userEvent.unhover(message);
 
-        // Leaves after its shortened alert time
         await waitFor(() => expect(dlg.queryByText('Link copied')).not.toBeInTheDocument());
         await expect(copyBtn).toBeEnabled();
     },
@@ -217,31 +223,35 @@ export const ClipboardBlocked = {
     },
 };
 
-/** Apple did not open: falls back to Copy link behavior and shows the fallback message. */
+/** Open in Apple when nothing takes the link: the link is copied instead and the message says so, held so it can be looked at. */
 export const AppleDidNotOpen = {
     name: 'Apple did not open',
     tags: ['!dev'],
-    render: (args) => (
-        <Framed
-            {...args}
-            handoffMs={40}
-            alertMs={80}
-            openApple={fn()}
-        />
-    ),
-    play: async ({ canvasElement }) => {
+    render: (args) => <Framed {...args} alertMs={Infinity} openApple={fn(() => Promise.resolve(false))} />,
+    play: async ({ canvasElement, args }) => {
         const dialog = canvasElement.querySelector('[role="dialog"]');
         const dlg = within(dialog);
+        await userEvent.click(dlg.getByRole('button', { name: 'Open in Apple' }));
 
-        const appleBtn = dlg.getByRole('button', { name: 'Open in Apple' });
-        await userEvent.click(appleBtn);
-
-        // Fallback message shows
         await expect(await dlg.findByText('Link copied')).toBeInTheDocument();
         await expect(dialog).toHaveTextContent(APPLE_FALLBACK_ALERT);
+        await expect(args.copy).toHaveBeenCalledWith('https://app.example.edu/calendar/feed/sample-token.ics');
+    },
+};
 
-        // Leaves after alertMs
-        await waitFor(() => expect(dlg.queryByText('Link copied')).not.toBeInTheDocument());
+/** Open in Apple when the system takes the link: the `webcal://` link is handed over and the Modal shows nothing new. */
+export const TestAppleOpens = {
+    name: 'Test: Apple takes the link',
+    tags: ['!dev'],
+    render: (args) => <Framed {...args} />,
+    play: async ({ canvasElement, args }) => {
+        const dialog = canvasElement.querySelector('[role="dialog"]');
+        const dlg = within(dialog);
+        await userEvent.click(dlg.getByRole('button', { name: 'Open in Apple' }));
+        await expect(args.openApple).toHaveBeenCalledWith('webcal://app.example.edu/calendar/feed/sample-token.ics');
+        await expect(dlg.queryByText('Link copied')).not.toBeInTheDocument();
+        await expect(dlg.queryByText('Copy the link')).not.toBeInTheDocument();
+        await expect(args.copy).not.toHaveBeenCalled();
     },
 };
 
@@ -252,8 +262,7 @@ export const AppleDidNotOpenClipboardBlocked = {
     render: (args) => (
         <Framed
             {...args}
-            handoffMs={40}
-            openApple={fn()}
+            openApple={fn(() => Promise.resolve(false))}
             copy={fn(() => Promise.reject(new Error('Clipboard denied')))}
         />
     ),

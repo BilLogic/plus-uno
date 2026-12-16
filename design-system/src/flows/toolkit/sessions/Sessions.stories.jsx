@@ -1379,8 +1379,7 @@ export const TestBlockTitlesFit = {
 };
 
 /**
- * The Calendar sync Modal open over the Sessions page.
- * Opened from the header Calendar sync button; Escape or Close returns focus to the button.
+ * The Calendar sync Modal open over the Sessions page, from the header Calendar sync button.
  */
 export const CalendarSyncOpen = {
     name: 'Calendar sync open',
@@ -1395,9 +1394,20 @@ export const CalendarSyncOpen = {
         await expect(within(dialog).getByRole('heading', { name: 'Calendar sync' })).toBeInTheDocument();
         await expect(within(dialog).getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
         await expect(within(dialog).getByRole('button', { name: 'Open in Apple' })).toBeInTheDocument();
+    },
+};
 
-        const closeBtn = within(dialog).getByRole('button', { name: 'Close' });
-        await userEvent.click(closeBtn);
+/** Close on the Calendar sync Modal puts focus back on the header button that opened it. */
+export const TestCalendarSyncCloses = {
+    name: 'Test: Calendar sync closes to its button',
+    tags: TEST,
+    render: (args) => <SessionsPage {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const headerBtn = await canvas.findByRole('button', { name: 'Calendar sync' });
+        await userEvent.click(headerBtn);
+        const dialog = await canvas.findByRole('dialog', { name: 'Calendar sync' });
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
         await waitFor(() => expect(canvas.queryByRole('dialog', { name: 'Calendar sync' })).toBeNull());
         await waitFor(() => expect(headerBtn).toHaveFocus());
     },
