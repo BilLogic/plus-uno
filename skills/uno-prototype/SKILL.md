@@ -70,8 +70,8 @@ dials. Two grounding checks change which one **leads** for the same dials, and
 code**, and which **canvas surface** the runtime has (Claude Design in Claude).
 **Rule: only Interaction high or Data/Content high sends
 work to a coded build; high Visual with none–low Interaction routes to a canvas
-artifact (the static hi-fi mockup in Figma where there is no Claude Design), not
-a coded build.**
+artifact (then the Figma spec; the static mockup alone where there is no Claude
+Design), not a coded build.**
 
 | Visual | Interaction | Breadth | Depth | Data | Deliverable, tool | Load |
 |---|---|---|---|---|---|---|
@@ -80,7 +80,7 @@ a coded build.**
 | low–mid | none | few screens | low | low–mid | Figma wireframe, Figma MCP | `references/deliverables/wireframe.md` |
 | high | none | one moment / a sequence | none | — | Concept image / storyboard, image generation | `references/deliverables/concept-image.md` · `references/deliverables/storyboard.md` |
 | mid–high | none–mid | few screens | low–mid | mid–high | **Canvas artifact, Claude Design** (one artboard per screen) | `references/deliverables/canvas-artifact.md` |
-| high | none–low | few screens | low | mid–high | Static hi-fi mockup, Figma MCP on DS components (no Claude Design in the runtime) | `references/deliverables/static-mockup.md` |
+| high | none–low | few screens | low | mid–high | Static hi-fi mockup, Figma MCP on DS components (the spec step after a canvas, or alone with no Claude Design) | `references/deliverables/static-mockup.md` |
 | low–mid | mid–high | narrow | mid | low–mid | Interactive / functional prototype: a Claude Design canvas artifact with the clickable path, or a prompt-spec for Figma Make / Stitch / v0 | `references/deliverables/canvas-artifact.md` · `references/deliverables/interactive.md` |
 | any | high | any | high or Data high | | Coded build on the design system, extending the existing Flow when one exists, else `prototypes/` (or `@plus-uno/cli`) | `references/deliverables/coded-build.md` |
 

@@ -39,13 +39,13 @@ The prototype ladder is **Claude Design < Figma < code**: pick the cheapest rung
 that answers the design question, and climb when it falls short. A design path
 runs canvas artifact with numbered callouts, then a Figma spec on the library
 (`deliverables/static-mockup.md` § Spec step after a canvas), then code when the
-page exists in code. The canvas exit offers the Figma spec, edge cases or both
+page exists in code and the design is settled. The canvas exit owns the offer
 (`deliverables/canvas-artifact.md`).
 
 **Claude is the primary runtime.** Where the session offers **Claude Design**,
 that is the canvas surface, and it is the default for every canvas deliverable:
-the canvas artifact (`deliverables/canvas-artifact.md`), the static hi-fi
-mockup, and the interactive prototype. Detect it from the session's tools and
+the canvas artifact (`deliverables/canvas-artifact.md`) and the interactive
+prototype; the static hi-fi mockup is the Figma spec rung after the canvas. Detect it from the session's tools and
 skills; when unsure, ask once during grounding. Say which surface you
 picked and why in the snapshot and in the Q3 suggestion.
 

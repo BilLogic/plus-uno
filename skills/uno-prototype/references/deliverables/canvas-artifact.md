@@ -40,9 +40,8 @@ Confirm the plan before producing.
 The first board is the **anatomy breakdown**, drawn before any hi-fi artboard:
 each component in scope, its states, its edge cases, one numbered part per row.
 
-Every hi-fi artboard then carries numbered callouts with a key beside it. A
-callout is one line of at most 120 characters, leading with the part's number
-and name in bold; the format is owned by
+Every hi-fi artboard then carries numbered callouts with a key beside it, in
+the Anatomy callout format owned by
 `design-system/guidelines/figma/page-documentation.md` (§ Annotations, Docs
 frame Anatomy row). Each key entry names, for that part:
 

@@ -221,13 +221,11 @@ Before any artifact leaves the skill:
    decision (§2).
 3. **Artifact manifest** — one line: fidelity · tools used · PRD link · issue link ·
    stories built (IDs) and stories deferred (IDs), plus any unresolved check failures
-   and any new `proposed` stories. A coded build adds the `ds check`
+   and any new `proposed` stories. A Figma spec after a canvas adds the
+   detached and unbound counts (`references/deliverables/static-mockup.md`). A coded build adds the `ds check`
    (`check:ds-usage`) result (clean, or escapes by rule). Review's
    mandatory input; **every path exit produces it**.
-4. After a **canvas artifact**, ask one question: spec it in Figma, explore
-   edge cases, or both (`references/deliverables/canvas-artifact.md` § Exit).
-   A Figma spec adds the detached and unbound counts to the manifest.
-5. Hand to **uno-review** for the stage-lens review. Passing review and being
+4. Hand to **uno-review** for the stage-lens review. Passing review and being
    ready to share are separate gates — iteration by choice re-enters at §2.
 
 ## Quality bar
