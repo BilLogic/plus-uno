@@ -203,9 +203,9 @@ export const Earlier = {
             'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
         ]);
         const escalated = rowFor(canvas, 'Your sessions', 'Thu, Nov 12');
-        await expect(escalated).toHaveTextContent('Reflected');
-        await expect(within(escalated).getByText('Escalation · Closed').closest('[tabindex="0"]'))
-            .toHaveAccessibleDescription('Sam R.: Called the school counselor; she checked in with Iris’s family that week.');
+        await expect(within(escalated).queryByText('Escalation · Closed')).toBeNull();
+        await expect(within(escalated).getByText('Reflected').closest('[tabindex="0"]'))
+            .toHaveAccessibleDescription('Escalation closed. Sam R.: Called the school counselor; she checked in with Iris’s family that week.');
         await expect(within(escalated).getByRole('button', { name: 'Open the Thu, Nov 12 reflection' }))
             .toHaveAccessibleDescription('Open the session’s reflection, read only');
         const owed = rowFor(canvas, 'Your sessions', 'Tue, Nov 17');
@@ -687,8 +687,9 @@ export const EarlierActions = {
             .toHaveAccessibleDescription('Mon Nov 9 is owed; Thu Nov 12 needs its recording.');
 
         const upload = rowFor(canvas, 'Your sessions', 'Thu, Nov 12');
+        await expect(within(upload).queryByText('Upload stopped')).toBeNull();
         await expect(within(upload).getByText('Escalation · In review').closest('[tabindex="0"]'))
-            .toHaveAccessibleDescription('Iris Calloway, well-being, High. Sam R. opened it Thu 4:52 PM; due Fri Nov 13.');
+            .toHaveAccessibleDescription('Iris Calloway, well-being, High. Sam R. opened it Thu 4:52 PM; due Fri Nov 13. Upload stopped: Reflection submitted Thu 4:58 PM. The recording upload stopped at 41%; it resumes where it left off.');
         await userEvent.click(within(upload).getByRole('button', { name: 'Upload, Lincoln Middle, Thu, Nov 12' }));
         await expect(args.onUpload).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Thu, Nov 12', reflection: 'upload' }));
 
@@ -963,21 +964,33 @@ export const CallOffThenWithdraw = {
     },
 };
 
-/** The lines a cell's visible text runs to: the distinct line boxes its text sits on, hidden text left out. */
+/**
+ * The lines a cell's visible text runs to, hidden text left out. Text in a tag
+ * sits a little higher or lower than the text beside it, so pieces that overlap
+ * in height count as one line.
+ */
 const linesOf = (el) => {
     const doc = el.ownerDocument;
     const walker = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    const tops = new Set();
+    const rects = [];
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         if (!node.textContent.trim() || node.parentElement.closest('.visually-hidden')) continue;
         const range = doc.createRange();
         range.selectNodeContents(node);
-        [...range.getClientRects()].filter((r) => r.width > 0).forEach((r) => tops.add(Math.round(r.top)));
+        rects.push(...[...range.getClientRects()].filter((r) => r.width > 0));
     }
-    return tops.size;
+    rects.sort((one, other) => one.top - other.top);
+    let lines = 0;
+    let bottom = -Infinity;
+    rects.forEach((rect) => {
+        const middle = (rect.top + rect.bottom) / 2;
+        if (middle >= bottom) lines += 1;
+        bottom = Math.max(bottom, rect.bottom);
+    });
+    return lines;
 };
 
-/** What a table gets wrong: a clipped body cell or anything in one, a status tag on more than one line, a header on more than one line, a body cell on more than one line (except rows whose Status cell holds two tags), or sideways scroll. */
+/** What a table gets wrong: a clipped body cell or anything in one, a status tag on more than one line, a header on more than one line, a body cell on more than one line, or sideways scroll. */
 const tableFaults = (tableEl) => {
     // Text read and not seen is meant to be one pixel wide: a tip read as a description, a count's name.
     const clipped = [...tableEl.querySelectorAll('tbody td, tbody td *')]
@@ -990,9 +1003,8 @@ const tableFaults = (tableEl) => {
     const headers = [...tableEl.querySelectorAll('thead th')]
         .filter((th) => linesOf(th) > 1)
         .map((th) => `header on ${linesOf(th)} lines: ${th.textContent.trim()}`);
-    // Rows whose Status cell holds two tags await a design decision.
     const multiLineCells = [...tableEl.querySelectorAll('tbody tr')]
-        .filter((tr) => !tr.querySelector('[role="rowheader"]') && tr.querySelectorAll('.plus-status').length < 2)
+        .filter((tr) => !tr.querySelector('[role="rowheader"]'))
         .flatMap((tr) => [...tr.querySelectorAll('td')])
         .filter((td) => linesOf(td) > 1)
         .map((td) => `cell on ${linesOf(td)} lines: ${td.textContent.trim()}`);

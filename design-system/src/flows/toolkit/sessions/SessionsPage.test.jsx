@@ -537,10 +537,11 @@ describe('SessionsPageBody', () => {
             expect(start).toHaveAccessibleDescription('Opens the session at its Reflection');
 
             const escalated = rowFor(mine(), 'Thu, Nov 12');
-            expect(within(escalated).getByText('Reflected').closest('.plus-status')).toHaveClass('plus-status--success');
-            const escalation = within(escalated).getByText('Escalation · Closed').closest('[tabindex="0"]');
-            expect(escalation).toHaveAccessibleDescription('Sam R.: Called the school counselor; she checked in with Iris’s family that week.');
-            expect(escalation.querySelector('.plus-status')).toHaveClass('plus-status--neutral');
+            expect(escalated.querySelectorAll('.plus-status')).toHaveLength(1);
+            const reflected = within(escalated).getByText('Reflected');
+            expect(reflected.closest('.plus-status')).toHaveClass('plus-status--success');
+            expect(reflected.closest('[tabindex="0"]')).toHaveAccessibleDescription('Escalation closed. Sam R.: Called the school counselor; she checked in with Iris’s family that week.');
+            expect(within(escalated).queryByText('Escalation · Closed')).toBeNull();
             const open = within(escalated).getByRole('button', { name: 'Open the Thu, Nov 12 reflection' });
             expect(open).toHaveAccessibleDescription('Open the session’s reflection, read only');
         });
@@ -562,10 +563,9 @@ describe('SessionsPageBody', () => {
             expect(screen.queryByRole('tooltip')).toBeNull();
 
             const upload = rowFor(mine(), 'Thu, Nov 12');
-            expect(within(upload).getByText('Upload stopped').closest('[tabindex="0"]'))
-                .toHaveAccessibleDescription('Reflection submitted Thu 4:58 PM. The recording upload stopped at 41%; it resumes where it left off.');
+            expect(within(upload).queryByText('Upload stopped')).toBeNull();
             const review = within(upload).getByText('Escalation · In review').closest('[tabindex="0"]');
-            expect(review).toHaveAccessibleDescription('Iris Calloway, well-being, High. Sam R. opened it Thu 4:52 PM; due Fri Nov 13.');
+            expect(review).toHaveAccessibleDescription('Iris Calloway, well-being, High. Sam R. opened it Thu 4:52 PM; due Fri Nov 13. Upload stopped: Reflection submitted Thu 4:58 PM. The recording upload stopped at 41%; it resumes where it left off.');
             expect(review.querySelector('.plus-status')).toHaveClass('plus-status--info');
             const button = within(upload).getByRole('button', { name: 'Upload, Lincoln Middle, Thu, Nov 12' });
             expect(button).toHaveClass('plus-btn--default');

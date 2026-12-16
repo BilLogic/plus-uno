@@ -74,8 +74,6 @@ const medium = { fontWeight: 'var(--type-weight-medium)' };
 const inline = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' };
 /** A date and its Today tag stay on one line, so the Date column is as wide as the two. */
 const dateAndTag = { ...inline, whiteSpace: 'nowrap' };
-/** Two tags that do not fit side by side stack, so neither is cut off and the column keeps its width. */
-const stackingTags = { ...inline, flexWrap: 'wrap' };
 
 /** A row's Type or Status tag, by what the row is. */
 const KIND_TAGS = {
@@ -159,7 +157,7 @@ const rowAction = (row, { onTakeSession, onSignUp }, from) => {
 // the room left. The widths are steps of the smallest width token: a date (in
 // Mine with its Today tag), a time range, a teacher, a count of tutors, a tag,
 // and one compact Button. Sized so that on a 1280 screen with the Sidebar open,
-// every row of all three tables is one line (except two stacked status tags)
+// every row of all three tables is one line
 // and no table scrolls sideways.
 const WIDTH = {
     date: 'calc(var(--width-500) * 1.75)',
@@ -344,13 +342,49 @@ const earlierSearchText = (row) => [
 ].join(' ');
 
 /**
+ * An earlier row's one status tag. An escalation in review is what shows, with
+ * what is left of the reflection in its tooltip; otherwise the reflection's own
+ * tag shows, and a closed escalation is in its tooltip.
+ */
+const earlierStatus = (row) => {
+    const left = REFLECTION_LEFT[row.reflection];
+    const leftTip = left ? left.tip ?? row.uploadTip : null;
+    const escalation = row.escalation ? ESCALATION_TAGS[row.escalation.state] : null;
+    if (escalation && row.escalation.state === 'review') {
+        const reflection = left ? `${left.tag}: ${leftTip}` : 'Reflected.';
+        return {
+            text: escalation.text,
+            content: (
+                <TipTag id={`${row.id}-escalation`} tip={`${row.escalation.tip} ${reflection}`} appearance={escalation.appearance}>
+                    {escalation.text}
+                </TipTag>
+            ),
+        };
+    }
+    const closed = escalation ? `Escalation closed. ${row.escalation.tip}` : null;
+    if (left) {
+        return {
+            text: left.tag,
+            content: (
+                <TipTag id={`${row.id}-left`} tip={closed ? `${leftTip} ${closed}` : leftTip} appearance="warning">{left.tag}</TipTag>
+            ),
+        };
+    }
+    const reflected = <StatusTag appearance="success" iconBefore="check">Reflected</StatusTag>;
+    return {
+        text: 'Reflected',
+        content: closed ? <DescribedText id={`${row.id}-escalation`} tip={closed}>{reflected}</DescribedText> : reflected,
+    };
+};
+
+/**
  * A row of the Earlier group: what is left of the session (Reflected, or
  * Reflection owed or Upload stopped with the Button that finishes it), its
  * escalation if one was raised, and, once reflected, the reflection to read.
  */
 const earlierRow = (row, handlers) => {
     const left = REFLECTION_LEFT[row.reflection];
-    const escalation = row.escalation ? ESCALATION_TAGS[row.escalation.state] : null;
+    const status = earlierStatus(row);
     const time = formatRowTime(row);
     let action;
     if (left) {
@@ -388,22 +422,7 @@ const earlierRow = (row, handlers) => {
             { key: row.start, content: time },
             { key: row.school, content: <span style={medium}>{row.school}</span> },
             { key: row.period, content: row.period },
-            {
-                key: left ? left.tag : 'Reflected',
-                ...NO_ELLIPSIS,
-                content: (
-                    <span style={stackingTags}>
-                        {left ? (
-                            <TipTag id={`${row.id}-left`} tip={left.tip ?? row.uploadTip} appearance="warning">{left.tag}</TipTag>
-                        ) : (
-                            <StatusTag appearance="success" iconBefore="check">Reflected</StatusTag>
-                        )}
-                        {escalation ? (
-                            <TipTag id={`${row.id}-escalation`} tip={row.escalation.tip} appearance={escalation.appearance}>{escalation.text}</TipTag>
-                        ) : null}
-                    </span>
-                ),
-            },
+            { key: status.text, ...NO_ELLIPSIS, content: status.content },
             // Where a reflection opened from: climbing back out returns focus to this cell's Button, past the row's tags.
             { key: 'action', align: 'end', ...NO_ELLIPSIS, 'data-drill-row': row.id, content: action },
         ],
