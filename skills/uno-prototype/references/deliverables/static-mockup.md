@@ -77,6 +77,7 @@ go through **writers/figma** (`agents/writers/figma.md`), registries first (§ 1
   names, carrying over the canvas's numbered callouts with the same numbers and
   names; format per `design-system/guidelines/figma/page-documentation.md`
   § Annotations.
+- **One Section per spec**, the frames left and the documentation right.
 - **A documentation section beside the frames**: overview (PRD link, stories
   built and deferred), anatomy with its key, states, and open questions. The
   anatomy puts numbered markers on the live instance, matching the key

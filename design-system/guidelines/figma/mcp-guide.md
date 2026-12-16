@@ -20,7 +20,7 @@ Components, styles and variables come from one library: **PLUS Design System - C
 
 - **Search by key.** Pass the library key to `search_design_system` (`includeLibraryKeys`) and import by key. A library missing from `get_libraries` still imports by key.
 - **Core only, kept apart from "PLUS Design System - Core (Legacy)".** A search lists Legacy first for variables, with collections such as "colors / neutral". Read the library name on each result and import only Core hits.
-- **Bind to semantic, template or component variables.** The `spacing / primitives` collection and any primitive variable are defects, not options.
+- **Bind to semantic, template or component variables.** The `spacing / primitives` collection and any primitive variable are defects, not options. Count only bindings the build set; one inherited from a library component is a Core fix, logged against Core.
 - **Replace a slot placeholder.** A component's slot holds a placeholder frame named `Slot / …`, with a dashed outline and a bound fill. Put the content in its place; keeping the placeholder as a wrapper leaves a dashed box on every instance.
 
 ## Available Tools
