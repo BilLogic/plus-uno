@@ -58,6 +58,10 @@ No path from PRD to prototyping skips grounding, at any fidelity.
   marked "N/A until [stage]", it is more specific than the PRD body on titles,
   which control, and exact copy. Where the two disagree, the PRD summary names
   each conflict and cites both sides, and the designer settles it.
+- **A cold Notion connector is not a missing PRD.** When the first read of a
+  Notion PRD or Handoff Spec times out, wait a few seconds, read once more, and
+  tell the designer uno is waiting on Notion. Only a second failure asks for the
+  PRD text.
 - Sweep for prior art: existing components, specs, and prototypes
   touching the same surface.
 - **Already in code? Which canvas surface?** Search `design-system/agent-views/flows/`

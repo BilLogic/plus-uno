@@ -92,8 +92,15 @@ const LINE = { margin: 0, color: 'var(--ds-text-subtle)' };
  * takes focus as it opens. Enter saves and Escape cancels, without closing
  * the pop-up; Save with the name emptied or unchanged is a Cancel.
  */
-export const PreferredNameEdit = ({ legalName, defaultValue = '', onSave, onCancel }) => {
+export const PreferredNameEdit = ({
+    legalName,
+    defaultValue = '',
+    onSave,
+    onCancel,
+}) => {
     const [value, setValue] = useState(defaultValue);
+    const [failed, setFailed] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
     const input = useRef(null);
     const helperId = `${useId()}-legal`;
 
@@ -102,10 +109,22 @@ export const PreferredNameEdit = ({ legalName, defaultValue = '', onSave, onCanc
         input.current?.select();
     }, []);
 
-    const save = () => {
+    const save = async () => {
+        if (isSaving) return;
         const name = value.trim();
-        if (!name || name === defaultValue) onCancel?.();
-        else onSave?.(name);
+        if (!name || name === defaultValue) {
+            onCancel?.();
+            return;
+        }
+        setFailed(false);
+        setIsSaving(true);
+        try {
+            await onSave?.(name);
+        } catch {
+            setFailed(true);
+        } finally {
+            setIsSaving(false);
+        }
     };
 
     const keyDown = (event) => {
@@ -123,6 +142,15 @@ export const PreferredNameEdit = ({ legalName, defaultValue = '', onSave, onCanc
     // The legal name sits under the whole row, so it does not push the field above Save and Cancel; the field names it as its description.
     return (
         <div style={EDITOR} data-name-edit>
+            {failed ? (
+                <SectionMessage
+                    appearance="danger"
+                    title="Preferred name didn’t save"
+                    dismissible={false}
+                >
+                    Your name is kept. Check your connection, then Try again.
+                </SectionMessage>
+            ) : null}
             <div style={EDIT_ROW}>
                 <div style={NAME_FIELD}>
                     <TextField
@@ -136,7 +164,12 @@ export const PreferredNameEdit = ({ legalName, defaultValue = '', onSave, onCanc
                         onKeyDown={keyDown}
                     />
                 </div>
-                <Button text="Save" appearance="primary" onClick={save} />
+                <Button
+                    text={failed ? 'Try again' : 'Save'}
+                    appearance="primary"
+                    onClick={save}
+                    isLoading={isSaving}
+                />
                 <Button text="Cancel" onClick={onCancel} />
             </div>
             <p id={helperId} className="body-sm" style={HELPER}>{`Legal name stays ${legalName}.`}</p>

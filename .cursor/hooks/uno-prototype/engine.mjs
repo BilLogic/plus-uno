@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const STEPS_FILE = path.join(__dirname, 'intake-steps.json');
-export const BRIEFINGS_DIR = path.join(__dirname, '..', 'briefings');
+export const BRIEFINGS_DIR =
+  process.env.UNO_PROTOTYPE_BRIEFINGS_DIR || path.join(__dirname, '..', 'briefings');
 
 export const INTAKE_SPEC = JSON.parse(fs.readFileSync(STEPS_FILE, 'utf8'));
 export const STEPS = INTAKE_SPEC.steps;
@@ -199,13 +200,36 @@ export function writeCard(sessionId, card, dir = BRIEFINGS_DIR) {
   fs.writeFileSync(cardPath(sessionId, dir), JSON.stringify(card, null, 2) + '\x0a');
 }
 
+/** A card untouched this long is stale: nobody is coming back to that session. */
+export const CARD_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
 /**
- * @param {string} sessionId
+ * Delete cards untouched for more than a day. A card outlives its session so a
+ * resumed session finds it; this is the only thing that removes one.
  * @param {string} [dir]
+ * @param {number} [now]
+ * @returns {string[]} the file names removed
  */
-export function removeCard(sessionId, dir = BRIEFINGS_DIR) {
-  const file = cardPath(sessionId, dir);
-  if (fs.existsSync(file)) fs.unlinkSync(file);
+export function sweepStaleCards(dir = BRIEFINGS_DIR, now = Date.now()) {
+  let names;
+  try {
+    names = fs.readdirSync(dir);
+  } catch {
+    return [];
+  }
+  const removed = [];
+  for (const name of names) {
+    if (!name.endsWith('.json')) continue;
+    const file = path.join(dir, name);
+    try {
+      if (now - fs.statSync(file).mtimeMs <= CARD_MAX_AGE_MS) continue;
+      fs.unlinkSync(file);
+      removed.push(name);
+    } catch {
+      // Gone already or unreadable: leave it for the next run.
+    }
+  }
+  return removed;
 }
 
 /**

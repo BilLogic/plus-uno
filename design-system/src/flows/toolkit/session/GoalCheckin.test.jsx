@@ -19,7 +19,12 @@ const Harness = ({ goals, status = 'Update due', firstName = 'Iris', onBack = ()
         <div>
             <GoalCheckin {...checkin.props} showShare={showShare} onHideShare={onHideShare} />
             <Button text={checkin.secondaryButton.text} onClick={checkin.secondaryButton.onClick} />
-            <Button text={checkin.primaryButton.text} appearance="primary" onClick={checkin.primaryButton.onClick} />
+            <Button
+                text={checkin.primaryButton.text}
+                appearance="primary"
+                onClick={checkin.primaryButton.onClick}
+                isLoading={checkin.primaryButton.isLoading}
+            />
         </div>
     );
 };
@@ -297,5 +302,60 @@ describe('Flows › Toolkit › Session view › Goal check-in', () => {
         rerender(<Harness goals={IRIS} onHideShare={onHideShare} showShare={false} />);
         expect(screen.queryByText(/Share your screen now/)).toBeNull();
         expect(screen.getByRole('heading', { level: 2, name: 'How many skills will you finish each week?' })).toHaveFocus();
+    });
+
+    it('shows a failure message and offers Try again when finish fails, then succeeds on retry', async () => {
+        const user = userEvent.setup();
+        const onFinish = vi.fn()
+            .mockImplementationOnce(() => Promise.reject(new Error('offline')))
+            .mockImplementation(() => Promise.resolve());
+        render(<Harness goals={TOBIAS} status="Check due" onFinish={onFinish} />);
+        await press(user, 'Next');
+        await press(user, 'Finish goal check-in');
+        expect(screen.getByText('Goal check-in didn’t save')).toBeInTheDocument();
+        expect(screen.getByText('Your choices are kept. Check your connection, then Try again.')).toBeInTheDocument();
+        const retry = screen.getByRole('button', { name: 'Try again' });
+        await user.click(retry);
+        expect(onFinish).toHaveBeenCalledTimes(2);
+        expect(screen.queryByText('Goal check-in didn’t save')).toBeNull();
+    });
+
+    it('hides the failure message on earlier steps and shows it again on the last step, keeping choices', async () => {
+        const user = userEvent.setup();
+        const onFinish = vi.fn()
+            .mockImplementationOnce(() => Promise.reject(new Error('offline')))
+            .mockImplementation(() => Promise.resolve());
+        render(<Harness goals={IRIS} status="Update due" onFinish={onFinish} />);
+        await press(user, 'Next');
+        await press(user, 'Next');
+        await user.click(screen.getByRole('combobox', { name: 'If I…' }));
+        await user.click(await screen.findByRole('option', { name: 'get distracted by people or noise around me' }));
+        await user.click(screen.getByRole('combobox', { name: 'Then I will…' }));
+        await user.click(await screen.findByRole('option', { name: 'move to a quieter spot or put on headphones' }));
+        await press(user, 'Finish goal check-in');
+
+        expect(screen.getByText('Goal check-in didn’t save')).toBeInTheDocument();
+        expect(screen.getByText('Your choices are kept. Check your connection, then Try again.')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+
+        await press(user, 'Back');
+        expect(screen.queryByText('Goal check-in didn’t save')).toBeNull();
+        expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+
+        await press(user, 'Next');
+        expect(screen.getByText('Goal check-in didn’t save')).toBeInTheDocument();
+        const retry = screen.getByRole('button', { name: 'Try again' });
+        expect(screen.getByText(/If I get distracted by people or noise around me, then I will move to a quieter spot or put on headphones\./)).toBeInTheDocument();
+
+        await user.click(retry);
+        expect(onFinish).toHaveBeenCalledTimes(2);
+        expect(onFinish).toHaveBeenLastCalledWith(expect.objectContaining({
+            strategy: {
+                if: 'get distracted by people or noise around me',
+                then: 'move to a quieter spot or put on headphones',
+            },
+        }));
+        expect(screen.queryByText('Goal check-in didn’t save')).toBeNull();
     });
 });
