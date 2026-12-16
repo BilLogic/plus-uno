@@ -6,6 +6,7 @@
 
 import PropTypes from 'prop-types';
 
+import { formatRowTime } from './sessionTimes.js';
 import { MONTHS, SHORT_WEEKDAYS, dateOf, dayOf, toDate } from './slotDates.js';
 
 /** Under this many hours before a session starts, a call-off is late: the supervisor decides it. */
@@ -73,36 +74,6 @@ export const stampOf = (value) => {
     return `${SHORT_WEEKDAYS[date.getDay()]} ${MONTHS[date.getMonth()]} ${date.getDate()}, ${clockOf(date)}`;
 };
 
-/** Minutes past midnight of a 24-hour clock time: "13:45" is 825. */
-const minutesOf = (clock) => {
-    const [h, m] = clock.split(':').map(Number);
-    return h * 60 + m;
-};
-
-/** Which half of the day a time falls in, from its minutes past midnight. */
-const halfOf = (minutes) => (Math.floor(minutes / 60) % 24 < 12 ? 'am' : 'pm');
-
-const HALF_DAY = 12 * 60;
-
-/**
- * A session's time with its half of the day: "1:45 to 2:45 pm". The start's
- * half comes from the row's 24-hour `start`; the end is the first time after
- * the start that the end of `time` reads on a clock face, so its half follows
- * from the start too. A session that crosses noon marks both halves:
- * "11:30 am to 12:30 pm". A time with no end ("All day") reads as it is.
- */
-const timeWithHalf = (row) => {
-    const [from, to] = row.time.split(' to ');
-    if (!row.start || !/^\d{1,2}:\d{2}$/.test(to ?? '')) return row.time;
-    const start = minutesOf(row.start);
-    const [h, m] = to.split(':').map(Number);
-    let end = (h % 12) * 60 + m;
-    while (end <= start) end += HALF_DAY;
-    const startHalf = halfOf(start);
-    const endHalf = halfOf(end);
-    return startHalf === endHalf ? `${row.time} ${endHalf}` : `${from} ${startHalf} to ${to} ${endHalf}`;
-};
-
 /**
  * The teacher a session's period names: "Ms. Whitaker, period 8" names Ms.
  * Whitaker. A row of Mine carries its teacher and period as one string, so the
@@ -117,7 +88,7 @@ const teacherOf = (period) => period.split(',')[0];
  */
 export const sessionLine = (row, now) => {
     const date = row.day === dayOf(toDate(now)) ? 'Today' : row.date;
-    return `${date} · ${timeWithHalf(row)} · ${row.school}, ${teacherOf(row.period)}`;
+    return `${date} · ${formatRowTime(row)} · ${row.school}, ${teacherOf(row.period)}`;
 };
 
 /**

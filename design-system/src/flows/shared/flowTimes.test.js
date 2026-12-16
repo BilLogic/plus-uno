@@ -58,21 +58,6 @@ export const ALLOWLIST = [
         match: (text) => text.includes('0:42') || /^\d{1,2}:\d{2} to \d{1,2}:\d{2}$/.test(text) || text === '15:30' || text === '14:15',
         reason: 'Clip duration (0:42) and raw session table slot values formatted by formatRowTime',
     },
-    {
-        file: 'toolkit/sessions/Sessions.stories.jsx',
-        match: (text) => text.includes('When: Tuesdays, 2:15 to 3:15') || text.includes('Lincoln Middle, 3:30 to 4:30. No overlap.') || text.includes('2:15 to 3:15, from Dec 1') || text.includes('1:45 to 2:45 pm') || text.includes('10:00 to 11:00 am'),
-        reason: 'Sessions page sign-up and call-off copy verified in previous phase',
-    },
-    {
-        file: 'toolkit/sessions/CallOffModal.stories.jsx',
-        match: (text) => text.includes('to 4:30 pm') || text.includes('to 2:45 pm'),
-        reason: 'Call-off modal header copy verified in previous phase',
-    },
-    {
-        file: 'toolkit/sessions/TakeFillInFlag.stories.jsx',
-        match: (text) => text.includes('2:15 to 3:15, from Dec 1'),
-        reason: 'Take fill-in flag copy verified in previous phase',
-    },
 ];
 
 function isAllowlisted(relFile, text, propName) {

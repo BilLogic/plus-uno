@@ -144,7 +144,7 @@ export const CallOffForm = {
     render: (args) => <Framed {...args} />,
     play: async ({ canvasElement }) => {
         const dialog = canvasElement.querySelector('[role="dialog"]');
-        await expect(dialog).toHaveTextContent('Mon, Nov 23 · 1:45 to 2:45 pm · Westview K-8, Mr. Okafor');
+        await expect(dialog).toHaveTextContent('Mon, Nov 23 · 1:45–2:45 PM · Westview K-8, Mr. Okafor');
         await expect(dialog).not.toHaveTextContent('Starts in under 12 hours');
         await expect(dialog.querySelector('.plus-footer-actions button:last-child')).toHaveTextContent('Call off session');
     },
@@ -157,7 +157,7 @@ export const LateCallOff = {
     render: (args) => <Framed {...args} />,
     play: async ({ canvasElement }) => {
         const dialog = canvasElement.querySelector('[role="dialog"]');
-        await expect(dialog).toHaveTextContent('Today · 3:30 to 4:30 pm · Lincoln Middle, Ms. Whitaker');
+        await expect(dialog).toHaveTextContent('Today · 3:30–4:30 PM · Lincoln Middle, Ms. Whitaker');
         await expect(dialog).toHaveTextContent('Starts in under 12 hours');
         await expect(dialog).toHaveTextContent('Sam R. records Excused or Unexcused.');
         await expect(dialog.querySelector('.plus-footer-actions button:last-child')).toHaveTextContent('Ask for a swap');

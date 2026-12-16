@@ -307,10 +307,10 @@ export const SignUpOneStep = {
         await expect(dialog).toHaveClass('plus-dialog-width-6-col');
         await expect(dialog).toHaveTextContent('Westview K-8 · Ms. Adeyemi, period 6');
         await expect(factsOf(dialog)).toEqual([
-            'When: Tuesdays, 2:15 to 3:15',
+            'When: Tuesdays, 2:15–3:15 PM',
             'Dates: Dec 1 to May 25 · 22 sessions, skipping school breaks',
             'Tutors: 2 of 5 · lead 1 of 1',
-            'Your Tuesdays: Lincoln Middle, 3:30 to 4:30. No overlap.',
+            'Your Tuesdays: Lincoln Middle, 3:30–4:30 PM. No overlap.',
             'Students and Zoom: Shown after you sign up',
         ]);
         await expect(within(dialog).getByRole('button', { name: 'Not now' })).toBeInTheDocument();
@@ -362,7 +362,7 @@ export const SignedUp = {
         await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull());
 
         const flag = await flagOf(canvas, SIGNED_UP);
-        await expect(flag).toHaveTextContent('Westview K-8, 2:15 to 3:15, from Dec 1. The sessions are in your schedule.');
+        await expect(flag).toHaveTextContent('Westview K-8, 2:15–3:15 PM, from Dec 1. The sessions are in your schedule.');
         await expect(within(flag).getByRole('button', { name: 'Add to calendar' })).toBeInTheDocument();
         await waitFor(() => expect(within(flag).getByRole('button', { name: 'View in schedule' })).toHaveFocus());
 
@@ -817,7 +817,7 @@ export const CallOffForm = {
         await pickFromMenu(canvasElement, 'Call off this session');
         const dialog = await dialogNamed(canvasElement, CANT_MAKE_IT);
         await expect(dialog).toHaveClass('plus-dialog-width-8-col');
-        await expect(dialog).toHaveTextContent('Mon, Nov 23 · 1:45 to 2:45 pm · Westview K-8, Mr. Okafor');
+        await expect(dialog).toHaveTextContent('Mon, Nov 23 · 1:45–2:45 PM · Westview K-8, Mr. Okafor');
         await expect(within(dialog).queryByText('Starts in under 12 hours')).toBeNull();
         await expect(within(dialog).getByRole('radio', { name: /^Call off/ })).toHaveAttribute('aria-checked', 'true');
         await chooseIllness(canvasElement, dialog);
@@ -842,7 +842,7 @@ export const CallOffLate = {
         await userEvent.click(await canvas.findByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' }));
         await pickFromMenu(canvasElement, 'Ask for a swap', 'More actions, Roosevelt Middle, Wed, Nov 25');
         const dialog = await dialogNamed(canvasElement, CANT_MAKE_IT);
-        await expect(dialog).toHaveTextContent('Wed, Nov 25 · 10:00 to 11:00 am · Roosevelt Middle, Mr. Haddad');
+        await expect(dialog).toHaveTextContent('Wed, Nov 25 · 10:00–11:00 AM · Roosevelt Middle, Mr. Haddad');
         const notice = within(dialog).getByText('Starts in under 12 hours').closest('.plus-section-message');
         await expect(notice).toHaveTextContent('Sam R. records Excused or Unexcused.');
         await expect(within(dialog).getByRole('radio', { name: /^Ask for a swap/ })).toHaveAttribute('aria-checked', 'true');

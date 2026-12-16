@@ -5,6 +5,7 @@ import { CloseButton, Facts, SectionMessage } from '@/components';
 import { Modal } from '@/templates';
 
 import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
+import { formatRowTime } from './sessionTimes.js';
 import { monthDay, weekdayOf, weekdaysOf } from './slotDates.js';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -35,7 +36,7 @@ export const fitLine = (slot, week = []) => {
         return s < end && start < e;
     });
     if (overlaps) return null;
-    return `${sameDay.map((session) => `${session.school}, ${session.time}`).join('; ')}. No overlap.`;
+    return `${sameDay.map((session) => `${session.school}, ${formatRowTime(session)}`).join('; ')}. No overlap.`;
 };
 
 /** Tutors on the slot: signed up of needed and its leads, or, once it filled, every spot taken. */
@@ -52,7 +53,7 @@ const factsOf = (slot, { filled, week }) => {
     const days = weekdaysOf(slot);
     const fit = fitLine(slot, week);
     return [
-        { label: 'When', value: `${days}, ${slot.time}` },
+        { label: 'When', value: `${days}, ${formatRowTime(slot)}` },
         {
             label: 'Dates',
             value: `${monthDay(slot.sortDate)} to ${monthDay(slot.lastDay)} · ${slot.sessions} sessions${slot.skipsBreaks ? ', skipping school breaks' : ''}`,

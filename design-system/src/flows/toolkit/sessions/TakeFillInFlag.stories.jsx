@@ -112,7 +112,7 @@ export const SignedUp = {
     play: async ({ canvasElement }) => {
         const flag = canvasElement.querySelector(FLAG);
         await expect(flag).toHaveTextContent('You’re signed up for Tuesdays');
-        await expect(flag).toHaveTextContent('Westview K-8, 2:15 to 3:15, from Dec 1. The sessions are in your schedule.');
+        await expect(flag).toHaveTextContent('Westview K-8, 2:15–3:15 PM, from Dec 1. The sessions are in your schedule.');
         await expect(flag.querySelector('.plus-flag-timer'), 'no countdown: nothing to undo').toBeNull();
     },
 };

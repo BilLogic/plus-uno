@@ -39,6 +39,10 @@ export const formatTime = (value) => {
     return `${hour12}:${minutes} ${period}`;
 };
 
+const range = (start, end) => (start.period === end.period
+    ? `${start.hour12}:${start.m}–${end.hour12}:${end.m} ${end.period}`
+    : `${start.hour12}:${start.m} ${start.period}–${end.hour12}:${end.m} ${end.period}`);
+
 /**
  * A time range with en dash and AM/PM: "2:15–3:15 PM", "11:00 AM–12:00 PM".
  * Leaves "All day" as is.
@@ -47,10 +51,7 @@ export const formatTimeRange = (time) => {
     if (!time || time === 'All day') return time;
     if (time.includes('–')) return time;
     const [start, end] = hoursOf(time).map(formatClock);
-    if (start.period === end.period) {
-        return `${start.hour12}:${start.m}–${end.hour12}:${end.m} ${end.period}`;
-    }
-    return `${start.hour12}:${start.m} ${start.period}–${end.hour12}:${end.m} ${end.period}`;
+    return range(start, end);
 };
 
 /** "15:30" less `minutesBefore`, as a 12-hour time with AM or PM: "3:15 PM". */
@@ -63,6 +64,17 @@ export const formatJoinTime = (start, minutesBefore) => {
 
 /**
  * A session row's time range: "2:15–3:15 PM", "11:00 AM–12:00 PM", or "All day".
- * Morning or afternoon follows the school-hours rule in hoursOf.
+ * A row that carries its 24-hour `start` ("15:30") is read from it, and its end
+ * is the first time after the start that the end of `time` reads on a clock
+ * face. A row without one follows the school-hours rule in hoursOf.
  */
-export const formatRowTime = (row) => formatTimeRange(row.time);
+export const formatRowTime = (row) => {
+    const [, to] = (row.time ?? '').split(' to ');
+    if (!row.start || !/^\d{1,2}:\d{2}$/.test(to ?? '')) return formatTimeRange(row.time);
+    const [sh, sm] = row.start.split(':').map(Number);
+    const start = sh + sm / 60;
+    const [eh, em] = to.split(':').map(Number);
+    let end = (eh % 12) + em / 60;
+    while (end <= start) end += 12;
+    return range(formatClock(start), formatClock(end % 24));
+};
