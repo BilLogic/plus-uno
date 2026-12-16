@@ -496,3 +496,35 @@ describe('DynamicTable empty state box cases', () => {
         expect(screen.queryAllByRole('button')).toHaveLength(0);
     });
 });
+
+describe('DynamicTable minimum inline size', () => {
+    const headWithWidths = {
+        cells: [
+            { key: 'student', content: 'Student', width: 'calc(var(--width-500) * 2.05)' },
+            { key: 'sessions', content: 'Sessions' },
+            { key: 'grade', content: 'Grade', width: 'var(--width-1000)' },
+        ],
+    };
+
+    it('sets minimum inline size as the sum of column widths, flexible column minimums, and content floor', () => {
+        const { container } = render(<DynamicTable head={headWithWidths} rows={rows} />);
+        const table = container.querySelector('table');
+        expect(table.style.getPropertyValue('--plus-dynamic-table-min-inline-size')).toBe(
+            'max(var(--content-min-width), calc(calc(var(--width-500) * 2.05) + var(--table-fill-cell-min-width) + var(--width-1000)))'
+        );
+    });
+
+    it('includes the selection column when selectable', () => {
+        const { container } = render(<DynamicTable head={headWithWidths} rows={rows} isSelectable />);
+        const table = container.querySelector('table');
+        expect(table.style.getPropertyValue('--plus-dynamic-table-min-inline-size')).toBe(
+            'max(var(--content-min-width), calc(var(--plus-table-row-height) + calc(var(--width-500) * 2.05) + var(--table-fill-cell-min-width) + var(--width-1000)))'
+        );
+    });
+
+    it('does not set minimum inline size when no column declares a width', () => {
+        const { container } = render(<DynamicTable head={head} rows={rows} />);
+        const table = container.querySelector('table');
+        expect(table.style.getPropertyValue('--plus-dynamic-table-min-inline-size')).toBe('');
+    });
+});

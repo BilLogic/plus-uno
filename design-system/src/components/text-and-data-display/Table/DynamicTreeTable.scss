@@ -18,7 +18,7 @@
 .plus-table-shell-table.plus-dynamic-table-table {
     // Under the content minimum the table scrolls sideways inside its own
     // region instead of squeezing its columns.
-    min-width: var(--content-min-width);
+    min-width: var(--plus-dynamic-table-min-inline-size, var(--content-min-width));
 
     :is(th, td) {
         padding: 0 var(--table-pad-x-cell);

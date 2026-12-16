@@ -135,6 +135,7 @@
     box-sizing: border-box;
     padding: var(--page-pad);
     overflow: auto;
+    scrollbar-gutter: stable;
     background-color: var(--ds-surface);
     @include surface-edge;
 }

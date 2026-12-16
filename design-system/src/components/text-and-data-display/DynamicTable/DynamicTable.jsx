@@ -293,6 +293,15 @@ const DynamicTable = ({
     const columnClass = (index) => sizesToContent && (index > 0 ? 'plus-dynamic-table-col--fit' : 'plus-dynamic-table-col--fill');
     const columnCount = head.cells.length + (isSelectable ? 1 : 0);
 
+    const minInlineSize = useMemo(() => {
+        if (!anyWidth) return undefined;
+        const parts = [
+            ...(isSelectable ? ['var(--plus-table-row-height)'] : []),
+            ...head.cells.map((cell) => cell.width || 'var(--table-fill-cell-min-width)'),
+        ];
+        return `max(var(--content-min-width), calc(${parts.join(' + ')}))`;
+    }, [anyWidth, head.cells, isSelectable]);
+
     const headCells = head.cells.map((cell, index) => (
         <HeadCell
             key={cell.key ?? index}
@@ -341,6 +350,7 @@ const DynamicTable = ({
                         isFixedSize && 'plus-dynamic-table-table--fixed',
                         verticalLines && 'plus-table-vertical-lines'
                     ),
+                    style: minInlineSize ? { '--plus-dynamic-table-min-inline-size': minInlineSize } : undefined,
                 }}
             >
                 {caption && <caption className="plus-dynamic-table-caption">{caption}</caption>}

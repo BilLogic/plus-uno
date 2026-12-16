@@ -642,6 +642,7 @@ const SessionsList = ({
         <>
             <Table data-testid="sessions-open" title={<OpenTitle count={open.length} />}>
                 <DynamicTable
+                    isFrozen
                     label="Open to you"
                     head={OPEN_HEAD}
                     rows={open.map((row) => openRow(row, handlers, 'open'))}
@@ -692,6 +693,7 @@ const SessionsList = ({
                 ) : view === 'all' ? (
                     <DynamicTable
                         key="all"
+                        isFrozen
                         label="All sessions"
                         head={ALL_HEAD}
                         rows={all.map((row) => openRow(row, handlers, 'all'))}
@@ -704,6 +706,7 @@ const SessionsList = ({
                     // so it hands the table one page and counts only the sessions, not the group rows.
                     <DynamicTable
                         key="mine"
+                        isFrozen
                         label="Your sessions"
                         head={MINE_HEAD}
                         rows={mineRows}

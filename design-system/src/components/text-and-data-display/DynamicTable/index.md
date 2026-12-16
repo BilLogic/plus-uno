@@ -106,6 +106,10 @@ Don't: The whole list loaded to page on the screen, when it is thousands of rows
 
 Same group: `Code` · `CodeBlock` · `Facts` · `Heading` · `InlineEdit` · `StaticTable` · `TreeTable` · `VisuallyHidden`
 
+## Widths
+
+When columns do not fit, the table scrolls sideways inside its region instead of squeezing them. Each column keeps its width, and columns without a declared width keep their minimum. Freeze the first column to keep it in view while scrolling sideways.
+
 ## Parts
 
 1. **Head cell.** A label with an optional type icon; a sortable one holds a button across the whole cell.
