@@ -165,10 +165,9 @@ const WIDTH = {
     time: 'calc(var(--width-500) * 1.75)',
     period: 'calc(var(--width-500) * 2.25)',
     tutors: 'calc(var(--width-500) * 1.25)',
-    tag: 'var(--width-1000)',
+    tag: 'calc(var(--width-500) * 1.875)',
     longTag: 'var(--width-1400)',
-    action: 'calc(var(--width-500) * 1.5)',
-    mineAction: 'calc(var(--width-500) * 1.75)',
+    action: 'calc(var(--width-500) * 1.625)',
 };
 const OPEN_HEAD = {
     cells: [
@@ -199,7 +198,7 @@ const MINE_HEAD = {
         { key: 'school', content: 'School', isSortable: true },
         { key: 'period', content: 'Teacher', isSortable: true, width: WIDTH.period },
         { key: 'status', content: 'Status', isSortable: true, width: WIDTH.longTag },
-        { key: 'action', content: 'Action', width: WIDTH.mineAction },
+        { key: 'action', content: 'Action', width: WIDTH.action },
     ],
 };
 

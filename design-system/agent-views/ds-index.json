@@ -45042,7 +45042,7 @@
 					"| --- | --- |\n",
 					"| Flag title names the event: \"Session logged.\" | \"Success!\" |\n",
 					"| Flag line gives the next step: \"Maya's supervisor will see it Friday.\" | A bare title with no next step. |\n",
-					"| Banner is one sentence: \"Scheduled maintenance Saturday 2–4 AM ET.\" | A paragraph in the Banner. |\n",
+					"| Banner is one sentence: \"Scheduled maintenance Saturday 2–4 AM.\" | A paragraph in the Banner. |\n",
 					"| Own the problem: \"We lost the connection. Your work is kept on this device.\" | \"Connection lost by client.\" |\n",
 					"| Actions are verbs: \"Undo\", \"View sessions\". | \"Click here\", \"OK\". |\n",
 					"\n",
@@ -50339,7 +50339,7 @@
 					"\n",
 					"**Source:** `design-system/src/flows/toolkit/sessions/`\n",
 					"\n",
-					"**Stories:** `design-system/src/flows/toolkit/sessions/Sessions.stories.jsx` — OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignedUp, ViewInSchedule, SeeOtherSlots, TakeThenUndo, SwitchToAllSessions, PageOpenToYou, RowActions, ChangeRange, SearchSchedule, EarlierBand, EarlierActions, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, CallOffExcused, CallOffThenWithdraw, TestTablesFitAt1280, TestCallOffFitsAt1280, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarWalk, TestBlockTitlesFit\n",
+					"**Stories:** `design-system/src/flows/toolkit/sessions/Sessions.stories.jsx` — OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignedUp, ViewInSchedule, SeeOtherSlots, TakeThenUndo, SwitchToAllSessions, PageOpenToYou, RowActions, ChangeRange, SearchSchedule, EarlierBand, EarlierActions, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, CallOffExcused, CallOffThenWithdraw, TestTablesFitAt1280, TestEarlierTablesFitAt1280, TestNov13TablesFitAt1280, TestBusyWeekTablesFitAt1280, TestCallOffFitsAt1280, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarWalk, TestBlockTitlesFit\n",
 					"\n",
 					"## Flow frame\n",
 					"\n",
@@ -67756,14 +67756,14 @@
 				"| Punctuation | No period in titles, buttons or labels; no exclamation marks in errors | Reflection submitted |\n",
 				"| Numbers | Digits in the UI; spell out one to nine in a sentence | 3 sessions left |\n",
 				"| Dates | Shortest clear format; add the year only in records | Wed, Nov 13 |\n",
-				"| Times | 12-hour, always with the time zone: tutors and schools sit in different zones | 3:30 PM ET |\n",
-				"| Ranges | En dash, no spaces | 3:30–4:15 PM ET |\n",
+				"| Times | Local time, 12-hour with AM or PM, no time zone label; a control that sets a time for people in other time zones names the zone (see the Date time picker's docs) | 3:30 PM |\n",
+				"| Ranges | En dash, no spaces; write AM or PM once when shared | 3:30–4:15 PM |\n",
 				"| Recent | Relative under a week, then the date | 10 min ago · Yesterday · Nov 4 |\n",
 				"| School calendar | Terms, not quarters | Fall term |\n",
 				"\n",
 				"Do/Don't for times:\n",
-				"- Do: \"Wed, Nov 13 · 3:30 PM ET\"\n",
-				"- Don't: \"Wed, Nov 13 at 3:30 PM\""
+				"- Do: \"Wed, Nov 13 · 3:30 PM\"\n",
+				"- Don't: \"Wed, Nov 13 at 3:30\" (no AM or PM)"
 			]
 		},
 		"design-system/guidelines/foundations/content/messages.md": {
