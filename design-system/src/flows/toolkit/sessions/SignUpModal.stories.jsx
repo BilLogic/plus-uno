@@ -52,6 +52,7 @@ Framed.propTypes = SignUpModal.propTypes;
 
 const renderPage = () => (
     <PartPage
+        statePicker
         part="SignUpModal"
         flow="Toolkit"
         component={Framed}

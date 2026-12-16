@@ -54,6 +54,7 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
+        statePicker
         part="SessionsList"
         flow="Toolkit"
         component={SessionsList}

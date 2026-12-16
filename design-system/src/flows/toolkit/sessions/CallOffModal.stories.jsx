@@ -84,6 +84,7 @@ SentFlag.propTypes = { result: PropTypes.oneOf(['calledOff', 'calledOffLate']).i
 
 const renderPage = () => (
     <PartPage
+        statePicker
         part="CallOffModal"
         flow="Toolkit"
         component={Framed}

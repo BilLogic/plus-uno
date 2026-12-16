@@ -39,6 +39,7 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
+        statePicker
         part="TakeFillInFlag"
         flow="Toolkit"
         component={TakeFillInFlag}

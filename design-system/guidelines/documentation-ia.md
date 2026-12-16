@@ -37,7 +37,7 @@ and regenerate rather than touching the literal.
     2. **Anatomy**: the live Part with numbered markers and a numbered legend. Marker targets and labels are authored beside the Part.
     3. **Built from**: the Core components, templates and patterns the Part uses. Computed from its imports and the Flow's declared patterns.
     4. **Where used**: the Screens of the Flow that render the Part. Computed.
-    5. **States**: one canvas with a state picker over the states the Part's stories declare, plus its props table. Computed from stories and prop types.
+    5. **States**: the states the Part's stories declare, plus its props table. A Part of a screen on the three shelves shows them in one canvas with a state picker; every other Part lists them in turn. Computed from stories and prop types.
     6. **Rules**: short authored rules for the Part.
   A block with nothing to show prints a gap row ("No states declared") rather than disappearing (except "Play the walk", which shows only when a walk is recorded). No Do/Don't block. No third-party design system named. Computed data is written to `design-system/src/flows/flow-parts.json` by `npm run generate:flow-parts` and guarded by `check:flow-parts` in `check:harness`.
 - **Naming:** sentence-case display names in titles ("Button group"), using the display name people say ("Text field" for `TextField`); the label family keeps its own names (Status, Count, Tag, Tag group, Suggestion). PascalCase code exports never change with the display name. A flow composes core components; a local organism reached from 2+ areas gets promoted into `components/` instead of being re-implemented.

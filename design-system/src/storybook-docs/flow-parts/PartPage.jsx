@@ -210,6 +210,7 @@ export const PartPage = ({
     anatomyWidth,
     rules = [],
     stateRenders,
+    statePicker = false,
     customData,
 }) => {
     // Flow comes from data; do not default flowKey to 'Login'
@@ -448,7 +449,7 @@ export const PartPage = ({
             {/* Block 5: States */}
             <section aria-labelledby="heading-states">
                 <Heading id="heading-states" as="h2" size="md">States</Heading>
-                {hasStates ? (
+                {hasStates && statePicker ? (
                     <div style={{ marginBottom: 'var(--stack-xl)', marginTop: 'var(--stack-md)' }}>
                         <StatePicker
                             key={states.map((s) => (typeof s === 'string' ? s : s.exportName || s.name)).join(',')}
@@ -502,6 +503,49 @@ export const PartPage = ({
                             }}
                         />
                     </div>
+                ) : hasStates ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', marginBottom: 'var(--stack-xl)' }}>
+                        {states.map((stateItem) => {
+                            const stateKey = typeof stateItem === 'string' ? stateItem : stateItem.exportName || stateItem.name;
+                            const story = stories?.[stateKey] || (stateRenders && stateRenders[stateKey]);
+                            const stateName = (typeof stateItem === 'object' && stateItem.name) || story?.name || stateKey;
+                            const renderEl =
+                                typeof story?.render === 'function'
+                                    ? story.render({ ...defaultProps, ...(story?.args || {}) })
+                                    : React.isValidElement(story)
+                                    ? story
+                                    : Component
+                                    ? <Component {...defaultProps} {...(story?.args || {})} />
+                                    : null;
+                            return (
+                                <div
+                                    key={stateKey}
+                                    style={{
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        gap: 'var(--stack-sm)',
+                                    }}
+                                >
+                                    <div style={{ ...typeStyle('heading-xs'), color: 'var(--ds-text)' }}>
+                                        {stateName}
+                                    </div>
+                                    <div
+                                        className="docs-story not-prose sb-unstyled"
+                                        style={{
+                                            padding: 'var(--pad-y-lg) var(--pad-x-lg)',
+                                            backgroundColor: 'var(--ds-surface-sunken)',
+                                            border: 'var(--border-width-default) solid var(--ds-border)',
+                                            borderRadius: 'var(--card-radius, var(--radius-md))',
+                                            display: isFill ? 'block' : 'flex',
+                                            justifyContent: isFill ? undefined : 'center',
+                                        }}
+                                    >
+                                        {isFill ? <div style={{ width: '100%' }}>{renderEl}</div> : renderEl}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
                 ) : (
                     <GapRow message="No states declared" />
                 )}
@@ -535,6 +579,8 @@ export const PartPage = ({
 };
 
 PartPage.propTypes = {
+    /** Shows the states in one canvas with a picker, for a screen on the three shelves. Without it each state is listed in turn. */
+    statePicker: PropTypes.bool,
     part: PropTypes.string.isRequired,
     flow: PropTypes.string,
     component: PropTypes.elementType,
