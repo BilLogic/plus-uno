@@ -92,20 +92,41 @@ const LINE = { margin: 0, color: 'var(--ds-text-subtle)' };
  * takes focus as it opens. Enter saves and Escape cancels, without closing
  * the pop-up; Save with the name emptied or unchanged is a Cancel.
  */
-export const PreferredNameEdit = ({ legalName, defaultValue = '', onSave, onCancel }) => {
+export const PreferredNameEdit = ({
+    legalName,
+    defaultValue = '',
+    defaultFailed = false,
+    failed: controlledFailed,
+    onSave,
+    onCancel,
+}) => {
     const [value, setValue] = useState(defaultValue);
+    const [failed, setFailed] = useState(defaultFailed ?? controlledFailed ?? false);
     const input = useRef(null);
     const helperId = `${useId()}-legal`;
+
+    useEffect(() => {
+        if (controlledFailed !== undefined) {
+            setFailed(controlledFailed);
+        }
+    }, [controlledFailed]);
 
     useEffect(() => {
         input.current?.focus();
         input.current?.select();
     }, []);
 
-    const save = () => {
+    const save = async () => {
         const name = value.trim();
         if (!name || name === defaultValue) onCancel?.();
-        else onSave?.(name);
+        else {
+            try {
+                await onSave?.(name);
+                setFailed(false);
+            } catch {
+                setFailed(true);
+            }
+        }
     };
 
     const keyDown = (event) => {
@@ -134,9 +155,11 @@ export const PreferredNameEdit = ({ legalName, defaultValue = '', onSave, onCanc
                         aria-describedby={helperId}
                         onChange={(event) => setValue(event.target.value)}
                         onKeyDown={keyDown}
+                        isInvalid={failed}
+                        errorMessage={failed ? 'Preferred name didn’t save. Check your connection, then try again.' : undefined}
                     />
                 </div>
-                <Button text="Save" appearance="primary" onClick={save} />
+                <Button text={failed ? 'Try again' : 'Save'} appearance="primary" onClick={save} />
                 <Button text="Cancel" onClick={onCancel} />
             </div>
             <p id={helperId} className="body-sm" style={HELPER}>{`Legal name stays ${legalName}.`}</p>
@@ -149,6 +172,10 @@ PreferredNameEdit.propTypes = {
     legalName: PropTypes.string.isRequired,
     /** The name the field starts from: the first name the student goes by now. */
     defaultValue: PropTypes.string,
+    /** Whether the editor starts in a failed-save state. */
+    defaultFailed: PropTypes.bool,
+    /** Controlled failed-save state. */
+    failed: PropTypes.bool,
     /** Save, or Enter: called with the name as typed, trimmed, when it is new. */
     onSave: PropTypes.func,
     /** Cancel, or Escape. */

@@ -37,7 +37,10 @@ const Harness = ({ who = IRIS, initialNote = '', onFinishCheckin, goals: givenGo
                 onNoteChange={setNote}
                 shareHidden={shareHidden}
                 onHideShare={() => setShareHidden(true)}
-                onFinishCheckin={(id, result) => { setChecked(result); onFinishCheckin?.(id, result); }}
+                onFinishCheckin={async (id, result) => {
+                    await onFinishCheckin?.(id, result);
+                    setChecked(result);
+                }}
                 {...props}
             />
         </div>
@@ -408,6 +411,68 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
     it('has a sessions-left count for every student in today’s sessions, so every header shows the tag', () => {
         const missing = TODAYS_SESSIONS.flatMap((session) => session.students).filter((s) => SESSIONS_LEFT[s.id] == null).map((s) => s.name);
         expect(missing).toEqual([]);
+    });
+
+    it('shows error on preferred name field when save fails, and Try again saves', async () => {
+        const user = userEvent.setup();
+        const onSavePreferredName = vi.fn()
+            .mockImplementationOnce(() => Promise.reject(new Error('offline')))
+            .mockImplementation(() => Promise.resolve());
+        render(<Harness initialNameEdit onSavePreferredName={onSavePreferredName} />);
+        const input = screen.getByRole('textbox', { name: 'Preferred name' });
+        await user.clear(input);
+        await user.type(input, 'Izzy');
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+        expect(screen.getByText('Preferred name didn’t save. Check your connection, then try again.')).toBeInTheDocument();
+        expect(input).toHaveValue('Izzy');
+        expect(input).toHaveAttribute('aria-invalid', 'true');
+        const retry = screen.getByRole('button', { name: 'Try again' });
+        expect(retry).toBeInTheDocument();
+        await user.click(retry);
+        expect(onSavePreferredName).toHaveBeenCalledTimes(2);
+        expect(screen.queryByText('Preferred name didn’t save. Check your connection, then try again.')).toBeNull();
+    });
+
+    it('shows danger SectionMessage when roster report send fails, and Try again sends', async () => {
+        const user = userEvent.setup();
+        const onSendReport = vi.fn()
+            .mockImplementationOnce(() => Promise.reject(new Error('offline')))
+            .mockImplementation(() => Promise.resolve());
+        render(<Harness initialView="report" onSendReport={onSendReport} />);
+        await user.click(screen.getByRole('radio', { name: 'Left the school' }));
+        await user.click(screen.getByRole('button', { name: /Send to/ }));
+        expect(screen.getByText('Report wasn’t sent')).toBeInTheDocument();
+        expect(screen.getByText('Your entries are kept. Check your connection, then Try again.')).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: 'Left the school' })).toHaveAttribute('aria-checked', 'true');
+        const retry = screen.getByRole('button', { name: 'Try again' });
+        expect(retry).toBeInTheDocument();
+        await user.click(retry);
+        expect(onSendReport).toHaveBeenCalledTimes(2);
+        expect(screen.queryByText('Report wasn’t sent')).toBeNull();
+    });
+
+    it('shows danger SectionMessage when goal check-in fails, and Try again finishes', async () => {
+        const user = userEvent.setup();
+        const onFinishCheckin = vi.fn()
+            .mockImplementationOnce(() => Promise.reject(new Error('offline')))
+            .mockImplementation(() => Promise.resolve());
+        render(<Harness onFinishCheckin={onFinishCheckin} />);
+        await user.click(screen.getByRole('button', { name: 'Start goal check-in' }));
+        await user.click(screen.getByRole('button', { name: 'Next' }));
+        await user.click(screen.getByRole('button', { name: 'Next' }));
+        await user.click(screen.getByRole('combobox', { name: 'If I…' }));
+        await user.click(await screen.findByRole('option', { name: 'get distracted by people or noise around me' }));
+        await user.click(screen.getByRole('combobox', { name: 'Then I will…' }));
+        await user.click(await screen.findByRole('option', { name: 'move to a quieter spot or put on headphones' }));
+        await user.click(screen.getByRole('button', { name: 'Finish goal check-in' }));
+
+        expect(screen.getByText('Goal check-in didn’t save')).toBeInTheDocument();
+        expect(screen.getByText('Your choices are kept. Check your connection, then Try again.')).toBeInTheDocument();
+        const retry = screen.getByRole('button', { name: 'Try again' });
+        expect(retry).toBeInTheDocument();
+        await user.click(retry);
+        expect(onFinishCheckin).toHaveBeenCalledTimes(2);
+        expect(screen.queryByText('Goal check-in didn’t save')).toBeNull();
     });
 
     describe('Today’s note', () => {

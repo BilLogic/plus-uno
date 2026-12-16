@@ -111,6 +111,26 @@ describe('Flows › Toolkit › Parts › Roster changes', () => {
         expect(onSave).not.toHaveBeenCalled();
     });
 
+    it('shows failure message and offers Try again when save fails, keeping typed value', async () => {
+        const user = userEvent.setup();
+        const onSave = vi.fn()
+            .mockImplementationOnce(() => Promise.reject(new Error('offline')))
+            .mockImplementation(() => Promise.resolve());
+        render(<PreferredNameEdit legalName="Iris Calloway" defaultValue="Iris" onSave={onSave} />);
+        const field = screen.getByRole('textbox', { name: 'Preferred name' });
+        await user.clear(field);
+        await user.type(field, 'Izzy');
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+        expect(screen.getByText('Preferred name didn’t save. Check your connection, then try again.')).toBeInTheDocument();
+        expect(field).toHaveValue('Izzy');
+        expect(field).toHaveAttribute('aria-invalid', 'true');
+        const retry = screen.getByRole('button', { name: 'Try again' });
+        expect(retry).toBeInTheDocument();
+        await user.click(retry);
+        expect(onSave).toHaveBeenCalledTimes(2);
+        expect(screen.queryByText('Preferred name didn’t save. Check your connection, then try again.')).toBeNull();
+    });
+
     it('marks the field to fix and shows the follow-up the choice asks for', () => {
         const { rerender } = render(<RosterChanges report={EMPTY_REPORT} errors={{ change: 'Pick what changed' }} />);
         expect(screen.getByText('Pick what changed')).toBeInTheDocument();

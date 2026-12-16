@@ -298,4 +298,21 @@ describe('Flows › Toolkit › Session view › Goal check-in', () => {
         expect(screen.queryByText(/Share your screen now/)).toBeNull();
         expect(screen.getByRole('heading', { level: 2, name: 'How many skills will you finish each week?' })).toHaveFocus();
     });
+
+    it('shows danger SectionMessage and offers Try again when finish fails, then succeeds on retry', async () => {
+        const user = userEvent.setup();
+        const onFinish = vi.fn()
+            .mockImplementationOnce(() => Promise.reject(new Error('offline')))
+            .mockImplementation(() => Promise.resolve());
+        render(<Harness goals={TOBIAS} status="Check due" onFinish={onFinish} />);
+        await press(user, 'Next');
+        await press(user, 'Finish goal check-in');
+        expect(screen.getByText('Goal check-in didn’t save')).toBeInTheDocument();
+        expect(screen.getByText('Your choices are kept. Check your connection, then Try again.')).toBeInTheDocument();
+        const retry = screen.getByRole('button', { name: 'Try again' });
+        expect(retry).toBeInTheDocument();
+        await user.click(retry);
+        expect(onFinish).toHaveBeenCalledTimes(2);
+        expect(screen.queryByText('Goal check-in didn’t save')).toBeNull();
+    });
 });

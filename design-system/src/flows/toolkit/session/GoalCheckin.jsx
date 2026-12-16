@@ -157,6 +157,7 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
     const [draft, setDraft] = useState(() => ({ ...draftOf(goals), ...initial.draft }));
     const [held, setHeld] = useState(() => heldOf({ ...draftOf(goals), ...initial.draft }));
     const [tried, setTried] = useState(Boolean(initial.tried));
+    const [saveFailed, setSaveFailed] = useState(Boolean(initial.failed));
     const step = steps[Math.min(at, steps.length - 1)];
     const isLast = at >= steps.length - 1;
 
@@ -167,6 +168,7 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
         setDraft(fresh);
         setHeld(heldOf(fresh));
         setTried(false);
+        setSaveFailed(false);
     };
 
     const goTo = (index) => {
@@ -180,18 +182,23 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
         else setAt(at - 1);
     };
 
-    const finish = () => {
+    const finish = async () => {
         const strategy = steps.includes('strategy') ? strategyOf(draft) : goals.strategy;
         if (steps.includes('strategy') && !isComplete(strategy)) {
             setTried(true);
             return;
         }
         const edits = cycle !== 'check';
-        onFinish?.({
-            effort: edits ? held.effort : goals.effort,
-            progress: edits ? held.progress : goals.progress,
-            strategy,
-        });
+        try {
+            await onFinish?.({
+                effort: edits ? held.effort : goals.effort,
+                progress: edits ? held.progress : goals.progress,
+                strategy,
+            });
+            setSaveFailed(false);
+        } catch {
+            setSaveFailed(true);
+        }
     };
 
     const changeDraft = (patch) => {
@@ -213,13 +220,14 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
             draft,
             held,
             tried,
+            failed: saveFailed,
             listOpen: initial.listOpen,
             onStepChange: (key) => goTo(steps.indexOf(key)),
             onDraftChange: changeDraft,
         },
         secondaryButton: { text: 'Back', onClick: back },
         primaryButton: isLast
-            ? { text: 'Finish goal check-in', onClick: finish }
+            ? { text: saveFailed ? 'Try again' : 'Finish goal check-in', onClick: finish }
             : { text: 'Next', onClick: () => goTo(at + 1) },
     };
 };
@@ -407,6 +415,7 @@ const GoalCheckin = ({
     draft,
     held = {},
     tried = false,
+    failed = false,
     listOpen,
     showShare = true,
     autoFocus = false,
@@ -480,6 +489,15 @@ const GoalCheckin = ({
 
     return (
         <div style={COLUMN} data-goal-checkin>
+            {failed ? (
+                <SectionMessage
+                    appearance="danger"
+                    title="Goal check-in didn’t save"
+                    dismissible={false}
+                >
+                    Your choices are kept. Check your connection, then Try again.
+                </SectionMessage>
+            ) : null}
             {shareShown ? (
                 <SectionMessage
                     appearance="info"
@@ -538,6 +556,8 @@ GoalCheckin.propTypes = {
     held: PropTypes.shape({ effort: PropTypes.number, progress: PropTypes.number }),
     /** Finish was pressed with the strategy missing: the caption turns into the error and each missing choice is marked. */
     tried: PropTypes.bool,
+    /** Whether Finish goal check-in failed to save. */
+    failed: PropTypes.bool,
     /** The Strategy choice whose list opens drawn, `'if'` or `'then'`: a drawn state's story. */
     listOpen: PropTypes.oneOf(['if', 'then']),
     /** Whether the share-your-screen message shows. Don't show again hides it here even with no `onHideShare`. */

@@ -16,6 +16,7 @@ import {
     Heading,
     Icon,
     IconButton,
+    SectionMessage,
     StatusTag,
     Tag,
     TextArea,
@@ -62,6 +63,9 @@ export const confidenceOf = ({ tutors, sessions }) => {
 };
 
 const NO_ERRORS = {};
+const NONE = [];
+const DEFAULT_SAVE_NOTE = () => Promise.resolve();
+const matchesFail = (fails, keys) => Boolean(fails && keys.some((k) => fails.includes(k)));
 const SUBLINE = { margin: 0, color: 'var(--ds-text-subtle)' };
 // The report's line sits under its title row, inside the header.
 const HEADER_STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--dialog-stack-sm)' };
@@ -426,12 +430,15 @@ const StudentPopup = ({
     initialOpenTips = [],
     initialSaveStatus,
     shareHidden = false,
+    fails = NONE,
+    initialNameFailed = false,
+    initialReportFailed = false,
     onHideShare,
     onFinishCheckin,
     onEditGoals,
     onLeaveEdit,
     onNoteChange,
-    onSaveNote = () => Promise.resolve(),
+    onSaveNote = DEFAULT_SAVE_NOTE,
     supervisor = SUPERVISOR.name,
     school = REFLECTION_SESSION.school,
     records = [],
@@ -443,6 +450,7 @@ const StudentPopup = ({
     onSendReport,
     onClose,
 }) => {
+    const attemptsRef = useRef({ note: 0, preferredName: 0, report: 0, goal: 0 });
     const [tab, setTab] = useState(initialTab);
     const [view, setView] = useState(initialView);
     const idPrefix = useId();
@@ -453,11 +461,25 @@ const StudentPopup = ({
     const tipsPanel = useRef(null);
     const notesView = useRef(null);
     const focusNext = useRef(null);
+
+    const handleSaveNote = (studentId, text) => {
+        if (onSaveNote !== DEFAULT_SAVE_NOTE) {
+            return onSaveNote(studentId, text);
+        }
+        const fail = matchesFail(fails, ['note', 'notes', 'todayNote']) && attemptsRef.current.note === 0;
+        if (fail) {
+            attemptsRef.current.note += 1;
+            return Promise.reject(new Error('Note save failed'));
+        }
+        attemptsRef.current.note += 1;
+        return Promise.resolve();
+    };
+
     const { status, change, retry } = useNoteSave({
         studentId: student.id,
         note,
         show,
-        onSaveNote,
+        onSaveNote: handleSaveNote,
         initialStatus: initialSaveStatus,
     });
 
@@ -488,10 +510,18 @@ const StudentPopup = ({
         firstName: first,
         initial: initialCheckin,
         onBack: leaveCheckin,
-        onFinish: (result) => {
+        onFinish: async (result) => {
+            if (onFinishCheckin) {
+                await onFinishCheckin(student.id, result);
+            } else {
+                const fail = matchesFail(fails, ['goal', 'goalCheckin', 'goals', 'checkin']) && attemptsRef.current.goal === 0;
+                if (fail) {
+                    attemptsRef.current.goal += 1;
+                    throw new Error('Goal checkin save failed');
+                }
+            }
             focusNext.current = focusGoalButton;
             setEditingGoals(false);
-            onFinishCheckin?.(student.id, result);
             setTab('goals');
             setView('main');
         },
@@ -547,6 +577,7 @@ const StudentPopup = ({
 
     // Report a roster change switches this Modal to the report; Not now comes back to the tabs.
     const [report, setReport] = useState(initialReport ?? EMPTY_REPORT);
+    const [reportFailed, setReportFailed] = useState(initialReportFailed);
     const [tried, setTried] = useState(false);
     const errors = tried ? reportErrors(report) : NO_ERRORS;
     const reportBody = useRef(null);
@@ -566,7 +597,7 @@ const StudentPopup = ({
         setView('main');
     };
     // Sent with something missing, the form stays and focus goes to the field to fix.
-    const send = () => {
+    const send = async () => {
         const missing = reportErrors(report);
         if (missing.change) firstRadio()?.focus();
         else if (missing.detail) reportBody.current?.querySelector('[data-report-detail]')?.focus();
@@ -575,7 +606,20 @@ const StudentPopup = ({
             setTried(true);
             return;
         }
-        onSendReport?.(student.id, reportToSend(report));
+        try {
+            if (onSendReport) {
+                await onSendReport(student.id, reportToSend(report));
+            } else {
+                const fail = matchesFail(fails, ['report', 'rosterReport', 'rosterChange', 'roster']) && attemptsRef.current.report === 0;
+                if (fail) {
+                    attemptsRef.current.report += 1;
+                    throw new Error('Report send failed');
+                }
+            }
+            setReportFailed(false);
+        } catch {
+            setReportFailed(true);
+        }
     };
 
     const seeAll = () => {
@@ -614,13 +658,27 @@ const StudentPopup = ({
     let titleText = student.name;
     if (inCheckin) titleText = shortName;
     else if (view === 'report') titleText = `Report a roster change: ${student.name}`;
+
+    const handleSavePreferredName = async (name) => {
+        if (onSavePreferredName) {
+            await onSavePreferredName(student.id, name);
+            return;
+        }
+        const fail = matchesFail(fails, ['name', 'preferredName', 'preferred-name']) && attemptsRef.current.preferredName === 0;
+        if (fail) {
+            attemptsRef.current.preferredName += 1;
+            throw new Error('Preferred name save failed');
+        }
+    };
+
     const nameEdit = editingName && view === 'main' ? (
         <PreferredNameEdit
             legalName={student.legalName ?? student.name}
             defaultValue={first}
-            onSave={(name) => {
+            defaultFailed={initialNameFailed}
+            onSave={async (name) => {
+                await handleSavePreferredName(name);
                 setEditingName(false);
-                onSavePreferredName?.(student.id, name);
             }}
             onCancel={() => {
                 focusNext.current = focusMore;
@@ -749,7 +807,11 @@ const StudentPopup = ({
         footer = (
             <FooterActions>
                 <Button text="Not now" onClick={notNow} />
-                <Button text={`Send to ${supervisor}`} appearance="primary" onClick={send} />
+                <Button
+                    text={reportFailed ? 'Try again' : `Send to ${supervisor}`}
+                    appearance="primary"
+                    onClick={send}
+                />
             </FooterActions>
         );
     } else if (inCheckin) {
@@ -795,7 +857,16 @@ const StudentPopup = ({
             >
                 {view === 'notes' ? allNotes : null}
                 {inReport ? (
-                    <div ref={reportBody}>
+                    <div ref={reportBody} style={STACK}>
+                        {reportFailed ? (
+                            <SectionMessage
+                                appearance="danger"
+                                title="Report wasn’t sent"
+                                dismissible={false}
+                            >
+                                Your entries are kept. Check your connection, then Try again.
+                            </SectionMessage>
+                        ) : null}
                         <RosterChanges report={report} records={records} errors={errors} onChange={setReport} />
                     </div>
                 ) : null}
@@ -877,6 +948,12 @@ StudentPopup.propTypes = {
     initialOpenTips: PropTypes.arrayOf(PropTypes.string),
     /** The note's save state when it first shows, `saved` or `failed`: a drawn state's story. */
     initialSaveStatus: PropTypes.oneOf(['saved', 'failed']),
+    /** Actions that should fail on their first attempt: `'note'`, `'preferredName'`, `'report'`, `'goal'`. */
+    fails: PropTypes.arrayOf(PropTypes.string),
+    /** Whether the preferred-name editor starts in a failed-save state. */
+    initialNameFailed: PropTypes.bool,
+    /** Whether Report a roster change starts in a failed-send state. */
+    initialReportFailed: PropTypes.bool,
     /** Whether Don't show again has hidden the goal check-in's share message for the rest of the session. */
     shareHidden: PropTypes.bool,
     /** Don't show again, on the goal check-in's share message. */
