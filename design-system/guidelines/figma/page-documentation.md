@@ -170,7 +170,7 @@ in this order:
 | Section | Holds |
 |---|---|
 | Header | Title, one paragraph on what it is and when to reach for it, the `@/components` import line, and the Figma sets it covers with their node ids. The Code and Storybook links live on the set as dev resources; the Header says so. |
-| Anatomy | One live instance in an example card, with numbered callouts and a key that names each part. |
+| Anatomy | One live instance in an example card, with a numbered marker on each part and a key that names each part by the same number. |
 | Properties | A table: Property · Type · Values · Default · Code prop. One row per set and property. Write "—" where code has no matching prop, and say why. |
 | Variants | One example card per variant axis, each cell labeled `axis=value`. |
 | States | Each Figma state as a live instance, and a line on any state that exists only in code (hover, focus). |
