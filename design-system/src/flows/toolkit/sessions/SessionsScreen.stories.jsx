@@ -11,6 +11,7 @@ const renderScreenDocs = () => (
         area="Toolkit"
         purpose={SESSIONS_PURPOSE}
         stories={sessionsStates}
+        defaultState="OpenToYouSchedule"
     />
 );
 
@@ -35,6 +36,8 @@ export default {
 /** The full Screen page showing purpose, one-canvas state picker, owned parts, and passing flows. */
 export const Sessions = {
     name: 'Sessions',
+    // The docs page is the entry a reader opens; this story is how the page is tested.
+    tags: ['!dev'],
     render: renderScreenDocs,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);

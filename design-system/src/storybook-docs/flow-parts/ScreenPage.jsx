@@ -43,7 +43,7 @@ export const SESSIONS_FLOW_LINKS = [
     },
 ];
 
-const slugify = (str) =>
+export const slugify = (str) =>
     str
         .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
         .toLowerCase()
@@ -61,6 +61,7 @@ export const ScreenPage = ({
     purpose = SESSIONS_PURPOSE,
     stories = {},
     stateKeys = [],
+    defaultState,
     parts = SESSIONS_PARTS,
     flows = SESSIONS_FLOW_LINKS,
     statesStoryPrefix = 'flows-toolkit-screens-sessions-states',
@@ -68,7 +69,7 @@ export const ScreenPage = ({
     // Filter out Test stories if stateKeys not explicitly passed
     const activeKeys = stateKeys.length > 0
         ? stateKeys
-        : Object.keys(stories).filter((k) => !k.startsWith('Test') && !stories[k]?.name?.startsWith('Test:'));
+        : Object.keys(stories).filter((k) => k !== 'default' && !k.startsWith('__') && !k.startsWith('Test') && !stories[k]?.name?.startsWith('Test:'));
 
     return (
         <article
@@ -104,18 +105,14 @@ export const ScreenPage = ({
                     <StatePicker
                         stories={stories}
                         stateKeys={activeKeys}
-                        defaultStateKey={activeKeys[0]}
+                        defaultStateKey={defaultState ?? activeKeys[0]}
                         getStoryId={(key) => `${statesStoryPrefix}--${slugify(key)}`}
-                        renderFrame={(activeStory) => {
-                            const rendered = activeStory?.render
-                                ? activeStory.render(activeStory.args || {})
-                                : null;
-                            return (
-                                <ScaledScreenFrame minHeight={480}>
-                                    {rendered}
-                                </ScaledScreenFrame>
-                            );
-                        }}
+                        renderFrame={(activeStory, activeKey) => (
+                            <ScaledScreenFrame
+                                storyId={`${statesStoryPrefix}--${slugify(activeKey)}`}
+                                label={`${name}: ${activeStory?.name ?? activeKey}`}
+                            />
+                        )}
                     />
                 </div>
             </section>

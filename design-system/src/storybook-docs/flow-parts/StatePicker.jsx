@@ -35,7 +35,8 @@ export function storyDescription(story) {
     if (!story) return '';
     const raw = story.parameters?.docs?.description?.story || story.description || '';
     if (!raw) return '';
-    const firstLine = raw.split('\n')[0].trim();
+    // A story's comment may open with the board it was drawn on; a reader of the docs needs the sentence after it.
+    const firstLine = raw.split('\n')[0].trim().replace(/^Board [\d.]+[,.:]?\s*/, '');
     const firstSentence = firstLine.split(/(?<=\.)\s+/)[0].trim();
     return firstSentence || firstLine;
 }
@@ -50,8 +51,7 @@ export function buildGroupedOptions(stateKeys, stories, formatName) {
         const { group, label } = groupAndLabel(fullName);
         return {
             value: key,
-            label: fullName,
-            text: label,
+            label: label.charAt(0).toUpperCase() + label.slice(1),
             group,
             fullName,
             story,
@@ -127,7 +127,9 @@ export const StatePicker = ({
     const activeKey = keys.includes(currentKey) ? currentKey : keys[0] || '';
     const activeStory = stories[activeKey];
     const activeName = activeStory?.name || formatName?.(activeKey) || activeKey;
-    const activeDesc = storyDescription(activeStory);
+    const described = storyDescription(activeStory);
+    const sameAsName = described.replace(/\.$/, '').toLowerCase() === activeName.toLowerCase();
+    const activeDesc = sameAsName ? '' : described;
     const storyId = getStoryId?.(activeKey, activeStory);
 
     const options = useMemo(
@@ -150,6 +152,7 @@ export const StatePicker = ({
                     value={activeKey}
                     onChange={(next) => setSelectedKey(next)}
                     isSearchable={false}
+                    clearable={false}
                 />
             </div>
 
@@ -160,7 +163,7 @@ export const StatePicker = ({
                         {activeName}
                     </div>
                     {storyId ? (
-                        <Link href={`./?path=/story/${storyId}`}>
+                        <Link href={`iframe.html?viewMode=story&id=${storyId}`} target="_blank" rel="noreferrer">
                             Open full size
                         </Link>
                     ) : null}

@@ -34,7 +34,7 @@ export const PICK_UP_OR_SIGN_UP = {
         },
     ],
     doneWhen: 'Done when the confirmation Flag appears ("You\'re on Lincoln Middle, Fri Nov 20" or "You are signed up") and the session is added to the schedule.',
-    walk: null,
+    walk: { screen: 'Sessions', state: 'ViewInSchedule' },
 };
 
 export const CALL_OFF_OR_SWAP = {

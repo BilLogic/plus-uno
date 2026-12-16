@@ -28,6 +28,8 @@ export default {
 /** Flow page story walking through picking up a fill-in or signing up. */
 export const PickUpAFillInOrSignUp = {
     name: 'Pick up a fill-in or sign up',
+    // The docs page is the entry a reader opens; this story is how the page is tested.
+    tags: ['!dev'],
     render: renderFlowDocs,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -43,12 +45,13 @@ export const PickUpAFillInOrSignUp = {
         await expect(step2).toBeInTheDocument();
         await expect(step3).toBeInTheDocument();
 
-        // 3. Each row holds a rendered screen wider than 100px
-        for (const stepRow of [step1, step2, step3]) {
-            const screenFrame = stepRow.querySelector('[data-scaled-screen-frame]');
-            await expect(screenFrame).not.toBeNull();
-            await expect(screenFrame.getBoundingClientRect().width).toBeGreaterThan(100);
-        }
+        // 3. Each row holds the screen in the state the step reaches, as that state's own story
+        const shown = [step1, step2, step3].map((row) => row.querySelector('[data-scaled-screen-frame] iframe')?.getAttribute('src'));
+        await expect(shown).toEqual([
+            'iframe.html?viewMode=story&id=flows-toolkit-screens-sessions-states--open-to-you-schedule&embedded',
+            'iframe.html?viewMode=story&id=flows-toolkit-screens-sessions-states--taken&embedded',
+            'iframe.html?viewMode=story&id=flows-toolkit-screens-sessions-states--signed-up&embedded',
+        ]);
 
         // 4. Done when text
         await expect(canvas.getByText(PICK_UP_OR_SIGN_UP.doneWhen)).toBeInTheDocument();

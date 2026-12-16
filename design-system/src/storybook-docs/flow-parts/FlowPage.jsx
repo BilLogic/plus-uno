@@ -3,8 +3,8 @@ import PropTypes from 'prop-types';
 
 import { Heading, Link, Tag } from '@/components';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
-import { GapRow } from './PartPage.jsx';
 import ScaledScreenFrame from './ScaledScreenFrame.jsx';
+import { slugify } from './ScreenPage.jsx';
 
 export const FLOW_PART_LINKS = {
     'Sessions list': 'flows-toolkit-parts-sessions-sessions-list--part-page-story',
@@ -31,6 +31,11 @@ export const SCREEN_LINKS = {
     Sessions: 'flows-toolkit-screens-sessions--sessions',
 };
 
+/** Each screen's states, by the id their stories start with. */
+export const SCREEN_STATES_PREFIXES = {
+    Sessions: 'flows-toolkit-screens-sessions-states',
+};
+
 /**
  * Flow documentation page component.
  * Displays user story, kind tag, role, numbered steps with live scaled screen thumbnails,
@@ -41,6 +46,7 @@ export const FlowPage = ({
     screenStories = {},
     partLinks = FLOW_PART_LINKS,
     screenLinks = SCREEN_LINKS,
+    statesPrefixes = SCREEN_STATES_PREFIXES,
 }) => {
     if (!flow) return null;
 
@@ -55,7 +61,6 @@ export const FlowPage = ({
     } = flow;
 
     const uniqueScreens = [...new Set(steps.map((s) => s.screen).filter(Boolean))];
-    const walkStory = walk ? screenStories[walk] || screenStories.Sessions?.[walk] : null;
 
     return (
         <article
@@ -96,13 +101,9 @@ export const FlowPage = ({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)', marginTop: 'var(--stack-md)' }}>
                     {steps.map((st, idx) => {
                         const stepNum = st.number || idx + 1;
-                        const screenStory = screenStories[st.state] || screenStories[st.screen]?.[st.state];
-                        const screenTarget = screenLinks[st.screen] || 'flows-toolkit-screens-sessions--sessions';
-                        const screenHref = `./?path=/story/${screenTarget}&state=${st.state}`;
-
-                        const renderedScreen = screenStory?.render
-                            ? screenStory.render(screenStory.args || {})
-                            : null;
+                        const stateStory = screenStories[st.state];
+                        const stateId = `${statesPrefixes[st.screen]}--${slugify(st.state)}`;
+                        const screenHref = `./?path=/docs/${(screenLinks[st.screen] || '').replace(/--.*$/, '--docs')}`;
 
                         return (
                             <div
@@ -110,16 +111,14 @@ export const FlowPage = ({
                                 data-testid={`step-row-${stepNum}`}
                                 style={{
                                     display: 'flex',
-                                    flexDirection: 'row',
-                                    gap: 'var(--stack-xl)',
-                                    alignItems: 'flex-start',
-                                    flexWrap: 'wrap',
+                                    flexDirection: 'column',
+                                    gap: 'var(--stack-md)',
                                     paddingBottom: 'var(--stack-lg)',
                                     borderBottom: 'var(--border-width-default) solid var(--ds-border-subtle)',
                                 }}
                             >
-                                {/* Left column: text and parts */}
-                                <div style={{ flex: '1 1 360px', display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                {/* The step and the parts it uses */}
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', maxInlineSize: '72ch' }}>
                                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--inline-sm)' }}>
                                         <span style={{ ...typeStyle('heading-sm'), color: 'var(--ds-text)' }}>
                                             {stepNum}.
@@ -147,14 +146,13 @@ export const FlowPage = ({
                                     ) : null}
                                 </div>
 
-                                {/* Right column: live screen thumbnail */}
-                                <div style={{ flex: '1 1 420px', minWidth: '280px' }} data-step-screen>
+                                {/* The screen in the state this step reaches */}
+                                <div data-step-screen>
                                     <ScaledScreenFrame
+                                        storyId={stateId}
+                                        label={`${st.screen}: ${stateStory?.name ?? st.state}`}
                                         href={screenHref}
-                                        title={`View state "${st.state}" on ${st.screen} screen`}
-                                    >
-                                        {renderedScreen}
-                                    </ScaledScreenFrame>
+                                    />
                                 </div>
                             </div>
                         );
@@ -172,21 +170,20 @@ export const FlowPage = ({
                 </p>
             </section>
 
-            {/* Block 3: Play the walk */}
+            {/* Block 3: Play the walk, for a Flow that has one recorded */}
+            {walk ? (
             <section aria-labelledby="heading-play-the-walk">
                 <Heading id="heading-play-the-walk" as="h2" size="md">
                     Play the walk
                 </Heading>
                 <div style={{ marginTop: 'var(--stack-sm)' }}>
-                    {walkStory ? (
-                        <ScaledScreenFrame minHeight={380}>
-                            {walkStory.render ? walkStory.render(walkStory.args || {}) : null}
-                        </ScaledScreenFrame>
-                    ) : (
-                        <GapRow message="No walk is recorded" />
-                    )}
+                    <ScaledScreenFrame
+                        storyId={`${statesPrefixes[walk.screen]}--${slugify(walk.state)}`}
+                        label={`${name}, played from start to end`}
+                    />
                 </div>
             </section>
+            ) : null}
 
             {/* Block 4: Screens in this Flow */}
             <section aria-labelledby="heading-screens-in-flow">
@@ -224,7 +221,7 @@ FlowPage.propTypes = {
             }),
         ),
         doneWhen: PropTypes.string.isRequired,
-        walk: PropTypes.string,
+        walk: PropTypes.shape({ screen: PropTypes.string, state: PropTypes.string }),
     }).isRequired,
     screenStories: PropTypes.object,
     partLinks: PropTypes.object,

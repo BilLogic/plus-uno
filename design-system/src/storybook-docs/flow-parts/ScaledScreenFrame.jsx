@@ -1,116 +1,92 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
+import { EMBEDDED_PARAM } from '@/storybook-docs/lib/embedded-story.js';
+
 const STAGE_WIDTH = 1280;
-const FALLBACK_HEIGHT = 800;
+const STAGE_HEIGHT = 800;
 const FALLBACK_SCALE = 0.25;
 
+/** The story's own frame address: where Storybook serves one story with nothing around it. */
+export const storyFrameSrc = (storyId) => `iframe.html?viewMode=story&id=${storyId}&${EMBEDDED_PARAM}`;
+
 /**
- * A contained, scaled frame for a full-page screen.
- * Lays out children at 1280px wide and scales down with a CSS transform so it reads
- * as a thumbnail without covering or escaping the docs page.
- * Keeps headings inside from reaching the docs outline.
+ * A full-page screen shown inside a docs page: the story itself, laid out at
+ * 1280 by 800 in its own frame and scaled down to the width it is given. Its
+ * own frame runs the story's play function, so a state a click reaches shows
+ * as that state, and keeps the screen's headings out of the docs outline.
+ * With `href` the frame is a picture that links there; without it the screen
+ * can be used in place.
  */
-export const ScaledScreenFrame = ({
-    children,
-    href,
-    title,
-    minHeight = 200,
-    className = '',
-}) => {
+export const ScaledScreenFrame = ({ storyId, label, href }) => {
     const containerRef = useRef(null);
-    const innerRef = useRef(null);
     const [scale, setScale] = useState(FALLBACK_SCALE);
-    const [contentHeight, setContentHeight] = useState(FALLBACK_HEIGHT);
 
     useLayoutEffect(() => {
         const container = containerRef.current;
-        const inner = innerRef.current;
         if (!container) return undefined;
-
-        const updateMeasurements = () => {
+        const measure = () => {
             const available = container.clientWidth;
-            const nextScale = available > 0 ? Math.min(1, available / STAGE_WIDTH) : FALLBACK_SCALE;
-            setScale(nextScale);
-            if (inner) {
-                const measuredH = inner.offsetHeight || inner.scrollHeight || FALLBACK_HEIGHT;
-                setContentHeight(measuredH);
-            }
+            setScale(available > 0 ? Math.min(1, available / STAGE_WIDTH) : FALLBACK_SCALE);
         };
-
-        updateMeasurements();
-
+        measure();
         if (typeof ResizeObserver === 'undefined') return undefined;
-        const observer = new ResizeObserver(updateMeasurements);
+        const observer = new ResizeObserver(measure);
         observer.observe(container);
-        if (inner) observer.observe(inner);
-
         return () => observer.disconnect();
     }, []);
-
-    const effectiveScale = scale > 0 ? scale : FALLBACK_SCALE;
-    const computedHeight = Math.max(minHeight, Math.round(contentHeight * effectiveScale));
 
     const frame = (
         <div
             ref={containerRef}
             data-scaled-screen-frame
-            className={`docs-story not-prose sb-unstyled skip-toc ${className}`.trim()}
-            aria-hidden="true"
-            inert={true}
+            className="docs-story not-prose sb-unstyled"
             style={{
-                width: '100%',
-                height: computedHeight,
+                inlineSize: '100%',
+                blockSize: Math.round(STAGE_HEIGHT * scale),
                 overflow: 'hidden',
+                position: 'relative',
                 backgroundColor: 'var(--ds-surface-sunken)',
                 border: 'var(--border-width-default) solid var(--ds-border)',
-                borderRadius: 'var(--card-radius, var(--radius-md))',
-                position: 'relative',
+                borderRadius: 'var(--radius-md)',
             }}
         >
-            <div
-                ref={innerRef}
+            <iframe
+                key={storyId}
+                src={storyFrameSrc(storyId)}
+                title={label}
+                loading="lazy"
+                tabIndex={href ? -1 : undefined}
                 style={{
-                    width: STAGE_WIDTH,
-                    minWidth: STAGE_WIDTH,
-                    transform: `scale(${effectiveScale})`,
-                    transformOrigin: 'top left',
+                    inlineSize: STAGE_WIDTH,
+                    blockSize: STAGE_HEIGHT,
+                    border: 0,
                     position: 'absolute',
-                    top: 0,
-                    left: 0,
+                    insetBlockStart: 0,
+                    insetInlineStart: 0,
+                    transform: `scale(${scale})`,
+                    transformOrigin: 'top left',
                     pointerEvents: href ? 'none' : 'auto',
                 }}
-            >
-                {children}
-            </div>
+            />
         </div>
     );
 
-    if (href) {
-        return (
-            <a
-                href={href}
-                style={{
-                    display: 'block',
-                    textDecoration: 'none',
-                    color: 'inherit',
-                }}
-                title={title || 'View on Screen page'}
-            >
-                {frame}
-            </a>
-        );
-    }
-
-    return frame;
+    if (!href) return frame;
+    return (
+        <a href={href} aria-label={label} style={{ display: 'block', color: 'inherit', textDecoration: 'none' }}>
+            {frame}
+        </a>
+    );
 };
 
 ScaledScreenFrame.propTypes = {
-    children: PropTypes.node,
+    /** The story to show, by its Storybook id. */
+    storyId: PropTypes.string.isRequired,
+    /** What the frame shows, for a screen reader. */
+    label: PropTypes.string.isRequired,
+    /** Where the frame links to. Without it the screen can be used in place. */
     href: PropTypes.string,
-    title: PropTypes.string,
-    minHeight: PropTypes.number,
-    className: PropTypes.string,
 };
 
 export default ScaledScreenFrame;

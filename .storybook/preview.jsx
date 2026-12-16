@@ -7,6 +7,7 @@ import { TocDocsContainer } from './docs-toc.jsx';
 import { mountDocsFab } from '../design-system/src/storybook-docs/chrome/mount-docs-fab.js';
 import { keepDocsAtTop } from '../design-system/src/storybook-docs/lib/docs-open-at-top.js';
 import { DocsOverlayBoundary } from '../design-system/src/storybook-docs/lib/docs-overlay-boundary.jsx';
+import { keepEmbeddedStoryFromScrolling } from '../design-system/src/storybook-docs/lib/embedded-story.js';
 import { mountInPageAnchors } from '../design-system/src/storybook-docs/lib/in-page-anchors.js';
 import BrowserFrame from '../design-system/src/storybook-docs/chrome/BrowserFrame';
 import { browserFor, ownsBrowserWindow } from '../design-system/src/storybook-docs/chrome/browserFor';
@@ -116,6 +117,8 @@ if (addons.hasChannel?.()) {
 }
 
 /** @type { import('@storybook/react-vite').Preview } */
+keepEmbeddedStoryFromScrolling();
+
 const preview = {
   parameters: {
     docs: {
