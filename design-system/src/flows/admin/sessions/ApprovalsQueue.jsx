@@ -60,6 +60,7 @@ const WIDTH = {
     unexcused: 'calc(var(--width-500) * 2.2)',
     coverage: 'calc(var(--width-500) * 1.375)',
     decide: 'calc(var(--width-500) * 1.05)',
+    reason: 'var(--width-500)',
     // Decided and Automated: a one-line session, the outcome tag, who decided, the rule's wording.
     // Note (Decided) and Decided (Automated) set none and take the width left.
     when: 'calc(var(--width-500) * 2.5)',
@@ -721,7 +722,8 @@ const ApprovalsQueue = ({
             { key: 'notice', content: 'Notice', isSortable: true, align: 'end', width: WIDTH.notice },
             { key: 'unexcused', content: 'Unexcused this term', isSortable: true, width: WIDTH.unexcused },
             { key: 'coverage', content: 'Coverage', isSortable: true, width: WIDTH.coverage },
-            { key: 'reason', content: 'Reason' },
+            // Reason wraps, so it can give room back: the table fits a 1280 screen before it scrolls sideways.
+            { key: 'reason', content: 'Reason', minWidth: WIDTH.reason },
             { key: 'decide', content: 'Decide', isLabelHidden: true, width: WIDTH.decide },
         ],
     };

@@ -163,8 +163,10 @@ const WIDTH = {
     date: 'calc(var(--width-500) * 1.75)',
     mineDate: 'var(--width-1000)',
     time: 'calc(var(--width-500) * 1.75)',
-    period: 'calc(var(--width-500) * 2.25)',
-    tutors: 'calc(var(--width-500) * 1.25)',
+    // School has no width: it takes the room left, and no less than the longest school name here needs.
+    school: 'calc(var(--width-500) * 1.8125)',
+    period: 'calc(var(--width-500) * 2.1875)',
+    tutors: 'calc(var(--width-500) * 1.125)',
     tag: 'calc(var(--width-500) * 1.875)',
     longTag: 'var(--width-1400)',
     action: 'calc(var(--width-500) * 1.625)',
@@ -173,7 +175,7 @@ const OPEN_HEAD = {
     cells: [
         { key: 'date', content: 'Date', isSortable: true, width: WIDTH.date },
         { key: 'time', content: 'Time', isSortable: true, width: WIDTH.time },
-        { key: 'school', content: 'School', isSortable: true },
+        { key: 'school', content: 'School', isSortable: true, minWidth: WIDTH.school },
         { key: 'period', content: 'Teacher', isSortable: true, width: WIDTH.period },
         { key: 'tutors', content: 'Tutors', isSortable: true, width: WIDTH.tutors },
         { key: 'kind', content: 'Type', isSortable: true, width: WIDTH.tag },
@@ -184,7 +186,7 @@ const ALL_HEAD = {
     cells: [
         { key: 'date', content: 'Date', isSortable: true, width: WIDTH.date },
         { key: 'time', content: 'Time', isSortable: true, width: WIDTH.time },
-        { key: 'school', content: 'School', isSortable: true },
+        { key: 'school', content: 'School', isSortable: true, minWidth: WIDTH.school },
         { key: 'period', content: 'Teacher', isSortable: true, width: WIDTH.period },
         { key: 'tutors', content: 'Tutors', isSortable: true, width: WIDTH.tutors },
         { key: 'kind', content: 'Status', isSortable: true, width: WIDTH.tag },
@@ -195,7 +197,7 @@ const MINE_HEAD = {
     cells: [
         { key: 'date', content: 'Date', isSortable: true, width: WIDTH.mineDate },
         { key: 'time', content: 'Time', isSortable: true, width: WIDTH.time },
-        { key: 'school', content: 'School', isSortable: true },
+        { key: 'school', content: 'School', isSortable: true, minWidth: WIDTH.school },
         { key: 'period', content: 'Teacher', isSortable: true, width: WIDTH.period },
         { key: 'status', content: 'Status', isSortable: true, width: WIDTH.longTag },
         { key: 'action', content: 'Action', width: WIDTH.action },
@@ -642,6 +644,7 @@ const SessionsList = ({
         <>
             <Table data-testid="sessions-open" title={<OpenTitle count={open.length} />}>
                 <DynamicTable
+                    isFrozen
                     label="Open to you"
                     head={OPEN_HEAD}
                     rows={open.map((row) => openRow(row, handlers, 'open'))}
@@ -692,6 +695,7 @@ const SessionsList = ({
                 ) : view === 'all' ? (
                     <DynamicTable
                         key="all"
+                        isFrozen
                         label="All sessions"
                         head={ALL_HEAD}
                         rows={all.map((row) => openRow(row, handlers, 'all'))}
@@ -704,6 +708,7 @@ const SessionsList = ({
                     // so it hands the table one page and counts only the sessions, not the group rows.
                     <DynamicTable
                         key="mine"
+                        isFrozen
                         label="Your sessions"
                         head={MINE_HEAD}
                         rows={mineRows}

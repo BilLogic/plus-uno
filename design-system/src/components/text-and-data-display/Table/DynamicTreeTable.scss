@@ -18,7 +18,7 @@
 .plus-table-shell-table.plus-dynamic-table-table {
     // Under the content minimum the table scrolls sideways inside its own
     // region instead of squeezing its columns.
-    min-width: var(--content-min-width);
+    min-width: var(--plus-dynamic-table-min-width, var(--content-min-width));
 
     :is(th, td) {
         padding: 0 var(--table-pad-x-cell);
@@ -192,8 +192,22 @@
 $frozen: '.plus-table-shell--sticky-column .plus-table-shell-scroll[data-scrolled-x]';
 $edge-shadow: inset calc(-1 * var(--border-width-default)) 0 0 var(--ds-border-bold), var(--ds-shadow-overflow);
 
-.plus-dynamic-table:not(.plus-dynamic-table--frozen-pair) #{$frozen} :is(th, td):first-child:not(.plus-table-shell-message) {
+.plus-dynamic-table:not(.plus-dynamic-table--frozen-pair) #{$frozen} :is(th, td):first-child:not(.plus-table-shell-message, [colspan]) {
     box-shadow: $edge-shadow;
+}
+
+// A cell spanning every column is wider than the scroll region and cannot stay put as a whole: its content
+// does, at the cell's own inset. With checkboxes the cell sits one row-height in, like the frozen pair.
+.plus-dynamic-table .plus-table-shell--sticky-column td[colspan]:first-child > .plus-table-cell-inner {
+    position: sticky;
+    left: var(--table-pad-x-cell);
+    width: fit-content;
+}
+
+.plus-dynamic-table--frozen-pair .plus-table-shell--sticky-column td[colspan]:nth-child(2) > .plus-table-cell-inner {
+    position: sticky;
+    left: calc(var(--plus-table-row-height) + var(--table-pad-x-cell));
+    width: fit-content;
 }
 
 .plus-dynamic-table--frozen-pair {
@@ -213,7 +227,7 @@ $edge-shadow: inset calc(-1 * var(--border-width-default)) 0 0 var(--ds-border-b
         clip-path: none;
     }
 
-    #{$frozen} :is(th, td):nth-child(2):not(.plus-table-shell-message) {
+    #{$frozen} :is(th, td):nth-child(2):not(.plus-table-shell-message, [colspan]) {
         box-shadow: $edge-shadow;
         clip-path: inset(0 calc(-1 * var(--table-shell-overflow-reach)) 0 0);
     }

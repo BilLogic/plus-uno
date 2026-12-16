@@ -990,6 +990,8 @@ const linesOf = (el) => {
     return lines;
 };
 
+const SCROLLS = 'table scrolls sideways';
+
 /** What a table gets wrong: a clipped body cell or anything in one, a status tag on more than one line, a header on more than one line, a body cell on more than one line, or sideways scroll. */
 const tableFaults = (tableEl) => {
     // Text read and not seen is meant to be one pixel wide: a tip read as a description, a count's name.
@@ -1008,9 +1010,19 @@ const tableFaults = (tableEl) => {
         .flatMap((tr) => [...tr.querySelectorAll('td')])
         .filter((td) => linesOf(td) > 1)
         .map((td) => `cell on ${linesOf(td)} lines: ${td.textContent.trim()}`);
-    const scroll = tableEl.closest('.plus-table-scroll');
-    const scrolls = scroll && scroll.scrollWidth > scroll.clientWidth ? ['table scrolls sideways'] : [];
-    return [...new Set([...clipped, ...tags, ...headers, ...multiLineCells, ...scrolls])];
+    // A tag's label or a Button can be cut without its cell being cut.
+    const wideTags = [...tableEl.querySelectorAll('tbody .plus-status, tbody .plus-tag')]
+        .filter((tag) => {
+            const label = tag.querySelector('.plus-status__label, .plus-tag__label') || tag;
+            return label.scrollWidth > label.clientWidth;
+        })
+        .map((tag) => `tag wider than column: ${tag.textContent.trim()}`);
+    const cutButtons = [...tableEl.querySelectorAll('tbody .plus-btn, tbody button')]
+        .filter((btn) => btn.scrollWidth > btn.clientWidth || linesOf(btn) > 1)
+        .map((btn) => `button cut: ${btn.textContent.trim()}`);
+    const scroll = tableEl.closest('.plus-table-shell-scroll, .plus-table-scroll');
+    const scrolls = scroll && scroll.scrollWidth > scroll.clientWidth ? [SCROLLS] : [];
+    return [...new Set([...clipped, ...tags, ...wideTags, ...cutButtons, ...headers, ...multiLineCells, ...scrolls])];
 };
 
 /** Both tables as they stand, Open to you and the Schedule's, each with what it gets wrong. */
@@ -1020,11 +1032,20 @@ const pageFaults = (canvas, schedule) => ({
 });
 const NO_FAULTS = (schedule) => ({ 'Open to you': [], [schedule]: [] });
 
+/**
+ * The Sessions page is taller than the screen, so a reader's browser gives a scrollbar's width of it away. The
+ * test browser draws its scrollbars over the page, at no width: the measured page gets an empty edge of a
+ * scrollbar's width instead, where the scrollbar sits.
+ */
+const SCROLLBAR_WIDTH = '15px';
+const SCROLLBAR_ROOM = <style>{`.plus-frame__surface { border-inline-end: ${SCROLLBAR_WIDTH} solid transparent; }`}</style>;
+
 /** Measures on a 1280 screen, in the page's own fonts, once the Sidebar is docked open beside the page. */
 const AT_1280 = {
     tags: [...TEST, 'measures-layout'],
     render: (args) => (
         <div style={{ inlineSize: 1280, blockSize: 800 }}>
+            {SCROLLBAR_ROOM}
             <SessionsPage {...args} />
         </div>
     ),
@@ -1056,6 +1077,63 @@ export const TestTablesFitAt1280 = {
         }
         await userEvent.click(pill(canvas, 'All sessions'));
         await expect(pageFaults(canvas, 'All sessions'), 'All sessions').toEqual(NO_FAULTS('All sessions'));
+    },
+};
+
+/**
+ * What a table gets wrong on a screen its columns do not fit: everything `tableFaults` names except scrolling
+ * sideways, which it must now do, with its first column frozen.
+ */
+const tableScrollFaults = (tableEl) => {
+    const faults = tableFaults(tableEl);
+    const shell = tableEl.closest('.plus-table-shell');
+    const firstCells = [tableEl.querySelector('thead th:first-child'), tableEl.querySelector('tbody td:first-child')];
+    const frozen = shell?.classList.contains('plus-table-shell--sticky-column')
+        && firstCells.every((cell) => cell && getComputedStyle(cell).position === 'sticky');
+    // A region that scrolls is a tab stop named for its table, so the keyboard reaches the columns out of view.
+    const scroll = tableEl.closest('.plus-table-shell-scroll');
+    const reachable = scroll?.tabIndex === 0 && scroll.getAttribute('role') === 'region'
+        && Boolean(scroll.getAttribute('aria-label') || scroll.getAttribute('aria-labelledby'));
+    return [
+        ...(faults.includes(SCROLLS) ? [] : ['table does not scroll sideways']),
+        ...(reachable ? [] : ['scroll region is not a named tab stop']),
+        ...(frozen ? [] : ['first column is not frozen']),
+        ...faults.filter((fault) => fault !== SCROLLS),
+    ];
+};
+
+const pageScrollFaults = (canvas, schedule) => ({
+    'Open to you': tableScrollFaults(table(canvas, 'Open to you')),
+    [schedule]: tableScrollFaults(table(canvas, schedule)),
+});
+
+/** Measures on a 1024 screen, in the page's own fonts, once the Sidebar is docked open beside the page. */
+const AT_1024 = {
+    tags: [...TEST, 'measures-layout'],
+    render: (args) => (
+        <div style={{ inlineSize: 1024, blockSize: 800 }}>
+            {SCROLLBAR_ROOM}
+            <SessionsPage {...args} />
+        </div>
+    ),
+};
+
+/**
+ * On a 1024 screen with the Sidebar open: every table's scroll region scrolls
+ * sideways, no header is on more than one line, no cell or tag or Button is
+ * cut, and the first column is frozen.
+ */
+export const TestTablesFitAt1024 = {
+    ...AT_1024,
+    name: 'Test: tables fit at 1024',
+    play: async ({ canvasElement }) => {
+        const canvas = await readyToMeasure(canvasElement);
+        for (const label of ['This week', 'Next week', 'This month', 'Semester']) {
+            if (label !== 'This week') await chooseRange(canvasElement, label);
+            await expect(pageScrollFaults(canvas, 'Your sessions'), `Mine, ${label}`).toEqual(NO_FAULTS('Your sessions'));
+        }
+        await userEvent.click(pill(canvas, 'All sessions'));
+        await expect(pageScrollFaults(canvas, 'All sessions'), 'All sessions').toEqual(NO_FAULTS('All sessions'));
     },
 };
 

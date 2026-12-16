@@ -78,7 +78,7 @@ const useNarrow = () => {
  * `TableCell` parts in the body.
  *
  * - **Data.** `head` is one object, `{ cells }`, never a list:
- *   `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, align }`
+ *   `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }`
  *   cell per column. `rows` is `{ key, cells, onClick }` with one `{ key, content }`
  *   per column. A column sorts by its cells' `key`.
  * - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as
@@ -120,6 +120,9 @@ const useNarrow = () => {
  *   in an ellipsis; wrapping cells, head labels, tags and buttons are not
  *   capped. A head cell's `width` turns this off; `isFixedSize` holds every
  *   column to its set width. Put the main text column first: it takes the room.
+ *   With set widths the table is never narrower than its columns add up to
+ *   (a column with no `width` counts its `minWidth`, or the shared minimum):
+ *   under that it scrolls sideways.
  */
 const DynamicTable = ({
     head,
@@ -293,6 +296,15 @@ const DynamicTable = ({
     const columnClass = (index) => sizesToContent && (index > 0 ? 'plus-dynamic-table-col--fit' : 'plus-dynamic-table-col--fill');
     const columnCount = head.cells.length + (isSelectable ? 1 : 0);
 
+    const tableMinWidth = useMemo(() => {
+        if (!anyWidth) return undefined;
+        const parts = [
+            ...(isSelectable ? ['var(--plus-table-row-height)'] : []),
+            ...head.cells.map((cell) => cell.width || cell.minWidth || 'var(--table-fill-cell-min-width)'),
+        ];
+        return `max(var(--content-min-width), calc(${parts.join(' + ')}))`;
+    }, [anyWidth, head.cells, isSelectable]);
+
     const headCells = head.cells.map((cell, index) => (
         <HeadCell
             key={cell.key ?? index}
@@ -303,6 +315,8 @@ const DynamicTable = ({
             onSort={cell.isSortable ? handleSort(cell.key) : undefined}
             align={cell.align}
             width={cell.width}
+            // The column's own floor, so it holds beside other columns with no width.
+            style={!cell.width && cell.minWidth ? { minWidth: cell.minWidth } : undefined}
             shouldTruncate={cell.shouldTruncate ?? false}
             // A hidden label is read, not drawn; a type icon or a sort arrow still shows.
             isIconOnlyHeader={Boolean(cell.isLabelHidden)}
@@ -341,6 +355,7 @@ const DynamicTable = ({
                         isFixedSize && 'plus-dynamic-table-table--fixed',
                         verticalLines && 'plus-table-vertical-lines'
                     ),
+                    style: tableMinWidth ? { '--plus-dynamic-table-min-width': tableMinWidth } : undefined,
                 }}
             >
                 {caption && <caption className="plus-dynamic-table-caption">{caption}</caption>}
@@ -471,7 +486,10 @@ DynamicTable.propTypes = {
             key: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
             content: PropTypes.string,
             isSortable: PropTypes.bool,
+            /** The column's width, as a CSS length. */
             width: PropTypes.string,
+            /** For a column with no `width`, in a table where other columns set one: the least room its content needs, as a CSS length. It raises the table's minimum width, so the table scrolls sideways before the column gets narrower. */
+            minWidth: PropTypes.string,
             align: cellAlign,
             icon: PropTypes.string,
             shouldTruncate: PropTypes.bool,

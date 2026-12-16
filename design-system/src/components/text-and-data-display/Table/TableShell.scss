@@ -136,7 +136,8 @@
     clip-path: inset(0 0 calc(-1 * var(--table-shell-overflow-reach)) 0);
 }
 
-.plus-table-shell--sticky-column .plus-table-shell-scroll[data-scrolled-x] :is(th, td):first-child:not(.plus-table-message) {
+// A cell spanning every column ends at the table's far edge, where there is nothing to divide.
+.plus-table-shell--sticky-column .plus-table-shell-scroll[data-scrolled-x] :is(th, td):first-child:not(.plus-table-message, [colspan]) {
     box-shadow: var(--ds-shadow-overflow);
     clip-path: inset(0 calc(-1 * var(--table-shell-overflow-reach)) 0 0);
 }

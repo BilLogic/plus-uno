@@ -109,6 +109,8 @@ A table people sort, page or act on. `DynamicTable` sits on the table shell, wit
 
 ## Widths
 
+When columns set a `width`, the table is never narrower than its columns add up to: with less room it scrolls sideways inside its region and every column keeps its width. A column without one keeps a minimum, its own `minWidth` when it sets one. Freeze the first column with `isFrozen` to keep it in view while the table scrolls.
+
 <ComponentExample of={DynamicTableStories.Widths} description={<>Under 720 the table scrolls sideways instead of squeezing. Wider, the first column fills the room and the rest size to their content.</>} />
 
 <ComponentExample of={DynamicTableStories.Overflow} title="Overflow" description={<>A table pages instead of growing: the footer states the range under a pager. A cell too long for its column ends in an ellipsis with a Tooltip while it is clipped, and a link that names the record starts on the cell's text edge; a header wraps onto more lines, and one set to <code>shouldTruncate: true</code> stays on one line.</>} />

@@ -331,7 +331,9 @@ const tableFaults = (table) => {
     const spread = boxes.length ? Math.max(...middles) - Math.min(...middles) : 0;
     const wrappedBar = boxes.length && spread > Math.min(...boxes.map((r) => r.height)) / 2
         ? [`bulk bar wraps: ${bar.textContent.trim()}`] : [];
-    return [...clipped, ...headers, ...long, ...wrappedBar];
+    const scroll = table.closest('.plus-table-shell-scroll');
+    const scrolls = scroll && scroll.scrollWidth > scroll.clientWidth ? ['table scrolls sideways'] : [];
+    return [...clipped, ...headers, ...long, ...wrappedBar, ...scrolls];
 };
 
 /**
