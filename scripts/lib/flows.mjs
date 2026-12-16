@@ -5,18 +5,15 @@
  * index (`ds-index.json`) are both rendered from this one model, so a flow an
  * agent reads about is the flow in the code.
  *
- * THE SHAPE IT READS. A flow is a folder under `design-system/src/flows/<area>/<flow>/`
- * whose whole-flow story is titled `Flows/<Area>/<Flow>`. Each Screen has a
- * story file titled `Flows/<Area>/<Flow>/<Screen>`, which opens the flow on the
- * Screen with `args.initialScreen`. A Screen's body is the one sibling `.jsx`
- * file whose name starts with its story file's name (`Students.stories.jsx` →
- * `StudentsStep.jsx`); several is a problem naming the story file. With no such
- * file the Flow component draws the Screen itself, which holds when the story
- * opens the Flow's component on its opening Screen (no `initialScreen`) or on
- * an id the Flow's file names; otherwise it is a problem naming the story file.
- * A flow with no Screen stories is one page: its whole-flow story is all of it.
- * The Flow's Frame is the component the whole-flow story names. Screens run in
- * the order `steps.js` imports them, then any others by title.
+ * THE SHAPES IT READS.
+ * - Flows by phase: individual stories under `design-system/src/flows/<phase>/`
+ *   titled `Flows/<Phase>/<Flow>`, with flow data records naming ordered steps,
+ *   Screens, states, and Parts.
+ * - Screens by area: story files under `design-system/src/screens/<area>/<screen>/`
+ *   titled `Screens/<Area>/<Screen>` with state stories under `Screens/<Area>/<Screen>/States`
+ *   and Parts nested under `Screens/<Area>/<Screen>/<Part>`.
+ * - Legacy area flows: folders under `design-system/src/flows/<area>/<flow>/`
+ *   whose whole-flow story is titled `Flows/<Area>/<Flow>`, kept until they move.
  *
  * WHAT "BUILT FROM" MEANS. The names a Screen's own files import from
  * `@/templates` and `@/components` and draw as JSX (named and namespace
@@ -44,7 +41,7 @@ import { contextLabel } from './component-context.mjs';
 import { documents, text, REPO_ROOT } from './corpus.mjs';
 import { createRanker, tokenize } from './ds-rank.mjs';
 import { blankComments, importsOf, jsxElementsOf } from './jsx-scan.mjs';
-import { readShelves } from './flow-drift.mjs';
+import { readShelves } from './flow-shelves.mjs';
 
 export const FLOWS_ROOT = 'design-system/src/flows';
 /** Screens on the area shelf (`Screens/<Area>/<Screen>`), whose code stays in the flow folder their story's component names. */
@@ -179,7 +176,7 @@ function stepOrder(root, dir) {
  * @param {string} root
  * @param {{patternNames?: string[] | null}} [opts] the real pattern names a declaration is held to; null skips the check
  */
-export function buildFlows(root, { patternNames = null } = {}) {
+export function buildFlows(root = REPO_ROOT, { patternNames = null } = {}) {
   const storyFiles = [FLOWS_ROOT, SCREENS_ROOT]
     .filter((dir) => fs.existsSync(path.join(root, dir)))
     .flatMap((dir) => documents(dir, { root, ext: ['.stories.jsx', '.mdx'] }));
@@ -363,11 +360,18 @@ export function renderPhaseFlowView(flow) {
 
 /** Renders a Screen view on the new shelves. */
 export function renderScreenView(screen) {
+  const main = screen.frame?.templates?.includes('Frame') ? 'Frame' : screen.frame?.templates?.[0] ?? null;
+  const plural = (screen.screens?.length ?? 0) === 1 ? '' : 's';
   let d = `${FLOW_VIEWS_HEADER}\n\n# ${screen.name}\n\n`;
   d += `A Screen in ${screen.area}: what one page in the app shows across all its states.\n\n`;
 
   d += `## Purpose\n\n`;
   d += `${screen.purpose || 'No purpose declared.'}\n\n`;
+
+  d += `**Summary:** ${main ? `main template \`${main}\`; ` : ''}patterns the Flow declares: ${patternList(screen.patterns ?? [])}; ${(screen.screens ?? []).length} Screen${plural}.\n\n`;
+  if (screen.source) {
+    d += `**Source:** \`${screen.source.endsWith('/') ? screen.source : `${screen.source}/`}\`\n\n`;
+  }
 
   d += `## States\n\n`;
   const statesList = (screen.states ?? screen.wholeFlowStates ?? []).join(', ') || 'none exported';
@@ -442,25 +446,23 @@ export function buildShelfData(root = REPO_ROOT) {
   const phaseFlows = [];
   for (const rawFlow of rawFlows) {
     const phaseDir = path.join(root, 'design-system/src/flows', rawFlow.phase);
-    let storyFile = null;
-    let storyTitle = null;
-    if (fs.existsSync(phaseDir)) {
+    let storyFile = rawFlow.file && rawFlow.file.endsWith('.stories.jsx') ? rawFlow.file : null;
+    let storyTitle = rawFlow.title || null;
+    const expectedTitle = `Flows/${rawFlow.phase}/${rawFlow.name}`;
+    if (!storyFile && fs.existsSync(phaseDir)) {
       const candidates = fs.readdirSync(phaseDir).filter((f) => f.endsWith('.stories.jsx'));
       for (const cand of candidates) {
         const candRel = posix.join('design-system/src/flows', rawFlow.phase, cand);
         const candSrc = text(candRel, { root });
         const t = titleOf(candSrc);
-        if (t && (t.endsWith(`/${rawFlow.name}`) || candSrc.includes(rawFlow.name))) {
+        if (t === expectedTitle) {
           storyFile = candRel;
           storyTitle = t;
           break;
         }
       }
     }
-    let storyPhase = storyTitle ? storyTitle.split('/')[1] : null;
-    if (!storyPhase) {
-      storyPhase = rawFlow.phase.charAt(0).toUpperCase() + rawFlow.phase.slice(1);
-    }
+    const storyPhase = rawFlow.phase;
     phaseFlows.push({
       name: rawFlow.name,
       phase: storyPhase,
@@ -469,16 +471,25 @@ export function buildShelfData(root = REPO_ROOT) {
       role: rawFlow.role || 'Tutor',
       steps: rawFlow.steps || [],
       doneWhen: rawFlow.doneWhen || 'none',
-      title: storyTitle || `Flows/${storyPhase}/${rawFlow.name}`,
+      title: storyTitle || expectedTitle,
       sourceFile: storyFile || rawFlow.file,
     });
   }
 
+  const flows = buildFlows(root);
+  const flowMap = new Map();
+  for (const f of flows) {
+    flowMap.set(`${f.area}/${f.name}`, f);
+  }
+
   // 2. Shelf screens
   const shelfScreens = [];
-  for (const [name, scr] of shelfScreensMap.entries()) {
+  for (const [screenKey, scr] of shelfScreensMap.entries()) {
     const scrSrc = scr.file ? text(scr.file, { root }) : '';
-    const purpose = purposeOf(scrSrc) || 'No purpose declared.';
+    const flowRec = flowMap.get(screenKey) || flowMap.get(scr.name);
+    const purpose = flowRec?.purpose || purposeOf(scr.statesFile ? text(scr.statesFile, { root }) : scrSrc) || 'No purpose declared.';
+    const patterns = flowRec?.patterns ?? [];
+    const source = flowRec?.source ?? scr.dir;
 
     const screenParts = [];
     for (const partName of scr.ownedPartNames) {
@@ -495,24 +506,31 @@ export function buildShelfData(root = REPO_ROOT) {
       screenParts.push({ name: partName, purpose: desc });
     }
 
-    const passingFlows = phaseFlows.filter((f) => f.steps.some((st) => st.screen === name));
+    const passingFlows = phaseFlows.filter((f) => f.steps.some((st) => st.screen === scr.name || st.screen === screenKey));
 
     const frameFile = frameOf(root, scr.file, scrSrc) || (scr.statesFile ? frameOf(root, scr.statesFile, text(scr.statesFile, { root })) : null);
     const frameDir = frameFile ? posix.dirname(frameFile) : scr.dir;
-    const frame = frameFile ? builtFrom(root, frameFile, frameDir) : { templates: new Set(), components: new Set() };
+    const computedFrame = frameFile ? builtFrom(root, frameFile, frameDir) : { templates: new Set(), components: new Set() };
+    const frame = flowRec?.frame ?? {
+      templates: [...computedFrame.templates].sort(),
+      components: [...computedFrame.components].sort(),
+    };
 
     shelfScreens.push({
-      name,
+      name: scr.name,
       area: scr.area,
-      title: `Screens/${scr.area}/${name}`,
+      title: `Screens/${scr.area}/${scr.name}`,
       purpose,
-      states: scr.activeStates,
+      patterns,
+      source,
+      states: scr.offeredStates && scr.offeredStates.length > 0 ? scr.offeredStates : scr.activeStates,
       parts: screenParts,
       flows: passingFlows,
       frame: {
         templates: [...frame.templates].sort(),
         components: [...frame.components].sort(),
       },
+      screens: flowRec?.screens ?? [],
     });
   }
 
@@ -546,7 +564,7 @@ export function buildShelfData(root = REPO_ROOT) {
 /** The existence list of flows, linking each view. */
 export function renderFlowsIndex(flowsOrData) {
   let d = `${FLOW_VIEWS_HEADER}\n\n# Flows\n\n`;
-  d += 'A Flow is one user story as a series of Screens built from Core, with a Storybook face (`Flows/<Area>/<Flow>`). This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow\'s Screens and what each is built from.\n\n';
+  d += 'A Flow is one user story as a series of Screens built from Core, with a Storybook face: Flows by phase (`Flows/<Phase>/<Flow>`), Screens by area (`Screens/<Area>/<Screen>`) with Parts nested, and legacy area flows until they move. This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow\'s Screens and what each is built from.\n\n';
 
   let phaseFlows = [];
   let shelfScreens = [];
@@ -581,7 +599,7 @@ export function renderFlowsIndex(flowsOrData) {
       fls.sort((a, b) => a.name.localeCompare(b.name));
       for (const f of fls) {
         const stepsCount = f.steps ? f.steps.length : 0;
-        d += `- [${f.name}](${f.phase}/${f.name}.md) — ${f.phase}; ${stepsCount} step${stepsCount === 1 ? '' : 's'}\n`;
+        d += `- [${f.name}](${f.phase}/${f.name}.md) — ${stepsCount} step${stepsCount === 1 ? '' : 's'}\n`;
       }
       d += '\n';
     }

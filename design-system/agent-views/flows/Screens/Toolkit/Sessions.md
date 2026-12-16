@@ -6,11 +6,15 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 ## Purpose
 
-Toolkit › Sessions: what is open to the tutor and their own schedule on one page. Open to you lists the fill-ins and weekly slots that fit the tutor's week, with a count, a pager and one action per row: Take session on a fill-in, Sign up on a weekly slot.
+Toolkit › Sessions: what is open to the tutor and their own schedule on one page. Open to you lists the fill-ins and weekly slots that fit the tutor's week, with a count, a pager and one action per row: Take session on a fill-in, Sign up on a weekly slot. The Schedule lists the tutor's own sessions (Mine), today's tagged Today with when its Zoom opens, or every session a tutor could join (All sessions). Mine shows a range ("Show:" This week, Next week, This month or Semester, the longer ones under a band per week), narrows to a search with a count of the sessions listed, and lists the earlier sessions under an Earlier band whose count warns when one needs the tutor. Which row is today is read from `now`, which the stories fix at Thu, Nov 19, 1:52 PM. Take session goes straight through: the fill-in leaves Open to you for Mine, tagged Fill-in, and its own Flag offers Undo on a countdown (`onUndoTake` hears it); when another tutor took it first, a warning Flag says so. Sign up opens one Modal for the weekly slot; its primary Button signs the tutor up (`onSignUp` hears it, with the table), the slot leaves Open to you, its sessions land in Mine tagged New, and a Flag offers View in schedule and Add to calendar (`onAddToCalendar` hears it, and it opens Calendar sync); a slot that filled meanwhile says so in the same Modal and signs no one up (`onSlotFilled` hears it instead). Every other row action reports its row through `onOpenSession`, `onStartReflection`, `onUpload` or `onOpenReflection`; nothing opens yet. Calendar sync in the page header opens the Calendar sync Modal. A scheduled session's More actions calls it off or asks for a swap from one Modal, "Can’t make it?", with a required Reason and, under 12 hours out, a warning; sending (`onCallOff` hears it) leaves a Flag, the row's status shows the call-off, and the menu keeps only Withdraw call-off (`onWithdrawCallOff`), which restores the row. Data lives in memory and resets on reload.
+
+**Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Search (`ds guide search`), Empty (`ds guide empty`), Overflow (`ds guide overflow`), Indicators (`ds guide indicators`), Navigation (`ds guide navigation`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`), Forms (`ds guide forms`); 0 Screens.
+
+**Source:** `design-system/src/flows/toolkit/sessions/`
 
 ## States
 
-OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignedUp, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, CallOffExcused, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarWalk
+OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignedUp, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, CallOffExcused, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarSyncOpen
 
 ## Parts
 

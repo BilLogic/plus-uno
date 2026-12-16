@@ -20,4 +20,4 @@ Sessions
 
 ## States
 
-Default, LinkCopied, ClipboardBlocked, AppleDidNotOpen, AppleDidNotOpenClipboardBlocked, TestFocusTooltipsAndClose, TestCopyLink, TestCopyLinkRefused, TestAppleOpens, TestAppleDoesNotOpen, TestModalFitAt1280, TestModalFitAt1024
+Default, LinkCopied, ClipboardBlocked, AppleDidNotOpen, AppleDidNotOpenClipboardBlocked

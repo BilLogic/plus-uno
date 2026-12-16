@@ -2,15 +2,15 @@
 
 # Flows
 
-A Flow is one user story as a series of Screens built from Core, with a Storybook face (`Flows/<Area>/<Flow>`). This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow's Screens and what each is built from.
+A Flow is one user story as a series of Screens built from Core, with a Storybook face: Flows by phase (`Flows/<Phase>/<Flow>`), Screens by area (`Screens/<Area>/<Screen>`) with Parts nested, and legacy area flows until they move. This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow's Screens and what each is built from.
 
 ## Pre-session
 
-- [Ask for a swap](Pre-session/Ask for a swap.md) — Pre-session; 3 steps
-- [Call off a session](Pre-session/Call off a session.md) — Pre-session; 3 steps
-- [Pick up a fill-in](Pre-session/Pick up a fill-in.md) — Pre-session; 2 steps
-- [Sign up for a weekly slot](Pre-session/Sign up for a weekly slot.md) — Pre-session; 2 steps
-- [Sync sessions to my calendar](Pre-session/Sync sessions to my calendar.md) — Pre-session; 2 steps
+- [Ask for a swap](Pre-session/Ask for a swap.md) — 3 steps
+- [Call off a session](Pre-session/Call off a session.md) — 3 steps
+- [Pick up a fill-in](Pre-session/Pick up a fill-in.md) — 2 steps
+- [Sign up for a weekly slot](Pre-session/Sign up for a weekly slot.md) — 2 steps
+- [Sync sessions to my calendar](Pre-session/Sync sessions to my calendar.md) — 2 steps
 
 ## Screens
 

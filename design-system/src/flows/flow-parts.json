@@ -531,14 +531,7 @@
         "LinkCopied",
         "ClipboardBlocked",
         "AppleDidNotOpen",
-        "AppleDidNotOpenClipboardBlocked",
-        "TestFocusTooltipsAndClose",
-        "TestCopyLink",
-        "TestCopyLinkRefused",
-        "TestAppleOpens",
-        "TestAppleDoesNotOpen",
-        "TestModalFitAt1280",
-        "TestModalFitAt1024"
+        "AppleDidNotOpenClipboardBlocked"
       ]
     },
     "CallOffModal": {
@@ -1156,10 +1149,7 @@
         "PastNotes",
         "PastNotesOpen",
         "PastNotesFourOrMore",
-        "AllPastNotesShown",
-        "TestPastNotesWalk",
-        "TestPastNotesFitAt1280",
-        "TestPastNotesFitAt1024"
+        "AllPastNotesShown"
       ]
     },
     "StudentQuestions": {

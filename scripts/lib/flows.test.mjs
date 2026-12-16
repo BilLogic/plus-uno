@@ -489,7 +489,7 @@ test('renderFlowsIndex lists phase flows, screens by area with nested parts, and
       { name: 'Coaching', area: 'Admin', screens: [] },
     ],
   });
-  assert.match(index, /## Pre-session\n\n- \[Call off a session\]\(Pre-session\/Call off a session\.md\) — Pre-session; 3 steps/);
+  assert.match(index, /## Pre-session\n\n- \[Call off a session\]\(Pre-session\/Call off a session\.md\) — 3 steps/);
   assert.match(index, /## Screens\n\n### Toolkit\n\n- \[Sessions\]\(Screens\/Toolkit\/Sessions\.md\) — Toolkit; 1 part\n  - \[Call off\]\(Screens\/Toolkit\/Sessions\/Call off\.md\)/);
   assert.match(index, /## Legacy flows\n\n- \[Coaching\]\(Admin\/Coaching\.md\) — Admin; one page/);
 });

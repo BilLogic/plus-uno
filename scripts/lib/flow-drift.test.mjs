@@ -115,7 +115,70 @@ test('rule (a): fails when a Flow step names a Screen state no state story expor
   const root = createFixture(badFiles);
   const findings = checkFlowDrift(root);
   assert.equal(findings.length, 1);
-  assert.match(findings[0].message, /Flow "Pick up a fill-in" step 1 names state "NonExistentState" which is not exported by Screen "Sessions"/);
+  assert.match(findings[0].message, /Flow "Pick up a fill-in" step 1 names state "NonExistentState" which is not offered by Screen "Sessions"/);
+});
+
+test('rule (a): fails when a Flow step names a hidden (tags !dev) state', () => {
+  // Bad fixture: step names 'TestHidden' which is tagged with '!dev'
+  const badFiles = {
+    ...GOOD_FIXTURE_FILES,
+    'design-system/src/flows/pre-session/preSessionFlows.js': `
+      export const PICK_UP = {
+        name: 'Pick up a fill-in',
+        steps: [
+          {
+            number: 1,
+            screen: 'Sessions',
+            state: 'TestHidden',
+            parts: ['Sessions list'],
+          },
+        ],
+      };
+    `,
+  };
+  const root = createFixture(badFiles);
+  const findings = checkFlowDrift(root);
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].message, /Flow "Pick up a fill-in" step 1 names state "TestHidden" which is not offered by Screen "Sessions"/);
+});
+
+test('load failure: reports finding when a flow records file fails to parse', () => {
+  const badFiles = {
+    ...GOOD_FIXTURE_FILES,
+    'design-system/src/flows/pre-session/preSessionFlows.js': `
+      export const BROKEN = {
+        // syntax error unclosed
+        name: 'Broken flow'
+    `,
+  };
+  const root = createFixture(badFiles);
+  const findings = checkFlowDrift(root);
+  assert.ok(findings.length >= 1);
+  assert.match(findings[0].message, /Failed to load flow records/);
+});
+
+test('load failure: reports finding when flow-parts.json fails to parse', () => {
+  const badFiles = {
+    ...GOOD_FIXTURE_FILES,
+    'design-system/src/flows/flow-parts.json': `{ bad json syntax `,
+  };
+  const root = createFixture(badFiles);
+  const findings = checkFlowDrift(root);
+  assert.ok(findings.length >= 1);
+  assert.match(findings[0].message, /Failed to parse design-system\/src\/flows\/flow-parts\.json/);
+});
+
+test('load failure: fails if zero phase Flows are found while phase folders exist', () => {
+  const badFiles = {
+    ...GOOD_FIXTURE_FILES,
+    'design-system/src/flows/pre-session/preSessionFlows.js': `
+      export const EMPTY = { notAFlow: true };
+    `,
+  };
+  const root = createFixture(badFiles);
+  const findings = checkFlowDrift(root);
+  assert.ok(findings.length >= 1);
+  assert.match(findings[0].message, /Zero phase Flows found while phase folder/);
 });
 
 test('rule (b): fails when a Screen state story is not offered in state picker or title does not match prefix', () => {
