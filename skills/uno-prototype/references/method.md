@@ -53,6 +53,11 @@ No path from PRD to prototyping skips grounding, at any fidelity.
 - Pull user flows, constraints, and current-state context from `uno-blueprint`,
   **scoped to this project's Roadmap card** plus globally-flagged constraints.
   Summarize long records — grounding is scoped retrieval, never a blueprint dump.
+- **Read the card's Handoff Spec beside the PRD.** The Roadmap card's Pages
+  hold a Handoff Spec (`docs/connectors/notion/page-writing.md`); unless it is
+  marked "N/A until [stage]", it is more specific than the PRD body on titles,
+  which control, and exact copy. Where the two disagree, the PRD summary names
+  each conflict and cites both sides, and the designer settles it.
 - Sweep for prior art: existing components, specs, and prototypes
   touching the same surface.
 - **Already in code? Which canvas surface?** Search `design-system/agent-views/flows/`

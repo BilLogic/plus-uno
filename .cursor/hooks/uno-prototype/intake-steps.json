@@ -51,7 +51,7 @@
       "progressLabel": "PRD gate · 1 of 2",
       "question": "Do you have a PRD?",
       "options": ["Yes", "No"],
-      "guidance": "First look for a PRD already in this conversation: a link or path the designer gave, or one uno wrote earlier (uno-synthesize output). If there is one, ask neither PRD question: write \"Yes\" to prd_check and its link or path to prd_paste in this one turn, then run Step 1 and name that PRD as the source. Otherwise show the one-line flow map first and explain that a PRD (Notion link, local .md path, or inline text with user flows and acceptance criteria) is required at entry. If the designer answers No, write \"No\" to prd_check on the brief card and route them to skills/uno-synthesize (or @uno-bot in Slack)."
+      "guidance": "First look for a PRD already in this conversation: a link or path the designer gave, or one uno wrote earlier (uno-synthesize output). If there is one, ask neither PRD question: write \"Yes\" to prd_check and its link or path to prd_paste in this one turn, then run Step 1 and name that PRD as the source. Otherwise show the one-line flow map first and explain that a PRD (Notion link, local .md path, or inline text with user flows and acceptance criteria) is required at entry. If the designer answers No, write \"No\" to prd_check once (the hook then closes the card), route them to skills/uno-synthesize (or @uno-bot in Slack), and leave the card as it is."
     },
     {
       "id": "prd_paste",

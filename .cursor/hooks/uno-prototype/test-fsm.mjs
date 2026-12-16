@@ -180,6 +180,11 @@ try {
   const noPrdOut = run('no prd yet', sNoPrd);
   assert.match(noPrdOut.agent_message || '', /skills\/uno-synthesize/);
   assert.equal(readCard(sNoPrd, tmpDir).status, 'closed');
+  const noPrdClosed = readCard(sNoPrd, tmpDir);
+  for (const text of ['ok', 'here is a PRD: docs/prds/x.md']) {
+    assert.equal(run(text, sNoPrd).agent_message, undefined, `after a No at the PRD gate, "${text}" is silent`);
+  }
+  assert.deepEqual(readCard(sNoPrd, tmpDir), noPrdClosed, 'a card closed by No is not written again');
 
   // PRD link in the start message answers both PRD steps; a bare start still asks both.
   const notionUrl = 'https://www.notion.so/plus/Calendar-Sync-PRD-0123abcd';
@@ -205,6 +210,25 @@ try {
   const openLink = run(`/uno-prototype ${notionUrl}`, sOpen);
   assert.match(openLink.agent_message || '', /current step = reflect_learn/);
   assert.equal(readCard(sOpen, tmpDir).prd_paste, notionUrl);
+
+  // Notion's notion.com domain counts; a closing backtick is not part of the reference.
+  const notionCom = 'https://www.notion.com/plus/Calendar-Sync-PRD-0123abcd';
+  assert.equal(extractPrdRef(`/uno-prototype ${notionCom}`), notionCom);
+  assert.equal(extractPrdRef(`/uno-prototype \`${notionUrl}\``), notionUrl);
+  assert.equal(extractPrdRef('/uno-prototype `docs/prds/calendar-sync.md`'), 'docs/prds/calendar-sync.md');
+  // A pasted PRD link answers both PRD steps; the paste alone never starts the intake.
+  const appUrl = 'https://app.notion.com/p/Calendar-Sync-PRD-0123abcd';
+  assert.equal(extractPrdRef(`/uno-prototype ${appUrl}`), appUrl);
+  const sApp = 'prd-app-notion-com';
+  assert.match(run(`/uno-prototype ${appUrl}`, sApp).agent_message || '', /current step = reflect_learn/);
+  assert.equal(readCard(sApp, tmpDir).prd_paste, appUrl);
+  const sPasted = 'prd-pasted-in-start';
+  const pastedOut = run(`/uno-prototype <pasted_content id="p1">${notionCom}</pasted_content>`, sPasted);
+  assert.match(pastedOut.agent_message || '', /current step = reflect_learn/);
+  assert.equal(readCard(sPasted, tmpDir).prd_paste, notionCom);
+  const sPastedOnly = 'prd-pasted-only';
+  assert.equal(run(`<pasted_content id="p2">${notionCom}</pasted_content>`, sPastedOnly).agent_message, undefined);
+  assert.equal(readCard(sPastedOnly, tmpDir), null);
 
   // A PRD uno wrote earlier in the conversation: the agent fills both PRD fields in one turn, no warning.
   const sWritten = 'prd-written-earlier';
@@ -358,6 +382,17 @@ try {
     assert.equal(run(text, sClosed).agent_message, undefined, `closed card ignores "${text}"`);
   }
   assert.equal(readCard(sClosed, tmpDir).status, 'closed');
+  // Decline-then-silence: a declined card keeps its fields and gets no hook message, whatever follows.
+  const sSilent = 'decline-silence';
+  run('/uno-prototype', sSilent);
+  fillField(sSilent, 'prd_check', 'Yes');
+  fillField(sSilent, 'prd_paste', 'Inline PRD');
+  run('not now', sSilent);
+  const declined = readCard(sSilent, tmpDir);
+  for (const text of ['ok, so what is next', 'Yes', 'no']) {
+    assert.equal(run(text, sSilent).agent_message, undefined, `declined card ignores "${text}"`);
+  }
+  assert.deepEqual(readCard(sSilent, tmpDir), declined, 'a declined card is not written again');
   // A confirmed and built brief stays quiet afterwards too.
   assert.equal(run('thanks', s1).agent_message, undefined);
 
