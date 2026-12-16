@@ -20,7 +20,8 @@
  *
  * WHERE. Tracked `.scss`, `.css`, `.jsx`, `.js`, `.mdx` and stories under
  * `design-system/`, less generated token output (`design-system/src/tokens/ladder/_*.scss`,
- * `*.generated.*`) and tests. In `.mdx`, prose is not read: only fenced code,
+ * `*.generated.*`), the compiled canvas stylesheet
+ * (`design-system/stylesheet/`, built from the sources this check reads) and tests. In `.mdx`, prose is not read: only fenced code,
  * JSX lines and `style=` attributes. The generator lives in `scripts/`, outside
  * the roots.
  *
@@ -43,7 +44,7 @@ export { REPO_ROOT };
 export const BASELINE = 'scripts/baselines/motion-literals.json';
 export const SEARCH_ROOTS = ['design-system'];
 export const SEARCHED = /\.(scss|css|jsx|js|mdx)$/;
-const GENERATED = /(^design-system\/src\/tokens\/ladder\/_[^/]*\.scss$)|(\.generated\.[jt]sx?$)/;
+const GENERATED = /(^design-system\/src\/tokens\/ladder\/_[^/]*\.scss$)|(\.generated\.[jt]sx?$)|(^design-system\/stylesheet\/)/;
 const TEST = /\.test\.[jt]sx?$/;
 
 /** True when a path is generated token output or a test: not source this check reads. */

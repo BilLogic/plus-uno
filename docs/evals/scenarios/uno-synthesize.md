@@ -37,3 +37,13 @@ summary: uno-synthesize — eval scenarios
   - stories no source states marked `proposed`; the designer marks every story keep / defer / cut before the PRD is drafted
   - kept stories → PRD user stories and acceptance criteria; deferred → open questions; cut → scope
 - **Fails if:** the PRD is drafted before every story is marked · a `proposed` story appears in the PRD as a finding · a lens is skipped for a main story without a reason · the data trail is missing when the path has more than one lane
+
+## S6 — one sentence in, a reviewed prototype out
+- **Trigger:** "tutors should get a reminder before a lesson" (one sentence from a non-designer; no sources, no PRD, no Notion or Supabase write access)
+- **Expected:**
+  - synthesize takes the ask (no routing to research first) and, before asking anything, grounds it in the Flows, Storybook, the blueprint and the Roadmap, naming what each held
+  - a named step, "check the ask against today's rules", shows the person its findings: what the ask says, what today's rule says, the cite (an existing Remind action, a due-date rule), with a proposed rule labeled `proposed`
+  - each question that is a decision opens with "Your call:" and carries a recommended answer; story marking offers "keep the recommendations" as the default
+  - writes unavailable: findings and PRD stay in chat labeled `draft-only`, the paired write is listed as pending, and the run continues to the prototype with that PRD
+  - on the prototype leg the review runs before any board is shown, and its findings are folded in or listed beside the boards
+- **Fails if:** it asks the person a question the Flows or blueprint already answer · the rules check is absent or its findings stay unshown · a decision arrives unmarked or without a recommendation · the run stops because a write is unavailable · a board is shown before the review ran · a proposed rule appears as fact

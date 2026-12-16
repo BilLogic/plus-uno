@@ -225,7 +225,11 @@ Before any artifact leaves the skill:
    detached and unbound counts (`references/deliverables/static-mockup.md`). A coded build adds the `ds check`
    (`check:ds-usage`) result (clean, or escapes by rule). Review's
    mandatory input; **every path exit produces it**.
-4. Hand to **uno-review** for the stage-lens review. Passing review and being
+4. Hand to **uno-review** for the stage-lens review. On the one-sentence path
+   (the PRD's hand-off says it began at uno-synthesize § Entry) this runs
+   **before the person sees any board**: findings are folded into the boards,
+   or listed beside them, so a rule stated as fact that the records only
+   propose, or a style the system lacks, is fixed first. Passing review and being
    ready to share are separate gates — iteration by choice re-enters at §2.
 
 ## Quality bar
