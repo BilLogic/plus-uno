@@ -5,7 +5,8 @@ import { Button, IconButton, StatusTag } from '@/components';
 
 import { JOIN_OPENS_MINUTES_BEFORE } from '../fixtures.js';
 import { DescribedButton, TipTag } from './describedControls.jsx';
-import { joinTime, weekLabel } from './slotDates.js';
+import { formatJoinTime, formatRowTime } from './sessionTimes.js';
+import { weekLabel } from './slotDates.js';
 import { clockLabel, hourLabel, hoursOfNow, weekOf } from './weekGrid.js';
 
 /** The height of one hour in the grid, declared once on the grid as `--week-hour`. */
@@ -49,7 +50,8 @@ const Block = ({ block, dayLabel, range, onTakeSession, onSignUp, onOpenSession 
     const look = LOOK[kind];
     const id = idOf(block);
     const isOwn = kind === 'today' || kind === 'mine' || kind === 'new';
-    const join = kind === 'today' ? joinTime(row.start ?? row.sortTime, JOIN_OPENS_MINUTES_BEFORE) : null;
+    const join = kind === 'today' ? formatJoinTime(row.start ?? row.sortTime, JOIN_OPENS_MINUTES_BEFORE) : null;
+    const time = formatRowTime(row);
     return (
         <li
             data-block-kind={kind}
@@ -71,7 +73,7 @@ const Block = ({ block, dayLabel, range, onTakeSession, onSignUp, onOpenSession 
             }}
         >
             <span className="body-sm" style={{ ...inline, maxInlineSize: '100%', minInlineSize: 0 }} data-block-title>
-                <span style={{ ...tabular, whiteSpace: 'nowrap' }}>{block.time}</span>
+                <span style={{ ...tabular, whiteSpace: 'nowrap' }}>{time}</span>
                 {isOwn ? (
                     <DescribedButton
                         id={`${id}-open-tip`}

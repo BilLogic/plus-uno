@@ -446,7 +446,8 @@ export const Interactive = {
 
 /* ---------------------------------------------------------------------------
  * Live modal behavior (portal, focus move, Escape, Blanket press, scroll lock,
- * single-overlay slot, confirm view swap, blocking shadow, z-index layers).
+ * single-overlay slot, confirm view swap, blocking shadow, z-index layers,
+ * an inline list above raised content).
  * ------------------------------------------------------------------------- */
 
 export const LiveBehavior = () => {
@@ -588,12 +589,15 @@ export const SelectKeepsOverlayShadow = () => (
 
 SelectKeepsOverlayShadow.play = async ({ canvasElement }) => {
     const doc = documentOf(canvasElement);
-    await doc.findByRole('dialog', { name: 'Assign site' });
+    const dialog = await doc.findByRole('dialog', { name: 'Assign site' });
     await userEvent.click(doc.getByRole('combobox', { name: 'Site' }));
     const listbox = await doc.findByRole('listbox');
     const option = within(listbox).getByRole('option', { name: 'South High' });
     const overlay = doc.getByText('Assign site').closest('.plus-modal-blanket');
     await expect(listbox.closest('.plus-modal-blanket')).toBe(overlay);
+    const z = (token) => probe(canvasElement, 'zIndex', `var(${token})`, { position: 'relative' });
+    await expect(getComputedStyle(overlay).zIndex, 'blanket layer').toBe(z('--layer-blanket'));
+    await expect(getComputedStyle(dialog).zIndex, 'dialog layer').toBe(z('--layer-modal'));
     await expect(getComputedStyle(listbox.closest('.plus-listbox')).zIndex).toBe('510');
     await settleAnimations(canvasElement.ownerDocument.body);
     const box = option.getBoundingClientRect();
@@ -601,6 +605,33 @@ SelectKeepsOverlayShadow.play = async ({ canvasElement }) => {
     await expect(option.contains(hit)).toBe(true);
     await expect(getComputedStyle(listbox.closest('.plus-listbox')).boxShadow)
         .toBe(probe(canvasElement, 'boxShadow', 'var(--ds-shadow-overlay)'));
+};
+
+export const InlineSelectOverRaisedContent = () => (
+    <Modal inline show title="Assign site" showBottomButtons={false} onClose={() => {}}>
+        <Select label="Site" options={OPTIONS} />
+        <div
+            data-testid="raised-content"
+            style={{ position: 'relative', zIndex: 1, height: '160px' }}
+        >
+            Raised content
+        </div>
+    </Modal>
+);
+
+InlineSelectOverRaisedContent.play = async ({ canvasElement }) => {
+    const doc = documentOf(canvasElement);
+    const dialog = await doc.findByRole('dialog', { name: 'Assign site' });
+    const blanket = dialog.closest('.plus-modal-blanket-inline');
+    await expect(blanket).not.toBeNull();
+    await userEvent.click(doc.getByRole('combobox', { name: 'Site' }));
+    const listbox = await doc.findByRole('listbox');
+    const option = within(listbox).getByRole('option', { name: 'Lincoln Middle' });
+    await expect(listbox.closest('.plus-modal-blanket')).toBe(blanket);
+    await settleAnimations(canvasElement.ownerDocument.body);
+    const box = option.getBoundingClientRect();
+    const hit = canvasElement.ownerDocument.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    await expect(option.contains(hit), 'the open list paints above the dialog’s raised content').toBe(true);
 };
 
 /* ---------------------------------------------------------------------------
@@ -1210,6 +1241,37 @@ export const BlanketConfirmOverPanel = {
         const confirm = canvas.getByRole('dialog', { name: 'Discard changes?' });
         await expect(confirm.getBoundingClientRect().width, '6-col at 1024').toBeCloseTo(WIDTHS_AT_1024['6-col'], 0);
         await expect(canvasElement.querySelectorAll('.plus-modal-blanket').length).toBe(1);
+    },
+};
+
+/** An in-place Modal on a screen whose height is a percentage counts the blanket padding once: it shows whole in a frame that fits it. */
+export const BlanketPercentHeight = {
+    render: () => (
+        <div style={{ position: 'relative', height: '340px' /* demo frame */ }}>
+            <Modal inline show screenHeight="100%" width="6-col" title="Move session" footer={footerActions} onClose={() => {}}>
+                {bodyCopy}
+            </Modal>
+        </div>
+    ),
+    play: async ({ canvas, canvasElement }) => {
+        await settleAnimations(canvasElement);
+        const [modal] = dialogs(canvas);
+        const frame = canvasElement.firstElementChild;
+        const body = modal.querySelector('.plus-dialog-body');
+        const footer = modal.querySelector('.plus-dialog-footer');
+        const modalRect = modal.getBoundingClientRect();
+        const frameRect = frame.getBoundingClientRect();
+        const buttons = within(footer).getAllByRole('button');
+        for (const button of buttons) {
+            const buttonRect = button.getBoundingClientRect();
+            await expect(buttonRect.bottom, 'every footer button bottom is at or above panel bottom').toBeLessThanOrEqual(modalRect.bottom);
+        }
+        await expect(modalRect.bottom, 'panel bottom is inside the frame').toBeLessThanOrEqual(frameRect.bottom);
+        await expect(body.scrollHeight, 'body does not scroll').toBeLessThanOrEqual(body.clientHeight);
+        // The cap itself: the frame less the blanket padding above and below, once.
+        const cap = frameRect.height - 2 * tokenLength(canvasElement, '--blanket-pad-y');
+        await expect(modalRect.height, 'the panel stays under the cap').toBeLessThanOrEqual(cap);
+        await expect(modalRect.top - frameRect.top, 'the padding above shows once').toBeGreaterThanOrEqual(tokenLength(canvasElement, '--blanket-pad-y'));
     },
 };
 

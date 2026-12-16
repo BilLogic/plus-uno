@@ -560,6 +560,31 @@
         "CaughtUp"
       ]
     },
+    "ChecklistRow": {
+      "name": "Checklist row",
+      "componentName": "ChecklistRow",
+      "flow": "Toolkit",
+      "description": "One step of a session's setup checklist: a bordered row with a checkbox and the step in words, and an optional second line under it. One click anywhere on the row checks it; another unchecks it.",
+      "source": "design-system/src/flows/toolkit/session/ChecklistRow.jsx",
+      "storyFile": "design-system/src/flows/toolkit/session/ChecklistRow.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Checkbox"
+        ],
+        "templates": [],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Session view"
+      ],
+      "states": [
+        "Unchecked",
+        "Checked",
+        "WithSecondLine",
+        "TrackedStepWaiting",
+        "TrackedStepChecked"
+      ]
+    },
     "DueBanner": {
       "name": "Due banner",
       "componentName": "DueBanner",
@@ -686,6 +711,46 @@
         "UnansweredOnSubmit"
       ]
     },
+    "GoalCheckin": {
+      "name": "Goal check-in",
+      "componentName": "GoalCheckin",
+      "flow": "Toolkit",
+      "description": "The goal check-in: the view the student pop-up switches to, safe to share with the student. A message asks the tutor to share their screen, with Don't show again; the steps tracker names where the check-in is (Progress, Effort and, for a student prompted for one, Strategy), and a finished step opens again. A set or update cycle asks for each goal as a number, with its unit, steppers and a slider moving together, and last week under it (none when setting first goals); a check cycle reads the goals back with last week's bar. Strategy asks \"If I…\" and \"Then I will…\".",
+      "source": "design-system/src/flows/toolkit/session/GoalCheckin.jsx",
+      "storyFile": "design-system/src/flows/toolkit/session/GoalCheckin.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Heading",
+          "ProgressBar",
+          "ProgressTracker",
+          "Range",
+          "SectionMessage",
+          "Select",
+          "TextField"
+        ],
+        "templates": [],
+        "patterns": [
+          "Errors",
+          "Forms"
+        ]
+      },
+      "whereUsed": [
+        "Session view"
+      ],
+      "states": [
+        "ProgressUpdate",
+        "EffortUpdate",
+        "ProgressSet",
+        "Strategy",
+        "StrategyListOpen",
+        "StrategyMissing",
+        "StrategyChosen",
+        "ProgressCheck",
+        "EffortCheck",
+        "BannerHidden",
+        "WriteYourOwn"
+      ]
+    },
     "NoShowForm": {
       "name": "No-show",
       "componentName": "NoShowForm",
@@ -807,6 +872,45 @@
         "Sent"
       ]
     },
+    "RosterChanges": {
+      "name": "Roster changes",
+      "componentName": "RosterChanges",
+      "flow": "Toolkit",
+      "description": "Roster changes in the session view. Report a roster change is the form the student pop-up switches to from its More menu, sent to the supervisor to approve; around it, the preferred-name editor, the record matcher, the walk-in prompt and the supervisor's decisions at the next session.",
+      "source": "design-system/src/flows/toolkit/session/RosterChanges.jsx",
+      "storyFile": "design-system/src/flows/toolkit/session/RosterChanges.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "ButtonGroup",
+          "RadioGroup",
+          "SectionMessage",
+          "StatusTag",
+          "TextArea",
+          "TextField"
+        ],
+        "templates": [],
+        "patterns": [
+          "Errors",
+          "Forms",
+          "Notifications"
+        ]
+      },
+      "whereUsed": [
+        "Session view"
+      ],
+      "states": [
+        "WalkIn",
+        "PopupMore",
+        "EditName",
+        "NameSaved",
+        "ReportMoved",
+        "ReportSame",
+        "Sent",
+        "Outcome"
+      ]
+    },
     "RosterRecapSection": {
       "name": "Roster changes you sent",
       "componentName": "RosterRecapSection",
@@ -865,7 +969,7 @@
       "name": "Sessions list",
       "componentName": "SessionsList",
       "flow": "Toolkit",
-      "description": "The Sessions list: Open to you (fill-ins and weekly slots that fit the tutor's week, one action per row) and the Schedule below it, Mine or All sessions as a list or a week Calendar. Mine shows a range, searched, with the earlier sessions folded under one row. The Calendar shows one week, Monday to Friday, with Today, Previous week and Next week.",
+      "description": "The Sessions list: Open to you (fill-ins and weekly slots that fit the tutor's week, one action per row) and the Schedule below it, Mine or All sessions as a list or a week Calendar. Mine shows a range, searched, with earlier sessions under an Earlier band row. The Calendar shows one week, Monday to Friday, with Today, Previous week and Next week.",
       "source": "design-system/src/flows/toolkit/sessions/SessionsList.jsx",
       "storyFile": "design-system/src/flows/toolkit/sessions/SessionsList.stories.jsx",
       "builtFrom": {
@@ -876,7 +980,6 @@
           "DropdownMenu",
           "DynamicTable",
           "EmptyState",
-          "FilterButton",
           "Icon",
           "IconButton",
           "PopupSelect",
@@ -938,6 +1041,73 @@
         "SlotFilled"
       ]
     },
+    "StudentPopup": {
+      "name": "Student pop-up",
+      "componentName": "StudentPopup",
+      "flow": "Toolkit",
+      "description": "The student pop-up: one 8-column Modal for a student in Work with students, opened from the row's Notes and goals. Its header holds the student's full name, their goal status as the row words it, the sessions left this period and Close; under it, the tabs Tips and notes and Goals.",
+      "source": "design-system/src/flows/toolkit/session/StudentPopup.jsx",
+      "storyFile": "design-system/src/flows/toolkit/session/StudentPopup.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Accordion",
+          "AiIcon",
+          "Avatar",
+          "BulletChart",
+          "Button",
+          "ButtonGroup",
+          "ButtonItem",
+          "CloseButton",
+          "Comment",
+          "DropdownMenu",
+          "DynamicTable",
+          "EmptyState",
+          "FooterActions",
+          "Heading",
+          "Icon",
+          "IconButton",
+          "ProgressBar",
+          "ProgressTracker",
+          "RadioGroup",
+          "Range",
+          "SectionMessage",
+          "Select",
+          "Skeleton",
+          "StatusTag",
+          "Tag",
+          "TextArea",
+          "TextField",
+          "VisuallyHidden"
+        ],
+        "templates": [
+          "Modal",
+          "Section",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Forms"
+        ]
+      },
+      "whereUsed": [
+        "Session view"
+      ],
+      "states": [
+        "NoteEmpty",
+        "Typing",
+        "Saved",
+        "SaveFailed",
+        "TooLong",
+        "TipOpen",
+        "EveryConfidence",
+        "NoNotesYet",
+        "AllNotes",
+        "Goals",
+        "GoalsChecked",
+        "GoalsEmpty"
+      ]
+    },
     "StudentQuestions": {
       "name": "Student questions",
       "componentName": "StudentQuestions",
@@ -973,6 +1143,50 @@
         "ReadOnly",
         "ConcernChosen",
         "CollapsedWithError"
+      ]
+    },
+    "StudentRows": {
+      "name": "Student rows",
+      "componentName": "StudentRows",
+      "flow": "Toolkit",
+      "description": "The Students list in Work with students: one row per student to mark attendance and engagement, with each student's goal status and the Notes and goals button. Attendance comes first; engagement stays disabled until it is set and is empty for an absent student. The list keeps the session's fixed order: no sorting, selection, search or pages. Its \"Students\" heading is hidden, since the page title says enough. The Student column stays put when the table is too narrow and scrolls sideways.",
+      "source": "design-system/src/flows/toolkit/session/StudentRows.jsx",
+      "storyFile": "design-system/src/flows/toolkit/session/StudentRows.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "ButtonItem",
+          "DynamicTable",
+          "EmptyState",
+          "IconButton",
+          "SectionMessage",
+          "Skeleton",
+          "StatusTag",
+          "VisuallyHidden"
+        ],
+        "templates": [
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Loading"
+        ]
+      },
+      "whereUsed": [
+        "Session view"
+      ],
+      "states": [
+        "ToDo",
+        "Done",
+        "BeforeAttendance",
+        "Absent",
+        "AttendanceListOpen",
+        "EngagementListOpen",
+        "NoStudents",
+        "Loading",
+        "LoadError",
+        "Peak"
       ]
     },
     "StudentsList": {

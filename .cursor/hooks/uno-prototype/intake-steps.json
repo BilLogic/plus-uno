@@ -20,8 +20,8 @@
     },
     {
       "id": "Depth",
-      "definition": "How fully a single feature or path is worked through (happy path ↔ edge cases, empty/error states, and branching logic).",
-      "example": "Depth         low ─●────── high — happy path only"
+      "definition": "Which stories from the story set the artifact works through (main stories only ↔ edge stories: empty/error states, other roles, the data trail, branching logic). The placement names the story IDs in scope.",
+      "example": "Depth         low ─●────── high — M1–M2 only; E1–E6 deferred"
     },
     {
       "id": "Data/Content",
@@ -37,6 +37,7 @@
     "Figma wireframe",
     "concept image",
     "storyboard",
+    "canvas artifact",
     "static hi-fi mockup",
     "interactive prototype",
     "functional prototype",
@@ -50,7 +51,7 @@
       "progressLabel": "PRD gate · 1 of 2",
       "question": "Do you have a PRD?",
       "options": ["Yes", "No"],
-      "guidance": "Show the one-line flow map first and explain that a PRD (Notion link, local .md path, or inline text with user flows and acceptance criteria) is required at entry. If the designer answers No, write \"No\" to prd_check on the brief card and route them to skills/uno-synthesize (or @uno-bot in Slack)."
+      "guidance": "First look for a PRD already in this conversation: a link or path the designer gave, or one uno wrote earlier (uno-synthesize output). If there is one, ask neither PRD question: write \"Yes\" to prd_check and its link or path to prd_paste in this one turn, then run Step 1 and name that PRD as the source. Otherwise show the one-line flow map first and explain that a PRD (Notion link, local .md path, or inline text with user flows and acceptance criteria) is required at entry. If the designer answers No, write \"No\" to prd_check once (the hook then closes the card), route them to skills/uno-synthesize (or @uno-bot in Slack), and leave the card as it is."
     },
     {
       "id": "prd_paste",
@@ -58,7 +59,7 @@
       "type": "upload",
       "progressLabel": "PRD gate · 2 of 2",
       "question": "Paste a PRD link or text, or attach a PRD file.",
-      "guidance": "Record the PRD reference or summary in prd_paste on the brief card. Before asking Q1, complete Step 1 (Understand): ground against uno-blueprint and prior art, and summarize the PRD back without recommending a deliverable yet."
+      "guidance": "Skip this step when the PRD was already recorded from the conversation. Record the PRD reference or summary in prd_paste on the brief card. Before asking Q1, complete Step 1 (Understand): ground against uno-blueprint and prior art, and check whether the screen already exists in code and which canvas surface the runtime has (references/routing.md), and summarize the PRD back without recommending a deliverable yet."
     },
     {
       "id": "reflect_learn",
@@ -127,12 +128,13 @@
         "Figma wireframe",
         "concept image",
         "storyboard",
+        "canvas artifact",
         "static hi-fi mockup",
         "interactive prototype",
         "functional prototype",
         "hi-fi build on the design system"
       ],
-      "guidance": "Acknowledge the designer's framing from Q2 and route from the confirmed five dials using the routing table in skills/uno-prototype/SKILL.md: only Interaction high or Data/Content high sends work to a coded build; high Visual with none–low Interaction routes to the static hi-fi mockup in Figma on DS components. Recommend the deliverable the dials select plus 1–2 competing alternatives from the vocabulary, naming the tradeoff for each."
+      "guidance": "Acknowledge the designer's framing from Q2 and route from the confirmed five dials using the routing table in skills/uno-prototype/SKILL.md: only Interaction high or Data/Content high sends work to a coded build; high Visual with none–low Interaction routes to a canvas artifact (the static hi-fi mockup in Figma on DS components where the runtime has no Claude Design). Name the lead and the canvas surface picked and why (references/routing.md). Recommend the deliverable the dials select plus 1–2 competing alternatives from the vocabulary, naming the tradeoff for each."
     },
     {
       "id": "reflect_exclude",

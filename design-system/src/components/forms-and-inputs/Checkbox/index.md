@@ -186,7 +186,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `CheckboxGr
 | `isRequired` | bool | `false` | Set aria-required on the checkbox |
 | `description` | node | — | Secondary text under the label. It describes the box and does not name it. |
 | `illustration` | node | — | Decorative picture shown above the label when `appearance` is `tile`. |
-| `appearance` | enum | `'plain'` | `plain` (default) draws the box and label inline; `card` draws a bordered row; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. |
+| `appearance` | enum | `'plain'` | `plain` (default) draws the box and label inline; `card` draws a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. |
 | `onChange` | func | — | Called with `{ target: { name, value, checked } }` when the box is toggled. |
 | `onFocus` | func | — | Called with the focus event when the checkbox gains focus. |
 | `onBlur` | func | — | Called with the blur event when the checkbox loses focus. |

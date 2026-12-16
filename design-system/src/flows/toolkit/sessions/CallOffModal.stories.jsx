@@ -52,7 +52,7 @@ const DEFAULT_PROPS = {
 
 /** The Modal over a stand-in screen, still, as the docs draw it: it covers its positioned container. */
 const Framed = (props) => (
-    <div inert style={{ position: 'relative', minHeight: 'var(--size-5400)', width: '100%' }}>
+    <div inert style={{ position: 'relative', minHeight: 'var(--size-4000)', width: '100%' }}>
         <CallOffModal {...props} />
     </div>
 );
@@ -239,11 +239,11 @@ export const StatusInTheRow = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByText('Called off · Auto').closest('[tabindex="0"]'))
-            .toHaveAccessibleDescription('Sent Thu Nov 19, 1:48 pm. More than 12 hours out, so it is approved automatically. Sam R. is told.');
+            .toHaveAccessibleDescription('Sent Thu Nov 19, 1:48 PM. More than 12 hours out, so it is approved automatically. Sam R. is told.');
         await expect(canvas.getByText('Pending · Sam R.').closest('[tabindex="0"]'))
-            .toHaveAccessibleDescription('Sent Thu Nov 19, 1:48 pm. Under 12 hours: Sam R. records Excused or Unexcused. It stays open, with reminders to Sam R., until then.');
+            .toHaveAccessibleDescription('Sent Thu Nov 19, 1:48 PM. Under 12 hours: Sam R. records Excused or Unexcused. It stays open, with reminders to Sam R., until then.');
         await expect(canvas.getByText('Called off · Excused').closest('[tabindex="0"]'))
-            .toHaveAccessibleDescription('Sam R. recorded it as Excused Thu Nov 19, 3:05 pm.');
+            .toHaveAccessibleDescription('Sam R. recorded it as Excused Thu Nov 19, 3:05 PM.');
     },
 };
 
@@ -254,6 +254,6 @@ export const UnexcusedRowStatus = {
     play: async ({ canvasElement }) => {
         const tag = within(canvasElement).getByText('Called off · Unexcused');
         await expect(tag.closest('.plus-status')).toHaveClass('plus-status--danger');
-        await expect(tag.closest('[tabindex="0"]')).toHaveAccessibleDescription('Sam R. recorded it as Unexcused Thu Nov 19, 3:05 pm.');
+        await expect(tag.closest('[tabindex="0"]')).toHaveAccessibleDescription('Sam R. recorded it as Unexcused Thu Nov 19, 3:05 PM.');
     },
 };

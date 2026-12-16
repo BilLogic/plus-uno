@@ -2923,7 +2923,7 @@
             "soft",
             "tile"
           ],
-          "description": "`plain` (default) draws the box and label inline; `card` draws a bordered row; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end.",
+          "description": "`plain` (default) draws the box and label inline; `card` draws a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end.",
           "deprecated": null
         },
         {
@@ -5143,13 +5143,16 @@
         "Hovered",
         "Pressed",
         "Focused",
-        "Overflow"
+        "Overflow",
+        "TestBodyFieldFocusRing",
+        "TestBodyScrollbar"
       ],
       "tokens": [
         "--body-default",
         "--body-default-tracking",
         "--border-width-default",
         "--dialog-body-min-height",
+        "--dialog-body-ring-room",
         "--dialog-inline-sm",
         "--dialog-max-height",
         "--dialog-pad",
@@ -5162,6 +5165,8 @@
         "--ds-surface-material-overlay",
         "--ds-text",
         "--ds-text-subtle",
+        "--focus-ring-offset",
+        "--focus-ring-width",
         "--heading-md",
         "--heading-md-tracking",
         "--plus-overlay-max-height"
@@ -5755,6 +5760,7 @@
         "Widths",
         "ColumnsSizeToContent",
         "LongTextInLaterColumn",
+        "LinkNameOnTextEdge",
         "LinkNameTruncates",
         "NarrowPage",
         "Selection",
@@ -9813,6 +9819,7 @@
         "StaticBlanketRefusesToClose",
         "BlockingShadow",
         "SelectKeepsOverlayShadow",
+        "InlineSelectOverRaisedContent",
         "TypePassive",
         "TypeActive",
         "TypeAcknowledge",
@@ -9841,6 +9848,7 @@
         "BlanketInteractive",
         "BlanketLayers",
         "BlanketConfirmOverPanel",
+        "BlanketPercentHeight",
         "MotionOpenClose",
         "MotionReduced",
         "BlanketMotionOpenClose",
@@ -13604,7 +13612,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Row 3, at the end once a filter is applied: how many rows match, such as \"3 of 12\".",
+          "description": "Row 3, at the end: how many rows match, such as \"3 of 12\". The count ends the Search row whenever Search is present, zero included; Reset filters joins it once a filter is applied.",
           "deprecated": null
         },
         {
@@ -16415,7 +16423,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "How many rows match, such as \"3 of 12\", once a filter is applied; passed to the Section",
+          "description": "How many rows match, such as \"12 sessions\" or \"3 of 12\": it ends the Search row whenever Search is present, and Reset filters joins it once a filter is applied; passed to the Section",
           "deprecated": null
         },
         {

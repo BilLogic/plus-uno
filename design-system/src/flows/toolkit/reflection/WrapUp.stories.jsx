@@ -180,15 +180,15 @@ export const GapLinkOpensItsSection = {
     },
 };
 
-/** Form feedback asked and its 1 to 5 scale left blank: the scale is marked "Choose one". */
+/** Form feedback asked and its 1 to 5 scale left blank: the scale is marked "Choose one" with no summary line. */
 export const FormFeedbackUnansweredOnSubmit = {
     name: 'Form feedback unanswered on submit',
     args: { session: { ...REFLECTION_SESSION, formFeedbackDue: true }, initialAnswers: { 'wrap-up': SESSION_DONE } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'Submit' }));
-        await expect(await canvas.findByRole('link', { name: 'Form feedback: 1 question left' })).toBeInTheDocument();
         await expect(await group(canvas, 'On a scale from 1–5, how intuitive did you find the reflection form?')).toHaveTextContent('Choose one');
+        await expect(canvas.queryByText(/^Fix \d+ things? to continue$/), 'no summary for a gap marked in place only').toBeNull();
         await expect(canvas.queryByRole('dialog', { name: 'Reflection submitted' })).toBeNull();
     },
 };

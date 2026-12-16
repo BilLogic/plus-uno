@@ -5,16 +5,28 @@ import chartTheme, { CHART_BAR_RADIUS } from '@/dataviz/chartTheme';
 import { valueSpan } from '@/dataviz/chartFormat';
 import { BRAND, sortCategories } from '@/dataviz/palette';
 
+/** The quality ranges behind the bars on a 0 to 100 scale. */
+const QUALITY_BANDS = [
+    { from: 0, to: 60, color: 'var(--ds-background-danger)' },
+    { from: 60, to: 80, color: 'var(--ds-background-warning)' },
+    { from: 80, to: 100, color: 'var(--ds-background-success)' },
+];
+
 /**
  * BulletChart Component
- * Shows actual vs target values with qualitative ranges.
- * Great for KPI dashboards.
+ * Shows actual vs target values, over qualitative ranges only when asked.
+ * Great for KPI dashboards and for a goal's history against its target.
  */
 const BulletChart = ({
     data = [],
     categories = [],
     height = 200,
     sort = true,
+    bands = false,
+    max = 100,
+    vertical = false,
+    valueAxis = true,
+    unit,
 }) => {
     const { categories: orderedCategories, series: [{ data: orderedData }] } = useMemo(
         () => (sort ? sortCategories({ categories, series: [{ data }] }) : { categories, series: [{ data }] }),
@@ -27,7 +39,7 @@ const BulletChart = ({
             ...chartTheme.chart,
             type: 'bullet',
             height: height,
-            inverted: true
+            inverted: !vertical
         },
         title: { text: null },
         xAxis: {
@@ -37,24 +49,17 @@ const BulletChart = ({
         yAxis: {
             ...chartTheme.yAxis,
             gridLineWidth: 0,
-            plotBands: [{
-                from: 0,
-                to: 60,
-                color: 'var(--ds-background-danger)'
-            }, {
-                from: 60,
-                to: 80,
-                color: 'var(--ds-background-warning)'
-            }, {
-                from: 80,
-                to: 100,
-                color: 'var(--ds-background-success)'
-            }],
-            max: 100
+            // The value axis names nothing: the categories and the tooltip carry the words.
+            title: { text: null },
+            labels: { ...chartTheme.yAxis.labels, enabled: valueAxis },
+            plotBands: bands ? QUALITY_BANDS : [],
+            max
         },
         tooltip: {
             ...chartTheme.tooltip,
-            pointFormat: `${valueSpan('{point.y}')} (target: ${valueSpan('{point.target}')})`
+            pointFormat: unit
+                ? `${valueSpan('{point.y}')} of ${valueSpan('{point.target}')} ${unit}`
+                : `${valueSpan('{point.y}')} (target: ${valueSpan('{point.target}')})`
         },
         plotOptions: {
             bullet: {
@@ -94,6 +99,16 @@ BulletChart.propTypes = {
     height: PropTypes.number,
     /** Sort categories from most to least by default; pass false for ordinal or temporal axes. */
     sort: PropTypes.bool,
+    /** The danger, warning and success ranges behind the bars, on a 0 to 100 scale. Off by default; pass true to draw them. */
+    bands: PropTypes.bool,
+    /** The top of the value scale. Defaults to 100; pass the largest value the bars can reach when the values are not percentages. */
+    max: PropTypes.number,
+    /** Stand the bars upright, one column per category. Defaults to rows. */
+    vertical: PropTypes.bool,
+    /** Show the value scale's numbers. Pass false when the tooltip and a table beside the chart carry the values. */
+    valueAxis: PropTypes.bool,
+    /** The values' unit, as in "min". The tooltip then reads "20 of 40 min". */
+    unit: PropTypes.string,
 };
 
 export default BulletChart;

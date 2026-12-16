@@ -55,17 +55,22 @@ const statusTagAppearance = (status) => {
     }
 };
 
+/** Attendance marking: plain at 90% and up, warning from 61% to 89%, danger at 60% and below. */
+export const attendanceAppearance = (attendance) => {
+    if (attendance >= 90) return null;
+    if (attendance > 60) return 'warning';
+    return 'danger';
+};
+
 const renderAttendance = (attendance) => {
     if (attendance === null || attendance === undefined) {
         return <span style={{ color: 'var(--ds-text-subtle)' }}>None yet</span>;
     }
-    if (attendance >= 90) {
+    const appearance = attendanceAppearance(attendance);
+    if (!appearance) {
         return <span>{`${attendance}%`}</span>;
     }
-    if (attendance >= 70) {
-        return <StatusTag appearance="warning">{`${attendance}%`}</StatusTag>;
-    }
-    return <StatusTag appearance="danger">{`${attendance}%`}</StatusTag>;
+    return <StatusTag appearance={appearance}>{`${attendance}%`}</StatusTag>;
 };
 
 const normalizeViewKey = (view) => {

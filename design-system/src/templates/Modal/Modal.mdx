@@ -516,7 +516,7 @@ Footer buttons, real actions and Close, and which destructive tier, including ty
 ## Accessibility
 
 - The Modal is a dialog named by its title, which is its h1; a Section inside opens at h2. A Modal with a custom header needs its own name.
-- Focus moves into the Dialog on open (to the first input or control) and stays trapped until it closes, while the page behind stops scrolling. Escape, Close and the Blanket close it, and focus returns to what opened it.
+- Focus moves into the Dialog on open (to the first input or control) and stays trapped until it closes, while the page behind stops scrolling. Escape, Close and the Blanket close it, and focus returns to what opened it. Where a Modal holds a step-by-step view of its own, Close and Escape leave that view first, and Close names it ("Close check-in").
 - Set `blanket="static"` (or `false`) for an inline confirmation of a destructive action so a stray click outside does not abandon it.
 - A body that scrolls is a tab stop. With tabs, Left and Right move between tabs and the panel is named by its tab.
 - A blocked submit announces the first error; the color, icon, message and focus move carry it.

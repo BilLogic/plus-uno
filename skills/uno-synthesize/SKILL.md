@@ -3,23 +3,24 @@ name: uno-synthesize
 description: >
   Distills gathered context — Slack thread exports, interview transcripts,
   meeting notes, analytics pulls, docs — into a documented Findings & Takeaways
-  doc and, on the designer's explicit go, a PRD with its paired uno-blueprint
-  write. Use when the user says "synthesize this", "summarize the findings",
+  doc and, on the designer's explicit go, a checked story set (main and edge
+  user stories) and a PRD with its paired uno-blueprint write. Use when the user says "synthesize this", "summarize the findings",
   "what are the takeaways", "what did people say", "what would we build",
-  "draft the PRD", "write the update summary", or has collected raw context
+  "draft the PRD", "write the user stories", "what are the edge cases",
+  "write the update summary", or has collected raw context
   that needs distilling toward a build/no-build decision. Ingests existing
   context only — running new queries against raw data is uno-research.
 argument-hint: '[sources-to-distill | "draft the PRD"]'
 allowed-tools: Read, Grep, Glob, Write, Task, mcp__notion-plus__*
 embodiment: ide
-summary: The procedure lives in references/method.md (always load): ingest → findings toll gate → STOP at the designer's two gates → PRD → paired
+summary: The procedure lives in references/method.md (always load): ingest → findings toll gate → STOP at the designer's two gates → story set → PRD → paired
 ---
 
 # uno-synthesize — IDE face
 
 The procedure lives in [`references/method.md`](references/method.md) (always load):
-ingest → findings toll gate → STOP at the designer's two gates → PRD → paired
-blueprint write. This file adds only IDE execution — sources, tools, and the agents
+ingest → findings toll gate → STOP at the designer's two gates → story set
+(the third gate) → PRD → paired blueprint write. This file adds only IDE execution — sources, tools, and the agents
 this skill summons.
 
 ## When to use / when NOT
@@ -55,8 +56,9 @@ Say so — never claim a connection that isn't there.
 | 1 · Ingest | `Read`/`Grep`/`Glob` local material; pull referenced Notion pages via `mcp__notion-plus__*` |
 | 2 · Findings doc | summon **writers/notion** → Findings & Takeaways on the project hub's Research subpage |
 | 3 · STOP | present findings + recommendation; ask "enough context?" then "worth pursuing?"; wait for the designer |
-| 4 · PRD | **query uno-blueprint first** (Supabase MCP read, `docs/connectors/supabase/overview.md`) for the scenarios/paths/steps the PRD touches — the current-state section and downstream-effects reasoning cite blueprint rows, not memory; then draft inline for refinement; on approval, summon **writers/notion** → instantiate from the PRD template |
-| 5 · Paired write | on acceptance, summon **writers/blueprint** → stories/flows/screens to uno-blueprint **in the same action** as the PRD write; Roadmap card → `Design Status: Ready for Design` |
+| 4a · Story set | **query uno-blueprint first** (Supabase MCP read, `docs/connectors/supabase/overview.md`) for the scenarios/paths/steps the PRD touches — its lanes and cells supply the roles and the data trail, and the PRD's current-state section cites the same rows, not memory; load `references/story-set.md`; draft main and edge stories inline; ask the designer to mark each keep / defer / cut; wait |
+| 4b · PRD | draft from the findings and the marked set inline for refinement; on approval, summon **writers/notion** → instantiate from the PRD template |
+| 5 · Paired write | on acceptance, summon **writers/blueprint** → the kept stories, flows and screens to uno-blueprint **in the same action** as the PRD write; Roadmap card → `Design Status: Ready for Design` |
 
 No-go and not-sure outcomes at step 3 are deliverables too — see method § 3.
 
@@ -72,6 +74,7 @@ enforces convention surfaces and exact-match selects.
 | When | Load |
 |---|---|
 | always | `references/method.md` |
+| step 4a, the story set | `references/story-set.md` |
 | any Notion write | `docs/connectors/notion/overview.md` |
 | any blueprint read or write | `docs/connectors/supabase/overview.md` + `docs/connectors/supabase/blueprint.md` + `docs/connectors/supabase/blueprint-navigation.md` |
 | a findings page | `docs/conventions/writing.md` § Findings pages |
@@ -92,7 +95,8 @@ scenarios: `docs/evals/scenarios/uno-synthesize.md`.
 
 ## Hand-offs
 
-- PRD accepted (paired write done) → `skills/uno-prototype` (Flow 2 entry).
+- PRD accepted (paired write done) → `skills/uno-prototype` (Flow 2 entry); the
+  story IDs travel with the PRD, and the prototype's Depth dial picks from them.
 - Not worth pursuing → the documented sunset/postpone evidence closes the flow.
 - Not sure / thin evidence → more gathering, or `skills/uno-research` for new
   evidence.

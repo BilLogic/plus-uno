@@ -72,6 +72,16 @@ describe('findEscapes', () => {
         expect(findEscapes(canvas)).toEqual([]);
     });
 
+    it('ignores an input clipped to nothing, however big its box (the Range thumb parks its input that way)', () => {
+        const canvas = mount('<div id="canvas"><input type="range" style="position:fixed;clip-path:inset(50%);width:32px;height:32px"></div>');
+        expect(findEscapes(canvas)).toEqual([]);
+    });
+
+    it('still flags a big fixed element clipped only in part', () => {
+        const canvas = mount('<div id="canvas"><div style="position:fixed;clip-path:inset(10%);width:32px;height:32px"></div></div>');
+        expect(findEscapes(canvas)).toHaveLength(1);
+    });
+
     it('ignores a hidden overlay', () => {
         const canvas = mount('<div id="canvas"></div><div role="dialog" aria-modal="true" style="display:none"></div>');
         expect(findEscapes(canvas)).toEqual([]);

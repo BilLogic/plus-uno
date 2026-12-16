@@ -10,7 +10,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
  * opens read-only only on a step with a `View`. The real steps' own states
  * are tested in their stories.
  */
-const stand = vi.hoisted(() => ({ noteDone: false }));
+const stand = vi.hoisted(() => ({
+    noteDone: false,
+    sessionGaps: null,
+    wrapUpGaps: null,
+    contexts: [],
+}));
 
 vi.mock('./SessionInformationStep.jsx', () => ({
     default: {
@@ -20,11 +25,18 @@ vi.mock('./SessionInformationStep.jsx', () => ({
         help: '',
         initialAnswers: () => ({ attached: false }),
         Screen: ({ answers, onAnswersChange }) => (
-            <button type="button" id="recording-zone" onClick={() => onAnswersChange({ attached: true })}>
-                {answers.attached ? 'Attached' : 'Attach the recording'}
-            </button>
+            <div>
+                <button type="button" id="recording-zone" onClick={() => onAnswersChange({ attached: true })}>
+                    {answers.attached ? 'Attached' : 'Attach the recording'}
+                </button>
+                <input id="extra-field" aria-label="Extra field" />
+            </div>
         ),
-        validate: (answers) => (answers.attached ? [] : [{ id: 'recording-zone', label: 'Recording: attach the Zoom recording' }]),
+        validate: (answers, context) => {
+            stand.contexts.push(context);
+            if (stand.sessionGaps) return stand.sessionGaps(answers, context);
+            return answers.attached ? [] : [{ id: 'recording-zone', label: 'Recording: attach the Zoom recording' }];
+        },
     },
 }));
 
@@ -48,10 +60,15 @@ vi.mock('./WrapUpStep.jsx', () => ({
         title: 'Wrap-up',
         help: '',
         Screen: () => null,
-        validate: (answers, { flowAnswers }) => [
-            ...(stand.noteDone ? [] : [{ id: 'whole-session', label: 'Whole session: 1 question left' }]),
-            ...(flowAnswers['session-information'].attached ? [] : [{ id: 'recording-zone', label: 'Recording: attach the Zoom recording', step: 'session-information' }]),
-        ],
+        validate: (answers, context) => {
+            stand.contexts.push(context);
+            if (stand.wrapUpGaps) return stand.wrapUpGaps(answers, context);
+            const { flowAnswers } = context ?? {};
+            return [
+                ...(stand.noteDone ? [] : [{ id: 'whole-session', label: 'Whole session: 1 question left' }]),
+                ...(flowAnswers?.['session-information']?.attached ? [] : [{ id: 'recording-zone', label: 'Recording: attach the Zoom recording', step: 'session-information' }]),
+            ];
+        },
     },
 }));
 
@@ -61,6 +78,9 @@ const { REFLECTION_SESSION } = await import('../fixtures.js');
 afterEach(() => {
     cleanup();
     stand.noteDone = false;
+    stand.sessionGaps = null;
+    stand.wrapUpGaps = null;
+    stand.contexts = [];
 });
 
 const title = (name) => screen.findByRole('heading', { level: 1, name });
@@ -80,6 +100,47 @@ describe('ReflectionFlow, the shell', () => {
 
         await user.click(within(summary).getByRole('link', { name: 'Recording: attach the Zoom recording' }));
         await waitFor(() => expect(screen.getByRole('button', { name: 'Attach the recording' })).toHaveFocus());
+    });
+
+    it('a gap with summary: false blocks Next and shows no alert, and focus goes to the gap\'s id', async () => {
+        const user = userEvent.setup();
+        stand.sessionGaps = () => [{ id: 'recording-zone', summary: false }];
+        render(<ReflectionFlow />);
+        await title('Session information');
+
+        await user.click(screen.getByRole('button', { name: 'Next: Students' }));
+        expect(screen.getByRole('heading', { level: 1, name: 'Session information' })).toBeInTheDocument();
+        expect(screen.queryByRole('alert')).toBeNull();
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Attach the recording' })).toHaveFocus());
+    });
+
+    it('submitTried is false in validate\'s context before a failed Submit and true after', async () => {
+        const user = userEvent.setup();
+        render(<ReflectionFlow initialScreen="wrap-up" />);
+        await title('Wrap-up');
+
+        expect(stand.contexts.every((c) => c?.submitTried === false)).toBe(true);
+
+        await user.click(screen.getByRole('button', { name: 'Submit' }));
+        expect(await screen.findByRole('alert')).toHaveTextContent('Fix 1 thing to continue');
+        expect(stand.contexts[0]?.submitTried).toBe(false);
+        expect(stand.contexts.at(-1)?.submitTried).toBe(true);
+    });
+
+    it('a mix of summary and no-summary gaps counts only the summary ones in the title', async () => {
+        const user = userEvent.setup();
+        stand.sessionGaps = () => [
+            { id: 'recording-zone', summary: false },
+            { id: 'extra-field', label: 'Extra: fill this in' },
+        ];
+        render(<ReflectionFlow />);
+        await title('Session information');
+
+        await user.click(screen.getByRole('button', { name: 'Next: Students' }));
+        const summary = await screen.findByRole('alert');
+        expect(summary).toHaveTextContent('Fix 1 thing to continue');
+        expect(within(summary).getByRole('link', { name: 'Extra: fill this in' })).toBeInTheDocument();
+        expect(within(summary).queryByRole('link', { name: /recording/i })).toBeNull();
     });
 
     it('sends Submit to the step a gap names once the shown step has none', async () => {
@@ -119,6 +180,24 @@ describe('ReflectionFlow, the shell', () => {
         expect(screen.queryByText('Saved')).toBeNull();
         await user.click(screen.getByRole('button', { name: 'Attach the recording' }));
         expect(screen.getByRole('status')).toHaveTextContent('Saved');
+    });
+
+    it('reports the draft to a host as it changes: the screen and the answers, not on opening', async () => {
+        const user = userEvent.setup();
+        const onDraftChange = vi.fn();
+        render(<ReflectionFlow onDraftChange={onDraftChange} />);
+        await title('Session information');
+        expect(onDraftChange).not.toHaveBeenCalled();
+
+        await user.click(screen.getByRole('button', { name: 'Attach the recording' }));
+        expect(onDraftChange).toHaveBeenLastCalledWith({
+            screen: 'session-information',
+            answers: expect.objectContaining({ 'session-information': { attached: true } }),
+        });
+
+        await user.click(screen.getByRole('button', { name: 'Next: Students' }));
+        await title('How did each student do?');
+        expect(onDraftChange).toHaveBeenLastCalledWith(expect.objectContaining({ screen: 'students' }));
     });
 
     it('draws a step\'s titleAside beside its title, and Back to Reflections when opened from there', async () => {

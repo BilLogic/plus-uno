@@ -7,6 +7,8 @@
  */
 import React from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { Button, Sidebar } from "@/components";
+import { Frame, Page } from "@/templates";
 
 export default {
   // A test harness, not a page: `!dev` keeps it out of the sidebar while the
@@ -109,5 +111,54 @@ export const FullScreen = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(within(document.body).queryByRole("dialog")).toBeNull());
     await waitFor(() => expect(canvas.getByRole("button", { name: "Full screen" })).toHaveFocus());
+  },
+};
+
+const LINES = Array.from({ length: 80 }, (_, i) => `Line ${i + 1}`);
+
+/** An app screen sized by the viewport, as Flow stories write it: the drawn window is the viewport, so the real window never scrolls and a long page scrolls inside the Page area. */
+export const AppPageFillsTheWindow = {
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <div style={{ blockSize: "100vh" }}>
+      <Frame sidebar={<Sidebar user="tutor" activeId="home" />}>
+        <Page>
+          {LINES.map((line) => <p key={line}>{line}</p>)}
+          <Button>Save</Button>
+        </Page>
+      </Frame>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const frame = canvasElement.querySelector(".plus-frame");
+    const surface = canvasElement.querySelector(".plus-frame__surface");
+    const chrome = canvasElement.querySelector(".plus-browser-frame__chrome");
+    await waitFor(() => expect(document.documentElement.scrollHeight, "the real window has nothing to scroll").toBeLessThanOrEqual(window.innerHeight + 1));
+    await expect(Math.round(frame.getBoundingClientRect().bottom), "the app ends where the window ends").toBeLessThanOrEqual(window.innerHeight);
+    await expect(Math.round(frame.getBoundingClientRect().top), "the app starts under the browser bar").toBeGreaterThanOrEqual(Math.round(chrome.getBoundingClientRect().bottom));
+    await expect(surface.scrollHeight, "the long page scrolls inside the Page area").toBeGreaterThan(surface.clientHeight);
+    surface.scrollTop = 200;
+    await expect(window.scrollY).toBe(0);
+    await expect(Math.round(chrome.getBoundingClientRect().top), "the browser bar stays put").toBe(0);
+    const sidebar = canvasElement.querySelector(".plus-frame__sidebar");
+    await expect(Math.round(sidebar.getBoundingClientRect().bottom), "the Sidebar runs to the window's end and stays there").toBe(Math.round(frame.getBoundingClientRect().bottom));
+  },
+};
+
+/** A page with no Frame keeps its own height: the drawn window scrolls it, the real window does not. */
+export const LongPageScrollsInTheWindow = {
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <div data-testid="long-page">
+      {LINES.map((line) => <p key={line}>{line}</p>)}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const well = canvasElement.querySelector(".plus-page-view__well");
+    const page = within(canvasElement).getByTestId("long-page");
+    await waitFor(() => expect(document.documentElement.scrollHeight, "the real window has nothing to scroll").toBeLessThanOrEqual(window.innerHeight + 1));
+    await expect(page.offsetHeight, "the page keeps its own height").toBeGreaterThan(well.clientHeight);
+    await expect(well.scrollHeight, "the drawn window scrolls the page").toBeGreaterThan(well.clientHeight);
+    await expect(well, "a scroll region the keyboard can reach").toHaveAttribute("tabindex", "0");
   },
 };

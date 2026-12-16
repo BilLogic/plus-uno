@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import { Button, Heading, LinkButton, PageHeader, Select, Sidebar, TextArea } from '@/components';
 
 import { MISSED_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
+import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import { NO_SHOW_REASONS } from './NoShowFlow.fixtures.js';
 import SentConfirmation from './SentConfirmation.jsx';
@@ -100,7 +101,7 @@ export const NoShowFlowBody = ({
     );
 
     const sessions = useMemo(
-        () => (TUTOR_SESSIONS.some((s) => s.id === session.id) ? TUTOR_SESSIONS : [...TUTOR_SESSIONS, session]),
+        () => switcherSessions(TUTOR_SESSIONS, session),
         [session]
     );
 
@@ -111,12 +112,12 @@ export const NoShowFlowBody = ({
         switcher: {
             label: 'Switch session',
             value: session.id,
-            options: sessions.map((s) => ({ id: s.id, text: `${s.school} · ${s.teacher} · ${s.startLabel}` })),
+            options: switcherOptions(sessions),
         },
     }), [session.id, sessions]);
 
     useEffect(() => {
-        onSidebarChange?.(sidebarInner);
+        onSidebarChange?.({ inner: sidebarInner });
         return () => onSidebarChange?.(null);
     }, [onSidebarChange, sidebarInner]);
 
@@ -169,7 +170,7 @@ NoShowFlowBody.propTypes = {
     initialTried: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's Back to reflections. */
     onLeave: PropTypes.func,
-    /** Optional: called with the flow's inner Sidebar config when hosted in an outer Frame. */
+    /** Optional: called with `{ inner }`, the inner Sidebar config, when hosted in an outer Frame (null on leaving). */
     onSidebarChange: PropTypes.func,
     /** Whether the flow renders its own Frame (default false for body). */
     hasOwnFrame: PropTypes.bool,

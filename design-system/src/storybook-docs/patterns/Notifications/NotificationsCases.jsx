@@ -132,7 +132,7 @@ export const FlagOnPageCase = () => {
 /** Frame tier: system banner across the whole width above the Page and sortable StudentsTable. */
 export const TierFrameCase = () => (
     <BrowserWindow address="app.plus.org/students">
-        <Banner appearance="announcement">Scheduled maintenance Saturday 2–4 AM ET.</Banner>
+        <Banner appearance="announcement">Scheduled maintenance Saturday 2–4 AM.</Banner>
         <Page header={<DemoPageHeader title="Students" description="Lincoln Middle" />}>
             <Section title="Students">
                 <StudentsTable sortable count={3} />

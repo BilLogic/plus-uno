@@ -6,22 +6,21 @@ import {
     CountTag,
     DynamicTable,
     EmptyState,
-    FilterButton,
     IconButton,
     PopupSelect,
     SearchField,
     SegmentedControl,
     StatusTag,
     Tabs,
-    Tooltip,
 } from '@/components';
 import { Table } from '@/templates';
 
 import { JOIN_OPENS_MINUTES_BEFORE, SESSIONS_DEFAULT_NOW, SUPERVISOR } from '../fixtures.js';
 import { callOffShape, callOffTag, hasCallOffMenu } from './callOff.js';
-import { dayOf, joinTime as joinTimeBefore, toDate } from './slotDates.js';
+import { dayOf, toDate } from './slotDates.js';
+import { formatJoinTime, formatRowTime } from './sessionTimes.js';
 import CallOffMenu from './CallOffMenu.jsx';
-import { DescribedButton, TipTag } from './describedControls.jsx';
+import { DescribedButton, DescribedText, TipTag } from './describedControls.jsx';
 import SessionsWeekGrid, { WeekNav } from './SessionsWeekGrid.jsx';
 import { scheduleOf, shiftWeek, weekOfNow } from './weekGrid.js';
 
@@ -42,7 +41,7 @@ export const FORMATS = [
 
 /**
  * The ranges Mine can show. The longer ones draw a band over each week; every
- * range but Next week folds the earlier sessions under one row at the top.
+ * range but Next week lists the earlier sessions under an Earlier band row at the top.
  */
 export const RANGES = [
     { key: 'week', label: 'This week', hasBands: false, hasEarlier: true },
@@ -51,11 +50,30 @@ export const RANGES = [
     { key: 'semester', label: 'Semester', hasBands: true, hasEarlier: true },
 ];
 
+/** Sessions on one page of Mine; band rows don't count. */
+const MINE_ROWS_PER_PAGE = 25;
+
+/**
+ * One page of grouped sessions, from session `start` up to `end`, counted across the groups. A group's band
+ * sits over whichever of its sessions the page holds, so a band repeats at the top of a page its group
+ * continues onto and never ends a page alone.
+ */
+const pageOfGroups = (groups, start, end) => {
+    let offset = 0;
+    return groups.flatMap(({ band, rows }) => {
+        const from = Math.max(start - offset, 0);
+        const to = Math.min(end - offset, rows.length);
+        offset += rows.length;
+        if (from >= to) return [];
+        return [...(band ? [band] : []), ...rows.slice(from, to)];
+    });
+};
+
 const subtle = { color: 'var(--ds-text-subtle)' };
 const medium = { fontWeight: 'var(--type-weight-medium)' };
-/** Teacher and period stay together, so a cell that wraps drops them to the second line whole. */
-const periodText = { ...subtle, whiteSpace: 'nowrap' };
 const inline = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' };
+/** A date and its Today tag stay on one line, so the Date column is as wide as the two. */
+const dateAndTag = { ...inline, whiteSpace: 'nowrap' };
 
 /** A row's Type or Status tag, by what the row is. */
 const KIND_TAGS = {
@@ -97,8 +115,8 @@ const ESCALATION_TAGS = {
 /** Whether an earlier session still needs the tutor: a reflection owed or an upload stopped. */
 const needsYou = (row) => Boolean(REFLECTION_LEFT[row.reflection]);
 
-/** "15:30" less the join window, as the boards write a time: "3:15". */
-const joinTime = (start) => joinTimeBefore(start, JOIN_OPENS_MINUTES_BEFORE);
+/** "15:30" less the join window, as the boards write a time: "3:15 PM". */
+const joinTime = (start) => formatJoinTime(start, JOIN_OPENS_MINUTES_BEFORE);
 
 /** A value the caller may hold (`value` with `onChange`), or the list holds itself from `initial`. */
 export const useControllable = (value, initial, onChange) => {
@@ -110,15 +128,6 @@ export const useControllable = (value, initial, onChange) => {
     };
     return [isControlled ? value : own, set];
 };
-
-/** School in medium weight, then teacher and period in subtle text. */
-const schoolAndPeriod = (row) => (
-    <span>
-        <span style={medium}>{row.school}</span>
-        <span style={{ color: 'var(--ds-text-subtlest)' }}>{' · '}</span>
-        <span style={subtle}>{row.period}</span>
-    </span>
-);
 
 /** The one action an open row offers, if any: Take session on a fill-in, Sign up on a weekly slot with a spot left. */
 const actionText = (row) => {
@@ -144,49 +153,73 @@ const rowAction = (row, { onTakeSession, onSignUp }, from) => {
     return <Button text={text} spacing="compact" aria-label={actionLabel(row)} onClick={onClick} />;
 };
 
-// The columns. Every column but School and period sets a width, so the
-// school, teacher and period, the longest text in a row, take the room left.
-// The widths are steps of the smallest width token: a date (in Mine with its
-// Today tag), a time range, a count of tutors or a line about students
-// ("Set at session start"), a tag, and one compact Button. They are sized to
-// read whole on a 1280 screen with the Sidebar open, where Mine leaves School
-// and period too little room for one line, so there it wraps (`SCHOOL_WRAPS`).
+// The columns. Every column but School sets a width, so the school name takes
+// the room left. The widths are steps of the smallest width token: a date (in
+// Mine with its Today tag), a time range, a teacher, a count of tutors, a tag,
+// and one compact Button. Sized so that on a 1280 screen with the Sidebar open,
+// every row of all three tables is one line
+// and no table scrolls sideways.
 const WIDTH = {
     date: 'calc(var(--width-500) * 1.75)',
     mineDate: 'var(--width-1000)',
-    time: 'calc(var(--width-500) * 1.5)',
-    tutors: 'calc(var(--width-500) * 1.5)',
-    students: 'var(--width-1000)',
-    tag: 'var(--width-1000)',
+    time: 'calc(var(--width-500) * 1.75)',
+    period: 'calc(var(--width-500) * 2.25)',
+    tutors: 'calc(var(--width-500) * 1.25)',
+    tag: 'calc(var(--width-500) * 1.875)',
     longTag: 'var(--width-1400)',
-    action: 'calc(var(--width-500) * 1.75)',
+    action: 'calc(var(--width-500) * 1.625)',
 };
-const head = (dateWidth, people, peopleWidth, kind, kindWidth) => ({
+const OPEN_HEAD = {
     cells: [
-        { key: 'date', content: 'Date', isSortable: true, width: dateWidth },
+        { key: 'date', content: 'Date', isSortable: true, width: WIDTH.date },
         { key: 'time', content: 'Time', isSortable: true, width: WIDTH.time },
-        { key: 'school', content: 'School and period', isSortable: true },
-        { key: 'people', content: people, isSortable: true, width: peopleWidth },
-        { key: 'kind', content: kind, isSortable: true, width: kindWidth },
+        { key: 'school', content: 'School', isSortable: true },
+        { key: 'period', content: 'Teacher', isSortable: true, width: WIDTH.period },
+        { key: 'tutors', content: 'Tutors', isSortable: true, width: WIDTH.tutors },
+        { key: 'kind', content: 'Type', isSortable: true, width: WIDTH.tag },
         { key: 'action', content: 'Action', width: WIDTH.action },
     ],
-});
-const OPEN_HEAD = head(WIDTH.date, 'Tutors', WIDTH.tutors, 'Type', WIDTH.tag);
-const ALL_HEAD = head(WIDTH.date, 'Tutors', WIDTH.tutors, 'Status', WIDTH.tag);
-const MINE_HEAD = head(WIDTH.mineDate, 'Students', WIDTH.students, 'Status', WIDTH.longTag);
+};
+const ALL_HEAD = {
+    cells: [
+        { key: 'date', content: 'Date', isSortable: true, width: WIDTH.date },
+        { key: 'time', content: 'Time', isSortable: true, width: WIDTH.time },
+        { key: 'school', content: 'School', isSortable: true },
+        { key: 'period', content: 'Teacher', isSortable: true, width: WIDTH.period },
+        { key: 'tutors', content: 'Tutors', isSortable: true, width: WIDTH.tutors },
+        { key: 'kind', content: 'Status', isSortable: true, width: WIDTH.tag },
+        { key: 'action', content: 'Action', width: WIDTH.action },
+    ],
+};
+const MINE_HEAD = {
+    cells: [
+        { key: 'date', content: 'Date', isSortable: true, width: WIDTH.mineDate },
+        { key: 'time', content: 'Time', isSortable: true, width: WIDTH.time },
+        { key: 'school', content: 'School', isSortable: true },
+        { key: 'period', content: 'Teacher', isSortable: true, width: WIDTH.period },
+        { key: 'status', content: 'Status', isSortable: true, width: WIDTH.longTag },
+        { key: 'action', content: 'Action', width: WIDTH.action },
+    ],
+};
 
-/** A Mine row's School and period cell wraps to a second line when the row has too little room for one. */
-const SCHOOL_WRAPS = { overflow: 'wrap' };
+/**
+ * A Mine cell that does not end in an ellipsis. A cell of tags or a
+ * Button keeps them whole, text being what an ellipsis is for.
+ */
+const NO_ELLIPSIS = { overflow: 'wrap' };
 
-/** A row of Open to you or All sessions (`from`: `open` or `all`): date, time, school and period, tutors, its tag, and its action if it has one. */
+
+/** A row of Open to you or All sessions (`from`: `open` or `all`): date, time, school, teacher, tutors, its tag, and its action if it has one. */
 const openRow = (row, handlers, from) => {
     const tag = tagOf(row);
+    const time = formatRowTime(row);
     return {
         key: row.id,
         cells: [
             { key: row.sortDate, content: <span style={medium}>{row.date}</span> },
-            { key: row.sortTime, content: row.time },
-            { key: row.school, content: schoolAndPeriod(row) },
+            { key: row.sortTime, content: time },
+            { key: row.school, content: <span style={medium}>{row.school}</span> },
+            { key: row.period, content: row.period },
             { key: row.tutors, content: <span style={subtle}>{row.tutors}</span> },
             { key: tag.text, content: <StatusTag appearance={tag.appearance}>{tag.text}</StatusTag> },
             { key: 'action', align: 'end', content: rowAction(row, handlers, from) },
@@ -196,7 +229,7 @@ const openRow = (row, handlers, from) => {
 
 /** The words a Mine row is found by: what it shows, its tag (or its call-off's) included. */
 const mineSearchText = (row, callOff) => [
-    row.date, row.time, row.school, row.period, row.students,
+    row.date, formatRowTime(row), row.school, row.period, row.students,
     row.canceled ? 'Canceled by the school' : '', (callOff ?? row.tag)?.text,
 ].join(' ');
 
@@ -229,8 +262,11 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
             ? <TipTag id={`${row.id}-tag`} tip={row.tag.tip} appearance={row.tag.appearance}>{row.tag.text}</TipTag>
             : <StatusTag appearance={row.tag.appearance}>{row.tag.text}</StatusTag>;
         statusKey = row.tag.text;
+    } else if (isToday) {
+        status = <StatusTag appearance="info">{`Join opens ${join}`}</StatusTag>;
+        statusKey = 'Scheduled';
     } else {
-        status = <span style={subtle}>{isToday ? `Join opens ${join}` : 'Scheduled'}</span>;
+        status = <StatusTag appearance="neutral">Scheduled</StatusTag>;
         statusKey = 'Scheduled';
     }
     const rowActionOf = () => {
@@ -249,13 +285,15 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
         if (!hasCallOffMenu(row, now, callOff)) return null;
         return <CallOffMenu row={row} isSent={Boolean(callOff)} onCallOff={onCallOff} onWithdraw={onWithdrawCallOff} />;
     };
+    const time = formatRowTime(row);
     return {
         key: row.id,
         cells: [
             {
                 key: `${row.day} ${row.start}`,
+                ...NO_ELLIPSIS,
                 content: (
-                    <span style={inline}>
+                    <span style={dateAndTag}>
                         <span style={medium}>{row.date}</span>
                         {isToday ? <StatusTag appearance="info">Today</StatusTag> : null}
                     </span>
@@ -264,35 +302,31 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
             {
                 key: row.start,
                 content: canceled
-                    ? <span style={{ color: 'var(--ds-text-subtlest)', textDecoration: 'line-through' }}>{row.time}</span>
-                    : row.time,
+                    ? <span style={{ color: 'var(--ds-text-subtlest)', textDecoration: 'line-through' }}>{time}</span>
+                    : time,
             },
             {
                 key: row.school,
-                ...SCHOOL_WRAPS,
-                content: (
-                    <span>
-                        {canceled ? (
-                            <span style={subtle}>{row.school}</span>
-                        ) : (
-                            <DescribedButton
-                                id={`${row.id}-open-tip`}
-                                tip={openTip}
-                                appearance="link"
-                                text={row.school}
-                                onClick={() => onOpenSession?.(row)}
-                            />
-                        )}
-                        {' '}
-                        <span style={periodText}>{row.period}</span>
-                    </span>
+                content: canceled ? (
+                    <span style={subtle}>{row.school}</span>
+                ) : (
+                    <DescribedButton
+                        id={`${row.id}-open-tip`}
+                        tip={openTip}
+                        appearance="link"
+                        text={row.school}
+                        onClick={() => onOpenSession?.(row)}
+                    />
                 ),
             },
-            { key: row.students, content: <span style={subtle}>{row.students}</span> },
-            { key: statusKey, content: status },
+            { key: row.period, content: row.period },
+            { key: statusKey, ...NO_ELLIPSIS, content: status },
+            // Where the session view opened from: climbing back out returns focus to this cell's Button.
             {
                 key: 'action',
                 align: 'end',
+                ...NO_ELLIPSIS,
+                'data-drill-row': row.id,
                 content: rowActionOf(),
             },
         ],
@@ -301,10 +335,46 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
 
 /** The words an earlier row is found by: what it shows, and the tags of what is left of it. A reflected row is not found by "Reflected". */
 const earlierSearchText = (row) => [
-    row.date, row.time, row.school, row.period, row.students,
+    row.date, formatRowTime(row), row.school, row.period, row.students,
     REFLECTION_LEFT[row.reflection]?.tag,
     row.escalation ? ESCALATION_TAGS[row.escalation.state].text : '',
 ].join(' ');
+
+/**
+ * An earlier row's one status tag. An escalation in review is what shows, with
+ * what is left of the reflection in its tooltip; otherwise the reflection's own
+ * tag shows, and a closed escalation is in its tooltip.
+ */
+const earlierStatus = (row) => {
+    const left = REFLECTION_LEFT[row.reflection];
+    const leftTip = left ? left.tip ?? row.uploadTip : null;
+    const escalation = row.escalation ? ESCALATION_TAGS[row.escalation.state] : null;
+    if (escalation && row.escalation.state === 'review') {
+        const reflection = left ? `${left.tag}: ${leftTip}` : 'Reflected.';
+        return {
+            text: escalation.text,
+            content: (
+                <TipTag id={`${row.id}-escalation`} tip={`${row.escalation.tip} ${reflection}`} appearance={escalation.appearance}>
+                    {escalation.text}
+                </TipTag>
+            ),
+        };
+    }
+    const closed = escalation ? `Escalation closed. ${row.escalation.tip}` : null;
+    if (left) {
+        return {
+            text: left.tag,
+            content: (
+                <TipTag id={`${row.id}-left`} tip={closed ? `${leftTip} ${closed}` : leftTip} appearance="warning">{left.tag}</TipTag>
+            ),
+        };
+    }
+    const reflected = <StatusTag appearance="success" iconBefore="check">Reflected</StatusTag>;
+    return {
+        text: 'Reflected',
+        content: closed ? <DescribedText id={`${row.id}-escalation`} tip={closed}>{reflected}</DescribedText> : reflected,
+    };
+};
 
 /**
  * A row of the Earlier group: what is left of the session (Reflected, or
@@ -313,7 +383,8 @@ const earlierSearchText = (row) => [
  */
 const earlierRow = (row, handlers) => {
     const left = REFLECTION_LEFT[row.reflection];
-    const escalation = row.escalation ? ESCALATION_TAGS[row.escalation.state] : null;
+    const status = earlierStatus(row);
+    const time = formatRowTime(row);
     let action;
     if (left) {
         action = (
@@ -347,40 +418,30 @@ const earlierRow = (row, handlers) => {
         key: row.id,
         cells: [
             { key: `${row.day} ${row.start}`, content: <span style={medium}>{row.date}</span> },
-            { key: row.start, content: row.time },
-            { key: row.school, ...SCHOOL_WRAPS, content: schoolAndPeriod(row) },
-            { key: row.students, content: <span style={subtle}>{row.students}</span> },
-            {
-                key: left ? left.tag : 'Reflected',
-                content: (
-                    <span style={inline}>
-                        {left ? (
-                            <TipTag id={`${row.id}-left`} tip={left.tip ?? row.uploadTip} appearance="warning">{left.tag}</TipTag>
-                        ) : (
-                            <StatusTag appearance="success" iconBefore="check">Reflected</StatusTag>
-                        )}
-                        {escalation ? (
-                            <TipTag id={`${row.id}-escalation`} tip={row.escalation.tip} appearance={escalation.appearance}>{escalation.text}</TipTag>
-                        ) : null}
-                    </span>
-                ),
-            },
+            { key: row.start, content: time },
+            { key: row.school, content: <span style={medium}>{row.school}</span> },
+            { key: row.period, content: row.period },
+            { key: status.text, ...NO_ELLIPSIS, content: status.content },
             // Where a reflection opened from: climbing back out returns focus to this cell's Button, past the row's tags.
-            { key: 'action', align: 'end', 'data-drill-row': row.id, content: action },
+            { key: 'action', align: 'end', ...NO_ELLIPSIS, 'data-drill-row': row.id, content: action },
         ],
     };
 };
 
-/** A row across every column, headed by its one cell: the Earlier group's toggle, or a week's band. */
+/** A row across every column, headed by its one cell: the Earlier band, or a week's band. */
 const spanRow = (key, content, style) => ({
     key,
     cells: [{ key, role: 'rowheader', colSpan: MINE_HEAD.cells.length, overflow: 'wrap', style, content }],
 });
 
-/** The week's band over its rows, on the longer ranges. */
-const bandRow = (band) => spanRow(
-    `band-${band}`,
-    <span className="body-sm" style={{ ...medium, ...subtle }}>{band}</span>,
+/** A band over its rows: a week's on the longer ranges, or the Earlier band, whose count follows its label. */
+const bandRow = (band, after, key = `band-${band}`) => spanRow(
+    key,
+    <span style={inline}>
+        <span className="body-sm" style={{ ...medium, ...subtle }}>{band}</span>
+        {after ? ' ' : null}
+        {after}
+    </span>,
     { background: 'var(--ds-surface-sunken)' },
 );
 
@@ -413,55 +474,34 @@ const OpenTitle = ({ count }) => (
 OpenTitle.propTypes = { count: PropTypes.number.isRequired };
 
 /**
- * The Earlier group's toggle: its label and a count of its sessions, or, when
- * any needs the tutor, how many do, in the warning color. The count's tip
- * opens over the count and is the toggle's accessible description.
- * `aria-expanded` says whether it is open.
+ * The Earlier band: its label, then a count of its sessions, or, when any
+ * needs the tutor, how many do, in the warning color. A count with a tip takes
+ * focus and shows the tip, which is also its description.
  */
-const EarlierToggle = ({ earlier, isOpen, onToggle }) => {
-    const id = useId();
+const earlierBandRow = (earlier, shown) => {
+    // The warning counts every earlier session that needs the tutor, whatever a search hides.
     const owed = earlier.rows.filter(needsYou).length;
     const count = owed ? (
         // CountTag draws a number only, so the count that says who needs the tutor is a StatusTag.
         <StatusTag appearance="warning">{`${owed} need you`}</StatusTag>
     ) : (
         <CountTag
-            value={earlier.rows.length}
-            label={`${earlier.rows.length} ${earlier.rows.length === 1 ? 'session' : 'sessions'}`}
+            value={shown}
+            label={`${shown} ${shown === 1 ? 'session' : 'sessions'}`}
         />
     );
-    return (
-        <>
-            <Button
-                appearance="subtle"
-                iconBefore={isOpen ? 'chevron-down' : 'chevron-right'}
-                aria-expanded={isOpen}
-                aria-describedby={earlier.countTip ? id : undefined}
-                onClick={() => onToggle(!isOpen)}
-            >
-                <span style={inline}>
-                    {earlier.label}
-                    {' '}
-                    {earlier.countTip ? <Tooltip text={earlier.countTip}><span>{count}</span></Tooltip> : count}
-                </span>
-            </Button>
-            {earlier.countTip ? <span id={id} className="visually-hidden">{earlier.countTip}</span> : null}
-        </>
+    return bandRow(
+        earlier.label,
+        earlier.countTip ? <DescribedText id="sessions-earlier-count-tip" tip={earlier.countTip}>{count}</DescribedText> : count,
+        'earlier',
     );
 };
 
 const earlierShape = PropTypes.shape({
     label: PropTypes.string.isRequired,
     countTip: PropTypes.string,
-    defaultOpen: PropTypes.bool,
     rows: PropTypes.arrayOf(PropTypes.object).isRequired,
 });
-
-EarlierToggle.propTypes = {
-    earlier: earlierShape.isRequired,
-    isOpen: PropTypes.bool.isRequired,
-    onToggle: PropTypes.func.isRequired,
-};
 
 const NO_EARLIER = { label: '', rows: [] };
 
@@ -469,7 +509,7 @@ const NO_EARLIER = { label: '', rows: [] };
  * The Sessions list: Open to you (fill-ins and weekly slots that fit the
  * tutor's week, one action per row) and the Schedule below it, Mine or All
  * sessions as a list or a week Calendar. Mine shows a range, searched, with
- * the earlier sessions folded under one row. The Calendar shows one week,
+ * earlier sessions under an Earlier band row. The Calendar shows one week,
  * Monday to Friday, with Today, Previous week and Next week.
  */
 const SessionsList = ({
@@ -505,8 +545,22 @@ const SessionsList = ({
     const [search, setSearch] = useControllable(searchProp, '', onSearchChange);
     const [format, setFormat] = useControllable(formatProp, defaultFormat, onFormatChange);
     const [week, setWeek] = useControllable(weekProp, weekOfNow(now), onWeekChange);
-    const [isEarlierOpen, setEarlierOpen] = useState(Boolean(earlier.defaultOpen));
     const [sort, setSort] = useState({ key: 'date', order: 'ascending' });
+    const [page, setPage] = useState(1);
+
+    // A new range, search or sort starts the list again from page 1.
+    const handleRangeChange = (next) => {
+        setRange(next);
+        setPage(1);
+    };
+    const handleSearchChange = (next) => {
+        setSearch(next);
+        setPage(1);
+    };
+    const handleSort = ({ key, sortOrder }) => {
+        setSort({ key, order: sortOrder });
+        setPage(1);
+    };
     const rangeMenuId = useId();
     const handlers = {
         onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection, onCallOff, onWithdrawCallOff,
@@ -523,49 +577,66 @@ const SessionsList = ({
     const sessionCount = weeks.reduce((n, week) => n + week.rows.length, 0);
     const hasEarlier = range.hasEarlier && earlier.rows.length > 0;
     const earlierMatches = hasEarlier ? earlier.rows.filter((row) => matches(earlierSearchText(row))) : [];
+    const showEarlierBand = earlierMatches.length > 0;
+    const showWeekBands = range.hasBands || showEarlierBand;
     const noMatch = Boolean(query) && sessionCount === 0 && earlierMatches.length === 0;
-    const earlierShown = isEarlierOpen ? earlierMatches : [];
 
     // Date descending puts the latest week first; the Earlier group stays on top.
     const weeksInOrder = sort.key === 'date' && sort.order === 'descending' ? [...weeks].reverse() : weeks;
     const resetFilters = () => {
         setSearch('');
         setRange(RANGES[0].key);
+        setPage(1);
     };
 
-    const mineRows = noMatch ? [] : [
-        ...(hasEarlier ? [spanRow('earlier', <EarlierToggle earlier={earlier} isOpen={isEarlierOpen} onToggle={setEarlierOpen} />)] : []),
-        ...sortGroup(earlierShown.map((row) => earlierRow(row, handlers)), sort),
-        ...weeksInOrder.flatMap((week) => [
-            ...(range.hasBands ? [bandRow(week.band)] : []),
-            ...sortGroup(week.rows.map((row) => mineRow(row, today, handlers, { now, callOff: callOffs[row.id], supervisor })), sort),
-        ]),
-    ];
+    const totalSessions = sessionCount + earlierMatches.length;
+    const totalPages = Math.max(1, Math.ceil(totalSessions / MINE_ROWS_PER_PAGE));
+    const currentPage = Math.min(Math.max(1, page), totalPages);
+    const startIndex = (currentPage - 1) * MINE_ROWS_PER_PAGE;
+    const endIndex = startIndex + MINE_ROWS_PER_PAGE;
 
-    // Composed in the search slot because the Section ends the row with its `count` only once a filter is
-    // applied, and the range is never applied in that sense: it always holds a value, yet the count always shows.
+    const groups = [];
+    if (earlierMatches.length > 0) {
+        groups.push({
+            band: showEarlierBand ? earlierBandRow(earlier, earlierMatches.length) : null,
+            rows: sortGroup(earlierMatches.map((row) => earlierRow(row, handlers)), sort),
+        });
+    }
+    weeksInOrder.forEach((week) => {
+        groups.push({
+            band: showWeekBands ? bandRow(week.band) : null,
+            rows: sortGroup(week.rows.map((row) => mineRow(row, today, handlers, { now, callOff: callOffs[row.id], supervisor })), sort),
+        });
+    });
+
+    const mineRows = noMatch ? [] : pageOfGroups(groups, startIndex, endIndex);
+
     const isCalendar = format === 'calendar';
     const weekNav = <WeekNav monday={week} onToday={() => setWeek(weekOfNow(now))} onShift={(by) => setWeek(shiftWeek(week, by))} />;
-    const listTools = view === 'mine' ? (
-        <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', flexWrap: 'wrap' }}>
-            <SearchField placeholder="Search sessions" spacing="compact" value={search} onValueChange={setSearch} />
-            <PopupSelect
-                id={rangeMenuId}
-                label="Time range"
-                trigger={<FilterButton label="Show" text={range.label} />}
-                value={range.key}
-                options={RANGES.map((r) => ({ value: r.key, label: r.label }))}
-                onChange={setRange}
-                isSearchable={false}
-                marker="check"
-            />
-            <span className="body-sm" style={subtle} role="status">
-                {`${sessionCount} ${sessionCount === 1 ? 'session' : 'sessions'}`}
-            </span>
-        </span>
-    ) : null;
-    // The Calendar's controls stand where the list's search and range do, in Mine and All sessions alike.
-    const scheduleTools = isCalendar ? weekNav : listTools;
+    const isMineList = !isCalendar && view === 'mine';
+    const searchControl = isCalendar ? weekNav : isMineList ? (
+        <SearchField placeholder="Search sessions" spacing="compact" value={search} onValueChange={handleSearchChange} />
+    ) : undefined;
+    const filters = isMineList ? [
+        {
+            key: 'range',
+            label: 'Show',
+            text: range.label,
+            menu: (trigger) => (
+                <PopupSelect
+                    id={rangeMenuId}
+                    label="Time range"
+                    trigger={trigger}
+                    value={range.key}
+                    options={RANGES.map((r) => ({ value: r.key, label: r.label }))}
+                    onChange={handleRangeChange}
+                    isSearchable={false}
+                    marker="check"
+                />
+            ),
+        },
+    ] : undefined;
+    const count = isMineList ? `${sessionCount} ${sessionCount === 1 ? 'session' : 'sessions'}` : undefined;
 
     return (
         <>
@@ -603,7 +674,9 @@ const SessionsList = ({
                         onChange={setFormat}
                     />
                 )}
-                search={scheduleTools}
+                search={searchControl}
+                filters={filters}
+                count={count}
             >
                 {isCalendar ? (
                     <SessionsWeekGrid
@@ -634,11 +707,13 @@ const SessionsList = ({
                         label="Your sessions"
                         head={MINE_HEAD}
                         rows={mineRows}
-                        totalRows={sessionCount + earlierShown.length}
+                        totalRows={totalSessions}
                         sortKey={sort.key}
                         sortOrder={sort.order}
-                        onSort={({ key, sortOrder }) => setSort({ key, order: sortOrder })}
-                        rowsPerPage={25}
+                        onSort={handleSort}
+                        page={currentPage}
+                        onSetPage={setPage}
+                        rowsPerPage={MINE_ROWS_PER_PAGE}
                         state={noMatch ? 'no results' : undefined}
                         noResultsView={(
                             <EmptyState
@@ -678,7 +753,7 @@ SessionsList.propTypes = {
     mine: PropTypes.objectOf(PropTypes.arrayOf(weekShape)),
     /**
      * The Earlier group at the top of Mine: its `label`, its `rows` (each with `reflection`: `reflected`, `owed` or
-     * `upload` with its `uploadTip`, and an optional `escalation`, `{ state, tip }`), a `countTip` for its count, and whether it starts open.
+     * `upload` with its `uploadTip`, and an optional `escalation`, `{ state, tip }`), and a `countTip` for its count.
      */
     earlier: earlierShape,
     /** All sessions: every session a tutor could join, the tutor's own (`kind: 'mine'`), fill-ins they took (`kind: 'took'`), slots they signed up for (`kind: 'signed'`) and full slots (`full`) included. */
