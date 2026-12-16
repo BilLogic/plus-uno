@@ -76,7 +76,10 @@ const flagOf = ({ id, result, session, supervisor }, { onUndo, onSeeOpen, onView
         icon: <Icon name="circle-check" color="success" />,
         title: `You're on ${where}`,
         children: 'Added to your schedule.',
-        actions: [{ text: 'Undo', onClick: () => onUndo?.(id) }],
+        actions: [
+            { text: 'Undo', onClick: () => onUndo?.(id) },
+            { text: 'Add to calendar', onClick: () => onAddToCalendar?.(id) },
+        ],
         // Undo with a timer: the countdown shows how long Undo stays, and the take holds when it ends.
         timer: true,
         autohide,
@@ -131,7 +134,7 @@ TakeFillInFlag.propTypes = {
     onSeeOpen: PropTypes.func,
     /** View in schedule on a signed-up Flag: called with the Flag's `id`, to show the slot's new sessions. */
     onViewInSchedule: PropTypes.func,
-    /** Add to calendar on a signed-up Flag: called with the Flag's `id`, for the host to add the slot's sessions to a calendar. */
+    /** Add to calendar on a signed-up or fill-in Flag: called with the Flag's `id`, for the host to add the sessions to a calendar. */
     onAddToCalendar: PropTypes.func,
     /** A Flag's ×, or the end of a Flag's countdown: called with the Flag's `id`. */
     onDismiss: PropTypes.func,

@@ -39,6 +39,11 @@ export const SESSIONS_PARTS = [
         purpose: FLOW_PARTS_DATA.Toolkit.CallOffModal.description,
         docsId: 'flows-toolkit-parts-sessions-call-off--docs',
     },
+    {
+        name: 'Calendar sync',
+        purpose: FLOW_PARTS_DATA.Toolkit.CalendarSyncModal.description,
+        docsId: 'flows-toolkit-parts-sessions-calendar-sync--docs',
+    },
 ];
 
 /**

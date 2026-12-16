@@ -496,6 +496,44 @@
         "QuestionReady"
       ]
     },
+    "CalendarSyncModal": {
+      "name": "Calendar sync",
+      "componentName": "CalendarSyncModal",
+      "flow": "Toolkit",
+      "description": "Calendar sync Modal: automatically sync all sessions to Google Calendar or Apple Calendar. Passive Modal with Close and Escape; focus returns to the control that opened it.",
+      "source": "design-system/src/flows/toolkit/sessions/CalendarSyncModal.jsx",
+      "storyFile": "design-system/src/flows/toolkit/sessions/CalendarSyncModal.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "CloseButton",
+          "Link",
+          "SectionMessage",
+          "TextField",
+          "Tooltip"
+        ],
+        "templates": [
+          "Card",
+          "Modal"
+        ],
+        "patterns": [
+          "Common actions",
+          "Notifications"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Default",
+        "LinkCopied",
+        "ClipboardBlocked",
+        "AppleDidNotOpen",
+        "AppleDidNotOpenClipboardBlocked",
+        "TestModalFitAt1280",
+        "TestModalFitAt1024"
+      ]
+    },
     "CallOffModal": {
       "name": "Call off",
       "componentName": "CallOffModal",

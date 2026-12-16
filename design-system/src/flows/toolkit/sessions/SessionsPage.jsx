@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
-import { Sidebar } from '@/components';
+import { Button, PageHeader, Sidebar } from '@/components';
 import { Frame, Page } from '@/templates';
 
 import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TODAY_SESSION_TAB, TUTOR, slotDays } from '../fixtures.js';
@@ -10,6 +10,7 @@ import { REFLECTIONS_SIDEBAR_GROUPS } from '../reflections/ReflectionsPage.jsx';
 import SessionsList, {
     FORMATS, OPEN_TITLE, RANGES, VIEWS, actionLabel, useControllable,
 } from './SessionsList.jsx';
+import CalendarSyncModal from './CalendarSyncModal.jsx';
 import CallOffModal from './CallOffModal.jsx';
 import { callOffShape } from './callOff.js';
 import { moreLabel } from './CallOffMenu.jsx';
@@ -20,7 +21,7 @@ import { mondayOf } from './slotDates.js';
 import { weekOfNow } from './weekGrid.js';
 
 export {
-    CallOffModal, FORMATS, RANGES, SessionsList, SignUpModal, TakeFillInFlag, VIEWS, useSessionsSession,
+    CalendarSyncModal, CallOffModal, FORMATS, RANGES, SessionsList, SignUpModal, TakeFillInFlag, VIEWS, useSessionsSession,
 };
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -133,7 +134,8 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule', calendar: 's
 const SessionsPageContent = ({
     state, session, now, onAddToCalendar,
     view: viewProp, onViewChange, range: rangeProp, onRangeChange,
-    format: formatProp, defaultFormat = 'calendar', onFormatChange, week: weekProp, onWeekChange, ...listProps
+    format: formatProp, defaultFormat = 'calendar', onFormatChange, week: weekProp, onWeekChange,
+    openCalendarSync, syncOpen, ...listProps
 }) => {
     // A state drawn on another day reads its own "now" unless one is given.
     const pageNow = now ?? SESSIONS_PAGE[state].now ?? SESSIONS_DEFAULT_NOW;
@@ -281,10 +283,12 @@ const SessionsPageContent = ({
         };
     };
 
-    // Add to calendar hands the slot to the host; the Flag stays.
+    // Add to calendar hands the slot to the host and opens the Calendar sync Modal.
     const addToCalendar = (flagId) => {
         const flag = session.flags.find((f) => f.id === flagId);
         if (flag) onAddToCalendar?.(flag.session);
+        const opener = flagButton(flagId, 'Add to calendar') || document.activeElement;
+        openCalendarSync?.(opener);
     };
 
     const modal = (
@@ -308,7 +312,7 @@ const SessionsPageContent = ({
             onSend={sendCallOff}
         />
     );
-    const covered = Boolean(signing?.open || callingOff?.open);
+    const covered = Boolean(signing?.open || callingOff?.open || syncOpen);
 
     return (
         <div ref={pageRef} style={{ display: 'contents' }}>
@@ -390,14 +394,86 @@ OwnSessionsPageContent.propTypes = {
  * The body of the Sessions page (everything inside the Frame): Open to you,
  * then the Schedule, and the Flags each take leaves top right.
  */
-export const SessionsPageBody = ({ state = 'open', session, ...props }) => (
-    <Page title="Sessions">
-        {/* A drawn state starts the page afresh: what was taken, the range, search and Earlier group. A host's session outlives the page. */}
-        {session
-            ? <SessionsPageContent key={state} state={state} session={session} {...props} />
-            : <OwnSessionsPageContent key={state} state={state} {...props} />}
-    </Page>
-);
+export const SessionsPageBody = ({
+    state = 'open',
+    session,
+    calendarFeedHref = 'https://app.example.edu/calendar/feed/sample-token.ics',
+    calendarHelpHref = 'https://help.example.edu/calendar-sync',
+    calendarSync,
+    ...props
+}) => {
+    const [syncOpen, setSyncOpen] = useState(false);
+    const [syncOpener, setSyncOpener] = useState(null);
+    const headerActionRef = useRef(null);
+    const overlay = useContext(SessionsOverlay);
+
+    const getHeaderButton = () => headerActionRef.current?.querySelector('button') || document.querySelector('.plus-page-header-actions button');
+
+    const openSync = (opener) => {
+        setSyncOpener(opener ?? getHeaderButton());
+        setSyncOpen(true);
+        overlay?.setCovered(true);
+    };
+
+    const closeSync = () => {
+        setSyncOpen(false);
+        overlay?.setCovered(false);
+        requestAnimationFrame(() => {
+            if (syncOpener?.isConnected) {
+                syncOpener.focus();
+            } else {
+                getHeaderButton()?.focus();
+            }
+        });
+    };
+
+    const syncModal = (
+        <CalendarSyncModal
+            isOpen={syncOpen}
+            feedHref={calendarFeedHref}
+            helpHref={calendarHelpHref}
+            onClose={closeSync}
+            {...calendarSync}
+        />
+    );
+
+    const contentProps = {
+        ...props,
+        calendarFeedHref,
+        calendarHelpHref,
+        calendarSync,
+        openCalendarSync: openSync,
+        syncOpen,
+    };
+
+    return (
+        <Page
+            header={(
+                <PageHeader
+                    title="Sessions"
+                    actions={(
+                        <div ref={headerActionRef} style={{ display: 'contents' }}>
+                            <Button
+                                iconBefore="calendar"
+                                text="Calendar sync"
+                                appearance="default"
+                                onClick={(e) => openSync(e.currentTarget)}
+                            />
+                        </div>
+                    )}
+                />
+            )}
+        >
+            {/* A drawn state starts the page afresh: what was taken, the range, search and Earlier group. A host's session outlives the page. */}
+            <div inert={syncOpen || undefined} aria-hidden={syncOpen || undefined} style={{ display: 'contents' }}>
+                {session
+                    ? <SessionsPageContent key={state} state={state} session={session} {...contentProps} />
+                    : <OwnSessionsPageContent key={state} state={state} {...contentProps} />}
+            </div>
+            {overlay?.host ? createPortal(syncModal, overlay.host) : syncModal}
+        </Page>
+    );
+};
 
 SessionsPageBody.propTypes = {
     /**
@@ -446,6 +522,21 @@ SessionsPageBody.propTypes = {
     onCallOff: PropTypes.func,
     /** Withdraw call-off in a row's More actions: called with the session. The page restores the row itself. */
     onWithdrawCallOff: PropTypes.func,
+    /** The calendar feed link (HTTPS). */
+    calendarFeedHref: PropTypes.string,
+    /** The Help article link (HTTPS). */
+    calendarHelpHref: PropTypes.string,
+    /** Injectable handlers and overrides for the Calendar sync modal. */
+    calendarSync: PropTypes.shape({
+        copy: PropTypes.func,
+        copyText: PropTypes.func,
+        openApple: PropTypes.func,
+        openWebcal: PropTypes.func,
+        onCopyLink: PropTypes.func,
+        onOpenApple: PropTypes.func,
+        alertMs: PropTypes.number,
+        handoffMs: PropTypes.number,
+    }),
     /**
      * The call-offs the host holds, by session id: each `{ mode, reason, sentAt, decision? }`, `sentAt` when it was sent
      * and `decision` the supervisor's, `{ outcome: 'excused' | 'unexcused', at }`. Read on every render, so a decision

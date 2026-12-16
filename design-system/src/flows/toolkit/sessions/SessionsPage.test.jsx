@@ -1039,7 +1039,7 @@ describe('SessionsPageBody', () => {
             expect(tag.closest('[tabindex="0"]')).toHaveAccessibleDescription('You signed up for Tuesdays');
         });
 
-        it('Add to calendar reports the slot through onAddToCalendar: the Flag and the sign-up stay', async () => {
+        it('Add to calendar reports the slot through onAddToCalendar and opens the Calendar sync modal', async () => {
             const user = userEvent.setup();
             const onAddToCalendar = vi.fn();
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} onAddToCalendar={onAddToCalendar} />);
@@ -1050,7 +1050,10 @@ describe('SessionsPageBody', () => {
             expect(onAddToCalendar).toHaveBeenCalledTimes(1);
             expect(onAddToCalendar).toHaveBeenCalledWith(expect.objectContaining({ school: 'Westview K-8', date: 'Tue from Dec 1' }));
             expect(flagOf(SIGNED_UP)).toBeInTheDocument();
-            expect(screen.queryByRole('dialog')).toBeNull();
+            const syncDialog = await screen.findByRole('dialog', { name: 'Calendar sync' });
+            expect(syncDialog).toBeInTheDocument();
+            await user.click(within(syncDialog).getByRole('button', { name: 'Close' }));
+            expect(screen.queryByRole('dialog', { name: 'Calendar sync' })).toBeNull();
             expect(screen.getByRole('tab', { name: 'Mine' })).toHaveAttribute('aria-selected', 'true');
             expect(screen.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: This week');
         });
@@ -1882,5 +1885,76 @@ describe('Schedule, Calendar', () => {
         expect(within(grid()).getAllByRole('listitem')).toHaveLength(23);
         expect(hours()[0]).toBe('8 AM');
         expect(hours()).toHaveLength(9);
+    });
+
+    describe('Calendar sync entry points', () => {
+        it('page header has Calendar sync button that opens the modal, and focus returns to it on close', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            const headerBtn = screen.getByRole('button', { name: 'Calendar sync' });
+            expect(headerBtn).toBeInTheDocument();
+
+            await user.click(headerBtn);
+            const dialog = await screen.findByRole('dialog', { name: 'Calendar sync' });
+            expect(dialog).toBeInTheDocument();
+
+            const closeBtn = within(dialog).getByRole('button', { name: 'Close' });
+            await user.click(closeBtn);
+            expect(screen.queryByRole('dialog', { name: 'Calendar sync' })).toBeNull();
+            await waitFor(() => expect(headerBtn).toHaveFocus());
+        });
+
+        it('taking a fill-in produces a flag with Add to calendar that opens the modal and calls onAddToCalendar', async () => {
+            const user = userEvent.setup();
+            const onAddToCalendar = vi.fn();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} onAddToCalendar={onAddToCalendar} />);
+
+            const takeBtn = screen.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' });
+            await user.click(takeBtn);
+
+            const flag = await screen.findByText('Added to your schedule.');
+            const flagContainer = flag.closest('.plus-flag');
+            const undoBtn = within(flagContainer).getByRole('button', { name: 'Undo' });
+            const addCalBtn = within(flagContainer).getByRole('button', { name: 'Add to calendar' });
+            expect(undoBtn).toBeInTheDocument();
+            expect(addCalBtn).toBeInTheDocument();
+
+            await user.click(addCalBtn);
+            expect(onAddToCalendar).toHaveBeenCalledWith(expect.objectContaining({ school: 'Lincoln Middle' }));
+            const dialog = await screen.findByRole('dialog', { name: 'Calendar sync' });
+            expect(dialog).toBeInTheDocument();
+
+            // Closing returns focus to the flag button
+            const closeBtn = within(dialog).getByRole('button', { name: 'Close' });
+            await user.click(closeBtn);
+            expect(screen.queryByRole('dialog', { name: 'Calendar sync' })).toBeNull();
+            await waitFor(() => expect(addCalBtn).toHaveFocus());
+        });
+
+        it('when a flag opened the modal and that flag is dismissed, focus returns to the header Calendar sync button', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+
+            const takeBtn = screen.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' });
+            await user.click(takeBtn);
+
+            const flag = await screen.findByText('Added to your schedule.');
+            const flagContainer = flag.closest('.plus-flag');
+            const addCalBtn = within(flagContainer).getByRole('button', { name: 'Add to calendar' });
+            await user.click(addCalBtn);
+
+            const dialog = await screen.findByRole('dialog', { name: 'Calendar sync' });
+            expect(dialog).toBeInTheDocument();
+
+            // Flag element is removed from DOM while modal is open
+            flagContainer.remove();
+
+            const closeBtn = within(dialog).getByRole('button', { name: 'Close' });
+            await user.click(closeBtn);
+            expect(screen.queryByRole('dialog', { name: 'Calendar sync' })).toBeNull();
+
+            const headerBtn = screen.getByRole('button', { name: 'Calendar sync' });
+            await waitFor(() => expect(headerBtn).toHaveFocus());
+        });
     });
 });

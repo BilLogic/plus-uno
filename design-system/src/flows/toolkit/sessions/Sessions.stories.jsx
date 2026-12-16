@@ -23,10 +23,11 @@ import SessionsPage from './SessionsPage.jsx';
  * primary Button signs the tutor up (`onSignUp` hears it, with the table),
  * the slot leaves Open to you, its sessions land in Mine tagged New, and a
  * Flag offers View in schedule and Add to calendar (`onAddToCalendar` hears
- * it); a slot that filled meanwhile says so in the same Modal and signs no one
+ * it, and it opens Calendar sync); a slot that filled meanwhile says so in the same Modal and signs no one
  * up (`onSlotFilled` hears it instead). Every other row action reports its row
  * through `onOpenSession`, `onStartReflection`, `onUpload` or
- * `onOpenReflection`; nothing opens yet. A scheduled session's More actions
+ * `onOpenReflection`; nothing opens yet. Calendar sync in the page header
+ * opens the Calendar sync Modal. A scheduled session's More actions
  * calls it off or asks for a swap from one Modal, "Can’t make it?", with a
  * required Reason and, under 12 hours out, a warning; sending (`onCallOff`
  * hears it) leaves a Flag, the row's status shows the call-off, and the menu
@@ -390,6 +391,9 @@ export const ViewInSchedule = {
 
         await userEvent.click(within(flag).getByRole('button', { name: 'Add to calendar' }));
         await expect(args.onAddToCalendar).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Westview K-8' }));
+        const syncDialog = await canvas.findByRole('dialog', { name: 'Calendar sync' });
+        await expect(syncDialog).toBeInTheDocument();
+        await userEvent.click(within(syncDialog).getByRole('button', { name: 'Close' }));
         await expect(canvas.getByText(SIGNED_UP)).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: This week');
 
@@ -1371,5 +1375,30 @@ export const TestBlockTitlesFit = {
         const cut = labels.filter((label) => label.scrollWidth > label.clientWidth);
         await expect(cut.length, 'some schools are too long for their column, so the ellipsis is exercised').toBeGreaterThan(0);
         cut.forEach((label) => expect(getComputedStyle(label).textOverflow).toBe('ellipsis'));
+    },
+};
+
+/**
+ * The Calendar sync Modal open over the Sessions page.
+ * Opened from the header Calendar sync button; Escape or Close returns focus to the button.
+ */
+export const CalendarSyncOpen = {
+    name: 'Calendar sync open',
+    tags: TEST,
+    render: (args) => <SessionsPage {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const headerBtn = await canvas.findByRole('button', { name: 'Calendar sync' });
+        await userEvent.click(headerBtn);
+        const dialog = await canvas.findByRole('dialog', { name: 'Calendar sync' });
+        await expect(dialog).toBeInTheDocument();
+        await expect(within(dialog).getByRole('heading', { name: 'Calendar sync' })).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Open in Apple' })).toBeInTheDocument();
+
+        const closeBtn = within(dialog).getByRole('button', { name: 'Close' });
+        await userEvent.click(closeBtn);
+        await waitFor(() => expect(canvas.queryByRole('dialog', { name: 'Calendar sync' })).toBeNull());
+        await waitFor(() => expect(headerBtn).toHaveFocus());
     },
 };
