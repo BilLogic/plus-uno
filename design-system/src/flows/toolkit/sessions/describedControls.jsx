@@ -24,16 +24,32 @@ DescribedButton.propTypes = {
     tip: PropTypes.string.isRequired,
 };
 
-/** A StatusTag that takes focus, with a tooltip that is also its accessible description. */
-export const TipTag = ({ id, tip, appearance, children }) => (
+/**
+ * Content that takes focus, with a tooltip that is also its accessible
+ * description: a span around `children`, which carries any other props
+ * (`className`, `style`). For text or a tag; never around a control, which
+ * would nest one focus stop in another.
+ */
+export const DescribedText = ({ id, tip, children, ...spanProps }) => (
     <>
         <Tooltip text={tip}>
-            <span tabIndex={0} aria-describedby={id}>
-                <StatusTag appearance={appearance}>{children}</StatusTag>
-            </span>
+            <span tabIndex={0} aria-describedby={id} {...spanProps}>{children}</span>
         </Tooltip>
         <span id={id} className="visually-hidden">{tip}</span>
     </>
+);
+
+DescribedText.propTypes = {
+    id: PropTypes.string.isRequired,
+    tip: PropTypes.string.isRequired,
+    children: PropTypes.node.isRequired,
+};
+
+/** A StatusTag that takes focus, with a tooltip that is also its accessible description. */
+export const TipTag = ({ id, tip, appearance, children }) => (
+    <DescribedText id={id} tip={tip}>
+        <StatusTag appearance={appearance}>{children}</StatusTag>
+    </DescribedText>
 );
 
 TipTag.propTypes = {

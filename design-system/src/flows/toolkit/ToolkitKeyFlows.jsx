@@ -26,9 +26,9 @@ export const PART_LINKS = {
 };
 
 /**
- * Key flows across Toolkit: Reflections, Reflection, Report what happened, No-show, and Sessions.
+ * Key flows across Toolkit: Reflections, Reflection, Report what happened, No-show, Sessions and the session view.
  * Walk titles, steps, Part links, and "Done when" lines copied from TKR-Flows.txt; the Sessions
- * walks from the Toolkit Sessions flow board.
+ * walks from the Toolkit Sessions flow board, the session view's walk among them (its first step so far).
  */
 export const KEY_FLOWS = [
     {
@@ -206,6 +206,21 @@ export const KEY_FLOWS = [
         doneWhen: 'Done when the call-off or swap Flag appears and the session row displays its call-off status.',
         storyId: 'flows-toolkit-sessions--call-off-menu',
         linkText: 'Open in Sessions →',
+    },
+    {
+        id: 'session-view',
+        title: 'As a tutor, I want to prepare in Zoom, mark attendance and engagement, write notes, and run goal check-ins so that my session data carries into Reflect.',
+        category: 'Happy path',
+        tagColor: 'green',
+        steps: [
+            {
+                number: 1,
+                text: 'Enter Get ready, review the tip from last time, check off the Join and record steps (room range auto-checks once the lead finishes assignments), and click Next: Work with students; use the ⋯ menu for Request lead tutor if needed.',
+            },
+        ],
+        doneWhen: 'Done when every present or late student has attendance, engagement, a completed check-in (Goals set, Goals checked, or Goals updated), and their session note carried into Reflect.',
+        storyId: 'flows-toolkit-session-view--whole-flow',
+        linkText: 'Open in Session view →',
     },
 ];
 

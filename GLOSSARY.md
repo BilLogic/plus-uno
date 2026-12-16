@@ -99,6 +99,14 @@ A Zoom sub-room for one-on-one tutoring.
 The product requirements for one Roadmap card, written in Notion before any prototype.
 _Avoid_: "spec", "ticket"
 
+**Story set**:
+Every user story one **PRD** has to answer: the main stories (`M<n>`, the ideal path) and the edge stories (`E<n>`) found by walking each through six lenses, each marked keep, defer or cut by the designer before the PRD is drafted. Kept stories become the PRD's acceptance criteria; the prototype's Depth dial picks from the set by ID.
+_Avoid_: "use cases", "scenarios" (a blueprint word)
+
+**Data trail**:
+The route one piece of data takes across roles: who reads it next and when it appears for them, who else can change it, how the others learn of a change, and which change wins when two act at once. One of the **Story set**'s six lenses, and the one a screen-by-screen read misses.
+_Avoid_: "handoff" (that is the uno-publish rail)
+
 **Build spec**:
 The GitHub issue that turns a PRD into buildable work (user stories, decisions, tests), labeled `ready-for-agent`.
 _Avoid_: bare "spec", "PRD" for it

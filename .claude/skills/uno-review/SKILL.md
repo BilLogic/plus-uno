@@ -9,7 +9,7 @@ description: >
   "critique", "check against the design system", "poke holes", "run design QA",
   when an artifact exits uno-prototype, before uno-publish hands off, or when
   Dev Status flips to Ready for QA (RTT). Mandatory input: a one-line artifact
-  manifest (fidelity / tools / PRD link). It never fixes what it finds — fixes
+  manifest (fidelity / tools / PRD link / stories built and deferred). It never fixes what it finds — fixes
   route to uno-prototype (artifact) or uno-maintain (harness/docs).
 argument-hint: "[artifact + manifest (fidelity / tools / PRD link)]"
 allowed-tools: Read, Grep, Glob, Bash, Task

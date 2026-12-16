@@ -63,6 +63,7 @@ export const usePageView = (mode = 'always') => {
     const [wellWidth, setWellWidth] = useState(0);
     const [layoutWidth, setLayoutWidth] = useState(0);
     const [pageHeight, setPageHeight] = useState(0);
+    const [overflowsDown, setOverflowsDown] = useState(false);
 
     useLayoutEffect(() => {
         setInDocs(inDocsPage(layerRef.current));
@@ -83,16 +84,22 @@ export const usePageView = (mode = 'always') => {
             page.style.inlineSize = `${natural}px`;
             setWellWidth(width);
             setLayoutWidth(natural);
-            setPageHeight(page.offsetHeight);
+            setPageHeight(page.scrollHeight);
+            setOverflowsDown(well.scrollHeight > well.clientHeight + 1);
         };
         measure();
         if (typeof ResizeObserver === 'undefined') return undefined;
         // The well is read only when its width changed and the page only for its height, so a
         // read never feeds the observer that triggered it.
+        const readDown = () => setOverflowsDown(well.scrollHeight > well.clientHeight + 1);
         const wellObserver = new ResizeObserver(() => {
             if (well.clientWidth !== lastWidth) measure();
+            else readDown();
         });
-        const pageObserver = new ResizeObserver(() => setPageHeight(page.offsetHeight));
+        const pageObserver = new ResizeObserver(() => {
+            setPageHeight(page.scrollHeight);
+            readDown();
+        });
         wellObserver.observe(well);
         pageObserver.observe(page);
         return () => {
@@ -131,7 +138,13 @@ export const usePageView = (mode = 'always') => {
     const fitScale = layoutWidth ? Math.min(1, floor2(wellWidth / layoutWidth)) : 1;
     let scale = zoom === 'fit' ? fitScale : ZOOMS.find((z) => z.key === zoom).scale;
     if (fullScreen || !showBar) scale = 1;
-    return { zoom, setZoom, fullScreen, setFullScreen, layerRef, wellRef, pageRef, layoutWidth, pageHeight, scale, showBar, needed };
+    // A story's own canvas at real size: the drawn window is the viewport (see BrowserFrame).
+    const windowed = !inDocs && !fullScreen && scale === 1;
+    // Filling the window changes the page's own height, so it is read again in the same frame as the switch.
+    useLayoutEffect(() => {
+        if (pageRef.current) setPageHeight(pageRef.current.scrollHeight);
+    }, [windowed]);
+    return { windowed, overflowsDown, zoom, setZoom, fullScreen, setFullScreen, layerRef, wellRef, pageRef, layoutWidth, pageHeight, scale, showBar, needed };
 };
 
 /** The props of the layer that holds the bar and the well: a fixed full-viewport dialog in full screen. */
@@ -190,7 +203,7 @@ PageViewBar.propTypes = { view: PropTypes.object.isRequired, ids: PropTypes.obje
 /** The page at its real width, scaled to the zoom; the well's height follows the scaled page. */
 export const PageViewWell = ({ view, children }) => {
     const scaled = view.scale < 1 && view.layoutWidth > 0;
-    const scrolls = view.fullScreen || (view.needed && view.zoom === '100');
+    const scrolls = view.fullScreen || (view.needed && view.zoom === '100') || Boolean(view.fills && view.overflowsDown);
     return (
         <div
             ref={view.wellRef}

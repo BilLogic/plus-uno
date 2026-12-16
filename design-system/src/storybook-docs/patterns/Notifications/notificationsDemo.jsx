@@ -115,7 +115,7 @@ export const SeverityRow = () => (
 /** The Frame tier: system news across the whole width, above the page. The Frame's own banner slot is Planned, so the picture sets the Banner above the Frame's content. */
 export const TierFrame = () => (
     <BrowserWindow address="app.plus.org/sessions">
-        <Banner appearance="announcement">Scheduled maintenance Saturday 2–4 AM ET.</Banner>
+        <Banner appearance="announcement">Scheduled maintenance Saturday 2–4 AM.</Banner>
         <Page header={<DemoPageHeader title="Sessions" description="This week" />} />
     </BrowserWindow>
 );

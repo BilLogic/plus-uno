@@ -1,0 +1,506 @@
+/**
+ * The redline measure step: runs in the page, returns plain data, judges nothing.
+ *
+ * Pass `measure` to Playwright's `page.evaluate`. It returns every visible
+ * flex or grid container and every control, each with its box, the computed
+ * styles the rules read (display, direction, wrap, gaps, and the inset:
+ * padding, plus the border when the box is framed by a visible border on
+ * every side, so it is the distance from the drawn edge to the content. A
+ * clear border, like the one a PLUS button keeps for its outline appearances,
+ * is slack; a border on one side is a divider the space is measured from), its role,
+ * its data hook and the id of its nearest measured ancestor, so the judge can
+ * walk groups and rows without a DOM. `direct` says that ancestor is its DOM
+ * parent, so it is one of the children that ancestor lays out. `positioned` marks an element taken out
+ * of flow (absolute or fixed), which its parent's layout does not place.
+ *
+ * A control is a button (`button`, `role="button"`, a button-type input) or a
+ * single-line field (a text-like input, `select`, `role="combobox"`, a
+ * single-line `role="textbox"`). A field's box is the one it draws: when the
+ * input itself paints nothing, its nearest painting ancestor within three
+ * levels, as a PLUS field paints its frame around a bare input.
+ *
+ * It also measures what the alignment and structure rules read: the
+ * design-system parts named in `parts.pick` (Cards, Sections, Tables, the
+ * Modal and Popup family, the floating Sidebar and Panels) with their part
+ * classes; anything stacked by z-index; anything drawing a box shadow, and
+ * whether it floats (it or an ancestor sits out of flow over the page:
+ * fixed, sticky, or absolute with a z-index); whether a control is disabled
+ * and whether an item is selected (`aria-current`, `aria-selected`). Each flex
+ * container and list lists its in-flow children's boxes (`items`), each marked
+ * `stack` when it is itself a block of two or more rows, with the lines of
+ * text it sets (`lines`).
+ *
+ * Navigation and lists: inside a region (`nav`, a tablist, menu, listbox or
+ * tree, or an outermost list), each row (a list item's link or button, or an
+ * item role) and each list's heading is measured with `nav` (its region, its
+ * list depth, `row` or `title`) and `lead`, the left of its first visible
+ * child or text: the edge its icon or text starts on, apart from the row's
+ * own box, which is where its highlight starts. A list records the heading
+ * that labels it (`heading`): the element before it that is a heading, or
+ * holds the element the list or its group is labelled by.
+ *
+ * A table records its first row's first and last cell edges (`cells`) and the
+ * Section column it spans (`edge`, from `parts.edges`), and whether it is
+ * wider than the box it scrolls in. A Popup surface (`parts.popups`) records
+ * the side and alignment its positioner reports and its trigger's box: the
+ * control whose `aria-controls` names it, or the one it is labelled by, or
+ * the one control on the page that reports it is expanded.
+ *
+ * Text: every element that sets text of its own carries `text` (its own text
+ * nodes, joined, apart from text visually hidden to 1px). An element measured
+ * only for its text is marked `textOnly`: it has a box, its text, the `phrase`
+ * (the whole visible text of the control, row, cell or paragraph it sits in,
+ * up to 120 characters) with that phrase's `phraseId`, and its `place` (inside
+ * navigation, inside the selected item of one, the page title, a Dialog, which
+ * repeated objects such as rows, Cards, forms and selects it sits in, whether
+ * one is a row, and which disclosure it
+ * is revealed by). The rules that read layout never see a text-only element.
+ *
+ * The docs chrome Storybook mounts beside every story (`#plus-docs-fab-root`)
+ * is not the page, and is not measured.
+ *
+ * The selector helper is the one the usage eval's render probe uses.
+ *
+ * @param {{ pick?: string[], edges?: string[], popups?: string[] }} [parts] `MEASURE_PARTS` from parts.mjs
+ */
+export function measure(parts = {}) {
+  const PICK = new Set(parts.pick ?? []);
+  const EDGES = parts.edges ?? [];
+  const POPUPS = parts.popups ?? [];
+  const round = (n) => Math.round(n * 100) / 100;
+  const px = (v) => {
+    const n = parseFloat(v);
+    return Number.isFinite(n) ? round(n) : 0;
+  };
+  const visible = (el) => {
+    if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+  const selectorOf = (el) => {
+    const one = (node) => {
+      // A generated id (`base-ui-_r_5u_`, `:r1:`) differs per render; a class names the part.
+      if (node.id && !/_r_|:r|\d{3,}/.test(node.id)) return `#${node.id}`;
+      const classes = [...node.classList].filter((c) => !/^(css|sc)-|\d{3,}/.test(c)).slice(0, 2);
+      return node.tagName.toLowerCase() + classes.map((c) => `.${CSS.escape(c)}`).join('');
+    };
+    const parts = [one(el)];
+    for (let node = el.parentElement; node && parts.length < 3 && node !== document.body; node = node.parentElement) parts.unshift(one(node));
+    return parts.join(' > ');
+  };
+  const labelOf = (el) => {
+    const named = el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.getAttribute('name');
+    if (named) return named.slice(0, 60);
+    const text = (el.innerText ?? el.textContent ?? '').replace(/\s+/g, ' ').trim();
+    return text ? text.slice(0, 60) : el.tagName.toLowerCase();
+  };
+  const hookOf = (el) => {
+    for (const { name, value } of el.attributes) if (name === 'data-redline' || name === 'data-testid' || name === 'data-part') return `${name}=${value}`;
+    return null;
+  };
+
+  const TEXT_INPUTS = new Set(['', 'text', 'email', 'number', 'search', 'password', 'tel', 'url', 'date', 'time', 'datetime-local', 'month', 'week']);
+  const BUTTON_INPUTS = new Set(['button', 'submit', 'reset']);
+  const kindOf = (el) => {
+    const role = el.getAttribute('role');
+    const tag = el.tagName;
+    if (tag === 'INPUT') {
+      const type = (el.getAttribute('type') || '').toLowerCase();
+      if (BUTTON_INPUTS.has(type)) return 'button';
+      if (TEXT_INPUTS.has(type)) return 'field';
+      return null;
+    }
+    if (role === 'combobox' || role === 'spinbutton') return 'field';
+    if (role === 'textbox') return el.getAttribute('aria-multiline') === 'true' ? null : 'field';
+    if (tag === 'SELECT') return 'field';
+    if (role === 'button' || (tag === 'BUTTON' && !role)) return 'button';
+    return null;
+  };
+  const CLEAR = /rgba\(0, 0, 0, 0\)|transparent/;
+  /** A border a reader sees: some width, a style, and a color that is not clear. */
+  const drawn = (cs, side) => parseFloat(cs[`border${side}Width`]) > 0 && cs[`border${side}Style`] !== 'none' && !CLEAR.test(cs[`border${side}Color`]);
+  const SIDES = ['Top', 'Right', 'Bottom', 'Left'];
+  /** A frame: a visible border on every side, so its outer edge is the box's edge. One side alone is a divider. */
+  const framed = (cs) => SIDES.every((side) => drawn(cs, side));
+  const paints = (el) => {
+    const cs = getComputedStyle(el);
+    const border = SIDES.some((side) => drawn(cs, side));
+    const fill = !CLEAR.test(cs.backgroundColor);
+    return border || fill || (cs.boxShadow && cs.boxShadow !== 'none');
+  };
+  /** The box a field draws: itself, or the nearest painting ancestor within three levels. */
+  const frameOf = (el) => {
+    if (paints(el)) return el;
+    let node = el.parentElement;
+    for (let i = 0; node && i < 3; i += 1, node = node.parentElement) if (paints(node)) return node;
+    return el;
+  };
+
+  const INLINE = new Set(['inline', 'contents', 'none']);
+  const inFlow = (el) =>
+    [...el.children].filter((c) => {
+      const cs = getComputedStyle(c);
+      return !INLINE.has(cs.display) && cs.position !== 'absolute' && cs.position !== 'fixed' && visible(c);
+    });
+  const inFlowChildren = (el) => inFlow(el).length;
+  const boxOf = (el) => {
+    const r = el.getBoundingClientRect();
+    return { left: round(r.left), top: round(r.top), width: round(r.width), height: round(r.height) };
+  };
+  /** A block of two or more rows: a column flex or a grid laying out two or more, or a block holding two or more blocks. */
+  const isStack = (el) => {
+    const cs = getComputedStyle(el);
+    const n = inFlowChildren(el);
+    if (n < 2) return false;
+    if (/flex/.test(cs.display)) return cs.flexDirection.startsWith('column');
+    if (/grid/.test(cs.display)) return true;
+    return !/^inline/.test(cs.display);
+  };
+  /** How many lines of text an element sets: its text's line boxes, merged where they share a line. */
+  const linesOf = (el) => {
+    const rects = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) if (r.width > 0 && r.height > 0) rects.push(r);
+    }
+    rects.sort((a, b) => a.top - b.top);
+    let lines = 0;
+    let bottom = -Infinity;
+    for (const r of rects) {
+      if (r.top >= bottom - 1) {
+        lines += 1;
+        bottom = r.bottom;
+      } else bottom = Math.max(bottom, r.bottom);
+    }
+    return lines;
+  };
+  const itemsOf = (el) =>
+    inFlow(el).map((c) => ({ ...boxOf(c), selector: selectorOf(c), label: labelOf(c), stack: isStack(c), lines: linesOf(c) }));
+  const plusClasses = (el) => [...el.classList].filter((c) => c.startsWith('plus-'));
+  const isDisabled = (el) => el.disabled === true || el.getAttribute('aria-disabled') === 'true';
+  const isSelected = (el) => {
+    const current = el.getAttribute('aria-current');
+    return (current !== null && current !== 'false') || el.getAttribute('aria-selected') === 'true';
+  };
+  const zOf = (cs) => (cs.position !== 'static' && cs.zIndex !== 'auto' ? Number(cs.zIndex) : null);
+  /** It or an ancestor sits out of flow over the page: fixed, sticky, or absolute with a z-index. */
+  const floats = (el) => {
+    for (let node = el; node && node !== document.body; node = node.parentElement) {
+      const cs = getComputedStyle(node);
+      if (cs.position === 'fixed' || cs.position === 'sticky') return true;
+      if (cs.position === 'absolute' && cs.zIndex !== 'auto') return true;
+    }
+    return false;
+  };
+
+  // Navigation and lists: regions, their rows and their lists' headings.
+  const REGION = 'nav, [role=navigation], [role=tablist], [role=menu], [role=listbox], [role=tree], ul, ol';
+  const LIST = 'ul, ol, [role=list], [role=listbox], [role=menu], [role=tree], [role=tablist], [role=radiogroup]';
+  const ITEM_ROLES = 'li, [role=tab], [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=option], [role=treeitem]';
+  const ACTION = 'a[href], button, [role=tab], [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=option], [role=treeitem], [role=link]';
+  /** The outermost region an element sits in, or null. */
+  const regionOf = (el) => {
+    let top = null;
+    for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) if (node.matches(REGION)) top = node;
+    return top;
+  };
+  /** How many lists deep an element sits inside its region, counting the region when it is a list. */
+  const depthOf = (el, region) => {
+    let depth = 0;
+    if (el === region) return depth;
+    for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+      if (node.matches('ul, ol, [role=list], [role=tree]')) depth += 1;
+      if (node === region) break;
+    }
+    return depth;
+  };
+  /** The left of an element's first visible child or text: where its icon or text starts. */
+  const leadOf = (el) => {
+    for (const child of el.childNodes) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        if (!child.textContent.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(child);
+        const rect = [...range.getClientRects()].find((r) => r.width > 0);
+        if (rect) return round(rect.left);
+        continue;
+      }
+      if (child.nodeType !== Node.ELEMENT_NODE || !visible(child)) continue;
+      const cs = getComputedStyle(child);
+      if (cs.position === 'absolute' || cs.position === 'fixed') continue;
+      const r = child.getBoundingClientRect();
+      if (r.width <= 1 || r.height <= 1) continue; // visually hidden text
+      if (cs.display === 'contents') {
+        const inner = leadOf(child);
+        if (inner !== null) return inner;
+        continue;
+      }
+      return round(r.left);
+    }
+    return null;
+  };
+  /** The row a list item stands for: its first link or button outside a nested list, else the item itself. */
+  const rowOf = (item) => {
+    if (!item.matches('li')) return item;
+    for (const action of item.querySelectorAll(ACTION)) {
+      if (action.closest('li') === item && action.parentElement.closest(LIST) === item.closest(LIST)) return action;
+    }
+    return item;
+  };
+  /** The heading that labels a list: the element before it, when it is a heading or holds the list's (or its group's) label. */
+  const headingOf = (list) => {
+    const before = list.previousElementSibling;
+    if (!before || !visible(before) || before.matches(LIST)) return null;
+    if (before.matches('h1, h2, h3, h4, h5, h6, [role=heading], legend')) return before;
+    const ids = [list, list.parentElement]
+      .flatMap((node) => (node?.getAttribute('aria-labelledby') ?? '').split(/\s+/))
+      .filter(Boolean);
+    return ids.some((id) => before.id === id || before.querySelector(`[id="${CSS.escape(id)}"]`)) ? before : null;
+  };
+  const navOf = new Map();
+  for (const item of document.body.querySelectorAll(ITEM_ROLES)) {
+    if (item.closest('#plus-docs-fab-root') || !visible(item)) continue;
+    const region = regionOf(item) ?? (item.matches('li') ? null : item.parentElement);
+    if (!region) continue;
+    const row = rowOf(item);
+    if (!navOf.has(row) && visible(row)) navOf.set(row, { region, depth: depthOf(row, region), part: 'row' });
+  }
+  const headings = new Map();
+  for (const list of document.body.querySelectorAll(LIST)) {
+    if (list.closest('#plus-docs-fab-root') || !visible(list)) continue;
+    const heading = headingOf(list);
+    if (!heading) continue;
+    headings.set(list, heading);
+    const region = list.matches(REGION) ? (regionOf(list) ?? list) : regionOf(list);
+    if (region && !navOf.has(heading)) {
+      // A heading stands at the depth of the rows its list holds.
+      navOf.set(heading, { region, depth: depthOf(list, region) + (list.matches('ul, ol, [role=list], [role=tree]') ? 1 : 0), part: 'title' });
+    }
+  }
+
+  /** A table's first row: its first and last cells, the Section column it spans, and whether it scrolls sideways. */
+  const tableOf = (el) => {
+    const row = el.querySelector('tr, [role=row]');
+    if (!row) return null;
+    const cells = [...row.children].filter((c) => visible(c) && c.matches('th, td, [role=cell], [role=columnheader], [role=gridcell], [role=rowheader]'));
+    if (!cells.length) return null;
+    const edgeEl = EDGES.length ? el.parentElement?.closest(EDGES.map((c) => `.${CSS.escape(c)}`).join(', ')) : null;
+    let scroller = null;
+    for (let node = el.parentElement; node && node !== document.body && !scroller; node = node.parentElement) {
+      if (/auto|scroll/.test(getComputedStyle(node).overflowX)) scroller = node;
+    }
+    const edge = edgeEl ? edgeEl.getBoundingClientRect() : null;
+    return {
+      cells: { left: round(cells[0].getBoundingClientRect().left), right: round(cells.at(-1).getBoundingClientRect().right) },
+      edge: edge ? { left: round(edge.left), right: round(edge.right) } : null,
+      overflows: scroller ? scroller.scrollWidth > scroller.clientWidth + 0.5 : false,
+    };
+  };
+
+  /** A Popup surface: the side and alignment its positioner reports, and its trigger's box. */
+  const popupOf = (el) => {
+    const placed = el.closest('[data-side]');
+    let trigger = el.id ? document.querySelector(`[aria-controls~="${CSS.escape(el.id)}"]`) : null;
+    if (!trigger) {
+      const by = (el.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(Boolean)[0];
+      const labelled = by ? document.getElementById(by) : null;
+      if (labelled && !el.contains(labelled)) trigger = labelled;
+    }
+    if (!trigger) {
+      const expanded = [...document.querySelectorAll('[aria-expanded="true"]')].filter((t) => !t.closest('#plus-docs-fab-root') && !el.contains(t) && visible(t));
+      if (expanded.length === 1) [trigger] = expanded;
+    }
+    return {
+      side: placed?.getAttribute('data-side') ?? null,
+      align: placed?.getAttribute('data-align') ?? null,
+      trigger: trigger && visible(trigger) ? boxOf(trigger) : null,
+    };
+  };
+
+  // Text: what an element sets itself, and where it sits.
+  const NO_TEXT = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'TITLE', 'OPTION']);
+  const normalizeSpace = (t) => t.replace(/\s+/g, ' ').trim();
+  /** Whether `el` or an ancestor is clipped to a pixel: text for screen readers only. */
+  const clipped = (el) => {
+    for (let node = el; node && node !== document.body; node = node.parentElement) {
+      const r = node.getBoundingClientRect();
+      if ((r.width <= 1 || r.height <= 1) && getComputedStyle(node).overflow !== 'visible') return true;
+    }
+    return false;
+  };
+  /** The visible text nodes under `root` (its own when not `deep`), joined: not text clipped for screen readers. */
+  const textNodes = (root, deep) => {
+    const found = [];
+    const take = (node) => {
+      if (!node.textContent.trim() || clipped(node.parentElement)) return;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      if ([...range.getClientRects()].some((r) => r.width > 1 && r.height > 1)) found.push(normalizeSpace(node.textContent));
+    };
+    if (deep) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) if (!NO_TEXT.has(node.parentElement?.tagName)) take(node);
+    } else {
+      for (const node of root.childNodes) if (node.nodeType === Node.TEXT_NODE) take(node);
+    }
+    return found.join(' ');
+  };
+  const ownTextOf = (el) => (NO_TEXT.has(el.tagName) ? '' : textNodes(el, false));
+  const PHRASE = 'button, a, [role=tab], [role=button], [role=menuitem], [role=option], li, label, th, td, p, h1, h2, h3, h4, h5, h6, [role=heading], legend, summary';
+  const phraseIds = new Map();
+  const phraseOf = (el) => {
+    let scope = el.closest(PHRASE) ?? el;
+    let text = textNodes(scope, true);
+    if (text.length > 120) {
+      scope = el;
+      text = ownTextOf(el);
+    }
+    if (!phraseIds.has(scope)) phraseIds.set(scope, `p${phraseIds.size + 1}`);
+    return { phrase: text.slice(0, 120), phraseId: phraseIds.get(scope) };
+  };
+  const GROUP = 'nav, [role=navigation], [role=tablist], [role=menu]';
+  const ROW = 'li, tr, [role=row], [role=listitem], [role=option], [role=treeitem]';
+  // A repeated object: a row, a Card, or a form, select or menu trigger the same label can sit in separately.
+  const OBJECT = `${ROW}, .plus-template-card, form, fieldset, select, [role=combobox], [role=listbox], [role=radiogroup], [aria-haspopup]:not([aria-haspopup=false])`;
+  const objectIds = new Map();
+  const assignId = (map, node, prefix) => {
+    if (!map.has(node)) map.set(node, `${prefix}${map.size + 1}`);
+    return map.get(node);
+  };
+  const disclosed = new Map();
+  for (const trigger of document.querySelectorAll('[aria-expanded][aria-controls]')) {
+    if (trigger.getAttribute('role') === 'tab') continue;
+    for (const id of trigger.getAttribute('aria-controls').split(/\s+/)) {
+      const target = id ? document.getElementById(id) : null;
+      if (target) assignId(disclosed, target, 'd');
+    }
+  }
+  /** Where a piece of text sits: what the exemptions for a repeat read. */
+  const placeOf = (el) => {
+    const group = el.closest(GROUP);
+    const objects = [];
+    for (let node = el.closest(OBJECT); node; node = node.parentElement?.closest(OBJECT)) objects.push(assignId(objectIds, node, 'o'));
+    let disclosure = null;
+    for (let node = el; node && !disclosure; node = node.parentElement) {
+      if (disclosed.has(node)) disclosure = disclosed.get(node);
+      else if (node.tagName === 'DETAILS') disclosure = assignId(disclosed, node, 'd');
+    }
+    const dialog = el.closest('[role=dialog], [role=alertdialog], .plus-dialog, .plus-modal');
+    return {
+      nav: Boolean(group),
+      selectedNav: Boolean(group) && Boolean(el.closest('[aria-current]:not([aria-current=false]), [aria-selected=true]')),
+      title: Boolean(el.closest('h1, [role=heading][aria-level="1"]')),
+      rows: Boolean(el.closest(ROW)),
+      dialog: dialog ? assignId(objectIds, dialog, 'g') : null,
+      objects,
+      disclosure,
+    };
+  };
+
+  /** What an element says: its own text, the phrase it sits in and where it sits; null when it sets no text. */
+  const textFacts = (el) => {
+    const text = ownTextOf(el);
+    return text ? { text, ...phraseOf(el), place: placeOf(el) } : null;
+  };
+
+  // Pass one: what to measure. A control's drawn box stands in for the control.
+  const picked = new Map();
+  const textOnly = [];
+  for (const el of document.body.querySelectorAll('*')) {
+    if (el.closest('svg') || el.closest('#plus-docs-fab-root') || !visible(el)) continue;
+    const kind = kindOf(el);
+    if (kind) {
+      const box = kind === 'field' ? frameOf(el) : el;
+      if (!picked.has(box) || !picked.get(box).control) picked.set(box, { control: kind, source: el });
+      continue;
+    }
+    if (picked.has(el)) continue;
+    const cs = getComputedStyle(el);
+    const wanted =
+      /flex|grid/.test(cs.display) ||
+      [...el.classList].some((c) => PICK.has(c)) ||
+      navOf.has(el) ||
+      el.matches(REGION) ||
+      el.matches('table, [role=table], [role=grid], [role=treegrid]') ||
+      headings.has(el) ||
+      cs.boxShadow !== 'none' ||
+      zOf(cs) !== null ||
+      isSelected(el);
+    if (wanted) picked.set(el, { control: null, source: el });
+    else if (ownTextOf(el)) textOnly.push(el);
+  }
+
+  // Pass two: measure each, with its nearest measured ancestor as its parent.
+  const ids = new Map([...picked.keys()].map((el, i) => [el, `r${i + 1}`]));
+  const out = [];
+  for (const [el, { control, source }] of picked) {
+    const cs = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    let parent = null;
+    for (let node = el.parentElement; node && !parent; node = node.parentElement) parent = ids.get(node) ?? null;
+    const direct = parent !== null && ids.get(el.parentElement) === parent;
+    const flex = /flex/.test(cs.display);
+    const nav = navOf.get(el) ?? navOf.get(source);
+    const heading = headings.get(el);
+    const isTable = el.matches('table, [role=table], [role=grid], [role=treegrid]');
+    const said = textFacts(source);
+    const isPopup = POPUPS.some((c) => el.classList.contains(c));
+    out.push({
+      id: ids.get(el),
+      parent,
+      direct,
+      selector: selectorOf(el),
+      label: labelOf(source),
+      tag: source.tagName.toLowerCase(),
+      role: source.getAttribute('role'),
+      hook: hookOf(el) ?? hookOf(source),
+      box: { left: round(r.left), top: round(r.top), width: round(r.width), height: round(r.height) },
+      display: cs.display,
+      direction: flex ? (cs.flexDirection.startsWith('column') ? 'column' : 'row') : null,
+      wrap: flex && cs.flexWrap !== 'nowrap',
+      rowGap: px(cs.rowGap),
+      columnGap: px(cs.columnGap),
+      inset: SIDES.map((side) => round(px(cs[`padding${side}`]) + (framed(cs) ? px(cs[`border${side}Width`]) : 0))),
+      children: inFlowChildren(el),
+      positioned: cs.position === 'absolute' || cs.position === 'fixed',
+      control,
+      classes: [...new Set([...plusClasses(el), ...plusClasses(source)])],
+      position: cs.position,
+      zIndex: zOf(cs),
+      shadow: cs.boxShadow !== 'none' ? cs.boxShadow : null,
+      floats: floats(el),
+      disabled: isDisabled(source),
+      selected: isSelected(source),
+      align: /flex|grid/.test(cs.display) ? cs.alignItems : null,
+      items: /flex|grid/.test(cs.display) || el.matches(LIST) ? itemsOf(el) : null,
+      nav: nav ? { region: ids.get(nav.region) ?? null, depth: nav.depth, part: nav.part } : null,
+      lead: nav ? leadOf(navOf.has(el) ? el : source) : null,
+      heading: heading ? { ...boxOf(heading), label: labelOf(heading) } : null,
+      table: isTable ? tableOf(el) : null,
+      popup: isPopup ? popupOf(el) : null,
+      text: null,
+      ...said,
+    });
+  }
+  // Text-only elements: parented to the nearest element measured above, never one of the layout rules' own.
+  textOnly.forEach((el, i) => {
+    let parent = null;
+    for (let node = el.parentElement; node && !parent; node = node.parentElement) parent = ids.get(node) ?? null;
+    const said = textFacts(el);
+    out.push({
+      id: `t${i + 1}`,
+      parent,
+      textOnly: true,
+      selector: selectorOf(el),
+      label: said.text.slice(0, 60),
+      tag: el.tagName.toLowerCase(),
+      role: el.getAttribute('role'),
+      box: boxOf(el),
+      ...said,
+    });
+  });
+  return out;
+}

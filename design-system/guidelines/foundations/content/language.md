@@ -56,6 +56,21 @@ Write so every student, family and school is included, including those who never
   - Do: "We'll remind you 30 min before."
   - Don't: "A reminder will be sent 30 min before."
 
+## Screens
+
+Say each fact once per view. A fact (a number, name, status, date or instruction) has one home on the screen: where the reader meets it first or acts on it. Other places link to that home or leave the fact out.
+
+- Test each extra copy: hide it. If the reader loses no information and no way to act, delete it.
+  - Do: a tab reads "Unexcused · 12" and the toolbar has no count.
+  - Don't: the tab reads "Unexcused · 12" and the toolbar repeats "12 unexcused absences".
+- The usual repeats: a description that restates the title, helper text that restates the field label, a drawer title that repeats the row it opened from, a count shown both in a Count tag and in a sentence.
+
+Not a repeat:
+- A summary and its detail at different depths, such as a count on a collapsed row and the list it opens to. Progressive disclosure shows one fact at two levels; it fails only when both show the same thing at the same depth.
+- Wayfinding: the selected navigation item and the page title.
+- A Dialog or Modal naming what it acts on, because it covers the page: "Remove Ana P. from Group A?"
+- The same label on separate objects: ten rows each with their own status tag are ten facts.
+
 ## Mechanics
 
 | Topic | Rule | Example |
@@ -64,11 +79,11 @@ Write so every student, family and school is included, including those who never
 | Punctuation | No period in titles, buttons or labels; no exclamation marks in errors | Reflection submitted |
 | Numbers | Digits in the UI; spell out one to nine in a sentence | 3 sessions left |
 | Dates | Shortest clear format; add the year only in records | Wed, Nov 13 |
-| Times | 12-hour, always with the time zone: tutors and schools sit in different zones | 3:30 PM ET |
-| Ranges | En dash, no spaces | 3:30–4:15 PM ET |
+| Times | Local time, 12-hour with AM or PM, no time zone label; a control that sets a time for people in other time zones names the zone (see the Date time picker's docs) | 3:30 PM |
+| Ranges | En dash, no spaces; write AM or PM once when shared | 3:30–4:15 PM |
 | Recent | Relative under a week, then the date | 10 min ago · Yesterday · Nov 4 |
 | School calendar | Terms, not quarters | Fall term |
 
 Do/Don't for times:
-- Do: "Wed, Nov 13 · 3:30 PM ET"
-- Don't: "Wed, Nov 13 at 3:30 PM"
+- Do: "Wed, Nov 13 · 3:30 PM"
+- Don't: "Wed, Nov 13 at 3:30" (no AM or PM)

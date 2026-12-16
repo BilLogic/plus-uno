@@ -776,7 +776,7 @@ export const CHECKS = [
   },
   {
     name: 'test:scripts',
-    script: 'node --test .cursor/hooks/ds-usage/*.test.mjs scripts/*.test.mjs scripts/lib/*.test.mjs scripts/lib/color/*.test.mjs netlify/functions/docs-agent/*.test.mjs netlify/functions/ds-mcp/*.test.mjs',
+    script: 'node --test .cursor/hooks/ds-usage/*.test.mjs scripts/*.test.mjs scripts/lib/*.test.mjs scripts/lib/color/*.test.mjs scripts/lib/redline/*.test.mjs netlify/functions/docs-agent/*.test.mjs netlify/functions/ds-mcp/*.test.mjs',
     pkg: 'root',
     trigger: 'pull_request',
     kind: 'spawn',
@@ -997,6 +997,15 @@ export const EXCLUDED = [
     reason: 'it needs `npm ci`, Playwright Chromium and a Storybook server, so it runs in the storybook-gate job beside check:docs-chrome.',
   },
   {
+    name: 'test:redline-measure',
+    script: 'REDLINE_REQUIRE_BROWSER=1 node --test scripts/lib/redline/measure.test.mjs',
+    pkg: 'root',
+    trigger: 'storybook-gate',
+    kind: 'spawn',
+    spawnReason: '`node --test` over a real Chromium page and the fixture story; the result is that run\'s exit code.',
+    reason: 'it needs Playwright Chromium and a Storybook server, which only the storybook-gate container runs, so it runs there; test:scripts skips it.',
+  },
+  {
     name: 'test:design-system',
     script: 'npm --prefix design-system test',
     pkg: 'root',
@@ -1082,6 +1091,18 @@ export const WORKFLOW_STEPS = [
       "and runs beside the suite.",
     ],
     runs: ["check:docs-chrome"],
+  },
+  {
+    workflow: ".github/workflows/storybook-gate.yml",
+    region: "docs-fit-links-checks",
+    name: "npm run test:redline-measure",
+    note: [
+      "The redline check's measure step in a real Chromium: a tiny form must come",
+      "back with every box, gap and control the judge reads, and the known-bad",
+      "fixture story must report its two filled buttons. It starts its own",
+      "Storybook; it runs first in this job, which already measures pages at four widths.",
+    ],
+    runs: ["test:redline-measure"],
   },
   {
     workflow: ".github/workflows/storybook-gate.yml",

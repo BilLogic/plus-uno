@@ -70,14 +70,6 @@ const hoursOfClock = (clock) => {
 /** A session's start and end in hours on a 24-hour clock, from its time as the boards write it: "12:30 to 1:30" is [12.5, 13.5]. */
 export const hoursOf = (time) => time.split(' to ').map(hoursOfClock);
 
-/** "15:30" less `minutesBefore`, as the boards write a time: "3:15". */
-export const joinTime = (start, minutesBefore) => {
-    const [h, m] = start.split(':').map(Number);
-    const minutes = h * 60 + m - minutesBefore;
-    const hour = Math.floor(minutes / 60) % 12 || 12;
-    return `${hour}:${pad(minutes % 60)}`;
-};
-
 /** The day of the week a weekly slot meets, 0 for Sunday, read from its first session. */
 export const weekdayOf = (slot) => dateOf(slot.sortDate).getDay();
 

@@ -17,6 +17,7 @@ import {
     DRAWN_ANSWER,
     DRAWN_FEEDBACK_1,
     JOURNEY_LESSON_CONTENT,
+    MOTIVATIONAL_STRATEGIES_SECTIONS,
 } from '../training/lessons/lessonFixtures.js';
 import AppFlow, { FLOW_PATTERNS } from './AppFlow.jsx';
 import { answerSessionInformation } from '../toolkit/reflection/SessionInformationStep.play.js';
@@ -237,11 +238,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             const nav = screen.getByRole('navigation', { name: 'Main' });
 
-            // Click unbuilt areas; today's session tab opens the session view, which is not built
-            await user.click(within(nav).getByRole('button', { name: '3:30 pm · Ms. Whitaker' }));
-            expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
-            expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
-
+            // Click unbuilt areas (today's session tab opens the session view: 'The session view in the app')
             await user.click(within(nav).getByRole('button', { name: 'Students' }));
             expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
             expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
@@ -1723,6 +1720,167 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await openSessions(user, { format: null });
             expect(screen.getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true');
             expect(await screen.findByText('Nov 16 to 20')).toBeInTheDocument();
+        });
+    });
+
+    describe('The session view in the app', { timeout: 30_000 }, () => {
+        const nav = () => screen.getByRole('navigation', { name: 'Main' });
+        const stage = (name) => within(within(nav()).getByRole('list', { name: 'Session stages' })).getByRole('button', { name: new RegExp(`^${name}`) });
+        const footer = () => screen.getByRole('group', { name: 'Session stages' });
+        const openList = async (user) => {
+            const button = () => within(screen.getByTestId('sessions-schedule')).getByRole('button', { name: 'List' });
+            if (button().getAttribute('aria-pressed') !== 'true') await user.click(button());
+            await waitFor(() => expect(button()).toHaveAttribute('aria-pressed', 'true'));
+        };
+        const getReady = async () => {
+            const h1 = await screen.findByRole('heading', { level: 1, name: 'Get ready' });
+            await waitFor(() => expect(h1).toHaveFocus(), { timeout: 4000 });
+            return h1;
+        };
+        const sessionsTitle = async () => {
+            const h1 = await screen.findByRole('heading', { level: 1, name: 'Sessions' });
+            await waitFor(() => expect(screen.queryByRole('heading', { level: 1, name: /^(Get ready|Work with students)$/ })).toBeNull());
+            return h1;
+        };
+        const openTab = async (user) => {
+            await user.click(within(within(nav()).getByRole('list', { name: 'Open Sessions' })).getByRole('button', { name: '3:30 pm · Ms. Whitaker' }));
+        };
+
+        it('Open session on Sessions opens the session on Get ready, and the Sidebar Back returns focus to it', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" />);
+            await openList(user);
+            const sidebarBefore = nav();
+
+            await user.click(screen.getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }));
+            await getReady();
+            expect(nav()).toBe(sidebarBefore);
+            expect(within(nav()).getByRole('button', { name: 'Switch session: Lincoln Middle · Ms. Whitaker · today 3:30' })).toBeInTheDocument();
+            expect(stage('Get ready')).toHaveAttribute('aria-current', 'page');
+
+            await user.click(within(nav()).getByRole('button', { name: 'Sessions' }));
+            await sessionsTitle();
+            await waitFor(() => expect(screen.getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' })).toHaveFocus());
+        });
+
+        it('the school link opens the same session, and Save and exit returns to Sessions', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" />);
+            await openList(user);
+
+            const today = within(screen.getByRole('table', { name: 'Your sessions' })).getAllByRole('row').find((r) => within(r).queryByText('Thu, Nov 19'));
+            await user.click(within(today).getByRole('button', { name: 'Lincoln Middle' }));
+            await getReady();
+            expect(within(nav()).getByRole('button', { name: 'Switch session: Lincoln Middle · Ms. Whitaker · today 3:30' })).toBeInTheDocument();
+
+            await user.click(within(footer()).getByRole('link', { name: 'Save and exit' }));
+            await sessionsTitle();
+        });
+
+        it('Home\'s Today card opens the session, and Back lands on Sessions', async () => {
+            const user = userEvent.setup();
+            const onOpenSession = vi.fn();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} onOpenSession={onOpenSession} />);
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+
+            await user.click(screen.getByRole('button', { name: 'Open session' }));
+            await getReady();
+            expect(onOpenSession).toHaveBeenCalledTimes(1);
+            expect(within(nav()).getByRole('button', { name: 'Switch session: Lincoln Middle · Ms. Whitaker · today 3:30' })).toBeInTheDocument();
+
+            await user.click(within(nav()).getByRole('button', { name: 'Sessions' }));
+            const h1 = await sessionsTitle();
+            await waitFor(() => expect(h1).toHaveFocus());
+            expect(within(nav()).getByRole('button', { name: 'Sessions' })).toHaveAttribute('aria-current', 'page');
+        });
+
+        it('a session tab opens its session; what the tutor did stays when they leave and come back, and Log out resets it', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} hasAccepted={true} />);
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+
+            await openTab(user);
+            await getReady();
+            await user.click(within(footer()).getByRole('button', { name: 'Next: Work with students' }));
+            await screen.findByRole('heading', { level: 1, name: 'Work with students' });
+            expect(stage('Work with students')).toHaveAttribute('aria-current', 'page');
+            await user.click(screen.getByRole('button', { name: 'More' }));
+            await user.click(await screen.findByRole('menuitem', { name: 'Request lead tutor' }));
+            await user.click(within(await screen.findByRole('dialog', { name: 'Need help?' })).getByRole('button', { name: 'Request lead tutor' }));
+            await screen.findByText('Lead tutor requested · 3:58');
+
+            await user.click(within(footer()).getByRole('link', { name: 'Save and exit' }));
+            await sessionsTitle();
+            await openTab(user);
+            await screen.findByRole('heading', { level: 1, name: 'Work with students' });
+            expect(stage('Get ready')).toHaveTextContent('Done');
+            expect(screen.getByText('Lead tutor requested · 3:58')).toBeInTheDocument();
+            await user.click(within(nav()).getByRole('button', { name: 'Sessions' }));
+            await sessionsTitle();
+
+            await user.click(screen.getByRole('button', { name: /account menu/i }));
+            await user.click(await screen.findByRole('menuitem', { name: 'Log out' }));
+            await screen.findByRole('heading', { level: 1, name: 'Log in to PLUS' });
+            await user.click(screen.getByRole('button', { name: 'Continue with Google' }));
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            await openTab(user);
+            await getReady();
+            expect(stage('Get ready')).not.toHaveTextContent('Done');
+            expect(screen.queryByText(/Lead tutor requested/)).toBeNull();
+        });
+
+        it('Reflect opens the reflection at Session information inside the session view; Save and exit returns to Sessions and keeps the draft', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" />);
+            await openList(user);
+            await user.click(screen.getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }));
+            await getReady();
+
+            await user.click(stage('Reflect'));
+            const h1 = await screen.findByRole('heading', { level: 1, name: 'Session information' });
+            await waitFor(() => expect(h1).toHaveFocus());
+            expect(stage('Reflect')).toHaveAttribute('aria-current', 'page');
+            expect(stage('Get ready')).toHaveTextContent('Done');
+            const noRecording = () => screen.getByRole('switch', { name: 'I did not record this session' });
+            await user.click(noRecording());
+
+            await user.click(screen.getByRole('link', { name: 'Save and exit' }));
+            await sessionsTitle();
+
+            await user.click(screen.getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }));
+            await screen.findByRole('heading', { level: 1, name: 'Session information' });
+            expect(noRecording()).toBeChecked();
+        });
+
+        it('Learn more on the Get ready tip opens its lesson in the connected app and Back returns to Get ready with the step checked', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" />);
+            await openList(user);
+            await user.click(screen.getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }));
+            await getReady();
+
+            const step = screen.getByRole('checkbox', { name: "Join the room in Zoom and tell your lead tutor you've joined" });
+            await user.click(step);
+            expect(step).toBeChecked();
+
+            await user.click(screen.getByRole('button', { name: 'Learn more' }));
+
+            await screen.findByRole('heading', { level: 1, name: 'Prompting Students to Explain' });
+            const sectionsList = within(nav()).getByRole('list', { name: 'Lesson sections' });
+            for (const section of MOTIVATIONAL_STRATEGIES_SECTIONS) {
+                within(sectionsList).getByRole('button', { name: section.title });
+            }
+
+            const backBtn = await within(nav()).findByRole('button', { name: 'Lessons' });
+            await user.click(backBtn);
+
+            await screen.findByRole('heading', { level: 1, name: 'Get ready' });
+            const stagesList = within(nav()).getByRole('list', { name: 'Session stages' });
+            expect(within(stagesList).getAllByRole('button').length).toBeGreaterThan(0);
+            expect(stage('Get ready')).toHaveAttribute('aria-current', 'page');
+            const restoredStep = screen.getByRole('checkbox', { name: "Join the room in Zoom and tell your lead tutor you've joined" });
+            expect(restoredStep).toBeChecked();
+            expect(screen.getByRole('button', { name: 'Learn more' })).toHaveFocus();
         });
     });
 

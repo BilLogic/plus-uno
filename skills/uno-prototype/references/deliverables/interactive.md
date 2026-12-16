@@ -12,6 +12,9 @@ prompt-spec (normative shape: method §3); the designer runs it. UNO does not
 run the generation. (A functional prototype built *on the design system in
 this repo* is `coded-build.md`, not this.)
 
+**Where Claude Design is available,** the clickable path is a canvas artifact
+produced directly (`canvas-artifact.md`); this spec route serves the tools below.
+
 **Target tools:** Claude design · Figma Make · Stitch · v0 · Google AI Studio.
 
 ## The spec must name

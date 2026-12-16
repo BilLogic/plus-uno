@@ -28,7 +28,7 @@ A Screen's template list includes the Flow frame's. Its components are the ones 
 ### 1. Session information
 
 - **Screen id:** `session-information`
-- **Story:** `Flows/Toolkit/Reflection/Session information` — Default, Uploading, UploadFailed, Uploaded, DidNotRecord, NextWithoutRecording, MissingValues, HappyPath, UploadFailedThenRetry, NextWithoutRecordingThenDidNotRecord, MissingValuesThenMarked, MissingValuesInFlow, RemoveRecording, UploadResumes
+- **Story:** `Flows/Toolkit/Reflection/Session information` — Default, Uploading, UploadFailed, Uploaded, DidNotRecord, NextWithoutRecording, MissingValues, HappyPath, UploadFailedThenRetry, NextWithoutRecordingThenDidNotRecord, MissingValuesThenMarked, MissingValuesInFlow, RemoveRecording, UploadResumes, FailedSubmitReturnsWithSummary
 - **Source:** `design-system/src/flows/toolkit/reflection/SessionInformationStep.jsx`
 - **Template:** `Card`, `Frame`, `FrameToggle`, `Page`, `StepStage`
 - **Patterns:** none (declared)

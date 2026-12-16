@@ -339,9 +339,14 @@ needs `npm ci` and a Playwright browser and takes about seven minutes;
 fast answer slow.
 
 The workflow's browser jobs run side by side in the Playwright container:
-`storybook` (the suite), `docs-chrome`, and `docs-fit-links` (hero fit, then the
-link check). `npm run check:playwright-image` holds the container's tag to the
-Playwright version in `package-lock.json`.
+`storybook` (the suite), `docs-chrome`, and `docs-fit-links` (the redline
+measure test, hero fit, then the link check). `npm run check:playwright-image`
+holds the container's tag to the Playwright version in `package-lock.json`.
+
+The redline check runs on demand: `npm run redline -- --url <url>` measures a
+page at four widths against the rules in `scripts/lib/redline/rules/` and
+reports, exit 0. Its known-bad fixture is the `Get started/Redline fixtures`
+story.
 
 The same workflow runs the design system's unit suite, `npm run
 test:design-system` (vitest on jsdom, no browser), as its own `design-system`

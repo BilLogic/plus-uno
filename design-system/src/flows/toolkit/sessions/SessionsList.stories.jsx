@@ -13,11 +13,12 @@ const FIRST_ROW = `${OPEN} tbody tr:first-child`;
 export const ANATOMY = [
     { label: 'Section heading', selector: `${OPEN} .plus-template-section-title`, component: 'Heading', description: '"Open to you"', side: 'top', at: 'start' },
     { label: 'Count', selector: `${OPEN} .plus-count`, component: 'CountTag', description: 'How many sessions are open', side: 'top', at: 'middle' },
-    { label: 'Column heads', selector: `${OPEN} thead tr`, component: 'DynamicTable', description: 'Sortable Date, Time, School and period, Tutors and Type, then Action', side: 'top', at: 'end' },
+    { label: 'Column heads', selector: `${OPEN} thead tr`, component: 'DynamicTable', description: 'Sortable Date, Time, School, Teacher, Tutors and Type, then Action', side: 'top', at: 'end' },
     { label: 'Date', selector: `${FIRST_ROW} td:nth-child(1)`, component: 'DynamicTable, tabular', description: 'Medium weight; weekly slots read "Tue from Dec 1"', side: 'start', at: 'middle' },
     { label: 'Time', selector: `${FIRST_ROW} td:nth-child(2)`, component: 'DynamicTable, tabular', description: 'Start and end', side: 'start', at: 'middle' },
-    { label: 'School and period', selector: `${FIRST_ROW} td:nth-child(3)`, component: 'DynamicTable', description: 'The school in medium weight, then teacher and period in --ds-text-subtle', side: 'start', at: 'middle' },
-    { label: 'Tutors', selector: `${FIRST_ROW} td:nth-child(4)`, component: 'DynamicTable, --ds-text-subtle, tabular', description: 'Tutors signed up of tutors needed, such as "2 of 3"', side: 'end', at: 'middle' },
+    { label: 'School', selector: `${FIRST_ROW} td:nth-child(3)`, component: 'DynamicTable', description: 'The school in medium weight', side: 'start', at: 'middle' },
+    { label: 'Teacher', selector: `${FIRST_ROW} td:nth-child(4)`, component: 'DynamicTable', description: 'Teacher and period, on one line', side: 'start', at: 'middle' },
+    { label: 'Tutors', selector: `${FIRST_ROW} td:nth-child(5)`, component: 'DynamicTable, --ds-text-subtle, tabular', description: 'Tutors signed up of tutors needed, such as "2 of 3"', side: 'end', at: 'middle' },
     { label: 'Type', selector: `${FIRST_ROW} .plus-status`, component: 'StatusTag', description: '"Fill-in, one session" (info) or "Weekly · 22 sessions" (neutral)', side: 'end', at: 'middle' },
     { label: 'Action', selector: `${FIRST_ROW} button`, component: 'Button, default', description: 'One per row: "Take session" for a fill-in, "Sign up" for a weekly slot', side: 'end', at: 'middle' },
     { label: 'Pager', selector: `${OPEN} nav`, component: 'Pagination', description: 'Shows the range and pages through open sessions', side: 'end', at: 'end' },
@@ -28,7 +29,7 @@ export const ANATOMY = [
 export const RULES = [
     'Open to you lists what fits the tutor’s week and says so when nothing does.',
     'The Schedule shows the same row as a list, or a week grid in Calendar; Mine and All sessions switch which sessions it lists.',
-    'Mine shows a range under "Show:", narrows to a search with a count of the sessions listed, and folds earlier sessions under one Earlier row whose count warns when one needs the tutor.',
+    'Mine shows a range under "Show:", narrows to a search with a count of the sessions listed, and lists earlier sessions under an Earlier band row whose count warns when one needs the tutor.',
 ];
 
 const DEFAULT_PROPS = {
@@ -137,7 +138,7 @@ export const NothingOpen = {
 
 export const EarlierReflected = {
     name: 'Schedule, list: Earlier, reflected',
-    args: { earlier: { ...SESSIONS_PAGE.open.earlier, defaultOpen: true }, defaultFormat: 'list' },
+    args: { earlier: SESSIONS_PAGE.open.earlier, defaultFormat: 'list' },
     render: (args) => <SessionsList {...args} />,
 };
 

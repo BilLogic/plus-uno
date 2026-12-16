@@ -31,6 +31,23 @@ export const FLOW_PATTERNS = [
 ];
 
 /**
+ * A ref that two sections can share while one slides in and the other slides away: it holds the section in
+ * view, and the section leaving the stage does not empty it. Each element clears only itself as it unmounts
+ * (a ref cleanup, React 19).
+ */
+const useLiveRef = () => {
+    const ref = useRef(null);
+    const setRef = useCallback((element) => {
+        if (!element) return undefined;
+        ref.current = element;
+        return () => {
+            if (ref.current === element) ref.current = null;
+        };
+    }, []);
+    return [ref, setRef];
+};
+
+/**
  * The body of the Lesson View: sections, scenario, question, feedback and actions.
  */
 export const LessonViewBody = ({
@@ -65,9 +82,9 @@ export const LessonViewBody = ({
     const root = useRef(null);
     const h1Ref = useRef(null);
     const nextButtonRef = useRef(null);
-    const feedbackHeadingRef = useRef(null);
-    const readingStatusRef = useRef(null);
-    const textareaRef = useRef(null);
+    const [feedbackHeadingRef, setFeedbackHeadingRef] = useLiveRef();
+    const [readingStatusRef, setReadingStatusRef] = useLiveRef();
+    const [textareaRef, setTextareaRef] = useLiveRef();
     const nextReasonId = useId();
 
     const lessonTitle = lesson.title;
@@ -213,7 +230,7 @@ export const LessonViewBody = ({
     }), [isReady, lesson?.sections]);
 
     useEffect(() => {
-        onSidebarChange?.(sidebarInner);
+        onSidebarChange?.({ inner: sidebarInner });
         return () => onSidebarChange?.(null);
     }, [onSidebarChange, sidebarInner]);
 
@@ -391,9 +408,9 @@ export const LessonViewBody = ({
                             onGetFeedback={handleGetFeedback}
                             onSubmitRating={onSubmitRating}
                             onRevise={onRevise}
-                            headingRef={feedbackHeadingRef}
-                            readingStatusRef={readingStatusRef}
-                            textareaRef={textareaRef}
+                            headingRef={setFeedbackHeadingRef}
+                            readingStatusRef={setReadingStatusRef}
+                            textareaRef={setTextareaRef}
                         >
                             {children}
                         </QuestionBlock>
@@ -523,7 +540,7 @@ LessonViewBody.propTypes = {
     onOpenSection: PropTypes.func,
     /** Handler called by Try again in the error state. */
     onRetry: PropTypes.func,
-    /** Callback when the inner Sidebar configuration changes. */
+    /** Optional: called with `{ inner }`, the inner Sidebar config, when hosted in an outer Frame (null on leaving). */
     onSidebarChange: PropTypes.func,
     /** When false, skips rendering Frame around the view so the host app Frame can be used. */
     hasOwnFrame: PropTypes.bool,

@@ -3,7 +3,7 @@ import { composeStories } from '@storybook/react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import TutorsPage, { getExportModalContent } from './TutorsPage.jsx';
+import TutorsPage, { attendanceAppearance, getExportModalContent } from './TutorsPage.jsx';
 import { ALL_TUTORS, MY_TUTORS } from './fixtures.js';
 import * as stories from './Tutors.stories.jsx';
 
@@ -12,6 +12,26 @@ const composed = composeStories(stories);
 afterEach(() => {
     cleanup();
     document.body.innerHTML = '';
+});
+
+describe('Flows › Admin › Tutors › attendance marking', () => {
+    it.each([
+        [100, null],
+        [90, null],
+        [89, 'warning'],
+        [61, 'warning'],
+        [60, 'danger'],
+        [0, 'danger'],
+    ])('marks %i%% as %s', (value, expected) => {
+        expect(attendanceAppearance(value)).toBe(expected);
+    });
+
+    it('shows each state in the sample list: plain 90, warning 70, danger 60', () => {
+        render(<TutorsPage tutors={MY_TUTORS} />);
+        expect(screen.getAllByText('90%')[0].closest('[class*="status-tag"], [class*="tag"]')).toBeNull();
+        expect(screen.getByText('70%').closest('[class*="warning"]')).not.toBeNull();
+        expect(screen.getByText('60%').closest('[class*="danger"]')).not.toBeNull();
+    });
 });
 
 describe('Flows › Admin › Tutors', () => {

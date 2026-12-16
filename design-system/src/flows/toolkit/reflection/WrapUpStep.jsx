@@ -269,14 +269,14 @@ const WrapUpStep = {
      * This step's gaps, then any Session information still has (an unresolved
      * recording sends Submit back there, as the boards do).
      */
-    validate: (answers, { session, flowAnswers } = {}) => {
+    validate: (answers, { session, flowAnswers, submitTried } = {}) => {
         const a = filled(answers);
         const gaps = [];
         const left = sessionLeft(a);
         if (left) gaps.push({ id: SECTION_IDS.session, label: `Whole session: ${plural(left, 'question')} left` });
         if (!youDone(a)) gaps.push({ id: SECTION_IDS.you, label: 'You: add a short note for Other' });
-        if (session && formFeedbackLeft(a, session)) gaps.push({ id: FORM_FEEDBACK_ID, label: 'Form feedback: 1 question left' });
-        const earlier = SessionInformationStep.validate(flowAnswers?.[SessionInformationStep.id] ?? {}, { session, flowAnswers })
+        if (session && formFeedbackLeft(a, session)) gaps.push({ id: FORM_FEEDBACK_ID, summary: false });
+        const earlier = SessionInformationStep.validate(flowAnswers?.[SessionInformationStep.id] ?? {}, { session, flowAnswers, submitTried })
             .map((gap) => ({ ...gap, step: gap.step ?? SessionInformationStep.id }));
         return [...gaps, ...earlier];
     },

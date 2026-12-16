@@ -28,7 +28,7 @@ Also asked as: list of records, data table on a page, sortable list, records wit
 
 ## Usage
 
-A table sits in a Section and spans it. Its first and last cells sit flush with the section edge. The Section header carries the views, then Search and the "Field: value" filters, and once a filter is applied, the record count. The bulk bar is never in the Section header: while rows are selected, a Dynamic table's head row becomes it, so the header rows stay put. Empty and no results replace the whole table so the Section header stays usable; loading and error states happen inside the table, under its header. Paging stays under the rows, inside the same Section.
+A table sits in a Section and spans it. Its first and last cells sit flush with the section edge. The Section header carries the views, then Search and the "Field: value" filters, and the record count at the end of that row. The bulk bar is never in the Section header: while rows are selected, a Dynamic table's head row becomes it, so the header rows stay put. Empty and no results replace the whole table so the Section header stays usable; loading and error states happen inside the table, under its header. Paging stays under the rows, inside the same Section.
 
 ### Type guidance
 
@@ -67,7 +67,7 @@ Don't: The table sits inside its own frame with padding; it stops lining up with
 
 **Checked:** Review
 
-Do: Search and filters live in the Section header rows, with the record count once a filter is applied; the head row follows directly.
+Do: Search and filters live in the Section header rows, with the record count at the end of the Search row; the head row follows directly.
 Don't: A second toolbar sits between the Section header and the head row; the table has no toolbar of its own.
 
 ### Put one table in each Section. {#put-one-table-in-each-section}
@@ -157,7 +157,7 @@ Row states are layered over each cell's fill, never swapped for it.
 | Do | Don't |
 | --- | --- |
 | Name every column with a short head, in sentence case: "Last session". | A blank head, or one in all caps. |
-| Give the count in words in the header once a filter is applied: "340 students". | A count in the head row or under the table. |
+| Give the count in words at the end of the Search row: "340 students". | A count in the head row or under the table. |
 | An empty message that says what will appear and the first action: "No members yet", "Invite a member". | An empty table body with no message. |
 
 ## Props
@@ -180,7 +180,7 @@ Row states are layered over each cell's fill, never swapped for it.
 | `format` | node | — | The format switch at the end of the views row (Table / Cards), a `SegmentedControl`; passed to the Section |
 | `search` | node | — | The Search field in the Section header, at compact spacing; passed to the Section |
 | `filters` | arrayOf | — | The filter triggers in the Section header, one `{ key, label, text, isSelected, onClick, menu }` each; passed to the Section, which reads them as Section does |
-| `count` | node | — | How many rows match, such as "3 of 12", once a filter is applied; passed to the Section |
+| `count` | node | — | How many rows match, such as "12 sessions" or "3 of 12": it ends the Search row whenever Search is present, and Reset filters joins it once a filter is applied; passed to the Section |
 | `onClearAll` | func | — | Runs when "Reset filters" is pressed; the button shows once a filter is applied; passed to the Section |
 | `hasNoMatches` | bool | — | Hides the header's "Reset filters" while the empty state shows its own; passed to the Section |
 | `isTitleHidden` | bool | — | Hides the title visually and keeps it as the Section's heading and accessible name; passed to the Section |
