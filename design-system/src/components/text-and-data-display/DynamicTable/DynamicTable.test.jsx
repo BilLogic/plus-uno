@@ -522,6 +522,15 @@ describe('DynamicTable minimum inline size', () => {
         );
     });
 
+    it('holds a column with no width to its minWidth instead of the shared minimum', () => {
+        const withMin = { cells: headWithWidths.cells.map((cell) => (cell.key === 'sessions' ? { ...cell, minWidth: 'var(--width-900)' } : cell)) };
+        const { container } = render(<DynamicTable head={withMin} rows={rows} />);
+        const table = container.querySelector('table');
+        expect(table.style.getPropertyValue('--plus-dynamic-table-min-inline-size')).toBe(
+            'max(var(--content-min-width), calc(calc(var(--width-500) * 2.05) + var(--width-900) + var(--width-1000)))'
+        );
+    });
+
     it('does not set minimum inline size when no column declares a width', () => {
         const { container } = render(<DynamicTable head={head} rows={rows} />);
         const table = container.querySelector('table');

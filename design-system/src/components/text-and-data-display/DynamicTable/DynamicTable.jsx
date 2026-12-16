@@ -297,7 +297,7 @@ const DynamicTable = ({
         if (!anyWidth) return undefined;
         const parts = [
             ...(isSelectable ? ['var(--plus-table-row-height)'] : []),
-            ...head.cells.map((cell) => cell.width || 'var(--table-fill-cell-min-width)'),
+            ...head.cells.map((cell) => cell.width || cell.minWidth || 'var(--table-fill-cell-min-width)'),
         ];
         return `max(var(--content-min-width), calc(${parts.join(' + ')}))`;
     }, [anyWidth, head.cells, isSelectable]);
@@ -482,6 +482,8 @@ DynamicTable.propTypes = {
             content: PropTypes.string,
             isSortable: PropTypes.bool,
             width: PropTypes.string,
+            /** For the column with no `width`: the least room its content needs, as a CSS length. The table scrolls sideways before the column gets narrower. */
+            minWidth: PropTypes.string,
             align: cellAlign,
             icon: PropTypes.string,
             shouldTruncate: PropTypes.bool,

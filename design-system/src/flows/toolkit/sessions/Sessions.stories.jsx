@@ -1021,10 +1021,16 @@ const pageFaults = (canvas, schedule) => ({
 const NO_FAULTS = (schedule) => ({ 'Open to you': [], [schedule]: [] });
 
 /** Measures on a 1280 screen, in the page's own fonts, once the Sidebar is docked open beside the page. */
+/**
+ * A page that scrolls loses a scrollbar's width in a reader's browser. The test browser draws its scrollbars
+ * over the page, at no width, so the measured page gets an empty edge of that width where the scrollbar sits.
+ */
+const SCROLLBAR_ROOM = <style>{'.plus-frame__surface { border-inline-end: 15px solid transparent; }'}</style>;
 const AT_1280 = {
     tags: [...TEST, 'measures-layout'],
     render: (args) => (
         <div style={{ inlineSize: 1280, blockSize: 800 }}>
+            {SCROLLBAR_ROOM}
             <SessionsPage {...args} />
         </div>
     ),
@@ -1085,12 +1091,7 @@ const tableScrollFaults = (tableEl) => {
     const headers = [...tableEl.querySelectorAll('thead th')]
         .filter((th) => linesOf(th) > 1)
         .map((th) => `header on ${linesOf(th)} lines: ${th.textContent.trim()}`);
-    const cols = [...tableEl.querySelectorAll('colgroup col')];
     const clipped = [...tableEl.querySelectorAll('tbody td')]
-        .filter((td) => {
-            const index = Array.from(td.parentElement.children).indexOf(td);
-            return Boolean(cols[index]?.style?.width);
-        })
         .flatMap((td) => [...td.querySelectorAll('*'), td])
         .filter((el) => !el.closest('.visually-hidden, .plus-count__label, .plus-status, .plus-tag, .plus-btn, button'))
         .filter((el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX !== 'visible')
@@ -1124,6 +1125,7 @@ const AT_1024 = {
     tags: [...TEST, 'measures-layout'],
     render: (args) => (
         <div style={{ inlineSize: 1024, blockSize: 800 }}>
+            {SCROLLBAR_ROOM}
             <SessionsPage {...args} />
         </div>
     ),

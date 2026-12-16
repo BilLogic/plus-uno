@@ -196,6 +196,14 @@ $edge-shadow: inset calc(-1 * var(--border-width-default)) 0 0 var(--ds-border-b
     box-shadow: $edge-shadow;
 }
 
+// A cell that spans the row, a band's label, is wider than the scroll region and cannot stay put as a
+// whole: its content does, at the cell's own inset.
+.plus-dynamic-table .plus-table-shell--sticky-column td[colspan]:first-child > .plus-table-cell-inner {
+    position: sticky;
+    left: var(--table-pad-x-cell);
+    width: fit-content;
+}
+
 .plus-dynamic-table--frozen-pair {
     .plus-table-shell--sticky-column :is(th, td):nth-child(2):not(.plus-table-shell-message) {
         position: sticky;
