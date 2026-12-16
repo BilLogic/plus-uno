@@ -429,7 +429,7 @@ export const SessionsPageBody = ({
 
     const syncModal = (
         <CalendarSyncModal
-            isOpen={syncOpen}
+            show={syncOpen}
             feedHref={calendarFeedHref}
             helpHref={calendarHelpHref}
             onClose={closeSync}
@@ -529,9 +529,7 @@ SessionsPageBody.propTypes = {
     /** Injectable handlers and overrides for the Calendar sync modal. */
     calendarSync: PropTypes.shape({
         copy: PropTypes.func,
-        copyText: PropTypes.func,
         openApple: PropTypes.func,
-        openWebcal: PropTypes.func,
         onCopyLink: PropTypes.func,
         onOpenApple: PropTypes.func,
         alertMs: PropTypes.number,

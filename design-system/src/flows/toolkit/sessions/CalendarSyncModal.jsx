@@ -63,7 +63,7 @@ export const defaultOpenWebcal = (url) => {
 
 const Tile = ({ title, button, tooltip, onPress, testId }) => (
     <Card surface="default" title={title}>
-        <Tooltip text={tooltip} placement="top" delayShow={0}>
+        <Tooltip text={tooltip} placement="top">
             <Button text={button} onClick={onPress} testId={testId} />
         </Tooltip>
     </Card>
@@ -82,23 +82,22 @@ Tile.propTypes = {
  * Passive Modal with Close and Escape; focus returns to the control that opened it.
  */
 export const CalendarSyncModal = ({
-    isOpen = false,
-    show = isOpen,
+    show = false,
     onClose,
     feedHref,
-    feedUrl = feedHref || 'https://app.example.edu/calendar/feed/sample-token.ics',
     helpHref,
-    helpUrl = helpHref || 'https://help.example.edu/calendar-sync',
-    copy,
-    copyText = copy || defaultCopy,
-    openApple,
-    openWebcal = openApple || defaultOpenWebcal,
+    copy = defaultCopy,
+    openApple = defaultOpenWebcal,
     alertMs = ALERT_MS,
     handoffMs = HANDOFF_MS,
     onCopyLink,
     onOpenApple,
 }) => {
-    const isVisible = Boolean(show || isOpen);
+    const isVisible = show;
+    const feedUrl = feedHref;
+    const helpUrl = helpHref;
+    const copyText = copy;
+    const openWebcal = openApple;
     // null | 'google' | 'apple'
     const [state, setState] = useState(null);
     const [showLink, setShowLink] = useState(false);
@@ -275,28 +274,18 @@ export const CalendarSyncModal = ({
 };
 
 CalendarSyncModal.propTypes = {
-    /** Whether the modal is open. */
-    isOpen: PropTypes.bool,
-    /** Alias for isOpen. */
+    /** Whether the Modal is open. */
     show: PropTypes.bool,
-    /** Closes the modal. */
+    /** Close and Escape. */
     onClose: PropTypes.func,
-    /** The feed link (HTTPS). */
-    feedHref: PropTypes.string,
-    /** Alias for feedHref. */
-    feedUrl: PropTypes.string,
-    /** The Help article URL. */
-    helpHref: PropTypes.string,
-    /** Alias for helpHref. */
-    helpUrl: PropTypes.string,
-    /** Injectable clipboard write function. */
+    /** The tutor's calendar feed link, over HTTPS. */
+    feedHref: PropTypes.string.isRequired,
+    /** The help article Learn more opens. */
+    helpHref: PropTypes.string.isRequired,
+    /** Writes the link to the clipboard and resolves, or rejects when the clipboard is refused. */
     copy: PropTypes.func,
-    /** Alias for copy. */
-    copyText: PropTypes.func,
-    /** Injectable webcal handler function. */
+    /** Hands the `webcal://` link to the system. */
     openApple: PropTypes.func,
-    /** Alias for openApple. */
-    openWebcal: PropTypes.func,
     /** Milliseconds before the copied alert dismisses itself. */
     alertMs: PropTypes.number,
     /** Milliseconds to wait for OS blur before falling back. */

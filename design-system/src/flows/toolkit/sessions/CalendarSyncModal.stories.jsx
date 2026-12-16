@@ -33,7 +33,7 @@ export const RULES = [
 ];
 
 const DEFAULT_PROPS = {
-    isOpen: true,
+    show: true,
     show: true,
     feedHref: 'https://app.example.edu/calendar/feed/sample-token.ics',
     helpHref: 'https://help.example.edu/calendar-sync',
