@@ -589,7 +589,7 @@ export const ChangeRange = {
         await expect(args.onRangeChange).toHaveBeenLastCalledWith('next');
         await expect(dates(canvas, 'Your sessions')).toEqual(['Mon, Nov 23', 'Tue, Nov 24', 'Nov 26 and 27']);
         const moved = rowFor(canvas, 'Your sessions', 'Mon, Nov 23');
-        await expect(within(moved).getByText('Moved from 2:15').closest('[tabindex="0"]'))
+        await expect(within(moved).getByText('Moved from 2:15 PM').closest('[tabindex="0"]'))
             .toHaveAccessibleDescription('Moved by the school on Nov 18');
         const closed = rowFor(canvas, 'Your sessions', 'Nov 26 and 27');
         await expect(closed).toHaveTextContent('Schools closed');
@@ -688,7 +688,7 @@ export const EarlierActions = {
 
         const upload = rowFor(canvas, 'Your sessions', 'Thu, Nov 12');
         await expect(within(upload).getByText('Escalation · In review').closest('[tabindex="0"]'))
-            .toHaveAccessibleDescription('Iris Calloway, well-being, High. Sam R. opened it Thu 4:52 pm; due Fri Nov 13.');
+            .toHaveAccessibleDescription('Iris Calloway, well-being, High. Sam R. opened it Thu 4:52 PM; due Fri Nov 13.');
         await userEvent.click(within(upload).getByRole('button', { name: 'Upload, Lincoln Middle, Thu, Nov 12' }));
         await expect(args.onUpload).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Thu, Nov 12', reflection: 'upload' }));
 
@@ -704,7 +704,7 @@ export const EarlierActions = {
 
 /* ---------- Call off or ask for a swap ---------- */
 
-// Thu, Nov 19 at 1:48 pm, when the boards send the call-off. The presets show Next week, where Monday's session is.
+// Thu, Nov 19 at 1:48 PM, when the boards send the call-off. The presets show Next week, where Monday's session is.
 const CALL_OFF_ARGS = { now: '2026-11-19T13:48:00', range: 'next' };
 const MORE_MONDAY = 'More actions, Westview K-8, Mon, Nov 23';
 const CANT_MAKE_IT = 'Can’t make it?';
@@ -869,7 +869,7 @@ export const CallOffSent = {
         await expect(await flagOf(canvas, 'Call-off approved')).toHaveTextContent('Sam R. is told.');
         const monday = rowFor(canvas, 'Your sessions', 'Mon, Nov 23');
         await expect(tipTagOf(monday, 'Called off · Auto'))
-            .toHaveAccessibleDescription('Sent Thu Nov 19, 1:48 pm. More than 12 hours out, so it is approved automatically. Sam R. is told.');
+            .toHaveAccessibleDescription('Sent Thu Nov 19, 1:48 PM. More than 12 hours out, so it is approved automatically. Sam R. is told.');
         await waitFor(() => expect(within(monday).getByRole('button', { name: MORE_MONDAY })).toHaveFocus());
     },
 };
@@ -877,7 +877,7 @@ export const CallOffSent = {
 /**
  * Call off: withdraw. Once a call-off is sent, the row's More actions holds
  * only Withdraw call-off; picking it takes the call-off back: its Flag
- * leaves and the row reads "Moved from 2:15" again.
+ * leaves and the row reads "Moved from 2:15 PM" again.
  */
 export const CallOffWithdraw = {
     name: 'Call off: withdraw',
@@ -890,7 +890,7 @@ export const CallOffWithdraw = {
         await pickFromMenu(canvasElement, 'Withdraw call-off');
         await expect(args.onWithdrawCallOff).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Mon, Nov 23' }));
         await expectFlagLeaving(canvas, 'Call-off approved');
-        await expect(rowFor(canvas, 'Your sessions', 'Mon, Nov 23')).toHaveTextContent('Moved from 2:15');
+        await expect(rowFor(canvas, 'Your sessions', 'Mon, Nov 23')).toHaveTextContent('Moved from 2:15 PM');
     },
 };
 
@@ -917,7 +917,7 @@ export const CallOffExcused = {
         const canvas = within(canvasElement);
         const today = rowFor(canvas, 'Your sessions', 'Thu, Nov 19');
         await expect(tipTagOf(today, 'Called off · Excused'))
-            .toHaveAccessibleDescription('Sam R. recorded it as Excused Thu Nov 19, 3:05 pm.');
+            .toHaveAccessibleDescription('Sam R. recorded it as Excused Thu Nov 19, 3:05 PM.');
         await expect(within(today).queryByRole('button', { name: /^More actions/ })).toBeNull();
     },
 };
@@ -926,7 +926,7 @@ export const CallOffExcused = {
  * Call off, then withdraw: the menu offers Call off this session; Send with
  * no reason marks Reason; with Illness the call-off is sent, approved, and
  * the row reads "Called off · Auto". Withdraw call-off takes it back: the Flag
- * leaves, the row reads "Moved from 2:15" again, and the menu offers both
+ * leaves, the row reads "Moved from 2:15 PM" again, and the menu offers both
  * items once more.
  */
 export const CallOffThenWithdraw = {
@@ -955,7 +955,7 @@ export const CallOffThenWithdraw = {
         await expect(args.onWithdrawCallOff).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Mon, Nov 23' }));
         await expectFlagLeaving(canvas, 'Call-off approved');
         const monday = rowFor(canvas, 'Your sessions', 'Mon, Nov 23');
-        await expect(monday).toHaveTextContent('Moved from 2:15');
+        await expect(monday).toHaveTextContent('Moved from 2:15 PM');
         await expect(monday).not.toHaveTextContent('Called off');
         await waitFor(() => expect(within(monday).getByRole('button', { name: MORE_MONDAY })).toHaveFocus());
         await expect(await openMenu(canvasElement)).toEqual(['Call off this session', 'Ask for a swap']);
@@ -977,7 +977,7 @@ const linesOf = (el) => {
     return tops.size;
 };
 
-/** What a table gets wrong: a clipped body cell or anything in one, a status tag on more than one line, a header on more than one line, a body row on more than one line (except two stacked status tags), or sideways scroll. */
+/** What a table gets wrong: a clipped body cell or anything in one, a status tag on more than one line, a header on more than one line, a body cell on more than one line (except rows whose Status cell holds two tags), or sideways scroll. */
 const tableFaults = (tableEl) => {
     // Text read and not seen is meant to be one pixel wide: a tip read as a description, a count's name.
     const clipped = [...tableEl.querySelectorAll('tbody td, tbody td *')]
@@ -990,22 +990,15 @@ const tableFaults = (tableEl) => {
     const headers = [...tableEl.querySelectorAll('thead th')]
         .filter((th) => linesOf(th) > 1)
         .map((th) => `header on ${linesOf(th)} lines: ${th.textContent.trim()}`);
-    const tallRows = [...tableEl.querySelectorAll('tbody tr')]
+    // Rows whose Status cell holds two tags await a design decision.
+    const multiLineCells = [...tableEl.querySelectorAll('tbody tr')]
         .filter((tr) => !tr.querySelector('[role="rowheader"]') && tr.querySelectorAll('.plus-status').length < 2)
-        .filter((tr) => Math.round(tr.getBoundingClientRect().height) > 41)
-        .map((tr) => `row on multiple lines: ${tr.textContent.trim()}`);
+        .flatMap((tr) => [...tr.querySelectorAll('td')])
+        .filter((td) => linesOf(td) > 1)
+        .map((td) => `cell on ${linesOf(td)} lines: ${td.textContent.trim()}`);
     const scroll = tableEl.closest('.plus-table-scroll');
     const scrolls = scroll && scroll.scrollWidth > scroll.clientWidth ? ['table scrolls sideways'] : [];
-    return [...new Set([...clipped, ...tags, ...headers, ...tallRows, ...scrolls])];
-};
-
-/** Asserts each body row of the table is one line tall except rows with two tags. */
-const assertRowsOneLine = async (tableEl) => {
-    const rows = [...tableEl.querySelectorAll('tbody tr')].filter((tr) => !tr.querySelector('[role="rowheader"]'));
-    for (const tr of rows) {
-        if (tr.querySelectorAll('.plus-status').length >= 2) continue;
-        await expect(Math.round(tr.getBoundingClientRect().height), `row "${tr.textContent.trim()}" is one line tall`).toBeLessThanOrEqual(41);
-    }
+    return [...new Set([...clipped, ...tags, ...headers, ...multiLineCells, ...scrolls])];
 };
 
 /** Both tables as they stand, Open to you and the Schedule's, each with what it gets wrong. */
@@ -1045,15 +1038,47 @@ export const TestTablesFitAt1280 = {
     name: 'Test: tables fit at 1280',
     play: async ({ canvasElement }) => {
         const canvas = await readyToMeasure(canvasElement);
-        await assertRowsOneLine(table(canvas, 'Open to you'));
         for (const label of ['This week', 'Next week', 'This month', 'Semester']) {
             if (label !== 'This week') await chooseRange(canvasElement, label);
             await expect(pageFaults(canvas, 'Your sessions'), `Mine, ${label}`).toEqual(NO_FAULTS('Your sessions'));
-            await assertRowsOneLine(table(canvas, 'Your sessions'));
         }
         await userEvent.click(pill(canvas, 'All sessions'));
         await expect(pageFaults(canvas, 'All sessions'), 'All sessions').toEqual(NO_FAULTS('All sessions'));
-        await assertRowsOneLine(table(canvas, 'All sessions'));
+    },
+};
+
+/**
+ * Sibling stories measuring states at 1280: Earlier with Start reflection (last 2 weeks),
+ * the Nov 13 state, and the busy-week Semester rows with 11:00 AM–12:00 PM range.
+ */
+export const TestEarlierTablesFitAt1280 = {
+    ...AT_1280,
+    name: 'Test: Earlier tables fit at 1280',
+    args: { state: 'earlier' },
+    play: async ({ canvasElement }) => {
+        const canvas = await readyToMeasure(canvasElement);
+        await expect(pageFaults(canvas, 'Your sessions'), 'Mine, Earlier (last 2 weeks)').toEqual(NO_FAULTS('Your sessions'));
+    },
+};
+
+export const TestNov13TablesFitAt1280 = {
+    ...AT_1280,
+    name: 'Test: Nov 13 tables fit at 1280',
+    args: { state: 'uploadStopped', now: SESSIONS_NOV_13_NOW },
+    play: async ({ canvasElement }) => {
+        const canvas = await readyToMeasure(canvasElement);
+        await expect(pageFaults(canvas, 'Your sessions'), 'Mine, Nov 13 state').toEqual(NO_FAULTS('Your sessions'));
+    },
+};
+
+export const TestBusyWeekTablesFitAt1280 = {
+    ...AT_1280,
+    name: 'Test: busy-week Semester tables fit at 1280',
+    args: { state: 'busyWeek' },
+    play: async ({ canvasElement }) => {
+        const canvas = await readyToMeasure(canvasElement);
+        await chooseRange(canvasElement, 'Semester');
+        await expect(pageFaults(canvas, 'Your sessions'), 'Mine, busy-week Semester').toEqual(NO_FAULTS('Your sessions'));
     },
 };
 
@@ -1138,7 +1163,7 @@ export const ScheduleCalendar = calendarStory({
         await expect(canvas.getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true');
         await expect(hoursOf(canvasElement)).toEqual(['12 pm', '1 pm', '2 pm', '3 pm', '4 pm']);
         const today = within(grid).getByRole('list', { name: 'Thu, Nov 19' });
-        await expect(today).toHaveTextContent('Join opens 3:15');
+        await expect(today).toHaveTextContent('Join opens 3:15 PM');
         await expect(within(today).getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' })).toBeInTheDocument();
         await expect(within(grid).getByText('Westview K-8 canceled').closest('[tabindex="0"]'))
             .toHaveAccessibleDescription('The school is closed. No need to call off; it does not count against you.');
@@ -1160,7 +1185,7 @@ export const ScheduleCalendarNextWeek = calendarStory({
         const grid = await canvas.findByRole('group', { name: 'Calendar, Nov 23 to 27' });
         await expect(hoursOf(canvasElement)[0]).toBe('10 am');
         await expect(within(grid).getAllByText('Thanksgiving')).toHaveLength(2);
-        await expect(within(grid).getByRole('list', { name: 'Mon, Nov 23' })).toHaveTextContent('1:45 to 2:45Westview K-8');
+        await expect(within(grid).getByRole('list', { name: 'Mon, Nov 23' })).toHaveTextContent('1:45–2:45 PMWestview K-8');
     },
 });
 

@@ -170,13 +170,14 @@ const WIDTH = {
     tag: 'var(--width-1000)',
     longTag: 'var(--width-1400)',
     action: 'calc(var(--width-500) * 1.5)',
+    mineAction: 'calc(var(--width-500) * 1.75)',
 };
 const OPEN_HEAD = {
     cells: [
         { key: 'date', content: 'Date', isSortable: true, width: WIDTH.date },
         { key: 'time', content: 'Time', isSortable: true, width: WIDTH.time },
         { key: 'school', content: 'School', isSortable: true },
-        { key: 'period', content: 'Teacher and period', isSortable: true, width: WIDTH.period },
+        { key: 'period', content: 'Teacher', isSortable: true, width: WIDTH.period },
         { key: 'tutors', content: 'Tutors', isSortable: true, width: WIDTH.tutors },
         { key: 'kind', content: 'Type', isSortable: true, width: WIDTH.tag },
         { key: 'action', content: 'Action', width: WIDTH.action },
@@ -187,7 +188,7 @@ const ALL_HEAD = {
         { key: 'date', content: 'Date', isSortable: true, width: WIDTH.date },
         { key: 'time', content: 'Time', isSortable: true, width: WIDTH.time },
         { key: 'school', content: 'School', isSortable: true },
-        { key: 'period', content: 'Teacher and period', isSortable: true, width: WIDTH.period },
+        { key: 'period', content: 'Teacher', isSortable: true, width: WIDTH.period },
         { key: 'tutors', content: 'Tutors', isSortable: true, width: WIDTH.tutors },
         { key: 'kind', content: 'Status', isSortable: true, width: WIDTH.tag },
         { key: 'action', content: 'Action', width: WIDTH.action },
@@ -198,9 +199,9 @@ const MINE_HEAD = {
         { key: 'date', content: 'Date', isSortable: true, width: WIDTH.mineDate },
         { key: 'time', content: 'Time', isSortable: true, width: WIDTH.time },
         { key: 'school', content: 'School', isSortable: true },
-        { key: 'period', content: 'Teacher and period', isSortable: true, width: WIDTH.period },
+        { key: 'period', content: 'Teacher', isSortable: true, width: WIDTH.period },
         { key: 'status', content: 'Status', isSortable: true, width: WIDTH.longTag },
-        { key: 'action', content: 'Action', width: WIDTH.action },
+        { key: 'action', content: 'Action', width: WIDTH.mineAction },
     ],
 };
 
@@ -214,11 +215,12 @@ const NO_ELLIPSIS = { overflow: 'wrap' };
 /** A row of Open to you or All sessions (`from`: `open` or `all`): date, time, school, teacher, tutors, its tag, and its action if it has one. */
 const openRow = (row, handlers, from) => {
     const tag = tagOf(row);
+    const time = formatRowTime(row);
     return {
         key: row.id,
         cells: [
             { key: row.sortDate, content: <span style={medium}>{row.date}</span> },
-            { key: row.sortTime, content: formatRowTime(row) },
+            { key: row.sortTime, content: time },
             { key: row.school, content: <span style={medium}>{row.school}</span> },
             { key: row.period, content: row.period },
             { key: row.tutors, content: <span style={subtle}>{row.tutors}</span> },
@@ -230,7 +232,7 @@ const openRow = (row, handlers, from) => {
 
 /** The words a Mine row is found by: what it shows, its tag (or its call-off's) included. */
 const mineSearchText = (row, callOff) => [
-    row.date, row.time, formatRowTime(row), row.school, row.period, row.students,
+    row.date, formatRowTime(row), row.school, row.period, row.students,
     row.canceled ? 'Canceled by the school' : '', (callOff ?? row.tag)?.text,
 ].join(' ');
 
@@ -286,6 +288,7 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
         if (!hasCallOffMenu(row, now, callOff)) return null;
         return <CallOffMenu row={row} isSent={Boolean(callOff)} onCallOff={onCallOff} onWithdraw={onWithdrawCallOff} />;
     };
+    const time = formatRowTime(row);
     return {
         key: row.id,
         cells: [
@@ -302,13 +305,13 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
             {
                 key: row.start,
                 content: canceled
-                    ? <span style={{ color: 'var(--ds-text-subtlest)', textDecoration: 'line-through' }}>{formatRowTime(row)}</span>
-                    : formatRowTime(row),
+                    ? <span style={{ color: 'var(--ds-text-subtlest)', textDecoration: 'line-through' }}>{time}</span>
+                    : time,
             },
             {
                 key: row.school,
                 content: canceled ? (
-                    <span style={{ ...medium, ...subtle }}>{row.school}</span>
+                    <span style={subtle}>{row.school}</span>
                 ) : (
                     <DescribedButton
                         id={`${row.id}-open-tip`}
@@ -335,7 +338,7 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
 
 /** The words an earlier row is found by: what it shows, and the tags of what is left of it. A reflected row is not found by "Reflected". */
 const earlierSearchText = (row) => [
-    row.date, row.time, formatRowTime(row), row.school, row.period, row.students,
+    row.date, formatRowTime(row), row.school, row.period, row.students,
     REFLECTION_LEFT[row.reflection]?.tag,
     row.escalation ? ESCALATION_TAGS[row.escalation.state].text : '',
 ].join(' ');
@@ -348,6 +351,7 @@ const earlierSearchText = (row) => [
 const earlierRow = (row, handlers) => {
     const left = REFLECTION_LEFT[row.reflection];
     const escalation = row.escalation ? ESCALATION_TAGS[row.escalation.state] : null;
+    const time = formatRowTime(row);
     let action;
     if (left) {
         action = (
@@ -381,7 +385,7 @@ const earlierRow = (row, handlers) => {
         key: row.id,
         cells: [
             { key: `${row.day} ${row.start}`, content: <span style={medium}>{row.date}</span> },
-            { key: row.start, content: formatRowTime(row) },
+            { key: row.start, content: time },
             { key: row.school, content: <span style={medium}>{row.school}</span> },
             { key: row.period, content: row.period },
             {

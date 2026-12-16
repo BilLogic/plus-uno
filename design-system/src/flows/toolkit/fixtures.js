@@ -554,7 +554,7 @@ const MY_NEXT_WEEK = [
     mySession('westview-k-8-okafor-nov-23', 'Mon, Nov 23', '2026-11-23', WESTVIEW_OKAFOR, {
         start: '13:45',
         time: '1:45 to 2:45',
-        tag: { text: 'Moved from 2:15', appearance: 'warning', tip: 'Moved by the school on Nov 18' },
+        tag: { text: 'Moved from 2:15 PM', appearance: 'warning', tip: 'Moved by the school on Nov 18' },
     }),
     mySession('lincoln-middle-whitaker-nov-24', 'Tue, Nov 24', '2026-11-24', LINCOLN_WHITAKER),
     mySession('schools-closed-nov-26', 'Nov 26 and 27', '2026-11-26', {
@@ -1025,9 +1025,9 @@ const EARLIER_NOV_13 = {
         earlierSession('Tue, Nov 10', '2026-11-10', 'lincoln', 'reflected'),
         earlierSession('Thu, Nov 12', '2026-11-12', 'lincoln', 'upload', {
             state: 'review',
-            tip: 'Iris Calloway, well-being, High. Sam R. opened it Thu 4:52 pm; due Fri Nov 13.',
+            tip: 'Iris Calloway, well-being, High. Sam R. opened it Thu 4:52 PM; due Fri Nov 13.',
         }, {
-            uploadTip: 'Reflection submitted Thu 4:58 pm. The recording upload stopped at 41%; it resumes where it left off.',
+            uploadTip: 'Reflection submitted Thu 4:58 PM. The recording upload stopped at 41%; it resumes where it left off.',
         }),
     ],
 };
