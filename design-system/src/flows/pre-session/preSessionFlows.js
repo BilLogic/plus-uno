@@ -141,7 +141,7 @@ export const SYNC_SESSIONS_TO_MY_CALENDAR = {
         },
         {
             number: 2,
-            text: 'Automatically sync all of your sessions to your favorite calendar app. Each calendar is one button: its mark, its name and what it does (Google takes a copied link, Apple takes the link from the system).',
+            text: 'Choose Use GCal or Use iCal. Use GCal copies the calendar link and says where to paste it in Google Calendar; Use iCal hands the link to Apple Calendar as a subscription.',
             screen: 'Sessions',
             state: 'CalendarSyncOpen',
             parts: ['Calendar sync'],

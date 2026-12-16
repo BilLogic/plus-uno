@@ -62,7 +62,7 @@ Two questions sort everything in our product documentation:
 - **Flows:**
   - `Overview`: How to read a Flow, the six phases in blueprint order, and the three kinds (happy, variant, exception).
   - The six phases in blueprint order: `Application`, `Onboarding`, `Pre-session`, `In-session`, `Post-session`, `Program Administration`.
-  - One page per Flow, named for the goal as a verb phrase in sentence case ("Call off a session"), completing "I want to…". No nouns, no "journey", no role in the name. A Flow only one role does carries that role in brackets after its name: "Manage a session (Lead tutor)". Tutor is the default and gets none; inside Admin, where every Flow is an admin's, the bracket is dropped. An exception Flow is named as the way out: "Log back in after a timeout", kind Exception. Its playable walk is the happy path; variants and exceptions follow on the same page.
+  - One page per Flow, named for the goal as a verb phrase in sentence case ("Call off a session"). Its playable walk is the happy path; variants and exceptions follow on the same page.
 - **Screens:**
   - `Overview`: The five areas and what each holds.
   - The five areas: `Login`, `Home`, `Training`, `Toolkit`, `Admin`. App holds no screen of its own: log out and the Profile menu live in the Sidebar foot and file under Home.
