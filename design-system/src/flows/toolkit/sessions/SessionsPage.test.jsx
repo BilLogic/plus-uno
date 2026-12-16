@@ -48,7 +48,7 @@ describe('SessionsPageBody', () => {
             expect(rows.map((row) => within(row).getAllByRole('cell')[0].textContent)).toEqual([
                 'Fri, Nov 20', 'Wed, Nov 25', 'Tue from Dec 1', 'Wed from Dec 2',
             ]);
-            expect(rows[0]).toHaveTextContent('12:30 to 1:30');
+            expect(rows[0]).toHaveTextContent('12:30–1:30 PM');
             expect(rows[0]).toHaveTextContent('Lincoln Middle');
             expect(rows[0]).toHaveTextContent('Ms. Park, period 5');
             expect(rows[0]).toHaveTextContent('2 of 3');
@@ -104,13 +104,13 @@ describe('SessionsPageBody', () => {
 
             const today = rowFor(table, 'Thu, Nov 19');
             expect(today).toHaveTextContent('Today');
-            expect(today).toHaveTextContent('3:30 to 4:30');
+            expect(today).toHaveTextContent('3:30–4:30 PM');
             expect(today).toHaveTextContent('Lincoln Middle');
             expect(today).toHaveTextContent('Ms. Whitaker, period 8');
-            expect(today).toHaveTextContent('Join opens 3:15');
-            expect(within(today).getByText('Join opens 3:15').closest('.plus-status')).toHaveClass('plus-status--info');
+            expect(today).toHaveTextContent('Join opens 3:15 PM');
+            expect(within(today).getByText('Join opens 3:15 PM').closest('.plus-status')).toHaveClass('plus-status--info');
             const open = within(today).getByRole('button', { name: /^Open session/ });
-            expect(open).toHaveAccessibleDescription('Opens at 3:15, 15 minutes before the session');
+            expect(open).toHaveAccessibleDescription('Opens at 3:15 PM, 15 minutes before the session');
             const school = within(today).getByRole('button', { name: 'Lincoln Middle' });
             expect(school).toHaveAccessibleDescription('Open the session: Get ready, then Join Zoom');
 
@@ -146,7 +146,7 @@ describe('SessionsPageBody', () => {
 
             // Today's row has info status tag
             const today = rowFor(table, 'Thu, Nov 19');
-            expect(within(today).getByText('Join opens 3:15').closest('.plus-status')).toHaveClass('plus-status--info');
+            expect(within(today).getByText('Join opens 3:15 PM').closest('.plus-status')).toHaveClass('plus-status--info');
 
             // Exception row (canceled by the school) has warning status tag
             const canceled = rowFor(table, 'Fri, Nov 20');
@@ -232,7 +232,7 @@ describe('SessionsPageBody', () => {
             expect(screen.queryByRole('button', { name: /^Earlier/ })).toBeNull();
 
             const moved = rowFor(mine(), 'Mon, Nov 23');
-            expect(moved).toHaveTextContent('1:45 to 2:45');
+            expect(moved).toHaveTextContent('1:45–2:45 PM');
             const movedTag = within(moved).getByText('Moved from 2:15').closest('[tabindex="0"]');
             expect(movedTag).toHaveAccessibleDescription('Moved by the school on Nov 18');
             expect(movedTag.querySelector('.plus-status')).toHaveClass('plus-status--warning');
@@ -516,7 +516,7 @@ describe('SessionsPageBody', () => {
             expect(band().querySelector('.plus-status--warning')).toBeNull();
 
             const monday = rowFor(mine(), 'Mon, Nov 16');
-            expect(monday).toHaveTextContent('2:15 to 3:15');
+            expect(monday).toHaveTextContent('2:15–3:15 PM');
             expect(monday).toHaveTextContent('Westview K-8');
             expect(monday).toHaveTextContent('Mr. Okafor');
             expect(monday).toHaveTextContent('Reflected');
@@ -586,7 +586,7 @@ describe('SessionsPageBody', () => {
 
             const today = rowFor(mine(), 'Fri, Nov 13');
             expect(today).toHaveTextContent('Today');
-            expect(today).toHaveTextContent('Join opens 2:00');
+            expect(today).toHaveTextContent('Join opens 2:00 PM');
         });
 
         it('reads Today on Fri, Nov 13 when only the state is given, and an explicit now still wins', () => {
@@ -673,7 +673,7 @@ describe('SessionsPageBody', () => {
                 'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19Today', 'Fri, Nov 20', 'Fri, Nov 20',
             ]);
             const fillIn = rowFor(mine, 'Ms. Park, period 5');
-            expect(fillIn).toHaveTextContent('12:30 to 1:30');
+            expect(fillIn).toHaveTextContent('12:30–1:30 PM');
             expect(fillIn).toHaveTextContent('Lincoln Middle');
             expect(fillIn).toHaveTextContent('Ms. Park, period 5');
             expect(within(fillIn).getByText('Fill-in').closest('.plus-status')).toHaveClass('plus-status--info');
@@ -1044,7 +1044,7 @@ describe('SessionsPageBody', () => {
             const mine = screen.getByRole('table', { name: 'Your sessions' });
             const added = bodyRows(mine).filter((row) => within(row).queryByText('New'));
             expect(added.map(firstCellText)).toEqual(['Tue, Dec 1', 'Tue, Dec 8']);
-            expect(added[0]).toHaveTextContent('2:15 to 3:15');
+            expect(added[0]).toHaveTextContent('2:15–3:15 PM');
             expect(added[0]).toHaveTextContent('Westview K-8');
             expect(added[0]).toHaveTextContent('Ms. Adeyemi, period 6');
             const tag = within(added[0]).getByText('New');
@@ -1348,7 +1348,7 @@ describe('SessionsPageBody', () => {
         await user.click(within(table).getByRole('button', { name: /^Time/ }));
 
         expect(bodyRows(table).map((row) => within(row).getAllByRole('cell')[1].textContent)).toEqual([
-            '10:00 to 11:00', '12:30 to 1:30', '1:00 to 2:00', '1:45 to 2:45', '2:15 to 3:15', '3:30 to 4:30', '3:30 to 4:30',
+            '10:00–11:00 AM', '12:30–1:30 PM', '1:00–2:00 PM', '1:45–2:45 PM', '2:15–3:15 PM', '3:30–4:30 PM', '3:30–4:30 PM',
         ]);
     });
 

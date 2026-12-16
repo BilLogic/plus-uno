@@ -17,7 +17,8 @@ import { Table } from '@/templates';
 
 import { JOIN_OPENS_MINUTES_BEFORE, SESSIONS_DEFAULT_NOW, SUPERVISOR } from '../fixtures.js';
 import { callOffShape, callOffTag, hasCallOffMenu } from './callOff.js';
-import { dayOf, joinTime as joinTimeBefore, toDate } from './slotDates.js';
+import { dayOf, toDate } from './slotDates.js';
+import { formatJoinTime, formatRowTime } from './sessionTimes.js';
 import CallOffMenu from './CallOffMenu.jsx';
 import { DescribedButton, DescribedText, TipTag } from './describedControls.jsx';
 import SessionsWeekGrid, { WeekNav } from './SessionsWeekGrid.jsx';
@@ -116,8 +117,8 @@ const ESCALATION_TAGS = {
 /** Whether an earlier session still needs the tutor: a reflection owed or an upload stopped. */
 const needsYou = (row) => Boolean(REFLECTION_LEFT[row.reflection]);
 
-/** "15:30" less the join window, as the boards write a time: "3:15". */
-const joinTime = (start) => joinTimeBefore(start, JOIN_OPENS_MINUTES_BEFORE);
+/** "15:30" less the join window, as the boards write a time: "3:15 PM". */
+const joinTime = (start) => formatJoinTime(start, JOIN_OPENS_MINUTES_BEFORE);
 
 /** A value the caller may hold (`value` with `onChange`), or the list holds itself from `initial`. */
 export const useControllable = (value, initial, onChange) => {
@@ -163,12 +164,12 @@ const rowAction = (row, { onTakeSession, onSignUp }, from) => {
 const WIDTH = {
     date: 'calc(var(--width-500) * 1.75)',
     mineDate: 'var(--width-1000)',
-    time: 'calc(var(--width-500) * 1.5)',
+    time: 'calc(var(--width-500) * 1.75)',
     period: 'calc(var(--width-500) * 2.25)',
     tutors: 'calc(var(--width-500) * 1.25)',
     tag: 'var(--width-1000)',
     longTag: 'var(--width-1400)',
-    action: 'calc(var(--width-500) * 1.75)',
+    action: 'calc(var(--width-500) * 1.5)',
 };
 const OPEN_HEAD = {
     cells: [
@@ -217,7 +218,7 @@ const openRow = (row, handlers, from) => {
         key: row.id,
         cells: [
             { key: row.sortDate, content: <span style={medium}>{row.date}</span> },
-            { key: row.sortTime, content: row.time },
+            { key: row.sortTime, content: formatRowTime(row) },
             { key: row.school, content: <span style={medium}>{row.school}</span> },
             { key: row.period, content: row.period },
             { key: row.tutors, content: <span style={subtle}>{row.tutors}</span> },
@@ -229,7 +230,7 @@ const openRow = (row, handlers, from) => {
 
 /** The words a Mine row is found by: what it shows, its tag (or its call-off's) included. */
 const mineSearchText = (row, callOff) => [
-    row.date, row.time, row.school, row.period, row.students,
+    row.date, row.time, formatRowTime(row), row.school, row.period, row.students,
     row.canceled ? 'Canceled by the school' : '', (callOff ?? row.tag)?.text,
 ].join(' ');
 
@@ -301,8 +302,8 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
             {
                 key: row.start,
                 content: canceled
-                    ? <span style={{ color: 'var(--ds-text-subtlest)', textDecoration: 'line-through' }}>{row.time}</span>
-                    : row.time,
+                    ? <span style={{ color: 'var(--ds-text-subtlest)', textDecoration: 'line-through' }}>{formatRowTime(row)}</span>
+                    : formatRowTime(row),
             },
             {
                 key: row.school,
@@ -334,7 +335,7 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
 
 /** The words an earlier row is found by: what it shows, and the tags of what is left of it. A reflected row is not found by "Reflected". */
 const earlierSearchText = (row) => [
-    row.date, row.time, row.school, row.period, row.students,
+    row.date, row.time, formatRowTime(row), row.school, row.period, row.students,
     REFLECTION_LEFT[row.reflection]?.tag,
     row.escalation ? ESCALATION_TAGS[row.escalation.state].text : '',
 ].join(' ');
@@ -380,7 +381,7 @@ const earlierRow = (row, handlers) => {
         key: row.id,
         cells: [
             { key: `${row.day} ${row.start}`, content: <span style={medium}>{row.date}</span> },
-            { key: row.start, content: row.time },
+            { key: row.start, content: formatRowTime(row) },
             { key: row.school, content: <span style={medium}>{row.school}</span> },
             { key: row.period, content: row.period },
             {

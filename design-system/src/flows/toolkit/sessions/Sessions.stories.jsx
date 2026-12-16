@@ -125,9 +125,9 @@ const expectMineThisWeek = async (canvas) => {
     const today = rowFor(canvas, 'Your sessions', 'Thu, Nov 19');
     await expect(today).toHaveTextContent('Lincoln Middle');
     await expect(today).toHaveTextContent('Ms. Whitaker, period 8');
-    await expect(today).toHaveTextContent('Join opens 3:15');
+    await expect(today).toHaveTextContent('Join opens 3:15 PM');
     await expect(within(today).getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }))
-        .toHaveAccessibleDescription('Opens at 3:15, 15 minutes before the session');
+        .toHaveAccessibleDescription('Opens at 3:15 PM, 15 minutes before the session');
     await expect(within(today).getByRole('button', { name: 'Lincoln Middle' }))
         .toHaveAccessibleDescription('Open the session: Get ready, then Join Zoom');
     const canceled = rowFor(canvas, 'Your sessions', 'Fri, Nov 20');
@@ -249,7 +249,7 @@ export const Taken = {
             'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19Today', 'Fri, Nov 20', 'Fri, Nov 20',
         ]);
         const fillIn = rowFor(canvas, 'Your sessions', 'Ms. Park, period 5');
-        await expect(fillIn).toHaveTextContent('12:30 to 1:30');
+        await expect(fillIn).toHaveTextContent('12:30–1:30 PM');
         await expect(within(fillIn).getByText('Fill-in')).toBeInTheDocument();
         await expect(scheduleCount(canvas)).toHaveTextContent('3 sessions');
     },
@@ -697,7 +697,7 @@ export const EarlierActions = {
         await userEvent.click(canvas.getByRole('button', { name: 'Open the Tue, Nov 10 reflection' }));
         await expect(args.onOpenReflection).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Tue, Nov 10', reflection: 'reflected' }));
 
-        await expect(rowFor(canvas, 'Your sessions', 'Fri, Nov 13')).toHaveTextContent('Join opens 2:00');
+        await expect(rowFor(canvas, 'Your sessions', 'Fri, Nov 13')).toHaveTextContent('Join opens 2:00 PM');
         await expect(canvas.queryByRole('dialog')).toBeNull();
     },
 };
