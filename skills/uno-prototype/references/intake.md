@@ -145,9 +145,10 @@ here.
    the PRD, goal, or low dials, and confirm
    with a label that restates the key exclusions.
 6. **Confirm the brief (`reflect_confirm`).** Assemble the answers into ONE
-   brief card — Goal & audience · Designer's words · Fidelity (all five dial
-   settings) · Deliverable · Won't include — and ask a single confirmation
-   question.
+   brief card — Goal & audience · Designer's words · Fidelity · Deliverable ·
+   Won't include — and ask a single confirmation question. Fidelity on the card
+   is the Q3 dial block, all five lines with their reasons, in every path,
+   kickoff included: the designer reads their assessment at a glance.
 
 ## Handoff — the confirmed deliverable selects ONE reference doc
 
