@@ -85,9 +85,10 @@ a coded build.**
 | any | high | any | high or Data high | | Coded build on the design system, extending the existing Flow when one exists, else `prototypes/` (or `@plus-uno/cli`) | `references/deliverables/coded-build.md` |
 
 Prototype ladder: **Claude Design < Figma < code**. WIP ladder inside it: flow
-map → ASCII → concept image / storyboard → canvas artifact (Figma wireframe or
-static mockup where there is no Claude Design) → interactive → coded build. Each
-rung optional; WIP artifacts exist to converge cheaply before the next rung.
+map → ASCII → concept image / storyboard → canvas artifact → Figma spec (the
+static mockup, also the start where there is no Claude Design) → interactive →
+coded build. Each rung optional; the canvas exit offers the next
+(`references/routing.md` § 2).
 
 ## Load table
 

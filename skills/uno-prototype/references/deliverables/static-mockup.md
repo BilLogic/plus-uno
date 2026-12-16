@@ -3,7 +3,7 @@ embodiment: ide
 summary: Static hi-fi mockup on the design system — Figma MCP with DS components and tokens, no coded build
 ---
 
-<!-- ~350 tokens | Load when: the confirmed deliverable is a static hi-fi mockup (high Visual, none–low Interaction, mid–high Data/Content) -->
+<!-- ~700 tokens | Load when: the confirmed deliverable is a static hi-fi mockup (high Visual, none–low Interaction, mid–high Data/Content) -->
 
 # Deliverable — static hi-fi mockup
 
@@ -11,8 +11,11 @@ High Visual with none–low Interaction routes here, rather than to a coded buil
 in `prototypes/`. The goal is to evaluate visual direction, hierarchy, or
 realistic content on the design system without building working state.
 
-**Where this applies:** runtimes without Claude Design. In Claude the same brief
-routes to `canvas-artifact.md` (`references/routing.md` § 2).
+**Where this applies:** two cases. Runtimes without Claude Design start here.
+In Claude the same brief starts at `canvas-artifact.md`
+(`references/routing.md` § 2), and this doc is its **spec step** once the
+canvas has passed its exit and the designer picks Figma (§ Spec step after a
+canvas).
 
 **Execution mode: MCP-direct on the design system.** UNO composes static frames
 in Figma using bound DS components and variables via **writers/figma**
@@ -54,4 +57,25 @@ rather than escalating to a coded build.
 ## Exit
 
 Method §5: DS-lens pass at visual/token/component rigor · one-line artifact
-manifest (fidelity dials · tools · PRD link) · hand to `skills/uno-review`.
+manifest (fidelity dials · tools · PRD link; after a canvas, also the detached
+and unbound counts) · hand to `skills/uno-review`.
+
+## Spec step after a canvas
+
+The canvas stays the exploration; this build is the spec on the library. Writes
+go through **writers/figma** (`agents/writers/figma.md`), registries first (§ 1,
+`registry-load-gate.md`).
+
+- **Library instances only**: none detached, none redrawn.
+- **Variables for every value**: color, spacing, type and radius bind to
+  variables.
+- **Annotations** in the page-documentation categories (Interaction,
+  Accessibility, Content, Development), carrying over the canvas's numbered
+  callouts with the same numbers and names; format per
+  `design-system/guidelines/figma/page-documentation.md` § Annotations.
+- **A documentation section beside the frames**: overview (PRD link, stories
+  built and deferred), anatomy with its key, states, and open questions.
+
+**Read back before showing.** Count detached instances and unbound values
+(aim for zero each) and screenshot every frame, zooming on focus rings and
+cut-off text. Both counts go in the manifest.

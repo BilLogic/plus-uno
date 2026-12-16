@@ -36,7 +36,11 @@ disagree, the generated index wins (`npm run check:harness` names the stale one)
 ## 2. Which canvas surface does this runtime have?
 
 The prototype ladder is **Claude Design < Figma < code**: pick the cheapest rung
-that answers the design question, and climb when it falls short.
+that answers the design question, and climb when it falls short. A design path
+runs canvas artifact with numbered callouts, then a Figma spec on the library
+(`deliverables/static-mockup.md` § Spec step after a canvas), then code when the
+page exists in code. The canvas exit offers the Figma spec, edge cases or both
+(`deliverables/canvas-artifact.md`).
 
 **Claude is the primary runtime.** Where the session offers **Claude Design**,
 that is the canvas surface, and it is the default for every canvas deliverable:

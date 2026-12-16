@@ -224,7 +224,10 @@ Before any artifact leaves the skill:
    and any new `proposed` stories. A coded build adds the `ds check`
    (`check:ds-usage`) result (clean, or escapes by rule). Review's
    mandatory input; **every path exit produces it**.
-4. Hand to **uno-review** for the stage-lens review. Passing review and being
+4. After a **canvas artifact**, ask one question: spec it in Figma, explore
+   edge cases, or both (`references/deliverables/canvas-artifact.md` § Exit).
+   A Figma spec adds the detached and unbound counts to the manifest.
+5. Hand to **uno-review** for the stage-lens review. Passing review and being
    ready to share are separate gates — iteration by choice re-enters at §2.
 
 ## Quality bar
