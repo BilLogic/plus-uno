@@ -78,6 +78,10 @@ go through **writers/figma** (`agents/writers/figma.md`), registries first (§ 1
   names; format per `design-system/guidelines/figma/page-documentation.md`
   § Annotations.
 - **One Section per spec**, the frames left and the documentation right.
+- **A card with no Figma file of its own** puts its Section on the Flows file's
+  page for the area (`mcp-guide.md` § The Core library), for the Flow it
+  changes, below the existing Sections and apart from every other Flow's
+  Section.
 - **A documentation section beside the frames**: overview (PRD link, stories
   built and deferred), anatomy with its key, states, and open questions. The
   anatomy puts numbered markers on the live instance, matching the key
