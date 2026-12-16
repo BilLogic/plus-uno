@@ -1148,7 +1148,15 @@
         "AllNotes",
         "Goals",
         "GoalsChecked",
-        "GoalsEmpty"
+        "GoalsEmpty",
+        "NoPastNotes",
+        "PastNotes",
+        "PastNotesOpen",
+        "PastNotesFourOrMore",
+        "AllPastNotesShown",
+        "TestPastNotesWalk",
+        "TestPastNotesFitAt1280",
+        "TestPastNotesFitAt1024"
       ]
     },
     "StudentQuestions": {

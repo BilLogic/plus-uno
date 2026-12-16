@@ -76,9 +76,26 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         render(<Harness />);
         expect(field()).toHaveFocus();
         expect(field()).toHaveValue('');
-        expect(field()).toHaveAttribute('placeholder', 'What did Iris do well, or find hard?');
+        expect(field()).toHaveAttribute('placeholder', 'Add notes about this student. They show up in your session reflection.');
         expect(field()).toHaveAttribute('rows', '3');
         expect(screen.getByText('Notes save as you type')).toBeInTheDocument();
+    });
+
+    it('renders Your past notes under Today’s note, collapsed again after closing and reopening', async () => {
+        const user = userEvent.setup();
+        const { rerender } = render(<StudentPopup show student={IRIS} notes={STUDENT_NOTES[IRIS.id]} note="" />);
+        const noteField = screen.getByRole('textbox', { name: 'Today’s note' });
+        const toggle = screen.getByRole('button', { name: 'Your past notes (5)' });
+        expect(noteField.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+        await user.click(toggle);
+        expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+        rerender(<StudentPopup show={false} student={IRIS} notes={STUDENT_NOTES[IRIS.id]} note="" />);
+        rerender(<StudentPopup show={true} student={IRIS} notes={STUDENT_NOTES[IRIS.id]} note="" />);
+        const reopenedToggle = screen.getByRole('button', { name: 'Your past notes (5)' });
+        expect(reopenedToggle).toHaveAttribute('aria-expanded', 'false');
     });
 
     it('sums up the tips, says who sees them in a tooltip, and groups them Try, Watch, Avoid', () => {
@@ -87,7 +104,8 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         const who = screen.getByRole('button', { name: 'Who sees this' });
         expect(who).toHaveAccessibleDescription('Tutors and supervisors see tips and notes.');
         expect(screen.queryByText(/Only tutors/)).toBeNull();
-        const rows = screen.getAllByRole('button', { expanded: false }).filter((b) => b.closest('.plus-accordion'));
+        const tipsSection = screen.getByTestId('student-popup-tips');
+        const rows = within(tipsSection).getAllByRole('button', { expanded: false }).filter((b) => b.closest('.plus-accordion'));
         expect(rows.map((b) => b.textContent)).toEqual([
             'TryHave her explain 3×2 as adding 2 three times',
             'WatchCheck in when she starts filming',
