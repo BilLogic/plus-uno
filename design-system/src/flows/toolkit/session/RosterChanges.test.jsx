@@ -121,14 +121,33 @@ describe('Flows › Toolkit › Parts › Roster changes', () => {
         await user.clear(field);
         await user.type(field, 'Izzy');
         await user.click(screen.getByRole('button', { name: 'Save' }));
-        expect(screen.getByText('Preferred name didn’t save. Check your connection, then try again.')).toBeInTheDocument();
+        expect(screen.getByText('Preferred name didn’t save')).toBeInTheDocument();
+        expect(screen.getByText('Your name is kept. Check your connection, then Try again.')).toBeInTheDocument();
         expect(field).toHaveValue('Izzy');
-        expect(field).toHaveAttribute('aria-invalid', 'true');
+        expect(field).not.toHaveAttribute('aria-invalid', 'true');
         const retry = screen.getByRole('button', { name: 'Try again' });
-        expect(retry).toBeInTheDocument();
         await user.click(retry);
         expect(onSave).toHaveBeenCalledTimes(2);
-        expect(screen.queryByText('Preferred name didn’t save. Check your connection, then try again.')).toBeNull();
+        expect(screen.queryByText('Preferred name didn’t save')).toBeNull();
+    });
+
+    it('ignores second press on Try again while save is in flight', async () => {
+        const user = userEvent.setup();
+        let finishSave;
+        const onSave = vi.fn()
+            .mockImplementationOnce(() => Promise.reject(new Error('offline')))
+            .mockImplementation(() => new Promise((resolve) => { finishSave = resolve; }));
+        render(<PreferredNameEdit legalName="Iris Calloway" defaultValue="Iris" onSave={onSave} />);
+        const field = screen.getByRole('textbox', { name: 'Preferred name' });
+        await user.clear(field);
+        await user.type(field, 'Izzy');
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+        expect(screen.getByText('Preferred name didn’t save')).toBeInTheDocument();
+        const retry = screen.getByRole('button', { name: 'Try again' });
+        await user.click(retry);
+        await user.click(retry);
+        expect(onSave).toHaveBeenCalledTimes(2);
+        finishSave();
     });
 
     it('marks the field to fix and shows the follow-up the choice asks for', () => {

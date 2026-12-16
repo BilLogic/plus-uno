@@ -413,7 +413,7 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         expect(missing).toEqual([]);
     });
 
-    it('shows error on preferred name field when save fails, and Try again saves', async () => {
+    it('shows a failure message when preferred name save fails, and Try again saves', async () => {
         const user = userEvent.setup();
         const onSavePreferredName = vi.fn()
             .mockImplementationOnce(() => Promise.reject(new Error('offline')))
@@ -423,17 +423,17 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         await user.clear(input);
         await user.type(input, 'Izzy');
         await user.click(screen.getByRole('button', { name: 'Save' }));
-        expect(screen.getByText('Preferred name didn’t save. Check your connection, then try again.')).toBeInTheDocument();
+        expect(screen.getByText('Preferred name didn’t save')).toBeInTheDocument();
+        expect(screen.getByText('Your name is kept. Check your connection, then Try again.')).toBeInTheDocument();
         expect(input).toHaveValue('Izzy');
-        expect(input).toHaveAttribute('aria-invalid', 'true');
+        expect(input).not.toHaveAttribute('aria-invalid', 'true');
         const retry = screen.getByRole('button', { name: 'Try again' });
-        expect(retry).toBeInTheDocument();
         await user.click(retry);
         expect(onSavePreferredName).toHaveBeenCalledTimes(2);
-        expect(screen.queryByText('Preferred name didn’t save. Check your connection, then try again.')).toBeNull();
+        expect(screen.queryByText('Preferred name didn’t save')).toBeNull();
     });
 
-    it('shows danger SectionMessage when roster report send fails, and Try again sends', async () => {
+    it('shows a failure message when roster report send fails, and Try again sends', async () => {
         const user = userEvent.setup();
         const onSendReport = vi.fn()
             .mockImplementationOnce(() => Promise.reject(new Error('offline')))
@@ -445,13 +445,29 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         expect(screen.getByText('Your entries are kept. Check your connection, then Try again.')).toBeInTheDocument();
         expect(screen.getByRole('radio', { name: 'Left the school' })).toHaveAttribute('aria-checked', 'true');
         const retry = screen.getByRole('button', { name: 'Try again' });
-        expect(retry).toBeInTheDocument();
         await user.click(retry);
         expect(onSendReport).toHaveBeenCalledTimes(2);
         expect(screen.queryByText('Report wasn’t sent')).toBeNull();
     });
 
-    it('shows danger SectionMessage when goal check-in fails, and Try again finishes', async () => {
+    it('clears stale report failure when leaving with Not now and starting the report again', async () => {
+        const user = userEvent.setup();
+        const onSendReport = vi.fn().mockImplementationOnce(() => Promise.reject(new Error('offline')));
+        render(<Harness initialView="report" onSendReport={onSendReport} />);
+        await user.click(screen.getByRole('radio', { name: 'Left the school' }));
+        await user.click(screen.getByRole('button', { name: /Send to/ }));
+        expect(screen.getByText('Report wasn’t sent')).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Not now' }));
+        expect(screen.queryByText('Report wasn’t sent')).toBeNull();
+
+        await user.click(screen.getByRole('button', { name: 'More' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Report a roster change' }));
+        expect(screen.getByRole('dialog', { name: /Report a roster change/ })).toBeInTheDocument();
+        expect(screen.queryByText('Report wasn’t sent')).toBeNull();
+    });
+
+    it('shows a failure message when goal check-in fails, and Try again finishes', async () => {
         const user = userEvent.setup();
         const onFinishCheckin = vi.fn()
             .mockImplementationOnce(() => Promise.reject(new Error('offline')))
@@ -469,7 +485,6 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         expect(screen.getByText('Goal check-in didn’t save')).toBeInTheDocument();
         expect(screen.getByText('Your choices are kept. Check your connection, then Try again.')).toBeInTheDocument();
         const retry = screen.getByRole('button', { name: 'Try again' });
-        expect(retry).toBeInTheDocument();
         await user.click(retry);
         expect(onFinishCheckin).toHaveBeenCalledTimes(2);
         expect(screen.queryByText('Goal check-in didn’t save')).toBeNull();

@@ -571,7 +571,6 @@ export const StudentPopupSaveFailed = {
         await expect(await within(dialog).findByText('Didn’t save. Your note is safe here.', {}, { timeout: 3000 })).toBeInTheDocument();
         await expect(noteOf(dialog)).toHaveValue('Quiet during word problems.');
         const retry = within(dialog).getByRole('button', { name: 'Try again' });
-        await expect(retry).toBeInTheDocument();
         await userEvent.click(retry);
         await waitFor(() => expect(within(dialog).queryByText('Didn’t save. Your note is safe here.')).toBeNull());
         await expect(within(dialog).getByText('Saved')).toBeInTheDocument();
@@ -726,7 +725,6 @@ export const GoalCheckinSaveFailed = {
         await expect(checkin.getByText('Goal check-in didn’t save')).toBeInTheDocument();
         await expect(checkin.getByText('Your choices are kept. Check your connection, then Try again.')).toBeInTheDocument();
         const retry = checkin.getByRole('button', { name: 'Try again' });
-        await expect(retry).toBeInTheDocument();
         await userEvent.click(retry);
         await waitFor(() => expect(checkin.queryByText('Goal check-in didn’t save')).toBeNull());
         const popup = within(await page(canvasElement).findByRole('dialog', { name: 'Tobias Kerr' }));
@@ -1207,7 +1205,7 @@ export const RosterEditName = {
     },
 };
 
-/** Preferred name save failed: field error, name kept, and Try again. */
+/** Preferred name save failed: danger SectionMessage, name kept, and Try again. */
 export const RosterNameSaveFailed = {
     name: 'Edit preferred name: save failed',
     args: { ...POPUP_ARGS, initialPopup: { studentId: 'iris-calloway', nameEdit: true }, fails: ['preferredName'] },
@@ -1217,12 +1215,12 @@ export const RosterNameSaveFailed = {
         await userEvent.clear(field);
         await userEvent.type(field, 'Izzy');
         await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
-        await expect(within(dialog).getByText('Preferred name didn’t save. Check your connection, then try again.')).toBeInTheDocument();
+        await expect(within(dialog).getByText('Preferred name didn’t save')).toBeInTheDocument();
+        await expect(within(dialog).getByText('Your name is kept. Check your connection, then Try again.')).toBeInTheDocument();
         await expect(field).toHaveValue('Izzy');
         const retry = within(dialog).getByRole('button', { name: 'Try again' });
-        await expect(retry).toBeInTheDocument();
         await userEvent.click(retry);
-        await waitFor(() => expect(page(canvasElement).queryByText('Preferred name didn’t save. Check your connection, then try again.')).toBeNull());
+        await waitFor(() => expect(page(canvasElement).queryByText('Preferred name didn’t save')).toBeNull());
         const flag = await flagNamed(canvasElement, 'Preferred name saved.');
         await expect(flag).toBeInTheDocument();
         await expect(rowOf(canvasElement, 'Izzy Calloway')).toBeInTheDocument();
@@ -1260,7 +1258,7 @@ export const RosterReportMoved = {
 
 /** Roster report send failed: danger SectionMessage, choices kept, and Try again. */
 export const RosterReportSendFailed = {
-    name: 'Report a roster change: send failed',
+    name: 'Report: send failed',
     args: { ...POPUP_ARGS, initialPopup: { studentId: 'lena-duarte', view: 'report', report: MOVE }, fails: ['report'] },
     play: async ({ canvasElement }) => {
         const report = await page(canvasElement).findByRole('dialog', { name: 'Report a roster change: Lena Duarte' });
@@ -1271,7 +1269,6 @@ export const RosterReportSendFailed = {
         await expect(within(group).getByRole('radio', { name: 'Moved to another class' })).toHaveAttribute('aria-checked', 'true');
         await expect(within(group).getByRole('textbox', { name: 'Which class now?' })).toHaveValue("Mr. Osei's class");
         const retry = within(report).getByRole('button', { name: 'Try again' });
-        await expect(retry).toBeInTheDocument();
         await userEvent.click(retry);
         await waitFor(() => expect(page(canvasElement).queryByText('Report wasn’t sent')).toBeNull());
         const flag = await flagNamed(canvasElement, 'Sent to Sam R.');

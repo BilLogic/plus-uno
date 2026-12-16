@@ -40,7 +40,6 @@ export const FLOW_PATTERNS = ['Navigation', 'Common actions'];
 
 const GET_READY = SESSION_STAGES[0].id;
 const NONE = [];
-const matchesFail = (fails, keys) => Boolean(fails && keys.some((k) => fails.includes(k)));
 
 /** Work with students: the outcome messages, the Students list, then any walk-in prompt. */
 const WORK_STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' };
@@ -367,6 +366,7 @@ export const SessionFlowBody = ({
     // The pop-up keeps the control that opened it, to hand focus back to on close.
     // A Flag still showing goes as a pop-up opens over it: what it confirms holds, and it never covers the pop-up's controls.
     const openStudent = (student) => {
+        attemptsRef.current = { note: 0, preferredName: 0, report: 0, goal: 0 };
         setFlags([]);
         showPopup({ student, open: true, key: (popup?.key ?? 0) + 1, opener: document.activeElement });
         onOpenStudent?.(student);
@@ -376,6 +376,7 @@ export const SessionFlowBody = ({
     // again, or, when that is gone, to the row's Notes and goals.
     const closePopup = () => {
         if (!popup?.open) return;
+        attemptsRef.current = { note: 0, preferredName: 0, report: 0, goal: 0 };
         store.clearGoalEdit(shown.id);
         const { opener, student } = popup;
         const label = `Notes and goals, ${student.name}`;
@@ -446,8 +447,7 @@ export const SessionFlowBody = ({
     };
 
     const handleSavePreferredName = async (studentId, name) => {
-        const shouldFail = matchesFail(fails, ['name', 'preferredName', 'preferred-name']) && attemptsRef.current.preferredName === 0;
-        if (shouldFail) {
+        if (fails?.includes('preferredName') && attemptsRef.current.preferredName === 0) {
             attemptsRef.current.preferredName += 1;
             throw new Error('Preferred name save failed');
         }
@@ -467,8 +467,7 @@ export const SessionFlowBody = ({
     };
 
     const handleSendReport = async (studentId, report) => {
-        const shouldFail = matchesFail(fails, ['report', 'rosterReport', 'rosterChange', 'roster']) && attemptsRef.current.report === 0;
-        if (shouldFail) {
+        if (fails?.includes('report') && attemptsRef.current.report === 0) {
             attemptsRef.current.report += 1;
             throw new Error('Report send failed');
         }
@@ -479,23 +478,19 @@ export const SessionFlowBody = ({
         sendReport(studentId, report);
     };
 
-    const handleSaveNote = (studentId, text) => {
-        const shouldFail = matchesFail(fails, ['note', 'notes', 'todayNote']) && attemptsRef.current.note === 0;
-        if (shouldFail) {
+    const handleSaveNote = async (studentId, text) => {
+        if (fails?.includes('note') && attemptsRef.current.note === 0) {
             attemptsRef.current.note += 1;
-            return Promise.reject(new Error('Note save failed'));
+            throw new Error('Note save failed');
         }
         attemptsRef.current.note += 1;
         if (onSaveNote) {
-            return onSaveNote(studentId, text);
+            await onSaveNote(studentId, text);
         }
-        store.saveNote(shown.id, studentId, text);
-        return Promise.resolve();
     };
 
     const handleFinishGoalCheckin = async (studentId, result) => {
-        const shouldFail = matchesFail(fails, ['goal', 'goalCheckin', 'goals', 'checkin']) && attemptsRef.current.goal === 0;
-        if (shouldFail) {
+        if (fails?.includes('goal') && attemptsRef.current.goal === 0) {
             attemptsRef.current.goal += 1;
             throw new Error('Goal checkin save failed');
         }
@@ -544,7 +539,6 @@ export const SessionFlowBody = ({
             notes={STUDENT_NOTES[popupStudent.id]}
             goals={fixtureGoals && finished ? { ...fixtureGoals, ...finished } : fixtureGoals}
             shareHidden={state.shareHidden}
-            fails={fails}
             onHideShare={() => store.hideShare(shown.id)}
             onFinishCheckin={handleFinishGoalCheckin}
             onEditGoals={(studentId) => store.startGoalEdit(shown.id, studentId)}
@@ -762,8 +756,8 @@ const bodyPropTypes = {
     nameSavedTime: PropTypes.string,
     /** The time a roster change is sent at, as the Move pending tag and the wrap-up give it. */
     reportSentTime: PropTypes.string,
-    /** Actions that should fail on their first attempt: `'note'`, `'preferredName'`, `'report'`, `'goal'`. */
-    fails: PropTypes.arrayOf(PropTypes.string),
+    /** Actions that fail on their first attempt: `'note'`, `'preferredName'`, `'report'`, `'goal'`. */
+    fails: PropTypes.arrayOf(PropTypes.oneOf(['note', 'preferredName', 'report', 'goal'])),
     /** Called by every way out: the Sidebar's Back, Save and exit, and Reflect's own ways back. */
     onLeave: PropTypes.func,
     /** Called with the session when the tutor sends Request lead tutor. */

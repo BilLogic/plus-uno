@@ -95,21 +95,14 @@ const LINE = { margin: 0, color: 'var(--ds-text-subtle)' };
 export const PreferredNameEdit = ({
     legalName,
     defaultValue = '',
-    defaultFailed = false,
-    failed: controlledFailed,
     onSave,
     onCancel,
 }) => {
     const [value, setValue] = useState(defaultValue);
-    const [failed, setFailed] = useState(defaultFailed ?? controlledFailed ?? false);
+    const [failed, setFailed] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
     const input = useRef(null);
     const helperId = `${useId()}-legal`;
-
-    useEffect(() => {
-        if (controlledFailed !== undefined) {
-            setFailed(controlledFailed);
-        }
-    }, [controlledFailed]);
 
     useEffect(() => {
         input.current?.focus();
@@ -117,15 +110,20 @@ export const PreferredNameEdit = ({
     }, []);
 
     const save = async () => {
+        if (isSaving) return;
         const name = value.trim();
-        if (!name || name === defaultValue) onCancel?.();
-        else {
-            try {
-                await onSave?.(name);
-                setFailed(false);
-            } catch {
-                setFailed(true);
-            }
+        if (!name || name === defaultValue) {
+            onCancel?.();
+            return;
+        }
+        setFailed(false);
+        setIsSaving(true);
+        try {
+            await onSave?.(name);
+        } catch {
+            setFailed(true);
+        } finally {
+            setIsSaving(false);
         }
     };
 
@@ -144,6 +142,15 @@ export const PreferredNameEdit = ({
     // The legal name sits under the whole row, so it does not push the field above Save and Cancel; the field names it as its description.
     return (
         <div style={EDITOR} data-name-edit>
+            {failed ? (
+                <SectionMessage
+                    appearance="danger"
+                    title="Preferred name didn’t save"
+                    dismissible={false}
+                >
+                    Your name is kept. Check your connection, then Try again.
+                </SectionMessage>
+            ) : null}
             <div style={EDIT_ROW}>
                 <div style={NAME_FIELD}>
                     <TextField
@@ -155,11 +162,14 @@ export const PreferredNameEdit = ({
                         aria-describedby={helperId}
                         onChange={(event) => setValue(event.target.value)}
                         onKeyDown={keyDown}
-                        isInvalid={failed}
-                        errorMessage={failed ? 'Preferred name didn’t save. Check your connection, then try again.' : undefined}
                     />
                 </div>
-                <Button text={failed ? 'Try again' : 'Save'} appearance="primary" onClick={save} />
+                <Button
+                    text={failed ? 'Try again' : 'Save'}
+                    appearance="primary"
+                    onClick={save}
+                    isLoading={isSaving}
+                />
                 <Button text="Cancel" onClick={onCancel} />
             </div>
             <p id={helperId} className="body-sm" style={HELPER}>{`Legal name stays ${legalName}.`}</p>
@@ -172,10 +182,6 @@ PreferredNameEdit.propTypes = {
     legalName: PropTypes.string.isRequired,
     /** The name the field starts from: the first name the student goes by now. */
     defaultValue: PropTypes.string,
-    /** Whether the editor starts in a failed-save state. */
-    defaultFailed: PropTypes.bool,
-    /** Controlled failed-save state. */
-    failed: PropTypes.bool,
     /** Save, or Enter: called with the name as typed, trimmed, when it is new. */
     onSave: PropTypes.func,
     /** Cancel, or Escape. */

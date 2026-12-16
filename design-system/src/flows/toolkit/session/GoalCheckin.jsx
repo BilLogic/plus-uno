@@ -157,7 +157,8 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
     const [draft, setDraft] = useState(() => ({ ...draftOf(goals), ...initial.draft }));
     const [held, setHeld] = useState(() => heldOf({ ...draftOf(goals), ...initial.draft }));
     const [tried, setTried] = useState(Boolean(initial.tried));
-    const [saveFailed, setSaveFailed] = useState(Boolean(initial.failed));
+    const [saveFailed, setSaveFailed] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
     const step = steps[Math.min(at, steps.length - 1)];
     const isLast = at >= steps.length - 1;
 
@@ -183,21 +184,25 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
     };
 
     const finish = async () => {
+        if (isSaving) return;
         const strategy = steps.includes('strategy') ? strategyOf(draft) : goals.strategy;
         if (steps.includes('strategy') && !isComplete(strategy)) {
             setTried(true);
             return;
         }
         const edits = cycle !== 'check';
+        setSaveFailed(false);
+        setIsSaving(true);
         try {
             await onFinish?.({
                 effort: edits ? held.effort : goals.effort,
                 progress: edits ? held.progress : goals.progress,
                 strategy,
             });
-            setSaveFailed(false);
         } catch {
             setSaveFailed(true);
+        } finally {
+            setIsSaving(false);
         }
     };
 
@@ -220,14 +225,14 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
             draft,
             held,
             tried,
-            failed: saveFailed,
+            failed: saveFailed && isLast,
             listOpen: initial.listOpen,
             onStepChange: (key) => goTo(steps.indexOf(key)),
             onDraftChange: changeDraft,
         },
         secondaryButton: { text: 'Back', onClick: back },
         primaryButton: isLast
-            ? { text: saveFailed ? 'Try again' : 'Finish goal check-in', onClick: finish }
+            ? { text: saveFailed ? 'Try again' : 'Finish goal check-in', onClick: finish, isLoading: isSaving }
             : { text: 'Next', onClick: () => goTo(at + 1) },
     };
 };
@@ -429,6 +434,7 @@ const GoalCheckin = ({
     const steps = checkinSteps(goals, cycle);
     const at = steps.indexOf(step);
     const reached = Math.max(at, steps.indexOf(furthest));
+    const isLast = at >= steps.length - 1;
     const shareShown = showShare && !hiddenHere;
 
     const focusHeading = () => {
@@ -489,7 +495,7 @@ const GoalCheckin = ({
 
     return (
         <div style={COLUMN} data-goal-checkin>
-            {failed ? (
+            {failed && isLast ? (
                 <SectionMessage
                     appearance="danger"
                     title="Goal check-in didn’t save"
