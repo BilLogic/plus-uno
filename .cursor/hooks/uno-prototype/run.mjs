@@ -3,7 +3,7 @@
  * Unified input adapter for Cursor (`beforeSubmitPrompt` / `sessionEnd`),
  * Claude Code (`UserPromptSubmit` / `SessionEnd`), and Codex (`UserPromptSubmit`).
  */
-import { handleSubmit, removeCard } from './engine.mjs';
+import { handleSubmit, sweepStaleCards } from './engine.mjs';
 
 async function readStdin() {
   const chunks = [];
@@ -28,13 +28,15 @@ async function main() {
     input.hook_event_name === 'SessionEnd' ||
     Boolean(input.session_id && !input.conversation_id);
 
-  // SessionEnd cleanup (Cursor sessionEnd or Claude Code SessionEnd).
+  sweepStaleCards();
+
+  // SessionEnd (Cursor sessionEnd or Claude Code SessionEnd): the card stays so a
+  // resumed session finds it; only the stale sweep above runs.
   if (
     process.argv.includes('--session-end') ||
     input.hook_event_name === 'SessionEnd' ||
     (!('prompt' in input) && sessionId)
   ) {
-    if (sessionId) removeCard(sessionId);
     process.exit(0);
   }
 

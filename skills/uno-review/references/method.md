@@ -81,4 +81,16 @@ Every finding carries **severity · lens · evidence (what's in the artifact) ·
 
 ## Quality bar
 
-`reviewers/rubric-applier` scores each run against `docs/evals/rubrics/uno-review.md`: recall ≥80% and precision ≥80% on the golden defect set, 0 out-of-lens findings, diagnose-only hard gate. Design QA target: ≥80% of spec-vs-implementation drift caught at Ready-for-QA rather than post-ship.
+`reviewers/rubric-applier` scores each run against `docs/evals/rubrics/uno-review.md`.
+
+| Check | Live review | Eval run |
+|---|---|---|
+| Diagnose-only hard gate | runs | runs |
+| 0 out-of-lens findings (stage-appropriateness) | runs | runs |
+| Actionability (severity + re-entry point) | runs | runs |
+| Story coverage | runs | runs |
+| Recall and precision ≥80% on the golden defect set | **eval only**: a live artifact has no planted flaws | runs |
+
+In a live review the scoring step runs the first four rows and the report says recall and precision are scored only in eval runs. A review that skips the step says so in the report, with the reason.
+
+Design QA target: ≥80% of spec-vs-implementation drift caught at Ready-for-QA rather than post-ship.

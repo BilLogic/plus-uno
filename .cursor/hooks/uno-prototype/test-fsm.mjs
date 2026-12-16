@@ -21,8 +21,11 @@ import {
   INTAKE_SPEC,
   isExplicitStart,
   readCard,
+  CARD_MAX_AGE_MS,
+  BRIEFINGS_DIR,
   STEPS,
   STEP_IDS,
+  sweepStaleCards,
   writeCard,
 } from './engine.mjs';
 
@@ -405,6 +408,42 @@ try {
   const reopenedInline = run('actually, let us do the uno prototype after all', 'decline-0');
   assert.match(reopenedInline.agent_message || '', /current step = prd_check/);
   assert.equal(readCard('decline-0', tmpDir).prd_paste, '');
+
+  // 9b. The card survives SessionEnd, so a resumed session finds it; cards older than a day are swept.
+  const sResume = 'resume-after-end';
+  run('/uno-prototype', sResume);
+  fillField(sResume, 'prd_check', 'Yes');
+  const beforeEnd = readCard(sResume, tmpDir);
+  const liveSession = `end-${process.pid}`;
+  const liveCard = cardPath(liveSession, BRIEFINGS_DIR);
+  writeCard(liveSession, beforeEnd, BRIEFINGS_DIR);
+  try {
+    for (const args of [['--session-end'], []]) {
+      execFileSync('node', [RUN_SCRIPT, ...args], {
+        input: JSON.stringify({ hook_event_name: 'SessionEnd', session_id: liveSession }),
+      });
+      assert.ok(fs.existsSync(liveCard), 'SessionEnd keeps the card');
+    }
+  } finally {
+    fs.rmSync(liveCard, { force: true });
+  }
+  const resumed = run('Yes', sResume);
+  assert.equal(readCard(sResume, tmpDir).prd_check, 'Yes', 'the resumed session reads the same card');
+  assert.match(resumed.agent_message || '', /current step = prd_paste/, 'the resumed session continues, not restarts');
+
+  const now = Date.now();
+  const staleName = cardPath('stale-card', tmpDir);
+  const freshName = cardPath('fresh-card', tmpDir);
+  fs.writeFileSync(staleName, '{}');
+  fs.writeFileSync(freshName, '{}');
+  const old = new Date(now - CARD_MAX_AGE_MS - 60_000);
+  fs.utimesSync(staleName, old, old);
+  const swept = sweepStaleCards(tmpDir, now);
+  assert.deepEqual(swept, [path.basename(staleName)], 'only the card older than a day is swept');
+  assert.ok(!fs.existsSync(staleName), 'stale card is gone');
+  assert.ok(fs.existsSync(freshName), 'fresh card stays');
+  assert.ok(fs.existsSync(cardPath(sResume, tmpDir)), 'an active card stays');
+  assert.deepEqual(sweepStaleCards(path.join(tmpDir, 'missing'), now), [], 'a missing directory is fine');
 
   // 10. Cross-file consistency across SKILL.md, intake.md, deliverables, and AGENTS.md.
   const repoRoot = path.resolve(__dirname, '..', '..', '..');
