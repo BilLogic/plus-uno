@@ -91,10 +91,10 @@ const flagOf = ({ id, result, session, supervisor }, { onUndo, onSeeOpen, onView
  * What a tutor sees when taking a fill-in: it goes straight through, then the result.
  *
  * Each take gets its own Flag, top right on the Sessions page, newest on top:
- * one that says the tutor is on the session, with a countdown and Undo, or,
- * when another tutor took it first, a warning Flag that sends them back to
- * Open to you. Taking goes straight through, so the Flag is the only
- * confirmation. The page's one stack also holds the Flag a weekly slot's
+ * one that says the tutor is on the session, with a countdown, Undo and Add to
+ * calendar, or, when another tutor took it first, a warning Flag that sends
+ * them back to Open to you. Taking goes straight through, so the Flag is the
+ * only confirmation. The page's one stack also holds the Flag a weekly slot's
  * sign-up leaves (`signedUp`): the tutor is signed up, with View in schedule
  * and Add to calendar, and no countdown; and the Flag a sent call-off leaves
  * (`calledOff`, or `calledOffLate` under 12 hours out).
@@ -113,7 +113,7 @@ const TakeFillInFlag = ({
 TakeFillInFlag.propTypes = {
     /**
      * The results to show, newest first, each its own Flag: `{ id, result, session }`, where `result` is `taken`
-     * (the tutor is on it, with a countdown and Undo), `takenFirst` (another tutor took it first) or `signedUp`
+     * (the tutor is on it, with a countdown, Undo and Add to calendar), `takenFirst` (another tutor took it first) or `signedUp`
      * (the tutor signed up for a weekly slot), `calledOff` (a call-off or swap 12 or more hours out, approved) or
      * `calledOffLate` (one under 12 hours out, sent to the supervisor), and `session` the fill-in, slot or session it is
      * about, its `school` and `date` (a slot also its `time` and `sortDate`, its first session). A call-off also names
@@ -134,7 +134,7 @@ TakeFillInFlag.propTypes = {
     onSeeOpen: PropTypes.func,
     /** View in schedule on a signed-up Flag: called with the Flag's `id`, to show the slot's new sessions. */
     onViewInSchedule: PropTypes.func,
-    /** Add to calendar on a signed-up or fill-in Flag: called with the Flag's `id`, for the host to add the sessions to a calendar. */
+    /** Add to calendar on a signed-up or taken Flag: called with the Flag's `id`; the page opens Calendar sync. */
     onAddToCalendar: PropTypes.func,
     /** A Flag's ×, or the end of a Flag's countdown: called with the Flag's `id`. */
     onDismiss: PropTypes.func,

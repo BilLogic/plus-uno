@@ -21,7 +21,7 @@ export const PICK_UP_OR_SIGN_UP = {
         },
         {
             number: 2,
-            text: 'For a one-session fill-in, click Take session; it goes straight through and confirms with a Flag offering Undo, or shows a warning Flag if another tutor took it first.',
+            text: 'For a one-session fill-in, click Take session; it goes straight through and confirms with a Flag offering Undo and Add to calendar, or shows a warning Flag if another tutor took it first.',
             screen: 'Sessions',
             state: 'Taken',
             parts: ['Take a fill-in'],

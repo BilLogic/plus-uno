@@ -1384,7 +1384,6 @@ export const TestBlockTitlesFit = {
 export const CalendarSyncOpen = {
     name: 'Calendar sync open',
     tags: TEST,
-    render: (args) => <SessionsPage {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const headerBtn = await canvas.findByRole('button', { name: 'Calendar sync' });
@@ -1394,6 +1393,9 @@ export const CalendarSyncOpen = {
         await expect(within(dialog).getByRole('heading', { name: 'Calendar sync' })).toBeInTheDocument();
         await expect(within(dialog).getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
         await expect(within(dialog).getByRole('button', { name: 'Open in Apple' })).toBeInTheDocument();
+        // Focus moves into the Modal: the page behind it is covered and cannot hold it.
+        await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus());
+        await expect(headerBtn.closest('[inert]'), 'the page behind is covered').not.toBeNull();
     },
 };
 
@@ -1401,13 +1403,19 @@ export const CalendarSyncOpen = {
 export const TestCalendarSyncCloses = {
     name: 'Test: Calendar sync closes to its button',
     tags: TEST,
-    render: (args) => <SessionsPage {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const headerBtn = await canvas.findByRole('button', { name: 'Calendar sync' });
         await userEvent.click(headerBtn);
         const dialog = await canvas.findByRole('dialog', { name: 'Calendar sync' });
         await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+        await waitFor(() => expect(canvas.queryByRole('dialog', { name: 'Calendar sync' })).toBeNull());
+        await waitFor(() => expect(headerBtn).toHaveFocus());
+
+        // Escape, with nothing in the Modal clicked first, does the same.
+        await userEvent.click(headerBtn);
+        await canvas.findByRole('dialog', { name: 'Calendar sync' });
+        await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(canvas.queryByRole('dialog', { name: 'Calendar sync' })).toBeNull());
         await waitFor(() => expect(headerBtn).toHaveFocus());
     },

@@ -1,5 +1,10 @@
-import { hoursOf } from '../../shared/sessionTimes.js';
-import { pad } from '../../shared/sessionTimes.js';
+/**
+ * Builds the feed's text so the shape is fixed and tested here.
+ * Serving it at the tutor's link, the token, and the time-zone definitions
+ * a strict reader expects for each zone named belong to the server.
+ */
+
+import { addDays, dayOf, hoursOf, pad, toDate } from './slotDates.js';
 
 /**
  * Builds the calendar feed URL for a tutor from an origin and token.
@@ -11,228 +16,82 @@ export function feedHref(origin, token) {
 }
 
 /**
- * Folds an iCalendar content line at 75 octets using CRLF followed by a single space,
- * following RFC 5545 section 3.1.
+ * Escapes characters with syntactic meaning in iCalendar text values (RFC 5545).
  */
-export function foldLine(line) {
-    const maxOctets = 75;
-    const encoder = new TextEncoder();
-    if (encoder.encode(line).length <= maxOctets) {
-        return line;
-    }
-
-    let result = '';
-    let remaining = line;
-    let isFirst = true;
-
-    while (remaining.length > 0) {
-        // First chunk up to 75 octets; continuation chunks up to 74 octets (preceded by 1-octet space)
-        const limit = isFirst ? 75 : 74;
-        let low = 1;
-        let high = remaining.length;
-        let best = 1;
-
-        while (low <= high) {
-            const mid = Math.floor((low + high) / 2);
-            const slice = remaining.slice(0, mid);
-            const byteLength = encoder.encode(slice).length;
-            if (byteLength <= limit) {
-                best = mid;
-                low = mid + 1;
-            } else {
-                high = mid - 1;
-            }
-        }
-
-        const chunk = remaining.slice(0, best);
-        remaining = remaining.slice(best);
-
-        if (isFirst) {
-            result += chunk;
-            isFirst = false;
-        } else {
-            result += '\r\n ' + chunk;
-        }
-    }
-
-    return result;
-}
-
-/**
- * Escapes characters with syntactic meaning in iCalendar text values (RFC 5545 section 3.3.11).
- */
-export function escapeText(value) {
-    if (value === null || value === undefined) return '';
+const escapeText = (value) => {
+    if (value == null) return '';
     return String(value)
         .replace(/\\/g, '\\\\')
         .replace(/;/g, '\\;')
         .replace(/,/g, '\\,')
-        .replace(/\r?\n/g, '\\n');
-}
+        .replace(/\r\n|\r|\n/g, '\\n');
+};
 
 /**
- * Parses start and end moments for a session row on a 24-hour clock.
+ * Folds a content line at 75 octets with CRLF and one space (RFC 5545).
+ * Iterates by code point so multi-octet characters are never split.
  */
-function parseSessionRange(session) {
-    let dateStr = session.day || session.sortDate || '';
-    if (!dateStr && typeof session.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(session.date)) {
-        dateStr = session.date;
+const foldLine = (line) => {
+    const encoder = new TextEncoder();
+    if (encoder.encode(line).length <= 75) {
+        return line;
     }
+    const chars = Array.from(line);
+    const chunks = [];
+    let currentChunk = '';
+    let currentBytes = 0;
+    const limit = 75;
 
-    if (!dateStr) return null;
-
-    let startH = 0;
-    let startM = 0;
-    let endH = 0;
-    let endM = 0;
-
-    if (session.start && typeof session.start === 'string' && session.start.includes(':')) {
-        const [h, m] = session.start.split(':').map(Number);
-        startH = h;
-        startM = m;
-    } else if (session.sortTime && typeof session.sortTime === 'string' && session.sortTime.includes(':')) {
-        const [h, m] = session.sortTime.split(':').map(Number);
-        startH = h;
-        startM = m;
-    } else if (session.time && typeof session.time === 'string' && session.time.includes(' to ')) {
-        const [startHours] = hoursOf(session.time);
-        startH = Math.floor(startHours);
-        startM = Math.round((startHours - startH) * 60);
-    }
-
-    if (session.end && typeof session.end === 'string' && session.end.includes(':')) {
-        const [h, m] = session.end.split(':').map(Number);
-        endH = h;
-        endM = m;
-    } else if (session.time && typeof session.time === 'string' && session.time.includes(' to ')) {
-        const [startHours, endHours] = hoursOf(session.time);
-        let adjustedEnd = endHours;
-        while (adjustedEnd <= startHours) {
-            adjustedEnd += 12;
+    for (const ch of chars) {
+        const chBytes = encoder.encode(ch).length;
+        if (currentBytes + chBytes > limit) {
+            chunks.push(currentChunk);
+            currentChunk = ' ' + ch;
+            currentBytes = 1 + chBytes;
+        } else {
+            currentChunk += ch;
+            currentBytes += chBytes;
         }
-        endH = Math.floor(adjustedEnd) % 24;
-        endM = Math.round((adjustedEnd - Math.floor(adjustedEnd)) * 60);
-    } else {
-        endH = (startH + 1) % 24;
-        endM = startM;
     }
-
-    const [year, month, day] = dateStr.split('-').map(Number);
-    const startDate = new Date(year, month - 1, day, startH, startM, 0, 0);
-    const endDate = new Date(year, month - 1, day, endH, endM, 0, 0);
-
-    const dateDigits = `${year}${pad(month)}${pad(day)}`;
-    const startTimeDigits = `${pad(startH)}${pad(startM)}00`;
-    const endTimeDigits = `${pad(endH)}${pad(endM)}00`;
-
-    return {
-        startDate,
-        endDate,
-        dtStart: `${dateDigits}T${startTimeDigits}`,
-        dtEnd: `${dateDigits}T${endTimeDigits}`,
-    };
-}
+    if (currentChunk.length > 0) {
+        chunks.push(currentChunk);
+    }
+    return chunks.join('\r\n');
+};
 
 /**
- * Returns whether a session was called off or canceled.
+ * Adds calendar months to a YYYY-MM-DD day without overflowing into the next month.
  */
-function isSessionExcluded(session) {
-    if (session.canceled) return true;
-    if (session.calledOff) return true;
-    if (session.isCalledOff) return true;
-    if (session.callOff) return true;
-    if (session.status === 'canceled' || session.status === 'called_off') return true;
-
-    const tagText = session.tag?.text?.toLowerCase();
-    if (tagText && (tagText.includes('call-off') || tagText.includes('called off') || tagText.includes('canceled') || tagText.includes('cancelled'))) {
-        return true;
-    }
-    return false;
-}
-
-/**
- * Extracts teacher name from period string or teacher field.
- */
-function extractTeacher(session) {
-    if (session.teacher) return session.teacher;
-    if (session.period && typeof session.period === 'string') {
-        return session.period.split(',')[0].trim();
-    }
-    return '';
-}
-
-/**
- * Flattens sessions whether passed as an array or a session group object.
- */
-function extractSessionList(sessions) {
-    if (Array.isArray(sessions)) {
-        return sessions;
-    }
-    if (!sessions || typeof sessions !== 'object') {
-        return [];
-    }
-
-    const collected = [];
-    const seen = new Set();
-
-    const addRow = (row) => {
-        if (!row || typeof row !== 'object') return;
-        const key = row.id || `${row.day || row.sortDate}-${row.start || row.sortTime}-${row.school}`;
-        if (!seen.has(key)) {
-            seen.add(key);
-            collected.push(row);
-        }
-    };
-
-    if (sessions.mine) {
-        const mine = sessions.mine;
-        ['thisWeek', 'nextWeek', 'thisMonth', 'semester', 'week', 'next'].forEach((k) => {
-            if (Array.isArray(mine[k])) {
-                mine[k].forEach((groupOrRow) => {
-                    if (groupOrRow?.rows && Array.isArray(groupOrRow.rows)) {
-                        groupOrRow.rows.forEach(addRow);
-                    } else {
-                        addRow(groupOrRow);
-                    }
-                });
-            }
-        });
-    }
-
-    if (Array.isArray(sessions.all)) {
-        sessions.all.filter((r) => r.kind === 'mine').forEach(addRow);
-    }
-
-    return collected;
-}
+const addCalendarMonths = (dayStr, count) => {
+    const [year, month, day] = dayStr.split('-').map(Number);
+    const targetMonthIndex = month - 1 + count;
+    const targetYear = year + Math.floor(targetMonthIndex / 12);
+    const targetMonth = ((targetMonthIndex % 12) + 12) % 12;
+    const daysInTargetMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+    const targetDay = Math.min(day, daysInTargetMonth);
+    return `${targetYear}-${pad(targetMonth + 1)}-${pad(targetDay)}`;
+};
 
 /**
  * Builds an iCalendar feed (.ics) for the tutor's sessions.
  *
  * Emits CRLF line endings, folds lines at 75 octets, escapes text values,
- * and restricts events to sessions within 30 days before `now` through 6 months after `now`.
- * Never writes student names, counts, or video call links.
- *
- * @param {Array|object} sessions - Session objects or page session data
- * @param {object} options
- * @param {Date|string} [options.now] - Current moment for range filtering
- * @param {string} [options.sessionsHref] - Link to Sessions page written into descriptions
- * @param {string} [options.timeZone='America/New_York'] - Default time zone if row has none
- * @param {number} [options.changeCount=0] - Default sequence/change count if row has none
- * @returns {string} iCalendar formatted string
+ * and restricts events to sessions within 30 days before now through 6 months after now.
  */
-export function calendarFeed(sessions, {
+export function calendarFeed(rows = [], {
     now,
     sessionsHref,
+    callOffs = {},
     timeZone = 'America/New_York',
-    changeCount = 0,
+    sequenceOf,
 } = {}) {
-    const list = extractSessionList(sessions);
-    const nowDate = now ? (now instanceof Date ? now : new Date(now)) : new Date();
+    const nowDate = toDate(now ?? new Date());
+    const nowDay = dayOf(nowDate);
 
-    const windowStart = new Date(nowDate.getTime() - 30 * 24 * 60 * 60 * 1000);
-    const windowEnd = new Date(nowDate);
-    windowEnd.setMonth(windowEnd.getMonth() + 6);
+    const windowStartDay = addDays(nowDay, -30);
+    const windowEndDay = addCalendarMonths(nowDay, 6);
+
+    const dtstamp = `${nowDate.getUTCFullYear()}${pad(nowDate.getUTCMonth() + 1)}${pad(nowDate.getUTCDate())}T${pad(nowDate.getUTCHours())}${pad(nowDate.getUTCMinutes())}${pad(nowDate.getUTCSeconds())}Z`;
 
     const lines = [
         'BEGIN:VCALENDAR',
@@ -242,45 +101,47 @@ export function calendarFeed(sessions, {
         'X-PUBLISHED-TTL:PT1H',
     ];
 
-    for (const session of list) {
-        if (!session || isSessionExcluded(session)) {
-            continue;
-        }
+    for (const row of rows) {
+        if (row.canceled) continue;
+        // A call-off that is withdrawn leaves the list, so one that is listed still stands.
+        if (Object.hasOwn(callOffs, row.id)) continue;
+        // A day the schools are closed sits among the rows and is not a session.
+        if (row.time === 'All day') continue;
+        if (!row.id || !row.day || !row.start || !row.time) continue;
+        if (row.day < windowStartDay || row.day > windowEndDay) continue;
 
-        const range = parseSessionRange(session);
-        if (!range) continue;
+        // `start` is on a 24-hour clock; the end comes from the time as the boards write it, "3:30 to 4:30".
+        // Sessions run in school hours, so one never ends on the next day.
+        const [startH, startM] = row.start.split(':').map(Number);
+        const endHours = hoursOf(row.time)[1];
+        const endH = Math.floor(endHours);
+        const endM = Math.round((endHours - endH) * 60);
+        const clock = (h, m) => `${row.day.replace(/-/g, '')}T${pad(h)}${pad(m)}00`;
+        const dtStart = clock(startH, startM);
+        const dtEnd = clock(endH, endM);
 
-        if (range.startDate < windowStart || range.startDate > windowEnd) {
-            continue;
-        }
+        const teacher = row.period ? String(row.period).split(',')[0].trim() : '';
+        const summary = teacher ? `${row.school}, ${teacher}` : (row.school || '');
 
-        const tz = session.timeZone || timeZone;
-        const uid = session.uid || (session.id ? `${session.id}@plus-sessions` : `${range.dtStart}-${encodeURIComponent(session.school || 'session')}@plus-sessions`);
-        const sequence = session.changeCount ?? session.sequence ?? changeCount;
-
-        const summary = session.name || session.summary || session.title || (
-            session.school && session.period ? `${session.school} - ${session.period}` : (session.school || 'Session')
-        );
-
-        const teacher = extractTeacher(session);
         const descParts = [];
-        if (session.school) descParts.push(session.school);
+        if (row.school) descParts.push(row.school);
         if (teacher) descParts.push(teacher);
         if (sessionsHref) descParts.push(sessionsHref);
-        const description = descParts.join('\n');
 
         lines.push('BEGIN:VEVENT');
-        lines.push(`UID:${uid}`);
-        lines.push(`SEQUENCE:${sequence}`);
-        lines.push(`DTSTART;TZID=${tz}:${range.dtStart}`);
-        lines.push(`DTEND;TZID=${tz}:${range.dtEnd}`);
+        lines.push(`UID:${row.id}@plus-sessions`);
+        lines.push(`DTSTAMP:${dtstamp}`);
+        lines.push(`DTSTART;TZID=${timeZone}:${dtStart}`);
+        lines.push(`DTEND;TZID=${timeZone}:${dtEnd}`);
         lines.push(`SUMMARY:${escapeText(summary)}`);
-        lines.push(`DESCRIPTION:${escapeText(description)}`);
+        if (descParts.length > 0) {
+            lines.push(`DESCRIPTION:${escapeText(descParts.join('\n'))}`);
+        }
+        lines.push(`SEQUENCE:${sequenceOf?.(row) ?? 0}`);
         lines.push('END:VEVENT');
     }
 
     lines.push('END:VCALENDAR');
 
-    const folded = lines.map((l) => foldLine(l));
-    return folded.join('\r\n') + '\r\n';
+    return lines.map(foldLine).join('\r\n') + '\r\n';
 }
