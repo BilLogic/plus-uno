@@ -500,7 +500,7 @@
       "name": "Calendar sync",
       "componentName": "CalendarSyncModal",
       "flow": "Toolkit",
-      "description": "Calendar sync Modal: automatically sync all sessions to Google Calendar or Apple Calendar. Passive Modal with Close and Escape; focus returns to the control that opened it.",
+      "description": "Calendar sync: subscribe a calendar to all of the tutor's sessions. Two choices and nothing per session: Google takes a copied link, Apple takes the link from the system. Opens the same from every entry point. What follows an action shows as a message at the top of the body and stays until it is dismissed or the Modal closes.",
       "source": "design-system/src/flows/toolkit/sessions/CalendarSyncModal.jsx",
       "storyFile": "design-system/src/flows/toolkit/sessions/CalendarSyncModal.stories.jsx",
       "builtFrom": {
@@ -530,6 +530,11 @@
         "ClipboardBlocked",
         "AppleDidNotOpen",
         "AppleDidNotOpenClipboardBlocked",
+        "TestFocusTooltipsAndClose",
+        "TestCopyLink",
+        "TestCopyLinkRefused",
+        "TestAppleOpens",
+        "TestAppleDoesNotOpen",
         "TestModalFitAt1280",
         "TestModalFitAt1024"
       ]

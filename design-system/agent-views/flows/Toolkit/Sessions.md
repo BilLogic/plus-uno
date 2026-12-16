@@ -12,7 +12,7 @@ Toolkit › Sessions: what is open to the tutor and their own schedule on one pa
 
 **Source:** `design-system/src/flows/toolkit/sessions/`
 
-**Stories:** `design-system/src/flows/toolkit/sessions/Sessions.stories.jsx` — OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignedUp, ViewInSchedule, SeeOtherSlots, TakeThenUndo, SwitchToAllSessions, PageOpenToYou, RowActions, ChangeRange, SearchSchedule, EarlierBand, EarlierActions, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, CallOffExcused, CallOffThenWithdraw, TestTablesFitAt1280, TestTablesFitAt1024, TestEarlierTablesFitAt1280, TestNov13TablesFitAt1280, TestBusyWeekTablesFitAt1280, TestCallOffFitsAt1280, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarWalk, TestBlockTitlesFit, CalendarSyncOpen
+**Stories:** `design-system/src/flows/toolkit/sessions/Sessions.stories.jsx` — OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignedUp, ViewInSchedule, SeeOtherSlots, TakeThenUndo, SwitchToAllSessions, PageOpenToYou, RowActions, ChangeRange, SearchSchedule, EarlierBand, EarlierActions, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, CallOffExcused, CallOffThenWithdraw, TestTablesFitAt1280, TestTablesFitAt1024, TestEarlierTablesFitAt1280, TestNov13TablesFitAt1280, TestBusyWeekTablesFitAt1280, TestCallOffFitsAt1280, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarWalk, TestBlockTitlesFit, CalendarSyncOpen, TestCalendarSyncCloses
 
 ## Flow frame
 
