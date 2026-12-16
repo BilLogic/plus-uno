@@ -111,7 +111,7 @@ describe('Get ready: moving on by itself', () => {
         await title('Get ready');
         for (const n of [0, 1, 2, 3]) await user.click(step(n));
         await act(async () => { vi.advanceTimersByTime(300); });
-        act(() => held.view.requestLead('westview-today', '4:00'));
+        act(() => held.view.requestLead('westview-today', '4:00 PM'));
         await act(async () => { vi.advanceTimersByTime(220); });
         await title('Work with students');
     });
@@ -211,12 +211,12 @@ describe('Get ready: Join and record', () => {
         expect(step(0)).toBeChecked();
 
         await user.click(within(nav()).getByRole('button', { name: /^Switch session/ }));
-        await user.click(await screen.findByRole('menuitem', { name: 'Westview K-8 · Mr. Okafor · today 2:15' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Westview K-8 · Mr. Okafor · today 2:15 PM' }));
         await title('Get ready');
         expect(step(0)).not.toBeChecked();
 
         await user.click(within(nav()).getByRole('button', { name: /^Switch session/ }));
-        await user.click(await screen.findByRole('menuitem', { name: 'Lincoln Middle · Ms. Whitaker · today 3:30' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Lincoln Middle · Ms. Whitaker · today 3:30 PM' }));
         await title('Get ready');
         expect(step(0)).toBeChecked();
     });

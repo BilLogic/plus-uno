@@ -88,7 +88,7 @@ describe('Flows › Admin › Tutor record', () => {
 
             // Next session
             expect(screen.getByText('Next session')).toBeInTheDocument();
-            expect(screen.getAllByText('Fri 9:10').length).toBeGreaterThanOrEqual(1);
+            expect(screen.getAllByText('Fri 9:10 AM').length).toBeGreaterThanOrEqual(1);
             expect(screen.getAllByText('Roosevelt Middle · Ms. Park').length).toBeGreaterThanOrEqual(1);
 
             // AI coach review card
@@ -122,10 +122,10 @@ describe('Flows › Admin › Tutor record', () => {
             const scheduleTab = screen.getByRole('tab', { name: 'Schedule' });
             fireEvent.click(scheduleTab);
 
-            expect(await screen.findByText('Tue 1:40')).toBeInTheDocument();
+            expect(await screen.findByText('Tue 1:40 PM')).toBeInTheDocument();
             expect(screen.getByText('Lincoln Middle · Ms. Whitaker')).toBeInTheDocument();
             expect(screen.getByText('7 of 5 tutors')).toBeInTheDocument();
-            expect(screen.getAllByText('Fri 9:10').length).toBeGreaterThanOrEqual(2);
+            expect(screen.getAllByText('Fri 9:10 AM').length).toBeGreaterThanOrEqual(2);
             expect(screen.getAllByText('Roosevelt Middle · Ms. Park').length).toBeGreaterThanOrEqual(2);
             expect(screen.getByText('6 of 5 tutors')).toBeInTheDocument();
         });
@@ -257,7 +257,7 @@ describe('Flows › Admin › Tutor record', () => {
 
             const dialog = await screen.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
             expect(dialog).toBeInTheDocument();
-            expect(within(dialog).getByText(/He leaves Tue 1:40 Lincoln and Fri 9:10 Roosevelt/)).toBeInTheDocument();
+            expect(within(dialog).getByText(/He leaves Tue 1:40 PM Lincoln and Fri 9:10 AM Roosevelt/)).toBeInTheDocument();
 
             const confirmBtn = within(dialog).getByRole('button', { name: 'Remove tutor' });
             fireEvent.click(confirmBtn);

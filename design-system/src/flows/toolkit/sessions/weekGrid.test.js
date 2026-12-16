@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { SESSIONS_PAGE } from '../fixtures.js';
 import {
-    hourLabel, hourRange, scheduleOf, shiftWeek, weekDays, weekOf, weekOfNow,
+    clockLabel, hourLabel, hourRange, scheduleOf, shiftWeek, weekDays, weekOf, weekOfNow,
 } from './weekGrid.js';
 
 const block = (start, end) => ({ start, end });
@@ -26,7 +26,13 @@ describe('hourRange', () => {
 
 describe('hourLabel', () => {
     it('writes the hour on a 12-hour clock', () => {
-        expect([8, 11, 12, 13, 16].map(hourLabel)).toEqual(['8 am', '11 am', '12 pm', '1 pm', '4 pm']);
+        expect([8, 11, 12, 13, 16].map(hourLabel)).toEqual(['8 AM', '11 AM', '12 PM', '1 PM', '4 PM']);
+    });
+});
+
+describe('clockLabel', () => {
+    it('writes the moment as a clock time', () => {
+        expect(clockLabel('2026-11-19T13:52:00')).toBe('1:52 PM');
     });
 });
 

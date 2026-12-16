@@ -12,8 +12,9 @@ export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', '
 /** The days of the week as the boards shorten them, Sunday first: "Thu". */
 export const SHORT_WEEKDAYS = WEEKDAYS.map((day) => day.slice(0, 3));
 
-/** A number as two digits: 9 reads "09". */
-export const pad = (n) => String(n).padStart(2, '0');
+import { hoursOf, pad } from '../../shared/sessionTimes.js';
+
+export { hoursOf, pad };
 
 /** "now", or any moment, as a Date, from an ISO string or a Date. */
 export const toDate = (value) => (value instanceof Date ? value : new Date(value));
@@ -56,19 +57,6 @@ export const weekLabel = (monday) => {
     const to = end.getMonth() === start.getMonth() ? end.getDate() : `${MONTHS[end.getMonth()]} ${end.getDate()}`;
     return `${MONTHS[start.getMonth()]} ${start.getDate()} to ${to}`;
 };
-
-/**
- * A time as the boards write it on a 12-hour clock ("12:30" or "4:30"), on a
- * 24-hour clock in hours: 12.5, 16.5. Sessions run in school hours, so an
- * hour before 8 is an afternoon one.
- */
-const hoursOfClock = (clock) => {
-    const [hour, minutes] = clock.split(':').map(Number);
-    return (hour < 8 ? hour + 12 : hour) + minutes / 60;
-};
-
-/** A session's start and end in hours on a 24-hour clock, from its time as the boards write it: "12:30 to 1:30" is [12.5, 13.5]. */
-export const hoursOf = (time) => time.split(' to ').map(hoursOfClock);
 
 /** The day of the week a weekly slot meets, 0 for Sunday, read from its first session. */
 export const weekdayOf = (slot) => dateOf(slot.sortDate).getDay();

@@ -25,7 +25,7 @@ export const ANATOMY = [
     { label: 'Countdown', selector: '[data-testid="countdown"]', component: 'Page-specific', description: 'Large type: "in 35 min", "Starting now", "34 min left", "Done for today", "tomorrow", "in 4 days", or "No session"', side: 'start', at: 'middle' },
     { label: 'Place and time', selector: '[data-testid="next-session-card"] span', component: 'Page-specific', description: 'School and teacher in medium weight, then the time range in subtle text', side: 'start', at: 'middle' },
     { label: 'Action', selector: '[data-testid="next-session-card"] .plus-btn--primary', component: 'Button, primary', description: 'Open session; Join Zoom and Back to the session take its place as the day goes on', side: 'end', at: 'middle' },
-    { label: 'Day timeline', selector: '[data-testid="day-timeline"]', component: 'Page-specific', description: 'A track from 8 am to 5 pm with hour labels under it; it carries the next marker and each session', side: 'bottom', at: 'middle' },
+    { label: 'Day timeline', selector: '[data-testid="day-timeline"]', component: 'Page-specific', description: 'A track from 8 AM to 5 PM with hour labels under it; it carries the next marker and each session', side: 'bottom', at: 'middle' },
     { label: 'Now marker', selector: '[data-testid="now-marker"]', component: 'Page-specific', description: 'A label and a line at the current time', side: 'top', at: 'middle' },
     { label: 'Session bar', selector: '[data-testid="session-bar"]', component: 'Page-specific', description: 'One bar per session; the selected one is filled, a finished one is muted', side: 'bottom', at: 'middle' },
     { label: 'Next 5 days card', selector: '[data-testid="next-5-days"]', component: 'Card', description: 'Raised card with its title inside', side: 'top', at: 'end', holds: true },
@@ -36,7 +36,7 @@ export const ANATOMY = [
 export const RULES = [
     'The countdown reads in minutes, then Starting now, then minutes left while live, then Done for today.',
     'One primary action at a time: Open session, then Join Zoom, then Back to the session (Common actions pattern).',
-    'The day timeline shows on every session day from 8 am to 5 pm, with hour labels centered on their ticks and no overlapping labels or lines.',
+    'The day timeline shows on every session day from 8 AM to 5 PM, with hour labels centered on their ticks and no overlapping labels or lines.',
     'On a multi-session day, the timeline pills are selectable, name the teacher rather than the period number, and the card text follows the selected pill.',
 ];
 

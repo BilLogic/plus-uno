@@ -20,7 +20,7 @@ export const ANATOMY = [
     { label: 'Place and time', selector: '[data-testid="next-session-card"] span', component: 'Page-specific', description: 'School and teacher in medium weight, then the time range in subtle text', side: 'start', at: 'middle' },
     { label: 'You lead', selector: '[data-testid="you-lead-tag"]', component: 'StatusTag, info', description: 'Marks the session the lead runs', side: 'end', at: 'middle' },
     { label: 'Action', selector: '[data-testid="next-session-card"] .plus-btn', component: 'Button, primary or default', description: 'Open session is primary before and after a session today, and default when there is no session today; when Join Zoom opens it takes primary and Open session becomes default; while live, Back to the session takes primary', side: 'end', at: 'middle' },
-    { label: 'Day timeline', selector: '[data-testid="timeline-track"]', component: 'Page-specific', description: 'A track from 8 am to 5 pm with hour labels under it', side: 'bottom', at: 'start' },
+    { label: 'Day timeline', selector: '[data-testid="timeline-track"]', component: 'Page-specific', description: 'A track from 8 AM to 5 PM with hour labels under it', side: 'bottom', at: 'start' },
     { label: 'Now marker', selector: '[data-testid="now-marker"]', component: 'Page-specific', description: 'A label and a line at the current time; absent on another day', side: 'bottom', at: 'middle' },
     { label: 'Session bar', selector: '[data-testid="session-bar"]', component: 'Page-specific', description: 'The lead’s session; muted once it is done', side: 'bottom', at: 'middle' },
     { label: 'Next 5 days card', selector: '[data-testid="next-5-days"]', component: 'Card', description: 'Raised card with its title inside', side: 'top', at: 'end', holds: true },
@@ -31,7 +31,7 @@ export const ANATOMY = [
 
 export const RULES = [
     'You lead names the session the lead runs and stays on every state that shows a session.',
-    'The day timeline runs from 8 am to 5 pm with hour labels centered under their ticks and shows on every session day.',
+    'The day timeline runs from 8 AM to 5 PM with hour labels centered under their ticks and shows on every session day.',
 ];
 
 export const PART_PATTERNS = [];

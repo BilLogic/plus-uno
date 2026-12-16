@@ -246,8 +246,8 @@ describe('Flows › Admin › Tutors', () => {
             expect(screen.getAllByText('100%').length).toBeGreaterThan(0);
             expect(screen.getAllByText('90%').length).toBeGreaterThan(0);
             expect(screen.getAllByText('None yet').length).toBeGreaterThan(0);
-            expect(screen.getByText('Fri 9:10 · Roosevelt')).toBeInTheDocument();
-            expect(screen.getByText('Thu 2:10 · Garfield')).toBeInTheDocument();
+            expect(screen.getByText('Fri 9:10 AM · Roosevelt')).toBeInTheDocument();
+            expect(screen.getByText('Thu 2:10 PM · Garfield')).toBeInTheDocument();
         });
 
         it('renders tutor roles and statuses perceived by assistive tech and text', async () => {

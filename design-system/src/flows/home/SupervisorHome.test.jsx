@@ -45,7 +45,7 @@ describe('Flows › Home › Supervisor', () => {
     it('opens on its own', async () => {
         const { unmount } = render(<composed.Supervisor />);
         expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();
-        expect(screen.getByText(/Thursday, Nov 19, 1:52 pm · Your 28 tutors: CMU, surnames A to K/)).toBeInTheDocument();
+        expect(screen.getByText(/Thursday, Nov 19, 1:52 PM · Your 28 tutors: CMU, surnames A to K/)).toBeInTheDocument();
         unmount();
     }, 30000);
 
@@ -152,7 +152,7 @@ describe('Flows › Home › Supervisor', () => {
         );
 
         expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();
-        expect(screen.getByText(/Thursday, Nov 19, 1:52 pm · Your 28 tutors: CMU, surnames A to K/)).toBeInTheDocument();
+        expect(screen.getByText(/Thursday, Nov 19, 1:52 PM · Your 28 tutors: CMU, surnames A to K/)).toBeInTheDocument();
 
         // Real section headings stay visible
         expect(screen.getByRole('heading', { level: 2, name: 'Fill-ins needed today' })).toBeInTheDocument();
@@ -199,15 +199,15 @@ describe('Flows › Home › Supervisor', () => {
         expect(screen.getByText('Review flags and follow-ups')).toBeInTheDocument();
 
         // Call-offs rows are excluded
-        expect(screen.queryByText('Amelia Blue · Thu 2:10, Garfield')).toBeNull();
-        expect(screen.queryByText('Nina Becker · Thu 3:30, Lincoln')).toBeNull();
+        expect(screen.queryByText('Amelia Blue · Thu 2:10 PM, Garfield')).toBeNull();
+        expect(screen.queryByText('Nina Becker · Thu 3:30 PM, Lincoln')).toBeNull();
 
         // Click Try again recovers
         await user.click(tryAgainBtn);
         await waitFor(() => {
             expect(screen.queryByRole('alert')).toBeNull();
         });
-        expect(screen.getByText('Amelia Blue · Thu 2:10, Garfield')).toBeInTheDocument();
+        expect(screen.getByText('Amelia Blue · Thu 2:10 PM, Garfield')).toBeInTheDocument();
     });
 
     it('in the app: supervisor Log in lands on Home', async () => {

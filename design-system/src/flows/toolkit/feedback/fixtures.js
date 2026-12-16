@@ -39,7 +39,7 @@ const SELF_TALK = {
     why: 'Negative self-talk is easy to miss in the moment. Naming one thing that went right gives the student somewhere to start.',
     excerpt: {
         title: 'Omar · Mon, Nov 2',
-        time: '2:31',
+        time: '2:31 PM',
         lines: [
             { speaker: 'Omar', text: '“I got the first one.”' },
             { speaker: 'Omar', text: '“I’m just bad at ratios.”', isClaim: true },
@@ -78,7 +78,7 @@ const GREETED_KIERA = {
     why: 'Last period we suggested greeting students by name. Here you are doing it.',
     excerpt: {
         title: 'Kiera · Thu, Nov 12',
-        time: '3:34',
+        time: '3:34 PM',
         lines: [
             { speaker: 'You', text: '“Hello, everyone.”' },
             { speaker: 'You', text: '“Hi Kiera, good to see you again. What are we working on today?”', isClaim: true },
@@ -138,7 +138,7 @@ const EARLIER = {
             why: 'Students settle faster when you start with their name.',
             excerpt: {
                 title: 'Diego · Tue, Oct 20',
-                time: '3:36',
+                time: '3:36 PM',
                 lines: [
                     { speaker: 'You', text: '“Hello, everyone.”', isClaim: true },
                     { speaker: 'Diego', text: '“Um, hi.”' },

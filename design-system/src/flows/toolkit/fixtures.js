@@ -11,6 +11,7 @@ import { CLIPS } from '../training/clips/fixtures.js';
 import { LESSONS_27 } from '../training/lessons/fixtures.js';
 import { dateOf, MONTHS, SHORT_WEEKDAYS } from './sessions/slotDates.js';
 import { TUTOR_STUDENTS } from './students/fixtures.js';
+import { formatRowTime, formatTime } from '../shared/sessionTimes.js';
 
 /** Attendance as the session records it, in the order the boards list it. */
 export const ATTENDANCE_OPTIONS = ['Present', 'Late', 'Absent'];
@@ -35,7 +36,7 @@ export const STUDENTS = [
         attendance: 'Present',
         attendanceReason: '',
         engagement: 'Partially engaged',
-        note: { time: '3:52', text: 'iris quiet in wrd probs. paper?? got all 3 rt i think. needs more w/ 2 step' },
+        note: { time: '3:52 PM', text: 'iris quiet in wrd probs. paper?? got all 3 rt i think. needs more w/ 2 step' },
     },
     {
         id: 'mateo-brandt',
@@ -45,7 +46,7 @@ export const STUDENTS = [
         attendance: 'Present',
         attendanceReason: '',
         engagement: 'Fully engaged',
-        note: { time: '3:47', text: 'Finished early, so we tried a harder ratio problem.' },
+        note: { time: '3:47 PM', text: 'Finished early, so we tried a harder ratio problem.' },
     },
     {
         id: 'wren-haddad',
@@ -65,7 +66,7 @@ export const STUDENTS = [
         attendance: 'Late',
         attendanceReason: 'Joined late',
         engagement: 'Partially engaged',
-        note: { time: '3:41', text: 'Joined at 3:41 after a Wi-Fi drop.' },
+        note: { time: '3:41 PM', text: 'Joined at 3:41 PM after a Wi-Fi drop.' },
     },
     {
         id: 'lena-duarte',
@@ -102,7 +103,7 @@ export const REFLECTION_SESSION = {
     teacher: 'Ms. Whitaker',
     date: 'Today',
     time: '3:30 to 4:30',
-    startLabel: 'today 3:30',
+    startLabel: 'today 3:30 PM',
     due: 'Fri, Nov 20 at 4:30 PM',
     supervisor: SUPERVISOR,
     recording: {
@@ -129,7 +130,7 @@ export const WESTVIEW_CLASS = {
  * included. `id` matches a session's `id`.
  */
 export const TUTOR_SESSIONS = [
-    { id: 'westview-today', school: WESTVIEW_CLASS.school, teacher: WESTVIEW_CLASS.teacher, startLabel: 'today 2:15' },
+    { id: 'westview-today', school: WESTVIEW_CLASS.school, teacher: WESTVIEW_CLASS.teacher, startLabel: 'today 2:15 PM' },
     { id: REFLECTION_SESSION.id, school: REFLECTION_SESSION.school, teacher: REFLECTION_SESSION.teacher, startLabel: REFLECTION_SESSION.startLabel },
 ];
 
@@ -143,7 +144,7 @@ export const MISSED_SESSION = {
     teacher: 'Ms. Whitaker',
     date: 'Thu Nov 5',
     time: '3:30 to 4:30',
-    startLabel: 'Thu Nov 5 3:30',
+    startLabel: 'Thu Nov 5 3:30 PM',
     supervisor: SUPERVISOR,
 };
 
@@ -266,7 +267,7 @@ const WESTVIEW_NOV_9_REPORT = {
     teacher: WESTVIEW_CLASS.teacher,
     date: 'Mon, Nov 9',
     time: WESTVIEW_ROW.time,
-    startLabel: 'Mon Nov 9 2:15',
+    startLabel: 'Mon Nov 9 2:15 PM',
     due: 'Tue, Nov 10 at 3:15 PM',
     supervisor: SUPERVISOR,
     recording: { state: 'none', files: RECORDING_FILES },
@@ -283,11 +284,11 @@ const LINCOLN_NOV_18 = {
     ...REFLECTION_SESSION,
     id: 'lincoln-middle-wed-nov-18',
     date: 'Wed, Nov 18',
-    startLabel: 'Wed Nov 18 3:30',
+    startLabel: 'Wed Nov 18 3:30 PM',
     due: 'Thu, Nov 19 at 4:30 PM',
 };
 
-/** Reflections owed on Thu, Nov 19 at 11:30 am, nearest first. Each is due 24 hours after its session ends. */
+/** Reflections owed on Thu, Nov 19 at 11:30 AM, nearest first. Each is due 24 hours after its session ends. */
 const OWED_REFLECTIONS = [
     reflection(LINCOLN_ROW, 'Wed, Nov 18', '2026-11-18', { owed: 'write', due: 'Due in 5 h', session: LINCOLN_NOV_18 }),
     reflection(LINCOLN_ROW, 'Tue, Nov 3', '2026-11-03', { owed: 'write', due: 'Overdue' }),
@@ -385,7 +386,7 @@ export const REPORT_SESSION = {
     teacher: 'Ms. Whitaker',
     date: 'Thu, Nov 19',
     time: '3:30 to 4:30',
-    startLabel: 'Thu 3:30',
+    startLabel: 'Thu 3:30 PM',
     due: 'Fri, Nov 20 at 4:30 PM',
     supervisor: SUPERVISOR,
     recording: {
@@ -398,7 +399,7 @@ export const REPORT_SESSION = {
 };
 
 /**
- * The fixed "now" the Sessions page reads: Thu, Nov 19 at 1:52 pm. Today's
+ * The fixed "now" the Sessions page reads: Thu, Nov 19 at 1:52 PM. Today's
  * row and its join time are worked out from it, so stories and tests fix it.
  */
 export const SESSIONS_DEFAULT_NOW = '2026-11-19T13:52:00';
@@ -506,7 +507,7 @@ const ALL_SESSIONS = [
 
 /**
  * The fixed "now" of the morning after Iris's well-being concern: Fri, Nov 13
- * at 9:10 am. Mon, Nov 9 is still owed and Thu, Nov 12's recording upload
+ * at 9:10 AM. Mon, Nov 9 is still owed and Thu, Nov 12's recording upload
  * stopped, so the Earlier group holds an Upload.
  */
 export const SESSIONS_NOV_13_NOW = '2026-11-13T09:10:00';
@@ -649,9 +650,10 @@ const earlierSession = (date, day, school, reflection, escalation = null, extra 
  */
 export const reflectionSessionOf = (row) => {
     const westview = row.school === WESTVIEW_CLASS.school;
-    const [start, end] = row.time.split(' to ');
     const dueDay = dateOf(row.day);
     dueDay.setDate(dueDay.getDate() + 1);
+    const rowTime = formatRowTime(row);
+    const end = rowTime?.includes('–') ? rowTime.split('–')[1] : rowTime;
     return {
         ...REFLECTION_SESSION,
         id: row.id,
@@ -659,8 +661,8 @@ export const reflectionSessionOf = (row) => {
         teacher: westview ? WESTVIEW_CLASS.teacher : REFLECTION_SESSION.teacher,
         date: row.date,
         time: row.time,
-        startLabel: `${row.date.replace(',', '')} ${start}`,
-        due: `${SHORT_WEEKDAYS[dueDay.getDay()]}, ${MONTHS[dueDay.getMonth()]} ${dueDay.getDate()} at ${end} PM`,
+        startLabel: `${row.date.replace(',', '')} ${formatTime(row.start ?? row.time.split(' to ')[0])}`,
+        due: `${SHORT_WEEKDAYS[dueDay.getDay()]}, ${MONTHS[dueDay.getMonth()]} ${dueDay.getDate()} at ${end}`,
         recording: {
             ...REFLECTION_SESSION.recording,
             state: row.reflection === 'upload' ? 'failed' : REFLECTION_SESSION.recording.state,
@@ -671,7 +673,7 @@ export const reflectionSessionOf = (row) => {
 };
 
 /** Today's session on Thu, Nov 19, open as a tab under the Sidebar Sessions row from sign-in. */
-export const TODAY_SESSION_TAB = { id: 'lincoln-middle-today', label: '3:30 pm · Ms. Whitaker', tooltip: 'Lincoln Middle' };
+export const TODAY_SESSION_TAB = { id: 'lincoln-middle-today', label: '3:30 PM · Ms. Whitaker', tooltip: 'Lincoln Middle' };
 
 /** Today's Westview K-8 session at 2:15, as the session view opens it: the reflection sample moved to Westview's class and time. */
 const WESTVIEW_TODAY = {
@@ -690,7 +692,7 @@ const WESTVIEW_TODAY = {
 export const TODAYS_SESSIONS = [WESTVIEW_TODAY, REFLECTION_SESSION];
 
 /** The time a lead tutor request is sent, as the boards draw it. */
-export const LEAD_REQUEST_TIME = '3:58';
+export const LEAD_REQUEST_TIME = '3:58 PM';
 
 /** When a preferred name is saved in the student pop-up, as Reflect's wrap-up times it. */
 export const NAME_SAVED_TIME = '3:44 PM';
@@ -994,7 +996,7 @@ export const sessionViewOf = (entry) => {
     const day = entry.label?.split(' · ')[0];
     // A tab with no label to date it keeps the session it is drawn from as it is.
     if (!day) return { ...base, id: entry.id };
-    return { ...base, id: entry.id, date: day, startLabel: `${day} ${base.time.split(' to ')[0]}` };
+    return { ...base, id: entry.id, date: day, startLabel: `${day} ${formatTime(base.time.split(' to ')[0])}` };
 };
 
 /** Earlier this week on Thu, Nov 19: both reflected. */

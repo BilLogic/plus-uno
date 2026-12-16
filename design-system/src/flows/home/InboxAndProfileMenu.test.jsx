@@ -143,15 +143,15 @@ describe('Home: Inbox Panel and Profile menu', () => {
             render(<Inbox items={INBOX_ITEMS_LEAD} defaultTab="unread" />);
 
             // 1 unread row on Unread tab
-            expect(screen.getByText("Leah Park took Nina Becker's fill-in, Ms. Whitaker 3:30")).toBeInTheDocument();
-            expect(screen.queryByText('Nina Becker called off your 3:30 with Ms. Whitaker')).toBeNull();
+            expect(screen.getByText("Leah Park took Nina Becker's fill-in, Ms. Whitaker 3:30 PM")).toBeInTheDocument();
+            expect(screen.queryByText('Nina Becker called off your 3:30 PM with Ms. Whitaker')).toBeNull();
             expect(screen.queryByText('Hannah Brown joins your Thursday session with Ms. Whitaker')).toBeNull();
 
             // Switch to All tab
             await user.click(screen.getByRole('tab', { name: 'All' }));
 
-            expect(screen.getByText("Leah Park took Nina Becker's fill-in, Ms. Whitaker 3:30")).toBeInTheDocument();
-            expect(screen.getByText('Nina Becker called off your 3:30 with Ms. Whitaker')).toBeInTheDocument();
+            expect(screen.getByText("Leah Park took Nina Becker's fill-in, Ms. Whitaker 3:30 PM")).toBeInTheDocument();
+            expect(screen.getByText('Nina Becker called off your 3:30 PM with Ms. Whitaker')).toBeInTheDocument();
             expect(screen.getByText('Hannah Brown joins your Thursday session with Ms. Whitaker')).toBeInTheDocument();
         });
 

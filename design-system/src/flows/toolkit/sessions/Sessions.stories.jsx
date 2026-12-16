@@ -16,7 +16,7 @@ import SessionsPage from './SessionsPage.jsx';
  * week), narrows to a search with a count of the sessions listed, and lists
  * the earlier sessions under an Earlier band whose count warns when one needs
  * the tutor. Which row is today is read from `now`, which the stories fix at
- * Thu, Nov 19, 1:52 pm. Take session goes straight through: the fill-in
+ * Thu, Nov 19, 1:52 PM. Take session goes straight through: the fill-in
  * leaves Open to you for Mine, tagged Fill-in, and its own Flag offers Undo
  * on a countdown (`onUndoTake` hears it); when another tutor took it first, a
  * warning Flag says so. Sign up opens one Modal for the weekly slot; its
@@ -307,10 +307,10 @@ export const SignUpOneStep = {
         await expect(dialog).toHaveClass('plus-dialog-width-6-col');
         await expect(dialog).toHaveTextContent('Westview K-8 · Ms. Adeyemi, period 6');
         await expect(factsOf(dialog)).toEqual([
-            'When: Tuesdays, 2:15 to 3:15',
+            'When: Tuesdays, 2:15–3:15 PM',
             'Dates: Dec 1 to May 25 · 22 sessions, skipping school breaks',
             'Tutors: 2 of 5 · lead 1 of 1',
-            'Your Tuesdays: Lincoln Middle, 3:30 to 4:30. No overlap.',
+            'Your Tuesdays: Lincoln Middle, 3:30–4:30 PM. No overlap.',
             'Students and Zoom: Shown after you sign up',
         ]);
         await expect(within(dialog).getByRole('button', { name: 'Not now' })).toBeInTheDocument();
@@ -362,7 +362,7 @@ export const SignedUp = {
         await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull());
 
         const flag = await flagOf(canvas, SIGNED_UP);
-        await expect(flag).toHaveTextContent('Westview K-8, 2:15 to 3:15, from Dec 1. The sessions are in your schedule.');
+        await expect(flag).toHaveTextContent('Westview K-8, 2:15–3:15 PM, from Dec 1. The sessions are in your schedule.');
         await expect(within(flag).getByRole('button', { name: 'Add to calendar' })).toBeInTheDocument();
         await waitFor(() => expect(within(flag).getByRole('button', { name: 'View in schedule' })).toHaveFocus());
 
@@ -817,7 +817,7 @@ export const CallOffForm = {
         await pickFromMenu(canvasElement, 'Call off this session');
         const dialog = await dialogNamed(canvasElement, CANT_MAKE_IT);
         await expect(dialog).toHaveClass('plus-dialog-width-8-col');
-        await expect(dialog).toHaveTextContent('Mon, Nov 23 · 1:45 to 2:45 pm · Westview K-8, Mr. Okafor');
+        await expect(dialog).toHaveTextContent('Mon, Nov 23 · 1:45–2:45 PM · Westview K-8, Mr. Okafor');
         await expect(within(dialog).queryByText('Starts in under 12 hours')).toBeNull();
         await expect(within(dialog).getByRole('radio', { name: /^Call off/ })).toHaveAttribute('aria-checked', 'true');
         await chooseIllness(canvasElement, dialog);
@@ -831,7 +831,7 @@ export const CallOffForm = {
 /**
  * Call off: late. Under 12 hours before a session the same Modal opens with
  * a warning: "Starts in under 12 hours", and the supervisor records Excused
- * or Unexcused. Read from "now", Tue, Nov 24 at 10:30 pm: the tutor took the
+ * or Unexcused. Read from "now", Tue, Nov 24 at 10:30 PM: the tutor took the
  * Roosevelt Middle fill-in for Wed, Nov 25 at 10:00, then asks for a swap.
  */
 export const CallOffLate = {
@@ -842,7 +842,7 @@ export const CallOffLate = {
         await userEvent.click(await canvas.findByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' }));
         await pickFromMenu(canvasElement, 'Ask for a swap', 'More actions, Roosevelt Middle, Wed, Nov 25');
         const dialog = await dialogNamed(canvasElement, CANT_MAKE_IT);
-        await expect(dialog).toHaveTextContent('Wed, Nov 25 · 10:00 to 11:00 am · Roosevelt Middle, Mr. Haddad');
+        await expect(dialog).toHaveTextContent('Wed, Nov 25 · 10:00–11:00 AM · Roosevelt Middle, Mr. Haddad');
         const notice = within(dialog).getByText('Starts in under 12 hours').closest('.plus-section-message');
         await expect(notice).toHaveTextContent('Sam R. records Excused or Unexcused.');
         await expect(within(dialog).getByRole('radio', { name: /^Ask for a swap/ })).toHaveAttribute('aria-checked', 'true');
@@ -899,7 +899,7 @@ export const CallOffWithdraw = {
  * Call off: excused. The supervisor recorded today's late call-off at
  * Lincoln Middle as Excused: the row reads "Called off · Excused", its tip
  * says when, and no menu is left. The decision comes from the host
- * (`callOffs`), read on Thu, Nov 19 at 3:10 pm.
+ * (`callOffs`), read on Thu, Nov 19 at 3:10 PM.
  */
 export const CallOffExcused = {
     name: 'Call off: excused',
@@ -1097,7 +1097,7 @@ export const TestBusyWeekTablesFitAt1280 = {
 /**
  * The same with call-offs in Mine: the longest statuses (Called off ·
  * Unexcused, Pending · Sam R.) and More actions on the rows that offer it,
- * then All sessions, which shows no call-off. Read on Tue, Nov 24 at 9:10 am.
+ * then All sessions, which shows no call-off. Read on Tue, Nov 24 at 9:10 AM.
  */
 export const TestCallOffFitsAt1280 = {
     ...AT_1280,
@@ -1165,7 +1165,7 @@ const calendarStory = (story) => ({
  * Calendar: this week: Mine as a week, Mon, Nov 16 to Fri, Nov 20. Monday's
  * and Tuesday's sessions are past; today's says when joining opens and offers
  * Open session, with the line at now; Friday's canceled Westview K-8 session
- * is a note in the all-day row. The hour lines run from 12 pm to 4 pm.
+ * is a note in the all-day row. The hour lines run from 12 PM to 4 PM.
  */
 export const ScheduleCalendar = calendarStory({
     name: 'Calendar: this week',
@@ -1173,7 +1173,7 @@ export const ScheduleCalendar = calendarStory({
         const canvas = within(canvasElement);
         const grid = await canvas.findByRole('group', { name: 'Calendar, Nov 16 to 20' });
         await expect(canvas.getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true');
-        await expect(hoursOf(canvasElement)).toEqual(['12 pm', '1 pm', '2 pm', '3 pm', '4 pm']);
+        await expect(hoursOf(canvasElement)).toEqual(['12 PM', '1 PM', '2 PM', '3 PM', '4 PM']);
         const today = within(grid).getByRole('list', { name: 'Thu, Nov 19' });
         await expect(today).toHaveTextContent('Join opens 3:15 PM');
         await expect(within(today).getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' })).toBeInTheDocument();
@@ -1187,7 +1187,7 @@ export const ScheduleCalendar = calendarStory({
  * Calendar: next week: next week, Nov 23 to 27. Monday's session the school
  * moved and Tuesday's; Thursday and Friday read Thanksgiving in the all-day
  * row. Wednesday's 10:00 fill-in, shown in All sessions, starts the hours at
- * 10 am in Mine too, so the grid holds still when the view changes.
+ * 10 AM in Mine too, so the grid holds still when the view changes.
  */
 export const ScheduleCalendarNextWeek = calendarStory({
     name: 'Calendar: next week',
@@ -1195,7 +1195,7 @@ export const ScheduleCalendarNextWeek = calendarStory({
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const grid = await canvas.findByRole('group', { name: 'Calendar, Nov 23 to 27' });
-        await expect(hoursOf(canvasElement)[0]).toBe('10 am');
+        await expect(hoursOf(canvasElement)[0]).toBe('10 AM');
         await expect(within(grid).getAllByText('Thanksgiving')).toHaveLength(2);
         await expect(within(grid).getByRole('list', { name: 'Mon, Nov 23' })).toHaveTextContent('1:45–2:45 PMWestview K-8');
     },
@@ -1220,7 +1220,7 @@ export const ScheduleCalendarSignUps = calendarStory({
     },
 });
 
-/** Calendar: busy week: a busy week, Dec 7 to 11, nine sessions, the hours from 10 am. */
+/** Calendar: busy week: a busy week, Dec 7 to 11, nine sessions, the hours from 10 AM. */
 export const ScheduleCalendarBusy = calendarStory({
     name: 'Calendar: busy week',
     args: { state: 'busyWeek', week: '2026-12-07' },
@@ -1228,11 +1228,11 @@ export const ScheduleCalendarBusy = calendarStory({
         const canvas = within(canvasElement);
         const grid = await canvas.findByRole('group', { name: 'Calendar, Dec 7 to 11' });
         await expect(within(grid).getAllByRole('listitem')).toHaveLength(9);
-        await expect(hoursOf(canvasElement)[0]).toBe('10 am');
+        await expect(hoursOf(canvasElement)[0]).toBe('10 AM');
     },
 });
 
-/** Calendar: max week: the most sessions in a week, Dec 14 to 18, 23 of them from 8 am. */
+/** Calendar: max week: the most sessions in a week, Dec 14 to 18, 23 of them from 8 AM. */
 export const ScheduleCalendarMax = calendarStory({
     name: 'Calendar: max week',
     args: { state: 'mostInAWeek', week: '2026-12-14' },
@@ -1240,7 +1240,7 @@ export const ScheduleCalendarMax = calendarStory({
         const canvas = within(canvasElement);
         const grid = await canvas.findByRole('group', { name: 'Calendar, Dec 14 to 18' });
         await expect(within(grid).getAllByRole('listitem')).toHaveLength(23);
-        await expect(hoursOf(canvasElement)[0]).toBe('8 am');
+        await expect(hoursOf(canvasElement)[0]).toBe('8 AM');
     },
 });
 

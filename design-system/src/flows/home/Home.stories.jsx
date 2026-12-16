@@ -69,21 +69,21 @@ export const Tutor = {
         await expect(canvas.getByText('Next session')).toBeInTheDocument();
         await expect(canvas.getByTestId('countdown')).toHaveTextContent('in 35 min');
         await expect(canvas.getByText('Lincoln Middle, Ms. Whitaker')).toBeInTheDocument();
-        await expect(canvas.getByText('3:30 to 4:30')).toBeInTheDocument();
+        await expect(canvas.getByText('3:30–4:30 PM')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Open session' })).toBeInTheDocument();
 
         // Timeline
         await expect(canvas.getByTestId('day-timeline')).toBeInTheDocument();
         await expect(canvas.getByTestId('now-marker')).toBeInTheDocument();
-        await expect(canvas.getByText('8 am')).toBeInTheDocument();
-        await expect(canvas.getByText('5 pm')).toBeInTheDocument();
+        await expect(canvas.getByText('8 AM')).toBeInTheDocument();
+        await expect(canvas.getByText('5 PM')).toBeInTheDocument();
 
         // Next 5 days
         await expect(canvas.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
         const todayTile = canvas.getByTestId('day-tile-today');
         await expect(todayTile).toBeInTheDocument();
         await expect(todayTile).toHaveTextContent('Thu 19');
-        await expect(todayTile).toHaveTextContent('3:30');
+        await expect(todayTile).toHaveTextContent('3:30 PM');
         await expect(todayTile).toHaveTextContent('Today');
 
         // To do
@@ -178,10 +178,10 @@ export const TutorError = {
         // Other cards stay loaded and usable as drawn
         // Next 5 days
         await expect(canvas.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
-        await expect(canvas.getByText('As of 2:40')).toBeInTheDocument();
+        await expect(canvas.getByText('As of 2:40 PM')).toBeInTheDocument();
         const todayTile = canvas.getByTestId('day-tile-today');
         await expect(todayTile).toHaveTextContent('Thu 19');
-        await expect(todayTile).toHaveTextContent('3:30');
+        await expect(todayTile).toHaveTextContent('3:30 PM');
 
         // To do
         await expect(canvas.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
@@ -430,7 +430,7 @@ export const Onboarded = {
 
         // Fill-in
         await expect(canvas.getByText('Or start with a fill-in')).toBeInTheDocument();
-        await expect(canvas.getByText('Wed Nov 25, 10:00 to 11:00')).toBeInTheDocument();
+        await expect(canvas.getByText('Wed Nov 25, 10:00–11:00 AM')).toBeInTheDocument();
         await expect(canvas.getByText('Roosevelt Middle')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Take fill-in' })).toBeInTheDocument();
 
@@ -466,13 +466,13 @@ export const Waiting = {
         await expect(canvas.getByText('Tuesday, Nov 24')).toBeInTheDocument();
 
         // First session line and Zoom line
-        await expect(canvas.getByText('Your first session is Tue Dec 1 at 3:30')).toBeInTheDocument();
+        await expect(canvas.getByText('Your first session is Tue Dec 1 at 3:30 PM')).toBeInTheDocument();
         await expect(canvas.getByText('Lincoln Middle, Ms. Whitaker. Its Zoom link shows here on the day.')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'See it in Sessions' })).toBeInTheDocument();
 
         // Fill-in card
         await expect(canvas.getByText('Before then: a fill-in')).toBeInTheDocument();
-        await expect(canvas.getByText('Wed Nov 25, 10:00 to 11:00')).toBeInTheDocument();
+        await expect(canvas.getByText('Wed Nov 25, 10:00–11:00 AM')).toBeInTheDocument();
         await expect(canvas.getByText('Roosevelt Middle')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Take fill-in' })).toBeInTheDocument();
 
@@ -551,7 +551,7 @@ export const Lead = {
         await expect(within(sessionCard).getByRole('heading', { level: 2, name: 'Next session' })).toBeInTheDocument();
         await expect(within(sessionCard).getByTestId('countdown')).toHaveTextContent('in 50 min');
         await expect(within(sessionCard).getByText('Lincoln Middle, Ms. Whitaker')).toBeInTheDocument();
-        await expect(within(sessionCard).getByText('3:30 to 4:30')).toBeInTheDocument();
+        await expect(within(sessionCard).getByText('3:30–4:30 PM')).toBeInTheDocument();
         await expect(within(sessionCard).getByTestId('you-lead-tag')).toHaveTextContent('You lead');
 
         // Primary action
@@ -560,10 +560,10 @@ export const Lead = {
 
         // Next 5 days (no As of at rest)
         await expect(canvas.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
-        await expect(canvas.queryByText('As of 2:35')).toBeNull();
+        await expect(canvas.queryByText('As of 2:35 PM')).toBeNull();
         const todayTile = canvas.getByTestId('day-tile-today');
         await expect(todayTile).toHaveTextContent('Thu 19');
-        await expect(todayTile).toHaveTextContent('3:30');
+        await expect(todayTile).toHaveTextContent('3:30 PM');
 
         // To do (2 items, no tabs)
         await expect(canvas.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
@@ -651,9 +651,9 @@ export const LeadError = {
         await expect(tryAgainBtn).toBeInTheDocument();
         await expect(tryAgainBtn.querySelector('svg, .plus-icon')).toBeNull();
 
-        // Next 5 days shows As of 2:35
+        // Next 5 days shows As of 2:35 PM
         await expect(canvas.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
-        await expect(canvas.getByText('As of 2:35')).toBeInTheDocument();
+        await expect(canvas.getByText('As of 2:35 PM')).toBeInTheDocument();
 
         // Other cards stay loaded and usable as drawn
         // To do
@@ -798,7 +798,7 @@ export const LeadInbox = {
 
         const inboxH2 = within(panel).getByRole('heading', { level: 2, name: 'Inbox' });
         expect(inboxH2).toBeInTheDocument();
-        expect(canvas.getByText("Leah Park took Nina Becker's fill-in, Ms. Whitaker 3:30")).toBeInTheDocument();
+        expect(canvas.getByText("Leah Park took Nina Becker's fill-in, Ms. Whitaker 3:30 PM")).toBeInTheDocument();
     },
 };
 

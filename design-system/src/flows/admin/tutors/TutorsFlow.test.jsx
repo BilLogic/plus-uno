@@ -386,7 +386,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             expect(dialog).toBeInTheDocument();
         });
 
-        it('shows the Remove Modal sentence starting "He leaves Tue 1:40 Lincoln and Fri 9:10 Roosevelt" when opening Ben in the journey', async () => {
+        it('shows the Remove Modal sentence starting "He leaves Tue 1:40 PM Lincoln and Fri 9:10 AM Roosevelt" when opening Ben in the journey', async () => {
             const user = userEvent.setup();
             render(
                 <TutorsFlow
@@ -411,11 +411,11 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             expect(dialog).toBeInTheDocument();
 
             expect(
-                within(dialog).getByText(/^He leaves Tue 1:40 Lincoln and Fri 9:10 Roosevelt/),
+                within(dialog).getByText(/^He leaves Tue 1:40 PM Lincoln and Fri 9:10 AM Roosevelt/),
             ).toBeInTheDocument();
             expect(
                 within(dialog).getByText(
-                    'He leaves Tue 1:40 Lincoln and Fri 9:10 Roosevelt; both seats go to fill-ins. His reflections and attendance stay in the record.',
+                    'He leaves Tue 1:40 PM Lincoln and Fri 9:10 AM Roosevelt; both seats go to fill-ins. His reflections and attendance stay in the record.',
                 ),
             ).toBeInTheDocument();
         });

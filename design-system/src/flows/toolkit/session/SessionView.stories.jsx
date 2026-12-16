@@ -220,11 +220,11 @@ export const SessionSwitcherTutor = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Work with students');
-        await userEvent.click(within(nav(canvas)).getByRole('button', { name: 'Switch session: Lincoln Middle · Ms. Whitaker · today 3:30' }));
+        await userEvent.click(within(nav(canvas)).getByRole('button', { name: 'Switch session: Lincoln Middle · Ms. Whitaker · today 3:30 PM' }));
         const options = await page(canvasElement).findAllByRole('menuitem');
         await expect(options.map((o) => o.textContent)).toEqual([
-            'Westview K-8 · Mr. Okafor · today 2:15',
-            'Lincoln Middle · Ms. Whitaker · today 3:30',
+            'Westview K-8 · Mr. Okafor · today 2:15 PM',
+            'Lincoln Middle · Ms. Whitaker · today 3:30 PM',
         ]);
     },
 };
@@ -238,14 +238,14 @@ export const TestSwitchSessions = {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Work with students');
         await userEvent.click(within(nav(canvas)).getByRole('button', { name: /^Switch session/ }));
-        await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: 'Westview K-8 · Mr. Okafor · today 2:15' }));
+        await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: 'Westview K-8 · Mr. Okafor · today 2:15 PM' }));
         await pageTitle(canvas, 'Get ready');
         await expect(stage(canvas, 'Get ready')).not.toHaveTextContent('Done');
         // The first menu has finished closing before the switcher opens again.
         await waitFor(() => expect(page(canvasElement).queryByRole('menu')).toBeNull());
 
         await userEvent.click(within(nav(canvas)).getByRole('button', { name: /^Switch session/ }));
-        await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: 'Lincoln Middle · Ms. Whitaker · today 3:30' }));
+        await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: 'Lincoln Middle · Ms. Whitaker · today 3:30 PM' }));
         await pageTitle(canvas, 'Work with students');
         await expect(stage(canvas, 'Get ready')).toHaveTextContent('Done');
     },
@@ -823,9 +823,9 @@ export const TestRequestLead = {
         const help = await openNeedHelp(canvasElement);
         await userEvent.click(within(help).getByRole('button', { name: 'Request lead tutor' }));
         await waitFor(() => expect(page(canvasElement).queryByRole('dialog', { name: 'Need help?' })).toBeNull());
-        const tag = canvas.getByText('Lead tutor requested · 3:58').closest('[tabindex="0"]');
+        const tag = canvas.getByText('Lead tutor requested · 3:58 PM').closest('[tabindex="0"]');
         await waitFor(() => expect(tag).toHaveFocus());
-        await expect(tag).toHaveAccessibleDescription('Posted to #in-session-support at 3:58.');
+        await expect(tag).toHaveAccessibleDescription('Posted to #in-session-support at 3:58 PM.');
         await expect(canvas.queryByRole('button', { name: 'More' })).toBeNull();
         await expect(args.onRequestLead).toHaveBeenCalledTimes(1);
     },
@@ -834,12 +834,12 @@ export const TestRequestLead = {
 /** Need help?, the request sent: "Lead tutor requested" with its time beside the title, in place of the menu. */
 export const NeedHelpRequested = {
     name: 'Need help?: lead tutor requested',
-    args: { initialStage: 'work-with-students', initialLeadRequestedAt: '3:58' },
+    args: { initialStage: 'work-with-students', initialLeadRequestedAt: '3:58 PM' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Work with students');
-        const tag = canvas.getByText('Lead tutor requested · 3:58').closest('[tabindex="0"]');
-        await expect(tag).toHaveAccessibleDescription('Posted to #in-session-support at 3:58.');
+        const tag = canvas.getByText('Lead tutor requested · 3:58 PM').closest('[tabindex="0"]');
+        await expect(tag).toHaveAccessibleDescription('Posted to #in-session-support at 3:58 PM.');
         await expect(canvas.queryByRole('button', { name: 'More' })).toBeNull();
     },
 };
@@ -923,7 +923,7 @@ export const TestFitsAt1280 = {
         await expect(pageFaults(canvasElement, canvas), 'Work with students').toEqual([]);
         const help = await openNeedHelp(canvasElement);
         await userEvent.click(within(help).getByRole('button', { name: 'Request lead tutor' }));
-        await canvas.findByText('Lead tutor requested · 3:58');
+        await canvas.findByText('Lead tutor requested · 3:58 PM');
         await expect(pageFaults(canvasElement, canvas), 'Lead tutor requested').toEqual([]);
     },
 };

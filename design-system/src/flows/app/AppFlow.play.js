@@ -275,7 +275,7 @@ export async function walkTutor(canvasElement, { reduced = false, onDone, onSign
 
     // 11. Home to Sessions and back: today's session waits as a tab under the row
     await openSessions(canvasElement);
-    expect(within(nav).getByRole('button', { name: '3:30 pm · Ms. Whitaker' })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: '3:30 PM · Ms. Whitaker' })).toBeInTheDocument();
     await goHome(canvasElement, { greeting: 'Good afternoon, Jordan' });
 
     // 12. Log out, see Log in

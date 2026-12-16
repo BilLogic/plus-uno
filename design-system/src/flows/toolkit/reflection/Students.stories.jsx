@@ -185,7 +185,7 @@ export const View = {
             await expect(factValue(iris, label), label).toHaveTextContent(value);
         }
         await expect(factValue(iris, 'Engagement')).toHaveTextContent('Partially engaged');
-        await expect(factValue(iris, 'Session note')).toHaveTextContent('3:52 PM');
+        await expect(factValue(iris, 'Session note')).toHaveTextContent('iris quiet in wrd probs. paper?? got all 3 rt i think. needs more w/ 2 step · 3:52 PM', { exact: true });
         for (const role of ['radio', 'checkbox', 'textbox']) {
             await expect(canvas.queryAllByRole(role), `no ${role} in the view`).toHaveLength(0);
         }

@@ -950,10 +950,10 @@ describe('SessionsPageBody', () => {
             expect(dialog).toHaveClass('plus-dialog-width-6-col');
             expect(dialog).toHaveTextContent('Westview K-8 · Ms. Adeyemi, period 6');
             expect(factsOf(dialog)).toEqual([
-                'When: Tuesdays, 2:15 to 3:15',
+                'When: Tuesdays, 2:15–3:15 PM',
                 'Dates: Dec 1 to May 25 · 22 sessions, skipping school breaks',
                 'Tutors: 2 of 5 · lead 1 of 1',
-                'Your Tuesdays: Lincoln Middle, 3:30 to 4:30. No overlap.',
+                'Your Tuesdays: Lincoln Middle, 3:30–4:30 PM. No overlap.',
                 'Students and Zoom: Shown after you sign up',
             ]);
             const footer = within(dialog).getAllByRole('button').map((b) => b.textContent).filter(Boolean);
@@ -993,7 +993,7 @@ describe('SessionsPageBody', () => {
             await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
             const flag = flagOf(SIGNED_UP);
             expect(flag).toHaveAttribute('role', 'status');
-            expect(flag).toHaveTextContent('Westview K-8, 2:15 to 3:15, from Dec 1. The sessions are in your schedule.');
+            expect(flag).toHaveTextContent('Westview K-8, 2:15–3:15 PM, from Dec 1. The sessions are in your schedule.');
             // Nothing to undo, so no countdown: the default Flag, its green check and Dismiss.
             expect(flag.querySelector('.plus-flag-timer')).toBeNull();
             expect(flag.querySelector('.plus-flag-icon')).not.toBeNull();
@@ -1111,7 +1111,7 @@ describe('SessionsPageBody', () => {
             expect(dialog).toHaveTextContent('Roosevelt Middle · Mr. Haddad, period 4');
             // The tutor has no other Wednesday sessions, so there is no fit line to draw.
             expect(factsOf(dialog)).toEqual([
-                'When: Wednesdays, 1:00 to 2:00',
+                'When: Wednesdays, 1:00–2:00 PM',
                 'Dates: Dec 2 to May 26 · 22 sessions, skipping school breaks',
                 'Tutors: 3 of 5 · lead 1 of 1',
                 'Students and Zoom: Shown after you sign up',
@@ -1120,7 +1120,7 @@ describe('SessionsPageBody', () => {
 
             expect(onSignUp).toHaveBeenCalledWith(expect.objectContaining({ school: 'Roosevelt Middle' }), { from: 'all' });
             expect(flagOf('You’re signed up for Wednesdays'))
-                .toHaveTextContent('Roosevelt Middle, 1:00 to 2:00, from Dec 2. The sessions are in your schedule.');
+                .toHaveTextContent('Roosevelt Middle, 1:00–2:00 PM, from Dec 2. The sessions are in your schedule.');
             const roosevelt = rowFor(screen.getByRole('table', { name: 'All sessions' }), 'Mr. Haddad, period 4');
             expect(roosevelt).toHaveTextContent('You signed up');
             expect(roosevelt).toHaveTextContent('4 of 5');
@@ -1134,7 +1134,7 @@ describe('SessionsPageBody', () => {
             await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sign up for Tuesdays' }));
             await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
-            // Hawthorne Middle meets 1:40 to 2:40 on Tuesdays, over the Westview K-8 Tuesdays at 2:15.
+            // Hawthorne Middle meets 1:40–2:40 PM on Tuesdays, over the Westview K-8 Tuesdays at 2:15.
             const pager = screen.getByRole('navigation', { name: 'Open to you pages' });
             await user.click(within(pager).getByRole('button', { name: /2/ }));
             await user.click(screen.getByRole('button', { name: 'Sign up, Hawthorne Middle, Tue from Dec 8' }));
@@ -1164,7 +1164,7 @@ describe('SessionsPageBody', () => {
             await user.click(screen.getByRole('button', { name: 'Sign up Westview' }));
             await user.click(screen.getByRole('button', { name: 'Open morning' }));
             expect(factsOf(await screen.findByRole('dialog'))).toContain(
-                'Your Tuesdays: Westview K-8, 2:15 to 3:15; Lincoln Middle, 3:30 to 4:30. No overlap.',
+                'Your Tuesdays: Westview K-8, 2:15–3:15 PM; Lincoln Middle, 3:30–4:30 PM. No overlap.',
             );
         });
 
@@ -1347,7 +1347,7 @@ describe('SessionsPageBody', () => {
         const all = screen.getByRole('table', { name: 'All sessions' });
         expect(within(all).getAllByText('You are on this')[0].closest('.plus-status')).toHaveClass('plus-status--success');
         expect(within(all).getByText('Weekly · Full').closest('.plus-status')).toHaveClass('plus-status--neutral');
-        expect(within(screen.getByRole('navigation', { name: 'Main' })).getByText('3:30 pm · Ms. Whitaker')).toBeInTheDocument();
+        expect(within(screen.getByRole('navigation', { name: 'Main' })).getByText('3:30 PM · Ms. Whitaker')).toBeInTheDocument();
     });
 
     it('draws the tutor Sidebar with Sessions selected in the own-Frame page', () => {
@@ -1359,7 +1359,7 @@ describe('SessionsPageBody', () => {
 });
 
 describe('Call off a session', () => {
-    // Thu, Nov 19 at 1:48 pm, when the boards send the call-off.
+    // Thu, Nov 19 at 1:48 PM, when the boards send the call-off.
     const NOW = '2026-11-19T13:48:00';
     const MORE_MON = 'More actions, Westview K-8, Mon, Nov 23';
     const schedule = () => screen.getByRole('table', { name: 'Your sessions' });
@@ -1415,7 +1415,7 @@ describe('Call off a session', () => {
 
         const dialog = await screen.findByRole('dialog', { name: 'Can’t make it?' });
         expect(dialog).toHaveClass('plus-dialog-width-8-col');
-        expect(dialog).toHaveTextContent('Mon, Nov 23 · 1:45 to 2:45 pm · Westview K-8, Mr. Okafor');
+        expect(dialog).toHaveTextContent('Mon, Nov 23 · 1:45–2:45 PM · Westview K-8, Mr. Okafor');
         expect(within(dialog).queryByText('Starts in under 12 hours')).toBeNull();
 
         const group = within(dialog).getByRole('radiogroup', { name: 'What do you need?' });
@@ -1588,14 +1588,14 @@ describe('Call off a session', () => {
     it('warns under 12 hours out, read from now, and sends it to the supervisor: Pending until decided', async () => {
         const user = userEvent.setup();
         const onCallOff = vi.fn();
-        // Tue, Nov 24 at 10:30 pm: a fill-in the tutor takes for Wed, Nov 25 at 10:00 starts in 11 and a half hours.
+        // Tue, Nov 24 at 10:30 PM: a fill-in the tutor takes for Wed, Nov 25 at 10:00 starts in 11 and a half hours.
         render(<SessionsPageBody now="2026-11-24T22:30:00" range="next" onCallOff={onCallOff} />);
         await user.click(screen.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' }));
         const more = 'More actions, Roosevelt Middle, Wed, Nov 25';
         await pick(user, more, 'Ask for a swap');
 
         const dialog = await screen.findByRole('dialog', { name: 'Can’t make it?' });
-        expect(dialog).toHaveTextContent('Wed, Nov 25 · 10:00 to 11:00 am · Roosevelt Middle, Mr. Haddad');
+        expect(dialog).toHaveTextContent('Wed, Nov 25 · 10:00–11:00 AM · Roosevelt Middle, Mr. Haddad');
         const notice = within(dialog).getByText('Starts in under 12 hours').closest('.plus-section-message');
         expect(notice).toHaveTextContent('Sam R. records Excused or Unexcused.');
         await chooseReason(user, dialog);
@@ -1646,7 +1646,7 @@ describe('Call off a session', () => {
         const notice = () => screen.queryByText('Starts in under 12 hours');
 
         it('leaves the notice out at exactly 12 hours and shows it a minute later', () => {
-            // Tue, Nov 24 at 3:30 pm: 12 hours before is 3:30 am the same day.
+            // Tue, Nov 24 at 3:30 PM: 12 hours before is 3:30 AM the same day.
             const { rerender } = render(<CallOffModal session={tuesday} show now="2026-11-24T03:30:00" />);
             expect(notice()).toBeNull();
             rerender(<CallOffModal session={tuesday} show now="2026-11-24T03:31:00" />);
@@ -1655,20 +1655,20 @@ describe('Call off a session', () => {
 
         it('names the session "Today" on its own day, with the teacher from its period', () => {
             render(<CallOffModal session={tuesday} show now="2026-11-24T09:00:00" />);
-            expect(screen.getByRole('dialog')).toHaveTextContent('Today · 3:30 to 4:30 pm · Lincoln Middle, Ms. Whitaker');
+            expect(screen.getByRole('dialog')).toHaveTextContent('Today · 3:30–4:30 PM · Lincoln Middle, Ms. Whitaker');
         });
 
         it('reads am or pm from the row\'s 24-hour start, whatever the hour', () => {
             const at = (start, time) => ({ ...tuesday, start, time });
             const { rerender } = render(<CallOffModal session={at('06:30', '6:30 to 7:30')} show now={NOW} />);
-            expect(screen.getByRole('dialog')).toHaveTextContent('Tue, Nov 24 · 6:30 to 7:30 am · Lincoln Middle, Ms. Whitaker');
+            expect(screen.getByRole('dialog')).toHaveTextContent('Tue, Nov 24 · 6:30–7:30 AM · Lincoln Middle, Ms. Whitaker');
             rerender(<CallOffModal session={at('19:00', '7:00 to 8:00')} show now={NOW} />);
-            expect(screen.getByRole('dialog')).toHaveTextContent('Tue, Nov 24 · 7:00 to 8:00 pm ·');
+            expect(screen.getByRole('dialog')).toHaveTextContent('Tue, Nov 24 · 7:00–8:00 PM ·');
         });
 
         it('marks both halves of the day for a session that crosses noon', () => {
             render(<CallOffModal session={{ ...tuesday, start: '11:30', time: '11:30 to 12:30' }} show now={NOW} />);
-            expect(screen.getByRole('dialog')).toHaveTextContent('Tue, Nov 24 · 11:30 am to 12:30 pm · Lincoln Middle, Ms. Whitaker');
+            expect(screen.getByRole('dialog')).toHaveTextContent('Tue, Nov 24 · 11:30 AM–12:30 PM · Lincoln Middle, Ms. Whitaker');
         });
     });
 });
@@ -1720,7 +1720,7 @@ describe('Schedule, Calendar', () => {
         ]);
         expect(within(grid()).getAllByText('Today')).toHaveLength(1);
         expect(within(grid()).getByText('All day')).toBeInTheDocument();
-        expect(hours()).toEqual(['12 pm', '1 pm', '2 pm', '3 pm', '4 pm']);
+        expect(hours()).toEqual(['12 PM', '1 PM', '2 PM', '3 PM', '4 PM']);
 
         expect(day('Mon, Nov 16')).toHaveTextContent('2:15–3:15 PMWestview K-8');
         expect(day('Tue, Nov 17')).toHaveTextContent('3:30–4:30 PMLincoln Middle');
@@ -1737,7 +1737,7 @@ describe('Schedule, Calendar', () => {
         const user = userEvent.setup();
         render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
         await toCalendar(user);
-        const line = within(grid()).getByRole('img', { name: 'Now, 1:52 pm' });
+        const line = within(grid()).getByRole('img', { name: 'Now, 1:52 PM' });
         expect(line).toHaveAttribute('data-now');
         expect(day('Thu, Nov 19').parentElement.contains(line)).toBe(true);
     });
@@ -1749,7 +1749,7 @@ describe('Schedule, Calendar', () => {
 
         await user.click(within(schedule()).getByRole('button', { name: 'Next week' }));
         expect(within(schedule()).getByText('Nov 23 to 27')).toBeInTheDocument();
-        expect(hours()).toEqual(['10 am', '11 am', '12 pm', '1 pm', '2 pm', '3 pm', '4 pm']);
+        expect(hours()).toEqual(['10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM', '4 PM']);
         expect(within(grid()).queryByText('Today')).toBeNull();
         expect(grid().querySelector('[data-now]')).toBeNull();
 
@@ -1871,16 +1871,16 @@ describe('Schedule, Calendar', () => {
         await waitFor(() => expect(within(day('Wed, Dec 2')).getByRole('button', { name: 'Roosevelt Middle, Wed, Dec 2' })).toHaveFocus());
     });
 
-    it('draws a busy week of nine sessions from 10 am, and the most sessions in a week, 23 from 8 am', () => {
+    it('draws a busy week of nine sessions from 10 AM, and the most sessions in a week, 23 from 8 AM', () => {
         const { unmount } = render(<SessionsPageBody state="busyWeek" now={SESSIONS_DEFAULT_NOW} format="calendar" week="2026-12-07" />);
         expect(within(grid()).getAllByRole('listitem')).toHaveLength(9);
-        expect(hours()).toEqual(['10 am', '11 am', '12 pm', '1 pm', '2 pm', '3 pm', '4 pm']);
+        expect(hours()).toEqual(['10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM', '4 PM']);
         unmount();
 
         render(<SessionsPageBody state="mostInAWeek" now={SESSIONS_DEFAULT_NOW} format="calendar" week="2026-12-14" />);
         expect(within(schedule()).getByText('Dec 14 to 18')).toBeInTheDocument();
         expect(within(grid()).getAllByRole('listitem')).toHaveLength(23);
-        expect(hours()[0]).toBe('8 am');
+        expect(hours()[0]).toBe('8 AM');
         expect(hours()).toHaveLength(9);
     });
 });

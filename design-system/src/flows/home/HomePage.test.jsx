@@ -55,7 +55,7 @@ describe('HomePageBody', () => {
             expect(screen.getByText('Next session')).toBeInTheDocument();
             expect(screen.getByTestId('countdown')).toHaveTextContent('in 35 min');
             expect(screen.getByText('Lincoln Middle, Ms. Whitaker')).toBeInTheDocument();
-            expect(screen.getByText('3:30 to 4:30')).toBeInTheDocument();
+            expect(screen.getByText('3:30–4:30 PM')).toBeInTheDocument();
 
             const openBtn = screen.getByRole('button', { name: 'Open session' });
             expect(openBtn).toBeInTheDocument();
@@ -176,7 +176,7 @@ describe('HomePageBody', () => {
 
             // Initially Whitaker is selected
             expect(screen.getByText('Lincoln Middle, Ms. Whitaker')).toBeInTheDocument();
-            expect(screen.getByText('3:30 to 4:30')).toBeInTheDocument();
+            expect(screen.getByText('3:30–4:30 PM')).toBeInTheDocument();
 
             // Click Alvarez pill
             const alvarezBtn = screen.getByRole('button', { name: 'Alvarez' });
@@ -186,7 +186,7 @@ describe('HomePageBody', () => {
 
             // Card details now follow Alvarez
             expect(screen.getByText('Lincoln Middle, Alvarez')).toBeInTheDocument();
-            expect(screen.getByText('1:40 to 2:40')).toBeInTheDocument();
+            expect(screen.getByText('1:40–2:40 PM')).toBeInTheDocument();
         });
 
         it('respects controlled selectedSessionId prop', async () => {
@@ -224,7 +224,7 @@ describe('HomePageBody', () => {
             expect(todayTile).toBeInTheDocument();
             expect(todayTile).toHaveAttribute('data-today', 'true');
             expect(todayTile).toHaveTextContent('Thu 19');
-            expect(todayTile).toHaveTextContent('3:30');
+            expect(todayTile).toHaveTextContent('3:30 PM');
             expect(todayTile).toHaveTextContent('Today');
         });
 
@@ -264,7 +264,7 @@ describe('HomePageBody', () => {
     });
 
     describe('Day timeline', () => {
-        it('renders the 8 am to 5 pm timeline with Now marker and session block', () => {
+        it('renders the 8 AM to 5 PM timeline with Now marker and session block', () => {
             const { container } = render(
                 <TodayCard
                     now={DEFAULT_NOW}
@@ -276,7 +276,7 @@ describe('HomePageBody', () => {
             expect(timeline).toBeInTheDocument();
 
             // Hour labels
-            for (const hour of ['8 am', '9 am', '10 am', '11 am', '12 pm', '1 pm', '2 pm', '3 pm', '4 pm', '5 pm']) {
+            for (const hour of ['8 AM', '9 AM', '10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM', '4 PM', '5 PM']) {
                 expect(screen.getByText(hour)).toBeInTheDocument();
             }
 
@@ -433,7 +433,7 @@ describe('HomePageBody', () => {
 
             const noticeEl = screen.getByTestId('home-notice');
             expect(noticeEl).toBeInTheDocument();
-            expect(screen.getByText('Wed Nov 25, 10:00 to 11:00')).toBeInTheDocument();
+            expect(screen.getByText('Wed Nov 25, 10:00–11:00 AM')).toBeInTheDocument();
             expect(screen.getByText('Fill-in open · Roosevelt Middle')).toBeInTheDocument();
             expect(screen.getByRole('link', { name: 'Take fill-in' })).toBeInTheDocument();
 
@@ -655,9 +655,9 @@ describe('HomePageBody', () => {
             expect(retryBtn).toHaveClass('plus-btn--default');
             expect(retryBtn.querySelector('svg, .plus-icon')).toBeNull();
 
-            // Next 5 days shows As of 2:40
+            // Next 5 days shows As of 2:40 PM
             expect(screen.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
-            expect(screen.getByText('As of 2:40')).toBeInTheDocument();
+            expect(screen.getByText('As of 2:40 PM')).toBeInTheDocument();
             expect(screen.getByTestId('day-tile-today')).toHaveTextContent('Thu 19');
 
             // To do has primary button on first action in error state
@@ -855,7 +855,7 @@ describe('HomePageBody', () => {
             expect(screen.getByText('Next: Building Cultural Competence · 12 min')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Start lesson' })).toBeInTheDocument();
             expect(screen.getByText('Or start with a fill-in')).toBeInTheDocument();
-            expect(screen.getByText('Wed Nov 25, 10:00 to 11:00')).toBeInTheDocument();
+            expect(screen.getByText('Wed Nov 25, 10:00–11:00 AM')).toBeInTheDocument();
             expect(screen.getByText('Roosevelt Middle')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Take fill-in' })).toBeInTheDocument();
 
@@ -874,11 +874,11 @@ describe('HomePageBody', () => {
             // Key strings for waiting tutor stage
             expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Ana' })).toBeInTheDocument();
             expect(screen.getByText('Tuesday, Nov 24')).toBeInTheDocument();
-            expect(screen.getByText('Your first session is Tue Dec 1 at 3:30')).toBeInTheDocument();
+            expect(screen.getByText('Your first session is Tue Dec 1 at 3:30 PM')).toBeInTheDocument();
             expect(screen.getByText('Lincoln Middle, Ms. Whitaker. Its Zoom link shows here on the day.')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'See it in Sessions' })).toBeInTheDocument();
             expect(screen.getByText('Before then: a fill-in')).toBeInTheDocument();
-            expect(screen.getByText('Wed Nov 25, 10:00 to 11:00')).toBeInTheDocument();
+            expect(screen.getByText('Wed Nov 25, 10:00–11:00 AM')).toBeInTheDocument();
             expect(screen.getByText('Roosevelt Middle')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Take fill-in' })).toBeInTheDocument();
 
@@ -1023,7 +1023,7 @@ describe('HomePageBody', () => {
             expect(within(sessionCard).getByRole('heading', { level: 2, name: 'Next session' })).toBeInTheDocument();
             expect(within(sessionCard).getByTestId('countdown')).toHaveTextContent('in 50 min');
             expect(within(sessionCard).getByText('Lincoln Middle, Ms. Whitaker')).toBeInTheDocument();
-            expect(within(sessionCard).getByText('3:30 to 4:30')).toBeInTheDocument();
+            expect(within(sessionCard).getByText('3:30–4:30 PM')).toBeInTheDocument();
             const youLeadTag = within(sessionCard).getByTestId('you-lead-tag');
             expect(youLeadTag).toHaveTextContent('You lead');
 
@@ -1033,10 +1033,10 @@ describe('HomePageBody', () => {
 
             // Next 5 days (no As of at rest)
             expect(screen.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
-            expect(screen.queryByText('As of 2:35')).toBeNull();
+            expect(screen.queryByText('As of 2:35 PM')).toBeNull();
             const todayTile = screen.getByTestId('day-tile-today');
             expect(todayTile).toHaveTextContent('Thu 19');
-            expect(todayTile).toHaveTextContent('3:30');
+            expect(todayTile).toHaveTextContent('3:30 PM');
 
             // Sidebar: no count on Lessons and none on Feedback
             const lessonsRow = screen.getByRole('button', { name: /^Lessons/ });
@@ -1099,9 +1099,9 @@ describe('HomePageBody', () => {
 
             expect(within(sessionCard).getByText((_, el) => el?.textContent?.trim() === "Sessions didn't load. Your Zoom link is also in Slack.")).toBeInTheDocument();
 
-            // Next 5 days shows As of 2:35
+            // Next 5 days shows As of 2:35 PM
             expect(screen.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
-            expect(screen.getByText('As of 2:35')).toBeInTheDocument();
+            expect(screen.getByText('As of 2:35 PM')).toBeInTheDocument();
 
             // Other cards stay loaded and usable
             expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();

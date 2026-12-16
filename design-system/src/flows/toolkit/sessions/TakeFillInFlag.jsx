@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 
 import { FlagGroup, Icon } from '@/components';
 
+import { formatRowTime } from './sessionTimes.js';
 import { monthDay, weekdaysOf } from './slotDates.js';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -24,7 +25,7 @@ export const signedUpFlag = ({ id, session }, { onViewInSchedule, onAddToCalenda
     id,
     icon: <Icon name="circle-check" color="success" />,
     title: `You’re signed up for ${weekdaysOf(session)}`,
-    children: `${session.school}, ${session.time}, from ${monthDay(session.sortDate)}. The sessions are in your schedule.`,
+    children: `${session.school}, ${formatRowTime(session)}, from ${monthDay(session.sortDate)}. The sessions are in your schedule.`,
     actions: [
         { text: 'View in schedule', onClick: () => onViewInSchedule?.(id) },
         { text: 'Add to calendar', onClick: () => onAddToCalendar?.(id) },

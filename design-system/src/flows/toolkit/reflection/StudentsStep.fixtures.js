@@ -6,7 +6,7 @@
  */
 
 /** A session note's time as the boards show it, from the session's clock time. */
-export const noteTime = (time) => `${time} PM`;
+export const noteTime = (time) => time;
 
 /** Goal progress this week, as the boards list it, each with its tooltip. */
 export const GOAL_PROGRESS_OPTIONS = [
@@ -100,17 +100,17 @@ const IRIS_SOURCES = [
     {
         key: 'transcript', icon: 'ellipsis', label: 'Past session transcript', status: 'Reading a past transcript',
         lines: [
-            { when: '3:48', text: 'You: Okay, try number five.' },
-            { when: '3:49', text: 'Iris: Mm-hm.' },
-            { when: '3:51', text: 'You: How’s it going over there?' },
-            { when: '3:52', text: 'Iris: Hold on, I’m writing it out.', hit: true },
-            { when: '4:31', text: 'Iris: Is it twelve?' },
+            { when: '3:48 PM', text: 'You: Okay, try number five.' },
+            { when: '3:49 PM', text: 'Iris: Mm-hm.' },
+            { when: '3:51 PM', text: 'You: How’s it going over there?' },
+            { when: '3:52 PM', text: 'Iris: Hold on, I’m writing it out.', hit: true },
+            { when: '4:31 PM', text: 'Iris: Is it twelve?' },
         ],
         finding: 'She said she was writing, not whether it worked.',
     },
     {
         key: 'recording', icon: 'video', label: 'Past session recording', status: 'Checking a past recording',
-        clip: { start: '3:30', end: '4:30', mark: '3:52 to 4:31', from: 0.45, to: 0.7 },
+        clip: { start: '3:30 PM', end: '4:30 PM', mark: '3:52–4:31 PM', from: 0.45, to: 0.7 },
         finding: 'A long quiet stretch only you can read.',
     },
 ];
