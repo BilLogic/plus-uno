@@ -1391,8 +1391,8 @@ export const CalendarSyncOpen = {
         const dialog = await canvas.findByRole('dialog', { name: 'Calendar sync' });
         await expect(dialog).toBeInTheDocument();
         await expect(within(dialog).getByRole('heading', { name: 'Calendar sync' })).toBeInTheDocument();
-        await expect(within(dialog).getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
-        await expect(within(dialog).getByRole('button', { name: 'Open in Apple' })).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Use GCal Copy link' })).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Use iCal Open in Apple' })).toBeInTheDocument();
         // Focus moves into the Modal: the page behind it is covered and cannot hold it.
         await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus());
         await expect(headerBtn.closest('[inert]'), 'the page behind is covered').not.toBeNull();
