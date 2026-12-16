@@ -5,6 +5,10 @@
  * Plain data only: the LessonView flow and its stories read these values.
  */
 
+import { LESSONS_27 } from './fixtures.js';
+
+const PROMPTING_LESSON = LESSONS_27.find((lesson) => lesson.id === 'prompting-students-to-explain');
+
 export const MOTIVATIONAL_STRATEGIES_SECTIONS = [
     { id: 'why-motivation-dips', title: 'Why motivation dips', done: true },
     { id: 'value-and-expectancy', title: 'Value and expectancy', done: true },
@@ -102,9 +106,26 @@ export const DRAWN_CHECK_YOURSELF_QUESTION = {
 
 export const DRAWN_CHECK_YOURSELF_ANSWER = '“Let’s do the first step together, then you try the next one.”';
 
+// This lesson has no content of its own drawn yet and stands on the drawn lesson's sections until it does.
+export const DRAWN_PROMPTING_LESSON = {
+    ...DRAWN_LESSON,
+    id: PROMPTING_LESSON.id,
+    title: PROMPTING_LESSON.title,
+    sections: MOTIVATIONAL_STRATEGIES_SECTIONS.map((section) => ({ ...section, done: false })),
+    currentSectionId: MOTIVATIONAL_STRATEGIES_SECTIONS[0].id,
+};
+
 export const JOURNEY_LESSON_CONTENT = {
     'using-motivational-strategies': {
         lesson: DRAWN_LESSON,
+        questions: {
+            'try-it-why-do-we-even-need-this': DRAWN_QUESTION,
+        },
+        doneFeedback: DRAWN_FEEDBACK_1,
+        doneRating: 'helpful',
+    },
+    'prompting-students-to-explain': {
+        lesson: DRAWN_PROMPTING_LESSON,
         questions: {
             'try-it-why-do-we-even-need-this': DRAWN_QUESTION,
         },

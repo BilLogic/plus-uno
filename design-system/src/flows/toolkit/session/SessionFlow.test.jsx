@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { REFLECTION_SESSION, sessionViewOf, TODAYS_SESSIONS } from '../fixtures.js';
+import { GET_READY_TIPS, REFLECTION_SESSION, sessionViewOf, TODAYS_SESSIONS } from '../fixtures.js';
 import SessionFlow, { FLOW_PATTERNS, SessionFlowBody } from './SessionFlow.jsx';
 
 /**
@@ -195,6 +195,15 @@ describe('Flows › Toolkit › Session view', () => {
         expect(report.inner.rows.map((r) => r.text)).toEqual(['Get ready', 'Work with students', 'Reflect']);
         expect(report.inner.switcher.value).toBe('lincoln-middle-nov-18');
         expect(report.toggleInPage).toBe(false);
+    });
+
+    it('calls onLearnMore when Learn more on the Get ready tip is clicked in standalone session view', async () => {
+        const user = userEvent.setup();
+        const onLearnMore = vi.fn();
+        renderFlow({ onLearnMore });
+        await title('Get ready');
+        await user.click(screen.getByRole('button', { name: 'Learn more' }));
+        expect(onLearnMore).toHaveBeenCalledWith(GET_READY_TIPS.lastFeedback);
     });
 
     it('resets failure attempt counters when a pop-up opens or closes, so a second student opened also fails first', async () => {

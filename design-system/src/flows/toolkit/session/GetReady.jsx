@@ -22,7 +22,12 @@ const TipRow = ({ tip, onLearnMore }) => {
     const sourceId = useId();
     const holdsId = useId();
     const lineProps = { className: 'body-default', style: { color: 'var(--ds-text)', fontWeight: 'var(--type-weight-medium)' } };
-    const learn = { text: 'Learn more', appearance: 'link', onClick: () => onLearnMore?.(tip) };
+    const learn = {
+        text: 'Learn more',
+        appearance: 'link',
+        'data-drill-row': tip.id,
+        onClick: () => onLearnMore?.(tip),
+    };
     return (
         <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--inline-sm)' }}>
             <Icon name="lightbulb" color="warning" />
@@ -40,7 +45,7 @@ const tipShape = PropTypes.shape({
     id: PropTypes.string.isRequired,
     text: PropTypes.string.isRequired,
     source: PropTypes.string,
-    learnMore: PropTypes.shape({ holds: PropTypes.string }),
+    learnMore: PropTypes.shape({ lessonId: PropTypes.string, holds: PropTypes.string }),
 });
 
 TipRow.propTypes = {

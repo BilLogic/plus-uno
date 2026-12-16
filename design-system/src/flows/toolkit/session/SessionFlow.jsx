@@ -748,7 +748,7 @@ const bodyPropTypes = {
         id: PropTypes.string.isRequired,
         text: PropTypes.string.isRequired,
         source: PropTypes.string,
-        learnMore: PropTypes.shape({ holds: PropTypes.string }),
+        learnMore: PropTypes.shape({ lessonId: PropTypes.string, holds: PropTypes.string }),
     }),
     /** The time a new lead tutor request is posted at. */
     leadRequestTime: PropTypes.string,
