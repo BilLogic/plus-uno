@@ -1,188 +1,58 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import { Heading, Tag } from '@/components';
-import { Card } from '@/templates';
-import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import {
+    FoundationHero,
+    FoundationContents,
+    FoundationSection,
+} from '@/storybook-docs/foundation-page.jsx';
+import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
 
 <Meta title="Flows/Overview" />
 
-<article
-    className="sb-ds-component-docs not-prose"
-    style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 'var(--stack-2xl)',
-        padding: 'var(--pad-y-lg) var(--pad-x-lg)',
-        color: 'var(--ds-text)',
-    }}
->
-    {/* Header */}
-    <header style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-        <span style={{ ...typeStyle('label-eyebrow'), color: 'var(--ds-text-subtle)' }}>
-            Flows
-        </span>
-        <Heading as="h1" size="xl">
-            Overview
-        </Heading>
-        <p style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)', margin: 0 }}>
-            Flows document user stories and end-to-end interactions across the tutor and supervisor journey. Two questions sort everything: When in the tutor's journey does it happen? The blueprint phase, which groups Flows. Where in the app does it live? The app area, which groups Screens and their Parts.
-        </p>
-    </header>
+<FoundationHero
+    kind="Flows"
+    title="Flows"
+    summary="A Flow is one user goal walked from start to finish across the app's Screens, filed under the phase of the tutor's journey it belongs to."
+/>
 
-    {/* The two questions */}
-    <section aria-labelledby="heading-two-questions">
-        <Heading id="heading-two-questions" as="h2" size="md">
-            The two questions
-        </Heading>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr))', gap: 'var(--stack-lg)' }}>
-            <Card surface="raised" gap="md">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                    <Heading as="h3" size="sm">When in the tutor's journey does it happen?</Heading>
-                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                        The blueprint phase. It groups Flows in chronological order across the tutoring service lifecycle.
-                    </p>
-                </div>
-            </Card>
-            <Card surface="raised" gap="md">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                    <Heading as="h3" size="sm">Where in the app does it live?</Heading>
-                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                        The app area. It groups Screens and their constituent Parts by functional surface.
-                    </p>
-                </div>
-            </Card>
-        </div>
-    </section>
+<FoundationContents />
 
-    {/* The six phases */}
-    <section aria-labelledby="heading-phases">
-        <Heading id="heading-phases" as="h2" size="md">
-            The six phases
-        </Heading>
-        <p style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)', margin: 0 }}>
-            Flows are organized across the six blueprint phases in service order:
-        </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr))', gap: 'var(--stack-lg)' }}>
-            <Card surface="raised" gap="md">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <Heading as="h3" size="sm">1. Application</Heading>
-                        <Tag text="Phase" color="blue" />
-                    </div>
-                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                        Initial applicant intake, screening, and qualification before joining the tutoring program.
-                    </p>
-                </div>
-            </Card>
-            <Card surface="raised" gap="md">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <Heading as="h3" size="sm">2. Onboarding</Heading>
-                        <Tag text="Phase" color="blue" />
-                    </div>
-                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                        Required training modules, orientation lessons, background checks, and initial certification.
-                    </p>
-                </div>
-            </Card>
-            <Card surface="raised" gap="md">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <Heading as="h3" size="sm">3. Pre-session</Heading>
-                        <Tag text="Phase" color="blue" />
-                    </div>
-                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                        Session scheduling, slot sign-ups, fill-in pickups, reminders, call-offs, and swaps before session start.
-                    </p>
-                </div>
-            </Card>
-            <Card surface="raised" gap="md">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <Heading as="h3" size="sm">4. In-session</Heading>
-                        <Tag text="Phase" color="blue" />
-                    </div>
-                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                        Live tutoring interaction, student engagement, real-time tools, attendance verification, and in-moment escalations.
-                    </p>
-                </div>
-            </Card>
-            <Card surface="raised" gap="md">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <Heading as="h3" size="sm">5. Post-session</Heading>
-                        <Tag text="Phase" color="blue" />
-                    </div>
-                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                        Post-session reflection submission, student notes, no-show reporting, follow-up assignments, and ongoing lesson practice.
-                    </p>
-                </div>
-            </Card>
-            <Card surface="raised" gap="md">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <Heading as="h3" size="sm">6. Program Administration</Heading>
-                        <Tag text="Phase" color="blue" />
-                    </div>
-                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                        Supervisor operations, tutor roster management, approvals for call-offs, coaching reviews, and program-wide reporting.
-                    </p>
-                </div>
-            </Card>
-        </div>
-    </section>
+<FoundationSection title="When, not where">
 
-    {/* The three kinds */}
-    <section aria-labelledby="heading-kinds">
-        <Heading id="heading-kinds" as="h2" size="md">
-            The three kinds of paths
-        </Heading>
-        <p style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)', margin: 0 }}>
-            A path's kind is happy, variant or exception. The happy path IS the scenario's main route. A variant is equally normal, chosen by a condition. An exception is a rule or a failure diverting the route. Each Flow page presents its playable walk as the happy path; variants and exceptions follow on the same page.
-        </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr))', gap: 'var(--stack-lg)' }}>
-            <Card surface="raised" gap="md">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <Heading as="h3" size="sm">Happy path</Heading>
-                        <Tag text="Main route" color="green" />
-                    </div>
-                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                        The primary route through a scenario where everything proceeds as intended.
-                    </p>
-                </div>
-            </Card>
-            <Card surface="raised" gap="md">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <Heading as="h3" size="sm">Variant</Heading>
-                        <Tag text="Alternative" color="blue" />
-                    </div>
-                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                        An equally normal path chosen by a specific condition or role context.
-                    </p>
-                </div>
-            </Card>
-            <Card surface="raised" gap="md">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <Heading as="h3" size="sm">Exception</Heading>
-                        <Tag text="Divergence" color="red" />
-                    </div>
-                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                        A rule or failure diverting the route, documenting the recovery path.
-                    </p>
-                </div>
-            </Card>
-        </div>
-    </section>
+Two questions sort the app's docs. When in the tutor's journey does it happen? That is the phase, and it groups Flows. Where in the app does it live? That is the area, and it groups [Screens](?path=/docs/screens-overview--docs). One Screen can serve Flows in several phases: the Lesson screen serves a required lesson in Onboarding and a later lesson in Post-session.
 
-    {/* Relationship to screens */}
-    <section aria-labelledby="heading-screens-relationship">
-        <Heading id="heading-screens-relationship" as="h2" size="md">
-            Relationship between Flows and Screens
-        </Heading>
-        <p style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)', margin: 0 }}>
-            One Screen can serve Flows in several phases. For example, the Lesson screen serves "Take a required lesson" in Onboarding and "Take a lesson" in Post-session. While Flows map the journey over time, Screens document each app surface across all of its states.
-        </p>
-    </section>
-</article>
+</FoundationSection>
+
+<FoundationSection title="The six phases">
+
+<DocsTable>
+<thead>
+<tr><th>Phase</th><th>What happens</th></tr>
+</thead>
+<tbody>
+<tr><td>Application</td><td>Potential tutors discover PLUS, interview, and receive an offer to join the PLUS team.</td></tr>
+<tr><td>Onboarding</td><td>The tutor goes through required onboarding before joining a tutoring session.</td></tr>
+<tr><td>Pre-session</td><td>A session's roster and materials are settled before it runs: the semester schedule, the call-offs and fill-ins that change it, and the resources the tutor picks out.</td></tr>
+<tr><td>In-session</td><td>Tutors, the lead tutor and the classroom teacher run the live session together, from opening the room to signing it off.</td></tr>
+<tr><td>Post-session</td><td>The tutor closes out the session (reflection, hours, and anything they need to raise), keeps learning, and the cycle returns to Pre-session for the next one.</td></tr>
+<tr><td>Program Administration</td><td>Supervisors run the program alongside every other phase: monitoring tutors and managing sessions, students and groups.</td></tr>
+</tbody>
+</DocsTable>
+
+</FoundationSection>
+
+<FoundationSection title="Reading a Flow">
+
+A Flow is named for the goal, as the person would say it: "Call off a session". A Flow only one role does carries that role in brackets. Its page opens with the happy path, then each other way it can go:
+
+<DocsTable>
+<thead>
+<tr><th>Kind</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td>Happy</td><td>The main route.</td></tr>
+<tr><td>Variant</td><td>An equally normal route, chosen by a condition.</td></tr>
+<tr><td>Exception</td><td>A rule or a failure diverting the route, and the way out of it.</td></tr>
+</tbody>
+</DocsTable>
+
+</FoundationSection>
