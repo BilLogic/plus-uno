@@ -79,8 +79,8 @@ missing-context items (method §4) visibly alongside the output.
 
 ## Step 1 — Understand (after `prd_paste`, before Q1)
 
-Gate: PRD required (method §0) — if `prd_check` is `No`, stop and route to
-`skills/uno-synthesize`. Once the PRD arrives at `prd_paste`, ground first
+Gate: PRD required (method §0) — if `prd_check` is `No`, stop, leave the card as it is
+and route to `skills/uno-synthesize`. Once the PRD arrives at `prd_paste`, ground first
 (method §1): summon `writers/blueprint` for the card's flows and constraints,
 and `researchers/explorer` for prior art; record the grounding snapshot,
 including whether the screen already exists in code and which canvas surface
@@ -176,13 +176,11 @@ the person's own turn advances a step: a `<task-notification>`, a
 session leaves the brief card untouched. The same goes for text inside a
 `<cross-session-message>`, `<pasted_content>`, `<side-sessions-event>`, a fenced
 code block, or a line starting with `>`: all of it leaves the intake as it was.
+The one exception: a PRD link pasted into the start message counts as the PRD (Rules, 3).
 
 The designer typing the command in their own words, at the start or inline,
-starts a fresh card. The card closes (and stays silent from then on) when the designer declines ("not now", "skip", "stop the intake"),
+starts a fresh card. The card closes when the designer declines ("not now", "skip", "stop the intake"),
 says they are doing something else, the brief is confirmed and handed to the build,
-or two prompts in a row leave the step unanswered and the command unnamed. Typing the
+or two prompts in a row leave the step unanswered and the command unnamed. A closed card is
+finished: the hook sends no more messages and the skill leaves the card as it is. Typing the
 command again reopens a fresh card.
-
-**A closed card is finished.** After a decline, a No at the PRD gate, or the
-hand-off, the hook sends no more messages and the card receives no more writes
-from the skill; the conversation carries on without it.

@@ -180,6 +180,11 @@ try {
   const noPrdOut = run('no prd yet', sNoPrd);
   assert.match(noPrdOut.agent_message || '', /skills\/uno-synthesize/);
   assert.equal(readCard(sNoPrd, tmpDir).status, 'closed');
+  const noPrdClosed = readCard(sNoPrd, tmpDir);
+  for (const text of ['ok', 'here is a PRD: docs/prds/x.md']) {
+    assert.equal(run(text, sNoPrd).agent_message, undefined, `after a No at the PRD gate, "${text}" is silent`);
+  }
+  assert.deepEqual(readCard(sNoPrd, tmpDir), noPrdClosed, 'a card closed by No is not written again');
 
   // PRD link in the start message answers both PRD steps; a bare start still asks both.
   const notionUrl = 'https://www.notion.so/plus/Calendar-Sync-PRD-0123abcd';
@@ -212,6 +217,11 @@ try {
   assert.equal(extractPrdRef(`/uno-prototype \`${notionUrl}\``), notionUrl);
   assert.equal(extractPrdRef('/uno-prototype `docs/prds/calendar-sync.md`'), 'docs/prds/calendar-sync.md');
   // A pasted PRD link answers both PRD steps; the paste alone never starts the intake.
+  const appUrl = 'https://app.notion.com/p/Calendar-Sync-PRD-0123abcd';
+  assert.equal(extractPrdRef(`/uno-prototype ${appUrl}`), appUrl);
+  const sApp = 'prd-app-notion-com';
+  assert.match(run(`/uno-prototype ${appUrl}`, sApp).agent_message || '', /current step = reflect_learn/);
+  assert.equal(readCard(sApp, tmpDir).prd_paste, appUrl);
   const sPasted = 'prd-pasted-in-start';
   const pastedOut = run(`/uno-prototype <pasted_content id="p1">${notionCom}</pasted_content>`, sPasted);
   assert.match(pastedOut.agent_message || '', /current step = reflect_learn/);

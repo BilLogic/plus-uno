@@ -366,10 +366,11 @@ export function handleSubmit(input) {
   const file = cardPath(sessionId, dir);
   let card = readCard(sessionId, dir);
   const started = isExplicitStart(prompt);
+  const ownWithPastes = ownTextWithPastes(prompt);
 
   if (!card || card.status === 'closed') {
     if (!started) return { continue: true };
-    card = startCardFor(sessionId, ownTextWithPastes(prompt));
+    card = startCardFor(sessionId, ownWithPastes);
     writeCard(sessionId, card, dir);
     return { continue: true, agent_message: startMessage(card, file) };
   }
@@ -407,7 +408,7 @@ export function handleSubmit(input) {
   }
 
   // A PRD link in a fresh start, while the PRD gate is still unanswered, answers it.
-  const startRef = started && !isFilled(card, 'prd_paste') ? extractPrdRef(ownTextWithPastes(prompt)) : null;
+  const startRef = started && !isFilled(card, 'prd_paste') ? extractPrdRef(ownWithPastes) : null;
   if (startRef) {
     card.prd_check = 'Yes';
     card.prd_paste = startRef;
@@ -458,7 +459,7 @@ export function handleSubmit(input) {
       };
     }
     if (started) {
-      card = startCardFor(sessionId, ownTextWithPastes(prompt));
+      card = startCardFor(sessionId, ownWithPastes);
       writeCard(sessionId, card, dir);
       return { continue: true, agent_message: startMessage(card, file) };
     }
