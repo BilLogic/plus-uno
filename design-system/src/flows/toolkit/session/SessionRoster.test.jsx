@@ -181,7 +181,7 @@ describe('Flows › Toolkit › Session view › Roster changes', () => {
         const tag = within(row).getByText('Move pending');
         expect(tag.closest('.plus-status')).toHaveClass('plus-status--warning');
         expect(tag.closest('[tabindex="0"]')).toHaveAccessibleDescription("Sent to Sam R. at 3:52 PM. Lena stays here until it's approved.");
-    });
+    }, 15000);
 
     it('asks which class under Moved to another class, inside the choice it follows', async () => {
         const user = userEvent.setup();

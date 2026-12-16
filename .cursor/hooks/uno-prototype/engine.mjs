@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const STEPS_FILE = path.join(__dirname, 'intake-steps.json');
-export const BRIEFINGS_DIR = path.join(__dirname, '..', 'briefings');
+export const BRIEFINGS_DIR =
+  process.env.UNO_PROTOTYPE_BRIEFINGS_DIR || path.join(__dirname, '..', 'briefings');
 
 export const INTAKE_SPEC = JSON.parse(fs.readFileSync(STEPS_FILE, 'utf8'));
 export const STEPS = INTAKE_SPEC.steps;
@@ -64,6 +65,18 @@ function ownText(prompt) {
       .replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*$`, 'i'), ' ');
   }
   return text.replace(RELAY_LINE, ' ').replace(/(```|~~~)[\s\S]*?\1/g, ' ').replace(/^\s*>.*$/gm, ' ');
+}
+
+/**
+ * The designer's own text plus what they pasted. A pasted PRD link is theirs to
+ * hand over, so it counts toward the PRD reference; it never starts the intake,
+ * which reads `ownText` alone.
+ * @param {string} prompt
+ */
+function ownTextWithPastes(prompt) {
+  return ownText(
+    String(prompt).replace(/<pasted_content\b[^>]*>([\s\S]*?)<\/pasted_content>/gi, '\n$1\n'),
+  );
 }
 
 /**
@@ -137,8 +150,8 @@ const NON_PRD_PATH =
  */
 export function extractPrdRef(prompt) {
   const text = String(prompt || '');
-  const notion = text.match(/https?:\/\/(?:[\w-]+\.)?notion\.(?:so|site)\/[^\s<>)\]"']+/i);
-  const local = text.match(/(?:^|[\s(])((?:\.{0,2}\/|~\/)?[\w./@-]+\.md)(?=$|[\s),.;:])/i);
+  const notion = text.match(/https?:\/\/(?:[\w-]+\.)?notion\.(?:so|site|com)\/[^\s<>)\]"'`]+/i);
+  const local = text.match(/(?:^|[\s(`])((?:\.{0,2}\/|~\/)?[\w./@-]+\.md)(?=$|[\s),.;:`])/i);
   const localRef =
     local?.[1] && !NON_PRD_PATH.test(local[1]) && /\/|prd/i.test(local[1]) ? local[1] : null;
   const ref = notion?.[0] || localRef || null;
@@ -187,13 +200,36 @@ export function writeCard(sessionId, card, dir = BRIEFINGS_DIR) {
   fs.writeFileSync(cardPath(sessionId, dir), JSON.stringify(card, null, 2) + '\x0a');
 }
 
+/** A card untouched this long is stale: nobody is coming back to that session. */
+export const CARD_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
 /**
- * @param {string} sessionId
+ * Delete cards untouched for more than a day. A card outlives its session so a
+ * resumed session finds it; this is the only thing that removes one.
  * @param {string} [dir]
+ * @param {number} [now]
+ * @returns {string[]} the file names removed
  */
-export function removeCard(sessionId, dir = BRIEFINGS_DIR) {
-  const file = cardPath(sessionId, dir);
-  if (fs.existsSync(file)) fs.unlinkSync(file);
+export function sweepStaleCards(dir = BRIEFINGS_DIR, now = Date.now()) {
+  let names;
+  try {
+    names = fs.readdirSync(dir);
+  } catch {
+    return [];
+  }
+  const removed = [];
+  for (const name of names) {
+    if (!name.endsWith('.json')) continue;
+    const file = path.join(dir, name);
+    try {
+      if (now - fs.statSync(file).mtimeMs <= CARD_MAX_AGE_MS) continue;
+      fs.unlinkSync(file);
+      removed.push(name);
+    } catch {
+      // Gone already or unreadable: leave it for the next run.
+    }
+  }
+  return removed;
 }
 
 /**
@@ -354,10 +390,11 @@ export function handleSubmit(input) {
   const file = cardPath(sessionId, dir);
   let card = readCard(sessionId, dir);
   const started = isExplicitStart(prompt);
+  const ownWithPastes = ownTextWithPastes(prompt);
 
   if (!card || card.status === 'closed') {
     if (!started) return { continue: true };
-    card = startCardFor(sessionId, own);
+    card = startCardFor(sessionId, ownWithPastes);
     writeCard(sessionId, card, dir);
     return { continue: true, agent_message: startMessage(card, file) };
   }
@@ -395,7 +432,7 @@ export function handleSubmit(input) {
   }
 
   // A PRD link in a fresh start, while the PRD gate is still unanswered, answers it.
-  const startRef = started && !isFilled(card, 'prd_paste') ? extractPrdRef(own) : null;
+  const startRef = started && !isFilled(card, 'prd_paste') ? extractPrdRef(ownWithPastes) : null;
   if (startRef) {
     card.prd_check = 'Yes';
     card.prd_paste = startRef;
@@ -446,7 +483,7 @@ export function handleSubmit(input) {
       };
     }
     if (started) {
-      card = startCardFor(sessionId, own);
+      card = startCardFor(sessionId, ownWithPastes);
       writeCard(sessionId, card, dir);
       return { continue: true, agent_message: startMessage(card, file) };
     }

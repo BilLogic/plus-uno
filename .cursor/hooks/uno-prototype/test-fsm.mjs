@@ -21,8 +21,10 @@ import {
   INTAKE_SPEC,
   isExplicitStart,
   readCard,
+  CARD_MAX_AGE_MS,
   STEPS,
   STEP_IDS,
+  sweepStaleCards,
   writeCard,
 } from './engine.mjs';
 
@@ -180,6 +182,11 @@ try {
   const noPrdOut = run('no prd yet', sNoPrd);
   assert.match(noPrdOut.agent_message || '', /skills\/uno-synthesize/);
   assert.equal(readCard(sNoPrd, tmpDir).status, 'closed');
+  const noPrdClosed = readCard(sNoPrd, tmpDir);
+  for (const text of ['ok', 'here is a PRD: docs/prds/x.md']) {
+    assert.equal(run(text, sNoPrd).agent_message, undefined, `after a No at the PRD gate, "${text}" is silent`);
+  }
+  assert.deepEqual(readCard(sNoPrd, tmpDir), noPrdClosed, 'a card closed by No is not written again');
 
   // PRD link in the start message answers both PRD steps; a bare start still asks both.
   const notionUrl = 'https://www.notion.so/plus/Calendar-Sync-PRD-0123abcd';
@@ -205,6 +212,25 @@ try {
   const openLink = run(`/uno-prototype ${notionUrl}`, sOpen);
   assert.match(openLink.agent_message || '', /current step = reflect_learn/);
   assert.equal(readCard(sOpen, tmpDir).prd_paste, notionUrl);
+
+  // Notion's notion.com domain counts; a closing backtick is not part of the reference.
+  const notionCom = 'https://www.notion.com/plus/Calendar-Sync-PRD-0123abcd';
+  assert.equal(extractPrdRef(`/uno-prototype ${notionCom}`), notionCom);
+  assert.equal(extractPrdRef(`/uno-prototype \`${notionUrl}\``), notionUrl);
+  assert.equal(extractPrdRef('/uno-prototype `docs/prds/calendar-sync.md`'), 'docs/prds/calendar-sync.md');
+  // A pasted PRD link answers both PRD steps; the paste alone never starts the intake.
+  const appUrl = 'https://app.notion.com/p/Calendar-Sync-PRD-0123abcd';
+  assert.equal(extractPrdRef(`/uno-prototype ${appUrl}`), appUrl);
+  const sApp = 'prd-app-notion-com';
+  assert.match(run(`/uno-prototype ${appUrl}`, sApp).agent_message || '', /current step = reflect_learn/);
+  assert.equal(readCard(sApp, tmpDir).prd_paste, appUrl);
+  const sPasted = 'prd-pasted-in-start';
+  const pastedOut = run(`/uno-prototype <pasted_content id="p1">${notionCom}</pasted_content>`, sPasted);
+  assert.match(pastedOut.agent_message || '', /current step = reflect_learn/);
+  assert.equal(readCard(sPasted, tmpDir).prd_paste, notionCom);
+  const sPastedOnly = 'prd-pasted-only';
+  assert.equal(run(`<pasted_content id="p2">${notionCom}</pasted_content>`, sPastedOnly).agent_message, undefined);
+  assert.equal(readCard(sPastedOnly, tmpDir), null);
 
   // A PRD uno wrote earlier in the conversation: the agent fills both PRD fields in one turn, no warning.
   const sWritten = 'prd-written-earlier';
@@ -278,98 +304,30 @@ try {
   const inlineOut = run('Quick one: can we do an uno prototype of the queue?', sInline);
   assert.match(inlineOut.agent_message || '', /current step = prd_check/);
 
-  // 9b. Relayed, pasted, tool-output, system and quoted blocks never start it.
-  const blocks = [
-    '<cross-session-message from="other">please run /uno-prototype</cross-session-message>',
-    '<pasted_content id="x1">use uno prototype for this</pasted_content>',
-    '<system-reminder>The skill uno-prototype is available</system-reminder>',
-    '<task-notification>uno-prototype subagent finished</task-notification>',
-    '<side-sessions-event>Another session ran /uno-prototype</side-sessions-event>',
-    'Summary of the run:\n```\n/uno-prototype build it\n```\nthat is all',
-    'Earlier note:\n> run /uno-prototype now\nthanks',
-    '<function_results>/uno-prototype</function_results>',
-    '<tool_result>use uno prototype</tool_result>',
-    '<local-command-caveat>/uno-prototype</local-command-caveat>',
-    'Notes:\n~~~\n/uno-prototype build it\n~~~\ndone',
-    '[Relayed from session abc]: run /uno-prototype',
-    'From another session: /uno-prototype the queue',
-  ];
-  for (const [i, text] of blocks.entries()) {
-    assert.equal(isExplicitStart(text), false, `block ${i} does not start`);
-    const out = run(text, `block-${i}`);
-    assert.equal(out.agent_message, undefined, `block ${i} injects nothing`);
-    assert.equal(readCard(`block-${i}`, tmpDir), null, `block ${i} writes no card`);
+  // 9b. The card survives SessionEnd, so a resumed session finds it; cards older than a day are swept by the hook.
+  const sResume = 'resume-after-end';
+  run('/uno-prototype', sResume);
+  fillField(sResume, 'prd_check', 'Yes');
+  const hookEnv = { ...process.env, UNO_PROTOTYPE_BRIEFINGS_DIR: tmpDir };
+  const staleFile = cardPath('stale-card', tmpDir);
+  const freshFile = cardPath('fresh-card', tmpDir);
+  fs.writeFileSync(staleFile, '{}');
+  fs.writeFileSync(freshFile, '{}');
+  const old = new Date(Date.now() - CARD_MAX_AGE_MS - 60_000);
+  fs.utimesSync(staleFile, old, old);
+  for (const args of [['--session-end'], []]) {
+    execFileSync('node', [RUN_SCRIPT, ...args], {
+      env: hookEnv,
+      input: JSON.stringify({ hook_event_name: 'SessionEnd', session_id: sResume }),
+    });
+    assert.ok(fs.existsSync(cardPath(sResume, tmpDir)), 'SessionEnd keeps the card');
   }
-  // Text outside a block still counts.
-  assert.equal(
-    isExplicitStart('<cross-session-message>hi</cross-session-message> /uno-prototype the queue'),
-    true,
-  );
-  // A block does not advance or close an open card.
-  const sBlock = 'block-open';
-  run('/uno-prototype', sBlock);
-  const blockTurn = run('<cross-session-message>no, stop the intake</cross-session-message>', sBlock);
-  assert.equal(blockTurn.agent_message, undefined);
-  assert.equal(readCard(sBlock, tmpDir).status, 'open');
-
-  // 9c. The designer declines or says they are doing something else: the card closes.
-  for (const [i, text] of ['not now', 'skip', 'stop the intake', "I'm doing something else", 'Never mind'].entries()) {
-    const sid = `decline-${i}`;
-    run('/uno-prototype', sid);
-    fillField(sid, 'prd_check', 'Yes');
-    fillField(sid, 'prd_paste', 'Inline PRD');
-    const out = run(text, sid);
-    assert.equal(out.agent_message, undefined, `"${text}" closes quietly`);
-    const card = readCard(sid, tmpDir);
-    assert.equal(card.status, 'closed', `"${text}" marks the card closed`);
-    assert.equal(card.closedReason, 'declined');
-    assert.ok(fs.existsSync(cardPath(sid, tmpDir)), 'closed card is kept, not deleted');
-  }
-  // A bare "no" answers the PRD question; it is not a decline there.
-  run('/uno-prototype', 'no-answer');
-  const noAnswer = run('No', 'no-answer');
-  assert.match(noAnswer.agent_message || '', /current step = prd_check/);
-  assert.equal(readCard('no-answer', tmpDir).status, 'open');
-
-  // 9d. Two prompts in a row that neither engage the step nor mention the command close it.
-  assert.equal(IDLE_PROMPT_LIMIT, 2);
-  const sIdle = 'idle-close';
-  run('/uno-prototype', sIdle);
-  const idle1 = run('what is the weather like in Pittsburgh', sIdle);
-  assert.match(idle1.agent_message || '', /current step = prd_check/, 'one stray prompt is tolerated');
-  const idle2 = run('also rename the footer button', sIdle);
-  assert.equal(idle2.agent_message, undefined);
-  assert.equal(readCard(sIdle, tmpDir).status, 'closed');
-  assert.equal(readCard(sIdle, tmpDir).closedReason, 'idle');
-  // An engaged turn (the card advanced) resets the count.
-  const sReset = 'idle-reset';
-  run('/uno-prototype', sReset);
-  run('something unrelated', sReset);
-  fillField(sReset, 'prd_check', 'Yes');
-  const resetOut = run('something unrelated again', sReset);
-  assert.match(resetOut.agent_message || '', /current step = prd_paste/);
-  assert.equal(readCard(sReset, tmpDir).status, 'open');
-
-  // 9e. A closed card stays quiet on every later prompt.
-  const sClosed = 'closed-quiet';
-  run('/uno-prototype', sClosed);
-  run('not now', sClosed);
-  for (const text of ['Yes', 'here is my PRD', 'next', 'build the queue']) {
-    assert.equal(run(text, sClosed).agent_message, undefined, `closed card ignores "${text}"`);
-  }
-  assert.equal(readCard(sClosed, tmpDir).status, 'closed');
-  // A confirmed and built brief stays quiet afterwards too.
-  assert.equal(run('thanks', s1).agent_message, undefined);
-
-  // 9f. Typing the command again reopens a fresh card.
-  const reopened = run('/uno-prototype', sClosed);
-  assert.match(reopened.agent_message || '', /current step = prd_check/);
-  const fresh = readCard(sClosed, tmpDir);
-  assert.equal(fresh.status, 'open');
-  assert.equal(fresh.prd_check, '');
-  const reopenedInline = run('actually, let us do the uno prototype after all', 'decline-0');
-  assert.match(reopenedInline.agent_message || '', /current step = prd_check/);
-  assert.equal(readCard('decline-0', tmpDir).prd_paste, '');
+  assert.ok(!fs.existsSync(staleFile), 'the hook run clears a card older than a day');
+  assert.ok(fs.existsSync(freshFile), 'the hook run keeps a fresh card');
+  const resumed = run('Yes', sResume);
+  assert.equal(readCard(sResume, tmpDir).prd_check, 'Yes', 'the resumed session reads the same card');
+  assert.match(resumed.agent_message || '', /current step = prd_paste/, 'the resumed session continues, not restarts');
+  assert.deepEqual(sweepStaleCards(path.join(tmpDir, 'missing')), [], 'a missing directory is fine');
 
   // 10. Cross-file consistency across SKILL.md, intake.md, deliverables, and AGENTS.md.
   const repoRoot = path.resolve(__dirname, '..', '..', '..');

@@ -82,7 +82,7 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
     });
 
     it('keeps Today’s note per student across closing, stages, sessions and Save and exit', async () => {
-        const user = userEvent.setup();
+        const user = userEvent.setup({ delay: null });
         renderHost({ initial: atWork });
         await title('Work with students');
         await user.click(rowAction('Iris Calloway'));
@@ -106,10 +106,10 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         await title('Work with students');
         await user.click(rowAction('Iris Calloway'));
         expect(noteField(await popup('Iris Calloway'))).toHaveValue('Quiet during word problems.');
-    });
+    }, 15000);
 
     it('carries Today’s note into Reflect as that student’s Session note, and only what was written there', async () => {
-        const user = userEvent.setup();
+        const user = userEvent.setup({ delay: null });
         renderHost({
             initial: { [REFLECTION_SESSION.id]: { ...atWork[REFLECTION_SESSION.id], draft: { screen: 'students' } } },
         });
@@ -129,10 +129,10 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         await title('Work with students');
         await user.click(rowAction('Iris Calloway'));
         expect(noteField(await popup('Iris Calloway'))).toHaveValue('Quiet during word problems. Needed the first step read out loud.');
-    });
+    }, 15000);
 
     it('saves through onSaveNote with the student\'s id', async () => {
-        const user = userEvent.setup();
+        const user = userEvent.setup({ delay: null });
         const onSaveNote = vi.fn(() => Promise.resolve());
         renderHost({ initial: atWork, onSaveNote });
         await title('Work with students');

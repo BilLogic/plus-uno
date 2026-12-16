@@ -53,6 +53,15 @@ No path from PRD to prototyping skips grounding, at any fidelity.
 - Pull user flows, constraints, and current-state context from `uno-blueprint`,
   **scoped to this project's Roadmap card** plus globally-flagged constraints.
   Summarize long records — grounding is scoped retrieval, never a blueprint dump.
+- **Read the card's Handoff Spec beside the PRD.** The Roadmap card's Pages
+  hold a Handoff Spec (`docs/connectors/notion/page-writing.md`); unless it is
+  marked "N/A until [stage]", it is more specific than the PRD body on titles,
+  which control, and exact copy. Where the two disagree, the PRD summary names
+  each conflict and cites both sides, and the designer settles it.
+- **A cold Notion connector is not a missing PRD.** When the first read of a
+  Notion PRD or Handoff Spec times out, wait a few seconds, read once more, and
+  tell the designer uno is waiting on Notion. Only a second failure asks for the
+  PRD text.
 - Sweep for prior art: existing components, specs, and prototypes
   touching the same surface.
 - **Already in code? Which canvas surface?** Search `design-system/agent-views/flows/`
@@ -212,7 +221,8 @@ Before any artifact leaves the skill:
    decision (§2).
 3. **Artifact manifest** — one line: fidelity · tools used · PRD link · issue link ·
    stories built (IDs) and stories deferred (IDs), plus any unresolved check failures
-   and any new `proposed` stories. A coded build adds the `ds check`
+   and any new `proposed` stories. A Figma spec after a canvas adds the
+   detached and unbound counts (`references/deliverables/static-mockup.md`). A coded build adds the `ds check`
    (`check:ds-usage`) result (clean, or escapes by rule). Review's
    mandatory input; **every path exit produces it**.
 4. Hand to **uno-review** for the stage-lens review. Passing review and being

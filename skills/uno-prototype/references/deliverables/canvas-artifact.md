@@ -3,7 +3,7 @@ embodiment: ide
 summary: Canvas artifact on the design system — Claude Design first, one artboard per screen, drawn on the existing look
 ---
 
-<!-- ~450 tokens | Load when: the confirmed deliverable is a canvas artifact (the surface is picked in references/routing.md §2) -->
+<!-- ~750 tokens | Load when: the confirmed deliverable is a canvas artifact (the surface is picked in references/routing.md §2) -->
 
 # Deliverable — canvas artifact
 
@@ -31,8 +31,27 @@ Open by restating the confirmed brief card, then name:
   and `ds find` / `ds get` / `ds tokens`: a component absent from the index does
   not exist (AGENTS.md § Hard rules 1–3).
 - The won't-include list.
+- The anatomy board and the callout key (below).
 
 Confirm the plan before producing.
+
+## The anatomy board and the callouts
+
+The first board is the **anatomy breakdown**, drawn before any hi-fi artboard:
+each component in scope, its states, its edge cases, one numbered part per row.
+
+Every hi-fi artboard then carries numbered callouts with a key beside it, in
+the Anatomy callout format owned by
+`design-system/guidelines/figma/page-documentation.md` (§ Annotations, Docs
+frame Anatomy row). Each key entry names, for that part:
+
+- the design-system component with the variant and props it uses, read from
+  source;
+- the tokens by role;
+- the states it has.
+
+Numbers and names stay identical on every board, so the Figma spec build
+(`static-mockup.md` § Spec step after a canvas) carries them over unchanged.
 
 ## Produce (Step 4)
 
@@ -47,5 +66,9 @@ focus rings and cut-off text, before showing it.
 
 Method §5: DS-lens pass at visual rigor · one-line manifest (dials · surface used
 and why · PRD link · stories built and deferred) · hand to `skills/uno-review`.
-When the design question is settled and the page exists in code, the next rung
-is the coded build on that Flow (`coded-build.md`).
+
+Once the canvas passes, ask one question: **spec it in Figma, explore edge
+cases, or both?** Edge cases add artboards for the empty, error and limit
+states the story set names. Spec in Figma runs `static-mockup.md` § Spec step
+after a canvas. The coded build (`coded-build.md`) is the next rung only when
+the page already exists in code and the design is settled.

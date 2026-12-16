@@ -8,6 +8,7 @@
  */
 
 import { CLIPS } from '../training/clips/fixtures.js';
+import { LESSONS_27 } from '../training/lessons/fixtures.js';
 import { dateOf, MONTHS, SHORT_WEEKDAYS } from './sessions/slotDates.js';
 import { TUTOR_STUDENTS } from './students/fixtures.js';
 
@@ -153,22 +154,27 @@ export const SESSION_STAGES = [
     { id: 'reflect', text: 'Reflect' },
 ];
 
-/** The clip behind the last feedback's tip: a tutor asking the student to explain it back. */
+/** The lesson and clip behind the last feedback's tip. */
+const PROMPTING_LESSON = LESSONS_27.find((lesson) => lesson.id === 'prompting-students-to-explain');
 const EXPLAIN_IT_BACK = CLIPS.find((clip) => clip.id === 'explain-it-back');
 
 /**
  * The tip Get ready opens with, one line carried from the tutor's last
  * feedback. `source` says where it came from (the tip's tooltip). `learnMore`
- * is null when there is no lesson behind the tip; its `holds` names the lesson
- * and clip (Learn more's tooltip), null where none is drawn. The
- * first-session tip is a general one with no earlier feedback to name.
+ * is null when there is no lesson behind the tip; its `lessonId` gives the lesson
+ * behind the tip, and `holds` names the lesson and clip (Learn more's tooltip),
+ * null where none is drawn. The first-session tip is a general one with no
+ * earlier feedback to name.
  */
 export const GET_READY_TIPS = {
     lastFeedback: {
         id: 'last-feedback',
         text: `Next time, try asking ${STUDENTS[0].firstName} to walk you through her work before you move on.`,
         source: `From your Nov 2 to 13 feedback · AI Coach, approved by ${SUPERVISOR.name} · Seen in 3 sessions, ${STUDENTS[0].firstName} is on your likely list`,
-        learnMore: { holds: `Lesson · Asking students to explain their work · 6 min. Clip · How ${EXPLAIN_IT_BACK.by.split(' ')[0]} did it · 0:42` },
+        learnMore: {
+            lessonId: PROMPTING_LESSON.id,
+            holds: `Lesson · ${PROMPTING_LESSON.title} · ${PROMPTING_LESSON.length}. Clip · How ${EXPLAIN_IT_BACK.by.split(' ')[0]} did it · 0:42`,
+        },
     },
     supervisorItem: {
         id: 'supervisor-item',

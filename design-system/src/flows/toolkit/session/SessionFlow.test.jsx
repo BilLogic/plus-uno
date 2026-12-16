@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { REFLECTION_SESSION, sessionViewOf, TODAYS_SESSIONS } from '../fixtures.js';
+import { GET_READY_TIPS, REFLECTION_SESSION, sessionViewOf, TODAYS_SESSIONS } from '../fixtures.js';
 import SessionFlow, { FLOW_PATTERNS, SessionFlowBody } from './SessionFlow.jsx';
 
 /**
@@ -196,6 +196,48 @@ describe('Flows › Toolkit › Session view', () => {
         expect(report.inner.switcher.value).toBe('lincoln-middle-nov-18');
         expect(report.toggleInPage).toBe(false);
     });
+
+    it('calls onLearnMore when Learn more on the Get ready tip is clicked in standalone session view', async () => {
+        const user = userEvent.setup();
+        const onLearnMore = vi.fn();
+        renderFlow({ onLearnMore });
+        await title('Get ready');
+        await user.click(screen.getByRole('button', { name: 'Learn more' }));
+        expect(onLearnMore).toHaveBeenCalledWith(GET_READY_TIPS.lastFeedback);
+    });
+
+    it('resets failure attempt counters when a pop-up opens or closes, so a second student opened also fails first', async () => {
+        const user = userEvent.setup();
+        renderFlow({
+            initialStage: 'work-with-students',
+            fails: ['report'],
+        });
+        await title('Work with students');
+
+        await user.click(screen.getByRole('button', { name: 'Notes and goals, Iris Calloway' }));
+        const dialog1 = await screen.findByRole('dialog', { name: 'Iris Calloway' });
+        await user.click(within(dialog1).getByRole('button', { name: 'More' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Report a roster change' }));
+        await user.click(screen.getByRole('radio', { name: 'Moved to another class' }));
+        await user.type(screen.getByRole('textbox', { name: 'Which class now?' }), "Mr. Osei's class");
+        await user.click(screen.getByRole('button', { name: /Send to/ }));
+
+        expect(screen.getByText('Report wasn’t sent')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+        await user.click(screen.getByRole('button', { name: 'Notes and goals, Lena Duarte' }));
+        const dialog2 = await screen.findByRole('dialog', { name: 'Lena Duarte' });
+        await user.click(within(dialog2).getByRole('button', { name: 'More' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Report a roster change' }));
+        await user.click(screen.getByRole('radio', { name: 'Moved to another class' }));
+        await user.type(screen.getByRole('textbox', { name: 'Which class now?' }), "Ms. Rivera's class");
+        await user.click(screen.getByRole('button', { name: /Send to/ }));
+
+        expect(screen.getByText('Report wasn’t sent')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    }, 15000);
 });
 
 describe('sessionViewOf, the session a way in opens', () => {
