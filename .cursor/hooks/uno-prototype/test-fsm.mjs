@@ -363,6 +363,36 @@ try {
     assert.match(done.agent_message, /intake complete/);
   }
   {
+    // Plain human phrasing fills the brief like the labels do.
+    const sid = 'kickoff-plain';
+    const plain = [
+      'https://www.notion.so/Reflection-Form-Insights-257b7cca498280eabf1ecac6a7c41f26',
+      'Why we need it: stakeholders cannot see how tutors reflect.',
+      "Who it's for: designers and engineers.",
+      "What I'm picturing: Coaching Flags with critical reflection notes,",
+      '  grouped by student or session.',
+      'How polished: Visual high, Interaction low, Breadth low, Depth main plus edge states, Data/Content high.',
+      "What I'd like back: a canvas artifact.",
+      'Skip: the tutor flag button.',
+    ].join('\n');
+    run(`/uno-prototype ${plain}`, sid);
+    const card = readCard(sid, tmpDir);
+    assert.match(card.reflect_learn, /stakeholders.*designers and engineers/, "who it's for joins the goal");
+    assert.match(card.reflect_artifact_open, /Coaching Flags.*grouped by student/s);
+    assert.match(card.reflect_fidelity, /Visual high/);
+    assert.match(card.reflect_artifact, /canvas artifact/);
+    assert.match(card.reflect_exclude, /flag button/);
+    assert.equal(currentStepOf(card).id, 'reflect_confirm');
+  }
+  {
+    // A plain-phrased start missing one field stays one step per turn.
+    const sid = 'kickoff-plain-partial';
+    run("/uno-prototype https://www.notion.so/x-257b7cca498280eabf1ecac6a7c41f26\nThe goal: align stakeholders.\nThe idea: a flag digest.\nHow finished: mid.\nWhat I want back: canvas.", sid);
+    const card = readCard(sid, tmpDir);
+    assert.equal(card.reflect_learn, '');
+    assert.equal(currentStepOf(card).id, 'reflect_learn');
+  }
+  {
     // A start missing one label stays one step per turn.
     const sid = 'kickoff-partial';
     run('/uno-prototype https://www.notion.so/x-257b7cca498280eabf1ecac6a7c41f26\nGoal: align stakeholders.\nDeliverable: canvas.', sid);

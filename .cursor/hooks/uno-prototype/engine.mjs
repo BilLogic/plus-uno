@@ -158,18 +158,28 @@ export function extractPrdRef(prompt) {
   return ref ? ref.replace(/[.,;:]+$/, '') : null;
 }
 
-/** Labels a kickoff start message uses, one per reflection step. */
+/** Labels a kickoff start message uses, one per reflection step; plain phrasings count too. */
 const KICKOFF_LABELS = [
-  ['reflect_learn', /^(?:goal(?: and audience)?|audience)$/],
-  ['reflect_artifact_open', /^(?:my words|in my words|what i picture|picture)$/],
-  ['reflect_fidelity', /^(?:(?:the )?(?:five )?dials|fidelity)$/],
-  ['reflect_artifact', /^deliverable$/],
-  ['reflect_exclude', /^(?:leave out|what to leave out|won'?t include|exclude|out of scope)$/],
+  ['reflect_learn', /^(?:goal(?: and audience)?|audience|why(?: we need it)?|the goal|who it'?s for)$/],
+  [
+    'reflect_artifact_open',
+    /^(?:my words|in my words|what i picture|picture|what i have in mind|what i'?m picturing|the idea)$/,
+  ],
+  [
+    'reflect_fidelity',
+    /^(?:(?:the )?(?:five )?dials|fidelity|how finished|how polished|how far to take it)$/,
+  ],
+  ['reflect_artifact', /^(?:deliverable|what i'?d like back|what i want back|what to make)$/],
+  [
+    'reflect_exclude',
+    /^(?:leave out|what to leave out|won'?t include|exclude|out of scope|skip|not this time)$/,
+  ],
 ];
 
 /**
  * A kickoff: a start message that answers every reflection step under its label
- * (`Goal:`, `My words:`, `Dials:`, `Deliverable:`, `Leave out:`). Lines after a
+ * (`Goal:`, `My words:`, `Dials:`, `Deliverable:`, `Leave out:`, or the plain
+ * phrasings listed in `KICKOFF_LABELS`). Lines after a
  * label belong to it until the next label. Returns null unless all five appear.
  * @param {string} text
  * @returns {Record<string, string> | null}

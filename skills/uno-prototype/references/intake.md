@@ -145,9 +145,10 @@ here.
    the PRD, goal, or low dials, and confirm
    with a label that restates the key exclusions.
 6. **Confirm the brief (`reflect_confirm`).** Assemble the answers into ONE
-   brief card — Goal & audience · Designer's words · Fidelity (all five dial
-   settings) · Deliverable · Won't include — and ask a single confirmation
-   question.
+   brief card — Goal & audience · Designer's words · Fidelity · Deliverable ·
+   Won't include — and ask a single confirmation question. Fidelity on the card
+   is the Q3 dial block, all five lines with their reasons, in every path,
+   kickoff included: the designer reads their assessment at a glance.
 
 ## Handoff — the confirmed deliverable selects ONE reference doc
 
@@ -179,7 +180,10 @@ code block, or a line starting with `>`: all of it leaves the intake as it was.
 Two exceptions, both in the start message only. A PRD link pasted there counts
 as the PRD (Rules, 3). A **kickoff**, a start message (typed or pasted) with the
 PRD link plus all five answers under their labels (`Goal:`, `My words:`,
-`Dials:`, `Deliverable:`, `Leave out:`), fills every reflection step at once:
+`Dials:`, `Deliverable:`, `Leave out:`) or their plain phrasings (`Why:`,
+`What I have in mind:`, `How finished:`, `What I'd like back:`, `Skip:`; the
+list is `KICKOFF_LABELS` in `.cursor/hooks/uno-prototype/engine.mjs`), fills
+every reflection step at once:
 ground, summarize the PRD, show the brief built from those answers, and ask only
 the confirm.
 
