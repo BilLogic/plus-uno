@@ -158,9 +158,52 @@ export function extractPrdRef(prompt) {
   return ref ? ref.replace(/[.,;:]+$/, '') : null;
 }
 
+/** Labels a kickoff start message uses, one per reflection step. */
+const KICKOFF_LABELS = [
+  ['reflect_learn', /^(?:goal(?: and audience)?|audience)$/],
+  ['reflect_artifact_open', /^(?:my words|in my words|what i picture|picture)$/],
+  ['reflect_fidelity', /^(?:(?:the )?(?:five )?dials|fidelity)$/],
+  ['reflect_artifact', /^deliverable$/],
+  ['reflect_exclude', /^(?:leave out|what to leave out|won'?t include|exclude|out of scope)$/],
+];
+
+/**
+ * A kickoff: a start message that answers every reflection step under its label
+ * (`Goal:`, `My words:`, `Dials:`, `Deliverable:`, `Leave out:`). Lines after a
+ * label belong to it until the next label. Returns null unless all five appear.
+ * @param {string} text
+ * @returns {Record<string, string> | null}
+ */
+export function extractKickoff(text) {
+  /** @type {Record<string, string[]>} */
+  const found = {};
+  let current = null;
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    const line = raw.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').replace(/\*\*/g, '').trim();
+    const m = line.match(/^([A-Za-z' ]{3,30}?)\s*[:—]\s*(.*)$/);
+    const hit = m && KICKOFF_LABELS.find(([, re]) => re.test(m[1].trim().toLowerCase()));
+    if (hit) {
+      current = hit[0];
+      (found[current] ||= []).push(m[2]);
+    } else if (current && line) {
+      found[current].push(line);
+    } else if (!line) {
+      current = null;
+    }
+  }
+  const out = {};
+  for (const [id] of KICKOFF_LABELS) {
+    const value = (found[id] || []).join(' ').replace(/\s+/g, ' ').trim();
+    if (!value) return null;
+    out[id] = value;
+  }
+  return out;
+}
+
 /**
  * New brief card for an explicit start. A PRD reference in the start prompt
- * answers both PRD steps, so the card opens at the first reflection step.
+ * answers both PRD steps, so the card opens at the first reflection step; a
+ * kickoff that also answers every reflection step opens it at the confirm.
  * @param {string} sessionId
  * @param {string} prompt
  */
@@ -171,6 +214,12 @@ function startCardFor(sessionId, prompt) {
     card.prd_check = 'Yes';
     card.prd_paste = ref;
     card._seen = 2;
+    const kickoff = extractKickoff(prompt);
+    if (kickoff) {
+      Object.assign(card, kickoff);
+      card._seen = filledStepsOf(card).length;
+      card.kickoff = true;
+    }
   }
   return card;
 }
@@ -304,7 +353,7 @@ function isPrdGateEnabled(repoRoot) {
  * Format the prompt injection for the active step.
  * @param {typeof STEPS[number]} step
  * @param {string} file
- * @param {{ multiFieldCount?: number; outOfOrder?: boolean; alreadyFirst?: boolean; prdRef?: string }} [flags]
+ * @param {{ multiFieldCount?: number; outOfOrder?: boolean; alreadyFirst?: boolean; prdRef?: string; kickoff?: boolean }} [flags]
  */
 function formatStepMessage(step, file, flags = {}) {
   const parts = [];
@@ -323,7 +372,11 @@ function formatStepMessage(step, file, flags = {}) {
   parts.push(
     `uno-prototype intake active: current step = ${step.id} (${step.stepNumber} of ${INTAKE_SPEC.totalSteps}, ${step.progressLabel}), card at ${file}.`,
   );
-  if (flags.prdRef) {
+  if (flags.kickoff) {
+    parts.push(
+      `The designer gave the whole brief in the start message: PRD ${flags.prdRef}, and every reflection answer is filled on the card from their own labels. Ask none of the reflection questions. Run Step 1 (ground, then summarize the PRD back and name this link as the source), then show the brief built from their answers, naming any place grounding contradicts them, and ask this confirm step.`,
+    );
+  } else if (flags.prdRef) {
     parts.push(
       `The designer already gave the PRD in the start message: ${flags.prdRef}. prd_check and prd_paste are filled from it, so ask neither. Run Step 1 (ground, then summarize the PRD back and name this link as the source), then ask this step. Saying "back" reopens the PRD paste.`,
     );
@@ -366,7 +419,7 @@ function formatHandoffMessage(card) {
 function startMessage(card, file) {
   const step = currentStepOf(card) || STEPS[0];
   const prdRef = step.id === 'prd_check' ? undefined : String(card.prd_paste || '');
-  return formatStepMessage(step, file, { prdRef });
+  return formatStepMessage(step, file, { prdRef, kickoff: Boolean(card.kickoff) && step.id === 'reflect_confirm' });
 }
 
 /**

@@ -7,9 +7,12 @@ summary: The flow-map deliverable — its normative shape and how the designer r
 
 # Deliverable — flow map (user flow · journey map · data-flow)
 
-**Execution mode: spec-handoff.** UNO writes a diagram-shaped prompt-spec
-(normative shape: method §3); the designer runs it in the external tool. UNO
-does not run the generation.
+**Execution mode: spec-handoff, rendered when a diagram tool is at hand.** UNO
+writes a diagram-shaped prompt-spec (normative shape: method §3). When the
+session has a diagram tool (the Figma MCP `generate_diagram`, which draws in
+FigJam), UNO also renders the flow from that spec and shows the link, so the
+reaction the map fishes for happens in the same conversation; the spec stays the
+source. Otherwise the designer runs the spec in the external tool.
 
 **Target tools:** FigJam (diagram generation) · Stitch (PRD → flow visuals).
 
