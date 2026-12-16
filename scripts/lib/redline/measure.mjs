@@ -2,7 +2,8 @@
  * The redline measure step: runs in the page, returns plain data, judges nothing.
  *
  * Pass `measure` to Playwright's `page.evaluate`. It returns every visible
- * flex or grid container and every control, each with its box, the computed
+ * flex or grid container and every control, each with its box (in page coordinates
+ * because the page is measured unscrolled), the computed
  * styles the rules read (display, direction, wrap, gaps, and the inset:
  * padding, plus the border when the box is framed by a visible border on
  * every side, so it is the distance from the drawn edge to the content. A
@@ -478,7 +479,7 @@ export function measure(parts = {}) {
       items: /flex|grid/.test(cs.display) || el.matches(LIST) ? itemsOf(el) : null,
       nav: nav ? { region: ids.get(nav.region) ?? null, depth: nav.depth, part: nav.part } : null,
       lead: nav ? leadOf(navOf.has(el) ? el : source) : null,
-      heading: heading ? { ...boxOf(heading), label: labelOf(heading) } : null,
+      heading: heading ? { ...boxOf(heading), label: labelOf(heading), id: ids.get(heading) ?? null } : null,
       table: isTable ? tableOf(el) : null,
       popup: isPopup ? popupOf(el) : null,
       text: null,

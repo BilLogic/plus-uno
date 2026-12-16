@@ -29,14 +29,40 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { drawOverlay } from './lib/redline/draw-overlay.mjs';
-import { judge, judgeWithPasses, summarize } from './lib/redline/judge.mjs';
+import { judgeWithPasses, summarize } from './lib/redline/judge.mjs';
 import { measure } from './lib/redline/measure.mjs';
 import { overlayOf } from './lib/redline/overlay.mjs';
 import { LAYER_LADDER, MEASURE_PARTS } from './lib/redline/parts.mjs';
 import { controlHeights, layerSteps, modalFit, popupPlacement, spacingSteps } from './lib/redline/tokens.mjs';
 
-/** Strips internal location and guide fields so published JSON shape stays unchanged. */
-export const stripForJson = ({ at, guide, ...rest }) => rest;
+/** Strips internal location, second box and guide fields so published JSON shape stays unchanged. */
+export const stripForJson = ({ at, second, guide, ...rest }) => rest;
+
+/**
+ * Prints the redline report. When json is true, all non-JSON output (such as overlay
+ * lines) goes to stderr so stdout is pure JSON and parses cleanly.
+ */
+export function printReport({ url, widths, findings, summary, json, overlayPaths = [] }, out = console.log, err = console.error) {
+  for (const filePath of overlayPaths) {
+    const line = `[redline] overlay ${filePath}`;
+    if (json) {
+      err(line);
+    } else {
+      out(line);
+    }
+  }
+  if (json) {
+    out(JSON.stringify({ url, widths, findings: findings.map(stripForJson), summary }, null, 2));
+  } else {
+    const counts = Object.entries(summary.byRule).map(([rule, n]) => `${rule} ${n}`).join(', ') || 'none';
+    out(`[redline] ${url}`);
+    out(`[redline] ${widths.length} widths, ${summary.distinct.length} distinct findings (${summary.total} across widths: ${counts}); report-only`);
+    for (const f of summary.distinct) {
+      const sign = f.offset > 0 ? '+' : '';
+      out(`  ${f.rule}  ${f.selector}  "${f.label}": measured ${f.measured} (${sign}${f.offset}), expected ${f.expected}  @${f.widths.join('/')}`);
+    }
+  }
+}
 
 /** Computes a filename-safe slug from a story URL or web URL. */
 export function slugOf(pageUrl) {
@@ -120,7 +146,12 @@ async function main() {
         await page.evaluate(drawOverlay, marks);
         const filePath = path.join(overlayDir, `${slug}-${width}.png`);
         await page.screenshot({ path: filePath, fullPage: true });
-        console.log(`[redline] overlay ${filePath}`);
+        const line = `[redline] overlay ${filePath}`;
+        if (json) {
+          console.error(line);
+        } else {
+          console.log(line);
+        }
       }
 
       await page.close();
@@ -135,17 +166,7 @@ async function main() {
   }
 
   const summary = summarize(findings);
-  if (json) {
-    console.log(JSON.stringify({ url, widths, findings: findings.map(stripForJson), summary }, null, 2));
-  } else {
-    const counts = Object.entries(summary.byRule).map(([rule, n]) => `${rule} ${n}`).join(', ') || 'none';
-    console.log(`[redline] ${url}`);
-    console.log(`[redline] ${widths.length} widths, ${summary.distinct.length} distinct findings (${summary.total} across widths: ${counts}); report-only`);
-    for (const f of summary.distinct) {
-      const sign = f.offset > 0 ? '+' : '';
-      console.log(`  ${f.rule}  ${f.selector}  "${f.label}": measured ${f.measured} (${sign}${f.offset}), expected ${f.expected}  @${f.widths.join('/')}`);
-    }
-  }
+  printReport({ url, widths, findings, summary, json });
 }
 
 const isDirectRun = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);

@@ -3,7 +3,7 @@
  *
  * The measure step (`measure.mjs`) runs in the page and returns plain data;
  * this turns that data and a rule list into findings of one shape:
- * `{ rule, severity, selector, label, expected, measured, offset, width, source, at }`.
+ * `{ rule, severity, selector, label, expected, measured, offset, width, source, at, guide }`.
  * Every rule lives behind this, so every rule is tested without a browser.
  */
 
@@ -50,6 +50,7 @@ export function judgeWithPasses(measurement, { rules = RULES, ...values }) {
         width: measurement.width,
         source: rule.source,
         at: found.at ?? null,
+        ...(found.second ? { second: found.second } : {}),
         ...(found.guide ? { guide: found.guide } : {}),
       });
       if (found.at) {
@@ -82,7 +83,7 @@ export function summarize(findings) {
     byRule[f.rule] = (byRule[f.rule] ?? 0) + 1;
     const key = `${f.rule}|${f.selector}|${f.label}|${f.expected}|${f.measured}`;
     if (!distinct.has(key)) {
-      const { width, at, guide, ...rest } = f;
+      const { width, at, second, guide, ...rest } = f;
       distinct.set(key, { ...rest, widths: [] });
     }
     const { widths } = distinct.get(key);

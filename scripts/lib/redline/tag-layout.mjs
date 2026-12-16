@@ -62,6 +62,18 @@ export function placeTag(candidate, placed = [], viewport = { width: 1440, heigh
   if (initialLeft < 0) initialLeft = 0;
   if (initialLeft > maxLeft) initialLeft = maxLeft;
 
+  // Second choice, before scanning down: beside the anchor on its right, level with its top,
+  // so a tag stays next to what it names instead of joining a stack below the page.
+  const isClear = (box) =>
+    box.left >= 0 && box.left <= maxLeft && box.top >= 0 && box.top <= maxTop &&
+    !placed.some((p) => intersects(box, p, TAG_GAP_Y)) &&
+    !allObstacles.some((a) => a.height > 0 && intersects(box, a, 0));
+  const above = { left: initialLeft, top: initialTop, width: tagW, height: tagH };
+  const beside = { left: anchor.left + anchor.width + TAG_GAP_X, top: Math.max(0, anchor.top), width: tagW, height: tagH };
+  if (!isClear(above) && isClear(beside)) {
+    return { ...beside, moved: true, anchor };
+  }
+
   let currLeft = initialLeft;
   let currTop = initialTop;
   let attempts = 0;
@@ -71,9 +83,9 @@ export function placeTag(candidate, placed = [], viewport = { width: 1440, heigh
     if (currLeft > maxLeft) currLeft = maxLeft;
 
     if (currTop > maxTop) {
-      // Hit bottom of the viewport: move right past tags in this column, restart from initialTop.
+      // Hit bottom of the viewport: move right past tags and obstacles in this column, restart from initialTop.
       const colBox = { left: currLeft, top: 0, width: tagW, height: viewH };
-      const inCol = placed.filter((p) => intersects(colBox, p, TAG_GAP_X));
+      const inCol = [...placed, ...allObstacles].filter((p) => intersects(colBox, p, TAG_GAP_X));
       const rightEdge = inCol.length > 0 ? Math.max(...inCol.map((p) => p.left + p.width)) + TAG_GAP_X : currLeft + tagW + TAG_GAP_X;
       if (rightEdge <= maxLeft) {
         currLeft = rightEdge;
@@ -99,13 +111,11 @@ export function placeTag(candidate, placed = [], viewport = { width: 1440, heigh
       continue;
     }
 
-    // 2. If moved down from initial position and lands inside an obstacle interior, jump past obstacle.
-    if (currLeft !== initialLeft || currTop !== initialTop) {
-      const hitObstacle = allObstacles.find((a) => a.height > 0 && intersects(testBox, a, 0));
-      if (hitObstacle) {
-        currTop = hitObstacle.top + hitObstacle.height + TAG_GAP_Y;
-        continue;
-      }
+    // 2. Collision with any obstacle (such as heading or label text, or anchor interior).
+    const hitObstacle = allObstacles.find((a) => a.height > 0 && intersects(testBox, a, 0));
+    if (hitObstacle) {
+      currTop = hitObstacle.top + hitObstacle.height + TAG_GAP_Y;
+      continue;
     }
 
     found = true;
@@ -120,13 +130,16 @@ export function placeTag(candidate, placed = [], viewport = { width: 1440, heigh
  *
  * @param {Array<{ anchor?: object, box?: object, width?: number, height?: number, text?: string }>} items
  * @param {{ width?: number, height?: number }} [viewport]
+ * @param {Array<object>} [customObstacles]
  * @returns {Array<{ left: number, top: number, width: number, height: number, moved: boolean, anchor: object }>}
  */
-export function placeTags(items, viewport = { width: 1440, height: 900 }) {
+export function placeTags(items, viewport = { width: 1440, height: 900 }, customObstacles = null) {
   const placed = [];
-  const obstacles = items
-    .map((i) => i.anchor ?? i.box)
-    .filter((a) => a && a.height > 0 && a.height <= 80);
+  const obstacles = customObstacles
+    ? customObstacles.filter((a) => a && a.height > 0)
+    : items
+        .flatMap((i) => [i.anchor ?? i.box, ...(i.obstacles ?? [])])
+        .filter((a) => a && a.height > 0 && a.height <= 80);
 
   for (const item of items) {
     const width = item.width ?? (item.text ? item.text.length * 7 + 8 : 60);

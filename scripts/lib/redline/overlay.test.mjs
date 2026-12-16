@@ -305,16 +305,54 @@ test('text format: rule id with signed offset for numeric findings, shortened me
   const findings = [
     { rule: 'control-height', severity: 'report', offset: 6, measured: 38, at: null },
     { rule: 'control-height', severity: 'report', offset: -4, measured: 28, at: null },
-    { rule: 'group-gap', severity: 'fail', offset: 0, measured: 12, at: null },
+    { rule: 'group-gap', severity: 'fail', offset: 0, measured: 16, expected: 24, at: null },
     { rule: 'card-in-card', severity: 'report', offset: null, measured: 'inside the Card div.card "Overview"', at: null },
     { rule: 'shadow-floats', severity: 'report', offset: null, measured: 'rgba(0, 0, 0, 0.2) 0px 8px 16px', at: null },
   ];
   const marks = overlayOf(findings, { width: 1440, elements: [] });
   assert.equal(marks[0].text, 'control-height +6');
   assert.equal(marks[1].text, 'control-height -4');
-  assert.equal(marks[2].text, 'group-gap 0');
+  assert.equal(marks[2].text, 'group-gap 16 ≠ 24');
   assert.equal(marks[3].text, 'card-in-card inside the Card div.card');
   assert.equal(marks[4].text, 'shadow-floats rgba(0, 0, 0, 0.2) 0px 8');
+});
+
+test('offset 0 or missing shows measured and expected instead of 0', () => {
+  const findings = [
+    { rule: 'group-gap', severity: 'fail', offset: 0, measured: 16, expected: 24, at: null },
+    { rule: 'heading-gap', severity: 'report', offset: 0, measured: 2, expected: 8, at: null },
+    { rule: 'control-height', severity: 'fail', offset: null, measured: 30, expected: 32, at: null },
+    { rule: 'group-gap', severity: 'report', offset: 0, measured: 12, expected: 'larger than 16', at: null },
+  ];
+  const marks = overlayOf(findings, { width: 1440, elements: [] });
+  assert.equal(marks[0].text, 'group-gap 16 ≠ 24');
+  assert.equal(marks[1].text, 'heading-gap 2 ≠ 8');
+  assert.equal(marks[2].text, 'control-height 30 ≠ 32');
+  assert.equal(marks[3].text, 'group-gap 12, needs > 16');
+});
+
+test('a bound in prose keeps its comparison in the tag', () => {
+  const findings = [
+    { rule: 'group-gap', severity: 'fail', offset: 0, measured: 12, expected: 'gap between groups larger than the 12 inside .group', at: null },
+    { rule: 'group-gap', severity: 'report', offset: 0, measured: 16, expected: 'gap between groups at least 20 (8 more than the 12 inside .group); weak separation', at: null },
+    { rule: 'heading-gap', severity: 'report', offset: 0, measured: 2, expected: 'heading farther from its list than the 2 between its items', at: null },
+  ];
+  const marks = overlayOf(findings, { width: 1440, elements: [] });
+  assert.equal(marks[0].text, 'group-gap 12, needs > 12');
+  assert.equal(marks[1].text, 'group-gap 16, needs ≥ 20');
+  assert.equal(marks[2].text, 'heading-gap 2, needs > 2');
+});
+
+test('gap guides: gap finding with at and second produces a mark with a thin band', () => {
+  const boxA = box(10, 20, 100, 30); // bottom = 50
+  const boxB = box(10, 66, 100, 40); // top = 66, gap = 16
+  const findings = [
+    { rule: 'group-gap', severity: 'fail', offset: 0, measured: 16, expected: 24, at: boxA, second: boxB },
+  ];
+  const marks = overlayOf(findings, { width: 1440, elements: [] });
+  assert.equal(marks.length, 1);
+  assert.ok(marks[0].band, 'gap finding produces a band');
+  assert.deepEqual(marks[0].band, { left: 10, top: 50, width: 100, height: 16 });
 });
 
 test('guides: emitted when finding provides guide line (left-edge and center-line)', () => {

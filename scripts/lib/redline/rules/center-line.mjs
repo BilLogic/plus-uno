@@ -13,7 +13,7 @@
  * center.
  */
 
-import { TOLERANCE, modes, round } from './shared.mjs';
+import { TOLERANCE, boxOf, modes, round } from './shared.mjs';
 
 const center = (box) => box.top + box.height / 2;
 
@@ -47,8 +47,7 @@ export default {
         const offset = round(center(item) - line);
         if (Math.abs(offset) <= TOLERANCE) {
           passes.push({
-            rule: 'center-line',
-            at: { left: item.left, top: item.top, width: item.width, height: item.height },
+            at: boxOf(item),
             guide: { axis: 'y', at: round(line) },
           });
           continue;
@@ -59,12 +58,11 @@ export default {
           expected: `vertical center on the row's center line (${round(line)})`,
           measured: round(center(item)),
           offset,
-          at: { left: item.left, top: item.top, width: item.width, height: item.height },
+          at: boxOf(item),
           guide: { axis: 'y', at: round(line) },
         });
       }
     }
-    findings.passes = passes;
-    return findings;
+    return { findings, passes };
   },
 };

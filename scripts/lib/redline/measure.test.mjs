@@ -362,20 +362,19 @@ test('drawOverlay: draws outline boxes and tags matching marks and element bound
       assert.ok(Math.abs(b.height - mb.height) <= 0.5, `box height ${b.height} matches ${mb.height} within 0.5px`);
     }
 
-    // Also assert outline boxes match actual DOM elements within 0.5px
+    // Pair each finding with its own mark and look elements up by at
+    const elementById = new Map(elements.map((e) => [e.id, e]));
     for (let i = 0; i < findings.length; i += 1) {
       const f = findings[i];
+      const m = marks[i];
       if (typeof f.at === 'string') {
-        const elRect = await page.evaluate((selector) => {
-          const e = document.querySelector(selector);
-          const r = e.getBoundingClientRect();
-          return { left: r.left, top: r.top, width: r.width, height: r.height };
-        }, f.selector);
-        const b = boxes[i];
-        assert.ok(Math.abs(b.left - elRect.left) <= 0.5, `outline matches element left within 0.5px`);
-        assert.ok(Math.abs(b.top - elRect.top) <= 0.5, `outline matches element top within 0.5px`);
-        assert.ok(Math.abs(b.width - elRect.width) <= 0.5, `outline matches element width within 0.5px`);
-        assert.ok(Math.abs(b.height - elRect.height) <= 0.5, `outline matches element height within 0.5px`);
+        const el = elementById.get(f.at);
+        assert.ok(el, `element for finding at "${f.at}" exists`);
+        assert.ok(m.box !== null, `mark for finding at "${f.at}" has a box`);
+        assert.ok(Math.abs(m.box.left - el.box.left) <= 0.5, `mark matches element left within 0.5px`);
+        assert.ok(Math.abs(m.box.top - el.box.top) <= 0.5, `mark matches element top within 0.5px`);
+        assert.ok(Math.abs(m.box.width - el.box.width) <= 0.5, `mark matches element width within 0.5px`);
+        assert.ok(Math.abs(m.box.height - el.box.height) <= 0.5, `mark matches element height within 0.5px`);
       }
     }
   } finally {

@@ -23,14 +23,14 @@ test('placeTag: places candidate above anchor when clear', () => {
   assert.equal(result.moved, false);
 });
 
-test('placeTag: moves down and avoids anchor interior when overlapping an already placed tag', () => {
+test('placeTag: goes beside the anchor when above is taken', () => {
   const anchor = { left: 100, top: 200, width: 80, height: 32 };
   const first = { left: 100, top: 184, width: 60, height: 16 };
   const second = placeTag({ anchor, width: 60, height: 16 }, [first], { width: 1280, height: 900 });
 
-  // Above is taken by `first`. Moving down would hit anchor (200..232), so it jumps past anchor bottom to 234.
-  assert.equal(second.left, 100);
-  assert.equal(second.top, 234);
+  // Above is taken by `first`, so the tag goes beside the anchor on its right, level with its top.
+  assert.equal(second.left, 184);
+  assert.equal(second.top, 200);
   assert.equal(second.moved, true);
   assert.equal(intersects(second, first), false);
   assert.equal(intersects(second, anchor), false);
@@ -119,4 +119,26 @@ test('placeTags: moves down first, then to the right when viewport bottom is rea
   // Tags that could not fit vertically in column 1 moved to the right
   const movedRight = placed.filter((t) => t.left > anchor.left);
   assert.ok(movedRight.length > 0, 'tags that reached bottom moved to the right');
+});
+
+test('placeTags: treats heading obstacle as obstacle so tag never covers a heading', () => {
+  const viewport = { width: 1280, height: 900 };
+  const heading = { left: 28, top: 170, width: 216, height: 32 }; // TRAINING
+  const list = { left: 28, top: 204, width: 216, height: 66 };
+  const tags = [{ anchor: list, text: 'heading-gap 2 ≠ 8', width: 110, height: 16 }];
+
+  const placed = placeTags(tags, viewport, [heading, list]);
+  assert.equal(placed.length, 1);
+  // Tag must not intersect the heading
+  assert.equal(intersects(placed[0], heading), false, 'tag does not cover the heading');
+});
+
+test('placeTag: moves down past the anchor when above and beside are both taken', () => {
+  const anchor = { left: 100, top: 200, width: 80, height: 32 };
+  const first = { left: 100, top: 184, width: 60, height: 16 };
+  const blocker = { left: 184, top: 200, width: 60, height: 16 };
+  const third = placeTag({ anchor, width: 60, height: 16 }, [first, blocker], { width: 1280, height: 900 });
+  assert.equal(third.left, 100);
+  assert.equal(third.top, 234);
+  assert.equal(intersects(third, anchor), false);
 });

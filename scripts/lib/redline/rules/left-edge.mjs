@@ -20,7 +20,7 @@
  */
 
 import { STATIC_CONTAINERS, is } from '../parts.mjs';
-import { TOLERANCE, groupBy, mode, round, sameLine } from './shared.mjs';
+import { TOLERANCE, boxOf, groupBy, mode, round, sameLine } from './shared.mjs';
 
 const LEFT_ALIGNED = new Set(['normal', 'stretch', 'flex-start', 'start', 'self-start', 'left']);
 
@@ -38,7 +38,6 @@ function navigation(elements) {
       const offset = round(m.lead - edge);
       if (Math.abs(offset) <= TOLERANCE) {
         passes.push({
-          rule: 'left-edge',
           at: m.id,
           guide: { axis: 'x', at: round(edge) },
         });
@@ -71,8 +70,7 @@ function containers(elements) {
       const offset = round(item.left - edge);
       if (Math.abs(offset) <= TOLERANCE) {
         passes.push({
-          rule: 'left-edge',
-          at: { left: item.left, top: item.top, width: item.width, height: item.height },
+          at: boxOf(item),
           guide: { axis: 'x', at: round(edge) },
         });
         continue;
@@ -85,7 +83,7 @@ function containers(elements) {
         expected: `box on the left edge the other blocks in ${c.selector} share (${round(edge)})`,
         measured: round(item.left),
         offset,
-        at: { left: item.left, top: item.top, width: item.width, height: item.height },
+        at: boxOf(item),
         guide: { axis: 'x', at: round(edge) },
       });
     }
@@ -102,7 +100,14 @@ export default {
     const nav = navigation(elements);
     const cont = containers(elements);
     const findings = [...nav.findings, ...cont.findings];
-    findings.passes = [...nav.passes, ...cont.passes];
-    return findings;
+    const seen = new Set();
+    const passes = [];
+    for (const p of [...nav.passes, ...cont.passes]) {
+      const key = typeof p.at === 'string' ? p.at : `${p.at.left},${p.at.top}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      passes.push(p);
+    }
+    return { findings, passes };
   },
 };

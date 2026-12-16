@@ -20,11 +20,19 @@ function between(value, steps) {
   return `a token step: ${below} or ${above}`;
 }
 
-function judgeValue(value, what, element, steps) {
+function judgeValue(value, what, element, steps, second = null, at = element.id) {
   if (!(value > 0)) return null;
   const offset = round(value - nearest(value, steps));
   if (Math.abs(offset) <= TOLERANCE) return null;
-  return { selector: element.selector, label: element.label, expected: `${what} on ${between(value, steps)}`, measured: round(value), offset, at: element.id };
+  return {
+    selector: element.selector,
+    label: element.label,
+    expected: `${what} on ${between(value, steps)}`,
+    measured: round(value),
+    offset,
+    at,
+    ...(second ? { second } : {}),
+  };
 }
 
 const SIDES = ['inset-top', 'inset-right', 'inset-bottom', 'inset-left'];
@@ -39,10 +47,20 @@ export default {
     for (const element of elements) {
       const flexOrGrid = element.direction || element.display?.includes('grid');
       if (flexOrGrid && element.children >= 2) {
+        let first = null;
+        let second = null;
+        const kids = elements.filter((e) => e.parent === element.id && e.direct);
+        if (kids.length >= 2) {
+          first = kids[0].id;
+          second = kids[1].id;
+        } else if (element.items && element.items.length >= 2) {
+          first = element.items[0].id ?? { left: element.items[0].left, top: element.items[0].top, width: element.items[0].width, height: element.items[0].height };
+          second = element.items[1].id ?? { left: element.items[1].left, top: element.items[1].top, width: element.items[1].width, height: element.items[1].height };
+        }
         const gaps = new Set();
         if (element.direction !== 'row' || element.wrap) gaps.add(element.rowGap);
         if (element.direction !== 'column' || element.wrap) gaps.add(element.columnGap);
-        for (const gap of gaps) findings.push(judgeValue(gap, 'gap', element, steps));
+        for (const gap of gaps) findings.push(judgeValue(gap, 'gap', element, steps, second, first ?? element.id));
       }
       // The layout boxes and controls are judged; the parts measured for other rules (a list item, a shadowed box) are not.
       if (!/flex|grid/.test(element.display ?? '') && !element.control) continue;

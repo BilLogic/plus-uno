@@ -37,6 +37,7 @@ export default {
         measured: round(fromHeading),
         offset: round(fromHeading - between),
         at: list.id,
+        second: list.heading.id ?? { left: list.heading.left, top: list.heading.top, width: list.heading.width, height: list.heading.height },
       });
     }
     return findings;
