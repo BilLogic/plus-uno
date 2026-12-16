@@ -66,7 +66,8 @@ missing-context items (method §4) visibly alongside the output.
    asking cold.
    The PRD gate is the exception: a PRD already in hand answers both PRD steps,
    so ask neither question. Two cases count. A PRD link or path in the start
-   message, typed or pasted (a Notion link or a local `.md` path): the hook fills `prd_check` and `prd_paste` from it. A PRD uno wrote
+   message, typed or pasted (a Notion link or a local `.md` path): the hook
+   fills `prd_check` and `prd_paste` from it. A PRD uno wrote
    earlier in the same conversation (uno-synthesize output): write `Yes` to
    `prd_check` and its link or path to `prd_paste` in one turn. Either way the
    first question is Q1, after the Step 1 summary names that PRD as its source.
@@ -83,7 +84,8 @@ Gate: PRD required (method §0) — if `prd_check` is `No`, stop and route to
 (method §1): summon `writers/blueprint` for the card's flows and constraints,
 and `researchers/explorer` for prior art; record the grounding snapshot,
 including whether the screen already exists in code and which canvas surface
-the runtime has (`references/routing.md`), and the Figma file (method §1). Then
+the runtime has (`references/routing.md`), the Handoff Spec and its conflicts
+with the PRD, and the Figma file (method §1). Then
 summarize the PRD: feature overview · primary users · core workflow · design
 constraints · the Figma file result, which the designer can correct in their
 next reply · remaining uncertainties. When method §1 leaves the Figma file
@@ -180,3 +182,7 @@ starts a fresh card. The card closes (and stays silent from then on) when the de
 says they are doing something else, the brief is confirmed and handed to the build,
 or two prompts in a row leave the step unanswered and the command unnamed. Typing the
 command again reopens a fresh card.
+
+**A closed card is finished.** After a decline, a No at the PRD gate, or the
+hand-off, the hook sends no more messages and the card receives no more writes
+from the skill; the conversation carries on without it.

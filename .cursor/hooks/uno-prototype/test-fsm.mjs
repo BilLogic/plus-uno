@@ -372,6 +372,17 @@ try {
     assert.equal(run(text, sClosed).agent_message, undefined, `closed card ignores "${text}"`);
   }
   assert.equal(readCard(sClosed, tmpDir).status, 'closed');
+  // Decline-then-silence: a declined card keeps its fields and gets no hook message, whatever follows.
+  const sSilent = 'decline-silence';
+  run('/uno-prototype', sSilent);
+  fillField(sSilent, 'prd_check', 'Yes');
+  fillField(sSilent, 'prd_paste', 'Inline PRD');
+  run('not now', sSilent);
+  const declined = readCard(sSilent, tmpDir);
+  for (const text of ['ok, so what is next', 'Yes', 'no']) {
+    assert.equal(run(text, sSilent).agent_message, undefined, `declined card ignores "${text}"`);
+  }
+  assert.deepEqual(readCard(sSilent, tmpDir), declined, 'a declined card is not written again');
   // A confirmed and built brief stays quiet afterwards too.
   assert.equal(run('thanks', s1).agent_message, undefined);
 
