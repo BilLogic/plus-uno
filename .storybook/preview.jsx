@@ -7,6 +7,7 @@ import { TocDocsContainer } from './docs-toc.jsx';
 import { mountDocsFab } from '../design-system/src/storybook-docs/chrome/mount-docs-fab.js';
 import { keepDocsAtTop } from '../design-system/src/storybook-docs/lib/docs-open-at-top.js';
 import { DocsOverlayBoundary } from '../design-system/src/storybook-docs/lib/docs-overlay-boundary.jsx';
+import { keepEmbeddedStoryFromScrolling } from '../design-system/src/storybook-docs/lib/embedded-story.js';
 import { mountInPageAnchors } from '../design-system/src/storybook-docs/lib/in-page-anchors.js';
 import BrowserFrame from '../design-system/src/storybook-docs/chrome/BrowserFrame';
 import { browserFor, ownsBrowserWindow } from '../design-system/src/storybook-docs/chrome/browserFor';
@@ -114,6 +115,8 @@ if (addons.hasChannel?.()) {
   }
   globalThis.__PLUS_COLOR_MODE_HANDLER__ = fromChannel;
 }
+
+keepEmbeddedStoryFromScrolling();
 
 /** @type { import('@storybook/react-vite').Preview } */
 const preview = {
@@ -513,12 +516,24 @@ const preview = {
             [
               "Overview",
               "Key flows",
-              "Reflections",
-              "Reflection",
-              "No-show",
-              "Report what happened",
+              "Flows",
+              [
+                "Pick up a fill-in or sign up",
+                "Call off or ask for a swap"
+              ],
+              "Screens",
+              [
+                "Sessions"
+              ],
               "Parts",
               [
+                "Sessions",
+                [
+                  "Sessions list",
+                  "Sign up",
+                  "Take a fill-in",
+                  "Call off"
+                ],
                 "Due banner",
                 "Charts",
                 "Reflections table",
@@ -533,7 +548,11 @@ const preview = {
                 "Form feedback",
                 "Roster changes you sent",
                 "Submitted modal"
-              ]
+              ],
+              "Reflections",
+              "Reflection",
+              "No-show",
+              "Report what happened"
             ],
             "*"
           ],

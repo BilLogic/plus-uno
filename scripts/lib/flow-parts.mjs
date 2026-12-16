@@ -244,12 +244,15 @@ export function buildFlowParts(repoRoot) {
     const title = titleOf(src);
     if (!title) continue;
 
-    // A Part is a story file whose title is Flows/<Area>/Parts/<Part> or Flows/<Area>/<Flow>/Parts/<Part>
+    // A Part is a story file whose title is Flows/<Area>/Parts/<Part>, Flows/<Area>/Parts/<Screen>/<Part>, or Flows/<Area>/<Flow>/Parts/<Part>
     const match = title.match(/^Flows\/(.+)\/Parts\/(.+)$/);
     if (!match) continue;
 
     const flowArea = match[1];
-    const partTitle = match[2];
+    const rawPartTitle = match[2];
+    const partTitleSegments = rawPartTitle.split('/');
+    const partTitle = partTitleSegments[partTitleSegments.length - 1];
+    const partScreen = partTitleSegments.length > 1 ? partTitleSegments[0] : null;
 
     // Meta component
     const clean = blankComments(src);
@@ -267,7 +270,8 @@ export function buildFlowParts(repoRoot) {
     const flow =
       allFlows.find((f) => storyFile.startsWith(`${f.source}/`)) ||
       allFlows.find((f) => f.title === `Flows/${flowArea}` || f.name === flowArea || f.area === flowArea) ||
-      allFlows.find((f) => flowArea.endsWith(`/${f.name}`) || flowArea === f.name);
+      allFlows.find((f) => flowArea.endsWith(`/${f.name}`) || flowArea === f.name) ||
+      (partScreen && allFlows.find((f) => f.name === partScreen));
 
     const flowKey = flowArea.includes('/') ? flowArea.split('/').pop() : flowArea;
 
@@ -291,6 +295,9 @@ export function buildFlowParts(repoRoot) {
 
     // Where used from screens whose import graph reaches the component file
     const whereUsed = partWhereUsed(repoRoot, flow, compFile, allFlows, compName);
+    if (partScreen && !whereUsed.includes(partScreen)) {
+      whereUsed.push(partScreen);
+    }
 
     // States from story exports
     const states = partStates(repoRoot, storyFile, src);

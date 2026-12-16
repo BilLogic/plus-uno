@@ -1,0 +1,222 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+
+import { Heading, Link, Tag } from '@/components';
+import { PART_LINKS } from '@/flows/toolkit/ToolkitKeyFlows.jsx';
+import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { GapRow } from './PartPage.jsx';
+import ScaledScreenFrame from './ScaledScreenFrame.jsx';
+import { getScreenStoryId } from './ScreenPage.jsx';
+
+/**
+ * Flow documentation page component.
+ * Displays user story, kind tag, role, numbered steps with live scaled screen thumbnails,
+ * Done when condition, walk player (when recorded), and screens in the flow.
+ */
+export const FlowPage = ({
+    flow,
+    screenStories = {},
+    partLinks = PART_LINKS,
+    screenLinks = {},
+    statesPrefixes = {},
+    area = 'Toolkit',
+}) => {
+    if (!flow) return null;
+
+    const {
+        name,
+        story,
+        role = 'Tutor',
+        kind = 'Happy path',
+        steps = [],
+        doneWhen,
+        walk,
+    } = flow;
+
+    const uniqueScreens = [...new Set(steps.map((s) => s.screen).filter(Boolean))];
+
+    return (
+        <article
+            className="sb-ds-component-docs not-prose"
+            style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 'var(--stack-2xl)',
+                padding: 'var(--pad-y-lg) var(--pad-x-lg)',
+                color: 'var(--ds-text)',
+            }}
+        >
+            {/* Header */}
+            <header style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                <span style={{ ...typeStyle('label-eyebrow'), color: 'var(--ds-text-subtle)' }}>
+                    Flow{area ? ` · ${area}` : ''}
+                </span>
+                <Heading as="h1" size="xl">
+                    {name}
+                </Heading>
+                <p style={{ ...typeStyle('body-lg'), color: 'var(--ds-text-subtle)', margin: 0 }}>
+                    {story}
+                </p>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', marginTop: 'var(--stack-sm)' }}>
+                    <Tag text={kind} color={kind === 'Happy path' ? 'green' : 'orange'} />
+                    <span style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
+                        Role: {role}
+                    </span>
+                </div>
+            </header>
+
+            {/* Block 1: Steps */}
+            <section aria-labelledby="heading-steps">
+                <Heading id="heading-steps" as="h2" size="md">
+                    Steps
+                </Heading>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)', marginTop: 'var(--stack-md)' }}>
+                    {steps.map((st, idx) => {
+                        const stepNum = st.number || idx + 1;
+                        const stateStory = screenStories[st.state];
+                        const statesPrefix = statesPrefixes[st.screen];
+                        const stateId = getScreenStoryId(statesPrefix, st.state);
+                        const screenDocsId = screenLinks[st.screen];
+                        const screenHref = screenDocsId ? `./?path=/docs/${screenDocsId}` : undefined;
+
+                        return (
+                            <div
+                                key={stepNum}
+                                data-testid={`step-row-${stepNum}`}
+                                style={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: 'var(--stack-md)',
+                                    paddingBottom: 'var(--stack-lg)',
+                                    borderBottom: 'var(--border-width-default) solid var(--ds-border)',
+                                }}
+                            >
+                                {/* The step and the parts it uses */}
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', maxInlineSize: 'var(--content-max-width-reading)' }}>
+                                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--inline-sm)' }}>
+                                        <span style={{ ...typeStyle('heading-sm'), color: 'var(--ds-text)' }}>
+                                            {stepNum}.
+                                        </span>
+                                        <span style={{ ...typeStyle('body-default'), color: 'var(--ds-text)' }}>
+                                            {st.text}
+                                        </span>
+                                    </div>
+                                    {st.parts?.length ? (
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)', flexWrap: 'wrap', marginTop: 'var(--stack-sm)' }}>
+                                            <span style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
+                                                Parts:
+                                            </span>
+                                            {st.parts.map((p, pIdx) => {
+                                                const partTarget = partLinks[p];
+                                                const partDocsId = partTarget?.replace(/--part-page-story$/, '--docs');
+                                                return (
+                                                    <React.Fragment key={p}>
+                                                        {partDocsId ? (
+                                                            <Link href={`./?path=/docs/${partDocsId}`} style={{ fontSize: 'inherit' }}>
+                                                                {p}
+                                                            </Link>
+                                                        ) : (
+                                                            <span style={{ color: 'var(--ds-text-subtle)', fontSize: 'inherit' }}>{p}</span>
+                                                        )}
+                                                        {pIdx < st.parts.length - 1 ? (
+                                                            <span style={{ color: 'var(--ds-text-subtle)' }}>·</span>
+                                                        ) : null}
+                                                    </React.Fragment>
+                                                );
+                                            })}
+                                        </div>
+                                    ) : null}
+                                </div>
+
+                                {/* The screen in the state this step reaches */}
+                                <div data-step-screen>
+                                    <ScaledScreenFrame
+                                        storyId={stateId}
+                                        label={`${st.screen}: ${stateStory?.name ?? st.state}`}
+                                        href={screenHref}
+                                        linkText={`Open the ${st.screen} screen`}
+                                    />
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            </section>
+
+            {/* Block 2: Done when */}
+            <section aria-labelledby="heading-done-when">
+                <Heading id="heading-done-when" as="h2" size="md">
+                    Done when
+                </Heading>
+                <p style={{ margin: 'var(--stack-sm) 0 0', ...typeStyle('body-default'), color: 'var(--ds-text-subtle)', fontStyle: 'italic' }}>
+                    {doneWhen}
+                </p>
+            </section>
+
+            {/* Block 3: Play the walk, for a Flow that has one recorded (no gap row if absent) */}
+            {walk ? (
+                <section aria-labelledby="heading-play-the-walk">
+                    <Heading id="heading-play-the-walk" as="h2" size="md">
+                        Play the walk
+                    </Heading>
+                    <div style={{ marginTop: 'var(--stack-sm)' }}>
+                        <ScaledScreenFrame
+                            storyId={getScreenStoryId(
+                                statesPrefixes[walk.screen],
+                                walk.state,
+                            )}
+                            label={`${name}, played from start to end`}
+                        />
+                    </div>
+                </section>
+            ) : null}
+
+            {/* Block 4: Screens in this Flow */}
+            <section aria-labelledby="heading-screens-in-flow">
+                <Heading id="heading-screens-in-flow" as="h2" size="md">
+                    Screens in this Flow
+                </Heading>
+                <ul style={{ margin: 'var(--stack-sm) 0 0', paddingLeft: 'var(--pad-x-lg)', display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                    {uniqueScreens.map((sName) => (
+                        <li key={sName} style={{ ...typeStyle('body-default') }}>
+                            {screenLinks[sName] ? (
+                                <Link href={`./?path=/docs/${screenLinks[sName]}`}>
+                                    {sName}
+                                </Link>
+                            ) : (
+                                <GapRow message={`No docs page for ${sName}`} />
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            </section>
+        </article>
+    );
+};
+
+FlowPage.propTypes = {
+    flow: PropTypes.shape({
+        name: PropTypes.string.isRequired,
+        story: PropTypes.string.isRequired,
+        role: PropTypes.string,
+        kind: PropTypes.string,
+        steps: PropTypes.arrayOf(
+            PropTypes.shape({
+                number: PropTypes.number,
+                text: PropTypes.string.isRequired,
+                screen: PropTypes.string.isRequired,
+                state: PropTypes.string.isRequired,
+                parts: PropTypes.arrayOf(PropTypes.string),
+            }),
+        ).isRequired,
+        doneWhen: PropTypes.string.isRequired,
+        walk: PropTypes.shape({ screen: PropTypes.string, state: PropTypes.string }),
+    }).isRequired,
+    screenStories: PropTypes.object,
+    partLinks: PropTypes.object,
+    screenLinks: PropTypes.object,
+    statesPrefixes: PropTypes.object,
+    area: PropTypes.string,
+};
+
+export default FlowPage;
