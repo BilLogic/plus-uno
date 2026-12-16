@@ -485,7 +485,7 @@ export const StudentPopupNoteEmpty = {
     play: async ({ canvasElement }) => {
         const dialog = await openPopup(canvasElement, 'Iris Calloway');
         await waitFor(() => expect(noteOf(dialog)).toHaveFocus());
-        await expect(noteOf(dialog)).toHaveAttribute('placeholder', 'What did Iris do well, or find hard?');
+        await expect(noteOf(dialog)).toHaveAttribute('placeholder', 'Add notes about this student. They show up in your session reflection.');
         await expect(within(dialog).getByText('Notes save as you type')).toBeInTheDocument();
         await expectWholeFocusRing(dialog, noteOf(dialog));
     },

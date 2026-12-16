@@ -30,9 +30,10 @@ import { DescribedText } from '../sessions/describedControls.jsx';
 import { goalTone } from './StudentRows.jsx';
 import RosterChanges, { EMPTY_REPORT, PreferredNameEdit, reportErrors, reportToSend } from './RosterChanges.jsx';
 import GoalCheckin, { amountOf, cycleOf, goalsShape, strategySentence, useGoalCheckin } from './GoalCheckin.jsx';
+import PastNotes from './PastNotes.jsx';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
-export const PART_PATTERNS = ['Empty', 'Errors', 'Forms'];
+export const PART_PATTERNS = ['Empty', 'Errors', 'Forms', 'Overflow'];
 
 /** How long after typing stops Today's note saves. */
 export const NOTE_SAVE_AFTER_MS = 800;
@@ -399,8 +400,9 @@ const tipItem = (tip, index, idPrefix) => {
  * - **Tips and notes** (open first): Tips, an AI summary of every tutor's
  *   notes, grouped Try, Watch and Avoid, each row opening to why it works and
  *   a confidence tag whose tooltip names the evidence; an info button says
- *   who sees tips and notes. Then Notes: See all notes, and Today's note,
- *   which saves on its own as the tutor types.
+ *   who sees tips and notes. Then Notes: See all notes, Today's note,
+ *   which saves on its own as the tutor types, and Your past notes, a
+ *   collapsed section with the tutor's own earlier notes.
  * - **Goals**: the empty state, until the student's first goal check-in.
  *
  * See all notes turns the same Modal into All notes, every tutor's notes,
@@ -429,6 +431,7 @@ const StudentPopup = ({
     note = '',
     initialTab = 'tips',
     initialView = 'main',
+    initialPastNotes = 'closed',
     initialCheckin,
     initialOpenTips = [],
     initialSaveStatus,
@@ -733,7 +736,7 @@ const StudentPopup = ({
                 <TextArea
                     label="Today’s note"
                     isLabelHidden
-                    placeholder={`What did ${first} do well, or find hard?`}
+                    placeholder="Add notes about this student. They show up in your session reflection."
                     rows={3}
                     value={note}
                     onChange={(event) => {
@@ -745,6 +748,11 @@ const StudentPopup = ({
                     errorMessage={errorMessage}
                 />
                 <VisuallyHidden role="status">{saved ? 'Note saved' : ''}</VisuallyHidden>
+                <PastNotes
+                    notes={notes}
+                    defaultOpen={initialPastNotes === 'open' || initialPastNotes === 'all'}
+                    defaultShowAll={initialPastNotes === 'all'}
+                />
             </Section>
         </div>
     );
@@ -890,7 +898,7 @@ StudentPopup.propTypes = {
     sessionsLeft: PropTypes.number,
     /** The student's tips (`STUDENT_TIPS`): `{ kind, text, why, tutors, sessions, lastSeen }` each; none shows the empty state. */
     tips: PropTypes.arrayOf(tipShape),
-    /** Every tutor's notes about the student, newest first (`STUDENT_NOTES`): `{ when, author, text }` each. */
+    /** Every tutor's notes about the student, newest first (`STUDENT_NOTES`): `{ when, author, text }` each. Holds earlier sessions' notes only, never the current session's. Feeds Tips, All notes, and Your past notes. */
     notes: PropTypes.arrayOf(noteShape),
     /** The student's goals (`STUDENT_GOALS`), for the Goals tab and the goal check-in; none shows the empty state and no check-in. */
     goals: goalsShape,
@@ -902,6 +910,8 @@ StudentPopup.propTypes = {
     initialTab: PropTypes.oneOf(['tips', 'goals']),
     /** The view it opens on: `main` (the tabs), `notes` (All notes), `checkin` (the goal check-in) or `report` (Report a roster change): a drawn state's story. */
     initialView: PropTypes.oneOf(['main', 'notes', 'checkin', 'report']),
+    /** How Your past notes starts: `closed` (default), `open` (the latest 3 shown), or `all`: a drawn state's story. */
+    initialPastNotes: PropTypes.oneOf(['closed', 'open', 'all']),
     /** How Report a roster change is filled when it opens on `report`: `{ change, detail, match, note }`, a drawn state's story. */
     initialReport: PropTypes.shape({
         change: PropTypes.oneOf(['moved', 'left', 'same', 'other']),

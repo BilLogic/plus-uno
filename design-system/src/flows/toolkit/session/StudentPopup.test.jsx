@@ -76,7 +76,7 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         render(<Harness />);
         expect(field()).toHaveFocus();
         expect(field()).toHaveValue('');
-        expect(field()).toHaveAttribute('placeholder', 'What did Iris do well, or find hard?');
+        expect(field()).toHaveAttribute('placeholder', 'Add notes about this student. They show up in your session reflection.');
         expect(field()).toHaveAttribute('rows', '3');
         expect(screen.getByText('Notes save as you type')).toBeInTheDocument();
     });
@@ -87,7 +87,8 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         const who = screen.getByRole('button', { name: 'Who sees this' });
         expect(who).toHaveAccessibleDescription('Tutors and supervisors see tips and notes.');
         expect(screen.queryByText(/Only tutors/)).toBeNull();
-        const rows = screen.getAllByRole('button', { expanded: false }).filter((b) => b.closest('.plus-accordion'));
+        const tipsSection = screen.getByTestId('student-popup-tips');
+        const rows = within(tipsSection).getAllByRole('button', { expanded: false }).filter((b) => b.closest('.plus-accordion'));
         expect(rows.map((b) => b.textContent)).toEqual([
             'TryHave her explain 3×2 as adding 2 three times',
             'WatchCheck in when she starts filming',
