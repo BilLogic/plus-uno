@@ -77,18 +77,6 @@ function ownFiles(repoRoot, record, ext) {
 const stylesheetsOf = (repoRoot, record) =>
   ownFiles(repoRoot, record, '.scss').filter((f) => !path.basename(f).startsWith('_'));
 
-/** The shared non-partial `.scss` under `lib/` that components import (FieldFrame, MenuGroup, ...),
- * repo-relative, sorted. No component owns them, so the per-component scan misses them. */
-function libStylesheets(repoRoot) {
-  const dir = path.join(repoRoot, SRC, 'lib');
-  if (!fs.existsSync(dir)) return [];
-  return fs
-    .readdirSync(dir, { recursive: true })
-    .filter((f) => f.endsWith('.scss') && !path.basename(f).startsWith('_'))
-    .map((f) => path.join(SRC, 'lib', f))
-    .sort();
-}
-
 /** The `.scss` paths `main.scss` already loads, as repo-relative paths. */
 function loadedByMain(repoRoot) {
   const main = read(repoRoot, `${SRC}/styles/main.scss`);
@@ -116,6 +104,39 @@ function buildCss(repoRoot, owned) {
     '',
   ].join('\n');
   return `${header}${out.css}`;
+}
+
+/** Folders under design-system/src whose styles reach product UI (docs chrome is left out). */
+const STYLED_ROOTS = ['assets', 'lib', 'components', 'templates'];
+
+/** Every non-partial `.scss` under the styled roots, repo-relative, sorted. */
+function sourceStylesheets(repoRoot) {
+  const out = [];
+  for (const root of STYLED_ROOTS) {
+    const dir = path.join(repoRoot, SRC, root);
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir, { recursive: true })) {
+      if (f.endsWith('.scss') && !path.basename(f).startsWith('_')) out.push(path.join(SRC, root, f));
+    }
+  }
+  return out.sort();
+}
+
+/**
+ * The `plus-` classes some source stylesheet styles but the compiled stylesheet
+ * lacks, each with the first file that styles it. A class here renders unstyled
+ * on every canvas board that uses it.
+ */
+export function unstyledClasses(css, repoRoot = REPO_ROOT) {
+  const have = new Set(classesIn(css));
+  const missing = new Map();
+  for (const f of sourceStylesheets(repoRoot)) {
+    const out = sass.compile(path.join(repoRoot, f), compileOptions(repoRoot));
+    for (const c of classesIn(out.css)) {
+      if (c.startsWith('plus-') && !have.has(c) && !missing.has(c)) missing.set(c, f);
+    }
+  }
+  return [...missing].map(([cls, file]) => ({ cls, file })).sort((a, b) => a.cls.localeCompare(b.cls));
 }
 
 /** Class tokens that appear in selectors of a compiled stylesheet. */
@@ -229,7 +250,7 @@ export function artifacts(repoRoot = REPO_ROOT) {
   const names = indexedComponents(repoRoot);
   const records = new Map(JSON.parse(read(repoRoot, COMPONENTS_JSON)).components.map((c) => [c.name, c]));
   const ownedBy = new Map(names.map((n) => [n, stylesheetsOf(repoRoot, records.get(n))]));
-  const css = buildCss(repoRoot, [...ownedBy.values(), libStylesheets(repoRoot)]);
+  const css = buildCss(repoRoot, [...ownedBy.values(), sourceStylesheets(repoRoot)]);
   const allClasses = new Set(classesIn(css));
   return [
     { file: CSS_FILE, content: css },
