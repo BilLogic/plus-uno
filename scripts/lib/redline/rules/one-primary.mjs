@@ -37,6 +37,7 @@ export default {
           expected: `one enabled Primary per area; ${group.length} here (${group.map((o) => o.label).join(', ')})`,
           measured: group.length,
           offset: group.length - 1,
+          at: b.id,
         });
       }
     }

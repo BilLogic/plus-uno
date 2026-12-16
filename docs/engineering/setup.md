@@ -345,8 +345,9 @@ holds the container's tag to the Playwright version in `package-lock.json`.
 
 The redline check runs on demand: `npm run redline -- --url <url>` measures a
 page at four widths against the rules in `scripts/lib/redline/rules/` and
-reports, exit 0. Its known-bad fixture is the `Get started/Redline fixtures`
-story.
+reports, exit 0. Pass `--overlay <dir>` to draw findings and guides onto the
+page and save full-page screenshot PNGs to the directory before reporting. Its
+known-bad fixture is the `Get started/Redline fixtures` story.
 
 The same workflow runs the design system's unit suite, `npm run
 test:design-system` (vitest on jsdom, no browser), as its own `design-system`

@@ -44,11 +44,12 @@ export default {
           expected: `at least ${need} (${token}${shortNote}) from the screen's ${side} edge`,
           measured: round(have),
           offset: round(have - need),
+          at: m.id,
         });
       }
       const body = elements.find((e) => is(e, 'dialogBody') && hasAncestor(e, index, (a) => a === m));
       if (body && body.box.height < modal.bodyMin - TOLERANCE) {
-        findings.push({ selector: body.selector, label: m.label, expected: `a body at least ${modal.bodyMin} (--modal-body-min-height) tall`, measured: round(body.box.height), offset: round(body.box.height - modal.bodyMin) });
+        findings.push({ selector: body.selector, label: m.label, expected: `a body at least ${modal.bodyMin} (--modal-body-min-height) tall`, measured: round(body.box.height), offset: round(body.box.height - modal.bodyMin), at: body.id });
       }
     }
     return findings;

@@ -18,7 +18,7 @@ export default {
       // and the table it holds are one table, so only the outer one is named.
       const outer = findAncestor(table, index, (a) => is(a, 'card') || isTable(a));
       if (!outer || isTable(outer)) continue;
-      findings.push({ selector: table.selector, label: table.label, expected: 'no Table inside a Card', measured: `inside the Card ${outer.selector} "${outer.label}"`, offset: null });
+      findings.push({ selector: table.selector, label: table.label, expected: 'no Table inside a Card', measured: `inside the Card ${outer.selector} "${outer.label}"`, offset: null, at: table.id });
     }
     return findings;
   },

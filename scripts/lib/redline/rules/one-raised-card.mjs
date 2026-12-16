@@ -24,6 +24,7 @@ export default {
       expected: `one floating Card per view; "${first.label}" floats first`,
       measured: cards.length,
       offset: cards.length - 1,
+      at: c.id,
     }));
   },
 };

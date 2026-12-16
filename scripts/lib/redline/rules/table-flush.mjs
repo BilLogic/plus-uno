@@ -19,11 +19,11 @@ export default {
       const { cells, edge, overflows } = t.table;
       const start = round(cells.left - edge.left);
       if (Math.abs(start) > TOLERANCE) {
-        findings.push({ selector: t.selector, label: t.label, expected: `first cell flush with the Section's start edge (${round(edge.left)})`, measured: round(cells.left), offset: start });
+        findings.push({ selector: t.selector, label: t.label, expected: `first cell flush with the Section's start edge (${round(edge.left)})`, measured: round(cells.left), offset: start, at: t.id });
       }
       const end = round(cells.right - edge.right);
       if (!overflows && Math.abs(end) > TOLERANCE) {
-        findings.push({ selector: t.selector, label: t.label, expected: `last cell flush with the Section's end edge (${round(edge.right)})`, measured: round(cells.right), offset: end });
+        findings.push({ selector: t.selector, label: t.label, expected: `last cell flush with the Section's end edge (${round(edge.right)})`, measured: round(cells.right), offset: end, at: t.id });
       }
     }
     return findings;

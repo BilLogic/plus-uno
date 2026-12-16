@@ -14,7 +14,7 @@ export default {
     for (const card of elements.filter((e) => is(e, 'card'))) {
       const outer = findAncestor(card, index, (a) => is(a, 'card'));
       if (!outer) continue;
-      findings.push({ selector: card.selector, label: card.label, expected: 'no Card inside a Card', measured: `inside the Card ${outer.selector} "${outer.label}"`, offset: null });
+      findings.push({ selector: card.selector, label: card.label, expected: 'no Card inside a Card', measured: `inside the Card ${outer.selector} "${outer.label}"`, offset: null, at: card.id });
     }
     return findings;
   },

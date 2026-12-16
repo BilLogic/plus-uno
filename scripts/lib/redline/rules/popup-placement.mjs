@@ -15,7 +15,7 @@ import { TOLERANCE, round } from './shared.mjs';
 
 const right = (b) => b.left + b.width;
 const bottom = (b) => b.top + b.height;
-const finding = (e, expected, measured, offset) => ({ selector: e.selector, label: e.label, expected, measured: round(measured), offset: round(offset) });
+const finding = (e, expected, measured, offset) => ({ selector: e.selector, label: e.label, expected, measured: round(measured), offset: round(offset), at: e.id });
 
 /** The side the layer sits on: the one the positioner reports, else read from the boxes. */
 function sideOf(p, t, reported) {

@@ -92,9 +92,9 @@ test('every rule cites the repo doc that owns it, and the section it names is in
   }
 });
 
-test('a finding carries the full shape: rule, severity, selector, label, expected, measured, offset, width, source', () => {
+test('a finding carries the full shape: rule, severity, selector, label, expected, measured, offset, width, source, at', () => {
   const [finding] = run([column(14)], 'token-step');
-  assert.deepEqual(Object.keys(finding).sort(), ['expected', 'label', 'measured', 'offset', 'rule', 'selector', 'severity', 'source', 'width'].sort());
+  assert.deepEqual(Object.keys(finding).sort(), ['at', 'expected', 'label', 'measured', 'offset', 'rule', 'selector', 'severity', 'source', 'width'].sort());
   assert.equal(finding.width, 1440);
   assert.equal(finding.severity, 'report');
 });

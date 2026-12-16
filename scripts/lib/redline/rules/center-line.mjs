@@ -13,7 +13,7 @@
  * center.
  */
 
-import { TOLERANCE, modes, round } from './shared.mjs';
+import { TOLERANCE, boxOf, modes, round } from './shared.mjs';
 
 const center = (box) => box.top + box.height / 2;
 
@@ -24,6 +24,7 @@ export default {
   source: 'design-system/src/templates/Frame/Frame.mdx § Default',
   judge({ elements }) {
     const findings = [];
+    const passes = [];
     for (const row of elements) {
       if (row.direction !== 'row' || row.wrap || !row.items) continue;
       if (row.align && /baseline/.test(row.align)) continue;
@@ -37,22 +38,31 @@ export default {
           expected: `items on one center line; no line holds more of them (${lines.map(round).join(', ')})`,
           measured: items.map((i) => round(center(i))).join(', '),
           offset: round(Math.max(...lines) - Math.min(...lines)),
+          at: row.id,
         });
         continue;
       }
       const [line] = lines;
       for (const item of items) {
         const offset = round(center(item) - line);
-        if (Math.abs(offset) <= TOLERANCE) continue;
+        if (Math.abs(offset) <= TOLERANCE) {
+          passes.push({
+            at: boxOf(item),
+            guide: { axis: 'y', at: round(line) },
+          });
+          continue;
+        }
         findings.push({
           selector: item.selector ?? row.selector,
           label: item.label ?? row.label,
           expected: `vertical center on the row's center line (${round(line)})`,
           measured: round(center(item)),
           offset,
+          at: boxOf(item),
+          guide: { axis: 'y', at: round(line) },
         });
       }
     }
-    return findings;
+    return { findings, passes };
   },
 };

@@ -20,7 +20,7 @@
  */
 
 import { STATIC_CONTAINERS, is } from '../parts.mjs';
-import { TOLERANCE, groupBy, mode, round, sameLine } from './shared.mjs';
+import { TOLERANCE, boxOf, groupBy, mode, round, sameLine } from './shared.mjs';
 
 const LEFT_ALIGNED = new Set(['normal', 'stretch', 'flex-start', 'start', 'self-start', 'left']);
 
@@ -28,6 +28,7 @@ function navigation(elements) {
   const listed = elements.filter((e) => e.nav?.region && e.lead !== null && e.lead !== undefined);
   const sets = groupBy(listed, (e) => `${e.nav.region}|${e.nav.depth}`);
   const findings = [];
+  const passes = [];
   for (const members of sets.values()) {
     if (members.length < 2) continue;
     // Side by side, the members are a tab row: there is no left edge to share.
@@ -35,21 +36,30 @@ function navigation(elements) {
     const edge = mode(members.map((m) => m.lead));
     for (const m of members) {
       const offset = round(m.lead - edge);
-      if (Math.abs(offset) <= TOLERANCE) continue;
+      if (Math.abs(offset) <= TOLERANCE) {
+        passes.push({
+          at: m.id,
+          guide: { axis: 'x', at: round(edge) },
+        });
+        continue;
+      }
       findings.push({
         selector: m.selector,
         label: m.label,
         expected: `text and icons on one left edge with the list's other ${m.nav.part === 'title' ? 'rows' : 'rows and headings'} (${round(edge)}); highlights hang outside it`,
         measured: round(m.lead),
         offset,
+        at: m.id,
+        guide: { axis: 'x', at: round(edge) },
       });
     }
   }
-  return findings;
+  return { findings, passes };
 }
 
 function containers(elements) {
   const findings = [];
+  const passes = [];
   for (const c of elements) {
     if (!STATIC_CONTAINERS.some((part) => is(c, part))) continue;
     if (c.direction !== 'column' || c.wrap || !c.items || c.items.length < 2) continue;
@@ -58,7 +68,13 @@ function containers(elements) {
     const right = mode(c.items.map((i) => i.left + i.width));
     for (const item of c.items) {
       const offset = round(item.left - edge);
-      if (Math.abs(offset) <= TOLERANCE) continue;
+      if (Math.abs(offset) <= TOLERANCE) {
+        passes.push({
+          at: boxOf(item),
+          guide: { axis: 'x', at: round(edge) },
+        });
+        continue;
+      }
       const bleed = offset < 0 && Math.abs(item.left + item.width - right + offset) <= TOLERANCE;
       if (bleed) continue;
       findings.push({
@@ -67,10 +83,12 @@ function containers(elements) {
         expected: `box on the left edge the other blocks in ${c.selector} share (${round(edge)})`,
         measured: round(item.left),
         offset,
+        at: boxOf(item),
+        guide: { axis: 'x', at: round(edge) },
       });
     }
   }
-  return findings;
+  return { findings, passes };
 }
 
 export default {
@@ -79,6 +97,17 @@ export default {
   severity: 'report',
   source: 'design-system/src/components/navigation/Sidebar/Sidebar.mdx § Parts',
   judge({ elements }) {
-    return [...navigation(elements), ...containers(elements)];
+    const nav = navigation(elements);
+    const cont = containers(elements);
+    const findings = [...nav.findings, ...cont.findings];
+    const seen = new Set();
+    const passes = [];
+    for (const p of [...nav.passes, ...cont.passes]) {
+      const key = typeof p.at === 'string' ? p.at : `${p.at.left},${p.at.top}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      passes.push(p);
+    }
+    return { findings, passes };
   },
 };

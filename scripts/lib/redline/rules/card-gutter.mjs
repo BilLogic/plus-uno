@@ -43,6 +43,7 @@ export default {
           expected: `a gutter equal to the cards' pad (${round(pad)})`,
           measured: round(gutter),
           offset: round(gutter - pad),
+          at: { left: round(a.box.left + a.box.width), top: a.box.top, width: round(gutter), height: a.box.height },
         });
       }
     }

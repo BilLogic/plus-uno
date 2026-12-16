@@ -5,6 +5,9 @@ export const TOLERANCE = 0.5;
 
 export const round = (n) => Math.round(n * 100) / 100;
 
+/** A box object from an item with left, top, width, and height. */
+export const boxOf = (item) => ({ left: item.left, top: item.top, width: item.width, height: item.height });
+
 /** The value in `values` closest to `value`. */
 export const nearest = (value, values) => values.reduce((best, v) => (Math.abs(v - value) < Math.abs(best - value) ? v : best));
 

@@ -24,7 +24,7 @@ export default {
     const findings = [];
     for (const e of elements) {
       if (!dropsShadow(e.shadow) || e.floats || overlay(e) || hasAncestor(e, index, overlay)) continue;
-      findings.push({ selector: e.selector, label: e.label, expected: 'no shadow on a box in the page flow; only an overlay or the raised Card lifts', measured: e.shadow, offset: null });
+      findings.push({ selector: e.selector, label: e.label, expected: 'no shadow on a box in the page flow; only an overlay or the raised Card lifts', measured: e.shadow, offset: null, at: e.id });
     }
     return findings;
   },

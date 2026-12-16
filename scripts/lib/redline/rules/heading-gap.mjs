@@ -36,6 +36,8 @@ export default {
         expected: `heading farther from its list than the ${round(between)} between its items`,
         measured: round(fromHeading),
         offset: round(fromHeading - between),
+        at: list.id,
+        second: list.heading.id ?? { left: list.heading.left, top: list.heading.top, width: list.heading.width, height: list.heading.height },
       });
     }
     return findings;
