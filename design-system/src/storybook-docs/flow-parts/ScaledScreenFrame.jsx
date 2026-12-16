@@ -1,6 +1,7 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
+import { Spinner } from '@/components';
 import { EMBEDDED_PARAM } from '@/storybook-docs/lib/embedded-story.js';
 
 const STAGE_WIDTH = 1280;
@@ -15,12 +16,29 @@ export const storyFrameSrc = (storyId) => `iframe.html?viewMode=story&id=${story
  * 1280 by 800 in its own frame and scaled down to the width it is given. Its
  * own frame runs the story's play function, so a state a click reaches shows
  * as that state, and keeps the screen's headings out of the docs outline.
+ * The story loads when the frame comes near the viewport, one screen at a
+ * time as a reader scrolls, and a Spinner stands in until it has.
  * With `href` the frame is a picture that links there; without it the screen
  * can be used in place.
  */
 export const ScaledScreenFrame = ({ storyId, label, href }) => {
     const containerRef = useRef(null);
     const [scale, setScale] = useState(FALLBACK_SCALE);
+    const [near, setNear] = useState(typeof IntersectionObserver === 'undefined');
+    const [loaded, setLoaded] = useState(false);
+
+    useEffect(() => {
+        const container = containerRef.current;
+        if (near || !container) return undefined;
+        const observer = new IntersectionObserver(
+            (entries) => { if (entries.some((entry) => entry.isIntersecting)) setNear(true); },
+            { rootMargin: '200px' },
+        );
+        observer.observe(container);
+        return () => observer.disconnect();
+    }, [near]);
+
+    useEffect(() => setLoaded(false), [storyId]);
 
     useLayoutEffect(() => {
         const container = containerRef.current;
@@ -40,6 +58,7 @@ export const ScaledScreenFrame = ({ storyId, label, href }) => {
         <div
             ref={containerRef}
             data-scaled-screen-frame
+            data-story-id={storyId}
             className="docs-story not-prose sb-unstyled"
             style={{
                 inlineSize: '100%',
@@ -51,24 +70,31 @@ export const ScaledScreenFrame = ({ storyId, label, href }) => {
                 borderRadius: 'var(--radius-md)',
             }}
         >
-            <iframe
-                key={storyId}
-                src={storyFrameSrc(storyId)}
-                title={label}
-                loading="lazy"
-                tabIndex={href ? -1 : undefined}
-                style={{
-                    inlineSize: STAGE_WIDTH,
-                    blockSize: STAGE_HEIGHT,
-                    border: 0,
-                    position: 'absolute',
-                    insetBlockStart: 0,
-                    insetInlineStart: 0,
-                    transform: `scale(${scale})`,
-                    transformOrigin: 'top left',
-                    pointerEvents: href ? 'none' : 'auto',
-                }}
-            />
+            {loaded ? null : (
+                <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}>
+                    <Spinner label={`Loading ${label}`} />
+                </div>
+            )}
+            {near ? (
+                <iframe
+                    key={storyId}
+                    src={storyFrameSrc(storyId)}
+                    title={label}
+                    onLoad={() => setLoaded(true)}
+                    tabIndex={href ? -1 : undefined}
+                    style={{
+                        inlineSize: STAGE_WIDTH,
+                        blockSize: STAGE_HEIGHT,
+                        border: 0,
+                        position: 'absolute',
+                        insetBlockStart: 0,
+                        insetInlineStart: 0,
+                        transform: `scale(${scale})`,
+                        transformOrigin: 'top left',
+                        pointerEvents: href ? 'none' : 'auto',
+                    }}
+                />
+            ) : null}
         </div>
     );
 

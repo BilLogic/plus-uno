@@ -46,11 +46,11 @@ export const PickUpAFillInOrSignUp = {
         await expect(step3).toBeInTheDocument();
 
         // 3. Each row holds the screen in the state the step reaches, as that state's own story
-        const shown = [step1, step2, step3].map((row) => row.querySelector('[data-scaled-screen-frame] iframe')?.getAttribute('src'));
+        const shown = [step1, step2, step3].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'iframe.html?viewMode=story&id=flows-toolkit-screens-sessions-states--open-to-you-schedule&embedded',
-            'iframe.html?viewMode=story&id=flows-toolkit-screens-sessions-states--taken&embedded',
-            'iframe.html?viewMode=story&id=flows-toolkit-screens-sessions-states--signed-up&embedded',
+            'flows-toolkit-screens-sessions-states--open-to-you-schedule',
+            'flows-toolkit-screens-sessions-states--taken',
+            'flows-toolkit-screens-sessions-states--signed-up',
         ]);
 
         // 4. Done when text

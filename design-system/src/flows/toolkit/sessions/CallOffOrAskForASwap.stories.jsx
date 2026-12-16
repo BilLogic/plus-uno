@@ -46,11 +46,11 @@ export const CallOffOrAskForASwap = {
         await expect(step3).toBeInTheDocument();
 
         // 3. Each row holds the screen in the state the step reaches, as that state's own story
-        const shown = [step1, step2, step3].map((row) => row.querySelector('[data-scaled-screen-frame] iframe')?.getAttribute('src'));
+        const shown = [step1, step2, step3].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'iframe.html?viewMode=story&id=flows-toolkit-screens-sessions-states--call-off-menu&embedded',
-            'iframe.html?viewMode=story&id=flows-toolkit-screens-sessions-states--call-off-form&embedded',
-            'iframe.html?viewMode=story&id=flows-toolkit-screens-sessions-states--call-off-sent&embedded',
+            'flows-toolkit-screens-sessions-states--call-off-menu',
+            'flows-toolkit-screens-sessions-states--call-off-form',
+            'flows-toolkit-screens-sessions-states--call-off-sent',
         ]);
 
         // 4. Done when text
