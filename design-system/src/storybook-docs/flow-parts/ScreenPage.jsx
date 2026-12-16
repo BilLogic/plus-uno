@@ -1,75 +1,55 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { toId, storyNameFromExport } from 'storybook/internal/csf';
 
 import { Heading, Link } from '@/components';
 import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { GapRow } from './PartPage.jsx';
 import ScaledScreenFrame from './ScaledScreenFrame.jsx';
 import StatePicker from './StatePicker.jsx';
 
-export const SESSIONS_PURPOSE = "Toolkit › Sessions: what is open to the tutor and their own schedule on one page. Open to you lists the fill-ins and weekly slots that fit the tutor's week, with a count, a pager and one action per row: Take session on a fill-in, Sign up on a weekly slot.";
+/**
+ * Derives a story id from a story prefix/title and export key / story object
+ * using Storybook CSF rules.
+ */
+export function getScreenStoryId(prefixOrTitle, exportKey, storyObj) {
+    const name = storyObj?.name || storyNameFromExport(exportKey);
+    return toId(prefixOrTitle, name);
+}
 
-export const SESSIONS_PARTS = [
-    {
-        name: 'Sessions list',
-        purpose: "Open to you (fill-ins and weekly slots that fit the tutor's week, one action per row) and the Schedule below it, Mine or All sessions as a list or a week Calendar.",
-        storyId: 'flows-toolkit-parts-sessions-sessions-list--part-page-story',
-    },
-    {
-        name: 'Sign up',
-        purpose: "One step: when, the dates, who is on it, and whether it fits the tutor's week.",
-        storyId: 'flows-toolkit-parts-sessions-sign-up--part-page-story',
-    },
-    {
-        name: 'Take a fill-in',
-        purpose: 'Immediate confirmation flag with an 8-second undo countdown when taking an open fill-in session.',
-        storyId: 'flows-toolkit-parts-sessions-take-a-fill-in--part-page-story',
-    },
-    {
-        name: 'Call off',
-        purpose: 'Modal form to request a swap or call off a session with a required reason and 12-hour policy notice.',
-        storyId: 'flows-toolkit-parts-sessions-call-off--part-page-story',
-    },
-];
-
-export const SESSIONS_FLOW_LINKS = [
-    {
-        name: 'Pick up a fill-in or sign up',
-        storyId: 'flows-toolkit-flows-pick-up-a-fill-in-or-sign-up--pick-up-a-fill-in-or-sign-up',
-    },
-    {
-        name: 'Call off or ask for a swap',
-        storyId: 'flows-toolkit-flows-call-off-or-ask-for-a-swap--call-off-or-ask-for-a-swap',
-    },
-];
-
-export const slugify = (str) =>
-    str
-        .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-        .toLowerCase()
-        .replace(/[^a-z0-9-]+/g, '-')
-        .replace(/^-+|-+$/g, '');
+/** Whether a story is test-only: marked with '!dev' or named 'Test: ...' */
+const isTestStory = (k, story) => {
+    if (k === 'default' || k.startsWith('__')) return true;
+    const tags = story?.tags || story?.parameters?.tags || [];
+    if (tags.includes('!dev') || tags.includes('test')) return true;
+    const name = story?.name || '';
+    if (name.startsWith('Test:')) return true;
+    return false;
+};
 
 /**
- * Screen documentation page for Sessions.
+ * Generic Screen documentation page.
  * Displays eyebrow, title, purpose, one-canvas state picker with live scaled preview,
  * table of owned parts, and links to flows passing through this screen.
  */
 export const ScreenPage = ({
-    name = 'Sessions',
-    area = 'Toolkit',
-    purpose = SESSIONS_PURPOSE,
+    name,
+    area,
+    purpose,
     stories = {},
     stateKeys = [],
     defaultState,
-    parts = SESSIONS_PARTS,
-    flows = SESSIONS_FLOW_LINKS,
-    statesStoryPrefix = 'flows-toolkit-screens-sessions-states',
+    parts = [],
+    flows = [],
+    statesStoryPrefix,
 }) => {
-    // Filter out Test stories if stateKeys not explicitly passed
+    // Filter out test-only stories by tags or Test: name when stateKeys not explicitly passed
     const activeKeys = stateKeys.length > 0
         ? stateKeys
-        : Object.keys(stories).filter((k) => k !== 'default' && !k.startsWith('__') && !k.startsWith('Test') && !stories[k]?.name?.startsWith('Test:'));
+        : Object.keys(stories).filter((k) => !isTestStory(k, stories[k]));
+
+    const defaultKey = defaultState ?? activeKeys[0];
 
     return (
         <article
@@ -80,20 +60,21 @@ export const ScreenPage = ({
                 gap: 'var(--stack-2xl)',
                 padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                 color: 'var(--ds-text)',
-                maxWidth: 'var(--docs-stage-max-width, 1200px)',
             }}
         >
             {/* Header */}
             <header style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                 <span style={{ ...typeStyle('label-eyebrow'), color: 'var(--ds-text-subtle)' }}>
-                    Screen · {area}
+                    Screen{area ? ` · ${area}` : ''}
                 </span>
                 <Heading as="h1" size="xl">
                     {name}
                 </Heading>
-                <p style={{ ...typeStyle('body-lg'), color: 'var(--ds-text-subtle)', margin: 0 }}>
-                    {purpose}
-                </p>
+                {purpose ? (
+                    <p style={{ ...typeStyle('body-lg'), color: 'var(--ds-text-subtle)', margin: 0 }}>
+                        {purpose}
+                    </p>
+                ) : null}
             </header>
 
             {/* Block 1: States */}
@@ -102,18 +83,23 @@ export const ScreenPage = ({
                     States
                 </Heading>
                 <div style={{ marginTop: 'var(--stack-md)' }}>
-                    <StatePicker
-                        stories={stories}
-                        stateKeys={activeKeys}
-                        defaultStateKey={defaultState ?? activeKeys[0]}
-                        getStoryId={(key) => `${statesStoryPrefix}--${slugify(key)}`}
-                        renderFrame={(activeStory, activeKey) => (
-                            <ScaledScreenFrame
-                                storyId={`${statesStoryPrefix}--${slugify(activeKey)}`}
-                                label={`${name}: ${activeStory?.name ?? activeKey}`}
-                            />
-                        )}
-                    />
+                    {activeKeys.length > 0 ? (
+                        <StatePicker
+                            key={defaultKey}
+                            stories={stories}
+                            stateKeys={activeKeys}
+                            defaultStateKey={defaultKey}
+                            getStoryId={(key, story) => getScreenStoryId(statesStoryPrefix, key, story)}
+                            renderFrame={(activeStory, activeKey) => (
+                                <ScaledScreenFrame
+                                    storyId={getScreenStoryId(statesStoryPrefix, activeKey, activeStory)}
+                                    label={`${name}: ${activeStory?.name ?? activeKey}`}
+                                />
+                            )}
+                        />
+                    ) : (
+                        <GapRow message="No states declared" />
+                    )}
                 </div>
             </section>
 
@@ -123,28 +109,36 @@ export const ScreenPage = ({
                     Parts
                 </Heading>
                 <div style={{ marginTop: 'var(--stack-md)' }}>
-                    <DocsTable>
-                        <thead>
-                            <tr>
-                                <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)', width: '220px' }}>Name</th>
-                                <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Purpose</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {parts.map((p) => (
-                                <tr key={p.name}>
-                                    <td style={{ ...typeStyle('body-sm'), fontWeight: 'var(--weight-medium, 500)' }}>
-                                        <Link href={`./?path=/story/${p.storyId}`}>
-                                            {p.name}
-                                        </Link>
-                                    </td>
-                                    <td style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                                        {p.purpose}
-                                    </td>
+                    {parts.length > 0 ? (
+                        <DocsTable>
+                            <thead>
+                                <tr>
+                                    <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Name</th>
+                                    <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Purpose</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </DocsTable>
+                            </thead>
+                            <tbody>
+                                {parts.map((p) => (
+                                    <tr key={p.name}>
+                                        <td style={{ ...typeStyle('body-sm'), fontWeight: 'var(--type-weight-medium)' }}>
+                                            {p.docsId ? (
+                                                <Link href={`./?path=/docs/${p.docsId}`}>
+                                                    {p.name}
+                                                </Link>
+                                            ) : (
+                                                <GapRow message={`No docs page for ${p.name}`} />
+                                            )}
+                                        </td>
+                                        <td style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
+                                            {p.purpose}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </DocsTable>
+                    ) : (
+                        <GapRow message="No parts declared" />
+                    )}
                 </div>
             </section>
 
@@ -153,40 +147,49 @@ export const ScreenPage = ({
                 <Heading id="heading-flows" as="h2" size="md">
                     Flows
                 </Heading>
-                <ul style={{ margin: 'var(--stack-sm) 0 0', paddingLeft: 'var(--pad-x-lg)', display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                    {flows.map((fl) => (
-                        <li key={fl.name} style={{ ...typeStyle('body-default') }}>
-                            <Link href={`./?path=/story/${fl.storyId}`}>
-                                {fl.name}
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
+                {flows.length > 0 ? (
+                    <ul style={{ margin: 'var(--stack-sm) 0 0', paddingLeft: 'var(--pad-x-lg)', display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                        {flows.map((fl) => (
+                            <li key={fl.name} style={{ ...typeStyle('body-default') }}>
+                                {fl.docsId ? (
+                                    <Link href={`./?path=/docs/${fl.docsId}`}>
+                                        {fl.name}
+                                    </Link>
+                                ) : (
+                                    <GapRow message={`No docs page for ${fl.name}`} />
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <GapRow message="No flows declared" />
+                )}
             </section>
         </article>
     );
 };
 
 ScreenPage.propTypes = {
-    name: PropTypes.string,
+    name: PropTypes.string.isRequired,
     area: PropTypes.string,
     purpose: PropTypes.string,
     stories: PropTypes.object.isRequired,
     stateKeys: PropTypes.arrayOf(PropTypes.string),
+    defaultState: PropTypes.string,
     parts: PropTypes.arrayOf(
         PropTypes.shape({
             name: PropTypes.string.isRequired,
             purpose: PropTypes.string.isRequired,
-            storyId: PropTypes.string.isRequired,
+            docsId: PropTypes.string,
         }),
     ),
     flows: PropTypes.arrayOf(
         PropTypes.shape({
             name: PropTypes.string.isRequired,
-            storyId: PropTypes.string.isRequired,
+            docsId: PropTypes.string,
         }),
     ),
-    statesStoryPrefix: PropTypes.string,
+    statesStoryPrefix: PropTypes.string.isRequired,
 };
 
 export default ScreenPage;

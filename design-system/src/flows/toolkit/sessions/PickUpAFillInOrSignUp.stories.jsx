@@ -10,6 +10,7 @@ const renderFlowDocs = () => (
     <FlowPage
         flow={PICK_UP_OR_SIGN_UP}
         screenStories={sessionsStates}
+        screenLinks={{ Sessions: 'flows-toolkit-screens-sessions--docs' }}
     />
 );
 
@@ -48,12 +49,16 @@ export const PickUpAFillInOrSignUp = {
         // 3. Each row holds the screen in the state the step reaches, as that state's own story
         const shown = [step1, step2, step3].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'flows-toolkit-screens-sessions-states--open-to-you-schedule',
-            'flows-toolkit-screens-sessions-states--taken',
-            'flows-toolkit-screens-sessions-states--signed-up',
+            'flows-toolkit-screens-sessions-states--sessions-open-to-you-schedule',
+            'flows-toolkit-screens-sessions-states--sessions-taken',
+            'flows-toolkit-screens-sessions-states--signed-up-the-tuesdays-are-in-your-schedule',
         ]);
 
         // 4. Done when text
         await expect(canvas.getByText(PICK_UP_OR_SIGN_UP.doneWhen)).toBeInTheDocument();
+
+        // 5. Screen link in "Screens in this Flow"
+        const screenLink = canvas.getByRole('link', { name: 'Sessions' });
+        await expect(screenLink).toHaveAttribute('href', './?path=/docs/flows-toolkit-screens-sessions--docs');
     },
 };

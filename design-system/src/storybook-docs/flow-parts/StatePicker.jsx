@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { Link, Select } from '@/components';
@@ -25,7 +25,7 @@ export function groupAndLabel(name) {
             return { group: pg, label: name.trim() };
         }
     }
-    return { group: name.trim(), label: name.trim() };
+    return { group: 'Other', label: name.trim() };
 }
 
 /**
@@ -43,31 +43,43 @@ export function storyDescription(story) {
 
 /**
  * Groups and sorts state options for Select so consecutive options share the same group heading.
+ * When other groups exist, names with no colon fall under one "Other" group.
+ * When every option is ungrouped, no option carries a group heading.
  */
-export function buildGroupedOptions(stateKeys, stories, formatName) {
+export function buildGroupedOptions(stateKeys, stories = {}) {
     const items = stateKeys.map((key) => {
         const story = stories[key];
-        const fullName = story?.name || formatName?.(key) || key;
+        const fullName = story?.name || key;
         const { group, label } = groupAndLabel(fullName);
         return {
             value: key,
             label: label.charAt(0).toUpperCase() + label.slice(1),
             group,
-            fullName,
-            story,
         };
     });
 
+    const allUngrouped = items.every((it) => it.group === 'Other');
+    if (allUngrouped) {
+        return items.map((it) => ({
+            value: it.value,
+            label: it.label,
+        }));
+    }
+
     const groupsOrder = [];
     for (const pg of PRIORITY_GROUPS) {
-        if (items.some((it) => it.group.toLowerCase() === pg.toLowerCase())) {
-            groupsOrder.push(items.find((it) => it.group.toLowerCase() === pg.toLowerCase()).group);
+        const match = items.find((it) => it.group.toLowerCase() === pg.toLowerCase());
+        if (match) {
+            groupsOrder.push(match.group);
         }
     }
     for (const it of items) {
-        if (!groupsOrder.includes(it.group)) {
+        if (it.group !== 'Other' && !groupsOrder.includes(it.group)) {
             groupsOrder.push(it.group);
         }
+    }
+    if (items.some((it) => it.group === 'Other')) {
+        groupsOrder.push('Other');
     }
 
     const grouped = [];
@@ -77,7 +89,6 @@ export function buildGroupedOptions(stateKeys, stories, formatName) {
             grouped.push({
                 value: it.value,
                 label: it.label,
-                text: it.text,
                 group: it.group,
             });
         }
@@ -92,49 +103,26 @@ export const StatePicker = ({
     stories = {},
     stateKeys = [],
     defaultStateKey,
-    formatName,
     renderFrame,
     getStoryId,
-    fullPage = false,
 }) => {
     const selectId = useId();
     const keys = stateKeys.length > 0 ? stateKeys : Object.keys(stories);
 
-    const initialKey = useMemo(() => {
-        if (defaultStateKey && keys.includes(defaultStateKey)) return defaultStateKey;
-        if (typeof window !== 'undefined' && window.location) {
-            const params = new URLSearchParams(window.location.search);
-            const fromQuery = params.get('state');
-            if (fromQuery && keys.includes(fromQuery)) return fromQuery;
-        }
-        return keys[0] || '';
-    }, [defaultStateKey, keys]);
-
-    const firstKey = keys[0] || '';
-    const targetDefault = defaultStateKey || firstKey;
-    const [prevDefaultKey, setPrevDefaultKey] = useState(targetDefault);
+    const initialKey = defaultStateKey && keys.includes(defaultStateKey) ? defaultStateKey : keys[0] || '';
     const [selectedKey, setSelectedKey] = useState(initialKey);
 
-    let currentKey = selectedKey;
-    if (targetDefault !== prevDefaultKey) {
-        setPrevDefaultKey(targetDefault);
-        if (targetDefault && keys.includes(targetDefault)) {
-            currentKey = targetDefault;
-            setSelectedKey(targetDefault);
-        }
-    }
-
-    const activeKey = keys.includes(currentKey) ? currentKey : keys[0] || '';
+    const activeKey = keys.includes(selectedKey) ? selectedKey : keys[0] || '';
     const activeStory = stories[activeKey];
-    const activeName = activeStory?.name || formatName?.(activeKey) || activeKey;
+    const activeName = activeStory?.name || activeKey;
     const described = storyDescription(activeStory);
     const sameAsName = described.replace(/\.$/, '').toLowerCase() === activeName.toLowerCase();
     const activeDesc = sameAsName ? '' : described;
     const storyId = getStoryId?.(activeKey, activeStory);
 
     const options = useMemo(
-        () => buildGroupedOptions(keys, stories, formatName),
-        [keys, stories, formatName],
+        () => buildGroupedOptions(keys, stories),
+        [keys, stories],
     );
 
     if (keys.length === 0) {
@@ -144,7 +132,7 @@ export const StatePicker = ({
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
             {/* Picker */}
-            <div style={{ maxWidth: '360px' }}>
+            <div style={{ maxWidth: 'var(--card-min-width-md)' }}>
                 <Select
                     id={selectId}
                     label="State"
@@ -178,7 +166,7 @@ export const StatePicker = ({
             {/* Live canvas */}
             <div
                 data-state-canvas
-                className="docs-story not-prose sb-unstyled skip-toc"
+                className="docs-story not-prose sb-unstyled"
             >
                 {renderFrame ? renderFrame(activeStory, activeKey) : null}
             </div>
@@ -190,10 +178,8 @@ StatePicker.propTypes = {
     stories: PropTypes.object.isRequired,
     stateKeys: PropTypes.arrayOf(PropTypes.string),
     defaultStateKey: PropTypes.string,
-    formatName: PropTypes.func,
     renderFrame: PropTypes.func,
     getStoryId: PropTypes.func,
-    fullPage: PropTypes.bool,
 };
 
 export default StatePicker;

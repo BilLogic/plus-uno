@@ -512,6 +512,10 @@
         [
           "Sessions"
         ],
+        "Reflections",
+        "Reflection",
+        "No-show",
+        "Report what happened",
         "Parts",
         [
           "Sessions",
@@ -535,11 +539,7 @@
           "Form feedback",
           "Roster changes you sent",
           "Submitted modal"
-        ],
-        "Reflections",
-        "Reflection",
-        "No-show",
-        "Report what happened"
+        ]
       ],
       "*"
     ],

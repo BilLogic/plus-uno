@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { expect, fn, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.jsx';
@@ -126,6 +126,15 @@ export const PartPageStory = {
         const statesPicker = canvasElement.querySelector('section[aria-labelledby="heading-states"] [role="combobox"]');
         expect(statesPicker).not.toBeNull();
 
+        // Choosing Row menu shows the row menu inside its own box
+        await userEvent.click(statesPicker);
+        const rowMenuOpt = await within(document.body).findByRole('option', { name: 'Row menu' });
+        await userEvent.click(rowMenuOpt);
+        await waitFor(() => expect(canvasElement.querySelectorAll('.plus-dropdown-menu')).toHaveLength(1));
+        for (const menu of canvasElement.querySelectorAll('.plus-dropdown-menu')) {
+            expect(menu.closest('[data-docs-overlay-container]'), 'a row menu stays in its own box').not.toBeNull();
+        }
+
         const propsBlock = canvasElement.querySelector('[data-testid="part-properties"]');
         expect(propsBlock).not.toBeNull();
         const hasRow = propsBlock.querySelector('tbody tr, tr');
@@ -136,9 +145,12 @@ export const PartPageStory = {
 
 /* ---------- Declared state stories for the Part ---------- */
 
+const TEST = ['!dev'];
+
 /** Call-off form: more than 12 hours out, Mon, Nov 23. Call off chosen, Reason Illness. */
 export const CallOffForm = {
     name: 'Call-off form',
+    tags: TEST,
     render: (args) => <Framed {...args} />,
     play: async ({ canvasElement }) => {
         const dialog = canvasElement.querySelector('[role="dialog"]');
@@ -151,6 +163,7 @@ export const CallOffForm = {
 /** Late call-off: under 12 hours, today's session; a notice, then the same choices, swap chosen. */
 export const LateCallOff = {
     name: 'Late call-off',
+    tags: TEST,
     args: { session: TODAY, mode: 'swap' },
     render: (args) => <Framed {...args} />,
     play: async ({ canvasElement }) => {
@@ -177,29 +190,38 @@ OpenMenu.propTypes = { isSent: PropTypes.bool };
 /** Row menu: the more-actions menu on a scheduled session. */
 export const RowMenu = {
     name: 'Row menu',
+    tags: TEST,
     render: () => <OpenMenu />,
     play: async ({ canvasElement }) => {
         // The menu draws inside the story's own box, not over the page.
         const canvas = within(canvasElement);
         await waitFor(() => expect(canvas.getByRole('menuitem', { name: 'Call off this session' })).toBeInTheDocument());
         await expect(canvas.getByRole('menuitem', { name: 'Ask for a swap' })).toBeInTheDocument();
+        for (const menu of canvasElement.querySelectorAll('.plus-dropdown-menu')) {
+            expect(menu.closest('[data-docs-overlay-container]'), 'a row menu stays in its own box').not.toBeNull();
+        }
     },
 };
 
 /** Row menu after sending: only Withdraw call-off is left. */
 export const RowMenuAfterSending = {
     name: 'Row menu after sending',
+    tags: TEST,
     render: () => <OpenMenu isSent />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await waitFor(() => expect(canvas.getByRole('menuitem', { name: 'Withdraw call-off' })).toBeInTheDocument());
         await expect(canvas.queryByRole('menuitem', { name: 'Call off this session' })).toBeNull();
+        for (const menu of canvasElement.querySelectorAll('.plus-dropdown-menu')) {
+            expect(menu.closest('[data-docs-overlay-container]'), 'a row menu stays in its own box').not.toBeNull();
+        }
     },
 };
 
 /** Sent: the Flag after a call-off more than 12 hours out. */
 export const Sent = {
     name: 'Sent',
+    tags: TEST,
     render: () => <SentFlag result="calledOff" />,
     play: async ({ canvasElement }) => {
         const flag = canvasElement.querySelector(`[data-testid="${TAKE_FILL_IN_FLAGS}"] .plus-flag`);
@@ -211,6 +233,7 @@ export const Sent = {
 /** Sent, late: the Flag after a late call-off; the answer comes in Slack. */
 export const SentLate = {
     name: 'Sent, late',
+    tags: TEST,
     render: () => <SentFlag result="calledOffLate" />,
     play: async ({ canvasElement }) => {
         const flag = canvasElement.querySelector(`[data-testid="${TAKE_FILL_IN_FLAGS}"] .plus-flag`);
@@ -227,6 +250,7 @@ export const SentLate = {
  */
 export const StatusInTheRow = {
     name: 'Status in the row',
+    tags: TEST,
     render: () => (
         <Stack>
             <Status row={MONDAY} callOff={{ sentAt: SENT_AT }} />
@@ -248,6 +272,7 @@ export const StatusInTheRow = {
 /** Unexcused row status: after the supervisor records an unexcused late call-off. */
 export const UnexcusedRowStatus = {
     name: 'Unexcused row status',
+    tags: TEST,
     render: () => <Status row={TODAY} callOff={{ sentAt: SENT_AT, decision: { outcome: 'unexcused', at: DECIDED_AT } }} />,
     play: async ({ canvasElement }) => {
         const tag = within(canvasElement).getByText('Called off · Unexcused');

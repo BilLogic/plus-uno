@@ -137,13 +137,13 @@ describe('Flows › Toolkit › ToolkitKeyFlows', () => {
 
     it('links to Sessions Flow pages: take or sign up, and swap or call off', () => {
         render(<ToolkitKeyFlows />);
-        expect(screen.getByRole('link', { name: 'Pick up a fill-in or sign up →' })).toHaveAttribute(
+        expect(screen.getByRole('link', { name: 'Pick up a fill-in or sign up' })).toHaveAttribute(
             'href',
-            './?path=/story/flows-toolkit-flows-pick-up-a-fill-in-or-sign-up--pick-up-a-fill-in-or-sign-up',
+            './?path=/docs/flows-toolkit-flows-pick-up-a-fill-in-or-sign-up--docs',
         );
-        expect(screen.getByRole('link', { name: 'Call off or ask for a swap →' })).toHaveAttribute(
+        expect(screen.getByRole('link', { name: 'Call off or ask for a swap' })).toHaveAttribute(
             'href',
-            './?path=/story/flows-toolkit-flows-call-off-or-ask-for-a-swap--call-off-or-ask-for-a-swap',
+            './?path=/docs/flows-toolkit-flows-call-off-or-ask-for-a-swap--docs',
         );
     });
 });

@@ -10,6 +10,7 @@ const renderFlowDocs = () => (
     <FlowPage
         flow={CALL_OFF_OR_SWAP}
         screenStories={sessionsStates}
+        screenLinks={{ Sessions: 'flows-toolkit-screens-sessions--docs' }}
     />
 );
 
@@ -48,12 +49,16 @@ export const CallOffOrAskForASwap = {
         // 3. Each row holds the screen in the state the step reaches, as that state's own story
         const shown = [step1, step2, step3].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'flows-toolkit-screens-sessions-states--call-off-menu',
-            'flows-toolkit-screens-sessions-states--call-off-form',
+            'flows-toolkit-screens-sessions-states--call-off-the-row-menu',
+            'flows-toolkit-screens-sessions-states--call-off-the-form',
             'flows-toolkit-screens-sessions-states--call-off-sent',
         ]);
 
         // 4. Done when text
         await expect(canvas.getByText(CALL_OFF_OR_SWAP.doneWhen)).toBeInTheDocument();
+
+        // 5. Screen link in "Screens in this Flow"
+        const screenLink = canvas.getByRole('link', { name: 'Sessions' });
+        await expect(screenLink).toHaveAttribute('href', './?path=/docs/flows-toolkit-screens-sessions--docs');
     },
 };

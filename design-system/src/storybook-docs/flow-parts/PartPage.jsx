@@ -1,8 +1,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { toId, storyNameFromExport } from 'storybook/internal/csf';
 
 import { Heading, Tag } from '@/components';
-import { HeadingContextProvider } from '@/lib/headingLevel.js';
 import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
 import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
 import { LiveAnatomy } from '@/storybook-docs/lib/template-page.jsx';
@@ -269,7 +269,7 @@ export const PartPage = ({
                 </div>
                 <div
                     data-part-live
-                    className="docs-story not-prose sb-unstyled skip-toc"
+                    className="docs-story not-prose sb-unstyled"
                     style={{
                         padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                         backgroundColor: 'var(--ds-surface-sunken)',
@@ -290,7 +290,7 @@ export const PartPage = ({
                 {hasAnatomy ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
                         <div
-                            className="docs-story not-prose sb-unstyled skip-toc"
+                            className="docs-story not-prose sb-unstyled"
                             style={{
                                 padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                                 backgroundColor: 'var(--ds-surface-sunken)',
@@ -451,6 +451,7 @@ export const PartPage = ({
                 {hasStates ? (
                     <div style={{ marginBottom: 'var(--stack-xl)', marginTop: 'var(--stack-md)' }}>
                         <StatePicker
+                            key={states.map((s) => (typeof s === 'string' ? s : s.exportName || s.name)).join(',')}
                             stories={(() => {
                                 const map = {};
                                 states.forEach((stateItem) => {
@@ -475,11 +476,17 @@ export const PartPage = ({
                                 return map;
                             })()}
                             stateKeys={states.map((stateItem) => (typeof stateItem === 'string' ? stateItem : stateItem.exportName || stateItem.name))}
+                            getStoryId={(key, story) => {
+                                const title = stories?.default?.title;
+                                if (!title) return '';
+                                const storyName = story?.name || storyNameFromExport(key);
+                                return toId(title, storyName);
+                            }}
                             renderFrame={(story) => {
                                 const renderEl = story?.render ? story.render({}) : null;
                                 return (
                                     <div
-                                        className="docs-story not-prose sb-unstyled skip-toc"
+                                        className="docs-story not-prose sb-unstyled"
                                         style={{
                                             padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                                             backgroundColor: 'var(--ds-surface-sunken)',

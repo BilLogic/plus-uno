@@ -116,9 +116,9 @@ if (addons.hasChannel?.()) {
   globalThis.__PLUS_COLOR_MODE_HANDLER__ = fromChannel;
 }
 
-/** @type { import('@storybook/react-vite').Preview } */
 keepEmbeddedStoryFromScrolling();
 
+/** @type { import('@storybook/react-vite').Preview } */
 const preview = {
   parameters: {
     docs: {
@@ -525,6 +525,10 @@ const preview = {
               [
                 "Sessions"
               ],
+              "Reflections",
+              "Reflection",
+              "No-show",
+              "Report what happened",
               "Parts",
               [
                 "Sessions",
@@ -548,11 +552,7 @@ const preview = {
                 "Form feedback",
                 "Roster changes you sent",
                 "Submitted modal"
-              ],
-              "Reflections",
-              "Reflection",
-              "No-show",
-              "Report what happened"
+              ]
             ],
             "*"
           ],

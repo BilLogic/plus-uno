@@ -1,5 +1,6 @@
 import React from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { GapRow, PartPage } from './PartPage.jsx';
@@ -86,7 +87,7 @@ describe('PartPage template', () => {
         expect(screen.getByText('TestCorePart')).toBeInTheDocument();
     });
 
-    it('renders States block with state picker from computed list', () => {
+    it('renders States block with state picker from computed list', async () => {
         const stories = {
             Default: {
                 name: 'Default',
@@ -130,6 +131,9 @@ describe('PartPage template', () => {
             />,
         );
 
+        const combobox = screen.getByRole('combobox', { name: 'State' });
+        await userEvent.click(combobox);
+        expect(await within(document.body).findByRole('option', { name: 'Custom state story' })).toBeInTheDocument();
         expect(screen.getAllByText('Custom state story').length).toBeGreaterThan(0);
         expect(screen.getByText('Live Custom State Render')).toBeInTheDocument();
     });

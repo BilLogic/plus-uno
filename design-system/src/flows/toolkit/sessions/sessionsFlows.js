@@ -6,6 +6,7 @@
 
 export const PICK_UP_OR_SIGN_UP = {
     id: 'sessions-take-or-sign-up',
+    docsId: 'flows-toolkit-flows-pick-up-a-fill-in-or-sign-up--docs',
     name: 'Pick up a fill-in or sign up',
     story: 'As a tutor, I want to pick up an open fill-in or sign up for a weekly slot so that I can add sessions that fit my week.',
     role: 'Tutor',
@@ -39,6 +40,7 @@ export const PICK_UP_OR_SIGN_UP = {
 
 export const CALL_OFF_OR_SWAP = {
     id: 'sessions-swap-or-call-off',
+    docsId: 'flows-toolkit-flows-call-off-or-ask-for-a-swap--docs',
     name: 'Call off or ask for a swap',
     story: 'As a tutor, I want to ask for a swap or call off a session I cannot attend so that Sam R. is notified and another tutor can cover.',
     role: 'Tutor',

@@ -26,9 +26,8 @@ export const PART_LINKS = {
 };
 
 /**
- * Key flows across Toolkit: Reflections, Reflection, Report what happened, No-show, Sessions and the session view.
- * Walk titles, steps, Part links, and "Done when" lines copied from TKR-Flows.txt; the Sessions
- * walks from the Toolkit Sessions flow board, the session view's walk among them (its first step so far).
+ * Key flows across Toolkit: Reflections, Reflection, Report what happened, No-show and the session view.
+ * Walk titles, steps, Part links, and "Done when" lines copied from TKR-Flows.txt; the session view's walk among them (its first step so far).
  */
 export const KEY_FLOWS = [
     {
@@ -203,18 +202,17 @@ export const ToolkitKeyFlows = () => {
             {/* Walks */}
             <section aria-labelledby="heading-walks">
                 <Heading id="heading-walks" as="h2" size="md">Walks</Heading>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', marginBlock: 'var(--stack-md)' }}>
-                    <div>
-                        <Link href="./?path=/story/flows-toolkit-flows-pick-up-a-fill-in-or-sign-up--pick-up-a-fill-in-or-sign-up">
-                            Pick up a fill-in or sign up →
-                        </Link>
-                    </div>
-                    <div>
-                        <Link href="./?path=/story/flows-toolkit-flows-call-off-or-ask-for-a-swap--call-off-or-ask-for-a-swap">
-                            Call off or ask for a swap →
-                        </Link>
-                    </div>
-                </div>
+                <p style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)', margin: 'var(--stack-sm) 0 var(--stack-md)' }}>
+                    Sessions has moved:{' '}
+                    <Link href="./?path=/docs/flows-toolkit-flows-pick-up-a-fill-in-or-sign-up--docs">
+                        Pick up a fill-in or sign up
+                    </Link>
+                    {', '}
+                    <Link href="./?path=/docs/flows-toolkit-flows-call-off-or-ask-for-a-swap--docs">
+                        Call off or ask for a swap
+                    </Link>
+                    .
+                </p>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr))', gap: 'var(--stack-lg)' }}>
                     {KEY_FLOWS.map((flow) => (
                         <Card key={flow.id} surface="raised" gap="md">

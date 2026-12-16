@@ -45,7 +45,7 @@ import SessionsPage from './SessionsPage.jsx';
  * of calling off (menu, form, late, sent, withdraw, excused) and per preset
  * of the Calendar (this week, next week, sign-ups, busy, max), each ending
  * on its state; walks beyond them are `Test: …` stories, kept out of the
- * sidebar. A story with a play is a test: `Sessions.test.jsx` runs each one
+ * picker. A story with a play is a test: `Sessions.test.jsx` runs each one
  * on jsdom, and the Storybook run in the browser.
  *
  * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/sessions/Sessions.stories.jsx
@@ -294,7 +294,7 @@ const openWestviewSignUp = async (canvasElement) => {
 };
 
 /**
- * Sign up, one step: the tutor pressed Sign up on the Westview K-8 Tuesdays.
+ * Sign up: one step: the tutor pressed Sign up on the Westview K-8 Tuesdays.
  * One 6-column Modal asks "Sign up for Tuesdays?", names the slot as its row
  * does, and lists When, Dates, Tutors, the tutor's other Tuesday session with
  * no overlap, and that students and Zoom show after sign-up. Not now and Sign
@@ -320,7 +320,7 @@ export const SignUpOneStep = {
 };
 
 /**
- * The slot filled while deciding: another tutor took the last spot on the
+ * Sign up: slot filled while deciding: another tutor took the last spot on the
  * Westview K-8 Tuesdays while the Modal was open. Sign up for Tuesdays finds
  * it full: the same Modal says "This slot just filled", Tutors reads "5 of 5 ·
  * full", and the primary Button becomes See other slots. The tutor is not
@@ -1162,7 +1162,7 @@ const calendarStory = (story) => ({
 });
 
 /**
- * Schedule, calendar: Mine as a week, Mon, Nov 16 to Fri, Nov 20. Monday's
+ * Calendar: this week: Mine as a week, Mon, Nov 16 to Fri, Nov 20. Monday's
  * and Tuesday's sessions are past; today's says when joining opens and offers
  * Open session, with the line at now; Friday's canceled Westview K-8 session
  * is a note in the all-day row. The hour lines run from 12 pm to 4 pm.
@@ -1184,7 +1184,7 @@ export const ScheduleCalendar = calendarStory({
 });
 
 /**
- * Schedule, calendar: next week, Nov 23 to 27. Monday's session the school
+ * Calendar: next week: next week, Nov 23 to 27. Monday's session the school
  * moved and Tuesday's; Thursday and Friday read Thanksgiving in the all-day
  * row. Wednesday's 10:00 fill-in, shown in All sessions, starts the hours at
  * 10 am in Mine too, so the grid holds still when the view changes.
@@ -1202,7 +1202,7 @@ export const ScheduleCalendarNextWeek = calendarStory({
 });
 
 /**
- * Schedule, calendar: sign-ups, All sessions in the week of Nov 30. The
+ * Calendar: sign-ups: All sessions in the week of Nov 30. The
  * Westview K-8 Tuesdays and the Roosevelt Middle Wednesdays are drawn dotted
  * with Sign up beside the tutor's own sessions; the full Carver Middle
  * Thursdays are not drawn.
@@ -1220,7 +1220,7 @@ export const ScheduleCalendarSignUps = calendarStory({
     },
 });
 
-/** Schedule, calendar: a busy week, Dec 7 to 11, nine sessions, the hours from 10 am. */
+/** Calendar: busy week: a busy week, Dec 7 to 11, nine sessions, the hours from 10 am. */
 export const ScheduleCalendarBusy = calendarStory({
     name: 'Calendar: busy week',
     args: { state: 'busyWeek', week: '2026-12-07' },
@@ -1232,9 +1232,9 @@ export const ScheduleCalendarBusy = calendarStory({
     },
 });
 
-/** Schedule, calendar: the most sessions in a week, Dec 14 to 18, 23 of them from 8 am. */
+/** Calendar: max week: the most sessions in a week, Dec 14 to 18, 23 of them from 8 am. */
 export const ScheduleCalendarMax = calendarStory({
-    name: 'Calendar: fullest week',
+    name: 'Calendar: max week',
     args: { state: 'mostInAWeek', week: '2026-12-14' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -1250,7 +1250,7 @@ export const ScheduleCalendarMax = calendarStory({
  * Undo gives it back.
  */
 export const CalendarWalk = calendarStory({
-    name: 'Calendar: walk',
+    name: 'Test: the Calendar, a week at a time, and a fill-in taken from it',
     tags: TEST,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);

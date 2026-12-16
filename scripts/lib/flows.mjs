@@ -184,13 +184,16 @@ export function buildFlows(root, { patternNames = null } = {}) {
     const name = screenMatch ? screenMatch[2] : whole.title.split('/')[2];
     const dir = posix.dirname(whole.file);
     const problems = [];
-    const frameFile = frameOf(root, whole.file, whole.src);
+    const statesStory = screenMatch ? stories.find((s) => s.title === `${whole.title}/States`) : null;
+    const statesSource = statesStory ? statesStory.src : whole.src;
+    const statesFile = statesStory ? statesStory.file : whole.file;
+    const frameFile = frameOf(root, whole.file, whole.src) || (statesStory ? frameOf(root, statesStory.file, statesStory.src) : null);
     if (!frameFile) problems.push({ file: whole.file, message: `${whole.title}: the story's \`component\` does not resolve to a file in the flow folder, so the Flow frame cannot be read.` });
     const order = stepOrder(root, dir);
 
     const sources = documents(dir, { root, ext: ['.jsx'] })
       .filter((f) => posix.dirname(f) === dir && !NOT_SCREEN_SOURCE.test(f) && f !== frameFile);
-    const screenStories = stories.filter((s) => s.title.startsWith(`${whole.title}/`) && s.title.split('/').length === 4 && !isDocsPage(s));
+    const screenStories = stories.filter((s) => s.title.startsWith(`${whole.title}/`) && s.title.split('/').length === 4 && !isDocsPage(s) && !s.title.endsWith('/States'));
     const sourceOf = new Map();
     // A Screen with no file of its own is one the Flow component draws itself: its story
     // opens the Flow's component, on the opening Screen (no id) or on an id the Flow names.
@@ -256,9 +259,9 @@ export function buildFlows(root, { patternNames = null } = {}) {
       area,
       title: whole.title,
       source: dir,
-      purpose: purposeOf(whole.src),
-      wholeFlowStory: whole.file,
-      wholeFlowStates: storyExportsOf(whole.src),
+      purpose: purposeOf(statesSource),
+      wholeFlowStory: statesFile,
+      wholeFlowStates: storyExportsOf(statesSource),
       frame: { file: frameFile, templates: [...frame.templates].sort(), components: [...frame.components].sort() },
       patterns: flowPatterns,
       screens,

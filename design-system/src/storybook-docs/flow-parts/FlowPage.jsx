@@ -2,51 +2,24 @@ import React from 'react';
 import PropTypes from 'prop-types';
 
 import { Heading, Link, Tag } from '@/components';
+import { PART_LINKS } from '@/flows/toolkit/ToolkitKeyFlows.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { GapRow } from './PartPage.jsx';
 import ScaledScreenFrame from './ScaledScreenFrame.jsx';
-import { slugify } from './ScreenPage.jsx';
-
-export const FLOW_PART_LINKS = {
-    'Sessions list': 'flows-toolkit-parts-sessions-sessions-list--part-page-story',
-    'Sign up': 'flows-toolkit-parts-sessions-sign-up--part-page-story',
-    'Take a fill-in': 'flows-toolkit-parts-sessions-take-a-fill-in--part-page-story',
-    'Call off': 'flows-toolkit-parts-sessions-call-off--part-page-story',
-    'Due banner': 'flows-toolkit-parts-due-banner--part-page-story',
-    'Charts': 'flows-toolkit-parts-charts--part-page-story',
-    'Reflections table': 'flows-toolkit-parts-reflections-table--part-page-story',
-    'Session information': 'flows-toolkit-parts-session-information--part-page-story',
-    'Recording upload': 'flows-toolkit-parts-recording-upload--part-page-story',
-    'Student questions': 'flows-toolkit-parts-student-questions--part-page-story',
-    'AI note cleanup': 'flows-toolkit-parts-ai-note-cleanup--part-page-story',
-    'AI follow-up question': 'flows-toolkit-parts-ai-follow-up-question--part-page-story',
-    'Whole session questions': 'flows-toolkit-parts-whole-session-questions--part-page-story',
-    'Form feedback': 'flows-toolkit-parts-form-feedback--part-page-story',
-    'Roster changes you sent': 'flows-toolkit-parts-roster-changes-you-sent--part-page-story',
-    'Submitted modal': 'flows-toolkit-parts-submitted-modal--part-page-story',
-    'Report what happened': 'flows-toolkit-parts-report-what-happened--part-page-story',
-    'No-show': 'flows-toolkit-parts-no-show--part-page-story',
-};
-
-export const SCREEN_LINKS = {
-    Sessions: 'flows-toolkit-screens-sessions--sessions',
-};
-
-/** Each screen's states, by the id their stories start with. */
-export const SCREEN_STATES_PREFIXES = {
-    Sessions: 'flows-toolkit-screens-sessions-states',
-};
+import { getScreenStoryId } from './ScreenPage.jsx';
 
 /**
  * Flow documentation page component.
  * Displays user story, kind tag, role, numbered steps with live scaled screen thumbnails,
- * Done when condition, walk player (or gap row), and screens in the flow.
+ * Done when condition, walk player (when recorded), and screens in the flow.
  */
 export const FlowPage = ({
     flow,
     screenStories = {},
-    partLinks = FLOW_PART_LINKS,
-    screenLinks = SCREEN_LINKS,
-    statesPrefixes = SCREEN_STATES_PREFIXES,
+    partLinks = PART_LINKS,
+    screenLinks = {},
+    statesPrefixes = {},
+    area = 'Toolkit',
 }) => {
     if (!flow) return null;
 
@@ -71,13 +44,12 @@ export const FlowPage = ({
                 gap: 'var(--stack-2xl)',
                 padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                 color: 'var(--ds-text)',
-                maxWidth: 'var(--docs-stage-max-width, 1200px)',
             }}
         >
             {/* Header */}
             <header style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                 <span style={{ ...typeStyle('label-eyebrow'), color: 'var(--ds-text-subtle)' }}>
-                    Flow · Toolkit
+                    Flow{area ? ` · ${area}` : ''}
                 </span>
                 <Heading as="h1" size="xl">
                     {name}
@@ -102,8 +74,10 @@ export const FlowPage = ({
                     {steps.map((st, idx) => {
                         const stepNum = st.number || idx + 1;
                         const stateStory = screenStories[st.state];
-                        const stateId = `${statesPrefixes[st.screen]}--${slugify(st.state)}`;
-                        const screenHref = `./?path=/docs/${(screenLinks[st.screen] || '').replace(/--.*$/, '--docs')}`;
+                        const statesPrefix = statesPrefixes[st.screen] || 'flows-toolkit-screens-sessions-states';
+                        const stateId = getScreenStoryId(statesPrefix, st.state, stateStory);
+                        const screenDocsId = screenLinks[st.screen];
+                        const screenHref = screenDocsId ? `./?path=/docs/${screenDocsId}` : undefined;
 
                         return (
                             <div
@@ -118,7 +92,7 @@ export const FlowPage = ({
                                 }}
                             >
                                 {/* The step and the parts it uses */}
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', maxInlineSize: '72ch' }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', maxInlineSize: 'var(--content-max-width-reading)' }}>
                                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--inline-sm)' }}>
                                         <span style={{ ...typeStyle('heading-sm'), color: 'var(--ds-text)' }}>
                                             {stepNum}.
@@ -132,16 +106,24 @@ export const FlowPage = ({
                                             <span style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
                                                 Parts:
                                             </span>
-                                            {st.parts.map((p, pIdx) => (
-                                                <React.Fragment key={p}>
-                                                    <Link href={`./?path=/story/${partLinks[p] || ''}`} style={{ fontSize: 'inherit' }}>
-                                                        {p}
-                                                    </Link>
-                                                    {pIdx < st.parts.length - 1 ? (
-                                                        <span style={{ color: 'var(--ds-text-subtle)' }}>·</span>
-                                                    ) : null}
-                                                </React.Fragment>
-                                            ))}
+                                            {st.parts.map((p, pIdx) => {
+                                                const partTarget = partLinks[p];
+                                                const partDocsId = partTarget?.replace(/--part-page-story$/, '--docs');
+                                                return (
+                                                    <React.Fragment key={p}>
+                                                        {partDocsId ? (
+                                                            <Link href={`./?path=/docs/${partDocsId}`} style={{ fontSize: 'inherit' }}>
+                                                                {p}
+                                                            </Link>
+                                                        ) : (
+                                                            <span style={{ color: 'var(--ds-text-subtle)', fontSize: 'inherit' }}>{p}</span>
+                                                        )}
+                                                        {pIdx < st.parts.length - 1 ? (
+                                                            <span style={{ color: 'var(--ds-text-subtle)' }}>·</span>
+                                                        ) : null}
+                                                    </React.Fragment>
+                                                );
+                                            })}
                                         </div>
                                     ) : null}
                                 </div>
@@ -152,6 +134,7 @@ export const FlowPage = ({
                                         storyId={stateId}
                                         label={`${st.screen}: ${stateStory?.name ?? st.state}`}
                                         href={screenHref}
+                                        linkText={`Open the ${st.screen} screen`}
                                     />
                                 </div>
                             </div>
@@ -170,19 +153,23 @@ export const FlowPage = ({
                 </p>
             </section>
 
-            {/* Block 3: Play the walk, for a Flow that has one recorded */}
+            {/* Block 3: Play the walk, for a Flow that has one recorded (no gap row if absent) */}
             {walk ? (
-            <section aria-labelledby="heading-play-the-walk">
-                <Heading id="heading-play-the-walk" as="h2" size="md">
-                    Play the walk
-                </Heading>
-                <div style={{ marginTop: 'var(--stack-sm)' }}>
-                    <ScaledScreenFrame
-                        storyId={`${statesPrefixes[walk.screen]}--${slugify(walk.state)}`}
-                        label={`${name}, played from start to end`}
-                    />
-                </div>
-            </section>
+                <section aria-labelledby="heading-play-the-walk">
+                    <Heading id="heading-play-the-walk" as="h2" size="md">
+                        Play the walk
+                    </Heading>
+                    <div style={{ marginTop: 'var(--stack-sm)' }}>
+                        <ScaledScreenFrame
+                            storyId={getScreenStoryId(
+                                statesPrefixes[walk.screen] || 'flows-toolkit-screens-sessions-states',
+                                walk.state,
+                                screenStories[walk.state],
+                            )}
+                            label={`${name}, played from start to end`}
+                        />
+                    </div>
+                </section>
             ) : null}
 
             {/* Block 4: Screens in this Flow */}
@@ -193,9 +180,13 @@ export const FlowPage = ({
                 <ul style={{ margin: 'var(--stack-sm) 0 0', paddingLeft: 'var(--pad-x-lg)', display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                     {uniqueScreens.map((sName) => (
                         <li key={sName} style={{ ...typeStyle('body-default') }}>
-                            <Link href={`./?path=/story/${screenLinks[sName] || ''}`}>
-                                {sName}
-                            </Link>
+                            {screenLinks[sName] ? (
+                                <Link href={`./?path=/docs/${screenLinks[sName]}`}>
+                                    {sName}
+                                </Link>
+                            ) : (
+                                <GapRow message={`No docs page for ${sName}`} />
+                            )}
                         </li>
                     ))}
                 </ul>
@@ -206,7 +197,6 @@ export const FlowPage = ({
 
 FlowPage.propTypes = {
     flow: PropTypes.shape({
-        id: PropTypes.string,
         name: PropTypes.string.isRequired,
         story: PropTypes.string.isRequired,
         role: PropTypes.string,
@@ -215,17 +205,19 @@ FlowPage.propTypes = {
             PropTypes.shape({
                 number: PropTypes.number,
                 text: PropTypes.string.isRequired,
-                screen: PropTypes.string,
-                state: PropTypes.string,
+                screen: PropTypes.string.isRequired,
+                state: PropTypes.string.isRequired,
                 parts: PropTypes.arrayOf(PropTypes.string),
             }),
-        ),
+        ).isRequired,
         doneWhen: PropTypes.string.isRequired,
         walk: PropTypes.shape({ screen: PropTypes.string, state: PropTypes.string }),
     }).isRequired,
     screenStories: PropTypes.object,
     partLinks: PropTypes.object,
     screenLinks: PropTypes.object,
+    statesPrefixes: PropTypes.object,
+    area: PropTypes.string,
 };
 
 export default FlowPage;

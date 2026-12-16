@@ -106,19 +106,24 @@ export const PartPageStory = {
 
 /* ---------- Declared state stories for the Part ---------- */
 
+const TEST = ['!dev'];
+
 export const OpenToYou = {
     name: 'Open to you',
+    tags: TEST,
     render: (args) => <SessionsList {...args} />,
 };
 
 export const ScheduleMine = {
     name: 'Schedule, list: Mine',
+    tags: TEST,
     args: { view: 'mine', defaultFormat: 'list' },
     render: (args) => <SessionsList {...args} />,
 };
 
 export const ScheduleAllSessions = {
     name: 'Schedule, list: All sessions',
+    tags: TEST,
     args: { view: 'all', defaultFormat: 'list' },
     render: (args) => <SessionsList {...args} />,
 };
@@ -126,30 +131,35 @@ export const ScheduleAllSessions = {
 /** Schedule, calendar: the week grid, Mine or All sessions; the pills switch between them here. */
 export const ScheduleCalendar = {
     name: 'Schedule, calendar',
+    tags: TEST,
     args: { view: undefined, defaultFormat: 'calendar' },
     render: (args) => <SessionsList {...args} />,
 };
 
 export const NothingOpen = {
     name: 'Nothing open',
+    tags: TEST,
     args: { open: SESSIONS_PAGE.nothingOpen.open },
     render: (args) => <SessionsList {...args} />,
 };
 
 export const EarlierReflected = {
     name: 'Schedule, list: Earlier, reflected',
+    tags: TEST,
     args: { earlier: SESSIONS_PAGE.open.earlier, defaultFormat: 'list' },
     render: (args) => <SessionsList {...args} />,
 };
 
 export const EarlierOwed = {
     name: 'Schedule, list: Earlier, reflection owed',
+    tags: TEST,
     args: { earlier: SESSIONS_PAGE.earlier.earlier, defaultFormat: 'list' },
     render: (args) => <SessionsList {...args} />,
 };
 
 export const EarlierUploadStopped = {
     name: 'Schedule, list: Earlier, upload stopped',
+    tags: TEST,
     args: {
         mine: SESSIONS_PAGE.uploadStopped.mine,
         earlier: SESSIONS_PAGE.uploadStopped.earlier,

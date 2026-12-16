@@ -41,6 +41,13 @@ const MOVED_AI = {
   'ai-ui-modes-ask-the-ai': 'AI UI/You ask the AI',
 };
 
+const MOVED_FLOW_PARTS = {
+  'flows-toolkit-parts-sessions-list': 'Flows/Toolkit/Parts/Sessions/Sessions list',
+  'flows-toolkit-parts-sign-up': 'Flows/Toolkit/Parts/Sessions/Sign up',
+  'flows-toolkit-parts-take-a-fill-in': 'Flows/Toolkit/Parts/Sessions/Take a fill-in',
+  'flows-toolkit-parts-call-off': 'Flows/Toolkit/Parts/Sessions/Call off',
+};
+
 const storyRules = [
   ...toml.matchAll(
     /from = "\/storybook\/"\n\s+query = \{ path = "\/story\/([a-z0-9-]+--[a-z0-9-]+)" \}\n\s+to = "\/storybook\/\?path=\/story\/([a-z0-9-]+--[a-z0-9-]+)"/g,
@@ -48,10 +55,10 @@ const storyRules = [
 ].map((m) => ({ from: m[1], to: m[2] }));
 
 test('the renamed and folded docs ids each redirect to a live page', () => {
-  assert.equal(rules.length, 64);
+  assert.equal(rules.length, 68);
   for (const r of rules) {
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
-    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI) continue;
+    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS) continue;
     assert.ok(ids.has(r.to), `${r.from} redirects to ${r.to}, which is not a page`);
   }
 });
@@ -192,4 +199,68 @@ test('the retired Form template id lands on the Forms pattern', () => {
   });
   assert.ok(ids.has('patterns-forms'));
   assert.ok(!ids.has('templates-form'));
+});
+
+test('every retired Toolkit Sessions story and Part id redirects to its Screen or Part docs entry', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { storybookId } = await import('./lib/storybook-id.mjs');
+
+  const redirectMap = new Map(
+    [...toml.matchAll(
+      /from = "\/storybook\/"\s+query = \{ path = "(\/(?:story|docs)\/[^"]+)" \}\s+to = "\/storybook\/\?path=(\/(?:story|docs)\/[^"#]+)(#[^"]+)?"/g,
+    )].map((m) => [m[1], m[2]]),
+  );
+
+  // flows-toolkit-sessions--sessions points from an id that never existed; must be absent
+  assert.ok(!redirectMap.has('/story/flows-toolkit-sessions--sessions'), 'flows-toolkit-sessions--sessions should not exist');
+  assert.ok(!redirectMap.has('/docs/flows-toolkit-sessions--sessions'), 'flows-toolkit-sessions--sessions should not exist');
+
+  // 1. Sessions state stories on origin/main redirect to Screen page docs entry
+  const sessionsSrc = execFileSync('git', ['show', 'origin/main:design-system/src/flows/toolkit/sessions/Sessions.stories.jsx'], { encoding: 'utf8' });
+  const storyMatches = [...sessionsSrc.matchAll(/export const (\w+) = ([\s\S]*?)(?=\nexport const |\n\/\*|$)/g)];
+  const sessionsExports = [];
+  for (const m of storyMatches) {
+    const text = m[2];
+    const isTest = text.includes('TEST') || text.includes('!dev') || text.includes('...AT_1280');
+    if (!isTest) {
+      sessionsExports.push(m[1]);
+    }
+  }
+
+  assert.equal(sessionsExports.length, 19, 'expected 19 sidebar session stories on origin/main');
+  const screenDocsTarget = `/docs/${storybookId('Flows/Toolkit/Screens/Sessions', 'Docs')}`;
+  for (const exp of sessionsExports) {
+    const storyName = exp.replace(/([a-z0-9])([A-Z])/g, '$1 $2');
+    const fromId = storybookId('Flows/Toolkit/Sessions', storyName);
+    const toPath = redirectMap.get(`/story/${fromId}`);
+    assert.equal(toPath, screenDocsTarget, `redirect target for /story/${fromId}`);
+  }
+
+  // 2. The four old Part docs ids and their old state-story ids redirect to the new Part's docs entry
+  const parts = [
+    { file: 'SessionsList.stories.jsx', oldTitle: 'Flows/Toolkit/Parts/Sessions list', newTitle: 'Flows/Toolkit/Parts/Sessions/Sessions list' },
+    { file: 'SignUpModal.stories.jsx', oldTitle: 'Flows/Toolkit/Parts/Sign up', newTitle: 'Flows/Toolkit/Parts/Sessions/Sign up' },
+    { file: 'TakeFillInFlag.stories.jsx', oldTitle: 'Flows/Toolkit/Parts/Take a fill-in', newTitle: 'Flows/Toolkit/Parts/Sessions/Take a fill-in' },
+    { file: 'CallOffModal.stories.jsx', oldTitle: 'Flows/Toolkit/Parts/Call off', newTitle: 'Flows/Toolkit/Parts/Sessions/Call off' },
+  ];
+
+  for (const { file, oldTitle, newTitle } of parts) {
+    const oldDocsId = storybookId(oldTitle, 'Docs');
+    const newDocsTarget = `/docs/${storybookId(newTitle, 'Docs')}`;
+    assert.equal(redirectMap.get(`/docs/${oldDocsId}`), newDocsTarget, `docs redirect target for /docs/${oldDocsId}`);
+
+    const partSrc = execFileSync('git', ['show', `origin/main:design-system/src/flows/toolkit/sessions/${file}`], { encoding: 'utf8' });
+    const pMatches = [...partSrc.matchAll(/export const (\w+) = ([\s\S]*?)(?=\nexport const |\n\/\*|$)/g)];
+    for (const m of pMatches) {
+      const expName = m[1];
+      if (expName === 'ANATOMY' || expName === 'RULES') continue;
+      const text = m[2];
+      const isTest = text.includes('TEST') || text.includes('!dev');
+      if (!isTest) {
+        const storyName = expName.replace(/([a-z0-9])([A-Z])/g, '$1 $2');
+        const oldStoryId = storybookId(oldTitle, storyName);
+        assert.equal(redirectMap.get(`/story/${oldStoryId}`), newDocsTarget, `state story redirect for /story/${oldStoryId}`);
+      }
+    }
+  }
 });

@@ -1,8 +1,9 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Spinner } from '@/components';
+import { Link, Spinner } from '@/components';
 import { EMBEDDED_PARAM } from '@/storybook-docs/lib/embedded-story.js';
+import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
 const STAGE_WIDTH = 1280;
 const STAGE_HEIGHT = 800;
@@ -21,7 +22,7 @@ export const storyFrameSrc = (storyId) => `iframe.html?viewMode=story&id=${story
  * With `href` the frame is a picture that links there; without it the screen
  * can be used in place.
  */
-export const ScaledScreenFrame = ({ storyId, label, href }) => {
+export const ScaledScreenFrame = ({ storyId, label, href, linkText }) => {
     const containerRef = useRef(null);
     const [scale, setScale] = useState(FALLBACK_SCALE);
     const [near, setNear] = useState(typeof IntersectionObserver === 'undefined');
@@ -38,7 +39,9 @@ export const ScaledScreenFrame = ({ storyId, label, href }) => {
         return () => observer.disconnect();
     }, [near]);
 
-    useEffect(() => setLoaded(false), [storyId]);
+    useEffect(() => {
+        setLoaded(false);
+    }, [storyId]);
 
     useLayoutEffect(() => {
         const container = containerRef.current;
@@ -60,6 +63,8 @@ export const ScaledScreenFrame = ({ storyId, label, href }) => {
             data-scaled-screen-frame
             data-story-id={storyId}
             className="docs-story not-prose sb-unstyled"
+            inert={href ? '' : undefined}
+            aria-hidden={href ? 'true' : undefined}
             style={{
                 inlineSize: '100%',
                 blockSize: Math.round(STAGE_HEIGHT * scale),
@@ -99,10 +104,17 @@ export const ScaledScreenFrame = ({ storyId, label, href }) => {
     );
 
     if (!href) return frame;
+
+    const defaultLinkText = label.includes(':') ? `Open the ${label.split(':')[0]} screen` : `Open the ${label} screen`;
     return (
-        <a href={href} aria-label={label} style={{ display: 'block', color: 'inherit', textDecoration: 'none' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
             {frame}
-        </a>
+            <div style={{ ...typeStyle('body-sm') }}>
+                <Link href={href}>
+                    {linkText || defaultLinkText}
+                </Link>
+            </div>
+        </div>
     );
 };
 
@@ -113,6 +125,8 @@ ScaledScreenFrame.propTypes = {
     label: PropTypes.string.isRequired,
     /** Where the frame links to. Without it the screen can be used in place. */
     href: PropTypes.string,
+    /** Text for the sibling link when href is provided. */
+    linkText: PropTypes.string,
 };
 
 export default ScaledScreenFrame;

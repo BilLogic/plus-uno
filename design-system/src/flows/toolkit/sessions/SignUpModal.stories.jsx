@@ -100,9 +100,12 @@ export const PartPageStory = {
 
 /* ---------- Declared state stories for the Part ---------- */
 
+const TEST = ['!dev'];
+
 /** One step: when, the dates, who is on it, and whether it fits the tutor's week. */
 export const SignUpOneStep = {
     name: 'Sign up, one step',
+    tags: TEST,
     render: (args) => <Framed {...args} />,
     play: async ({ canvasElement }) => {
         const dialog = canvasElement.querySelector('[role="dialog"]');
@@ -114,6 +117,7 @@ export const SignUpOneStep = {
 /** Slot filled while deciding: someone was first; the tutor is not signed up. */
 export const SlotFilled = {
     name: 'Slot filled while deciding',
+    tags: TEST,
     args: { filled: true },
     render: (args) => <Framed {...args} />,
     play: async ({ canvasElement }) => {
