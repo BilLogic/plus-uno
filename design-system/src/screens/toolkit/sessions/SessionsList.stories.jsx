@@ -2,8 +2,8 @@ import React from 'react';
 import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import SessionsList from './SessionsList.jsx';
-import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE } from '../fixtures.js';
+import SessionsList from '@/flows/toolkit/sessions/SessionsList.jsx';
+import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE } from '@/flows/toolkit/fixtures.js';
 import * as stories from './SessionsList.stories.jsx';
 
 const OPEN = '[data-testid="sessions-open"]';
@@ -67,7 +67,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Toolkit/Parts/Sessions/Sessions list',
+    title: 'Screens/Toolkit/Sessions/Sessions list',
     component: SessionsList,
     tags: ['autodocs'],
     parameters: {
@@ -83,6 +83,7 @@ export default {
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
     name: 'Sessions list',
+    tags: ['!dev'],
     parameters: {
         a11y: {
             config: {

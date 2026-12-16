@@ -496,6 +496,13 @@ const preview = {
             "Application",
             "Onboarding",
             "Pre-session",
+            [
+              "Pick up a fill-in",
+              "Sign up for a weekly slot",
+              "Call off a session",
+              "Ask for a swap",
+              "Sync sessions to my calendar"
+            ],
             "In-session",
             "Post-session",
             "Program Administration",
@@ -523,24 +530,8 @@ const preview = {
             [
               "Overview",
               "Key flows",
-              "Flows",
-              [
-                "Pick up a fill-in or sign up",
-                "Call off or ask for a swap"
-              ],
-              "Screens",
-              [
-                "Sessions"
-              ],
               "Parts",
               [
-                "Sessions",
-                [
-                  "Sessions list",
-                  "Sign up",
-                  "Take a fill-in",
-                  "Call off"
-                ],
                 "Due banner",
                 "Charts",
                 "Reflections table",
@@ -590,6 +581,14 @@ const preview = {
             "Toolkit",
             [
               "Overview",
+              "Sessions",
+              [
+                "Sessions list",
+                "Sign up",
+                "Take a fill-in",
+                "Call off",
+                "Calendar sync"
+              ],
               "*",
               "Shared parts"
             ],

@@ -2,22 +2,23 @@ import React from 'react';
 import { expect, within } from 'storybook/test';
 
 import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
-import * as sessionsStates from './Sessions.stories.jsx';
-import SessionsPage from './SessionsPage.jsx';
-import { PICK_UP_OR_SIGN_UP } from './sessionsFlows.js';
-import { SESSIONS_STATES_PREFIX } from './sessionsScreen.js';
+import * as sessionsStates from '@/screens/toolkit/sessions/Sessions.stories.jsx';
+import SessionsPage from '@/flows/toolkit/sessions/SessionsPage.jsx';
+import { CALL_OFF_A_SESSION, SESSIONS_STATES_PREFIX } from './preSessionFlows.js';
+
 
 const renderFlowDocs = () => (
     <FlowPage
-        flow={PICK_UP_OR_SIGN_UP}
+        flow={CALL_OFF_A_SESSION}
         screenStories={sessionsStates}
-        screenLinks={{ Sessions: 'flows-toolkit-screens-sessions--docs' }}
+        screenLinks={{ Sessions: 'screens-toolkit-sessions--docs' }}
         statesPrefixes={{ Sessions: SESSIONS_STATES_PREFIX }}
+        area="Pre-session"
     />
 );
 
 export default {
-    title: 'Flows/Toolkit/Flows/Pick up a fill-in or sign up',
+    title: 'Flows/Pre-session/Call off a session',
     component: SessionsPage,
     tags: ['autodocs'],
     parameters: {
@@ -28,9 +29,9 @@ export default {
     },
 };
 
-/** Flow page story walking through picking up a fill-in or signing up. */
-export const PickUpAFillInOrSignUp = {
-    name: 'Pick up a fill-in or sign up',
+/** Flow page story walking through calling off a session. */
+export const CallOffASession = {
+    name: 'Call off a session',
     // The docs page is the entry a reader opens; this story is how the page is tested.
     tags: ['!dev'],
     render: renderFlowDocs,
@@ -38,7 +39,7 @@ export const PickUpAFillInOrSignUp = {
         const canvas = within(canvasElement);
 
         // 1. The h1
-        await expect(canvas.getByRole('heading', { level: 1, name: 'Pick up a fill-in or sign up' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 1, name: 'Call off a session' })).toBeInTheDocument();
 
         // 2. One row per step in order
         const step1 = canvas.getByTestId('step-row-1');
@@ -51,16 +52,16 @@ export const PickUpAFillInOrSignUp = {
         // 3. Each row holds the screen in the state the step reaches, as that state's own story
         const shown = [step1, step2, step3].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'flows-toolkit-screens-sessions-states--open-to-you-schedule',
-            'flows-toolkit-screens-sessions-states--taken',
-            'flows-toolkit-screens-sessions-states--signed-up',
+            'screens-toolkit-sessions-states--call-off-menu',
+            'screens-toolkit-sessions-states--call-off-form',
+            'screens-toolkit-sessions-states--call-off-sent',
         ]);
 
-        // 4. Done when text
-        await expect(canvas.getByText(PICK_UP_OR_SIGN_UP.doneWhen)).toBeInTheDocument();
+        // Done when text
+        await expect(canvas.getByText(CALL_OFF_A_SESSION.doneWhen)).toBeInTheDocument();
 
-        // 5. Screen link in "Screens in this Flow"
+        // Screen link in "Screens in this Flow"
         const screenLink = canvas.getByRole('link', { name: 'Sessions' });
-        await expect(screenLink).toHaveAttribute('href', './?path=/docs/flows-toolkit-screens-sessions--docs');
+        await expect(screenLink).toHaveAttribute('href', './?path=/docs/screens-toolkit-sessions--docs');
     },
 };

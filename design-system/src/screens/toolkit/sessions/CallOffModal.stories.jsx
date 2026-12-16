@@ -4,12 +4,12 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.jsx';
-import { SESSIONS_PAGE, SUPERVISOR } from '../fixtures.js';
-import { callOffShape, callOffTag } from './callOff.js';
-import CallOffMenu from './CallOffMenu.jsx';
-import CallOffModal from './CallOffModal.jsx';
-import { TipTag } from './describedControls.jsx';
-import TakeFillInFlag, { TAKE_FILL_IN_FLAGS } from './TakeFillInFlag.jsx';
+import { SESSIONS_PAGE, SUPERVISOR } from '@/flows/toolkit/fixtures.js';
+import { callOffShape, callOffTag } from '@/flows/toolkit/sessions/callOff.js';
+import CallOffMenu from '@/flows/toolkit/sessions/CallOffMenu.jsx';
+import CallOffModal from '@/flows/toolkit/sessions/CallOffModal.jsx';
+import { TipTag } from '@/flows/toolkit/sessions/describedControls.jsx';
+import TakeFillInFlag, { TAKE_FILL_IN_FLAGS } from '@/flows/toolkit/sessions/TakeFillInFlag.jsx';
 import * as stories from './CallOffModal.stories.jsx';
 
 export const ANATOMY = [
@@ -97,7 +97,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Toolkit/Parts/Sessions/Call off',
+    title: 'Screens/Toolkit/Sessions/Call off',
     component: CallOffModal,
     tags: ['autodocs'],
     parameters: {
@@ -113,6 +113,7 @@ export default {
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
     name: 'Call off',
+    tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {
         const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [role="dialog"]');

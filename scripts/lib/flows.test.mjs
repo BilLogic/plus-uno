@@ -252,6 +252,23 @@ test('a docs page under Flows/<Area>/ is never indexed as a Flow', (t) => {
   assert.equal(titles.includes('Flows/Area/DocStory'), false);
 });
 
+test('a Screen on the area shelf is indexed, its code read from the flow folder its component lives in', (t) => {
+  const root = fixture(t, {
+    ...FILES,
+    'design-system/src/screens/area/demo/DemoScreen.stories.jsx': "import DemoFlow from '@/flows/area/demo/DemoFlow.jsx';\n\n/** Area › Demo screen: the page on its shelf. */\nexport default { title: 'Screens/Area/Demo screen', component: DemoFlow, tags: ['autodocs'], parameters: { docs: { page: () => null } } };\nexport const Doc = {};\n",
+    'design-system/src/screens/Overview.mdx': "import { Meta } from '@storybook/addon-docs/blocks';\n<Meta title=\"Screens/Overview\" />\n# Overview\n",
+  });
+  const flows = buildFlows(root, { patternNames: PATTERNS });
+  const shelf = flows.find((f) => f.title === 'Screens/Area/Demo screen');
+  assert.ok(shelf, flows.map((f) => f.title).join(', '));
+  assert.equal(shelf.area, 'Area');
+  assert.equal(shelf.name, 'Demo screen');
+  assert.equal(shelf.source, DIR);
+  assert.equal(shelf.frame.file, `${DIR}/DemoFlow.jsx`);
+  assert.deepEqual(shelf.problems, []);
+  assert.equal(flows.some((f) => f.title === 'Screens/Overview'), false);
+});
+
 test('the view leads with a summary, shows patterns with their guide pointer, and points each Screen at the Flow frame', (t) => {
   const [flow] = build(t);
   const view = renderFlowView(flow);

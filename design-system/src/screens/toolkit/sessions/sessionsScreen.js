@@ -1,5 +1,5 @@
 import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
-import * as sessionsFlowsRecords from './sessionsFlows.js';
+import * as sessionsFlowsRecords from '@/flows/pre-session/preSessionFlows.js';
 import screenStoriesRaw from './SessionsScreen.stories.jsx?raw';
 
 /**
@@ -22,27 +22,27 @@ export const SESSIONS_PARTS = [
     {
         name: 'Sessions list',
         purpose: FLOW_PARTS_DATA.Toolkit.SessionsList.description,
-        docsId: 'flows-toolkit-parts-sessions-sessions-list--docs',
+        docsId: 'screens-toolkit-sessions-sessions-list--docs',
     },
     {
         name: 'Sign up',
         purpose: FLOW_PARTS_DATA.Toolkit.SignUpModal.description,
-        docsId: 'flows-toolkit-parts-sessions-sign-up--docs',
+        docsId: 'screens-toolkit-sessions-sign-up--docs',
     },
     {
         name: 'Take a fill-in',
         purpose: FLOW_PARTS_DATA.Toolkit.TakeFillInFlag.description,
-        docsId: 'flows-toolkit-parts-sessions-take-a-fill-in--docs',
+        docsId: 'screens-toolkit-sessions-take-a-fill-in--docs',
     },
     {
         name: 'Call off',
         purpose: FLOW_PARTS_DATA.Toolkit.CallOffModal.description,
-        docsId: 'flows-toolkit-parts-sessions-call-off--docs',
+        docsId: 'screens-toolkit-sessions-call-off--docs',
     },
     {
         name: 'Calendar sync',
         purpose: FLOW_PARTS_DATA.Toolkit.CalendarSyncModal.description,
-        docsId: 'flows-toolkit-parts-sessions-calendar-sync--docs',
+        docsId: 'screens-toolkit-sessions-calendar-sync--docs',
     },
 ];
 
@@ -58,8 +58,8 @@ export function flowsForScreen(screenName, flowRecords = sessionsFlowsRecords) {
         }));
 }
 
-/** The flows touching the Sessions screen, computed from sessionsFlows.js */
+/** The five Pre-session flows that cross the Sessions screen */
 export const SESSIONS_FLOWS = flowsForScreen('Sessions');
 
-/** The Storybook story prefix for states of the Sessions screen */
-export const SESSIONS_STATES_PREFIX = 'flows-toolkit-screens-sessions-states';
+/** The Storybook story prefix for Sessions state stories */
+export const SESSIONS_STATES_PREFIX = 'screens-toolkit-sessions-states';

@@ -19,10 +19,11 @@ export const PART_LINKS = {
     'Submitted modal': 'flows-toolkit-parts-submitted-modal--part-page-story',
     'Report what happened': 'flows-toolkit-parts-report-what-happened--part-page-story',
     'No-show': 'flows-toolkit-parts-no-show--part-page-story',
-    'Sessions list': 'flows-toolkit-parts-sessions-sessions-list--part-page-story',
-    'Take a fill-in': 'flows-toolkit-parts-sessions-take-a-fill-in--part-page-story',
-    'Sign up': 'flows-toolkit-parts-sessions-sign-up--part-page-story',
-    'Call off': 'flows-toolkit-parts-sessions-call-off--part-page-story',
+    'Sessions list': 'screens-toolkit-sessions-sessions-list--docs',
+    'Take a fill-in': 'screens-toolkit-sessions-take-a-fill-in--docs',
+    'Sign up': 'screens-toolkit-sessions-sign-up--docs',
+    'Call off': 'screens-toolkit-sessions-call-off--docs',
+    'Calendar sync': 'screens-toolkit-sessions-calendar-sync--docs',
 };
 
 /**
@@ -204,12 +205,24 @@ export const ToolkitKeyFlows = () => {
                 <Heading id="heading-walks" as="h2" size="md">Walks</Heading>
                 <p style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)', margin: 'var(--stack-sm) 0 var(--stack-md)' }}>
                     Sessions has moved:{' '}
-                    <Link href="./?path=/docs/flows-toolkit-flows-pick-up-a-fill-in-or-sign-up--docs">
-                        Pick up a fill-in or sign up
+                    <Link href="./?path=/docs/flows-pre-session-pick-up-a-fill-in--docs">
+                        Pick up a fill-in
                     </Link>
                     {', '}
-                    <Link href="./?path=/docs/flows-toolkit-flows-call-off-or-ask-for-a-swap--docs">
-                        Call off or ask for a swap
+                    <Link href="./?path=/docs/flows-pre-session-sign-up-for-a-weekly-slot--docs">
+                        Sign up for a weekly slot
+                    </Link>
+                    {', '}
+                    <Link href="./?path=/docs/flows-pre-session-call-off-a-session--docs">
+                        Call off a session
+                    </Link>
+                    {', '}
+                    <Link href="./?path=/docs/flows-pre-session-ask-for-a-swap--docs">
+                        Ask for a swap
+                    </Link>
+                    {', '}
+                    <Link href="./?path=/docs/flows-pre-session-sync-sessions-to-my-calendar--docs">
+                        Sync sessions to my calendar
                     </Link>
                     .
                 </p>

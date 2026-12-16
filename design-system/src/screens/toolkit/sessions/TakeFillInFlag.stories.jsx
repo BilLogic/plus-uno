@@ -2,8 +2,8 @@ import React from 'react';
 import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import TakeFillInFlag, { TAKE_FILL_IN_FLAGS } from './TakeFillInFlag.jsx';
-import { SESSIONS_PAGE } from '../fixtures.js';
+import TakeFillInFlag, { TAKE_FILL_IN_FLAGS } from '@/flows/toolkit/sessions/TakeFillInFlag.jsx';
+import { SESSIONS_PAGE } from '@/flows/toolkit/fixtures.js';
 import * as stories from './TakeFillInFlag.stories.jsx';
 
 const FLAG = `[data-testid="${TAKE_FILL_IN_FLAGS}"] .plus-flag`;
@@ -53,7 +53,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Toolkit/Parts/Sessions/Take a fill-in',
+    title: 'Screens/Toolkit/Sessions/Take a fill-in',
     component: TakeFillInFlag,
     tags: ['autodocs'],
     parameters: {
@@ -69,6 +69,7 @@ export default {
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
     name: 'Take a fill-in',
+    tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {
         const livePart = canvasElement.querySelector(`section[aria-labelledby="heading-the-part"] ${FLAG}`);

@@ -28,7 +28,7 @@ function formatScreenDescription(purpose) {
  */
 export const ToolkitOverview = () => {
     // Read screens and declared patterns from the computed flow data
-    const toolkitFlows = (dsIndex.flows || []).filter((f) => f.title?.startsWith('Flows/Toolkit/'));
+    const toolkitFlows = (dsIndex.flows || []).filter((f) => f.title?.startsWith('Flows/Toolkit/') || f.title?.startsWith('Screens/Toolkit/'));
     const flowOrder = ['Sessions', 'Session view', 'Reflections', 'Reflection', 'No-show', 'Report what happened', 'Students'];
     const screens = flowOrder.map((flowName) => {
         const flow = toolkitFlows.find((f) => f.name === flowName);

@@ -230,12 +230,19 @@ export function partPurpose(src, compName = null) {
   return first ? first.replace(/\s*\n\s*/g, ' ').trim() : null;
 }
 
+export const SCREENS_ROOT = 'design-system/src/screens';
+
 /**
  * Discovers and builds flow-local Parts data for all flows.
  */
 export function buildFlowParts(repoRoot) {
   const allFlows = buildFlows(repoRoot);
-  const storyFiles = documents(FLOWS_ROOT, { root: repoRoot, ext: ['.stories.jsx'] });
+  const storyFiles = [
+    ...documents(FLOWS_ROOT, { root: repoRoot, ext: ['.stories.jsx'] }),
+    ...(fs.existsSync(path.join(repoRoot, SCREENS_ROOT))
+      ? documents(SCREENS_ROOT, { root: repoRoot, ext: ['.stories.jsx'] })
+      : []),
+  ];
 
   const data = {};
 
@@ -244,15 +251,25 @@ export function buildFlowParts(repoRoot) {
     const title = titleOf(src);
     if (!title) continue;
 
-    // A Part is a story file whose title is Flows/<Area>/Parts/<Part>, Flows/<Area>/Parts/<Screen>/<Part>, or Flows/<Area>/<Flow>/Parts/<Part>
-    const match = title.match(/^Flows\/(.+)\/Parts\/(.+)$/);
-    if (!match) continue;
-
-    const flowArea = match[1];
-    const rawPartTitle = match[2];
-    const partTitleSegments = rawPartTitle.split('/');
-    const partTitle = partTitleSegments[partTitleSegments.length - 1];
-    const partScreen = partTitleSegments.length > 1 ? partTitleSegments[0] : null;
+    // A Part is a story file whose title is Flows/<Area>/Parts/<Part>, Flows/<Area>/Parts/<Screen>/<Part>, Flows/<Area>/<Flow>/Parts/<Part>,
+    // or Screens/<Area>/<Screen>/<Part>
+    let flowArea, partTitle, partScreen;
+    const flowsMatch = title.match(/^Flows\/(.+)\/Parts\/(.+)$/);
+    const screensMatch = title.match(/^Screens\/([^/]+)\/([^/]+)\/(.+)$/);
+    if (flowsMatch) {
+      flowArea = flowsMatch[1];
+      const rawPartTitle = flowsMatch[2];
+      const partTitleSegments = rawPartTitle.split('/');
+      partTitle = partTitleSegments[partTitleSegments.length - 1];
+      partScreen = partTitleSegments.length > 1 ? partTitleSegments[0] : null;
+    } else if (screensMatch) {
+      flowArea = screensMatch[1];
+      partScreen = screensMatch[2];
+      partTitle = screensMatch[3];
+      if (partTitle === 'States') continue;
+    } else {
+      continue;
+    }
 
     // Meta component
     const clean = blankComments(src);
@@ -277,7 +294,8 @@ export function buildFlowParts(repoRoot) {
 
     // Built from: reuse flows.mjs builtFrom for components & templates
     const isCore = compFile.startsWith('design-system/src/components/');
-    const flowSourceDir = flow?.source || posix.dirname(storyFile);
+    const flowSourceDir =
+      flow && compFile.startsWith(`${flow.source}/`) ? flow.source : posix.dirname(compFile);
     const coreName =
       (imp?.source === COMPONENTS && imp.named.find((n) => n.local === compName)?.imported) || compName;
     const { components, templates } = isCore

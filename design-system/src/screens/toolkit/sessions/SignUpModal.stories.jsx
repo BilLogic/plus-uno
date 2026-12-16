@@ -2,8 +2,8 @@ import React from 'react';
 import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import SignUpModal from './SignUpModal.jsx';
-import { SESSIONS_PAGE, TUTOR_WEEKLY } from '../fixtures.js';
+import SignUpModal from '@/flows/toolkit/sessions/SignUpModal.jsx';
+import { SESSIONS_PAGE, TUTOR_WEEKLY } from '@/flows/toolkit/fixtures.js';
 import * as stories from './SignUpModal.stories.jsx';
 
 const FACT = (n) => `.plus-facts__row:nth-child(${n})`;
@@ -65,7 +65,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Toolkit/Parts/Sessions/Sign up',
+    title: 'Screens/Toolkit/Sessions/Sign up',
     component: SignUpModal,
     tags: ['autodocs'],
     parameters: {
@@ -81,6 +81,7 @@ export default {
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
     name: 'Sign up',
+    tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {
         const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [role="dialog"]');

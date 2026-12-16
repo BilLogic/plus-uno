@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import CalendarSyncModal, { GOOGLE_ADD_BY_URL, TOOLTIP_APPLE, TOOLTIP_GOOGLE } from './CalendarSyncModal.jsx';
+import CalendarSyncModal, { GOOGLE_ADD_BY_URL, TOOLTIP_APPLE, TOOLTIP_GOOGLE } from '@/flows/toolkit/sessions/CalendarSyncModal.jsx';
 import * as stories from './CalendarSyncModal.stories.jsx';
 
 export const ANATOMY = [
@@ -67,7 +67,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Toolkit/Parts/Sessions/Calendar sync',
+    title: 'Screens/Toolkit/Sessions/Calendar sync',
     component: CalendarSyncModal,
     tags: ['autodocs'],
     parameters: {
@@ -83,6 +83,7 @@ export default {
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
     name: 'Calendar sync',
+    tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {
         const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [role="dialog"]');
@@ -340,5 +341,6 @@ const fitStory = (width) => ({
     },
 });
 
-export const TestModalFitAt1280 = fitStory(1280);
-export const TestModalFitAt1024 = fitStory(1024);
+// Tags written here: Storybook reads a story's tags statically and cannot see them through fitStory().
+export const TestModalFitAt1280 = { ...fitStory(1280), tags: ['!dev', 'measures-layout'] };
+export const TestModalFitAt1024 = { ...fitStory(1024), tags: ['!dev', 'measures-layout'] };
