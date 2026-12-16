@@ -57,8 +57,12 @@ Numbers and names stay identical on every board, so the Figma spec build
 
 In Claude Design, create one design canvas artifact with one artboard per
 screen or state, linked screen to screen for the clickable path, and put its
-link in the manifest below. Compose the artboards with the system's look: tokens by role, Font Awesome Free
-icons, PLUS components. Interaction stays at the dial: static, or the one
+link in the manifest below. Attach `design-system/stylesheet/plus-ds.css` to the
+artifact as a file and link the fonts as `design-system/stylesheet/classes.md`
+shows. Compose the artboards from the system's classes listed there and from
+token roles (`var(--ds-text)`), so the artifact carries no token value of its
+own; a class or modifier absent from that reference does not exist. Icons are
+Font Awesome Free. Interaction stays at the dial: static, or the one
 clickable path the brief names. Render and look at every artboard, zooming on
 focus rings and cut-off text, before showing it.
 

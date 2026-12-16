@@ -157,6 +157,14 @@ export const CHECKS = [
     guards: 'design-system/src/components/index.js against the folder shape it is generated from; a hand edit or an unregenerated move shows as drift.',
   },
   {
+    name: 'check:ds-stylesheet',
+    script: 'node scripts/generate-ds-stylesheet.mjs --check',
+    pkg: 'root',
+    trigger: 'pull_request',
+    module: 'scripts/generate-ds-stylesheet.mjs',
+    guards: 'design-system/stylesheet/ (the stylesheet a canvas artifact attaches, and its class reference) against the tokens and component CSS it is compiled from.',
+  },
+  {
     name: 'check:ds-index',
     script: 'node scripts/generate-ds-index.mjs --check',
     pkg: 'root',
