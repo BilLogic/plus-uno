@@ -112,6 +112,10 @@ If a node is not in the registry, flag as a gap. Do not invent imports or props.
 - Save before and after PNGs of every zone touched (`exportAsync` at scale 0.3 to 0.5); without them the change is unverified.
 - A "tool call limit" is the per-minute cap: wait 60 seconds and retry.
 
+### Text properties on Core parts with an icon
+- Before `setProperties` on a text property, load the fonts of the text layers that property drives (Google Sans Flex or Code), not every font in the instance. Icon glyphs use Font Awesome 6 Free, and its `loadFontAsync` can fail at random in the plugin runtime; a failed load, even one swallowed by `Promise.allSettled`, can make the next `setProperties` refuse with "the component uses a font that isn't available" and roll back the whole script.
+- On that error, retry once with only the text fonts loaded. Never write `characters` to an icon glyph layer.
+
 ## MCP Fallback
 
 If Figma MCP is unavailable at runtime, state it explicitly and continue with:
