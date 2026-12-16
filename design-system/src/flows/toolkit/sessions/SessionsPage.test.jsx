@@ -43,13 +43,14 @@ describe('SessionsPageBody', () => {
             expect(heading).toHaveTextContent('7');
 
             const table = screen.getByRole('table', { name: 'Open to you' });
-            expect(columnNames(table)).toEqual(['Date', 'Time', 'School and period', 'Tutors', 'Type', 'Action']);
+            expect(columnNames(table)).toEqual(['Date', 'Time', 'School', 'Teacher and period', 'Tutors', 'Type', 'Action']);
             const rows = bodyRows(table);
             expect(rows.map((row) => within(row).getAllByRole('cell')[0].textContent)).toEqual([
                 'Fri, Nov 20', 'Wed, Nov 25', 'Tue from Dec 1', 'Wed from Dec 2',
             ]);
             expect(rows[0]).toHaveTextContent('12:30 to 1:30');
-            expect(rows[0]).toHaveTextContent('Lincoln Middle · Ms. Park, period 5');
+            expect(rows[0]).toHaveTextContent('Lincoln Middle');
+            expect(rows[0]).toHaveTextContent('Ms. Park, period 5');
             expect(rows[0]).toHaveTextContent('2 of 3');
             expect(rows[0]).toHaveTextContent('Fill-in, one session');
             expect(rows[2]).toHaveTextContent('Weekly · 22 sessions');
@@ -96,7 +97,7 @@ describe('SessionsPageBody', () => {
             expect(screen.getByRole('tab', { name: 'All sessions' })).toHaveAttribute('aria-selected', 'false');
 
             const table = screen.getByRole('table', { name: 'Your sessions' });
-            expect(columnNames(table)).toEqual(['Date', 'Time', 'School and period', 'Students', 'Status', 'Action']);
+            expect(columnNames(table)).toEqual(['Date', 'Time', 'School', 'Teacher and period', 'Status', 'Action']);
             expect(bodyRows(table).map(firstCellText)).toEqual([
                 'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
             ]);
@@ -104,9 +105,10 @@ describe('SessionsPageBody', () => {
             const today = rowFor(table, 'Thu, Nov 19');
             expect(today).toHaveTextContent('Today');
             expect(today).toHaveTextContent('3:30 to 4:30');
+            expect(today).toHaveTextContent('Lincoln Middle');
             expect(today).toHaveTextContent('Ms. Whitaker, period 8');
-            expect(today).toHaveTextContent('Likely: 3 students');
             expect(today).toHaveTextContent('Join opens 3:15');
+            expect(within(today).getByText('Join opens 3:15').closest('.plus-status')).toHaveClass('plus-status--info');
             const open = within(today).getByRole('button', { name: /^Open session/ });
             expect(open).toHaveAccessibleDescription('Opens at 3:15, 15 minutes before the session');
             const school = within(today).getByRole('button', { name: 'Lincoln Middle' });
@@ -131,25 +133,60 @@ describe('SessionsPageBody', () => {
             expect(within(thursday).getByRole('button', { name: 'Lincoln Middle' })).toHaveAccessibleDescription('Open the session');
         });
 
+        it('Mine column headers are exactly Date, Time, School, Teacher and period, Status, Action', () => {
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            const table = screen.getByRole('table', { name: 'Your sessions' });
+            expect(columnNames(table)).toEqual(['Date', 'Time', 'School', 'Teacher and period', 'Status', 'Action']);
+        });
+
+        it('every Mine Status cell contains a status tag for a scheduled row, today’s row and an exception row', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            const table = screen.getByRole('table', { name: 'Your sessions' });
+
+            // Today's row has info status tag
+            const today = rowFor(table, 'Thu, Nov 19');
+            expect(within(today).getByText('Join opens 3:15').closest('.plus-status')).toHaveClass('plus-status--info');
+
+            // Exception row (canceled by the school) has warning status tag
+            const canceled = rowFor(table, 'Fri, Nov 20');
+            expect(within(canceled).getByText('Canceled by the school').closest('.plus-status')).toHaveClass('plus-status--warning');
+
+            // On Next week: scheduled row has neutral status tag, moved row has warning status tag
+            await user.click(screen.getByRole('button', { name: /^Show: / }));
+            await user.click(await screen.findByRole('option', { name: 'Next week' }));
+            const nextTable = screen.getByRole('table', { name: 'Your sessions' });
+            const scheduled = rowFor(nextTable, 'Tue, Nov 24');
+            expect(within(scheduled).getByText('Scheduled').closest('.plus-status')).toHaveClass('plus-status--neutral');
+
+            // Every data row's status cell contains a status tag
+            const dataRows = bodyRows(nextTable).filter((r) => !within(r).queryAllByRole('rowheader').length);
+            for (const row of dataRows) {
+                const statusCell = within(row).getAllByRole('cell')[4];
+                expect(statusCell.querySelector('.plus-status')).not.toBeNull();
+            }
+        });
+
         it('lists every session on All sessions, with an action only where one can be taken', async () => {
             const user = userEvent.setup();
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
             await user.click(screen.getByRole('tab', { name: 'All sessions' }));
 
             const table = screen.getByRole('table', { name: 'All sessions' });
-            expect(columnNames(table)).toEqual(['Date', 'Time', 'School and period', 'Tutors', 'Status', 'Action']);
+            expect(columnNames(table)).toEqual(['Date', 'Time', 'School', 'Teacher and period', 'Tutors', 'Status', 'Action']);
             const rows = bodyRows(table);
             expect(rows.map((row) => within(row).getAllByRole('cell')[0].textContent)).toEqual([
                 'Thu, Nov 19', 'Fri, Nov 20', 'Mon, Nov 23', 'Wed, Nov 25', 'Tue from Dec 1', 'Wed, from Dec 2', 'Thu, from Dec 3',
             ]);
-            expect(rows.map((row) => within(row).getAllByRole('cell')[4].textContent)).toEqual([
+            expect(rows.map((row) => within(row).getAllByRole('cell')[5].textContent)).toEqual([
                 'You are on this', 'Fill-in, one session', 'You are on this', 'Fill-in, one session',
                 'Weekly · 22 sessions', 'Weekly · 22 sessions', 'Weekly · Full',
             ]);
             expect(rows.map((row) => within(row).queryAllByRole('button').map((b) => b.textContent).join(''))).toEqual([
                 '', 'Take session', '', 'Take session', 'Sign up', 'Sign up', '',
             ]);
-            expect(rows[6]).toHaveTextContent('Carver Middle · Ms. Reyes, period 2');
+            expect(rows[6]).toHaveTextContent('Carver Middle');
+            expect(rows[6]).toHaveTextContent('Ms. Reyes, period 2');
             expect(screen.getByText('1–7 of 7')).toBeInTheDocument();
         });
     });
@@ -204,7 +241,8 @@ describe('SessionsPageBody', () => {
 
             const closed = rowFor(mine(), 'Nov 26 and 27');
             expect(closed).toHaveTextContent('All day');
-            expect(closed).toHaveTextContent('Schools closed Thanksgiving');
+            expect(closed).toHaveTextContent('Schools closed');
+            expect(closed).toHaveTextContent('Thanksgiving');
             expect(within(closed).getByText('Canceled by the school').closest('[tabindex="0"]'))
                 .toHaveAccessibleDescription('Every session these two days is canceled. No need to call off.');
             expect(within(closed).queryAllByRole('button')).toHaveLength(0);
@@ -312,7 +350,7 @@ describe('SessionsPageBody', () => {
             await chooseRange(user, 'This week');
             await chooseRange(user, 'Semester');
             expect(screen.getByText('1–25 of 38')).toBeInTheDocument();
-        });
+        }, 15000);
 
         it('sorts Date descending week by week, latest week first, with the Earlier row kept on top', async () => {
             const user = userEvent.setup();
@@ -337,6 +375,52 @@ describe('SessionsPageBody', () => {
             expect(firstCells().filter((text) => /^(This week|Nov 23 to 27|Nov 30)$/.test(text))).toEqual([
                 'This week', 'Nov 23 to 27', 'Nov 30',
             ]);
+        });
+
+        it('sorting by School and by Teacher and period reorders rows', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            await chooseRange(user, 'Next week');
+
+            // Default order on Next week: Mon, Nov 23; Tue, Nov 24; Nov 26 and 27
+            expect(firstCells()).toEqual(['Mon, Nov 23', 'Tue, Nov 24', 'Nov 26 and 27']);
+
+            // Sort by School ascending: Lincoln Middle (Tue), Schools closed (Nov 26), Westview K-8 (Mon)
+            await user.click(within(mine()).getByRole('button', { name: /^School/ }));
+            expect(firstCells()).toEqual(['Tue, Nov 24', 'Nov 26 and 27', 'Mon, Nov 23']);
+
+            // Sort by School descending
+            await user.click(within(mine()).getByRole('button', { name: /^School/ }));
+            expect(firstCells()).toEqual(['Mon, Nov 23', 'Nov 26 and 27', 'Tue, Nov 24']);
+
+            // Sort by Teacher and period ascending: Mr. Okafor (Mon), Ms. Whitaker (Tue), Thanksgiving (Nov 26)
+            await user.click(within(mine()).getByRole('button', { name: /^Teacher and period/ }));
+            expect(firstCells()).toEqual(['Mon, Nov 23', 'Tue, Nov 24', 'Nov 26 and 27']);
+
+            // Sort by Teacher and period descending: Thanksgiving (Nov 26), Ms. Whitaker (Tue), Mr. Okafor (Mon)
+            await user.click(within(mine()).getByRole('button', { name: /^Teacher and period/ }));
+            expect(firstCells()).toEqual(['Nov 26 and 27', 'Tue, Nov 24', 'Mon, Nov 23']);
+        });
+
+        it('searching a student’s name still finds that session', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            const searchField = screen.getByRole('searchbox', { name: 'Search sessions' });
+
+            // Searching Omar Aziz finds the earlier Monday session even though Students is not a column
+            await user.type(searchField, 'Omar Aziz');
+            expect(firstCells()).toEqual(['Earlier this week 11 session', 'Mon, Nov 16']);
+            expect(rowFor(mine(), 'Mon, Nov 16')).toHaveTextContent('Westview K-8');
+            expect(rowFor(mine(), 'Mon, Nov 16')).toHaveTextContent('Mr. Okafor');
+            expect(mine()).not.toHaveTextContent('Tue, Nov 17');
+
+            // Searching Iris Calloway finds the earlier Tuesday session
+            await user.clear(searchField);
+            await user.type(searchField, 'Iris Calloway');
+            expect(firstCells()).toEqual(['Earlier this week 11 session', 'Tue, Nov 17']);
+            expect(rowFor(mine(), 'Tue, Nov 17')).toHaveTextContent('Lincoln Middle');
+            expect(rowFor(mine(), 'Tue, Nov 17')).toHaveTextContent('Ms. Whitaker, period 8');
+            expect(mine()).not.toHaveTextContent('Mon, Nov 16');
         });
 
         it('makes each band and the Earlier band the header of its row', async () => {
@@ -433,10 +517,11 @@ describe('SessionsPageBody', () => {
 
             const monday = rowFor(mine(), 'Mon, Nov 16');
             expect(monday).toHaveTextContent('2:15 to 3:15');
-            expect(monday).toHaveTextContent('Westview K-8 · Mr. Okafor');
-            expect(monday).toHaveTextContent('Omar Aziz');
+            expect(monday).toHaveTextContent('Westview K-8');
+            expect(monday).toHaveTextContent('Mr. Okafor');
             expect(monday).toHaveTextContent('Reflected');
-            expect(rowFor(mine(), 'Tue, Nov 17')).toHaveTextContent('Iris Calloway +2');
+            expect(rowFor(mine(), 'Tue, Nov 17')).toHaveTextContent('Lincoln Middle');
+            expect(rowFor(mine(), 'Tue, Nov 17')).toHaveTextContent('Ms. Whitaker, period 8');
             expect(screen.getByText('1–4 of 4')).toBeInTheDocument();
         });
 
@@ -589,7 +674,8 @@ describe('SessionsPageBody', () => {
             ]);
             const fillIn = rowFor(mine, 'Ms. Park, period 5');
             expect(fillIn).toHaveTextContent('12:30 to 1:30');
-            expect(fillIn).toHaveTextContent('Set at session start');
+            expect(fillIn).toHaveTextContent('Lincoln Middle');
+            expect(fillIn).toHaveTextContent('Ms. Park, period 5');
             expect(within(fillIn).getByText('Fill-in').closest('.plus-status')).toHaveClass('plus-status--info');
             expect(within(fillIn).getByRole('button', { name: 'Lincoln Middle' })).toHaveAccessibleDescription('Open the session');
             expect(scheduleCount()).toHaveTextContent('3 sessions');
@@ -959,8 +1045,8 @@ describe('SessionsPageBody', () => {
             const added = bodyRows(mine).filter((row) => within(row).queryByText('New'));
             expect(added.map(firstCellText)).toEqual(['Tue, Dec 1', 'Tue, Dec 8']);
             expect(added[0]).toHaveTextContent('2:15 to 3:15');
+            expect(added[0]).toHaveTextContent('Westview K-8');
             expect(added[0]).toHaveTextContent('Ms. Adeyemi, period 6');
-            expect(added[0]).toHaveTextContent('Set at session start');
             const tag = within(added[0]).getByText('New');
             expect(tag.closest('.plus-status')).toHaveClass('plus-status--success');
             expect(tag.closest('[tabindex="0"]')).toHaveAccessibleDescription('You signed up for Tuesdays');

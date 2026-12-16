@@ -123,7 +123,8 @@ const expectMineThisWeek = async (canvas) => {
     ]);
     await expect(canvas.queryByRole('button', { name: /^Earlier/ })).toBeNull();
     const today = rowFor(canvas, 'Your sessions', 'Thu, Nov 19');
-    await expect(today).toHaveTextContent('Likely: 3 students');
+    await expect(today).toHaveTextContent('Lincoln Middle');
+    await expect(today).toHaveTextContent('Ms. Whitaker, period 8');
     await expect(today).toHaveTextContent('Join opens 3:15');
     await expect(within(today).getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }))
         .toHaveAccessibleDescription('Opens at 3:15, 15 minutes before the session');
@@ -153,7 +154,8 @@ export const OpenToYouSchedule = {
         await expect(dates(canvas, 'Open to you')).toEqual(['Fri, Nov 20', 'Wed, Nov 25', 'Tue from Dec 1', 'Wed from Dec 2']);
         const actions = bodyRows(canvas, 'Open to you').map((row) => within(row).getByRole('button').textContent);
         await expect(actions).toEqual(['Take session', 'Take session', 'Sign up', 'Sign up']);
-        await expect(rowFor(canvas, 'Open to you', 'Tue from Dec 1')).toHaveTextContent('Westview K-8 · Ms. Adeyemi, period 6');
+        await expect(rowFor(canvas, 'Open to you', 'Tue from Dec 1')).toHaveTextContent('Westview K-8');
+        await expect(rowFor(canvas, 'Open to you', 'Tue from Dec 1')).toHaveTextContent('Ms. Adeyemi, period 6');
         await expect(rowFor(canvas, 'Open to you', 'Tue from Dec 1')).toHaveTextContent('Weekly · 22 sessions');
         await expect(canvas.getByText('1–4 of 7')).toBeInTheDocument();
 
@@ -484,7 +486,7 @@ export const SwitchToAllSessions = {
             'Thu, Nov 19', 'Fri, Nov 20', 'Mon, Nov 23', 'Wed, Nov 25', 'Tue from Dec 1', 'Wed, from Dec 2', 'Thu, from Dec 3',
         ]);
         const rows = bodyRows(canvas, 'All sessions');
-        await expect(rows.map((row) => within(row).getAllByRole('cell')[4].textContent)).toEqual([
+        await expect(rows.map((row) => within(row).getAllByRole('cell')[5].textContent)).toEqual([
             'You are on this', 'Fill-in, one session', 'You are on this', 'Fill-in, one session',
             'Weekly · 22 sessions', 'Weekly · 22 sessions', 'Weekly · Full',
         ]);
@@ -589,7 +591,9 @@ export const ChangeRange = {
         const moved = rowFor(canvas, 'Your sessions', 'Mon, Nov 23');
         await expect(within(moved).getByText('Moved from 2:15').closest('[tabindex="0"]'))
             .toHaveAccessibleDescription('Moved by the school on Nov 18');
-        await expect(rowFor(canvas, 'Your sessions', 'Nov 26 and 27')).toHaveTextContent('Schools closed Thanksgiving');
+        const closed = rowFor(canvas, 'Your sessions', 'Nov 26 and 27');
+        await expect(closed).toHaveTextContent('Schools closed');
+        await expect(closed).toHaveTextContent('Thanksgiving');
         await expect(canvas.queryByRole('button', { name: /^Earlier/ })).toBeNull();
         await expect(canvas.getByText('3 sessions')).toBeInTheDocument();
 
@@ -973,7 +977,7 @@ const linesOf = (el) => {
     return tops.size;
 };
 
-/** What a table gets wrong: a clipped body cell or anything in one, a status tag on more than one line, a header on more than one line. */
+/** What a table gets wrong: a clipped body cell or anything in one, a status tag on more than one line, a header on more than one line, a body row on more than one line (except two stacked status tags), or sideways scroll. */
 const tableFaults = (tableEl) => {
     // Text read and not seen is meant to be one pixel wide: a tip read as a description, a count's name.
     const clipped = [...tableEl.querySelectorAll('tbody td, tbody td *')]
@@ -986,7 +990,22 @@ const tableFaults = (tableEl) => {
     const headers = [...tableEl.querySelectorAll('thead th')]
         .filter((th) => linesOf(th) > 1)
         .map((th) => `header on ${linesOf(th)} lines: ${th.textContent.trim()}`);
-    return [...new Set([...clipped, ...tags, ...headers])];
+    const tallRows = [...tableEl.querySelectorAll('tbody tr')]
+        .filter((tr) => !tr.querySelector('[role="rowheader"]') && tr.querySelectorAll('.plus-status').length < 2)
+        .filter((tr) => Math.round(tr.getBoundingClientRect().height) > 41)
+        .map((tr) => `row on multiple lines: ${tr.textContent.trim()}`);
+    const scroll = tableEl.closest('.plus-table-scroll');
+    const scrolls = scroll && scroll.scrollWidth > scroll.clientWidth ? ['table scrolls sideways'] : [];
+    return [...new Set([...clipped, ...tags, ...headers, ...tallRows, ...scrolls])];
+};
+
+/** Asserts each body row of the table is one line tall except rows with two tags. */
+const assertRowsOneLine = async (tableEl) => {
+    const rows = [...tableEl.querySelectorAll('tbody tr')].filter((tr) => !tr.querySelector('[role="rowheader"]'));
+    for (const tr of rows) {
+        if (tr.querySelectorAll('.plus-status').length >= 2) continue;
+        await expect(Math.round(tr.getBoundingClientRect().height), `row "${tr.textContent.trim()}" is one line tall`).toBeLessThanOrEqual(41);
+    }
 };
 
 /** Both tables as they stand, Open to you and the Schedule's, each with what it gets wrong. */
@@ -1026,12 +1045,15 @@ export const TestTablesFitAt1280 = {
     name: 'Test: tables fit at 1280',
     play: async ({ canvasElement }) => {
         const canvas = await readyToMeasure(canvasElement);
+        await assertRowsOneLine(table(canvas, 'Open to you'));
         for (const label of ['This week', 'Next week', 'This month', 'Semester']) {
             if (label !== 'This week') await chooseRange(canvasElement, label);
             await expect(pageFaults(canvas, 'Your sessions'), `Mine, ${label}`).toEqual(NO_FAULTS('Your sessions'));
+            await assertRowsOneLine(table(canvas, 'Your sessions'));
         }
         await userEvent.click(pill(canvas, 'All sessions'));
         await expect(pageFaults(canvas, 'All sessions'), 'All sessions').toEqual(NO_FAULTS('All sessions'));
+        await assertRowsOneLine(table(canvas, 'All sessions'));
     },
 };
 

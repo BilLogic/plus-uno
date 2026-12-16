@@ -70,8 +70,6 @@ const pageOfGroups = (groups, start, end) => {
 
 const subtle = { color: 'var(--ds-text-subtle)' };
 const medium = { fontWeight: 'var(--type-weight-medium)' };
-/** Teacher and period stay together, so a cell that wraps drops them to the second line whole. */
-const periodText = { ...subtle, whiteSpace: 'nowrap' };
 const inline = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' };
 /** A date and its Today tag stay on one line, so the Date column is as wide as the two. */
 const dateAndTag = { ...inline, whiteSpace: 'nowrap' };
@@ -132,15 +130,6 @@ export const useControllable = (value, initial, onChange) => {
     return [isControlled ? value : own, set];
 };
 
-/** School in medium weight, then teacher and period in subtle text. */
-const schoolAndPeriod = (row) => (
-    <span>
-        <span style={medium}>{row.school}</span>
-        <span style={{ color: 'var(--ds-text-subtlest)' }}>{' · '}</span>
-        <span style={subtle}>{row.period}</span>
-    </span>
-);
-
 /** The one action an open row offers, if any: Take session on a fill-in, Sign up on a weekly slot with a spot left. */
 const actionText = (row) => {
     if (row.kind === 'fill-in') return 'Take session';
@@ -165,46 +154,63 @@ const rowAction = (row, { onTakeSession, onSignUp }, from) => {
     return <Button text={text} spacing="compact" aria-label={actionLabel(row)} onClick={onClick} />;
 };
 
-// The columns. Every column but School and period sets a width, so the
-// school, teacher and period, the longest text in a row, take the room left.
-// The widths are steps of the smallest width token: a date (in Mine with its
-// Today tag), a time range, a count of tutors or a line about students
-// ("Set at session start"), a tag, and one compact Button. They are sized to
-// read whole on a 1280 screen with the Sidebar open, where Mine leaves School
-// and period too little room for one line, so there it wraps (`NO_ELLIPSIS`).
+// The columns. Every column but School sets a width, so the school name takes
+// the room left. The widths are steps of the smallest width token: a date (in
+// Mine with its Today tag), a time range, a teacher, a count of tutors, a tag,
+// and one compact Button. Sized so that on a 1280 screen with the Sidebar open,
+// every row of all three tables is one line (except two stacked status tags)
+// and no table scrolls sideways.
 const WIDTH = {
     date: 'calc(var(--width-500) * 1.75)',
     mineDate: 'var(--width-1000)',
     time: 'calc(var(--width-500) * 1.5)',
-    tutors: 'calc(var(--width-500) * 1.5)',
-    students: 'var(--width-1000)',
+    period: 'calc(var(--width-500) * 2.25)',
+    tutors: 'calc(var(--width-500) * 1.25)',
     tag: 'var(--width-1000)',
     longTag: 'var(--width-1400)',
     action: 'calc(var(--width-500) * 1.75)',
 };
-const head = (dateWidth, people, peopleWidth, kind, kindWidth) => ({
+const OPEN_HEAD = {
     cells: [
-        { key: 'date', content: 'Date', isSortable: true, width: dateWidth },
+        { key: 'date', content: 'Date', isSortable: true, width: WIDTH.date },
         { key: 'time', content: 'Time', isSortable: true, width: WIDTH.time },
-        { key: 'school', content: 'School and period', isSortable: true },
-        { key: 'people', content: people, isSortable: true, width: peopleWidth },
-        { key: 'kind', content: kind, isSortable: true, width: kindWidth },
+        { key: 'school', content: 'School', isSortable: true },
+        { key: 'period', content: 'Teacher and period', isSortable: true, width: WIDTH.period },
+        { key: 'tutors', content: 'Tutors', isSortable: true, width: WIDTH.tutors },
+        { key: 'kind', content: 'Type', isSortable: true, width: WIDTH.tag },
         { key: 'action', content: 'Action', width: WIDTH.action },
     ],
-});
-const OPEN_HEAD = head(WIDTH.date, 'Tutors', WIDTH.tutors, 'Type', WIDTH.tag);
-const ALL_HEAD = head(WIDTH.date, 'Tutors', WIDTH.tutors, 'Status', WIDTH.tag);
-const MINE_HEAD = head(WIDTH.mineDate, 'Students', WIDTH.students, 'Status', WIDTH.longTag);
+};
+const ALL_HEAD = {
+    cells: [
+        { key: 'date', content: 'Date', isSortable: true, width: WIDTH.date },
+        { key: 'time', content: 'Time', isSortable: true, width: WIDTH.time },
+        { key: 'school', content: 'School', isSortable: true },
+        { key: 'period', content: 'Teacher and period', isSortable: true, width: WIDTH.period },
+        { key: 'tutors', content: 'Tutors', isSortable: true, width: WIDTH.tutors },
+        { key: 'kind', content: 'Status', isSortable: true, width: WIDTH.tag },
+        { key: 'action', content: 'Action', width: WIDTH.action },
+    ],
+};
+const MINE_HEAD = {
+    cells: [
+        { key: 'date', content: 'Date', isSortable: true, width: WIDTH.mineDate },
+        { key: 'time', content: 'Time', isSortable: true, width: WIDTH.time },
+        { key: 'school', content: 'School', isSortable: true },
+        { key: 'period', content: 'Teacher and period', isSortable: true, width: WIDTH.period },
+        { key: 'status', content: 'Status', isSortable: true, width: WIDTH.longTag },
+        { key: 'action', content: 'Action', width: WIDTH.action },
+    ],
+};
 
 /**
- * A Mine cell that does not end in an ellipsis. School and period wraps to a
- * second line when the row has too little room for one; a cell of tags or a
+ * A Mine cell that does not end in an ellipsis. A cell of tags or a
  * Button keeps them whole, text being what an ellipsis is for.
  */
 const NO_ELLIPSIS = { overflow: 'wrap' };
 
 
-/** A row of Open to you or All sessions (`from`: `open` or `all`): date, time, school and period, tutors, its tag, and its action if it has one. */
+/** A row of Open to you or All sessions (`from`: `open` or `all`): date, time, school, teacher, tutors, its tag, and its action if it has one. */
 const openRow = (row, handlers, from) => {
     const tag = tagOf(row);
     return {
@@ -212,7 +218,8 @@ const openRow = (row, handlers, from) => {
         cells: [
             { key: row.sortDate, content: <span style={medium}>{row.date}</span> },
             { key: row.sortTime, content: row.time },
-            { key: row.school, content: schoolAndPeriod(row) },
+            { key: row.school, content: <span style={medium}>{row.school}</span> },
+            { key: row.period, content: row.period },
             { key: row.tutors, content: <span style={subtle}>{row.tutors}</span> },
             { key: tag.text, content: <StatusTag appearance={tag.appearance}>{tag.text}</StatusTag> },
             { key: 'action', align: 'end', content: rowAction(row, handlers, from) },
@@ -255,8 +262,11 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
             ? <TipTag id={`${row.id}-tag`} tip={row.tag.tip} appearance={row.tag.appearance}>{row.tag.text}</TipTag>
             : <StatusTag appearance={row.tag.appearance}>{row.tag.text}</StatusTag>;
         statusKey = row.tag.text;
+    } else if (isToday) {
+        status = <StatusTag appearance="info">{`Join opens ${join}`}</StatusTag>;
+        statusKey = 'Scheduled';
     } else {
-        status = <span style={subtle}>{isToday ? `Join opens ${join}` : 'Scheduled'}</span>;
+        status = <StatusTag appearance="neutral">Scheduled</StatusTag>;
         statusKey = 'Scheduled';
     }
     const rowActionOf = () => {
@@ -296,26 +306,19 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
             },
             {
                 key: row.school,
-                ...NO_ELLIPSIS,
-                content: (
-                    <span>
-                        {canceled ? (
-                            <span style={subtle}>{row.school}</span>
-                        ) : (
-                            <DescribedButton
-                                id={`${row.id}-open-tip`}
-                                tip={openTip}
-                                appearance="link"
-                                text={row.school}
-                                onClick={() => onOpenSession?.(row)}
-                            />
-                        )}
-                        {' '}
-                        <span style={periodText}>{row.period}</span>
-                    </span>
+                content: canceled ? (
+                    <span style={{ ...medium, ...subtle }}>{row.school}</span>
+                ) : (
+                    <DescribedButton
+                        id={`${row.id}-open-tip`}
+                        tip={openTip}
+                        appearance="link"
+                        text={row.school}
+                        onClick={() => onOpenSession?.(row)}
+                    />
                 ),
             },
-            { key: row.students, content: <span style={subtle}>{row.students}</span> },
+            { key: row.period, content: row.period },
             { key: statusKey, ...NO_ELLIPSIS, content: status },
             // Where the session view opened from: climbing back out returns focus to this cell's Button.
             {
@@ -378,8 +381,8 @@ const earlierRow = (row, handlers) => {
         cells: [
             { key: `${row.day} ${row.start}`, content: <span style={medium}>{row.date}</span> },
             { key: row.start, content: row.time },
-            { key: row.school, ...NO_ELLIPSIS, content: schoolAndPeriod(row) },
-            { key: row.students, content: <span style={subtle}>{row.students}</span> },
+            { key: row.school, content: <span style={medium}>{row.school}</span> },
+            { key: row.period, content: row.period },
             {
                 key: left ? left.tag : 'Reflected',
                 ...NO_ELLIPSIS,
