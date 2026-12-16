@@ -75,7 +75,7 @@ test('--overlay with --json: non-JSON lines go to stderr, stdout parses as JSON'
 });
 
 test('slugOf computes url-safe slugs for storybook and general urls', () => {
-  assert.equal(slugOf('http://localhost:4377/iframe.html?id=components-navigation-sidebar--overview'), 'components-navigation-sidebar--overview');
+  assert.equal(slugOf('http://localhost:4377/iframe.html?id=get-started-redline-fixtures--reflection-before-redesign'), 'get-started-redline-fixtures--reflection-before-redesign');
   assert.equal(slugOf('http://localhost:4377/path/to/page'), 'localhost-4377-path-to-page');
 });
 
