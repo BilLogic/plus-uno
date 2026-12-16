@@ -14,6 +14,10 @@
  * This script scans both and emits a single generated artifact:
  *   design-system/figma/component-registry.json   (DO NOT EDIT BY HAND)
  *
+ * Every set and template carries its published Core `key` and `keyType`
+ * (COMPONENT_SET or COMPONENT), read from Figma, so an agent imports straight
+ * from the registry; `--check` fails when one is missing.
+ *
  * Usage:
  *   node scripts/generate-component-registry-from-storybook.js          (write)
  *   node scripts/generate-component-registry-from-storybook.js --check  (CI: fail if stale)
@@ -163,7 +167,7 @@ function buildRegistry(entries, patterns) {
   const components = {};
   for (const { name, entry } of entries) components[name] = entry;
   return {
-    version: '1.1.0',
+    version: '1.2.0',
     generated: true,
     generatedBy: 'scripts/generate-component-registry-from-storybook.js',
     note: 'DO NOT EDIT BY HAND. Components come from each component MDX `export const figmaMeta`; templates come from design-system/figma/patterns.json. Run `npm run generate:component-registry` to regenerate.',
@@ -173,6 +177,29 @@ function buildRegistry(entries, patterns) {
     // separate from `components` because their MDX files do not carry `figmaMeta`.
     patterns,
   };
+}
+
+const KEY_RE = /^[0-9a-f]{40}$/;
+const KEY_TYPES = ['COMPONENT_SET', 'COMPONENT'];
+
+/**
+ * Every set and template whose published key is missing or malformed, one
+ * line each. The key is what `importComponentSetByKeyAsync` /
+ * `importComponentByKeyAsync` take; `keyType` says which of the two to call.
+ */
+export function keyProblems(registry) {
+  const problems = [];
+  const audit = (label, set) => {
+    const where = `${label} (${set.componentSetNodeId})`;
+    if (!set.key) problems.push(`${where}: no published key`);
+    else if (!KEY_RE.test(set.key)) problems.push(`${where}: key is not a 40-character hex string`);
+    else if (!KEY_TYPES.includes(set.keyType)) problems.push(`${where}: keyType must be one of ${KEY_TYPES.join(', ')}`);
+  };
+  for (const [name, c] of Object.entries(registry.components)) {
+    for (const set of c.figma.sets) audit(`${name} / ${set.name}`, set);
+  }
+  for (const [name, p] of Object.entries(registry.patterns)) audit(name, p);
+  return problems;
 }
 
 function main() {
@@ -190,6 +217,13 @@ function main() {
   const blocked = Object.entries(patterns).filter(([, p]) => p.status === 'blocked-slots-unconverted');
 
   if (check) {
+    const missing = keyProblems(registry);
+    if (missing.length) {
+      console.error(`✗ component-registry.json has ${missing.length} set(s) without a usable published key:`);
+      for (const line of missing) console.error(`  - ${line}`);
+      console.error('Add `key` and `keyType` to the set in its MDX figmaMeta (or patterns.json), then regenerate.');
+      process.exit(1);
+    }
     const current = fs.existsSync(OUT_REGISTRY) ? fs.readFileSync(OUT_REGISTRY, 'utf8') : '';
     if (current !== serialized) {
       console.error('✗ component-registry.json is stale. Run `npm run generate:component-registry`.');

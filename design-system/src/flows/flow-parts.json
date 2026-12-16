@@ -505,12 +505,14 @@
       "storyFile": "design-system/src/flows/toolkit/sessions/CalendarSyncModal.stories.jsx",
       "builtFrom": {
         "components": [
-          "Button",
           "CloseButton",
+          "Icon",
+          "Image",
           "Link",
           "SectionMessage",
           "TextField",
-          "Tooltip"
+          "Tooltip",
+          "VisuallyHidden"
         ],
         "templates": [
           "Card",
