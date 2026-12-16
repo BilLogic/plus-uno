@@ -52,7 +52,7 @@ and markup come from the component's source and docs
 | `CountTag` | `.plus-count` | `--bold` `--danger` `--discovery` `--dot` `--info` `--inverse` `--neutral` `--ring` `--subtle` `--success` `--warning` | `__label` `__value` |
 | `DatePicker` | `.plus-date-picker` |  | `__icon` `__input` |
 | `DateTag` | `.plus-date-tag` | `--danger` `--loading` `--menu` `--neutral` `--spacious` `--warning` | `__chevron` `__content` `__label` `__spinner` `__visual` |
-| `DateTimePicker` | `.plus-field` | `--disabled` `--grow` `--multiline` | `__content` `__control` `__leading` `__trailing` |
+| `DateTimePicker` | `.plus-field` | `--busy` `--compact` `--disabled` `--focus` `--grow` `--hover` `--invalid` `--multiline` `--readonly` `--subtle` `--valid` `--warning` | `__content` `__control` `__invalid-icon` `__leading` `__trailing` |
 | `Dialog` | `.plus-dialog` |  | `-body` `-body-only` `-body-text` `-close-btn` `-content` `-description` `-divider` `-footer` `-header` `-header-actions` `-header-custom` `-header-group` `-heading` `-height-fill` `-skeleton` `-tabs` `-title` `-width-10-col` `-width-4-col` `-width-6-col` `-width-8-col` |
 | `DropdownMenu` | `.plus-dropdown-menu` |  | `-loading` `-positioner` |
 | `DynamicTable` | `.plus-table` |  | `-cell--align-icon` `-head-cell` `-vertical-lines` |
@@ -121,8 +121,8 @@ and markup come from the component's source and docs
 | `Tag` | `.plus-tag` | `--agent` `--blue` `--brown` `--disabled` `--elevated` `--gray` `--green` `--lime` `--link` `--loading` `--magenta` `--material-bold` `--material-brand` `--material-danger` `--material-discovery` `--material-information` `--material-subtle` `--material-success` `--material-warning` `--orange` `--person` `--purple` `--selectable` `--selected` `--split` `--teal` `--team` `--yellow` | `__avatar` `__avatar--agent` `__avatar--person` `__avatar--saving` `__avatar--team` `__avatar-img` `__avatar-spinner` `__elem-before` `__initials` `__label` `__link` `__remove` `__spinner` `__status` `__swatch` `__swatch--custom` |
 | `TagGroup` | `.plus-tag-group` | `--collapse` `--end` `--wrap` | `__item` `__item--hidden` `__item--squeezed` |
 | `TagInput` | `.plus-tag-input` |  | `__anchor` `__content` `__content--collapsed` `__content--expanded` `__content--has-tags` `__entry` `__grip` `__grip-mark` `__hint` `__menu` `__more` `__rename` `__tags` |
-| `TextArea` | `.plus-field` | `--disabled` `--grow` `--multiline` | `__content` `__control` `__leading` `__trailing` |
-| `TextField` | `.plus-field` | `--disabled` `--grow` `--multiline` | `__content` `__control` `__leading` `__trailing` |
+| `TextArea` | `.plus-field` | `--busy` `--compact` `--disabled` `--focus` `--grow` `--hover` `--invalid` `--multiline` `--readonly` `--subtle` `--valid` `--warning` | `-actions` `-saving` `__content` `__control` `__invalid-icon` `__leading` `__trailing` |
+| `TextField` | `.plus-field` | `--busy` `--compact` `--disabled` `--focus` `--grow` `--hover` `--invalid` `--multiline` `--readonly` `--subtle` `--valid` `--warning` | `-saving` `-stepper` `__content` `__control` `__invalid-icon` `__leading` `__trailing` |
 | `Tile` | `.plus-tile` | `--16` `--20` `--24` `--32` `--40` `--48` `--blue` `--bold` `--bordered` `--gray` `--green` `--icon` `--logo` `--magenta` `--purple` `--subtle` `--teal` `--white` `--yellow` | `__icon` `__image` `__logo` |
 | `TimePicker` | `.plus-time-picker` |  |  |
 | `Toggle` | `.plus-toggle` |  | `-20` `-disabled` `-label` `-row` `-spinner` `-thumb` `-wrapper` |
