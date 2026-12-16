@@ -73,23 +73,28 @@ go through **writers/figma** (`agents/writers/figma.md`), registries first (§ 1
   library. A slot's placeholder frame is replaced by the content.
 - **Variables for every value**: color, spacing, type and radius bind to
   semantic, template or component variables.
-- **Annotations** in the categories `docs/connectors/figma/annotations.md`
-  names, carrying over the canvas's numbered callouts with the same numbers and
-  names; format per `design-system/guidelines/figma/page-documentation.md`
-  § Annotations.
+- **Annotations** are native Figma annotations on the layer they describe, in
+  the category `docs/connectors/figma/annotations.md` names. Each text leads
+  with the bold number and part name (`**7 Flag row** · …`), carrying over the
+  canvas's numbers and names; format per
+  `design-system/guidelines/figma/page-documentation.md` § Annotations. The
+  frames hold no badge or marker instances.
 - **One Section per spec**, the frames left and the documentation right.
 - **A card with no Figma file of its own** puts its Section on the Flows file's
   page for the area (`mcp-guide.md` § The Core library), for the Flow it
   changes, below the existing Sections and apart from every other Flow's
   Section.
 - **A documentation section beside the frames**: overview (PRD link, stories
-  built and deferred), anatomy with its key, states, and open questions. The
-  anatomy puts numbered markers on the live instance, matching the key
-  (`page-documentation.md` § The Docs frame); the canvas's numbers carry over,
-  and with no canvas the step numbers the parts fresh.
+  built and deferred), anatomy with its key, states, and open questions. Exports
+  render no annotations, so the anatomy keeps numbered markers on the live
+  instance plus the text key, laid out in the PartPage format
+  (`canvas-artifact.md` § The anatomy board and the callouts); the canvas's
+  numbers carry over, and with no canvas the step numbers the parts fresh.
 
 **Read back before showing.** Walk frames, instances, and local components and
 component sets. Count detached instances, unbound values (a hard-coded radius
 or spacing on a local component set counts) and bindings to primitive
 variables; each must read zero before showing. Screenshot every frame, zooming
-on focus rings and cut-off text. All three counts go in the manifest.
+on focus rings and cut-off text. A fourth count: the annotations on frame
+layers equal the callouts in the key. It must match before showing. All four
+counts go in the manifest.

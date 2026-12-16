@@ -37,18 +37,24 @@ Confirm the plan before producing.
 
 ## The anatomy board and the callouts
 
-The first board is the **anatomy breakdown**, drawn before any hi-fi artboard:
-each component in scope, its states, its edge cases, one numbered part per row.
+The first board is the **anatomy breakdown**, drawn before any hi-fi artboard,
+one per part in scope, in the house format of the Storybook Parts page
+(`design-system/src/storybook-docs/flow-parts/PartPage.jsx`; a finished
+example is `design-system/src/flows/home/Notice.stories.jsx`, its `ANATOMY`
+and `RULES`). The board shows:
 
-Every hi-fi artboard then carries numbered callouts with a key beside it, in
-the Anatomy callout format owned by
+- the live part, drawn as the system renders it;
+- one pointer line per part, leaving from the side the entry names (`side`,
+  `at`);
+- a label at the end of each line carrying the part's number, its name, the
+  component it is built from (read from source), and a one-line description;
+- the part's rules listed under the part, one line each.
+
+Every hi-fi artboard then carries the same numbered callouts with a key beside
+it, in the Anatomy callout format owned by
 `design-system/guidelines/figma/page-documentation.md` (§ Annotations, Docs
-frame Anatomy row). Each key entry names, for that part:
-
-- the design-system component with the variant and props it uses, read from
-  source;
-- the tokens by role;
-- the states it has.
+frame Anatomy row). Each key entry adds the variant and props, the tokens by
+role, and the states.
 
 Numbers and names stay identical on every board, so the Figma spec build
 (`static-mockup.md` § Spec step after a canvas) carries them over unchanged.
