@@ -64,7 +64,11 @@ token roles (`var(--ds-text)`), so the artifact carries no token value of its
 own; a class or modifier absent from that reference does not exist. Icons are
 Font Awesome Free. Interaction stays at the dial: static, or the one
 clickable path the brief names. Render and look at every artboard, zooming on
-focus rings and cut-off text, before showing it. On the one-sentence path the
+focus rings and cut-off text, before showing it. A board with a visible
+defect (an unstyled control, a label that should be hidden, an icon outside
+its field) is fixed before anyone sees it, and only then shown; an unstyled class
+is a stylesheet bug, so regenerate and re-attach the stylesheet and keep
+the board's markup as the components render it. On the one-sentence path the
 review (Exit) runs first, so the boards arrive already reviewed.
 
 ## Exit
