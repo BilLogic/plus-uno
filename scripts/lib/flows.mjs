@@ -41,9 +41,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { contextLabel } from './component-context.mjs';
-import { documents, text } from './corpus.mjs';
+import { documents, text, REPO_ROOT } from './corpus.mjs';
 import { createRanker, tokenize } from './ds-rank.mjs';
 import { blankComments, importsOf, jsxElementsOf } from './jsx-scan.mjs';
+import { readShelves } from './flow-drift.mjs';
 
 export const FLOWS_ROOT = 'design-system/src/flows';
 /** Screens on the area shelf (`Screens/<Area>/<Screen>`), whose code stays in the flow folder their story's component names. */
@@ -328,45 +329,379 @@ export function renderFlowView(flow) {
 }
 
 /** The view's repo-relative path. */
-export const viewPathOf = (flow) => `${FLOW_VIEWS}/${flow.area}/${flow.name}.md`;
+export const viewPathOf = (flow) =>
+  flow.title?.startsWith('Screens/')
+    ? `${FLOW_VIEWS}/Screens/${flow.area}/${flow.name}.md`
+    : `${FLOW_VIEWS}/${flow.area}/${flow.name}.md`;
+
+/** Renders a phase Flow view. */
+export function renderPhaseFlowView(flow) {
+  let d = `${FLOW_VIEWS_HEADER}\n\n# ${flow.name}\n\n`;
+  if (flow.story) d += `${flow.story}\n\n`;
+  d += `- **Kind:** ${flow.kind || 'Happy path'}\n`;
+  d += `- **Role:** ${flow.role || 'Tutor'}\n`;
+  d += `- **Storybook:** \`${flow.title || `Flows/${flow.phase}/${flow.name}`}\`\n`;
+  d += `- **Source:** \`${flow.sourceFile}\`\n\n`;
+
+  d += `## Steps\n\n`;
+  if (!flow.steps || !flow.steps.length) {
+    d += `No steps declared.\n\n`;
+  } else {
+    flow.steps.forEach((step, i) => {
+      d += `${i + 1}. ${step.text}\n`;
+      d += `   - **Screen:** ${step.screen}\n`;
+      d += `   - **State:** \`${step.state}\`\n`;
+      const partsStr = step.parts && step.parts.length ? step.parts.join(', ') : 'none';
+      d += `   - **Parts:** ${partsStr}\n\n`;
+    });
+  }
+
+  d += `## Done when\n\n`;
+  d += `${flow.doneWhen || 'none'}\n`;
+  return d.replace(/\n+$/, '\n');
+}
+
+/** Renders a Screen view on the new shelves. */
+export function renderScreenView(screen) {
+  let d = `${FLOW_VIEWS_HEADER}\n\n# ${screen.name}\n\n`;
+  d += `A Screen in ${screen.area}: what one page in the app shows across all its states.\n\n`;
+
+  d += `## Purpose\n\n`;
+  d += `${screen.purpose || 'No purpose declared.'}\n\n`;
+
+  d += `## States\n\n`;
+  const statesList = (screen.states ?? screen.wholeFlowStates ?? []).join(', ') || 'none exported';
+  d += `${statesList}\n\n`;
+
+  d += `## Parts\n\n`;
+  if (screen.parts && screen.parts.length) {
+    for (const p of screen.parts) {
+      d += `- **${p.name}:** ${p.purpose || p.description || ''}\n`;
+    }
+    d += '\n';
+  } else {
+    d += `No parts declared.\n\n`;
+  }
+
+  d += `## Flows\n\n`;
+  if (screen.flows && screen.flows.length) {
+    for (const f of screen.flows) {
+      const stepsCount = f.steps ? f.steps.length : 0;
+      d += `- [${f.name}](../../${f.phase}/${f.name}.md) — ${f.kind || 'Happy path'}; ${stepsCount} step${stepsCount === 1 ? '' : 's'}\n`;
+    }
+    d += '\n';
+  } else {
+    d += `No flows pass through this screen.\n\n`;
+  }
+
+  d += `## Screen frame\n\n`;
+  d += `What this Screen draws belongs to its canvas and its parts.\n\n`;
+  d += `- **Template:** ${code(screen.frame?.templates || []) || 'none'}\n`;
+  d += `- **Components:** ${code(screen.frame?.components || []) || 'none'}\n`;
+
+  return d.replace(/\n+$/, '\n');
+}
+
+/** Renders a Part view on the new shelves. */
+export function renderPartView(part) {
+  let d = `${FLOW_VIEWS_HEADER}\n\n# ${part.name}\n\n`;
+  d += `${part.description || ''}\n\n`;
+  d += `- **Screen:** ${part.screenName}\n`;
+  d += `- **Story file:** \`${part.storyFile}\`\n`;
+  d += `- **Source:** \`${part.source}\`\n\n`;
+
+  d += `## Built from\n\n`;
+  d += `- **Templates:** ${code(part.builtFrom?.templates || []) || 'none'}\n`;
+  d += `- **Components:** ${code(part.builtFrom?.components || []) || 'none'}\n`;
+  d += `- **Patterns:** ${code(part.builtFrom?.patterns || []) || 'none'}\n\n`;
+
+  d += `## Where used\n\n`;
+  const used = part.whereUsed && part.whereUsed.length ? part.whereUsed.join(', ') : 'none';
+  d += `${used}\n\n`;
+
+  d += `## States\n\n`;
+  const states = part.states && part.states.length ? part.states.join(', ') : 'none';
+  d += `${states}\n`;
+
+  return d.replace(/\n+$/, '\n');
+}
+
+/** Builds data for phase flows, shelf screens, and shelf parts from the new shelves. */
+export function buildShelfData(root = REPO_ROOT) {
+  const partsJsonPath = path.join(root, 'design-system/src/flows/flow-parts.json');
+  let flowParts = {};
+  if (fs.existsSync(partsJsonPath)) {
+    try {
+      flowParts = JSON.parse(fs.readFileSync(partsJsonPath, 'utf8'));
+    } catch {}
+  }
+
+  const { screens: shelfScreensMap, parts: rawParts, flows: rawFlows } = readShelves(root);
+
+  // 1. Phase flows
+  const phaseFlows = [];
+  for (const rawFlow of rawFlows) {
+    const phaseDir = path.join(root, 'design-system/src/flows', rawFlow.phase);
+    let storyFile = null;
+    let storyTitle = null;
+    if (fs.existsSync(phaseDir)) {
+      const candidates = fs.readdirSync(phaseDir).filter((f) => f.endsWith('.stories.jsx'));
+      for (const cand of candidates) {
+        const candRel = posix.join('design-system/src/flows', rawFlow.phase, cand);
+        const candSrc = text(candRel, { root });
+        const t = titleOf(candSrc);
+        if (t && (t.endsWith(`/${rawFlow.name}`) || candSrc.includes(rawFlow.name))) {
+          storyFile = candRel;
+          storyTitle = t;
+          break;
+        }
+      }
+    }
+    let storyPhase = storyTitle ? storyTitle.split('/')[1] : null;
+    if (!storyPhase) {
+      storyPhase = rawFlow.phase.charAt(0).toUpperCase() + rawFlow.phase.slice(1);
+    }
+    phaseFlows.push({
+      name: rawFlow.name,
+      phase: storyPhase,
+      story: rawFlow.story,
+      kind: rawFlow.kind || 'Happy path',
+      role: rawFlow.role || 'Tutor',
+      steps: rawFlow.steps || [],
+      doneWhen: rawFlow.doneWhen || 'none',
+      title: storyTitle || `Flows/${storyPhase}/${rawFlow.name}`,
+      sourceFile: storyFile || rawFlow.file,
+    });
+  }
+
+  // 2. Shelf screens
+  const shelfScreens = [];
+  for (const [name, scr] of shelfScreensMap.entries()) {
+    const scrSrc = scr.file ? text(scr.file, { root }) : '';
+    const purpose = purposeOf(scrSrc) || 'No purpose declared.';
+
+    const screenParts = [];
+    for (const partName of scr.ownedPartNames) {
+      let desc = '';
+      for (const areaParts of Object.values(flowParts)) {
+        for (const item of Object.values(areaParts)) {
+          if (item.name === partName) {
+            desc = item.description || '';
+            break;
+          }
+        }
+        if (desc) break;
+      }
+      screenParts.push({ name: partName, purpose: desc });
+    }
+
+    const passingFlows = phaseFlows.filter((f) => f.steps.some((st) => st.screen === name));
+
+    const frameFile = frameOf(root, scr.file, scrSrc) || (scr.statesFile ? frameOf(root, scr.statesFile, text(scr.statesFile, { root })) : null);
+    const frameDir = frameFile ? posix.dirname(frameFile) : scr.dir;
+    const frame = frameFile ? builtFrom(root, frameFile, frameDir) : { templates: new Set(), components: new Set() };
+
+    shelfScreens.push({
+      name,
+      area: scr.area,
+      title: `Screens/${scr.area}/${name}`,
+      purpose,
+      states: scr.activeStates,
+      parts: screenParts,
+      flows: passingFlows,
+      frame: {
+        templates: [...frame.templates].sort(),
+        components: [...frame.components].sort(),
+      },
+    });
+  }
+
+  // 3. Shelf parts
+  const shelfParts = [];
+  for (const rawPart of rawParts) {
+    let partData = null;
+    const areaParts = flowParts[rawPart.area] || {};
+    for (const item of Object.values(areaParts)) {
+      if (item.name === rawPart.name) {
+        partData = item;
+        break;
+      }
+    }
+    shelfParts.push({
+      name: rawPart.name,
+      screenName: rawPart.screenName,
+      area: rawPart.area,
+      description: partData?.description || '',
+      source: partData?.source || rawPart.file.replace(/\.stories\.jsx$/, '.jsx'),
+      storyFile: rawPart.file,
+      builtFrom: partData?.builtFrom || { templates: [], components: [], patterns: [] },
+      whereUsed: partData?.whereUsed || [rawPart.screenName],
+      states: partData?.states || [],
+    });
+  }
+
+  return { phaseFlows, shelfScreens, shelfParts };
+}
 
 /** The existence list of flows, linking each view. */
-export function renderFlowsIndex(flows) {
+export function renderFlowsIndex(flowsOrData) {
   let d = `${FLOW_VIEWS_HEADER}\n\n# Flows\n\n`;
   d += 'A Flow is one user story as a series of Screens built from Core, with a Storybook face (`Flows/<Area>/<Flow>`). This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow\'s Screens and what each is built from.\n\n';
-  d += flows.length
-    ? flows.map((f) => `- [${f.name}](${f.area}/${f.name}.md) — ${f.area}; ${f.screens.length ? `${f.screens.length} Screen${f.screens.length === 1 ? '' : 's'}: ${f.screens.map((s) => s.name).join(', ')}` : 'one page'}`).join('\n') + '\n'
-    : 'No flows yet.\n';
-  return d;
+
+  let phaseFlows = [];
+  let shelfScreens = [];
+  let shelfParts = [];
+  let legacyFlows = [];
+
+  if (Array.isArray(flowsOrData)) {
+    legacyFlows = flowsOrData;
+  } else if (flowsOrData && typeof flowsOrData === 'object') {
+    phaseFlows = flowsOrData.phaseFlows || [];
+    shelfScreens = flowsOrData.shelfScreens || [];
+    shelfParts = flowsOrData.shelfParts || [];
+    legacyFlows = flowsOrData.legacyFlows || [];
+  }
+
+  if (!phaseFlows.length && !shelfScreens.length) {
+    d += legacyFlows.length
+      ? legacyFlows.map((f) => `- [${f.name}](${f.area}/${f.name}.md) — ${f.area}; ${f.screens.length ? `${f.screens.length} Screen${f.screens.length === 1 ? '' : 's'}: ${f.screens.map((s) => s.name).join(', ')}` : 'one page'}`).join('\n') + '\n'
+      : 'No flows yet.\n';
+    return d;
+  }
+
+  // 1. Flows by phase
+  if (phaseFlows.length) {
+    const byPhase = new Map();
+    for (const f of phaseFlows) {
+      if (!byPhase.has(f.phase)) byPhase.set(f.phase, []);
+      byPhase.get(f.phase).push(f);
+    }
+    for (const [phase, fls] of byPhase.entries()) {
+      d += `## ${phase}\n\n`;
+      fls.sort((a, b) => a.name.localeCompare(b.name));
+      for (const f of fls) {
+        const stepsCount = f.steps ? f.steps.length : 0;
+        d += `- [${f.name}](${f.phase}/${f.name}.md) — ${f.phase}; ${stepsCount} step${stepsCount === 1 ? '' : 's'}\n`;
+      }
+      d += '\n';
+    }
+  }
+
+  // 2. Screens by area with nested parts
+  if (shelfScreens.length) {
+    d += `## Screens\n\n`;
+    const byArea = new Map();
+    for (const s of shelfScreens) {
+      if (!byArea.has(s.area)) byArea.set(s.area, []);
+      byArea.get(s.area).push(s);
+    }
+    for (const [area, scrs] of byArea.entries()) {
+      d += `### ${area}\n\n`;
+      scrs.sort((a, b) => a.name.localeCompare(b.name));
+      for (const s of scrs) {
+        const partsCount = s.parts ? s.parts.length : 0;
+        d += `- [${s.name}](Screens/${s.area}/${s.name}.md) — ${s.area}; ${partsCount} part${partsCount === 1 ? '' : 's'}\n`;
+        const screenParts = shelfParts.filter((p) => p.screenName === s.name && p.area === s.area);
+        screenParts.sort((a, b) => a.name.localeCompare(b.name));
+        for (const p of screenParts) {
+          d += `  - [${p.name}](Screens/${s.area}/${s.name}/${p.name}.md)\n`;
+        }
+      }
+      d += '\n';
+    }
+  }
+
+  // 3. Legacy area entries
+  if (legacyFlows.length) {
+    d += `## Legacy flows\n\n`;
+    legacyFlows.sort((a, b) => a.name.localeCompare(b.name));
+    for (const f of legacyFlows) {
+      d += `- [${f.name}](${f.area}/${f.name}.md) — ${f.area}; ${f.screens.length ? `${f.screens.length} Screen${f.screens.length === 1 ? '' : 's'}: ${f.screens.map((s) => s.name).join(', ')}` : 'one page'}\n`;
+    }
+    d += '\n';
+  }
+
+  return d.replace(/\n+$/, '\n');
 }
 
 /** The record each flow adds to `ds-index.json`. A pattern list that is `null` was not declared. */
-export const flowIndexEntries = (flows) =>
-  flows.map((f) => ({
-    name: f.name,
-    area: f.area,
-    title: f.title,
-    purpose: f.purpose,
-    view: viewPathOf(f),
-    source: f.source,
-    templates: f.frame.templates,
-    // Everything the flow draws, its frame and every Screen: what a brief's kit is matched against.
-    parts: [...new Set([...f.frame.templates, ...f.frame.components, ...f.screens.flatMap((x) => [...x.templates, ...x.components])])].sort(),
-    patterns: f.patterns,
-    screens: f.screens.map((s) => ({ name: s.name, id: s.id, templates: s.templates, patterns: s.patterns })),
-    text: renderFlowView(f),
-  }));
+export const flowIndexEntries = (flows, { repoRoot = REPO_ROOT } = {}) => {
+  const { shelfScreens } = buildShelfData(repoRoot);
+  const screenMap = new Map(shelfScreens.map((s) => [`${s.area}/${s.name}`, s]));
+
+  return flows.map((f) => {
+    const isShelfScreen = f.title.startsWith('Screens/');
+    const shelfScreen = isShelfScreen ? screenMap.get(`${f.area}/${f.name}`) : null;
+    return {
+      name: f.name,
+      area: f.area,
+      title: f.title,
+      purpose: f.purpose,
+      view: viewPathOf(f),
+      source: f.source,
+      templates: f.frame.templates,
+      // Everything the flow draws, its frame and every Screen: what a brief's kit is matched against.
+      parts: [...new Set([...f.frame.templates, ...f.frame.components, ...f.screens.flatMap((x) => [...x.templates, ...x.components])])].sort(),
+      patterns: f.patterns,
+      screens: f.screens.map((s) => ({ name: s.name, id: s.id, templates: s.templates, patterns: s.patterns })),
+      text: shelfScreen ? renderScreenView(shelfScreen) : renderFlowView(f),
+    };
+  });
+};
 
 /** Every file the generator owns: one view per flow, then the index. */
-export const flowArtifactsOf = (flows) => [
-  ...flows.map((flow) => ({ file: viewPathOf(flow), content: renderFlowView(flow) })),
-  { file: `${FLOW_VIEWS}/index.md`, content: renderFlowsIndex(flows) },
-];
+export const flowArtifactsOf = (flows, { repoRoot = REPO_ROOT } = {}) => {
+  const { phaseFlows, shelfScreens, shelfParts } = buildShelfData(repoRoot);
+
+  const artifacts = [];
+
+  // Phase flows
+  for (const flow of phaseFlows) {
+    artifacts.push({
+      file: `${FLOW_VIEWS}/${flow.phase}/${flow.name}.md`,
+      content: renderPhaseFlowView(flow),
+    });
+  }
+
+  // Shelf screens
+  for (const screen of shelfScreens) {
+    artifacts.push({
+      file: `${FLOW_VIEWS}/Screens/${screen.area}/${screen.name}.md`,
+      content: renderScreenView(screen),
+    });
+  }
+
+  // Shelf parts
+  for (const part of shelfParts) {
+    artifacts.push({
+      file: `${FLOW_VIEWS}/Screens/${part.area}/${part.screenName}/${part.name}.md`,
+      content: renderPartView(part),
+    });
+  }
+
+  // Legacy flows
+  const shelfScreenNames = new Set(shelfScreens.map((s) => `${s.area}/${s.name}`));
+  const legacyFlows = flows.filter((f) => !f.title.startsWith('Screens/') && !shelfScreenNames.has(`${f.area}/${f.name}`));
+  for (const flow of legacyFlows) {
+    artifacts.push({
+      file: viewPathOf(flow),
+      content: renderFlowView(flow),
+    });
+  }
+
+  // Flows index
+  artifacts.push({
+    file: `${FLOW_VIEWS}/index.md`,
+    content: renderFlowsIndex({ phaseFlows, shelfScreens, shelfParts, legacyFlows }),
+  });
+
+  return artifacts;
+};
 
 /** What the flows' sources get wrong, as findings. */
 export const flowProblems = (flows) => flows.flatMap((f) => f.problems);
 
-export const flowArtifacts = (root, opts) => flowArtifactsOf(buildFlows(root, opts));
+export const flowArtifacts = (root, opts) => flowArtifactsOf(buildFlows(root, opts), { repoRoot: root });
 
 /**
  * The least a flow must score, in words times parts (each from 0 to 1), to be a brief's worked example. Set on

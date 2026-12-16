@@ -189,6 +189,14 @@ export const CHECKS = [
     guards: 'design-system/src/flows/flow-parts.json against the flow parts source it is built from; a part changed under its data, or a hand edit, shows as drift.',
   },
   {
+    name: 'check:flow-drift',
+    script: 'node scripts/check-flow-drift.mjs',
+    pkg: 'root',
+    trigger: 'pull_request',
+    module: 'scripts/check-flow-drift.mjs',
+    guards: 'cross-shelf consistency between Flows, Screens and Parts: states, pickers, owning screens and step part names.',
+  },
+  {
     name: 'check:icon-lists',
     script: 'node scripts/generate-icon-lists.mjs --check',
     pkg: 'root',

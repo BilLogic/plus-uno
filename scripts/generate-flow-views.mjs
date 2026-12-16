@@ -38,7 +38,7 @@ const DRIFT = 'Run `node scripts/generate-flow-views.mjs` (or `npm run regenerat
 /** The flows, their files and their problems, read once. */
 function read(repoRoot, patternNames) {
   const flows = buildFlows(repoRoot, { patternNames: patternNames ?? patternNamesFrom(repoRoot) });
-  return { flows, artifacts: flowArtifactsOf(flows), problems: flowProblems(flows) };
+  return { flows, artifacts: flowArtifactsOf(flows, { repoRoot }), problems: flowProblems(flows) };
 }
 
 /** Generated views no flow produces any more: files carrying this generator's header that are not expected. */
