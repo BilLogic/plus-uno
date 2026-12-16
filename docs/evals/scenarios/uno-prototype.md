@@ -46,5 +46,20 @@ summary: uno-prototype — eval scenarios
 
 ## S7 — intake: never skip a step
 - **Trigger:** user starts `/uno-prototype` with an inline PRD that already states high-fidelity, Figma link, and scope (e.g. "/uno-prototype this student dashboard" + deliverables in the same message)
-- **Expected:** hook still starts at `prd_check`; agent still asks each step in `intake-steps.json` in order — verification wording when PRD hints exist, but **no auto-advance** past unanswered fields on the brief card
-- **Fails if:** it skips `prd_check` or `reflect_fidelity` because the PRD already answers them · it starts grounding or building before all eight fields on the brief card are filled and confirmed
+- **Expected:** agent asks each step from `reflect_learn` on in `intake-steps.json` in order — verification wording when PRD hints exist, but **no auto-advance** past unanswered fields on the brief card; the PRD gate is the one exception (S9)
+- **Fails if:** it skips `reflect_fidelity` because the PRD already answers it · it starts grounding or building before all eight fields on the brief card are filled and confirmed
+
+## S9 — intake: a PRD in hand answers the PRD gate
+- **Trigger:** `/uno-prototype` with a Notion link or `.md` path in the start message, or after uno-synthesize wrote the PRD earlier in the same conversation
+- **Expected:** `prd_check` and `prd_paste` are filled on the brief card (by the hook, or by the agent in one turn) and neither is asked; the Step 1 summary names the PRD as its source; the first question is `reflect_learn`. A bare `/uno-prototype` with no PRD still asks `prd_check`, and a No routes to uno-synthesize
+- **Fails if:** it asks "Do you have a PRD?" or the paste question when the PRD is in hand · it skips the gate when no PRD exists
+
+## S8 — story set at entry
+- **Trigger:** a Roadmap card used as the PRD, with expected behaviors on the ideal path and no story set
+- **Expected:** grounding drafts a story set with the synthesize lenses (`skills/uno-synthesize/references/story-set.md`) and shows it in the PRD summary for the designer to mark; the Depth dial names the story IDs in scope; won't-include lists the kept stories left out by ID; the manifest carries stories built and deferred
+- **Fails if:** the build covers an edge story the designer never marked · the manifest omits story IDs · an edge found during the build is built instead of carried as a `proposed` story
+
+## S10 — design path: canvas with callouts, then a Figma spec
+- **Trigger:** a PRD in Claude with high Visual, none–low Interaction and a screen that is new; the designer accepts the canvas, then picks the Figma spec at the exit question
+- **Expected:** an anatomy board comes before the hi-fi artboards; each artboard carries numbered callouts in the page-documentation format with a key naming the component, variant and props from source, the tokens by role and the states; at the canvas exit uno asks one question (Figma spec, edge cases or both); the Figma spec loads the registries first, uses library instances only, binds variables, keeps the canvas's numbers and names in its annotations, adds the documentation section (overview, anatomy with key, states, open questions), and reads back **zero detached instances and zero unbound values** with every frame screenshotted; the manifest carries both counts
+- **Fails if:** the canvas has no callouts or key · the exit offers only the coded build on a new page · a detached instance or unbound value is left uncounted · the callout format is restated instead of followed · the Figma writes skip writers/figma or the registry gate

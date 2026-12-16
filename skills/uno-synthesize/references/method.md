@@ -9,8 +9,8 @@ summary: uno-synthesize — the procedure SKILL.md loads on invocation.
      Golden scenarios: docs/evals/scenarios/uno-synthesize.md · rubric: docs/evals/rubrics/uno-synthesize.md -->
 
 Distill context that already exists into documented findings, then — only on the
-designer's explicit go — a PRD with its paired uno-blueprint write. Two exits, both
-successes: a drafted PRD, or documented evidence to sunset or postpone.
+designer's explicit go — a checked story set and a PRD with its paired uno-blueprint
+write. Two exits, both successes: a drafted PRD, or documented evidence to sunset or postpone.
 
 ## Scope — distill, don't generate
 
@@ -62,7 +62,7 @@ designer's calls, never the agent's:
    (more ingestion here, or hand to uno-research for new evidence). Findings
    accumulate across passes.
 2. **Worth pursuing?** Three outcomes — never default to yes:
-   - **Yes** (explicit) → draft the PRD (§4).
+   - **Yes** (explicit) → draft the story set, then the PRD (§4).
    - **No** → the findings doc plus its reasoning IS the deliverable: documented
      evidence to sunset or postpone, reusable when the idea resurfaces.
    - **Not sure** → a context deficit, not a soft no — loop back to gathering.
@@ -72,18 +72,27 @@ The agent recommends (the findings doc's recommendation section) and asks the ga
 questions; it never answers them. Drafting a PRD on anything short of an explicit
 yes is a scenario failure.
 
-## 4 · PRD
+## 4 · Story set, then PRD
 
-**Query `uno-blueprint` first (ADR-021).** The current-state section and every
-downstream-effects claim cite blueprint rows, not memory — a PRD that describes
-today's journey from priors is the failure ADR-021 exists to prevent. Routing
-when a card and the blueprint disagree: `docs/connectors/supabase/overview.md` § Two
-sources, one time axis.
+**Query `uno-blueprint` first (ADR-021).** The current-state section, every
+downstream-effects claim and every role in the story set cite blueprint rows, not
+memory — a PRD that describes today's journey from priors is the failure ADR-021
+exists to prevent. Routing when a card and the blueprint disagree:
+`docs/connectors/supabase/overview.md` § Two sources, one time axis.
 
-Then draft from the documented findings — reuse, don't re-derive: findings → summary /
-problem / goals; user flows + screen list → requirements & scope; action items →
-acceptance criteria; open questions carry over. Every key PRD claim traces to a
-documented finding (target: 100%).
+**4a · Story set — the designer's third gate.** Load
+[`story-set.md`](story-set.md) and draft the set: main stories from the documented
+user flows, then edge stories from walking each main story through the six lenses,
+the data trail across roles included. This is the one place synthesize proposes
+rather than distills: a story no source states is marked `proposed` and stays a
+question until the designer marks it. The step is done when every main story ×
+lens cell holds a story or a reason, and every story carries the designer's mark.
+
+**4b · PRD.** Draft from the documented findings and the checked set — reuse,
+don't re-derive: findings → summary / problem / goals; kept stories → user stories;
+kept stories and action items → acceptance criteria; user flows + screen list → requirements & scope; deferred
+stories and open questions carry over; cut stories go under scope. Every key PRD
+claim traces to a documented finding or a kept story (target: 100%).
 
 Instantiate from the Notion PRD template (see `docs/connectors/notion/page-writing.md` —
 templates are referenced, never duplicated). Draft first and let the designer
@@ -93,8 +102,8 @@ refine; instantiate/file only on approval.
 
 On PRD acceptance, **in the same action**:
 
-1. Write the structured distillation — stories, user flows, screen list — to
-   uno-blueprint per the write schema (`docs/connectors/supabase/overview.md`).
+1. Write the structured distillation — the kept stories, user flows, screen
+   list — to uno-blueprint per the write schema (`docs/connectors/supabase/overview.md`).
 2. **PRD and blueprint update together.** A lone write to either is a defect and a
    rubric hard-gate failure.
 3. Move the project's Roadmap card to `Design Status: Ready for Design` —

@@ -44,10 +44,19 @@
     height: var(--plus-overlay-screen-height, auto);
     min-height: var(--plus-overlay-screen-height, 0);
     max-width: 100%;
+    // With no screen height given, the layer stops short of the viewport by the padding. An inline Blanket
+    // that is given one sets this to 100% itself (Blanket.jsx): its content box is already the screen less the padding.
     --plus-overlay-max-height: calc(var(--plus-overlay-screen-height, 100dvh) - 2 * var(--blanket-pad-y));
 
     > * {
         z-index: auto;
+    }
+
+    // Inline, nothing here takes a layer, so the panel isolates its own: content raised inside it stays under
+    // a list or popup mounted beside it in the Blanket.
+    > .plus-dialog,
+    > .plus-modal {
+        isolation: isolate;
     }
 }
 

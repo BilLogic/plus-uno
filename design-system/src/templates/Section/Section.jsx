@@ -37,7 +37,8 @@ import './Section.scss';
  * switch at the end. Under page tabs there is no views row: a switch such as
  * Status is a quick filter after Search. Row 3 holds `search`, then one to
  * three `filters` as "Field: value" triggers; applied filters take the selected
- * state and the row ends with the `count` and Reset filters. Four or more
+ * state. The count ends the Search row whenever Search is present, zero included;
+ * Reset filters joins it once a filter is applied. Four or more
  * categories go in one Filter menu (`filterMenu`), never three triggers and a
  * "More filters". Under 768 Search takes the row and the triggers fold into
  * one Filter button with the applied count, and the count and Reset filters
@@ -123,6 +124,8 @@ const SectionHeaderRows = ({ views, format, search, filters = [], filterMenu, co
     const hasCount = count != null && count !== false;
     // The Section cannot see what a Filter menu applies, so with one a `count` marks the filtered state.
     const isFiltered = hasMenu ? hasCount : applied > 0;
+    const showCount = hasCount && (isFiltered || Boolean(search));
+    const showReset = isFiltered && Boolean(onClearAll) && !hasNoMatches;
     const formatInRow3 = !views && Boolean(format);
     // Four or more categories are one control; under 768 so are two or three. One trigger is already one button.
     const folded = hasFilters && (filters.length > SECTION_VISIBLE_FILTERS || (narrow && filters.length > 1));
@@ -183,15 +186,10 @@ const SectionHeaderRows = ({ views, format, search, filters = [], filterMenu, co
                             {filters.map(renderTrigger)}
                         </div>
                     )}
-                    {isFiltered && (
+                    {(showCount || showReset) && (
                         <div className="plus-section-row__applied">
-                            {count && <span className="plus-section-row__count" role="status">{count}</span>}
-                            {onClearAll && !hasNoMatches && <Button text="Reset filters" appearance="subtle" onClick={onClearAll} />}
-                        </div>
-                    )}
-                    {Boolean(search) && !hasFilters && !hasMenu && hasCount && (
-                        <div className="plus-section-row__applied">
-                            <span className="plus-section-row__count" role="status">{count}</span>
+                            {showCount && <span className="plus-section-row__count" role="status">{count}</span>}
+                            {showReset && <Button text="Reset filters" appearance="subtle" onClick={onClearAll} />}
                         </div>
                     )}
                     {formatInRow3 && <div className="plus-section-row__end">{format}</div>}
@@ -604,7 +602,7 @@ Section.propTypes = {
      * @ds-context Governed by: Filtering (ds guide filtering); Forms (ds guide forms); Search (ds guide search)
      */
     filterMenu: PropTypes.node,
-    /** Row 3, at the end once a filter is applied: how many rows match, such as "3 of 12".
+    /** Row 3, at the end: how many rows match, such as "3 of 12". The count ends the Search row whenever Search is present, zero included; Reset filters joins it once a filter is applied.
      * @ds-context Used in: Section.count (ds guide section)
      * @ds-context Governed by: Filtering (ds guide filtering); Forms (ds guide forms); Search (ds guide search)
      */

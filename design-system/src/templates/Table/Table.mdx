@@ -67,7 +67,7 @@ The examples on this page follow the toolbar's Color mode switch.
 
 <ComponentExample of={TableStories.StaticKind} title="Static table" description="People only read it. The Section header carries the title and the action, and the footer sits under the rows." />
 
-<ComponentExample of={TableStories.DynamicKind} title="Dynamic table" description="People sort, page or act on the rows. The Section header shows the count once a filter is applied, and the table draws its own footer." />
+<ComponentExample of={TableStories.DynamicKind} title="Dynamic table" description="People sort, page or act on the rows. The Section header ends the Search row with the count, and the table draws its own footer." />
 
 <ComponentExample of={TableStories.TreeKind} title="Tree table" description="Rows nest under a parent, each level indented, with the columns kept." />
 
@@ -121,7 +121,7 @@ The examples on this page follow the toolbar's Color mode switch.
 
 ## Usage
 
-A table sits in a Section and spans it. Its first and last cells sit flush with the section edge. The Section header carries the views, then Search and the "Field: value" filters, and once a filter is applied, the record count. The bulk bar is never in the Section header: while rows are selected, a Dynamic table's head row becomes it, so the header rows stay put. Empty and no results replace the whole table so the Section header stays usable; loading and error states happen inside the table, under its header. Paging stays under the rows, inside the same Section.
+A table sits in a Section and spans it. Its first and last cells sit flush with the section edge. The Section header carries the views, then Search and the "Field: value" filters, and the record count at the end of that row. The bulk bar is never in the Section header: while rows are selected, a Dynamic table's head row becomes it, so the header rows stay put. Empty and no results replace the whole table so the Section header stays usable; loading and error states happen inside the table, under its header. Paging stays under the rows, inside the same Section.
 
 ### Type guidance
 
@@ -228,7 +228,7 @@ Row states are layered over each cell's fill, never swapped for it.
 <DoDontPair
     doExample={<FiltersInHeader />}
     doCode={CODE.FiltersInHeader}
-    doCaption="Search and filters live in the Section header rows, with the record count once a filter is applied; the head row follows directly."
+    doCaption="Search and filters live in the Section header rows, with the record count at the end of the Search row; the head row follows directly."
     dontExample={<SecondToolbar />}
     dontCode={CODE.SecondToolbar}
     dontCaption="A second toolbar sits between the Section header and the head row; the table has no toolbar of its own."
@@ -287,7 +287,7 @@ Never mix a Static, Dynamic or Tree table in one Section either.
 </thead>
 <tbody>
 <tr><td>Name every column with a short head, in sentence case: "Last session".</td><td>A blank head, or one in all caps.</td></tr>
-<tr><td>Give the count in words in the header once a filter is applied: "340 students".</td><td>A count in the head row or under the table.</td></tr>
+<tr><td>Give the count in words at the end of the Search row: "340 students".</td><td>A count in the head row or under the table.</td></tr>
 <tr><td>An empty message that says what will appear and the first action: "No members yet", "Invite a member".</td><td>An empty table body with no message.</td></tr>
 </tbody>
 </DocsTable>

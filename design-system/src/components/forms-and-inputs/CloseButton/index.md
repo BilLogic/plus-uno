@@ -59,7 +59,7 @@ Don't: Inverse appearance on a neutral surface: the glyph disappears.
 
 ### Close a whole surface, not one item. {#close-a-whole-surface-not-one-item}
 
-A close button dismisses the surface it sits on. To remove one item from a set, use an `IconButton` with its own icon and label.
+A close button dismisses the surface it sits on. Inside a step-by-step view within a Modal it leaves that view first, and its `label` says so: "Close check-in". To remove one item from a set, use an `IconButton` with its own icon and label.
 
 Do: One close button for the whole message.
 Don't: A close button on each item inside the message.

@@ -4,10 +4,10 @@ description: >
   Turns a PRD or direction into a design artifact at a chosen fidelity —
   grounds the brief against uno-blueprint, sets the five fidelity dimensions
   (Visual, Interaction, Breadth, Depth, Data/Content), then routes to the
-  matching deliverable: flow map, wireframe, concept image, storyboard, static
-  hi-fi mockup in Figma, interactive prompt-spec, or coded build on the design
-  system. Use when the user invokes /uno-prototype or has an approved
-  requirement and needs a reviewable artifact. Not for critique (uno-review),
+  matching deliverable: flow map, wireframe, concept image, storyboard, canvas
+  artifact (Claude Design first), static hi-fi mockup in Figma, interactive
+  prompt-spec, or coded build on the design system. Use when the user invokes
+  /uno-prototype or has an approved requirement and needs a reviewable artifact. Not for critique (uno-review),
   sharing/handoff (uno-publish), or writing the PRD itself (uno-synthesize).
 argument-hint: "[prd-required] [fidelity]"
 allowed-tools: Read, Grep, Glob, Write, Edit, Bash, Task, mcp__figma__*, mcp__figma-plus__*, mcp__figma-parsnip__*, mcp__notion-plus__*
@@ -46,11 +46,15 @@ work — the designer's manual path carries no skill; it re-joins at review.
    dials → suggested deliverable), Q4 (won't-include), and brief confirmation.
    Ends in a confirmed **brief card** — the contract for everything after.
 2. **Understand** — ground via writers/blueprint + researchers/explorer
-   (method §1), summarize the PRD back; recommend nothing yet.
+   (method §1), check whether the screen already exists in code and which canvas
+   surface the runtime has (`references/routing.md`), summarize the PRD back
+   with its story set (drafted here when the PRD has none, for the designer to
+   mark); recommend nothing yet.
 3. **Deliver** — the five fidelity dials select the deliverable and its ONE
    reference doc (table below); plan, produce, validate per that doc.
-4. **Exit** — ds-lens pass · one-line manifest · hand to `skills/uno-review`
-   (method §5). Iteration or a failed review re-enters at the reflection
+4. **Exit** — ds-lens pass (required on a coded build:
+   `references/deliverables/coded-build.md`) · one-line manifest · hand to
+   `skills/uno-review` (method §5). Iteration or a failed review re-enters at the reflection
    (`reflect_learn`), not at "fix the artifact".
 
 Always optimize for **learning, not completeness**: the successful prototype is
@@ -61,9 +65,13 @@ design question. Help the designer reduce scope, not grow it.
 
 The five fidelity dimensions (`Visual`, `Interaction`, `Breadth`, `Depth`,
 `Data/Content`) choose the deliverable; UNO routes without gold-plating past the
-dials. **Rule: only Interaction high or Data/Content high sends work to a coded
-build; high Visual with none–low Interaction routes to the static hi-fi mockup
-in Figma on DS components, not a coded build.**
+dials. Two grounding checks change which one **leads** for the same dials, and
+`references/routing.md` owns both: whether the screen **already exists in
+code**, and which **canvas surface** the runtime has (Claude Design in Claude).
+**Rule: only Interaction high or Data/Content high sends
+work to a coded build; high Visual with none–low Interaction routes to a canvas
+artifact (then the Figma spec; the static mockup alone where there is no Claude
+Design), not a coded build.**
 
 | Visual | Interaction | Breadth | Depth | Data | Deliverable, tool | Load |
 |---|---|---|---|---|---|---|
@@ -71,20 +79,25 @@ in Figma on DS components, not a coded build.**
 | low | none–low | few screens | low | low | ASCII wireframe, in chat | `references/deliverables/wireframe.md` |
 | low–mid | none | few screens | low | low–mid | Figma wireframe, Figma MCP | `references/deliverables/wireframe.md` |
 | high | none | one moment / a sequence | none | — | Concept image / storyboard, image generation | `references/deliverables/concept-image.md` · `references/deliverables/storyboard.md` |
-| high | none–low | few screens | low | mid–high | **Static hi-fi mockup, Figma MCP on DS components** | `references/deliverables/static-mockup.md` |
-| low–mid | mid–high | narrow | mid | low–mid | Interactive / functional prototype, Figma Make / Stitch / v0 / Claude design | `references/deliverables/interactive.md` |
-| any | high | any | high or Data high | | Coded build on the design system, `prototypes/` (or `@plus-uno/cli`) | `references/deliverables/coded-build.md` |
+| mid–high | none–mid | few screens | low–mid | mid–high | **Canvas artifact, Claude Design** (one artboard per screen) | `references/deliverables/canvas-artifact.md` |
+| high | none–low | few screens | low | mid–high | Static hi-fi mockup, Figma MCP on DS components (the spec step after a canvas, or alone with no Claude Design) | `references/deliverables/static-mockup.md` |
+| low–mid | mid–high | narrow | mid | low–mid | Interactive / functional prototype: a Claude Design canvas artifact with the clickable path, or a prompt-spec for Figma Make / Stitch / v0 | `references/deliverables/canvas-artifact.md` · `references/deliverables/interactive.md` |
+| any | high | any | high or Data high | | Coded build on the design system, extending the existing Flow when one exists, else `prototypes/` (or `@plus-uno/cli`) | `references/deliverables/coded-build.md` |
 
-WIP ladder: flow map → ASCII → concept image / storyboard → Figma wireframe →
-static hi-fi mockup → interactive → coded build. Each rung optional; WIP
-artifacts exist to converge cheaply before the next rung.
+Prototype ladder: **Claude Design < Figma < code**. WIP ladder inside it: flow
+map → ASCII → concept image / storyboard → canvas artifact → Figma spec (the
+static mockup, also the start where there is no Claude Design) → interactive →
+coded build. Each rung optional; the canvas exit offers the next
+(`references/routing.md` § 2).
 
 ## Load table
 
 | Moment | Load |
 |---|---|
 | Always, on invocation | `references/method.md` (the shared core) |
+| PRD arrives without a marked story set | `skills/uno-synthesize/references/story-set.md` |
 | A prototype run starts | `references/intake.md` + `.cursor/hooks/uno-prototype/intake-steps.json` (the 8-step, 4-question interview + five fidelity dials) |
+| Grounding done, before the Q3 deliverable suggestion | `references/routing.md` (already in code? which canvas surface?) |
 | Brief card confirmed | the ONE deliverable doc the confirmed deliverable selects (table above) |
 | Figma design input or static hi-fi mockup | `design-system/guidelines/figma/registry-load-gate.md` (MANDATORY, registries first) → `design-system/guidelines/figma/mcp-guide.md` |
 | Building UI (components/tokens) | DS agent-views per **AGENTS.md § Progressive loading**; estate conventions per **AGENTS.md § Conventions** |
@@ -93,9 +106,8 @@ artifacts exist to converge cheaply before the next rung.
 
 - **The intake owns its eight steps and four questions** (`references/intake.md`,
   `.cursor/hooks/uno-prototype/intake-steps.json`) — one step per message, never
-  skipped, never batched; ends only at the confirmed brief card. The "do you
-  have a Figma file?" question belongs to the coded-build doc, asked right
-  before generation.
+  skipped, never batched; ends only at the confirmed brief card. The Figma
+  file is settled during grounding (method §1); the plan and build read the result.
 - **PRD gate is never skipped** (method §0). Exit the hook with
   `terminate this process` / `skip PRD upload` — that releases the workflow,
   it does not grant a PRD bypass.
@@ -117,9 +129,9 @@ artifacts exist to converge cheaply before the next rung.
   change the DS library (uno-maintain).
 - New packages, Figma writes, and blueprint writes require explicit approval
   or the named writer agent — never direct.
-- **Figma MCP unavailable?** The implement-design workflow halts — ask for
-  exported frames/screenshots and say why; never approximate a Figma design
-  from memory.
+- **Figma MCP unavailable?** On a Figma route the implement-design workflow
+  halts — ask for exported frames/screenshots and say why; never approximate a
+  Figma design from memory.
 
 ## Quality bar
 

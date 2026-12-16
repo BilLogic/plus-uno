@@ -10,7 +10,7 @@ const STYLES = join(__dirname, '..', 'src', 'styles');
 
 const PAGES = [
     { file: 'ContentVoiceAndTone.mdx', title: 'Foundations/Brand/Content/Voice and tone', sections: ['Voice', 'When to dial', 'Tone', 'In the product', 'Related'] },
-    { file: 'ContentLanguage.mdx', title: 'Foundations/Brand/Content/Language', sections: ['Words', 'People', 'Sentences', 'Mechanics', 'Related'] },
+    { file: 'ContentLanguage.mdx', title: 'Foundations/Brand/Content/Language', sections: ['Words', 'People', 'Sentences', 'Screens', 'Mechanics', 'Related'] },
     { file: 'ContentMessages.mdx', title: 'Foundations/Brand/Content/Messages', sections: ['Anatomy', 'Choose a type', 'Writing each type', 'Related'] },
 ];
 

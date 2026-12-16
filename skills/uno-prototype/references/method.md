@@ -53,8 +53,21 @@ No path from PRD to prototyping skips grounding, at any fidelity.
 - Pull user flows, constraints, and current-state context from `uno-blueprint`,
   **scoped to this project's Roadmap card** plus globally-flagged constraints.
   Summarize long records — grounding is scoped retrieval, never a blueprint dump.
+- **Read the card's Handoff Spec beside the PRD.** The Roadmap card's Pages
+  hold a Handoff Spec (`docs/connectors/notion/page-writing.md`); unless it is
+  marked "N/A until [stage]", it is more specific than the PRD body on titles,
+  which control, and exact copy. Where the two disagree, the PRD summary names
+  each conflict and cites both sides, and the designer settles it.
+- **A cold Notion connector is not a missing PRD.** When the first read of a
+  Notion PRD or Handoff Spec times out, wait a few seconds, read once more, and
+  tell the designer uno is waiting on Notion. Only a second failure asks for the
+  PRD text.
 - Sweep for prior art: existing components, specs, and prototypes
   touching the same surface.
+- **Already in code? Which canvas surface?** Search `design-system/agent-views/flows/`
+  for the screen and detect the runtime's canvas surface (Claude Design first);
+  both change which deliverable leads (`references/routing.md`). Record the
+  results in the snapshot.
 - **Figma grounding when a frame is in play — the runtimes are NOT symmetric:**
   the **IDE** connects to Figma directly (design context, screenshots, variable
   reads, gated write-back; see `design-system/guidelines/figma/mcp-guide.md`). **uno-bot**
@@ -65,6 +78,21 @@ No path from PRD to prototyping skips grounding, at any fidelity.
   component, the bot grounds token values through `github_read` on
   `design-system/src/tokens/`; exact frame measurements and visual math route
   to the IDE (full statement: `agents/uno-bot/AGENT.md § My lane`).
+- **Is there a Figma file? Settle it here, once.** Read what grounding already
+  touched: a `figma.com` link in the PRD, the Roadmap card, the start message or
+  the conversation; the blueprint and prior-art sweep; a Figma MCP in the
+  session. Record one result in the snapshot: **file** (link and node, when
+  given) or **none**. When the sources settle it, state the result in the PRD
+  summary. When they leave it open, ask one question, in that same summary
+  message: *"Do you already have a Figma file you want to
+  build upon?"* Headless runs record **none** as a numbered assumption. Every
+  later stage reads the snapshot.
+- **Story set.** A PRD from uno-synthesize carries a marked story set (main
+  stories `M<n>`, edge stories `E<n>`). A PRD that arrives without one, such as a
+  Roadmap card or an older PRD, gets one drafted here with the same lenses and
+  the same marks (`skills/uno-synthesize/references/story-set.md`), shown in the
+  PRD summary for the designer to mark before the intake's dial question. The
+  marked set is what the Depth dial picks from.
 - Keep a grounding snapshot (what was read, when). Re-entry depends on it.
 
 **Re-grounding rule:** on every re-entry — review returned issues, or the
@@ -75,7 +103,8 @@ grounding; never re-run the full ritual out of habit.
 ## 2. Choose the route
 
 The designer chooses; UNO routes — and never gold-plates past the ask. The
-confirmed artifact selects the deliverable: a **flow map**, **wireframe or
+leads come from `references/routing.md` and the dials. The confirmed artifact
+selects the deliverable: a **flow map**, **wireframe, canvas artifact or
 static mockup**, **concept image**, **storyboard**, or **interactive proof**
 exits as a prompt-spec (or, where sanctioned, a directly-produced WIP
 artifact); a **hi-fi build** is executed directly on the design system. Each
@@ -90,8 +119,9 @@ legitimately change the deliverable or tool, not just content.
 **Every prompt-spec names the same skeleton:** the flow's **trigger → steps →
 outcome**, the actors and systems touched, and the constraints from grounding.
 Specs for something interactive add the asset spec the generating tool needs —
-real copy (never lorem), sample data, screen states **including empty and
-error**, and the specific behavior under test. Always name what is out of scope,
+real copy (never lorem), sample data, the screen states of every story in
+scope, cited by ID (**including empty and error**), and the specific behavior
+under test. Always name what is out of scope,
 so the tool doesn't invent it. Each deliverable's reference adds its own
 specifics on top of this skeleton.
 
@@ -142,7 +172,10 @@ actor's action has to become visible to another, the brief names what carries it
 how does the other side learn? And wherever two actors can act on the same thing
 at the same moment, the brief names which one wins. A brief can look complete
 screen by screen and settle neither, because both live between the screens
-rather than in one. The mechanism that suggests itself — a badge, a toast, an
+rather than in one. The story set's data-trail stories are where this pass
+starts; a gap the set missed becomes a new `proposed` story, carried in the reply
+and the manifest for the designer to mark and routed back to the PRD through
+uno-synthesize. The mechanism that suggests itself — a badge, a toast, an
 email, a confirmation step — is the invention, so each silence is an open
 decision. "Act" means whichever move your face makes next:
 building, writing the spec, or staging a proposal. Proposing as though the
@@ -183,9 +216,13 @@ Before any artifact leaves the skill:
    deliverables carry their validation inside the spec (§3).
 2. **DS-lens validation pass** — a conformance check at the artifact's own
    fidelity (no token nits on a flow sketch; full rigor on a hi-fi build).
-   Major findings loop back to the route decision (§2).
-3. **Artifact manifest** — one line: fidelity · tools used · PRD link · issue link, plus
-   any unresolved check failures. A coded build adds the `ds check`
+   A coded build's exit rule lives in
+   `references/deliverables/coded-build.md`. Major findings loop back to the route
+   decision (§2).
+3. **Artifact manifest** — one line: fidelity · tools used · PRD link · issue link ·
+   stories built (IDs) and stories deferred (IDs), plus any unresolved check failures
+   and any new `proposed` stories. A Figma spec after a canvas adds the
+   detached and unbound counts (`references/deliverables/static-mockup.md`). A coded build adds the `ds check`
    (`check:ds-usage`) result (clean, or escapes by rule). Review's
    mandatory input; **every path exit produces it**.
 4. Hand to **uno-review** for the stage-lens review. Passing review and being

@@ -37,7 +37,7 @@ const Checkbox = ({
     description,
     /** Decorative picture shown above the label when `appearance` is `tile`. */
     illustration,
-    /** `card` draws the choice as a bordered row; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. */
+    /** `card` draws the choice as a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. */
     appearance = 'plain',
     onChange,
     onFocus,
@@ -52,6 +52,7 @@ const Checkbox = ({
     const isControlled = isChecked !== undefined;
     const isTile = appearance === 'tile';
     const isSoft = appearance === 'soft';
+    const isCard = appearance === 'card';
     const tone = isInvalid ? 'invalid' : undefined;
     const { control } = toneProps(tone);
     const { 'aria-describedby': describedBy, ...inputRest } = props;
@@ -77,7 +78,7 @@ const Checkbox = ({
             invalid={isInvalid}
             className={wrapperClasses}
             style={style}
-            onClick={isTile || isSoft ? activateChoiceTile : undefined}
+            onClick={isTile || isSoft || isCard ? activateChoiceTile : undefined}
         >
             {isTile && illustration && (
                 <div className="plus-choice-tile-illustration" aria-hidden="true">
@@ -151,7 +152,7 @@ Checkbox.propTypes = {
     description: PropTypes.node,
     /** Decorative picture shown above the label when `appearance` is `tile`. */
     illustration: PropTypes.node,
-    /** `plain` (default) draws the box and label inline; `card` draws a bordered row; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. */
+    /** `plain` (default) draws the box and label inline; `card` draws a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. */
     appearance: PropTypes.oneOf(['plain', 'card', 'soft', 'tile']),
     /** Called with `{ target: { name, value, checked } }` when the box is toggled. */
     onChange: PropTypes.func,

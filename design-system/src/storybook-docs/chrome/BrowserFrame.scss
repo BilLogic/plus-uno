@@ -152,3 +152,39 @@
     inline-size: 100%;
     min-inline-size: 0;
 }
+
+// A story's own canvas at real size: the drawn window is the viewport. It
+// fills the real window's height, the page gets what the bar leaves, and the
+// page area is the one place that scrolls, as in a real browser.
+.plus-browser-view--fills {
+    display: flex;
+    flex-direction: column;
+    block-size: 100vh;
+
+    .plus-browser-frame,
+    .plus-browser-frame__page {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-block-size: 0;
+    }
+
+    .plus-page-view__well {
+        flex: 1 1 auto;
+        min-block-size: 0;
+        overflow-y: auto;
+    }
+
+    .plus-page-view__page {
+        display: flex;
+        flex-direction: column;
+        block-size: 100%;
+    }
+
+    // An app screen (a Frame) takes the window's height whatever height its story wrote, so its
+    // Page area scrolls. Any other page keeps its own height and the window scrolls it.
+    .plus-page-view__page > :has(.plus-frame) {
+        flex: 1 1 auto;
+        min-block-size: 0;
+    }
+}

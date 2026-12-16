@@ -7,7 +7,10 @@
  * Plain data only: a flow screen reads these values and owns how it shows them.
  */
 
+import { CLIPS } from '../training/clips/fixtures.js';
+import { LESSONS_27 } from '../training/lessons/fixtures.js';
 import { dateOf, MONTHS, SHORT_WEEKDAYS } from './sessions/slotDates.js';
+import { TUTOR_STUDENTS } from './students/fixtures.js';
 
 /** Attendance as the session records it, in the order the boards list it. */
 export const ATTENDANCE_OPTIONS = ['Present', 'Late', 'Absent'];
@@ -149,6 +152,62 @@ export const SESSION_STAGES = [
     { id: 'get-ready', text: 'Get ready' },
     { id: 'work-with-students', text: 'Work with students' },
     { id: 'reflect', text: 'Reflect' },
+];
+
+/** The lesson and clip behind the last feedback's tip. */
+const PROMPTING_LESSON = LESSONS_27.find((lesson) => lesson.id === 'prompting-students-to-explain');
+const EXPLAIN_IT_BACK = CLIPS.find((clip) => clip.id === 'explain-it-back');
+
+/**
+ * The tip Get ready opens with, one line carried from the tutor's last
+ * feedback. `source` says where it came from (the tip's tooltip). `learnMore`
+ * is null when there is no lesson behind the tip; its `lessonId` gives the lesson
+ * behind the tip, and `holds` names the lesson and clip (Learn more's tooltip),
+ * null where none is drawn. The first-session tip is a general one with no
+ * earlier feedback to name.
+ */
+export const GET_READY_TIPS = {
+    lastFeedback: {
+        id: 'last-feedback',
+        text: `Next time, try asking ${STUDENTS[0].firstName} to walk you through her work before you move on.`,
+        source: `From your Nov 2 to 13 feedback · AI Coach, approved by ${SUPERVISOR.name} · Seen in 3 sessions, ${STUDENTS[0].firstName} is on your likely list`,
+        learnMore: {
+            lessonId: PROMPTING_LESSON.id,
+            holds: `Lesson · ${PROMPTING_LESSON.title} · ${PROMPTING_LESSON.length}. Clip · How ${EXPLAIN_IT_BACK.by.split(' ')[0]} did it · 0:42`,
+        },
+    },
+    supervisorItem: {
+        id: 'supervisor-item',
+        text: 'Plan one step to name when a student says “I can’t do this.”',
+        source: `From your Nov 2 to 13 feedback · ${SUPERVISOR.name} · Before the session`,
+        learnMore: null,
+    },
+    firstSession: {
+        id: 'first-session',
+        text: 'Ask a student to explain their thinking out loud. It shows you where they are stuck.',
+        source: null,
+        learnMore: { holds: null },
+    },
+};
+
+/**
+ * Get ready's Join and record checklist, in order. `sub` is a step's second
+ * line. The room range step also checks itself when the lead tutor finishes
+ * assignments; the tutor can still check it by hand.
+ */
+export const JOIN_AND_RECORD_STEPS = [
+    { id: 'join', text: "Join the room in Zoom and tell your lead tutor you've joined" },
+    {
+        id: 'record',
+        text: 'Start a local Zoom recording in your first breakout room',
+        sub: 'Choose Record on this computer. Zoom saves the file when you leave so you can upload it in Reflect.',
+    },
+    {
+        id: 'room-range',
+        text: 'Wait for your lead tutor to share your room range in the Zoom chat',
+        sub: 'Checks itself when your lead finishes assignments.',
+    },
+    { id: 'rooms', text: 'Move each student into their own room' },
 ];
 
 /** The tutor signed in on the Toolkit pages, as the Sidebar's account row shows them. */
@@ -501,7 +560,7 @@ const MY_NEXT_WEEK = [
     mySession('westview-k-8-okafor-nov-23', 'Mon, Nov 23', '2026-11-23', WESTVIEW_OKAFOR, {
         start: '13:45',
         time: '1:45 to 2:45',
-        tag: { text: 'Moved from 2:15', appearance: 'warning', tip: 'Moved by the school on Nov 18' },
+        tag: { text: 'Moved from 2:15 PM', appearance: 'warning', tip: 'Moved by the school on Nov 18' },
     }),
     mySession('lincoln-middle-whitaker-nov-24', 'Tue, Nov 24', '2026-11-24', LINCOLN_WHITAKER),
     mySession('schools-closed-nov-26', 'Nov 26 and 27', '2026-11-26', {
@@ -614,6 +673,330 @@ export const reflectionSessionOf = (row) => {
 /** Today's session on Thu, Nov 19, open as a tab under the Sidebar Sessions row from sign-in. */
 export const TODAY_SESSION_TAB = { id: 'lincoln-middle-today', label: '3:30 pm · Ms. Whitaker', tooltip: 'Lincoln Middle' };
 
+/** Today's Westview K-8 session at 2:15, as the session view opens it: the reflection sample moved to Westview's class and time. */
+const WESTVIEW_TODAY = {
+    ...REFLECTION_SESSION,
+    id: TUTOR_SESSIONS[0].id,
+    school: WESTVIEW_CLASS.school,
+    teacher: WESTVIEW_CLASS.teacher,
+    time: '2:15 to 3:15',
+    startLabel: TUTOR_SESSIONS[0].startLabel,
+    due: 'Fri, Nov 20 at 3:15 PM',
+    recording: { ...REFLECTION_SESSION.recording, folderName: 'Zoom 2026-11-18 14.15' },
+    students: WESTVIEW_CLASS.students,
+};
+
+/** The sessions the tutor signed up for today, in time order: what the session view's switcher lists. Their ids are `TUTOR_SESSIONS`'. */
+export const TODAYS_SESSIONS = [WESTVIEW_TODAY, REFLECTION_SESSION];
+
+/** The time a lead tutor request is sent, as the boards draw it. */
+export const LEAD_REQUEST_TIME = '3:58';
+
+/** When a preferred name is saved in the student pop-up, as Reflect's wrap-up times it. */
+export const NAME_SAVED_TIME = '3:44 PM';
+
+/** When a roster change is sent to the supervisor, as the row's Move pending tag and the wrap-up time it. */
+export const REPORT_SENT_TIME = '3:52 PM';
+
+/**
+ * The other Lincoln Middle student records a roster change can name as the
+ * same student: only the school's own students, with their grade, teacher
+ * and when they were last seen.
+ */
+export const MATCH_RECORDS = [
+    { id: 'lena-duarte-osei', name: 'Lena Duarte', initials: 'LD', grade: 'Grade 7', teacher: 'Mr. Osei', lastSeen: 'Nov 12' },
+    { id: 'lena-ortiz-park', name: 'Lena Ortiz', initials: 'LO', grade: 'Grade 8', teacher: 'Ms. Park', lastSeen: 'Oct 30' },
+];
+
+/**
+ * A student added to today's Lincoln Middle roster during the session, from
+ * the tutor's own students: who added them and when, and what the tutor has
+ * recorded for them.
+ */
+export const WALK_IN = (() => {
+    const { id, name, initials, color } = TUTOR_STUDENTS.find((s) => s.id === 'ana-silva');
+    return {
+        student: { id, name, firstName: name.split(' ')[0], initials, color, attendance: null, engagement: null, goalStatus: 'To set' },
+        addedBy: TUTOR.name.split(' ')[0],
+        at: '3:41 PM',
+        recorded: { attendance: 'Present', engagement: 'Fully engaged' },
+    };
+})();
+
+/**
+ * What the supervisor decided on roster changes sent last session, as the
+ * next session shows them above Students: Lena's move approved (she has left
+ * this roster), and a request for Wren declined, with the reason.
+ */
+export const ROSTER_OUTCOMES = [
+    { id: 'lena-move-approved', decision: 'approved', student: 'Lena Duarte', toClass: "Mr. Osei's class" },
+    { id: 'wren-move-declined', decision: 'declined', student: 'Wren Haddad', reason: 'The schedule change starts in January.' },
+];
+
+/** A student's goal status as the system sets it, in Work with students' Goals column. Checked is done; the rest are due. */
+export const GOAL_STATUSES = ['To set', 'Check due', 'Update due', 'Checked'];
+
+/** Each student's goal status before today's session, by student id. */
+const GOAL_STATUS_OF = {
+    'iris-calloway': 'Update due',
+    'mateo-brandt': 'Checked',
+    'wren-haddad': 'To set',
+    'tobias-kerr': 'Check due',
+    'lena-duarte': 'Check due',
+    'omar-aziz': 'Check due',
+};
+
+/** Each student's avatar tint, following the boards' roster tints; a student left out takes the default. */
+const TINT_OF = {
+    'iris-calloway': 'purple',
+    'mateo-brandt': 'teal',
+    'wren-haddad': 'yellow',
+    'tobias-kerr': 'green',
+    'lena-duarte': 'blue',
+};
+
+/**
+ * A session's roster as Work with students lists it before anything is
+ * recorded: the session's students, each with their tint and goal status,
+ * and attendance and engagement not set.
+ */
+export const rosterOf = (session) => session.students.map(({ id, name, firstName, initials, color }) => ({
+    id,
+    name,
+    firstName,
+    initials,
+    color: color ?? TINT_OF[id] ?? 'blue',
+    attendance: null,
+    engagement: null,
+    goalStatus: GOAL_STATUS_OF[id] ?? null,
+}));
+
+/** Today's Lincoln Middle roster before the session: the reflection's five students, nothing recorded yet. */
+export const PRE_SESSION_ROSTER = rosterOf(REFLECTION_SESSION);
+
+/**
+ * What the tutor has recorded partway through the session, by student id
+ * (`{ attendance, engagement }`): Iris and Mateo present, Tobias late, Lena
+ * absent, and Wren not marked yet.
+ */
+export const WORKING_RECORDED = {
+    'iris-calloway': { attendance: 'Present', engagement: 'Partially engaged' },
+    'mateo-brandt': { attendance: 'Present', engagement: 'Fully engaged' },
+    'tobias-kerr': { attendance: 'Late', engagement: 'Partially engaged' },
+    'lena-duarte': { attendance: 'Absent', engagement: null },
+};
+
+/** The six more students the busiest session adds, from the tutor's own students, with their goal status and what is recorded. */
+const PEAK_EXTRA = [
+    ['jayden-cole', 'Checked', 'Fully engaged'],
+    ['amara-okoye', 'Checked', 'Fully engaged'],
+    ['lucas-ferreira', 'Check due', 'Fully engaged'],
+    ['sofia-garcia', 'Check due', 'Fully engaged'],
+    ['noah-turner', 'Check due', 'Not engaged'],
+    ['isla-grant', 'Check due', 'Fully engaged'],
+].map(([id, goalStatus, engagement]) => ({ student: TUTOR_STUDENTS.find((s) => s.id === id), goalStatus, engagement }));
+
+/** The peak: eleven students, today's five first. */
+export const PEAK_ROSTER = [
+    ...PRE_SESSION_ROSTER,
+    ...PEAK_EXTRA.map(({ student: { id, name, initials, color }, goalStatus }) => ({
+        id,
+        name,
+        firstName: name.split(' ')[0],
+        initials,
+        color,
+        attendance: null,
+        engagement: null,
+        goalStatus,
+    })),
+];
+
+/** What the peak roster has recorded: the working five, then the other six present. */
+export const PEAK_RECORDED = {
+    ...WORKING_RECORDED,
+    ...Object.fromEntries(PEAK_EXTRA.map(({ student, engagement }) => [student.id, { attendance: 'Present', engagement }])),
+};
+
+/**
+ * Each student's sessions left this period, by student id, as the student
+ * pop-up's header tag counts them; every student in today's sessions has one.
+ */
+export const SESSIONS_LEFT = {
+    'iris-calloway': 3,
+    'mateo-brandt': 3,
+    'wren-haddad': 4,
+    'tobias-kerr': 3,
+    'lena-duarte': 2,
+    'jayden-cole': 3,
+    'amara-okoye': 3,
+    'lucas-ferreira': 4,
+    'sofia-garcia': 3,
+    'noah-turner': 4,
+    'isla-grant': 3,
+    'omar-aziz': 2,
+};
+
+/** When the AI summary behind every student's tips was last updated. */
+export const TIPS_UPDATED = 'Nov 12';
+
+/**
+ * The student pop-up's tips, by student id: an AI summary of every tutor's
+ * notes about the student, one tip each for Try, Watch and Avoid, each a
+ * thing the tutor does. `text` is the row's one line; `why` the paragraph
+ * the open row shows; `tutors`, `sessions` and `lastSeen` the evidence its
+ * confidence is read from. A student left out has no tips yet.
+ */
+export const STUDENT_TIPS = {
+    'iris-calloway': [
+        { kind: 'Try', text: 'Have her explain 3×2 as adding 2 three times', why: 'Asking her to talk through a problem shows you which facts she already knows and where a step is missing. Try “Walk me through 3×2 by adding 2 three times.” Let her finish before you step in, so you can see her own method.', tutors: 3, sessions: 5, lastSeen: 'Nov 12' },
+        { kind: 'Watch', text: 'Check in when she starts filming', why: 'When she starts filming, she is often losing focus or feeling stuck. A short, friendly check-in lets her choose to keep going or pause, and it brought her back last time. Try “Ready to keep going, or want a quick pause?”', tutors: 2, sessions: 3, lastSeen: 'Nov 12' },
+        { kind: 'Avoid', text: 'Looking it up before she tries', why: 'When she looks an answer up first, you miss what she was thinking. Giving her a moment to try shows you where to help. Try “Before we look it up, what do you think comes first?”', tutors: 4, sessions: 8, lastSeen: 'Nov 9' },
+    ],
+    'tobias-kerr': [
+        { kind: 'Try', text: 'Have him read each problem back before he starts', why: 'Reading the problem back catches mix-ups, like units, before they cost him points. It also gets him talking early. Try “Read the problem back to me before we start.”', tutors: 2, sessions: 4, lastSeen: 'Nov 10' },
+        { kind: 'Watch', text: 'Check in after two wrong answers', why: 'After two wrong answers he can lose confidence. Letting him choose a hint or another try keeps him in control and moving. Try “Want a hint, or one more try?”', tutors: 3, sessions: 3, lastSeen: 'Oct 27' },
+        { kind: 'Avoid', text: 'Giving the answer before he shares what he tried', why: 'His first step tells you where he is stuck, so hear it before you explain. Try “What did you try first?”', tutors: 2, sessions: 5, lastSeen: 'Nov 3' },
+    ],
+    'mateo-brandt': [
+        { kind: 'Try', text: 'Start with one easy problem', why: 'An easy first win helps him settle in and start talking. Pick one he can do quickly, then build from there. Try “Let’s start with this one.”', tutors: 3, sessions: 6, lastSeen: 'Nov 10' },
+        { kind: 'Watch', text: 'Check in when he goes quiet', why: 'When he goes quiet, a small, specific question helps him say where he is without feeling put on the spot. Try “Which part are you looking at?”', tutors: 2, sessions: 2, lastSeen: 'Nov 3' },
+        { kind: 'Avoid', text: 'Moving on before he names the stuck step', why: 'Naming the stuck step shows you exactly what to explain, and it is easy to skip. Wait for him to name it before you move on. Try “Which step feels stuck?”', tutors: 2, sessions: 3, lastSeen: 'Nov 12' },
+    ],
+};
+
+/**
+ * Every tutor's notes about each student, newest first, by student id:
+ * `{ when, author, text }`, with "You" for the signed-in tutor. A student
+ * left out has no notes yet.
+ */
+export const STUDENT_NOTES = {
+    'iris-calloway': [
+        { when: 'Nov 12', author: 'You', text: 'Gets distracted at the start and needs a check-in to begin. Once going, she finished two problems on her own.' },
+        { when: 'Nov 12', author: 'Priya S.', text: 'Filmed part of the session. A quick "ready to focus or pause?" brought her back.' },
+        { when: 'Nov 11', author: 'Marcus L.', text: 'Strong on fractions, slower on word problems. Reading the problem together first helps.' },
+        { when: 'Nov 9', author: 'Dana R.', text: 'Asked to Google a formula. Had her say her thinking first, then it went fine.' },
+        { when: 'Nov 5', author: 'You', text: 'Breakthrough with the area model. She explained 3×4 as three rows of four without prompting.' },
+        { when: 'Nov 5', author: 'Sam T.', text: 'Quiet today. Warmed up after one easy problem.' },
+        { when: 'Nov 4', author: 'Priya S.', text: 'Checked her facts with 3×2 as repeated addition. It stuck.' },
+        { when: 'Oct 29', author: 'You', text: 'Phone out during the second problem. A quick pause and a reset worked.' },
+        { when: 'Oct 28', author: 'Marcus L.', text: 'Rushed ahead twice. Asked her to say the first step out loud.' },
+        { when: 'Oct 26', author: 'Dana R.', text: 'Good session. Finished the worksheet early.' },
+        { when: 'Oct 22', author: 'You', text: 'Skipped ahead twice. Asked her to say the first step out loud before writing.' },
+        { when: 'Oct 21', author: 'Sam T.', text: 'Needed a break halfway through, then came back focused.' },
+        { when: 'Oct 15', author: 'Priya S.', text: 'Struggled with word problems. Shorter sentences helped.' },
+        { when: 'Oct 8', author: 'You', text: 'First session. Quiet at first, then warmed up after one easy problem.' },
+    ],
+    'tobias-kerr': [
+        { when: 'Nov 12', author: 'You', text: 'Finished early and asked for harder problems. Moved on to two-step equations.' },
+        { when: 'Nov 10', author: 'Priya S.', text: 'Rushed the units twice. Reading the problem back fixed it.' },
+        { when: 'Nov 5', author: 'You', text: 'Rushed the units twice. Reading the problem back fixed it.' },
+        { when: 'Nov 3', author: 'Marcus L.', text: 'Gave answers fast, some wrong. Asked what he tried first.' },
+        { when: 'Oct 29', author: 'You', text: 'Good session. Explained his steps clearly without being asked.' },
+        { when: 'Oct 27', author: 'Dana R.', text: 'Wanted hints after two wrong answers. Offered one or another try.' },
+        { when: 'Oct 22', author: 'You', text: 'Needed a reminder to show his work.' },
+        { when: 'Oct 20', author: 'Priya S.', text: 'Strong on equations. Slower on units.' },
+        { when: 'Oct 13', author: 'Marcus L.', text: 'First session with Tobias. Confident, a little fast.' },
+    ],
+    'mateo-brandt': [
+        { when: 'Nov 12', author: 'You', text: 'Quiet until the third problem. Asking which step felt stuck got him talking.' },
+        { when: 'Nov 10', author: 'Dana R.', text: 'Started with an easy problem and he opened up.' },
+        { when: 'Nov 5', author: 'You', text: 'Warmed up with one easy problem, then handled the rest well.' },
+        { when: 'Nov 3', author: 'Sam T.', text: 'Went quiet on a hard problem. Looked at it together.' },
+        { when: 'Oct 29', author: 'You', text: 'Left five minutes early for a pickup.' },
+        { when: 'Oct 27', author: 'Dana R.', text: 'Good focus today.' },
+    ],
+};
+
+/** The weeks a student's goal history shows, oldest first; the last is this week, so far. */
+export const GOAL_WEEKS = ['Nov 3–9', 'Nov 10–16', 'Nov 17–23'];
+
+/** Goals that met both goals last week. */
+const CHECK_GOALS_HIGH = {
+    strategyPrompted: false,
+    effort: 40,
+    progress: 3,
+    past: { effort: [[40, 40], [42, 40]], progress: [[2, 3], [3, 3]] },
+    soFar: { effort: 31, progress: 2 },
+    strategy: null,
+};
+
+/** Goals that fell short last week. */
+const CHECK_GOALS_LOW = {
+    strategyPrompted: false,
+    effort: 30,
+    progress: 3,
+    past: { effort: [[30, 30], [20, 30]], progress: [[2, 3], [1, 3]] },
+    soFar: { effort: 12, progress: 1 },
+    strategy: null,
+};
+
+/**
+ * Each student's goals, by student id, for the student pop-up's Goals tab
+ * and the goal check-in, whose cycle follows the goal status
+ * (`cycleOf` in the goal check-in). `strategyPrompted` adds the Strategy
+ * step outside a check cycle; `effort`
+ * (minutes a week) and `progress` (skills a week) are this week's goals,
+ * null until first set; `past` is `[achieved, target]` for each week before
+ * this one, oldest first; `soFar` what is achieved this week; `strategy`
+ * the student's `{ if, then }` plan, or null. Every student whose goal
+ * status is Check due, Update due or Checked has goals; a student To set
+ * has none yet.
+ */
+export const STUDENT_GOALS = {
+    'iris-calloway': {
+        strategyPrompted: true,
+        effort: 25,
+        progress: 2,
+        past: { effort: [[15, 40], [20, 40]], progress: [[3, 3], [2, 3]] },
+        soFar: { effort: 14, progress: 1 },
+        strategy: null,
+    },
+    'wren-haddad': {
+        strategyPrompted: true,
+        effort: null,
+        progress: null,
+        past: { effort: [], progress: [] },
+        soFar: null,
+        strategy: null,
+    },
+    'tobias-kerr': CHECK_GOALS_HIGH,
+    'lena-duarte': CHECK_GOALS_HIGH,
+    'mateo-brandt': CHECK_GOALS_LOW,
+    'omar-aziz': CHECK_GOALS_LOW,
+    'jayden-cole': CHECK_GOALS_HIGH,
+    'amara-okoye': CHECK_GOALS_LOW,
+    'lucas-ferreira': CHECK_GOALS_HIGH,
+    'sofia-garcia': CHECK_GOALS_LOW,
+    'noah-turner': CHECK_GOALS_LOW,
+    'isla-grant': CHECK_GOALS_HIGH,
+};
+
+/** The session tabs that stand for one of today's sessions, and the session each opens. */
+const TODAYS_SESSION_OF_TAB = { [TODAY_SESSION_TAB.id]: REFLECTION_SESSION.id, [WESTVIEW_TODAY.id]: WESTVIEW_TODAY.id };
+
+/**
+ * The session the session view opens for a Sessions row, Home's session or a
+ * session tab. Today's session at a school is the one the switcher lists, so
+ * however the tutor opens it, it is the same session with the same progress.
+ * Another day's row opens that day's session; another tab opens its school's
+ * class on the day its label names.
+ */
+export const sessionViewOf = (entry) => {
+    const today = SESSIONS_DEFAULT_NOW.slice(0, 10);
+    const isToday = entry.day === today || entry.date === today;
+    const todaysId = TODAYS_SESSION_OF_TAB[entry.id]
+        ?? (isToday ? TODAYS_SESSIONS.find((s) => s.school === entry.school)?.id : undefined);
+    const todays = TODAYS_SESSIONS.find((s) => s.id === todaysId);
+    if (todays) return todays;
+    if (entry.day && entry.time) return reflectionSessionOf(entry);
+    const school = entry.school ?? entry.tooltip;
+    const base = TODAYS_SESSIONS.find((s) => s.school === school) ?? REFLECTION_SESSION;
+    const day = entry.label?.split(' · ')[0];
+    // A tab with no label to date it keeps the session it is drawn from as it is.
+    if (!day) return { ...base, id: entry.id };
+    return { ...base, id: entry.id, date: day, startLabel: `${day} ${base.time.split(' to ')[0]}` };
+};
+
 /** Earlier this week on Thu, Nov 19: both reflected. */
 const EARLIER_THIS_WEEK = {
     label: 'Earlier this week',
@@ -626,7 +1009,6 @@ const EARLIER_THIS_WEEK = {
 /** The last two weeks on Thu, Nov 19: Tuesday's reflection is owed, and Iris's concern from Nov 12 is closed. */
 const EARLIER_TWO_WEEKS = {
     label: 'Earlier · last 2 weeks',
-    defaultOpen: true,
     rows: [
         earlierSession('Mon, Nov 9', '2026-11-09', 'westview', 'reflected'),
         earlierSession('Tue, Nov 10', '2026-11-10', 'lincoln', 'reflected'),
@@ -644,15 +1026,14 @@ const EARLIER_TWO_WEEKS = {
 const EARLIER_NOV_13 = {
     label: 'Earlier this week',
     countTip: 'Mon Nov 9 is owed; Thu Nov 12 needs its recording.',
-    defaultOpen: true,
     rows: [
         earlierSession('Mon, Nov 9', '2026-11-09', 'westview', 'owed'),
         earlierSession('Tue, Nov 10', '2026-11-10', 'lincoln', 'reflected'),
         earlierSession('Thu, Nov 12', '2026-11-12', 'lincoln', 'upload', {
             state: 'review',
-            tip: 'Iris Calloway, well-being, High. Sam R. opened it Thu 4:52 pm; due Fri Nov 13.',
+            tip: 'Iris Calloway, well-being, High. Sam R. opened it Thu 4:52 PM; due Fri Nov 13.',
         }, {
-            uploadTip: 'Reflection submitted Thu 4:58 pm. The recording upload stopped at 41%; it resumes where it left off.',
+            uploadTip: 'Reflection submitted Thu 4:58 PM. The recording upload stopped at 41%; it resumes where it left off.',
         }),
     ],
 };
@@ -759,7 +1140,7 @@ const slotFilled = (rows) => rows.map((row) => (row.id === WESTVIEW_ADEYEMI_TUES
 /**
  * The tutor's Toolkit › Sessions page in its drawn states: `open` (seven
  * sessions open to the tutor), `nothingOpen` (none fits their week),
- * `earlier` (the last two weeks open under Earlier, one reflection owed),
+ * `earlier` (the last two weeks under the Earlier band, one reflection owed),
  * `uploadStopped` (on Fri, Nov 13, read with `SESSIONS_NOV_13_NOW`: one
  * reflection owed and one upload stopped), and `takenFirst` (as `open`, but
  * another tutor already took the Lincoln Middle fill-in), and `slotFilled` (as

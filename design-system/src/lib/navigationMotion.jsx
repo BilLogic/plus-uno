@@ -663,10 +663,11 @@ export function StepStage({ step, axis, maxSteps, labels = [], className = '', s
     const [lockedPlacement] = useState(() => axis ?? resolveStepAxis({ maxSteps, labels }));
     const currentRef = useRef(null);
     const prevRef = useRef(null);
+    const latestChildrenRef = useRef(children);
 
     const [state, setState] = useState(() => ({
         step,
-        current: children,
+        previousStep: null,
         previous: null,
         direction: 1,
         phase: 'settled',
@@ -677,15 +678,19 @@ export function StepStage({ step, axis, maxSteps, labels = [], className = '', s
         const direction = step > state.step ? 1 : -1;
         setState({
             step,
-            current: children,
-            previous: reduced ? null : state.current,
+            previousStep: state.step,
+            previous: reduced ? null : latestChildrenRef.current,
             direction,
             phase: reduced ? 'fading' : 'sliding',
             seq: state.seq + 1,
         });
     }
 
-    const liveCurrent = step === state.step && state.phase === 'settled' ? children : state.current;
+    // The step in view always draws its live children. The last committed ones are kept so the step
+    // left behind can hold still on them while it slides away.
+    useLayoutEffect(() => {
+        latestChildrenRef.current = children;
+    });
 
     useLayoutEffect(() => {
         if (state.phase === 'settled') return undefined;
@@ -698,7 +703,7 @@ export function StepStage({ step, axis, maxSteps, labels = [], className = '', s
             if (!active) return;
             currEl.style.removeProperty('transform');
             currEl.style.removeProperty('opacity');
-            setState((s) => (s.seq === state.seq ? { ...s, previous: null, phase: 'settled' } : s));
+            setState((s) => (s.seq === state.seq ? { ...s, previous: null, previousStep: null, phase: 'settled' } : s));
         };
 
         if (state.phase === 'fading') {
@@ -739,12 +744,12 @@ export function StepStage({ step, axis, maxSteps, labels = [], className = '', s
             style={style}
         >
             {state.previous ? (
-                <div ref={prevRef} data-step-role="previous" inert aria-hidden="true">
+                <div key={state.previousStep} ref={prevRef} data-step-role="previous" inert aria-hidden="true">
                     {state.previous}
                 </div>
             ) : null}
-            <div ref={currentRef} data-step-role="current" data-step-index={state.step}>
-                {liveCurrent}
+            <div key={state.step} ref={currentRef} data-step-role="current" data-step-index={state.step}>
+                {children}
             </div>
         </div>
     );

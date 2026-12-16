@@ -68,7 +68,7 @@ Answered by the **spotter** (fallback: the designated maintainer) — never by t
 
 ## 4 · Severity classification
 
-- **Direct fix — trivial. The whitelist is absolute:** typos · broken links · stale dates · pure formatting — nothing else. A direct fix may **never** touch skill definitions, the persona, DS components, or requirements, no matter how small the diff. Apply directly — no PR/PRD, no verdict — as a commit on main whose message names the target and the change; the commit is the record.
+- **Direct fix — trivial. The whitelist is absolute:** typos · broken links · stale dates · pure formatting — nothing else. A direct fix may **never** touch skill definitions, the persona, DS components, or requirements, no matter how small the diff. Apply directly — no PR/PRD, no verdict — as a commit on main whose message names the target and the change; the commit is the record. A direct fix to Notion or Figma has no commit, so it is recorded as one line in the next #plus-design morning message, naming the page and the change; it rides in that message's fixes section (`docs/connectors/slack/overview.md`), and there is no separate digest.
 - **Gated change — substantive:** everything else → the pipeline in §5.
 
 ## 5 · Gated change — PR + PRD → verdict

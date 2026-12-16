@@ -103,6 +103,47 @@ describe('Comparison family charts on the shared foundation', () => {
         expect(options.tooltip.pointFormat).toContain('plus-chart-value');
     });
 
+    it('BulletChart draws no quality bands and keeps its value axis by default, with no axis title', () => {
+        capturedOptions.length = 0;
+        render(React.createElement(BulletChart, { categories: ['A'], data: [{ y: 60, target: 75 }] }));
+        const options = capturedOptions.at(-1);
+        expect(options.yAxis.plotBands).toEqual([]);
+        expect(options.yAxis.max).toBe(100);
+        expect(options.yAxis.title.text).toBeNull();
+        expect(options.yAxis.labels?.enabled).not.toBe(false);
+        expect(options.chart.inverted).toBe(true);
+    });
+
+    it('BulletChart draws the three quality bands when bands is true', () => {
+        capturedOptions.length = 0;
+        render(React.createElement(BulletChart, { categories: ['A'], data: [{ y: 60, target: 75 }], bands: true }));
+        const options = capturedOptions.at(-1);
+        expect(options.yAxis.plotBands).toHaveLength(3);
+    });
+
+    it('BulletChart takes its own scale, stands upright and names its unit when asked', () => {
+        capturedOptions.length = 0;
+        render(
+            React.createElement(BulletChart, {
+                categories: ['Week 1', 'Week 2'],
+                data: [{ y: 20, target: 40 }, { y: 42, target: 40 }],
+                sort: false,
+                max: 60,
+                vertical: true,
+                valueAxis: false,
+                unit: 'min',
+            }),
+        );
+        const options = capturedOptions.at(-1);
+        expect(options.yAxis.plotBands).toEqual([]);
+        expect(options.yAxis.max).toBe(60);
+        expect(options.yAxis.labels.enabled).toBe(false);
+        expect(options.chart.inverted).toBe(false);
+        expect(options.tooltip.pointFormat).toContain(' of ');
+        expect(options.tooltip.pointFormat).toContain(' min');
+        expect(options.tooltip.pointFormat).not.toContain('target:');
+    });
+
     it('ColumnRangeChart uses BRAND for its single series, CHART_BAR_RADIUS, and sorts by span (high - low) by default', () => {
         capturedOptions.length = 0;
         render(

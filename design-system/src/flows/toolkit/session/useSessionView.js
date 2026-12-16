@@ -1,0 +1,139 @@
+import { useCallback, useMemo, useState } from 'react';
+
+import { JOIN_AND_RECORD_STEPS, SESSION_STAGES } from '../fixtures.js';
+
+const indexOfStage = (id) => SESSION_STAGES.findIndex((stage) => stage.id === id);
+
+/**
+ * A session as the tutor first opens it: on Get ready, nothing checked or
+ * moved past, no reflection sent or drafted, no lead tutor asked for and
+ * no student marked or noted. `checked` holds Get ready's checklist by step id;
+ * `recorded` holds Work with students' attendance and engagement by student
+ * id (`{ attendance, engagement }`); `notes` holds each student's Today's
+ * note from the student pop-up, by student id; `goals` holds each finished
+ * goal check-in, by student id (`{ effort, progress, strategy }`), which
+ * marks the student Checked; `editingGoal` holds the student whose check-in
+ * is being edited, which un-checks them until the update is saved;
+ * `shareHidden` is set once Don't show again
+ * hides the goal check-in's share message; `names` holds each preferred
+ * name saved, by student id (`{ name, was, at }`); `reports` each roster
+ * change sent to the supervisor, by student id (`{ change, detail, match,
+ * note, at }`); `walkIns` each walk-in's usual-class answer, by student id;
+ * `furthest` is the index
+ * of the furthest stage the tutor has been on; `draft` is the reflection as
+ * Reflect last reported it (`{ screen, answers }`).
+ */
+const FRESH = { stage: SESSION_STAGES[0].id, checked: {}, recorded: {}, notes: {}, goals: {}, editingGoal: null, shareHidden: false, names: {}, reports: {}, walkIns: {}, furthest: 0, reflected: false, draft: null, leadRequestedAt: null };
+
+/** A session's state as given: a stage given alone counts as reached. */
+const startOf = (given = {}) => ({
+    ...FRESH,
+    ...given,
+    furthest: Math.max(given.furthest ?? 0, indexOfStage(given.stage ?? FRESH.stage)),
+});
+
+/**
+ * What the tutor did in each session they opened, kept in memory by session
+ * id, so leaving a session and coming back, or switching to another session
+ * and back, finds it as it was: the stage they were on, Get ready's
+ * checklist, each student's attendance and engagement, each student's
+ * Today's note and finished goal check-in, preferred names saved, roster
+ * changes sent and walk-ins answered, whether the share message was
+ * hidden, the stages they moved past, the reflection's step and answers, whether it was sent, and when they
+ * asked for a lead tutor. `initial` seeds sessions by id
+ * (`{ stage, checked, recorded, notes, goals, names, reports, walkIns, shareHidden, leadRequestedAt }`), as a story draws
+ * them; `reset` returns to it, as Log out does.
+ */
+const useSessionView = (initial) => {
+    const [seed] = useState(() => initial ?? {});
+    const [byId, setById] = useState(seed);
+
+    const stateOf = useCallback((id) => startOf(byId[id]), [byId]);
+
+    const change = useCallback((id, next) => {
+        setById((all) => ({ ...all, [id]: next(startOf(all[id])) }));
+    }, []);
+
+    const goTo = useCallback((id, stage) => change(id, (s) => ({
+        ...s,
+        stage,
+        furthest: Math.max(s.furthest, indexOfStage(stage)),
+    })), [change]);
+
+    const check = useCallback((id, stepId, value) => change(id, (s) => ({
+        ...s,
+        checked: { ...s.checked, [stepId]: value },
+    })), [change]);
+
+    const record = useCallback((id, studentId, row) => change(id, (s) => ({
+        ...s,
+        recorded: { ...s.recorded, [studentId]: row },
+    })), [change]);
+
+    const saveNote = useCallback((id, studentId, text) => change(id, (s) => ({
+        ...s,
+        notes: { ...s.notes, [studentId]: text },
+    })), [change]);
+
+    const finishCheckin = useCallback((id, studentId, result) => change(id, (s) => ({
+        ...s,
+        goals: { ...s.goals, [studentId]: result },
+        editingGoal: null,
+    })), [change]);
+
+    const startGoalEdit = useCallback((id, studentId) => change(id, (s) => ({
+        ...s,
+        editingGoal: studentId,
+    })), [change]);
+
+    // Named with a student, it ends only that student's edit; with none, whichever is open.
+    const clearGoalEdit = useCallback((id, studentId) => change(id, (s) => (
+        studentId && s.editingGoal !== studentId ? s : { ...s, editingGoal: null }
+    )), [change]);
+
+    // Null takes the name away, back to the legal one.
+    const savePreferredName = useCallback((id, studentId, entry) => change(id, (s) => {
+        const { [studentId]: _old, ...names } = s.names;
+        return { ...s, names: entry ? { ...names, [studentId]: entry } : names };
+    }), [change]);
+
+    const sendReport = useCallback((id, studentId, report) => change(id, (s) => ({
+        ...s,
+        reports: { ...s.reports, [studentId]: report },
+    })), [change]);
+
+    const answerWalkIn = useCallback((id, studentId, answer) => change(id, (s) => ({
+        ...s,
+        walkIns: { ...s.walkIns, [studentId]: answer },
+    })), [change]);
+
+    const hideShare = useCallback((id) => change(id, (s) => ({ ...s, shareHidden: true })), [change]);
+
+    const requestLead = useCallback((id, time) => change(id, (s) => ({ ...s, leadRequestedAt: time })), [change]);
+
+    const markReflected = useCallback((id) => change(id, (s) => ({ ...s, reflected: true })), [change]);
+
+    const saveDraft = useCallback((id, draft) => change(id, (s) => ({ ...s, draft })), [change]);
+
+    const reset = useCallback(() => setById(seed), [seed]);
+
+    return useMemo(
+        () => ({ stateOf, goTo, check, record, saveNote, finishCheckin, startGoalEdit, clearGoalEdit, savePreferredName, sendReport, answerWalkIn, hideShare, requestLead, markReflected, saveDraft, reset }),
+        [answerWalkIn, check, clearGoalEdit, finishCheckin, goTo, hideShare, markReflected, record, requestLead, reset, saveDraft, saveNote, savePreferredName, sendReport, startGoalEdit, stateOf]
+    );
+};
+
+/** Whether every Get ready step is checked. */
+export const isChecklistDone = (checked = {}) => JOIN_AND_RECORD_STEPS.every((step) => checked[step.id]);
+
+/**
+ * Whether a stage shows done: the tutor has moved past it; for Get ready,
+ * also every step checked; for Reflect, the reflection sent.
+ */
+export const isStageDone = (state, stageId) => {
+    if (stageId === 'reflect') return state.reflected;
+    const passed = indexOfStage(stageId) < state.furthest;
+    return stageId === SESSION_STAGES[0].id ? passed || isChecklistDone(state.checked) : passed;
+};
+
+export default useSessionView;
