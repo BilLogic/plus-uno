@@ -17303,6 +17303,500 @@
   .plus-tree-table-cell-height > .plus-table-cell-inner {
     width: 100%;
   }
+  /*
+   * Label heights — written down once, for the labels and their skeletons.
+   *
+   * Status, Tag, CompetencyTag, and Suggestion read the label height role
+   * (--label-height-md is 20), and spacious StatusTag, DateTag, and CompetencyTag
+   * read the item height (32, --control-md). Count and Change are always 16
+   * (--label-height-sm). Each label sets its own height custom property from
+   * these, and Skeleton's presets read the same values, so a label and its
+   * placeholder cannot drift apart.
+   */
+  /**
+   * FieldBox — one look for every text-like field.
+   *
+   * One 1px border (`--border-width-default`) in `border.input` on one fill,
+   * `background.input`. Hover turns the border `border.focused`. Focus draws
+   * the focus ring, 2px (`--focus-ring-width`) and 2px off the box onto
+   * the surface, in `border.focused`: the ring is never drawn inset. Hover and
+   * focus share the color, so the width and the gap tell them apart. Invalid is `border.danger` with a danger icon first in Trailing and `text.danger` in the caption,
+   * placeholder `text.subtlest`, helper text `text.subtle`, read-only
+   * `background.neutral`; disabled is `background.disabled`, `border.disabled`
+   * and `text.disabled`, never an opacity fade. Figma draws its stroke inside the box, so the border
+   * is taken out of the padding here.
+   *
+   * A single-line field is 40 (`--control-lg`) at the default spacing and 32
+   * (`--control-md`) when compact, with its content centered and side
+   * padding 12. Its radius is a quarter of its height: 10 and 8. A button in a
+   * slot is 32 in the 40 field and 24 in the 32 field, centered, 4 from the
+   * box's edge. A multi-line field starts at 80 and grows; a field whose tags
+   * wrap starts at its height and grows.
+   *
+   * Hover turns the border `border.focused`; focus draws the ring and changes
+   * no fill. A warning is `border.warning`.
+   *
+   * The chrome half of the field split (A7): label and caption live in
+   * `FieldFrame.scss` instead.
+   */
+  .plus-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--field-gap);
+    width: 100%;
+    box-sizing: border-box;
+    border: var(--border-width-default) solid var(--ds-border-input);
+    border-radius: var(--radius-control-lg);
+    background-color: var(--ds-background-input);
+    color: var(--ds-text);
+    cursor: text;
+    transition: border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+    height: var(--control-lg);
+    padding: 0 calc(var(--pad-x-md) - var(--border-width-default));
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+  }
+  .plus-field--compact {
+    height: var(--control-md);
+    border-radius: var(--radius-control-md);
+  }
+  .plus-field--multiline {
+    align-items: flex-start;
+    height: auto;
+    min-height: var(--field-min-height-sm);
+    padding-block: calc(var(--pad-y-md) - var(--border-width-default));
+  }
+  .plus-field--grow {
+    height: auto;
+    min-height: var(--control-lg);
+    padding-block: calc((var(--control-lg) - var(--label-height-md)) / 2 - var(--border-width-default));
+  }
+  .plus-field--grow.plus-field--compact {
+    min-height: var(--control-md);
+    padding-block: calc((var(--control-md) - var(--label-height-md)) / 2 - var(--border-width-default));
+  }
+  .plus-field__content {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: center;
+  }
+  .plus-field--multiline .plus-field__content {
+    align-self: stretch;
+    align-items: stretch;
+  }
+  .plus-field .plus-field__leading,
+  .plus-field .plus-field__trailing {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--stack-sm);
+    color: var(--ds-text-subtle);
+    white-space: nowrap;
+  }
+  .plus-field .plus-field__leading .plus-btn,
+  .plus-field .plus-field__trailing .plus-btn {
+    height: var(--control-md);
+  }
+  .plus-field .plus-field__leading .plus-btn.plus-field-stepper,
+  .plus-field .plus-field__leading .plus-btn.plus-btn--icon-only,
+  .plus-field .plus-field__trailing .plus-btn.plus-field-stepper,
+  .plus-field .plus-field__trailing .plus-btn.plus-btn--icon-only {
+    width: var(--control-md);
+    padding: 0;
+  }
+  .plus-field .plus-field__leading .plus-btn.plus-field-clear .plus-btn-visual,
+  .plus-field .plus-field__trailing .plus-btn.plus-field-clear .plus-btn-visual {
+    font-size: var(--icon-sm);
+  }
+  .plus-field--compact .plus-field__leading .plus-btn,
+  .plus-field--compact .plus-field__trailing .plus-btn {
+    height: var(--control-sm);
+  }
+  .plus-field--compact .plus-field__leading .plus-btn.plus-field-stepper,
+  .plus-field--compact .plus-field__leading .plus-btn.plus-btn--icon-only,
+  .plus-field--compact .plus-field__trailing .plus-btn.plus-field-stepper,
+  .plus-field--compact .plus-field__trailing .plus-btn.plus-btn--icon-only {
+    width: var(--control-sm);
+  }
+  .plus-field .plus-field__leading:has(> .plus-btn:first-child) {
+    margin-inline-start: calc(var(--pad-x-xs) - var(--pad-x-md));
+  }
+  .plus-field .plus-field__trailing:has(> .plus-btn:last-child) {
+    margin-inline-end: calc(var(--pad-x-xs) - var(--pad-x-md));
+  }
+  .plus-field .plus-field__trailing {
+    gap: calc((var(--control-md) - var(--icon-sm)) / 2);
+  }
+  .plus-field .plus-field__trailing > .plus-field-clear:not(:first-child) {
+    margin-inline-start: calc((var(--icon-sm) - var(--control-md)) / 2);
+  }
+  .plus-field .plus-field__trailing > .plus-field-clear:not(:last-child) {
+    margin-inline-end: calc((var(--icon-sm) - var(--control-md)) / 2);
+  }
+  .plus-field--compact .plus-field__trailing {
+    gap: calc((var(--control-sm) - var(--icon-sm)) / 2);
+  }
+  .plus-field--compact .plus-field__trailing > .plus-field-clear:not(:first-child) {
+    margin-inline-start: calc((var(--icon-sm) - var(--control-sm)) / 2);
+  }
+  .plus-field--compact .plus-field__trailing > .plus-field-clear:not(:last-child) {
+    margin-inline-end: calc((var(--icon-sm) - var(--control-sm)) / 2);
+  }
+  .plus-field__invalid-icon {
+    flex: 0 0 auto;
+  }
+  .plus-field-affix {
+    color: var(--ds-text-subtle);
+  }
+  .plus-field__control {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline-style: none;
+    box-shadow: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    text-overflow: ellipsis;
+  }
+  .plus-field__control::placeholder {
+    color: var(--ds-text-subtlest);
+    opacity: 1;
+  }
+  .plus-field__control:disabled {
+    cursor: not-allowed;
+    background: transparent;
+  }
+  textarea.plus-field__control {
+    display: block;
+    resize: vertical;
+  }
+  .plus-field:hover:not(.plus-field--disabled):not(.plus-field--readonly):not(.plus-field--invalid):not(.plus-field--warning):not(.plus-field--valid) {
+    border-color: var(--ds-border-focused);
+  }
+  .plus-field--hover {
+    border-color: var(--ds-border-focused);
+  }
+  .plus-field:focus-within,
+  .plus-field--focus {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  .plus-field--invalid {
+    border-color: var(--ds-border-danger);
+  }
+  .plus-field--invalid:focus-within {
+    outline-color: var(--ds-border-danger);
+  }
+  .plus-field--warning {
+    border-color: var(--ds-border-warning);
+  }
+  .plus-field--warning:focus-within {
+    outline-color: var(--ds-border-warning);
+  }
+  .plus-field--valid {
+    border-color: var(--ds-border-success);
+  }
+  .plus-field--valid:focus-within {
+    outline-color: var(--ds-border-success);
+  }
+  .plus-field--readonly {
+    background-color: var(--ds-background-neutral);
+    cursor: default;
+  }
+  .plus-field--disabled {
+    border-color: var(--ds-border-disabled);
+    background-color: var(--ds-background-disabled);
+    color: var(--ds-text-disabled);
+    cursor: not-allowed;
+  }
+  .plus-field--disabled .plus-field__leading,
+  .plus-field--disabled .plus-field__trailing {
+    color: var(--ds-icon-disabled);
+  }
+  .plus-field--disabled .plus-field-affix {
+    color: var(--ds-text-disabled);
+  }
+  .plus-field--disabled .plus-field__control::placeholder {
+    color: var(--ds-text-disabled);
+  }
+  .plus-field--subtle {
+    border-color: transparent;
+    background-color: transparent;
+  }
+  .plus-field--subtle .plus-field__trailing {
+    visibility: hidden;
+  }
+  .plus-field--subtle:hover:not(.plus-field--disabled):not(.plus-field--readonly), .plus-field--subtle.plus-field--hover {
+    border-color: transparent;
+    background-color: var(--ds-background-neutral-subtle-hovered);
+  }
+  .plus-field--subtle:hover:not(.plus-field--disabled):not(.plus-field--readonly) .plus-field__trailing, .plus-field--subtle.plus-field--hover .plus-field__trailing {
+    visibility: visible;
+  }
+  .plus-field--subtle:focus-within, .plus-field--subtle.plus-field--focus, .plus-field--subtle.plus-field--invalid, .plus-field--subtle.plus-field--warning, .plus-field--subtle.plus-field--valid {
+    background-color: var(--ds-background-input);
+  }
+  .plus-field--subtle:focus-within .plus-field__trailing, .plus-field--subtle.plus-field--focus .plus-field__trailing, .plus-field--subtle.plus-field--invalid .plus-field__trailing, .plus-field--subtle.plus-field--warning .plus-field__trailing, .plus-field--subtle.plus-field--valid .plus-field__trailing {
+    visibility: visible;
+  }
+  .plus-field--subtle:focus-within, .plus-field--subtle.plus-field--focus {
+    border-color: var(--ds-border-input);
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  .plus-field--subtle.plus-field--invalid {
+    border-color: var(--ds-border-danger);
+  }
+  .plus-field--subtle.plus-field--invalid:focus-within {
+    outline-color: var(--ds-border-danger);
+  }
+  .plus-field--subtle.plus-field--warning {
+    border-color: var(--ds-border-warning);
+  }
+  .plus-field--subtle.plus-field--warning:focus-within {
+    outline-color: var(--ds-border-warning);
+  }
+  .plus-field--subtle.plus-field--valid {
+    border-color: var(--ds-border-success);
+  }
+  .plus-field--subtle.plus-field--valid:focus-within {
+    outline-color: var(--ds-border-success);
+  }
+  .plus-field--subtle.plus-field--busy .plus-field__trailing {
+    visibility: visible;
+  }
+  .plus-field--subtle.plus-field--readonly, .plus-field--subtle.plus-field--disabled {
+    border-color: transparent;
+    background-color: transparent;
+  }
+  .plus-field-saving {
+    color: var(--ds-text-subtle);
+    font-style: italic;
+  }
+  @media (forced-colors: active) {
+    .plus-field:focus-within {
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: var(--focus-ring-width);
+    }
+  }
+  /**
+   * FieldFrame — the label, caption and error stacked around a field.
+   *
+   * The non-chrome half of the field split (A7): the box (`FieldBox.scss`)
+   * draws the height, border, fill and state; this file draws everything
+   * around it. Disabled is a change of color, not a fade: the box takes its own
+   * disabled colors, and the stack turns the label around it `text.disabled`.
+   * The caption keeps full contrast because it says why.
+   */
+  .plus-field-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-sm);
+    width: 100%;
+  }
+  .plus-field-stack--disabled > :not(.plus-field):not(.plus-field-caption):not(.plus-field-caption-slot) {
+    color: var(--ds-text-disabled);
+  }
+  .plus-field-stack--disabled > :not(.plus-field):not(.plus-field-caption):not(.plus-field-caption-slot) .plus-field-label,
+  .plus-field-stack--disabled > :not(.plus-field):not(.plus-field-caption):not(.plus-field-caption-slot) .plus-field-marker {
+    color: var(--ds-text-disabled);
+  }
+  .plus-field-stack--disabled > :not(.plus-field):not(.plus-field-caption):not(.plus-field-caption-slot) .plus-field-info {
+    color: var(--ds-icon-disabled);
+  }
+  .plus-field-stack > .plus-field-caption-slot {
+    margin-block-start: calc(-1 * var(--stack-sm));
+  }
+  .plus-field-stack > .plus-field-caption-slot .plus-field-caption {
+    padding-block-start: var(--stack-sm);
+  }
+  .plus-field-caption__swap {
+    min-width: 0;
+  }
+  .plus-field-label-row {
+    display: flex;
+    align-items: center;
+    gap: var(--stack-sm);
+  }
+  .plus-field-label {
+    margin-bottom: 0;
+    color: var(--ds-text);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+  }
+  .plus-field-marker {
+    color: var(--ds-text-subtle);
+  }
+  .plus-field-label--hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .plus-field-info {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ds-icon-subtle);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    cursor: help;
+  }
+  .plus-field-info:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--border-width-default);
+    border-radius: var(--radius-md);
+  }
+  .plus-field-caption {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--stack-md);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+  }
+  .plus-field-caption__message {
+    display: flex;
+    align-items: center;
+    gap: var(--stack-sm);
+    min-width: 0;
+  }
+  .plus-field-caption__message i {
+    flex-shrink: 0;
+    font-size: var(--icon-sm);
+  }
+  .plus-field-caption__message--help {
+    color: var(--ds-text-subtle);
+  }
+  .plus-field-caption__message--invalid {
+    color: var(--ds-text-danger);
+  }
+  .plus-field-caption__message--warning {
+    color: var(--ds-text-warning);
+  }
+  .plus-field-caption__message--success {
+    color: var(--ds-text-success);
+  }
+  .plus-field-caption__count {
+    flex-shrink: 0;
+    margin-left: auto;
+    color: var(--ds-text-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+  .plus-field-caption__count--over {
+    color: var(--ds-text-danger);
+  }
+  .plus-field-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--stack-sm);
+  }
+  .plus-menu-group {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    min-width: var(--menu-group-min-width);
+    padding: var(--dropdown-menu-pad);
+  }
+  .plus-menu-group--compact .plus-menu-item {
+    min-height: var(--control-sm);
+    padding-block: var(--pad-y-sm);
+  }
+  .plus-menu-group--spacious .plus-menu-item {
+    min-height: var(--control-lg);
+    padding-block: var(--pad-y-lg);
+  }
+  .plus-menu-section--separated {
+    border-top: var(--border-width-default) solid var(--ds-border);
+    margin-top: var(--stack-md);
+    padding-top: var(--stack-md);
+  }
+  .plus-menu-section-title {
+    font: var(--label-eyebrow);
+    letter-spacing: var(--label-eyebrow-tracking);
+    color: var(--ds-text-subtlest);
+    text-transform: uppercase;
+    padding: var(--stack-lg) var(--pad-x-md) var(--stack-sm);
+  }
+  .plus-menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--inline-md);
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding-inline: var(--pad-x-md);
+    margin: 0;
+    border: none;
+    border-radius: var(--radius-control-md);
+    color: var(--ds-text);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    min-height: var(--control-md);
+    padding-block: var(--pad-y-md);
+    background: none;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .plus-menu-item:hover, .plus-menu-item[data-hovered] {
+    background-color: var(--ds-background-neutral-subtle-hovered);
+  }
+  .plus-menu-item:active, .plus-menu-item[data-pressed] {
+    background-color: var(--ds-background-neutral-subtle-pressed);
+  }
+  .plus-menu-item.active, .plus-menu-item[aria-selected=true], .plus-menu-item[aria-current=true], .plus-menu-item[data-selected] {
+    background-color: var(--ds-background-selected);
+  }
+  .plus-menu-item:disabled, .plus-menu-item[aria-disabled=true], .plus-menu-item[data-disabled] {
+    color: var(--ds-text-disabled);
+    pointer-events: none;
+    cursor: not-allowed;
+  }
+  .plus-menu-item:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-menu-item:focus-visible, .plus-menu-item[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+  .plus-menu-item-icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--ds-icon-subtle);
+  }
+  .plus-menu-item-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    text-align: start;
+  }
+  .plus-menu-item-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .plus-menu-item-description {
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--ds-text-subtle);
+  }
   /* PLUS card: sunken, default, or raised surface, full-bleed image, padded content. */
   .plus-template-card {
     --ds-utility-elevation-surface-current: var(--card-surface-sunken);

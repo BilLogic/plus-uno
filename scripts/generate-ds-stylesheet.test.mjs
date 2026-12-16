@@ -17,6 +17,11 @@ test('the stylesheet is self-contained: tokens, no imports, no remote urls', () 
   assert.doesNotMatch(css, /url\(\s*['"]?https?:/);
 });
 
+test('the stylesheet carries the shared styles components import from design-system/src/lib', () => {
+  const css = byFile()[CSS_FILE];
+  assert.match(css, /\.plus-field-label--hidden\b/);
+});
+
 test('the class reference names every component of the agent-views index', () => {
   const ref = byFile()[REFERENCE_FILE];
   const names = indexedComponents();

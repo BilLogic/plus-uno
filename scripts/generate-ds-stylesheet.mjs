@@ -77,6 +77,18 @@ function ownFiles(repoRoot, record, ext) {
 const stylesheetsOf = (repoRoot, record) =>
   ownFiles(repoRoot, record, '.scss').filter((f) => !path.basename(f).startsWith('_'));
 
+/** The shared non-partial `.scss` under `lib/` that components import (FieldFrame, MenuGroup, ...),
+ * repo-relative, sorted. No component owns them, so the per-component scan misses them. */
+function libStylesheets(repoRoot) {
+  const dir = path.join(repoRoot, SRC, 'lib');
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir, { recursive: true })
+    .filter((f) => f.endsWith('.scss') && !path.basename(f).startsWith('_'))
+    .map((f) => path.join(SRC, 'lib', f))
+    .sort();
+}
+
 /** The `.scss` paths `main.scss` already loads, as repo-relative paths. */
 function loadedByMain(repoRoot) {
   const main = read(repoRoot, `${SRC}/styles/main.scss`);
@@ -217,7 +229,7 @@ export function artifacts(repoRoot = REPO_ROOT) {
   const names = indexedComponents(repoRoot);
   const records = new Map(JSON.parse(read(repoRoot, COMPONENTS_JSON)).components.map((c) => [c.name, c]));
   const ownedBy = new Map(names.map((n) => [n, stylesheetsOf(repoRoot, records.get(n))]));
-  const css = buildCss(repoRoot, [...ownedBy.values()]);
+  const css = buildCss(repoRoot, [...ownedBy.values(), libStylesheets(repoRoot)]);
   const allClasses = new Set(classesIn(css));
   return [
     { file: CSS_FILE, content: css },
