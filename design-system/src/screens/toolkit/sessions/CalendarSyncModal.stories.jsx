@@ -341,5 +341,6 @@ const fitStory = (width) => ({
     },
 });
 
-export const TestModalFitAt1280 = fitStory(1280);
-export const TestModalFitAt1024 = fitStory(1024);
+// Tags written here: Storybook reads a story's tags statically and cannot see them through fitStory().
+export const TestModalFitAt1280 = { ...fitStory(1280), tags: ['!dev', 'measures-layout'] };
+export const TestModalFitAt1024 = { ...fitStory(1024), tags: ['!dev', 'measures-layout'] };

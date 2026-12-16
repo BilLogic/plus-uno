@@ -4,9 +4,8 @@ import { expect, within } from 'storybook/test';
 import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as sessionsStates from '@/screens/toolkit/sessions/Sessions.stories.jsx';
 import SessionsPage from '@/flows/toolkit/sessions/SessionsPage.jsx';
-import { SIGN_UP_FOR_A_WEEKLY_SLOT } from './preSessionFlows.js';
+import { SIGN_UP_FOR_A_WEEKLY_SLOT, SESSIONS_STATES_PREFIX } from './preSessionFlows.js';
 
-const SESSIONS_STATES_PREFIX = 'screens-toolkit-sessions-states';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -54,5 +53,12 @@ export const SignUpForAWeeklySlot = {
             'screens-toolkit-sessions-states--open-to-you-schedule',
             'screens-toolkit-sessions-states--signed-up',
         ]);
+
+        // Done when text
+        await expect(canvas.getByText(SIGN_UP_FOR_A_WEEKLY_SLOT.doneWhen)).toBeInTheDocument();
+
+        // Screen link in "Screens in this Flow"
+        const screenLink = canvas.getByRole('link', { name: 'Sessions' });
+        await expect(screenLink).toHaveAttribute('href', './?path=/docs/screens-toolkit-sessions--docs');
     },
 };

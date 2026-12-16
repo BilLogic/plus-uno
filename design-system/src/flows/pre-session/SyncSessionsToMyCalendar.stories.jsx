@@ -4,9 +4,8 @@ import { expect, within } from 'storybook/test';
 import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as sessionsStates from '@/screens/toolkit/sessions/Sessions.stories.jsx';
 import SessionsPage from '@/flows/toolkit/sessions/SessionsPage.jsx';
-import { SYNC_SESSIONS_TO_MY_CALENDAR } from './preSessionFlows.js';
+import { SYNC_SESSIONS_TO_MY_CALENDAR, SESSIONS_STATES_PREFIX } from './preSessionFlows.js';
 
-const SESSIONS_STATES_PREFIX = 'screens-toolkit-sessions-states';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -54,5 +53,12 @@ export const SyncSessionsToMyCalendar = {
             'screens-toolkit-sessions-states--open-to-you-schedule',
             'screens-toolkit-sessions-states--calendar-sync-open',
         ]);
+
+        // Done when text
+        await expect(canvas.getByText(SYNC_SESSIONS_TO_MY_CALENDAR.doneWhen)).toBeInTheDocument();
+
+        // Screen link in "Screens in this Flow"
+        const screenLink = canvas.getByRole('link', { name: 'Sessions' });
+        await expect(screenLink).toHaveAttribute('href', './?path=/docs/screens-toolkit-sessions--docs');
     },
 };

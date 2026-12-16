@@ -329,3 +329,115 @@ test('every retired pilot 1 docs id redirects to its new Flow or Screen docs ent
     assert.equal(redirectMap.get(`/docs/${oldId}--docs`), target, `redirect target for /docs/${oldId}--docs`);
   }
 });
+
+/** Story ids retired in pilot 2, by the docs page each now opens. */
+const RETIRED_PILOT_2_STORIES = {
+  'screens-toolkit-sessions-calendar-sync--docs': [
+    'flows-toolkit-parts-sessions-calendar-sync--part-page-story',
+    'flows-toolkit-parts-sessions-calendar-sync--default',
+    'flows-toolkit-parts-sessions-calendar-sync--link-copied',
+    'flows-toolkit-parts-sessions-calendar-sync--clipboard-blocked',
+    'flows-toolkit-parts-sessions-calendar-sync--apple-did-not-open',
+    'flows-toolkit-parts-sessions-calendar-sync--apple-did-not-open-clipboard-blocked',
+    'flows-toolkit-parts-sessions-calendar-sync--test-focus-tooltips-and-close',
+    'flows-toolkit-parts-sessions-calendar-sync--test-copy-link',
+    'flows-toolkit-parts-sessions-calendar-sync--test-copy-link-refused',
+    'flows-toolkit-parts-sessions-calendar-sync--test-apple-opens',
+    'flows-toolkit-parts-sessions-calendar-sync--test-apple-does-not-open',
+    'flows-toolkit-parts-sessions-calendar-sync--test-modal-fit-at-1280',
+    'flows-toolkit-parts-sessions-calendar-sync--test-modal-fit-at-1024',
+  ],
+  'screens-toolkit-sessions-call-off--docs': [
+    'flows-toolkit-parts-sessions-call-off--part-page-story',
+    'flows-toolkit-parts-sessions-call-off--call-off-form',
+    'flows-toolkit-parts-sessions-call-off--late-call-off',
+    'flows-toolkit-parts-sessions-call-off--row-menu',
+    'flows-toolkit-parts-sessions-call-off--row-menu-after-sending',
+    'flows-toolkit-parts-sessions-call-off--sent',
+    'flows-toolkit-parts-sessions-call-off--sent-late',
+    'flows-toolkit-parts-sessions-call-off--status-in-the-row',
+    'flows-toolkit-parts-sessions-call-off--unexcused-row-status',
+  ],
+  'flows-pre-session-call-off-a-session--docs': [
+    'flows-toolkit-flows-call-off-or-ask-for-a-swap--call-off-or-ask-for-a-swap',
+  ],
+  'flows-pre-session-pick-up-a-fill-in--docs': [
+    'flows-toolkit-flows-pick-up-a-fill-in-or-sign-up--pick-up-a-fill-in-or-sign-up',
+  ],
+  'screens-toolkit-sessions--docs': [
+    'flows-toolkit-screens-sessions-states--open-to-you-schedule',
+    'flows-toolkit-screens-sessions-states--nothing-open',
+    'flows-toolkit-screens-sessions-states--earlier',
+    'flows-toolkit-screens-sessions-states--taken',
+    'flows-toolkit-screens-sessions-states--taken-by-someone-else',
+    'flows-toolkit-screens-sessions-states--sign-up-one-step',
+    'flows-toolkit-screens-sessions-states--slot-filled-while-deciding',
+    'flows-toolkit-screens-sessions-states--signed-up',
+    'flows-toolkit-screens-sessions-states--view-in-schedule',
+    'flows-toolkit-screens-sessions-states--see-other-slots',
+    'flows-toolkit-screens-sessions-states--take-then-undo',
+    'flows-toolkit-screens-sessions-states--switch-to-all-sessions',
+    'flows-toolkit-screens-sessions-states--page-open-to-you',
+    'flows-toolkit-screens-sessions-states--row-actions',
+    'flows-toolkit-screens-sessions-states--change-range',
+    'flows-toolkit-screens-sessions-states--search-schedule',
+    'flows-toolkit-screens-sessions-states--earlier-band',
+    'flows-toolkit-screens-sessions-states--earlier-actions',
+    'flows-toolkit-screens-sessions-states--call-off-menu',
+    'flows-toolkit-screens-sessions-states--call-off-form',
+    'flows-toolkit-screens-sessions-states--call-off-late',
+    'flows-toolkit-screens-sessions-states--call-off-sent',
+    'flows-toolkit-screens-sessions-states--call-off-withdraw',
+    'flows-toolkit-screens-sessions-states--call-off-excused',
+    'flows-toolkit-screens-sessions-states--call-off-then-withdraw',
+    'flows-toolkit-screens-sessions-states--test-tables-fit-at-1280',
+    'flows-toolkit-screens-sessions-states--test-tables-fit-at-1024',
+    'flows-toolkit-screens-sessions-states--test-earlier-tables-fit-at-1280',
+    'flows-toolkit-screens-sessions-states--test-nov-13-tables-fit-at-1280',
+    'flows-toolkit-screens-sessions-states--test-busy-week-tables-fit-at-1280',
+    'flows-toolkit-screens-sessions-states--test-call-off-fits-at-1280',
+    'flows-toolkit-screens-sessions-states--schedule-calendar',
+    'flows-toolkit-screens-sessions-states--schedule-calendar-next-week',
+    'flows-toolkit-screens-sessions-states--schedule-calendar-sign-ups',
+    'flows-toolkit-screens-sessions-states--schedule-calendar-busy',
+    'flows-toolkit-screens-sessions-states--schedule-calendar-max',
+    'flows-toolkit-screens-sessions-states--calendar-walk',
+    'flows-toolkit-screens-sessions-states--test-block-titles-fit',
+    'flows-toolkit-screens-sessions-states--calendar-sync-open',
+    'flows-toolkit-screens-sessions-states--test-calendar-sync-closes',
+    'flows-toolkit-screens-sessions--sessions',
+  ],
+  'screens-toolkit-sessions-sessions-list--docs': [
+    'flows-toolkit-parts-sessions-sessions-list--part-page-story',
+    'flows-toolkit-parts-sessions-sessions-list--open-to-you',
+    'flows-toolkit-parts-sessions-sessions-list--schedule-mine',
+    'flows-toolkit-parts-sessions-sessions-list--schedule-all-sessions',
+    'flows-toolkit-parts-sessions-sessions-list--schedule-calendar',
+    'flows-toolkit-parts-sessions-sessions-list--nothing-open',
+    'flows-toolkit-parts-sessions-sessions-list--earlier-reflected',
+    'flows-toolkit-parts-sessions-sessions-list--earlier-owed',
+    'flows-toolkit-parts-sessions-sessions-list--earlier-upload-stopped',
+  ],
+  'screens-toolkit-sessions-sign-up--docs': [
+    'flows-toolkit-parts-sessions-sign-up--part-page-story',
+    'flows-toolkit-parts-sessions-sign-up--sign-up-one-step',
+    'flows-toolkit-parts-sessions-sign-up--slot-filled',
+  ],
+  'screens-toolkit-sessions-take-a-fill-in--docs': [
+    'flows-toolkit-parts-sessions-take-a-fill-in--part-page-story',
+    'flows-toolkit-parts-sessions-take-a-fill-in--taken',
+    'flows-toolkit-parts-sessions-take-a-fill-in--taken-by-someone-else',
+    'flows-toolkit-parts-sessions-take-a-fill-in--signed-up',
+  ],
+};
+
+test('every retired pilot 2 story id opens the docs page that now holds it', () => {
+  const redirectMap = new Map(
+    [...toml.matchAll(
+      /from = "\/storybook\/"\s+query = \{ path = "(\/story\/[^"]+)" \}\s+to = "\/storybook\/\?path=(\/docs\/[^"#]+)"/g,
+    )].map((m) => [m[1], m[2]]),
+  );
+  for (const [docs, ids] of Object.entries(RETIRED_PILOT_2_STORIES)) {
+    for (const id of ids) assert.equal(redirectMap.get(`/story/${id}`), `/docs/${docs}`, `redirect target for /story/${id}`);
+  }
+});

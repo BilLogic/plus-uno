@@ -15,6 +15,11 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Journey](Login/Journey.md) — Login; one page
 - [Log in](Login/Log in.md) — Login; one page
 - [Try a demo](Login/Try a demo.md) — Login; one page
+- [Ask for a swap](Pre-session/Ask for a swap.md) — Pre-session; one page
+- [Call off a session](Pre-session/Call off a session.md) — Pre-session; one page
+- [Pick up a fill-in](Pre-session/Pick up a fill-in.md) — Pre-session; one page
+- [Sign up for a weekly slot](Pre-session/Sign up for a weekly slot.md) — Pre-session; one page
+- [Sync sessions to my calendar](Pre-session/Sync sessions to my calendar.md) — Pre-session; one page
 - [Feedback](Toolkit/Feedback.md) — Toolkit; one page
 - [No-show](Toolkit/No-show.md) — Toolkit; 2 Screens: Form, Sent
 - [Reflection](Toolkit/Reflection.md) — Toolkit; 4 Screens: Session information, Students, Wrap-up, Submitted

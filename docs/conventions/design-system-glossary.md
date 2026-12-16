@@ -35,7 +35,7 @@ A **Frame** with its **Slot**s filled for one page. The empty Frame is the **Tem
 _Avoid_: "page" for the whole filled Frame, "mockup"
 
 **Flow**:
-A sequence of **Screen**s that fulfills one user story, built from Core. It has a code face (Storybook Flows, clickable on fictional data) and a Figma face (its **Flow spec** in Figma Flows), and replaces the retired Specs set. Flows are filed by the blueprint phase the goal belongs to, and stay apart from the templates.
+A sequence of **Screen**s that fulfills one user story, built from Core. It has a code face (Storybook Flows, clickable on fictional data) and a Figma face (its **Flow spec** in Figma Flows), and replaces the retired Specs set. Flows are filed by the blueprint phase the goal belongs to, and stay apart from the templates. A Flow is named for the user's goal as a verb phrase completing "I want to…" ("Call off a session"); the full naming standard is in `design-system/guidelines/documentation-ia.md`.
 _Avoid_: "journey" for a Flow (the blueprint's journey is a different thing), "wizard", "Specs", "Product screen", "Coded flow"
 
 **Sidebar**:

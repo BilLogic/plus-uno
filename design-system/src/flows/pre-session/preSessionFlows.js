@@ -4,6 +4,9 @@
  * states, and parts.
  */
 
+/** The id prefix of the Sessions Screen's state stories, which the step frames show. */
+export const SESSIONS_STATES_PREFIX = 'screens-toolkit-sessions-states';
+
 export const PICK_UP_A_FILL_IN = {
     id: 'pre-session-pick-up-a-fill-in',
     docsId: 'flows-pre-session-pick-up-a-fill-in--docs',
@@ -14,7 +17,7 @@ export const PICK_UP_A_FILL_IN = {
     steps: [
         {
             number: 1,
-            text: 'Scan Open to you (or Schedule set to All sessions) for an open fill-in or weekly slot; if nothing fits, the empty block notes that new fill-ins also post to #sessions-in-need.',
+            text: 'Scan Open to you (or Schedule set to All sessions) for an open fill-in; if nothing fits, the empty block notes that new fill-ins also post to #sessions-in-need.',
             screen: 'Sessions',
             state: 'OpenToYouSchedule',
             parts: ['Sessions list'],
@@ -28,7 +31,7 @@ export const PICK_UP_A_FILL_IN = {
         },
     ],
     doneWhen: 'Done when the confirmation Flag appears ("You\'re on Lincoln Middle, Fri Nov 20") and the session is added to the schedule.',
-    walk: { screen: 'Sessions', state: 'ViewInSchedule' },
+    walk: null,
 };
 
 export const SIGN_UP_FOR_A_WEEKLY_SLOT = {
@@ -41,7 +44,7 @@ export const SIGN_UP_FOR_A_WEEKLY_SLOT = {
     steps: [
         {
             number: 1,
-            text: 'Scan Open to you (or Schedule set to All sessions) for an open fill-in or weekly slot; if nothing fits, the empty block notes that new fill-ins also post to #sessions-in-need.',
+            text: 'Scan Open to you (or Schedule set to All sessions) for an open weekly slot.',
             screen: 'Sessions',
             state: 'OpenToYouSchedule',
             parts: ['Sessions list'],
@@ -68,14 +71,14 @@ export const CALL_OFF_A_SESSION = {
     steps: [
         {
             number: 1,
-            text: 'Open the row menu (⋯) on a scheduled session and choose Ask for a swap or Call off this session.',
+            text: 'Open the row menu (⋯) on a scheduled session and choose Call off this session.',
             screen: 'Sessions',
             state: 'CallOffMenu',
             parts: ['Sessions list', 'Call off'],
         },
         {
             number: 2,
-            text: 'In the Can\'t make it? modal, select Ask for a swap or Call off, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Call off session or Ask for a swap.',
+            text: 'In the Can\'t make it? modal, select Call off, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Call off session.',
             screen: 'Sessions',
             state: 'CallOffForm',
             parts: ['Call off'],
@@ -88,7 +91,7 @@ export const CALL_OFF_A_SESSION = {
             parts: ['Call off'],
         },
     ],
-    doneWhen: 'Done when the call-off or swap Flag appears and the session row displays its call-off status.',
+    doneWhen: 'Done when the call-off Flag appears and the session row displays its call-off status.',
 };
 
 export const ASK_FOR_A_SWAP = {
@@ -101,14 +104,14 @@ export const ASK_FOR_A_SWAP = {
     steps: [
         {
             number: 1,
-            text: 'Open the row menu (⋯) on a scheduled session and choose Ask for a swap or Call off this session.',
+            text: 'Open the row menu (⋯) on a scheduled session and choose Ask for a swap.',
             screen: 'Sessions',
             state: 'CallOffMenu',
             parts: ['Sessions list', 'Call off'],
         },
         {
             number: 2,
-            text: 'In the Can\'t make it? modal, select Ask for a swap or Call off, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Call off session or Ask for a swap.',
+            text: 'In the Can\'t make it? modal, select Ask for a swap, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Ask for a swap.',
             screen: 'Sessions',
             state: 'CallOffForm',
             parts: ['Call off'],
@@ -121,14 +124,14 @@ export const ASK_FOR_A_SWAP = {
             parts: ['Call off'],
         },
     ],
-    doneWhen: 'Done when the call-off or swap Flag appears and the session row displays its call-off status.',
+    doneWhen: 'Done when the swap Flag appears and the session row displays its call-off status.',
 };
 
 export const SYNC_SESSIONS_TO_MY_CALENDAR = {
     id: 'pre-session-sync-sessions-to-my-calendar',
     docsId: 'flows-pre-session-sync-sessions-to-my-calendar--docs',
     name: 'Sync sessions to my calendar',
-    story: 'As a tutor, I want to sync sessions to my calendar so that I can see upcoming sessions in my personal calendar app.',
+    story: 'As a tutor, I want to sync sessions to my calendar so that all of my sessions show in my calendar app.',
     role: 'Tutor',
     kind: 'Happy path',
     steps: [
@@ -137,7 +140,7 @@ export const SYNC_SESSIONS_TO_MY_CALENDAR = {
             text: 'Calendar sync in the page header opens the Calendar sync Modal.',
             screen: 'Sessions',
             state: 'OpenToYouSchedule',
-            parts: ['Sessions list'],
+            parts: ['Calendar sync'],
         },
         {
             number: 2,
@@ -147,5 +150,5 @@ export const SYNC_SESSIONS_TO_MY_CALENDAR = {
             parts: ['Calendar sync'],
         },
     ],
-    doneWhen: 'Done when the calendar link is copied or the calendar subscription opens.',
+    doneWhen: 'Done when the Link copied message shows, or Apple Calendar opens on the link.',
 };

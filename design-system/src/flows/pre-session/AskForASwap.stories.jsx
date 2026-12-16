@@ -4,9 +4,8 @@ import { expect, within } from 'storybook/test';
 import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as sessionsStates from '@/screens/toolkit/sessions/Sessions.stories.jsx';
 import SessionsPage from '@/flows/toolkit/sessions/SessionsPage.jsx';
-import { ASK_FOR_A_SWAP } from './preSessionFlows.js';
+import { ASK_FOR_A_SWAP, SESSIONS_STATES_PREFIX } from './preSessionFlows.js';
 
-const SESSIONS_STATES_PREFIX = 'screens-toolkit-sessions-states';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -57,5 +56,12 @@ export const AskForASwap = {
             'screens-toolkit-sessions-states--call-off-form',
             'screens-toolkit-sessions-states--call-off-sent',
         ]);
+
+        // Done when text
+        await expect(canvas.getByText(ASK_FOR_A_SWAP.doneWhen)).toBeInTheDocument();
+
+        // Screen link in "Screens in this Flow"
+        const screenLink = canvas.getByRole('link', { name: 'Sessions' });
+        await expect(screenLink).toHaveAttribute('href', './?path=/docs/screens-toolkit-sessions--docs');
     },
 };

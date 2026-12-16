@@ -80,15 +80,15 @@ describe('buildGroupedOptions', () => {
 
 describe('Storybook CSF story IDs', () => {
     it('generates CSF-compliant story ids where TestTablesFitAt1280 ends in …at-1280', () => {
-        const prefix = 'flows-toolkit-screens-sessions-states';
+        const prefix = 'screens-toolkit-sessions-states';
         const id = getScreenStoryId(prefix, 'TestTablesFitAt1280');
-        expect(id).toBe('flows-toolkit-screens-sessions-states--test-tables-fit-at-1280');
+        expect(id).toBe('screens-toolkit-sessions-states--test-tables-fit-at-1280');
         expect(id.endsWith('--test-tables-fit-at-1280')).toBe(true);
     });
 
     it('makes the id from the export, whatever name the story shows', () => {
-        const prefix = 'flows-toolkit-screens-sessions-states';
+        const prefix = 'screens-toolkit-sessions-states';
         const id = getScreenStoryId(prefix, 'ScheduleCalendar');
-        expect(id).toBe('flows-toolkit-screens-sessions-states--schedule-calendar');
+        expect(id).toBe('screens-toolkit-sessions-states--schedule-calendar');
     });
 });
