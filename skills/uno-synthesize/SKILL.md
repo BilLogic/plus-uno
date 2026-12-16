@@ -4,7 +4,9 @@ description: >
   Distills gathered context — Slack thread exports, interview transcripts,
   meeting notes, analytics pulls, docs — into a documented Findings & Takeaways
   doc and, on the designer's explicit go, a checked story set (main and edge
-  user stories) and a PRD with its paired uno-blueprint write. Use when the user says "synthesize this", "summarize the findings",
+  user stories) and a PRD with its paired uno-blueprint write. Also the front
+  door for one fuzzy sentence ("tutors should get a reminder before a lesson"):
+  it grounds the ask in the Flows, Storybook, blueprint and Roadmap itself. Use when the user says "synthesize this", "summarize the findings",
   "what are the takeaways", "what did people say", "what would we build",
   "draft the PRD", "write the user stories", "what are the edge cases",
   "write the update summary", or has collected raw context
@@ -25,6 +27,8 @@ this skill summons.
 
 ## When to use / when NOT
 
+- **Use** for a one-sentence ask from someone who is not a designer: it starts
+  at method § Entry and no other skill is needed first.
 - **Use** when context already exists — a pasted thread, transcript, notes, a prior
   analysis, referenced docs — and needs distilling: a scoped summary, a findings
   doc, a PRD, or a shipped-change update summary. Match depth to the ask
@@ -53,11 +57,13 @@ Say so — never claim a connection that isn't there.
 
 | Method step | In the IDE |
 |---|---|
+| Entry · Ground, check the ask against today's rules | `Read` the Flows index and agent views and `design-system/agent-views/`; Storybook MCP when connected; blueprint read (`docs/connectors/supabase/overview.md`); Roadmap cards and PRDs via `mcp__notion-plus__*`; show the rule findings in chat |
 | 1 · Ingest | `Read`/`Grep`/`Glob` local material; pull referenced Notion pages via `mcp__notion-plus__*` |
 | 2 · Findings doc | summon **writers/notion** → Findings & Takeaways on the project hub's Research subpage |
 | 3 · STOP | present findings + recommendation; ask "enough context?" then "worth pursuing?"; wait for the designer |
 | 4a · Story set | **query uno-blueprint first** (Supabase MCP read, `docs/connectors/supabase/overview.md`) for the scenarios/paths/steps the PRD touches — its lanes and cells supply the roles and the data trail, and the PRD's current-state section cites the same rows, not memory; load `references/story-set.md`; draft main and edge stories inline; ask the designer to mark each keep / defer / cut; wait |
 | 4b · PRD | draft from the findings and the marked set inline for refinement; on approval, summon **writers/notion** → instantiate from the PRD template |
+| Draft-only | no Notion or Supabase write tool, or the designer declines: keep findings and PRD in chat, label `draft-only`, continue to the prototype hand-off |
 | 5 · Paired write | on acceptance, summon **writers/blueprint** → the kept stories, flows and screens to uno-blueprint **in the same action** as the PRD write; Roadmap card → `Design Status: Ready for Design` |
 
 No-go and not-sure outcomes at step 3 are deliverables too — see method § 3.
@@ -95,8 +101,11 @@ scenarios: `docs/evals/scenarios/uno-synthesize.md`.
 
 ## Hand-offs
 
-- PRD accepted (paired write done) → `skills/uno-prototype` (Flow 2 entry); the
-  story IDs travel with the PRD, and the prototype's Depth dial picks from them.
+- PRD accepted (paired write done, or draft-only in chat) → `skills/uno-prototype`
+  (Flow 2 entry); the story IDs travel with the PRD, and the prototype's Depth
+  dial picks from them. A run that began at method § Entry says so in the hand-off,
+  because its review runs before any board is shown (`skills/uno-prototype`
+  method §5).
 - Not worth pursuing → the documented sunset/postpone evidence closes the flow.
 - Not sure / thin evidence → more gathering, or `skills/uno-research` for new
   evidence.

@@ -4,7 +4,9 @@ description: >
   Distills gathered context — Slack thread exports, interview transcripts,
   meeting notes, analytics pulls, docs — into a documented Findings & Takeaways
   doc and, on the designer's explicit go, a checked story set (main and edge
-  user stories) and a PRD with its paired uno-blueprint write. Use when the user says "synthesize this", "summarize the findings",
+  user stories) and a PRD with its paired uno-blueprint write. Also the front
+  door for one fuzzy sentence ("tutors should get a reminder before a lesson"):
+  it grounds the ask in the Flows, Storybook, blueprint and Roadmap itself. Use when the user says "synthesize this", "summarize the findings",
   "what are the takeaways", "what did people say", "what would we build",
   "draft the PRD", "write the user stories", "what are the edge cases",
   "write the update summary", or has collected raw context

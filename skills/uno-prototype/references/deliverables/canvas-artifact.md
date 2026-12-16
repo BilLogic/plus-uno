@@ -64,7 +64,8 @@ token roles (`var(--ds-text)`), so the artifact carries no token value of its
 own; a class or modifier absent from that reference does not exist. Icons are
 Font Awesome Free. Interaction stays at the dial: static, or the one
 clickable path the brief names. Render and look at every artboard, zooming on
-focus rings and cut-off text, before showing it.
+focus rings and cut-off text, before showing it. On the one-sentence path the
+review (Exit) runs first, so the boards arrive already reviewed.
 
 ## Exit
 

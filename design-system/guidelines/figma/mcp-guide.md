@@ -18,7 +18,8 @@ does: the MCP tools themselves and the workflows that chain them.
 
 Components, styles and variables come from one library: **PLUS Design System - Core**, file key `PHmUnivNcuL93FFbW41iQO`, library key `lk-554ccbd191caf8bb99bf79d3e45a66a614b6db1ab43a239864d52535529ac8ef702216dcb9ab00b22a919be32812a732c91de502df0b714d520c80f6b083499c`.
 
-- **Search by key.** Pass the library key to `search_design_system` (`includeLibraryKeys`) and import by key. A library missing from `get_libraries` still imports by key.
+- **Import by the registry key first.** Every Core set and template in `design-system/figma/component-registry.json` carries a published `key` and a `keyType`: call `figma.importComponentSetByKeyAsync(key)` for `COMPONENT_SET`, `figma.importComponentByKeyAsync(key)` for `COMPONENT`. Templates sit under `patterns`, components under `components.<Name>.figma.sets`. No search, no reading an existing screen.
+- **Search is the fallback.** For something the registry lacks, pass the library key to `search_design_system` (`includeLibraryKeys`) and import by key. A library missing from `get_libraries` still imports by key.
 - **Core only, kept apart from "PLUS Design System - Core (Legacy)".** A search lists Legacy first for variables, with collections such as "colors / neutral". Read the library name on each result and import only Core hits.
 - **Bind to semantic, template or component variables.** The `spacing / primitives` collection and any primitive variable are defects, not options. Count only bindings the build set; one inherited from a library component is a Core fix, logged against Core.
 - **Replace a slot placeholder.** A component's slot holds a placeholder frame named `Slot / …`, with a dashed outline and a bound fill. Put the content in its place; keeping the placeholder as a wrapper leaves a dashed box on every instance.
