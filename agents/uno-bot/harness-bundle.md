@@ -15,22 +15,22 @@ one escaped string. To change what the bot is told, edit the doc, then run
 
 ## Manifest
 
-Load order is a bundle-level fact, declared once in the bundler's `SECTIONS` list. **102,442 chars from 9 files**, against an assembled budget of 175,500 (73,058 to spare), and a floor of 16,384 + 4,000 (implicit cache, GEMINI_REGION global), 82,058 above it. The floor is the minimum the cache in force will hold — Google's implicit cache on the `global` endpoint, the explicit `cachedContents` cache on a regional one — chosen by `GEMINI_REGION` in `agents/uno-bot/wrangler.toml`; a bundle cut under it ships uncached.
+Load order is a bundle-level fact, declared once in the bundler's `SECTIONS` list. **102,052 chars from 9 files**, against an assembled budget of 175,500 (73,448 to spare), and a floor of 16,384 + 4,000 (implicit cache, GEMINI_REGION global), 81,668 above it. The floor is the minimum the cache in force will hold — Google's implicit cache on the `global` endpoint, the explicit `cachedContents` cache on a regional one — chosen by `GEMINI_REGION` in `agents/uno-bot/wrangler.toml`; a bundle cut under it ships uncached.
 
 | # | Section | Doc | Chars | Running total | Budget |
 |--:|---------|-----|------:|--------------:|--------|
 | 1 | constitution | [`AGENTS.md`](../../AGENTS.md) | 4,879 (−3,187 ide-only) | 4,879 | 20,000 (constitution) |
-| 2 | constitution | [`GLOSSARY.md`](../../GLOSSARY.md) | 19,842 | 24,750 | 20,000 (constitution) |
-| 3 | persona | [`agents/uno-bot/AGENT.md`](../../agents/uno-bot/AGENT.md) | 21,702 | 46,493 | 22,048 (persona) |
-| 4 | bot-skills | pointer lines (bot-skills — read_reference by name) | 1,593 | 48,139 | — |
-| 5 | scheduled-actions | pointer lines (scheduled-actions — read_reference by name) | 1,188 | 49,387 | — |
-| 6 | connectors | [`docs/connectors/figma/overview.md`](../../docs/connectors/figma/overview.md) | 5,282 (−203 ide-only) | 54,720 | — |
-| 7 | connectors | [`docs/connectors/notion/overview.md`](../../docs/connectors/notion/overview.md) | 11,377 (−369 ide-only) | 66,149 | — |
-| 8 | connectors | [`docs/connectors/slack/overview.md`](../../docs/connectors/slack/overview.md) | 20,902 (−8,489 ide-only) | 87,102 | — |
-| 9 | connectors | [`docs/connectors/supabase/blueprint-navigation.md`](../../docs/connectors/supabase/blueprint-navigation.md) | 3,037 | 90,205 | — |
-| 10 | connectors | [`docs/connectors/supabase/blueprint.md`](../../docs/connectors/supabase/blueprint.md) | 6,522 | 96,782 | — |
-| 11 | connectors | [`docs/connectors/supabase/overview.md`](../../docs/connectors/supabase/overview.md) | 4,750 (−1,734 ide-only) | 101,586 | — |
-| 12 | connectors | pointer lines (connectors — read_reference by name) | 803 | 102,442 | — |
+| 2 | constitution | [`GLOSSARY.md`](../../GLOSSARY.md) | 19,452 | 24,360 | 20,000 (constitution) |
+| 3 | persona | [`agents/uno-bot/AGENT.md`](../../agents/uno-bot/AGENT.md) | 21,702 | 46,103 | 22,048 (persona) |
+| 4 | bot-skills | pointer lines (bot-skills — read_reference by name) | 1,593 | 47,749 | — |
+| 5 | scheduled-actions | pointer lines (scheduled-actions — read_reference by name) | 1,188 | 48,997 | — |
+| 6 | connectors | [`docs/connectors/figma/overview.md`](../../docs/connectors/figma/overview.md) | 5,282 (−203 ide-only) | 54,330 | — |
+| 7 | connectors | [`docs/connectors/notion/overview.md`](../../docs/connectors/notion/overview.md) | 11,377 (−369 ide-only) | 65,759 | — |
+| 8 | connectors | [`docs/connectors/slack/overview.md`](../../docs/connectors/slack/overview.md) | 20,902 (−8,489 ide-only) | 86,712 | — |
+| 9 | connectors | [`docs/connectors/supabase/blueprint-navigation.md`](../../docs/connectors/supabase/blueprint-navigation.md) | 3,037 | 89,815 | — |
+| 10 | connectors | [`docs/connectors/supabase/blueprint.md`](../../docs/connectors/supabase/blueprint.md) | 6,522 | 96,392 | — |
+| 11 | connectors | [`docs/connectors/supabase/overview.md`](../../docs/connectors/supabase/overview.md) | 4,750 (−1,734 ide-only) | 101,196 | — |
+| 12 | connectors | pointer lines (connectors — read_reference by name) | 803 | 102,052 | — |
 
 `Chars` is the body as it ships, after `<!-- ide-only -->` regions are dropped; the strip is shown
 where it happened. Per-file budgets are asserted on the body BEFORE that strip, so an IDE-only
@@ -42,7 +42,7 @@ artifact once a persona or bot-skill budget is blown.
 
 ## Disclosed references
 
-These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **19 reference(s), 165,745 chars.**
+These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **19 reference(s), 165,872 chars.**
 
 | Name | Doc | Chars |
 |------|-----|------:|
@@ -53,7 +53,7 @@ These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/gener
 | `docs/connectors/notion/page-writing` | [`docs/connectors/notion/page-writing.md`](../../docs/connectors/notion/page-writing.md) | 6,437 |
 | `docs/connectors/slack/shapes` | [`docs/connectors/slack/shapes.md`](../../docs/connectors/slack/shapes.md) | 26,854 |
 | `docs/connectors/supabase/blueprint-schema` | [`docs/connectors/supabase/blueprint-schema.md`](../../docs/connectors/supabase/blueprint-schema.md) | 25,988 |
-| `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 23,669 |
+| `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 23,796 |
 | `docs/engineering/operations` | [`docs/engineering/operations.md`](../../docs/engineering/operations.md) | 7,307 |
 | `draft-a-prd` | [`agents/uno-bot/skills/draft-a-prd/SKILL.md`](../../agents/uno-bot/skills/draft-a-prd/SKILL.md) | 3,724 |
 | `ds-precedence` | [`agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md`](../../agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md) | 1,967 |
@@ -246,28 +246,16 @@ _Avoid_: bare "spec", "PRD" for it
 A GitHub issue under a **Build spec**: one slice, one PR.
 _Avoid_: "ticket" for a Roadmap card, "task"
 
-**Flow**:
-A sequence of screens fulfilling one user story to reach a goal, grouped by blueprint phase.
-_Avoid_: "journey" for a single flow, "wizard", "spec"
-
 **Flow spec**:
 One user story's page in **Figma Flows**, and only that: lanes per user type and annotated screens built from current components. The Figma face of a **Flow**.
 _Avoid_: bare "spec", "wireframe"
 
-**Screen**:
-A single app page across its states, grouped by app area, which can serve flows across multiple phases.
-_Avoid_: "mockup", "wireframe", "view" for a full screen
-
-**Part**:
-A cohesive building block of a screen, nested under its screen when local or under Shared parts when shared in an area.
-_Avoid_: "subcomponent", "widget"
-
 **Phase**:
-A chapter of the tutor's journey in time order, answering when an interaction happens and grouping flows.
+A stage of the tutor's journey, in time order, as the uno-blueprint names it: Application, Onboarding, Pre-session, In-session, Post-session, Program Administration. It answers when something happens.
 _Avoid_: "step", "stage", "milestone"
 
 **Area**:
-A functional region of the app, answering where a screen lives and grouping screens and their parts.
+A part of the app a person navigates to: Login, Home, Training, Toolkit, Admin. It answers where something lives.
 _Avoid_: "section", "module", "tab" for an app area
 
 **Ticket draft**:
@@ -2049,11 +2037,11 @@ The **Frame** type with no **Sidebar** and one centered column, such as sign-in.
 _Avoid_: "blank frame"
 
 **Screen**:
-A **Frame** with its **Slot**s filled for one page. The empty Frame is the **Template**; a filled Frame is a Screen. Screens are shown in a **Flow**, in Storybook and in Figma, and stay apart from the templates.
+A **Frame** with its **Slot**s filled for one page. The empty Frame is the **Template**; a filled Frame is a Screen. Screens are filed by app area, are shown in a **Flow**, in Storybook and in Figma, and stay apart from the templates. One Screen can serve Flows in several phases.
 _Avoid_: "page" for the whole filled Frame, "mockup"
 
 **Flow**:
-A sequence of **Screen**s that fulfills one user story, built from Core. It has a code face (Storybook Flows, clickable on fictional data) and a Figma face (its **Flow spec** in Figma Flows), and replaces the retired Specs set. Flows stay apart from the templates.
+A sequence of **Screen**s that fulfills one user story, built from Core. It has a code face (Storybook Flows, clickable on fictional data) and a Figma face (its **Flow spec** in Figma Flows), and replaces the retired Specs set. Flows are filed by the blueprint phase the goal belongs to, and stay apart from the templates.
 _Avoid_: "journey" for a Flow (the blueprint's journey is a different thing), "wizard", "Specs", "Product screen", "Coded flow"
 
 **Sidebar**:

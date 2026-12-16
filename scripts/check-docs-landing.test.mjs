@@ -101,7 +101,7 @@ test('an overview thumbnail naming a hero the registry lacks fails', () => {
   assert.match(found[0], /hero="patterns-ghost"/);
 });
 
-test('coverage follows fixture titles and taxonomy sources, including attached pages', async (t) => {
+test('coverage follows fixture titles and taxonomy sources, including attached pages, and leaves Flows and Screens out', async (t) => {
   const fs = await import('node:fs');
   const os = await import('node:os');
   const path = await import('node:path');
@@ -109,12 +109,14 @@ test('coverage follows fixture titles and taxonomy sources, including attached p
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'landing-pages-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const files = {
-    'storybook.taxonomy.json': JSON.stringify({ rootSources: { Templates: ['design-system/src/templates/'], Patterns: ['design-system/src/storybook-docs/patterns/'] } }),
+    'storybook.taxonomy.json': JSON.stringify({ rootSources: { Templates: ['design-system/src/templates/'], Patterns: ['design-system/src/storybook-docs/patterns/'], Flows: ['design-system/src/flows/'], Screens: ['design-system/src/screens/'] } }),
     'design-system/src/templates/New.mdx': 'import * as S from "./New.stories.js";\n<Meta of={S} name="Usage guide" />',
     'design-system/src/templates/New.stories.js': 'export default { title: "Templates/New page" };',
     'design-system/src/styles/New.mdx': '<Meta title="Foundations/New foundation" />',
     'design-system/src/storybook-docs/patterns/New.mdx': '<Meta title="Patterns/New pattern" />',
     'design-system/src/Other.mdx': '<Meta title="Components/Other" />',
+    'design-system/src/flows/Overview.mdx': '<Meta title="Flows/Overview" />',
+    'design-system/src/screens/Overview.mdx': '<Meta title="Screens/Overview" />',
   };
   for (const [file, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });

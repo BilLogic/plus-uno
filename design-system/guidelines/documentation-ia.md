@@ -28,7 +28,7 @@ and regenerate rather than touching the literal.
 - **Pages follow the Core library's page list.** Inside each group the sidebar shows Figma's pages in Figma's order, named as Figma names them. A Figma page that holds several components becomes a folder of the same name, with one docs page per component in the page's section order: `Button/` (Button, Close button), `Status, count & tag/` (Status, Count, Tag, Tag group), `Loading/` (Spinner, Skeleton). A Figma page with no code has no Storybook page; the gap is recorded where the change is reviewed, not as an empty page. Foundations follow Figma's foundation pages the same way.
 - **Tech stack:** Overview · Base UI · Font Awesome · Highcharts · Motion. One short page per package PLUS builds on: what it is for, which component wraps it and what not to do. Source lives in `design-system/src/storybook-docs/tech-stack/`. Overview is one table of packages and versions read from `package.json`.
 - **Data viz** lives in `design-system/src/dataviz/<purpose>/` — comparison, correlation, distribution, flow-and-relationships, part-to-whole, temporal.
-- **Flows:** one **Flow** per user story, a series of screens built from Core, titled `Flows/<Area>/<Flow>` with each screen nested under its flow (`Flows/<Area>/<Flow>/<Screen>`). Title Case area names as the product groups them (Toolkit, Admin, Login and Home, Training); sentence-case flow and screen names. Sources live at `flows/<area>/<flow>/` under `design-system/src/`, beside `templates`: one folder per flow inside its area folder, and no other folder holds a Flows page. There is no Specs root: Flows replaced the Specs set, and the retired code is on the `archive/legacy-ds` branch (`prototypes/README.md` points there).
+- **Flows (the shape each area keeps until it moves; the target is [Flows and Screens](#flows-and-screens)):** one **Flow** per user story, a series of screens built from Core, titled `Flows/<Area>/<Flow>` with each screen nested under its flow (`Flows/<Area>/<Flow>/<Screen>`). Title Case area names as the product groups them (Toolkit, Admin, Login and Home, Training); sentence-case flow and screen names. Sources live at `flows/<area>/<flow>/` under `design-system/src/`, beside `templates`: one folder per flow inside its area folder, and no other folder holds a Flows page. There is no Specs root: Flows replaced the Specs set, and the retired code is on the `archive/legacy-ds` branch (`prototypes/README.md` points there).
   A Flow's Storybook folder reads: `Overview`, `Key flows`, the Screen stories, then `Parts/<Part>` docs pages. An area that has moved to the three shelves reads instead: `Flows/<Area>/Flows/<Flow>`, `Flows/<Area>/Screens/<Screen>` and `Flows/<Area>/Parts/<Screen>/<Part>`. Toolkit Sessions is the first screen on the three shelves; every other screen keeps the first shape until it moves. What each page holds:
   - **Flow page:** the user story, its kind (Happy path or Exception), the role, numbered steps that each link their Parts and show the screen live in the state the step reaches, "Done when", "Play the walk" when a walk is recorded, and the Screens it crosses.
   - **Screen page:** its purpose, the screen live in one canvas with a state picker, its Parts with their purposes from `flow-parts.json`, and the Flows that cross it.
@@ -51,7 +51,7 @@ Two questions sort everything in our product documentation:
 
 ### The three layers
 
-1. **Core components:** Public UI primitives and templates in `@/components` and `@/templates`.
+1. **Components:** Public UI primitives and templates in `@/components` and `@/templates`.
 2. **Screens:** Grouped by app area (Login, Home, Training, Toolkit, Admin), documenting what one page in the app shows across all its states. One Screen can serve Flows in several phases (for example, the Lesson screen serves "Take a required lesson" in Onboarding and "Take a lesson" in Post-session).
 3. **Flows:** Grouped by blueprint phase (Application, Onboarding, Pre-session, In-session, Post-session, Program Administration), documenting one user story as a sequence of Screens to reach a goal.
 
@@ -76,7 +76,7 @@ Parts are the building blocks of Screens:
 
 ### Redirects for moved pages
 
-As area rollouts move content from the legacy per-area Flows shelves into the top-level Flows and Screens structure, each moved Storybook page id must declare a redirect rule in `netlify.toml`. `scripts/storybook-id-redirects.test.mjs` verifies that every declared redirect lands on a live docs id.
+A moved page keeps a redirect, as the tree's Foundations rule above sets out.
 
 ## The benchmark: Atlassian
 

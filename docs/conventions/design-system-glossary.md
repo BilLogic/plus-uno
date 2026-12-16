@@ -31,11 +31,11 @@ The **Frame** type with no **Sidebar** and one centered column, such as sign-in.
 _Avoid_: "blank frame"
 
 **Screen**:
-A **Frame** with its **Slot**s filled for one page. The empty Frame is the **Template**; a filled Frame is a Screen. Screens are shown in a **Flow**, in Storybook and in Figma, and stay apart from the templates.
+A **Frame** with its **Slot**s filled for one page. The empty Frame is the **Template**; a filled Frame is a Screen. Screens are filed by app area, are shown in a **Flow**, in Storybook and in Figma, and stay apart from the templates. One Screen can serve Flows in several phases.
 _Avoid_: "page" for the whole filled Frame, "mockup"
 
 **Flow**:
-A sequence of **Screen**s that fulfills one user story, built from Core. It has a code face (Storybook Flows, clickable on fictional data) and a Figma face (its **Flow spec** in Figma Flows), and replaces the retired Specs set. Flows stay apart from the templates.
+A sequence of **Screen**s that fulfills one user story, built from Core. It has a code face (Storybook Flows, clickable on fictional data) and a Figma face (its **Flow spec** in Figma Flows), and replaces the retired Specs set. Flows are filed by the blueprint phase the goal belongs to, and stay apart from the templates.
 _Avoid_: "journey" for a Flow (the blueprint's journey is a different thing), "wizard", "Specs", "Product screen", "Coded flow"
 
 **Sidebar**:
