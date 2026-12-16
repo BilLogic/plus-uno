@@ -13,7 +13,8 @@ export const ANATOMY = [
     { label: 'Status icon', selector: `${FLAG} .plus-flag-icon`, component: 'Icon', description: 'Success when taken, warning when someone else took it', side: 'start', at: 'middle' },
     { label: 'Title', selector: `${FLAG} .plus-flag-title`, component: 'Flag', description: 'Names the school and date', side: 'top', at: 'middle' },
     { label: 'Description', selector: `${FLAG} .plus-flag-body`, component: 'Flag', description: 'Says what changed', side: 'start', at: 'middle' },
-    { label: 'Undo', selector: `${FLAG} .plus-flag-action`, component: 'Button, subtle', description: 'Gives the fill-in back, shown only when taken', side: 'end', at: 'middle' },
+    { label: 'Undo', selector: `${FLAG} .plus-flag-action:first-of-type`, component: 'Button, subtle', description: 'Gives the fill-in back, shown only when taken', side: 'end', at: 'middle' },
+    { label: 'Add to calendar', selector: `${FLAG} .plus-flag-action:last-of-type`, component: 'Button, subtle', description: 'Opens Calendar sync', side: 'end', at: 'middle' },
     { label: 'Dismiss', selector: `${FLAG} .plus-close-btn`, component: 'CloseButton', description: 'Closes the flag', side: 'end', at: 'start' },
 ];
 
@@ -34,6 +35,7 @@ const DEFAULT_PROPS = {
     // Held in place, as the Part page draws it; on the Sessions page it leaves when its countdown ends.
     autohide: false,
     onUndo: fn(),
+    onAddToCalendar: fn(),
     onDismiss: fn(),
 };
 
@@ -85,7 +87,7 @@ export const PartPageStory = {
 
 const TEST = ['!dev'];
 
-/** Taken, with Undo and its countdown bar, held still so it can be read. */
+/** Taken, with Undo, Add to calendar and its countdown bar, held still so it can be read. */
 export const Taken = {
     name: 'Taken',
     tags: TEST,
@@ -95,6 +97,8 @@ export const Taken = {
         const flag = canvasElement.querySelector(FLAG);
         await expect(flag.querySelector('.plus-flag-timer'), 'the countdown bar').not.toBeNull();
         await expect(flag.querySelector('[data-counting]'), 'held still, not counting down').toBeNull();
+        const actions = [...flag.querySelectorAll('.plus-flag-action')].map((el) => el.textContent.trim());
+        await expect(actions).toEqual(['Undo', 'Add to calendar']);
     },
 };
 
