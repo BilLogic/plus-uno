@@ -163,7 +163,7 @@ const WIDTH = {
     date: 'calc(var(--width-500) * 1.75)',
     mineDate: 'var(--width-1000)',
     time: 'calc(var(--width-500) * 1.75)',
-    // School has no width: it takes the room left, and never less than its longest name needs.
+    // School has no width: it takes the room left, and no less than the longest school name here needs.
     school: 'calc(var(--width-500) * 1.8125)',
     period: 'calc(var(--width-500) * 2.1875)',
     tutors: 'calc(var(--width-500) * 1.125)',

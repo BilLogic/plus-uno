@@ -315,6 +315,8 @@ const DynamicTable = ({
             onSort={cell.isSortable ? handleSort(cell.key) : undefined}
             align={cell.align}
             width={cell.width}
+            // The column's own floor, so it holds beside other columns with no width.
+            style={!cell.width && cell.minWidth ? { minWidth: cell.minWidth } : undefined}
             shouldTruncate={cell.shouldTruncate ?? false}
             // A hidden label is read, not drawn; a type icon or a sort arrow still shows.
             isIconOnlyHeader={Boolean(cell.isLabelHidden)}
@@ -484,6 +486,7 @@ DynamicTable.propTypes = {
             key: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
             content: PropTypes.string,
             isSortable: PropTypes.bool,
+            /** The column's width, as a CSS length. */
             width: PropTypes.string,
             /** For a column with no `width`, in a table where other columns set one: the least room its content needs, as a CSS length. It raises the table's minimum width, so the table scrolls sideways before the column gets narrower. */
             minWidth: PropTypes.string,

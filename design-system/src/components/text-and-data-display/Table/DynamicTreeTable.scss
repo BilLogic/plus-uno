@@ -192,7 +192,7 @@
 $frozen: '.plus-table-shell--sticky-column .plus-table-shell-scroll[data-scrolled-x]';
 $edge-shadow: inset calc(-1 * var(--border-width-default)) 0 0 var(--ds-border-bold), var(--ds-shadow-overflow);
 
-.plus-dynamic-table:not(.plus-dynamic-table--frozen-pair) #{$frozen} :is(th, td):first-child:not(.plus-table-shell-message) {
+.plus-dynamic-table:not(.plus-dynamic-table--frozen-pair) #{$frozen} :is(th, td):first-child:not(.plus-table-shell-message, [colspan]) {
     box-shadow: $edge-shadow;
 }
 
@@ -227,7 +227,7 @@ $edge-shadow: inset calc(-1 * var(--border-width-default)) 0 0 var(--ds-border-b
         clip-path: none;
     }
 
-    #{$frozen} :is(th, td):nth-child(2):not(.plus-table-shell-message) {
+    #{$frozen} :is(th, td):nth-child(2):not(.plus-table-shell-message, [colspan]) {
         box-shadow: $edge-shadow;
         clip-path: inset(0 calc(-1 * var(--table-shell-overflow-reach)) 0 0);
     }

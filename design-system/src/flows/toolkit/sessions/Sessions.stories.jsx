@@ -1090,8 +1090,13 @@ const tableScrollFaults = (tableEl) => {
     const firstCells = [tableEl.querySelector('thead th:first-child'), tableEl.querySelector('tbody td:first-child')];
     const frozen = shell?.classList.contains('plus-table-shell--sticky-column')
         && firstCells.every((cell) => cell && getComputedStyle(cell).position === 'sticky');
+    // A region that scrolls is a tab stop named for its table, so the keyboard reaches the columns out of view.
+    const scroll = tableEl.closest('.plus-table-shell-scroll');
+    const reachable = scroll?.tabIndex === 0 && scroll.getAttribute('role') === 'region'
+        && Boolean(scroll.getAttribute('aria-label') || scroll.getAttribute('aria-labelledby'));
     return [
         ...(faults.includes(SCROLLS) ? [] : ['table does not scroll sideways']),
+        ...(reachable ? [] : ['scroll region is not a named tab stop']),
         ...(frozen ? [] : ['first column is not frozen']),
         ...faults.filter((fault) => fault !== SCROLLS),
     ];
