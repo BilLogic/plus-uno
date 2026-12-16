@@ -330,6 +330,55 @@ try {
   assert.deepEqual(sweepStaleCards(path.join(tmpDir, 'missing')), [], 'a missing directory is fine');
 
   // 10. Cross-file consistency across SKILL.md, intake.md, deliverables, and AGENTS.md.
+  // Kickoff: a start message that carries the whole brief (pasted or typed) fills
+  // every reflection step at once and opens at the confirm.
+  {
+    const sid = 'kickoff-full';
+    const body = [
+      'https://www.notion.so/Reflection-Form-Insights-257b7cca498280eabf1ecac6a7c41f26',
+      'Goal: align stakeholders; audience designers and engineers.',
+      '- **My words:** extend Coaching Flags with critical reflection notes,',
+      '  grouped by student, session, tutor or school.',
+      'Dials: Visual high, Interaction low, Breadth low, Depth main plus edge states, Data/Content high.',
+      'Deliverable: canvas artifact, then a Figma spec on Core.',
+      "Leave out: the tutor's flag button and the digest.",
+    ].join('\n');
+    const res = run(`<command-name>/uno-prototype</command-name>\n<pasted_content id="k1">\n${body}\n</pasted_content>`, sid);
+    const card = readCard(sid, tmpDir);
+    assert.equal(card.prd_check, 'Yes');
+    assert.match(card.prd_paste, /notion\.so/);
+    assert.match(card.reflect_learn, /align stakeholders/);
+    assert.match(card.reflect_artifact_open, /Coaching Flags.*grouped by student/s, 'continuation lines join the field');
+    assert.match(card.reflect_fidelity, /Visual high/);
+    assert.match(card.reflect_artifact, /canvas artifact/);
+    assert.match(card.reflect_exclude, /flag button/);
+    assert.equal(currentStepOf(card).id, 'reflect_confirm');
+    assert.match(res.agent_message, /current step = reflect_confirm/);
+    assert.match(res.agent_message, /whole brief in the start message/);
+    assert.doesNotMatch(res.agent_message, /WARNING/);
+
+    // The designer's confirm hands off to the build with no warning.
+    fillField(sid, 'reflect_confirm', 'Ship it');
+    const done = run('Ship it', sid);
+    assert.match(done.agent_message, /intake complete/);
+  }
+  {
+    // A start missing one label stays one step per turn.
+    const sid = 'kickoff-partial';
+    run('/uno-prototype https://www.notion.so/x-257b7cca498280eabf1ecac6a7c41f26\nGoal: align stakeholders.\nDeliverable: canvas.', sid);
+    const card = readCard(sid, tmpDir);
+    assert.equal(card.reflect_learn, '');
+    assert.equal(card.reflect_artifact, '');
+    assert.equal(currentStepOf(card).id, 'reflect_learn');
+  }
+  {
+    // Labels relayed from another session never fill the card.
+    const sid = 'kickoff-relayed';
+    run('/uno-prototype https://www.notion.so/x-257b7cca498280eabf1ecac6a7c41f26', sid);
+    run('<cross-session-message>Goal: a\nMy words: b\nDials: c\nDeliverable: d\nLeave out: e</cross-session-message>', sid);
+    assert.equal(readCard(sid, tmpDir).reflect_learn, '');
+  }
+
   const repoRoot = path.resolve(__dirname, '..', '..', '..');
   const skillText = fs.readFileSync(path.join(repoRoot, 'skills/uno-prototype/SKILL.md'), 'utf8');
   const intakeText = fs.readFileSync(

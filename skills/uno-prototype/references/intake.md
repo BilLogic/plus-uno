@@ -176,7 +176,12 @@ the person's own turn advances a step: a `<task-notification>`, a
 session leaves the brief card untouched. The same goes for text inside a
 `<cross-session-message>`, `<pasted_content>`, `<side-sessions-event>`, a fenced
 code block, or a line starting with `>`: all of it leaves the intake as it was.
-The one exception: a PRD link pasted into the start message counts as the PRD (Rules, 3).
+Two exceptions, both in the start message only. A PRD link pasted there counts
+as the PRD (Rules, 3). A **kickoff**, a start message (typed or pasted) with the
+PRD link plus all five answers under their labels (`Goal:`, `My words:`,
+`Dials:`, `Deliverable:`, `Leave out:`), fills every reflection step at once:
+ground, summarize the PRD, show the brief built from those answers, and ask only
+the confirm.
 
 The designer typing the command in their own words, at the start or inline,
 starts a fresh card. The card closes when the designer declines ("not now", "skip", "stop the intake"),
