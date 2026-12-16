@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { CSS_FILE, REFERENCE_FILE, artifacts, indexedComponents, run } from './generate-ds-stylesheet.mjs';
+import { CSS_FILE, REFERENCE_FILE, artifacts, indexedComponents, run, unstyledClasses } from './generate-ds-stylesheet.mjs';
 
 const byFile = () => Object.fromEntries(artifacts().map((a) => [a.file, a.content]));
 
@@ -20,6 +20,19 @@ test('the stylesheet is self-contained: tokens, no imports, no remote urls', () 
 test('the stylesheet carries the shared styles components import from design-system/src/lib', () => {
   const css = byFile()[CSS_FILE];
   assert.match(css, /\.plus-field-label--hidden\b/);
+});
+
+test('every class a source stylesheet styles is in the compiled stylesheet', () => {
+  assert.deepEqual(unstyledClasses(byFile()[CSS_FILE]), []);
+});
+
+test('unstyledClasses names a class the compiled stylesheet dropped, and its file', () => {
+  const css = byFile()[CSS_FILE].replace(/\.plus-field-label--hidden\b/g, '.dropped-for-test');
+  const missing = unstyledClasses(css);
+  assert.ok(
+    missing.some((m) => m.cls === 'plus-field-label--hidden' && m.file.endsWith('FieldFrame.scss')),
+    JSON.stringify(missing),
+  );
 });
 
 test('the class reference names every component of the agent-views index', () => {

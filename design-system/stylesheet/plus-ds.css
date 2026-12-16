@@ -8921,6 +8921,101 @@
   }
 }
 @layer components {
+  /* Logo clear-space drawing (docs only). The zone is half the mark's height on every side. */
+  .plus-logo-clear {
+    --logo-clear: calc(var(--logo-mark) / 2);
+    position: relative;
+    display: inline-flex;
+    padding: var(--logo-clear);
+    border: var(--border-width-default) dashed var(--ds-border-danger);
+  }
+  .plus-logo-clear__tag {
+    position: absolute;
+    width: var(--logo-clear);
+    height: var(--logo-clear);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: var(--code-default);
+    color: var(--ds-text-subtle);
+  }
+  .plus-logo-clear__tag--top {
+    top: 0;
+    left: var(--logo-clear);
+  }
+  .plus-logo-clear__tag--bottom {
+    bottom: 0;
+    left: var(--logo-clear);
+  }
+  .plus-logo-clear__tag--left {
+    left: 0;
+    top: var(--logo-clear);
+  }
+  .plus-logo-clear__tag--right {
+    right: 0;
+    top: var(--logo-clear);
+  }
+  /* Logo construction drawing (docs only). Guides: danger border; labels: subtle text.
+     Label size, halo width and dash opacities are SVG user units of the 560 by 460 drawing, not page pixels. */
+  .plus-logo-construction {
+    position: relative;
+    width: 100%;
+    max-width: calc(var(--card-min-width-sm) * 2.5);
+    aspect-ratio: 560/460;
+  }
+  /* The mark fills its slot in the drawing: 396 of 560 across, inset 80 and 20. */
+  .plus-logo-construction__mark {
+    position: absolute;
+    left: 14.2857142857%;
+    top: 4.347826087%;
+    width: 70.7142857143%;
+    aspect-ratio: 1;
+  }
+  .plus-logo-construction__logo,
+  .plus-logo-construction__logo > svg {
+    width: 100%;
+    height: 100%;
+  }
+  .plus-logo-construction__overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .plus-logo-construction__grid,
+  .plus-logo-construction__long,
+  .plus-logo-construction__short,
+  .plus-logo-construction__line {
+    fill: none;
+    stroke: var(--ds-border-danger);
+    stroke-width: var(--border-width-default);
+    vector-effect: non-scaling-stroke;
+  }
+  .plus-logo-construction__grid {
+    stroke-dasharray: 2 3;
+    opacity: 0.28;
+  }
+  .plus-logo-construction__long {
+    stroke-dasharray: 6 4;
+    opacity: 0.75;
+  }
+  .plus-logo-construction__short {
+    stroke-dasharray: 2 2;
+    opacity: 0.75;
+  }
+  .plus-logo-construction__dot {
+    fill: var(--ds-border-danger);
+  }
+  .plus-logo-construction__label {
+    fill: var(--ds-text-subtle);
+    font: var(--code-default);
+    font-size: 11px;
+    paint-order: stroke;
+    stroke: var(--ds-surface);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
   /*
    * AI chat: the floating action button, the popup it anchors, the Panel
    * surface and full screen. Every length is a token.
@@ -13124,6 +13219,681 @@
     transform: rotate(180deg);
   }
   /*
+   * Calendar — the month grid (Figma _Calendar and _Calendar Day).
+   *
+   * It sits in the _Listbox surface (`.plus-listbox`), which draws the panel.
+   * A calendar is a month grid of at most six weeks, so its popup lifts the
+   * listbox's height limits rather than scrolling, and hugs the grid's width.
+   */
+  .plus-date-popup.plus-listbox {
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+  }
+  .plus-calendar {
+    --plus-calendar-day: var(--calendar-day-md);
+    --plus-calendar-cell: var(--plus-calendar-day);
+    --_calendar-day-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--stack-md);
+    padding: var(--pad-x-xs) var(--pad-x-sm);
+  }
+  .plus-calendar[data-size="24"] {
+    --plus-calendar-day: var(--calendar-day-sm);
+    --plus-calendar-cell: var(--calendar-cell-sm);
+  }
+  .plus-calendar[data-size="40"] {
+    --plus-calendar-day: var(--calendar-day-lg);
+  }
+  .plus-calendar-header {
+    display: grid;
+    grid-template-columns: repeat(7, var(--plus-calendar-cell));
+    align-items: center;
+    justify-items: center;
+  }
+  .plus-calendar-header > :first-child {
+    grid-column: 1;
+  }
+  .plus-calendar-header > :last-child {
+    grid-column: 7;
+  }
+  .plus-calendar-month {
+    grid-column: 2/7;
+    margin: 0;
+    white-space: nowrap;
+    font: var(--heading-xs);
+    letter-spacing: var(--heading-xs-tracking);
+    color: var(--ds-text);
+  }
+  .plus-calendar-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--stack-md);
+  }
+  .plus-calendar-weekdays,
+  .plus-calendar-week {
+    display: grid;
+    grid-template-columns: repeat(7, var(--plus-calendar-cell));
+    column-gap: 0;
+  }
+  .plus-calendar-cell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--plus-calendar-cell);
+    height: var(--plus-calendar-day);
+  }
+  .plus-calendar-cell--in-range {
+    background-color: var(--ds-background-selected);
+  }
+  .plus-calendar-cell--in-range[data-column="0"] {
+    border-start-start-radius: var(--_calendar-day-radius);
+    border-end-start-radius: var(--_calendar-day-radius);
+  }
+  .plus-calendar-cell--in-range[data-column="6"] {
+    border-start-end-radius: var(--_calendar-day-radius);
+    border-end-end-radius: var(--_calendar-day-radius);
+  }
+  .plus-calendar-cell--range-start:not([data-column="6"])::before, .plus-calendar-cell--range-end:not([data-column="0"])::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background-color: var(--ds-background-selected);
+    pointer-events: none;
+  }
+  .plus-calendar-cell--range-start:not([data-column="6"])::before {
+    left: 50%;
+    right: 0;
+  }
+  .plus-calendar-cell--range-end:not([data-column="0"])::before {
+    left: 0;
+    right: 50%;
+  }
+  .plus-calendar-days {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-sm);
+    position: relative;
+    isolation: isolate;
+  }
+  .plus-calendar [data-slide-views] {
+    display: grid;
+    overflow: clip;
+  }
+  .plus-calendar [data-slide-views] > [data-view-role=previous],
+  .plus-calendar [data-slide-views] > [data-view-role=current] {
+    position: static;
+    grid-area: 1/1;
+  }
+  .plus-calendar [data-slide-views] > [data-view-role=previous] {
+    pointer-events: none;
+  }
+  .plus-calendar-weekday {
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    text-align: center;
+    color: var(--ds-text-subtle);
+    font-weight: var(--type-weight-regular);
+  }
+  .plus-calendar-day {
+    position: relative;
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--plus-calendar-day);
+    height: var(--plus-calendar-day);
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: var(--_calendar-day-radius);
+    color: var(--ds-text);
+    cursor: pointer;
+  }
+  .plus-calendar-day:hover:not(.plus-calendar-day--disabled):not(.plus-calendar-day--selected) {
+    background-color: var(--ds-background-neutral-subtle-hovered);
+  }
+  .plus-calendar-day:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-calendar-day:focus-visible, .plus-calendar-day[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  .plus-calendar-day--today {
+    color: var(--ds-text-brand);
+    font-weight: var(--type-weight-medium);
+  }
+  .plus-calendar-day--selected {
+    background-color: var(--ds-background-selected-bold);
+    color: var(--ds-text-inverse);
+  }
+  .plus-calendar-day--disabled {
+    color: var(--ds-text-disabled);
+    cursor: not-allowed;
+  }
+  .plus-calendar-day--disabled.plus-calendar-day--selected {
+    background-color: var(--ds-background-disabled);
+  }
+  @media (forced-colors: active) {
+    .plus-calendar-day--selected {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .plus-calendar-cell--in-range {
+      outline: var(--border-width-default) dashed Highlight;
+      outline-offset: 0;
+    }
+  }
+  @keyframes plus-overlay-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes plus-overlay-fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes plus-overlay-scale-in {
+    from {
+      transform: scale(0.96);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  @keyframes plus-overlay-scale-out {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(0.98);
+    }
+  }
+  /*
+   * Listbox — the internal option list (Figma _Listbox), a Popups Menu.
+   * `elevation.surface.overlay` and its shadow (as every floating layer
+   * without a blanket; the shadow's ring is the edge) and
+   * Popup/radius-menu-md, with its options inset Popup/pad-menu 4.
+   */
+  .plus-listbox {
+    /*
+     * Popup/max-height-menu 320: nine rows and the cut tenth that says the
+     * list scrolls. There is no floor: a short list is as tall as its rows, so
+     * two options leave no empty band under them. A floating list is on the
+     * popup layer; one opened from a field inside a modal mounts in the
+     * modal's overlay and takes its layer, so the dialog never covers it
+     * (inline, where no layer is taken, it paints after the isolated dialog).
+     */
+    --plus-listbox-max-height: var(--dropdown-menu-max-height);
+    --plus-listbox-z-index: var(--layer-popup);
+    /*
+     * The popup placement rule: content grows a list past its field up to
+     * Popup/max-width-menu 320. `min-width` (the field's width) wins over
+     * this, so a field wider than the cap keeps its own width. It never comes
+     * nearer than Popup/gap-screen 8 to either side of the screen.
+     */
+    --plus-listbox-max-width: var(--dropdown-menu-max-width);
+    --plus-listbox-viewport-width: calc(100vw - 2 * var(--popup-gap-screen));
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    max-height: var(--plus-listbox-max-height);
+    overflow: hidden;
+    background-color: var(--ds-surface-overlay);
+    border: var(--border-width-default) solid transparent;
+    border-radius: var(--popup-radius);
+    box-shadow: var(--ds-shadow-overlay);
+  }
+  /* In a portal: placed against its field by `useAnchoredPopup`, at least the
+     field's width (set inline), and free to grow with its content to the cap. */
+  .plus-listbox--floating {
+    position: fixed;
+    z-index: var(--plus-listbox-z-index);
+    width: max-content;
+    max-width: min(var(--plus-listbox-max-width), var(--plus-listbox-viewport-width));
+  }
+  /* In place, inside a `position: relative` wrapper that is the field: below it
+     with the gap, or above it and right-aligned as `useAnchoredPopup` decides
+     (`data-placement`, `data-side`). At least the field's width. */
+  .plus-listbox--anchored {
+    position: absolute;
+    top: calc(100% + var(--popup-offset));
+    left: 0;
+    z-index: var(--plus-listbox-z-index);
+    width: max-content;
+    min-width: 100%;
+    max-width: min(var(--plus-listbox-max-width), var(--plus-listbox-viewport-width));
+  }
+  .plus-listbox--anchored[data-placement=top] {
+    top: auto;
+    bottom: calc(100% + var(--popup-offset));
+  }
+  .plus-listbox--anchored[data-side=end] {
+    left: auto;
+    right: 0;
+  }
+  /* Inside another menu, which already draws the surface. */
+  .plus-listbox--embedded {
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .plus-listbox--embedded .plus-listbox-options {
+    padding: 0;
+  }
+  .plus-listbox-header,
+  .plus-listbox-footer {
+    flex-shrink: 0;
+  }
+  .plus-listbox-header {
+    border-bottom: var(--border-width-default) solid var(--ds-border);
+  }
+  .plus-listbox-footer {
+    border-top: var(--border-width-default) solid var(--ds-border);
+  }
+  .plus-listbox-footer-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: var(--dropdown-menu-pad);
+  }
+  .plus-listbox-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /*
+   * A row's own controls, laid over the highlighted row at its padding: the
+   * first child over the Leading slot, the last over the Trailing end. The band
+   * lets presses through to the row except on the controls themselves.
+   */
+  .plus-listbox-row-actions {
+    position: absolute;
+    right: 0;
+    left: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--pad-x-sm);
+    pointer-events: none;
+  }
+  .plus-listbox-row-actions > * {
+    pointer-events: auto;
+  }
+  .plus-listbox-options {
+    display: flex;
+    flex-direction: column;
+    padding: var(--dropdown-menu-pad);
+  }
+  .plus-listbox-options:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-listbox-options:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+  .plus-listbox-message {
+    display: flex;
+    align-items: center;
+    gap: var(--stack-md);
+    padding: var(--pad-y-md) var(--pad-x-md);
+    color: var(--ds-text-subtle);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+  }
+  .plus-listbox-message--error {
+    color: var(--ds-text-danger);
+  }
+  .plus-listbox-message--count, .plus-listbox-message--limit {
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+  }
+  .plus-listbox-retry {
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ds-link);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    cursor: pointer;
+  }
+  .plus-listbox-retry:hover, .plus-listbox-retry[data-hovered] {
+    text-decoration: underline;
+  }
+  .plus-listbox-reveal {
+    animation: plus-listbox-reveal var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) both;
+    animation-delay: min(var(--plus-listbox-reveal-index, 0) * var(--plus-listbox-reveal-gap), var(--plus-listbox-reveal-cap));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plus-listbox-reveal {
+      animation-delay: initial;
+    }
+  }
+  .plus-listbox[data-reduced=true] .plus-listbox-reveal {
+    animation-delay: initial;
+  }
+  @keyframes plus-listbox-reveal {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (forced-colors: active) {
+    .plus-listbox-options:focus-visible {
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
+  }
+  .plus-listbox {
+    animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+  }
+  .plus-listbox[data-ending-style], .plus-listbox[data-leaving] {
+    pointer-events: none;
+    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
+  }
+  .plus-listbox[data-leaving=hand] {
+    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
+  }
+  .plus-listbox[data-reduced=true] {
+    animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+  }
+  .plus-listbox[data-reduced=true][data-ending-style], .plus-listbox[data-reduced=true][data-leaving] {
+    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plus-listbox {
+      animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+    }
+    .plus-listbox[data-ending-style], .plus-listbox[data-leaving] {
+      animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
+    }
+  }
+  .plus-listbox[data-open][data-instant=click], .plus-listbox[data-instant=keyboard] {
+    animation: none;
+  }
+  /*
+   * OptionRow — the one row of every option list (Figma: Dropdown list Item,
+   * drawn as Pattern/Menu's row). An Item 32 that grows with a description
+   * line, inset in its list, with every state's fill on the row's own radius.
+   */
+  .plus-option-row {
+    /* Figma Tree/indent and Tree/toggle, which alias these spacing steps. */
+    --plus-option-row-indent-step: var(--option-row-indent-step);
+    --plus-option-row-toggle-size: var(--icon-md);
+    display: flex;
+    align-items: center;
+    gap: var(--inline-md);
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding-inline: var(--pad-x-md);
+    margin: 0;
+    border: none;
+    border-radius: var(--radius-control-md);
+    color: var(--ds-text);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    min-height: var(--control-md);
+    padding-block: var(--pad-y-md);
+    background-color: transparent;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+    /* Hover is the keyboard-highlighted row; Figma draws them as one state. */
+  }
+  .plus-option-row:hover:not(.is-disabled), .plus-option-row.is-highlighted:not(.is-disabled) {
+    background-color: var(--ds-background-neutral-subtle-hovered);
+  }
+  .plus-option-row:active:not(.is-disabled) {
+    background-color: var(--ds-background-neutral-subtle-pressed);
+  }
+  .plus-option-row {
+    /* Selection is neutral ink; the check in Trailing is its non-color cue. */
+  }
+  .plus-option-row.is-selected {
+    background-color: var(--ds-background-selected);
+    color: var(--ds-text-selected);
+  }
+  .plus-option-row.is-selected .plus-option-row-description {
+    color: var(--ds-text-selected);
+  }
+  .plus-option-row.is-selected:hover:not(.is-disabled), .plus-option-row.is-selected.is-highlighted:not(.is-disabled) {
+    background-color: var(--ds-background-selected-hovered);
+  }
+  .plus-option-row:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+  .plus-option-row.is-disabled {
+    color: var(--ds-text-disabled);
+    cursor: not-allowed;
+  }
+  .plus-option-row.is-disabled .plus-option-row-description,
+  .plus-option-row.is-disabled .plus-option-row-elem-after {
+    color: var(--ds-text-disabled);
+  }
+  .plus-option-row.is-disabled .plus-option-row-leading,
+  .plus-option-row.is-disabled .plus-option-row-selected-mark,
+  .plus-option-row.is-disabled .plus-option-row-toggle,
+  .plus-option-row.is-disabled .plus-option-row-chevron {
+    color: var(--ds-icon-disabled);
+  }
+  .plus-option-row.is-disabled .plus-option-row-check {
+    border-color: var(--ds-border-disabled);
+    background-color: var(--ds-background-disabled);
+  }
+  .plus-option-row.is-disabled .plus-option-row-check.plus-option-row-check--checkbox i {
+    color: var(--ds-icon-disabled);
+  }
+  .plus-option-row.is-disabled .plus-option-row-check.plus-option-row-check--radio.is-checked::before {
+    background-color: var(--ds-icon-disabled);
+  }
+  /* Matches a compact field (32): Menu row Item 24 rather than Item 32. */
+  .plus-option-row--compact {
+    min-height: var(--control-sm);
+    padding-block: var(--pad-y-sm);
+  }
+  /*
+   * Reordering (Figma state=dragging and `drop indicator?`): the lifted row on
+   * the overlay surface and its shadow with a `color.border` edge, and a Lagoon
+   * line (`border.selected`) on the edge where the dragged row lands.
+   */
+  .plus-option-row.is-dragging {
+    position: relative;
+    z-index: 1;
+    background-color: var(--ds-surface-overlay);
+    box-shadow: var(--ds-shadow-overlay);
+    outline: var(--border-width-default) solid var(--ds-border);
+    outline-offset: calc(-1 * var(--border-width-default));
+    cursor: grabbing;
+  }
+  .plus-option-row.has-drop-indicator,
+  .plus-option-row.has-drop-indicator-after {
+    position: relative;
+  }
+  .plus-option-row.has-drop-indicator::before,
+  .plus-option-row.has-drop-indicator-after::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: var(--border-width-selected);
+    background-color: var(--ds-border-selected);
+    pointer-events: none;
+  }
+  .plus-option-row.has-drop-indicator::before {
+    top: 0;
+  }
+  .plus-option-row.has-drop-indicator-after::before {
+    bottom: 0;
+  }
+  .plus-option-row--group {
+    min-height: 0;
+    color: var(--ds-text-subtle);
+    font: var(--label-eyebrow);
+    letter-spacing: var(--label-eyebrow-tracking);
+    text-transform: uppercase;
+    cursor: default;
+  }
+  .plus-option-row--group:hover, .plus-option-row--group[data-hovered] {
+    background-color: transparent;
+  }
+  .plus-option-row--group:active, .plus-option-row--group[data-pressed] {
+    background-color: transparent;
+  }
+  .plus-option-row--create .plus-option-row-leading {
+    color: var(--ds-icon-brand);
+  }
+  .plus-option-row-leading,
+  .plus-option-row-elem-after {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+  /* The tree's indent and caret sit flush, so depth is exactly level x step. */
+  .plus-option-row-leading {
+    gap: 0;
+  }
+  .plus-option-row-leading > * + * {
+    margin-left: var(--option-row-control-gap);
+  }
+  .plus-option-row-leading > .plus-option-row-indent + *,
+  .plus-option-row-leading > .plus-option-row-indent {
+    margin-left: 0;
+  }
+  .plus-option-row-elem-after {
+    gap: var(--stack-md);
+    color: var(--ds-text-subtle);
+  }
+  .plus-option-row-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .plus-option-row-label,
+  .plus-option-row-description {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .plus-option-row-description {
+    color: var(--ds-text-subtle);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+  }
+  .plus-option-row-selected-mark {
+    color: var(--ds-icon-selected);
+  }
+  .plus-option-row-indent {
+    display: inline-block;
+    flex-shrink: 0;
+    width: calc(var(--plus-option-row-level) * var(--plus-option-row-indent-step));
+  }
+  .plus-option-row-toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--plus-option-row-toggle-size);
+    height: var(--plus-option-row-toggle-size);
+    color: var(--ds-icon-subtle);
+    font-size: var(--icon-sm);
+  }
+  .plus-option-row-chevron {
+    color: var(--ds-icon-subtle);
+    font-size: var(--icon-sm);
+  }
+  /* A drawn mark, not a form control; sized to match Checkbox and Radio. */
+  .plus-option-row-check {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--icon-md);
+    height: var(--icon-md);
+    box-sizing: border-box;
+    border: var(--border-width-default) solid var(--ds-border-input);
+    background-color: var(--ds-background-input);
+    transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+  }
+  .plus-option-row-check--checkbox {
+    border-radius: var(--radius-md);
+  }
+  .plus-option-row-check--checkbox i {
+    color: var(--ds-icon-inverse);
+    font-size: var(--icon-sm);
+  }
+  .plus-option-row-check--radio {
+    border-radius: var(--radius-full);
+  }
+  .plus-option-row-check--radio.is-checked::before {
+    content: "";
+    width: var(--option-row-dot-size);
+    height: var(--option-row-dot-size);
+    border-radius: var(--radius-full);
+    background-color: var(--ds-icon-inverse);
+  }
+  .plus-option-row-check.is-checked, .plus-option-row-check.is-indeterminate {
+    border-color: var(--ds-border-selected);
+    background-color: var(--ds-background-selected-bold);
+  }
+  /*
+   * Forced colors repaint every fill from the system palette, so a highlighted
+   * or selected row would look like a resting one. The cursor becomes an outline
+   * and the selected mark is painted in Highlight.
+   */
+  @media (forced-colors: active) {
+    .plus-option-row.is-highlighted,
+    .plus-option-row:focus-visible {
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
+    .plus-option-row.is-selected .plus-option-row-label {
+      text-decoration: underline;
+    }
+    .plus-option-row-check.is-checked,
+    .plus-option-row-check.is-indeterminate {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background-color: Highlight;
+    }
+    .plus-option-row-check.is-checked i,
+    .plus-option-row-check.is-indeterminate i {
+      color: HighlightText;
+    }
+    .plus-option-row-check.is-checked::before,
+    .plus-option-row-check.is-indeterminate::before {
+      background-color: HighlightText;
+    }
+  }
+  /*
    * Avatar and AvatarGroup: a person or an agent as a picture, initials or icon.
    *
    * 16 to 40 are the Media sizes (--image-*). 96 and 128 are profile sizes
@@ -17233,6 +18003,307 @@
   .plus-inline-edit--compact .plus-inline-edit__read,
   .plus-inline-edit--compact .plus-field {
     height: var(--control-md);
+  }
+  /**
+   * The stylesheet the Dynamic and Tree tables share: the `_Table` parts on the table shell.
+   *
+   * The table shell owns the scroll region and draws row states as a layer over
+   * each cell's fill (so a frozen, opaque cell keeps them); the `_Table` parts
+   * own the cell anatomy. The rules here settle where the two overlap: the
+   * cells take the `_Table` inset and height, and a row's fill comes only from
+   * the shell's layer, never from the row itself.
+   */
+  .plus-dynamic-table {
+    position: relative;
+  }
+  .plus-table-shell-table.plus-dynamic-table-table {
+    min-width: var(--plus-dynamic-table-min-width, var(--content-min-width));
+  }
+  .plus-table-shell-table.plus-dynamic-table-table :is(th, td) {
+    padding: 0 var(--table-pad-x-cell);
+  }
+  .plus-table-shell-table.plus-dynamic-table-table thead th {
+    height: var(--plus-table-row-height);
+  }
+  .plus-table-shell-table.plus-dynamic-table-table tbody td {
+    height: var(--plus-table-row-height);
+  }
+  .plus-table-shell-table.plus-dynamic-table-table tbody tr.plus-table-row {
+    background-color: transparent;
+  }
+  .plus-table-shell-table.plus-dynamic-table-table :is(th, col).plus-dynamic-table-col--fit {
+    width: 1%;
+    white-space: nowrap;
+  }
+  .plus-table-shell-table.plus-dynamic-table-table tbody td.plus-dynamic-table-col--fit {
+    --plus-table-cell-max-width: var(--table-fit-cell-max-width);
+  }
+  .plus-table-shell-table.plus-dynamic-table-table tbody td.plus-dynamic-table-col--fit:has(.plus-table-cell-text :is(.plus-status, .plus-tag, .plus-change-tag, .plus-date-tag, .plus-count, .plus-btn:not(.plus-btn--link, .plus-btn--danger-link))) {
+    --plus-table-cell-max-width: none;
+  }
+  .plus-table-shell-table.plus-dynamic-table-table :is(th, td).plus-dynamic-table-col--fill {
+    min-width: var(--table-fill-cell-min-width);
+  }
+  .plus-table-shell-table.plus-dynamic-table-table thead tr.plus-dynamic-table-sizer > th {
+    height: 0;
+    padding-block: 0;
+    border-block-width: 0;
+    visibility: hidden;
+  }
+  .plus-table-shell-table.plus-dynamic-table-table thead tr.plus-dynamic-table-sizer > th > * {
+    height: 0;
+    min-height: 0;
+    padding-block: 0;
+    border-block-width: 0;
+    overflow: hidden;
+  }
+  .plus-table-shell-table.plus-dynamic-table-table tbody tr.plus-dynamic-table-row--highlighted {
+    --plus-table-shell-row-state: var(--ds-background-warning-subtler);
+  }
+  .plus-table-shell-table.plus-dynamic-table-table tbody tr.plus-dynamic-table-row--highlighted:hover, .plus-table-shell-table.plus-dynamic-table-table tbody tr.plus-dynamic-table-row--highlighted[data-hovered] {
+    --plus-table-shell-row-state: var(--ds-background-warning-subtler-hovered);
+  }
+  .plus-table-shell-table.plus-dynamic-table-table--fixed {
+    table-layout: fixed;
+  }
+  .plus-dynamic-table-caption {
+    caption-side: top;
+    padding: 0 var(--table-pad-x-cell) var(--stack-sm);
+    font: var(--heading-xxs);
+    letter-spacing: var(--heading-xxs-tracking);
+    color: var(--ds-text);
+    text-align: left;
+  }
+  .plus-dynamic-table .plus-table-shell-footer > .plus-table-footer {
+    flex: 1;
+    min-width: 0;
+  }
+  .plus-dynamic-table-message {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--inline-md);
+  }
+  .plus-dynamic-table-message--error {
+    color: var(--ds-text-danger);
+  }
+  .plus-dynamic-table[data-state=refreshing] .plus-dynamic-table-table tbody {
+    opacity: var(--ds-opacity-loading);
+  }
+  .plus-dynamic-table-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ds-text-subtle);
+    pointer-events: none;
+  }
+  .plus-table-shell-table.plus-dynamic-table-table :is(.plus-dynamic-table-select, .plus-dynamic-table-col--select) {
+    width: var(--plus-table-row-height);
+    min-width: var(--plus-table-row-height);
+    padding: 0;
+    text-align: center;
+  }
+  /*
+   * The bulk bar. While rows are selected the head row holds the count and the
+   * actions in one cell across the columns, at the start. It keeps the head
+   * row's height, and the labels cross-fade in place: the bar fades in over
+   * where the column heads were, and the heads fade back in when it goes.
+   * The motion tokens collapse to 0ms under reduced motion.
+   */
+  @keyframes plus-dynamic-table-label-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .plus-dynamic-table-bulk > *,
+  .plus-dynamic-table-head--returned > th:not(.plus-dynamic-table-select) > * {
+    animation: plus-dynamic-table-label-in var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+  }
+  .plus-table-bulk-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--inline-sm);
+    min-width: 0;
+    max-height: var(--plus-table-row-height);
+  }
+  .plus-dynamic-table-bulk--sortable .plus-table-bulk-actions {
+    height: var(--plus-table-row-height);
+  }
+  .plus-table-bulk-actions__count {
+    margin-inline-end: var(--inline-md);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--ds-text);
+    white-space: nowrap;
+  }
+  /*
+   * The frozen column. The table shell pins the first cell of each row on the
+   * current surface, so nothing shows through it. While the table is scrolled
+   * sideways the frozen edge draws a stronger divider beside the overflow
+   * shadow. With checkboxes, the title column beside them freezes too, one
+   * row-height in, and the edge moves to it.
+   */
+  .plus-dynamic-table:not(.plus-dynamic-table--frozen-pair) .plus-table-shell--sticky-column .plus-table-shell-scroll[data-scrolled-x] :is(th, td):first-child:not(.plus-table-shell-message, [colspan]) {
+    box-shadow: inset calc(-1 * var(--border-width-default)) 0 0 var(--ds-border-bold), var(--ds-shadow-overflow);
+  }
+  .plus-dynamic-table .plus-table-shell--sticky-column td[colspan]:first-child > .plus-table-cell-inner {
+    position: sticky;
+    left: var(--table-pad-x-cell);
+    width: fit-content;
+  }
+  .plus-dynamic-table--frozen-pair .plus-table-shell--sticky-column td[colspan]:nth-child(2) > .plus-table-cell-inner {
+    position: sticky;
+    left: calc(var(--plus-table-row-height) + var(--table-pad-x-cell));
+    width: fit-content;
+  }
+  .plus-dynamic-table--frozen-pair .plus-table-shell--sticky-column :is(th, td):nth-child(2):not(.plus-table-shell-message) {
+    position: sticky;
+    left: var(--plus-table-row-height);
+    z-index: var(--table-shell-z-sticky);
+    background-color: var(--ds-utility-elevation-surface-current);
+  }
+  .plus-dynamic-table--frozen-pair .plus-table-shell--sticky-header.plus-table-shell--sticky-column thead th:nth-child(2) {
+    z-index: var(--table-shell-z-corner);
+  }
+  .plus-dynamic-table--frozen-pair .plus-table-shell--sticky-column .plus-table-shell-scroll[data-scrolled-x] :is(th, td):first-child:not(.plus-table-shell-message) {
+    box-shadow: none;
+    clip-path: none;
+  }
+  .plus-dynamic-table--frozen-pair .plus-table-shell--sticky-column .plus-table-shell-scroll[data-scrolled-x] :is(th, td):nth-child(2):not(.plus-table-shell-message, [colspan]) {
+    box-shadow: inset calc(-1 * var(--border-width-default)) 0 0 var(--ds-border-bold), var(--ds-shadow-overflow);
+    clip-path: inset(0 calc(-1 * var(--table-shell-overflow-reach)) 0 0);
+  }
+  /**
+   * Table shell (the scroll region the Dynamic and Tree tables draw on): no-fill table, tokenized cell spacing, row states layered over
+   * whatever fill a cell already has. Never set a solid background on the table
+   * itself; the surrounding surface or card owns it.
+   */
+  .plus-table-shell {
+    --table-shell-overflow-reach: var(--table-overflow-reach);
+    --table-shell-z-sticky: var(--layer-card);
+    --table-shell-z-corner: calc(var(--table-shell-z-sticky) + 1);
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-md);
+    background-color: transparent;
+    color: var(--ds-text);
+  }
+  .plus-table-shell-scroll {
+    overflow: auto;
+    position: relative;
+    isolation: isolate;
+  }
+  .plus-table-shell-scroll:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  .plus-table-shell-table {
+    --plus-table-shell-row-state: transparent;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background-color: transparent;
+  }
+  .plus-table-shell-table th,
+  .plus-table-shell-table td {
+    padding: var(--table-pad-y-cell) var(--table-pad-x-cell);
+    text-align: left;
+    border-bottom: var(--border-width-default) solid var(--ds-border);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    color: var(--ds-text);
+    background-image: linear-gradient(var(--plus-table-shell-row-state), var(--plus-table-shell-row-state));
+  }
+  .plus-table-shell-table thead th {
+    font: var(--heading-xxs);
+    letter-spacing: var(--heading-xxs-tracking);
+    color: var(--ds-text-subtle);
+    border-bottom-color: var(--ds-border-bold);
+  }
+  .plus-table-shell-table tbody tr:hover {
+    --plus-table-shell-row-state: var(--ds-background-neutral-subtle-hovered);
+  }
+  .plus-table-shell-table tbody tr:active {
+    --plus-table-shell-row-state: var(--ds-background-neutral-subtle-pressed);
+  }
+  .plus-table-shell-table {
+    /*
+     * A selected row is neutral ink across the whole row, held under hover and
+     * press, never a stripe on one edge. The checkbox a selectable row carries
+     * is the cue that does not rest on color. `aria-selected` belongs to a row
+     * of a `role="grid"` table, the kind whose rows can be selected.
+     */
+  }
+  .plus-table-shell-table tbody tr[aria-selected=true] {
+    --plus-table-shell-row-state: var(--ds-background-selected);
+  }
+  .plus-table-shell-table tbody tr[aria-selected=true]:hover {
+    --plus-table-shell-row-state: var(--ds-background-selected-hovered);
+  }
+  .plus-table-shell-table tbody tr[aria-selected=true]:active {
+    --plus-table-shell-row-state: var(--ds-background-selected-pressed);
+  }
+  /*
+   * Sticky cells paint the current surface (the page's, or the raised card's they
+   * sit in) so they match it. A sticky edge takes the overflow shadow only while
+   * content is scrolled under it, and `clip-path` keeps that shadow on the side
+   * that faces the content.
+   */
+  .plus-table-shell--sticky-header thead th {
+    position: sticky;
+    top: 0;
+    z-index: var(--table-shell-z-sticky);
+    background-color: var(--ds-utility-elevation-surface-current);
+  }
+  .plus-table-shell--sticky-column :is(th, td):first-child:not(.plus-table-message) {
+    position: sticky;
+    left: 0;
+    z-index: var(--table-shell-z-sticky);
+    background-color: var(--ds-utility-elevation-surface-current);
+  }
+  .plus-table-shell--sticky-header.plus-table-shell--sticky-column thead th:first-child {
+    z-index: var(--table-shell-z-corner);
+  }
+  .plus-table-shell--sticky-header .plus-table-shell-scroll[data-scrolled-y] thead th {
+    box-shadow: var(--ds-shadow-overflow);
+    clip-path: inset(0 0 calc(-1 * var(--table-shell-overflow-reach)) 0);
+  }
+  .plus-table-shell--sticky-column .plus-table-shell-scroll[data-scrolled-x] :is(th, td):first-child:not(.plus-table-message, [colspan]) {
+    box-shadow: var(--ds-shadow-overflow);
+    clip-path: inset(0 calc(-1 * var(--table-shell-overflow-reach)) 0 0);
+  }
+  .plus-table-shell--sticky-header.plus-table-shell--sticky-column .plus-table-shell-scroll[data-scrolled-x][data-scrolled-y] thead th:first-child {
+    clip-path: inset(0 calc(-1 * var(--table-shell-overflow-reach)) calc(-1 * var(--table-shell-overflow-reach)) 0);
+  }
+  /*
+   * An empty table renders its empty state in place of the whole table (no
+   * column headers, no footer). Center the block in a sunken, card-rounded box;
+   * EmptyState provides its own compact padding, while inline content gets the
+   * message row's spacing.
+   */
+  .plus-table-shell-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--stack-sm);
+    width: 100%;
+    background-color: var(--table-empty-surface);
+    border-radius: var(--table-empty-radius);
+    color: var(--ds-text-subtle);
+    text-align: center;
+  }
+  .plus-table-shell-empty:not(:has(> .plus-empty-state)) {
+    padding: var(--table-pad-y-cell) var(--table-pad-x-cell);
+  }
+  .plus-table-shell-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--table-inline);
+    min-height: var(--table-footer-height);
   }
   /**
    * Tree table: the `_Tree row` on the Dynamic table's cells. Depth is space,
