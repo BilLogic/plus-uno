@@ -41,6 +41,13 @@ const MOVED_AI = {
   'ai-ui-modes-ask-the-ai': 'AI UI/You ask the AI',
 };
 
+const MOVED_FLOW_PARTS = {
+  'flows-toolkit-parts-sessions-list': 'Flows/Toolkit/Parts/Sessions/Sessions list',
+  'flows-toolkit-parts-sign-up': 'Flows/Toolkit/Parts/Sessions/Sign up',
+  'flows-toolkit-parts-take-a-fill-in': 'Flows/Toolkit/Parts/Sessions/Take a fill-in',
+  'flows-toolkit-parts-call-off': 'Flows/Toolkit/Parts/Sessions/Call off',
+};
+
 const storyRules = [
   ...toml.matchAll(
     /from = "\/storybook\/"\n\s+query = \{ path = "\/story\/([a-z0-9-]+--[a-z0-9-]+)" \}\n\s+to = "\/storybook\/\?path=\/story\/([a-z0-9-]+--[a-z0-9-]+)"/g,
@@ -48,10 +55,10 @@ const storyRules = [
 ].map((m) => ({ from: m[1], to: m[2] }));
 
 test('the renamed and folded docs ids each redirect to a live page', () => {
-  assert.equal(rules.length, 64);
+  assert.equal(rules.length, 68);
   for (const r of rules) {
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
-    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI) continue;
+    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS) continue;
     assert.ok(ids.has(r.to), `${r.from} redirects to ${r.to}, which is not a page`);
   }
 });
@@ -192,4 +199,108 @@ test('the retired Form template id lands on the Forms pattern', () => {
   });
   assert.ok(ids.has('patterns-forms'));
   assert.ok(!ids.has('templates-form'));
+});
+
+// The story ids Toolkit Sessions had before it moved to the three shelves. A retired id never changes, so the
+// list is written out: reading it from another branch would tie the test to that branch.
+const RETIRED_SESSIONS_STORIES = [
+  'flows-toolkit-sessions--open-to-you-schedule',
+  'flows-toolkit-sessions--nothing-open',
+  'flows-toolkit-sessions--earlier',
+  'flows-toolkit-sessions--taken',
+  'flows-toolkit-sessions--taken-by-someone-else',
+  'flows-toolkit-sessions--sign-up-one-step',
+  'flows-toolkit-sessions--slot-filled-while-deciding',
+  'flows-toolkit-sessions--signed-up',
+  'flows-toolkit-sessions--call-off-menu',
+  'flows-toolkit-sessions--call-off-form',
+  'flows-toolkit-sessions--call-off-late',
+  'flows-toolkit-sessions--call-off-sent',
+  'flows-toolkit-sessions--call-off-withdraw',
+  'flows-toolkit-sessions--call-off-excused',
+  'flows-toolkit-sessions--schedule-calendar',
+  'flows-toolkit-sessions--schedule-calendar-next-week',
+  'flows-toolkit-sessions--schedule-calendar-sign-ups',
+  'flows-toolkit-sessions--schedule-calendar-busy',
+  'flows-toolkit-sessions--schedule-calendar-max',
+];
+
+const RETIRED_SESSIONS_PARTS = [
+  {
+    oldTitle: 'Flows/Toolkit/Parts/Sessions list',
+    newTitle: 'Flows/Toolkit/Parts/Sessions/Sessions list',
+    stories: [
+      'flows-toolkit-parts-sessions-list--part-page-story',
+      'flows-toolkit-parts-sessions-list--open-to-you',
+      'flows-toolkit-parts-sessions-list--schedule-mine',
+      'flows-toolkit-parts-sessions-list--schedule-all-sessions',
+      'flows-toolkit-parts-sessions-list--schedule-calendar',
+      'flows-toolkit-parts-sessions-list--nothing-open',
+      'flows-toolkit-parts-sessions-list--earlier-reflected',
+      'flows-toolkit-parts-sessions-list--earlier-owed',
+      'flows-toolkit-parts-sessions-list--earlier-upload-stopped',
+    ],
+  },
+  {
+    oldTitle: 'Flows/Toolkit/Parts/Sign up',
+    newTitle: 'Flows/Toolkit/Parts/Sessions/Sign up',
+    stories: [
+      'flows-toolkit-parts-sign-up--part-page-story',
+      'flows-toolkit-parts-sign-up--sign-up-one-step',
+      'flows-toolkit-parts-sign-up--slot-filled',
+    ],
+  },
+  {
+    oldTitle: 'Flows/Toolkit/Parts/Take a fill-in',
+    newTitle: 'Flows/Toolkit/Parts/Sessions/Take a fill-in',
+    stories: [
+      'flows-toolkit-parts-take-a-fill-in--part-page-story',
+      'flows-toolkit-parts-take-a-fill-in--taken',
+      'flows-toolkit-parts-take-a-fill-in--taken-by-someone-else',
+      'flows-toolkit-parts-take-a-fill-in--signed-up',
+    ],
+  },
+  {
+    oldTitle: 'Flows/Toolkit/Parts/Call off',
+    newTitle: 'Flows/Toolkit/Parts/Sessions/Call off',
+    stories: [
+      'flows-toolkit-parts-call-off--part-page-story',
+      'flows-toolkit-parts-call-off--call-off-form',
+      'flows-toolkit-parts-call-off--late-call-off',
+      'flows-toolkit-parts-call-off--row-menu',
+      'flows-toolkit-parts-call-off--row-menu-after-sending',
+      'flows-toolkit-parts-call-off--sent',
+      'flows-toolkit-parts-call-off--sent-late',
+      'flows-toolkit-parts-call-off--status-in-the-row',
+      'flows-toolkit-parts-call-off--unexcused-row-status',
+    ],
+  },
+];
+
+test('every retired Toolkit Sessions story and Part id redirects to its Screen or Part docs entry', async () => {
+  const { storybookId } = await import('./lib/storybook-id.mjs');
+
+  const redirectMap = new Map(
+    [...toml.matchAll(
+      /from = "\/storybook\/"\s+query = \{ path = "(\/(?:story|docs)\/[^"]+)" \}\s+to = "\/storybook\/\?path=(\/(?:story|docs)\/[^"#]+)(#[^"]+)?"/g,
+    )].map((m) => [m[1], m[2]]),
+  );
+
+  // An id that never existed gets no rule.
+  assert.ok(!redirectMap.has('/story/flows-toolkit-sessions--sessions'));
+  assert.ok(!redirectMap.has('/docs/flows-toolkit-sessions--sessions'));
+
+  const screenDocs = `/docs/${storybookId('Flows/Toolkit/Screens/Sessions', 'Docs')}`;
+  for (const id of RETIRED_SESSIONS_STORIES) {
+    assert.equal(redirectMap.get(`/story/${id}`), screenDocs, `redirect target for /story/${id}`);
+  }
+
+  for (const { oldTitle, newTitle, stories } of RETIRED_SESSIONS_PARTS) {
+    const partDocs = `/docs/${storybookId(newTitle, 'Docs')}`;
+    const oldDocs = `/docs/${storybookId(oldTitle, 'Docs')}`;
+    assert.equal(redirectMap.get(oldDocs), partDocs, `redirect target for ${oldDocs}`);
+    for (const id of stories) {
+      assert.equal(redirectMap.get(`/story/${id}`), partDocs, `redirect target for /story/${id}`);
+    }
+  }
 });

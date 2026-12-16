@@ -1,5 +1,6 @@
 import React from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { GapRow, PartPage } from './PartPage.jsx';
@@ -130,6 +131,59 @@ describe('PartPage template', () => {
         );
 
         expect(screen.getByText('Custom state story')).toBeInTheDocument();
+        expect(screen.getByText('Live Custom State Render')).toBeInTheDocument();
+    });
+
+    it('shows the states in one canvas with a picker when statePicker is set', async () => {
+        const stories = {
+            Default: {
+                name: 'Default',
+                render: () => <div>Live Default Render</div>,
+            },
+            CustomState: {
+                name: 'Custom state story',
+                render: () => <div>Live Custom State Render</div>,
+            },
+        };
+
+        const { rerender } = render(
+            <PartPage
+                part="TestPart"
+                flow="Login"
+                component={() => <div>Mock Component</div>}
+                customData={{
+                    name: 'Test Part',
+                    states: ['Default'],
+                }}
+                stories={stories}
+                statePicker
+            />,
+        );
+
+        expect(screen.getByRole('combobox', { name: 'State' })).toBeInTheDocument();
+        expect(screen.getAllByText('Default').length).toBeGreaterThan(0);
+        expect(screen.getByText('Live Default Render')).toBeInTheDocument();
+        expect(screen.queryByText('Live Custom State Render')).toBeNull();
+
+        // When custom state is the active state in the computed list
+        rerender(
+            <PartPage
+                part="TestPart"
+                flow="Login"
+                component={() => <div>Mock Component</div>}
+                customData={{
+                    name: 'Test Part',
+                    states: ['CustomState', 'Default'],
+                }}
+                stories={stories}
+                statePicker
+            />,
+        );
+
+        const combobox = screen.getByRole('combobox', { name: 'State' });
+        await userEvent.click(combobox);
+        expect(await within(document.body).findByRole('option', { name: 'Custom state story' })).toBeInTheDocument();
+        expect(screen.getAllByText('Custom state story').length).toBeGreaterThan(0);
         expect(screen.getByText('Live Custom State Render')).toBeInTheDocument();
     });
 

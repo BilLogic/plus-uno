@@ -39,6 +39,7 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
+        statePicker
         part="TakeFillInFlag"
         flow="Toolkit"
         component={TakeFillInFlag}
@@ -50,7 +51,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Toolkit/Parts/Take a fill-in',
+    title: 'Flows/Toolkit/Parts/Sessions/Take a fill-in',
     component: TakeFillInFlag,
     tags: ['autodocs'],
     parameters: {
@@ -82,9 +83,12 @@ export const PartPageStory = {
 
 /* ---------- Declared state stories for the Part ---------- */
 
+const TEST = ['!dev'];
+
 /** Taken, with Undo and its countdown bar, held still so it can be read. */
 export const Taken = {
     name: 'Taken',
+    tags: TEST,
     args: { results: [{ id: 'taken', result: 'taken', session: LINCOLN }] },
     render: (args) => <TakeFillInFlag {...args} />,
     play: async ({ canvasElement }) => {
@@ -96,6 +100,7 @@ export const Taken = {
 
 export const TakenBySomeoneElse = {
     name: 'Taken by someone else',
+    tags: TEST,
     args: { results: [{ id: 'taken-first', result: 'takenFirst', session: LINCOLN }] },
     render: (args) => <TakeFillInFlag {...args} />,
 };
@@ -103,6 +108,7 @@ export const TakenBySomeoneElse = {
 /** Signed up for a weekly slot: the default Flag, no countdown, with View in schedule and Add to calendar, held still so it can be read. */
 export const SignedUp = {
     name: 'Signed up',
+    tags: TEST,
     args: {
         results: [{ id: 'signed-up', result: 'signedUp', session: WESTVIEW }],
         onViewInSchedule: fn(),

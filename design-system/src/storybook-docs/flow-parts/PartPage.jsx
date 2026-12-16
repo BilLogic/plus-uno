@@ -1,11 +1,13 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { toId, storyNameFromExport } from 'storybook/internal/csf';
 
 import { Heading, Tag } from '@/components';
 import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
 import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
 import { LiveAnatomy } from '@/storybook-docs/lib/template-page.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import StatePicker from './StatePicker.jsx';
 
 /**
  * A gap row for an empty block ("No states declared").
@@ -208,6 +210,7 @@ export const PartPage = ({
     anatomyWidth,
     rules = [],
     stateRenders,
+    statePicker = false,
     customData,
 }) => {
     // Flow comes from data; do not default flowKey to 'Login'
@@ -446,7 +449,61 @@ export const PartPage = ({
             {/* Block 5: States */}
             <section aria-labelledby="heading-states">
                 <Heading id="heading-states" as="h2" size="md">States</Heading>
-                {hasStates ? (
+                {hasStates && statePicker ? (
+                    <div style={{ marginBottom: 'var(--stack-xl)', marginTop: 'var(--stack-md)' }}>
+                        <StatePicker
+                            key={states.map((s) => (typeof s === 'string' ? s : s.exportName || s.name)).join(',')}
+                            stories={(() => {
+                                const map = {};
+                                states.forEach((stateItem) => {
+                                    const stateKey = typeof stateItem === 'string' ? stateItem : stateItem.exportName || stateItem.name;
+                                    const story = stories?.[stateKey] || (stateRenders && stateRenders[stateKey]);
+                                    const stateName = (typeof stateItem === 'object' && stateItem.name) || story?.name || stateKey;
+                                    map[stateKey] = {
+                                        name: stateName,
+                                        description: story?.description,
+                                        parameters: story?.parameters,
+                                        render: (args) => {
+                                            const storyObj = stories?.[stateKey] || (stateRenders && stateRenders[stateKey]);
+                                            if (typeof storyObj?.render === 'function') {
+                                                return storyObj.render({ ...defaultProps, ...(storyObj?.args || {}), ...args });
+                                            }
+                                            if (React.isValidElement(storyObj)) return storyObj;
+                                            if (Component) return <Component {...defaultProps} {...(storyObj?.args || {})} {...args} />;
+                                            return null;
+                                        },
+                                    };
+                                });
+                                return map;
+                            })()}
+                            stateKeys={states.map((stateItem) => (typeof stateItem === 'string' ? stateItem : stateItem.exportName || stateItem.name))}
+                            getStoryId={(key, story) => {
+                                const title = stories?.default?.title;
+                                if (!title) return '';
+                                // Storybook makes a story's id from its export, whatever name it shows.
+                                return toId(title, storyNameFromExport(key));
+                            }}
+                            renderFrame={(story) => {
+                                const renderEl = story?.render ? story.render({}) : null;
+                                return (
+                                    <div
+                                        className="docs-story not-prose sb-unstyled"
+                                        style={{
+                                            padding: 'var(--pad-y-lg) var(--pad-x-lg)',
+                                            backgroundColor: 'var(--ds-surface-sunken)',
+                                            border: 'var(--border-width-default) solid var(--ds-border)',
+                                            borderRadius: 'var(--card-radius, var(--radius-md))',
+                                            display: isFill ? 'block' : 'flex',
+                                            justifyContent: isFill ? undefined : 'center',
+                                        }}
+                                    >
+                                        {isFill ? <div style={{ width: '100%' }}>{renderEl}</div> : renderEl}
+                                    </div>
+                                );
+                            }}
+                        />
+                    </div>
+                ) : hasStates ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', marginBottom: 'var(--stack-xl)' }}>
                         {states.map((stateItem) => {
                             const stateKey = typeof stateItem === 'string' ? stateItem : stateItem.exportName || stateItem.name;
@@ -522,6 +579,8 @@ export const PartPage = ({
 };
 
 PartPage.propTypes = {
+    /** Shows the states in one canvas with a picker, for a screen on the three shelves. Without it each state is listed in turn. */
+    statePicker: PropTypes.bool,
     part: PropTypes.string.isRequired,
     flow: PropTypes.string,
     component: PropTypes.elementType,

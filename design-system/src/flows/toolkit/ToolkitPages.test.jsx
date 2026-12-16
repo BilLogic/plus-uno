@@ -135,15 +135,16 @@ describe('Flows › Toolkit › ToolkitKeyFlows', () => {
         expect(screen.getByRole('link', { name: 'Open walk in Session view' })).toHaveAttribute('href', './?path=/story/flows-toolkit-session-view--whole-flow');
     });
 
-    it('walks Sessions: take or sign up, and swap or call off', () => {
+    it('links to Sessions Flow pages: take or sign up, and swap or call off', () => {
         render(<ToolkitKeyFlows />);
-        expect(screen.getByText('As a tutor, I want to pick up an open fill-in or sign up for a weekly slot so that I can add sessions that fit my week.')).toBeInTheDocument();
-        expect(screen.getByText('As a tutor, I want to ask for a swap or call off a session I cannot attend so that Sam R. is notified and another tutor can cover.')).toBeInTheDocument();
-        const links = screen.getAllByRole('link', { name: 'Open walk in Sessions' }).map((link) => link.getAttribute('href'));
-        expect(links).toEqual([
-            './?path=/story/flows-toolkit-sessions--open-to-you-schedule',
-            './?path=/story/flows-toolkit-sessions--call-off-menu',
-        ]);
+        expect(screen.getByRole('link', { name: 'Pick up a fill-in or sign up' })).toHaveAttribute(
+            'href',
+            './?path=/docs/flows-toolkit-flows-pick-up-a-fill-in-or-sign-up--docs',
+        );
+        expect(screen.getByRole('link', { name: 'Call off or ask for a swap' })).toHaveAttribute(
+            'href',
+            './?path=/docs/flows-toolkit-flows-call-off-or-ask-for-a-swap--docs',
+        );
     });
 });
 

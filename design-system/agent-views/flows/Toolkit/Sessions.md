@@ -8,7 +8,7 @@ Toolkit › Sessions: what is open to the tutor and their own schedule on one pa
 
 **Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Search (`ds guide search`), Empty (`ds guide empty`), Overflow (`ds guide overflow`), Indicators (`ds guide indicators`), Navigation (`ds guide navigation`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`), Forms (`ds guide forms`); 0 Screens.
 
-**Storybook:** `Flows/Toolkit/Sessions` (the whole flow) and `Flows/Toolkit/Sessions/<Screen>` (one Screen each)
+**Storybook:** `Flows/Toolkit/Screens/Sessions` (the whole flow) and `Flows/Toolkit/Screens/Sessions/<Screen>` (one Screen each)
 
 **Source:** `design-system/src/flows/toolkit/sessions/`
 
