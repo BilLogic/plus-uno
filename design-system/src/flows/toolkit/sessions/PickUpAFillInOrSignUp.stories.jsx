@@ -5,12 +5,14 @@ import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as sessionsStates from './Sessions.stories.jsx';
 import SessionsPage from './SessionsPage.jsx';
 import { PICK_UP_OR_SIGN_UP } from './sessionsFlows.js';
+import { SESSIONS_STATES_PREFIX } from './sessionsScreen.js';
 
 const renderFlowDocs = () => (
     <FlowPage
         flow={PICK_UP_OR_SIGN_UP}
         screenStories={sessionsStates}
         screenLinks={{ Sessions: 'flows-toolkit-screens-sessions--docs' }}
+        statesPrefixes={{ Sessions: SESSIONS_STATES_PREFIX }}
     />
 );
 

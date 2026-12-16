@@ -74,8 +74,8 @@ export const FlowPage = ({
                     {steps.map((st, idx) => {
                         const stepNum = st.number || idx + 1;
                         const stateStory = screenStories[st.state];
-                        const statesPrefix = statesPrefixes[st.screen] || 'flows-toolkit-screens-sessions-states';
-                        const stateId = getScreenStoryId(statesPrefix, st.state, stateStory);
+                        const statesPrefix = statesPrefixes[st.screen];
+                        const stateId = getScreenStoryId(statesPrefix, st.state);
                         const screenDocsId = screenLinks[st.screen];
                         const screenHref = screenDocsId ? `./?path=/docs/${screenDocsId}` : undefined;
 
@@ -162,9 +162,8 @@ export const FlowPage = ({
                     <div style={{ marginTop: 'var(--stack-sm)' }}>
                         <ScaledScreenFrame
                             storyId={getScreenStoryId(
-                                statesPrefixes[walk.screen] || 'flows-toolkit-screens-sessions-states',
+                                statesPrefixes[walk.screen],
                                 walk.state,
-                                screenStories[walk.state],
                             )}
                             label={`${name}, played from start to end`}
                         />

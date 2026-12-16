@@ -5,12 +5,14 @@ import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as sessionsStates from './Sessions.stories.jsx';
 import SessionsPage from './SessionsPage.jsx';
 import { CALL_OFF_OR_SWAP } from './sessionsFlows.js';
+import { SESSIONS_STATES_PREFIX } from './sessionsScreen.js';
 
 const renderFlowDocs = () => (
     <FlowPage
         flow={CALL_OFF_OR_SWAP}
         screenStories={sessionsStates}
         screenLinks={{ Sessions: 'flows-toolkit-screens-sessions--docs' }}
+        statesPrefixes={{ Sessions: SESSIONS_STATES_PREFIX }}
     />
 );
 
