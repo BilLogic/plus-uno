@@ -250,10 +250,10 @@ const AppFlow = ({
     const isDrilled = currentDrillController.depth > 0;
 
     useEffect(() => {
-        if (prevDepthRef.current === currentDrillController.depth) return;
+        const isDeeper = currentDrillController.depth > prevDepthRef.current;
         prevDepthRef.current = currentDrillController.depth;
 
-        if (currentDrillController.depth > 0) {
+        if (isDeeper) {
             let observer = null;
             const tryFocusRecord = () => {
                 const drilled = rootRef.current?.querySelector('[data-drill-content] [data-drill-record]')
@@ -432,11 +432,12 @@ const AppFlow = ({
         if (!entry.hasOrigin) setFocusSessionsTitle(true);
     };
 
-    // The session view only owns the sidebar when it is the active view in Sessions' drill stack.
+    // The callback's change of identity is what makes the session view report its Sidebar again on return.
+    const sessionViewOnTop = sessionsDrillController.current?.key === 'session';
     const handleSessionSidebarChange = useCallback((report) => {
-        if (sessionsDrillController.current?.key !== 'session') return;
+        if (!sessionViewOnTop) return;
         setFormSidebar(report);
-    }, [sessionsDrillController.current?.key]);
+    }, [sessionViewOnTop]);
 
     const handleOpenTabSelect = (tab) => {
         if (currentRole === 'supervisor') {
@@ -473,6 +474,34 @@ const AppFlow = ({
 
     const topLesson = session.lessonsList.find((l) => l.status === 'in-progress' || (l.progress != null && l.progress > 0 && l.status !== 'done'))
         || session.assignedList?.[0];
+
+    const renderLessonView = () => (
+        <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
+            <LessonViewBody
+                hasOwnFrame={false}
+                lesson={session.currentLesson}
+                question={session.currentQuestion}
+                answer={session.currentAnswer}
+                feedbackStatus={session.currentFeedbackStatus}
+                feedback={session.currentFeedback}
+                feedbackUsed={session.currentFeedbackUsed}
+                rating={session.currentRating}
+                isReadOnly={session.isReadOnly}
+                saved={!session.saveFailed}
+                saveFailed={session.saveFailed}
+                onSidebarChange={setFormSidebar}
+                onAnswerChange={session.handleAnswerChange}
+                onGetFeedback={session.handleGetFeedback}
+                onSubmitRating={session.handleSubmitRating}
+                onRevise={session.handleRevise}
+                onNext={session.handleNext}
+                onBack={session.handleBack}
+                onOpenSection={session.handleOpenSection}
+                onSaveAndExit={session.handleSaveAndExit}
+                onExitToLessons={session.handleExitToLessons}
+            />
+        </div>
+    );
 
     const handleOpenLesson = (lessonId, source, controller) => {
         const opened = session.openLesson(lessonId);
@@ -594,33 +623,7 @@ const AppFlow = ({
                                     controller={lessonsDrillController}
                                     renderView={(entry, controller) => {
                                         if (entry.screen === 'lesson' && session.currentLesson) {
-                                            return (
-                                                <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
-                                                    <LessonViewBody
-                                                        hasOwnFrame={false}
-                                                        lesson={session.currentLesson}
-                                                        question={session.currentQuestion}
-                                                        answer={session.currentAnswer}
-                                                        feedbackStatus={session.currentFeedbackStatus}
-                                                        feedback={session.currentFeedback}
-                                                        feedbackUsed={session.currentFeedbackUsed}
-                                                        rating={session.currentRating}
-                                                        isReadOnly={session.isReadOnly}
-                                                        saved={!session.saveFailed}
-                                                        saveFailed={session.saveFailed}
-                                                        onSidebarChange={setFormSidebar}
-                                                        onAnswerChange={session.handleAnswerChange}
-                                                        onGetFeedback={session.handleGetFeedback}
-                                                        onSubmitRating={session.handleSubmitRating}
-                                                        onRevise={session.handleRevise}
-                                                        onNext={session.handleNext}
-                                                        onBack={session.handleBack}
-                                                        onOpenSection={session.handleOpenSection}
-                                                        onSaveAndExit={session.handleSaveAndExit}
-                                                        onExitToLessons={session.handleExitToLessons}
-                                                    />
-                                                </div>
-                                            );
+                                            return renderLessonView();
                                         }
 
                                         return (
@@ -682,33 +685,7 @@ const AppFlow = ({
                                             }
 
                                             if (entry.screen === 'lesson' && session.currentLesson) {
-                                                return (
-                                                    <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
-                                                        <LessonViewBody
-                                                            hasOwnFrame={false}
-                                                            lesson={session.currentLesson}
-                                                            question={session.currentQuestion}
-                                                            answer={session.currentAnswer}
-                                                            feedbackStatus={session.currentFeedbackStatus}
-                                                            feedback={session.currentFeedback}
-                                                            feedbackUsed={session.currentFeedbackUsed}
-                                                            rating={session.currentRating}
-                                                            isReadOnly={session.isReadOnly}
-                                                            saved={!session.saveFailed}
-                                                            saveFailed={session.saveFailed}
-                                                            onSidebarChange={setFormSidebar}
-                                                            onAnswerChange={session.handleAnswerChange}
-                                                            onGetFeedback={session.handleGetFeedback}
-                                                            onSubmitRating={session.handleSubmitRating}
-                                                            onRevise={session.handleRevise}
-                                                            onNext={session.handleNext}
-                                                            onBack={session.handleBack}
-                                                            onOpenSection={session.handleOpenSection}
-                                                            onSaveAndExit={session.handleSaveAndExit}
-                                                            onExitToLessons={session.handleExitToLessons}
-                                                        />
-                                                    </div>
-                                                );
+                                                return renderLessonView();
                                             }
 
                                             return (
@@ -751,33 +728,7 @@ const AppFlow = ({
                                         controller={sessionsDrillController}
                                         renderView={(entry, controller) => {
                                             if (entry.screen === 'lesson' && session.currentLesson) {
-                                                return (
-                                                    <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
-                                                        <LessonViewBody
-                                                            hasOwnFrame={false}
-                                                            lesson={session.currentLesson}
-                                                            question={session.currentQuestion}
-                                                            answer={session.currentAnswer}
-                                                            feedbackStatus={session.currentFeedbackStatus}
-                                                            feedback={session.currentFeedback}
-                                                            feedbackUsed={session.currentFeedbackUsed}
-                                                            rating={session.currentRating}
-                                                            isReadOnly={session.isReadOnly}
-                                                            saved={!session.saveFailed}
-                                                            saveFailed={session.saveFailed}
-                                                            onSidebarChange={setFormSidebar}
-                                                            onAnswerChange={session.handleAnswerChange}
-                                                            onGetFeedback={session.handleGetFeedback}
-                                                            onSubmitRating={session.handleSubmitRating}
-                                                            onRevise={session.handleRevise}
-                                                            onNext={session.handleNext}
-                                                            onBack={session.handleBack}
-                                                            onOpenSection={session.handleOpenSection}
-                                                            onSaveAndExit={session.handleSaveAndExit}
-                                                            onExitToLessons={session.handleExitToLessons}
-                                                        />
-                                                    </div>
-                                                );
+                                                return renderLessonView();
                                             }
 
                                             if (entry.key === 'session') {
@@ -788,8 +739,15 @@ const AppFlow = ({
                                                             view={sessionView}
                                                             onLeave={() => climbOutOfSessionView(entry)}
                                                             onLearnMore={(tip) => {
-                                                                const lessonId = tip?.learnMore?.id ?? tip?.learnMore?.lessonId;
-                                                                if (lessonId) handleOpenLesson(lessonId, 'tip', controller);
+                                                                const lessonId = tip?.learnMore?.lessonId;
+                                                                if (!lessonId) return;
+                                                                const opened = session.openLesson(lessonId);
+                                                                if (!opened) return;
+                                                                const fromElement = rootRef.current?.querySelector(`[data-drill-row="${CSS.escape(String(tip.id))}"]`);
+                                                                controller.drill(
+                                                                    { screen: 'lesson', lessonId },
+                                                                    { fromElement, originId: tip.id }
+                                                                );
                                                             }}
                                                             onSidebarChange={handleSessionSidebarChange}
                                                         />

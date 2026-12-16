@@ -106,10 +106,13 @@ export const DRAWN_CHECK_YOURSELF_QUESTION = {
 
 export const DRAWN_CHECK_YOURSELF_ANSWER = '“Let’s do the first step together, then you try the next one.”';
 
+// This lesson has no content of its own drawn yet and stands on the drawn lesson's sections until it does.
 export const DRAWN_PROMPTING_LESSON = {
     ...DRAWN_LESSON,
     id: PROMPTING_LESSON.id,
     title: PROMPTING_LESSON.title,
+    sections: MOTIVATIONAL_STRATEGIES_SECTIONS.map((section) => ({ ...section, done: false })),
+    currentSectionId: MOTIVATIONAL_STRATEGIES_SECTIONS[0].id,
 };
 
 export const JOURNEY_LESSON_CONTENT = {

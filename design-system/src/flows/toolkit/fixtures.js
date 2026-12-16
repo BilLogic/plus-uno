@@ -161,7 +161,7 @@ const EXPLAIN_IT_BACK = CLIPS.find((clip) => clip.id === 'explain-it-back');
 /**
  * The tip Get ready opens with, one line carried from the tutor's last
  * feedback. `source` says where it came from (the tip's tooltip). `learnMore`
- * is null when there is no lesson behind the tip; its `id` gives the lesson
+ * is null when there is no lesson behind the tip; its `lessonId` gives the lesson
  * behind the tip, and `holds` names the lesson and clip (Learn more's tooltip),
  * null where none is drawn. The first-session tip is a general one with no
  * earlier feedback to name.
@@ -172,7 +172,6 @@ export const GET_READY_TIPS = {
         text: `Next time, try asking ${STUDENTS[0].firstName} to walk you through her work before you move on.`,
         source: `From your Nov 2 to 13 feedback · AI Coach, approved by ${SUPERVISOR.name} · Seen in 3 sessions, ${STUDENTS[0].firstName} is on your likely list`,
         learnMore: {
-            id: PROMPTING_LESSON.id,
             lessonId: PROMPTING_LESSON.id,
             holds: `Lesson · ${PROMPTING_LESSON.title} · ${PROMPTING_LESSON.length}. Clip · How ${EXPLAIN_IT_BACK.by.split(' ')[0]} did it · 0:42`,
         },

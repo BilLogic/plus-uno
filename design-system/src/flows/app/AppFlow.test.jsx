@@ -17,6 +17,7 @@ import {
     DRAWN_ANSWER,
     DRAWN_FEEDBACK_1,
     JOURNEY_LESSON_CONTENT,
+    MOTIVATIONAL_STRATEGIES_SECTIONS,
 } from '../training/lessons/lessonFixtures.js';
 import AppFlow, { FLOW_PATTERNS } from './AppFlow.jsx';
 import { answerSessionInformation } from '../toolkit/reflection/SessionInformationStep.play.js';
@@ -1864,15 +1865,22 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             await user.click(screen.getByRole('button', { name: 'Learn more' }));
 
-            const lessonH1 = await screen.findByRole('heading', { level: 1, name: 'Prompting Students to Explain' });
-            expect(lessonH1).toBeInTheDocument();
+            await screen.findByRole('heading', { level: 1, name: 'Prompting Students to Explain' });
+            const sectionsList = within(nav()).getByRole('list', { name: 'Lesson sections' });
+            for (const section of MOTIVATIONAL_STRATEGIES_SECTIONS) {
+                within(sectionsList).getByRole('button', { name: section.title });
+            }
 
             const backBtn = await within(nav()).findByRole('button', { name: 'Lessons' });
             await user.click(backBtn);
 
-            await getReady();
+            await screen.findByRole('heading', { level: 1, name: 'Get ready' });
+            const stagesList = within(nav()).getByRole('list', { name: 'Session stages' });
+            expect(within(stagesList).getAllByRole('button').length).toBeGreaterThan(0);
+            expect(stage('Get ready')).toHaveAttribute('aria-current', 'page');
             const restoredStep = screen.getByRole('checkbox', { name: "Join the room in Zoom and tell your lead tutor you've joined" });
             expect(restoredStep).toBeChecked();
+            expect(screen.getByRole('button', { name: 'Learn more' })).toHaveFocus();
         });
     });
 
