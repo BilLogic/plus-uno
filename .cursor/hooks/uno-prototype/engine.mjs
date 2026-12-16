@@ -67,6 +67,18 @@ function ownText(prompt) {
 }
 
 /**
+ * The designer's own text plus what they pasted. A pasted PRD link is theirs to
+ * hand over, so it counts toward the PRD reference; it never starts the intake,
+ * which reads `ownText` alone.
+ * @param {string} prompt
+ */
+function ownTextWithPastes(prompt) {
+  return ownText(
+    String(prompt).replace(/<pasted_content\b[^>]*>([\s\S]*?)<\/pasted_content>/gi, '\n$1\n'),
+  );
+}
+
+/**
  * Strip quoted text and non-invocation code spans so mentions of the command
  * inside a report or quote do not start the intake.
  * @param {string} prompt
@@ -137,8 +149,8 @@ const NON_PRD_PATH =
  */
 export function extractPrdRef(prompt) {
   const text = String(prompt || '');
-  const notion = text.match(/https?:\/\/(?:[\w-]+\.)?notion\.(?:so|site)\/[^\s<>)\]"']+/i);
-  const local = text.match(/(?:^|[\s(])((?:\.{0,2}\/|~\/)?[\w./@-]+\.md)(?=$|[\s),.;:])/i);
+  const notion = text.match(/https?:\/\/(?:[\w-]+\.)?notion\.(?:so|site|com)\/[^\s<>)\]"'`]+/i);
+  const local = text.match(/(?:^|[\s(`])((?:\.{0,2}\/|~\/)?[\w./@-]+\.md)(?=$|[\s),.;:`])/i);
   const localRef =
     local?.[1] && !NON_PRD_PATH.test(local[1]) && /\/|prd/i.test(local[1]) ? local[1] : null;
   const ref = notion?.[0] || localRef || null;
@@ -354,10 +366,11 @@ export function handleSubmit(input) {
   const file = cardPath(sessionId, dir);
   let card = readCard(sessionId, dir);
   const started = isExplicitStart(prompt);
+  const ownWithPastes = ownTextWithPastes(prompt);
 
   if (!card || card.status === 'closed') {
     if (!started) return { continue: true };
-    card = startCardFor(sessionId, own);
+    card = startCardFor(sessionId, ownWithPastes);
     writeCard(sessionId, card, dir);
     return { continue: true, agent_message: startMessage(card, file) };
   }
@@ -395,7 +408,7 @@ export function handleSubmit(input) {
   }
 
   // A PRD link in a fresh start, while the PRD gate is still unanswered, answers it.
-  const startRef = started && !isFilled(card, 'prd_paste') ? extractPrdRef(own) : null;
+  const startRef = started && !isFilled(card, 'prd_paste') ? extractPrdRef(ownWithPastes) : null;
   if (startRef) {
     card.prd_check = 'Yes';
     card.prd_paste = startRef;
@@ -446,7 +459,7 @@ export function handleSubmit(input) {
       };
     }
     if (started) {
-      card = startCardFor(sessionId, own);
+      card = startCardFor(sessionId, ownWithPastes);
       writeCard(sessionId, card, dir);
       return { continue: true, agent_message: startMessage(card, file) };
     }

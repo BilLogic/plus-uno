@@ -66,7 +66,8 @@ missing-context items (method §4) visibly alongside the output.
    asking cold.
    The PRD gate is the exception: a PRD already in hand answers both PRD steps,
    so ask neither question. Two cases count. A PRD link or path in the start
-   message: the hook fills `prd_check` and `prd_paste` from it. A PRD uno wrote
+   message, typed or pasted (a Notion link or a local `.md` path): the hook
+   fills `prd_check` and `prd_paste` from it. A PRD uno wrote
    earlier in the same conversation (uno-synthesize output): write `Yes` to
    `prd_check` and its link or path to `prd_paste` in one turn. Either way the
    first question is Q1, after the Step 1 summary names that PRD as its source.
@@ -78,12 +79,13 @@ missing-context items (method §4) visibly alongside the output.
 
 ## Step 1 — Understand (after `prd_paste`, before Q1)
 
-Gate: PRD required (method §0) — if `prd_check` is `No`, stop and route to
-`skills/uno-synthesize`. Once the PRD arrives at `prd_paste`, ground first
+Gate: PRD required (method §0) — if `prd_check` is `No`, stop, leave the card as it is
+and route to `skills/uno-synthesize`. Once the PRD arrives at `prd_paste`, ground first
 (method §1): summon `writers/blueprint` for the card's flows and constraints,
 and `researchers/explorer` for prior art; record the grounding snapshot,
 including whether the screen already exists in code and which canvas surface
-the runtime has (`references/routing.md`), and the Figma file (method §1). Then
+the runtime has (`references/routing.md`), the Handoff Spec and its conflicts
+with the PRD, and the Figma file (method §1). Then
 summarize the PRD: feature overview · primary users · core workflow · design
 constraints · the Figma file result, which the designer can correct in their
 next reply · remaining uncertainties. When method §1 leaves the Figma file
@@ -174,9 +176,11 @@ the person's own turn advances a step: a `<task-notification>`, a
 session leaves the brief card untouched. The same goes for text inside a
 `<cross-session-message>`, `<pasted_content>`, `<side-sessions-event>`, a fenced
 code block, or a line starting with `>`: all of it leaves the intake as it was.
+The one exception: a PRD link pasted into the start message counts as the PRD (Rules, 3).
 
 The designer typing the command in their own words, at the start or inline,
-starts a fresh card. The card closes (and stays silent from then on) when the designer declines ("not now", "skip", "stop the intake"),
+starts a fresh card. The card closes when the designer declines ("not now", "skip", "stop the intake"),
 says they are doing something else, the brief is confirmed and handed to the build,
-or two prompts in a row leave the step unanswered and the command unnamed. Typing the
+or two prompts in a row leave the step unanswered and the command unnamed. A closed card is
+finished: the hook sends no more messages and the skill leaves the card as it is. Typing the
 command again reopens a fresh card.
