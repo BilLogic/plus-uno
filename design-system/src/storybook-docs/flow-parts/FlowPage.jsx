@@ -88,7 +88,7 @@ export const FlowPage = ({
                                     flexDirection: 'column',
                                     gap: 'var(--stack-md)',
                                     paddingBottom: 'var(--stack-lg)',
-                                    borderBottom: 'var(--border-width-default) solid var(--ds-border-subtle)',
+                                    borderBottom: 'var(--border-width-default) solid var(--ds-border)',
                                 }}
                             >
                                 {/* The step and the parts it uses */}

@@ -33,7 +33,7 @@ export const ScaledScreenFrame = ({ storyId, label, href, linkText }) => {
         if (near || !container) return undefined;
         const observer = new IntersectionObserver(
             (entries) => { if (entries.some((entry) => entry.isIntersecting)) setNear(true); },
-            { rootMargin: '200px' },
+            { rootMargin: '200px' }, /* docs-literal: not a size on the page; how far outside the viewport a frame starts loading */
         );
         observer.observe(container);
         return () => observer.disconnect();
