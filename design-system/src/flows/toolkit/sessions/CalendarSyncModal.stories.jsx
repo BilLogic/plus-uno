@@ -2,17 +2,16 @@ import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import CalendarSyncModal, { DELAY_LINE, GOOGLE_ADD_BY_URL, TOOLTIP_APPLE, TOOLTIP_GOOGLE } from './CalendarSyncModal.jsx';
+import CalendarSyncModal, { GOOGLE_ADD_BY_URL, TOOLTIP_APPLE, TOOLTIP_GOOGLE } from './CalendarSyncModal.jsx';
 import * as stories from './CalendarSyncModal.stories.jsx';
 
 export const ANATOMY = [
     { label: 'Modal', selector: '[role="dialog"]', component: 'Modal, 6 columns', description: 'Passive: Close only. Opens the same from every entry point', side: 'top', at: 'start', holds: true },
     { label: 'Title', selector: '.plus-dialog-title', component: 'Heading', description: '"Calendar sync"', side: 'start', at: 'middle' },
     { label: 'Subtitle', selector: '.plus-dialog-description', component: 'Page-specific', description: 'What syncing does, ending in Learn more, which opens the help article in a new tab', side: 'start', at: 'middle' },
-    { label: 'When calendars update', selector: '[aria-label="When calendars update"]', component: 'IconButton, subtle, compact', description: 'Its Tooltip gives how often each calendar updates and that Sessions always shows the latest', side: 'end', at: 'start' },
     { label: 'Close', selector: '.plus-close-btn', component: 'CloseButton, subtle', description: 'Closes the Modal; focus returns to the control that opened it', side: 'end', at: 'start' },
-    { label: 'Google Calendar', selector: '.plus-template-card:first-child', component: 'Card with Image and Button, compact', description: 'The Google Calendar mark above the name. Copy link copies the feed link; its Tooltip gives how often Google updates', side: 'start', at: 'middle' },
-    { label: 'Apple Calendar', selector: '.plus-template-card:last-child', component: 'Card with Image and Button, compact', description: 'The Apple Calendar mark above the name. Open in Apple hands the link to the system; its Tooltip gives how often Apple updates', side: 'end', at: 'middle' },
+    { label: 'Google Calendar', selector: '[data-calendar="google"]', component: 'Card, default, clickable as a whole, with a logo Tile', description: 'The Google Calendar mark, Use GCal, then what choosing it does: Copy link copies the feed link. Its Tooltip gives how often Google updates', side: 'start', at: 'middle' },
+    { label: 'Apple Calendar', selector: '[data-calendar="apple"]', component: 'Card, default, clickable as a whole, with a logo Tile', description: 'The Apple Calendar mark, Use iCal, then what choosing it does: Open in Apple hands the link to the system. Its Tooltip gives how often Apple updates', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [
@@ -21,6 +20,10 @@ export const RULES = [
     'When Apple Calendar does not take the link, the link is copied instead.',
     'A message stays until it is dismissed or the Modal closes.',
 ];
+
+/** Each calendar's button, by the name its mark, label and action line give it. */
+const GOOGLE = 'Use GCal Copy link';
+const APPLE = 'Use iCal Open in Apple';
 
 const FEED = 'https://app.example.edu/calendar/feed/sample-token.ics';
 
@@ -119,16 +122,17 @@ export const Default = {
         await expect(learnMore).toHaveAttribute('href', 'https://help.example.edu/calendar-sync');
         await expect(learnMore).toHaveAttribute('target', '_blank');
         await expect(learnMore).toHaveAttribute('rel', expect.stringContaining('noopener'));
-        await expect(within(dialog).getAllByRole('button').map((button) => button.textContent || button.getAttribute('aria-label')))
-            .toEqual(['When calendars update', 'Close', 'Copy link', 'Open in Apple']);
-        // The delays sit behind the info button, described by it, not as a line of text.
-        await expect(within(dialog).getByRole('button', { name: 'When calendars update' })).toHaveAccessibleDescription(DELAY_LINE);
-        await expect(within(dialog).queryByText(DELAY_LINE, { selector: 'p' })).toBeNull();
-        // Each mark sits in its Card's title, decorative: the name beside it says which calendar.
-        const cards = dialog.querySelectorAll('.plus-template-card');
-        await expect([...cards].map((card) => card.querySelector('img')?.getAttribute('alt'))).toEqual(['', '']);
-        await expect(within(dialog).getByRole('heading', { name: 'Google Calendar' })).toBeInTheDocument();
-        await expect(within(dialog).getByRole('heading', { name: 'Apple Calendar' })).toBeInTheDocument();
+        await expect(within(dialog).getAllByRole('button').length).toBe(3);
+        await expect(within(dialog).getByRole('button', { name: 'Close' })).toBeInTheDocument();
+        // No delay line: each tile's Tooltip gives its calendar's delay, and Learn more the rest.
+        await expect(dialog).not.toHaveTextContent('Sessions always shows the latest');
+        // Each calendar is one button: its mark (decorative, the name says which calendar), its name and what it does.
+        const tiles = [GOOGLE, APPLE].map((name) => within(dialog).getByRole('button', { name }));
+        for (const tile of tiles) {
+            await expect(tile).toHaveClass('plus-template-card');
+            await expect(tile).toHaveAttribute('tabindex', '0');
+            await expect(tile.querySelector('img')).toHaveAttribute('alt', '');
+        }
         await expect(dialog.querySelector('[data-testid="calendar-sync-message"]')).toBeNull();
     },
 };
@@ -207,17 +211,11 @@ export const TestFocusTooltipsAndClose = {
         const close = within(dialog).getByRole('button', { name: 'Close' });
         await waitFor(() => expect(close).toHaveFocus());
 
-        await userEvent.tab({ shift: true });
-        await expect(within(dialog).getByRole('button', { name: 'When calendars update' })).toHaveFocus();
-        await waitFor(() => expect(document.body.querySelector('[role="tooltip"]')).toHaveTextContent(DELAY_LINE));
         await userEvent.tab();
-        await expect(close).toHaveFocus();
-
-        await userEvent.tab();
-        await expect(within(dialog).getByRole('button', { name: 'Copy link' })).toHaveFocus();
+        await expect(within(dialog).getByRole('button', { name: GOOGLE })).toHaveFocus();
         await waitFor(() => expect(document.body.querySelector('[role="tooltip"]')).toHaveTextContent(TOOLTIP_GOOGLE));
         await userEvent.tab();
-        await expect(within(dialog).getByRole('button', { name: 'Open in Apple' })).toHaveFocus();
+        await expect(within(dialog).getByRole('button', { name: APPLE })).toHaveFocus();
         await waitFor(() => expect(document.body.querySelector('[role="tooltip"]')).toHaveTextContent(TOOLTIP_APPLE));
 
         args.onClose.mockClear();
@@ -236,7 +234,7 @@ export const TestCopyLink = {
     play: async ({ canvasElement, args }) => {
         const dialog = dialogOf(canvasElement);
         args.copy.mockClear();
-        const copyLink = within(dialog).getByRole('button', { name: 'Copy link' });
+        const copyLink = within(dialog).getByRole('button', { name: GOOGLE });
         await userEvent.click(copyLink);
         await expect(args.copy).toHaveBeenCalledWith(FEED);
         await expect(await within(dialog).findByText('Link copied')).toBeInTheDocument();
@@ -256,7 +254,7 @@ export const TestCopyLinkRefused = {
     render: (args) => <Live {...args} />,
     play: async ({ canvasElement }) => {
         const dialog = dialogOf(canvasElement);
-        await userEvent.click(within(dialog).getByRole('button', { name: 'Copy link' }));
+        await userEvent.click(within(dialog).getByRole('button', { name: GOOGLE }));
         await expect(await within(dialog).findByText('Copy the link')).toBeInTheDocument();
         await expect(dialog).not.toHaveTextContent('Link copied');
         await expect(within(dialog).getByRole('textbox', { name: 'Calendar link' })).toHaveValue(FEED);
@@ -272,7 +270,7 @@ export const TestAppleOpens = {
         const dialog = dialogOf(canvasElement);
         args.copy.mockClear();
         args.openApple.mockClear();
-        await userEvent.click(within(dialog).getByRole('button', { name: 'Open in Apple' }));
+        await userEvent.click(within(dialog).getByRole('button', { name: APPLE }));
         await waitFor(() => expect(args.openApple).toHaveBeenCalledWith('webcal://app.example.edu/calendar/feed/sample-token.ics'));
         await expect(dialog.querySelector('[data-testid="calendar-sync-message"]')).toBeNull();
         await expect(args.copy).not.toHaveBeenCalled();
@@ -288,7 +286,7 @@ export const TestAppleDoesNotOpen = {
     play: async ({ canvasElement, args }) => {
         const dialog = dialogOf(canvasElement);
         args.copy.mockClear();
-        const openInApple = within(dialog).getByRole('button', { name: 'Open in Apple' });
+        const openInApple = within(dialog).getByRole('button', { name: APPLE });
         await userEvent.click(openInApple);
         await expect(await within(dialog).findByText('Link copied')).toBeInTheDocument();
         await expect(dialog).toHaveTextContent('Apple Calendar did not open.');
@@ -302,20 +300,21 @@ export const TestAppleDoesNotOpen = {
 
 /* ---------- Fit ---------- */
 
-/** What the open Modal gets wrong: anything clipped, a Button on two lines, the two Buttons off one line. */
+/** What the open Modal gets wrong: anything clipped, a tile's name or action on two lines, the two tiles off one line. */
 const fitFaults = (dialog) => {
     const clipped = [...dialog.querySelectorAll('*')]
         .filter((el) => !el.closest('.visually-hidden') && el.tagName !== 'INPUT')
         .filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible')
         .map((el) => `clipped: ${el.textContent.trim().slice(0, 40)}`);
-    const buttons = ['Copy link', 'Open in Apple'].map((name) => within(dialog).getByRole('button', { name }));
+    const buttons = [GOOGLE, APPLE].map((name) => within(dialog).getByRole('button', { name }));
     const wrapped = buttons
-        .filter((button) => button.getBoundingClientRect().height > 1.5 * parseFloat(getComputedStyle(button).lineHeight) + 16)
-        .map((button) => `button on two lines: ${button.textContent}`);
+        .flatMap((button) => [...button.querySelectorAll('.body-default, .body-sm')])
+        .filter((line) => line.getBoundingClientRect().height > 1.5 * parseFloat(getComputedStyle(line).lineHeight))
+        .map((line) => `on two lines: ${line.textContent}`);
     const [first, second] = buttons.map((button) => Math.round(button.getBoundingClientRect().top));
     const outside = dialog.getBoundingClientRect().right > dialog.parentElement.closest('[data-fit]').getBoundingClientRect().right
         ? ['Modal wider than the screen'] : [];
-    return [...new Set([...clipped, ...wrapped, ...(first === second ? [] : ['Buttons off one line']), ...outside])];
+    return [...new Set([...clipped, ...wrapped, ...(first === second ? [] : ['tiles off one line']), ...outside])];
 };
 
 const fitStory = (width) => ({

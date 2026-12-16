@@ -1,7 +1,7 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, CloseButton, IconButton, Image, Link, SectionMessage, TextField, Tooltip, VisuallyHidden } from '@/components';
+import { CloseButton, Icon, Image, Link, SectionMessage, TextField, Tooltip } from '@/components';
 import { Card, Modal } from '@/templates';
 
 import googleCalendarMark from '@/assets/images/icons/google-calendar.png';
@@ -21,8 +21,6 @@ const OPEN_WAIT_MS = 1500;
 export const TOOLTIP_GOOGLE = 'Updates every 8–24 hours. No manual refresh.';
 export const TOOLTIP_APPLE = 'Updates about hourly. You can refresh anytime.';
 
-/** Both delays and what Sessions shows, behind the info button by the title: each calendar's Button says its own on hover. */
-export const DELAY_LINE = 'Google updates every 8–24 hours and Apple about hourly. Sessions always shows the latest.';
 
 const GOOGLE_STEPS = 'In Google Calendar, open Other calendars, choose +, then From URL, and paste it.';
 
@@ -75,15 +73,55 @@ const defaultOpenApple = (url) => new Promise((resolve) => {
     window.location.assign(url);
 });
 
-/** A calendar's mark above its name. The name says which calendar, so the mark is decorative. */
-const CalendarTitle = ({ mark, name }) => (
-    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--stack-sm)' }}>
-        <Image src={mark} alt="" fit="natural" style={{ width: 'var(--image-xl)', height: 'var(--image-xl)' }} />
-        {name}
-    </span>
-);
+/**
+ * One calendar as one button, as the Handoff Spec draws it: the mark, the calendar's name and what choosing it does,
+ * centered on a bordered Card clickable as a whole. Its Tooltip gives how often that calendar updates.
+ */
+const CalendarTile = ({ calendar, tileRef, mark, name, action, icon, tooltip, onActivate }) => {
+    const onKeyDown = (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        onActivate();
+    };
+    return (
+        <Tooltip text={tooltip} placement="top">
+            <div ref={tileRef} style={{ display: 'grid' }}>
+                <Card
+                    data-calendar={calendar}
+                    surface="default"
+                    role="button"
+                    tabIndex={0}
+                    onClick={onActivate}
+                    onKeyDown={onKeyDown}
+                    header={(
+                        <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--card-stack-sm)', textAlign: 'center' }}>
+                            {/* The mark has its own rounded square, so it sits bare rather than in a Tile's frame. Decorative: the name says which calendar. */}
+                            <span style={{ display: 'block', inlineSize: 'var(--image-xl)', blockSize: 'var(--image-xl)' }}>
+                                <Image src={mark} alt="" />
+                            </span>
+                            <span className="body-default" style={{ color: 'var(--ds-text-brand)' }}>{name}</span>
+                            <span className="body-sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', color: 'var(--ds-text-subtle)' }}>
+                                <Icon name={icon} size={12} />
+                                {action}
+                            </span>
+                        </span>
+                    )}
+                />
+            </div>
+        </Tooltip>
+    );
+};
 
-CalendarTitle.propTypes = { mark: PropTypes.string.isRequired, name: PropTypes.string.isRequired };
+CalendarTile.propTypes = {
+    calendar: PropTypes.oneOf(['google', 'apple']).isRequired,
+    tileRef: PropTypes.shape({ current: PropTypes.any }).isRequired,
+    mark: PropTypes.string.isRequired,
+    name: PropTypes.string.isRequired,
+    action: PropTypes.string.isRequired,
+    icon: PropTypes.string.isRequired,
+    tooltip: PropTypes.string.isRequired,
+    onActivate: PropTypes.func.isRequired,
+};
 
 /**
  * Calendar sync: subscribe a calendar to all of the tutor's sessions. Two choices and nothing per session: Google
@@ -100,10 +138,9 @@ const CalendarSyncModal = ({
     initialMessage = null,
 }) => {
     const [message, setMessage] = useState(initialMessage);
-    const delayId = useId();
     const closeButton = useRef(null);
-    const googleButton = useRef(null);
-    const appleButton = useRef(null);
+    const googleTile = useRef(null);
+    const appleTile = useRef(null);
     const raisedBy = useRef(null);
     // Which opening this is: a copy or a hand-over that settles after the Modal closed belongs to an opening that is gone.
     const opening = useRef(0);
@@ -126,12 +163,12 @@ const CalendarSyncModal = ({
     };
 
     const onCopyLink = () => {
-        raisedBy.current = googleButton;
+        raisedBy.current = googleTile;
         return copyLink({ copied: 'copied', byHand: 'copyByHand' });
     };
 
     const onOpenApple = async () => {
-        raisedBy.current = appleButton;
+        raisedBy.current = appleTile;
         const mine = opening.current;
         const taken = await openApple(webcalOf(feedHref));
         if (!taken && mine === opening.current) await copyLink({ copied: 'appleCopied', byHand: 'appleCopyByHand' });
@@ -140,7 +177,7 @@ const CalendarSyncModal = ({
     // The message leaves with its Dismiss under focus: focus goes back to the action that raised it.
     const dismiss = () => {
         setMessage(null);
-        raisedBy.current?.current?.focus();
+        raisedBy.current?.current?.querySelector('[role="button"]')?.focus();
     };
 
     const shown = MESSAGES[message];
@@ -164,20 +201,7 @@ const CalendarSyncModal = ({
                 onClose={onClose}
                 // The header's Close, drawn here so the Modal can hand it focus on open.
                 showCloseButton={false}
-                headerActions={(
-                    <>
-                        <IconButton
-                            icon="circle-info"
-                            label="When calendars update"
-                            tooltip={DELAY_LINE}
-                            appearance="subtle"
-                            spacing="compact"
-                            aria-describedby={delayId}
-                        />
-                        <VisuallyHidden id={delayId}>{DELAY_LINE}</VisuallyHidden>
-                        <CloseButton ref={closeButton} label="Close" onClick={onClose} />
-                    </>
-                )}
+                headerActions={<CloseButton ref={closeButton} label="Close" onClick={onClose} />}
             >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
                     {shown ? (
@@ -196,22 +220,26 @@ const CalendarSyncModal = ({
                             ) : null}
                         </div>
                     ) : null}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--inline-xl)' }}>
-                        <Card
-                            title={<CalendarTitle mark={googleCalendarMark} name="Google Calendar" />}
-                            footer={(
-                                <Tooltip text={TOOLTIP_GOOGLE} placement="top">
-                                    <Button ref={googleButton} text="Copy link" spacing="compact" onClick={onCopyLink} />
-                                </Tooltip>
-                            )}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--inline-md)' }}>
+                        <CalendarTile
+                            calendar="google"
+                            tileRef={googleTile}
+                            mark={googleCalendarMark}
+                            name="Use GCal"
+                            action="Copy link"
+                            icon="link"
+                            tooltip={TOOLTIP_GOOGLE}
+                            onActivate={onCopyLink}
                         />
-                        <Card
-                            title={<CalendarTitle mark={appleCalendarMark} name="Apple Calendar" />}
-                            footer={(
-                                <Tooltip text={TOOLTIP_APPLE} placement="top">
-                                    <Button ref={appleButton} text="Open in Apple" spacing="compact" onClick={onOpenApple} />
-                                </Tooltip>
-                            )}
+                        <CalendarTile
+                            calendar="apple"
+                            tileRef={appleTile}
+                            mark={appleCalendarMark}
+                            name="Use iCal"
+                            action="Open in Apple"
+                            icon="arrow-up-right-from-square"
+                            tooltip={TOOLTIP_APPLE}
+                            onActivate={onOpenApple}
                         />
                     </div>
                 </div>
