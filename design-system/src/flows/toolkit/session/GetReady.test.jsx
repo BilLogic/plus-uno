@@ -136,7 +136,7 @@ describe('Get ready: the tip', () => {
         const tip = screen.getByText('Next time, try asking Iris to walk you through her work before you move on.');
         expect(tip).toHaveAccessibleDescription('From your Nov 2 to 13 feedback · AI Coach, approved by Sam R. · Seen in 3 sessions, Iris is on your likely list');
         expect(screen.getByRole('button', { name: 'Learn more' }))
-            .toHaveAccessibleDescription('Lesson · Asking students to explain their work · 6 min. Clip · How Diego did it · 0:42');
+            .toHaveAccessibleDescription('Lesson · Prompting Students to Explain · 12 min. Clip · How Diego did it · 0:42');
     });
 
     it('draws a supervisor\'s item with its source and no Learn more', async () => {

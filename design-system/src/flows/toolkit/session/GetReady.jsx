@@ -40,7 +40,7 @@ const tipShape = PropTypes.shape({
     id: PropTypes.string.isRequired,
     text: PropTypes.string.isRequired,
     source: PropTypes.string,
-    learnMore: PropTypes.shape({ holds: PropTypes.string }),
+    learnMore: PropTypes.shape({ id: PropTypes.string, lessonId: PropTypes.string, holds: PropTypes.string }),
 });
 
 TipRow.propTypes = {

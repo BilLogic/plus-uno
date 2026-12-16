@@ -1850,6 +1850,30 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await screen.findByRole('heading', { level: 1, name: 'Session information' });
             expect(noRecording()).toBeChecked();
         });
+
+        it('Learn more on the Get ready tip opens its lesson in the connected app and Back returns to Get ready with the step checked', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" />);
+            await openList(user);
+            await user.click(screen.getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }));
+            await getReady();
+
+            const step = screen.getByRole('checkbox', { name: "Join the room in Zoom and tell your lead tutor you've joined" });
+            await user.click(step);
+            expect(step).toBeChecked();
+
+            await user.click(screen.getByRole('button', { name: 'Learn more' }));
+
+            const lessonH1 = await screen.findByRole('heading', { level: 1, name: 'Prompting Students to Explain' });
+            expect(lessonH1).toBeInTheDocument();
+
+            const backBtn = await within(nav()).findByRole('button', { name: 'Lessons' });
+            await user.click(backBtn);
+
+            await getReady();
+            const restoredStep = screen.getByRole('checkbox', { name: "Join the room in Zoom and tell your lead tutor you've joined" });
+            expect(restoredStep).toBeChecked();
+        });
     });
 
     describe('Story play loop', () => {

@@ -5,6 +5,10 @@
  * Plain data only: the LessonView flow and its stories read these values.
  */
 
+import { LESSONS_27 } from './fixtures.js';
+
+const PROMPTING_LESSON = LESSONS_27.find((lesson) => lesson.id === 'prompting-students-to-explain');
+
 export const MOTIVATIONAL_STRATEGIES_SECTIONS = [
     { id: 'why-motivation-dips', title: 'Why motivation dips', done: true },
     { id: 'value-and-expectancy', title: 'Value and expectancy', done: true },
@@ -102,9 +106,23 @@ export const DRAWN_CHECK_YOURSELF_QUESTION = {
 
 export const DRAWN_CHECK_YOURSELF_ANSWER = '“Let’s do the first step together, then you try the next one.”';
 
+export const DRAWN_PROMPTING_LESSON = {
+    ...DRAWN_LESSON,
+    id: PROMPTING_LESSON.id,
+    title: PROMPTING_LESSON.title,
+};
+
 export const JOURNEY_LESSON_CONTENT = {
     'using-motivational-strategies': {
         lesson: DRAWN_LESSON,
+        questions: {
+            'try-it-why-do-we-even-need-this': DRAWN_QUESTION,
+        },
+        doneFeedback: DRAWN_FEEDBACK_1,
+        doneRating: 'helpful',
+    },
+    'prompting-students-to-explain': {
+        lesson: DRAWN_PROMPTING_LESSON,
         questions: {
             'try-it-why-do-we-even-need-this': DRAWN_QUESTION,
         },
