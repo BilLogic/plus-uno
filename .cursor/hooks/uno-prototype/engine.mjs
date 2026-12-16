@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const STEPS_FILE = path.join(__dirname, 'intake-steps.json');
-export const BRIEFINGS_DIR = path.join(__dirname, '..', 'briefings');
+export const BRIEFINGS_DIR =
+  process.env.UNO_PROTOTYPE_BRIEFINGS_DIR || path.join(__dirname, '..', 'briefings');
 
 export const INTAKE_SPEC = JSON.parse(fs.readFileSync(STEPS_FILE, 'utf8'));
 export const STEPS = INTAKE_SPEC.steps;

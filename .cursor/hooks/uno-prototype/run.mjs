@@ -28,6 +28,7 @@ async function main() {
     input.hook_event_name === 'SessionEnd' ||
     Boolean(input.session_id && !input.conversation_id);
 
+  // Every run clears cards untouched for a day.
   sweepStaleCards();
 
   // SessionEnd (Cursor sessionEnd or Claude Code SessionEnd): the card stays so a

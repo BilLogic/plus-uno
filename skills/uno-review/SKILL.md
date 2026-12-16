@@ -44,7 +44,7 @@ Suggest proactively when the user says "done", "ready to share", or is about to 
 4b. **Figma write-back artifacts:** run `npm run validate:figma-writeback` + `npm run audit:figma-writeback` on the prototype manifest; fail the review if either fails.
 5. **Merge findings** — dedupe cross-lens overlaps, keep each finding's severity · lens · evidence · reference · re-entry point (method.md § Findings & severity); attach uno-lens's story coverage table (method.md § Story coverage).
 6. **Verdict** per method.md § Verdict & re-entry: `Issues? = Yes` only at severity major+; minors travel as advisory; Design QA blockers hold `Ready for Prod`.
-7. **Score the run** — summon **reviewers/rubric-applier** with `docs/evals/rubrics/uno-review.md`. A live review has no golden defect set, so the applier runs the checks that apply (diagnose-only, 0 out-of-lens findings, story coverage, actionability) and the report states that recall and precision are scored only in eval runs (method.md § Quality bar). A review that skips the step names the step and the reason in its report. Golden scenarios this skill must pass: `docs/evals/scenarios/uno-review.md`.
+7. **Score the run** — summon **reviewers/rubric-applier** with `docs/evals/rubrics/uno-review.md`. A live review runs the checks that apply and reports recall and precision as eval-only; a skipped step is named with its reason (method.md § Quality bar). Golden scenarios this skill must pass: `docs/evals/scenarios/uno-review.md`.
 
 ## Tier-2 loads
 
