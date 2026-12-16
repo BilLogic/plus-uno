@@ -58,6 +58,7 @@ export default {
           : `gap between groups at least ${round(inside + CLEAR_MARGIN)} (8 more than the ${round(inside)} inside ${widest.selector}); weak separation`,
         measured: round(between),
         offset: round(fails ? margin : margin - CLEAR_MARGIN),
+        at: outer.id,
       });
     }
     return findings;

@@ -24,7 +24,7 @@ function judgeValue(value, what, element, steps) {
   if (!(value > 0)) return null;
   const offset = round(value - nearest(value, steps));
   if (Math.abs(offset) <= TOLERANCE) return null;
-  return { selector: element.selector, label: element.label, expected: `${what} on ${between(value, steps)}`, measured: round(value), offset };
+  return { selector: element.selector, label: element.label, expected: `${what} on ${between(value, steps)}`, measured: round(value), offset, at: element.id };
 }
 
 const SIDES = ['inset-top', 'inset-right', 'inset-bottom', 'inset-left'];

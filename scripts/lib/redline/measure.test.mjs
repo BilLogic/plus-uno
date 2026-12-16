@@ -5,8 +5,10 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { drawOverlay } from './draw-overlay.mjs';
 import { judge } from './judge.mjs';
 import { measure } from './measure.mjs';
+import { overlayOf } from './overlay.mjs';
 import { LAYER_LADDER, MEASURE_PARTS } from './parts.mjs';
 import { controlHeights, layerSteps, modalFit, popupPlacement, spacingSteps } from './tokens.mjs';
 
@@ -294,6 +296,88 @@ test('measure: where text sits: title, row, selected tab, disclosure, form and s
     assert.equal(placeOf('Open text').disclosure, null);
     assert.notEqual(placeOf('Cancel form one').objects[0], placeOf('Cancel form two').objects[0]);
     assert.notEqual(placeOf('Select one').objects[0], placeOf('Select two').objects[0]);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('drawOverlay: draws outline boxes and tags matching marks and element bounds', { skip: noBrowser && !required ? `needs a browser: ${noBrowser}` : false }, async () => {
+  assert.equal(noBrowser, null, 'the browser this run requires is missing');
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
+    await page.setContent(`<!doctype html><html><head><style>
+      * { box-sizing: border-box; }
+      body { margin: 0; padding: 20px; font: 14px sans-serif; }
+      .row { display: flex; gap: 8px; }
+      .btn1 { height: 32px; width: 80px; border: 0; padding: 0; }
+      .btn2 { height: 40px; width: 80px; border: 0; padding: 0; }
+    </style></head><body>
+      <div class="row">
+        <button class="btn1">First</button>
+        <button class="btn2">Second</button>
+      </div>
+    </body></html>`);
+    const elements = await page.evaluate(measure, MEASURE_PARTS);
+    const values = {
+      steps: spacingSteps(),
+      heights: controlHeights(),
+      layers: layerSteps(LAYER_LADDER),
+      popup: popupPlacement(),
+      modal: modalFit(),
+    };
+    const findings = judge({ width: 800, height: 600, elements }, values);
+    assert.ok(findings.length >= 1, 'different control heights produce findings');
+    const marks = overlayOf(findings, { width: 800, height: 600, elements });
+    await page.evaluate(drawOverlay, marks);
+
+    const containerExists = await page.evaluate(() => Boolean(document.querySelector('#redline-overlay-root')));
+    assert.equal(containerExists, true, 'overlay container exists');
+
+    const tags = await page.evaluate(() =>
+      [...document.querySelectorAll('.redline-tag')].map((el) => el.textContent.trim())
+    );
+    assert.equal(tags.length, marks.length, 'has one tag per mark');
+    for (let i = 0; i < marks.length; i += 1) {
+      assert.equal(tags[i], marks[i].text, 'each tag text matches its mark');
+    }
+
+    const boxes = await page.evaluate(() => {
+      const root = document.querySelector('#redline-overlay-root');
+      return [...root.querySelectorAll('.redline-box')].map((b) => {
+        const r = b.getBoundingClientRect();
+        return { left: r.left, top: r.top, width: r.width, height: r.height };
+      });
+    });
+
+    const marksWithBoxes = marks.filter((m) => m.box);
+    assert.equal(boxes.length, marksWithBoxes.length, 'each mark with a box has an outline box');
+    for (let i = 0; i < marksWithBoxes.length; i += 1) {
+      const mb = marksWithBoxes[i].box;
+      const b = boxes[i];
+      assert.ok(Math.abs(b.left - mb.left) <= 0.5, `box left ${b.left} matches ${mb.left} within 0.5px`);
+      assert.ok(Math.abs(b.top - mb.top) <= 0.5, `box top ${b.top} matches ${mb.top} within 0.5px`);
+      assert.ok(Math.abs(b.width - mb.width) <= 0.5, `box width ${b.width} matches ${mb.width} within 0.5px`);
+      assert.ok(Math.abs(b.height - mb.height) <= 0.5, `box height ${b.height} matches ${mb.height} within 0.5px`);
+    }
+
+    // Also assert outline boxes match actual DOM elements within 0.5px
+    for (let i = 0; i < findings.length; i += 1) {
+      const f = findings[i];
+      if (typeof f.at === 'string') {
+        const elRect = await page.evaluate((selector) => {
+          const e = document.querySelector(selector);
+          const r = e.getBoundingClientRect();
+          return { left: r.left, top: r.top, width: r.width, height: r.height };
+        }, f.selector);
+        const b = boxes[i];
+        assert.ok(Math.abs(b.left - elRect.left) <= 0.5, `outline matches element left within 0.5px`);
+        assert.ok(Math.abs(b.top - elRect.top) <= 0.5, `outline matches element top within 0.5px`);
+        assert.ok(Math.abs(b.width - elRect.width) <= 0.5, `outline matches element width within 0.5px`);
+        assert.ok(Math.abs(b.height - elRect.height) <= 0.5, `outline matches element height within 0.5px`);
+      }
+    }
   } finally {
     await browser.close();
   }

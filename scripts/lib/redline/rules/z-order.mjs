@@ -50,6 +50,7 @@ export default {
         expected: `z-index ${steps.map((s) => `${s.value} (${s.token}), the ${s.step} step`).join(' or ')}; ${whereItSits(e.zIndex, layers)}`,
         measured: e.zIndex,
         offset: round(e.zIndex - nearest(e.zIndex, accepted)),
+        at: e.id,
       });
     }
     return findings;

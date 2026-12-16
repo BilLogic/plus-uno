@@ -77,6 +77,7 @@ const report = (anchor, partners, { label, expected, where }) => ({
   expected,
   measured: `also at ${partners.map(where).join('; ')}`,
   offset: partners.length,
+  at: anchor.id,
 });
 
 const quote = (e) => `"${e.text.length > 40 ? `${e.text.slice(0, 40)}…` : e.text}"`;

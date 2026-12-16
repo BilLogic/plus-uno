@@ -24,6 +24,7 @@ export default {
   source: 'design-system/src/templates/Frame/Frame.mdx § Default',
   judge({ elements }) {
     const findings = [];
+    const passes = [];
     for (const row of elements) {
       if (row.direction !== 'row' || row.wrap || !row.items) continue;
       if (row.align && /baseline/.test(row.align)) continue;
@@ -37,22 +38,33 @@ export default {
           expected: `items on one center line; no line holds more of them (${lines.map(round).join(', ')})`,
           measured: items.map((i) => round(center(i))).join(', '),
           offset: round(Math.max(...lines) - Math.min(...lines)),
+          at: row.id,
         });
         continue;
       }
       const [line] = lines;
       for (const item of items) {
         const offset = round(center(item) - line);
-        if (Math.abs(offset) <= TOLERANCE) continue;
+        if (Math.abs(offset) <= TOLERANCE) {
+          passes.push({
+            rule: 'center-line',
+            at: { left: item.left, top: item.top, width: item.width, height: item.height },
+            guide: { axis: 'y', at: round(line) },
+          });
+          continue;
+        }
         findings.push({
           selector: item.selector ?? row.selector,
           label: item.label ?? row.label,
           expected: `vertical center on the row's center line (${round(line)})`,
           measured: round(center(item)),
           offset,
+          at: { left: item.left, top: item.top, width: item.width, height: item.height },
+          guide: { axis: 'y', at: round(line) },
         });
       }
     }
+    findings.passes = passes;
     return findings;
   },
 };

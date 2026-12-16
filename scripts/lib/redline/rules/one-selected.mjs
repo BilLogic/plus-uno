@@ -30,6 +30,7 @@ export default {
           expected: `one selected item in ${group.selector}; ${items.length} here (${items.map((s) => s.label).join(', ')})`,
           measured: items.length,
           offset: items.length - 1,
+          at: e.id,
         });
       }
     }

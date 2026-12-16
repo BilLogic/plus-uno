@@ -187,6 +187,6 @@ test('repeated-facts: the number exemptions hold: summary and detail, a Dialog, 
 
 test('repeated-facts: the finding shape is the shared one, at the width measured', () => {
   const [finding] = run([say('Goals'), say('Goals')]);
-  assert.deepEqual(Object.keys(finding).sort(), ['expected', 'label', 'measured', 'offset', 'rule', 'selector', 'severity', 'source', 'width']);
+  assert.deepEqual(Object.keys(finding).sort(), ['at', 'expected', 'label', 'measured', 'offset', 'rule', 'selector', 'severity', 'source', 'width']);
   assert.equal(finding.width, 1440);
 });

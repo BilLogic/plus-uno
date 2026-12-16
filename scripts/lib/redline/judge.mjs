@@ -3,7 +3,7 @@
  *
  * The measure step (`measure.mjs`) runs in the page and returns plain data;
  * this turns that data and a rule list into findings of one shape:
- * `{ rule, severity, selector, label, expected, measured, offset, width, source }`.
+ * `{ rule, severity, selector, label, expected, measured, offset, width, source, at }`.
  * Every rule lives behind this, so every rule is tested without a browser.
  */
 
@@ -15,12 +15,29 @@ import { RULES } from './rules/index.mjs';
  *   `steps` is the spacing scale in px; `heights` the allowed control heights per kind; `layers` the
  *   overlay ladder; `popup` where a Popup hangs; `modal` how a Modal fits the screen (all from tokens.mjs)
  */
-export function judge(measurement, { rules = RULES, ...values }) {
+export function judge(measurement, options) {
+  return judgeWithPasses(measurement, options).findings;
+}
+
+/**
+ * Judges measurements against the rule registry, returning both findings and passes.
+ *
+ * @param {{ width: number, height?: number, elements: object[] }} measurement
+ * @param {object} options
+ * @returns {{ findings: object[], passes: object[] }}
+ */
+export function judgeWithPasses(measurement, { rules = RULES, ...values }) {
   const findings = [];
+  const passes = [];
   const layout = { ...measurement, elements: measurement.elements.filter((e) => !e.textOnly) };
   for (const rule of rules) {
     // An element measured only for its text is no layout box: layout rules never see it; a rule with `text: true` (repeated-facts) gets every element.
-    for (const found of rule.judge(rule.text ? measurement : layout, values)) {
+    const result = rule.judge(rule.text ? measurement : layout, values);
+    const ruleFindings = Array.isArray(result) ? result : (result?.findings ?? []);
+    const rulePasses = result?.passes ?? [];
+
+    const findingAtKeys = new Set();
+    for (const found of ruleFindings) {
       findings.push({
         rule: rule.id,
         // A rule may grade its own findings (a failure and a weaker report); otherwise its default stands.
@@ -32,10 +49,26 @@ export function judge(measurement, { rules = RULES, ...values }) {
         offset: found.offset,
         width: measurement.width,
         source: rule.source,
+        at: found.at ?? null,
+        ...(found.guide ? { guide: found.guide } : {}),
+      });
+      if (found.at) {
+        findingAtKeys.add(typeof found.at === 'string' ? found.at : JSON.stringify(found.at));
+      }
+    }
+
+    for (const p of rulePasses) {
+      const atKey = typeof p.at === 'string' ? p.at : JSON.stringify(p.at);
+      // An anchor that has a finding for that rule is never also a pass.
+      if (findingAtKeys.has(atKey)) continue;
+      passes.push({
+        rule: p.rule ?? rule.id,
+        at: p.at,
+        ...(p.guide ? { guide: p.guide } : {}),
       });
     }
   }
-  return findings;
+  return { findings, passes };
 }
 
 /**
@@ -49,7 +82,7 @@ export function summarize(findings) {
     byRule[f.rule] = (byRule[f.rule] ?? 0) + 1;
     const key = `${f.rule}|${f.selector}|${f.label}|${f.expected}|${f.measured}`;
     if (!distinct.has(key)) {
-      const { width, ...rest } = f;
+      const { width, at, guide, ...rest } = f;
       distinct.set(key, { ...rest, widths: [] });
     }
     const { widths } = distinct.get(key);

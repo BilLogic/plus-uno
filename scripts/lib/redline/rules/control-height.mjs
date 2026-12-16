@@ -48,6 +48,7 @@ export default {
           expected: `${c.control} height ${list(allowed)}`,
           measured: round(height),
           offset: round(height - to),
+          at: c.id,
         });
       }
     }
@@ -77,7 +78,7 @@ export default {
       for (const c of line) {
         const offset = round(c.box.height - shared);
         if (Math.abs(offset) <= TOLERANCE) continue;
-        findings.push({ selector: c.selector, label: c.label, expected: `one height per row: ${shared}`, measured: round(c.box.height), offset });
+        findings.push({ selector: c.selector, label: c.label, expected: `one height per row: ${shared}`, measured: round(c.box.height), offset, at: c.id });
       }
     }
     return findings;
