@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
-import { Sidebar } from '@/components';
+import { Button, PageHeader, Sidebar } from '@/components';
 import { Frame, Page } from '@/templates';
 
 import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TODAY_SESSION_TAB, TUTOR, slotDays } from '../fixtures.js';
@@ -10,6 +10,7 @@ import { REFLECTIONS_SIDEBAR_GROUPS } from '../reflections/ReflectionsPage.jsx';
 import SessionsList, {
     FORMATS, OPEN_TITLE, RANGES, VIEWS, actionLabel, useControllable,
 } from './SessionsList.jsx';
+import CalendarSyncModal from './CalendarSyncModal.jsx';
 import CallOffModal from './CallOffModal.jsx';
 import { callOffShape } from './callOff.js';
 import { moreLabel } from './CallOffMenu.jsx';
@@ -390,14 +391,41 @@ OwnSessionsPageContent.propTypes = {
  * The body of the Sessions page (everything inside the Frame): Open to you,
  * then the Schedule, and the Flags each take leaves top right.
  */
-export const SessionsPageBody = ({ state = 'open', session, ...props }) => (
-    <Page title="Sessions">
-        {/* A drawn state starts the page afresh: what was taken, the range, search and Earlier group. A host's session outlives the page. */}
-        {session
-            ? <SessionsPageContent key={state} state={state} session={session} {...props} />
-            : <OwnSessionsPageContent key={state} state={state} {...props} />}
-    </Page>
-);
+export const SessionsPageBody = ({ state = 'open', session, ...props }) => {
+    // Calendar Sync is page-wide, not a row's: its button sits in the header and its Modal covers the Frame like the others.
+    const [syncing, setSyncing] = useState(false);
+    const overlay = useContext(SessionsOverlay);
+    // Button takes no ref, so focus goes back through the span that holds it.
+    const syncHolder = useRef(null);
+
+    const showSync = (open) => {
+        setSyncing(open);
+        overlay?.setCovered(open);
+        if (!open) requestAnimationFrame(() => syncHolder.current?.querySelector('button')?.focus());
+    };
+    const syncModal = <CalendarSyncModal show={syncing} onClose={() => showSync(false)} />;
+
+    return (
+        <Page
+            header={(
+                <PageHeader
+                    title="Sessions"
+                    actions={(
+                        <span ref={syncHolder} style={{ display: 'contents' }}>
+                            <Button iconBefore="calendar" text="Calendar Sync" onClick={() => showSync(true)} />
+                        </span>
+                    )}
+                />
+            )}
+        >
+            {/* A drawn state starts the page afresh: what was taken, the range, search and Earlier group. A host's session outlives the page. */}
+            {session
+                ? <SessionsPageContent key={state} state={state} session={session} {...props} />
+                : <OwnSessionsPageContent key={state} state={state} {...props} />}
+            {overlay?.host ? createPortal(syncModal, overlay.host) : syncModal}
+        </Page>
+    );
+};
 
 SessionsPageBody.propTypes = {
     /**
