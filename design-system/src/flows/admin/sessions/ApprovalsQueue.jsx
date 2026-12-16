@@ -55,7 +55,7 @@ const ROWS_PER_PAGE = 8;
 // column; it wraps.
 const WIDTH = {
     tutor: 'calc(var(--width-500) * 2.05)',
-    session: 'calc(var(--width-500) * 2.75)',
+    session: 'calc(var(--width-500) * 2.69)',
     notice: 'calc(var(--width-500) * 1.25)',
     unexcused: 'calc(var(--width-500) * 2.2)',
     coverage: 'calc(var(--width-500) * 1.375)',
