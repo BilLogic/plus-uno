@@ -29,6 +29,9 @@ Follow `design-system/guidelines/figma/registry-load-gate.md`:
   `design-system/figma/token-registry.json` before touching Figma.
 - Follow `design-system/guidelines/figma/component-alignment.md` so every
   component instance and variable binding matches `uno-storybook`.
+- Take components and variables from the Core library only, found by its
+  library key and kept apart from the Legacy library
+  (`design-system/guidelines/figma/mcp-guide.md` § The Core library).
 
 ## 2. Plan against the brief card (Step 3)
 
@@ -65,16 +68,24 @@ reuses the canvas's confirmed brief card and plan (no second confirmation). Writ
 go through **writers/figma** (`agents/writers/figma.md`), registries first (§ 1,
 `registry-load-gate.md`).
 
-- **Library instances only**: none detached, none redrawn.
+- **Library instances only**: from the Core library, by its key
+  (`mcp-guide.md` § The Core library); every one linked and drawn by the
+  library. A slot's placeholder frame is replaced by the content.
 - **Variables for every value**: color, spacing, type and radius bind to
-  variables.
+  semantic, template or component variables.
 - **Annotations** in the categories `docs/connectors/figma/annotations.md`
   names, carrying over the canvas's numbered callouts with the same numbers and
   names; format per `design-system/guidelines/figma/page-documentation.md`
   § Annotations.
+- **One Section per spec**, the frames left and the documentation right.
 - **A documentation section beside the frames**: overview (PRD link, stories
-  built and deferred), anatomy with its key, states, and open questions.
+  built and deferred), anatomy with its key, states, and open questions. The
+  anatomy puts numbered markers on the live instance, matching the key
+  (`page-documentation.md` § The Docs frame); the canvas's numbers carry over,
+  and with no canvas the step numbers the parts fresh.
 
-**Read back before showing.** Count detached instances and unbound values
-(each must read zero before showing) and screenshot every frame, zooming on focus rings and
-cut-off text. Both counts go in the manifest.
+**Read back before showing.** Walk frames, instances, and local components and
+component sets. Count detached instances, unbound values (a hard-coded radius
+or spacing on a local component set counts) and bindings to primitive
+variables; each must read zero before showing. Screenshot every frame, zooming
+on focus rings and cut-off text. All three counts go in the manifest.
