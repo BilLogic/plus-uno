@@ -269,21 +269,6 @@ test('a Screen on the area shelf is indexed, its code read from the flow folder 
   assert.equal(flows.some((f) => f.title === 'Screens/Overview'), false);
 });
 
-test('a Flow on its phase shelf is indexed even though its story is a docs page; an area docs page still is not', (t) => {
-  const root = fixture(t, {
-    ...FILES,
-    'design-system/src/flows/pre-session/CallOff.stories.jsx': "import DemoFlow from '@/flows/area/demo/DemoFlow.jsx';\nexport default { title: 'Flows/Pre-session/Call off a session', component: DemoFlow, tags: ['autodocs'], parameters: { docs: { page: () => null } } };\nexport const Walk = {};\n",
-    [`${DIR}/DocStory.stories.jsx`]: "export default { title: 'Flows/Area/DocStory', tags: ['autodocs'], parameters: { docs: { page: () => null } } };\nexport const Doc = {};\n",
-  });
-  const flows = buildFlows(root, { patternNames: PATTERNS });
-  const phase = flows.find((f) => f.title === 'Flows/Pre-session/Call off a session');
-  assert.ok(phase, flows.map((f) => f.title).join(', '));
-  assert.equal(phase.area, 'Pre-session');
-  assert.equal(phase.source, DIR);
-  assert.deepEqual(phase.problems, []);
-  assert.equal(flows.some((f) => f.title === 'Flows/Area/DocStory'), false);
-});
-
 test('the view leads with a summary, shows patterns with their guide pointer, and points each Screen at the Flow frame', (t) => {
   const [flow] = build(t);
   const view = renderFlowView(flow);

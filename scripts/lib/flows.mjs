@@ -153,11 +153,6 @@ export function builtFrom(root, file, dir, skip = new Set()) {
   return { templates, components };
 }
 
-/** The uno-blueprint phases, which group Flows on the top-level Flows shelf (`Flows/<Phase>/<Flow>`). */
-export const PHASES = ['Application', 'Onboarding', 'Pre-session', 'In-session', 'Post-session', 'Program Administration'];
-/** A Flow on its phase: a docs page there is the Flow itself, not an area's Overview or Key flows. */
-const onPhaseShelf = (title) => title.split('/').length === 3 && PHASES.includes(title.split('/')[1]);
-
 /** A Screen's whole-screen title: `Flows/<Area>/Screens/<Screen>` (the old shape) or `Screens/<Area>/<Screen>`. */
 const SCREEN_TITLE = /^(?:Flows\/([^/]+)\/Screens\/([^/]+)|Screens\/([^/]+)\/([^/]+))$/;
 
@@ -194,14 +189,14 @@ export function buildFlows(root, { patternNames = null } = {}) {
 
   const flows = [];
   const wholeStories = stories.filter(
-    (s) => (s.title.startsWith('Flows/') && s.title.split('/').length === 3 && (!isDocsPage(s) || onPhaseShelf(s.title))) || SCREEN_TITLE.test(s.title),
+    (s) => (s.title.startsWith('Flows/') && s.title.split('/').length === 3 && !isDocsPage(s)) || SCREEN_TITLE.test(s.title),
   );
   for (const whole of wholeStories) {
     const screenMatch = whole.title.match(SCREEN_TITLE);
     const area = screenMatch ? screenMatch[1] ?? screenMatch[3] : whole.title.split('/')[1];
     const name = screenMatch ? screenMatch[2] ?? screenMatch[4] : whole.title.split('/')[2];
-    // A Screen on the area shelf, or a Flow on its phase, keeps its code in the flow folder: read it from where its component lives.
-    const shelfFrame = whole.file.startsWith(`${SCREENS_ROOT}/`) || onPhaseShelf(whole.title) ? frameOf(root, whole.file, whole.src) : null;
+    // A Screen on the area shelf keeps its code in the flow folder: read it from where its component lives.
+    const shelfFrame = whole.file.startsWith(`${SCREENS_ROOT}/`) ? frameOf(root, whole.file, whole.src) : null;
     const dir = shelfFrame ? posix.dirname(shelfFrame) : posix.dirname(whole.file);
     const problems = [];
     const statesStory = screenMatch ? stories.find((s) => s.title === `${whole.title}/States`) : null;
