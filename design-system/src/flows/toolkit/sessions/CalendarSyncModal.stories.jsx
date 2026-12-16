@@ -9,10 +9,10 @@ export const ANATOMY = [
     { label: 'Modal', selector: '[role="dialog"]', component: 'Modal, 6 columns', description: 'Passive: Close only. Opens the same from every entry point', side: 'top', at: 'start', holds: true },
     { label: 'Title', selector: '.plus-dialog-title', component: 'Heading', description: '"Calendar sync"', side: 'start', at: 'middle' },
     { label: 'Subtitle', selector: '.plus-dialog-description', component: 'Page-specific', description: 'What syncing does, ending in Learn more, which opens the help article in a new tab', side: 'start', at: 'middle' },
+    { label: 'When calendars update', selector: '[aria-label="When calendars update"]', component: 'IconButton, subtle, compact', description: 'Its Tooltip gives how often each calendar updates and that Sessions always shows the latest', side: 'end', at: 'start' },
     { label: 'Close', selector: '.plus-close-btn', component: 'CloseButton, subtle', description: 'Closes the Modal; focus returns to the control that opened it', side: 'end', at: 'start' },
-    { label: 'Google Calendar', selector: '.plus-template-card:first-child', component: 'Card with Button, compact', description: 'Copy link copies the feed link; its Tooltip gives how often Google updates', side: 'start', at: 'middle' },
-    { label: 'Apple Calendar', selector: '.plus-template-card:last-child', component: 'Card with Button, compact', description: 'Open in Apple hands the link to the system; its Tooltip gives how often Apple updates', side: 'end', at: 'middle' },
-    { label: 'Delay line', selector: '[data-testid="calendar-sync-delay"]', component: 'Page-specific', description: 'How long a change takes to reach each calendar, in subtle text (--ds-text-subtle)', side: 'start', at: 'end' },
+    { label: 'Google Calendar', selector: '.plus-template-card:first-child', component: 'Card with Image and Button, compact', description: 'The Google Calendar mark above the name. Copy link copies the feed link; its Tooltip gives how often Google updates', side: 'start', at: 'middle' },
+    { label: 'Apple Calendar', selector: '.plus-template-card:last-child', component: 'Card with Image and Button, compact', description: 'The Apple Calendar mark above the name. Open in Apple hands the link to the system; its Tooltip gives how often Apple updates', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [
@@ -107,7 +107,7 @@ const TEST = ['!dev'];
 
 const dialogOf = (canvasElement) => canvasElement.querySelector('[role="dialog"]');
 
-/** Default: the two calendars and the delay line, as every entry point opens it. */
+/** Default: the two calendars with their marks, as every entry point opens it. */
 export const Default = {
     name: 'Default',
     tags: TEST,
@@ -120,8 +120,15 @@ export const Default = {
         await expect(learnMore).toHaveAttribute('target', '_blank');
         await expect(learnMore).toHaveAttribute('rel', expect.stringContaining('noopener'));
         await expect(within(dialog).getAllByRole('button').map((button) => button.textContent || button.getAttribute('aria-label')))
-            .toEqual(['Close', 'Copy link', 'Open in Apple']);
-        await expect(dialog).toHaveTextContent(DELAY_LINE);
+            .toEqual(['When calendars update', 'Close', 'Copy link', 'Open in Apple']);
+        // The delays sit behind the info button, described by it, not as a line of text.
+        await expect(within(dialog).getByRole('button', { name: 'When calendars update' })).toHaveAccessibleDescription(DELAY_LINE);
+        await expect(within(dialog).queryByText(DELAY_LINE, { selector: 'p' })).toBeNull();
+        // Each mark sits in its Card's title, decorative: the name beside it says which calendar.
+        const cards = dialog.querySelectorAll('.plus-template-card');
+        await expect([...cards].map((card) => card.querySelector('img')?.getAttribute('alt'))).toEqual(['', '']);
+        await expect(within(dialog).getByRole('heading', { name: 'Google Calendar' })).toBeInTheDocument();
+        await expect(within(dialog).getByRole('heading', { name: 'Apple Calendar' })).toBeInTheDocument();
         await expect(dialog.querySelector('[data-testid="calendar-sync-message"]')).toBeNull();
     },
 };
@@ -199,6 +206,12 @@ export const TestFocusTooltipsAndClose = {
         const dialog = dialogOf(canvasElement);
         const close = within(dialog).getByRole('button', { name: 'Close' });
         await waitFor(() => expect(close).toHaveFocus());
+
+        await userEvent.tab({ shift: true });
+        await expect(within(dialog).getByRole('button', { name: 'When calendars update' })).toHaveFocus();
+        await waitFor(() => expect(document.body.querySelector('[role="tooltip"]')).toHaveTextContent(DELAY_LINE));
+        await userEvent.tab();
+        await expect(close).toHaveFocus();
 
         await userEvent.tab();
         await expect(within(dialog).getByRole('button', { name: 'Copy link' })).toHaveFocus();

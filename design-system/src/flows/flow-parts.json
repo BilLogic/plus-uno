@@ -507,10 +507,13 @@
         "components": [
           "Button",
           "CloseButton",
+          "IconButton",
+          "Image",
           "Link",
           "SectionMessage",
           "TextField",
-          "Tooltip"
+          "Tooltip",
+          "VisuallyHidden"
         ],
         "templates": [
           "Card",

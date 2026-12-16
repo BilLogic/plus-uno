@@ -1,8 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, CloseButton, Link, SectionMessage, TextField, Tooltip } from '@/components';
+import { Button, CloseButton, IconButton, Image, Link, SectionMessage, TextField, Tooltip, VisuallyHidden } from '@/components';
 import { Card, Modal } from '@/templates';
+
+import googleCalendarMark from '@/assets/images/icons/google-calendar.png';
+import appleCalendarMark from '@/assets/images/icons/apple-calendar.png';
 
 import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
 
@@ -18,7 +21,7 @@ const OPEN_WAIT_MS = 1500;
 export const TOOLTIP_GOOGLE = 'Updates every 8–24 hours. No manual refresh.';
 export const TOOLTIP_APPLE = 'Updates about hourly. You can refresh anytime.';
 
-/** Shown without hovering: the tooltips say the same per calendar, and a tooltip alone is easy to miss. */
+/** Both delays and what Sessions shows, behind the info button by the title: each calendar's Button says its own on hover. */
 export const DELAY_LINE = 'Google updates every 8–24 hours and Apple about hourly. Sessions always shows the latest.';
 
 const GOOGLE_STEPS = 'In Google Calendar, open Other calendars, choose +, then From URL, and paste it.';
@@ -72,6 +75,16 @@ const defaultOpenApple = (url) => new Promise((resolve) => {
     window.location.assign(url);
 });
 
+/** A calendar's mark above its name. The name says which calendar, so the mark is decorative. */
+const CalendarTitle = ({ mark, name }) => (
+    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--stack-sm)' }}>
+        <Image src={mark} alt="" fit="natural" style={{ width: 'var(--image-xl)', height: 'var(--image-xl)' }} />
+        {name}
+    </span>
+);
+
+CalendarTitle.propTypes = { mark: PropTypes.string.isRequired, name: PropTypes.string.isRequired };
+
 /**
  * Calendar sync: subscribe a calendar to all of the tutor's sessions. Two choices and nothing per session: Google
  * takes a copied link, Apple takes the link from the system. Opens the same from every entry point. What follows an
@@ -87,6 +100,7 @@ const CalendarSyncModal = ({
     initialMessage = null,
 }) => {
     const [message, setMessage] = useState(initialMessage);
+    const delayId = useId();
     const closeButton = useRef(null);
     const googleButton = useRef(null);
     const appleButton = useRef(null);
@@ -150,7 +164,20 @@ const CalendarSyncModal = ({
                 onClose={onClose}
                 // The header's Close, drawn here so the Modal can hand it focus on open.
                 showCloseButton={false}
-                headerActions={<CloseButton ref={closeButton} label="Close" onClick={onClose} />}
+                headerActions={(
+                    <>
+                        <IconButton
+                            icon="circle-info"
+                            label="When calendars update"
+                            tooltip={DELAY_LINE}
+                            appearance="subtle"
+                            spacing="compact"
+                            aria-describedby={delayId}
+                        />
+                        <VisuallyHidden id={delayId}>{DELAY_LINE}</VisuallyHidden>
+                        <CloseButton ref={closeButton} label="Close" onClick={onClose} />
+                    </>
+                )}
             >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
                     {shown ? (
@@ -171,7 +198,7 @@ const CalendarSyncModal = ({
                     ) : null}
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--inline-xl)' }}>
                         <Card
-                            title="Google Calendar"
+                            title={<CalendarTitle mark={googleCalendarMark} name="Google Calendar" />}
                             footer={(
                                 <Tooltip text={TOOLTIP_GOOGLE} placement="top">
                                     <Button ref={googleButton} text="Copy link" spacing="compact" onClick={onCopyLink} />
@@ -179,7 +206,7 @@ const CalendarSyncModal = ({
                             )}
                         />
                         <Card
-                            title="Apple Calendar"
+                            title={<CalendarTitle mark={appleCalendarMark} name="Apple Calendar" />}
                             footer={(
                                 <Tooltip text={TOOLTIP_APPLE} placement="top">
                                     <Button ref={appleButton} text="Open in Apple" spacing="compact" onClick={onOpenApple} />
@@ -187,9 +214,6 @@ const CalendarSyncModal = ({
                             )}
                         />
                     </div>
-                    <p data-testid="calendar-sync-delay" className="body-default" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>
-                        {DELAY_LINE}
-                    </p>
                 </div>
             </Modal>
         </InPlaceModalLayer>
