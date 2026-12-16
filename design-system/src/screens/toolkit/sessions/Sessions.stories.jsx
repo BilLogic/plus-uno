@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { findEscapes } from '@/storybook-docs/lib/contained-demos.js';
 
-import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW } from '../fixtures.js';
-import SessionsPage from './SessionsPage.jsx';
+import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW } from '@/flows/toolkit/fixtures.js';
+import SessionsPage from '@/flows/toolkit/sessions/SessionsPage.jsx';
 
 /**
  * Toolkit › Sessions: what is open to the tutor and their own schedule on one
@@ -52,7 +52,7 @@ import SessionsPage from './SessionsPage.jsx';
  * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/sessions/Sessions.stories.jsx
  */
 export default {
-    title: 'Flows/Toolkit/Screens/Sessions/States',
+    title: 'Screens/Toolkit/Sessions/States',
     component: SessionsPage,
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },

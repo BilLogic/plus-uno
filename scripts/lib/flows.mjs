@@ -97,10 +97,16 @@ export const FLOW_PATTERNS = /\bFLOW_PATTERNS\s*=\s*\[([^\]]*)\]/;
 
 const REEXPORT = /\bexport\s+(?:\*|\{[^}]*\})\s+from\s+(['"])([^'"\n]+)\1/g;
 
-/** The file a relative import points at, if it is a source file. */
+/** The file a relative or alias import points at, if it is a source file. */
 export function resolveLocal(root, fromFile, specifier) {
-  if (!specifier.startsWith('.')) return null;
-  const base = posix.join(posix.dirname(fromFile), specifier);
+  let base;
+  if (specifier.startsWith('.')) {
+    base = posix.join(posix.dirname(fromFile), specifier);
+  } else if (specifier.startsWith('@/')) {
+    base = posix.join('design-system/src', specifier.slice(2));
+  } else {
+    return null;
+  }
   for (const candidate of [base, `${base}.jsx`, `${base}.js`]) {
     if (/\.jsx?$/.test(candidate) && exists(root, candidate)) return candidate;
   }

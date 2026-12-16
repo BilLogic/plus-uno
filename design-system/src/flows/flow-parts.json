@@ -502,7 +502,7 @@
       "flow": "Toolkit",
       "description": "Calendar sync: subscribe a calendar to all of the tutor's sessions. Two choices and nothing per session: Google takes a copied link, Apple takes the link from the system. Opens the same from every entry point. What follows an action shows as a message at the top of the body and stays until it is dismissed or the Modal closes.",
       "source": "design-system/src/flows/toolkit/sessions/CalendarSyncModal.jsx",
-      "storyFile": "design-system/src/flows/toolkit/sessions/CalendarSyncModal.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/sessions/CalendarSyncModal.stories.jsx",
       "builtFrom": {
         "components": [
           "CloseButton",
@@ -547,7 +547,7 @@
       "flow": "Toolkit",
       "description": "Can’t make it? One 8-column Modal for a session the tutor cannot make, opened from the row's More actions. It names the session (its date, or \"Today\", the time, the school and teacher), asks What do you need? (Ask for a swap or Call off, each with one line on what happens; the menu item the tutor picked comes chosen) and a Reason. Under 12 hours before the session, read from `now`, a warning says the supervisor records Excused or Unexcused.",
       "source": "design-system/src/flows/toolkit/sessions/CallOffModal.jsx",
-      "storyFile": "design-system/src/flows/toolkit/sessions/CallOffModal.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/sessions/CallOffModal.stories.jsx",
       "builtFrom": {
         "components": [
           "CloseButton",
@@ -1016,7 +1016,7 @@
       "flow": "Toolkit",
       "description": "The Sessions list: Open to you (fill-ins and weekly slots that fit the tutor's week, one action per row) and the Schedule below it, Mine or All sessions as a list or a week Calendar. Mine shows a range, searched, with earlier sessions under an Earlier band row. The Calendar shows one week, Monday to Friday, with Today, Previous week and Next week.",
       "source": "design-system/src/flows/toolkit/sessions/SessionsList.jsx",
-      "storyFile": "design-system/src/flows/toolkit/sessions/SessionsList.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/sessions/SessionsList.stories.jsx",
       "builtFrom": {
         "components": [
           "Button",
@@ -1063,7 +1063,7 @@
       "flow": "Toolkit",
       "description": "Sign up for a weekly slot: one Modal, one step. It asks with the day (\"Sign up for Tuesdays?\"), names the slot as its Open to you row does, and lists When, Dates, Tutors, whether it fits the tutor's week (\"Your Tuesdays\") and that students and Zoom show after sign-up. Not now closes it and changes nothing; the primary Button, named for the day, signs the tutor up.",
       "source": "design-system/src/flows/toolkit/sessions/SignUpModal.jsx",
-      "storyFile": "design-system/src/flows/toolkit/sessions/SignUpModal.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/sessions/SignUpModal.stories.jsx",
       "builtFrom": {
         "components": [
           "CloseButton",
@@ -1317,7 +1317,7 @@
       "flow": "Toolkit",
       "description": "What a tutor sees when taking a fill-in: it goes straight through, then the result.",
       "source": "design-system/src/flows/toolkit/sessions/TakeFillInFlag.jsx",
-      "storyFile": "design-system/src/flows/toolkit/sessions/TakeFillInFlag.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/sessions/TakeFillInFlag.stories.jsx",
       "builtFrom": {
         "components": [
           "FlagGroup",

@@ -8,7 +8,7 @@ import ToolkitOverview from './ToolkitOverview.jsx';
 import { ANATOMY as DueBannerAnatomy, PartPageStory as DueBannerStory } from './reflections/DueBanner.stories.jsx';
 import { ANATOMY as ChartsAnatomy, PartPageStory as ChartsStory } from './reflections/Charts.stories.jsx';
 import { ANATOMY as ReflectionsTableAnatomy, PartPageStory as ReflectionsTableStory } from './reflections/ReflectionsTable.stories.jsx';
-import { ANATOMY as SessionsListAnatomy, PartPageStory as SessionsListStory } from './sessions/SessionsList.stories.jsx';
+import { ANATOMY as SessionsListAnatomy, PartPageStory as SessionsListStory } from '@/screens/toolkit/sessions/SessionsList.stories.jsx';
 import { ANATOMY as NoShowAnatomy, PartPageStory as NoShowStory } from './no-show/NoShowForm.stories.jsx';
 import { ANATOMY as ReportAnatomy, PartPageStory as ReportStory } from './report/ReportForm.stories.jsx';
 import { ANATOMY as SessionInfoAnatomy, PartPageStory as SessionInfoStory } from './reflection/SessionInfoSection.stories.jsx';
@@ -135,15 +135,27 @@ describe('Flows › Toolkit › ToolkitKeyFlows', () => {
         expect(screen.getByRole('link', { name: 'Open walk in Session view' })).toHaveAttribute('href', './?path=/story/flows-toolkit-session-view--whole-flow');
     });
 
-    it('links to Sessions Flow pages: take or sign up, and swap or call off', () => {
+    it('links to Sessions Flow pages: five pre-session flows', () => {
         render(<ToolkitKeyFlows />);
-        expect(screen.getByRole('link', { name: 'Pick up a fill-in or sign up' })).toHaveAttribute(
+        expect(screen.getByRole('link', { name: 'Pick up a fill-in' })).toHaveAttribute(
             'href',
-            './?path=/docs/flows-toolkit-flows-pick-up-a-fill-in-or-sign-up--docs',
+            './?path=/docs/flows-pre-session-pick-up-a-fill-in--docs',
         );
-        expect(screen.getByRole('link', { name: 'Call off or ask for a swap' })).toHaveAttribute(
+        expect(screen.getByRole('link', { name: 'Sign up for a weekly slot' })).toHaveAttribute(
             'href',
-            './?path=/docs/flows-toolkit-flows-call-off-or-ask-for-a-swap--docs',
+            './?path=/docs/flows-pre-session-sign-up-for-a-weekly-slot--docs',
+        );
+        expect(screen.getByRole('link', { name: 'Call off a session' })).toHaveAttribute(
+            'href',
+            './?path=/docs/flows-pre-session-call-off-a-session--docs',
+        );
+        expect(screen.getByRole('link', { name: 'Ask for a swap' })).toHaveAttribute(
+            'href',
+            './?path=/docs/flows-pre-session-ask-for-a-swap--docs',
+        );
+        expect(screen.getByRole('link', { name: 'Sync sessions to my calendar' })).toHaveAttribute(
+            'href',
+            './?path=/docs/flows-pre-session-sync-sessions-to-my-calendar--docs',
         );
     });
 });
