@@ -30,7 +30,7 @@ Follow `design-system/guidelines/figma/registry-load-gate.md`:
 - Follow `design-system/guidelines/figma/component-alignment.md` so every
   component instance and variable binding matches `uno-storybook`.
 - Take components and variables from the Core library only, found by its
-  library key; the Legacy library is never used
+  library key and kept apart from the Legacy library
   (`design-system/guidelines/figma/mcp-guide.md` § The Core library).
 
 ## 2. Plan against the brief card (Step 3)
@@ -68,12 +68,11 @@ reuses the canvas's confirmed brief card and plan (no second confirmation). Writ
 go through **writers/figma** (`agents/writers/figma.md`), registries first (§ 1,
 `registry-load-gate.md`).
 
-- **Library instances only**: from the Core library, by its key, never
-  Legacy (`mcp-guide.md` § The Core library); none detached, none redrawn.
-  A slot's placeholder frame is replaced by the content, never kept as its
-  wrapper.
+- **Library instances only**: from the Core library, by its key
+  (`mcp-guide.md` § The Core library); every one linked and drawn by the
+  library. A slot's placeholder frame is replaced by the content.
 - **Variables for every value**: color, spacing, type and radius bind to
-  semantic, template or component variables, never primitives.
+  semantic, template or component variables.
 - **Annotations** in the categories `docs/connectors/figma/annotations.md`
   names, carrying over the canvas's numbered callouts with the same numbers and
   names; format per `design-system/guidelines/figma/page-documentation.md`
