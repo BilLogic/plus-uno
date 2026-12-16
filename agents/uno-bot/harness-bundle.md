@@ -15,22 +15,22 @@ one escaped string. To change what the bot is told, edit the doc, then run
 
 ## Manifest
 
-Load order is a bundle-level fact, declared once in the bundler's `SECTIONS` list. **101,624 chars from 9 files**, against an assembled budget of 175,500 (73,876 to spare), and a floor of 16,384 + 4,000 (implicit cache, GEMINI_REGION global), 81,240 above it. The floor is the minimum the cache in force will hold — Google's implicit cache on the `global` endpoint, the explicit `cachedContents` cache on a regional one — chosen by `GEMINI_REGION` in `agents/uno-bot/wrangler.toml`; a bundle cut under it ships uncached.
+Load order is a bundle-level fact, declared once in the bundler's `SECTIONS` list. **102,442 chars from 9 files**, against an assembled budget of 175,500 (73,058 to spare), and a floor of 16,384 + 4,000 (implicit cache, GEMINI_REGION global), 82,058 above it. The floor is the minimum the cache in force will hold — Google's implicit cache on the `global` endpoint, the explicit `cachedContents` cache on a regional one — chosen by `GEMINI_REGION` in `agents/uno-bot/wrangler.toml`; a bundle cut under it ships uncached.
 
 | # | Section | Doc | Chars | Running total | Budget |
 |--:|---------|-----|------:|--------------:|--------|
 | 1 | constitution | [`AGENTS.md`](../../AGENTS.md) | 4,879 (−3,187 ide-only) | 4,879 | 20,000 (constitution) |
-| 2 | constitution | [`GLOSSARY.md`](../../GLOSSARY.md) | 19,024 | 23,932 | 20,000 (constitution) |
-| 3 | persona | [`agents/uno-bot/AGENT.md`](../../agents/uno-bot/AGENT.md) | 21,702 | 45,675 | 22,048 (persona) |
-| 4 | bot-skills | pointer lines (bot-skills — read_reference by name) | 1,593 | 47,321 | — |
-| 5 | scheduled-actions | pointer lines (scheduled-actions — read_reference by name) | 1,188 | 48,569 | — |
-| 6 | connectors | [`docs/connectors/figma/overview.md`](../../docs/connectors/figma/overview.md) | 5,282 (−203 ide-only) | 53,902 | — |
-| 7 | connectors | [`docs/connectors/notion/overview.md`](../../docs/connectors/notion/overview.md) | 11,377 (−369 ide-only) | 65,331 | — |
-| 8 | connectors | [`docs/connectors/slack/overview.md`](../../docs/connectors/slack/overview.md) | 20,902 (−8,489 ide-only) | 86,284 | — |
-| 9 | connectors | [`docs/connectors/supabase/blueprint-navigation.md`](../../docs/connectors/supabase/blueprint-navigation.md) | 3,037 | 89,387 | — |
-| 10 | connectors | [`docs/connectors/supabase/blueprint.md`](../../docs/connectors/supabase/blueprint.md) | 6,522 | 95,964 | — |
-| 11 | connectors | [`docs/connectors/supabase/overview.md`](../../docs/connectors/supabase/overview.md) | 4,750 (−1,734 ide-only) | 100,768 | — |
-| 12 | connectors | pointer lines (connectors — read_reference by name) | 803 | 101,624 | — |
+| 2 | constitution | [`GLOSSARY.md`](../../GLOSSARY.md) | 19,842 | 24,750 | 20,000 (constitution) |
+| 3 | persona | [`agents/uno-bot/AGENT.md`](../../agents/uno-bot/AGENT.md) | 21,702 | 46,493 | 22,048 (persona) |
+| 4 | bot-skills | pointer lines (bot-skills — read_reference by name) | 1,593 | 48,139 | — |
+| 5 | scheduled-actions | pointer lines (scheduled-actions — read_reference by name) | 1,188 | 49,387 | — |
+| 6 | connectors | [`docs/connectors/figma/overview.md`](../../docs/connectors/figma/overview.md) | 5,282 (−203 ide-only) | 54,720 | — |
+| 7 | connectors | [`docs/connectors/notion/overview.md`](../../docs/connectors/notion/overview.md) | 11,377 (−369 ide-only) | 66,149 | — |
+| 8 | connectors | [`docs/connectors/slack/overview.md`](../../docs/connectors/slack/overview.md) | 20,902 (−8,489 ide-only) | 87,102 | — |
+| 9 | connectors | [`docs/connectors/supabase/blueprint-navigation.md`](../../docs/connectors/supabase/blueprint-navigation.md) | 3,037 | 90,205 | — |
+| 10 | connectors | [`docs/connectors/supabase/blueprint.md`](../../docs/connectors/supabase/blueprint.md) | 6,522 | 96,782 | — |
+| 11 | connectors | [`docs/connectors/supabase/overview.md`](../../docs/connectors/supabase/overview.md) | 4,750 (−1,734 ide-only) | 101,586 | — |
+| 12 | connectors | pointer lines (connectors — read_reference by name) | 803 | 102,442 | — |
 
 `Chars` is the body as it ships, after `<!-- ide-only -->` regions are dropped; the strip is shown
 where it happened. Per-file budgets are asserted on the body BEFORE that strip, so an IDE-only
@@ -246,9 +246,29 @@ _Avoid_: bare "spec", "PRD" for it
 A GitHub issue under a **Build spec**: one slice, one PR.
 _Avoid_: "ticket" for a Roadmap card, "task"
 
+**Flow**:
+A sequence of screens fulfilling one user story to reach a goal, grouped by blueprint phase.
+_Avoid_: "journey" for a single flow, "wizard", "spec"
+
 **Flow spec**:
 One user story's page in **Figma Flows**, and only that: lanes per user type and annotated screens built from current components. The Figma face of a **Flow**.
 _Avoid_: bare "spec", "wireframe"
+
+**Screen**:
+A single app page across its states, grouped by app area, which can serve flows across multiple phases.
+_Avoid_: "mockup", "wireframe", "view" for a full screen
+
+**Part**:
+A cohesive building block of a screen, nested under its screen when local or under Shared parts when shared in an area.
+_Avoid_: "subcomponent", "widget"
+
+**Phase**:
+A chapter of the tutor's journey in time order, answering when an interaction happens and grouping flows.
+_Avoid_: "step", "stage", "milestone"
+
+**Area**:
+A functional region of the app, answering where a screen lives and grouping screens and their parts.
+_Avoid_: "section", "module", "tab" for an app area
 
 **Ticket draft**:
 Work-in-progress Figma screens for one **Build ticket**, folded into its **Flow spec** when the ticket lands.

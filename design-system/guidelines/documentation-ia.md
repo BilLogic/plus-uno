@@ -17,7 +17,7 @@ and regenerate rather than touching the literal.
 
 ## The tree
 
-- **Top level:** Get started · Foundations · Components · Patterns · Templates · AI UI, then our own Flows, Data visualizations and Tech stack. `npm run check:storybook-categories` holds the sort to that order, fails any page under `design-system/src/` titled under a root the sort does not list, and fails a page placed in the wrong one of Templates, Patterns and Flows: the taxonomy's `rootSources` lists each root's source folders.
+- **Top level:** Get started · Foundations · Components · Patterns · Templates · AI UI, then our own Flows, Screens, Data visualizations and Tech stack. `npm run check:storybook-categories` holds the sort to that order, fails any page under `design-system/src/` titled under a root the sort does not list, and fails a page placed in the wrong one of Templates, Patterns, Flows and Screens: the taxonomy's `rootSources` lists each root's source folders.
 - **Get started:** Design · Develop · With AI · About. About is the old Introduction page; the other three are short landing pages that point into the tree (`design-system/src/storybook-docs/landing/`).
 - **Foundations,** in this order: **Overview**, then the groups **Brand** (Content · Logos · Illustrations) · **Visual** (Color · Typography · Iconography · Elevation, a page group of its own · Radius · Border) · **Layout** (Dimensions · Spacing · Grid) · **Expression** (Motion · Sound, each a page group of its own), then **Accessibility** as a single page and **Tokens** last, a group of the five collection pages (Color, Typography, Spacing and size, Elevation and layers, Motion) with the Library lookup after them, filed as `Tokens<Name>.mdx` and titled `Foundations/Tokens/<Name>`; the Library reads the collection pages' token data and `placeToken` rather than a copy. Content is a group of three pages, Voice and tone, Language and Messages, titled `Foundations/Brand/Content/<Name>` and filed as `Content<Name>.mdx`. A page in a group is titled `Foundations/<Group>/<Name>` (`Foundations/Visual/Color`, id `foundations-visual-color--docs`); Overview and Accessibility are `Foundations/<Name>`; Elevation, Motion and Sound pages are `Foundations/Visual/Elevation/<Name>`, `Foundations/Expression/Motion/<Name>` and `Foundations/Expression/Sound/<Name>`. Storybook has no heading row that is not a title segment, so a heading is a group. A moved id keeps a `netlify.toml` redirect, and `scripts/storybook-id-redirects.test.mjs` holds each to a live page. Source lives in `design-system/src/styles/`. Elevation is a folder of pages filed as `Elevation<Page>.mdx`, backed by `Elevation.stories.jsx`. Motion is a folder of pages, each filed as `Motion<Page>.mdx` with its demos in `Motion<Page>.stories.jsx`; it draws with the illustration kit's motion layer, `design-system/src/storybook-docs/illustrations/motion.jsx`. The folder's Library page (`MotionLibrary.mdx`) is generated: it renders every row of the motion registry through `motion-library.jsx`, with its agent file at `design-system/agent-views/motion/library.md`, and holds no hand-written table. Sound is a folder of pages filed as `Sound<Page>.mdx`, its Sounds page backed by `SoundSounds.stories.jsx`. A foundation that also ships a component keeps guidance here and the component's API under Components: Iconography and `Components/Images and icons/Icon`, Illustrations and `Components/Images and icons/Illustration`.
 - **Templates:** Overview (which carries the Templates and patterns section: the three layers, the tie-break, Frame → Screen → Flow) · Frame · Page (its Heading outline is a section of the page) · Section · Card · Table · Modal (its Blanket is a section of the page) · Panel · Popup, broadest first. A template is an arrangement of components with slots. Sources live in `design-system/src/templates/` and `design-system/src/storybook-docs/templates/`. Each template page documents its own level only and links to the level above or below for the rest: every Frame state (Sidebar, Panel, overlays, breakpoints) is on Frame.
@@ -41,6 +41,42 @@ and regenerate rather than touching the literal.
     6. **Rules**: short authored rules for the Part.
   A block with nothing to show prints a gap row ("No states declared") rather than disappearing (except "Play the walk", which shows only when a walk is recorded). No Do/Don't block. No third-party design system named. Computed data is written to `design-system/src/flows/flow-parts.json` by `npm run generate:flow-parts` and guarded by `check:flow-parts` in `check:harness`.
 - **Naming:** sentence-case display names in titles ("Button group"), using the display name people say ("Text field" for `TextField`); the label family keeps its own names (Status, Count, Tag, Tag group, Suggestion). PascalCase code exports never change with the display name. A flow composes core components; a local organism reached from 2+ areas gets promoted into `components/` instead of being re-implemented.
+
+## Flows and Screens
+
+Two questions sort everything in our product documentation:
+
+- **When in the tutor's journey does it happen?** The blueprint phase. It groups Flows.
+- **Where in the app does it live?** The app area. It groups Screens and their Parts.
+
+### The three layers
+
+1. **Core components:** Public UI primitives and templates in `@/components` and `@/templates`.
+2. **Screens:** Grouped by app area (Login, Home, Training, Toolkit, Admin), documenting what one page in the app shows across all its states. One Screen can serve Flows in several phases (for example, the Lesson screen serves "Take a required lesson" in Onboarding and "Take a lesson" in Post-session).
+3. **Flows:** Grouped by blueprint phase (Application, Onboarding, Pre-session, In-session, Post-session, Program Administration), documenting one user story as a sequence of Screens to reach a goal.
+
+### Sidebar shape
+
+- **Flows:**
+  - `Overview`: How to read a Flow, the six phases in blueprint order, and the three kinds (happy, variant, exception).
+  - The six phases in blueprint order: `Application`, `Onboarding`, `Pre-session`, `In-session`, `Post-session`, `Program Administration`.
+  - One page per Flow, named for the goal as a verb phrase in sentence case ("Call off a session"). Its playable walk is the happy path; variants and exceptions follow on the same page.
+- **Screens:**
+  - `Overview`: The five areas and what each holds.
+  - The five areas: `Login`, `Home`, `Training`, `Toolkit`, `Admin`. App holds no screen of its own: log out and the Profile menu live in the Sidebar foot and file under Home.
+  - Each area child order starts with `Overview`, then screens, then `Shared parts`. Each screen has its state picker.
+
+### The Parts nesting rule
+
+Parts are the building blocks of Screens:
+
+- A Part used by one Screen nests directly under that Screen (`<Screen>/<Part>`).
+- A Part shared by two or more Screens in an area sits in that area's `Shared parts`.
+- A Part used across areas is proposed for Core, not moved there.
+
+### Redirects for moved pages
+
+As area rollouts move content from the legacy per-area Flows shelves into the top-level Flows and Screens structure, each moved Storybook page id must declare a redirect rule in `netlify.toml`. `scripts/storybook-id-redirects.test.mjs` verifies that every declared redirect lands on a live docs id.
 
 ## The benchmark: Atlassian
 

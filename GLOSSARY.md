@@ -115,9 +115,29 @@ _Avoid_: bare "spec", "PRD" for it
 A GitHub issue under a **Build spec**: one slice, one PR.
 _Avoid_: "ticket" for a Roadmap card, "task"
 
+**Flow**:
+A sequence of screens fulfilling one user story to reach a goal, grouped by blueprint phase.
+_Avoid_: "journey" for a single flow, "wizard", "spec"
+
 **Flow spec**:
 One user story's page in **Figma Flows**, and only that: lanes per user type and annotated screens built from current components. The Figma face of a **Flow**.
 _Avoid_: bare "spec", "wireframe"
+
+**Screen**:
+A single app page across its states, grouped by app area, which can serve flows across multiple phases.
+_Avoid_: "mockup", "wireframe", "view" for a full screen
+
+**Part**:
+A cohesive building block of a screen, nested under its screen when local or under Shared parts when shared in an area.
+_Avoid_: "subcomponent", "widget"
+
+**Phase**:
+A chapter of the tutor's journey in time order, answering when an interaction happens and grouping flows.
+_Avoid_: "step", "stage", "milestone"
+
+**Area**:
+A functional region of the app, answering where a screen lives and grouping screens and their parts.
+_Avoid_: "section", "module", "tab" for an app area
 
 **Ticket draft**:
 Work-in-progress Figma screens for one **Build ticket**, folded into its **Flow spec** when the ticket lands.

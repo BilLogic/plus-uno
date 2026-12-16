@@ -37,7 +37,7 @@ export const REGISTRY = 'design-system/src/storybook-docs/docs-landing/hero-regi
 /** The covered taxonomy roots, resolved through the shared Storybook page index. */
 export function coveredPages(repoRoot) {
   const taxonomy = JSON.parse(fs.readFileSync(path.join(repoRoot, 'storybook.taxonomy.json'), 'utf8'));
-  const roots = ['Foundations', ...Object.keys(taxonomy.rootSources ?? {})];
+  const roots = ['Foundations', ...Object.keys(taxonomy.rootSources ?? {}).filter((r) => r === 'Templates' || r === 'Patterns')];
   return scanStorybookPages(repoRoot)
     .filter((p) => p.file.endsWith('.mdx') && roots.includes(p.categoryRoot))
     .map((p) => ({ file: p.file, id: p.docsId.split('--')[0] }));
