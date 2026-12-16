@@ -23,6 +23,8 @@ Components, styles and variables come from one library: **PLUS Design System - C
 - **Bind to semantic, template or component variables.** The `spacing / primitives` collection and any primitive variable are defects, not options. Count only bindings the build set; one inherited from a library component is a Core fix, logged against Core.
 - **Replace a slot placeholder.** A component's slot holds a placeholder frame named `Slot / …`, with a dashed outline and a bound fill. Put the content in its place; keeping the placeholder as a wrapper leaves a dashed box on every instance.
 
+Flows live in a second file, **PLUS Design System – Flows**, file key `mLU9M7Pnd8ayx3vu1p0xYK`. It subscribes to Core only and mirrors the Storybook Flows: one page per area (App, Login, Toolkit, Admin, Home, Training), one Section per Flow, a frame per distinct state built on Core instances, and a docs block to the right of each Section. It is rebuilt from Storybook, so on a conflict Storybook wins (DS precedence in `AGENTS.md` § Conventions).
+
 ## Available Tools
 
 | Tool | Purpose | Rate-Limited? |
