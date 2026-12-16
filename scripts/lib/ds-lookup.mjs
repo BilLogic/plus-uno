@@ -466,7 +466,7 @@ export function buildDsIndex(root) {
     // A set is named for its template; the pattern name it shipped under still answers until the old name is retired.
     for (const name of [bare, `Pattern${bare}`].filter((n) => facts.lookup(n).status === 'exists')) {
       figmaAliases.push({ alias: key, name });
-      patternFigma.set(name, { key, ...entry });
+      patternFigma.set(name, { ...entry, patternName: key });
     }
   }
 
@@ -483,7 +483,7 @@ export function buildDsIndex(root) {
     if (pattern) {
       return {
         fileKey: null,
-        sets: [{ name: pattern.key, node: pattern.componentSetNodeId ?? null, url: pattern.url ?? null, variantProps: pattern.variantProps ?? null }],
+        sets: [{ name: pattern.patternName, node: pattern.componentSetNodeId ?? null, url: pattern.url ?? null, variantProps: pattern.variantProps ?? null }],
         tokens: pattern.tokenPrefix ?? null,
         docsPage: null,
       };

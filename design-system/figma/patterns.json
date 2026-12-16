@@ -4,6 +4,8 @@
   "patterns": {
     "Template/Card": {
       "componentSetNodeId": "17169:137",
+      "key": "24fff9e97f1ab03346e402809ef854598c3ce5a3",
+      "keyType": "COMPONENT_SET",
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-137",
       "isComponentSet": true,
       "variantProps": {
@@ -43,6 +45,8 @@
     },
     "Template/Section": {
       "componentSetNodeId": "17169:43292",
+      "key": "6665734a1a2e434b991ff3f29081eb9c31c96926",
+      "keyType": "COMPONENT_SET",
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-43292",
       "isComponentSet": true,
       "variantProps": {
@@ -68,6 +72,8 @@
     },
     "Template/Modal": {
       "componentSetNodeId": "17169:43279",
+      "key": "74ac4dc336f5bfb34a0ed1e40979b9f2c8cf2f98",
+      "keyType": "COMPONENT_SET",
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-43279",
       "isComponentSet": true,
       "variantProps": {
@@ -89,6 +95,8 @@
     },
     "Template/Table": {
       "componentSetNodeId": "22593:6700",
+      "key": "d9b5a64a70297c0b03742f4a8b18bb6fee44f71b",
+      "keyType": "COMPONENT_SET",
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22593-6700",
       "isComponentSet": true,
       "slots": [
@@ -112,6 +120,8 @@
     },
     "Template/Page": {
       "componentSetNodeId": "19393:46582",
+      "key": "c26138b16dae83b1fc938f8bc64df7d79ec46e32",
+      "keyType": "COMPONENT_SET",
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19393-46582",
       "isComponentSet": true,
       "variantProps": {
@@ -147,6 +157,8 @@
     },
     "Template/Frame": {
       "componentSetNodeId": "19393:46679",
+      "key": "926b03401cdf59073800bd9e8981c6d4560e277f",
+      "keyType": "COMPONENT_SET",
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19393-46679",
       "isComponentSet": true,
       "variantProps": {
@@ -176,6 +188,8 @@
     },
     "Template/Panel": {
       "componentSetNodeId": "22015:462",
+      "key": "3be6c8f35ded053a03ba3acc8cf8e43a11b898ab",
+      "keyType": "COMPONENT_SET",
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22015-462",
       "isComponentSet": true,
       "variantProps": {
@@ -205,6 +219,8 @@
     },
     "Template/Popup": {
       "componentSetNodeId": "22022:5053",
+      "key": "679ed234c6c42cf7dada48047fd9ba3e00e1b83a",
+      "keyType": "COMPONENT_SET",
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22022-5053",
       "isComponentSet": true,
       "variantProps": {
@@ -238,6 +254,8 @@
     },
     "Composition/Suggestion card": {
       "componentSetNodeId": "23208:4889",
+      "key": "52cdd1204995c6278453f0ea67cf3e22a03227c4",
+      "keyType": "COMPONENT_SET",
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23208-4889",
       "isComponentSet": true,
       "variantProps": {
