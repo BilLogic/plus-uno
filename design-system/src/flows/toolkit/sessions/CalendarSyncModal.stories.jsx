@@ -10,8 +10,8 @@ export const ANATOMY = [
     { label: 'Title', selector: '.plus-dialog-title', component: 'Heading', description: '"Calendar sync"', side: 'start', at: 'middle' },
     { label: 'Subtitle', selector: '.plus-dialog-description', component: 'Page-specific', description: 'What syncing does, ending in Learn more, which opens the help article in a new tab', side: 'start', at: 'middle' },
     { label: 'Close', selector: '.plus-close-btn', component: 'CloseButton, subtle', description: 'Closes the Modal; focus returns to the control that opened it', side: 'end', at: 'start' },
-    { label: 'Google Calendar', selector: '[data-calendar="google"]', component: 'Card, default, clickable as a whole, with a logo Tile', description: 'The Google Calendar mark, Use GCal, then what choosing it does: Copy link copies the feed link. Its Tooltip gives how often Google updates', side: 'start', at: 'middle' },
-    { label: 'Apple Calendar', selector: '[data-calendar="apple"]', component: 'Card, default, clickable as a whole, with a logo Tile', description: 'The Apple Calendar mark, Use iCal, then what choosing it does: Open in Apple hands the link to the system. Its Tooltip gives how often Apple updates', side: 'end', at: 'middle' },
+    { label: 'Google Calendar', selector: '[data-calendar="google"]', component: 'Card, default, clickable as a whole, with its mark as a decorative Image at --image-xl', description: 'The Google Calendar mark, Use GCal, then what choosing it does: Copy link copies the feed link. Its Tooltip gives how often Google updates', side: 'start', at: 'middle' },
+    { label: 'Apple Calendar', selector: '[data-calendar="apple"]', component: 'Card, default, clickable as a whole, with its mark as a decorative Image at --image-xl', description: 'The Apple Calendar mark, Use iCal, then what choosing it does: Open in Apple hands the link to the system. Its Tooltip gives how often Apple updates', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [
@@ -128,6 +128,9 @@ export const Default = {
         await expect(dialog).not.toHaveTextContent('Sessions always shows the latest');
         // Each calendar is one button: its mark (decorative, the name says which calendar), its name and what it does.
         const tiles = [GOOGLE, APPLE].map((name) => within(dialog).getByRole('button', { name }));
+        // Each tile's delay, its Tooltip on hover and focus, is also its description for screen readers.
+        await expect(tiles[0]).toHaveAccessibleDescription(TOOLTIP_GOOGLE);
+        await expect(tiles[1]).toHaveAccessibleDescription(TOOLTIP_APPLE);
         for (const tile of tiles) {
             await expect(tile).toHaveClass('plus-template-card');
             await expect(tile).toHaveAttribute('tabindex', '0');
@@ -226,7 +229,7 @@ export const TestFocusTooltipsAndClose = {
     },
 };
 
-/** Copy link copies the feed link, says so, and stays; Dismiss puts focus back on Copy link. */
+/** Copy link copies the feed link, says so, and stays; Dismiss puts focus back on the Google tile. */
 export const TestCopyLink = {
     name: 'Test: Copy link, then Dismiss',
     tags: TEST,
@@ -235,7 +238,9 @@ export const TestCopyLink = {
         const dialog = dialogOf(canvasElement);
         args.copy.mockClear();
         const copyLink = within(dialog).getByRole('button', { name: GOOGLE });
-        await userEvent.click(copyLink);
+        // The tile is a button as a whole: Enter chooses it.
+        copyLink.focus();
+        await userEvent.keyboard('{Enter}');
         await expect(args.copy).toHaveBeenCalledWith(FEED);
         await expect(await within(dialog).findByText('Link copied')).toBeInTheDocument();
 
@@ -270,14 +275,16 @@ export const TestAppleOpens = {
         const dialog = dialogOf(canvasElement);
         args.copy.mockClear();
         args.openApple.mockClear();
-        await userEvent.click(within(dialog).getByRole('button', { name: APPLE }));
+        // Space chooses the tile too.
+        within(dialog).getByRole('button', { name: APPLE }).focus();
+        await userEvent.keyboard(' ');
         await waitFor(() => expect(args.openApple).toHaveBeenCalledWith('webcal://app.example.edu/calendar/feed/sample-token.ics'));
         await expect(dialog.querySelector('[data-testid="calendar-sync-message"]')).toBeNull();
         await expect(args.copy).not.toHaveBeenCalled();
     },
 };
 
-/** Open in Apple, not taken: the link is copied instead and the message says both; Dismiss puts focus back on Open in Apple. */
+/** Open in Apple, not taken: the link is copied instead and the message says both; Dismiss puts focus back on the Apple tile. */
 export const TestAppleDoesNotOpen = {
     name: 'Test: Open in Apple, not taken',
     tags: TEST,

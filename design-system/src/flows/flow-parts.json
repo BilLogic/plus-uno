@@ -511,7 +511,8 @@
           "Link",
           "SectionMessage",
           "TextField",
-          "Tooltip"
+          "Tooltip",
+          "VisuallyHidden"
         ],
         "templates": [
           "Card",

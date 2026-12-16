@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { CloseButton, Icon, Image, Link, SectionMessage, TextField, Tooltip } from '@/components';
+import { CloseButton, Icon, Image, Link, SectionMessage, TextField, Tooltip, VisuallyHidden } from '@/components';
 import { Card, Modal } from '@/templates';
 
 import googleCalendarMark from '@/assets/images/icons/google-calendar.png';
@@ -20,7 +20,6 @@ const OPEN_WAIT_MS = 1500;
 
 export const TOOLTIP_GOOGLE = 'Updates every 8–24 hours. No manual refresh.';
 export const TOOLTIP_APPLE = 'Updates about hourly. You can refresh anytime.';
-
 
 const GOOGLE_STEPS = 'In Google Calendar, open Other calendars, choose +, then From URL, and paste it.';
 
@@ -78,6 +77,8 @@ const defaultOpenApple = (url) => new Promise((resolve) => {
  * centered on a bordered Card clickable as a whole. Its Tooltip gives how often that calendar updates.
  */
 const CalendarTile = ({ calendar, tileRef, mark, name, action, icon, tooltip, onActivate }) => {
+    // The Tooltip's trigger is the wrapper, so the tile carries the delay as its own description for screen readers.
+    const delayId = useId();
     const onKeyDown = (event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
@@ -91,22 +92,23 @@ const CalendarTile = ({ calendar, tileRef, mark, name, action, icon, tooltip, on
                     surface="default"
                     role="button"
                     tabIndex={0}
+                    aria-describedby={delayId}
                     onClick={onActivate}
                     onKeyDown={onKeyDown}
-                    header={(
-                        <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--card-stack-sm)', textAlign: 'center' }}>
-                            {/* The mark has its own rounded square, so it sits bare rather than in a Tile's frame. Decorative: the name says which calendar. */}
-                            <span style={{ display: 'block', inlineSize: 'var(--image-xl)', blockSize: 'var(--image-xl)' }}>
-                                <Image src={mark} alt="" />
-                            </span>
-                            <span className="body-default" style={{ color: 'var(--ds-text-brand)' }}>{name}</span>
-                            <span className="body-sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', color: 'var(--ds-text-subtle)' }}>
-                                <Icon name={icon} size={12} />
-                                {action}
-                            </span>
+                >
+                    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--card-stack-sm)', textAlign: 'center' }}>
+                        {/* The mark has its own rounded square, so it sits bare rather than in a Tile's frame. Decorative: the name says which calendar. */}
+                        <span style={{ display: 'block', inlineSize: 'var(--image-xl)', blockSize: 'var(--image-xl)' }}>
+                            <Image src={mark} alt="" />
                         </span>
-                    )}
-                />
+                        <span className="body-default" style={{ color: 'var(--ds-text-brand)' }}>{name}</span>
+                        <span className="body-sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', color: 'var(--ds-text-subtle)' }}>
+                            <Icon name={icon} size={12} />
+                            {action}
+                        </span>
+                    </span>
+                </Card>
+                <VisuallyHidden id={delayId}>{tooltip}</VisuallyHidden>
             </div>
         </Tooltip>
     );
