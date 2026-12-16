@@ -2,10 +2,12 @@ import React from 'react';
 import PropTypes from 'prop-types';
 
 import { Heading, Tag } from '@/components';
+import { HeadingContextProvider } from '@/lib/headingLevel.js';
 import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
 import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
 import { LiveAnatomy } from '@/storybook-docs/lib/template-page.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import StatePicker from './StatePicker.jsx';
 
 /**
  * A gap row for an empty block ("No states declared").
@@ -267,7 +269,7 @@ export const PartPage = ({
                 </div>
                 <div
                     data-part-live
-                    className="docs-story not-prose sb-unstyled"
+                    className="docs-story not-prose sb-unstyled skip-toc"
                     style={{
                         padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                         backgroundColor: 'var(--ds-surface-sunken)',
@@ -288,7 +290,7 @@ export const PartPage = ({
                 {hasAnatomy ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
                         <div
-                            className="docs-story not-prose sb-unstyled"
+                            className="docs-story not-prose sb-unstyled skip-toc"
                             style={{
                                 padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                                 backgroundColor: 'var(--ds-surface-sunken)',
@@ -447,33 +449,37 @@ export const PartPage = ({
             <section aria-labelledby="heading-states">
                 <Heading id="heading-states" as="h2" size="md">States</Heading>
                 {hasStates ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', marginBottom: 'var(--stack-xl)' }}>
-                        {states.map((stateItem) => {
-                            const stateKey = typeof stateItem === 'string' ? stateItem : stateItem.exportName || stateItem.name;
-                            const story = stories?.[stateKey] || (stateRenders && stateRenders[stateKey]);
-                            const stateName = (typeof stateItem === 'object' && stateItem.name) || story?.name || stateKey;
-                            const renderEl =
-                                typeof story?.render === 'function'
-                                    ? story.render({ ...defaultProps, ...(story?.args || {}) })
-                                    : React.isValidElement(story)
-                                    ? story
-                                    : Component
-                                    ? <Component {...defaultProps} {...(story?.args || {})} />
-                                    : null;
-                            return (
-                                <div
-                                    key={stateKey}
-                                    style={{
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        gap: 'var(--stack-sm)',
-                                    }}
-                                >
-                                    <div style={{ ...typeStyle('heading-xs'), color: 'var(--ds-text)' }}>
-                                        {stateName}
-                                    </div>
+                    <div style={{ marginBottom: 'var(--stack-xl)', marginTop: 'var(--stack-md)' }}>
+                        <StatePicker
+                            stories={(() => {
+                                const map = {};
+                                states.forEach((stateItem) => {
+                                    const stateKey = typeof stateItem === 'string' ? stateItem : stateItem.exportName || stateItem.name;
+                                    const story = stories?.[stateKey] || (stateRenders && stateRenders[stateKey]);
+                                    const stateName = (typeof stateItem === 'object' && stateItem.name) || story?.name || stateKey;
+                                    map[stateKey] = {
+                                        name: stateName,
+                                        description: story?.description,
+                                        parameters: story?.parameters,
+                                        render: (args) => {
+                                            const storyObj = stories?.[stateKey] || (stateRenders && stateRenders[stateKey]);
+                                            if (typeof storyObj?.render === 'function') {
+                                                return storyObj.render({ ...defaultProps, ...(storyObj?.args || {}), ...args });
+                                            }
+                                            if (React.isValidElement(storyObj)) return storyObj;
+                                            if (Component) return <Component {...defaultProps} {...(storyObj?.args || {})} {...args} />;
+                                            return null;
+                                        },
+                                    };
+                                });
+                                return map;
+                            })()}
+                            stateKeys={states.map((stateItem) => (typeof stateItem === 'string' ? stateItem : stateItem.exportName || stateItem.name))}
+                            renderFrame={(story) => {
+                                const renderEl = story?.render ? story.render({}) : null;
+                                return (
                                     <div
-                                        className="docs-story not-prose sb-unstyled"
+                                        className="docs-story not-prose sb-unstyled skip-toc"
                                         style={{
                                             padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                                             backgroundColor: 'var(--ds-surface-sunken)',
@@ -485,9 +491,9 @@ export const PartPage = ({
                                     >
                                         {isFill ? <div style={{ width: '100%' }}>{renderEl}</div> : renderEl}
                                     </div>
-                                </div>
-                            );
-                        })}
+                                );
+                            }}
+                        />
                     </div>
                 ) : (
                     <GapRow message="No states declared" />

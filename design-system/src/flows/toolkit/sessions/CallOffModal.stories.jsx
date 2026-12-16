@@ -96,7 +96,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Toolkit/Parts/Call off',
+    title: 'Flows/Toolkit/Parts/Sessions/Call off',
     component: CallOffModal,
     tags: ['autodocs'],
     parameters: {
@@ -122,11 +122,9 @@ export const PartPageStory = {
             expect(livePart.matches(selector) || livePart.querySelector(selector), `anatomy "${label}" resolves`).toBeTruthy();
         }
 
-        // Both row-menu states are open, each inside its own example's box.
-        await waitFor(() => expect(canvasElement.querySelectorAll('.plus-dropdown-menu')).toHaveLength(2));
-        for (const menu of canvasElement.querySelectorAll('.plus-dropdown-menu')) {
-            expect(menu.closest('[data-docs-overlay-container]'), 'a row menu stays in its own box').not.toBeNull();
-        }
+        // States block has the state picker combobox
+        const statesPicker = canvasElement.querySelector('section[aria-labelledby="heading-states"] [role="combobox"]');
+        expect(statesPicker).not.toBeNull();
 
         const propsBlock = canvasElement.querySelector('[data-testid="part-properties"]');
         expect(propsBlock).not.toBeNull();

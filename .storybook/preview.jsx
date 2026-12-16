@@ -513,12 +513,24 @@ const preview = {
             [
               "Overview",
               "Key flows",
-              "Reflections",
-              "Reflection",
-              "No-show",
-              "Report what happened",
+              "Flows",
+              [
+                "Pick up a fill-in or sign up",
+                "Call off or ask for a swap"
+              ],
+              "Screens",
+              [
+                "Sessions"
+              ],
               "Parts",
               [
+                "Sessions",
+                [
+                  "Sessions list",
+                  "Sign up",
+                  "Take a fill-in",
+                  "Call off"
+                ],
                 "Due banner",
                 "Charts",
                 "Reflections table",
@@ -533,7 +545,11 @@ const preview = {
                 "Form feedback",
                 "Roster changes you sent",
                 "Submitted modal"
-              ]
+              ],
+              "Reflections",
+              "Reflection",
+              "No-show",
+              "Report what happened"
             ],
             "*"
           ],

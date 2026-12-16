@@ -86,7 +86,7 @@ describe('PartPage template', () => {
         expect(screen.getByText('TestCorePart')).toBeInTheDocument();
     });
 
-    it('renders States block from computed list in order by story name, and adds new states without other edits', () => {
+    it('renders States block with state picker from computed list', () => {
         const stories = {
             Default: {
                 name: 'Default',
@@ -111,11 +111,12 @@ describe('PartPage template', () => {
             />,
         );
 
-        expect(screen.getByText('Default')).toBeInTheDocument();
+        expect(screen.getByRole('combobox', { name: 'State' })).toBeInTheDocument();
+        expect(screen.getAllByText('Default').length).toBeGreaterThan(0);
         expect(screen.getByText('Live Default Render')).toBeInTheDocument();
-        expect(screen.queryByText('Custom state story')).toBeNull();
+        expect(screen.queryByText('Live Custom State Render')).toBeNull();
 
-        // When a new state story is declared in the computed list, it appears with no other edits
+        // When custom state is the active state in the computed list
         rerender(
             <PartPage
                 part="TestPart"
@@ -123,13 +124,13 @@ describe('PartPage template', () => {
                 component={() => <div>Mock Component</div>}
                 customData={{
                     name: 'Test Part',
-                    states: ['Default', 'CustomState'],
+                    states: ['CustomState', 'Default'],
                 }}
                 stories={stories}
             />,
         );
 
-        expect(screen.getByText('Custom state story')).toBeInTheDocument();
+        expect(screen.getAllByText('Custom state story').length).toBeGreaterThan(0);
         expect(screen.getByText('Live Custom State Render')).toBeInTheDocument();
     });
 

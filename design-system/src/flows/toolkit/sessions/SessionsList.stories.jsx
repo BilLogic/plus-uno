@@ -66,7 +66,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Toolkit/Parts/Sessions list',
+    title: 'Flows/Toolkit/Parts/Sessions/Sessions list',
     component: SessionsList,
     tags: ['autodocs'],
     parameters: {

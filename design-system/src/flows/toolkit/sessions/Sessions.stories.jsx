@@ -51,9 +51,9 @@ import SessionsPage from './SessionsPage.jsx';
  * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/sessions/Sessions.stories.jsx
  */
 export default {
-    title: 'Flows/Toolkit/Sessions',
+    title: 'Flows/Toolkit/Screens/Sessions/States',
     component: SessionsPage,
-    tags: ['!autodocs'],
+    tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },
     args: {
         state: 'open',
@@ -301,7 +301,7 @@ const openWestviewSignUp = async (canvasElement) => {
  * up for Tuesdays close it.
  */
 export const SignUpOneStep = {
-    name: 'Sign up, one step',
+    name: 'Sign up: one step',
     play: async ({ canvasElement, args }) => {
         const dialog = await openWestviewSignUp(canvasElement);
         await expect(dialog).toHaveClass('plus-dialog-width-6-col');
@@ -327,7 +327,7 @@ export const SignUpOneStep = {
  * signed up, and no Flag shows.
  */
 export const SlotFilledWhileDeciding = {
-    name: 'The slot filled while deciding',
+    name: 'Sign up: slot filled while deciding',
     args: { state: 'slotFilled' },
     play: async ({ canvasElement, args }) => {
         const dialog = await openWestviewSignUp(canvasElement);
@@ -1168,7 +1168,7 @@ const calendarStory = (story) => ({
  * is a note in the all-day row. The hour lines run from 12 pm to 4 pm.
  */
 export const ScheduleCalendar = calendarStory({
-    name: 'Schedule, calendar',
+    name: 'Calendar: this week',
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const grid = await canvas.findByRole('group', { name: 'Calendar, Nov 16 to 20' });
@@ -1190,7 +1190,7 @@ export const ScheduleCalendar = calendarStory({
  * 10 am in Mine too, so the grid holds still when the view changes.
  */
 export const ScheduleCalendarNextWeek = calendarStory({
-    name: 'Schedule, calendar: next week',
+    name: 'Calendar: next week',
     args: { week: '2026-11-23' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -1208,7 +1208,7 @@ export const ScheduleCalendarNextWeek = calendarStory({
  * Thursdays are not drawn.
  */
 export const ScheduleCalendarSignUps = calendarStory({
-    name: 'Schedule, calendar: sign-ups',
+    name: 'Calendar: sign-ups',
     args: { view: 'all', week: '2026-11-30' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -1222,7 +1222,7 @@ export const ScheduleCalendarSignUps = calendarStory({
 
 /** Schedule, calendar: a busy week, Dec 7 to 11, nine sessions, the hours from 10 am. */
 export const ScheduleCalendarBusy = calendarStory({
-    name: 'Schedule, calendar: busy week',
+    name: 'Calendar: busy week',
     args: { state: 'busyWeek', week: '2026-12-07' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -1234,7 +1234,7 @@ export const ScheduleCalendarBusy = calendarStory({
 
 /** Schedule, calendar: the most sessions in a week, Dec 14 to 18, 23 of them from 8 am. */
 export const ScheduleCalendarMax = calendarStory({
-    name: 'Schedule, calendar: max week',
+    name: 'Calendar: fullest week',
     args: { state: 'mostInAWeek', week: '2026-12-14' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -1250,7 +1250,7 @@ export const ScheduleCalendarMax = calendarStory({
  * Undo gives it back.
  */
 export const CalendarWalk = calendarStory({
-    name: 'Test: the Calendar, a week at a time, and a fill-in taken from it',
+    name: 'Calendar: walk',
     tags: TEST,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);

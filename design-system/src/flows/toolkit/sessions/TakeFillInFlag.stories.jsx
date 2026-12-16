@@ -50,7 +50,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Toolkit/Parts/Take a fill-in',
+    title: 'Flows/Toolkit/Parts/Sessions/Take a fill-in',
     component: TakeFillInFlag,
     tags: ['autodocs'],
     parameters: {

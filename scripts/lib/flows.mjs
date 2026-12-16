@@ -175,8 +175,13 @@ export function buildFlows(root, { patternNames = null } = {}) {
   }).filter((s) => s.title?.startsWith('Flows/'));
 
   const flows = [];
-  for (const whole of stories.filter((s) => s.title.split('/').length === 3 && !isDocsPage(s))) {
-    const [, area, name] = whole.title.split('/');
+  const wholeStories = stories.filter(
+    (s) => (s.title.split('/').length === 3 && !isDocsPage(s)) || /^Flows\/[^/]+\/Screens\/[^/]+$/.test(s.title),
+  );
+  for (const whole of wholeStories) {
+    const screenMatch = whole.title.match(/^Flows\/([^/]+)\/Screens\/([^/]+)$/);
+    const area = screenMatch ? screenMatch[1] : whole.title.split('/')[1];
+    const name = screenMatch ? screenMatch[2] : whole.title.split('/')[2];
     const dir = posix.dirname(whole.file);
     const problems = [];
     const frameFile = frameOf(root, whole.file, whole.src);

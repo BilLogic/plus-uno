@@ -880,6 +880,55 @@
   force = true
 
 [[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-sessions-list--part-page-story" }
+  to = "/storybook/?path=/story/flows-toolkit-parts-sessions-sessions-list--part-page-story"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-sign-up--part-page-story" }
+  to = "/storybook/?path=/story/flows-toolkit-parts-sessions-sign-up--part-page-story"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-take-a-fill-in--part-page-story" }
+  to = "/storybook/?path=/story/flows-toolkit-parts-sessions-take-a-fill-in--part-page-story"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-call-off--part-page-story" }
+  to = "/storybook/?path=/story/flows-toolkit-parts-sessions-call-off--part-page-story"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-sessions--open-to-you-schedule" }
+  to = "/storybook/?path=/story/flows-toolkit-screens-sessions-states--open-to-you-schedule"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-sessions--call-off-menu" }
+  to = "/storybook/?path=/story/flows-toolkit-screens-sessions-states--call-off-menu"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-sessions--sessions" }
+  to = "/storybook/?path=/story/flows-toolkit-screens-sessions--sessions"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/storybook/*"
   to = "/storybook/:splat"
   status = 200

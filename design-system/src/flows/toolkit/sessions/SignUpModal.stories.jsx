@@ -64,7 +64,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Toolkit/Parts/Sign up',
+    title: 'Flows/Toolkit/Parts/Sessions/Sign up',
     component: SignUpModal,
     tags: ['autodocs'],
     parameters: {
