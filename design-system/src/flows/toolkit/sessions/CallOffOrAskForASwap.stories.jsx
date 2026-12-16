@@ -49,8 +49,8 @@ export const CallOffOrAskForASwap = {
         // 3. Each row holds the screen in the state the step reaches, as that state's own story
         const shown = [step1, step2, step3].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'flows-toolkit-screens-sessions-states--call-off-the-row-menu',
-            'flows-toolkit-screens-sessions-states--call-off-the-form',
+            'flows-toolkit-screens-sessions-states--call-off-menu',
+            'flows-toolkit-screens-sessions-states--call-off-form',
             'flows-toolkit-screens-sessions-states--call-off-sent',
         ]);
 

@@ -525,10 +525,6 @@ const preview = {
               [
                 "Sessions"
               ],
-              "Reflections",
-              "Reflection",
-              "No-show",
-              "Report what happened",
               "Parts",
               [
                 "Sessions",
@@ -552,7 +548,11 @@ const preview = {
                 "Form feedback",
                 "Roster changes you sent",
                 "Submitted modal"
-              ]
+              ],
+              "Reflections",
+              "Reflection",
+              "No-show",
+              "Report what happened"
             ],
             "*"
           ],

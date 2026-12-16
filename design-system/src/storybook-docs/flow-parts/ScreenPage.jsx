@@ -13,9 +13,9 @@ import StatePicker from './StatePicker.jsx';
  * Derives a story id from a story prefix/title and export key / story object
  * using Storybook CSF rules.
  */
-export function getScreenStoryId(prefixOrTitle, exportKey, storyObj) {
-    const name = storyObj?.name || storyNameFromExport(exportKey);
-    return toId(prefixOrTitle, name);
+export function getScreenStoryId(prefixOrTitle, exportKey) {
+    // Storybook makes a story's id from its export, whatever name it shows.
+    return toId(prefixOrTitle, storyNameFromExport(exportKey));
 }
 
 /** Whether a story is test-only: marked with '!dev' or named 'Test: ...' */

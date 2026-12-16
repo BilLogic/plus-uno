@@ -64,7 +64,7 @@ export const Sessions = {
         await expect(frame).not.toBeNull();
         await expect(frame).toHaveAttribute(
             'data-story-id',
-            'flows-toolkit-screens-sessions-states--sessions-open-to-you-schedule',
+            'flows-toolkit-screens-sessions-states--open-to-you-schedule',
         );
 
         // Open picker to inspect options
@@ -87,7 +87,7 @@ export const Sessions = {
         await userEvent.click(takenOption);
         await expect(frame).toHaveAttribute(
             'data-story-id',
-            'flows-toolkit-screens-sessions-states--sessions-taken',
+            'flows-toolkit-screens-sessions-states--taken',
         );
 
         // 3. Parts table with exact docs links

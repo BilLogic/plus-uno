@@ -479,8 +479,8 @@ export const PartPage = ({
                             getStoryId={(key, story) => {
                                 const title = stories?.default?.title;
                                 if (!title) return '';
-                                const storyName = story?.name || storyNameFromExport(key);
-                                return toId(title, storyName);
+                                // Storybook makes a story's id from its export, whatever name it shows.
+                                return toId(title, storyNameFromExport(key));
                             }}
                             renderFrame={(story) => {
                                 const renderEl = story?.render ? story.render({}) : null;

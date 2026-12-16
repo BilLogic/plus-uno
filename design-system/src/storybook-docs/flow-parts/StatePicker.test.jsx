@@ -86,9 +86,9 @@ describe('Storybook CSF story IDs', () => {
         expect(id.endsWith('--test-tables-fit-at-1280')).toBe(true);
     });
 
-    it('generates exact story id from story name when provided', () => {
+    it('makes the id from the export, whatever name the story shows', () => {
         const prefix = 'flows-toolkit-screens-sessions-states';
-        const id = getScreenStoryId(prefix, 'ScheduleCalendar', { name: 'Calendar: this week' });
-        expect(id).toBe('flows-toolkit-screens-sessions-states--calendar-this-week');
+        const id = getScreenStoryId(prefix, 'ScheduleCalendar');
+        expect(id).toBe('flows-toolkit-screens-sessions-states--schedule-calendar');
     });
 });
