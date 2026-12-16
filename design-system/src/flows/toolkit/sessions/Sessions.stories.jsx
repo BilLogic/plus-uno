@@ -1382,3 +1382,50 @@ export const CalendarSyncReopens = {
         await expect(within(again).queryByText('Link copied')).not.toBeInTheDocument();
     },
 };
+
+/** Apple did not open and the clipboard refused too: the alert asks for the link in the field, and claims no copy. */
+export const CalendarSyncAppleNoClipboard = {
+    name: 'Test: Apple did not open and nothing copied',
+    tags: TEST,
+    args: { calendarSync: { ...calendarSyncWorks(), openWebcal: fn(), handoffMs: 40, copyText: fn(() => Promise.reject(new Error('denied'))) } },
+    play: async ({ canvasElement }) => {
+        const dialog = await openCalendarSync(canvasElement);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Open In Apple' }));
+        await expect(await within(dialog).findByText('Apple Calendar didn’t open')).toBeInTheDocument();
+        await expect(within(dialog).getByText(/Copy the link below, then add it in Apple Calendar/)).toBeInTheDocument();
+        await expect(within(dialog).queryByText(/The link is copied/)).not.toBeInTheDocument();
+        await expect(within(dialog).getByRole('textbox', { name: 'Calendar link' })).toBeInTheDocument();
+    },
+};
+
+/** The alert waits while the pointer is on it, and leaves once it is gone. */
+export const CalendarSyncAlertHolds = {
+    name: 'Test: the alert waits while held',
+    tags: TEST,
+    args: { calendarSync: { ...calendarSyncWorks(), alertMs: 120 } },
+    play: async ({ canvasElement }) => {
+        const dialog = await openCalendarSync(canvasElement);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Copy Link' }));
+        const title = await within(dialog).findByText('Link copied');
+        await userEvent.hover(title);
+        await new Promise((resolve) => { setTimeout(resolve, 300); });
+        await expect(within(dialog).getByText('Link copied')).toBeInTheDocument();
+        await userEvent.unhover(title);
+        await waitFor(() => expect(within(dialog).queryByText('Link copied')).not.toBeInTheDocument());
+    },
+};
+
+/** Focus on the alert's link when it leaves goes to the Copy Link button, not to the page behind. */
+export const CalendarSyncAlertFocus = {
+    name: 'Test: focus stays in the Modal when the alert leaves',
+    tags: TEST,
+    args: { calendarSync: calendarSyncWorks() },
+    play: async ({ canvasElement }) => {
+        const dialog = await openCalendarSync(canvasElement);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Copy Link' }));
+        await within(dialog).findByText('Link copied');
+        await userEvent.click(within(dialog).getByRole('button', { name: /dismiss|close message/i }));
+        await waitFor(() => expect(within(dialog).queryByText('Link copied')).not.toBeInTheDocument());
+        await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Copy Link' })).toHaveFocus());
+    },
+};
