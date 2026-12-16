@@ -60,7 +60,8 @@ screen or state, linked screen to screen for the clickable path, and put its
 link in the manifest below. Compose the artboards with the system's look: tokens by role, Font Awesome Free
 icons, PLUS components. Interaction stays at the dial: static, or the one
 clickable path the brief names. Render and look at every artboard, zooming on
-focus rings and cut-off text, before showing it.
+focus rings and cut-off text, before showing it. On the one-sentence path the
+review (Exit) runs first, so the boards arrive already reviewed.
 
 ## Exit
 
