@@ -51,6 +51,11 @@
     > * {
         z-index: auto;
     }
+
+    > .plus-dialog,
+    > .plus-modal {
+        isolation: isolate;
+    }
 }
 
 .plus-modal {

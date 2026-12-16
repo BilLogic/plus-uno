@@ -239,8 +239,6 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
 
 const COLUMN = { display: 'flex', flexDirection: 'column', gap: 'var(--modal-stack-md)' };
 const STEP = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' };
-// In an inline Modal an open list takes no layer of its own, so the step keeps its raised pieces (a caption's swap) under it.
-const STRATEGY = { ...STEP, isolation: 'isolate' };
 const LIMITS = { display: 'flex', justifyContent: 'space-between', color: 'var(--ds-text-subtle)' };
 const TEXT = { margin: 0 };
 const SUBTLE = { margin: 0, color: 'var(--ds-text-subtle)' };
@@ -335,7 +333,7 @@ const StrategyStep = ({ draft, tried, listOpen, headingRef, onChange }) => {
     const lastMissing = ['thenOwn', 'then', 'ifOwn', 'if'].find((key) => missing[key]);
     const errorOf = (key) => (key === lastMissing ? STRATEGY_CAPTION : undefined);
     return (
-        <div style={STRATEGY} data-step="strategy">
+        <div style={STEP} data-step="strategy">
             <Heading ref={headingRef} as="h2" size="lg">How will you reach your goals?</Heading>
             <Select
                 label="If I…"
