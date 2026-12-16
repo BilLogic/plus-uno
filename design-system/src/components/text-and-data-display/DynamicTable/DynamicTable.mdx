@@ -109,7 +109,7 @@ A table people sort, page or act on. `DynamicTable` sits on the table shell, wit
 
 ## Widths
 
-When columns do not fit, the table scrolls sideways inside its region instead of squeezing them. Each column keeps its `width`, and the column without one keeps a minimum: its own `minWidth` when it sets one. Freeze the first column to keep it in view while scrolling sideways.
+When columns set a `width`, the table is never narrower than its columns add up to: with less room it scrolls sideways inside its region and every column keeps its width. The column without one keeps a minimum, its own `minWidth` when it sets one. Freeze the first column to keep it in view while the table scrolls.
 
 <ComponentExample of={DynamicTableStories.Widths} description={<>Under 720 the table scrolls sideways instead of squeezing. Wider, the first column fills the room and the rest size to their content.</>} />
 

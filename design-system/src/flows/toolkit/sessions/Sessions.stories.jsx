@@ -990,6 +990,8 @@ const linesOf = (el) => {
     return lines;
 };
 
+const SCROLLS = 'table scrolls sideways';
+
 /** What a table gets wrong: a clipped body cell or anything in one, a status tag on more than one line, a header on more than one line, a body cell on more than one line, or sideways scroll. */
 const tableFaults = (tableEl) => {
     // Text read and not seen is meant to be one pixel wide: a tip read as a description, a count's name.
@@ -1008,9 +1010,19 @@ const tableFaults = (tableEl) => {
         .flatMap((tr) => [...tr.querySelectorAll('td')])
         .filter((td) => linesOf(td) > 1)
         .map((td) => `cell on ${linesOf(td)} lines: ${td.textContent.trim()}`);
+    // A tag's label or a Button can be cut without its cell being cut.
+    const wideTags = [...tableEl.querySelectorAll('tbody .plus-status, tbody .plus-tag')]
+        .filter((tag) => {
+            const label = tag.querySelector('.plus-status__label, .plus-tag__label') || tag;
+            return label.scrollWidth > label.clientWidth;
+        })
+        .map((tag) => `tag wider than column: ${tag.textContent.trim()}`);
+    const cutButtons = [...tableEl.querySelectorAll('tbody .plus-btn, tbody button')]
+        .filter((btn) => btn.scrollWidth > btn.clientWidth || linesOf(btn) > 1)
+        .map((btn) => `button cut: ${btn.textContent.trim()}`);
     const scroll = tableEl.closest('.plus-table-shell-scroll, .plus-table-scroll');
-    const scrolls = scroll && scroll.scrollWidth > scroll.clientWidth ? ['table scrolls sideways'] : [];
-    return [...new Set([...clipped, ...tags, ...headers, ...multiLineCells, ...scrolls])];
+    const scrolls = scroll && scroll.scrollWidth > scroll.clientWidth ? [SCROLLS] : [];
+    return [...new Set([...clipped, ...tags, ...wideTags, ...cutButtons, ...headers, ...multiLineCells, ...scrolls])];
 };
 
 /** Both tables as they stand, Open to you and the Schedule's, each with what it gets wrong. */
@@ -1020,12 +1032,15 @@ const pageFaults = (canvas, schedule) => ({
 });
 const NO_FAULTS = (schedule) => ({ 'Open to you': [], [schedule]: [] });
 
-/** Measures on a 1280 screen, in the page's own fonts, once the Sidebar is docked open beside the page. */
 /**
- * A page that scrolls loses a scrollbar's width in a reader's browser. The test browser draws its scrollbars
- * over the page, at no width, so the measured page gets an empty edge of that width where the scrollbar sits.
+ * The Sessions page is taller than the screen, so a reader's browser gives a scrollbar's width of it away. The
+ * test browser draws its scrollbars over the page, at no width: the measured page gets an empty edge of a
+ * scrollbar's width instead, where the scrollbar sits.
  */
-const SCROLLBAR_ROOM = <style>{'.plus-frame__surface { border-inline-end: 15px solid transparent; }'}</style>;
+const SCROLLBAR_WIDTH = '15px';
+const SCROLLBAR_ROOM = <style>{`.plus-frame__surface { border-inline-end: ${SCROLLBAR_WIDTH} solid transparent; }`}</style>;
+
+/** Measures on a 1280 screen, in the page's own fonts, once the Sidebar is docked open beside the page. */
 const AT_1280 = {
     tags: [...TEST, 'measures-layout'],
     render: (args) => (
@@ -1066,53 +1081,20 @@ export const TestTablesFitAt1280 = {
 };
 
 /**
- * What a table gets wrong at 1024 when columns do not fit:
- * - its scroll region does not scroll sideways (scrollWidth <= clientWidth)
- * - its first column is not frozen
- * - a header is on more than one line
- * - a cell or child element is clipped or cut
- * - a tag is wider than its column or wrapped onto more lines
- * - a button is cut
- * - a body cell is on more than one line
+ * What a table gets wrong on a screen its columns do not fit: everything `tableFaults` names except scrolling
+ * sideways, which it must now do, with its first column frozen.
  */
 const tableScrollFaults = (tableEl) => {
-    const scroll = tableEl.closest('.plus-table-shell-scroll, .plus-table-scroll');
-    const scrollFaults = !scroll || scroll.scrollWidth <= scroll.clientWidth
-        ? ['table does not scroll sideways']
-        : [];
+    const faults = tableFaults(tableEl);
     const shell = tableEl.closest('.plus-table-shell');
-    const firstTh = tableEl.querySelector('thead th:first-child');
-    const firstTd = tableEl.querySelector('tbody td:first-child');
-    const frozenFaults = (!shell?.classList.contains('plus-table-shell--sticky-column')
-        || (firstTh && getComputedStyle(firstTh).position !== 'sticky')
-        || (firstTd && getComputedStyle(firstTd).position !== 'sticky'))
-        ? ['first column is not frozen']
-        : [];
-    const headers = [...tableEl.querySelectorAll('thead th')]
-        .filter((th) => linesOf(th) > 1)
-        .map((th) => `header on ${linesOf(th)} lines: ${th.textContent.trim()}`);
-    const clipped = [...tableEl.querySelectorAll('tbody td')]
-        .flatMap((td) => [...td.querySelectorAll('*'), td])
-        .filter((el) => !el.closest('.visually-hidden, .plus-count__label, .plus-status, .plus-tag, .plus-btn, button'))
-        .filter((el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX !== 'visible')
-        .map((el) => `clipped cell: ${el.textContent.trim()}`);
-    const wideTags = [...tableEl.querySelectorAll('tbody .plus-status, tbody .plus-tag')]
-        .filter((tag) => {
-            const label = tag.querySelector('.plus-status__label, .plus-tag__label') || tag;
-            return linesOf(tag) > 1 || label.scrollWidth > label.clientWidth;
-        })
-        .map((tag) => (linesOf(tag) > 1
-            ? `tag on ${linesOf(tag)} lines: ${tag.textContent.trim()}`
-            : `tag wider than column: ${tag.textContent.trim()}`));
-    const cutButtons = [...tableEl.querySelectorAll('tbody .plus-btn, tbody button')]
-        .filter((btn) => btn.scrollWidth > btn.clientWidth || linesOf(btn) > 1)
-        .map((btn) => `button cut: ${btn.textContent.trim()}`);
-    const multiLineCells = [...tableEl.querySelectorAll('tbody tr')]
-        .filter((tr) => !tr.querySelector('[role="rowheader"]'))
-        .flatMap((tr) => [...tr.querySelectorAll('td')])
-        .filter((td) => !td.querySelector('.plus-status, .plus-btn, button') && linesOf(td) > 1)
-        .map((td) => `cell on ${linesOf(td)} lines: ${td.textContent.trim()}`);
-    return [...new Set([...scrollFaults, ...frozenFaults, ...headers, ...clipped, ...wideTags, ...cutButtons, ...multiLineCells])];
+    const firstCells = [tableEl.querySelector('thead th:first-child'), tableEl.querySelector('tbody td:first-child')];
+    const frozen = shell?.classList.contains('plus-table-shell--sticky-column')
+        && firstCells.every((cell) => cell && getComputedStyle(cell).position === 'sticky');
+    return [
+        ...(faults.includes(SCROLLS) ? [] : ['table does not scroll sideways']),
+        ...(frozen ? [] : ['first column is not frozen']),
+        ...faults.filter((fault) => fault !== SCROLLS),
+    ];
 };
 
 const pageScrollFaults = (canvas, schedule) => ({

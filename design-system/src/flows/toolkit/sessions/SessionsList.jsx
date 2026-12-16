@@ -165,8 +165,8 @@ const WIDTH = {
     time: 'calc(var(--width-500) * 1.75)',
     // School has no width: it takes the room left, and never less than its longest name needs.
     school: 'calc(var(--width-500) * 1.8125)',
-    period: 'calc(var(--width-500) * 2.19)',
-    tutors: 'calc(var(--width-500) * 1.15)',
+    period: 'calc(var(--width-500) * 2.1875)',
+    tutors: 'calc(var(--width-500) * 1.125)',
     tag: 'calc(var(--width-500) * 1.875)',
     longTag: 'var(--width-1400)',
     action: 'calc(var(--width-500) * 1.625)',

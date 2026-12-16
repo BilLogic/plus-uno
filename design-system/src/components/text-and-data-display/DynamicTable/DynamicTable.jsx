@@ -78,7 +78,7 @@ const useNarrow = () => {
  * `TableCell` parts in the body.
  *
  * - **Data.** `head` is one object, `{ cells }`, never a list:
- *   `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, align }`
+ *   `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }`
  *   cell per column. `rows` is `{ key, cells, onClick }` with one `{ key, content }`
  *   per column. A column sorts by its cells' `key`.
  * - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as
@@ -120,6 +120,9 @@ const useNarrow = () => {
  *   in an ellipsis; wrapping cells, head labels, tags and buttons are not
  *   capped. A head cell's `width` turns this off; `isFixedSize` holds every
  *   column to its set width. Put the main text column first: it takes the room.
+ *   With set widths the table is never narrower than its columns add up to
+ *   (a column with no `width` counts its `minWidth`, or the shared minimum):
+ *   under that it scrolls sideways.
  */
 const DynamicTable = ({
     head,
@@ -293,7 +296,7 @@ const DynamicTable = ({
     const columnClass = (index) => sizesToContent && (index > 0 ? 'plus-dynamic-table-col--fit' : 'plus-dynamic-table-col--fill');
     const columnCount = head.cells.length + (isSelectable ? 1 : 0);
 
-    const minInlineSize = useMemo(() => {
+    const tableMinWidth = useMemo(() => {
         if (!anyWidth) return undefined;
         const parts = [
             ...(isSelectable ? ['var(--plus-table-row-height)'] : []),
@@ -350,7 +353,7 @@ const DynamicTable = ({
                         isFixedSize && 'plus-dynamic-table-table--fixed',
                         verticalLines && 'plus-table-vertical-lines'
                     ),
-                    style: minInlineSize ? { '--plus-dynamic-table-min-inline-size': minInlineSize } : undefined,
+                    style: tableMinWidth ? { '--plus-dynamic-table-min-width': tableMinWidth } : undefined,
                 }}
             >
                 {caption && <caption className="plus-dynamic-table-caption">{caption}</caption>}
@@ -482,7 +485,7 @@ DynamicTable.propTypes = {
             content: PropTypes.string,
             isSortable: PropTypes.bool,
             width: PropTypes.string,
-            /** For the column with no `width`: the least room its content needs, as a CSS length. The table scrolls sideways before the column gets narrower. */
+            /** For a column with no `width`, in a table where other columns set one: the least room its content needs, as a CSS length. It raises the table's minimum width, so the table scrolls sideways before the column gets narrower. */
             minWidth: PropTypes.string,
             align: cellAlign,
             icon: PropTypes.string,
