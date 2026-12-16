@@ -31,6 +31,12 @@ import SessionsPage from './SessionsPage.jsx';
  * required Reason and, under 12 hours out, a warning; sending (`onCallOff`
  * hears it) leaves a Flag, the row's status shows the call-off, and the menu
  * keeps only Withdraw call-off (`onWithdrawCallOff`), which restores the row.
+ * Calendar Sync in the page header opens one subscribe-only Modal with Use
+ * GCal (Copy Link) and Use iCal (Open In Apple); Copy Link copies the feed
+ * link and shows a Google alert that leaves after about 8 seconds
+ * (`calendarSync.onCopyLink` hears it), and Open In Apple hands the link to the
+ * OS as `webcal://` (`calendarSync.onOpenApple`), falling back to Copy Link
+ * when nothing takes it. The feed link is a stand-in that points at nothing.
  * Data lives in memory and resets on reload.
  *
  * The Schedule's Calendar and List switch turns it into a week grid, Monday
@@ -1234,5 +1240,145 @@ export const TestBlockTitlesFit = {
         const cut = labels.filter((label) => label.scrollWidth > label.clientWidth);
         await expect(cut.length, 'some schools are too long for their column, so the ellipsis is exercised').toBeGreaterThan(0);
         cut.forEach((label) => expect(getComputedStyle(label).textOverflow).toBe('ellipsis'));
+    },
+};
+
+/* ---------- Calendar Sync ---------- */
+
+/** The Calendar Sync button in the page header, opened: the Modal over the Frame. */
+const openCalendarSync = async (canvasElement) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Calendar Sync' }));
+    return canvas.findByRole('dialog', { name: 'Calendar Sync' });
+};
+
+/** A clipboard that works, and a `webcal://` handoff the OS takes (the window loses focus). */
+const calendarSyncWorks = () => ({
+    onCopyLink: fn(),
+    onOpenApple: fn(),
+    copyText: fn(() => Promise.resolve()),
+    openWebcal: fn(() => { window.dispatchEvent(new Event('blur')); }),
+    handoffMs: 60,
+});
+
+/**
+ * Calendar Sync, subscribe only: Calendar Sync in the page header opens one
+ * Modal with two tiles, Use GCal (Copy Link) and Use iCal (Open In Apple),
+ * the subtitle with its Learn more link, and the delay caveat in plain sight.
+ * Close, Escape and the Blanket close it and focus returns to the button.
+ */
+export const CalendarSyncOpen = {
+    name: 'Calendar Sync, subscribe only',
+    args: { calendarSync: calendarSyncWorks() },
+    play: async ({ canvasElement }) => {
+        const dialog = await openCalendarSync(canvasElement);
+        await expect(dialog).toHaveTextContent('Automatically sync all of your sessions to your favorite calendar app.');
+        const learn = within(dialog).getByRole('link', { name: 'Learn more' });
+        await expect(learn).toHaveAttribute('target', '_blank');
+        await expect(learn).toHaveAttribute('rel', expect.stringContaining('noopener'));
+        await expect(within(dialog).getByText('Use GCal')).toBeInTheDocument();
+        await expect(within(dialog).getByText('Use iCal')).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Copy Link' })).toBeEnabled();
+        await expect(within(dialog).getByRole('button', { name: 'Open In Apple' })).toBeEnabled();
+        await expect(within(dialog).getByText(/Google updates every 8–24 hours/)).toBeVisible();
+        await expect(within(dialog).queryByText('Link copied')).not.toBeInTheDocument();
+        await userEvent.keyboard('{Escape}');
+        const canvas = within(canvasElement);
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Calendar Sync' })).toHaveFocus());
+    },
+};
+
+/**
+ * The Google state: Use GCal, Copy Link copies the feed link and the Modal
+ * shows a dismissible alert with a link to Google Calendar's settings, which
+ * opens in a new tab and never navigates by itself.
+ */
+export const CalendarSyncGoogle = {
+    name: 'Calendar Sync, Google state',
+    args: { calendarSync: calendarSyncWorks() },
+    play: async ({ canvasElement, args }) => {
+        const dialog = await openCalendarSync(canvasElement);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Copy Link' }));
+        await expect(await within(dialog).findByText('Link copied')).toBeInTheDocument();
+        await expect(args.calendarSync.copyText).toHaveBeenCalledWith('https://app.example.com/calendar/feed/sample-token.ics');
+        await expect(args.calendarSync.onCopyLink).toHaveBeenCalledTimes(1);
+        const settings = within(dialog).getByRole('link', { name: 'Google Calendar' });
+        await expect(settings).toHaveAttribute('href', 'https://calendar.google.com/calendar/u/0/r/settings/addbyurl');
+        await expect(settings).toHaveAttribute('target', '_blank');
+        await expect(within(dialog).queryByRole('textbox')).not.toBeInTheDocument();
+    },
+};
+
+/** The alert leaves by itself after about 8 seconds (shortened here), back to the subscribe-only state. */
+export const CalendarSyncAlertLeaves = {
+    name: 'Test: the Google alert leaves by itself',
+    tags: TEST,
+    args: { calendarSync: { ...calendarSyncWorks(), alertMs: 80 } },
+    play: async ({ canvasElement }) => {
+        const dialog = await openCalendarSync(canvasElement);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Copy Link' }));
+        await within(dialog).findByText('Link copied');
+        await waitFor(() => expect(within(dialog).queryByText('Link copied')).not.toBeInTheDocument());
+        await expect(within(dialog).getByRole('button', { name: 'Copy Link' })).toBeEnabled();
+    },
+};
+
+/** With no clipboard the link shows in a selectable field, and the Google state still follows. */
+export const CalendarSyncNoClipboard = {
+    name: 'Calendar Sync, no clipboard',
+    args: { calendarSync: { ...calendarSyncWorks(), copyText: fn(() => Promise.reject(new Error('denied'))) } },
+    play: async ({ canvasElement }) => {
+        const dialog = await openCalendarSync(canvasElement);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Copy Link' }));
+        const field = await within(dialog).findByRole('textbox', { name: 'Calendar link' });
+        await expect(field).toHaveValue('https://app.example.com/calendar/feed/sample-token.ics');
+        await expect(field).toHaveAttribute('readonly');
+        // The alert does not claim a copy that did not happen.
+        await expect(within(dialog).getByText('Copy the link')).toBeInTheDocument();
+        await expect(within(dialog).queryByText('Link copied')).not.toBeInTheDocument();
+    },
+};
+
+/** Use iCal, Open In Apple hands the feed to the OS as webcal://, and nothing else happens when the OS takes it. */
+export const CalendarSyncApple = {
+    name: 'Calendar Sync, open in Apple',
+    args: { calendarSync: calendarSyncWorks() },
+    play: async ({ canvasElement, args }) => {
+        const dialog = await openCalendarSync(canvasElement);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Open In Apple' }));
+        await expect(args.calendarSync.openWebcal).toHaveBeenCalledWith('webcal://app.example.com/calendar/feed/sample-token.ics');
+        await expect(args.calendarSync.onOpenApple).toHaveBeenCalledTimes(1);
+        await new Promise((resolve) => { setTimeout(resolve, 150); });
+        await expect(args.calendarSync.copyText).not.toHaveBeenCalled();
+        await expect(within(dialog).queryByText('Apple Calendar didn’t open')).not.toBeInTheDocument();
+    },
+};
+
+/** When nothing takes the webcal:// link, Open In Apple falls back to Copy Link and says so. */
+export const CalendarSyncAppleFallback = {
+    name: 'Calendar Sync, Apple did not open',
+    args: { calendarSync: { ...calendarSyncWorks(), openWebcal: fn(), handoffMs: 40 } },
+    play: async ({ canvasElement, args }) => {
+        const dialog = await openCalendarSync(canvasElement);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Open In Apple' }));
+        await expect(await within(dialog).findByText('Apple Calendar didn’t open')).toBeInTheDocument();
+        await expect(args.calendarSync.copyText).toHaveBeenCalledTimes(1);
+    },
+};
+
+/** Reopened, the Modal is subscribe-only again, whatever state it was left in. */
+export const CalendarSyncReopens = {
+    name: 'Test: Calendar Sync reopens subscribe only',
+    tags: TEST,
+    args: { calendarSync: calendarSyncWorks() },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const dialog = await openCalendarSync(canvasElement);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Copy Link' }));
+        await within(dialog).findByText('Link copied');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Calendar Sync' })).toHaveFocus());
+        const again = await openCalendarSync(canvasElement);
+        await expect(within(again).queryByText('Link copied')).not.toBeInTheDocument();
     },
 };

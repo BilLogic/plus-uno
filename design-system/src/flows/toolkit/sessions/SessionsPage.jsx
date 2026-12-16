@@ -391,7 +391,7 @@ OwnSessionsPageContent.propTypes = {
  * The body of the Sessions page (everything inside the Frame): Open to you,
  * then the Schedule, and the Flags each take leaves top right.
  */
-export const SessionsPageBody = ({ state = 'open', session, ...props }) => {
+export const SessionsPageBody = ({ state = 'open', session, calendarSync, ...props }) => {
     // Calendar Sync is page-wide, not a row's: its button sits in the header and its Modal covers the Frame like the others.
     const [syncing, setSyncing] = useState(false);
     const overlay = useContext(SessionsOverlay);
@@ -403,7 +403,7 @@ export const SessionsPageBody = ({ state = 'open', session, ...props }) => {
         overlay?.setCovered(open);
         if (!open) requestAnimationFrame(() => syncHolder.current?.querySelector('button')?.focus());
     };
-    const syncModal = <CalendarSyncModal show={syncing} onClose={() => showSync(false)} />;
+    const syncModal = <CalendarSyncModal {...calendarSync} show={syncing} onClose={() => showSync(false)} />;
 
     return (
         <Page
@@ -434,6 +434,12 @@ SessionsPageBody.propTypes = {
      * hears the take, sign-up and call-off callbacks through its own hook. When omitted, the page holds its own.
      */
     session: PropTypes.object,
+    /**
+     * What the Calendar Sync Modal takes beyond open and close: `feedUrl` (a stand-in that points at nothing, until a
+     * feed exists), `onCopyLink` and `onOpenApple`, which hear the feed link, and `copyText`, `openWebcal`, `handoffMs`
+     * and `alertMs`, which a host or a test swaps to drive the clipboard, the `webcal://` handoff and the alert's timer.
+     */
+    calendarSync: PropTypes.shape(CalendarSyncModal.propTypes),
     /** Which drawn state the page opens in: `open` (seven sessions open to the tutor), `nothingOpen` (nothing open), `earlier` (the last two weeks under Earlier, a reflection owed), `uploadStopped` (Fri, Nov 13, an upload stopped), `takenFirst` (another tutor already took the Lincoln Middle fill-in), `slotFilled` (the Westview K-8 Tuesdays fill while the tutor decides), `busyWeek` (nine sessions in the week of Dec 7) or `mostInAWeek` (23 sessions in the week of Dec 14). */
     state: PropTypes.oneOf(Object.keys(SESSIONS_PAGE)),
     /** The fixed "now" (an ISO string or a Date): which row is today and when its Zoom opens. Defaults to the state's own day: Thu, Nov 19, or Fri, Nov 13 for `uploadStopped`. */
