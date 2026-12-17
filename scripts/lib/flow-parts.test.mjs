@@ -23,10 +23,10 @@ test('buildFlowParts discovers Login flow Parts and computes Built from, Where u
   const data = buildFlowParts(repoRoot);
 
   assert.ok(data.Login, 'has Login flow entry');
-  const { LoginCard, LoginShell } = data.Login;
+  const { LoginCard, LoginPage } = data.Login;
 
   assert.ok(LoginCard, 'LoginCard is discovered');
-  assert.equal(LoginCard.name, 'Log in card');
+  assert.equal(LoginCard.name, 'Login card');
   assert.deepEqual(LoginCard.builtFrom.components, ['Button', 'Link', 'SectionMessage']);
   assert.deepEqual(LoginCard.builtFrom.templates, ['Card']);
   assert.deepEqual(LoginCard.builtFrom.patterns, []);
@@ -34,13 +34,13 @@ test('buildFlowParts discovers Login flow Parts and computes Built from, Where u
   assert.ok(Array.isArray(LoginCard.states));
   assert.equal(LoginCard.states.length, 7);
 
-  assert.ok(LoginShell, 'LoginShell is discovered');
-  assert.equal(LoginShell.name, 'Login shell');
-  assert.deepEqual(LoginShell.builtFrom.components, ['Heading', 'Link', 'Logo']);
-  assert.deepEqual(LoginShell.builtFrom.templates, ['Page']);
-  assert.deepEqual(LoginShell.builtFrom.patterns, []);
-  assert.deepEqual(LoginShell.whereUsed, ['Before you start', 'Log in', 'Try a demo']);
-  assert.deepEqual(LoginShell.states, []);
+  assert.ok(LoginPage, 'LoginPage is discovered');
+  assert.equal(LoginPage.name, 'Login page');
+  assert.deepEqual(LoginPage.builtFrom.components, ['Heading', 'Link', 'Logo']);
+  assert.deepEqual(LoginPage.builtFrom.templates, ['Page']);
+  assert.deepEqual(LoginPage.builtFrom.patterns, []);
+  assert.deepEqual(LoginPage.whereUsed, ['Before you start', 'Log in', 'Try a demo']);
+  assert.deepEqual(LoginPage.states, []);
 });
 
 test('partBuiltFrom extracts components and templates drawn as JSX in source', () => {

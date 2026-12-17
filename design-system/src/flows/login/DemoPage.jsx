@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 
 import { Button, Illustration, RadioGroup, VisuallyHidden } from '@/components';
 import { Card } from '@/templates';
-import LoginShell from './LoginShell.jsx';
+import LoginPage from './LoginPage.jsx';
 
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Forms', 'Errors'];
@@ -58,7 +58,7 @@ const DemoPage = ({
     };
 
     return (
-        <LoginShell
+        <LoginPage
             title="Try a demo"
             description="Pick the view you want to explore."
             contactHref={contactHref}
@@ -101,7 +101,7 @@ const DemoPage = ({
                     </div>
                 </form>
             </Card>
-        </LoginShell>
+        </LoginPage>
     );
 };
 

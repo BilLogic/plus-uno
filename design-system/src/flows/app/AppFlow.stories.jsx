@@ -36,7 +36,7 @@ import AppFlow from './AppFlow.jsx';
 export default {
     title: 'Flows/App/App journey',
     component: AppFlow,
-    tags: ['!autodocs'],
+    tags: ['!autodocs', '!dev'],
     parameters: { layout: 'fullscreen', fullPage: true },
     args: {
         role: 'tutor',

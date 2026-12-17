@@ -5,7 +5,8 @@ import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import OnboardingPage from '@/flows/training/onboarding/OnboardingPage.jsx';
 import * as onboardingStates from '@/screens/training/onboarding/Onboarding.stories.jsx';
 import { ONBOARDING_PART_LINKS } from '@/screens/training/onboarding/onboardingScreen.js';
-import { FINISH_MY_ONBOARDING_MODULES, ONBOARDING_STATES_PREFIX } from './onboardingFlows.js';
+import { FINISH_MY_ONBOARDING_MODULES } from './onboardingFlows.js';
+import { ONBOARDING_STATES_PREFIX } from '@/screens/training/onboarding/onboardingScreen.js';
 
 const renderFlowDocs = () => (
     <FlowPage

@@ -415,12 +415,12 @@
   },
   "Login": {
     "LoginCard": {
-      "name": "Log in card",
+      "name": "Login card",
       "componentName": "LoginCard",
       "flow": "Login",
       "description": "The log-in Card: one primary raised Card with the ways in (Google, Clever, Try a demo), notice messages at the top, and in-flight pending spinners.",
       "source": "design-system/src/flows/login/LoginCard.jsx",
-      "storyFile": "design-system/src/flows/login/LoginCard.stories.jsx",
+      "storyFile": "design-system/src/screens/login/log-in/LoginCard.stories.jsx",
       "builtFrom": {
         "components": [
           "Button",
@@ -445,13 +445,13 @@
         "CleverPending"
       ]
     },
-    "LoginShell": {
-      "name": "Login shell",
-      "componentName": "LoginShell",
+    "LoginPage": {
+      "name": "Login page",
+      "componentName": "LoginPage",
       "flow": "Login",
       "description": "The shell login screens share: a centered column capped at --field-width-xl, the PLUS mark, one h1 with its supporting description line, the screen's primary content, and the \"Need help? Contact us\" footer.",
-      "source": "design-system/src/flows/login/LoginShell.jsx",
-      "storyFile": "design-system/src/flows/login/LoginShell.stories.jsx",
+      "source": "design-system/src/flows/login/LoginPage.jsx",
+      "storyFile": "design-system/src/screens/login/log-in/LoginPage.stories.jsx",
       "builtFrom": {
         "components": [
           "Heading",

@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import DemoPage, { DEMO_OPTIONS } from './DemoPage.jsx';
-import * as stories from './Demo.stories.jsx';
+import * as stories from '@/screens/login/try-a-demo/TryADemo.stories.jsx';
 
 const composed = composeStories(stories);
 
