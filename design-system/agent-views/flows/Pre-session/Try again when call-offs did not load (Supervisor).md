@@ -19,3 +19,8 @@ As a supervisor, I want to select Try again if call-offs fail to load so that I 
 ## Done when
 
 Done when call-offs load after Try again.
+
+## Walk
+
+- **Screen:** Home
+- **State:** `SupervisorError`

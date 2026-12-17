@@ -19,3 +19,8 @@ As a supervisor, I want to check tutor keeping-up rates so that I can spot what 
 ## Done when
 
 Done when keeping-up metrics are reviewed on Home.
+
+## Walk
+
+- **Screen:** Home
+- **State:** `Supervisor`

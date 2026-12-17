@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { REPO_ROOT } from './lib/corpus.mjs';
+import { parseDsIndex, serializeDsIndex } from './lib/ds-lookup.mjs';
 import { isEntry } from './lib/findings.mjs';
 import { generate } from './generate-registry.mjs';
 
@@ -33,6 +34,8 @@ export const SNAPSHOT_FILES = [
 ];
 // Generated for the Figma sync. The lookup never reads it, and it is the largest file under `design-system/src`.
 export const SNAPSHOT_EXCLUDED = new Set(['design-system/src/tokens/color/figma-spec.json']);
+// Flow, Screen, and Part views are already embedded in ds-index.json for lookup answers.
+export const SNAPSHOT_EXCLUDED_PREFIXES = ['design-system/agent-views/flows/'];
 
 const IMPORT = /^\s*(?:import|export)[^'"\n;]*from\s*['"]([^'"]+)['"]|^\s*import\s*['"]([^'"]+)['"]/gm;
 
@@ -61,10 +64,15 @@ function* files(dir, exts, names, root) {
 
 /** Every repo-relative file the package carries, sorted. */
 export function bakedFiles(root = REPO_ROOT) {
+  const excluded = (file) => SNAPSHOT_EXCLUDED.has(file) || SNAPSHOT_EXCLUDED_PREFIXES.some((prefix) => file.startsWith(prefix));
   const set = new Set();
-  for (const entry of ENTRIES) importClosure(entry, root, set);
-  for (const f of SNAPSHOT_FILES) if (fs.existsSync(path.join(root, f))) set.add(f);
-  for (const [dir, exts, names] of SNAPSHOT_DIRS) for (const f of files(dir, exts, names, root)) if (!SNAPSHOT_EXCLUDED.has(f)) set.add(f);
+  for (const entry of ENTRIES) if (!excluded(entry)) importClosure(entry, root, set);
+  for (const f of SNAPSHOT_FILES) if (fs.existsSync(path.join(root, f)) && !excluded(f)) set.add(f);
+  for (const [dir, exts, names] of SNAPSHOT_DIRS) {
+    for (const f of files(dir, exts, names, root)) {
+      if (!excluded(f)) set.add(f);
+    }
+  }
   return [...set].sort();
 }
 
@@ -72,8 +80,20 @@ export function build(root = REPO_ROOT, dist = DIST) {
   fs.rmSync(dist, { recursive: true, force: true });
   const list = bakedFiles(root);
   for (const f of list) {
-    fs.mkdirSync(path.dirname(path.join(dist, f)), { recursive: true });
-    fs.copyFileSync(path.join(root, f), path.join(dist, f));
+    const target = path.join(dist, f);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    if (f === 'design-system/agent-views/ds-index.json') {
+      const source = fs.readFileSync(path.join(root, f), 'utf8');
+      const index = parseDsIndex(source);
+      const pruned = {
+        ...index,
+        // The packaged lookup can render a flow view from metadata when asked.
+        flows: (index.flows ?? []).map(({ text, ...flow }) => flow),
+      };
+      fs.writeFileSync(target, serializeDsIndex(pruned));
+      continue;
+    }
+    fs.copyFileSync(path.join(root, f), target);
   }
   // The copy-in registry `ds add` installs from: one item JSON per foundation/component, dependencies by name.
   const { items, problems } = generate(root);

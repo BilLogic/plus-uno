@@ -29,3 +29,8 @@ As a tutor, I want to see when the last spot in a weekly slot filled while I was
 ## Done when
 
 Done when See other slots closes the modal and returns to Open to you.
+
+## Walk
+
+- **Screen:** Toolkit/Sessions
+- **State:** `SeeOtherSlots`

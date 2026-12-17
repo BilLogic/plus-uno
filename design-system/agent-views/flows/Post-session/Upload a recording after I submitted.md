@@ -19,3 +19,8 @@ As a tutor, I want to find an earlier session whose recording upload stopped and
 ## Done when
 
 Done when the tutor locates the earlier session row and triggers Upload.
+
+## Walk
+
+- **Screen:** Toolkit/Sessions
+- **State:** `EarlierActions`

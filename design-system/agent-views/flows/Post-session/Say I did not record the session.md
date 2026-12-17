@@ -24,3 +24,8 @@ As a tutor, I want to mark that I did not record the session on Session informat
 ## Done when
 
 Done when "I did not record this session" is toggled on and Next: Students advances to Students.
+
+## Walk
+
+- **Screen:** Reflection
+- **State:** `SessionInformationNextWithoutRecordingThenDidNotRecord`

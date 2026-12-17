@@ -16,7 +16,7 @@ AttendanceStrip: A flow-local component rendering a 10-week attendance strip. On
 
 ## Where used
 
-Tutors journey, Tutor record
+Tutor record
 
 ## States
 

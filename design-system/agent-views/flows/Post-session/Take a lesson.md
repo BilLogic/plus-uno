@@ -44,3 +44,8 @@ As a tutor, I want to take a lesson so that I can answer its questions, get and 
 ## Done when
 
 Done when Finish returns to Lessons, the Lesson complete Flag is announced, and the finished lesson shows Done in the catalog.
+
+## Walk
+
+- **Screen:** Lessons
+- **State:** `WholeFlow`

@@ -29,3 +29,8 @@ As a tutor, I want to complete the Get ready checklist before students join so t
 ## Done when
 
 Done when the Join and record checklist is completed and Session view opens Work with students.
+
+## Walk
+
+- **Screen:** Session view
+- **State:** `TestChecklistWalk`

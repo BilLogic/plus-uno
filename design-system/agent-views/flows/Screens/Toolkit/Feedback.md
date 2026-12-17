@@ -8,7 +8,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Feedback: the tutor's two-week wrap.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Indicators (`ds guide indicators`), Forms (`ds guide forms`), Overflow (`ds guide overflow`), Loading (`ds guide loading`), Errors (`ds guide errors`), Empty (`ds guide empty`), Navigation (`ds guide navigation`); 0 Screens.
+**Summary:** main template `Frame`; 6 states; 2 parts.
 
 **Source:** `design-system/src/flows/toolkit/feedback/`
 

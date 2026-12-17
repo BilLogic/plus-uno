@@ -8,7 +8,7 @@ A Screen in Training: what one page in the app shows across all its states.
 
 Training › Lesson: the single-lesson view for tutors working through an assigned training lesson. Shows the lesson's sections in the inner Sidebar, the section's reading and scenario, a free-text answer with AI feedback to rate, and footer actions. Answers live in memory.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Forms (`ds guide forms`), Errors (`ds guide errors`), Loading (`ds guide loading`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`), Navigation (`ds guide navigation`), Disabled (`ds guide disabled`); 0 Screens.
+**Summary:** main template `Frame`; 13 states; 0 parts.
 
 **Source:** `design-system/src/flows/training/lessons/`
 

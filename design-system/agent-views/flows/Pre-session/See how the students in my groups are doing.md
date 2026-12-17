@@ -19,3 +19,8 @@ As a lead tutor, I want to view, filter, search, and page through students acros
 ## Done when
 
 Done when the lead tutor can filter, search, and page through students across the groups they lead.
+
+## Walk
+
+- **Screen:** Students
+- **State:** `PageLeadView`

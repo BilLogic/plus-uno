@@ -8,7 +8,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Students: everyone a tutor has tutored this semester, one row per student with how their week stands (Needs support, Eligible for reward or On track) and the date of their last session.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Navigation (`ds guide navigation`), Search (`ds guide search`), Loading (`ds guide loading`), Empty (`ds guide empty`), Overflow (`ds guide overflow`), Indicators (`ds guide indicators`); 0 Screens.
+**Summary:** main template `Frame`; 4 states; 1 part.
 
 **Source:** `design-system/src/flows/toolkit/students/`
 

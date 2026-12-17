@@ -29,3 +29,8 @@ As a logged-in user, I want to open the Profile menu from the Sidebar footer so 
 ## Done when
 
 Done when Profile opens or the session ends from Profile menu.
+
+## Walk
+
+- **Screen:** AppJourney
+- **State:** `TestLogOutReturnsToLogIn`

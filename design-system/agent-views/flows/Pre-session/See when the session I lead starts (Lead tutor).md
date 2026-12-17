@@ -34,3 +34,8 @@ As a lead tutor, I want to track the countdown for the session I lead, check the
 ## Done when
 
 Done when the lead tutor opens the session, joins Zoom, or returns to the live session from Today card (Lead tutor) on Home.
+
+## Walk
+
+- **Screen:** Home
+- **State:** `Lead`

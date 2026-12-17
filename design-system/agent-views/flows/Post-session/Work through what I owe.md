@@ -24,3 +24,8 @@ As a tutor, I want to work through open reflections and lessons in To do so that
 ## Done when
 
 Done when an owed reflection or lesson is started from To do.
+
+## Walk
+
+- **Screen:** Home
+- **State:** `Tutor`

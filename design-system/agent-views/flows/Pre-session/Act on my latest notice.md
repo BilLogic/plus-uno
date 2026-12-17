@@ -19,3 +19,8 @@ As a tutor, I want to act on my current notice so that nothing owed falls behind
 ## Done when
 
 Done when the notice is acted on or dismissed.
+
+## Walk
+
+- **Screen:** Home
+- **State:** `Tutor`

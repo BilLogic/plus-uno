@@ -19,3 +19,8 @@ As a visitor whose Google account has no invitation, I want to see why I cannot 
 ## Done when
 
 Done when the no-invitation warning message and contact us link appear.
+
+## Walk
+
+- **Screen:** Journey
+- **State:** `TestNoInvitation`

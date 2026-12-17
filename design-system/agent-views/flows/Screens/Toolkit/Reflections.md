@@ -8,7 +8,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Reflections: the tutor's own reflections on one page.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Empty (`ds guide empty`), Indicators (`ds guide indicators`), Navigation (`ds guide navigation`); 0 Screens.
+**Summary:** main template `Frame`; 3 states; 3 parts.
 
 **Source:** `design-system/src/flows/toolkit/reflections/`
 

@@ -2,7 +2,7 @@
 
 # Flows
 
-A Flow is one user story as a series of Screens built from Core, with a Storybook face: Flows by phase (`Flows/<Phase>/<Flow>`), Screens by area (`Screens/<Area>/<Screen>`) with Parts nested, and legacy area flows until they move. This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow's Screens and what each is built from.
+A Flow is one user story as a series of Screens built from Core, with a Storybook face: Flows by phase (`Flows/<Phase>/<Flow>`) and Screens by area (`Screens/<Area>/<Screen>`) with Parts nested. This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow's Screens and what each is built from.
 
 ## Application
 
@@ -138,6 +138,8 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Log in](Screens/Login/Log in.md) — Login; 2 parts
   - [Login card](Screens/Login/Log in/Login card.md)
 - [Try a demo](Screens/Login/Try a demo.md) — Login; 0 parts
+- Shared parts
+  - [Login page](Screens/Login/Shared parts/Login page.md)
 
 ### Toolkit
 
@@ -187,9 +189,3 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
   - [Certificate card](Screens/Training/Onboarding/Certificate card.md)
   - [Onboarding module card (Lead tutor)](Screens/Training/Onboarding/Onboarding module card (Lead tutor).md)
   - [Onboarding steps table](Screens/Training/Onboarding/Onboarding steps table.md)
-
-## Legacy flows
-
-- [App journey](App/App journey.md) — App; one page
-- [Journey](Login/Journey.md) — Login; one page
-- [Tutors journey](Admin/Tutors journey.md) — Admin; one page

@@ -8,7 +8,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Report what happened: the form a tutor sends instead of a reflection when the session did not happen and no attendance was recorded.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Forms (`ds guide forms`), Errors (`ds guide errors`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`), Navigation (`ds guide navigation`); 0 Screens.
+**Summary:** main template `Frame`; 6 states; 1 part.
 
 **Source:** `design-system/src/flows/toolkit/report/`
 

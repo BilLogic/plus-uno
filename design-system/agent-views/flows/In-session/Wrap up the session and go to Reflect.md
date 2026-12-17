@@ -24,3 +24,8 @@ As a tutor, I want to wrap up Work with students and move into Reflect so that t
 ## Done when
 
 Done when Reflection opens on Session information carrying the attendance and engagement marked in Work with students.
+
+## Walk
+
+- **Screen:** Session view
+- **State:** `TestReflectCarriesRecorded`

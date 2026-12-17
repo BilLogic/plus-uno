@@ -19,3 +19,8 @@ As a tutor, I want to answer the usual-class prompt for a walk-in student tagged
 ## Done when
 
 Done when choosing an answer dismisses the usual-class prompt and keeps the student's Added today tag on the roster.
+
+## Walk
+
+- **Screen:** Session view
+- **State:** `TestAnswerWalkIn`

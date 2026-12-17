@@ -29,3 +29,8 @@ As a tutor at first login, I want to accept the Terms of use and tutor agreement
 ## Done when
 
 Done when the agreements save and the tutor lands on Home.
+
+## Walk
+
+- **Screen:** Journey
+- **State:** `TestFirstLogin`

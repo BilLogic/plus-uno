@@ -29,3 +29,8 @@ As a supervisor, I want to filter my To do list and settle call-offs, weekly cha
 ## Done when
 
 Done when each filtered row in To do section (Supervisor) is settled or opened via its trailing action.
+
+## Walk
+
+- **Screen:** Home
+- **State:** `SupervisorFilter`
