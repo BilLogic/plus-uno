@@ -2,7 +2,7 @@
 
 # Take back a call-off
 
-As a tutor, I want to withdraw a call-off from the row menu so that my session returns to scheduled.
+As a tutor, I want to withdraw a call-off from More actions so that my session returns to scheduled.
 
 - **Kind:** Variant
 - **Role:** Tutor
@@ -11,12 +11,12 @@ As a tutor, I want to withdraw a call-off from the row menu so that my session r
 
 ## Steps
 
-1. Locate the called-off session row, where only Withdraw call-off remains in the row menu (⋯).
+1. Locate the called-off session row, where only Withdraw call-off remains in More actions (⋯).
    - **Screen:** Sessions
    - **State:** `CallOffSent`
    - **Parts:** Sessions table, Call-off modal
 
-2. Open the row menu (⋯) and choose Withdraw call-off to take back the call-off.
+2. Open More actions (⋯) and choose Withdraw call-off to take back the call-off.
    - **Screen:** Sessions
    - **State:** `CallOffWithdraw`
    - **Parts:** Sessions table

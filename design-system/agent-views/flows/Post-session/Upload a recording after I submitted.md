@@ -2,7 +2,7 @@
 
 # Upload a recording after I submitted
 
-As a tutor, I want to find an earlier session whose recording upload stopped and resume the upload from Sessions › Earlier so that the recording is attached after submission.
+As a tutor, I want to find an earlier session whose recording upload stopped and resume the upload from the Earlier band on Sessions so that the recording is attached after submission.
 
 - **Kind:** Variant
 - **Role:** Tutor
@@ -11,7 +11,7 @@ As a tutor, I want to find an earlier session whose recording upload stopped and
 
 ## Steps
 
-1. Open Toolkit › Sessions › Earlier to find the past session row where a stopped upload offers the Upload action.
+1. In Toolkit › Sessions, look under the Earlier band in Mine for a past session whose recording upload stopped and offers the Upload button.
    - **Screen:** Sessions
    - **State:** `Earlier`
    - **Parts:** Sessions table

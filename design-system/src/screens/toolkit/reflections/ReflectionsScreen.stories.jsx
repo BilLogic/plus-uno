@@ -3,7 +3,7 @@ import React from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
 import ScreenPage from '@/storybook-docs/flow-parts/ScreenPage.jsx';
-import { flowsForScreen } from '@/screens/toolkit/sessions/sessionsScreen.js';
+import { flowsForScreen } from '@/storybook-docs/flow-parts/toolkitScreens.js';
 import * as reflectionsStates from './Reflections.stories.jsx';
 import {
     REFLECTIONS_PARTS,

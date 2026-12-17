@@ -11,16 +11,16 @@ As a tutor, I want to mark that I did not record the session on Session informat
 
 ## Steps
 
-1. If you click Next without a recording, Session information asks you to upload a recording or say that you did not record the session.
+1. If you click Next: Students without adding a recording, Session information shows "Add the Zoom folder, or say you did not record." under the toggle.
    - **Screen:** Reflection
    - **State:** `SessionInformationNextWithoutRecording`
    - **Parts:** Recording upload section
 
-2. Choose I didn't record this session and select a reason so you can continue to Students.
+2. Toggle on "I did not record this session" (which disables the file upload field) so Next: Students advances to Students.
    - **Screen:** Reflection
    - **State:** `SessionInformationDidNotRecord`
    - **Parts:** Recording upload section
 
 ## Done when
 
-Done when I didn't record this session is confirmed and Next advances to Students.
+Done when "I did not record this session" is toggled on and Next: Students advances to Students.

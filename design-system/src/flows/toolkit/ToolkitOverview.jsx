@@ -2,31 +2,11 @@ import React from 'react';
 
 import { Heading, Link, Tag } from '@/components';
 import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
-import { TOOLKIT_SCREENS } from '@/storybook-docs/flow-parts/toolkitScreens.js';
+import { kindColorOf } from '@/storybook-docs/flow-parts/FlowPage.jsx';
+import { TOOLKIT_FLOWS, TOOLKIT_SCREENS } from '@/storybook-docs/flow-parts/toolkitScreens.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
-import * as preSessionFlows from '@/flows/pre-session/preSessionFlows.js';
-import * as inSessionFlows from '@/flows/in-session/inSessionFlows.js';
-import * as postSessionFlows from '@/flows/post-session/postSessionFlows.js';
 
-/** Resolves the Tag color for a Flow kind. */
-const kindColorOf = (kind) => {
-    if (kind === 'Happy path') return 'green';
-    if (kind === 'Variant') return 'blue';
-    return 'orange';
-};
-
-/** Extracts Flow records from a phase module in export order. */
-const flowsFrom = (mod, phase) =>
-    Object.values(mod)
-        .filter((entry) => entry && typeof entry === 'object' && Array.isArray(entry.steps))
-        .map((flow) => ({ ...flow, phase }));
-
-/** All Toolkit Flows across Pre-session, In-session, and Post-session in taxonomy order. */
-export const TOOLKIT_FLOWS = [
-    ...flowsFrom(preSessionFlows, 'Pre-session'),
-    ...flowsFrom(inSessionFlows, 'In-session'),
-    ...flowsFrom(postSessionFlows, 'Post-session'),
-];
+export { TOOLKIT_FLOWS };
 
 /** Roles covered by Toolkit Flows. */
 export const TOOLKIT_ROLES = ['Tutor', 'Lead tutor'];
@@ -80,7 +60,7 @@ export const ToolkitOverview = () => (
                     maxInlineSize: 'var(--content-max-width-reading)',
                 }}
             >
-                Tutors (and lead tutors for sessions they tutor) track owed reflections and review past submissions under Toolkit › Reflections. Each reflection is due within 24 hours of session end and opens inside the Sidebar inner mode in three steps: Session information, Students, and Wrap-up, plus edge flows for sessions that did not happen or tutor no-shows.
+                Toolkit is where tutors (and lead tutors) manage their sessions, students, reflections, and coaching. On Sessions they see what is open to them and their own schedule on one page, and open Session view to run one session from Get ready to Reflect. On Reflections they track their own reflections on one page, opening the three-step Reflection form (Session information, Students, Wrap-up), No-show when not marked present, or Report what happened when a session did not happen with no attendance recorded. Students lists everyone a tutor has tutored this semester with how their week stands and the date of their last session, and Feedback delivers the tutor&apos;s two-week wrap.
             </p>
         </header>
 

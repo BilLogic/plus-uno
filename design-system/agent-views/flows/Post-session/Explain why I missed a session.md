@@ -2,7 +2,7 @@
 
 # Explain why I missed a session
 
-As a tutor, I want to explain why I missed a session from Reflections so that the absence is recorded.
+As a tutor, I want to explain why I missed a session from Reflections so that the absence is recorded for Sam R.
 
 - **Kind:** Exception
 - **Role:** Tutor
@@ -16,21 +16,21 @@ As a tutor, I want to explain why I missed a session from Reflections so that th
    - **State:** `Owed`
    - **Parts:** Reflections table
 
-2. In the No-show modal, pick a reason from the dropdown (Sick, Internet or computer problem, Schedule mix-up, Emergency, or Other).
+2. On Missed session, open Reason and choose from Illness, Family emergency, Job conflict, Transportation, Academic commitment, Signed up by mistake, or Other.
    - **Screen:** No-show
    - **State:** `ReasonOpen`
    - **Parts:** No-show modal
 
-3. If Other is selected, describe what happened, then click Submit.
+3. If Other is chosen, fill in the required "What happened?" field (plus optional "Anything to add?"), then click Submit.
    - **Screen:** No-show
    - **State:** `Other`
    - **Parts:** No-show modal
 
-4. Read the Sent confirmation in the same modal and return to Reflections.
+4. Read the "Sent to Sam R." modal ("Sam R. decides if it is excused.") and click Back to reflections.
    - **Screen:** No-show
    - **State:** `Sent`
    - **Parts:** No-show modal
 
 ## Done when
 
-Done when the Sent confirmation appears in the No-show modal.
+Done when the "Sent to Sam R." modal confirms the explanation was sent to Sam R. and offers Back to reflections.

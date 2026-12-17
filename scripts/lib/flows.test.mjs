@@ -23,6 +23,7 @@ import {
   renderPartView,
   renderPhaseFlowView,
   renderScreenView,
+  titleOf,
 } from './flows.mjs';
 
 const DIR = 'design-system/src/flows/area/demo';
@@ -578,6 +579,17 @@ export const OpenToYouSchedule = {};
   const sessions = shelfScreens.find((s) => s.name === 'Sessions');
   assert.ok(sessions);
   assert.deepEqual([...sessions.parts.map((p) => p.name)].sort(), ['Call-off modal', 'Fill-in flag']);
+});
+
+test('titleOf reads double-quoted story and Meta titles containing an apostrophe', () => {
+  assert.equal(
+    titleOf('export default {\n  title: "Flows/In-session/Switch to another of today\'s sessions",\n};\n'),
+    "Flows/In-session/Switch to another of today's sessions",
+  );
+  assert.equal(
+    titleOf('<Meta title="Flows/In-session/Fix a student\'s preferred name" />\n'),
+    "Flows/In-session/Fix a student's preferred name",
+  );
 });
 
 

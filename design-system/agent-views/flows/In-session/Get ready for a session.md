@@ -11,21 +11,21 @@ As a tutor, I want to complete the Get ready checklist before students join so t
 
 ## Steps
 
-1. Open Get ready to work through the checklist rows (such as recording readiness, supervisor tips, and assignments).
+1. Open Get ready, review the tip from your last feedback (with Learn more), and start checking off the four Join and record steps.
    - **Screen:** Session view
    - **State:** `GetReady`
    - **Parts:** Checklist row
 
-2. Confirm the assignments are ready and check off the remaining checklist items.
+2. Once the lead tutor finishes assignments, the room range step checks itself; check off the remaining Join and record steps.
    - **Screen:** Session view
    - **State:** `GetReadyAssignmentsReady`
    - **Parts:** Checklist row
 
-3. When ready, move into Work with students.
+3. Once all four steps are checked (or when you click Next: Work with students), Session view moves into Work with students.
    - **Screen:** Session view
    - **State:** `WorkWithStudents`
    - **Parts:** Student table
 
 ## Done when
 
-Done when the Get ready checklist is completed and the tutor enters Work with students.
+Done when the Join and record checklist is completed and Session view opens Work with students.

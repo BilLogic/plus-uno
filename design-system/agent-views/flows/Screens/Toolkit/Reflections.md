@@ -24,7 +24,7 @@ Owed, Submitted, WholeFlow
 
 ## Flows
 
-- [See which reflections I owe](../../Post-session/See which reflections I owe.md) — Happy path; 2 steps
+- [See which reflections I owe](../../Post-session/See which reflections I owe.md) — Happy path; 4 steps
 - [Write a reflection](../../Post-session/Write a reflection.md) — Happy path; 5 steps
 - [Save a reflection and finish it later](../../Post-session/Save a reflection and finish it later.md) — Happy path; 3 steps
 - [Report a session that did not happen](../../Post-session/Report a session that did not happen.md) — Exception; 4 steps

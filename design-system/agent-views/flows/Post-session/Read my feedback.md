@@ -16,7 +16,7 @@ As a tutor, I want to read my two-week feedback wrap, reflection streak, and Doi
    - **State:** `Current`
    - **Parts:** Feedback streak, Feedback item
 
-2. Open an item to read its full note (when no recordings exist for the period, supervisor items still show with their notes and Reply).
+2. Open an item to read why it matters and its full note (when no recordings exist for the period, supervisor items still show with their notes and Reply).
    - **Screen:** Feedback
    - **State:** `NoRecordings`
    - **Parts:** Feedback streak, Feedback item

@@ -2,7 +2,7 @@
 
 # Switch to another of today's sessions
 
-As a tutor, I want to switch sessions from the session switcher in the header so that I can move to another of today's sessions.
+As a tutor, I want to switch sessions from the session switcher in the Sidebar so that I can move to another of today's sessions.
 
 - **Kind:** Happy path
 - **Role:** Tutor
@@ -11,12 +11,12 @@ As a tutor, I want to switch sessions from the session switcher in the header so
 
 ## Steps
 
-1. Open the session switcher in the Session view header to list today's sessions.
+1. Open the Switch session switcher in the Sidebar to list the sessions you signed up for today in time order.
    - **Screen:** Session view
    - **State:** `SessionSwitcherTutor`
-   - **Parts:** Checklist row
+   - **Parts:** Student table
 
-2. Select another session to load its Get ready view and roster.
+2. Select another session to open it where you left it (such as Get ready).
    - **Screen:** Session view
    - **State:** `GetReady`
    - **Parts:** Checklist row

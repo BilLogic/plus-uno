@@ -2,7 +2,7 @@
 
 # Catch up goals for a student who missed last session
 
-As a tutor, I want to catch up a returning student's goal status from Work with students so that their goal check-in reflects where they are now.
+As a tutor, I want to catch up a returning student's goals from Work with students so that their goal check-in reflects where they are now.
 
 - **Kind:** Exception
 - **Role:** Tutor
@@ -11,16 +11,16 @@ As a tutor, I want to catch up a returning student's goal status from Work with 
 
 ## Steps
 
-1. Locate the student in Work with students and open their Student modal.
+1. Locate the student and their goal status tag (To set, Update due, or Check due) in Work with students, then click Notes and goals to open their Student modal.
    - **Screen:** Session view
    - **State:** `WorkWithStudents`
    - **Parts:** Student table
 
-2. Update the student's goal status in the Goal check-in section.
+2. Click Start goal check-in and update their Progress and Effort goals in the Goal check-in section.
    - **Screen:** Session view
    - **State:** `GoalCheckinUpdate`
    - **Parts:** Student modal, Goal check-in section
 
 ## Done when
 
-Done when the returning student's goal status is updated in Goal check-in.
+Done when the returning student's goals are updated through Start goal check-in.

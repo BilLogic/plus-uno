@@ -9,7 +9,7 @@ import ScaledScreenFrame from './ScaledScreenFrame.jsx';
 import { getScreenStoryId } from './ScreenPage.jsx';
 
 /** Resolves the Tag color for a Flow kind. */
-const kindColorOf = (kind) => {
+export const kindColorOf = (kind) => {
     if (kind === 'Happy path') return 'green';
     if (kind === 'Variant') return 'blue';
     return 'orange';

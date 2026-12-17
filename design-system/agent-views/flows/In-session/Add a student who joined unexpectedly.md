@@ -2,7 +2,7 @@
 
 # Add a student who joined unexpectedly
 
-As a tutor, I want to answer a walk-in roster prompt during the session so that a student who joined unexpectedly is added to the roster.
+As a tutor, I want to answer the usual-class prompt for a walk-in student tagged Added today so that my supervisor can keep the class roster accurate.
 
 - **Kind:** Variant
 - **Role:** Tutor
@@ -11,11 +11,11 @@ As a tutor, I want to answer a walk-in roster prompt during the session so that 
 
 ## Steps
 
-1. In Work with students, open the walk-in roster prompt in Roster changes and confirm the student who joined.
+1. In Work with students, find the student tagged Added today and answer the usual-class prompt under the list ("Is this Ana's usual class?") with Yes, usual class, Only visiting today, or Not sure.
    - **Screen:** Session view
    - **State:** `RosterWalkIn`
    - **Parts:** Roster changes section, Student table
 
 ## Done when
 
-Done when the walk-in student is confirmed and added to the session roster.
+Done when choosing an answer dismisses the usual-class prompt and keeps the student's Added today tag on the roster.

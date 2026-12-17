@@ -11,21 +11,21 @@ As a tutor, I want to flag a concern about a student in Reflection and describe 
 
 ## Steps
 
-1. On the Students step in Reflection, flag a concern for a student.
+1. On the Students step in Reflection, select a concern under "Anything your supervisor should know about <student>?".
    - **Screen:** Reflection
    - **State:** `Students`
    - **Parts:** Student questions section
 
-2. Describe what happened for the flagged concern (required before submitting).
+2. Fill in the required "What happened?" field so Sam R. can follow up.
    - **Screen:** Reflection
    - **State:** `StudentsErrorsConcernDescription`
    - **Parts:** Student questions section
 
-3. After submitting Wrap-up, read the escalation notice in the Submitted modal.
+3. After clicking Submit on Wrap-up, read the escalation sentence in the Reflection submitted modal ("Your escalation about Iris went to Sam R.").
    - **Screen:** Reflection
    - **State:** `SubmittedWithEscalation`
    - **Parts:** Submitted modal
 
 ## Done when
 
-Done when the Submitted modal confirms the student concern escalation.
+Done when the Reflection submitted modal confirms the student concern escalation went to Sam R.

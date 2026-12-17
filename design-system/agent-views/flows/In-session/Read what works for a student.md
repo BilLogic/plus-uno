@@ -11,21 +11,21 @@ As a tutor, I want to read a student's tips and past notes in the Student modal 
 
 ## Steps
 
-1. Open the student's modal from the Student table.
+1. Click Notes and goals on a student row in the Student table to open their Student modal on Tips and notes.
    - **Screen:** Session view
    - **State:** `StudentPopupOpened`
    - **Parts:** Student table, Student modal
 
-2. Open the tip section to read what works for this student.
+2. Expand a tip row (Try, Watch, or Avoid) under Tips to read why it works and its confidence tag.
    - **Screen:** Session view
    - **State:** `StudentPopupTipOpen`
    - **Parts:** Student modal
 
-3. Expand all notes to review earlier notes from past sessions.
+3. Click See all notes to read All notes from every tutor, newest first, with Back to return to Tips and notes.
    - **Screen:** Session view
    - **State:** `StudentPopupAllNotes`
    - **Parts:** Student modal
 
 ## Done when
 
-Done when the tutor has reviewed the student's tip and past notes in the Student modal.
+Done when the tutor has reviewed the student's tips and past notes in the Student modal.

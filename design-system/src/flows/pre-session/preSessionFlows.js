@@ -57,7 +57,7 @@ export const SIGN_UP_FOR_A_WEEKLY_SLOT = {
             parts: ['Sign-up modal'],
         },
     ],
-    doneWhen: 'Done when the confirmation Flag appears ("You are signed up") and the session is added to the schedule.',
+    doneWhen: 'Done when the confirmation Flag appears ("You\'re signed up for Tuesdays") and the session is added to the schedule.',
     walk: { screen: 'Sessions', state: 'ViewInSchedule' },
 };
 
@@ -153,9 +153,6 @@ export const SYNC_SESSIONS_TO_MY_CALENDAR = {
     doneWhen: 'Done when the Link copied message shows, or Apple Calendar opens on the link.',
 };
 
-/** The id prefix of the Students Screen's state stories, which the step frames show. */
-export const STUDENTS_STATES_PREFIX = 'screens-toolkit-students-states';
-
 export const PICK_ANOTHER_SLOT_WHEN_MINE_FILLED = {
     id: 'pre-session-pick-another-slot-when-mine-filled',
     docsId: 'flows-pre-session-pick-another-slot-when-mine-filled--docs',
@@ -173,7 +170,7 @@ export const PICK_ANOTHER_SLOT_WHEN_MINE_FILLED = {
         },
         {
             number: 2,
-            text: 'If the last spot filled while deciding, the same Modal says so and offers See other slots.',
+            text: 'Click Sign up for Tuesdays; if the last spot filled while deciding, the same Modal reads "This slot just filled", Tutors shows "5 of 5 · full", and the primary button becomes See other slots.',
             screen: 'Sessions',
             state: 'SlotFilledWhileDeciding',
             parts: ['Sign-up modal'],
@@ -194,33 +191,33 @@ export const CHECK_MY_SCHEDULE = {
     id: 'pre-session-check-my-schedule',
     docsId: 'flows-pre-session-check-my-schedule--docs',
     name: 'Check my schedule',
-    story: 'As a tutor, I want to switch between Schedule, Open to you, and Earlier on Toolkit › Sessions so that I can check my upcoming week, open sessions, and past sessions.',
+    story: 'As a tutor, I want to view my sessions on the Calendar week grid, scan Schedule in List view alongside Open to you, and check the Earlier band so that I know my upcoming, open, and past sessions.',
     role: 'Tutor',
     kind: 'Happy path',
     steps: [
         {
             number: 1,
-            text: 'Open Schedule to see the weekly calendar grid for your sessions.',
+            text: 'In Schedule set to Calendar, review your week Monday to Friday with Today, Previous week, and Next week; today\'s session shows when joining opens and offers Open session.',
             screen: 'Sessions',
             state: 'ScheduleCalendar',
             parts: ['Sessions table'],
         },
         {
             number: 2,
-            text: 'Switch to Open to you to scan open weekly slots and fill-in sessions that fit your week.',
+            text: 'Switch Schedule to List on Mine to filter by range (Show: This week, Next week, This month, or Semester), search sessions, or switch to All sessions; Open to you sits above Schedule.',
             screen: 'Sessions',
             state: 'OpenToYouSchedule',
             parts: ['Sessions table'],
         },
         {
             number: 3,
-            text: 'Switch to Earlier to review past sessions, or set Schedule to All sessions to compare with the full schedule.',
+            text: 'Review past sessions under the Earlier band at the top of Mine, where an owed reflection warns "1 need you" with Start reflection and reflected rows open read-only.',
             screen: 'Sessions',
             state: 'Earlier',
             parts: ['Sessions table'],
         },
     ],
-    doneWhen: 'Done when the tutor has checked their scheduled, open, and earlier sessions.',
+    doneWhen: 'Done when the tutor has checked their scheduled week, Open to you, and Earlier sessions.',
     walk: null,
 };
 
@@ -241,13 +238,13 @@ export const FIND_ANOTHER_FILL_IN_WHEN_SOMEONE_TOOK_MINE_FIRST = {
         },
         {
             number: 2,
-            text: 'When another tutor took the fill-in first, a warning Flag says so and the row leaves the list so you can choose another open session.',
+            text: 'When another tutor took the fill-in first, a warning Flag reads "That fill-in was just taken" ("Another tutor took it first.") with See Open to you, and the row leaves the list.',
             screen: 'Sessions',
             state: 'TakenBySomeoneElse',
             parts: ['Fill-in flag', 'Sessions table'],
         },
     ],
-    doneWhen: 'Done when the warning Flag notifies the tutor that another tutor took the fill-in first.',
+    doneWhen: 'Done when the "That fill-in was just taken" warning Flag appears and the row leaves Open to you.',
     walk: null,
 };
 
@@ -261,27 +258,27 @@ export const CALL_OFF_A_SESSION_AT_SHORT_NOTICE = {
     steps: [
         {
             number: 1,
-            text: 'Open the row menu (⋯) on a session starting within 12 hours and choose Call off this session.',
+            text: 'Open More actions (⋯) on a session starting within 12 hours and choose Call off this session.',
             screen: 'Sessions',
             state: 'CallOffMenu',
             parts: ['Sessions table', 'Call-off modal'],
         },
         {
             number: 2,
-            text: 'In the Can\'t make it? modal, read the notice that under 12 hours Sam R. records Excused or Unexcused, choose a Reason, and click Call off session.',
+            text: 'In the "Can\'t make it?" modal, read the "Starts in under 12 hours" warning ("Sam R. records Excused or Unexcused."), choose a Reason, and submit (Call off session or Ask for a swap).',
             screen: 'Sessions',
             state: 'CallOffLate',
             parts: ['Call-off modal'],
         },
         {
             number: 3,
-            text: 'The row shows Pending · Sam R. until Sam R. records Excused or Unexcused.',
+            text: 'While waiting, the row reads "Pending · Sam R."; once Sam R. records the decision, the row reads "Called off · Excused" (or "Called off · Unexcused") with when it was recorded in its tooltip and no More actions menu left.',
             screen: 'Sessions',
             state: 'CallOffExcused',
             parts: ['Sessions table'],
         },
     ],
-    doneWhen: 'Done when the short-notice call-off is submitted and the row reflects Sam R.\'s Excused or Unexcused review status.',
+    doneWhen: 'Done when the short-notice call-off is submitted and the row reflects Sam R.\'s "Called off · Excused" (or Unexcused) status.',
     walk: null,
 };
 
@@ -289,20 +286,20 @@ export const TAKE_BACK_A_CALL_OFF = {
     id: 'pre-session-take-back-a-call-off',
     docsId: 'flows-pre-session-take-back-a-call-off--docs',
     name: 'Take back a call-off',
-    story: 'As a tutor, I want to withdraw a call-off from the row menu so that my session returns to scheduled.',
+    story: 'As a tutor, I want to withdraw a call-off from More actions so that my session returns to scheduled.',
     role: 'Tutor',
     kind: 'Variant',
     steps: [
         {
             number: 1,
-            text: 'Locate the called-off session row, where only Withdraw call-off remains in the row menu (⋯).',
+            text: 'Locate the called-off session row, where only Withdraw call-off remains in More actions (⋯).',
             screen: 'Sessions',
             state: 'CallOffSent',
             parts: ['Sessions table', 'Call-off modal'],
         },
         {
             number: 2,
-            text: 'Open the row menu (⋯) and choose Withdraw call-off to take back the call-off.',
+            text: 'Open More actions (⋯) and choose Withdraw call-off to take back the call-off.',
             screen: 'Sessions',
             state: 'CallOffWithdraw',
             parts: ['Sessions table'],
@@ -316,27 +313,27 @@ export const SEE_HOW_MY_STUDENTS_ARE_DOING = {
     id: 'pre-session-see-how-my-students-are-doing',
     docsId: 'flows-pre-session-see-how-my-students-are-doing--docs',
     name: 'See how my students are doing',
-    story: 'As a tutor, I want to view and search my students table with goals, attendance, and mastery progress so that I can see how my students are doing before a session.',
+    story: 'As a tutor, I want to view, filter, and search everyone I have tutored this semester by name and weekly status so that I can see how my students are doing before a session.',
     role: 'Tutor',
     kind: 'Happy path',
     steps: [
         {
             number: 1,
-            text: 'Open Toolkit › Students to see My students: each row shows the student, school and session, status tag, attendance, active goals, mastery progress, and Actions.',
+            text: 'Open Toolkit › Students on All students to see everyone you have tutored this semester: each row shows the student, how their week stands under This week (Needs support, Eligible for reward, or On track), Last session date, and Actions; filter with the All students, Needs support, and Eligible for reward pills.',
             screen: 'Students',
             state: 'StudentsList',
             parts: ['Students table'],
         },
         {
             number: 2,
-            text: 'Use Search to filter students by name; if no student matches, an empty state lets you clear the search.',
+            text: 'Use Search students to filter by name; if no student matches, an empty state keeps the search and offers Reset filters.',
             screen: 'Students',
             state: 'NoMatch',
             parts: ['Students table'],
         },
     ],
-    notBuilt: 'Opening an individual student detail view or row Actions menu from the Students table is not built yet.',
-    doneWhen: 'Done when the tutor has reviewed their students\' status, attendance, goals, and mastery progress.',
+    notBuilt: 'Opening a student\'s page from the list is not built yet.',
+    doneWhen: 'Done when the tutor has reviewed their students\' weekly status and last session date.',
     walk: null,
 };
 
@@ -344,19 +341,19 @@ export const SEE_HOW_THE_STUDENTS_IN_MY_GROUPS_ARE_DOING = {
     id: 'pre-session-see-how-the-students-in-my-groups-are-doing',
     docsId: 'flows-pre-session-see-how-the-students-in-my-groups-are-doing--docs',
     name: 'See how the students in my groups are doing',
-    story: 'As a lead tutor, I want to switch to All students and browse the paginated roster across my groups so that I can see how the students in my groups are doing.',
+    story: 'As a lead tutor, I want to view, filter, search, and page through students across the groups I lead this semester so that I can see how the students in my groups are doing.',
     role: 'Lead tutor',
     kind: 'Variant',
     steps: [
         {
             number: 1,
-            text: 'In Toolkit › Students, switch from My students to All students to view the paginated list across groups with search and pagination.',
+            text: 'Open Toolkit › Students as a lead tutor to view students across the groups you lead this semester, paged at 50 with Previous and Next, the All students, Needs support, and Eligible for reward pills, and Search students.',
             screen: 'Students',
             state: 'LeadView',
             parts: ['Students table'],
         },
     ],
-    notBuilt: 'Opening an individual student detail view or row Actions menu from the All students table is not built yet.',
-    doneWhen: 'Done when the lead tutor can search and page through All students across their groups.',
+    notBuilt: 'Opening a student\'s page from the list is not built yet.',
+    doneWhen: 'Done when the lead tutor can filter, search, and page through students across the groups they lead.',
     walk: { screen: 'Students', state: 'PageLeadView' },
 };

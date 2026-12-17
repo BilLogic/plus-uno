@@ -11,17 +11,17 @@ As a tutor, I want to mark attendance and engagement for each student in the Stu
 
 ## Steps
 
-1. Start in Work with students with the Student table open before attendance is marked.
+1. Start in Work with students with the Student table showing attendance as Not set and Engagement disabled until attendance is marked.
    - **Screen:** Session view
    - **State:** `WorkBeforeAttendance`
    - **Parts:** Student table
 
-2. Open the Attendance menu on a student row and choose their attendance.
+2. Open the Attendance menu on a student row and choose Present, Late, or Absent.
    - **Screen:** Session view
    - **State:** `WorkAttendanceOpen`
    - **Parts:** Student table
 
-3. Once attendance is marked, open the Engagement menu on the row and record how engaged the student was.
+3. Once attendance is marked for a present or late student, open the Engagement menu on the row and choose Fully engaged, Partially engaged, or Not engaged.
    - **Screen:** Session view
    - **State:** `WorkEngagementOpen`
    - **Parts:** Student table

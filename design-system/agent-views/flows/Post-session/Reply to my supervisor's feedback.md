@@ -16,7 +16,7 @@ As a tutor, I want to reply to my supervisor's feedback item so that my response
    - **State:** `Current`
    - **Parts:** Feedback item
 
-2. Read the supervisor's note, click Reply, write your reply, and click Send reply so it joins the thread under their note.
+2. Read the supervisor's note, click Reply, write your reply in "Reply to Sam R.", and click Send reply so it joins the thread under their note.
    - **Screen:** Feedback
    - **State:** `NoRecordings`
    - **Parts:** Feedback item

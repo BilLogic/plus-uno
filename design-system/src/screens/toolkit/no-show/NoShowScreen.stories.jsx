@@ -3,7 +3,7 @@ import React from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
 import ScreenPage from '@/storybook-docs/flow-parts/ScreenPage.jsx';
-import { flowsForScreen } from '@/screens/toolkit/sessions/sessionsScreen.js';
+import { flowsForScreen } from '@/storybook-docs/flow-parts/toolkitScreens.js';
 import * as noShowStates from './NoShow.stories.jsx';
 import {
     NO_SHOW_PARTS,

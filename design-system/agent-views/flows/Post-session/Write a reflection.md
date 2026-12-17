@@ -11,31 +11,31 @@ As a tutor, I want to complete the three-step session reflection from Toolkit â€
 
 ## Steps
 
-1. In Reflections, click Reflect on an owed session row (or Reflect now on the top banner).
+1. In Reflections, click Write on an owed session row (or Write reflection on the top card).
    - **Screen:** Reflections
    - **State:** `Owed`
    - **Parts:** Reflections table, Reflection due card
 
-2. On Session information, confirm the pre-filled date, session, and recording upload (or choose I didn't record this session), then click Next.
+2. On Session information, verify attendance (Present, Late, Absent) and engagement (Fully engaged, Partially engaged, Not engaged) carried over from the session, upload the Zoom recording folder (or toggle "I did not record this session"), and click Next: Students.
    - **Screen:** Reflection
    - **State:** `SessionInformation`
    - **Parts:** Session info card, Recording upload section
 
-3. On Students, mark attendance, engagement, behavior, and any concern for each student; clean up notes with AI note cleanup and answer any AI follow-up question.
+3. On Students, answer Goal progress this week, Effort, and the supervisor concern question for each present or late student, optionally using Tidy up on Session note and answering the optional AI Follow-up question, then click Next: Wrap-up.
    - **Screen:** Reflection
    - **State:** `Students`
    - **Parts:** Student questions section, AI note cleanup, AI question block
 
-4. On Wrap-up, rate the whole session, answer any follow-up and form feedback, review any roster changes recap, and click Submit reflection.
+4. On Wrap-up, answer Whole session ("How did it go?" 1â€“5 rating, follow-up checklist, optional AI question, and supervisor concern question), review Roster changes you sent, answer optional You and periodic Form feedback questions, and click Submit.
    - **Screen:** Reflection
    - **State:** `WrapUp`
    - **Parts:** Whole session section, Form feedback section, Roster recap section
 
-5. Read the Submitted confirmation modal (with any student concern escalations or support request notices) and return to Reflections.
+5. Read the Reflection submitted modal (confirming submission and any student concern escalations or escalated support request), with Edit reflection or Back to reflections (or Back to sessions).
    - **Screen:** Reflection
    - **State:** `Submitted`
    - **Parts:** Submitted modal
 
 ## Done when
 
-Done when the Submitted confirmation modal appears and the tutor can return to Reflections.
+Done when the Reflection submitted modal confirms submission and any escalations, with Edit reflection or Back to reflections.

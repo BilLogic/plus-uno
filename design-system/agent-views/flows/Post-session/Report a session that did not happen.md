@@ -2,7 +2,7 @@
 
 # Report a session that did not happen
 
-As a tutor, I want to report a session where no students came, school was canceled, or technology failed so that the reflection is cleared without writing a full reflection.
+As a tutor, I want to report why a session did not happen when no attendance was recorded so that the session is accounted for without writing a full reflection.
 
 - **Kind:** Exception
 - **Role:** Tutor
@@ -11,26 +11,26 @@ As a tutor, I want to report a session where no students came, school was cancel
 
 ## Steps
 
-1. From the Reflections table row menu (⋯), pick Report session.
+1. In Reflections, click Report what happened on an unrecorded session row.
    - **Screen:** Reflections
    - **State:** `Owed`
    - **Parts:** Reflections table
 
-2. Choose what happened (No students came, School canceled, Tech failed, or Other), whether a recording exists, and an optional note.
+2. Under "Why didn't it happen?", select one or more reasons (Unforeseen circumstances, Technical difficulties, Participant absence, Schedule conflict, Communication error, or Other), fill in "What happened?" (and optional "Anything to add?"), and answer "Is there a recording?".
    - **Screen:** Report what happened
    - **State:** `ReportWhatHappened`
    - **Parts:** Report card
 
-3. If a recording exists, attach it with Recording upload, then click Send report.
+3. If you choose Yes to "Is there a recording?", attach the Zoom recording folder, then click Submit.
    - **Screen:** Report what happened
    - **State:** `RecordingYes`
    - **Parts:** Report card
 
-4. Read the Report sent confirmation card and return to Reflections.
+4. Read the Report sent modal ("Your report went to Sam R.") and click Back to reflections.
    - **Screen:** Report what happened
    - **State:** `ReportSent`
    - **Parts:** Report card
 
 ## Done when
 
-Done when the Report sent confirmation card appears and the tutor can return to Reflections.
+Done when the Report sent modal confirms the report went to Sam R. and offers Back to reflections.

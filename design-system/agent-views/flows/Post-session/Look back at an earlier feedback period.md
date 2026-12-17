@@ -11,7 +11,7 @@ As a tutor, I want to pick an earlier two-week period from the Period selector o
 
 ## Steps
 
-1. On Toolkit › Feedback, open the Period selector in the page header.
+1. On Toolkit › Feedback, open the "Period:" selector in the page header.
    - **Screen:** Feedback
    - **State:** `Current`
    - **Parts:** Feedback streak, Feedback item
@@ -23,4 +23,4 @@ As a tutor, I want to pick an earlier two-week period from the Period selector o
 
 ## Done when
 
-Done when the Period selector shows the chosen earlier period and its streak and feedback items load.
+Done when the "Period:" selector shows the chosen earlier period and its streak and feedback items load.

@@ -2,7 +2,7 @@
 
 # See which reflections I owe
 
-As a tutor, I want to see which reflections I owe and review submitted ones under Toolkit › Reflections so that I can submit each reflection within 24 hours.
+As a tutor, I want to see which reflections I owe, my 24-hour on-time progress, and my past-week student ratings so that I can catch up and spot students who need support.
 
 - **Kind:** Happy path
 - **Role:** Tutor
@@ -11,16 +11,26 @@ As a tutor, I want to see which reflections I owe and review submitted ones unde
 
 ## Steps
 
-1. Review the Needs action list, the Reflection due card, and the summary charts for the selected period.
+1. Open Toolkit › Reflections and read the top card for the owed count, oldest owed date, 24-hour on-time meter ("Written within 24 hours"), and primary Write reflection button.
    - **Screen:** Reflections
    - **State:** `Owed`
-   - **Parts:** Reflection due card, Reflection charts card, Reflections table
+   - **Parts:** Reflection due card
 
-2. Switch to Submitted to inspect past reflections with ratings, flags, and a View action.
+2. Review the Past week charts (Session ratings, Goal progress, and Students who need support) built from submitted reflections.
+   - **Screen:** Reflections
+   - **State:** `Owed`
+   - **Parts:** Reflection charts card
+
+3. Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain absence or Report what happened where missed or unrecorded) or View on a submitted row.
+   - **Screen:** Reflections
+   - **State:** `Owed`
+   - **Parts:** Reflections table
+
+4. Once all owed reflections are submitted, the top card reads "You're caught up" with no primary button, the on-time meter stays, and the charts and table show only submitted sessions.
    - **Screen:** Reflections
    - **State:** `Submitted`
-   - **Parts:** Reflections table
+   - **Parts:** Reflection due card, Reflection charts card, Reflections table
 
 ## Done when
 
-Done when the tutor has reviewed their owed reflections and inspected past submissions.
+Done when the tutor knows which reflection is due next (or sees "You're caught up") and has reviewed past-week ratings and students needing support.

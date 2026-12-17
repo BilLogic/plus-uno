@@ -52,7 +52,8 @@ describe('Flows › Toolkit › ToolkitOverview', () => {
         expect(screen.getByRole('heading', { level: 2, name: 'Flows' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { level: 2, name: 'Screens' })).toBeInTheDocument();
 
-        expect(screen.getByText(/Tutors \(and lead tutors for sessions they tutor\) track owed reflections/)).toBeInTheDocument();
+        expect(screen.getByText(/Toolkit is where tutors \(and lead tutors\) manage their sessions, students, reflections, and coaching/)).toBeInTheDocument();
+        expect(screen.getByText(/Feedback delivers the tutor's two-week wrap/)).toBeInTheDocument();
         expect(screen.queryByText(/Every board is built from DS components/)).toBeNull();
 
         const rolesSection = document.querySelector('section[aria-labelledby="heading-roles"]');

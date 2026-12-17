@@ -2,7 +2,7 @@
 
 # See how my students are doing
 
-As a tutor, I want to view and search my students table with goals, attendance, and mastery progress so that I can see how my students are doing before a session.
+As a tutor, I want to view, filter, and search everyone I have tutored this semester by name and weekly status so that I can see how my students are doing before a session.
 
 - **Kind:** Happy path
 - **Role:** Tutor
@@ -11,16 +11,16 @@ As a tutor, I want to view and search my students table with goals, attendance, 
 
 ## Steps
 
-1. Open Toolkit › Students to see My students: each row shows the student, school and session, status tag, attendance, active goals, mastery progress, and Actions.
+1. Open Toolkit › Students on All students to see everyone you have tutored this semester: each row shows the student, how their week stands under This week (Needs support, Eligible for reward, or On track), Last session date, and Actions; filter with the All students, Needs support, and Eligible for reward pills.
    - **Screen:** Students
    - **State:** `StudentsList`
    - **Parts:** Students table
 
-2. Use Search to filter students by name; if no student matches, an empty state lets you clear the search.
+2. Use Search students to filter by name; if no student matches, an empty state keeps the search and offers Reset filters.
    - **Screen:** Students
    - **State:** `NoMatch`
    - **Parts:** Students table
 
 ## Done when
 
-Done when the tutor has reviewed their students' status, attendance, goals, and mastery progress.
+Done when the tutor has reviewed their students' weekly status and last session date.

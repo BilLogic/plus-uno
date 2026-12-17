@@ -2,7 +2,7 @@
 
 # See how the students in my groups are doing
 
-As a lead tutor, I want to switch to All students and browse the paginated roster across my groups so that I can see how the students in my groups are doing.
+As a lead tutor, I want to view, filter, search, and page through students across the groups I lead this semester so that I can see how the students in my groups are doing.
 
 - **Kind:** Variant
 - **Role:** Lead tutor
@@ -11,11 +11,11 @@ As a lead tutor, I want to switch to All students and browse the paginated roste
 
 ## Steps
 
-1. In Toolkit › Students, switch from My students to All students to view the paginated list across groups with search and pagination.
+1. Open Toolkit › Students as a lead tutor to view students across the groups you lead this semester, paged at 50 with Previous and Next, the All students, Needs support, and Eligible for reward pills, and Search students.
    - **Screen:** Students
    - **State:** `LeadView`
    - **Parts:** Students table
 
 ## Done when
 
-Done when the lead tutor can search and page through All students across their groups.
+Done when the lead tutor can filter, search, and page through students across the groups they lead.

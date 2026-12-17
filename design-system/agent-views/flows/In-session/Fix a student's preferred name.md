@@ -16,16 +16,16 @@ As a tutor, I want to edit a student's preferred name from their Student modal s
    - **State:** `RosterPopupMore`
    - **Parts:** Student modal, Roster changes section
 
-2. Choose Edit preferred name and enter the name the student prefers.
+2. Choose Edit preferred name, type the name in Preferred name (their legal name stays underneath), and click Save.
    - **Screen:** Session view
    - **State:** `RosterEditName`
    - **Parts:** Student modal, Roster changes section
 
-3. Save so the updated preferred name appears (with Undo if needed).
+3. Confirm the updated name on the Student table row and the "Preferred name saved." Flag offering Undo.
    - **Screen:** Session view
    - **State:** `RosterNameSaved`
    - **Parts:** Student modal, Roster changes section
 
 ## Done when
 
-Done when the student's preferred name is saved and shown on the roster.
+Done when the "Preferred name saved." Flag appears and the updated name shows on the roster.

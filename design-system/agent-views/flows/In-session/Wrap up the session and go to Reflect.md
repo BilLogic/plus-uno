@@ -2,7 +2,7 @@
 
 # Wrap up the session and go to Reflect
 
-As a tutor, I want to wrap up Work with students and move into Reflect so that my recorded session state carries into the reflection.
+As a tutor, I want to wrap up Work with students and move into Reflect so that the attendance and engagement I marked carry into the reflection.
 
 - **Kind:** Happy path
 - **Role:** Tutor
@@ -11,16 +11,16 @@ As a tutor, I want to wrap up Work with students and move into Reflect so that m
 
 ## Steps
 
-1. Finish Work with students and click Reflect to wrap up the session.
+1. Finish Work with students and click Next: Reflect (or Reflect in the Sidebar) to wrap up the session.
    - **Screen:** Session view
    - **State:** `WorkWithStudents`
    - **Parts:** Student table
 
-2. Land on Session information in Reflection with the session details and recording state carried forward.
+2. Land on Session information in Reflection with the attendance and engagement you marked carried over.
    - **Screen:** Reflection
    - **State:** `SessionInformation`
    - **Parts:** Session info card, Recording upload section
 
 ## Done when
 
-Done when Reflection opens on Session information carrying the session's recorded state.
+Done when Reflection opens on Session information carrying the attendance and engagement marked in Work with students.

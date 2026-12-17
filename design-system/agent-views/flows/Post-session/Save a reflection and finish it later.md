@@ -2,7 +2,7 @@
 
 # Save a reflection and finish it later
 
-As a tutor, I want to leave an in-progress reflection with the Sidebar back arrow and return to finish it later so that I do not lose my place.
+As a tutor, I want to leave an in-progress reflection with Save and exit or the Sidebar back arrow and return to finish it later so that I do not lose my place.
 
 - **Kind:** Happy path
 - **Role:** Tutor
@@ -11,21 +11,21 @@ As a tutor, I want to leave an in-progress reflection with the Sidebar back arro
 
 ## Steps
 
-1. Open an owed reflection from Toolkit › Reflections.
+1. Open an owed reflection from Toolkit › Reflections by clicking Write on a row or Write reflection on the top card.
    - **Screen:** Reflections
    - **State:** `Owed`
    - **Parts:** Reflections table
 
-2. Work partway through the reflection (with the Sidebar back arrow available to return to Reflections at any step) and pick back up on Students.
+2. Work partway through the reflection (with Save and exit in the footer or the Sidebar back arrow to Reflections available at any step) and pick back up on Students.
    - **Screen:** Reflection
    - **State:** `StudentsFromReflection`
    - **Parts:** Student questions section
 
-3. Finish and submit the reflection to return to Reflections with the Submitted confirmation.
+3. Finish Wrap-up and click Submit to open the Reflection submitted modal and return via Back to reflections.
    - **Screen:** Reflection
    - **State:** `SubmittedFromReflections`
    - **Parts:** Submitted modal
 
 ## Done when
 
-Done when the tutor returns to the saved reflection and completes submission back to Reflections.
+Done when the tutor returns to the saved reflection, clicks Submit, and sees the Reflection submitted modal with Back to reflections.

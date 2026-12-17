@@ -2,7 +2,7 @@
 
 # Check my schedule
 
-As a tutor, I want to switch between Schedule, Open to you, and Earlier on Toolkit › Sessions so that I can check my upcoming week, open sessions, and past sessions.
+As a tutor, I want to view my sessions on the Calendar week grid, scan Schedule in List view alongside Open to you, and check the Earlier band so that I know my upcoming, open, and past sessions.
 
 - **Kind:** Happy path
 - **Role:** Tutor
@@ -11,21 +11,21 @@ As a tutor, I want to switch between Schedule, Open to you, and Earlier on Toolk
 
 ## Steps
 
-1. Open Schedule to see the weekly calendar grid for your sessions.
+1. In Schedule set to Calendar, review your week Monday to Friday with Today, Previous week, and Next week; today's session shows when joining opens and offers Open session.
    - **Screen:** Sessions
    - **State:** `ScheduleCalendar`
    - **Parts:** Sessions table
 
-2. Switch to Open to you to scan open weekly slots and fill-in sessions that fit your week.
+2. Switch Schedule to List on Mine to filter by range (Show: This week, Next week, This month, or Semester), search sessions, or switch to All sessions; Open to you sits above Schedule.
    - **Screen:** Sessions
    - **State:** `OpenToYouSchedule`
    - **Parts:** Sessions table
 
-3. Switch to Earlier to review past sessions, or set Schedule to All sessions to compare with the full schedule.
+3. Review past sessions under the Earlier band at the top of Mine, where an owed reflection warns "1 need you" with Start reflection and reflected rows open read-only.
    - **Screen:** Sessions
    - **State:** `Earlier`
    - **Parts:** Sessions table
 
 ## Done when
 
-Done when the tutor has checked their scheduled, open, and earlier sessions.
+Done when the tutor has checked their scheduled week, Open to you, and Earlier sessions.

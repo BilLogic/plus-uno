@@ -11,16 +11,16 @@ As a tutor, I want to retry a failed recording upload on Session information so 
 
 ## Steps
 
-1. When the recording upload fails on Session information, read the error state and choose Retry.
+1. When a file shows "Upload failed" on Session information, click Retry on the failed file.
    - **Screen:** Reflection
    - **State:** `SessionInformationUploadFailed`
    - **Parts:** Recording upload section
 
-2. Wait for the retried upload to complete and confirm the uploaded status.
+2. Wait for the retried upload to complete and confirm the Uploaded check on Recording.
    - **Screen:** Reflection
    - **State:** `SessionInformationUploaded`
    - **Parts:** Recording upload section
 
 ## Done when
 
-Done when the retried upload finishes and shows as uploaded.
+Done when the retried upload finishes and shows the Uploaded check.

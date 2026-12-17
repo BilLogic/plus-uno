@@ -2,7 +2,7 @@
 
 # Take notes on a student
 
-As a tutor, I want to open a student's modal, type a note, and save it so that observations carry forward to reflection and future sessions.
+As a tutor, I want to open a student's modal and type a note that saves automatically so that observations carry forward to reflection and future sessions.
 
 - **Kind:** Happy path
 - **Role:** Tutor
@@ -11,26 +11,26 @@ As a tutor, I want to open a student's modal, type a note, and save it so that o
 
 ## Steps
 
-1. Open a student from the Student table to bring up their Student modal.
+1. Click Notes and goals on a student row in the Student table to open their Student modal on Tips and notes.
    - **Screen:** Session view
    - **State:** `StudentPopupOpened`
    - **Parts:** Student table, Student modal
 
-2. Start a note in the empty note field.
+2. Focus Today's note, where the empty field shows "Notes save as you type".
    - **Screen:** Session view
    - **State:** `StudentPopupNoteEmpty`
    - **Parts:** Student modal
 
-3. Type your note about the student during the session.
+3. Type your note about the student during the session; the "Notes save as you type" caption gives way as you type.
    - **Screen:** Session view
    - **State:** `StudentPopupTyping`
    - **Parts:** Student modal
 
-4. Save the note so the Student modal shows it as saved.
+4. Once you stop typing, Today's note saves automatically and shows "Saved" with a check.
    - **Screen:** Session view
    - **State:** `StudentPopupSaved`
    - **Parts:** Student modal
 
 ## Done when
 
-Done when the student's note shows as saved in the Student modal.
+Done when Today's note shows "Saved" in the Student modal.

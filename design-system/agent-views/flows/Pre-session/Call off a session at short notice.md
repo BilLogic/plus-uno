@@ -11,21 +11,21 @@ As a tutor, I want to call off a session under 12 hours before it starts so that
 
 ## Steps
 
-1. Open the row menu (⋯) on a session starting within 12 hours and choose Call off this session.
+1. Open More actions (⋯) on a session starting within 12 hours and choose Call off this session.
    - **Screen:** Sessions
    - **State:** `CallOffMenu`
    - **Parts:** Sessions table, Call-off modal
 
-2. In the Can't make it? modal, read the notice that under 12 hours Sam R. records Excused or Unexcused, choose a Reason, and click Call off session.
+2. In the "Can't make it?" modal, read the "Starts in under 12 hours" warning ("Sam R. records Excused or Unexcused."), choose a Reason, and submit (Call off session or Ask for a swap).
    - **Screen:** Sessions
    - **State:** `CallOffLate`
    - **Parts:** Call-off modal
 
-3. The row shows Pending · Sam R. until Sam R. records Excused or Unexcused.
+3. While waiting, the row reads "Pending · Sam R."; once Sam R. records the decision, the row reads "Called off · Excused" (or "Called off · Unexcused") with when it was recorded in its tooltip and no More actions menu left.
    - **Screen:** Sessions
    - **State:** `CallOffExcused`
    - **Parts:** Sessions table
 
 ## Done when
 
-Done when the short-notice call-off is submitted and the row reflects Sam R.'s Excused or Unexcused review status.
+Done when the short-notice call-off is submitted and the row reflects Sam R.'s "Called off · Excused" (or Unexcused) status.

@@ -2,7 +2,7 @@
 
 # Run a goal check-in
 
-As a tutor, I want to review a student's goal, update its status, and plan the next step so that goal check-ins stay current during the session.
+As a tutor, I want to review a student's weekly Effort and Progress goals, update them during a check-in, and pick a Strategy plan so that goal check-ins stay current during the session.
 
 - **Kind:** Happy path
 - **Role:** Tutor
@@ -11,21 +11,21 @@ As a tutor, I want to review a student's goal, update its status, and plan the n
 
 ## Steps
 
-1. Open the student's Goal check-in section to review their active goal.
+1. Open the Goals tab in the Student modal to review Effort and Progress for the week, then click Start goal check-in.
    - **Screen:** Session view
    - **State:** `GoalCheckinReview`
    - **Parts:** Student modal, Goal check-in section
 
-2. Update the goal status based on how the student did.
+2. In the shareable check-in view, step through Progress and Effort to set or update the weekly goals and click Next.
    - **Screen:** Session view
    - **State:** `GoalCheckinUpdate`
    - **Parts:** Student modal, Goal check-in section
 
-3. Record the plan for what the student will work on next and finish the check-in.
+3. On the Strategy step, pick options for "If I…" and "Then I will…", read the plan back, and click Finish goal check-in.
    - **Screen:** Session view
    - **State:** `GoalCheckinPlan`
    - **Parts:** Student modal, Goal check-in section
 
 ## Done when
 
-Done when the goal check-in update and next plan are saved.
+Done when Finish goal check-in returns to the Goals tab and marks the student Checked.

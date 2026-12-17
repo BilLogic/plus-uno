@@ -11,21 +11,21 @@ As a tutor, I want to request help from the lead tutor inside Session view so th
 
 ## Steps
 
-1. Open the Need help menu in Session view.
+1. Open the More menu beside the stage title and choose Request lead tutor.
    - **Screen:** Session view
    - **State:** `NeedHelpMenuOpen`
    - **Parts:** Student table
 
-2. Fill in the help request for the lead tutor and submit it.
+2. In the Need help? popup, review where to ask first and click Request lead tutor (or Not now to close without posting).
    - **Screen:** Session view
    - **State:** `NeedHelpRequest`
    - **Parts:** Student table
 
-3. Confirm the requested state showing the lead tutor has been pinged.
+3. Confirm that the "Lead tutor requested" tag with its time replaces the More menu beside the stage title.
    - **Screen:** Session view
    - **State:** `NeedHelpRequested`
    - **Parts:** Student table
 
 ## Done when
 
-Done when Session view shows that help from the lead tutor has been requested.
+Done when the "Lead tutor requested" tag replaces the More menu beside the stage title.

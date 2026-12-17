@@ -11,11 +11,11 @@ As a tutor, I want to review roster changes I sent during the session in Reflect
 
 ## Steps
 
-1. On the Wrap-up step in Reflection, review the Roster changes recap section showing the roster changes you sent during the session.
+1. On the Wrap-up step in Reflection, expand "Roster changes you sent" to review the roster changes you sent during the session (with Pending and Saved statuses).
    - **Screen:** Reflection
    - **State:** `WrapUpRosterChangesYouSent`
    - **Parts:** Roster recap section
 
 ## Done when
 
-Done when the tutor has verified the roster changes listed in the Wrap-up recap.
+Done when the tutor has verified the roster changes listed under "Roster changes you sent".

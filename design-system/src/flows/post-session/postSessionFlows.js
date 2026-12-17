@@ -8,26 +8,40 @@ export const SEE_WHICH_REFLECTIONS_I_OWE = {
     id: 'post-session-see-which-reflections-i-owe',
     docsId: 'flows-post-session-see-which-reflections-i-owe--docs',
     name: 'See which reflections I owe',
-    story: 'As a tutor, I want to see which reflections I owe and review submitted ones under Toolkit › Reflections so that I can submit each reflection within 24 hours.',
+    story: 'As a tutor, I want to see which reflections I owe, my 24-hour on-time progress, and my past-week student ratings so that I can catch up and spot students who need support.',
     role: 'Tutor',
     kind: 'Happy path',
     steps: [
         {
             number: 1,
-            text: 'Review the Needs action list, the Reflection due card, and the summary charts for the selected period.',
+            text: 'Open Toolkit › Reflections and read the top card for the owed count, oldest owed date, 24-hour on-time meter ("Written within 24 hours"), and primary Write reflection button.',
             screen: 'Reflections',
             state: 'Owed',
-            parts: ['Reflection due card', 'Reflection charts card', 'Reflections table'],
+            parts: ['Reflection due card'],
         },
         {
             number: 2,
-            text: 'Switch to Submitted to inspect past reflections with ratings, flags, and a View action.',
+            text: 'Review the Past week charts (Session ratings, Goal progress, and Students who need support) built from submitted reflections.',
             screen: 'Reflections',
-            state: 'Submitted',
+            state: 'Owed',
+            parts: ['Reflection charts card'],
+        },
+        {
+            number: 3,
+            text: 'Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain absence or Report what happened where missed or unrecorded) or View on a submitted row.',
+            screen: 'Reflections',
+            state: 'Owed',
             parts: ['Reflections table'],
         },
+        {
+            number: 4,
+            text: 'Once all owed reflections are submitted, the top card reads "You\'re caught up" with no primary button, the on-time meter stays, and the charts and table show only submitted sessions.',
+            screen: 'Reflections',
+            state: 'Submitted',
+            parts: ['Reflection due card', 'Reflection charts card', 'Reflections table'],
+        },
     ],
-    doneWhen: 'Done when the tutor has reviewed their owed reflections and inspected past submissions.',
+    doneWhen: 'Done when the tutor knows which reflection is due next (or sees "You\'re caught up") and has reviewed past-week ratings and students needing support.',
     walk: { screen: 'Reflections', state: 'WholeFlow' },
 };
 
@@ -41,41 +55,41 @@ export const WRITE_A_REFLECTION = {
     steps: [
         {
             number: 1,
-            text: 'In Reflections, click Reflect on an owed session row (or Reflect now on the top banner).',
+            text: 'In Reflections, click Write on an owed session row (or Write reflection on the top card).',
             screen: 'Reflections',
             state: 'Owed',
             parts: ['Reflections table', 'Reflection due card'],
         },
         {
             number: 2,
-            text: 'On Session information, confirm the pre-filled date, session, and recording upload (or choose I didn\'t record this session), then click Next.',
+            text: 'On Session information, verify attendance (Present, Late, Absent) and engagement (Fully engaged, Partially engaged, Not engaged) carried over from the session, upload the Zoom recording folder (or toggle "I did not record this session"), and click Next: Students.',
             screen: 'Reflection',
             state: 'SessionInformation',
             parts: ['Session info card', 'Recording upload section'],
         },
         {
             number: 3,
-            text: 'On Students, mark attendance, engagement, behavior, and any concern for each student; clean up notes with AI note cleanup and answer any AI follow-up question.',
+            text: 'On Students, answer Goal progress this week, Effort, and the supervisor concern question for each present or late student, optionally using Tidy up on Session note and answering the optional AI Follow-up question, then click Next: Wrap-up.',
             screen: 'Reflection',
             state: 'Students',
             parts: ['Student questions section', 'AI note cleanup', 'AI question block'],
         },
         {
             number: 4,
-            text: 'On Wrap-up, rate the whole session, answer any follow-up and form feedback, review any roster changes recap, and click Submit reflection.',
+            text: 'On Wrap-up, answer Whole session ("How did it go?" 1–5 rating, follow-up checklist, optional AI question, and supervisor concern question), review Roster changes you sent, answer optional You and periodic Form feedback questions, and click Submit.',
             screen: 'Reflection',
             state: 'WrapUp',
             parts: ['Whole session section', 'Form feedback section', 'Roster recap section'],
         },
         {
             number: 5,
-            text: 'Read the Submitted confirmation modal (with any student concern escalations or support request notices) and return to Reflections.',
+            text: 'Read the Reflection submitted modal (confirming submission and any student concern escalations or escalated support request), with Edit reflection or Back to reflections (or Back to sessions).',
             screen: 'Reflection',
             state: 'Submitted',
             parts: ['Submitted modal'],
         },
     ],
-    doneWhen: 'Done when the Submitted confirmation modal appears and the tutor can return to Reflections.',
+    doneWhen: 'Done when the Reflection submitted modal confirms submission and any escalations, with Edit reflection or Back to reflections.',
     walk: { screen: 'Reflections', state: 'JourneyWrite' },
 };
 
@@ -83,33 +97,33 @@ export const SAVE_A_REFLECTION_AND_FINISH_IT_LATER = {
     id: 'post-session-save-a-reflection-and-finish-it-later',
     docsId: 'flows-post-session-save-a-reflection-and-finish-it-later--docs',
     name: 'Save a reflection and finish it later',
-    story: 'As a tutor, I want to leave an in-progress reflection with the Sidebar back arrow and return to finish it later so that I do not lose my place.',
+    story: 'As a tutor, I want to leave an in-progress reflection with Save and exit or the Sidebar back arrow and return to finish it later so that I do not lose my place.',
     role: 'Tutor',
     kind: 'Happy path',
     steps: [
         {
             number: 1,
-            text: 'Open an owed reflection from Toolkit › Reflections.',
+            text: 'Open an owed reflection from Toolkit › Reflections by clicking Write on a row or Write reflection on the top card.',
             screen: 'Reflections',
             state: 'Owed',
             parts: ['Reflections table'],
         },
         {
             number: 2,
-            text: 'Work partway through the reflection (with the Sidebar back arrow available to return to Reflections at any step) and pick back up on Students.',
+            text: 'Work partway through the reflection (with Save and exit in the footer or the Sidebar back arrow to Reflections available at any step) and pick back up on Students.',
             screen: 'Reflection',
             state: 'StudentsFromReflection',
             parts: ['Student questions section'],
         },
         {
             number: 3,
-            text: 'Finish and submit the reflection to return to Reflections with the Submitted confirmation.',
+            text: 'Finish Wrap-up and click Submit to open the Reflection submitted modal and return via Back to reflections.',
             screen: 'Reflection',
             state: 'SubmittedFromReflections',
             parts: ['Submitted modal'],
         },
     ],
-    doneWhen: 'Done when the tutor returns to the saved reflection and completes submission back to Reflections.',
+    doneWhen: 'Done when the tutor returns to the saved reflection, clicks Submit, and sees the Reflection submitted modal with Back to reflections.',
     walk: { screen: 'Reflections', state: 'JourneyWrite' },
 };
 
@@ -123,27 +137,27 @@ export const UPLOAD_MY_SESSION_RECORDING = {
     steps: [
         {
             number: 1,
-            text: 'On Session information, select the session recording file in Recording upload.',
+            text: 'On Session information, pick or drop the Zoom recording folder in Recording.',
             screen: 'Reflection',
             state: 'SessionInformation',
             parts: ['Session info card', 'Recording upload section'],
         },
         {
             number: 2,
-            text: 'Watch the upload progress while the recording uploads.',
+            text: 'Watch each file\'s upload progress while the upload runs (Next: Students is already enabled).',
             screen: 'Reflection',
             state: 'SessionInformationUploading',
             parts: ['Recording upload section'],
         },
         {
             number: 3,
-            text: 'Confirm the uploaded recording status before continuing with Next.',
+            text: 'Confirm the four uploaded files with their sizes and the Uploaded check on Recording before clicking Next: Students.',
             screen: 'Reflection',
             state: 'SessionInformationUploaded',
             parts: ['Recording upload section'],
         },
     ],
-    doneWhen: 'Done when Recording upload shows the recording as uploaded on Session information.',
+    doneWhen: 'Done when Recording shows the four uploaded files and the Uploaded check on Session information.',
     walk: null,
 };
 
@@ -157,20 +171,20 @@ export const RETRY_A_RECORDING_UPLOAD_THAT_FAILED = {
     steps: [
         {
             number: 1,
-            text: 'When the recording upload fails on Session information, read the error state and choose Retry.',
+            text: 'When a file shows "Upload failed" on Session information, click Retry on the failed file.',
             screen: 'Reflection',
             state: 'SessionInformationUploadFailed',
             parts: ['Recording upload section'],
         },
         {
             number: 2,
-            text: 'Wait for the retried upload to complete and confirm the uploaded status.',
+            text: 'Wait for the retried upload to complete and confirm the Uploaded check on Recording.',
             screen: 'Reflection',
             state: 'SessionInformationUploaded',
             parts: ['Recording upload section'],
         },
     ],
-    doneWhen: 'Done when the retried upload finishes and shows as uploaded.',
+    doneWhen: 'Done when the retried upload finishes and shows the Uploaded check.',
     walk: { screen: 'Reflection', state: 'SessionInformationUploadFailedThenRetry' },
 };
 
@@ -178,13 +192,13 @@ export const UPLOAD_A_RECORDING_AFTER_I_SUBMITTED = {
     id: 'post-session-upload-a-recording-after-i-submitted',
     docsId: 'flows-post-session-upload-a-recording-after-i-submitted--docs',
     name: 'Upload a recording after I submitted',
-    story: 'As a tutor, I want to find an earlier session whose recording upload stopped and resume the upload from Sessions › Earlier so that the recording is attached after submission.',
+    story: 'As a tutor, I want to find an earlier session whose recording upload stopped and resume the upload from the Earlier band on Sessions so that the recording is attached after submission.',
     role: 'Tutor',
     kind: 'Variant',
     steps: [
         {
             number: 1,
-            text: 'Open Toolkit › Sessions › Earlier to find the past session row where a stopped upload offers the Upload action.',
+            text: 'In Toolkit › Sessions, look under the Earlier band in Mine for a past session whose recording upload stopped and offers the Upload button.',
             screen: 'Sessions',
             state: 'Earlier',
             parts: ['Sessions table'],
@@ -205,20 +219,20 @@ export const SAY_I_DID_NOT_RECORD_THE_SESSION = {
     steps: [
         {
             number: 1,
-            text: 'If you click Next without a recording, Session information asks you to upload a recording or say that you did not record the session.',
+            text: 'If you click Next: Students without adding a recording, Session information shows "Add the Zoom folder, or say you did not record." under the toggle.',
             screen: 'Reflection',
             state: 'SessionInformationNextWithoutRecording',
             parts: ['Recording upload section'],
         },
         {
             number: 2,
-            text: 'Choose I didn\'t record this session and select a reason so you can continue to Students.',
+            text: 'Toggle on "I did not record this session" (which disables the file upload field) so Next: Students advances to Students.',
             screen: 'Reflection',
             state: 'SessionInformationDidNotRecord',
             parts: ['Recording upload section'],
         },
     ],
-    doneWhen: 'Done when I didn\'t record this session is confirmed and Next advances to Students.',
+    doneWhen: 'Done when "I did not record this session" is toggled on and Next: Students advances to Students.',
     walk: { screen: 'Reflection', state: 'SessionInformationNextWithoutRecordingThenDidNotRecord' },
 };
 
@@ -226,40 +240,40 @@ export const REPORT_A_SESSION_THAT_DID_NOT_HAPPEN = {
     id: 'post-session-report-a-session-that-did-not-happen',
     docsId: 'flows-post-session-report-a-session-that-did-not-happen--docs',
     name: 'Report a session that did not happen',
-    story: 'As a tutor, I want to report a session where no students came, school was canceled, or technology failed so that the reflection is cleared without writing a full reflection.',
+    story: 'As a tutor, I want to report why a session did not happen when no attendance was recorded so that the session is accounted for without writing a full reflection.',
     role: 'Tutor',
     kind: 'Exception',
     steps: [
         {
             number: 1,
-            text: 'From the Reflections table row menu (⋯), pick Report session.',
+            text: 'In Reflections, click Report what happened on an unrecorded session row.',
             screen: 'Reflections',
             state: 'Owed',
             parts: ['Reflections table'],
         },
         {
             number: 2,
-            text: 'Choose what happened (No students came, School canceled, Tech failed, or Other), whether a recording exists, and an optional note.',
+            text: 'Under "Why didn\'t it happen?", select one or more reasons (Unforeseen circumstances, Technical difficulties, Participant absence, Schedule conflict, Communication error, or Other), fill in "What happened?" (and optional "Anything to add?"), and answer "Is there a recording?".',
             screen: 'Report what happened',
             state: 'ReportWhatHappened',
             parts: ['Report card'],
         },
         {
             number: 3,
-            text: 'If a recording exists, attach it with Recording upload, then click Send report.',
+            text: 'If you choose Yes to "Is there a recording?", attach the Zoom recording folder, then click Submit.',
             screen: 'Report what happened',
             state: 'RecordingYes',
             parts: ['Report card'],
         },
         {
             number: 4,
-            text: 'Read the Report sent confirmation card and return to Reflections.',
+            text: 'Read the Report sent modal ("Your report went to Sam R.") and click Back to reflections.',
             screen: 'Report what happened',
             state: 'ReportSent',
             parts: ['Report card'],
         },
     ],
-    doneWhen: 'Done when the Report sent confirmation card appears and the tutor can return to Reflections.',
+    doneWhen: 'Done when the Report sent modal confirms the report went to Sam R. and offers Back to reflections.',
     walk: { screen: 'Reflections', state: 'JourneyReport' },
 };
 
@@ -267,7 +281,7 @@ export const EXPLAIN_WHY_I_MISSED_A_SESSION = {
     id: 'post-session-explain-why-i-missed-a-session',
     docsId: 'flows-post-session-explain-why-i-missed-a-session--docs',
     name: 'Explain why I missed a session',
-    story: 'As a tutor, I want to explain why I missed a session from Reflections so that the absence is recorded.',
+    story: 'As a tutor, I want to explain why I missed a session from Reflections so that the absence is recorded for Sam R.',
     role: 'Tutor',
     kind: 'Exception',
     steps: [
@@ -280,27 +294,27 @@ export const EXPLAIN_WHY_I_MISSED_A_SESSION = {
         },
         {
             number: 2,
-            text: 'In the No-show modal, pick a reason from the dropdown (Sick, Internet or computer problem, Schedule mix-up, Emergency, or Other).',
+            text: 'On Missed session, open Reason and choose from Illness, Family emergency, Job conflict, Transportation, Academic commitment, Signed up by mistake, or Other.',
             screen: 'No-show',
             state: 'ReasonOpen',
             parts: ['No-show modal'],
         },
         {
             number: 3,
-            text: 'If Other is selected, describe what happened, then click Submit.',
+            text: 'If Other is chosen, fill in the required "What happened?" field (plus optional "Anything to add?"), then click Submit.',
             screen: 'No-show',
             state: 'Other',
             parts: ['No-show modal'],
         },
         {
             number: 4,
-            text: 'Read the Sent confirmation in the same modal and return to Reflections.',
+            text: 'Read the "Sent to Sam R." modal ("Sam R. decides if it is excused.") and click Back to reflections.',
             screen: 'No-show',
             state: 'Sent',
             parts: ['No-show modal'],
         },
     ],
-    doneWhen: 'Done when the Sent confirmation appears in the No-show modal.',
+    doneWhen: 'Done when the "Sent to Sam R." modal confirms the explanation was sent to Sam R. and offers Back to reflections.',
     walk: { screen: 'Reflections', state: 'JourneyExplainAbsence' },
 };
 
@@ -314,27 +328,27 @@ export const FLAG_A_CONCERN_ABOUT_A_STUDENT = {
     steps: [
         {
             number: 1,
-            text: 'On the Students step in Reflection, flag a concern for a student.',
+            text: 'On the Students step in Reflection, select a concern under "Anything your supervisor should know about <student>?".',
             screen: 'Reflection',
             state: 'Students',
             parts: ['Student questions section'],
         },
         {
             number: 2,
-            text: 'Describe what happened for the flagged concern (required before submitting).',
+            text: 'Fill in the required "What happened?" field so Sam R. can follow up.',
             screen: 'Reflection',
             state: 'StudentsErrorsConcernDescription',
             parts: ['Student questions section'],
         },
         {
             number: 3,
-            text: 'After submitting Wrap-up, read the escalation notice in the Submitted modal.',
+            text: 'After clicking Submit on Wrap-up, read the escalation sentence in the Reflection submitted modal ("Your escalation about Iris went to Sam R.").',
             screen: 'Reflection',
             state: 'SubmittedWithEscalation',
             parts: ['Submitted modal'],
         },
     ],
-    doneWhen: 'Done when the Submitted modal confirms the student concern escalation.',
+    doneWhen: 'Done when the Reflection submitted modal confirms the student concern escalation went to Sam R.',
     walk: null,
 };
 
@@ -348,14 +362,14 @@ export const FIX_A_STUDENT_I_COULD_NOT_FIND_ON_THE_ROSTER = {
     steps: [
         {
             number: 1,
-            text: 'On the Wrap-up step in Reflection, review the Roster changes recap section showing the roster changes you sent during the session.',
+            text: 'On the Wrap-up step in Reflection, expand "Roster changes you sent" to review the roster changes you sent during the session (with Pending and Saved statuses).',
             screen: 'Reflection',
             state: 'WrapUpRosterChangesYouSent',
             parts: ['Roster recap section'],
         },
     ],
     notBuilt: 'Searching for or adding a student who was missing from the roster directly inside Reflection is not built yet; today Wrap-up only recaps roster changes sent during the session.',
-    doneWhen: 'Done when the tutor has verified the roster changes listed in the Wrap-up recap.',
+    doneWhen: 'Done when the tutor has verified the roster changes listed under "Roster changes you sent".',
     walk: null,
 };
 
@@ -369,20 +383,20 @@ export const EDIT_A_REFLECTION_I_SUBMITTED = {
     steps: [
         {
             number: 1,
-            text: 'In Reflections › Submitted, click View on a submitted row to open the reflection read-only.',
+            text: 'In Reflections (with the Submitted pill or once caught up), click View on a submitted row to open the reflection read-only.',
             screen: 'Reflections',
             state: 'Submitted',
             parts: ['Reflections table'],
         },
         {
             number: 2,
-            text: 'Read the submitted Students answers as text with Edit reflection in the footer; clicking Edit reflection switches the step back to editable.',
+            text: 'Read the submitted Students answers as text with Saved and Edit reflection in the footer; clicking Edit reflection switches the step back to editable.',
             screen: 'Reflection',
             state: 'StudentsView',
             parts: ['Student questions section'],
         },
     ],
-    notBuilt: 'Read-only views for Session information and Wrap-up, and persisting edited answers back to the Reflections list after re-submitting, are not built yet; today only the Students step opens read-only with Edit reflection.',
+    notBuilt: 'Read-only Session information and Wrap-up views are not built yet.',
     doneWhen: 'Done when the submitted reflection opens read-only on Students and Edit reflection makes it editable.',
     walk: { screen: 'Reflections', state: 'JourneyView' },
 };
@@ -404,7 +418,7 @@ export const READ_MY_FEEDBACK = {
         },
         {
             number: 2,
-            text: 'Open an item to read its full note (when no recordings exist for the period, supervisor items still show with their notes and Reply).',
+            text: 'Open an item to read why it matters and its full note (when no recordings exist for the period, supervisor items still show with their notes and Reply).',
             screen: 'Feedback',
             state: 'NoRecordings',
             parts: ['Feedback streak', 'Feedback item'],
@@ -424,7 +438,7 @@ export const RATE_AN_AI_FEEDBACK_ITEM = {
     steps: [
         {
             number: 1,
-            text: 'On Toolkit › Feedback, open an AI item in Doing well or Try next to read why, the meter, and the excerpt from the session, then rate it Helpful (or pick Not helpful or Inaccurate, write what would have helped, and click Send); the item folds to a "Rated …" tag.',
+            text: 'On Toolkit › Feedback, open an AI item in Doing well or Try next to read why, the meter, and the excerpt from the session, then rate it Helpful (or pick Not helpful or Inaccurate, answer "What would have helped?", and click Send); the item folds to a "Rated …" tag.',
             screen: 'Feedback',
             state: 'Current',
             parts: ['Feedback item'],
@@ -451,7 +465,7 @@ export const REPLY_TO_MY_SUPERVISOR_S_FEEDBACK = {
         },
         {
             number: 2,
-            text: 'Read the supervisor\'s note, click Reply, write your reply, and click Send reply so it joins the thread under their note.',
+            text: 'Read the supervisor\'s note, click Reply, write your reply in "Reply to Sam R.", and click Send reply so it joins the thread under their note.',
             screen: 'Feedback',
             state: 'NoRecordings',
             parts: ['Feedback item'],
@@ -471,7 +485,7 @@ export const LOOK_BACK_AT_AN_EARLIER_FEEDBACK_PERIOD = {
     steps: [
         {
             number: 1,
-            text: 'On Toolkit › Feedback, open the Period selector in the page header.',
+            text: 'On Toolkit › Feedback, open the "Period:" selector in the page header.',
             screen: 'Feedback',
             state: 'Current',
             parts: ['Feedback streak', 'Feedback item'],
@@ -484,6 +498,6 @@ export const LOOK_BACK_AT_AN_EARLIER_FEEDBACK_PERIOD = {
             parts: ['Feedback streak', 'Feedback item'],
         },
     ],
-    doneWhen: 'Done when the Period selector shows the chosen earlier period and its streak and feedback items load.',
+    doneWhen: 'Done when the "Period:" selector shows the chosen earlier period and its streak and feedback items load.',
     walk: { screen: 'Feedback', state: 'PickEarlierPeriod' },
 };

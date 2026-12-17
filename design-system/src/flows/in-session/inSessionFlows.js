@@ -4,12 +4,6 @@
  * states, and parts.
  */
 
-/** The id prefix of the Session view Screen's state stories, which the step frames show. */
-export const SESSION_VIEW_STATES_PREFIX = 'screens-toolkit-session-view-states';
-
-/** The id prefix of the Reflection Screen's state stories, used when wrapping up to Reflect. */
-export const REFLECTION_STATES_PREFIX = 'screens-toolkit-reflection-states';
-
 export const GET_READY_FOR_A_SESSION = {
     id: 'in-session-get-ready-for-a-session',
     docsId: 'flows-in-session-get-ready-for-a-session--docs',
@@ -20,27 +14,27 @@ export const GET_READY_FOR_A_SESSION = {
     steps: [
         {
             number: 1,
-            text: 'Open Get ready to work through the checklist rows (such as recording readiness, supervisor tips, and assignments).',
+            text: 'Open Get ready, review the tip from your last feedback (with Learn more), and start checking off the four Join and record steps.',
             screen: 'Session view',
             state: 'GetReady',
             parts: ['Checklist row'],
         },
         {
             number: 2,
-            text: 'Confirm the assignments are ready and check off the remaining checklist items.',
+            text: 'Once the lead tutor finishes assignments, the room range step checks itself; check off the remaining Join and record steps.',
             screen: 'Session view',
             state: 'GetReadyAssignmentsReady',
             parts: ['Checklist row'],
         },
         {
             number: 3,
-            text: 'When ready, move into Work with students.',
+            text: 'Once all four steps are checked (or when you click Next: Work with students), Session view moves into Work with students.',
             screen: 'Session view',
             state: 'WorkWithStudents',
             parts: ['Student table'],
         },
     ],
-    doneWhen: 'Done when the Get ready checklist is completed and the tutor enters Work with students.',
+    doneWhen: 'Done when the Join and record checklist is completed and Session view opens Work with students.',
     walk: { screen: 'Session view', state: 'TestChecklistWalk' },
 };
 
@@ -48,20 +42,20 @@ export const SWITCH_TO_ANOTHER_OF_TODAY_S_SESSIONS = {
     id: 'in-session-switch-to-another-of-today-s-sessions',
     docsId: 'flows-in-session-switch-to-another-of-today-s-sessions--docs',
     name: "Switch to another of today's sessions",
-    story: "As a tutor, I want to switch sessions from the session switcher in the header so that I can move to another of today's sessions.",
+    story: "As a tutor, I want to switch sessions from the session switcher in the Sidebar so that I can move to another of today's sessions.",
     role: 'Tutor',
     kind: 'Happy path',
     steps: [
         {
             number: 1,
-            text: 'Open the session switcher in the Session view header to list today\'s sessions.',
+            text: 'Open the Switch session switcher in the Sidebar to list the sessions you signed up for today in time order.',
             screen: 'Session view',
             state: 'SessionSwitcherTutor',
-            parts: ['Checklist row'],
+            parts: ['Student table'],
         },
         {
             number: 2,
-            text: 'Select another session to load its Get ready view and roster.',
+            text: 'Select another session to open it where you left it (such as Get ready).',
             screen: 'Session view',
             state: 'GetReady',
             parts: ['Checklist row'],
@@ -81,21 +75,21 @@ export const MARK_ATTENDANCE_AND_ENGAGEMENT = {
     steps: [
         {
             number: 1,
-            text: 'Start in Work with students with the Student table open before attendance is marked.',
+            text: 'Start in Work with students with the Student table showing attendance as Not set and Engagement disabled until attendance is marked.',
             screen: 'Session view',
             state: 'WorkBeforeAttendance',
             parts: ['Student table'],
         },
         {
             number: 2,
-            text: 'Open the Attendance menu on a student row and choose their attendance.',
+            text: 'Open the Attendance menu on a student row and choose Present, Late, or Absent.',
             screen: 'Session view',
             state: 'WorkAttendanceOpen',
             parts: ['Student table'],
         },
         {
             number: 3,
-            text: 'Once attendance is marked, open the Engagement menu on the row and record how engaged the student was.',
+            text: 'Once attendance is marked for a present or late student, open the Engagement menu on the row and choose Fully engaged, Partially engaged, or Not engaged.',
             screen: 'Session view',
             state: 'WorkEngagementOpen',
             parts: ['Student table'],
@@ -122,14 +116,14 @@ export const TRY_AGAIN_WHEN_MY_STUDENTS_DID_NOT_LOAD = {
     steps: [
         {
             number: 1,
-            text: 'Wait while the Student table loads the session roster.',
+            text: 'Wait while the Student table shows placeholder rows under the column heads as the session roster loads.',
             screen: 'Session view',
             state: 'WorkLoading',
             parts: ['Student table'],
         },
         {
             number: 2,
-            text: 'When the roster fails to load, read the load error message and click Try again.',
+            text: 'When the roster fails to load ("Could not load students for this session. Try again, or reload the page."), click Try again.',
             screen: 'Session view',
             state: 'WorkLoadError',
             parts: ['Student table'],
@@ -143,40 +137,40 @@ export const TAKE_NOTES_ON_A_STUDENT = {
     id: 'in-session-take-notes-on-a-student',
     docsId: 'flows-in-session-take-notes-on-a-student--docs',
     name: 'Take notes on a student',
-    story: 'As a tutor, I want to open a student\'s modal, type a note, and save it so that observations carry forward to reflection and future sessions.',
+    story: 'As a tutor, I want to open a student\'s modal and type a note that saves automatically so that observations carry forward to reflection and future sessions.',
     role: 'Tutor',
     kind: 'Happy path',
     steps: [
         {
             number: 1,
-            text: 'Open a student from the Student table to bring up their Student modal.',
+            text: 'Click Notes and goals on a student row in the Student table to open their Student modal on Tips and notes.',
             screen: 'Session view',
             state: 'StudentPopupOpened',
             parts: ['Student table', 'Student modal'],
         },
         {
             number: 2,
-            text: 'Start a note in the empty note field.',
+            text: 'Focus Today\'s note, where the empty field shows "Notes save as you type".',
             screen: 'Session view',
             state: 'StudentPopupNoteEmpty',
             parts: ['Student modal'],
         },
         {
             number: 3,
-            text: 'Type your note about the student during the session.',
+            text: 'Type your note about the student during the session; the "Notes save as you type" caption gives way as you type.',
             screen: 'Session view',
             state: 'StudentPopupTyping',
             parts: ['Student modal'],
         },
         {
             number: 4,
-            text: 'Save the note so the Student modal shows it as saved.',
+            text: 'Once you stop typing, Today\'s note saves automatically and shows "Saved" with a check.',
             screen: 'Session view',
             state: 'StudentPopupSaved',
             parts: ['Student modal'],
         },
     ],
-    doneWhen: 'Done when the student\'s note shows as saved in the Student modal.',
+    doneWhen: 'Done when Today\'s note shows "Saved" in the Student modal.',
     walk: null,
 };
 
@@ -190,27 +184,27 @@ export const READ_WHAT_WORKS_FOR_A_STUDENT = {
     steps: [
         {
             number: 1,
-            text: 'Open the student\'s modal from the Student table.',
+            text: 'Click Notes and goals on a student row in the Student table to open their Student modal on Tips and notes.',
             screen: 'Session view',
             state: 'StudentPopupOpened',
             parts: ['Student table', 'Student modal'],
         },
         {
             number: 2,
-            text: 'Open the tip section to read what works for this student.',
+            text: 'Expand a tip row (Try, Watch, or Avoid) under Tips to read why it works and its confidence tag.',
             screen: 'Session view',
             state: 'StudentPopupTipOpen',
             parts: ['Student modal'],
         },
         {
             number: 3,
-            text: 'Expand all notes to review earlier notes from past sessions.',
+            text: 'Click See all notes to read All notes from every tutor, newest first, with Back to return to Tips and notes.',
             screen: 'Session view',
             state: 'StudentPopupAllNotes',
             parts: ['Student modal'],
         },
     ],
-    doneWhen: 'Done when the tutor has reviewed the student\'s tip and past notes in the Student modal.',
+    doneWhen: 'Done when the tutor has reviewed the student\'s tips and past notes in the Student modal.',
     walk: null,
 };
 
@@ -218,33 +212,33 @@ export const RUN_A_GOAL_CHECK_IN = {
     id: 'in-session-run-a-goal-check-in',
     docsId: 'flows-in-session-run-a-goal-check-in--docs',
     name: 'Run a goal check-in',
-    story: 'As a tutor, I want to review a student\'s goal, update its status, and plan the next step so that goal check-ins stay current during the session.',
+    story: 'As a tutor, I want to review a student\'s weekly Effort and Progress goals, update them during a check-in, and pick a Strategy plan so that goal check-ins stay current during the session.',
     role: 'Tutor',
     kind: 'Happy path',
     steps: [
         {
             number: 1,
-            text: 'Open the student\'s Goal check-in section to review their active goal.',
+            text: 'Open the Goals tab in the Student modal to review Effort and Progress for the week, then click Start goal check-in.',
             screen: 'Session view',
             state: 'GoalCheckinReview',
             parts: ['Student modal', 'Goal check-in section'],
         },
         {
             number: 2,
-            text: 'Update the goal status based on how the student did.',
+            text: 'In the shareable check-in view, step through Progress and Effort to set or update the weekly goals and click Next.',
             screen: 'Session view',
             state: 'GoalCheckinUpdate',
             parts: ['Student modal', 'Goal check-in section'],
         },
         {
             number: 3,
-            text: 'Record the plan for what the student will work on next and finish the check-in.',
+            text: 'On the Strategy step, pick options for "If I…" and "Then I will…", read the plan back, and click Finish goal check-in.',
             screen: 'Session view',
             state: 'GoalCheckinPlan',
             parts: ['Student modal', 'Goal check-in section'],
         },
     ],
-    doneWhen: 'Done when the goal check-in update and next plan are saved.',
+    doneWhen: 'Done when Finish goal check-in returns to the Goals tab and marks the student Checked.',
     walk: { screen: 'Session view', state: 'TestFinishGoalCheckin' },
 };
 
@@ -252,27 +246,27 @@ export const CATCH_UP_GOALS_FOR_A_STUDENT_WHO_MISSED_LAST_SESSION = {
     id: 'in-session-catch-up-goals-for-a-student-who-missed-last-session',
     docsId: 'flows-in-session-catch-up-goals-for-a-student-who-missed-last-session--docs',
     name: 'Catch up goals for a student who missed last session',
-    story: 'As a tutor, I want to catch up a returning student\'s goal status from Work with students so that their goal check-in reflects where they are now.',
+    story: 'As a tutor, I want to catch up a returning student\'s goals from Work with students so that their goal check-in reflects where they are now.',
     role: 'Tutor',
     kind: 'Exception',
     steps: [
         {
             number: 1,
-            text: 'Locate the student in Work with students and open their Student modal.',
+            text: 'Locate the student and their goal status tag (To set, Update due, or Check due) in Work with students, then click Notes and goals to open their Student modal.',
             screen: 'Session view',
             state: 'WorkWithStudents',
             parts: ['Student table'],
         },
         {
             number: 2,
-            text: 'Update the student\'s goal status in the Goal check-in section.',
+            text: 'Click Start goal check-in and update their Progress and Effort goals in the Goal check-in section.',
             screen: 'Session view',
             state: 'GoalCheckinUpdate',
             parts: ['Student modal', 'Goal check-in section'],
         },
     ],
     notBuilt: 'A dedicated catch-up path for students who missed the previous session is not built yet; today it uses the standard goal status words in Goal check-in.',
-    doneWhen: 'Done when the returning student\'s goal status is updated in Goal check-in.',
+    doneWhen: 'Done when the returning student\'s goals are updated through Start goal check-in.',
     walk: null,
 };
 
@@ -280,19 +274,19 @@ export const ADD_A_STUDENT_WHO_JOINED_UNEXPECTEDLY = {
     id: 'in-session-add-a-student-who-joined-unexpectedly',
     docsId: 'flows-in-session-add-a-student-who-joined-unexpectedly--docs',
     name: 'Add a student who joined unexpectedly',
-    story: 'As a tutor, I want to answer a walk-in roster prompt during the session so that a student who joined unexpectedly is added to the roster.',
+    story: 'As a tutor, I want to answer the usual-class prompt for a walk-in student tagged Added today so that my supervisor can keep the class roster accurate.',
     role: 'Tutor',
     kind: 'Variant',
     steps: [
         {
             number: 1,
-            text: 'In Work with students, open the walk-in roster prompt in Roster changes and confirm the student who joined.',
+            text: 'In Work with students, find the student tagged Added today and answer the usual-class prompt under the list ("Is this Ana\'s usual class?") with Yes, usual class, Only visiting today, or Not sure.',
             screen: 'Session view',
             state: 'RosterWalkIn',
             parts: ['Roster changes section', 'Student table'],
         },
     ],
-    doneWhen: 'Done when the walk-in student is confirmed and added to the session roster.',
+    doneWhen: 'Done when choosing an answer dismisses the usual-class prompt and keeps the student\'s Added today tag on the roster.',
     walk: { screen: 'Session view', state: 'TestAnswerWalkIn' },
 };
 
@@ -313,20 +307,20 @@ export const FIX_A_STUDENT_S_PREFERRED_NAME = {
         },
         {
             number: 2,
-            text: 'Choose Edit preferred name and enter the name the student prefers.',
+            text: 'Choose Edit preferred name, type the name in Preferred name (their legal name stays underneath), and click Save.',
             screen: 'Session view',
             state: 'RosterEditName',
             parts: ['Student modal', 'Roster changes section'],
         },
         {
             number: 3,
-            text: 'Save so the updated preferred name appears (with Undo if needed).',
+            text: 'Confirm the updated name on the Student table row and the "Preferred name saved." Flag offering Undo.',
             screen: 'Session view',
             state: 'RosterNameSaved',
             parts: ['Student modal', 'Roster changes section'],
         },
     ],
-    doneWhen: "Done when the student's preferred name is saved and shown on the roster.",
+    doneWhen: 'Done when the "Preferred name saved." Flag appears and the updated name shows on the roster.',
     walk: { screen: 'Session view', state: 'TestUndoPreferredName' },
 };
 
@@ -334,7 +328,7 @@ export const REPORT_A_STUDENT_IN_THE_WRONG_CLASS = {
     id: 'in-session-report-a-student-in-the-wrong-class',
     docsId: 'flows-in-session-report-a-student-in-the-wrong-class--docs',
     name: 'Report a student in the wrong class',
-    story: 'As a tutor, I want to report a student who moved or is in the wrong class from the Student modal so that the roster change is sent and tracked.',
+    story: 'As a tutor, I want to report a student who moved or is in the wrong class from the Student modal so that Sam R. can review and update the roster.',
     role: 'Tutor',
     kind: 'Variant',
     steps: [
@@ -347,27 +341,27 @@ export const REPORT_A_STUDENT_IN_THE_WRONG_CLASS = {
         },
         {
             number: 2,
-            text: 'Choose Report a roster change, describe that the student moved or is in the wrong class, and send the report.',
+            text: 'Choose Report a roster change, select Moved to another class under "What changed?", fill in "Which class now?" (and optional "Anything to add?"), and click Send to Sam R.',
             screen: 'Session view',
             state: 'RosterReportMoved',
             parts: ['Student modal', 'Roster changes section'],
         },
         {
             number: 3,
-            text: 'See the sent confirmation in Roster changes.',
+            text: 'Read the "Sent to Sam R." Flag and see the student\'s row stay on the roster tagged Move pending until Sam R. approves.',
             screen: 'Session view',
             state: 'RosterSent',
             parts: ['Roster changes section'],
         },
         {
             number: 4,
-            text: 'Review the outcome once the roster change has been processed.',
+            text: 'At the next session, read the approved or declined outcome banners above Students (each with Dismiss); an approved move removes the student from the roster.',
             screen: 'Session view',
             state: 'RosterOutcome',
             parts: ['Roster changes section'],
         },
     ],
-    doneWhen: 'Done when the roster change report is sent and its status appears in Roster changes.',
+    doneWhen: 'Done when the "Sent to Sam R." Flag appears and the student\'s row shows Move pending until Sam R. decides.',
     walk: null,
 };
 
@@ -381,27 +375,27 @@ export const ASK_THE_LEAD_TUTOR_FOR_HELP = {
     steps: [
         {
             number: 1,
-            text: 'Open the Need help menu in Session view.',
+            text: 'Open the More menu beside the stage title and choose Request lead tutor.',
             screen: 'Session view',
             state: 'NeedHelpMenuOpen',
             parts: ['Student table'],
         },
         {
             number: 2,
-            text: 'Fill in the help request for the lead tutor and submit it.',
+            text: 'In the Need help? popup, review where to ask first and click Request lead tutor (or Not now to close without posting).',
             screen: 'Session view',
             state: 'NeedHelpRequest',
             parts: ['Student table'],
         },
         {
             number: 3,
-            text: 'Confirm the requested state showing the lead tutor has been pinged.',
+            text: 'Confirm that the "Lead tutor requested" tag with its time replaces the More menu beside the stage title.',
             screen: 'Session view',
             state: 'NeedHelpRequested',
             parts: ['Student table'],
         },
     ],
-    doneWhen: 'Done when Session view shows that help from the lead tutor has been requested.',
+    doneWhen: 'Done when the "Lead tutor requested" tag replaces the More menu beside the stage title.',
     walk: { screen: 'Session view', state: 'TestRequestLead' },
 };
 
@@ -409,25 +403,25 @@ export const WRAP_UP_THE_SESSION_AND_GO_TO_REFLECT = {
     id: 'in-session-wrap-up-the-session-and-go-to-reflect',
     docsId: 'flows-in-session-wrap-up-the-session-and-go-to-reflect--docs',
     name: 'Wrap up the session and go to Reflect',
-    story: 'As a tutor, I want to wrap up Work with students and move into Reflect so that my recorded session state carries into the reflection.',
+    story: 'As a tutor, I want to wrap up Work with students and move into Reflect so that the attendance and engagement I marked carry into the reflection.',
     role: 'Tutor',
     kind: 'Happy path',
     steps: [
         {
             number: 1,
-            text: 'Finish Work with students and click Reflect to wrap up the session.',
+            text: 'Finish Work with students and click Next: Reflect (or Reflect in the Sidebar) to wrap up the session.',
             screen: 'Session view',
             state: 'WorkWithStudents',
             parts: ['Student table'],
         },
         {
             number: 2,
-            text: 'Land on Session information in Reflection with the session details and recording state carried forward.',
+            text: 'Land on Session information in Reflection with the attendance and engagement you marked carried over.',
             screen: 'Reflection',
             state: 'SessionInformation',
             parts: ['Session info card', 'Recording upload section'],
         },
     ],
-    doneWhen: 'Done when Reflection opens on Session information carrying the session\'s recorded state.',
+    doneWhen: 'Done when Reflection opens on Session information carrying the attendance and engagement marked in Work with students.',
     walk: { screen: 'Session view', state: 'TestReflectCarriesRecorded' },
 };

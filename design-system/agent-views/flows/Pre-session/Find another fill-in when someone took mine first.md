@@ -16,11 +16,11 @@ As a tutor, I want to see a warning Flag when another tutor took a fill-in first
    - **State:** `OpenToYouSchedule`
    - **Parts:** Sessions table
 
-2. When another tutor took the fill-in first, a warning Flag says so and the row leaves the list so you can choose another open session.
+2. When another tutor took the fill-in first, a warning Flag reads "That fill-in was just taken" ("Another tutor took it first.") with See Open to you, and the row leaves the list.
    - **Screen:** Sessions
    - **State:** `TakenBySomeoneElse`
    - **Parts:** Fill-in flag, Sessions table
 
 ## Done when
 
-Done when the warning Flag notifies the tutor that another tutor took the fill-in first.
+Done when the "That fill-in was just taken" warning Flag appears and the row leaves Open to you.

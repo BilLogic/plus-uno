@@ -34,7 +34,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Retry a recording upload that failed](Post-session/Retry a recording upload that failed.md) — 2 steps
 - [Save a reflection and finish it later](Post-session/Save a reflection and finish it later.md) — 3 steps
 - [Say I did not record the session](Post-session/Say I did not record the session.md) — 2 steps
-- [See which reflections I owe](Post-session/See which reflections I owe.md) — 2 steps
+- [See which reflections I owe](Post-session/See which reflections I owe.md) — 4 steps
 - [Upload a recording after I submitted](Post-session/Upload a recording after I submitted.md) — 1 step
 - [Upload my session recording](Post-session/Upload my session recording.md) — 3 steps
 - [Write a reflection](Post-session/Write a reflection.md) — 5 steps
