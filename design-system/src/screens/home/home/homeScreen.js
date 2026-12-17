@@ -19,6 +19,34 @@ export function purposeOf(src) {
 /** The Screen's purpose, read from the meta docblock of HomeScreen.stories.jsx */
 export const HOME_PURPOSE = purposeOf(screenStoriesRaw);
 
+/**
+ * Extracts the role sentences from the second paragraph of the meta docblock
+ * directly above `export default`.
+ */
+export function rolesOf(src) {
+    const block = src.match(/\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export\s+default/)?.[1];
+    if (!block) return { roles: [], shared: '' };
+    const body = block.split('\n').map((line) => line.replace(/^\s*\*\s?/, '')).join('\n').trim();
+    const lines = (body.split('\n\n')[1] || '').split('\n').map((l) => l.trim()).filter(Boolean);
+    const roles = [];
+    let shared = '';
+    for (const line of lines) {
+        if (/^Tutors see /i.test(line)) roles.push({ role: 'Tutor', sees: line });
+        else if (/^Lead tutors see /i.test(line)) roles.push({ role: 'Lead tutor', sees: line });
+        else if (/^Supervisors see /i.test(line)) roles.push({ role: 'Supervisor', sees: line });
+        else shared = line;
+    }
+    return { roles, shared };
+}
+
+const parsedRoles = rolesOf(screenStoriesRaw);
+
+/** What each role sees on Home, read from the meta docblock of HomeScreen.stories.jsx */
+export const HOME_ROLES = parsedRoles.roles;
+
+/** Shared UI note across roles, read from the meta docblock of HomeScreen.stories.jsx */
+export const HOME_ROLES_SHARED = parsedRoles.shared;
+
 /** The Storybook story prefix for Home state stories */
 export const HOME_STATES_PREFIX = 'screens-home-home-states';
 

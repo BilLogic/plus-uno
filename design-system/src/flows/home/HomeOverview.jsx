@@ -3,14 +3,7 @@ import React from 'react';
 import { Heading, Link } from '@/components';
 import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
-import { HOME_DOCS_ID, HOME_FLOWS_BY_PHASE, HOME_PURPOSE } from '@/screens/home/home/homeScreen.js';
-
-/** What each role sees on Home, as the Screen's purpose lists them. */
-export const HOME_ROLES = [
-    { role: 'Tutor', sees: 'Tutors see onboarding before sign-up, then their next session, To do list, student group, semester map, and clips.' },
-    { role: 'Lead tutor', sees: 'Lead tutors see the session they lead, To do, and their tutor roster alongside students, semester map, and clips.' },
-    { role: 'Supervisor', sees: "Supervisors see today's sessions, fill-ins needed today, To do decisions and jobs, and coaching metrics." },
-];
+import { HOME_DOCS_ID, HOME_FLOWS_BY_PHASE, HOME_PURPOSE, HOME_ROLES, HOME_ROLES_SHARED } from '@/screens/home/home/homeScreen.js';
 
 /** The blueprint scenarios the Home Flows answer. */
 export const HOME_SCENARIOS = [
@@ -65,7 +58,7 @@ export const HomeOverview = () => (
                 ))}
             </ul>
             <p style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)', margin: 'var(--stack-sm) 0 0' }}>
-                Inbox and the Profile menu are shared across every role.
+                {HOME_ROLES_SHARED}
             </p>
         </section>
 

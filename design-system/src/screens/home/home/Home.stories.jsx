@@ -497,6 +497,28 @@ export const Waiting = {
 };
 
 /**
+ * New tutor state showing the locked Toolkit row in the Sidebar before onboarding is done.
+ */
+export const LockedToolkitRow = {
+    name: 'Locked Toolkit row',
+    args: {
+        stage: 'new',
+        now: NOW_NEW_TUTOR,
+        account: ANA_SOTO,
+        inboxCount: 1,
+        modulesLeft: 6,
+        lessonsLeft: 3,
+        onSelectSidebarItem: fn(),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const nav = canvas.getByRole('navigation', { name: 'Main' });
+        const sessionsRow = within(nav).getByRole('button', { name: /^Sessions/ });
+        await expect(sessionsRow).toHaveAttribute('aria-disabled', 'true');
+    },
+};
+
+/**
  * Test story: A locked Toolkit row cannot be selected by click or keyboard.
  */
 export const TestLockedToolkitRow = {
@@ -898,6 +920,29 @@ const SUPERVISOR_ARGS = {
     onFilterOpenChange: fn(),
 };
 
+const SUPERVISOR_ARG_TYPES = {
+    session: { table: { disable: true } },
+    lessonsLeft: { table: { disable: true } },
+    onOpenSession: { table: { disable: true } },
+    onJoinZoom: { table: { disable: true } },
+    onBackToSession: { table: { disable: true } },
+    onSelectSession: { table: { disable: true } },
+    status: { control: 'select', options: ['ready', 'loading'] },
+    callOffsStatus: { control: 'select', options: ['ready', 'failed'] },
+    defaultFilterOpen: { control: 'boolean' },
+    todayHero: { control: 'object' },
+    fillIns: { control: 'object' },
+    todoItems: { control: 'object' },
+    keepingUp: { control: 'object' },
+    onOpenSchedule: { action: 'onOpenSchedule' },
+    onCoaching: { action: 'onCoaching' },
+    onAction: { action: 'onAction' },
+    onKindChange: { action: 'onKindChange' },
+    onRetry: { action: 'onRetry' },
+    onSelectSidebar: { action: 'onSelectSidebar' },
+    onFilterOpenChange: { action: 'onFilterOpenChange' },
+};
+
 const renderSupervisor = (args) => <SupervisorHomePage {...args} />;
 
 /**
@@ -907,8 +952,10 @@ const renderSupervisor = (args) => <SupervisorHomePage {...args} />;
  */
 export const Supervisor = {
     name: 'Supervisor',
+    tags: ['supervisor'],
     render: renderSupervisor,
     args: SUPERVISOR_ARGS,
+    argTypes: SUPERVISOR_ARG_TYPES,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
 
@@ -959,11 +1006,13 @@ export const Supervisor = {
  */
 export const SupervisorFilter = {
     name: 'Supervisor filter',
+    tags: ['supervisor'],
     render: renderSupervisor,
     args: {
         ...SUPERVISOR_ARGS,
         defaultFilterOpen: true,
     },
+    argTypes: SUPERVISOR_ARG_TYPES,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
 
@@ -984,11 +1033,13 @@ export const SupervisorFilter = {
  */
 export const SupervisorLoading = {
     name: 'Supervisor loading',
+    tags: ['supervisor'],
     render: renderSupervisor,
     args: {
         ...SUPERVISOR_ARGS,
         status: 'loading',
     },
+    argTypes: SUPERVISOR_ARG_TYPES,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
 
@@ -1011,11 +1062,13 @@ export const SupervisorLoading = {
  */
 export const SupervisorError = {
     name: 'Supervisor error',
+    tags: ['supervisor'],
     render: renderSupervisor,
     args: {
         ...SUPERVISOR_ARGS,
         callOffsStatus: 'failed',
     },
+    argTypes: SUPERVISOR_ARG_TYPES,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
 
@@ -1046,7 +1099,8 @@ export const TestKindFilterNarrowsAndCounts = {
     name: 'Test › Kind filter narrows and counts',
     render: renderSupervisor,
     args: SUPERVISOR_ARGS,
-    tags: ['!dev'],
+    argTypes: SUPERVISOR_ARG_TYPES,
+    tags: ['supervisor', '!dev'],
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
 
@@ -1098,8 +1152,10 @@ export const TestKindFilterNarrowsAndCounts = {
  */
 export const SupervisorInbox = {
     name: 'Supervisor inbox',
+    tags: ['supervisor'],
     render: renderSupervisor,
     args: SUPERVISOR_ARGS,
+    argTypes: SUPERVISOR_ARG_TYPES,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();
@@ -1129,8 +1185,10 @@ export const SupervisorInbox = {
  */
 export const SupervisorMenu = {
     name: 'Supervisor menu',
+    tags: ['supervisor'],
     render: renderSupervisor,
     args: SUPERVISOR_ARGS,
+    argTypes: SUPERVISOR_ARG_TYPES,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();

@@ -14,7 +14,7 @@ Home › States: the tutor's landing page after logging in. Shows the greeting a
 
 ## States
 
-Tutor, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, Lead, LeadError, TutorInbox, CertificateEarned, LeadInbox, TutorMenu, LeadMenu, Supervisor, SupervisorFilter, SupervisorLoading, SupervisorError, SupervisorInbox, SupervisorMenu
+Tutor, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, LockedToolkitRow, Lead, LeadError, TutorInbox, CertificateEarned, LeadInbox, TutorMenu, LeadMenu, Supervisor, SupervisorFilter, SupervisorLoading, SupervisorError, SupervisorInbox, SupervisorMenu
 
 ## Parts
 
