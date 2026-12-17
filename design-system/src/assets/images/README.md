@@ -7,9 +7,10 @@ This directory contains all static image assets for the PLUS Design System, orga
 - `icons/` - Custom icon images (if not using Font Awesome)
 - `kit/` - Static light/dark SVGs exported from `design-system/src/storybook-docs/illustrations/` via `scripts/export-kit-art.mjs`
 - `illustrations/` - Body masks of the 12 legacy illustration characters, used by the `Illustration` component
-- `illustrations/scenes/` - The PLUS scene illustrations (Direction 2), flat-color SVGs traced from the approved drawings by `scripts/illustrations/trace-scene.py`. The paper outside each drawing is transparent and its soft blob takes `--ds-surface-sunken`; every other color belongs to the drawing. Trace a changed drawing again; never edit the paths by hand
+- `illustrations/scenes/` - The PLUS scene illustrations (Direction 2), flat-color SVGs traced from the approved drawings by `scripts/illustrations/trace-scene.py`. The paper outside each drawing is transparent and its soft blob takes `--ds-surface-sunken`; every other color belongs to the drawing. Trace a changed drawing again; never edit the paths by hand. New drawings ship as raster webp, like the banners below; tracing is optional
 - `lessons/` - Training lesson illustrations for lesson card thumbnails (decorative, used with `alt=""`)
 - `lessons/banners/` - One 16:9 banner per Training lesson, named by the lesson `id` in `flows/training/lessons/fixtures.js`, as webp about 1200px wide. `lessonBanners.js` beside the fixtures picks them up by file name; a "-2" lesson reuses its original's banner, and a lesson with no file keeps its skill band
+- `onboarding/banners/` - One 16:9 cover per onboarding module, named by the module id (`welcome-to-plus`, `your-role-at-plus`, `tutoring-session-overview`, `tutoring-session-responsibilities`), as webp 1600 × 900. Shown as the steps table row thumbnail and at the top of the module page
 
 **Note**: Logo images are handled by the Logo component (`design-system/src/assets/Logo/`), which uses inline SVG. For logo usage, use `<Logo />` from `@/assets/Logo` instead of static image files.
 
