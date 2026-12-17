@@ -3,12 +3,15 @@ import React from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
 import ScreenPage from '@/storybook-docs/flow-parts/ScreenPage.jsx';
+import { flowsForScreen } from '@/storybook-docs/flow-parts/toolkitScreens.js';
 import * as feedbackStates from './Feedback.stories.jsx';
 import {
     FEEDBACK_PARTS,
     FEEDBACK_PURPOSE,
     FEEDBACK_STATES_PREFIX,
 } from './feedbackScreen.js';
+
+const FEEDBACK_FLOWS = flowsForScreen('Feedback');
 
 const renderScreenDocs = () => (
     <ScreenPage
@@ -18,6 +21,7 @@ const renderScreenDocs = () => (
         stories={feedbackStates}
         defaultState='Current'
         parts={FEEDBACK_PARTS}
+        flows={FEEDBACK_FLOWS}
         statesStoryPrefix={FEEDBACK_STATES_PREFIX}
     />
 );
@@ -59,8 +63,12 @@ export const Feedback = {
         await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-feedback-states--earlier');
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();
+        const partsSection = canvasElement.querySelector('section[aria-labelledby="heading-parts"]');
         for (const part of FEEDBACK_PARTS) {
-            await expect(canvas.getByRole('link', { name: new RegExp(part.name, 'i') })).toBeInTheDocument();
+            await expect(within(partsSection).getByRole('link', { name: new RegExp(part.name, 'i') })).toBeInTheDocument();
+        }
+        for (const flow of FEEDBACK_FLOWS) {
+            await expect(canvas.getByRole('link', { name: flow.name })).toBeInTheDocument();
         }
     },
 };

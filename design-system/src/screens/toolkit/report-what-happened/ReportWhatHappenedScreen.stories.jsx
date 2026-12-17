@@ -3,12 +3,15 @@ import React from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
 import ScreenPage from '@/storybook-docs/flow-parts/ScreenPage.jsx';
+import { flowsForScreen } from '@/storybook-docs/flow-parts/toolkitScreens.js';
 import * as reportStates from './Report.stories.jsx';
 import {
     REPORT_WHAT_HAPPENED_PARTS,
     REPORT_WHAT_HAPPENED_PURPOSE,
     REPORT_WHAT_HAPPENED_STATES_PREFIX,
 } from './reportWhatHappenedScreen.js';
+
+const REPORT_WHAT_HAPPENED_FLOWS = flowsForScreen('Report what happened');
 
 const renderScreenDocs = () => (
     <ScreenPage
@@ -18,6 +21,7 @@ const renderScreenDocs = () => (
         stories={reportStates}
         defaultState='WholeFlow'
         parts={REPORT_WHAT_HAPPENED_PARTS}
+        flows={REPORT_WHAT_HAPPENED_FLOWS}
         statesStoryPrefix={REPORT_WHAT_HAPPENED_STATES_PREFIX}
     />
 );

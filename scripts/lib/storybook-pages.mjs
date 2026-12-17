@@ -63,7 +63,7 @@ function storyMeta(source) {
 
 /** A source-only title read, for callers that do not have a repository path. */
 export function storybookTitle(source) {
-  return source.match(/<Meta\b[^>]*?\btitle\s*=\s*['"]([^'"]+)['"]/)?.[1] ?? storyMetaTitle(source);
+  return source.match(/<Meta\b[^>]*?\btitle\s*=\s*(['"])((?:(?!\1)[^\n])+)\1/)?.[2] ?? storyMetaTitle(source);
 }
 
 /** Read literal Meta props without evaluating the page. Unresolved metadata is null. */

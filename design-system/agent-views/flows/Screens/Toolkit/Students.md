@@ -22,7 +22,8 @@ StudentsList, NoMatch, Loading, LeadView
 
 ## Flows
 
-No flows pass through this screen.
+- [See how my students are doing](../../Pre-session/See how my students are doing.md) — Happy path; 2 steps
+- [See how the students in my groups are doing](../../Pre-session/See how the students in my groups are doing.md) — Variant; 1 step
 
 ## Screen frame
 
