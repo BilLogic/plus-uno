@@ -26,6 +26,9 @@ test('write() writes valid JSON matching FLOW_PARTS_FILE with Login Part keys', 
     for (const f of fs.readdirSync(loginSrc)) {
       fs.copyFileSync(path.join(loginSrc, f), path.join(loginDest, f));
     }
+    const screensLoginSrc = path.join(process.cwd(), 'design-system/src/screens/login');
+    const screensLoginDest = path.join(root, 'design-system/src/screens/login');
+    fs.cpSync(screensLoginSrc, screensLoginDest, { recursive: true });
     write(root);
     const target = path.join(root, FLOW_PARTS_FILE);
     assert.ok(fs.existsSync(target));
@@ -33,7 +36,7 @@ test('write() writes valid JSON matching FLOW_PARTS_FILE with Login Part keys', 
     assert.ok(typeof content === 'object');
     assert.ok(content.Login, 'has Login flow');
     assert.ok(content.Login.LoginCard, 'has LoginCard part key');
-    assert.ok(content.Login.LoginShell, 'has LoginShell part key');
+    assert.ok(content.Login.LoginPage, 'has LoginPage part key');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

@@ -59,6 +59,19 @@ const MOVED_PILOT_DOCS = {
   'flows-toolkit-parts-sessions-calendar-sync': 'Screens/Toolkit/Sessions/Calendar sync',
 };
 
+const MOVED_LOGIN_APP_DOCS = {
+  'flows-login-key-flows': 'Flows/Login/Overview',
+  'flows-login-journey': 'Flows/Onboarding/Log in',
+  'flows-login-log-in': 'Screens/Login/Log in',
+  'flows-login-before-you-start': 'Screens/Login/Before you start',
+  'flows-login-try-a-demo': 'Screens/Login/Try a demo',
+  'flows-login-parts-log-in-card': 'Screens/Login/Log in/Login card',
+  'flows-login-parts-login-shell': 'Screens/Login/Log in/Login page',
+  'flows-app-overview': 'Flows/Onboarding/Log out',
+  'flows-app-key-flows': 'Flows/Onboarding/Log out',
+  'flows-app-app-journey': 'Flows/Onboarding/Log out',
+};
+
 const storyRules = [
   ...toml.matchAll(
     /from = "\/storybook\/"\n\s+query = \{ path = "\/story\/([a-z0-9-]+--[a-z0-9-]+)" \}\n\s+to = "\/storybook\/\?path=\/story\/([a-z0-9-]+--[a-z0-9-]+)"/g,
@@ -66,10 +79,10 @@ const storyRules = [
 ].map((m) => ({ from: m[1], to: m[2] }));
 
 test('the renamed and folded docs ids each redirect to a live page', () => {
-  assert.equal(rules.length, 76);
+  assert.equal(rules.length, 86);
   for (const r of rules) {
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
-    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS) continue;
+    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_LOGIN_APP_DOCS) continue;
     assert.ok(ids.has(r.to), `${r.from} redirects to ${r.to}, which is not a page`);
   }
 });
@@ -439,5 +452,73 @@ test('every retired pilot 2 story id opens the docs page that now holds it', () 
   );
   for (const [docs, ids] of Object.entries(RETIRED_PILOT_2_STORIES)) {
     for (const id of ids) assert.equal(redirectMap.get(`/story/${id}`), `/docs/${docs}`, `redirect target for /story/${id}`);
+  }
+});
+
+test('every retired Login and App docs and story id redirects to its new shelf page', async () => {
+  const { storybookId } = await import('./lib/storybook-id.mjs');
+  const redirectMap = new Map(
+    [...toml.matchAll(
+      /from = "\/storybook\/"\s+query = \{ path = "(\/(?:story|docs)\/[^"]+)" \}\s+to = "\/storybook\/\?path=(\/(?:story|docs)\/[^"#]+)(#[^"]+)?"/g,
+    )].map((m) => [m[1], m[2]]),
+  );
+
+  for (const [oldId, newTitle] of Object.entries(MOVED_LOGIN_APP_DOCS)) {
+    const target = `/docs/${storybookId(newTitle, 'Docs')}`;
+    assert.equal(redirectMap.get(`/docs/${oldId}--docs`), target, `redirect target for /docs/${oldId}--docs`);
+  }
+
+  const loginAppStories = {
+    'flows-login-overview--docs': ['flows-login-key-flows--key-flows-page'],
+    'flows-onboarding-log-in--docs': [
+      'flows-login-journey--whole-flow',
+      'flows-login-journey--test-logging-back-in-when-already-accepted',
+      'flows-login-journey--test-clever-for-school-admin',
+    ],
+    'flows-onboarding-accept-the-tutor-agreements--docs': ['flows-login-journey--test-first-login'],
+    'flows-onboarding-log-back-in-after-a-timeout--docs': ['flows-login-journey--test-logging-back-in-when-not-accepted'],
+    'flows-onboarding-try-a-demo--docs': [
+      'flows-login-journey--test-demo-as-supervisor',
+      'flows-login-journey--test-demo-then-back',
+    ],
+    'flows-onboarding-try-again-after-a-failed-log-in--docs': ['flows-login-journey--test-login-failed'],
+    'flows-onboarding-ask-for-access-when-i-have-no-invitation--docs': ['flows-login-journey--test-no-invitation'],
+    'flows-onboarding-try-again-when-my-agreement-did-not-save--docs': ['flows-login-journey--test-agreement-save-rejected'],
+    'screens-login-log-in--docs': [
+      'flows-login-log-in--login',
+      'flows-login-log-in--no-invitation',
+      'flows-login-log-in--logged-out',
+      'flows-login-log-in--session-ended',
+      'flows-login-log-in--login-failed',
+      'flows-login-log-in--google-pending',
+      'flows-login-log-in--clever-pending',
+    ],
+    'screens-login-before-you-start--docs': [
+      'flows-login-before-you-start--before-you-start',
+      'flows-login-before-you-start--required-box-missing',
+      'flows-login-before-you-start--saving',
+      'flows-login-before-you-start--did-not-save',
+    ],
+    'screens-login-try-a-demo--docs': [
+      'flows-login-try-a-demo--demo',
+      'flows-login-try-a-demo--nothing-picked',
+    ],
+    'screens-login-log-in-login-card--docs': [
+      'flows-login-parts-log-in-card--part-page-story',
+      'flows-login-parts-log-in-card--default',
+    ],
+    'screens-login-log-in-login-page--docs': ['flows-login-parts-login-shell--part-page-story'],
+    'flows-onboarding-log-out--docs': [
+      'flows-app-overview--overview-page',
+      'flows-app-key-flows--key-flows-page',
+      'flows-app-app-journey--whole-app',
+      'flows-app-app-journey--test-log-out-returns-to-log-in',
+    ],
+  };
+
+  for (const [docs, storyIds] of Object.entries(loginAppStories)) {
+    for (const id of storyIds) {
+      assert.equal(redirectMap.get(`/story/${id}`), `/docs/${docs}`, `redirect target for /story/${id}`);
+    }
   }
 });

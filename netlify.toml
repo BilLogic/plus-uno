@@ -1840,6 +1840,582 @@
   status = 301
   force = true
 
+# Login and App shelves move (#3679)
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-login-key-flows--docs" }
+  to = "/storybook/?path=/docs/flows-login-overview--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-login-journey--docs" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-in--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-login-log-in--docs" }
+  to = "/storybook/?path=/docs/screens-login-log-in--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-login-before-you-start--docs" }
+  to = "/storybook/?path=/docs/screens-login-before-you-start--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-login-try-a-demo--docs" }
+  to = "/storybook/?path=/docs/screens-login-try-a-demo--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-login-parts-log-in-card--docs" }
+  to = "/storybook/?path=/docs/screens-login-log-in-login-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-login-parts-login-shell--docs" }
+  to = "/storybook/?path=/docs/screens-login-log-in-login-page--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-app-overview--docs" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-app-key-flows--docs" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-app-app-journey--docs" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-key-flows--key-flows-page" }
+  to = "/storybook/?path=/docs/flows-login-overview--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-journey--whole-flow" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-in--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-journey--test-first-login" }
+  to = "/storybook/?path=/docs/flows-onboarding-accept-the-tutor-agreements--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-journey--test-logging-back-in-when-already-accepted" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-in--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-journey--test-logging-back-in-when-not-accepted" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-back-in-after-a-timeout--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-journey--test-clever-for-school-admin" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-in--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-journey--test-demo-as-supervisor" }
+  to = "/storybook/?path=/docs/flows-onboarding-try-a-demo--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-journey--test-demo-then-back" }
+  to = "/storybook/?path=/docs/flows-onboarding-try-a-demo--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-journey--test-login-failed" }
+  to = "/storybook/?path=/docs/flows-onboarding-try-again-after-a-failed-log-in--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-journey--test-no-invitation" }
+  to = "/storybook/?path=/docs/flows-onboarding-ask-for-access-when-i-have-no-invitation--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-journey--test-agreement-save-rejected" }
+  to = "/storybook/?path=/docs/flows-onboarding-try-again-when-my-agreement-did-not-save--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-log-in--login" }
+  to = "/storybook/?path=/docs/screens-login-log-in--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-log-in--no-invitation" }
+  to = "/storybook/?path=/docs/screens-login-log-in--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-log-in--logged-out" }
+  to = "/storybook/?path=/docs/screens-login-log-in--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-log-in--session-ended" }
+  to = "/storybook/?path=/docs/screens-login-log-in--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-log-in--login-failed" }
+  to = "/storybook/?path=/docs/screens-login-log-in--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-log-in--google-pending" }
+  to = "/storybook/?path=/docs/screens-login-log-in--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-log-in--clever-pending" }
+  to = "/storybook/?path=/docs/screens-login-log-in--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-log-in--test-buttons-call-handlers" }
+  to = "/storybook/?path=/docs/screens-login-log-in--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-log-in--test-dismiss-notice-keeps-focus" }
+  to = "/storybook/?path=/docs/screens-login-log-in--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-log-in--test-keyboard-navigation" }
+  to = "/storybook/?path=/docs/screens-login-log-in--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-before-you-start--before-you-start" }
+  to = "/storybook/?path=/docs/screens-login-before-you-start--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-before-you-start--required-box-missing" }
+  to = "/storybook/?path=/docs/screens-login-before-you-start--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-before-you-start--saving" }
+  to = "/storybook/?path=/docs/screens-login-before-you-start--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-before-you-start--did-not-save" }
+  to = "/storybook/?path=/docs/screens-login-before-you-start--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-before-you-start--test-valid-submit" }
+  to = "/storybook/?path=/docs/screens-login-before-you-start--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-before-you-start--test-dismiss-failed-notice-keeps-focus" }
+  to = "/storybook/?path=/docs/screens-login-before-you-start--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-before-you-start--test-keyboard-navigation" }
+  to = "/storybook/?path=/docs/screens-login-before-you-start--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-try-a-demo--demo" }
+  to = "/storybook/?path=/docs/screens-login-try-a-demo--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-try-a-demo--nothing-picked" }
+  to = "/storybook/?path=/docs/screens-login-try-a-demo--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-try-a-demo--test-valid-submit-reports-role-once" }
+  to = "/storybook/?path=/docs/screens-login-try-a-demo--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-try-a-demo--test-tutor-role-submission" }
+  to = "/storybook/?path=/docs/screens-login-try-a-demo--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-try-a-demo--test-back-calls-handler" }
+  to = "/storybook/?path=/docs/screens-login-try-a-demo--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-try-a-demo--test-keyboard-navigation" }
+  to = "/storybook/?path=/docs/screens-login-try-a-demo--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-parts-log-in-card--part-page-story" }
+  to = "/storybook/?path=/docs/screens-login-log-in-login-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-parts-log-in-card--default" }
+  to = "/storybook/?path=/docs/screens-login-log-in-login-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-parts-log-in-card--no-invitation" }
+  to = "/storybook/?path=/docs/screens-login-log-in-login-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-parts-log-in-card--logged-out" }
+  to = "/storybook/?path=/docs/screens-login-log-in-login-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-parts-log-in-card--session-ended" }
+  to = "/storybook/?path=/docs/screens-login-log-in-login-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-parts-log-in-card--login-failed" }
+  to = "/storybook/?path=/docs/screens-login-log-in-login-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-parts-log-in-card--google-pending" }
+  to = "/storybook/?path=/docs/screens-login-log-in-login-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-parts-log-in-card--clever-pending" }
+  to = "/storybook/?path=/docs/screens-login-log-in-login-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-login-parts-login-shell--part-page-story" }
+  to = "/storybook/?path=/docs/screens-login-log-in-login-page--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-overview--overview-page" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-key-flows--key-flows-page" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--whole-app" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-log-in-land-home" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-change-area-lessons-and-back" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--open-tabs" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-close-session-tabs" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-unbuilt-row-does-nothing" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-log-out-returns-to-log-in" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-drill-write-and-ways-out" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-drill-reflection-steps" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-drill-due-banner" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-drill-explain-absence-and-ways-out" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-drill-report-and-ways-out" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-drill-view-and-return" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-drill-then-area-change" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-drill-reduced-motion" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-drill-lesson-resume-to-finish" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-drill-lesson-done-read-only" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-drill-lesson-reduced-motion" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--whole-app-supervisor" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-supervisor-log-in" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-supervisor-record-journey" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-supervisor-reduced-motion" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-tutor-walks-the-whole-app" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-claim-certificate-from-home" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-supervisor-walks-the-whole-app" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-tutor-walks-reduced-motion" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-app-app-journey--test-supervisor-walks-reduced-motion" }
+  to = "/storybook/?path=/docs/flows-onboarding-log-out--docs"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/storybook/*"
   to = "/storybook/:splat"
