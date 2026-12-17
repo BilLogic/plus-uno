@@ -33,6 +33,7 @@ import { judgeWithPasses, summarize } from './lib/redline/judge.mjs';
 import { measure } from './lib/redline/measure.mjs';
 import { overlayOf } from './lib/redline/overlay.mjs';
 import { LAYER_LADDER, MEASURE_PARTS } from './lib/redline/parts.mjs';
+import { DEFAULT_HEIGHT, DEFAULT_WIDTHS } from './lib/redline/runner.mjs';
 import { TEMPLATE_SPECS } from './lib/redline/template-specs.mjs';
 import { controlHeights, cornerRadii, layerSteps, modalFit, popupPlacement, spacingSteps } from './lib/redline/tokens.mjs';
 
@@ -80,12 +81,6 @@ export function slugOf(pageUrl) {
   }
 }
 
-/** Default viewport widths measured per page, widest first. */
-export const DEFAULT_WIDTHS = [1440, 1280, 1024, 768];
-
-/** Default viewport height every width is measured at. */
-export const DEFAULT_HEIGHT = 900;
-
 /**
  * Loads the design-system token values used by the redline judge.
  *
@@ -103,28 +98,27 @@ export const loadRedlineValues = () => ({
 
 /**
  * Waits for a Storybook story (or standalone page) to finish mounting and for
- * its web fonts to settle before measuring.
+ * its web fonts to settle before measuring. Rejects on timeout so a story that
+ * never renders is recorded as an error rather than empty findings.
  *
  * @param {import('playwright').Page} page
  * @param {{ timeoutMs?: number, settleMs?: number }} [options]
  * @returns {Promise<void>}
  */
 export const waitForStoryReady = async (page, { timeoutMs = 30_000, settleMs = 300 } = {}) => {
-  await page
-    .waitForFunction(
-      () => {
-        const root = document.querySelector('#storybook-root');
-        if (root) {
-          if (root.childElementCount > 0) return true;
-          const render = window.__STORYBOOK_PREVIEW__?.currentRender;
-          return Boolean(render && render.notYetRendered === false);
-        }
-        return document.body.childElementCount > 0;
-      },
-      null,
-      { timeout: timeoutMs },
-    )
-    .catch(() => {});
+  await page.waitForFunction(
+    () => {
+      const root = document.querySelector('#storybook-root');
+      if (root) {
+        if (root.childElementCount > 0) return true;
+        const render = window.__STORYBOOK_PREVIEW__?.currentRender;
+        return Boolean(render && render.notYetRendered === false);
+      }
+      return document.body.childElementCount > 0;
+    },
+    null,
+    { timeout: timeoutMs },
+  );
   if (settleMs > 0) await page.waitForTimeout(settleMs);
   await page.evaluate(() => document.fonts.ready);
 };

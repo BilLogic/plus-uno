@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   parseArgs,
+  prepareOutputDirs,
   runStories,
   startStaticServer,
   writeRunSummary,
@@ -41,6 +42,7 @@ test('parseArgs returns sensible defaults and parses all flags', () => {
   assert.deepEqual(defaults.widths, [1440, 1280, 1024, 768]);
   assert.ok(defaults.concurrency >= 1 && defaults.concurrency <= 8);
   assert.deepEqual(defaults.failRules, []);
+  assert.equal(defaults.overlays, 'all');
   assert.equal(defaults.filter, null);
 
   const custom = parseArgs([
@@ -49,6 +51,7 @@ test('parseArgs returns sensible defaults and parses all flags', () => {
     '--widths', '1440,768',
     '--concurrency', '2',
     '--filter', 'Flows/',
+    '--overlays', 'fail',
     '--fail-rule', 'one-primary',
     '--fail-rule', 'control-height',
   ]);
@@ -57,12 +60,39 @@ test('parseArgs returns sensible defaults and parses all flags', () => {
   assert.deepEqual(custom.widths, [1440, 768]);
   assert.equal(custom.concurrency, 2);
   assert.equal(custom.filter, 'Flows/');
+  assert.equal(custom.overlays, 'fail');
   assert.deepEqual(custom.failRules, ['one-primary', 'control-height']);
 });
 
-test('parseArgs rejects invalid widths and concurrency values', () => {
+test('parseArgs rejects invalid widths, concurrency, overlays, and unknown --fail-rule ids', () => {
   assert.throws(() => parseArgs(['--widths', '1440,abc']), /--widths/);
   assert.throws(() => parseArgs(['--concurrency', '0']), /--concurrency/);
+  assert.throws(() => parseArgs(['--overlays', 'none']), /--overlays/);
+  assert.throws(
+    () => parseArgs(['--fail-rule', 'not-a-real-rule']),
+    (err) => {
+      assert.match(err.message, /not-a-real-rule/);
+      assert.match(err.message, /one-primary/);
+      assert.match(err.message, /control-height/);
+      return true;
+    },
+  );
+});
+
+test('prepareOutputDirs clears stale files in stories/ and overlays/ before a run', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'redline-prep-'));
+  try {
+    fs.mkdirSync(path.join(tmp, 'stories'), { recursive: true });
+    fs.mkdirSync(path.join(tmp, 'overlays'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'stories', 'stale.json'), '{}');
+    fs.writeFileSync(path.join(tmp, 'overlays', 'stale.png'), 'png');
+
+    prepareOutputDirs(tmp);
+    assert.deepEqual(fs.readdirSync(path.join(tmp, 'stories')), []);
+    assert.deepEqual(fs.readdirSync(path.join(tmp, 'overlays')), []);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 test('startStaticServer serves static files, ignores query strings, and blocks traversal', async () => {
@@ -72,7 +102,7 @@ test('startStaticServer serves static files, ignores query strings, and blocks t
 
   const { base, close } = await startStaticServer(tmp);
   try {
-    const html = await fetch(`${base}/iframe.html?id=foo--bar&viewMode=story`);
+    const html = await fetch(`${base}/iframe.html?id=${FIXTURE_ID}&viewMode=story`);
     assert.equal(html.status, 200);
     assert.match(html.headers.get('content-type') ?? '', /text\/html/);
     assert.match(await html.text(), /<h1>ok<\/h1>/);
@@ -165,14 +195,18 @@ const liveSkip = noBrowser
     : false;
 
 test(
-  'live fixture switch: report-only exits 0, switching one-primary to fail exits 1, switching back exits 0',
+  'live fixture switch: reads parameters.redline.accept, exits 0 in report-only, exits 1 when one-primary fails, and clears stale output',
   { skip: liveSkip, timeout: 60_000 },
   async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'redline-live-'));
     try {
+      const reportOut = path.join(tmp, 'report-only');
+      fs.mkdirSync(path.join(reportOut, 'stories'), { recursive: true });
+      fs.writeFileSync(path.join(reportOut, 'stories', 'stale-story.json'), '{}');
+
       const passRun = await runStories({
         dir: BUILT_STORYBOOK,
-        out: path.join(tmp, 'report-only'),
+        out: reportOut,
         widths: [1440, 768],
         concurrency: 1,
         filter: FIXTURE_ID,
@@ -180,18 +214,53 @@ test(
         quiet: true,
       });
       assert.equal(passRun.summary.totalStories, 1);
+      assert.equal(passRun.summary.errorStories, 0);
       assert.equal(passRun.summary.exitCode, 0, 'report-only run exits 0');
+      assert.equal(
+        fs.existsSync(path.join(reportOut, 'stories', 'stale-story.json')),
+        false,
+        'clears stale story artifacts before running',
+      );
       assert.ok(
-        fs.existsSync(path.join(tmp, 'report-only', 'stories', `${FIXTURE_ID}.json`)),
+        fs.existsSync(path.join(reportOut, 'stories', `${FIXTURE_ID}.json`)),
         'wrote per-story findings JSON',
       );
       assert.ok(
-        fs.existsSync(path.join(tmp, 'report-only', 'overlays', `${FIXTURE_ID}.png`)),
+        fs.existsSync(path.join(reportOut, 'overlays', `${FIXTURE_ID}.png`)),
         'wrote per-story overlay PNG',
       );
       assert.ok(
-        fs.existsSync(path.join(tmp, 'report-only', 'summary.json')),
+        fs.existsSync(path.join(reportOut, 'summary.json')),
         'wrote summary JSON',
+      );
+
+      // Verify Storybook 10 `parameters.redline.accept` read path end-to-end.
+      const acceptedEntry = passRun.summary.accepted.find(
+        (item) => item.storyId === FIXTURE_ID && item.rule === 'corner-radius',
+      );
+      assert.ok(acceptedEntry, 'fixtures story accept entry appears in summary.accepted');
+      assert.equal(acceptedEntry.label, 'Submit reflection');
+      assert.match(acceptedEntry.reason, /58 px fixture button/);
+      assert.deepEqual(acceptedEntry.widths, [1440, 768]);
+      assert.deepEqual(passRun.summary.unmatchedExceptions, []);
+      assert.deepEqual(passRun.summary.unknownRuleExceptions, []);
+
+      // Verify `--overlays fail` omits overlay PNGs when there are no fail findings.
+      const failOnlyReportRun = await runStories({
+        dir: BUILT_STORYBOOK,
+        out: path.join(tmp, 'fail-overlays-report-only'),
+        widths: [1440],
+        concurrency: 1,
+        filter: FIXTURE_ID,
+        failRules: [],
+        overlays: 'fail',
+        quiet: true,
+      });
+      assert.equal(failOnlyReportRun.summary.exitCode, 0);
+      assert.equal(
+        fs.existsSync(path.join(tmp, 'fail-overlays-report-only', 'overlays', `${FIXTURE_ID}.png`)),
+        false,
+        'skips overlay PNG in fail-only mode when story has no fail findings',
       );
 
       const failRun = await runStories({
@@ -201,10 +270,15 @@ test(
         concurrency: 1,
         filter: FIXTURE_ID,
         failRules: ['one-primary'],
+        overlays: 'fail',
         quiet: true,
       });
       assert.equal(failRun.summary.exitCode, 1, 'promoting one-primary to fail makes the known-bad fixture exit 1');
       assert.ok(failRun.summary.failFindings >= 2, 'reports fail-severity findings for both filled buttons');
+      assert.ok(
+        fs.existsSync(path.join(tmp, 'fail-mode', 'overlays', `${FIXTURE_ID}.png`)),
+        'writes overlay PNG in fail-only mode when story has fail findings',
+      );
 
       const backRun = await runStories({
         dir: BUILT_STORYBOOK,

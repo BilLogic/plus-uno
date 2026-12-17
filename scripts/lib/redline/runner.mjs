@@ -17,7 +17,7 @@
  *     accept: [
  *       {
  *         rule: 'one-primary',          // required: rule id
- *         selector: 'button.plus-btn',  // exact selector or trailing `> ...` segment
+ *         selector: 'div.row > button.plus-btn', // exact finding selector
  *         label: 'Save draft',          // exact finding label (selector or label required; both = AND)
  *         widths: [768],                // optional: limit acceptance to these viewport widths
  *         reason: 'Intentional dual primary action for comparison.', // required, non-empty
@@ -116,6 +116,7 @@ export const normalizeExceptions = (redlineParam) => {
 
 /**
  * Checks whether a single finding matches a normalized exception entry.
+ * Selectors require an exact match; a label-only entry is still allowed.
  *
  * @param {object} finding
  * @param {{ rule: string, selector: string | null, label: string | null, widths: number[] | null, reason: string }} exception
@@ -123,13 +124,37 @@ export const normalizeExceptions = (redlineParam) => {
  */
 export const matchesException = (finding, exception) => {
   if (finding.rule !== exception.rule) return false;
-  if (exception.selector) {
-    const sel = finding.selector ?? '';
-    if (sel !== exception.selector && !sel.endsWith(` > ${exception.selector}`)) return false;
-  }
+  if (exception.selector && (finding.selector ?? '') !== exception.selector) return false;
   if (exception.label && finding.label !== exception.label) return false;
   if (exception.widths && !exception.widths.includes(finding.width)) return false;
   return true;
+};
+
+/**
+ * Audits a story's normalized exception list against its findings and the known
+ * rule registry, separating entries that name an unknown rule from valid-rule
+ * entries that matched no finding in the story.
+ *
+ * @param {object[]} findings
+ * @param {ReturnType<typeof normalizeExceptions>} acceptList
+ * @param {Iterable<string | { id: string }>} [knownRules]
+ * @returns {{
+ *   unknownRule: ReturnType<typeof normalizeExceptions>,
+ *   unmatched: ReturnType<typeof normalizeExceptions>,
+ * }}
+ */
+export const auditExceptions = (findings, acceptList, knownRules = RULES) => {
+  const knownIds = new Set([...knownRules].map((r) => (typeof r === 'string' ? r : r.id)));
+  const unknownRule = [];
+  const unmatched = [];
+  for (const entry of acceptList ?? []) {
+    if (!knownIds.has(entry.rule)) {
+      unknownRule.push(entry);
+    } else if (!(findings ?? []).some((finding) => matchesException(finding, entry))) {
+      unmatched.push(entry);
+    }
+  }
+  return { unknownRule, unmatched };
 };
 
 /**
@@ -178,19 +203,23 @@ export const rulesForRunner = (rules = RULES, failRules = PROMOTED_FAIL_RULES) =
 };
 
 /**
- * Computes the runner exit code: `1` only when at least one unaccepted finding
- * carries `severity === 'fail'`, otherwise `0`.
+ * Computes the runner exit code: `1` when any story errored or has at least one
+ * unaccepted finding carrying `severity === 'fail'`, otherwise `0`.
  *
- * @param {Array<{ findings?: object[] }>} storyResults
+ * @param {Array<{ findings?: object[], error?: string | null }>} storyResults
  * @returns {0 | 1}
  */
 export const exitCodeOf = (storyResults) =>
-  storyResults.some((story) => (story.findings ?? []).some((f) => f.severity === 'fail' && !f.accepted)) ? 1 : 0;
+  storyResults.some(
+    (story) => Boolean(story.error) || (story.findings ?? []).some((f) => f.severity === 'fail' && !f.accepted),
+  )
+    ? 1
+    : 0;
 
 /**
  * Picks which measured width to screenshot for a story's overlay PNG: the
- * widest width in `widths` that has an unaccepted finding, else the widest
- * width overall.
+ * widest width in `widths` that has an unaccepted fail finding, else the widest
+ * width with any unaccepted finding, else the widest width overall.
  *
  * @param {number[]} widths
  * @param {Map<number, object[]>} findingsByWidth
@@ -198,15 +227,39 @@ export const exitCodeOf = (storyResults) =>
  */
 export const pickOverlayWidth = (widths, findingsByWidth) => {
   const ordered = [...widths].sort((a, b) => b - a);
+  const withFail = ordered.find((w) => (findingsByWidth.get(w) ?? []).some((f) => f.severity === 'fail' && !f.accepted));
+  if (withFail !== undefined) return withFail;
   const withActive = ordered.find((w) => (findingsByWidth.get(w) ?? []).some((f) => !f.accepted));
   return withActive ?? ordered[0];
 };
 
 /**
- * Aggregates per-story results into counts by area and by rule, distinct
- * accepted findings with their reasons, and the overall exit code.
+ * Formats an exception target (`selector`, `"label"`, optional `@widths`) for
+ * human-readable summary lines.
  *
- * @param {Array<{ id: string, title?: string, area?: string, findings?: object[], error?: string | null }>} storyResults
+ * @param {{ selector?: string | null, label?: string | null, widths?: number[] | null }} entry
+ * @returns {string}
+ */
+const formatExceptionTarget = (entry) => {
+  const target = [entry.selector, entry.label ? `"${entry.label}"` : ''].filter(Boolean).join(' ');
+  const widthSuffix = Array.isArray(entry.widths) && entry.widths.length ? `  @${entry.widths.join('/')}` : '';
+  return `${target}${widthSuffix}`;
+};
+
+/**
+ * Aggregates per-story results into counts by area and by rule, distinct
+ * accepted findings with their reasons, unmatched and unknown-rule exceptions,
+ * and the overall exit code.
+ *
+ * @param {Array<{
+ *   id: string,
+ *   title?: string,
+ *   area?: string,
+ *   findings?: object[],
+ *   acceptedRules?: ReturnType<typeof normalizeExceptions>,
+ *   error?: string | null,
+ * }>} storyResults
+ * @param {{ rules?: Iterable<string | { id: string }> }} [options]
  * @returns {{
  *   totalStories: number,
  *   storiesWithFindings: number,
@@ -218,13 +271,17 @@ export const pickOverlayWidth = (widths, findingsByWidth) => {
  *   byArea: Array<{ area: string, stories: number, storiesWithFindings: number, unaccepted: number, accepted: number, fail: number }>,
  *   byRule: Array<{ rule: string, unaccepted: number, accepted: number, fail: number, stories: number }>,
  *   accepted: Array<{ storyId: string, title: string, rule: string, selector: string, label: string, reason: string, widths: number[] }>,
+ *   unmatchedExceptions: Array<{ storyId: string, title: string, rule: string, selector: string | null, label: string | null, widths: number[] | null, reason: string }>,
+ *   unknownRuleExceptions: Array<{ storyId: string, title: string, rule: string, selector: string | null, label: string | null, widths: number[] | null, reason: string }>,
  *   exitCode: 0 | 1,
  * }}
  */
-export const summarizeRun = (storyResults) => {
+export const summarizeRun = (storyResults, { rules = RULES } = {}) => {
   const areaMap = new Map();
   const ruleMap = new Map();
   const acceptedMap = new Map();
+  const unmatchedExceptions = [];
+  const unknownRuleExceptions = [];
 
   let storiesWithFindings = 0;
   let errorStories = 0;
@@ -243,6 +300,16 @@ export const summarizeRun = (storyResults) => {
     if (story.error) errorStories += 1;
 
     const findings = story.findings ?? [];
+    if (!story.error && Array.isArray(story.acceptedRules) && story.acceptedRules.length) {
+      const audited = auditExceptions(findings, story.acceptedRules, rules);
+      for (const entry of audited.unknownRule) {
+        unknownRuleExceptions.push({ storyId: story.id, title: story.title ?? '', ...entry });
+      }
+      for (const entry of audited.unmatched) {
+        unmatchedExceptions.push({ storyId: story.id, title: story.title ?? '', ...entry });
+      }
+    }
+
     const seenRulesInStory = new Set();
     let storyHasUnaccepted = false;
 
@@ -312,13 +379,16 @@ export const summarizeRun = (storyResults) => {
     byArea,
     byRule,
     accepted: [...acceptedMap.values()],
+    unmatchedExceptions,
+    unknownRuleExceptions,
     exitCode: exitCodeOf(storyResults),
   };
 };
 
 /**
  * Formats the run summary as human-readable CLI text: headline with runtime,
- * table by area, table by rule, and accepted findings with their reasons.
+ * table by area, table by rule, accepted findings with their reasons, and any
+ * unmatched or unknown-rule exceptions.
  *
  * @param {ReturnType<typeof summarizeRun>} summary
  * @param {{ elapsedSeconds?: number | null, outDir?: string | null, widths?: number[] }} [options]
@@ -374,13 +444,30 @@ export const formatSummary = (summary, { elapsedSeconds = null, outDir = null, w
     }
   }
 
+  if (summary.unmatchedExceptions?.length) {
+    lines.push('\nUnmatched exceptions:');
+    for (const item of summary.unmatchedExceptions) {
+      lines.push(`  ${item.storyId}  ${item.rule}  ${formatExceptionTarget(item)}  reason: ${item.reason}`);
+    }
+  }
+
+  if (summary.unknownRuleExceptions?.length) {
+    lines.push('\nUnknown-rule exceptions:');
+    for (const item of summary.unknownRuleExceptions) {
+      lines.push(`  ${item.storyId}  ${item.rule}  ${formatExceptionTarget(item)}  reason: ${item.reason}`);
+    }
+  }
+
   if (outDir) {
     lines.push(`\n[redline:stories] output written to ${outDir}`);
   }
-  lines.push(
-    summary.exitCode === 0
-      ? '[redline:stories] PASS (0 unaccepted fail-severity findings)'
-      : `[redline:stories] FAIL (${summary.failFindings} unaccepted fail-severity findings)`,
-  );
+  if (summary.exitCode === 0) {
+    lines.push('[redline:stories] PASS (0 unaccepted fail-severity findings, 0 story errors)');
+  } else {
+    const reasons = [];
+    if (summary.failFindings > 0) reasons.push(`${summary.failFindings} unaccepted fail-severity findings`);
+    if (summary.errorStories > 0) reasons.push(`${summary.errorStories} story errors`);
+    lines.push(`[redline:stories] FAIL (${reasons.join(', ')})`);
+  }
   return lines.join('\n');
 };

@@ -9,7 +9,7 @@
  *
  * Output (default `dist/redline`, gitignored):
  *   <out>/stories/<story-id>.json    per-story findings JSON (including accepted)
- *   <out>/overlays/<story-id>.png    one overlay PNG per story
+ *   <out>/overlays/<story-id>.png    one overlay PNG per story (or fail-only with `--overlays fail`)
  *   <out>/summary.json               run-level summary by area, rule, and acceptances
  *
  * ## Story exceptions (`parameters.redline.accept`)
@@ -22,9 +22,9 @@
  *     accept: [
  *       {
  *         rule: 'one-primary',
- *         selector: 'button.plus-btn', // exact or trailing `> ...` segment
- *         label: 'Save draft',         // exact label (selector or label required; both = AND)
- *         widths: [768],               // optional width scope
+ *         selector: 'div.row > button.plus-btn', // exact finding selector
+ *         label: 'Save draft',                   // exact label (selector or label required; both = AND)
+ *         widths: [768],                         // optional width scope
  *         reason: 'Intentional dual primary action in this comparison.',
  *       },
  *     ],
@@ -33,19 +33,22 @@
  * ```
  *
  * Accepted findings are reported with their reason and never cause exit code 1.
+ * Unmatched exceptions and exceptions naming an unknown rule are listed per
+ * story in the run summary.
  *
  * ## Exit code
  *
- * Exits `1` only when an unaccepted finding has `severity: 'fail'` (or when the
- * runner itself cannot load Storybook). Every rule is report-only by default
- * (`PROMOTED_FAIL_RULES` is empty), so the run exits `0` until rules are
- * promoted or passed via `--fail-rule <id>`.
+ * Exits `1` when any story errors or has an unaccepted finding with
+ * `severity: 'fail'` (or when the runner itself cannot load Storybook). Every
+ * rule is report-only by default (`PROMOTED_FAIL_RULES` is empty), so a clean
+ * run exits `0` until rules are promoted or passed via `--fail-rule <id>`.
  *
  * Usage:
  *   npm run redline:stories
  *   npm run redline:stories -- --dir dist/storybook --out dist/redline
  *   npm run redline:stories -- --url http://localhost:4200 --out dist/redline
  *   npm run redline:stories -- --filter Flows/ --widths 1440,768
+ *   npm run redline:stories -- --overlays fail
  *   npm run redline:stories -- --fail-rule one-primary
  */
 
@@ -58,8 +61,11 @@ import { fileURLToPath } from 'node:url';
 import { summarize } from './lib/redline/judge.mjs';
 import { RULES } from './lib/redline/rules/index.mjs';
 import {
+  DEFAULT_HEIGHT,
+  DEFAULT_WIDTHS,
   PROMOTED_FAIL_RULES,
   applyExceptions,
+  auditExceptions,
   formatSummary,
   normalizeExceptions,
   pickOverlayWidth,
@@ -68,8 +74,6 @@ import {
   summarizeRun,
 } from './lib/redline/runner.mjs';
 import {
-  DEFAULT_HEIGHT,
-  DEFAULT_WIDTHS,
   drawAndCaptureOverlay,
   loadRedlineValues,
   measureAndJudgeCurrentView,
@@ -108,6 +112,41 @@ const RECYCLE_EVERY = 150;
  */
 const defaultConcurrency = () => Math.min(6, Math.max(2, os.cpus().length));
 
+/** Valid `--overlays` modes. */
+const OVERLAY_MODES = new Set(['all', 'fail']);
+
+/**
+ * Verifies every `--fail-rule` id exists in `RULES`, throwing a clear error
+ * listing all known rule ids if any id is unrecognized.
+ *
+ * @param {string[]} failRules
+ * @param {Array<{ id: string }>} [rules]
+ * @returns {void}
+ */
+export const assertKnownFailRules = (failRules, rules = RULES) => {
+  const knownIds = new Set(rules.map((r) => r.id));
+  const unknown = failRules.filter((id) => !knownIds.has(id));
+  if (unknown.length) {
+    const validList = rules.map((r) => r.id).join(', ');
+    throw new Error(`unknown --fail-rule id(s): ${unknown.join(', ')}. Valid rule ids: ${validList}`);
+  }
+};
+
+/**
+ * Clears stale `stories/` and `overlays/` subdirectories inside `outDir` and
+ * recreates them empty at the start of a run.
+ *
+ * @param {string} outDir
+ * @returns {void}
+ */
+export const prepareOutputDirs = (outDir) => {
+  for (const sub of ['stories', 'overlays']) {
+    const dirPath = path.join(outDir, sub);
+    fs.rmSync(dirPath, { recursive: true, force: true });
+    fs.mkdirSync(dirPath, { recursive: true });
+  }
+};
+
 /**
  * Parses CLI arguments for `redline:stories`.
  *
@@ -120,6 +159,7 @@ const defaultConcurrency = () => Math.min(6, Math.max(2, os.cpus().length));
  *   concurrency: number,
  *   filter: string | null,
  *   failRules: string[],
+ *   overlays: 'all' | 'fail',
  *   quiet: boolean,
  * }}
  */
@@ -146,6 +186,7 @@ export const parseArgs = (argv) => {
     .flatMap((v) => v.split(','))
     .map((s) => s.trim())
     .filter(Boolean);
+  const overlays = flag('--overlays') ?? 'all';
   const quiet = argv.includes('--quiet');
 
   const widths = widthsArg ? widthsArg.split(',').map(Number) : [...DEFAULT_WIDTHS];
@@ -158,7 +199,13 @@ export const parseArgs = (argv) => {
     throw new Error(`--concurrency must be a positive integer (got ${concurrencyArg})`);
   }
 
-  return { dir, url, out, widths, concurrency, filter, failRules, quiet };
+  if (!OVERLAY_MODES.has(overlays)) {
+    throw new Error(`--overlays must be "all" or "fail" (got ${overlays})`);
+  }
+
+  assertKnownFailRules(failRules);
+
+  return { dir, url, out, widths, concurrency, filter, failRules, overlays, quiet };
 };
 
 /**
@@ -227,6 +274,10 @@ export const writeStoryArtifact = (outDir, storyResult) => {
   const unaccepted = strippedFindings.filter((f) => !f.accepted);
   const acceptedCount = strippedFindings.length - unaccepted.length;
   const failCount = unaccepted.filter((f) => f.severity === 'fail').length;
+  const acceptedRules = storyResult.acceptedRules ?? [];
+  const audited = storyResult.error
+    ? { unmatched: [], unknownRule: [] }
+    : auditExceptions(strippedFindings, acceptedRules);
   const payload = {
     id: storyResult.id,
     title: storyResult.title,
@@ -235,7 +286,9 @@ export const writeStoryArtifact = (outDir, storyResult) => {
     widths: storyResult.widths,
     overlay: storyResult.overlay ?? null,
     overlayWidth: storyResult.overlayWidth ?? null,
-    acceptedRules: storyResult.acceptedRules ?? [],
+    acceptedRules,
+    unmatchedExceptions: audited.unmatched,
+    unknownRuleExceptions: audited.unknownRule,
     ...(storyResult.error ? { error: storyResult.error } : {}),
     findings: strippedFindings,
     summary: {
@@ -295,8 +348,8 @@ const waitForResizeSettle = (page) =>
 
 /**
  * Measures one story across every configured width, applies its
- * `parameters.redline.accept` exceptions, writes its overlay PNG and JSON, and
- * returns the story result for run aggregation.
+ * `parameters.redline.accept` exceptions, writes its overlay PNG (when enabled
+ * for this story) and JSON, and returns the story result for run aggregation.
  *
  * @param {import('playwright').Page} page
  * @param {{ id: string, title: string, name: string, area: string }} story
@@ -306,10 +359,11 @@ const waitForResizeSettle = (page) =>
  *   values: object,
  *   rules: object[],
  *   outDir: string,
+ *   overlays: 'all' | 'fail',
  * }} ctx
  * @returns {Promise<object>}
  */
-const evaluateStory = async (page, story, { base, widths, values, rules, outDir }) => {
+const evaluateStory = async (page, story, { base, widths, values, rules, outDir, overlays }) => {
   const storyUrl = `${base}/iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story`;
   const firstWidth = widths[0];
 
@@ -343,27 +397,34 @@ const evaluateStory = async (page, story, { base, widths, values, rules, outDir 
     capturesByWidth.set(width, { elements, findings: resolved, passes });
   }
 
-  const overlayWidth = pickOverlayWidth(widths, findingsByWidth);
-  const lastWidth = widths.at(-1);
-  if (overlayWidth !== lastWidth) {
-    await page.setViewportSize({ width: overlayWidth, height: DEFAULT_HEIGHT });
-    await waitForResizeSettle(page);
-  }
+  const hasFailFinding = allFindings.some((f) => f.severity === 'fail' && !f.accepted);
+  const shouldCaptureOverlay = overlays === 'all' || (overlays === 'fail' && hasFailFinding);
 
-  const capture = capturesByWidth.get(overlayWidth);
-  const slug = storySlug(story.id);
-  const overlayRel = `overlays/${slug}.png`;
-  const overlayAbs = path.join(outDir, overlayRel);
-  if (capture) {
-    const activeFindings = capture.findings.filter((f) => !f.accepted);
-    await drawAndCaptureOverlay(page, {
-      findings: activeFindings,
-      passes: capture.passes,
-      elements: capture.elements,
-      width: overlayWidth,
-      height: DEFAULT_HEIGHT,
-      filePath: overlayAbs,
-    });
+  let overlayRel = null;
+  let overlayWidth = null;
+  if (shouldCaptureOverlay) {
+    overlayWidth = pickOverlayWidth(widths, findingsByWidth);
+    const lastWidth = widths.at(-1);
+    if (overlayWidth !== lastWidth) {
+      await page.setViewportSize({ width: overlayWidth, height: DEFAULT_HEIGHT });
+      await waitForResizeSettle(page);
+    }
+
+    const capture = capturesByWidth.get(overlayWidth);
+    if (capture) {
+      const slug = storySlug(story.id);
+      overlayRel = `overlays/${slug}.png`;
+      const overlayAbs = path.join(outDir, overlayRel);
+      const activeFindings = capture.findings.filter((f) => !f.accepted);
+      await drawAndCaptureOverlay(page, {
+        findings: activeFindings,
+        passes: capture.passes,
+        elements: capture.elements,
+        width: overlayWidth,
+        height: DEFAULT_HEIGHT,
+        filePath: overlayAbs,
+      });
+    }
   }
 
   const result = {
@@ -372,7 +433,7 @@ const evaluateStory = async (page, story, { base, widths, values, rules, outDir 
     name: story.name,
     area: story.area,
     widths,
-    overlay: capture ? overlayRel : null,
+    overlay: overlayRel,
     overlayWidth,
     acceptedRules: acceptList,
     findings: allFindings,
@@ -415,6 +476,7 @@ const openStorybook = async ({ dir, url }) => {
  *   concurrency?: number,
  *   filter?: string | RegExp | null,
  *   failRules?: string[],
+ *   overlays?: 'all' | 'fail',
  *   quiet?: boolean,
  * }} [options]
  * @returns {Promise<{ summary: ReturnType<typeof summarizeRun>, elapsedSeconds: number, outDir: string }>}
@@ -427,8 +489,14 @@ export const runStories = async ({
   concurrency = defaultConcurrency(),
   filter = null,
   failRules = [],
+  overlays = 'all',
   quiet = false,
 } = {}) => {
+  assertKnownFailRules(failRules);
+  if (!OVERLAY_MODES.has(overlays)) {
+    throw new Error(`--overlays must be "all" or "fail" (got ${overlays})`);
+  }
+
   let chromium;
   try {
     ({ chromium } = await import('playwright'));
@@ -437,8 +505,7 @@ export const runStories = async ({
   }
 
   const outDir = path.resolve(out);
-  fs.mkdirSync(path.join(outDir, 'stories'), { recursive: true });
-  fs.mkdirSync(path.join(outDir, 'overlays'), { recursive: true });
+  prepareOutputDirs(outDir);
 
   const startedAt = Date.now();
   const { index, base, close } = await openStorybook({ dir, url });
@@ -483,7 +550,7 @@ export const runStories = async ({
           if (processedByPage >= RECYCLE_EVERY) await recycle();
 
           try {
-            results[idx] = await evaluateStory(page, story, { base, widths, values, rules, outDir });
+            results[idx] = await evaluateStory(page, story, { base, widths, values, rules, outDir, overlays });
             processedByPage += 1;
           } catch (error) {
             const message = String(error?.message ?? error);

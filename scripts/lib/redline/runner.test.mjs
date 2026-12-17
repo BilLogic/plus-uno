@@ -8,6 +8,7 @@ import {
   PROMOTED_FAIL_RULES,
   applyExceptions,
   areaOf,
+  auditExceptions,
   exitCodeOf,
   formatSummary,
   normalizeExceptions,
@@ -163,7 +164,7 @@ test('normalizeExceptions keeps valid entries and drops entries missing reason, 
   });
 });
 
-test('applyExceptions matches by rule + label, exact selector, or tail selector segment', () => {
+test('applyExceptions matches by exact selector or label-only, and rejects tail selector matches', () => {
   const findings = [
     makeFinding({ rule: 'one-primary', label: 'Save draft', selector: 'div.row > button.plus-btn.plus-btn--primary', width: 1440 }),
     makeFinding({ rule: 'one-primary', label: 'Submit', selector: 'div.row > button.plus-btn.plus-btn--primary', width: 1440 }),
@@ -174,7 +175,8 @@ test('applyExceptions matches by rule + label, exact selector, or tail selector 
   const accepted = normalizeExceptions({
     accept: [
       { rule: 'one-primary', label: 'Save draft', reason: 'Intentional secondary CTA in fixture.' },
-      { rule: 'control-height', selector: 'button.plus-btn', widths: [768], reason: 'Compact height on tablet.' },
+      { rule: 'control-height', selector: 'div.form > div.row > button.plus-btn', widths: [768], reason: 'Compact height on tablet.' },
+      { rule: 'control-height', selector: 'button.plus-btn', widths: [1440], reason: 'Tail selector must not match.' },
     ],
   });
 
@@ -184,7 +186,26 @@ test('applyExceptions matches by rule + label, exact selector, or tail selector 
   assert.equal(out[1].accepted, undefined);
   assert.equal(out[2].accepted, true);
   assert.equal(out[2].acceptedReason, 'Compact height on tablet.');
-  assert.equal(out[3].accepted, undefined, 'width-scoped acceptance leaves other widths unaccepted');
+  assert.equal(out[3].accepted, undefined, 'tail selector and other widths stay unaccepted');
+});
+
+test('auditExceptions separates unknown-rule exceptions from valid-rule unmatched exceptions', () => {
+  const findings = [
+    makeFinding({ rule: 'one-primary', selector: 'div.a > button.plus-btn', label: 'Save', width: 1440 }),
+  ];
+  const acceptList = normalizeExceptions({
+    accept: [
+      { rule: 'one-primary', selector: 'div.a > button.plus-btn', label: 'Save', reason: 'Matches.' },
+      { rule: 'one-primary', selector: 'button.plus-btn', reason: 'Tail selector matches nothing.' },
+      { rule: 'not-a-real-rule', label: 'Save', reason: 'Typo in rule id.' },
+    ],
+  });
+
+  const audited = auditExceptions(findings, acceptList);
+  assert.equal(audited.unmatched.length, 1);
+  assert.equal(audited.unmatched[0].selector, 'button.plus-btn');
+  assert.equal(audited.unknownRule.length, 1);
+  assert.equal(audited.unknownRule[0].rule, 'not-a-real-rule');
 });
 
 test('applyExceptions requires both selector and label when both are specified', () => {
@@ -207,7 +228,7 @@ test('applyExceptions requires both selector and label when both are specified',
 // Exit code and rule severity switch
 // ---------------------------------------------------------------------------
 
-test('exitCodeOf returns 1 only when an unaccepted finding has severity fail', () => {
+test('exitCodeOf returns 1 when an unaccepted finding has severity fail or any story errored', () => {
   assert.equal(exitCodeOf([]), 0);
   assert.equal(exitCodeOf([{ id: 'a', findings: [makeFinding({ severity: 'report' })] }]), 0);
   assert.equal(
@@ -216,6 +237,10 @@ test('exitCodeOf returns 1 only when an unaccepted finding has severity fail', (
   );
   assert.equal(
     exitCodeOf([{ id: 'a', findings: [makeFinding({ severity: 'fail' })] }]),
+    1,
+  );
+  assert.equal(
+    exitCodeOf([{ id: 'a', error: 'Timed out waiting for story', findings: [] }]),
     1,
   );
 });
@@ -443,8 +468,56 @@ test('summarizeRun aggregates counts by area and by rule, keeping accepted findi
   assert.match(text, /Dual CTA demo\./);
 });
 
-test('pickOverlayWidth selects the widest width with unaccepted findings, else the widest width', () => {
+test('summarizeRun lists unmatched and unknown-rule exceptions per story and fails on story errors', () => {
+  const storyResults = [
+    {
+      id: 'flows-a--one',
+      title: 'Flows/A',
+      area: 'Flows',
+      acceptedRules: normalizeExceptions({
+        accept: [
+          { rule: 'one-primary', label: 'Nonexistent', reason: 'Stale accept.' },
+          { rule: 'made-up-rule', selector: 'div.box', reason: 'Typo rule.' },
+        ],
+      }),
+      findings: [],
+    },
+    {
+      id: 'flows-b--broken',
+      title: 'Flows/B',
+      area: 'Flows',
+      error: 'waitForFunction timeout',
+      findings: [],
+    },
+  ];
+
+  const summary = summarizeRun(storyResults);
+  assert.equal(summary.errorStories, 1);
+  assert.equal(summary.exitCode, 1);
+  assert.equal(summary.unmatchedExceptions.length, 1);
+  assert.equal(summary.unmatchedExceptions[0].storyId, 'flows-a--one');
+  assert.equal(summary.unmatchedExceptions[0].rule, 'one-primary');
+  assert.equal(summary.unknownRuleExceptions.length, 1);
+  assert.equal(summary.unknownRuleExceptions[0].storyId, 'flows-a--one');
+  assert.equal(summary.unknownRuleExceptions[0].rule, 'made-up-rule');
+
+  const text = formatSummary(summary);
+  assert.match(text, /Unmatched exceptions:/);
+  assert.match(text, /Stale accept\./);
+  assert.match(text, /Unknown-rule exceptions:/);
+  assert.match(text, /made-up-rule/);
+  assert.match(text, /FAIL \(1 story errors\)/);
+});
+
+test('pickOverlayWidth prefers widest width with fail finding, then unaccepted finding, else widest width', () => {
   const widths = [1440, 1280, 1024, 768];
+  assert.equal(
+    pickOverlayWidth(
+      widths,
+      new Map([[1440, [makeFinding({ severity: 'report' })]], [768, [makeFinding({ severity: 'fail' })]]]),
+    ),
+    768,
+  );
   assert.equal(
     pickOverlayWidth(widths, new Map([[1440, []], [1280, []], [1024, [makeFinding()]], [768, [makeFinding()]]])),
     1024,
