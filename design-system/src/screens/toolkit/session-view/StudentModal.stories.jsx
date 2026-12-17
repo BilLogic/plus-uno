@@ -44,7 +44,7 @@ export const ANATOMY = [
     { label: 'AI summary line', selector: `${TIPS} [data-ai-summary]`, component: 'AiIcon and text', description: '"AI summary of {n} notes from {m} tutors · Updated {date}"', side: 'start', at: 'middle' },
     { label: 'Who sees this', selector: `${TIPS} button[aria-label="Who sees this"]`, component: 'IconButton, subtle', description: 'Its tooltip says tutors and supervisors see tips and notes', side: 'end', at: 'start' },
     { label: 'Tip row', selector: `${TIPS} .plus-accordion-item`, component: 'AccordionItem', description: 'Try, Watch or Avoid with its icon, and the tip on one line', side: 'start', at: 'middle' },
-    { label: 'Confidence', selector: `${TIPS} [data-confidence]`, component: 'Tag, gray', description: 'High, Medium or Low confidence; its tooltip names the tutors, sessions and when it was last seen', side: 'end', at: 'middle' },
+    { label: 'Confidence', selector: `${TIPS} [data-confidence]`, component: 'Tag, gray', description: 'Appears once a tip is open: High, Medium or Low confidence; its tooltip names the tutors, sessions and when it was last seen', side: 'end', at: 'middle' },
     { label: 'Notes', selector: `${NOTES} .plus-template-section-header h2`, component: 'Heading (Section header)', description: 'Names the notes section', side: 'start', at: 'middle' },
     { label: 'See all notes', selector: `${NOTES} .plus-template-section-header button`, component: 'Button, subtle', description: 'Turns the Modal into All notes', side: 'end', at: 'middle' },
     { label: 'Today’s note', selector: `${NOTES} textarea`, component: 'TextArea', description: 'Today’s note for this student; it saves as the tutor types', side: 'bottom', at: 'middle' },

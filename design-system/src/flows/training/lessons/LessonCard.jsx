@@ -1,12 +1,13 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Illustration, StatusTag } from '@/components';
+import { Illustration, Image, StatusTag } from '@/components';
 import { Card } from '@/templates';
 
 /**
- * A lesson card in the catalog: skill illustration over a colored band, title,
- * Done / percent tag, length, and an AI feedback tag when the lesson has AI feedback.
+ * A lesson card in the catalog: the lesson's banner picture at 16:9 (or, without
+ * one, the skill illustration over a colored band), title, Done / percent tag,
+ * length, and an AI feedback tag when the lesson has AI feedback.
  */
 export const LessonCard = ({ lesson, character = 'mastering-content', color = 'teal', onOpen }) => {
     const handleKeyDown = (e) => {
@@ -32,7 +33,9 @@ export const LessonCard = ({ lesson, character = 'mastering-content', color = 't
             tabIndex={0}
             onClick={() => onOpen?.(lesson.id)}
             onKeyDown={handleKeyDown}
-            image={(
+            image={lesson.banner ? (
+                <Image src={lesson.banner} />
+            ) : (
                 <div
                     style={{
                         backgroundColor: `var(--ds-background-accent-${color}-subtler)`,
@@ -67,6 +70,8 @@ LessonCard.propTypes = {
         hasAi: PropTypes.bool,
         status: PropTypes.string,
         progress: PropTypes.number,
+        /** URL of the lesson's banner picture; without one the card shows the skill band. */
+        banner: PropTypes.string,
     }).isRequired,
     character: PropTypes.string,
     color: PropTypes.string,

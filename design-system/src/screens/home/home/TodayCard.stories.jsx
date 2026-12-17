@@ -25,12 +25,12 @@ export const ANATOMY = [
     { label: 'Countdown', selector: '[data-testid="countdown"]', component: 'Page-specific', description: 'Large type: "in 35 min", "Starting now", "34 min left", "Done for today", "tomorrow", "in 4 days", or "No session"', side: 'start', at: 'middle' },
     { label: 'Place and time', selector: '[data-testid="next-session-card"] span', component: 'Page-specific', description: 'School and teacher in medium weight, then the time range in subtle text', side: 'start', at: 'middle' },
     { label: 'Action', selector: '[data-testid="next-session-card"] .plus-btn--primary', component: 'Button, primary', description: 'Open session; Join Zoom and Back to the session take its place as the day goes on', side: 'end', at: 'middle' },
-    { label: 'Day timeline', selector: '[data-testid="day-timeline"]', component: 'Page-specific', description: 'A track from 8 AM to 5 PM with hour labels under it; it carries the next marker and each session', side: 'bottom', at: 'middle' },
+    { label: 'Day timeline', selector: '[data-testid="day-timeline"]', component: 'Page-specific', description: 'A track from 8 AM to 5 PM with hour labels under it; it carries the next marker and each session', side: 'start', at: 'middle', holds: true },
     { label: 'Now marker', selector: '[data-testid="now-marker"]', component: 'Page-specific', description: 'A label and a line at the current time', side: 'top', at: 'middle' },
-    { label: 'Session bar', selector: '[data-testid="session-bar"]', component: 'Page-specific', description: 'One bar per session; the selected one is filled, a finished one is muted', side: 'bottom', at: 'middle' },
+    { label: 'Session bar', selector: '[data-testid="session-bar"]', component: 'Page-specific', description: 'One bar per session; the selected one is filled, a finished one is muted', side: 'start', at: 'middle' },
     { label: 'Next 5 days card', selector: '[data-testid="next-5-days"]', component: 'Card', description: 'Raised card with its title inside', side: 'top', at: 'end', holds: true },
-    { label: 'Title', selector: '[data-testid="next-5-days"] h2', component: 'Heading', description: '"Next 5 days"', side: 'start', at: 'top' },
-    { label: 'Day', selector: '[data-testid="day-tile-today"]', component: 'Page-specific', description: 'Day label over a tile: the time and teacher, or Free, Canceled or Break; today is marked', side: 'bottom', at: 'middle' },
+    { label: 'Title', selector: '[data-testid="next-5-days"] h2', component: 'Heading', description: '"Next 5 days"', side: 'end', at: 'start' },
+    { label: 'Day', selector: '[data-testid="day-tile-today"]', component: 'Page-specific', description: 'Day label over a tile: the time and teacher, or Free, Canceled or Break; today is marked', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [

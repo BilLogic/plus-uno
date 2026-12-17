@@ -8,11 +8,11 @@ import { HOME_NOTICES } from '@/flows/home/fixtures.js';
 
 export const ANATOMY = [
     { label: 'Message', selector: '[data-testid="home-notice"] .plus-section-message', component: 'SectionMessage', description: 'Primary, success or warning appearance; the fill and icon carry it, with no border', side: 'top', at: 'start', holds: true },
-    { label: 'Icon', selector: '[data-testid="home-notice"] .plus-section-message-icon', component: 'Icon', description: 'Set per notice to match the update (fill-in, feedback, clip, confirmation, or cancellation)', side: 'start', at: 'middle' },
+    { label: 'Icon', selector: '[data-testid="home-notice"] .plus-section-message-leading-icon', component: 'Icon', description: 'Set per notice to match the update (fill-in, feedback, clip, confirmation, or cancellation)', side: 'start', at: 'middle' },
     { label: 'Title', selector: '[data-testid="home-notice"] h2', component: 'Heading', description: 'What and when, such as the date and time', side: 'top', at: 'middle' },
-    { label: 'Description', selector: '[data-testid="home-notice"] .plus-section-message-body p', component: 'Page-specific', description: 'Which kind of notice, and where', side: 'bottom', at: 'middle' },
+    { label: 'Description', selector: '[data-testid="home-notice"] .plus-section-message-text', component: 'Page-specific', description: 'Which kind of notice, and where', side: 'bottom', at: 'middle' },
     { label: 'Action', selector: '[data-testid="home-notice"] .plus-section-message-action', component: 'Link', description: 'One link to where it is handled', side: 'end', at: 'middle' },
-    { label: 'Dismiss', selector: '[data-testid="home-notice"] .plus-close-button', component: 'IconButton', description: 'Closes the message; not every notice has one', side: 'end', at: 'top' },
+    { label: 'Dismiss', selector: '[data-testid="home-notice"] .plus-close-btn', component: 'IconButton', description: 'Closes the message; not every notice has one', side: 'end', at: 'top' },
 ];
 
 export const RULES = [

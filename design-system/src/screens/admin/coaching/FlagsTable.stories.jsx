@@ -16,6 +16,8 @@ import * as stories from './FlagsTable.stories.jsx';
 
 const PART = '[data-testid="flags-table"]';
 const FIRST_ROW = `${PART} tbody tr:first-child`;
+const ROWS = `${PART} tbody`; // every body row: a part takes the first row whose marker fits, so cells of one row do not stack their markers
+
 
 export const ANATOMY = [
     { label: 'Title', selector: `${PART} .plus-template-section-title`, component: 'Heading', description: '"Flagged recordings": shown because the Section has actions', side: 'top', at: 'start' },
@@ -23,14 +25,14 @@ export const ANATOMY = [
     { label: 'Start reviewing', selector: `${PART} .plus-btn--primary`, component: 'Button, primary', description: 'Opens the oldest High first', side: 'top', at: 'end' },
     { label: 'View', selector: `${PART} .plus-section-row__search .plus-filter-btn`, component: 'FilterButton, PopupSelect', description: 'The one view switch: To review or Decided', side: 'start', at: 'start' },
     { label: 'Search', selector: `${PART} input[type="search"]`, component: 'SearchField', description: '"Search tutor"', side: 'start', at: 'start' },
-    { label: 'Filters', selector: `${PART} .plus-section-row--filters .plus-filter-btn`, component: 'FilterButton, PopupSelect', description: 'Scope, Area and Severity, each a labeled quick filter with one choice', side: 'top', at: 'middle' },
+    { label: 'Filters', selector: `${PART} .plus-section-row__filters`, component: 'FilterButton, PopupSelect', description: 'Scope, Area and Severity, each a labeled quick filter with one choice', side: 'top', at: 'middle' },
     { label: 'Count and Reset filters', selector: `${PART} [role="status"]`, component: 'Button, subtle', description: '"14 of 70 recordings" and Reset filters, once filtered', side: 'end', at: 'start' },
     { label: 'Header row', selector: `${PART} thead tr`, component: 'DynamicTable', description: 'Tutor, First flagged moment, Area, Session; Supervisor too when Scope is All tutors', side: 'end', at: 'middle' },
-    { label: 'Tutor', selector: `${FIRST_ROW} td:nth-child(1)`, component: 'Button, link', description: 'Opens the recording in the page’s Panel', side: 'start', at: 'middle' },
-    { label: 'High and New tags', selector: `${FIRST_ROW} .plus-status`, component: 'StatusTag', description: 'Before the moment: danger on a High flag, discovery on a flag from today', side: 'start', at: 'middle' },
-    { label: 'Moment', selector: `${FIRST_ROW} td:nth-child(2) .plus-btn--link`, component: 'Button, link', description: 'The first flagged moment on one line after the tags, ending in an ellipsis when long; opens the full review', side: 'end', at: 'middle' },
-    { label: 'Session', selector: `${FIRST_ROW} td:last-child`, component: 'DynamicTable', description: 'The date of the session', side: 'end', at: 'middle' },
-    { label: 'Pager', selector: `${PART} nav`, component: 'Pagination', description: '"1–14 of 14 recordings", Previous and Next', side: 'end', at: 'end' },
+    { label: 'Tutor', selector: `${ROWS} td:nth-child(1)`, component: 'Button, link', description: 'Opens the recording in the page’s Panel', side: 'start', at: 'middle' },
+    { label: 'High and New tags', selector: `${ROWS} .plus-status`, component: 'StatusTag', description: 'Before the moment: danger on a High flag, discovery on a flag from today', side: 'start', at: 'middle' },
+    { label: 'Moment', selector: `${ROWS} td:nth-child(2) .plus-btn--link`, component: 'Button, link', description: 'The first flagged moment on one line after the tags, ending in an ellipsis when long; opens the full review', side: 'end', at: 'middle' },
+    { label: 'Session', selector: `${ROWS} td:last-child`, component: 'DynamicTable', description: 'The date of the session', side: 'end', at: 'middle' },
+    { label: 'Pager', selector: `${PART} .plus-table-footer`, component: 'Pagination', description: '"1–14 of 14 recordings"; Previous and Next join it once there is more than one page', side: 'end', at: 'end' },
 ];
 
 export const RULES = [
