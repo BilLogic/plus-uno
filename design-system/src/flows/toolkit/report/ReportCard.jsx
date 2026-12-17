@@ -123,13 +123,12 @@ const ReportCard = ({ session, answers, onAnswersChange, showErrors, showRecordi
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)' }}>
                     <Tile icon="calendar-xmark" size={32} />
                     <div style={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minInlineSize: 0 }}>
-                        <Heading as="h2" size="xs">Report what happened</Heading>
-                        <p className="body-sm" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>{session.date}</p>
+                        <Heading as="h2" size="xs">{session.date}</Heading>
                     </div>
                 </div>
             )}
         >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
                 <div {...tipHandlers}>
                     <CheckboxGroup
                         id={FIELD_IDS.reasons}

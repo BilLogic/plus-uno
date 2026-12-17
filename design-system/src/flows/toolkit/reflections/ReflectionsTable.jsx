@@ -64,7 +64,7 @@ const tableRow = (row, onOpen) => {
                 key: row.school,
                 content: (
                     <span>
-                        <span style={{ fontWeight: 'var(--type-weight-medium)' }}>{row.school}</span>
+                        {row.school}
                         <span style={{ color: 'var(--ds-text-subtlest)' }}> · </span>
                         <span style={subtle}>{row.period}</span>
                     </span>

@@ -72,8 +72,13 @@ const Block = ({ block, dayLabel, range, onTakeSession, onSignUp, onOpenSession 
                 ...look,
             }}
         >
-            <span className="body-sm" style={{ ...inline, maxInlineSize: '100%', minInlineSize: 0 }} data-block-title>
-                <span style={{ ...tabular, whiteSpace: 'nowrap' }}>{time}</span>
+            <span
+                className="body-sm"
+                // The row uses the block's side padding, so a school link can keep a 24 box and the time still fits.
+                style={{ ...inline, maxInlineSize: 'calc(100% + 2 * var(--inline-md))', minInlineSize: 0, marginInline: 'calc(-1 * var(--inline-md))' }}
+                data-block-title
+            >
+                <span style={{ ...tabular, whiteSpace: 'nowrap', minInlineSize: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{time}</span>
                 {isOwn ? (
                     <DescribedButton
                         id={`${id}-open-tip`}
@@ -82,8 +87,8 @@ const Block = ({ block, dayLabel, range, onTakeSession, onSignUp, onOpenSession 
                         spacing="compact"
                         text={row.school}
                         aria-label={`${row.school}, ${dayLabel}`}
-                        // Shrinks with its column, so its label can end in an ellipsis.
-                        style={{ minInlineSize: 0 }}
+                        // At least the 24 pointer-target floor, and still able to end in an ellipsis in a narrow column.
+                        style={{ minInlineSize: 'var(--control-sm)' }}
                         onClick={() => onOpenSession?.(row)}
                     />
                 ) : (
