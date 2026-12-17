@@ -26,7 +26,19 @@ WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssign
 
 ## Flows
 
-No flows pass through this screen.
+- [Get ready for a session](../../In-session/Get ready for a session.md) — Happy path; 3 steps
+- [Switch to another of today's sessions](../../In-session/Switch to another of today's sessions.md) — Happy path; 2 steps
+- [Mark attendance and engagement](../../In-session/Mark attendance and engagement.md) — Happy path; 4 steps
+- [Try again when my students did not load](../../In-session/Try again when my students did not load.md) — Exception; 2 steps
+- [Take notes on a student](../../In-session/Take notes on a student.md) — Happy path; 4 steps
+- [Read what works for a student](../../In-session/Read what works for a student.md) — Variant; 3 steps
+- [Run a goal check-in](../../In-session/Run a goal check-in.md) — Happy path; 3 steps
+- [Catch up goals for a student who missed last session](../../In-session/Catch up goals for a student who missed last session.md) — Exception; 2 steps
+- [Add a student who joined unexpectedly](../../In-session/Add a student who joined unexpectedly.md) — Variant; 1 step
+- [Fix a student's preferred name](../../In-session/Fix a student's preferred name.md) — Variant; 3 steps
+- [Report a student in the wrong class](../../In-session/Report a student in the wrong class.md) — Variant; 4 steps
+- [Ask the lead tutor for help](../../In-session/Ask the lead tutor for help.md) — Happy path; 3 steps
+- [Wrap up the session and go to Reflect](../../In-session/Wrap up the session and go to Reflect.md) — Happy path; 2 steps
 
 ## Screen frame
 

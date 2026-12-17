@@ -159,6 +159,7 @@ const MOVED_TOOLKIT_DOCS = {
   'flows-toolkit-feedback': 'Screens/Toolkit/Feedback',
   'flows-toolkit-parts-feedback-item': 'Screens/Toolkit/Feedback/Feedback item',
   'flows-toolkit-parts-feedback-streak': 'Screens/Toolkit/Feedback/Feedback streak',
+  'flows-toolkit-key-flows': 'Flows/Toolkit/Overview',
 };
 
 const storyRules = [
@@ -168,7 +169,7 @@ const storyRules = [
 ].map((m) => ({ from: m[1], to: m[2] }));
 
 test('the renamed and folded docs ids each redirect to a live page', () => {
-  assert.equal(rules.length, 116);
+  assert.equal(rules.length, 117);
   for (const r of rules) {
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
     if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_TOOLKIT_DOCS) continue;
@@ -628,6 +629,9 @@ const RETIRED_TOOLKIT_MOVE_STORIES = {
   ],
   'screens-toolkit-reflections-reflection-due-card--docs': [
     'flows-toolkit-parts-due-banner--part-page-story',
+  ],
+  'flows-toolkit-overview--docs': [
+    'flows-toolkit-key-flows--key-flows-page',
   ],
 };
 

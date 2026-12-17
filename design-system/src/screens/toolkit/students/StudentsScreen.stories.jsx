@@ -3,12 +3,15 @@ import React from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
 import ScreenPage from '@/storybook-docs/flow-parts/ScreenPage.jsx';
+import { flowsForScreen } from '@/screens/toolkit/sessions/sessionsScreen.js';
 import * as studentsStates from './Students.stories.jsx';
 import {
     STUDENTS_PARTS,
     STUDENTS_PURPOSE,
     STUDENTS_STATES_PREFIX,
 } from './studentsScreen.js';
+
+const STUDENTS_FLOWS = flowsForScreen('Students');
 
 const renderScreenDocs = () => (
     <ScreenPage
@@ -18,6 +21,7 @@ const renderScreenDocs = () => (
         stories={studentsStates}
         defaultState='StudentsList'
         parts={STUDENTS_PARTS}
+        flows={STUDENTS_FLOWS}
         statesStoryPrefix={STUDENTS_STATES_PREFIX}
     />
 );

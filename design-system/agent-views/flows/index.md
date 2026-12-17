@@ -4,13 +4,55 @@
 
 A Flow is one user story as a series of Screens built from Core, with a Storybook face: Flows by phase (`Flows/<Phase>/<Flow>`), Screens by area (`Screens/<Area>/<Screen>`) with Parts nested, and legacy area flows until they move. This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow's Screens and what each is built from.
 
+## In-session
+
+- [Add a student who joined unexpectedly](In-session/Add a student who joined unexpectedly.md) — 1 step
+- [Ask the lead tutor for help](In-session/Ask the lead tutor for help.md) — 3 steps
+- [Catch up goals for a student who missed last session](In-session/Catch up goals for a student who missed last session.md) — 2 steps
+- [Fix a student's preferred name](In-session/Fix a student's preferred name.md) — 3 steps
+- [Get ready for a session](In-session/Get ready for a session.md) — 3 steps
+- [Mark attendance and engagement](In-session/Mark attendance and engagement.md) — 4 steps
+- [Read what works for a student](In-session/Read what works for a student.md) — 3 steps
+- [Report a student in the wrong class](In-session/Report a student in the wrong class.md) — 4 steps
+- [Run a goal check-in](In-session/Run a goal check-in.md) — 3 steps
+- [Switch to another of today's sessions](In-session/Switch to another of today's sessions.md) — 2 steps
+- [Take notes on a student](In-session/Take notes on a student.md) — 4 steps
+- [Try again when my students did not load](In-session/Try again when my students did not load.md) — 2 steps
+- [Wrap up the session and go to Reflect](In-session/Wrap up the session and go to Reflect.md) — 2 steps
+
+## Post-session
+
+- [Edit a reflection I submitted](Post-session/Edit a reflection I submitted.md) — 2 steps
+- [Explain why I missed a session](Post-session/Explain why I missed a session.md) — 4 steps
+- [Fix a student I could not find on the roster](Post-session/Fix a student I could not find on the roster.md) — 1 step
+- [Flag a concern about a student](Post-session/Flag a concern about a student.md) — 3 steps
+- [Look back at an earlier feedback period](Post-session/Look back at an earlier feedback period.md) — 2 steps
+- [Rate an AI feedback item](Post-session/Rate an AI feedback item.md) — 1 step
+- [Read my feedback](Post-session/Read my feedback.md) — 2 steps
+- [Reply to my supervisor's feedback](Post-session/Reply to my supervisor's feedback.md) — 2 steps
+- [Report a session that did not happen](Post-session/Report a session that did not happen.md) — 4 steps
+- [Retry a recording upload that failed](Post-session/Retry a recording upload that failed.md) — 2 steps
+- [Save a reflection and finish it later](Post-session/Save a reflection and finish it later.md) — 3 steps
+- [Say I did not record the session](Post-session/Say I did not record the session.md) — 2 steps
+- [See which reflections I owe](Post-session/See which reflections I owe.md) — 2 steps
+- [Upload a recording after I submitted](Post-session/Upload a recording after I submitted.md) — 1 step
+- [Upload my session recording](Post-session/Upload my session recording.md) — 3 steps
+- [Write a reflection](Post-session/Write a reflection.md) — 5 steps
+
 ## Pre-session
 
 - [Ask for a swap](Pre-session/Ask for a swap.md) — 3 steps
 - [Call off a session](Pre-session/Call off a session.md) — 3 steps
+- [Call off a session at short notice](Pre-session/Call off a session at short notice.md) — 3 steps
+- [Check my schedule](Pre-session/Check my schedule.md) — 3 steps
+- [Find another fill-in when someone took mine first](Pre-session/Find another fill-in when someone took mine first.md) — 2 steps
+- [Pick another slot when mine filled](Pre-session/Pick another slot when mine filled.md) — 3 steps
 - [Pick up a fill-in](Pre-session/Pick up a fill-in.md) — 2 steps
+- [See how my students are doing](Pre-session/See how my students are doing.md) — 2 steps
+- [See how the students in my groups are doing](Pre-session/See how the students in my groups are doing.md) — 1 step
 - [Sign up for a weekly slot](Pre-session/Sign up for a weekly slot.md) — 2 steps
 - [Sync sessions to my calendar](Pre-session/Sync sessions to my calendar.md) — 2 steps
+- [Take back a call-off](Pre-session/Take back a call-off.md) — 2 steps
 
 ## Screens
 

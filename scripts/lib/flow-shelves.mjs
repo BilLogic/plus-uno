@@ -16,9 +16,11 @@ import { storybookId } from './storybook-id.mjs';
 
 const posix = path.posix;
 
+const quotedTitle = (m) => m?.[1] ?? m?.[2] ?? null;
+
 export const titleOf = (src) =>
-  src.match(/\btitle:\s*['"]([^'"]+)['"]/)?.[1] ??
-  src.match(/<Meta\b[^>]*?\btitle=['"]([^'"]+)['"]/)?.[1] ??
+  quotedTitle(src.match(/\btitle:\s*(?:"([^"\n]+)"|'([^'\n]+)')/)) ??
+  quotedTitle(src.match(/<Meta\b[^>]*?\btitle=(?:"([^"\n]+)"|'([^'\n]+)')/)) ??
   null;
 
 export const storyExportsOf = (src) =>

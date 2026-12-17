@@ -3,12 +3,15 @@ import React from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
 import ScreenPage from '@/storybook-docs/flow-parts/ScreenPage.jsx';
+import { flowsForScreen } from '@/screens/toolkit/sessions/sessionsScreen.js';
 import * as sessionViewStates from './SessionView.stories.jsx';
 import {
     SESSION_VIEW_PARTS,
     SESSION_VIEW_PURPOSE,
     SESSION_VIEW_STATES_PREFIX,
 } from './sessionViewScreen.js';
+
+const SESSION_VIEW_FLOWS = flowsForScreen('Session view');
 
 const renderScreenDocs = () => (
     <ScreenPage
@@ -18,6 +21,7 @@ const renderScreenDocs = () => (
         stories={sessionViewStates}
         defaultState='WholeFlow'
         parts={SESSION_VIEW_PARTS}
+        flows={SESSION_VIEW_FLOWS}
         statesStoryPrefix={SESSION_VIEW_STATES_PREFIX}
     />
 );

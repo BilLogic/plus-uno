@@ -1,125 +1,177 @@
 import React from 'react';
 
-import { Heading, Tag } from '@/components';
-import { Card } from '@/templates';
+import { Heading, Link, Tag } from '@/components';
+import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
+import { TOOLKIT_SCREENS } from '@/storybook-docs/flow-parts/toolkitScreens.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
-import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
-import dsIndex from '../../../agent-views/ds-index.json';
+import * as preSessionFlows from '@/flows/pre-session/preSessionFlows.js';
+import * as inSessionFlows from '@/flows/in-session/inSessionFlows.js';
+import * as postSessionFlows from '@/flows/post-session/postSessionFlows.js';
 
-function formatScreenDescription(purpose) {
-    if (!purpose) return '';
-    let raw = purpose.replace(/^Flows\s*›\s*Toolkit\s*›\s*[^:]+:\s*|^Toolkit\s*›\s*[^:]+:\s*/i, '').trim();
-    if (!raw) return '';
-    raw = raw.charAt(0).toUpperCase() + raw.slice(1);
-    const sentences = raw.match(/[^.!?]+[.!?]+/g) || [raw];
-    const cleaned = sentences
-        .map((s) => s.trim())
-        .filter((s) => {
-            if (/lives?\s+in\s+memory/i.test(s)) return false;
-            if (/\bon[A-Z]\w*/.test(s) || /onOpen|onWriteReflection/.test(s)) return false;
-            return true;
-        });
-    return cleaned.join(' ');
-}
+/** Resolves the Tag color for a Flow kind. */
+const kindColorOf = (kind) => {
+    if (kind === 'Happy path') return 'green';
+    if (kind === 'Variant') return 'blue';
+    return 'orange';
+};
+
+/** Extracts Flow records from a phase module in export order. */
+const flowsFrom = (mod, phase) =>
+    Object.values(mod)
+        .filter((entry) => entry && typeof entry === 'object' && Array.isArray(entry.steps))
+        .map((flow) => ({ ...flow, phase }));
+
+/** All Toolkit Flows across Pre-session, In-session, and Post-session in taxonomy order. */
+export const TOOLKIT_FLOWS = [
+    ...flowsFrom(preSessionFlows, 'Pre-session'),
+    ...flowsFrom(inSessionFlows, 'In-session'),
+    ...flowsFrom(postSessionFlows, 'Post-session'),
+];
+
+/** Roles covered by Toolkit Flows. */
+export const TOOLKIT_ROLES = ['Tutor', 'Lead tutor'];
+
+/** Blueprint scenarios answered by Toolkit Flows. */
+export const TOOLKIT_BLUEPRINT_SCENARIOS = [
+    'Session Sign Up',
+    'Standard Scheduling',
+    'Fill-in Request',
+    'Call-off Request',
+    'Session Prep & Resources',
+    'Before Students Join',
+    'Student Just Joined',
+    'Goal Setting',
+    'Roster Changes',
+    'Help Request',
+    'Wrap-Up',
+    'Session Reflection',
+    'Reporting an Issue',
+    'Personalized Coaching',
+];
 
 /**
- * Toolkit flow Overview: introduces the Toolkit flows, their screens, flow-local parts,
- * declared patterns, and key flows.
+ * Toolkit Overview: short index of the Toolkit's purpose, roles, blueprint scenarios,
+ * Flows across Pre-session, In-session, and Post-session, and Screens.
  */
-export const ToolkitOverview = () => {
-    // Read screens and declared patterns from the computed flow data
-    const toolkitFlows = (dsIndex.flows || []).filter((f) => f.title?.startsWith('Flows/Toolkit/') || f.title?.startsWith('Screens/Toolkit/'));
-    const flowOrder = ['Sessions', 'Session view', 'Reflections', 'Reflection', 'No-show', 'Report what happened', 'Students'];
-    const screens = flowOrder.map((flowName) => {
-        const flow = toolkitFlows.find((f) => f.name === flowName);
-        const description = formatScreenDescription(flow?.purpose);
-        return { name: flowName, description };
-    });
+export const ToolkitOverview = () => (
+    <article
+        className="sb-ds-component-docs not-prose"
+        style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 'var(--stack-2xl)',
+            padding: 'var(--pad-y-lg) var(--pad-x-lg)',
+            color: 'var(--ds-text)',
+        }}
+    >
+        {/* Header & Purpose */}
+        <header style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+            <span style={{ ...typeStyle('label-eyebrow'), color: 'var(--ds-text-subtle)' }}>
+                Flow · Toolkit
+            </span>
+            <Heading as="h1" size="xl">
+                Overview
+            </Heading>
+            <p
+                style={{
+                    ...typeStyle('body-default'),
+                    color: 'var(--ds-text-subtle)',
+                    margin: 0,
+                    maxInlineSize: 'var(--content-max-width-reading)',
+                }}
+            >
+                Tutors (and lead tutors for sessions they tutor) track owed reflections and review past submissions under Toolkit › Reflections. Each reflection is due within 24 hours of session end and opens inside the Sidebar inner mode in three steps: Session information, Students, and Wrap-up, plus edge flows for sessions that did not happen or tutor no-shows.
+            </p>
+        </header>
 
-    // Read flow-local parts from flow-parts.json
-    const parts = Object.values(FLOW_PARTS_DATA.Toolkit || {}).sort((a, b) =>
-        a.name.localeCompare(b.name),
-    );
+        {/* Roles */}
+        <section aria-labelledby="heading-roles">
+            <Heading id="heading-roles" as="h2" size="md">
+                Roles
+            </Heading>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-sm)', marginTop: 'var(--stack-sm)' }}>
+                {TOOLKIT_ROLES.map((role) => (
+                    <Tag key={role} text={role} color="blue" />
+                ))}
+            </div>
+        </section>
 
-    // Read patterns union across all toolkit flows
-    const patternNames = [...new Set(toolkitFlows.flatMap((f) => f.patterns || []))].sort();
+        {/* Blueprint scenarios */}
+        <section aria-labelledby="heading-blueprint-scenarios">
+            <Heading id="heading-blueprint-scenarios" as="h2" size="md">
+                Blueprint scenarios
+            </Heading>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-sm)', marginTop: 'var(--stack-sm)' }}>
+                {TOOLKIT_BLUEPRINT_SCENARIOS.map((scenario) => (
+                    <Tag key={scenario} text={scenario} color="teal" />
+                ))}
+            </div>
+        </section>
 
-    return (
-        <article
-            className="sb-ds-component-docs not-prose"
-            style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 'var(--stack-2xl)',
-                padding: 'var(--pad-y-lg) var(--pad-x-lg)',
-                color: 'var(--ds-text)',
-            }}
-        >
-            {/* Header */}
-            <header style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                <span style={{ ...typeStyle('label-eyebrow'), color: 'var(--ds-text-subtle)' }}>
-                    Flow · Toolkit
-                </span>
-                <Heading as="h1" size="xl">
-                    Overview
-                </Heading>
-                <p style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)', margin: 0 }}>
-                    Tutors (and lead tutors for sessions they tutor) track owed reflections and review past submissions under Toolkit › Reflections. Each reflection is due within 24 hours of session end and opens inside the Sidebar inner mode in three steps: Session information, Students, and Wrap-up, plus edge flows for sessions that did not happen or tutor no-shows.
-                </p>
-            </header>
+        {/* Flows */}
+        <section aria-labelledby="heading-flows">
+            <Heading id="heading-flows" as="h2" size="md">
+                Flows
+            </Heading>
+            <div style={{ marginTop: 'var(--stack-sm)' }}>
+                <DocsTable>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Phase</th>
+                            <th>Kind</th>
+                            <th>Link</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {TOOLKIT_FLOWS.map((flow) => (
+                            <tr key={flow.id}>
+                                <td>{flow.name}</td>
+                                <td>{flow.phase}</td>
+                                <td>
+                                    <Tag text={flow.kind} color={kindColorOf(flow.kind)} />
+                                </td>
+                                <td>
+                                    <Link href={`./?path=/docs/${flow.docsId}`}>
+                                        {`Flows › ${flow.phase} › ${flow.name}`}
+                                    </Link>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </DocsTable>
+            </div>
+        </section>
 
-            {/* Screens */}
-            <section aria-labelledby="heading-screens">
-                <Heading id="heading-screens" as="h2" size="md">Screens</Heading>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr))', gap: 'var(--stack-lg)' }}>
-                    {screens.map((screen) => (
-                        <Card key={screen.name} surface="raised" gap="md">
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                <Heading as="h3" size="sm">{screen.name}</Heading>
-                                {screen.description && (
-                                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                                        {screen.description}
-                                    </p>
-                                )}
-                            </div>
-                        </Card>
-                    ))}
-                </div>
-            </section>
-
-            {/* Flow-local parts */}
-            <section aria-labelledby="heading-parts">
-                <Heading id="heading-parts" as="h2" size="md">Flow-local parts</Heading>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr))', gap: 'var(--stack-lg)' }}>
-                    {parts.map((part) => (
-                        <Card key={part.componentName} surface="raised" gap="md">
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--inline-sm)' }}>
-                                    <Heading as="h3" size="sm">{part.name}</Heading>
-                                    <Tag text="Flow-local" color="blue" style={{ flexShrink: 0 }} />
-                                </div>
-                                {part.description && (
-                                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                                        {part.description}
-                                    </p>
-                                )}
-                            </div>
-                        </Card>
-                    ))}
-                </div>
-            </section>
-
-            {/* Patterns */}
-            <section aria-labelledby="heading-patterns">
-                <Heading id="heading-patterns" as="h2" size="md">Patterns</Heading>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-sm)' }}>
-                    {patternNames.map((pat) => (
-                        <Tag key={pat} text={pat} color="teal" />
-                    ))}
-                </div>
-            </section>
-        </article>
-    );
-};
+        {/* Screens */}
+        <section aria-labelledby="heading-screens">
+            <Heading id="heading-screens" as="h2" size="md">
+                Screens
+            </Heading>
+            <div style={{ marginTop: 'var(--stack-sm)' }}>
+                <DocsTable>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Link</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {TOOLKIT_SCREENS.map((screen) => (
+                            <tr key={screen.docsId}>
+                                <td>{screen.name}</td>
+                                <td>
+                                    <Link href={`./?path=/docs/${screen.docsId}`}>
+                                        {`Screens › Toolkit › ${screen.name}`}
+                                    </Link>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </DocsTable>
+            </div>
+        </section>
+    </article>
+);
 
 export default ToolkitOverview;

@@ -3,12 +3,15 @@ import React from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
 import ScreenPage from '@/storybook-docs/flow-parts/ScreenPage.jsx';
+import { flowsForScreen } from '@/screens/toolkit/sessions/sessionsScreen.js';
 import * as noShowStates from './NoShow.stories.jsx';
 import {
     NO_SHOW_PARTS,
     NO_SHOW_PURPOSE,
     NO_SHOW_STATES_PREFIX,
 } from './noShowScreen.js';
+
+const NO_SHOW_FLOWS = flowsForScreen('No-show');
 
 const renderScreenDocs = () => (
     <ScreenPage
@@ -18,6 +21,7 @@ const renderScreenDocs = () => (
         stories={noShowStates}
         defaultState='WholeFlow'
         parts={NO_SHOW_PARTS}
+        flows={NO_SHOW_FLOWS}
         statesStoryPrefix={NO_SHOW_STATES_PREFIX}
     />
 );

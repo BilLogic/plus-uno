@@ -3,12 +3,15 @@ import React from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
 import ScreenPage from '@/storybook-docs/flow-parts/ScreenPage.jsx';
+import { flowsForScreen } from '@/screens/toolkit/sessions/sessionsScreen.js';
 import * as reflectionStates from './Reflection.stories.jsx';
 import {
     REFLECTION_PARTS,
     REFLECTION_PURPOSE,
     REFLECTION_STATES_PREFIX,
 } from './reflectionScreen.js';
+
+const REFLECTION_FLOWS = flowsForScreen('Reflection');
 
 const renderScreenDocs = () => (
     <ScreenPage
@@ -18,6 +21,7 @@ const renderScreenDocs = () => (
         stories={reflectionStates}
         defaultState='WholeFlow'
         parts={REFLECTION_PARTS}
+        flows={REFLECTION_FLOWS}
         statesStoryPrefix={REFLECTION_STATES_PREFIX}
     />
 );

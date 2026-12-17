@@ -501,10 +501,50 @@ const preview = {
               "Sign up for a weekly slot",
               "Call off a session",
               "Ask for a swap",
-              "Sync sessions to my calendar"
+              "Sync sessions to my calendar",
+              "Pick another slot when mine filled",
+              "Check my schedule",
+              "Find another fill-in when someone took mine first",
+              "Call off a session at short notice",
+              "Take back a call-off",
+              "See how my students are doing",
+              "See how the students in my groups are doing"
             ],
             "In-session",
+            [
+              "Get ready for a session",
+              "Switch to another of today's sessions",
+              "Mark attendance and engagement",
+              "Try again when my students did not load",
+              "Take notes on a student",
+              "Read what works for a student",
+              "Run a goal check-in",
+              "Catch up goals for a student who missed last session",
+              "Add a student who joined unexpectedly",
+              "Fix a student's preferred name",
+              "Report a student in the wrong class",
+              "Ask the lead tutor for help",
+              "Wrap up the session and go to Reflect"
+            ],
             "Post-session",
+            [
+              "See which reflections I owe",
+              "Write a reflection",
+              "Save a reflection and finish it later",
+              "Upload my session recording",
+              "Retry a recording upload that failed",
+              "Upload a recording after I submitted",
+              "Say I did not record the session",
+              "Report a session that did not happen",
+              "Explain why I missed a session",
+              "Flag a concern about a student",
+              "Fix a student I could not find on the roster",
+              "Edit a reflection I submitted",
+              "Read my feedback",
+              "Rate an AI feedback item",
+              "Reply to my supervisor's feedback",
+              "Look back at an earlier feedback period"
+            ],
             "Program Administration",
             "App",
             [
@@ -528,8 +568,7 @@ const preview = {
             ],
             "Toolkit",
             [
-              "Overview",
-              "Key flows"
+              "Overview"
             ],
             "Admin",
             "Home",

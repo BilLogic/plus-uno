@@ -1,7 +1,15 @@
 import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
-import * as sessionsFlowsRecords from '@/flows/pre-session/preSessionFlows.js';
+import * as preSessionFlowsRecords from '@/flows/pre-session/preSessionFlows.js';
+import * as inSessionFlowsRecords from '@/flows/in-session/inSessionFlows.js';
+import * as postSessionFlowsRecords from '@/flows/post-session/postSessionFlows.js';
 import { purposeOf } from '@/storybook-docs/flow-parts/purposeOf.js';
 import screenStoriesRaw from './SessionsScreen.stories.jsx?raw';
+
+const ALL_TOOLKIT_FLOWS = [
+    ...Object.values(preSessionFlowsRecords),
+    ...Object.values(inSessionFlowsRecords),
+    ...Object.values(postSessionFlowsRecords),
+];
 
 export { purposeOf };
 
@@ -42,8 +50,9 @@ export const SESSIONS_PARTS = [
 /**
  * Derives the list of flows touching a screen from flow data records.
  */
-export function flowsForScreen(screenName, flowRecords = sessionsFlowsRecords) {
-    return Object.values(flowRecords)
+export function flowsForScreen(screenName, flowRecords = ALL_TOOLKIT_FLOWS) {
+    const records = Array.isArray(flowRecords) ? flowRecords : Object.values(flowRecords);
+    return records
         .filter((f) => f && typeof f === 'object' && Array.isArray(f.steps) && f.steps.some((st) => st.screen === screenName))
         .map((f) => ({
             name: f.name,
@@ -51,7 +60,7 @@ export function flowsForScreen(screenName, flowRecords = sessionsFlowsRecords) {
         }));
 }
 
-/** The five Pre-session flows that cross the Sessions screen */
+/** The Toolkit flows that cross the Sessions screen */
 export const SESSIONS_FLOWS = flowsForScreen('Sessions');
 
 /** The Storybook story prefix for Sessions state stories */

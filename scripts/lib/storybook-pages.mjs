@@ -51,7 +51,8 @@ function storiesComponent(root, storiesFile) {
 /** The literal title in a story default export, excluding example data before it. */
 export function storyMetaTitle(source) {
   const meta = storyMeta(source);
-  return meta.match(/\btitle:\s*['"]([^'"]+)['"]/)?.[1] ?? null;
+  const m = meta.match(/\btitle:\s*(?:"([^"\n]+)"|'([^'\n]+)')/);
+  return m?.[1] ?? m?.[2] ?? null;
 }
 
 function storyMeta(source) {
@@ -63,7 +64,8 @@ function storyMeta(source) {
 
 /** A source-only title read, for callers that do not have a repository path. */
 export function storybookTitle(source) {
-  return source.match(/<Meta\b[^>]*?\btitle\s*=\s*['"]([^'"]+)['"]/)?.[1] ?? storyMetaTitle(source);
+  const m = source.match(/<Meta\b[^>]*?\btitle\s*=\s*(?:"([^"\n]+)"|'([^'\n]+)')/);
+  return m?.[1] ?? m?.[2] ?? storyMetaTitle(source);
 }
 
 /** Read literal Meta props without evaluating the page. Unresolved metadata is null. */
