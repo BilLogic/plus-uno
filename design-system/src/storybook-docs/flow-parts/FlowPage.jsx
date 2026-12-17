@@ -16,6 +16,22 @@ export const kindColorOf = (kind) => {
 };
 
 /**
+ * Returns the plain display name for a Screen key, stripping an optional
+ * `Area/` disambiguator (e.g. `"Admin/Sessions"` → `"Sessions"`).
+ *
+ * @param {string} screenKey
+ * @returns {string}
+ */
+export const displayScreenName = (screenKey) => (
+    typeof screenKey === 'string' && screenKey.includes('/')
+        ? screenKey.slice(screenKey.indexOf('/') + 1)
+        : screenKey
+);
+
+/** Looks up a Screen entry by qualified key first, falling back to its plain display name. */
+const lookupScreen = (map, screenKey) => map?.[screenKey] ?? map?.[displayScreenName(screenKey)];
+
+/**
  * Flow documentation page component.
  * Displays user story, kind tag, role, numbered steps with live scaled screen thumbnails,
  * Done when condition, walk player (when recorded), and screens in the flow.
@@ -81,10 +97,11 @@ export const FlowPage = ({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)', marginTop: 'var(--stack-md)' }}>
                     {steps.map((st, idx) => {
                         const stepNum = st.number || idx + 1;
-                        const stateStory = screenStories[st.screen]?.[st.state] ?? screenStories[st.state];
-                        const statesPrefix = statesPrefixes[st.screen];
+                        const screenLabel = displayScreenName(st.screen);
+                        const stateStory = lookupScreen(screenStories, st.screen)?.[st.state] ?? screenStories[st.state];
+                        const statesPrefix = lookupScreen(statesPrefixes, st.screen);
                         const stateId = getScreenStoryId(statesPrefix, st.state);
-                        const screenDocsId = screenLinks[st.screen];
+                        const screenDocsId = lookupScreen(screenLinks, st.screen);
                         const screenHref = screenDocsId ? `./?path=/docs/${screenDocsId}` : undefined;
 
                         return (
@@ -140,9 +157,9 @@ export const FlowPage = ({
                                 <div data-step-screen>
                                     <ScaledScreenFrame
                                         storyId={stateId}
-                                        label={`${st.screen}: ${stateStory?.name ?? st.state}`}
+                                        label={`${screenLabel}: ${stateStory?.name ?? st.state}`}
                                         href={screenHref}
-                                        linkText={`Open the ${st.screen} screen`}
+                                        linkText={`Open the ${screenLabel} screen`}
                                     />
                                 </div>
                             </div>
@@ -183,7 +200,7 @@ export const FlowPage = ({
                     <div style={{ marginTop: 'var(--stack-sm)' }}>
                         <ScaledScreenFrame
                             storyId={getScreenStoryId(
-                                statesPrefixes[walk.screen],
+                                lookupScreen(statesPrefixes, walk.screen),
                                 walk.state,
                             )}
                             label={`${name}, played from start to end`}
@@ -198,17 +215,21 @@ export const FlowPage = ({
                     Screens in this Flow
                 </Heading>
                 <ul style={{ margin: 'var(--stack-sm) 0 0', paddingLeft: 'var(--pad-x-lg)', display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                    {uniqueScreens.map((sName) => (
-                        <li key={sName} style={{ ...typeStyle('body-default') }}>
-                            {screenLinks[sName] ? (
-                                <Link href={`./?path=/docs/${screenLinks[sName]}`}>
-                                    {sName}
-                                </Link>
-                            ) : (
-                                <GapRow message={`No docs page for ${sName}`} />
-                            )}
-                        </li>
-                    ))}
+                    {uniqueScreens.map((sName) => {
+                        const label = displayScreenName(sName);
+                        const docsId = lookupScreen(screenLinks, sName);
+                        return (
+                            <li key={sName} style={{ ...typeStyle('body-default') }}>
+                                {docsId ? (
+                                    <Link href={`./?path=/docs/${docsId}`}>
+                                        {label}
+                                    </Link>
+                                ) : (
+                                    <GapRow message={`No docs page for ${label}`} />
+                                )}
+                            </li>
+                        );
+                    })}
                 </ul>
             </section>
         </article>

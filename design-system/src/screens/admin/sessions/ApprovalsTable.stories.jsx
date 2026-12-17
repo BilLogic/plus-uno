@@ -2,9 +2,9 @@ import React from 'react';
 import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import ApprovalsQueue, { DecisionPanel, UnexcusedModal } from './ApprovalsQueue.jsx';
-import { AUTOMATED, CALL_OFFS, DECIDED } from './fixtures.js';
-import * as stories from './ApprovalsQueue.stories.jsx';
+import ApprovalsTable, { DecisionPanel, UnexcusedModal } from '@/flows/admin/sessions/ApprovalsTable.jsx';
+import { AUTOMATED, CALL_OFFS, DECIDED } from '@/flows/admin/sessions/fixtures.js';
+import * as stories from './ApprovalsTable.stories.jsx';
 
 const Q = '[data-testid="approvals-queue"]';
 const FIRST_ROW = `${Q} tbody tr:first-child`;
@@ -45,9 +45,10 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
-        part="ApprovalsQueue"
+        part="ApprovalsTable"
+        statePicker
         flow="Admin"
-        component={ApprovalsQueue}
+        component={ApprovalsTable}
         stories={stories}
         partWidth="fill"
         defaultProps={DEFAULT_PROPS}
@@ -57,8 +58,8 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Admin/Parts/Approvals',
-    component: ApprovalsQueue,
+    title: 'Screens/Admin/Sessions/Approvals table',
+    component: ApprovalsTable,
     tags: ['autodocs'],
     parameters: {
         layout: 'padded',
@@ -72,7 +73,8 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
-    name: 'Approvals',
+    name: 'Approvals table',
+    tags: ['!dev'],
     parameters: {
         a11y: {
             config: {
@@ -97,58 +99,68 @@ export const PartPageStory = {
 const request = (id) => CALL_OFFS.find((c) => c.id === id);
 
 export const ToDecide = {
+    tags: ['!dev'],
     name: 'To decide',
-    render: (args) => <ApprovalsQueue {...args} />,
+    render: (args) => <ApprovalsTable {...args} />,
 };
 
 export const AllTutors = {
+    tags: ['!dev'],
     name: 'All tutors',
     args: { defaultScope: 'all' },
-    render: (args) => <ApprovalsQueue {...args} />,
+    render: (args) => <ApprovalsTable {...args} />,
 };
 
 export const DecisionPanelNoLead = {
+    tags: ['!dev'],
     name: 'Decision Panel',
     render: () => <DecisionPanel request={request('amelia-blue')} />,
 };
 
 export const DecisionPanelFilled = {
+    tags: ['!dev'],
     name: 'Filled call-off',
     render: () => <DecisionPanel request={request('nina-becker')} />,
 };
 
 export const WeeklyChangeRequest = {
+    tags: ['!dev'],
     name: 'Weekly change request',
     render: () => <DecisionPanel request={request('diego-alvarez')} />,
 };
 
 export const NothingToDecide = {
+    tags: ['!dev'],
     name: 'Nothing to decide',
     args: { callOffs: [] },
-    render: (args) => <ApprovalsQueue {...args} />,
+    render: (args) => <ApprovalsTable {...args} />,
 };
 
 export const RowsSelected = {
+    tags: ['!dev'],
     name: 'Rows selected',
     args: { defaultSelectedIds: ['amelia-blue', 'nina-becker'] },
-    render: (args) => <ApprovalsQueue {...args} />,
+    render: (args) => <ApprovalsTable {...args} />,
 };
 
 const UNEXCUSED = [request('amelia-blue'), request('nina-becker')];
 
 export const CountSeveralAsUnexcused = {
+    tags: ['!dev'],
     name: 'Count several as Unexcused',
     render: () => <UnexcusedModal requests={UNEXCUSED} onConfirm={fn()} onCancel={fn()} />,
 };
 
 export const Decided = {
+    tags: ['!dev'],
     name: 'Decided',
     args: { defaultView: 'decided' },
-    render: (args) => <ApprovalsQueue {...args} />,
+    render: (args) => <ApprovalsTable {...args} />,
 };
 
 export const Automated = {
+    tags: ['!dev'],
     name: 'Automated',
     args: { defaultView: 'automated' },
-    render: (args) => <ApprovalsQueue {...args} />,
+    render: (args) => <ApprovalsTable {...args} />,
 };

@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
-import CoachingPage from './CoachingPage.jsx';
+import CoachingPage from '@/flows/admin/coaching/CoachingPage.jsx';
 import {
     AREAS,
     CAUGHT_UP_RECORDINGS,
@@ -12,7 +12,7 @@ import {
     OPEN_RECORDINGS,
     SCOPE_OPTIONS,
     SCOPES,
-} from './fixtures.js';
+} from '@/flows/admin/coaching/fixtures.js';
 
 /**
  * Admin › Coaching, Flags: the recordings the AI flagged in Sam Rivera's
@@ -35,9 +35,9 @@ import {
  * Run: npx vitest run --project=storybook design-system/src/flows/admin/coaching
  */
 export default {
-    title: 'Flows/Admin/Coaching',
+    title: 'Screens/Admin/Coaching/States',
     component: CoachingPage,
-    tags: ['!autodocs'],
+    tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },
     args: {
         recordings: OPEN_RECORDINGS,

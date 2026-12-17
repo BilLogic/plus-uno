@@ -1,8 +1,8 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import TutorsPage from './TutorsPage.jsx';
-import { ALL_TUTORS, MY_TUTORS, SAMPLE_DUPLICATE_TUTOR, SAMPLE_FAILED_TUTOR } from './fixtures.js';
+import TutorsPage from '@/flows/admin/tutors/TutorsPage.jsx';
+import { ALL_TUTORS, MY_TUTORS, SAMPLE_DUPLICATE_TUTOR, SAMPLE_FAILED_TUTOR } from '@/flows/admin/tutors/fixtures.js';
 
 const TEST = ['!dev'];
 
@@ -19,9 +19,9 @@ const TEST = ['!dev'];
  * walkthroughs are `Test: …` stories kept out of the sidebar via `TEST`.
  */
 export default {
-    title: 'Flows/Admin/Tutors',
+    title: 'Screens/Admin/Tutors/States',
     component: TutorsPage,
-    tags: ['!autodocs'],
+    tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },
     args: {
         tutors: MY_TUTORS,

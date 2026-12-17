@@ -207,14 +207,14 @@ export const UPLOAD_A_RECORDING_AFTER_I_SUBMITTED = {
         {
             number: 1,
             text: 'In Toolkit › Sessions, look under the Earlier band in Mine for a past session whose recording upload stopped and offers the Upload button.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'Earlier',
             parts: ['Sessions table'],
         },
     ],
     notBuilt: 'Clicking Upload on an Earlier row reports the action, but the resumed post-submission upload screen is not built yet.',
     doneWhen: 'Done when the tutor locates the earlier session row and triggers Upload.',
-    walk: { screen: 'Sessions', state: 'EarlierActions' },
+    walk: { screen: 'Toolkit/Sessions', state: 'EarlierActions' },
 };
 
 export const SAY_I_DID_NOT_RECORD_THE_SESSION = {
@@ -786,4 +786,32 @@ export const SAVE_A_CLIP_FOR_LATER = {
     ],
     doneWhen: 'Done when saved clips appear under the Saved tab (not built yet: saving a clip from a clip card or player).',
     walk: null,
+};
+
+export const COACHING_STATES_PREFIX = 'screens-admin-coaching-states';
+
+export const REVIEW_FLAGGED_RECORDINGS = {
+    id: 'post-session-review-flagged-recordings',
+    docsId: 'flows-post-session-review-flagged-recordings--docs',
+    name: 'Review flagged recordings',
+    story: 'As a supervisor, I want to inspect AI-flagged session recordings in my scope so that I can decide what needs coaching follow-up.',
+    role: 'Supervisor',
+    kind: 'Variant',
+    steps: [
+        {
+            number: 1,
+            text: 'Open Coaching to see recordings the AI flagged in your scope, High first and then the oldest session first.',
+            screen: 'Coaching',
+            state: 'Mine',
+            parts: ['Flags table'],
+        },
+        {
+            number: 2,
+            text: 'Select a tutor to open the recording detail Panel, step through with Previous and Next, or click Start reviewing or Review recording. The full recording review screen is not built yet.',
+            screen: 'Coaching',
+            state: 'RecordingOpen',
+            parts: ['Flags table'],
+        },
+    ],
+    doneWhen: 'Done when the flagged recording is opened in the detail Panel or reported via Review recording.',
 };

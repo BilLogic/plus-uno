@@ -1,7 +1,11 @@
 import { expect, within } from 'storybook/test';
 
+import { displayScreenName } from './FlowPage.jsx';
 import { getScreenStoryId } from './ScreenPage.jsx';
 import { TOOLKIT_SCREEN_LINKS, TOOLKIT_STATES_PREFIXES } from './toolkitScreens.js';
+
+/** Looks up a Toolkit Screen map by qualified key first, then plain display name. */
+const lookupToolkit = (map, screenKey) => map[screenKey] ?? map[displayScreenName(screenKey)];
 
 /**
  * Shared play-function assertions for a Toolkit Flow documentation page.
@@ -22,7 +26,7 @@ export const assertFlowPage = async (canvasElement, flow) => {
     }
 
     const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
-    const expected = flow.steps.map((st) => getScreenStoryId(TOOLKIT_STATES_PREFIXES[st.screen], st.state));
+    const expected = flow.steps.map((st) => getScreenStoryId(lookupToolkit(TOOLKIT_STATES_PREFIXES, st.screen), st.state));
     await expect(shown).toEqual(expected);
 
     if (flow.notBuilt) {
@@ -36,9 +40,10 @@ export const assertFlowPage = async (canvasElement, flow) => {
     }
 
     const uniqueScreens = [...new Set(flow.steps.map((st) => st.screen).filter(Boolean))];
-    for (const screenName of uniqueScreens) {
-        const screenLink = canvas.getByRole('link', { name: screenName });
-        await expect(screenLink).toHaveAttribute('href', `./?path=/docs/${TOOLKIT_SCREEN_LINKS[screenName]}`);
+    for (const screenKey of uniqueScreens) {
+        const screenLabel = displayScreenName(screenKey);
+        const screenLink = canvas.getByRole('link', { name: screenLabel });
+        await expect(screenLink).toHaveAttribute('href', `./?path=/docs/${lookupToolkit(TOOLKIT_SCREEN_LINKS, screenKey)}`);
     }
 };
 

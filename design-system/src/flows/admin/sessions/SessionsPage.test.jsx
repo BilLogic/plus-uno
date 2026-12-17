@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { FLAG_AUTO_CLOSE_MS } from '@/components';
 import SessionsPage from './SessionsPage.jsx';
-import { EXCUSED_FLAGS } from './ApprovalsQueue.jsx';
+import { EXCUSED_FLAGS } from './ApprovalsTable.jsx';
 import { CALL_OFFS } from './fixtures.js';
 
 afterEach(() => {

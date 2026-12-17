@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 
 import { PAGES } from './check-docs-landing.mjs';
+import { storybookId, storyNameFromExport } from './lib/storybook-id.mjs';
+
+const toId = storybookId;
 
 const toml = fs.readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
 
@@ -187,6 +191,11 @@ const MOVED_TRAINING_DOCS = {
   'flows-training-parts-clip-library': 'Screens/Training/Clips/Clip library section',
 };
 
+const MOVED_ADMIN_DOCS = {
+  'flows-admin-parts-flags-table': 'Screens/Admin/Coaching/Flags table',
+  'flows-admin-parts-approvals': 'Screens/Admin/Sessions/Approvals table',
+};
+
 const storyRules = [
   ...toml.matchAll(
     /from = "\/storybook\/"\n\s+query = \{ path = "\/story\/([a-z0-9-]+--[a-z0-9-]+)" \}\n\s+to = "\/storybook\/\?path=\/story\/([a-z0-9-]+--[a-z0-9-]+)"/g,
@@ -194,10 +203,10 @@ const storyRules = [
 ].map((m) => ({ from: m[1], to: m[2] }));
 
 test('the renamed and folded docs ids each redirect to a live page', () => {
-  assert.equal(rules.length, 135);
+  assert.equal(rules.length, 137);
   for (const r of rules) {
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
-    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS || r.from in MOVED_TRAINING_DOCS) continue;
+    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS || r.from in MOVED_TRAINING_DOCS || r.from in MOVED_ADMIN_DOCS) continue;
     assert.ok(ids.has(r.to), `${r.from} redirects to ${r.to}, which is not a page`);
   }
 });
@@ -1014,4 +1023,219 @@ test('every retired Training move story id opens the docs page that now holds it
       assert.equal(redirectMap.get(`/story/${id}`), `/docs/${docs}`, `redirect target for /story/${id}`);
     }
   }
+});
+
+/**
+ * Original Admin story titles and exported story names retired when Admin moved
+ * to the Flows / Screens / Parts shelves, paired with the live docs page each
+ * now opens. Expected `from` ids are derived via Storybook's own `toId` and
+ * `storyNameFromExport` (never hardcoded).
+ */
+const RETIRED_ADMIN_SOURCES = [
+  {
+    title: 'Flows/Admin/Coaching',
+    targetDocs: 'screens-admin-coaching--docs',
+    hasAutodocs: false,
+    exports: [
+      'Mine',
+      'RecordingOpen',
+      'OpenAndStep',
+      'SortAndStep',
+      'ReviewActions',
+      'AllTutorsHigh',
+      'NothingClippedAt1280',
+      'SearchAndReset',
+      'Decided',
+      'ExportCsv',
+      'CaughtUpSeeAll',
+    ],
+  },
+  {
+    title: 'Flows/Admin/Parts/Flags table',
+    targetDocs: 'screens-admin-coaching-flags-table--docs',
+    hasAutodocs: true,
+    exports: [
+      'PartPageStory',
+      'Mine',
+      'RecordingOpen',
+      'Decided',
+      'Loading',
+      'CouldntLoad',
+      'CaughtUp',
+    ],
+  },
+  {
+    title: 'Flows/Admin/Sessions',
+    targetDocs: 'screens-admin-sessions--docs',
+    hasAutodocs: false,
+    exports: [
+      'CallOffsToDecide',
+      'DecideInThePanel',
+      'NothingToDecide',
+      'RowsSelected',
+      'CountSeveralAsUnexcused',
+      'Decided',
+      'Automated',
+      'TestBulkExcuse',
+      'TestBulkUnexcused',
+      'TestViews',
+      'TestExcuseAndUndo',
+      'TestMakeLeadThenUnexcused',
+      'TestDecideEverything',
+      'TestScopeAndSearch',
+      'TestNoClippedCellsAt1280',
+    ],
+  },
+  {
+    title: 'Flows/Admin/Parts/Approvals',
+    targetDocs: 'screens-admin-sessions-approvals-table--docs',
+    hasAutodocs: true,
+    exports: [
+      'PartPageStory',
+      'ToDecide',
+      'AllTutors',
+      'DecisionPanelNoLead',
+      'DecisionPanelFilled',
+      'WeeklyChangeRequest',
+      'NothingToDecide',
+      'RowsSelected',
+      'CountSeveralAsUnexcused',
+      'Decided',
+      'Automated',
+    ],
+  },
+  {
+    title: 'Flows/Admin/Tutors',
+    targetDocs: 'screens-admin-tutors--docs',
+    hasAutodocs: false,
+    exports: [
+      'MyTutors',
+      'Loading',
+      'CouldntLoad',
+      'FilterWithNoMatch',
+      'Onboarding',
+      'NoTutorsOnboarding',
+      'AllTutors',
+      'Missing',
+      'TestFilterMissing',
+      'TestSwitchView',
+      'TestSearchAndReset',
+      'TestRowAndHeaderActions',
+      'BulkSelection',
+      'ExportThisList',
+      'ExportSelectedRows',
+      'ReminderSent',
+      'ReminderDidntSend',
+      'ReminderSentToSelectedRows',
+      'SelectedRowsWerentReminded',
+      'TestBulkRemind',
+      'TestModalCountAndExport',
+      'TestBulkExport',
+      'TestExportModalDismissalAndFocus',
+      'TestDismissFlag',
+      'AddOneTutor',
+      'FieldErrors',
+      'DuplicateEmail',
+      'AddDidntWork',
+      'ChooseACSV',
+      'ReadingTheFile',
+      'RowsNeedAttention',
+      'Done',
+      'TestAddOneTutorFlow',
+      'TestFixAttentionRows',
+      'TestChooseFileFlow',
+      'TestImportFlow',
+      'TestAddTutorsDismissAndFocus',
+    ],
+  },
+  {
+    title: 'Flows/Admin/Tutors/Tutor record',
+    targetDocs: 'screens-admin-tutor-record--docs',
+    hasAutodocs: false,
+    exports: [
+      'Record',
+      'EditProfile',
+      'Saved',
+      'SaveDidntWork',
+      'Status',
+      'Schedule',
+      'RemoveTutor',
+      'RemoveDidntWork',
+      'Loading',
+      'CouldntLoad',
+      'TestEditAndSave',
+      'TestSaveFailureAndRetry',
+      'TestCancelEdit',
+      'TestTabSwitching',
+      'TestRemoveModalAndDismissal',
+      'TestDisabledMenuItems',
+      'TestSidebarClose',
+    ],
+  },
+  {
+    title: 'Flows/Admin/Tutors/Attendance strip',
+    targetDocs: 'screens-admin-tutor-record-attendance-strip--docs',
+    hasAutodocs: false,
+    exports: [
+      'Default',
+      'AllAttended',
+      'MissedWeeks',
+      'ExcusedWeek',
+      'NoSessionsYet',
+    ],
+  },
+  {
+    title: 'Flows/Admin/Tutors journey',
+    targetDocs: 'flows-admin-overview--docs',
+    hasAutodocs: false,
+    exports: [
+      'WholeFlow',
+      'TestTutorList',
+      'TestTutorListStates',
+      'TestRemindTutors',
+      'TestTutorRecord',
+      'TestTutorRecordStates',
+      'TestAddTutors',
+    ],
+  },
+];
+
+test('every retired Admin id opens the live docs page that now holds it', () => {
+  const redirectMap = new Map(
+    [...toml.matchAll(
+      /from = "\/storybook\/"\s+query = \{ path = "(\/(?:docs|story)\/[^"]+)" \}\s+to = "\/storybook\/\?path=(\/docs\/[^"#]+)"/g,
+    )].map((m) => [m[1], m[2]]),
+  );
+  const live = new Set();
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(stories\.[jt]sx?|mdx)$/.test(entry.name)) {
+        const src = fs.readFileSync(full, 'utf8');
+        const m = src.match(/\btitle:\s*(['"])((?:(?!\1)[^\n])+)\1/);
+        if (m) live.add(`${storybookId(m[2])}--docs`);
+      }
+    }
+  };
+  walk(new URL('../design-system/src', import.meta.url).pathname);
+
+  let docsRules = 0;
+  let storyRulesCount = 0;
+  for (const { title, targetDocs, hasAutodocs, exports } of RETIRED_ADMIN_SOURCES) {
+    assert.ok(live.has(targetDocs), `${targetDocs} is the docs entry of a live title`);
+    if (hasAutodocs) {
+      const oldDocsId = toId(title, 'Docs');
+      assert.equal(redirectMap.get(`/docs/${oldDocsId}`), `/docs/${targetDocs}`, `redirect target for /docs/${oldDocsId}`);
+      docsRules += 1;
+    }
+    for (const exportName of exports) {
+      const oldStoryId = toId(title, storyNameFromExport(exportName));
+      assert.equal(redirectMap.get(`/story/${oldStoryId}`), `/docs/${targetDocs}`, `redirect target for /story/${oldStoryId}`);
+      storyRulesCount += 1;
+    }
+  }
+  assert.equal(docsRules, 2);
+  assert.equal(storyRulesCount, 110);
+  assert.equal(docsRules + storyRulesCount, 112);
 });
