@@ -1,6 +1,10 @@
 /**
  * Weights are 400 for headings 16 and up and body, 500 for headings 14 and 12, eyebrow labels and control labels, 400 at rest / 500 selected for nav rows, and 600 only inline strong.
  *
+ * Medium (500) is also right for the xsmall headings (table heads, titles),
+ * text beside an icon, choice and field labels and an unread title; an
+ * initials mark has no weight clause.
+ *
  * Headings from 16 up and body are regular (400); headings 14 and 12,
  * eyebrow labels and control labels are medium (500); a navigation row is
  * regular at rest and medium when selected; 600 is only for inline strong
@@ -134,6 +138,9 @@ export default {
         continue;
       }
 
+      // Initials have no weight clause in Typography.mdx; only the 600 ceiling above applies.
+      if (isInitials) continue;
+
       if (isHeading) {
         const size = e.fontSize ?? 16;
         if (size >= 16) {
@@ -158,17 +165,6 @@ export default {
               at: e.id,
             });
           }
-        }
-      } else if (isInitials) {
-        if (weight !== 500) {
-          findings.push({
-            selector: e.selector,
-            label: e.label,
-            expected: 'initials weight 500',
-            measured: weight,
-            offset: weight - 500,
-            at: e.id,
-          });
         }
       } else if (isEyebrow) {
         if (weight !== 500) {
@@ -215,7 +211,10 @@ export default {
           });
         }
       } else if (e.body || e.textOnly || e.tag === 'p' || e.tag === 'span') {
-        if (weight !== 400) {
+        // Medium has a source here: Typography.mdx names Body/default/medium for text beside an icon,
+        // Heading/xsmall for table heads and titles, and the component docs for choice and field labels and an unread title.
+        const mediumOk = weight === 500 && Object.values(e.textContext ?? {}).some(Boolean);
+        if (weight !== 400 && !mediumOk) {
           findings.push({
             selector: e.selector,
             label: e.label,

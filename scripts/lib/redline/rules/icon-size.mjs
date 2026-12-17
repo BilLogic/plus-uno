@@ -1,8 +1,7 @@
 /**
- * Icons are 12 or 16 plain, 16 inside a control, and sit in a Tile above 24.
- *
- * A plain icon is 12 or 16; an icon inside a control is 16; angles and
- * chevrons are always 12; anything above 24 sits in a Tile.
+ * Icons follow Icons.mdx § Sizes: 12 or 16 plain, 16 inside a control (12 in
+ * a compact one, a tag, a status or a table head), angles and chevrons always
+ * 12, 24 only inside a Tile or an Avatar, and anything above 24 sits in a Tile.
  */
 
 import { is } from '../parts.mjs';
@@ -11,12 +10,9 @@ import { hasAncestor, indexById, isButton, isField, round, TOLERANCE } from './s
 const isIcon = (e) =>
   Boolean(e.icon || is(e, 'icon') || e.classes?.some((c) => c.startsWith('fa-')));
 
-const isAngleOrChevron = (e) =>
-  Boolean(
-    e.angle ||
-      e.chevron ||
-      e.classes?.some((c) => c.includes('angle-') || c.includes('chevron-')),
-  );
+// The angle and chevron glyphs: fa-angle-down, fa-angles-right, fa-chevron-up. Not fa-triangle-exclamation.
+const ANGLE_GLYPH = /^fa-(?:angles?|chevrons?)(?:-|$)/;
+const isAngleOrChevron = (e) => Boolean(e.angle || e.chevron || e.classes?.some((c) => ANGLE_GLYPH.test(c)));
 
 export default {
   id: 'icon-size',
@@ -36,8 +32,18 @@ export default {
       const inTile = Boolean(
         e.inTile || is(e, 'tile') || hasAncestor(e, index, (a) => is(a, 'tile')),
       );
+      const inAvatar = Boolean(is(e, 'avatar') || hasAncestor(e, index, (a) => is(a, 'avatar')));
       const inControl = Boolean(
         e.inControl || hasAncestor(e, index, (a) => isButton(a) || isField(a)),
+      );
+      // Icons.mdx § Sizes: 12 for compact controls such as tags, Count tags, statuses, secondary actions and table heads.
+      const inCompact = Boolean(
+        e.inTableHead ||
+          hasAncestor(
+            e,
+            index,
+            (a) => is(a, 'tag') || is(a, 'countTag') || a.classes?.includes('plus-status') || (isButton(a) && a.box && a.box.height <= 24 + TOLERANCE),
+          ),
       );
 
       if (size > 24 + TOLERANCE && !inTile) {
@@ -61,7 +67,8 @@ export default {
           });
         }
       } else if (inControl) {
-        if (Math.abs(size - 16) > TOLERANCE) {
+        const compactOk = inCompact && Math.abs(size - 12) <= TOLERANCE;
+        if (Math.abs(size - 16) > TOLERANCE && !compactOk) {
           findings.push({
             selector: e.selector,
             label: e.label,
@@ -72,7 +79,8 @@ export default {
           });
         }
       } else if (!inTile) {
-        if (Math.abs(size - 12) > TOLERANCE && Math.abs(size - 16) > TOLERANCE) {
+        const drawn24 = inAvatar && Math.abs(size - 24) <= TOLERANCE;
+        if (Math.abs(size - 12) > TOLERANCE && Math.abs(size - 16) > TOLERANCE && !drawn24) {
           const target = size < 14 ? 12 : 16;
           findings.push({
             selector: e.selector,

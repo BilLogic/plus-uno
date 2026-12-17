@@ -501,10 +501,24 @@ export function measure(parts = {}) {
     };
   };
 
+  const ICON = ':scope > .plus-icon, :scope > i[class*="fa-"], :scope > svg';
+  /**
+   * Why a piece of text may be medium weight: it sits beside an icon (Body/default/medium),
+   * in a field or choice label, in a table head or a title or heading part (Heading/xsmall),
+   * or in an unread notification.
+   */
+  const textContextOf = (el) => ({
+    besideIcon: Boolean(el.querySelector(ICON) || el.parentElement?.querySelector(ICON)),
+    inLabel: Boolean(el.closest('label, legend, .plus-field-label')),
+    inHead: Boolean(el.closest('th, [role=columnheader]')),
+    titled: Boolean(el.closest('[class*="-title"], [class*="__title"], [class*="-heading"]')),
+    unread: Boolean(el.closest('.plus-notification-item--unread')),
+  });
+
   /** What an element says: its own text, the phrase it sits in and where it sits; null when it sets no text. */
   const textFacts = (el) => {
     const text = ownTextOf(el);
-    return text ? { text, ...phraseOf(el), place: placeOf(el) } : null;
+    return text ? { text, ...phraseOf(el), place: placeOf(el), textContext: textContextOf(el) } : null;
   };
 
   // Pass one: what to measure. A control's drawn box stands in for the control.
@@ -602,6 +616,7 @@ export function measure(parts = {}) {
       ring: ringOf(el, cs),
       isDot: el.classList.contains('plus-count--dot') || source.classList.contains('plus-count--dot'),
       inTableRow: Boolean(source.closest('tr, [role=row]') || el.closest('tr, [role=row]')),
+      inTableHead: Boolean(source.closest('th, [role=columnheader]')),
       inToolbar: Boolean(source.closest('[role=toolbar]') || el.closest('[role=toolbar]')),
       outline: {
         width: px(cs.outlineWidth),

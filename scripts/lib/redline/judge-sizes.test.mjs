@@ -491,7 +491,7 @@ test('type-weight: nav rows, section titles, heading-wrapped triggers, tablist t
   assert.equal(listFindings.length, 1);
   assert.equal(listFindings[0].expected, 'body weight 400');
 
-  // Avatar and Tag initials use Heading/xsmall weight 500; Tag label uses 400.
+  // Avatar and Tag initials set their own weight; the Tag label uses 400.
   const avatar = el({ id: 'av1', classes: [PART_CLASSES.avatar], text: null, children: 1 });
   const avatarInit = el({ id: 'av1-i', parent: 'av1', textOnly: true, classes: [PART_CLASSES.avatarInitials], text: 'MK', fontSize: 12, fontWeight: '500' });
   const tag = el({ id: 'tg1', classes: [PART_CLASSES.tag], text: null, children: 2 });
@@ -499,12 +499,12 @@ test('type-weight: nav rows, section titles, heading-wrapped triggers, tablist t
   const tagLabel = el({ id: 'tg1-l', parent: 'tg1', textOnly: true, classes: [PART_CLASSES.tagLabel], text: 'Maya', fontSize: 14, fontWeight: '400' });
   assert.deepEqual(run([avatar, avatarInit, tag, tagInit, tagLabel], 'type-weight'), []);
 
-  const badAvatarInit = el({ id: 'av2-i', textOnly: true, classes: [PART_CLASSES.avatarInitials], text: 'MK', fontSize: 12, fontWeight: '400' });
-  const badTagInit = el({ id: 'tg2-i', textOnly: true, classes: [PART_CLASSES.tagInitials], text: 'MK', fontSize: 7, fontWeight: '400' });
-  const initFindings = run([badAvatarInit, badTagInit], 'type-weight');
-  assert.equal(initFindings.length, 2);
-  assert.equal(initFindings[0].expected, 'initials weight 500');
-  assert.equal(initFindings[1].expected, 'initials weight 500');
+  // Initials have no weight clause: 400 or 500 passes, 600 still fails.
+  const looseAvatarInit = el({ id: 'av2-i', textOnly: true, classes: [PART_CLASSES.avatarInitials], text: 'MK', fontSize: 12, fontWeight: '400' });
+  const looseTagInit = el({ id: 'tg2-i', textOnly: true, classes: [PART_CLASSES.tagInitials], text: 'MK', fontSize: 7, fontWeight: '400' });
+  assert.deepEqual(run([looseAvatarInit, looseTagInit], 'type-weight'), []);
+  const heavyInit = el({ id: 'tg3-i', textOnly: true, classes: [PART_CLASSES.tagInitials], text: 'MK', fontSize: 7, fontWeight: '600' });
+  assert.equal(run([heavyInit], 'type-weight').length, 1);
 
   // A button nested inside a heading that has its own text still expects control label weight 500.
   const hWithBtn = el({ id: 'h2-b', tag: 'h2', fontSize: 16, fontWeight: '400', text: 'Title', children: 1 });

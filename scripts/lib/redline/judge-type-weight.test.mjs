@@ -1,0 +1,37 @@
+/**
+ * type-weight follows Typography.mdx and the component docs: medium is right
+ * for the xsmall headings (table heads, titles), text beside an icon, choice
+ * and field labels and an unread title; the initials clause is gone.
+ */
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { el, run } from './fixtures.mjs';
+
+const text = (props) => el({ textOnly: true, text: 'Label', fontSize: 14, fontWeight: '400', ...props });
+
+test('type-weight: medium beside an icon, in a field or choice label, in a table head and in an unread title is right', () => {
+  const medium = { fontWeight: '500' };
+  assert.deepEqual(run([text({ ...medium, textContext: { besideIcon: true } })], 'type-weight'), []);
+  assert.deepEqual(run([text({ ...medium, textContext: { inLabel: true } })], 'type-weight'), []);
+  assert.deepEqual(run([text({ ...medium, textContext: { inHead: true } })], 'type-weight'), []);
+  assert.deepEqual(run([text({ ...medium, textContext: { unread: true } })], 'type-weight'), []);
+  assert.deepEqual(run([text({ ...medium, textContext: { titled: true } })], 'type-weight'), []);
+});
+
+test('type-weight: medium body text with no source for it still reports; 600 still reports even beside an icon', () => {
+  const plain = run([text({ fontWeight: '500', textContext: {} })], 'type-weight');
+  assert.equal(plain.length, 1);
+  assert.equal(plain[0].expected, 'body weight 400');
+  const heavy = run([text({ fontWeight: '600', textContext: { besideIcon: true } })], 'type-weight');
+  assert.equal(heavy.length, 1);
+  assert.match(heavy[0].expected, /600/);
+});
+
+test('type-weight: initials have no weight clause; 600 on them still reports', () => {
+  const init = (weight) => text({ classes: ['plus-avatar__initials'], text: 'MK', fontSize: 12, fontWeight: weight });
+  assert.deepEqual(run([init('400')], 'type-weight'), []);
+  assert.deepEqual(run([init('500')], 'type-weight'), []);
+  assert.equal(run([init('600')], 'type-weight').length, 1);
+});
