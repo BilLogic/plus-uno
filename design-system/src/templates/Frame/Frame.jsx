@@ -6,6 +6,7 @@ import { useOverlayPresence } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { AreaStage } from '@/lib/navigationMotion';
 import { Breadcrumb, IconButton } from '@/components';
+import { HeadingLevelContext } from '@/lib/headingLevel';
 import { PanelHostContext } from '../Panel';
 import { SidebarControlContext, useSidebarControl } from '@/lib/sidebarControl';
 import { PageWidthContext } from '@/lib/pageWidth';
@@ -595,7 +596,11 @@ const Frame = ({
                     />
                 ) : null}
                 <PanelHostContext.Provider value>
-                    {panel}
+                    {/* A blocking panel is its own page, so its title stays an h1.
+                        Docked, peeking and non-modal panels sit beside the page, so the title is an h2. */}
+                    <HeadingLevelContext.Provider value={panelModal ? 1 : 2}>
+                        {panel}
+                    </HeadingLevelContext.Provider>
                 </PanelHostContext.Provider>
             </Dialog.Popup>
         );

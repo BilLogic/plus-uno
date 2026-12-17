@@ -54,6 +54,7 @@ const staged = (story, width = STAGE, { fluid = false } = {}) => <FitStage width
 
 /** Every appearance with the word it takes: one Primary, one AI. */
 export const AppearancesRow = {
+    parameters: { redline: { gallery: true } },
     name: 'Appearances',
     render: () => staged(<Appearances />, STAGE, { fluid: true }),
     play: async ({ canvas, canvasElement }) => {

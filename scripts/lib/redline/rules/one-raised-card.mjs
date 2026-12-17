@@ -13,6 +13,7 @@ export default {
   id: 'one-raised-card',
   description: 'At most one floating (raised or dragged) Card per view.',
   severity: 'report',
+  perView: true, // the judge skips it for a gallery story (`parameters.redline.gallery`)
   source: 'design-system/src/styles/ElevationLayerSystem.mdx § Raised',
   judge({ elements }) {
     const cards = elementsInView(elements, (e) => is(e, 'blanket')).filter((e) => is(e, 'card') && (is(e, 'cardRaised') || is(e, 'cardDragging')));

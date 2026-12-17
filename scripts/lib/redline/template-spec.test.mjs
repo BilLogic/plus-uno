@@ -107,7 +107,7 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
     selector: 'button.plus-template-sidebar__toggle',
     label: 'Close sidebar',
     hook: 'data-redline=sidebar.toggle',
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     box: { left: originX + 192, top: originY + 26, width: 32, height: 32 },
   });
 
@@ -124,7 +124,7 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
     selector: 'button.plus-template-sidebar__row',
     label: 'Home',
     hook: 'data-redline=sidebar.row',
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     radius: 8,
     box: { left: originX + 12, top: originY + 72, width: 216, height: 32 },
   });
@@ -186,7 +186,7 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
     selector: 'button.plus-template-sidebar__title',
     label: 'Training',
     hook: 'data-redline=sidebar.title',
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     radius: 8,
     box: { left: originX + 12, top: originY + 154, width: 216, height: 32 },
   });
@@ -202,7 +202,7 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
     selector: 'button.plus-template-sidebar__row',
     label: 'Lessons',
     hook: 'data-redline=sidebar.row',
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     radius: 8,
     box: { left: originX + 12, top: originY + 188, width: 216, height: 32 },
   });
@@ -249,7 +249,7 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
     selector: 'button.plus-sidebar-account__bell',
     label: 'Inbox',
     hook: 'data-redline=sidebar.bell',
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     box: { left: originX + 192, top: originY + 716, width: 32, height: 32 },
   });
 
@@ -322,7 +322,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
       selector: 'button.plus-template-sidebar__toggle',
       label: 'Close sidebar',
       hook: 'data-redline=sidebar.toggle',
-      control: 'button',
+      control: 'button', classes: ['plus-btn'],
       box: { left: originX + 192, top: 26, width: 32, height: 32 },
     }),
     apply('inner', {
@@ -337,7 +337,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
       selector: 'button.plus-template-sidebar__back',
       label: 'Sessions',
       hook: 'data-redline=sidebar.inner.back',
-      control: 'button',
+      control: 'button', classes: ['plus-btn'],
       radius: 8,
       box: { left: originX + 12, top: 72, width: 216, height: 32 },
     }),
@@ -353,7 +353,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
       selector: 'button.plus-template-sidebar__row',
       label: 'Prep',
       hook: 'data-redline=sidebar.inner.step-row',
-      control: 'button',
+      control: 'button', classes: ['plus-btn'],
       radius: 8,
       box: { left: originX + 12, top: 106, width: 216, height: 32 },
     }),
@@ -369,7 +369,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
       selector: 'button.plus-template-sidebar__row',
       label: 'Notes',
       hook: 'data-redline=sidebar.inner.child-row',
-      control: 'button',
+      control: 'button', classes: ['plus-btn'],
       radius: 8,
       box: { left: originX + 12, top: 140, width: 216, height: 28 },
     }),
@@ -385,7 +385,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
       selector: 'button.plus-template-sidebar__row',
       label: 'Session',
       hook: 'data-redline=sidebar.inner.step-row',
-      control: 'button',
+      control: 'button', classes: ['plus-btn'],
       radius: 8,
       box: { left: originX + 12, top: 170, width: 216, height: 32 },
     }),
@@ -426,7 +426,7 @@ const buildClosedSidebar = ({ originX = 0, overrides = {} } = {}) => {
       selector: 'button.plus-frame__toggle',
       label: 'Open sidebar',
       hook: 'data-redline=sidebar.closed.toggle',
-      control: 'button',
+      control: 'button', classes: ['plus-btn'],
       box: { left: originX + 16, top: 26, width: 32, height: 32 },
     }),
     apply('closed-breadcrumb', {
@@ -617,13 +617,15 @@ test('template-spec: missing required part is reported; optional child rows may 
   assert.equal(markFindings[0].offset, null);
   assert.match(markFindings[0].expected, /sidebar\.mark/);
 
-  // Removing a required hook from the closed Sidebar reports it.
-  const withoutCrumb = buildClosedSidebar().filter((el) => el.id !== 'closed-breadcrumb');
-  const crumbFindings = runSpec(withoutCrumb);
-  assert.equal(crumbFindings.length, 1);
-  assert.equal(crumbFindings[0].rule, 'template-spec');
-  assert.equal(crumbFindings[0].measured, 'missing');
-  assert.match(crumbFindings[0].expected, /sidebar\.closed\.breadcrumb/);
+  // Removing a required hook from the closed Sidebar reports it; the breadcrumb and content are optional (Frame renders them only when given).
+  const withoutToggle = buildClosedSidebar().filter((el) => el.id !== 'closed-toggle');
+  const toggleFindings = runSpec(withoutToggle);
+  assert.equal(toggleFindings.length, 1);
+  assert.equal(toggleFindings[0].rule, 'template-spec');
+  assert.equal(toggleFindings[0].measured, 'missing');
+  assert.match(toggleFindings[0].expected, /sidebar\.closed\.toggle/);
+  assert.deepEqual(runSpec(buildClosedSidebar().filter((el) => el.id !== 'closed-breadcrumb')), []);
+  assert.deepEqual(runSpec(buildClosedSidebar().filter((el) => el.id !== 'closed-content')), []);
 
   // Inner Sidebar renders no child rows yet: omitting child-row and child-label passes.
   const innerNoChildren = buildInnerSidebar().filter(
@@ -717,6 +719,35 @@ test('template-spec: clean Closed Sidebar fixture passes; toggle, breadcrumb, an
   assert.equal(findings.find((f) => f.at === 'closed-toggle')?.offset, 2);
   assert.equal(findings.find((f) => f.at === 'closed-breadcrumb')?.offset, 4);
   assert.equal(findings.find((f) => f.at === 'closed-content')?.offset, 4);
+});
+
+test('template-spec: a closed Sidebar frame wider than its content column is measured from that column', () => {
+  // A 1440 frame centers a 720 content column: the column starts at 360 - 24 = 336 with its pad.
+  const centered = (offsets = {}) => [
+    makeEl({ id: 'frame', selector: 'div.plus-frame', hook: 'data-redline=sidebar.closed', box: { left: 0, top: 0, width: 1440, height: 760 } }),
+    makeEl({ id: 'closed-toggle', parent: 'frame', hook: 'data-redline=sidebar.closed.toggle', control: 'button', classes: ['plus-btn'], box: { left: 336 + 16 + (offsets.toggle ?? 0), top: 26, width: 32, height: 32 } }),
+    makeEl({ id: 'closed-breadcrumb', parent: 'frame', hook: 'data-redline=sidebar.closed.breadcrumb', box: { left: 336 + 56, top: 32, width: 160, height: 20 } }),
+    makeEl({ id: 'closed-content', parent: 'frame', hook: 'data-redline=sidebar.closed.content', box: { left: 336 + 24, top: 76, width: 720, height: 660 } }),
+  ];
+  assert.deepEqual(runSpec(centered()), []);
+  // Known bad: the toggle 4 off its column is still reported.
+  const bad = runSpec(centered({ toggle: 4 }));
+  assert.equal(bad.length, 1);
+  assert.equal(bad[0].at, 'closed-toggle');
+  assert.equal(bad[0].offset, 4);
+});
+
+test('template-spec: a closed Sidebar frame with a docked Panel is measured from its content column\'s live left edge', () => {
+  // A 400 Panel docks at the right: the 720 column centers in the 1040 left of it, so it starts at 160 and its origin is 136.
+  const docked = (toggleLeft) => [
+    makeEl({ id: 'frame', selector: 'div.plus-frame', hook: 'data-redline=sidebar.closed', box: { left: 0, top: 0, width: 1440, height: 760 } }),
+    makeEl({ id: 'closed-toggle', parent: 'frame', hook: 'data-redline=sidebar.closed.toggle', control: 'button', classes: ['plus-btn'], box: { left: toggleLeft, top: 26, width: 32, height: 32 } }),
+    makeEl({ id: 'closed-content', parent: 'frame', hook: 'data-redline=sidebar.closed.content', box: { left: 160, top: 76, width: 720, height: 660 } }),
+  ];
+  assert.deepEqual(runSpec(docked(136 + 16)), []);
+  const bad = runSpec(docked(136 + 20));
+  assert.equal(bad.length, 1);
+  assert.equal(bad[0].offset, 4);
 });
 
 test('template-spec overlay: draws the three column guides (32, 48, 208) and row rhythm guides on the Sidebar', () => {

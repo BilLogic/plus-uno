@@ -66,6 +66,7 @@ const TEST = ['!dev'];
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
+    parameters: { redline: { gallery: true } },
     name: 'Certificate card',
     tags: TEST,
     render: renderPage,

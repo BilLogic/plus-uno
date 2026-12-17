@@ -33,6 +33,7 @@ import { judgeWithPasses, summarize } from './lib/redline/judge.mjs';
 import { measure } from './lib/redline/measure.mjs';
 import { overlayOf } from './lib/redline/overlay.mjs';
 import { LAYER_LADDER, MEASURE_PARTS } from './lib/redline/parts.mjs';
+import { REAL_SCALE_CSS, settle } from './lib/redline/settle.mjs';
 import { DEFAULT_HEIGHT, DEFAULT_WIDTHS } from './lib/redline/runner.mjs';
 import { TEMPLATE_SPECS } from './lib/redline/template-specs.mjs';
 import { controlHeights, cornerRadii, layerSteps, modalFit, popupPlacement, spacingSteps } from './lib/redline/tokens.mjs';
@@ -195,9 +196,12 @@ async function main() {
   try {
     for (const width of widths) {
       const page = await browser.newPage({ viewport: { width, height: DEFAULT_HEIGHT } });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(url, { waitUntil: 'load' });
       await page.waitForLoadState('networkidle').catch(() => {});
       await waitForStoryReady(page);
+      await page.addStyleTag({ content: REAL_SCALE_CSS });
+      await page.evaluate(settle);
       const { elements, findings: pageFindings, passes: pagePasses } = await measureAndJudgeCurrentView(page, {
         width,
         height: DEFAULT_HEIGHT,

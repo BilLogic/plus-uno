@@ -219,6 +219,7 @@ From `design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx#Forms`.
 import { useRef, useState } from 'react';
 import { Button, Fieldset, Sidebar, TextField } from '@/components';
 import { Frame, Page, Section } from '@/templates';
+import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';
 
 function FormExample() {
     const [name, setName] = useState('');
@@ -233,7 +234,7 @@ function FormExample() {
     };
     // A page that is one form: the page-level Section header is its title, with no PageHeader.
     return (
-        <Frame sidebar={<Sidebar user="tutor" activeId="students" />}>
+        <Frame sidebar={<Sidebar user="tutor" activeId="students" account={ACCOUNT} />}>
             <Page>
                 <Section level="page" title="Add a student">
                     <form noValidate onSubmit={submit}>

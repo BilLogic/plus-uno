@@ -318,6 +318,7 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                     <React.Fragment key={parts[i].selector}>
                         <span
                             aria-hidden="true"
+                            data-anatomy-outline={i + 1}
                             style={{
                                 position: 'absolute',
                                 top: m.top,

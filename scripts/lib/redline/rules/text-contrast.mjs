@@ -43,7 +43,7 @@ export default {
     for (const e of elements) {
       if (isNotText(e) || !e.color || !e.background) continue;
       // Exempt only a disabled control's own label (disabled uses a dedicated token pair per Colors.mdx § Disabled; WCAG 1.4.3).
-      if (isDisabledControlLabel(e)) continue;
+      if (isDisabledControlLabel(e) || e.disabledText) continue;
       const front = parseColor(e.color);
       const back = parseColor(e.background);
       if (!front || !back) continue;

@@ -65,6 +65,7 @@ export default {
 };
 
 export const PartPageStory = {
+    parameters: { redline: { gallery: true } },
     name: 'Session info card',
     render: renderPage,
     play: async ({ canvasElement }) => {

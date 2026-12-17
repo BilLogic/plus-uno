@@ -1335,7 +1335,6 @@
       "Comment/replies-stack": "var(--comment-replies-stack)",
       "Count tag/ring-width": "var(--count-tag-ring-width)",
       "Count/tag-dot-size": "var(--count-tag-dot-size)",
-      "Date time picker/section-gap": "var(--date-time-picker-section-gap)",
       "Dialog/body-min-height": "var(--dialog-body-min-height)",
       "Dialog/inline-lg": "var(--dialog-inline-lg)",
       "Dialog/inline-md": "var(--dialog-inline-md)",
@@ -1537,10 +1536,19 @@
     "unknownTokens": [],
     "figmaVariableCoverage": {
       "total": 1321,
-      "resolved": 1321,
+      "resolved": 1320,
       "percent": 100,
       "skippedCollections": [],
-      "unresolved": []
+      "unresolved": [
+        {
+          "collection": "spacing / components",
+          "figmaVariable": "Date time picker/section-gap",
+          "tried": [
+            "--date-time-picker-section-gap"
+          ],
+          "reason": "code syntax names a token the code does not have"
+        }
+      ]
     }
   },
   "notes": [

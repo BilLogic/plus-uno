@@ -71,6 +71,12 @@
 
     box-shadow: var(--modal-shadow);
 
+    // Related fields sit a step further apart than the label-to-field gap
+    // inside each field. Spacing: related fields are `--modal-stack-md`.
+    .plus-fieldset {
+        gap: var(--modal-stack-md);
+    }
+
     --plus-overlay-origin: center;
     @include overlay-motion(plus-overlay-scale-in, plus-overlay-scale-out, default, default);
     transform-origin: var(--transform-origin, var(--plus-overlay-origin, center));

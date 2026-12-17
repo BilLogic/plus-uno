@@ -92,6 +92,7 @@ Space owned by a template: page, section, card, table, modal, popup. Inside a te
 --frame-sidebar-pad  /* Padding on every side inside the Sidebar. */
 --frame-sidebar-row-gap  /* Vertical gap between two rows in the Sidebar. */
 --frame-sidebar-row-radius  /* Corner rounding of a Sidebar row. */
+--frame-sidebar-title-gap  /* Gap under a Sidebar section title: larger than the row gap, a step smaller than the group gap. */
 --frame-sidebar-width  /* Width of the Frame's Sidebar at the current breakpoint. */
 --modal-body-min-height  /* Minimum height of a Modal's body, so a short body does not collapse the dialog. */
 --modal-pad  /* Padding on every side of a Modal. */
@@ -173,7 +174,6 @@ Tokens one component owns, named for it.
 --comment-replies-stack  /* Vertical gap above nested replies in a Comment. */
 --count-tag-dot-size  /* Size of the dot in a CountTag. */
 --count-tag-ring-width  /* Cutout ring width around a CountTag pinned to an icon or avatar. */
---date-time-picker-section-gap  /* Vertical gap between the date and time sections of a DateTimePicker. */
 --dialog-body-min-height  /* Minimum height of a Dialog's body, so a short body does not collapse the dialog. */
 --dialog-inline-lg  /* Horizontal gap between columns in a Dialog. */
 --dialog-inline-md  /* Horizontal gap between the actions in a Dialog footer. */

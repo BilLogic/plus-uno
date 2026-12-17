@@ -25,14 +25,16 @@ import { TOLERANCE, boxOf, groupBy, mode, round, sameLine } from './shared.mjs';
 const LEFT_ALIGNED = new Set(['normal', 'stretch', 'flex-start', 'start', 'self-start', 'left']);
 
 function navigation(elements) {
-  const listed = elements.filter((e) => e.nav?.region && e.lead !== null && e.lead !== undefined);
+  // A prose bullet list sets its text by the reader's eye, not a row edge.
+  const listed = elements.filter((e) => e.nav?.region && e.lead !== null && e.lead !== undefined && !e.bullets);
   const sets = groupBy(listed, (e) => `${e.nav.region}|${e.nav.depth}`);
   const findings = [];
   const passes = [];
-  for (const members of sets.values()) {
+  for (const all of sets.values()) {
+    // A member on the line of one that starts before it is trailing (an Undo at a row's end, the next tab of a tab row):
+    // it has no left edge to share. Without a trailing member there is nothing to drop.
+    const members = all.filter((m) => !all.some((o) => o !== m && sameLine(m.box, o.box) && o.box.left < m.box.left));
     if (members.length < 2) continue;
-    // Side by side, the members are a tab row: there is no left edge to share.
-    if (members.some((a, i) => members.some((b, j) => i < j && sameLine(a.box, b.box)))) continue;
     const edge = mode(members.map((m) => m.lead));
     for (const m of members) {
       const offset = round(m.lead - edge);

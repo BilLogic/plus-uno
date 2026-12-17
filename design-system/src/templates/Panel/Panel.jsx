@@ -6,6 +6,7 @@ import { openOverlayCount } from '@/lib/overlay';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { Heading, Icon, IconButton } from '@/components';
+import { HeadingLevelContext } from '@/lib/headingLevel';
 import './Panel.scss';
 
 /**
@@ -117,7 +118,10 @@ export const PanelOverlay = ({
                     // Back to the trigger, unless the person pressed somewhere else on purpose.
                     finalFocus={() => (closedBy.current === 'outside-press' ? false : (triggerRef?.current ?? true))}
                 >
-                    <PanelHostContext.Provider value>{children}</PanelHostContext.Provider>
+                    <PanelHostContext.Provider value>
+                        {/* The overlay never blocks the page, so its title is an h2 beside the page's h1. */}
+                        <HeadingLevelContext.Provider value={2}>{children}</HeadingLevelContext.Provider>
+                    </PanelHostContext.Provider>
                 </Dialog.Popup>
             </Dialog.Portal>
         </Dialog.Root>
@@ -173,7 +177,10 @@ PanelContainer.propTypes = {
     children: PropTypes.node,
 };
 
-/** PanelHeader: back action, optional title icon, title, and an action group. */
+/**
+ * PanelHeader: back action, optional title icon, title, and an action group.
+ * The title follows the host's heading level: an h1 when the panel blocks the page, an h2 when it sits beside it.
+ */
 export const PanelHeader = ({ backAction, titleIcon, title, actions, className, ...props }) => (
     <header className={clsx('plus-panel-header', className)} {...props}>
         {backAction && <div className="plus-panel-header-back">{backAction}</div>}

@@ -5,6 +5,7 @@ import { Frame, Card, Section, Page } from '@/templates';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { SlideViews } from '@/lib/navigationMotion';
 import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
+import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';
 import { ScreenStage, ScrollStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { WINDOW_HEIGHT } from '@/storybook-docs/lib/multi-step-task.jsx';
 import { FRAME_LAYOUT } from '../Frame/frameLayout';
@@ -102,6 +103,7 @@ export const HeaderAndBanner = {
 
 /** Optional slots leave no empty regions, and children-only Pages keep their layout. */
 export const OptionalSlots = {
+    parameters: { redline: { gallery: true } },
     render: () => (
         <>
             <Page data-testid="legacy" title="Legacy title"><p>Legacy content</p></Page>
@@ -457,7 +459,7 @@ export const ResponsiveWidth = {
     render: ({ width }) => (
         <ScrollStage width={width} data-probe="stage">
             <div style={{ height: '480px' /* demo frame */ }}>
-                <Frame sidebar={<Sidebar user="tutor" activeId="sessions" />}>
+                <Frame sidebar={<Sidebar user="tutor" activeId="sessions" account={ACCOUNT} />}>
                     <DemoPageHeader title="Sessions" />
                     <CardsSection title="Upcoming sessions" />
                 </Frame>
@@ -513,7 +515,7 @@ const SwitchViewsDemo = () => {
     return (
         <ScreenStage width={FRAME_LAYOUT.dockMin} fluid>
             <BrowserWindow address="app.plus.org/students/maya-rodriguez" height={WINDOW_HEIGHT}>
-                <Frame sidebar={<Sidebar user="tutor" activeId="toolkit-students" />}>
+                <Frame sidebar={<Sidebar user="tutor" activeId="toolkit-students" account={ACCOUNT} />}>
                     <Page
                         header={(
                             <DemoPageHeader
@@ -595,7 +597,7 @@ export const MotionSwitchViewsReduced = {
 const ScrollSpotDemo = () => (
     <ScreenStage width={FRAME_LAYOUT.dockMin} fluid>
         <BrowserWindow address="app.plus.org/sessions/oct-14" height={WINDOW_HEIGHT}>
-            <Frame sidebar={<Sidebar user="tutor" activeId="sessions" />}>
+            <Frame sidebar={<Sidebar user="tutor" activeId="sessions" account={ACCOUNT} />}>
                 <Page>
                     <DemoPageHeader
                         breadcrumb={[{ text: 'Sessions', href: '#sessions' }]}

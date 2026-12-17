@@ -392,6 +392,13 @@
           }
         },
         {
+          "name": "Frame/sidebar-title-gap",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--frame-sidebar-title-gap)"
+          }
+        },
+        {
           "name": "Frame/sidebar-group-gap",
           "resolvedType": "FLOAT",
           "codeSyntax": {
@@ -1038,13 +1045,6 @@
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--count-tag-ring-width)"
-          }
-        },
-        {
-          "name": "Date/time-picker-section-gap",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--date-time-picker-section-gap)"
           }
         },
         {
