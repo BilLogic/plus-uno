@@ -17,7 +17,7 @@ const STATUS = {
 
 const subtle = { color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' };
 // The step number keeps one width, so two-digit numbers do not push their title right.
-const number = { ...subtle, inlineSize: 'var(--size-150)', flex: 'none' };
+const number = { ...subtle, inlineSize: 'var(--image-sm)', flex: 'none' };
 const titleCell = { display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)' };
 
 // The cover slot: 16:9, as wide as the large image size, so its height stays
