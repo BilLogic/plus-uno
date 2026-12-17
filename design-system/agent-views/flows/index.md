@@ -23,7 +23,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Act on my latest notice](Pre-session/Act on my latest notice.md) — 1 step
 - [Ask for a swap](Pre-session/Ask for a swap.md) — 3 steps
 - [Call off a session](Pre-session/Call off a session.md) — 3 steps
-- [Check today’s sessions and fill-ins (Supervisor)](Pre-session/Check today’s sessions and fill-ins (Supervisor).md) — 1 step
+- [Check today's sessions and fill-ins (Supervisor)](Pre-session/Check today's sessions and fill-ins (Supervisor).md) — 1 step
 - [Pick up a fill-in](Pre-session/Pick up a fill-in.md) — 2 steps
 - [See when my next session starts](Pre-session/See when my next session starts.md) — 2 steps
 - [See when the session I lead starts (Lead tutor)](Pre-session/See when the session I lead starts (Lead tutor).md) — 4 steps

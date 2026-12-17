@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Pre-session/Check today’s sessions and fill-ins (Supervisor)',
+    title: "Flows/Pre-session/Check today's sessions and fill-ins (Supervisor)",
     component: HomePage,
     tags: ['autodocs'],
     parameters: {
@@ -30,9 +30,9 @@ export default {
     },
 };
 
-/** Flow page story walking through Check today’s sessions and fill-ins. */
+/** Flow page story walking through Check today's sessions and fill-ins. */
 export const CheckTodaysSessionsAndFillInsSupervisor = {
-    name: 'Check today’s sessions and fill-ins (Supervisor)',
+    name: "Check today's sessions and fill-ins (Supervisor)",
     // The docs page is the entry a reader opens; this story is how the page is tested.
     tags: ['!dev'],
     render: renderFlowDocs,

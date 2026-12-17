@@ -51,7 +51,7 @@ function storiesComponent(root, storiesFile) {
 /** The literal title in a story default export, excluding example data before it. */
 export function storyMetaTitle(source) {
   const meta = storyMeta(source);
-  return meta.match(/\btitle:\s*['"]([^'"]+)['"]/)?.[1] ?? null;
+  return meta.match(/\btitle:\s*(['"])((?:(?!\1)[^\n])+)\1/)?.[2] ?? null;
 }
 
 function storyMeta(source) {

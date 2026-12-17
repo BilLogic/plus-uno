@@ -38,7 +38,7 @@ Tutor, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, Lead, LeadError, 
 - [Try again when my sessions did not load](../../Pre-session/Try again when my sessions did not load.md) — Exception; 1 step
 - [See when the session I lead starts (Lead tutor)](../../Pre-session/See when the session I lead starts (Lead tutor).md) — Variant; 4 steps
 - [Act on my latest notice](../../Pre-session/Act on my latest notice.md) — Happy path; 1 step
-- [Check today’s sessions and fill-ins (Supervisor)](../../Pre-session/Check today’s sessions and fill-ins (Supervisor).md) — Happy path; 1 step
+- [Check today's sessions and fill-ins (Supervisor)](../../Pre-session/Check today's sessions and fill-ins (Supervisor).md) — Happy path; 1 step
 - [Settle my To do list (Supervisor)](../../Pre-session/Settle my To do list (Supervisor).md) — Happy path; 3 steps
 - [Try again when call-offs did not load (Supervisor)](../../Pre-session/Try again when call-offs did not load (Supervisor).md) — Exception; 1 step
 - [Check whether tutors are keeping up (Supervisor)](../../Program Administration/Check whether tutors are keeping up (Supervisor).md) — Happy path; 1 step

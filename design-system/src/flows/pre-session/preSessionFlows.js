@@ -264,7 +264,7 @@ export const ACT_ON_MY_LATEST_NOTICE = {
 export const CHECK_TODAYS_SESSIONS_AND_FILL_INS = {
     id: 'pre-session-check-todays-sessions-and-fill-ins',
     docsId: 'flows-pre-session-check-today-s-sessions-and-fill-ins-supervisor--docs',
-    name: 'Check today’s sessions and fill-ins (Supervisor)',
+    name: "Check today's sessions and fill-ins (Supervisor)",
     story: "As a supervisor, I want to check today's sessions and open fill-ins so that I can spot what needs attention today.",
     role: 'Supervisor',
     kind: 'Happy path',
