@@ -213,7 +213,7 @@ export const MAKE_A_TUTOR_A_LEAD_TUTOR = {
             parts: [],
         },
     ],
-    doneWhen: 'Done when Make lead tutor is available in More actions and updates the tutor role.',
+    doneWhen: 'Done when Make lead tutor is seen, disabled, in More actions.',
 };
 
 export const MOVE_A_TUTOR_TO_ANOTHER_SUPERVISOR = {
@@ -232,5 +232,5 @@ export const MOVE_A_TUTOR_TO_ANOTHER_SUPERVISOR = {
             parts: [],
         },
     ],
-    doneWhen: 'Done when Move to another supervisor is available in More actions and updates the tutor supervisor.',
+    doneWhen: 'Done when Move to another supervisor is seen, disabled, in More actions.',
 };

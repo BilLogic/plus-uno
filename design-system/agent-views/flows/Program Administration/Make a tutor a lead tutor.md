@@ -18,4 +18,4 @@ As a supervisor, I want to promote a tutor to lead tutor from their record so th
 
 ## Done when
 
-Done when Make lead tutor is available in More actions and updates the tutor role.
+Done when Make lead tutor is seen, disabled, in More actions.

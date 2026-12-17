@@ -18,4 +18,4 @@ As a supervisor, I want to move a tutor to another supervisor from their record 
 
 ## Done when
 
-Done when Move to another supervisor is available in More actions and updates the tutor supervisor.
+Done when Move to another supervisor is seen, disabled, in More actions.

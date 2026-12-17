@@ -42,6 +42,7 @@ export const DecideLateCallOffs = {
             'screens-admin-sessions-states--count-several-as-unexcused',
         ]);
         await expect(canvas.getByText(DECIDE_LATE_CALL_OFFS.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Admin/Sessions' })).toHaveAttribute('href', './?path=/docs/screens-admin-sessions--docs');
+        await expect(canvas.getByRole('link', { name: 'Sessions' })).toHaveAttribute('href', './?path=/docs/screens-admin-sessions--docs');
+        await expect(canvas.getAllByRole('link', { name: 'Open the Sessions screen' })).toHaveLength(3);
     },
 };

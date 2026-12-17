@@ -3,17 +3,13 @@ import React from 'react';
 import { Heading, Link } from '@/components';
 import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
-import * as applicationFlows from '@/flows/application/applicationFlows.js';
-import * as preSessionFlows from '@/flows/pre-session/preSessionFlows.js';
-import * as postSessionFlows from '@/flows/post-session/postSessionFlows.js';
-import * as programAdministrationFlows from '@/flows/program-administration/programAdministrationFlows.js';
-import { COACHING_DOCS_ID } from '@/screens/admin/coaching/coachingScreen.js';
-import { TUTORS_DOCS_ID } from '@/screens/admin/tutors/tutorsScreen.js';
-import { TUTOR_RECORD_DOCS_ID } from '@/screens/admin/tutor-record/tutorRecordScreen.js';
-import { SESSIONS_DOCS_ID } from '@/screens/admin/sessions/sessionsScreen.js';
+import {
+    ADMIN_FLOWS_BY_PHASE,
+    ADMIN_PURPOSE,
+    ADMIN_SCREEN_LIST,
+} from '@/screens/admin/adminScreens.js';
 
-/** Purpose line for Admin Overview. */
-export const ADMIN_PURPOSE = 'Admin is the supervisor workspace for reviewing flagged recordings, managing the tutor roster and records, and deciding late call-offs and weekly slot changes.';
+export { ADMIN_FLOWS_BY_PHASE, ADMIN_PURPOSE, ADMIN_SCREEN_LIST };
 
 /** The blueprint scenarios the Admin Flows answer. */
 export const ADMIN_SCENARIOS = [
@@ -23,29 +19,6 @@ export const ADMIN_SCENARIOS = [
     'Supervisor Program Administration › AI compliance flag review (proposed)',
     'Supervisor Program Administration › Standard',
     'Tutor Profile & Maintenance',
-];
-
-const ADMIN_SCREENS = new Set(['Coaching', 'Tutors', 'Tutor record', 'Admin/Sessions']);
-
-/** The Admin Flows by blueprint phase, in phase order. */
-export const ADMIN_FLOWS_BY_PHASE = [
-    ['Application', applicationFlows],
-    ['Pre-session', preSessionFlows],
-    ['Post-session', postSessionFlows],
-    ['Program Administration', programAdministrationFlows],
-].map(([phase, records]) => ({
-    phase,
-    flows: Object.values(records).filter(
-        (f) => f && Array.isArray(f.steps) && f.steps.some((st) => ADMIN_SCREENS.has(st.screen)),
-    ),
-}));
-
-/** The Admin Screens in sidebar order. */
-export const ADMIN_SCREEN_LIST = [
-    { name: 'Coaching', docsId: COACHING_DOCS_ID },
-    { name: 'Tutors', docsId: TUTORS_DOCS_ID },
-    { name: 'Tutor record', docsId: TUTOR_RECORD_DOCS_ID },
-    { name: 'Sessions', docsId: SESSIONS_DOCS_ID },
 ];
 
 const cellHead = { ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' };

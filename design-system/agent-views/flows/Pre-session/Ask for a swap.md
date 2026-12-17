@@ -12,17 +12,17 @@ As a tutor, I want to ask for a swap on a session I cannot attend so that anothe
 ## Steps
 
 1. Open the row menu (⋯) on a scheduled session and choose Ask for a swap.
-   - **Screen:** Sessions
+   - **Screen:** Toolkit/Sessions
    - **State:** `CallOffMenu`
    - **Parts:** Sessions table, Call-off modal
 
 2. In the Can't make it? modal, select Ask for a swap, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Ask for a swap.
-   - **Screen:** Sessions
+   - **Screen:** Toolkit/Sessions
    - **State:** `CallOffForm`
    - **Parts:** Call-off modal
 
 3. Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu.
-   - **Screen:** Sessions
+   - **Screen:** Toolkit/Sessions
    - **State:** `CallOffSent`
    - **Parts:** Call-off modal
 

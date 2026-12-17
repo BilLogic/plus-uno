@@ -207,14 +207,14 @@ export const UPLOAD_A_RECORDING_AFTER_I_SUBMITTED = {
         {
             number: 1,
             text: 'In Toolkit › Sessions, look under the Earlier band in Mine for a past session whose recording upload stopped and offers the Upload button.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'Earlier',
             parts: ['Sessions table'],
         },
     ],
     notBuilt: 'Clicking Upload on an Earlier row reports the action, but the resumed post-submission upload screen is not built yet.',
     doneWhen: 'Done when the tutor locates the earlier session row and triggers Upload.',
-    walk: { screen: 'Sessions', state: 'EarlierActions' },
+    walk: { screen: 'Toolkit/Sessions', state: 'EarlierActions' },
 };
 
 export const SAY_I_DID_NOT_RECORD_THE_SESSION = {

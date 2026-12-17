@@ -16,7 +16,7 @@ As a supervisor, I want to approve or decline weekly slot change requests in the
    - **State:** `CallOffsToDecide`
    - **Parts:** Approvals table
 
-2. Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and choose Approve or Decline.
+2. Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and choose Approve and next or Decline. The frame below shows a call-off, because no weekly-change Panel state exists.
    - **Screen:** Admin/Sessions
    - **State:** `DecideInThePanel`
    - **Parts:** Approvals table

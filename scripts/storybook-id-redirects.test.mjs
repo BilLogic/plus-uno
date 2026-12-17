@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { storyNameFromExport, toId } from 'storybook/internal/csf';
 
 import { PAGES } from './check-docs-landing.mjs';
 import { storybookId } from './lib/storybook-id.mjs';
@@ -1023,167 +1024,180 @@ test('every retired Training move story id opens the docs page that now holds it
   }
 });
 
-/** Ids retired when Admin moved to the three shelves, by the docs page each now opens. */
-const RETIRED_ADMIN = {
-  "screens-admin-coaching--docs": {
-    "docs": [],
-    "stories": [
-      "flows-admin-coaching--mine",
-      "flows-admin-coaching--recordingopen",
-      "flows-admin-coaching--openandstep",
-      "flows-admin-coaching--sortandstep",
-      "flows-admin-coaching--reviewactions",
-      "flows-admin-coaching--alltutorshigh",
-      "flows-admin-coaching--nothingclippedat1280",
-      "flows-admin-coaching--searchandreset",
-      "flows-admin-coaching--decided",
-      "flows-admin-coaching--exportcsv",
-      "flows-admin-coaching--caughtupseeall"
-    ]
-  },
-  "screens-admin-coaching-flags-table--docs": {
-    "docs": [
-      "flows-admin-parts-flags-table--docs"
+/**
+ * Original Admin story titles and exported story names retired when Admin moved
+ * to the Flows / Screens / Parts shelves, paired with the live docs page each
+ * now opens. Expected `from` ids are derived via Storybook's own `toId` and
+ * `storyNameFromExport` (never hardcoded).
+ */
+const RETIRED_ADMIN_SOURCES = [
+  {
+    title: 'Flows/Admin/Coaching',
+    targetDocs: 'screens-admin-coaching--docs',
+    hasAutodocs: false,
+    exports: [
+      'Mine',
+      'RecordingOpen',
+      'OpenAndStep',
+      'SortAndStep',
+      'ReviewActions',
+      'AllTutorsHigh',
+      'NothingClippedAt1280',
+      'SearchAndReset',
+      'Decided',
+      'ExportCsv',
+      'CaughtUpSeeAll',
     ],
-    "stories": [
-      "flows-admin-parts-flags-table--anatomy",
-      "flows-admin-parts-flags-table--rules",
-      "flows-admin-parts-flags-table--partpagestory",
-      "flows-admin-parts-flags-table--mine",
-      "flows-admin-parts-flags-table--recordingopen",
-      "flows-admin-parts-flags-table--decided",
-      "flows-admin-parts-flags-table--loading",
-      "flows-admin-parts-flags-table--couldntload",
-      "flows-admin-parts-flags-table--caughtup"
-    ]
   },
-  "screens-admin-sessions--docs": {
-    "docs": [],
-    "stories": [
-      "flows-admin-sessions--calloffstodecide",
-      "flows-admin-sessions--decideinthepanel",
-      "flows-admin-sessions--nothingtodecide",
-      "flows-admin-sessions--rowsselected",
-      "flows-admin-sessions--countseveralasunexcused",
-      "flows-admin-sessions--decided",
-      "flows-admin-sessions--automated",
-      "flows-admin-sessions--testbulkexcuse",
-      "flows-admin-sessions--testbulkunexcused",
-      "flows-admin-sessions--testviews",
-      "flows-admin-sessions--testexcuseandundo",
-      "flows-admin-sessions--testmakeleadthenunexcused",
-      "flows-admin-sessions--testdecideeverything",
-      "flows-admin-sessions--testscopeandsearch",
-      "flows-admin-sessions--testnoclippedcellsat1280"
-    ]
-  },
-  "screens-admin-sessions-approvals-table--docs": {
-    "docs": [
-      "flows-admin-parts-approvals--docs"
+  {
+    title: 'Flows/Admin/Parts/Flags table',
+    targetDocs: 'screens-admin-coaching-flags-table--docs',
+    hasAutodocs: true,
+    exports: [
+      'PartPageStory',
+      'Mine',
+      'RecordingOpen',
+      'Decided',
+      'Loading',
+      'CouldntLoad',
+      'CaughtUp',
     ],
-    "stories": [
-      "flows-admin-parts-approvals--anatomy",
-      "flows-admin-parts-approvals--rules",
-      "flows-admin-parts-approvals--partpagestory",
-      "flows-admin-parts-approvals--todecide",
-      "flows-admin-parts-approvals--alltutors",
-      "flows-admin-parts-approvals--decisionpanelnolead",
-      "flows-admin-parts-approvals--decisionpanelfilled",
-      "flows-admin-parts-approvals--weeklychangerequest",
-      "flows-admin-parts-approvals--nothingtodecide",
-      "flows-admin-parts-approvals--rowsselected",
-      "flows-admin-parts-approvals--countseveralasunexcused",
-      "flows-admin-parts-approvals--decided",
-      "flows-admin-parts-approvals--automated"
-    ]
   },
-  "screens-admin-tutors--docs": {
-    "docs": [],
-    "stories": [
-      "flows-admin-tutors--mytutors",
-      "flows-admin-tutors--loading",
-      "flows-admin-tutors--couldntload",
-      "flows-admin-tutors--filterwithnomatch",
-      "flows-admin-tutors--onboarding",
-      "flows-admin-tutors--notutorsonboarding",
-      "flows-admin-tutors--alltutors",
-      "flows-admin-tutors--missing",
-      "flows-admin-tutors--testfiltermissing",
-      "flows-admin-tutors--testswitchview",
-      "flows-admin-tutors--testsearchandreset",
-      "flows-admin-tutors--testrowandheaderactions",
-      "flows-admin-tutors--bulkselection",
-      "flows-admin-tutors--exportthislist",
-      "flows-admin-tutors--exportselectedrows",
-      "flows-admin-tutors--remindersent",
-      "flows-admin-tutors--reminderdidntsend",
-      "flows-admin-tutors--remindersenttoselectedrows",
-      "flows-admin-tutors--selectedrowswerentreminded",
-      "flows-admin-tutors--testbulkremind",
-      "flows-admin-tutors--testmodalcountandexport",
-      "flows-admin-tutors--testbulkexport",
-      "flows-admin-tutors--testexportmodaldismissalandfocus",
-      "flows-admin-tutors--testdismissflag",
-      "flows-admin-tutors--addonetutor",
-      "flows-admin-tutors--fielderrors",
-      "flows-admin-tutors--duplicateemail",
-      "flows-admin-tutors--adddidntwork",
-      "flows-admin-tutors--chooseacsv",
-      "flows-admin-tutors--readingthefile",
-      "flows-admin-tutors--rowsneedattention",
-      "flows-admin-tutors--done",
-      "flows-admin-tutors--testaddonetutorflow",
-      "flows-admin-tutors--testfixattentionrows",
-      "flows-admin-tutors--testchoosefileflow",
-      "flows-admin-tutors--testimportflow",
-      "flows-admin-tutors--testaddtutorsdismissandfocus"
-    ]
+  {
+    title: 'Flows/Admin/Sessions',
+    targetDocs: 'screens-admin-sessions--docs',
+    hasAutodocs: false,
+    exports: [
+      'CallOffsToDecide',
+      'DecideInThePanel',
+      'NothingToDecide',
+      'RowsSelected',
+      'CountSeveralAsUnexcused',
+      'Decided',
+      'Automated',
+      'TestBulkExcuse',
+      'TestBulkUnexcused',
+      'TestViews',
+      'TestExcuseAndUndo',
+      'TestMakeLeadThenUnexcused',
+      'TestDecideEverything',
+      'TestScopeAndSearch',
+      'TestNoClippedCellsAt1280',
+    ],
   },
-  "screens-admin-tutor-record--docs": {
-    "docs": [],
-    "stories": [
-      "flows-admin-tutors-tutor-record--record",
-      "flows-admin-tutors-tutor-record--editprofile",
-      "flows-admin-tutors-tutor-record--saved",
-      "flows-admin-tutors-tutor-record--savedidntwork",
-      "flows-admin-tutors-tutor-record--status",
-      "flows-admin-tutors-tutor-record--schedule",
-      "flows-admin-tutors-tutor-record--removetutor",
-      "flows-admin-tutors-tutor-record--removedidntwork",
-      "flows-admin-tutors-tutor-record--loading",
-      "flows-admin-tutors-tutor-record--couldntload",
-      "flows-admin-tutors-tutor-record--testeditandsave",
-      "flows-admin-tutors-tutor-record--testsavefailureandretry",
-      "flows-admin-tutors-tutor-record--testcanceledit",
-      "flows-admin-tutors-tutor-record--testtabswitching",
-      "flows-admin-tutors-tutor-record--testremovemodalanddismissal",
-      "flows-admin-tutors-tutor-record--testdisabledmenuitems",
-      "flows-admin-tutors-tutor-record--testsidebarclose"
-    ]
+  {
+    title: 'Flows/Admin/Parts/Approvals',
+    targetDocs: 'screens-admin-sessions-approvals-table--docs',
+    hasAutodocs: true,
+    exports: [
+      'PartPageStory',
+      'ToDecide',
+      'AllTutors',
+      'DecisionPanelNoLead',
+      'DecisionPanelFilled',
+      'WeeklyChangeRequest',
+      'NothingToDecide',
+      'RowsSelected',
+      'CountSeveralAsUnexcused',
+      'Decided',
+      'Automated',
+    ],
   },
-  "screens-admin-tutor-record-attendance-strip--docs": {
-    "docs": [],
-    "stories": [
-      "flows-admin-tutors-attendance-strip--default",
-      "flows-admin-tutors-attendance-strip--allattended",
-      "flows-admin-tutors-attendance-strip--missedweeks",
-      "flows-admin-tutors-attendance-strip--excusedweek",
-      "flows-admin-tutors-attendance-strip--nosessionsyet"
-    ]
+  {
+    title: 'Flows/Admin/Tutors',
+    targetDocs: 'screens-admin-tutors--docs',
+    hasAutodocs: false,
+    exports: [
+      'MyTutors',
+      'Loading',
+      'CouldntLoad',
+      'FilterWithNoMatch',
+      'Onboarding',
+      'NoTutorsOnboarding',
+      'AllTutors',
+      'Missing',
+      'TestFilterMissing',
+      'TestSwitchView',
+      'TestSearchAndReset',
+      'TestRowAndHeaderActions',
+      'BulkSelection',
+      'ExportThisList',
+      'ExportSelectedRows',
+      'ReminderSent',
+      'ReminderDidntSend',
+      'ReminderSentToSelectedRows',
+      'SelectedRowsWerentReminded',
+      'TestBulkRemind',
+      'TestModalCountAndExport',
+      'TestBulkExport',
+      'TestExportModalDismissalAndFocus',
+      'TestDismissFlag',
+      'AddOneTutor',
+      'FieldErrors',
+      'DuplicateEmail',
+      'AddDidntWork',
+      'ChooseACSV',
+      'ReadingTheFile',
+      'RowsNeedAttention',
+      'Done',
+      'TestAddOneTutorFlow',
+      'TestFixAttentionRows',
+      'TestChooseFileFlow',
+      'TestImportFlow',
+      'TestAddTutorsDismissAndFocus',
+    ],
   },
-  "flows-admin-overview--docs": {
-    "docs": [],
-    "stories": [
-      "flows-admin-tutors-journey--wholeflow",
-      "flows-admin-tutors-journey--testtutorlist",
-      "flows-admin-tutors-journey--testtutorliststates",
-      "flows-admin-tutors-journey--testremindtutors",
-      "flows-admin-tutors-journey--testtutorrecord",
-      "flows-admin-tutors-journey--testtutorrecordstates",
-      "flows-admin-tutors-journey--testaddtutors"
-    ]
-  }
-};
+  {
+    title: 'Flows/Admin/Tutors/Tutor record',
+    targetDocs: 'screens-admin-tutor-record--docs',
+    hasAutodocs: false,
+    exports: [
+      'Record',
+      'EditProfile',
+      'Saved',
+      'SaveDidntWork',
+      'Status',
+      'Schedule',
+      'RemoveTutor',
+      'RemoveDidntWork',
+      'Loading',
+      'CouldntLoad',
+      'TestEditAndSave',
+      'TestSaveFailureAndRetry',
+      'TestCancelEdit',
+      'TestTabSwitching',
+      'TestRemoveModalAndDismissal',
+      'TestDisabledMenuItems',
+      'TestSidebarClose',
+    ],
+  },
+  {
+    title: 'Flows/Admin/Tutors/Attendance strip',
+    targetDocs: 'screens-admin-tutor-record-attendance-strip--docs',
+    hasAutodocs: false,
+    exports: [
+      'Default',
+      'AllAttended',
+      'MissedWeeks',
+      'ExcusedWeek',
+      'NoSessionsYet',
+    ],
+  },
+  {
+    title: 'Flows/Admin/Tutors journey',
+    targetDocs: 'flows-admin-overview--docs',
+    hasAutodocs: false,
+    exports: [
+      'WholeFlow',
+      'TestTutorList',
+      'TestTutorListStates',
+      'TestRemindTutors',
+      'TestTutorRecord',
+      'TestTutorRecordStates',
+      'TestAddTutors',
+    ],
+  },
+];
 
 test('every retired Admin id opens the live docs page that now holds it', () => {
   const redirectMap = new Map(
@@ -1205,17 +1219,22 @@ test('every retired Admin id opens the live docs page that now holds it', () => 
   };
   walk(new URL('../design-system/src', import.meta.url).pathname);
 
-  let rules = 0;
-  for (const [docs, { docs: docsIds = [], stories = [] }] of Object.entries(RETIRED_ADMIN)) {
-    assert.ok(live.has(docs), `${docs} is the docs entry of a live title`);
-    for (const id of docsIds) {
-      assert.equal(redirectMap.get(`/docs/${id}`), `/docs/${docs}`, `redirect target for /docs/${id}`);
-      rules += 1;
+  let docsRules = 0;
+  let storyRulesCount = 0;
+  for (const { title, targetDocs, hasAutodocs, exports } of RETIRED_ADMIN_SOURCES) {
+    assert.ok(live.has(targetDocs), `${targetDocs} is the docs entry of a live title`);
+    if (hasAutodocs) {
+      const oldDocsId = toId(title, 'Docs');
+      assert.equal(redirectMap.get(`/docs/${oldDocsId}`), `/docs/${targetDocs}`, `redirect target for /docs/${oldDocsId}`);
+      docsRules += 1;
     }
-    for (const id of stories) {
-      assert.equal(redirectMap.get(`/story/${id}`), `/docs/${docs}`, `redirect target for /story/${id}`);
-      rules += 1;
+    for (const exportName of exports) {
+      const oldStoryId = toId(title, storyNameFromExport(exportName));
+      assert.equal(redirectMap.get(`/story/${oldStoryId}`), `/docs/${targetDocs}`, `redirect target for /story/${oldStoryId}`);
+      storyRulesCount += 1;
     }
   }
-  assert.equal(rules, 116);
+  assert.equal(docsRules, 2);
+  assert.equal(storyRulesCount, 110);
+  assert.equal(docsRules + storyRulesCount, 112);
 });

@@ -6,7 +6,7 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 ## Purpose
 
-Admin › Sessions: where a supervisor tracks session schedules and decides late call-offs.
+Admin › Sessions, its Approvals slice: where a supervisor decides late call-offs and weekly changes.
 
 **Summary:** main template `Frame`; patterns the Flow declares: Navigation (`ds guide navigation`), Filtering (`ds guide filtering`), Search (`ds guide search`), Empty (`ds guide empty`), Common actions (`ds guide common-actions`), Notifications (`ds guide notifications`); 0 Screens.
 
@@ -22,17 +22,6 @@ CallOffsToDecide, DecideInThePanel, NothingToDecide, RowsSelected, CountSeveralA
 
 ## Flows
 
-- [Upload a recording after I submitted](../../Post-session/Upload a recording after I submitted.md) — Variant; 1 step
-- [Pick up a fill-in](../../Pre-session/Pick up a fill-in.md) — Happy path; 2 steps
-- [Sign up for a weekly slot](../../Pre-session/Sign up for a weekly slot.md) — Happy path; 2 steps
-- [Call off a session](../../Pre-session/Call off a session.md) — Happy path; 3 steps
-- [Ask for a swap](../../Pre-session/Ask for a swap.md) — Happy path; 3 steps
-- [Sync sessions to my calendar](../../Pre-session/Sync sessions to my calendar.md) — Happy path; 2 steps
-- [Pick another slot when mine filled](../../Pre-session/Pick another slot when mine filled.md) — Exception; 3 steps
-- [Check my schedule](../../Pre-session/Check my schedule.md) — Happy path; 3 steps
-- [Find another fill-in when someone took mine first](../../Pre-session/Find another fill-in when someone took mine first.md) — Exception; 2 steps
-- [Call off a session at short notice](../../Pre-session/Call off a session at short notice.md) — Exception; 3 steps
-- [Take back a call-off](../../Pre-session/Take back a call-off.md) — Variant; 2 steps
 - [Decide late call-offs](../../Pre-session/Decide late call-offs.md) — Exception; 3 steps
 - [Name a new lead before deciding a lead's call-off](../../Pre-session/Name a new lead before deciding a lead's call-off.md) — Exception; 2 steps
 - [Decide weekly slot changes](../../Pre-session/Decide weekly slot changes.md) — Variant; 2 steps

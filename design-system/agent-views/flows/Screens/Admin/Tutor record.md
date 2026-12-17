@@ -6,7 +6,7 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 ## Purpose
 
-Admin › Tutors: a supervisor's view of an individual tutor record.
+Admin › Tutor record: a supervisor's view of an individual tutor record.
 
 **Summary:** main template `Frame`; patterns the Flow declares: Forms (`ds guide forms`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`), Navigation (`ds guide navigation`), Loading (`ds guide loading`), Errors (`ds guide errors`); 0 Screens.
 

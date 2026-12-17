@@ -1,6 +1,7 @@
 import * as preSessionFlows from '@/flows/pre-session/preSessionFlows.js';
 import * as inSessionFlows from '@/flows/in-session/inSessionFlows.js';
 import * as postSessionFlows from '@/flows/post-session/postSessionFlows.js';
+import { displayScreenName } from './FlowPage.jsx';
 import { flowsForScreen as flowsForScreenIn } from './flowsForScreen.js';
 
 /**
@@ -8,7 +9,7 @@ import { flowsForScreen as flowsForScreenIn } from './flowsForScreen.js';
  * Shared across Toolkit Flow pages, Screen pages, and Toolkit Overview so links stay in sync.
  */
 export const TOOLKIT_SCREEN_LINKS = {
-    Sessions: 'screens-toolkit-sessions--docs',
+    'Toolkit/Sessions': 'screens-toolkit-sessions--docs',
     'Session view': 'screens-toolkit-session-view--docs',
     Reflection: 'screens-toolkit-reflection--docs',
     'No-show': 'screens-toolkit-no-show--docs',
@@ -19,7 +20,7 @@ export const TOOLKIT_SCREEN_LINKS = {
 };
 
 export const TOOLKIT_STATES_PREFIXES = {
-    Sessions: 'screens-toolkit-sessions-states',
+    'Toolkit/Sessions': 'screens-toolkit-sessions-states',
     'Session view': 'screens-toolkit-session-view-states',
     Reflection: 'screens-toolkit-reflection-states',
     'No-show': 'screens-toolkit-no-show-states',
@@ -30,8 +31,8 @@ export const TOOLKIT_STATES_PREFIXES = {
 };
 
 /** Ordered list of Toolkit Screens for overview tables. */
-export const TOOLKIT_SCREENS = Object.entries(TOOLKIT_SCREEN_LINKS).map(([name, docsId]) => ({
-    name,
+export const TOOLKIT_SCREENS = Object.entries(TOOLKIT_SCREEN_LINKS).map(([key, docsId]) => ({
+    name: displayScreenName(key),
     docsId,
 }));
 

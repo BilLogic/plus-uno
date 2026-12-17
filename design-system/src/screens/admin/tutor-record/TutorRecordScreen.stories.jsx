@@ -25,7 +25,7 @@ const renderScreenDocs = () => (
 );
 
 /**
- * Admin › Tutors: a supervisor's view of an individual tutor record.
+ * Admin › Tutor record: a supervisor's view of an individual tutor record.
  */
 export default {
     title: 'Screens/Admin/Tutor record',
@@ -48,7 +48,7 @@ export const TutorRecord = {
         const canvas = within(canvasElement);
 
         await expect(canvas.getByRole('heading', { level: 1, name: 'Tutor record' })).toBeInTheDocument();
-        await expect(canvas.getByText(/^Admin › Tutors: a supervisor's view of an individual tutor record/)).toBeInTheDocument();
+        await expect(canvas.getByText(/^Admin › Tutor record: a supervisor's view of an individual tutor record/)).toBeInTheDocument();
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'States' })).toBeInTheDocument();
         const combobox = canvas.getByRole('combobox');

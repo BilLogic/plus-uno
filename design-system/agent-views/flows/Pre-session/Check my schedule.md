@@ -12,17 +12,17 @@ As a tutor, I want to view my sessions on the Calendar week grid, scan Schedule 
 ## Steps
 
 1. In Schedule set to Calendar, review your week Monday to Friday with Today, Previous week, and Next week; today's session shows when joining opens and offers Open session.
-   - **Screen:** Sessions
+   - **Screen:** Toolkit/Sessions
    - **State:** `ScheduleCalendar`
    - **Parts:** Sessions table
 
 2. Switch Schedule to List on Mine to filter by range (Show: This week, Next week, This month, or Semester), search sessions, or switch to All sessions; Open to you sits above Schedule.
-   - **Screen:** Sessions
+   - **Screen:** Toolkit/Sessions
    - **State:** `OpenToYouSchedule`
    - **Parts:** Sessions table
 
 3. Review past sessions under the Earlier band at the top of Mine, where an owed reflection warns "1 need you" with Start reflection and reflected rows open read-only.
-   - **Screen:** Sessions
+   - **Screen:** Toolkit/Sessions
    - **State:** `Earlier`
    - **Parts:** Sessions table
 

@@ -25,7 +25,7 @@ const renderScreenDocs = () => (
 );
 
 /**
- * Admin › Sessions: where a supervisor tracks session schedules and decides late call-offs.
+ * Admin › Sessions, its Approvals slice: where a supervisor decides late call-offs and weekly changes.
  */
 export default {
     title: 'Screens/Admin/Sessions',
@@ -48,7 +48,7 @@ export const Sessions = {
         const canvas = within(canvasElement);
 
         await expect(canvas.getByRole('heading', { level: 1, name: 'Sessions' })).toBeInTheDocument();
-        await expect(canvas.getByText(/^Admin › Sessions: where a supervisor tracks session schedules/)).toBeInTheDocument();
+        await expect(canvas.getByText(/^Admin › Sessions, its Approvals slice: where a supervisor decides late call-offs and weekly changes/)).toBeInTheDocument();
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'States' })).toBeInTheDocument();
         const combobox = canvas.getByRole('combobox');

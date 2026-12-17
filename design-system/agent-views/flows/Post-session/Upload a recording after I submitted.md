@@ -12,7 +12,7 @@ As a tutor, I want to find an earlier session whose recording upload stopped and
 ## Steps
 
 1. In Toolkit › Sessions, look under the Earlier band in Mine for a past session whose recording upload stopped and offers the Upload button.
-   - **Screen:** Sessions
+   - **Screen:** Toolkit/Sessions
    - **State:** `Earlier`
    - **Parts:** Sessions table
 

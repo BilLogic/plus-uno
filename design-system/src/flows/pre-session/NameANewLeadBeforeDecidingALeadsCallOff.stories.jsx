@@ -41,6 +41,7 @@ export const NameANewLeadBeforeDecidingALeadsCallOff = {
             'screens-admin-sessions-states--decide-in-the-panel',
         ]);
         await expect(canvas.getByText(NAME_A_NEW_LEAD_BEFORE_DECIDING_A_LEADS_CALL_OFF.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Admin/Sessions' })).toHaveAttribute('href', './?path=/docs/screens-admin-sessions--docs');
+        await expect(canvas.getByRole('link', { name: 'Sessions' })).toHaveAttribute('href', './?path=/docs/screens-admin-sessions--docs');
+        await expect(canvas.getAllByRole('link', { name: 'Open the Sessions screen' })).toHaveLength(2);
     },
 };
