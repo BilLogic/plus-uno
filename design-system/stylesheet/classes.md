@@ -72,7 +72,7 @@ and markup come from the component's source and docs
 | `Heading` | `.plus-heading` |  |  |
 | `Icon` | `.plus-icon` | `--color-brand` `--color-danger` `--color-default` `--color-disabled` `--color-discovery` `--color-information` `--color-inverse` `--color-selected` `--color-subtle` `--color-subtlest` `--color-success` `--color-warning` `--color-warning-inverse` `--size-12` `--size-16` |  |
 | `IconButton` | `.plus-btn` | `--ai` `--circle` `--compact` `--danger` `--danger-link` `--default` `--discovery` `--fit-container` `--icon-only` `--link` `--loading` `--primary` `--selected` `--spacious` `--subtle` `--warning` |  |
-| `Illustration` | `.plus-illustration` | `--advocacy` `--all` `--approximately-equal` `--divider` `--dot` `--equal` `--mastering-content` `--pi` `--relationships` `--root` `--scene` `--social-emotional` `--technology` | `__body` `__lines` `__scene` |
+| `Illustration` | `.plus-illustration` | `--all` `--approximately-equal` `--divider` `--dot` `--equal` `--pi` `--root` `--scene` | `__body` `__lines` `__scene` |
 | `Image` | `.plus-image` | `--container` `--dark` `--light` `--natural` |  |
 | `InlineEdit` | `.plus-inline-edit` | `--compact` | `__actions` `__anchor` `__hint` `__placeholder` `__read` `__read--fill` `__text` |
 | `InlineEditableTextfield` | `.plus-inline-edit` | `--compact` | `__actions` `__anchor` `__hint` `__placeholder` `__read` `__read--fill` `__text` |

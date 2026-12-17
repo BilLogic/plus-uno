@@ -62,19 +62,19 @@ const tileChoices = [
         value: 'mastering-content',
         label: 'Mastering content',
         description: 'Build concept fluency step by step.',
-        illustration: <Illustration character="mastering-content" size={96} />,
+        illustration: <Illustration character="root" size={96} />,
     },
     {
         value: 'advocacy',
         label: 'Student advocacy',
         description: 'Coach students to ask for what they need.',
-        illustration: <Illustration character="advocacy" size={96} />,
+        illustration: <Illustration character="equal" size={96} />,
     },
     {
         value: 'technology',
         label: 'Session tools',
         description: 'Practice whiteboards and shared notes.',
-        illustration: <Illustration character="technology" size={96} />,
+        illustration: <Illustration character="pi" size={96} />,
     },
 ];
 

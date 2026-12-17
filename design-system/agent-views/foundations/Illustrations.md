@@ -10,7 +10,7 @@ Drawn moments of online tutoring for the views a person meets once.
 
 ## Overview
 
-PLUS illustrations are scenes: a tutor and a student in an online session, or the objects of one, drawn with a bold ink line in a few flat colors. A scene goes where there is room for it, on a full view a person meets once. The 12 older characters stay for small slots, where a scene stops reading, until spot drawings replace them. See Illustration for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the Illustration kit. Decide first that an illustration is needed.
+PLUS illustrations are scenes: a tutor and a student in an online session, or the objects of one, drawn with a bold ink line in a few flat colors. A scene goes where there is room for it, on a full view a person meets once. The seven math characters stay for small slots, where a scene stops reading, until spot drawings replace them. See Illustration for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the Illustration kit. Decide first that an illustration is needed.
 
 ## Scenes
 
@@ -28,30 +28,20 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
 
 ### Empty and error states
 
-## Legacy characters
+## Math characters
 
-The characters remain for slots under 160: choice tiles, the role picker and lesson cards. Use a scene anywhere a scene fits. The five competency area characters each stand for an area; the seven math characters stand for general moments and take an accent hue.
+The math characters are for slots under 160: choice tiles, the role picker and lesson cards. Use a scene anywhere a scene fits. They stand for general moments and take an accent hue.
 
 | Moment | Character |
 | --- | --- |
-| A lesson, card or page about one competency area | That area's character: `mastering-content`, `advocacy`, `technology`, `relationships` or `social-emotional`. |
 | General moments: empty state, welcome, completion | A math character: `dot`, `approximately-equal`, `root`, `all`, `pi`, `equal` or `divider`. |
 
-### Competency area characters
+### Color mapping
 
-### Math characters
-
-### Color and competency area mapping
-
-All 12 bodies sit at one mid strength so the set reads equally light in Light and Dark. Competency area characters take `color/background/competency/<area>/subtle`. Math characters take `color/background/accent/<hue>/subtle` (red, blue, green or purple) and never a competency area hue. Line work takes `color/icon/subtle`.
+All seven bodies sit at one mid strength so the set reads equally light in Light and Dark. Math characters take `color/background/accent/<hue>/subtle` (red, blue, green or purple) and never a competency area hue. Line work takes `color/icon/subtle`.
 
 | Character | Body token |
 | --- | --- |
-| mastering content | `--ds-background-competency-mastering-content-subtle` |
-| advocacy | `--ds-background-competency-advocacy-subtle` |
-| technology | `--ds-background-competency-technology-tools-subtle` |
-| relationships | `--ds-background-competency-relationship-subtle` |
-| social emotional | `--ds-background-competency-social-emotional-subtle` |
 | dot · pi | `--ds-background-accent-red-subtle` |
 | approximately equal · equal | `--ds-background-accent-blue-subtle` |
 | root · divider | `--ds-background-accent-green-subtle` |
@@ -65,7 +55,7 @@ All 12 bodies sit at one mid strength so the set reads equally light in Light an
 | Full-view empty or error state | Yes | One scene above the message, at 240. |
 | Empty state on a card that repeats | No | An icon, or nothing: a picture on every card turns into noise. |
 | Lesson cover | Yes | The scene drawn for that lesson. |
-| Choice tiles and competency area headers | Yes | A legacy character, at 48 or 96. |
+| Choice tiles, the role picker and lesson cards | Yes | A math character, at 48 or 96. |
 | Tables, forms and toolbars | No | Working surfaces. Use icons or copy instead. |
 | Inline errors and buttons | No | These need words, not mood. Use a Banner. |
 
@@ -76,13 +66,6 @@ All 12 bodies sit at one mid strength so the set reads equally light in Light an
 - Other visuals have their own components: `Avatar` for people, `Icon` for actions, `Logo` for brand, `Image` for photos.
 
 ## Do and don't
-
-### Match the character to its competency area
-
-The body color stands for the area, so a character only appears with its own area.
-
-Do: The technology character with the Technology & tools lesson.
-Don't: The mastering content character on a Relationships lesson.
 
 ### Keep the proportions
 
