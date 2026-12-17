@@ -106,14 +106,12 @@ export const HomeOverview = () => (
                     <thead>
                         <tr>
                             <th style={cellHead}>Screen</th>
-                            <th style={cellHead}>Purpose</th>
                             <th style={cellHead}>Link</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
                             <td style={{ ...cell, fontWeight: 'var(--type-weight-medium)' }}>Home</td>
-                            <td style={{ ...cell, color: 'var(--ds-text-subtle)' }}>{HOME_PURPOSE}</td>
                             <td style={cell}>
                                 <Link href={`./?path=/docs/${HOME_DOCS_ID}`} aria-label="Open Home">Open</Link>
                             </td>

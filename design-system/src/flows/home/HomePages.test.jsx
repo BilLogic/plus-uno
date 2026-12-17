@@ -80,7 +80,7 @@ describe('Flows › Home › Overview', () => {
 
 describe('Flows › Home › Flow records', () => {
     it('gives each Flow a story, steps and a Done when line', () => {
-        expect(HOME_FLOWS).toHaveLength(12);
+        expect(HOME_FLOWS).toHaveLength(13);
         for (const flow of HOME_FLOWS) {
             expect(flow.story, `${flow.name} has no user story`).toMatch(/^As an? /);
             expect(flow.steps.length, `${flow.name} has no steps`).toBeGreaterThan(0);
