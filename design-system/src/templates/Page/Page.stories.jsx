@@ -102,6 +102,7 @@ export const HeaderAndBanner = {
 
 /** Optional slots leave no empty regions, and children-only Pages keep their layout. */
 export const OptionalSlots = {
+    parameters: { redline: { gallery: true } },
     render: () => (
         <>
             <Page data-testid="legacy" title="Legacy title"><p>Legacy content</p></Page>

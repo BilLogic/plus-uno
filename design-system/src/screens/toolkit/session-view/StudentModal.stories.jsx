@@ -133,6 +133,7 @@ export default {
 
 /** The full Part page. */
 export const PartPageStory = {
+    parameters: { redline: { gallery: true } },
     name: 'Student modal',
     render: renderPage,
     play: async ({ canvasElement }) => {

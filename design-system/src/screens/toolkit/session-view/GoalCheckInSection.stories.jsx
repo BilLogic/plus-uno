@@ -138,6 +138,7 @@ export default {
 
 /** The full Part page. */
 export const PartPageStory = {
+    parameters: { redline: { gallery: true } },
     name: 'Goal check-in section',
     render: renderPage,
     play: async ({ canvasElement }) => {

@@ -62,6 +62,7 @@ const TEST = ['!dev'];
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
+    parameters: { redline: { gallery: true } },
     name: 'Onboarding module card (Lead tutor)',
     tags: TEST,
     render: renderPage,

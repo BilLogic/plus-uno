@@ -56,6 +56,7 @@ export default {
 };
 
 export const PartPageStory = {
+    parameters: { redline: { gallery: true } },
     name: 'No-show modal',
     render: renderPage,
     play: async ({ canvasElement }) => {

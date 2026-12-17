@@ -50,6 +50,7 @@ export const Overview = {
 };
 
 export const Appearances = {
+    parameters: { redline: { gallery: true } },
     render: () => (
         <div style={row}>
             {['default', 'primary'].map((appearance) => (
@@ -136,7 +137,7 @@ export const States = {
 
 /** Each half takes its own hovered step; the seam does not change either. */
 export const HoveredState = {
-    parameters: { docs: { disable: true } },
+    parameters: { docs: { disable: true }, redline: { gallery: true } },
     render: () => (
         <SplitButton>
             <Button text="Publish hover" appearance="primary" />
@@ -152,7 +153,7 @@ export const HoveredState = {
 
 /** Each half takes its own pressed step. */
 export const PressedState = {
-    parameters: { docs: { disable: true } },
+    parameters: { docs: { disable: true }, redline: { gallery: true } },
     render: () => (
         <SplitButton>
             <Button text="Publish press" appearance="primary" />

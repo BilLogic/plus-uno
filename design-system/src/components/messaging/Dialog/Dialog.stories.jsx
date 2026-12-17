@@ -424,6 +424,7 @@ export const Overview = {
 
 /** Footer actions: 4-track placement inside Dialog padding, spacious (48) fit buttons, no Cancel. */
 export const FooterLayouts = {
+    parameters: { redline: { gallery: true } },
     render: () => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', '--plus-overlay-screen': '1024px' /* token gap: 1024px */, width: '100%' }}>
             <Dialog
@@ -654,3 +655,7 @@ export const TestBodyScrollbar = {
         await expect(style.scrollbarColor.endsWith('rgba(0, 0, 0, 0)'), 'the track is clear').toBe(true);
     },
 };
+
+// Side-by-side examples, not one view: the one-per-view redline rules skip them.
+Content.parameters = { redline: { gallery: true } };
+Layout.parameters = { redline: { gallery: true } };

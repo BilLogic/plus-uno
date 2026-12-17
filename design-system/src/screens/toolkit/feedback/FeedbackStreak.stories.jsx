@@ -54,6 +54,7 @@ export default {
 export const PartPageStory = {
     name: 'Feedback streak',
     parameters: {
+        redline: { gallery: true },
         a11y: {
             config: {
                 // The Part page draws the streak several times (the part, anatomy, states), so their regions share one name.

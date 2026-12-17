@@ -65,6 +65,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
+    parameters: { redline: { gallery: true } },
     name: 'Report card',
     render: renderPage,
     play: async ({ canvasElement }) => {

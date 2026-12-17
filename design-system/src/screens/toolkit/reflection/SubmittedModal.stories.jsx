@@ -74,6 +74,7 @@ export default {
 };
 
 export const PartPageStory = {
+    parameters: { redline: { gallery: true } },
     name: 'Submitted modal',
     render: renderPage,
     play: async ({ canvasElement }) => {
