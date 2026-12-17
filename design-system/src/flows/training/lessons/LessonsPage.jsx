@@ -6,6 +6,7 @@ import {
     EmptyState,
     Flag,
     FlagGroup,
+    Illustration,
     Sidebar,
     Skeleton,
     Tabs,
@@ -222,6 +223,7 @@ export const LessonsPageBody = ({
                         )}
                     >
                         <EmptyState
+                            image={<Illustration scene="couldnt-load" size={240} />}
                             header="Couldn't load lessons"
                             description="Check your connection and try again."
                             primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}

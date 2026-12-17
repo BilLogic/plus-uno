@@ -171,7 +171,7 @@ The person may not remember a filter set last week. "No students match these fil
 
 **Checked:** Review
 
-An illustration for a full view a person meets once, such as a new tutor's first day; an icon on anything that repeats, such as a card on a home page. Illustrations arrive with the character work .
+An illustration for a full view a person meets once, such as a new tutor's first day; an icon on anything that repeats, such as a card on a home page. Use the scene for the moment from Illustrations: Couldn't load when a view fails to load, No students yet for an empty roster.
 
 ## In code
 

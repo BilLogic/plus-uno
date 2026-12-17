@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import {
     Button,
     EmptyState,
+    Illustration,
     PopupSelect,
     SearchField,
     Skeleton,
@@ -225,6 +226,7 @@ export const ClipLibrary = ({
             return (
                 <div role="alert">
                     <EmptyState
+                        image={<Illustration scene="couldnt-load" size={240} />}
                         header="Could not load clips"
                         description="Something went wrong loading the clip library. Try again."
                         primaryAction={<Button appearance="default" text="Try again" onClick={onRetry} />}

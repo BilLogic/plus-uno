@@ -1,9 +1,10 @@
 import React from 'react';
-import { expect, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import Illustration, {
     ILLUSTRATION_CHARACTERS,
+    ILLUSTRATION_SCENES,
     ILLUSTRATION_SIZES,
     SMART_CHARACTERS,
     MATH_CHARACTERS,
@@ -140,6 +141,47 @@ Gallery.play = async ({ canvasElement }) => {
     }
     await expectTokenColors(canvasElement, ILLUSTRATION_CHARACTERS);
     await expect(canvas.queryAllByRole('img')).toHaveLength(0);
+};
+
+/* ----------------------------------------------------------------- scenes */
+
+export const Scenes = () => (
+    <div style={gallery}>
+        {ILLUSTRATION_SCENES.map((scene) => (
+            <Illustration key={scene} scene={scene} size={240} data-testid={scene} />
+        ))}
+    </div>
+);
+
+/**
+ * Every scene loads and lays out at the width it was given, its height from
+ * its own proportions, and stays decorative: nothing is announced.
+ */
+Scenes.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const scene of ILLUSTRATION_SCENES) {
+        const frame = canvas.getByTestId(scene);
+        // Drawn inline once fetched, so the page's tokens reach the blob.
+        await waitFor(() => expect(frame.querySelector('svg'), `${scene} drawn inline`).toBeTruthy(), { timeout: 5000 });
+        const box = frame.getBoundingClientRect();
+        await expect(Math.round(box.width), `${scene} width`).toBe(240);
+        await expect(box.height, `${scene} has height`).toBeGreaterThan(100);
+        await expect(frame.getAttribute('aria-hidden'), `${scene} decorative`).toBe('true');
+    }
+    // The blob takes the page's sunken surface, so it follows the color mode.
+    const blob = canvas.getByTestId('couldnt-load').querySelector('.blob');
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--ds-surface-sunken)';
+    canvasElement.append(probe);
+    await expect(getComputedStyle(blob).fill).toBe(getComputedStyle(probe).color);
+    probe.remove();
+    await expect(canvas.queryAllByRole('img')).toHaveLength(0);
+};
+
+export const TitledScene = () => <Illustration scene="couldnt-load" size={160} title="A student holding two unplugged cable ends" />;
+TitledScene.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('img', { name: 'A student holding two unplugged cable ends' })).toBeTruthy();
 };
 
 /* ----------------------------------------------------------------- groups */
@@ -291,6 +333,7 @@ Interactive.args = {
 };
 Interactive.argTypes = {
     character: { control: 'select', options: ILLUSTRATION_CHARACTERS },
+    scene: { control: 'select', options: [undefined, ...ILLUSTRATION_SCENES] },
     size: { control: { type: 'number', min: 24, step: 8 } },
     title: { control: 'text' },
 };
