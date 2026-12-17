@@ -3,8 +3,8 @@ import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import { markersLevelWithParts } from '@/storybook-docs/lib/anatomy-asserts.js';
-import LoginCard from './LoginCard.jsx';
-import { LOGIN_USER } from './fixtures.js';
+import LoginCard from '@/flows/login/LoginCard.jsx';
+import { LOGIN_USER } from '@/flows/login/fixtures.js';
 import * as stories from './LoginCard.stories.jsx';
 
 export const ANATOMY = [
@@ -38,7 +38,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Login/Parts/Log in card',
+    title: 'Screens/Login/Log in/Login card',
     component: LoginCard,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],
@@ -61,7 +61,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
-    name: 'Log in card',
+    name: 'Login card',
     render: renderPage,
     play: async ({ canvasElement }) => {
         const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [data-testid="login-card"]');

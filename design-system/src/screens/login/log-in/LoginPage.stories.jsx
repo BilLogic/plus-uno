@@ -2,45 +2,17 @@ import React from 'react';
 import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import LoginShell from './LoginShell.jsx';
-import * as stories from './LoginShell.stories.jsx';
-
-const renderPage = () => (
-    <PartPage
-        part="LoginShell"
-        flow="Login"
-        component={LoginShell}
-        stories={stories}
-        defaultProps={{
-            title: 'Log in to PLUS',
-            description: 'Use the Google account your invitation went to.',
-            style: { minBlockSize: 'auto' },
-            children: (
-                <div
-                    style={{
-                        padding: 'var(--pad-y-lg)',
-                        textAlign: 'center',
-                        backgroundColor: 'var(--ds-surface-sunken)',
-                        border: 'var(--border-width-default) solid var(--ds-border)',
-                        borderRadius: 'var(--card-radius, var(--radius-md))',
-                        color: 'var(--ds-text-subtle)',
-                    }}
-                >
-                    Primary content
-                </div>
-            ),
-        }}
-    />
-);
+import LoginPage from '@/flows/login/LoginPage.jsx';
+import * as stories from './LoginPage.stories.jsx';
 
 export default {
-    title: 'Flows/Login/Parts/Login shell',
-    component: LoginShell,
+    title: 'Screens/Login/Log in/Login page',
+    component: LoginPage,
     tags: ['autodocs'],
     parameters: {
         layout: 'fullscreen',
         docs: {
-            page: renderPage,
+            page: () => renderPage(),
         },
     },
     args: {
@@ -50,9 +22,39 @@ export default {
     },
 };
 
+function renderPage() {
+    return (
+        <PartPage
+            part="LoginPage"
+            flow="Login"
+            component={LoginPage}
+            stories={stories}
+            defaultProps={{
+                title: 'Log in to PLUS',
+                description: 'Use the Google account your invitation went to.',
+                style: { minBlockSize: 'auto' },
+                children: (
+                    <div
+                        style={{
+                            padding: 'var(--pad-y-lg)',
+                            textAlign: 'center',
+                            backgroundColor: 'var(--ds-surface-sunken)',
+                            border: 'var(--border-width-default) solid var(--ds-border)',
+                            borderRadius: 'var(--card-radius, var(--radius-md))',
+                            color: 'var(--ds-text-subtle)',
+                        }}
+                    >
+                        Primary content
+                    </div>
+                ),
+            }}
+        />
+    );
+}
+
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
-    name: 'Login shell',
+    name: 'Login page',
     render: renderPage,
     play: async ({ canvasElement }) => {
         const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] .plus-template-page');

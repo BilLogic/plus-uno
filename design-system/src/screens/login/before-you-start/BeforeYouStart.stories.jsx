@@ -1,14 +1,14 @@
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import BeforeYouStartPage from './BeforeYouStartPage.jsx';
-import { LOGIN_USER } from './fixtures.js';
+import BeforeYouStartPage from '@/flows/login/BeforeYouStartPage.jsx';
+import { LOGIN_USER } from '@/flows/login/fixtures.js';
 
 /**
  * Flows › Login › Before you start: the agreement step a tutor sees at first login.
  * Covers the one required box, its validation, and the saving states.
  */
 export default {
-    title: 'Flows/Login/Before you start',
+    title: 'Screens/Login/Before you start/States',
     component: BeforeYouStartPage,
     tags: ['!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },
