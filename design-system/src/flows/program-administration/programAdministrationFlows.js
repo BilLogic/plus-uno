@@ -84,7 +84,7 @@ export const MOVE_BETWEEN_AREAS_OF_THE_APP = {
     id: 'program-administration-move-between-areas-of-the-app',
     docsId: 'flows-program-administration-move-between-areas-of-the-app--docs',
     name: 'Move between areas of the app',
-    story: 'As a tutor or supervisor, I want to move between areas of the app via the Sidebar and account menu so that I can complete tasks across Home, Reflections, Lessons, and Tutors.',
+    story: 'As a tutor, I want to move between areas of the app via the Sidebar and account menu so that I can complete tasks across Home, Reflections and Lessons.',
     role: 'Tutor',
     kind: 'Happy path',
     steps: [

@@ -2,7 +2,7 @@
 
 # Move between areas of the app
 
-As a tutor or supervisor, I want to move between areas of the app via the Sidebar and account menu so that I can complete tasks across Home, Reflections, Lessons, and Tutors.
+As a tutor, I want to move between areas of the app via the Sidebar and account menu so that I can complete tasks across Home, Reflections and Lessons.
 
 - **Kind:** Happy path
 - **Role:** Tutor
