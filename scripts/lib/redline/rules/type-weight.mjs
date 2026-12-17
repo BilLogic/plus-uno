@@ -189,7 +189,8 @@ export default {
           }
         }
         const expected = isSelected ? 500 : 400;
-        if (weight !== expected) {
+        // A pagination page is a button label: medium.
+        if (weight !== expected && !(weight === 500 && e.textContext?.pagination)) {
           findings.push({
             selector: e.selector,
             label: e.label,

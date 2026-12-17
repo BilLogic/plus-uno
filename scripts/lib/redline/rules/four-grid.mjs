@@ -34,7 +34,8 @@ export default {
 
       if (e.textOnly) continue;
 
-      const isRow = Boolean(e.row || e.tag === 'tr' || e.role === 'row' || e.nav?.part === 'row');
+      // A pagination page is judged on its 32 pill, not the 30 button inside it.
+      const isRow = !e.inPagination && Boolean(e.row || e.tag === 'tr' || e.role === 'row' || e.nav?.part === 'row');
       const isOtherControl = Boolean(e.control && e.control !== 'button' && e.control !== 'field');
       const isFixed = Boolean(e.fixed || e.fixedHeight);
 

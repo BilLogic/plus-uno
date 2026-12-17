@@ -35,3 +35,12 @@ test('type-weight: initials have no weight clause; 600 on them still reports', (
   assert.deepEqual(run([init('500')], 'type-weight'), []);
   assert.equal(run([init('600')], 'type-weight').length, 1);
 });
+
+test('type-weight: a button, tab, menu or segmented label and a pagination page are medium (Typography § Labels); plain body at 500 still reports', () => {
+  assert.deepEqual(run([text({ fontWeight: '500', textContext: { inControl: true } })], 'type-weight'), []);
+  const page = el({ id: 'pg', nav: { region: 'pgnav', depth: 1, part: 'row' }, text: null, children: 1 });
+  const nav = el({ id: 'pgnav', tag: 'nav' });
+  const label = text({ parent: 'pg', fontWeight: '500', textContext: { inControl: true, pagination: true } });
+  assert.deepEqual(run([nav, page, label], 'type-weight'), []);
+  assert.equal(run([text({ fontWeight: '500', textContext: {} })], 'type-weight').length, 1);
+});

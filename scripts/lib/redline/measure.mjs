@@ -166,7 +166,7 @@ export function measure(parts = {}) {
   /** Components that set their own radius from their own token: a Tile, a Tag, an Avatar, a Checkbox, a choice. */
   const OWN_RADIUS = '[class*="plus-tile"], [class*="plus-tag"], [class*="plus-count"], [class*="plus-avatar"], [class*="plus-date-tag"], [class*="plus-status"], [class*="checkbox"], [class*="radio"]';
   /** The header rows a compact (24) button is right in: Section, Card, Modal and Panel. */
-  const HEADER_ROWS = '.plus-template-section-header, .plus-template-card-header, .plus-dialog-header, .plus-panel-header';
+  const HEADER_ROWS = '.plus-template-section-header, .plus-template-section-title-row, .plus-template-section-actions, .plus-template-card-header, .plus-dialog-header, .plus-panel-header';
   const INLINE = new Set(['inline', 'contents', 'none']);
   const inFlow = (el) =>
     [...el.children].filter((c) => {
@@ -551,6 +551,8 @@ export function measure(parts = {}) {
     inHead: Boolean(el.closest('th, [role=columnheader]')),
     titled: Boolean(el.closest('[class*="-title"], [class*="__title"], [class*="-heading"]')),
     unread: Boolean(el.closest('.plus-notification-item--unread')),
+    inControl: Boolean(el.closest('button, a.plus-btn, [role=tab], [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=option]')),
+    pagination: Boolean(el.closest('.plus-pagination')),
   });
   /** Text of something switched off: a disabled control, the label of one, or a disabled item or field (exempt from contrast, WCAG 1.4.3). */
   const disabledTextOf = (el) =>
@@ -662,6 +664,7 @@ export function measure(parts = {}) {
       ownRadius: Boolean(el.closest(OWN_RADIUS)),
       inTableRow: Boolean(source.closest('tr, [role=row]') || el.closest('tr, [role=row]')),
       inTableHead: Boolean(source.closest('th, [role=columnheader]')),
+      inPagination: Boolean(source.closest('.plus-pagination')),
       inHeaderRow: Boolean(source.closest(HEADER_ROWS)),
       inPopup: Boolean(source.closest('.plus-popup, .plus-dropdown-menu, .plus-listbox')),
       bullets: Boolean(nav && getComputedStyle(source.matches('li') ? source : (source.closest('li') ?? source)).listStyleType !== 'none' && source.closest('li')),

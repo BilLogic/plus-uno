@@ -85,3 +85,13 @@ test('one-h1, one-primary and one-raised-card skip a story marked as a gallery',
   assert.equal(run(raised, 'one-raised-card').length, 1);
   assert.deepEqual(run(raised, 'one-raised-card', { gallery: true }), []);
 });
+
+test('four-grid: a pagination page is judged on its 32 pill, not its 30 button; another 30 row still reports', () => {
+  const row = (props) => el({ nav: { region: 'r', depth: 1, part: 'row' }, box: { width: 30, height: 30 }, ...props });
+  assert.deepEqual(run([row({ inPagination: true })], 'four-grid'), []);
+  assert.equal(run([row()], 'four-grid').length, 1);
+});
+
+test('pointer-target: Section action rows take compact buttons', () => {
+  assert.deepEqual(run([btn({ box: { width: 24, height: 24 }, inHeaderRow: true })], 'pointer-target'), []);
+});
