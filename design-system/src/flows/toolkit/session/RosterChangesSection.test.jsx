@@ -154,10 +154,10 @@ describe('Flows › Toolkit › Parts › Roster changes', () => {
         const { rerender } = render(<RosterChangesSection report={EMPTY_REPORT} errors={{ change: 'Pick what changed' }} />);
         expect(screen.getByText('Pick what changed')).toBeInTheDocument();
         expect(screen.queryByRole('textbox', { name: 'Which class now?' })).toBeNull();
-        rerender(<RosterChanges report={{ ...EMPTY_REPORT, change: 'moved' }} errors={{ detail: 'Add the class' }} />);
+        rerender(<RosterChangesSection report={{ ...EMPTY_REPORT, change: 'moved' }} errors={{ detail: 'Add the class' }} />);
         const group = screen.getByRole('radiogroup', { name: 'What changed?' });
         expect(within(group).getByRole('textbox', { name: 'Which class now?' })).toHaveAttribute('aria-invalid', 'true');
-        rerender(<RosterChanges report={{ ...EMPTY_REPORT, change: 'same' }} records={MATCH_RECORDS} />);
+        rerender(<RosterChangesSection report={{ ...EMPTY_REPORT, change: 'same' }} records={MATCH_RECORDS} />);
         expect(within(group).getByRole('radiogroup', { name: 'Which record?' })).toBeInTheDocument();
         expect(screen.queryByRole('textbox', { name: 'Which class now?' })).toBeNull();
     });
