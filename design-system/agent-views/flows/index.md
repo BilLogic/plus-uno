@@ -4,10 +4,16 @@
 
 A Flow is one user story as a series of Screens built from Core, with a Storybook face: Flows by phase (`Flows/<Phase>/<Flow>`), Screens by area (`Screens/<Area>/<Screen>`) with Parts nested, and legacy area flows until they move. This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow's Screens and what each is built from.
 
+## In-session
+
+- [Join my session on time](In-session/Join my session on time.md) — 1 step
+
 ## Onboarding
 
 - [Accept the tutor agreements](Onboarding/Accept the tutor agreements.md) — 3 steps
 - [Ask for access when I have no invitation](Onboarding/Ask for access when I have no invitation.md) — 1 step
+- [Finish onboarding to unlock sign-up](Onboarding/Finish onboarding to unlock sign-up.md) — 2 steps
+- [Get started as a new tutor](Onboarding/Get started as a new tutor.md) — 3 steps
 - [Log back in after a timeout](Onboarding/Log back in after a timeout.md) — 2 steps
 - [Log in](Onboarding/Log in.md) — 2 steps
 - [Log out](Onboarding/Log out.md) — 3 steps
@@ -15,19 +21,43 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Try again after a failed log-in](Onboarding/Try again after a failed log-in.md) — 1 step
 - [Try again when my agreement did not save](Onboarding/Try again when my agreement did not save.md) — 1 step
 
+## Post-session
+
+- [Claim and share my Certified Tutor certificate](Post-session/Claim and share my Certified Tutor certificate.md) — 1 step
+- [Work through what I owe](Post-session/Work through what I owe.md) — 2 steps
+
 ## Pre-session
 
+- [Act on my latest notice](Pre-session/Act on my latest notice.md) — 1 step
 - [Ask for a swap](Pre-session/Ask for a swap.md) — 3 steps
 - [Call off a session](Pre-session/Call off a session.md) — 3 steps
+- [Check today's sessions and fill-ins (Supervisor)](Pre-session/Check today's sessions and fill-ins (Supervisor).md) — 1 step
 - [Pick up a fill-in](Pre-session/Pick up a fill-in.md) — 2 steps
+- [See when my next session starts](Pre-session/See when my next session starts.md) — 2 steps
+- [See when the session I lead starts (Lead tutor)](Pre-session/See when the session I lead starts (Lead tutor).md) — 4 steps
+- [Settle my To do list (Supervisor)](Pre-session/Settle my To do list (Supervisor).md) — 3 steps
 - [Sign up for a weekly slot](Pre-session/Sign up for a weekly slot.md) — 2 steps
 - [Sync sessions to my calendar](Pre-session/Sync sessions to my calendar.md) — 2 steps
+- [Try again when call-offs did not load (Supervisor)](Pre-session/Try again when call-offs did not load (Supervisor).md) — 1 step
+- [Try again when my sessions did not load](Pre-session/Try again when my sessions did not load.md) — 1 step
 
 ## Program Administration
 
+- [Check whether tutors are keeping up (Supervisor)](Program Administration/Check whether tutors are keeping up (Supervisor).md) — 1 step
 - [Read my updates in the Inbox](Program Administration/Read my updates in the Inbox.md) — 3 steps
 
 ## Screens
+
+### Home
+
+- [Home](Screens/Home/Home.md) — Home; 8 parts
+  - [Inbox panel](Screens/Home/Home/Inbox panel.md)
+  - [Notice message](Screens/Home/Home/Notice message.md)
+  - [Profile menu](Screens/Home/Home/Profile menu.md)
+  - [To do section](Screens/Home/Home/To do section.md)
+  - [To do section (Supervisor)](Screens/Home/Home/To do section (Supervisor).md)
+  - [Today card](Screens/Home/Home/Today card.md)
+  - [Today card (Lead tutor)](Screens/Home/Home/Today card (Lead tutor).md)
 
 ### Login
 
@@ -39,32 +69,52 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Toolkit
 
+- [Feedback](Screens/Toolkit/Feedback.md) — Toolkit; 2 parts
+  - [Feedback item](Screens/Toolkit/Feedback/Feedback item.md)
+  - [Feedback streak](Screens/Toolkit/Feedback/Feedback streak.md)
+- [No-show](Screens/Toolkit/No-show.md) — Toolkit; 1 part
+  - [No-show modal](Screens/Toolkit/No-show/No-show modal.md)
+- [Reflection](Screens/Toolkit/Reflection.md) — Toolkit; 9 parts
+  - [AI note cleanup](Screens/Toolkit/Reflection/AI note cleanup.md)
+  - [AI question block](Screens/Toolkit/Reflection/AI question block.md)
+  - [Form feedback section](Screens/Toolkit/Reflection/Form feedback section.md)
+  - [Recording upload section](Screens/Toolkit/Reflection/Recording upload section.md)
+  - [Roster recap section](Screens/Toolkit/Reflection/Roster recap section.md)
+  - [Session info card](Screens/Toolkit/Reflection/Session info card.md)
+  - [Student questions section](Screens/Toolkit/Reflection/Student questions section.md)
+  - [Submitted modal](Screens/Toolkit/Reflection/Submitted modal.md)
+  - [Whole session section](Screens/Toolkit/Reflection/Whole session section.md)
+- [Reflections](Screens/Toolkit/Reflections.md) — Toolkit; 3 parts
+  - [Reflection charts card](Screens/Toolkit/Reflections/Reflection charts card.md)
+  - [Reflection due card](Screens/Toolkit/Reflections/Reflection due card.md)
+  - [Reflections table](Screens/Toolkit/Reflections/Reflections table.md)
+- [Report what happened](Screens/Toolkit/Report what happened.md) — Toolkit; 1 part
+  - [Report card](Screens/Toolkit/Report what happened/Report card.md)
+- [Session view](Screens/Toolkit/Session view.md) — Toolkit; 5 parts
+  - [Checklist row](Screens/Toolkit/Session view/Checklist row.md)
+  - [Goal check-in section](Screens/Toolkit/Session view/Goal check-in section.md)
+  - [Roster changes section](Screens/Toolkit/Session view/Roster changes section.md)
+  - [Student modal](Screens/Toolkit/Session view/Student modal.md)
+  - [Student table](Screens/Toolkit/Session view/Student table.md)
 - [Sessions](Screens/Toolkit/Sessions.md) — Toolkit; 5 parts
-  - [Calendar sync](Screens/Toolkit/Sessions/Calendar sync.md)
-  - [Call off](Screens/Toolkit/Sessions/Call off.md)
-  - [Sessions list](Screens/Toolkit/Sessions/Sessions list.md)
-  - [Sign up](Screens/Toolkit/Sessions/Sign up.md)
-  - [Take a fill-in](Screens/Toolkit/Sessions/Take a fill-in.md)
+  - [Calendar sync modal](Screens/Toolkit/Sessions/Calendar sync modal.md)
+  - [Call-off modal](Screens/Toolkit/Sessions/Call-off modal.md)
+  - [Fill-in flag](Screens/Toolkit/Sessions/Fill-in flag.md)
+  - [Sessions table](Screens/Toolkit/Sessions/Sessions table.md)
+  - [Sign-up modal](Screens/Toolkit/Sessions/Sign-up modal.md)
+- [Students](Screens/Toolkit/Students.md) — Toolkit; 1 part
+  - [Students table](Screens/Toolkit/Students/Students table.md)
 
 ## Legacy flows
 
 - [App journey](App/App journey.md) — App; one page
 - [Clips](Training/Clips.md) — Training; one page
 - [Coaching](Admin/Coaching.md) — Admin; one page
-- [Feedback](Toolkit/Feedback.md) — Toolkit; one page
 - [Journey](Login/Journey.md) — Login; one page
 - [Lesson](Training/Lesson.md) — Training; one page
 - [Lessons](Training/Lessons.md) — Training; one page
 - [Lessons journey](Training/Lessons journey.md) — Training; one page
-- [No-show](Toolkit/No-show.md) — Toolkit; 2 Screens: Form, Sent
 - [Onboarding](Training/Onboarding.md) — Training; one page
-- [Reflection](Toolkit/Reflection.md) — Toolkit; 4 Screens: Session information, Students, Wrap-up, Submitted
-- [Reflections](Toolkit/Reflections.md) — Toolkit; one page
-- [Report what happened](Toolkit/Report what happened.md) — Toolkit; one page
-- [Session view](Toolkit/Session view.md) — Toolkit; one page
 - [Sessions](Admin/Sessions.md) — Admin; one page
-- [Students](Toolkit/Students.md) — Toolkit; one page
-- [Supervisor](Home/Supervisor.md) — Home; one page
-- [Tutor](Home/Tutor.md) — Home; one page
 - [Tutors](Admin/Tutors.md) — Admin; 2 Screens: Attendance strip, Tutor record
 - [Tutors journey](Admin/Tutors journey.md) — Admin; one page

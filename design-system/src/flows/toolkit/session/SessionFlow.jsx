@@ -30,9 +30,9 @@ import { ReflectionFlowBody } from '../reflection/ReflectionFlow.jsx';
 import { SessionsOverlay } from '../sessions/SessionsPage.jsx';
 import GetReady from './GetReady.jsx';
 import SessionHeader from './SessionHeader.jsx';
-import { reportChangeText, RosterOutcomes, rosterTagOf, shownAs, WalkInPrompt } from './RosterChanges.jsx';
-import StudentPopup from './StudentPopup.jsx';
-import StudentRows, { recordedShape } from './StudentRows.jsx';
+import { reportChangeText, RosterOutcomes, rosterTagOf, shownAs, WalkInPrompt } from './RosterChangesSection.jsx';
+import StudentModal from './StudentModal.jsx';
+import StudentTable, { recordedShape } from './StudentTable.jsx';
 import useSessionView, { isChecklistDone, isStageDone } from './useSessionView.js';
 
 /** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -530,7 +530,7 @@ export const SessionFlowBody = ({
     const fixtureGoals = popupStudent ? STUDENT_GOALS[popupStudent.id] : undefined;
     const finished = popupStudent ? state.goals[popupStudent.id] : undefined;
     const studentPopup = popupStudent ? (
-        <StudentPopup
+        <StudentModal
             key={popup.key}
             student={popupStudent}
             show={popup.open}
@@ -610,7 +610,7 @@ export const SessionFlowBody = ({
                         supervisor={supervisor}
                         onDismiss={dismissOutcome}
                     />
-                    <StudentRows
+                    <StudentTable
                         students={students}
                         recorded={state.recorded}
                         status={studentsStatus}

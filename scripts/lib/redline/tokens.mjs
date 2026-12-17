@@ -126,3 +126,49 @@ export function modalFit(options = {}) {
     bodyMin: pxOf(first, '--modal-body-min-height'),
   };
 }
+
+const resolvePx = (corpus, name, seen = []) => {
+  const raw = corpus.get(name)?.value ?? '';
+  const direct = toPx(raw);
+  if (direct !== null) return direct;
+  const calc = /^calc\(var\((--[\w-]+)\)\s*([+-])\s*var\((--[\w-]+)\)\)$/.exec(raw);
+  if (calc && !seen.includes(name)) {
+    const left = resolvePx(corpus, calc[1], [...seen, name]);
+    const right = resolvePx(corpus, calc[3], [...seen, name]);
+    return calc[2] === '+' ? left + right : left - right;
+  }
+  throw new Error(`redline: ${name} does not resolve to a px value in the token source`);
+};
+
+/**
+ * Corner radius values read from the token source: template radii
+ * (`--card-radius`, `--modal-radius`, `--dialog-radius`, `--popup-radius`,
+ * `--table-radius`), button radii (`--button-radius-default`,
+ * `--button-radius-compact`, `--button-radius-spacious`) and their control
+ * heights (`--control-sm`, `--control-md`, `--control-xl`), control cap
+ * (`--radius-control-lg`), pill (`--radius-full`), field-button inset
+ * (`--pad-x-xs`), and focus ring offset (`--focus-ring-offset`).
+ */
+export function cornerRadii(options = {}) {
+  const corpus = tokenCorpus({
+    ...options,
+    prefix: ['--card-', '--modal-', '--dialog-', '--popup-', '--table-', '--button-', '--control-', '--radius-', '--pad-x-', '--focus-ring-'],
+  });
+  return {
+    card: resolvePx(corpus, '--card-radius'),
+    modal: resolvePx(corpus, '--modal-radius'),
+    dialog: resolvePx(corpus, '--dialog-radius'),
+    popup: resolvePx(corpus, '--popup-radius'),
+    table: resolvePx(corpus, '--table-radius'),
+    buttonDefault: resolvePx(corpus, '--button-radius-default'),
+    buttonCompact: resolvePx(corpus, '--button-radius-compact'),
+    buttonSpacious: resolvePx(corpus, '--button-radius-spacious'),
+    controlSm: resolvePx(corpus, '--control-sm'),
+    controlMd: resolvePx(corpus, '--control-md'),
+    controlXl: resolvePx(corpus, '--control-xl'),
+    controlLg: resolvePx(corpus, '--radius-control-lg'),
+    full: resolvePx(corpus, '--radius-full'),
+    fieldButtonInset: resolvePx(corpus, '--pad-x-xs'),
+    focusRingOffset: resolvePx(corpus, '--focus-ring-offset'),
+  };
+}

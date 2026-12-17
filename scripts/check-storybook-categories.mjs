@@ -342,6 +342,9 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
     const segs = title.split('/');
     for (let i = 1; i < segs.length; i++) {
       if (segs[i] !== segs[i - 1]) continue;
+      // A Screen behind a tab takes the tab's label, which can be its area's name (Screens/Home/Home): the
+      // area folder is the shelf's own grouping, not a wrapper.
+      if (segs[0] === 'Screens' && i === 2) continue;
       const parent = segs.slice(0, i).join('/');
       const children = new Set(
         [...visibleTitles]

@@ -1,0 +1,975 @@
+import React, { useEffect, useId, useRef, useState } from 'react';
+import PropTypes from 'prop-types';
+
+import {
+    Accordion,
+    AiIcon,
+    BulletChart,
+    Button,
+    ButtonItem,
+    CHART_LIST_LINE_HEIGHT,
+    CloseButton,
+    Comment,
+    DropdownMenu,
+    EmptyState,
+    FooterActions,
+    Heading,
+    Icon,
+    IconButton,
+    SectionMessage,
+    StatusTag,
+    Tag,
+    TextArea,
+    VisuallyHidden,
+} from '@/components';
+import { Modal, Section } from '@/templates';
+
+import { GOAL_STATUSES, GOAL_WEEKS, REFLECTION_SESSION, SUPERVISOR, TIPS_UPDATED } from '../fixtures.js';
+import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
+import { DescribedText } from '../sessions/describedControls.jsx';
+import { goalTone } from './StudentTable.jsx';
+import RosterChangesSection, { EMPTY_REPORT, PreferredNameEdit, reportErrors, reportToSend } from './RosterChangesSection.jsx';
+import GoalCheckInSection, { amountOf, cycleOf, goalsShape, strategySentence, useGoalCheckin } from './GoalCheckInSection.jsx';
+import PastNotes from './PastNotes.jsx';
+
+/** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
+export const PART_PATTERNS = ['Empty', 'Errors', 'Forms', 'Overflow'];
+
+/** How long after typing stops Today's note saves. */
+export const NOTE_SAVE_AFTER_MS = 800;
+/** How long "Saved" stays under the note once it saves. */
+export const NOTE_SAVED_FOR_MS = 2000;
+/** The longest note that saves. */
+export const NOTE_MAX = 500;
+
+/** The tip kinds, in the order the pop-up lists them, each with its icon and the icon's color role. */
+export const TIP_KINDS = ['Try', 'Watch', 'Avoid'];
+const KIND_ICON = {
+    Try: { name: 'lightbulb', color: 'success' },
+    Watch: { name: 'eye', color: 'warning' },
+    Avoid: { name: 'ban', color: 'subtle' },
+};
+
+/** The header menu's trigger, by its accessible name. */
+const MORE = 'More';
+
+/** Who sees tips and notes, as the info button's tooltip says it. */
+export const VISIBILITY = 'Tutors and supervisors see tips and notes.';
+
+/** A tip's confidence, read from its evidence: High at 3+ tutors and 5+ sessions, Medium at 2+ and 3+, else Low. */
+export const confidenceOf = ({ tutors, sessions }) => {
+    if (tutors >= 3 && sessions >= 5) return 'High';
+    if (tutors >= 2 && sessions >= 3) return 'Medium';
+    return 'Low';
+};
+
+const NO_ERRORS = {};
+const NONE = [];
+const DEFAULT_SAVE_NOTE = () => Promise.resolve();
+const SUBLINE = { margin: 0, color: 'var(--ds-text-subtle)' };
+// The report's line sits under its title row, inside the header.
+const HEADER_STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--dialog-stack-sm)' };
+const HEADER_ROW = { display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', minWidth: 0 };
+const TAGS = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', flexWrap: 'wrap' };
+// More and Close sit together at the row's end.
+const END = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', marginInlineStart: 'auto' };
+const PANEL = { display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-lg)' };
+const STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--modal-stack-md)' };
+const AI_LINE = { display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' };
+// The kind takes a fixed column so the three tips' lines start together.
+const TIP_HEAD = { display: 'grid', gridTemplateColumns: 'calc(var(--width-500) * 3 / 4) minmax(0, 1fr)', columnGap: 'var(--inline-md)', alignItems: 'center', minWidth: 0 };
+const TRUNCATE = { minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
+const TIP_BODY = { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--stack-md)' };
+const PARAGRAPH = { margin: 0 };
+const INLINE = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', flexWrap: 'wrap' };
+const NOTES = { display: 'flex', flexDirection: 'column' };
+const GOAL_COLUMNS = { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: 'var(--grid-gutter)' };
+
+/** The goal history caption, naming the table screen readers read the charts from. */
+export const GOAL_HISTORY_CAPTION = 'Goal history: achieved and target each week';
+
+/**
+ * The weeks a student's goal history shows, oldest first: each week before
+ * this one, then this week so far against this week's goals. Each is
+ * `{ label, soFar, effort, progress }`, the goals as `[achieved, target]`.
+ */
+export const goalHistoryOf = (goals) => {
+    const thisWeek = GOAL_WEEKS.length - 1;
+    // Only the weeks the history has names for: the latest ones before this week.
+    const effort = (goals.past?.effort ?? []).slice(-thisWeek);
+    const progress = (goals.past?.progress ?? []).slice(-thisWeek);
+    const weeks = effort.map((pair, index) => ({
+        label: GOAL_WEEKS[thisWeek - effort.length + index],
+        soFar: false,
+        effort: pair,
+        progress: progress[index],
+    }));
+    if (goals.soFar) {
+        weeks.push({
+            label: GOAL_WEEKS[thisWeek],
+            soFar: true,
+            effort: [goals.soFar.effort, goals.effort],
+            progress: [goals.soFar.progress, goals.progress],
+        });
+    }
+    return weeks;
+};
+
+const ofTarget = (key, [achieved, target]) => `${achieved} of ${amountOf(key, target)}`;
+
+/** The chart's unit for each goal, as "x of y" reads it. */
+const CHART_UNIT = { effort: 'min', progress: 'skills' };
+
+/**
+ * One goal's weekly history as its chart reads it, in the goal's own units:
+ * `data` (achieved against the target), `categories` (each week over "x of
+ * y min", this week marked "so far"), `max` (the largest value or target, so a week over target
+ * stands above its line) and `unit`.
+ */
+export const goalChartOf = (goalKey, weeks) => ({
+    data: weeks.map((week) => ({ y: week[goalKey][0], target: week[goalKey][1] })),
+    // This week takes "so far" on a line of its own, so no label wraps in the half-width chart.
+    categories: weeks.map((week) => [week.label, week.soFar ? 'so far' : null, ofTarget(goalKey, week[goalKey])].filter(Boolean).join('<br>')),
+    max: Math.max(...weeks.flatMap((week) => week[goalKey])),
+    unit: CHART_UNIT[goalKey],
+});
+
+/** One goal's weekly history: upright columns against their goal lines, each week's "x of y" under it, named for the goal. */
+const GoalChart = ({ goalKey, weeks }) => {
+    const { data, categories, max, unit } = goalChartOf(goalKey, weeks);
+    return (
+        <div role="group" aria-label={`${goalKey === 'effort' ? 'Effort' : 'Progress'} goal, each week`}>
+            <BulletChart
+                vertical
+                sort={false}
+                valueAxis={false}
+                categories={categories}
+                data={data}
+                max={max}
+                unit={unit}
+                height={10 * CHART_LIST_LINE_HEIGHT}
+            />
+        </div>
+    );
+};
+
+GoalChart.propTypes = {
+    goalKey: PropTypes.oneOf(['effort', 'progress']).isRequired,
+    weeks: PropTypes.arrayOf(PropTypes.object).isRequired,
+};
+
+/**
+ * The Goals tab: Effort and Progress, each with this week's goal and a
+ * bullet chart of the weeks so far, the same history as a table for screen
+ * readers, and, for a student prompted for one, the strategy or "No strategy
+ * set yet". Before a student's first goals, the empty state.
+ */
+const GoalsTab = ({ goals, firstName }) => {
+    if (!goals || goals.effort == null) {
+        return (
+            <EmptyState
+                spacing="compact"
+                header="No goals yet"
+                description={`Goals show up here after ${firstName}’s first goal check-in.`}
+            />
+        );
+    }
+    const weeks = goalHistoryOf(goals);
+    return (
+        <div style={PANEL} data-panel="goals">
+            <div style={GOAL_COLUMNS}>
+                {['effort', 'progress'].map((key) => (
+                    <Section
+                        key={key}
+                        data-testid={`student-popup-goal-${key}`}
+                        title={key === 'effort' ? 'Effort' : 'Progress'}
+                        description={`Goal this week: ${amountOf(key, goals[key])}`}
+                    >
+                        {weeks.length ? <GoalChart goalKey={key} weeks={weeks} /> : null}
+                    </Section>
+                ))}
+            </div>
+            {weeks.length ? (
+                <table className="visually-hidden">
+                    <caption>{GOAL_HISTORY_CAPTION}</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Week</th>
+                            <th scope="col">Effort</th>
+                            <th scope="col">Progress</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {weeks.map((week) => (
+                            <tr key={week.label}>
+                                <th scope="row">{week.soFar ? `${week.label} (so far)` : week.label}</th>
+                                <td>{ofTarget('effort', week.effort)}</td>
+                                <td>{ofTarget('progress', week.progress)}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            ) : null}
+            {goals.strategyPrompted ? (
+                <Section title="Strategy" data-testid="student-popup-strategy">
+                    <p className="body-default" style={PARAGRAPH}>
+                        {goals.strategy ? strategySentence(firstName, goals.strategy) : 'No strategy set yet'}
+                    </p>
+                </Section>
+            ) : null}
+        </div>
+    );
+};
+
+GoalsTab.propTypes = {
+    goals: goalsShape,
+    firstName: PropTypes.string.isRequired,
+};
+
+/** The goals a student without any falls back to, so the check-in's state has something to hold; it is never shown. */
+const NO_GOALS = { strategyPrompted: false, effort: null, progress: null, past: { effort: [], progress: [] }, soFar: null, strategy: null };
+
+/**
+ * Today's note saving as the tutor types: `NOTE_SAVE_AFTER_MS` after typing
+ * stops it goes to `onSaveNote`, then "Saved" holds `NOTE_SAVED_FOR_MS`.
+ * Saves go one at a time, in order: text typed while one is on its way is
+ * sent once it settles, and only the newest text's result shows. A failed
+ * save waits for Try again, still keeping what is typed after it; a note
+ * over `NOTE_MAX` waits until it is shortened. Text still waiting when the
+ * pop-up closes is sent at once.
+ */
+const useNoteSave = ({ studentId, note, show, onSaveNote, initialStatus }) => {
+    const [status, setStatus] = useState(initialStatus ?? 'idle');
+    const [isRetrying, setIsRetrying] = useState(false);
+    const timer = useRef(null);
+    // The newest text not yet sent, or null.
+    const waiting = useRef(null);
+    // Counts each change of the note, so a save's result shows only while it still speaks for the note.
+    const run = useRef(0);
+    const inFlight = useRef(false);
+    // The wait ran out while a save was on its way: send the newest text once it settles.
+    const queued = useRef(false);
+    const alive = useRef(true);
+    const latest = useRef({ studentId, onSaveNote });
+    latest.current = { studentId, onSaveNote };
+
+    const clear = () => {
+        clearTimeout(timer.current);
+        timer.current = null;
+    };
+
+    const call = (text) => {
+        try {
+            return Promise.resolve(latest.current.onSaveNote(latest.current.studentId, text));
+        } catch (error) {
+            return Promise.reject(error);
+        }
+    };
+
+    const send = (text) => {
+        clear();
+        waiting.current = null;
+        queued.current = false;
+        inFlight.current = true;
+        const thisRun = run.current;
+        setStatus('saving');
+        const settle = (ok) => {
+            inFlight.current = false;
+            setIsRetrying(false);
+            if (!alive.current) return;
+            if (thisRun !== run.current) {
+                // Newer text came in meanwhile: it goes next, if its wait already ran out.
+                if (queued.current && waiting.current !== null) send(waiting.current);
+                return;
+            }
+            if (!ok) {
+                setStatus('failed');
+                return;
+            }
+            setStatus('saved');
+            timer.current = setTimeout(() => setStatus('idle'), NOTE_SAVED_FOR_MS);
+        };
+        call(text).then(() => settle(true), () => settle(false));
+    };
+
+    const flush = () => {
+        if (waiting.current === null) return;
+        const text = waiting.current;
+        clear();
+        waiting.current = null;
+        queued.current = false;
+        call(text).catch(() => {});
+    };
+
+    const change = (text) => {
+        run.current += 1;
+        const saveable = text.length <= NOTE_MAX;
+        waiting.current = saveable ? text : null;
+        // A failed note keeps its message and waits for Try again; what is typed is still kept to send on close.
+        if (status === 'failed') return;
+        clear();
+        queued.current = false;
+        if (!saveable) {
+            setStatus('idle');
+            return;
+        }
+        setStatus('typing');
+        timer.current = setTimeout(() => {
+            timer.current = null;
+            if (inFlight.current) queued.current = true;
+            else send(waiting.current);
+        }, NOTE_SAVE_AFTER_MS);
+    };
+
+    // Closing with text still waiting sends it now: the note is never left behind.
+    useEffect(() => {
+        if (!show) flush();
+    });
+
+    useEffect(() => {
+        alive.current = true;
+        return () => {
+            alive.current = false;
+            flush();
+            clear();
+        };
+    }, []);
+
+    const retry = () => {
+        if (inFlight.current) return;
+        setIsRetrying(true);
+        run.current += 1;
+        send(note);
+    };
+
+    return { status, change, retry, isRetrying };
+};
+
+/** The info button beside Tips: its tooltip, also its description, says who sees tips and notes. */
+const Visibility = ({ id }) => (
+    <>
+        <IconButton
+            icon="circle-info"
+            label="Who sees this"
+            tooltip={VISIBILITY}
+            appearance="subtle"
+            spacing="compact"
+            aria-describedby={id}
+        />
+        <VisuallyHidden id={id}>{VISIBILITY}</VisuallyHidden>
+    </>
+);
+
+Visibility.propTypes = { id: PropTypes.string.isRequired };
+
+/** A tip as an Accordion row: its kind and one line, opening to why it works and its confidence. */
+const tipItem = (tip, index, idPrefix) => {
+    const icon = KIND_ICON[tip.kind];
+    const level = confidenceOf(tip);
+    return {
+        eventKey: String(index),
+        // The icon sits in the Accordion's own leading slot, so its room and its gap to the text are the system's.
+        elemBefore: <Icon name={icon.name} color={icon.color} />,
+        header: (
+            <span style={TIP_HEAD} data-tip={tip.kind}>
+                <span>{tip.kind}</span>
+                <span style={TRUNCATE}>{tip.text}</span>
+            </span>
+        ),
+        body: (
+            <div style={TIP_BODY}>
+                <p className="body-default" style={PARAGRAPH}>{tip.why}</p>
+                <DescribedText
+                    id={`${idPrefix}-tip-${index}`}
+                    tip={`${tip.tutors} tutors, ${tip.sessions} sessions · last seen ${tip.lastSeen}`}
+                    data-confidence={level}
+                >
+                    <Tag text={`${level} confidence`} />
+                </DescribedText>
+            </div>
+        ),
+    };
+};
+
+/**
+ * The student pop-up: one 8-column Modal for a student in Work with
+ * students, opened from the row's Notes and goals. Its header holds the
+ * student's full name, their goal status as the row words it, the sessions
+ * left this period and Close; under it, the tabs Tips and notes and Goals.
+ *
+ * - **Tips and notes** (open first): Tips, an AI summary of every tutor's
+ *   notes, grouped Try, Watch and Avoid, each row opening to why it works and
+ *   a confidence tag whose tooltip names the evidence; an info button says
+ *   who sees tips and notes. Then Notes: See all notes, Today's note,
+ *   which saves on its own as the tutor types, and Your past notes, a
+ *   collapsed section with the tutor's own earlier notes.
+ * - **Goals**: the empty state, until the student's first goal check-in.
+ *
+ * See all notes turns the same Modal into All notes, every tutor's notes,
+ * newest first, with Back; it never opens a second Modal.
+ *
+ * The header's More menu has Edit preferred name, which opens the name
+ * editor in place of the title, and Report a roster change, which turns the
+ * same Modal into the report, with Not now back to the tabs and the draft
+ * kept until the pop-up closes. While a report waits for approval
+ * (`reportPending`) the menu offers no second one.
+ *
+ * It draws in place (`inline`) on the flows' in-place Modal layer, covering
+ * its positioned container; the host makes what is behind it inert and puts
+ * focus back when it closes. Open, it focuses Today's note. The note itself
+ * is the host's (`note`, `onNoteChange`), so it outlives the pop-up;
+ * `onSaveNote` is where each save goes.
+ */
+const StudentModal = ({
+    student,
+    show = false,
+    sessionsLeft,
+    tips = [],
+    notes = [],
+    goals,
+    updated = TIPS_UPDATED,
+    note = '',
+    initialTab = 'tips',
+    initialView = 'main',
+    initialPastNotes = 'closed',
+    initialCheckin,
+    initialOpenTips = [],
+    initialSaveStatus,
+    shareHidden = false,
+    onHideShare,
+    onFinishCheckin,
+    onEditGoals,
+    onLeaveEdit,
+    onNoteChange,
+    onSaveNote = DEFAULT_SAVE_NOTE,
+    supervisor = SUPERVISOR.name,
+    school = REFLECTION_SESSION.school,
+    records = [],
+    reportPending = false,
+    initialReport,
+    initialNameEdit = false,
+    initialMoreOpen = false,
+    onSavePreferredName,
+    onSendReport,
+    onClose,
+}) => {
+    const [tab, setTab] = useState(initialTab);
+    const [view, setView] = useState(initialView);
+    const idPrefix = useId();
+    const headerRow = useRef(null);
+    const goalButton = useRef(null);
+    const [checkinFocus, setCheckinFocus] = useState(false);
+    const [shareHiddenHere, setShareHiddenHere] = useState(false);
+    const tipsPanel = useRef(null);
+    const notesView = useRef(null);
+    const focusNext = useRef(null);
+
+    const { status, change, retry, isRetrying } = useNoteSave({
+        studentId: student.id,
+        note,
+        show,
+        onSaveNote,
+        initialStatus: initialSaveStatus,
+    });
+
+    const first = student.firstName ?? student.name.split(' ')[0];
+    const shortName = `${first} ${student.name.split(' ').at(-1)[0]}.`;
+
+    /** Focus on the read view's goal check-in button, Start goal check-in or Edit goals, once it is drawn. */
+    const focusGoalButton = () => goalButton.current?.focus();
+
+    // Edit goals is open. The host shows the student un-checked meanwhile, so the status alone no longer
+    // says the check-in is an update: this does.
+    const [editingGoals, setEditingGoals] = useState(false);
+
+    // Leaving the check-in (Back on the first step; Close or Escape on any step) returns to the Goals tab with
+    // focus on its button. The pop-up stays open, so the tutor keeps their place with the student.
+    const leaveCheckin = () => {
+        focusNext.current = focusGoalButton;
+        if (editingGoals) onLeaveEdit?.(student.id);
+        setEditingGoals(false);
+        setTab('goals');
+        setView('main');
+    };
+
+    // The cycle follows the goal status; Edit goals, once Checked, updates the goals.
+    const checkin = useGoalCheckin({
+        goals: goals ?? NO_GOALS,
+        cycle: editingGoals ? 'update' : cycleOf(student.goalStatus),
+        firstName: first,
+        initial: initialCheckin,
+        onBack: leaveCheckin,
+        onFinish: async (result) => {
+            await onFinishCheckin?.(student.id, result);
+            focusNext.current = focusGoalButton;
+            setEditingGoals(false);
+            setTab('goals');
+            setView('main');
+        },
+    });
+
+    // The check-in puts focus on its first question as it opens.
+    const startCheckin = () => {
+        if (student.goalStatus === 'Checked') {
+            setEditingGoals(true);
+            onEditGoals?.(student.id);
+        }
+        checkin.start();
+        setCheckinFocus(true);
+        setView('checkin');
+    };
+
+    const handleClose = (event) => {
+        setEditingGoals(false);
+        onClose?.(event);
+    };
+
+    const hideShare = () => {
+        setShareHiddenHere(true);
+        onHideShare?.();
+    };
+
+    // Open, focus goes to Today's note, the first field; a story that opens on the name editor or the More menu keeps focus there.
+    useEffect(() => {
+        if (show && !initialNameEdit && !initialMoreOpen) tipsPanel.current?.querySelector('textarea')?.focus();
+        // Read on opening only.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [show]);
+
+    // Focus follows a move between Tips and notes and All notes once the view it names is drawn.
+    useEffect(() => {
+        const focus = focusNext.current;
+        focusNext.current = null;
+        focus?.();
+    });
+
+    const [editingName, setEditingName] = useState(initialNameEdit);
+    // A story that opens on the More menu opens it once the pop-up is drawn, so the menu's layer lands above the pop-up's.
+    const [moreOpen, setMoreOpen] = useState(false);
+    useEffect(() => {
+        if (!initialMoreOpen) return undefined;
+        const frame = requestAnimationFrame(() => setMoreOpen(true));
+        return () => cancelAnimationFrame(frame);
+        // Once, on opening.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+    const editName = () => setEditingName(true);
+    const focusMore = () => headerRow.current?.querySelector(`button[aria-label="${MORE}"]`)?.focus();
+
+    // Report a roster change switches this Modal to the report; Not now comes back to the tabs.
+    const [report, setReport] = useState(initialReport ?? EMPTY_REPORT);
+    const [reportFailed, setReportFailed] = useState(false);
+    const [isSendingReport, setIsSendingReport] = useState(false);
+    const [tried, setTried] = useState(false);
+    const errors = tried ? reportErrors(report) : NO_ERRORS;
+    const reportBody = useRef(null);
+    const sublineId = `${idPrefix}-report-subline`;
+    const firstRadio = (selector = '') => reportBody.current?.querySelector(`${selector} [role="radio"]`);
+    // The choice the group's tab stop is on: the one picked, or the first.
+    const changeRadio = () => reportBody.current?.querySelector('[role="radio"][aria-checked="true"]') ?? firstRadio();
+    // The draft holds while the pop-up is open, so Not now and back finds it as it was; a pop-up opens fresh.
+    const startReport = () => {
+        setEditingName(false);
+        setReportFailed(false);
+        // A frame later: a radio group focused while it mounts loses its tab stop.
+        focusNext.current = () => requestAnimationFrame(() => changeRadio()?.focus());
+        setView('report');
+    };
+    const notNow = () => {
+        focusNext.current = focusMore;
+        setReportFailed(false);
+        setView('main');
+    };
+    // Sent with something missing, the form stays and focus goes to the field to fix.
+    const send = async () => {
+        if (isSendingReport) return;
+        const missing = reportErrors(report);
+        if (missing.change) firstRadio()?.focus();
+        else if (missing.detail) reportBody.current?.querySelector('[data-report-detail]')?.focus();
+        else if (missing.match) firstRadio('[data-record-matcher]')?.focus();
+        if (Object.keys(missing).length) {
+            setTried(true);
+            return;
+        }
+        setReportFailed(false);
+        setIsSendingReport(true);
+        try {
+            await onSendReport?.(student.id, reportToSend(report));
+        } catch {
+            setReportFailed(true);
+        } finally {
+            setIsSendingReport(false);
+        }
+    };
+
+    const seeAll = () => {
+        focusNext.current = () => notesView.current?.querySelector('button')?.focus();
+        setView('notes');
+    };
+    const back = () => {
+        focusNext.current = () => [...(tipsPanel.current?.querySelectorAll('button') ?? [])]
+            .find((button) => button.textContent === 'See all notes')?.focus();
+        setTab('tips');
+        setView('main');
+    };
+
+    const long = note.length > NOTE_MAX;
+    const failed = status === 'failed' || isRetrying;
+    const saved = !long && status === 'saved';
+    let errorMessage;
+    if (long) errorMessage = `Shorten to ${NOTE_MAX} characters to save`;
+    else if (failed) {
+        errorMessage = (
+            <span style={INLINE}>
+                Didn’t save. Your note is safe here.
+                <Button
+                    text="Try again"
+                    appearance="subtle"
+                    spacing="compact"
+                    onClick={retry}
+                    isLoading={isRetrying}
+                />
+            </span>
+        );
+    }
+    let caption;
+    if (saved) caption = <span style={INLINE}><Icon name="check" size={12} color="success" />Saved</span>;
+    else if (!note) caption = 'Notes save as you type';
+
+    const authors = new Set(notes.map((n) => n.author)).size;
+    const hasTips = tips.length > 0;
+    const ordered = TIP_KINDS.flatMap((kind) => tips.filter((tip) => tip.kind === kind));
+
+    const inCheckin = view === 'checkin';
+    let titleText = student.name;
+    if (inCheckin) titleText = shortName;
+    else if (view === 'report') titleText = `Report a roster change: ${student.name}`;
+
+    const nameEdit = editingName && view === 'main' ? (
+        <PreferredNameEdit
+            legalName={student.legalName ?? student.name}
+            defaultValue={first}
+            onSave={async (name) => {
+                await onSavePreferredName?.(student.id, name);
+                setEditingName(false);
+            }}
+            onCancel={() => {
+                focusNext.current = focusMore;
+                setEditingName(false);
+            }}
+        />
+    ) : null;
+    // Editing, the name editor takes the title's place, so the header grows by the field alone.
+    const titleRow = (
+        <div ref={headerRow} style={HEADER_ROW}>
+            {nameEdit ?? <Heading size="md">{titleText}</Heading>}
+            {nameEdit || inCheckin || view === 'report' ? null : (
+                <span style={TAGS}>
+                    {student.goalStatus ? <StatusTag appearance={goalTone(student.goalStatus)}>{student.goalStatus}</StatusTag> : null}
+                    {sessionsLeft != null ? <Tag text={`${sessionsLeft} sessions left`} /> : null}
+                </span>
+            )}
+            <span style={END}>
+                {view === 'main' ? (
+                    <DropdownMenu
+                        isOpen={moreOpen}
+                        onOpenChange={setMoreOpen}
+                        placement="bottom-end"
+                        trigger={<IconButton icon="ellipsis" label={MORE} appearance="subtle" />}
+                    >
+                        <ButtonItem onClick={editName}>Edit preferred name</ButtonItem>
+                        {/* One report at a time: while one waits for approval, the menu offers none. */}
+                        {reportPending ? null : <ButtonItem onClick={startReport}>Report a roster change</ButtonItem>}
+                    </DropdownMenu>
+                ) : null}
+                <CloseButton label={inCheckin ? 'Close check-in' : 'Close'} onClick={inCheckin ? leaveCheckin : handleClose} />
+            </span>
+        </div>
+    );
+    const inReport = view === 'report';
+    // The line under the report's title says who decides; once the matcher shows, which students it lists.
+    const subline = report.change === 'same'
+        ? `Goes to ${supervisor} to approve. Only ${school} students show here.`
+        : `Goes to ${supervisor} to approve. ${first} stays on this roster until then.`;
+    let header = titleRow;
+    if (inReport) {
+        header = (
+            <div style={HEADER_STACK}>
+                {titleRow}
+                <p id={sublineId} className="body-sm" style={SUBLINE}>{subline}</p>
+            </div>
+        );
+    }
+
+    const tipsAndNotes = (
+        <div ref={tipsPanel} style={PANEL} data-panel="tips-and-notes">
+            <Section
+                data-testid="student-popup-tips"
+                title="Tips"
+                description={hasTips ? (
+                    <span style={AI_LINE} data-ai-summary>
+                        <AiIcon name="generate" size={12} />
+                        {`AI summary of ${notes.length} notes from ${authors} tutors · Updated ${updated}`}
+                    </span>
+                ) : undefined}
+                actions={<Visibility id={`${idPrefix}-visibility`} />}
+            >
+                {hasTips ? (
+                    <Accordion
+                        alwaysOpen
+                        defaultActiveKey={initialOpenTips}
+                        items={ordered.map((tip, index) => tipItem(tip, index, idPrefix))}
+                    />
+                ) : (
+                    <EmptyState
+                        spacing="compact"
+                        header="No tips yet"
+                        description={`Tips show up here once tutors reflect on ${first}.`}
+                    />
+                )}
+            </Section>
+            <Section
+                data-testid="student-popup-notes"
+                title="Notes"
+                actions={notes.length ? <Button text="See all notes" appearance="subtle" spacing="compact" onClick={seeAll} /> : undefined}
+            >
+                <TextArea
+                    label="Today’s note"
+                    isLabelHidden
+                    placeholder="Add notes about this student. They show up in your session reflection."
+                    rows={3}
+                    value={note}
+                    onChange={(event) => {
+                        onNoteChange?.(event.target.value);
+                        change(event.target.value);
+                    }}
+                    caption={caption}
+                    isInvalid={long || failed}
+                    errorMessage={errorMessage}
+                />
+                <VisuallyHidden role="status">{saved ? 'Note saved' : ''}</VisuallyHidden>
+                <PastNotes
+                    notes={notes}
+                    defaultOpen={initialPastNotes === 'open' || initialPastNotes === 'all'}
+                    defaultShowAll={initialPastNotes === 'all'}
+                />
+            </Section>
+        </div>
+    );
+
+    const goalsPanel = <GoalsTab goals={goals} firstName={first} />;
+
+    const allNotes = (
+        <div ref={notesView} style={STACK} data-panel="all-notes">
+            <div>
+                <Button text="Back" iconBefore="arrow-left" appearance="subtle" spacing="compact" onClick={back} />
+            </div>
+            <Section title="All notes" description={`All notes about ${first} from every tutor, newest first.`}>
+                <div style={NOTES}>
+                    {notes.map((n, index) => (
+                        <Comment key={`${n.when}-${index}`} author={n.author} time={n.when} content={n.text} />
+                    ))}
+                </div>
+            </Section>
+        </div>
+    );
+
+    const tabs = view === 'main' ? [
+        { key: 'tips', label: 'Tips and notes', content: tipsAndNotes },
+        { key: 'goals', label: 'Goals', content: goalsPanel },
+    ] : undefined;
+
+    // The read views end on the check-in's way in: Edit goals once the student is checked. The check-in has its own Back and Next.
+    let footer;
+    if (inReport) {
+        footer = (
+            <FooterActions>
+                <Button text="Not now" onClick={notNow} />
+                <Button
+                    text={reportFailed ? 'Try again' : `Send to ${supervisor}`}
+                    appearance="primary"
+                    onClick={send}
+                    isLoading={isSendingReport}
+                />
+            </FooterActions>
+        );
+    } else if (inCheckin) {
+        footer = (
+            <FooterActions>
+                <Button text={checkin.secondaryButton.text} onClick={checkin.secondaryButton.onClick} />
+                <Button
+                    text={checkin.primaryButton.text}
+                    appearance="primary"
+                    onClick={checkin.primaryButton.onClick}
+                    isLoading={checkin.primaryButton.isLoading}
+                />
+            </FooterActions>
+        );
+    } else if (goals) {
+        const checked = student.goalStatus === 'Checked';
+        footer = (
+            <FooterActions>
+                <Button
+                    ref={goalButton}
+                    text={checked ? 'Edit goals' : 'Start goal check-in'}
+                    appearance={checked ? 'default' : 'primary'}
+                    onClick={startCheckin}
+                />
+            </FooterActions>
+        );
+    }
+
+    return (
+        <InPlaceModalLayer show={show} onClose={inCheckin ? leaveCheckin : handleClose}>
+            <Modal
+                show={show}
+                inline
+                screenWidth="100%"
+                screenHeight="100%"
+                width="8-col"
+                height="fill"
+                header={header}
+                ariaLabel={titleText}
+                aria-describedby={inReport ? sublineId : undefined}
+                tabs={tabs}
+                activeTab={tab}
+                onTabChange={setTab}
+                // A stray press outside cannot throw away a check-in half filled.
+                blanket={inCheckin ? 'static' : true}
+                onClose={handleClose}
+                footer={footer}
+            >
+                {view === 'notes' ? allNotes : null}
+                {inReport ? (
+                    <div ref={reportBody} style={STACK}>
+                        {reportFailed ? (
+                            <SectionMessage
+                                appearance="danger"
+                                title="Report wasn’t sent"
+                                dismissible={false}
+                            >
+                                Your entries are kept. Check your connection, then Try again.
+                            </SectionMessage>
+                        ) : null}
+                        <RosterChangesSection report={report} records={records} errors={errors} onChange={setReport} />
+                    </div>
+                ) : null}
+                {inCheckin ? (
+                    <GoalCheckInSection
+                        {...checkin.props}
+                        autoFocus={checkinFocus}
+                        showShare={!(shareHidden || shareHiddenHere)}
+                        onHideShare={hideShare}
+                    />
+                ) : null}
+            </Modal>
+        </InPlaceModalLayer>
+    );
+};
+
+const tipShape = PropTypes.shape({
+    kind: PropTypes.oneOf(TIP_KINDS).isRequired,
+    text: PropTypes.string.isRequired,
+    why: PropTypes.string.isRequired,
+    tutors: PropTypes.number.isRequired,
+    sessions: PropTypes.number.isRequired,
+    lastSeen: PropTypes.string.isRequired,
+});
+
+const noteShape = PropTypes.shape({
+    when: PropTypes.string.isRequired,
+    author: PropTypes.string.isRequired,
+    text: PropTypes.string.isRequired,
+});
+
+StudentModal.propTypes = {
+    /** The student, as Work with students lists them: `{ id, name, firstName, legalName, goalStatus }`, by their preferred name once one is saved. */
+    student: PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        name: PropTypes.string.isRequired,
+        firstName: PropTypes.string,
+        /** The legal name, which the preferred-name editor says stays; the name itself when none is saved. */
+        legalName: PropTypes.string,
+        goalStatus: PropTypes.oneOf(GOAL_STATUSES),
+    }).isRequired,
+    /** Whether the pop-up is open. */
+    show: PropTypes.bool,
+    /** Sessions left this period, for the header tag; none shows no tag. */
+    sessionsLeft: PropTypes.number,
+    /** The student's tips (`STUDENT_TIPS`): `{ kind, text, why, tutors, sessions, lastSeen }` each; none shows the empty state. */
+    tips: PropTypes.arrayOf(tipShape),
+    /** Every tutor's notes about the student, newest first (`STUDENT_NOTES`): `{ when, author, text }` each. Holds earlier sessions' notes only, never the current session's. Feeds Tips, All notes, and Your past notes. */
+    notes: PropTypes.arrayOf(noteShape),
+    /** The student's goals (`STUDENT_GOALS`), for the Goals tab and the goal check-in; none shows the empty state and no check-in. */
+    goals: goalsShape,
+    /** When the AI summary was last updated, as the Tips line writes it. */
+    updated: PropTypes.string,
+    /** Today's note as the host keeps it. */
+    note: PropTypes.string,
+    /** The tab it opens on: `tips` (Tips and notes) or `goals`: a drawn state's story. */
+    initialTab: PropTypes.oneOf(['tips', 'goals']),
+    /** The view it opens on: `main` (the tabs), `notes` (All notes), `checkin` (the goal check-in) or `report` (Report a roster change): a drawn state's story. */
+    initialView: PropTypes.oneOf(['main', 'notes', 'checkin', 'report']),
+    /** How Your past notes starts: `closed` (default), `open` (the latest 3 shown), or `all`: a drawn state's story. */
+    initialPastNotes: PropTypes.oneOf(['closed', 'open', 'all']),
+    /** How Report a roster change is filled when it opens on `report`: `{ change, detail, match, note }`, a drawn state's story. */
+    initialReport: PropTypes.shape({
+        change: PropTypes.oneOf(['moved', 'left', 'same', 'other']),
+        detail: PropTypes.string,
+        match: PropTypes.string,
+        note: PropTypes.string,
+    }),
+    /** Whether it opens with the preferred-name editor open: a drawn state's story. */
+    initialNameEdit: PropTypes.bool,
+    /** Whether it opens with the header's More menu open: a drawn state's story. */
+    initialMoreOpen: PropTypes.bool,
+    /** Where the goal check-in opens on `checkin`: `{ step, draft, tried, listOpen }`, as `useGoalCheckin` takes it. */
+    initialCheckin: PropTypes.shape({
+        step: PropTypes.oneOf(['progress', 'effort', 'strategy']),
+        draft: PropTypes.object,
+        tried: PropTypes.bool,
+        listOpen: PropTypes.oneOf(['if', 'then']),
+    }),
+    /** The tip rows open when it first shows, by index (`'0'`, `'1'`, `'2'`): a drawn state's story. */
+    initialOpenTips: PropTypes.arrayOf(PropTypes.string),
+    /** The note's save state when it first shows, `saved` or `failed`: a drawn state's story. */
+    initialSaveStatus: PropTypes.oneOf(['saved', 'failed']),
+    /** Whether Don't show again has hidden the goal check-in's share message for the rest of the session. */
+    shareHidden: PropTypes.bool,
+    /** Don't show again, on the goal check-in's share message. */
+    onHideShare: PropTypes.func,
+    /** Finish goal check-in: called with the student's id and `{ effort, progress, strategy }`; the host marks the student Checked. */
+    onFinishCheckin: PropTypes.func,
+    /** Edit goals: called with the student's id as Edit goals opens; the host shows the student un-checked until the update is saved. */
+    onEditGoals: PropTypes.func,
+    /** Leave the goal edit: called with the student's id on Back or Close out of an edit; the earlier update stands and the student is Checked again. */
+    onLeaveEdit: PropTypes.func,
+    /** Called with the note's text on every change. */
+    onNoteChange: PropTypes.func,
+    /** Saves the note: called with the student's id and the text; reject to show the failure. Resolves by default. */
+    onSaveNote: PropTypes.func,
+    /** Who approves a roster change, as Send names them: the session's supervisor. */
+    supervisor: PropTypes.string,
+    /** The session's school, whose students alone the record matcher lists. */
+    school: PropTypes.string,
+    /** Whether a roster change sent for this student still waits for approval: the More menu then offers none. */
+    reportPending: PropTypes.bool,
+    /** The school's other student records, for the record matcher (`MATCH_RECORDS`): `{ id, name, initials, grade, teacher, lastSeen }` each. */
+    records: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        name: PropTypes.string.isRequired,
+        initials: PropTypes.string.isRequired,
+        grade: PropTypes.string.isRequired,
+        teacher: PropTypes.string.isRequired,
+        lastSeen: PropTypes.string.isRequired,
+    })),
+    /** Save on the preferred-name editor: called with the student's id and the name typed, trimmed. */
+    onSavePreferredName: PropTypes.func,
+    /** Send on Report a roster change, once nothing is missing: called with the student's id and `{ change, detail, match, note }`. */
+    onSendReport: PropTypes.func,
+    /** Close, Escape or a press on the Blanket. During the goal check-in, Close and Escape leave the check-in first and a press on the Blanket does nothing. */
+    onClose: PropTypes.func,
+};
+
+export { StudentModal, StudentModal as StudentPopup };
+export default StudentModal;

@@ -4,32 +4,25 @@
  * states, and parts.
  */
 
-export const LOG_IN_STATES_PREFIX = 'screens-login-log-in-states';
-export const BEFORE_YOU_START_STATES_PREFIX = 'screens-login-before-you-start-states';
-export const TRY_A_DEMO_STATES_PREFIX = 'screens-login-try-a-demo-states';
-export const HOME_STATES_PREFIX = 'flows-home-tutor';
-export const LOGIN_JOURNEY_PREFIX = 'flows-login-journey';
-export const APP_JOURNEY_PREFIX = 'flows-app-app-journey';
+export const ONBOARDING_STATES_PREFIXES = {
+    'Log in': 'screens-login-log-in-states',
+    'Before you start': 'screens-login-before-you-start-states',
+    'Try a demo': 'screens-login-try-a-demo-states',
+    Home: 'screens-home-home-states',
+    Journey: 'flows-login-journey',
+    AppJourney: 'flows-app-app-journey',
+};
 
 export const LOGIN_PART_LINKS = {
     'Login card': 'screens-login-log-in-login-card--docs',
     'Login page': 'screens-login-log-in-login-page--docs',
-    'Profile menu': 'flows-home-parts-profile-menu--docs',
+    'Profile menu': 'screens-home-home-profile-menu--docs',
 };
 
 export const LOGIN_SCREEN_LINKS = {
     'Log in': 'screens-login-log-in--docs',
     'Before you start': 'screens-login-before-you-start--docs',
     'Try a demo': 'screens-login-try-a-demo--docs',
-};
-
-export const ONBOARDING_STATES_PREFIXES = {
-    'Log in': 'screens-login-log-in-states',
-    'Before you start': 'screens-login-before-you-start-states',
-    'Try a demo': 'screens-login-try-a-demo-states',
-    Home: 'flows-home-tutor',
-    Journey: 'flows-login-journey',
-    AppJourney: 'flows-app-app-journey',
 };
 
 export const LOG_IN = {
@@ -239,4 +232,65 @@ export const LOG_OUT = {
     ],
     doneWhen: 'Done when Profile opens or the session ends from Profile menu.',
     walk: { screen: 'AppJourney', state: 'TestLogOutReturnsToLogIn' },
+};
+
+export const GET_STARTED_AS_A_NEW_TUTOR = {
+    id: 'onboarding-get-started-as-a-new-tutor',
+    docsId: 'flows-onboarding-get-started-as-a-new-tutor--docs',
+    name: 'Get started as a new tutor',
+    story: 'As a new tutor, I want to finish my onboarding steps and sign up for weekly sessions so that I can start tutoring.',
+    role: 'Tutor',
+    kind: 'Happy path',
+    steps: [
+        {
+            number: 1,
+            text: 'Check how many items are left before session sign-up (while Toolkit stays locked), then select Continue on onboarding modules, Start lesson on assigned lessons, Edit on optional profile, or Open on the Tutor Slack invite.',
+            screen: 'Home',
+            state: 'NewTutor',
+            parts: ['To do section'],
+        },
+        {
+            number: 2,
+            text: 'Once onboarding is done, select Sign up for sessions (or Take fill-in to start with a fill-in, or Start lesson toward Certified Tutor).',
+            screen: 'Home',
+            state: 'Onboarded',
+            parts: ['To do section'],
+        },
+        {
+            number: 3,
+            text: 'Confirm the first session date, time, school, and teacher, or select See it in Sessions or Take fill-in before then.',
+            screen: 'Home',
+            state: 'Waiting',
+            parts: ['Today card'],
+        },
+    ],
+    doneWhen: "Done when onboarding items are finished and the tutor's first weekly session or fill-in appears on Waiting once signed up.",
+    walk: { screen: 'Home', state: 'NewTutor' },
+};
+
+export const FINISH_ONBOARDING_TO_UNLOCK_SIGN_UP = {
+    id: 'onboarding-finish-onboarding-to-unlock-sign-up',
+    docsId: 'flows-onboarding-finish-onboarding-to-unlock-sign-up--docs',
+    name: 'Finish onboarding to unlock sign-up',
+    story: 'As a new tutor, I want to finish my onboarding steps so that I can sign up for weekly sessions.',
+    role: 'Tutor',
+    kind: 'Exception',
+    steps: [
+        {
+            number: 1,
+            text: 'Check how many items are left before session sign-up (while Toolkit stays locked), then select Continue on onboarding modules, Start lesson on assigned lessons, Edit on optional profile, or Open on the Tutor Slack invite.',
+            screen: 'Home',
+            state: 'LockedToolkitRow',
+            parts: ['To do section'],
+        },
+        {
+            number: 2,
+            text: 'Once onboarding is done, select Sign up for sessions (or Take fill-in to start with a fill-in, or Start lesson toward Certified Tutor).',
+            screen: 'Home',
+            state: 'Onboarded',
+            parts: ['To do section'],
+        },
+    ],
+    doneWhen: 'Done when onboarding items are finished.',
+    walk: { screen: 'Home', state: 'LockedToolkitRow' },
 };

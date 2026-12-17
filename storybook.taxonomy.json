@@ -487,14 +487,8 @@
       "Application",
       "Onboarding",
       [
-        "Log in",
-        "Accept the tutor agreements",
-        "Try again after a failed log-in",
-        "Ask for access when I have no invitation",
-        "Try again when my agreement did not save",
-        "Log back in after a timeout",
-        "Try a demo",
-        "Log out"
+        "Get started as a new tutor",
+        "Finish onboarding to unlock sign-up"
       ],
       "Pre-session",
       [
@@ -502,43 +496,52 @@
         "Sign up for a weekly slot",
         "Call off a session",
         "Ask for a swap",
-        "Sync sessions to my calendar"
+        "Sync sessions to my calendar",
+        "See when my next session starts",
+        "Try again when my sessions did not load",
+        "See when the session I lead starts (Lead tutor)",
+        "Act on my latest notice",
+        "Check today's sessions and fill-ins (Supervisor)",
+        "Settle my To do list (Supervisor)",
+        "Try again when call-offs did not load (Supervisor)"
       ],
       "In-session",
+      [
+        "Join my session on time"
+      ],
       "Post-session",
+      [
+        "Work through what I owe",
+        "Claim and share my Certified Tutor certificate"
+      ],
       "Program Administration",
       [
-        "Read my updates in the Inbox"
+        "Check whether tutors are keeping up (Supervisor)"
+      ],
+      "App",
+      [
+        "Overview",
+        "Key flows",
+        "App journey"
       ],
       "Login",
       [
-        "Overview"
+        "Overview",
+        "Key flows",
+        "Journey",
+        "Log in",
+        "Before you start",
+        "Try a demo",
+        "Parts",
+        [
+          "Login shell",
+          "Log in card"
+        ]
       ],
       "Toolkit",
       [
         "Overview",
-        "Key flows",
-        "Parts",
-        [
-          "Due banner",
-          "Charts",
-          "Reflections table",
-          "No-show",
-          "Report what happened",
-          "Session information",
-          "Recording upload",
-          "Student questions",
-          "AI note cleanup",
-          "AI follow-up question",
-          "Whole session questions",
-          "Form feedback",
-          "Roster changes you sent",
-          "Submitted modal"
-        ],
-        "Reflections",
-        "Reflection",
-        "No-show",
-        "Report what happened"
+        "Key flows"
       ],
       "Admin",
       "Home",
@@ -551,19 +554,23 @@
       "Login",
       [
         "Overview",
-        "Log in",
-        [
-          "Login card",
-          "Login page"
-        ],
-        "Before you start",
-        "Try a demo",
         "*",
         "Shared parts"
       ],
       "Home",
       [
         "Overview",
+        "Home",
+        [
+          "Today card",
+          "Today card (Lead tutor)",
+          "Notice message",
+          "To do section",
+          "To do section (Supervisor)",
+          "Students card",
+          "Inbox panel",
+          "Profile menu"
+        ],
         "*",
         "Shared parts"
       ],
@@ -578,11 +585,54 @@
         "Overview",
         "Sessions",
         [
-          "Sessions list",
-          "Sign up",
-          "Take a fill-in",
-          "Call off",
-          "Calendar sync"
+          "Sessions table",
+          "Sign-up modal",
+          "Call-off modal",
+          "Fill-in flag",
+          "Calendar sync modal"
+        ],
+        "Session view",
+        [
+          "Student table",
+          "Student modal",
+          "Checklist row",
+          "Goal check-in section",
+          "Roster changes section"
+        ],
+        "Reflection",
+        [
+          "Session info card",
+          "Student questions section",
+          "Whole session section",
+          "Form feedback section",
+          "Roster recap section",
+          "Recording upload section",
+          "Submitted modal",
+          "AI question block",
+          "AI note cleanup"
+        ],
+        "No-show",
+        [
+          "No-show modal"
+        ],
+        "Report what happened",
+        [
+          "Report card"
+        ],
+        "Reflections",
+        [
+          "Reflections table",
+          "Reflection charts card",
+          "Reflection due card"
+        ],
+        "Students",
+        [
+          "Students table"
+        ],
+        "Feedback",
+        [
+          "Feedback item",
+          "Feedback streak"
         ],
         "*",
         "Shared parts"

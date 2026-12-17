@@ -65,7 +65,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Toolkit/Sessions/Sign up',
+    title: 'Screens/Toolkit/Sessions/Sign-up modal',
     component: SignUpModal,
     tags: ['autodocs'],
     parameters: {
@@ -80,7 +80,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
-    name: 'Sign up',
+    name: 'Sign-up modal',
     tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {

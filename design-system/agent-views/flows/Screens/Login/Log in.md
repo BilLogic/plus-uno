@@ -6,7 +6,7 @@ A Screen in Login: what one page in the app shows across all its states.
 
 ## Purpose
 
-Flows › Login › Log in: the first screen a visitor reaches, offering Google, Clever, or a demo. Covers each message the Card can open with and in-flight loading spinners.
+Login › Log in: the first screen a visitor reaches, offering Google, Clever, or a demo. Covers each message the Card can open with and in-flight loading spinners.
 
 **Summary:** main template `Card`; patterns the Flow declares: Notifications (`ds guide notifications`), Errors (`ds guide errors`), Loading (`ds guide loading`); 0 Screens.
 

@@ -60,8 +60,8 @@ export const NOT_SCREEN_SOURCE = /\.(stories|test|play|fixtures)\.jsx?$/;
 const strings = (src) => [...src.matchAll(/['"]([^'"]*)['"]/g)].map((m) => m[1]);
 
 export const titleOf = (src) =>
-  src.match(/<Meta\b[^>]*?\btitle\s*=\s*(['"`])([^'"`]+)\1/)?.[2] ??
-  src.match(/export\s+default\s*\{[\s\S]*?\btitle:\s*(['"`])([^'"`]+)\1/)?.[2] ??
+  src.match(/<Meta\b[^>]*?\btitle\s*=\s*(['"`])((?:(?!\1)[^\n])+)\1/)?.[2] ??
+  src.match(/export\s+default\s*\{[\s\S]*?\btitle:\s*(['"`])((?:(?!\1)[^\n])+)\1/)?.[2] ??
   null;
 
 /** Whether a file is a documentation page (MDX or autodocs/docs story), not a Flow. */
@@ -148,7 +148,7 @@ export function builtFrom(root, file, dir, skip = new Set()) {
     }
   };
   if (file) visit(file);
-  return { templates, components };
+  return { templates, components, files: seen };
 }
 
 /** A Screen's whole-screen title: `Flows/<Area>/Screens/<Screen>` (the old shape) or `Screens/<Area>/<Screen>`. */
@@ -193,13 +193,15 @@ export function buildFlows(root = REPO_ROOT, { patternNames = null } = {}) {
     const screenMatch = whole.title.match(SCREEN_TITLE);
     const area = screenMatch ? screenMatch[1] ?? screenMatch[3] : whole.title.split('/')[1];
     const name = screenMatch ? screenMatch[2] ?? screenMatch[4] : whole.title.split('/')[2];
-    // A Screen on the area shelf keeps its code in the flow folder: read it from where its component lives.
-    const shelfFrame = whole.file.startsWith(`${SCREENS_ROOT}/`) ? frameOf(root, whole.file, whole.src) : null;
-    const dir = shelfFrame ? posix.dirname(shelfFrame) : posix.dirname(whole.file);
-    const problems = [];
     const statesStory = screenMatch ? stories.find((s) => s.title === `${whole.title}/States`) : null;
     const statesSource = statesStory ? statesStory.src : whole.src;
     const statesFile = statesStory ? statesStory.file : whole.file;
+    // A Screen on the area shelf keeps its code in the flow folder: read it from where its component lives.
+    const shelfFrame = whole.file.startsWith(`${SCREENS_ROOT}/`)
+      ? (frameOf(root, whole.file, whole.src) || (statesStory ? frameOf(root, statesStory.file, statesStory.src) : null))
+      : null;
+    const dir = shelfFrame ? posix.dirname(shelfFrame) : posix.dirname(whole.file);
+    const problems = [];
     const frameFile = frameOf(root, whole.file, whole.src) || (statesStory ? frameOf(root, statesStory.file, statesStory.src) : null);
     if (!frameFile) problems.push({ file: whole.file, message: `${whole.title}: the story's \`component\` does not resolve to a file in the flow folder, so the Flow frame cannot be read.` });
     const order = stepOrder(root, dir);
@@ -238,8 +240,17 @@ export function buildFlows(root = REPO_ROOT, { patternNames = null } = {}) {
         if (patternNames && !patternNames.includes(n)) problems.push({ file, message: `${who} declares the pattern "${n}", which is not a pattern in this design system.` });
       }
     };
-    const flowPatterns = frameFile ? declared(text(frameFile, { root }), FLOW_PATTERNS) : null;
+    let flowPatterns = frameFile ? declared(text(frameFile, { root }), FLOW_PATTERNS) : null;
     checkNames(flowPatterns, frameFile, whole.title);
+    // A Screen on the area shelf folds its step stories into States, so step files reached from the Flow frame
+    // have no separate Screen entry; carry their declared patterns onto the flow so none are dropped.
+    for (const rel of frame.files) {
+      if (rel === frameFile || !rel.startsWith(`${dir}/`)) continue;
+      const stepPatterns = declared(text(rel, { root }), STEP_PATTERNS);
+      if (!stepPatterns) continue;
+      checkNames(stepPatterns, rel, whole.title);
+      flowPatterns = [...new Set([...(flowPatterns ?? []), ...stepPatterns])];
+    }
 
     const screens = screenStories.map((story) => {
       const drawnHere = inFlowFile.has(story.file);
@@ -272,7 +283,7 @@ export function buildFlows(root = REPO_ROOT, { patternNames = null } = {}) {
       area,
       title: whole.title,
       source: dir,
-      purpose: purposeOf(statesSource),
+      purpose: whole.file.startsWith(`${SCREENS_ROOT}/`) ? (purposeOf(whole.src) || purposeOf(statesSource)) : purposeOf(statesSource),
       wholeFlowStory: statesFile,
       wholeFlowStates: storyExportsOf(statesSource),
       frame: { file: frameFile, templates: [...frame.templates].sort(), components: [...frame.components].sort() },
@@ -487,7 +498,7 @@ export function buildShelfData(root = REPO_ROOT) {
   for (const [screenKey, scr] of shelfScreensMap.entries()) {
     const scrSrc = scr.file ? text(scr.file, { root }) : '';
     const flowRec = flowMap.get(screenKey) || flowMap.get(scr.name);
-    const purpose = flowRec?.purpose || purposeOf(scr.statesFile ? text(scr.statesFile, { root }) : scrSrc) || 'No purpose declared.';
+    const purpose = purposeOf(scrSrc) || flowRec?.purpose || purposeOf(scr.statesFile ? text(scr.statesFile, { root }) : scrSrc) || 'No purpose declared.';
     const patterns = flowRec?.patterns ?? [];
     const source = flowRec?.source ?? scr.dir;
 

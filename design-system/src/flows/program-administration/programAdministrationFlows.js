@@ -4,16 +4,14 @@
  * states, and parts.
  */
 
-export const HOME_STATES_PREFIX = 'flows-home-tutor';
-
 export const PROGRAM_ADMIN_PART_LINKS = {
-    'Inbox panel': 'flows-home-parts-inbox--docs',
+    'Inbox panel': 'screens-home-home-inbox-panel--docs',
 };
 
 export const PROGRAM_ADMIN_SCREEN_LINKS = {};
 
 export const PROGRAM_ADMIN_STATES_PREFIXES = {
-    Home: 'flows-home-tutor',
+    Home: 'screens-home-home-states',
 };
 
 export const READ_MY_UPDATES_IN_THE_INBOX = {
@@ -48,4 +46,24 @@ export const READ_MY_UPDATES_IN_THE_INBOX = {
     ],
     doneWhen: 'Done when updates are opened or marked read in Inbox and the panel is closed.',
     walk: null,
+};
+
+export const CHECK_WHETHER_TUTORS_ARE_KEEPING_UP = {
+    id: 'program-administration-check-whether-tutors-are-keeping-up',
+    docsId: 'flows-program-administration-check-whether-tutors-are-keeping-up-supervisor--docs',
+    name: 'Check whether tutors are keeping up (Supervisor)',
+    story: 'As a supervisor, I want to check tutor keeping-up rates so that I can spot what needs attention today.',
+    role: 'Supervisor',
+    kind: 'Happy path',
+    steps: [
+        {
+            number: 1,
+            text: 'Check "Are tutors keeping up?" for Sessions attended and Reflections on time against their goals, or select Coaching.',
+            screen: 'Home',
+            state: 'Supervisor',
+            parts: ['To do section (Supervisor)'],
+        },
+    ],
+    doneWhen: 'Done when keeping-up metrics are reviewed on Home.',
+    walk: { screen: 'Home', state: 'Supervisor' },
 };

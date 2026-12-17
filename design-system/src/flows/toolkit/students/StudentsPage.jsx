@@ -7,9 +7,9 @@ import { Frame, Page } from '@/templates';
 import { TUTOR } from '../fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS, REFLECTIONS_SIDEBAR_TABS } from '../reflections/ReflectionsPage.jsx';
 import { LEAD_STUDENTS, LEAD_TUTOR, STUDENTS_SUBTITLES, TUTOR_STUDENTS } from './fixtures.js';
-import StudentsList, { VIEWS } from './StudentsList.jsx';
+import StudentsTable, { VIEWS } from './StudentsTable.jsx';
 
-export { StudentsList, VIEWS };
+export { StudentsTable, StudentsTable as StudentsList, VIEWS };
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Navigation', 'Search', 'Loading', 'Empty', 'Overflow', 'Indicators'];
@@ -72,7 +72,7 @@ export const StudentsPageBody = ({ state = 'default', ...listProps }) => {
                 />
             )}
         >
-            <StudentsList
+            <StudentsTable
                 // A drawn state starts the list afresh: its view, search, sort and page.
                 key={state}
                 students={students}

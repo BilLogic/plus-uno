@@ -98,3 +98,37 @@ test('stripForJson removes internal fields at, second, and guide', () => {
   assert.equal(stripped.guide, undefined);
   assert.equal(stripped.rule, 'group-gap');
 });
+
+test('printReport surfaces conflict notes in both text and json reports', () => {
+  const url = 'http://localhost:4377/iframe.html?id=get-started-redline-fixtures--reflection-before-redesign';
+  const findings = [
+    {
+      rule: 'corner-radius',
+      severity: 'report',
+      selector: 'button.plus-btn',
+      label: 'Save',
+      expected: 'control radius = height ÷ 4 (8)',
+      measured: 6,
+      offset: -2,
+      width: 1280,
+      source: 'Radius.mdx',
+      conflict: 'Buttons doc says 6; sizing spec says height / 4.',
+    },
+  ];
+  const summary = {
+    total: 1,
+    byRule: { 'corner-radius': 1 },
+    conflicts: { 'corner-radius': 'Buttons doc says 6; sizing spec says height / 4.' },
+    distinct: [{ ...findings[0], widths: [1280] }],
+  };
+
+  const lines = [];
+  printReport({ url, widths: [1280], findings, summary, json: false }, (s) => lines.push(s));
+  assert.ok(lines.some((l) => l.includes('[conflict] corner-radius: Buttons doc says 6; sizing spec says height / 4.')));
+
+  const jsonOut = [];
+  printReport({ url, widths: [1280], findings, summary, json: true }, (s) => jsonOut.push(s));
+  const parsed = JSON.parse(jsonOut[0]);
+  assert.equal(parsed.summary.conflicts['corner-radius'], 'Buttons doc says 6; sizing spec says height / 4.');
+  assert.equal(parsed.findings[0].conflict, 'Buttons doc says 6; sizing spec says height / 4.');
+});

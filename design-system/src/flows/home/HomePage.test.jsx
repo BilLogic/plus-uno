@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import HomePage, { HomePageBody } from './HomePage.jsx';
 import TodayCard from './TodayCard.jsx';
-import ToDo from './ToDo.jsx';
+import ToDoSection from './ToDoSection.jsx';
 import {
     ANA_SOTO,
     BUSIEST_TODO_ITEMS,
@@ -380,7 +380,7 @@ describe('HomePageBody', () => {
 
         it('renders busiest state with All 28, To do 25, Done 3 tabs and more reflections note', () => {
             render(
-                <ToDo
+                <ToDoSection
                     items={BUSIEST_TODO_ITEMS}
                     moreCount={17}
                 />
@@ -394,7 +394,7 @@ describe('HomePageBody', () => {
         });
 
         it('asserts every direct child of the list has the listitem role, including in the Busiest fixture', () => {
-            const { unmount } = render(<ToDo />);
+            const { unmount } = render(<ToDoSection />);
             const defaultList = screen.getByTestId('home-todo-list');
             expect(defaultList.children.length).toBeGreaterThan(0);
             for (const child of defaultList.children) {
@@ -403,7 +403,7 @@ describe('HomePageBody', () => {
             unmount();
 
             render(
-                <ToDo
+                <ToDoSection
                     items={BUSIEST_TODO_ITEMS}
                     moreCount={17}
                 />
@@ -597,7 +597,7 @@ describe('HomePageBody', () => {
         });
 
         it('ToDo hides tabs and renders skeletons when status="loading"', () => {
-            const { container } = render(<ToDo status="loading" />);
+            const { container } = render(<ToDoSection status="loading" />);
 
             expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
             expect(screen.queryByRole('tab', { name: /All/ })).toBeNull();
@@ -789,16 +789,16 @@ describe('HomePageBody', () => {
 
             // Test ToDo
             const { rerender: rerenderTodo } = render(
-                <ToDo status="ready" />
+                <ToDoSection status="ready" />
             );
             expect(screen.getByRole('tab', { name: /All/ })).toBeInTheDocument();
 
             expect(() => {
-                rerenderTodo(<ToDo status="loading" />);
+                rerenderTodo(<ToDoSection status="loading" />);
             }).not.toThrow();
 
             expect(() => {
-                rerenderTodo(<ToDo status="ready" />);
+                rerenderTodo(<ToDoSection status="ready" />);
             }).not.toThrow();
         }, 15000);
     });
@@ -1170,7 +1170,7 @@ describe('HomePageBody', () => {
                 { id: 'item-1', title: 'Open Lesson', status: 'todo' },
                 { id: 'item-2', title: 'Done Lesson', status: 'done' },
             ];
-            render(<ToDo items={items} hasTabs={false} activeFilter="todo" />);
+            render(<ToDoSection items={items} hasTabs={false} activeFilter="todo" />);
             expect(screen.getByText('Open Lesson')).toBeInTheDocument();
             expect(screen.getByText('Done Lesson')).toBeInTheDocument();
         });

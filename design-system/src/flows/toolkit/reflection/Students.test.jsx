@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { REFLECTION_SESSION } from '../fixtures.js';
 import { escalationsOf } from './escalations.js';
 import StudentsStep from './StudentsStep.jsx';
-import * as stories from './Students.stories.jsx';
+import * as stories from '@/screens/toolkit/reflection/Reflection.stories.jsx';
 
 /**
  * Flows › Toolkit › Reflection › Students on jsdom: the screen opens on its own,
@@ -32,17 +32,17 @@ afterEach(() => {
 
 describe('Flows › Toolkit › Reflection › Students', () => {
     it('opens on its own', async () => {
-        render(<composed.Default />);
+        render(<composed.Students />);
         expect(await screen.findByRole('heading', { level: 1, name: 'How did each student do?' })).toBeInTheDocument();
     });
 
     for (const [key, Story] of Object.entries(composed)) {
-        if (Story.play) it(Story.storyName ?? key, async () => { await Story.run(); });
+        if (key.startsWith("Students") && Story.play) it(Story.storyName ?? key, async () => { await Story.run(); });
     }
 
     it('opens the editable step from the view with the submitted answers in place', async () => {
         const user = userEvent.setup();
-        render(<composed.View />);
+        render(<composed.StudentsView />);
         await user.click(await screen.findByRole('button', { name: 'Edit reflection' }));
         await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Next: Wrap-up' })));
         const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
@@ -68,7 +68,7 @@ describe('Flows › Toolkit › Reflection › Students', () => {
 
     it("follows a gap summary link to the student's section and its header", async () => {
         const user = userEvent.setup();
-        render(<composed.Errors />);
+        render(<composed.StudentsErrors />);
         await user.click(await screen.findByRole('link', { name: 'Wren: 3 questions left' }));
         const wrenHeader = screen.getByRole('button', { name: /^Wren Haddad/ });
         await waitFor(() => expect(wrenHeader).toHaveAttribute('aria-expanded', 'true'));
@@ -80,7 +80,7 @@ describe('Flows › Toolkit › Reflection › Students', () => {
 
     it('goes on to Wrap-up once the missing Other note is written', async () => {
         const user = userEvent.setup();
-        render(<composed.ErrorsOtherNote />);
+        render(<composed.StudentsErrorsOtherNote />);
         const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
         await user.type(iris.getByRole('textbox', { name: 'Other, please specify' }), 'Switched to fractions halfway through.');
         await user.click(screen.getByRole('button', { name: 'Next: Wrap-up' }));
@@ -89,7 +89,7 @@ describe('Flows › Toolkit › Reflection › Students', () => {
 
     it('goes on to Wrap-up once what happened is said', async () => {
         const user = userEvent.setup();
-        render(<composed.ErrorsConcernDescription />);
+        render(<composed.StudentsErrorsConcernDescription />);
         const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
         await user.type(iris.getByRole('textbox', { name: 'What happened?' }), "Said it's loud at home and she isn't sleeping.");
         await user.click(screen.getByRole('button', { name: 'Next: Wrap-up' }));
@@ -98,7 +98,7 @@ describe('Flows › Toolkit › Reflection › Students', () => {
 
     it('writes the first follow-up after reading its sources, then takes an answer', async () => {
         const user = userEvent.setup();
-        render(<composed.Default />);
+        render(<composed.Students />);
         const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
         await user.click(iris.getByRole('radio', { name: 'Needs support' }));
         await user.click(iris.getByRole('radio', { name: 'Gave up quickly' }));
@@ -112,7 +112,7 @@ describe('Flows › Toolkit › Reflection › Students', () => {
 
     it("shows an option's definition while its radio has keyboard focus", async () => {
         const user = userEvent.setup();
-        render(<composed.Default />);
+        render(<composed.Students />);
         const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
         iris.getByRole('textbox', { name: /Session note/ }).focus();
         await user.tab();
@@ -125,7 +125,7 @@ describe('Flows › Toolkit › Reflection › Students', () => {
 
     it('shows no definition for an option without one, and the right one for its neighbor', async () => {
         const user = userEvent.setup();
-        render(<composed.Default />);
+        render(<composed.Students />);
         const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
         iris.getByRole('radio', { name: 'Went above and beyond' }).focus();
         await user.tab();
@@ -139,8 +139,8 @@ describe('Flows › Toolkit › Reflection › Students', () => {
 
     it("follows a summary link only in its own flow", async () => {
         const user = userEvent.setup();
-        const first = render(<composed.Errors />);
-        const second = render(<composed.Errors />);
+        const first = render(<composed.StudentsErrors />);
+        const second = render(<composed.StudentsErrors />);
         const inFirst = within(first.container);
         const inSecond = within(second.container);
         await user.click(await inFirst.findByRole('link', { name: 'Wren: 3 questions left' }));
@@ -151,7 +151,7 @@ describe('Flows › Toolkit › Reflection › Students', () => {
 
     it('clears what happened once no concern is raised', async () => {
         const user = userEvent.setup();
-        render(<composed.ErrorsConcernDescription />);
+        render(<composed.StudentsErrorsConcernDescription />);
         const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
         await user.type(iris.getByRole('textbox', { name: 'What happened?' }), 'Said it is loud at home.');
         await user.click(iris.getByRole('checkbox', { name: 'No' }));
@@ -162,7 +162,7 @@ describe('Flows › Toolkit › Reflection › Students', () => {
 
     it('returns to the note when Tidy up has nothing to fix', async () => {
         const user = userEvent.setup();
-        render(<composed.Default />);
+        render(<composed.Students />);
         await user.click(await screen.findByRole('button', { name: /^Mateo Brandt/ }));
         const mateo = within(await screen.findByRole('region', { name: /^Mateo Brandt/ }));
         await user.click(mateo.getByRole('button', { name: 'Tidy up' }));
@@ -175,7 +175,7 @@ describe('Flows › Toolkit › Reflection › Students', () => {
 
     it('clears a follow-up answer when a new Goal progress changes the question', async () => {
         const user = userEvent.setup();
-        render(<composed.Middle />);
+        render(<composed.StudentsMiddle />);
         const mateo = within(await screen.findByRole('region', { name: /^Mateo Brandt/ }));
         await user.click(mateo.getByRole('radio', { name: 'Ahead of goal' }));
         await user.click(mateo.getByRole('radio', { name: 'Consistent' }));

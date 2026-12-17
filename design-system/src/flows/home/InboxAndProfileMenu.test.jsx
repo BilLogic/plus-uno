@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import AppFlow from '../app/AppFlow.jsx';
 import HomePage from './HomePage.jsx';
 import SupervisorHomePage from './SupervisorHomePage.jsx';
-import Inbox from './Inbox.jsx';
+import InboxPanel from './InboxPanel.jsx';
 import ProfileMenu from './ProfileMenu.jsx';
 import {
     INBOX_ITEMS_LEAD,
@@ -107,7 +107,7 @@ describe('Home: Inbox Panel and Profile menu', () => {
 
     describe('Inbox: Unread and All tabs show the right rows', { timeout: 15_000 }, () => {
         it('defaults to the All tab showing all rows for tutor', () => {
-            render(<Inbox items={INBOX_ITEMS_TUTOR} />);
+            render(<InboxPanel items={INBOX_ITEMS_TUTOR} />);
 
             expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
             expect(screen.getByText('A fill-in is open: Wed Nov 25 at Roosevelt Middle')).toBeInTheDocument();
@@ -118,7 +118,7 @@ describe('Home: Inbox Panel and Profile menu', () => {
 
         it('shows only unread rows on Unread tab and all rows on All tab for tutor', async () => {
             const user = userEvent.setup();
-            render(<Inbox items={INBOX_ITEMS_TUTOR} defaultTab="unread" />);
+            render(<InboxPanel items={INBOX_ITEMS_TUTOR} defaultTab="unread" />);
 
             // Unread tab is active; shows 3 unread rows
             expect(screen.getByText('A fill-in is open: Wed Nov 25 at Roosevelt Middle')).toBeInTheDocument();
@@ -140,7 +140,7 @@ describe('Home: Inbox Panel and Profile menu', () => {
 
         it('shows only unread rows on Unread tab and all rows on All tab for lead tutor', async () => {
             const user = userEvent.setup();
-            render(<Inbox items={INBOX_ITEMS_LEAD} defaultTab="unread" />);
+            render(<InboxPanel items={INBOX_ITEMS_LEAD} defaultTab="unread" />);
 
             // 1 unread row on Unread tab
             expect(screen.getByText("Leah Park took Nina Becker's fill-in, Ms. Whitaker 3:30 PM")).toBeInTheDocument();
@@ -157,7 +157,7 @@ describe('Home: Inbox Panel and Profile menu', () => {
 
         it('shows empty unread state when all updates are read', () => {
             const readItems = INBOX_ITEMS_TUTOR.map((i) => ({ ...i, unread: false }));
-            render(<Inbox items={readItems} defaultTab="unread" />);
+            render(<InboxPanel items={readItems} defaultTab="unread" />);
 
             expect(screen.getByText('You are all caught up.')).toBeInTheDocument();
             expect(screen.getByText('Switch to All to see earlier updates.')).toBeInTheDocument();
@@ -165,7 +165,7 @@ describe('Home: Inbox Panel and Profile menu', () => {
 
         it('the Empty unread view still shows Mark all as read', () => {
             const readItems = INBOX_ITEMS_TUTOR.map((i) => ({ ...i, unread: false }));
-            render(<Inbox items={readItems} defaultTab="unread" />);
+            render(<InboxPanel items={readItems} defaultTab="unread" />);
 
             expect(screen.getByRole('button', { name: 'Mark all as read' })).toBeInTheDocument();
             expect(screen.getByText('You are all caught up.')).toBeInTheDocument();
@@ -176,7 +176,7 @@ describe('Home: Inbox Panel and Profile menu', () => {
         it('every row is a link, and a press hands the row to the page', async () => {
             const user = userEvent.setup();
             const onOpenItem = vi.fn();
-            render(<Inbox items={INBOX_ITEMS_TUTOR} onOpenItem={onOpenItem} />);
+            render(<InboxPanel items={INBOX_ITEMS_TUTOR} onOpenItem={onOpenItem} />);
 
             expect(screen.getAllByRole('link')).toHaveLength(INBOX_ITEMS_TUTOR.length);
             await user.click(screen.getByRole('link', { name: /Your feedback for Nov 2 to 13 is ready/ }));
