@@ -255,6 +255,7 @@ const MOVED_SCREEN_SHELF = {
   'screens-admin-tutors': 'Screens/Admin/Tutors/Overview',
   'screens-login-log-in': 'Screens/Login/Overview',
   'screens-home-home': 'Screens/Home/Overview',
+  'screens-training-overview': 'Screens/Overview',
 };
 
 const storyRules = [
@@ -264,7 +265,7 @@ const storyRules = [
 ].map((m) => ({ from: m[1], to: m[2] }));
 
 test('the renamed and folded docs ids each redirect to a live page', () => {
-  assert.equal(rules.length, 191);
+  assert.equal(rules.length, 192);
   for (const r of rules) {
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
     if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS || r.from in MOVED_TRAINING_DOCS || r.from in MOVED_LOGIN_APP_DOCS || r.from in MOVED_ADMIN_DOCS || r.from in MOVED_SCREEN_SHELF) continue;

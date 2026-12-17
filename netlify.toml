@@ -7116,6 +7116,13 @@
   force = true
 
 [[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/screens-training-overview--docs" }
+  to = "/storybook/?path=/docs/screens-overview--docs"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/storybook/*"
   to = "/storybook/:splat"
   status = 200
