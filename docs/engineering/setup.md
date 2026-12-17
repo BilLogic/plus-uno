@@ -363,7 +363,7 @@ corpus:
   every running animation and transition before it measures. A docs stage scaled
   to fit its well is laid out at real size. A story that renders Storybook's
   error page (or its "no preview" page) is recorded as an error. Docs chrome is skipped: the browser frame's tab bar, the page view's
-  bar, anatomy legends, Do / Don't cards and the header and sections of a docs
+  bar, anatomy legends, example-pair cards and the header and sections of a docs
   article; Storybook wrappers lay the story out and are skipped themselves.
 - **Galleries (`parameters.redline.gallery`):** a story that shows many examples
   side by side sets `gallery: true`; the one-per-view rules (`one-h1`,
