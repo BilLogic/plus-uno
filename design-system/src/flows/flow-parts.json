@@ -450,7 +450,7 @@
       "flow": "Toolkit",
       "description": "The session note in a student's section. Tidy up suggests wording fixes inside the note, and the tutor keeps or undoes each one.",
       "source": "design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.jsx",
-      "storyFile": "design-system/src/flows/toolkit/reflection/NoteCleanup.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/reflection/NoteCleanup.stories.jsx",
       "isCore": true,
       "builtFrom": {
         "components": [
@@ -460,7 +460,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Students"
+        "Reflection"
       ],
       "states": [
         "NoteFromTheSession",
@@ -470,12 +470,12 @@
       ]
     },
     "AiQuestionBlock": {
-      "name": "AI follow-up question",
+      "name": "AI question block",
       "componentName": "AiQuestionBlock",
       "flow": "Toolkit",
       "description": "One question written for this student or session. It reads the tutor's notes and past sessions, shows what it read, then asks the tutor to interpret what happened.",
       "source": "design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.jsx",
-      "storyFile": "design-system/src/flows/toolkit/reflection/AIFollowUp.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/reflection/AIFollowUp.stories.jsx",
       "isCore": true,
       "builtFrom": {
         "components": [
@@ -485,8 +485,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Students",
-        "Wrap-up"
+        "Reflection"
       ],
       "states": [
         "ReadingYourNotes",
@@ -497,7 +496,7 @@
       ]
     },
     "CalendarSyncModal": {
-      "name": "Calendar sync",
+      "name": "Calendar sync modal",
       "componentName": "CalendarSyncModal",
       "flow": "Toolkit",
       "description": "Calendar sync: subscribe a calendar to all of the tutor's sessions. Two choices and nothing per session: Google takes a copied link, Apple takes the link from the system. Opens the same from every entry point. What follows an action shows as a message at the top of the body and stays until it is dismissed or the Modal closes.",
@@ -535,7 +534,7 @@
       ]
     },
     "CallOffModal": {
-      "name": "Call off",
+      "name": "Call-off modal",
       "componentName": "CallOffModal",
       "flow": "Toolkit",
       "description": "Can’t make it? One 8-column Modal for a session the tutor cannot make, opened from the row's More actions. It names the session (its date, or \"Today\", the time, the school and teacher), asks What do you need? (Ask for a swap or Call off, each with one line on what happens; the menu item the tutor picked comes chosen) and a Reason. Under 12 hours before the session, read from `now`, a warning says the supervisor records Excused or Unexcused.",
@@ -572,12 +571,12 @@
       ]
     },
     "Charts": {
-      "name": "Charts",
+      "name": "Reflection charts card",
       "componentName": "Charts",
       "flow": "Toolkit",
       "description": "The Past week section of Reflections: three charts drawn from the tutor's own submitted answers.",
       "source": "design-system/src/flows/toolkit/reflections/Charts.jsx",
-      "storyFile": "design-system/src/flows/toolkit/reflections/Charts.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/reflections/Charts.stories.jsx",
       "builtFrom": {
         "components": [
           "BarChart",
@@ -604,7 +603,7 @@
       "flow": "Toolkit",
       "description": "One step of a session's setup checklist: a bordered row with a checkbox and the step in words, and an optional second line under it. One click anywhere on the row checks it; another unchecks it.",
       "source": "design-system/src/flows/toolkit/session/ChecklistRow.jsx",
-      "storyFile": "design-system/src/flows/toolkit/session/ChecklistRow.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/session-view/ChecklistRow.stories.jsx",
       "builtFrom": {
         "components": [
           "Checkbox"
@@ -624,12 +623,12 @@
       ]
     },
     "DueBanner": {
-      "name": "Due banner",
+      "name": "Reflection due card",
       "componentName": "DueBanner",
       "flow": "Toolkit",
       "description": "The card at the top of Reflections: how many reflections are owed, the oldest date, the on-time meter and one primary action.",
       "source": "design-system/src/flows/toolkit/reflections/DueBanner.jsx",
-      "storyFile": "design-system/src/flows/toolkit/reflections/DueBanner.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/reflections/DueBanner.stories.jsx",
       "builtFrom": {
         "components": [
           "Button"
@@ -653,7 +652,7 @@
       "flow": "Toolkit",
       "description": "Feedback item: one Doing well or Try next item. Closed, it is one line: the sentence, the meter on an AI item, who wrote it and whether the supervisor approved it. Open, it says why it matters, then the excerpt behind an AI item and its rating, or the supervisor's note and a Reply, and Learn more when the item has a lesson or a clip. The rating is Core `FeedbackRating`: Helpful, or Send after Not helpful or Inaccurate, folds the item to a \"Rated …\" tag and puts focus on its row. Each item is its own Accordion container; the page opens one at a time through `isOpen` and `onOpenChange`.",
       "source": "design-system/src/flows/toolkit/feedback/FeedbackItem.jsx",
-      "storyFile": "design-system/src/flows/toolkit/feedback/FeedbackItem.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/feedback/FeedbackItem.stories.jsx",
       "builtFrom": {
         "components": [
           "Accordion",
@@ -695,7 +694,7 @@
       "flow": "Toolkit",
       "description": "Feedback streak: the first block under the Feedback page title, with no card around it. A flame and the headline count the sessions in a row with a reflection on time (within 24 hours); a dot per session in the period marks each one on time or late; the summary gives the sessions, the reflections on time and, when it happened, that the tutor tried last period's tip.",
       "source": "design-system/src/flows/toolkit/feedback/FeedbackStreak.jsx",
-      "storyFile": "design-system/src/flows/toolkit/feedback/FeedbackStreak.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/feedback/FeedbackStreak.stories.jsx",
       "builtFrom": {
         "components": [
           "Heading",
@@ -715,12 +714,12 @@
       ]
     },
     "FormFeedbackSection": {
-      "name": "Form feedback",
+      "name": "Form feedback section",
       "componentName": "FormFeedbackSection",
       "flow": "Toolkit",
       "description": "Periodic section on the Wrap-up step asking how intuitive the reflection form was: a 1 to 5 scale and two optional open-ended fields.",
       "source": "design-system/src/flows/toolkit/reflection/FormFeedbackSection.jsx",
-      "storyFile": "design-system/src/flows/toolkit/reflection/FormFeedbackSection.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/reflection/FormFeedbackSection.stories.jsx",
       "builtFrom": {
         "components": [
           "Accordion",
@@ -740,7 +739,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Wrap-up"
+        "Reflection"
       ],
       "states": [
         "Empty",
@@ -750,12 +749,12 @@
       ]
     },
     "GoalCheckin": {
-      "name": "Goal check-in",
+      "name": "Goal check-in section",
       "componentName": "GoalCheckin",
       "flow": "Toolkit",
       "description": "The goal check-in: the view the student pop-up switches to, safe to share with the student. A message asks the tutor to share their screen, with Don't show again; the steps tracker names where the check-in is (Progress, Effort and, for a student prompted for one, Strategy), and a finished step opens again. A set or update cycle asks for each goal as a number, with its unit, steppers and a slider moving together, and last week under it (none when setting first goals); a check cycle reads the goals back with last week's bar. Strategy asks \"If I…\" and \"Then I will…\".",
       "source": "design-system/src/flows/toolkit/session/GoalCheckin.jsx",
-      "storyFile": "design-system/src/flows/toolkit/session/GoalCheckin.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/session-view/GoalCheckin.stories.jsx",
       "builtFrom": {
         "components": [
           "Heading",
@@ -790,12 +789,12 @@
       ]
     },
     "NoShowForm": {
-      "name": "No-show",
+      "name": "No-show modal",
       "componentName": "NoShowForm",
       "flow": "Toolkit",
       "description": "Short explanation form shown when a tutor was not marked present for a session.",
       "source": "design-system/src/flows/toolkit/no-show/NoShowForm.jsx",
-      "storyFile": "design-system/src/flows/toolkit/no-show/NoShowForm.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/no-show/NoShowForm.stories.jsx",
       "builtFrom": {
         "components": [
           "Button",
@@ -810,7 +809,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Form"
+        "No-show"
       ],
       "states": [
         "Form",
@@ -821,12 +820,12 @@
       ]
     },
     "RecordingUpload": {
-      "name": "Recording upload",
+      "name": "Recording upload section",
       "componentName": "RecordingUpload",
       "flow": "Toolkit",
       "description": "The Zoom folder upload group: the file field (pick or drop), anything the caller puts between the field and the list (`children`, such as Session information's \"I did not record this session\"), then every file with its own status. Session information and Report what happened both draw it.",
       "source": "design-system/src/flows/toolkit/reflection/RecordingUpload.jsx",
-      "storyFile": "design-system/src/flows/toolkit/reflection/RecordingUpload.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/reflection/RecordingUpload.stories.jsx",
       "builtFrom": {
         "components": [
           "FileItem",
@@ -836,8 +835,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Session information",
-        "Wrap-up"
+        "Reflection"
       ],
       "states": [
         "Empty",
@@ -854,7 +852,7 @@
       "flow": "Toolkit",
       "description": "The All reflections section: view pills over a table with one row per session, owed first.",
       "source": "design-system/src/flows/toolkit/reflections/ReflectionsTable.jsx",
-      "storyFile": "design-system/src/flows/toolkit/reflections/ReflectionsTable.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/reflections/ReflectionsTable.stories.jsx",
       "builtFrom": {
         "components": [
           "Button",
@@ -879,12 +877,12 @@
       ]
     },
     "ReportForm": {
-      "name": "Report what happened",
+      "name": "Report card",
       "componentName": "ReportForm",
       "flow": "Toolkit",
       "description": "The form opened when no attendance was recorded and the session did not happen: why it missed, what happened, and whether there is a recording to upload.",
       "source": "design-system/src/flows/toolkit/report/ReportForm.jsx",
-      "storyFile": "design-system/src/flows/toolkit/report/ReportForm.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/report-what-happened/ReportCard.stories.jsx",
       "builtFrom": {
         "components": [
           "CheckboxGroup",
@@ -911,12 +909,12 @@
       ]
     },
     "RosterChanges": {
-      "name": "Roster changes",
+      "name": "Roster changes section",
       "componentName": "RosterChanges",
       "flow": "Toolkit",
       "description": "Roster changes in the session view. Report a roster change is the form the student pop-up switches to from its More menu, sent to the supervisor to approve; around it, the preferred-name editor, the record matcher, the walk-in prompt and the supervisor's decisions at the next session.",
       "source": "design-system/src/flows/toolkit/session/RosterChanges.jsx",
-      "storyFile": "design-system/src/flows/toolkit/session/RosterChanges.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/session-view/RosterChanges.stories.jsx",
       "builtFrom": {
         "components": [
           "Avatar",
@@ -950,12 +948,12 @@
       ]
     },
     "RosterRecapSection": {
-      "name": "Roster changes you sent",
+      "name": "Roster recap section",
       "componentName": "RosterRecapSection",
       "flow": "Toolkit",
       "description": "An optional section on the Wrap-up step listing move requests and preferred-name edits sent during the session, with their status and edit or undo actions.",
       "source": "design-system/src/flows/toolkit/reflection/RosterRecapSection.jsx",
-      "storyFile": "design-system/src/flows/toolkit/reflection/RosterRecapSection.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/reflection/RosterRecapSection.stories.jsx",
       "builtFrom": {
         "components": [
           "Accordion",
@@ -967,7 +965,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Wrap-up"
+        "Reflection"
       ],
       "states": [
         "OpenPendingAndSaved",
@@ -975,12 +973,12 @@
       ]
     },
     "SessionInfoSection": {
-      "name": "Session information",
+      "name": "Session info card",
       "componentName": "SessionInfoSection",
       "flow": "Toolkit",
       "description": "The students section on Session information: double-checks attendance and engagement carried over from the session, counting present, late and absent.",
       "source": "design-system/src/flows/toolkit/reflection/SessionInfoSection.jsx",
-      "storyFile": "design-system/src/flows/toolkit/reflection/SessionInfoSection.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/reflection/SessionInfoSection.stories.jsx",
       "builtFrom": {
         "components": [
           "Avatar",
@@ -995,8 +993,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Session information",
-        "Wrap-up"
+        "Reflection"
       ],
       "states": [
         "CarriedOver",
@@ -1004,7 +1001,7 @@
       ]
     },
     "SessionsList": {
-      "name": "Sessions list",
+      "name": "Sessions table",
       "componentName": "SessionsList",
       "flow": "Toolkit",
       "description": "The Sessions list: Open to you (fill-ins and weekly slots that fit the tutor's week, one action per row) and the Schedule below it, Mine or All sessions as a list or a week Calendar. Mine shows a range, searched, with earlier sessions under an Earlier band row. The Calendar shows one week, Monday to Friday, with Today, Previous week and Next week.",
@@ -1051,7 +1048,7 @@
       ]
     },
     "SignUpModal": {
-      "name": "Sign up",
+      "name": "Sign-up modal",
       "componentName": "SignUpModal",
       "flow": "Toolkit",
       "description": "Sign up for a weekly slot: one Modal, one step. It asks with the day (\"Sign up for Tuesdays?\"), names the slot as its Open to you row does, and lists When, Dates, Tutors, whether it fits the tutor's week (\"Your Tuesdays\") and that students and Zoom show after sign-up. Not now closes it and changes nothing; the primary Button, named for the day, signs the tutor up.",
@@ -1080,12 +1077,12 @@
       ]
     },
     "StudentPopup": {
-      "name": "Student pop-up",
+      "name": "Student modal",
       "componentName": "StudentPopup",
       "flow": "Toolkit",
       "description": "The student pop-up: one 8-column Modal for a student in Work with students, opened from the row's Notes and goals. Its header holds the student's full name, their goal status as the row words it, the sessions left this period and Close; under it, the tabs Tips and notes and Goals.",
       "source": "design-system/src/flows/toolkit/session/StudentPopup.jsx",
-      "storyFile": "design-system/src/flows/toolkit/session/StudentPopup.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/session-view/StudentPopup.stories.jsx",
       "builtFrom": {
         "components": [
           "Accordion",
@@ -1153,12 +1150,12 @@
       ]
     },
     "StudentQuestions": {
-      "name": "Student questions",
+      "name": "Student questions section",
       "componentName": "StudentQuestions",
       "flow": "Toolkit",
       "description": "One student's section on the Students step: it opens to the session record and three questions, and collapses to a summary row once answered.",
       "source": "design-system/src/flows/toolkit/reflection/StudentQuestions.jsx",
-      "storyFile": "design-system/src/flows/toolkit/reflection/StudentQuestions.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/reflection/StudentQuestions.stories.jsx",
       "builtFrom": {
         "components": [
           "Accordion",
@@ -1176,7 +1173,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Students"
+        "Reflection"
       ],
       "states": [
         "Collapsed",
@@ -1190,12 +1187,12 @@
       ]
     },
     "StudentRows": {
-      "name": "Student rows",
+      "name": "Student table",
       "componentName": "StudentRows",
       "flow": "Toolkit",
       "description": "The Students list in Work with students: one row per student to mark attendance and engagement, with each student's goal status and the Notes and goals button. Attendance comes first; engagement stays disabled until it is set and is empty for an absent student. The list keeps the session's fixed order: no sorting, selection, search or pages. Its \"Students\" heading is hidden, since the page title says enough. The Student column stays put when the table is too narrow and scrolls sideways.",
       "source": "design-system/src/flows/toolkit/session/StudentRows.jsx",
-      "storyFile": "design-system/src/flows/toolkit/session/StudentRows.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/session-view/StudentRows.stories.jsx",
       "builtFrom": {
         "components": [
           "Avatar",
@@ -1234,12 +1231,12 @@
       ]
     },
     "StudentsList": {
-      "name": "Students list",
+      "name": "Students table",
       "componentName": "StudentsList",
       "flow": "Toolkit",
       "description": "The Students list: everyone a tutor has tutored this semester, one row per student with how their week stands and their last session. Pill views (All students, Needs support, Eligible for reward) and a search by name combine; once either narrows the list a count says how many are listed. The table sorts the whole list and pages it past 50 students.",
       "source": "design-system/src/flows/toolkit/students/StudentsList.jsx",
-      "storyFile": "design-system/src/flows/toolkit/students/StudentsList.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/students/StudentsList.stories.jsx",
       "builtFrom": {
         "components": [
           "Avatar",
@@ -1281,7 +1278,7 @@
       "flow": "Toolkit",
       "description": "The moment a reflection is in: what happened, anything the tutor should know, and where to go next.",
       "source": "design-system/src/flows/toolkit/reflection/SubmittedConfirmation.jsx",
-      "storyFile": "design-system/src/flows/toolkit/reflection/SubmittedConfirmation.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/reflection/SubmittedConfirmation.stories.jsx",
       "builtFrom": {
         "components": [
           "Button",
@@ -1293,7 +1290,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Submitted"
+        "Reflection"
       ],
       "states": [
         "Submitted",
@@ -1302,7 +1299,7 @@
       ]
     },
     "TakeFillInFlag": {
-      "name": "Take a fill-in",
+      "name": "Fill-in flag",
       "componentName": "TakeFillInFlag",
       "flow": "Toolkit",
       "description": "What a tutor sees when taking a fill-in: it goes straight through, then the result.",
@@ -1328,12 +1325,12 @@
       ]
     },
     "WholeSessionSection": {
-      "name": "Whole session questions",
+      "name": "Whole session section",
       "componentName": "WholeSessionSection",
       "flow": "Toolkit",
       "description": "The Wrap-up step, after Students: a 1 to 5 rating of how the session went decides which follow-up question is asked, then one supervisor question.",
       "source": "design-system/src/flows/toolkit/reflection/WholeSessionSection.jsx",
-      "storyFile": "design-system/src/flows/toolkit/reflection/WholeSessionSection.stories.jsx",
+      "storyFile": "design-system/src/screens/toolkit/reflection/WholeSessionSection.stories.jsx",
       "builtFrom": {
         "components": [
           "Accordion",
@@ -1350,7 +1347,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Wrap-up"
+        "Reflection"
       ],
       "states": [
         "Open",

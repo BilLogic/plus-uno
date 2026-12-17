@@ -78,6 +78,12 @@ Parts are the building blocks of Screens:
 - A Part shared by two or more Screens in an area sits in that area's `Shared parts`.
 - A Part used across areas is proposed for Core, not moved there.
 
+### Naming standard for Screens and Parts
+
+A Screen behind a sidebar tab is named for the tab label, word for word. A tabless Screen takes its page title and sits right after the tab it opens from.
+
+A Part reads like a component name in sentence case `<subject> <kind>`, with its kind last. Its display name equals the export name in sentence case, one to one. A Part only one role sees carries the role in brackets. A design-system component used as a Part keeps its own name.
+
 ### Redirects for moved pages
 
 A moved page keeps a redirect, as the tree's Foundations rule above sets out.

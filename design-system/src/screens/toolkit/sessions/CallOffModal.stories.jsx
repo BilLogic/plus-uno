@@ -97,7 +97,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Toolkit/Sessions/Call off',
+    title: 'Screens/Toolkit/Sessions/Call-off modal',
     component: CallOffModal,
     tags: ['autodocs'],
     parameters: {
@@ -112,7 +112,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
-    name: 'Call off',
+    name: 'Call-off modal',
     tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {

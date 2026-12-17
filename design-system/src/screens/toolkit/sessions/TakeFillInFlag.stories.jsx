@@ -53,7 +53,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Toolkit/Sessions/Take a fill-in',
+    title: 'Screens/Toolkit/Sessions/Fill-in flag',
     component: TakeFillInFlag,
     tags: ['autodocs'],
     parameters: {
@@ -68,7 +68,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
-    name: 'Take a fill-in',
+    name: 'Fill-in flag',
     tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {

@@ -5,22 +5,22 @@ import { afterEach, describe, expect, it } from 'vitest';
 import ToolkitKeyFlows, { KEY_FLOWS } from './ToolkitKeyFlows.jsx';
 import ToolkitOverview from './ToolkitOverview.jsx';
 
-import { ANATOMY as DueBannerAnatomy, PartPageStory as DueBannerStory } from './reflections/DueBanner.stories.jsx';
-import { ANATOMY as ChartsAnatomy, PartPageStory as ChartsStory } from './reflections/Charts.stories.jsx';
-import { ANATOMY as ReflectionsTableAnatomy, PartPageStory as ReflectionsTableStory } from './reflections/ReflectionsTable.stories.jsx';
+import { ANATOMY as DueBannerAnatomy, PartPageStory as DueBannerStory } from '@/screens/toolkit/reflections/DueBanner.stories.jsx';
+import { ANATOMY as ChartsAnatomy, PartPageStory as ChartsStory } from '@/screens/toolkit/reflections/Charts.stories.jsx';
+import { ANATOMY as ReflectionsTableAnatomy, PartPageStory as ReflectionsTableStory } from '@/screens/toolkit/reflections/ReflectionsTable.stories.jsx';
 import { ANATOMY as SessionsListAnatomy, PartPageStory as SessionsListStory } from '@/screens/toolkit/sessions/SessionsList.stories.jsx';
-import { ANATOMY as NoShowAnatomy, PartPageStory as NoShowStory } from './no-show/NoShowForm.stories.jsx';
-import { ANATOMY as ReportAnatomy, PartPageStory as ReportStory } from './report/ReportForm.stories.jsx';
-import { ANATOMY as SessionInfoAnatomy, PartPageStory as SessionInfoStory } from './reflection/SessionInfoSection.stories.jsx';
-import { ANATOMY as RecordingUploadAnatomy, PartPageStory as RecordingUploadStory } from './reflection/RecordingUpload.stories.jsx';
-import { ANATOMY as StudentQuestionsAnatomy, PartPageStory as StudentQuestionsStory } from './reflection/StudentQuestions.stories.jsx';
-import { ANATOMY as NoteCleanupAnatomy, PartPageStory as NoteCleanupStory } from './reflection/NoteCleanup.stories.jsx';
-import { ANATOMY as AIFollowUpAnatomy, PartPageStory as AIFollowUpStory } from './reflection/AIFollowUp.stories.jsx';
-import { ANATOMY as WholeSessionAnatomy, PartPageStory as WholeSessionStory } from './reflection/WholeSessionSection.stories.jsx';
-import { ANATOMY as FormFeedbackAnatomy, PartPageStory as FormFeedbackStory } from './reflection/FormFeedbackSection.stories.jsx';
-import { ANATOMY as RosterRecapAnatomy, PartPageStory as RosterRecapStory } from './reflection/RosterRecapSection.stories.jsx';
-import { ANATOMY as SubmittedConfirmationAnatomy, PartPageStory as SubmittedConfirmationStory } from './reflection/SubmittedConfirmation.stories.jsx';
-import { ANATOMY as StudentsListAnatomy, PartPageStory as StudentsListStory } from './students/StudentsList.stories.jsx';
+import { ANATOMY as NoShowAnatomy, PartPageStory as NoShowStory } from '@/screens/toolkit/no-show/NoShowForm.stories.jsx';
+import { ANATOMY as ReportAnatomy, PartPageStory as ReportStory } from '@/screens/toolkit/report-what-happened/ReportCard.stories.jsx';
+import { ANATOMY as SessionInfoAnatomy, PartPageStory as SessionInfoStory } from '@/screens/toolkit/reflection/SessionInfoSection.stories.jsx';
+import { ANATOMY as RecordingUploadAnatomy, PartPageStory as RecordingUploadStory } from '@/screens/toolkit/reflection/RecordingUpload.stories.jsx';
+import { ANATOMY as StudentQuestionsAnatomy, PartPageStory as StudentQuestionsStory } from '@/screens/toolkit/reflection/StudentQuestions.stories.jsx';
+import { ANATOMY as NoteCleanupAnatomy, PartPageStory as NoteCleanupStory } from '@/screens/toolkit/reflection/NoteCleanup.stories.jsx';
+import { ANATOMY as AIFollowUpAnatomy, PartPageStory as AIFollowUpStory } from '@/screens/toolkit/reflection/AIFollowUp.stories.jsx';
+import { ANATOMY as WholeSessionAnatomy, PartPageStory as WholeSessionStory } from '@/screens/toolkit/reflection/WholeSessionSection.stories.jsx';
+import { ANATOMY as FormFeedbackAnatomy, PartPageStory as FormFeedbackStory } from '@/screens/toolkit/reflection/FormFeedbackSection.stories.jsx';
+import { ANATOMY as RosterRecapAnatomy, PartPageStory as RosterRecapStory } from '@/screens/toolkit/reflection/RosterRecapSection.stories.jsx';
+import { ANATOMY as SubmittedConfirmationAnatomy, PartPageStory as SubmittedConfirmationStory } from '@/screens/toolkit/reflection/SubmittedConfirmation.stories.jsx';
+import { ANATOMY as StudentsListAnatomy, PartPageStory as StudentsListStory } from '@/screens/toolkit/students/StudentsList.stories.jsx';
 
 afterEach(() => {
     cleanup();
@@ -67,40 +67,40 @@ describe('Flows › Toolkit › ToolkitOverview', () => {
         });
 
         const partsSection = document.querySelector('section[aria-labelledby="heading-parts"]');
-        expect(within(partsSection).getByText('Due banner')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Charts')).toBeInTheDocument();
+        expect(within(partsSection).getByText('Reflection due card')).toBeInTheDocument();
+        expect(within(partsSection).getByText('Reflection charts card')).toBeInTheDocument();
         expect(within(partsSection).getByText('Reflections table')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Sessions list')).toBeInTheDocument();
-        expect(within(partsSection).getByText('No-show')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Report what happened')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Session information')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Recording upload')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Student questions')).toBeInTheDocument();
+        expect(within(partsSection).getByText('Sessions table')).toBeInTheDocument();
+        expect(within(partsSection).getByText('No-show modal')).toBeInTheDocument();
+        expect(within(partsSection).getByText('Report card')).toBeInTheDocument();
+        expect(within(partsSection).getByText('Session info card')).toBeInTheDocument();
+        expect(within(partsSection).getByText('Recording upload section')).toBeInTheDocument();
+        expect(within(partsSection).getByText('Student questions section')).toBeInTheDocument();
         expect(within(partsSection).getByText('AI note cleanup')).toBeInTheDocument();
-        expect(within(partsSection).getByText('AI follow-up question')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Whole session questions')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Form feedback')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Roster changes you sent')).toBeInTheDocument();
+        expect(within(partsSection).getByText('AI question block')).toBeInTheDocument();
+        expect(within(partsSection).getByText('Whole session section')).toBeInTheDocument();
+        expect(within(partsSection).getByText('Form feedback section')).toBeInTheDocument();
+        expect(within(partsSection).getByText('Roster recap section')).toBeInTheDocument();
         expect(within(partsSection).getByText('Submitted modal')).toBeInTheDocument();
     });
 
     const EXPECTED_PARTS = [
-        'Due banner',
-        'Charts',
+        'Reflection due card',
+        'Reflection charts card',
         'Reflections table',
-        'Sessions list',
-        'No-show',
-        'Report what happened',
-        'Session information',
-        'Recording upload',
-        'Student questions',
+        'Sessions table',
+        'No-show modal',
+        'Report card',
+        'Session info card',
+        'Recording upload section',
+        'Student questions section',
         'AI note cleanup',
-        'AI follow-up question',
-        'Whole session questions',
-        'Form feedback',
-        'Roster changes you sent',
+        'AI question block',
+        'Whole session section',
+        'Form feedback section',
+        'Roster recap section',
         'Submitted modal',
-        'Students list',
+        'Students table',
     ];
 
     it('lists every flow-local part in the Toolkit flow', () => {
@@ -132,7 +132,7 @@ describe('Flows › Toolkit › ToolkitKeyFlows', () => {
         render(<ToolkitKeyFlows />);
         expect(screen.getByText('As a tutor, I want to prepare in Zoom, mark attendance and engagement, write notes, and run goal check-ins so that my session data carries into Reflect.')).toBeInTheDocument();
         expect(screen.queryByText(/Report an issue/)).toBeNull();
-        expect(screen.getByRole('link', { name: 'Open walk in Session view' })).toHaveAttribute('href', './?path=/story/flows-toolkit-session-view--whole-flow');
+        expect(screen.getByRole('link', { name: 'Open walk in Session view' })).toHaveAttribute('href', './?path=/story/screens-toolkit-session-view-states--whole-flow');
     });
 
     it('links to Sessions Flow pages: five pre-session flows', () => {

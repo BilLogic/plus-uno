@@ -652,7 +652,7 @@ test('"form" is a weak guide word: a bare "form" guide resolves to Forms, but "f
 test('a brief for a multi-step form returns the Reflection flow as the worked example, pointing at its agent view', () => {
   const result = lookup.find('build a multi-step form where a tutor answers questions about a session');
   assert.equal(result.kit.flow.name, 'Reflection');
-  assert.equal(result.kit.flow.view, 'design-system/agent-views/flows/Toolkit/Reflection.md');
+  assert.equal(result.kit.flow.view, 'design-system/agent-views/flows/Screens/Toolkit/Reflection.md');
   assert.equal(result.kit.flow.next, 'ds_guide("flow reflection")');
   assert.ok(result.kit.flow.shares.includes('ProgressTracker'));
   assert.match(render('find', result), /^Worked example: the Reflection flow \(Toolkit\) is built from .*ProgressTracker/m);
@@ -669,7 +669,7 @@ test('a brief no flow is built like returns the kit as before and names no flow'
 
 test('guide returns a flow by name, lists the flows, and says an unknown flow does not exist', () => {
   const view = lookup.guide('flow reflection');
-  assert.equal(view.path, 'design-system/agent-views/flows/Toolkit/Reflection.md');
+  assert.equal(view.path, 'design-system/agent-views/flows/Screens/Toolkit/Reflection.md');
   assert.equal(view.text, fs.readFileSync(path.join(REPO_ROOT, view.path), 'utf8'));
   assert.equal(lookup.guide('flow Report what happened').topic, 'flow report-what-happened');
   assert.match(lookup.guide('flows').text, /Reflection → ds_guide\("flow reflection"\)/);

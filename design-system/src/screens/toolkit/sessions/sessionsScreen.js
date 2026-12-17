@@ -20,29 +20,29 @@ export const SESSIONS_PURPOSE = purposeOf(screenStoriesRaw);
  */
 export const SESSIONS_PARTS = [
     {
-        name: 'Sessions list',
+        name: 'Sessions table',
         purpose: FLOW_PARTS_DATA.Toolkit.SessionsList.description,
-        docsId: 'screens-toolkit-sessions-sessions-list--docs',
+        docsId: 'screens-toolkit-sessions-sessions-table--docs',
     },
     {
-        name: 'Sign up',
+        name: 'Sign-up modal',
         purpose: FLOW_PARTS_DATA.Toolkit.SignUpModal.description,
-        docsId: 'screens-toolkit-sessions-sign-up--docs',
+        docsId: 'screens-toolkit-sessions-sign-up-modal--docs',
     },
     {
-        name: 'Take a fill-in',
+        name: 'Fill-in flag',
         purpose: FLOW_PARTS_DATA.Toolkit.TakeFillInFlag.description,
-        docsId: 'screens-toolkit-sessions-take-a-fill-in--docs',
+        docsId: 'screens-toolkit-sessions-fill-in-flag--docs',
     },
     {
-        name: 'Call off',
+        name: 'Call-off modal',
         purpose: FLOW_PARTS_DATA.Toolkit.CallOffModal.description,
-        docsId: 'screens-toolkit-sessions-call-off--docs',
+        docsId: 'screens-toolkit-sessions-call-off-modal--docs',
     },
     {
-        name: 'Calendar sync',
+        name: 'Calendar sync modal',
         purpose: FLOW_PARTS_DATA.Toolkit.CalendarSyncModal.description,
-        docsId: 'screens-toolkit-sessions-calendar-sync--docs',
+        docsId: 'screens-toolkit-sessions-calendar-sync-modal--docs',
     },
 ];
 

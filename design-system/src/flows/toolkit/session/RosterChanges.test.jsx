@@ -15,7 +15,7 @@ import RosterChanges, {
     rosterTagOf,
     shownAs,
 } from './RosterChanges.jsx';
-import * as stories from './RosterChanges.stories.jsx';
+import * as stories from '@/screens/toolkit/session-view/RosterChanges.stories.jsx';
 
 /**
  * Toolkit › Parts › Roster changes: what a report is missing and how the

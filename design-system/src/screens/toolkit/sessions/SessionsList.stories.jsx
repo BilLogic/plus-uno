@@ -67,7 +67,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Toolkit/Sessions/Sessions list',
+    title: 'Screens/Toolkit/Sessions/Sessions table',
     component: SessionsList,
     tags: ['autodocs'],
     parameters: {
@@ -82,7 +82,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
-    name: 'Sessions list',
+    name: 'Sessions table',
     tags: ['!dev'],
     parameters: {
         a11y: {

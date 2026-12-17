@@ -14,12 +14,12 @@ As a tutor, I want to sync sessions to my calendar so that all of my sessions sh
 1. Calendar sync in the page header opens the Calendar sync Modal.
    - **Screen:** Sessions
    - **State:** `OpenToYouSchedule`
-   - **Parts:** Calendar sync
+   - **Parts:** Calendar sync modal
 
 2. Choose Use GCal or Use iCal. Use GCal copies the calendar link and says where to paste it in Google Calendar; Use iCal hands the link to Apple Calendar as a subscription.
    - **Screen:** Sessions
    - **State:** `CalendarSyncOpen`
-   - **Parts:** Calendar sync
+   - **Parts:** Calendar sync modal
 
 ## Done when
 

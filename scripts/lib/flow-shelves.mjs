@@ -196,9 +196,15 @@ export function readShelves(repoRoot = REPO_ROOT) {
         }
 
         const ownedPartNames = new Set();
-        const descFile = posix.join(dir, `${name.charAt(0).toLowerCase() + name.slice(1)}Screen.js`);
-        if (fs.existsSync(path.join(repoRoot, descFile))) {
-          const descSrc = text(descFile, { root: repoRoot });
+        const camelName = name.replace(/[-_\s]+(.)?/g, (_, c) => (c ? c.toUpperCase() : ''));
+        const descFileName = `${camelName.charAt(0).toLowerCase() + camelName.slice(1)}Screen.js`;
+        const descFile = posix.join(dir, descFileName);
+        const legacyDescFile = posix.join(dir, `${name.charAt(0).toLowerCase() + name.slice(1)}Screen.js`);
+        const foundDesc = fs.existsSync(path.join(repoRoot, descFile))
+          ? descFile
+          : (fs.existsSync(path.join(repoRoot, legacyDescFile)) ? legacyDescFile : null);
+        if (foundDesc) {
+          const descSrc = text(foundDesc, { root: repoRoot });
           for (const m of descSrc.matchAll(/name:\s*['"]([^'"]+)['"]/g)) {
             ownedPartNames.add(m[1]);
           }
