@@ -6,8 +6,14 @@ were made, so a changed drawing can be traced again instead of hand-edited.
 
     python3 scripts/illustrations/trace-scene.py <source.png> <out.svg> [K THR MODE INK]
 
-Used for every scene: K=18 THR=20 MODE=15 INK=2. couldnt-load-object also
-sets SEEDS=tl,bl, because its laptop screen reaches the top-right corner.
+Used for every scene: K=18 THR=20 MODE=15 INK=2. The five empty and error
+scenes are traced from the uncropped versions (whole figures with white margin
+all round, drawn so nothing is cut by the frame) in the illustration-directions
+project's generated/final/uncropped/ folder; the four covers from the finals.
+The output file name (without .svg) is written into the provenance comment.
+Paper patches enclosed by the drawing and larger than HOLE (default 0.002 of
+the image) are made transparent too; set HOLE higher if a white object inside
+the drawing (a page, a screen) is ever lost.
 
 Steps: a median filter folds the paper grain; the image is quantized to at most
 K colors (near-whites kept apart so paper, blob and cream stay distinct); a
@@ -55,7 +61,8 @@ ink=set(sorted(range(K),key=lambda k:sum(cols[k]))[:INK])
 idx=[o if o in ink else f for o,f in zip(idx,pim.get_flattened_data())]
 B=6
 paper=li if cols[li]==(255,255,255) else None
-blobs=set(k for k in range(K) if k!=paper and min(cols[k])>232) if paper is not None else set()
+BLOB=int(os.environ.get('BLOB','226'))  # lightest channel above this: a paper tint, not a drawn color
+blobs=set(k for k in range(K) if k!=paper and min(cols[k])>BLOB) if paper is not None else set()
 ext=bytearray(W*H)
 if paper is not None:
     from collections import deque
@@ -74,6 +81,25 @@ if paper is not None:
         if x<W-1: dq.append(p+1)
         if p>=W: dq.append(p-W)
         if p<W*(H-1): dq.append(p+W)
+# Paper trapped inside the drawing (between legs and a chair, around shoulders)
+# is background too: a paper or paper-tint patch larger than HOLE of the image goes
+# transparent like the outside, so dark mode shows no white cut-outs. Eye
+# whites and highlights are far smaller and stay white.
+if paper is not None:
+    from collections import deque
+    HOLE=float(os.environ.get('HOLE','0.002'))*W*H
+    bg={paper}|blobs
+    seen=bytearray(W*H)
+    for s0 in range(W*H):
+        if seen[s0] or ext[s0] or idx[s0] not in bg: continue
+        comp=[]; dq=deque([s0]); seen[s0]=1
+        while dq:
+            p=dq.pop(); comp.append(p); x=p%W
+            for q in ((p-1) if x>0 else -1,(p+1) if x<W-1 else -1,p-W,p+W):
+                if 0<=q<W*H and not seen[q] and not ext[q] and idx[q] in bg:
+                    seen[q]=1; dq.append(q)
+        if len(comp)>=HOLE:
+            for p in comp: ext[p]=1
 counts = [0]*K
 for v in idx: counts[v]+=1
 lum = lambda c: 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]
@@ -116,6 +142,8 @@ for n,ci in enumerate(order[start:],start):
     t,d=trace(fn)
     layers.append((attr if attr else f' fill="{hexc(cols[ci])}"',t,d, ci in blobs))
 with open(out,'w') as f:
+    name=os.path.splitext(os.path.basename(out))[0]
+    f.write(f'<!-- Traced from the approved Direction 2 drawing for "{name}" by scripts/illustrations/trace-scene.py. Change the drawing at its source and trace it again; do not edit the paths by hand. -->\n')
     f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">\n')
     if blobs: f.write('<style>.blob{fill:var(--ds-surface-sunken,%s)}</style>\n'%hexc(cols[sorted(blobs)[0]]))
     if bgfill: f.write(f'<rect width="{W}" height="{H}"{bgfill}/>\n')
