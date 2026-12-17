@@ -474,6 +474,17 @@ test('renderFlowsIndex lists Shared parts under each area when present', () => {
   assert.match(index, /### Login[\s\S]*- Shared parts[\s\S]*- \[Login page\]\(Screens\/Login\/Shared parts\/Login page\.md\)/);
 });
 
+test('renderFlowsIndex lists a folderless shared Part as a page of its area', () => {
+  const index = renderFlowsIndex({
+    phaseFlows: [],
+    shelfScreens: [{ name: 'Log in', area: 'Login', parts: [] }],
+    shelfParts: [{ name: 'Login page', screenName: 'Shared parts', area: 'Login', folderless: true }],
+    legacyFlows: [],
+  });
+  assert.match(index, /- \[Login page\]\(Screens\/Login\/Login page\.md\)/);
+  assert.doesNotMatch(index, /Shared parts/);
+});
+
 test('renderPartView produces description, source, story file, built from, where used, and states', () => {
   const part = {
     name: 'Calendar sync',

@@ -43,7 +43,8 @@
  *      a phase folder is red. Screens sit under one of the five app areas:
  *      Home and Login are `Screens/<Area>/<Page>`, Training, Toolkit and Admin
  *      are `Screens/<Area>/<Tab>/<Page>`, and a shared Part is
- *      `Screens/<Area>/Shared parts/<Part>`. One `Screens/Overview` lists the
+ *      `Screens/<Area>/Shared parts/<Part>`; an area with no tab folders
+ *      holds pages only, never a subfolder. One `Screens/Overview` lists the
  *      shelf. A folder does not repeat its parent's name, a tab opens on
  *      Overview, and Parts come after Screens. No title segment is Docs or States.
  *  10. Foundations › Expression › Motion is exactly the pages the sidebar sort lists under
@@ -193,10 +194,21 @@ function flowShelfMessage(rel, title, segs, { phases }) {
   );
 }
 
-const TABBED_AREAS = new Set(['Training', 'Toolkit', 'Admin']);
-const FLAT_AREAS = new Set(['Home', 'Login']);
+/**
+ * The Screen areas with no tab folders, read from the sidebar sort: an area whose
+ * list holds no folder. Such an area holds pages only.
+ *
+ * @param {{ storySortOrder?: unknown[] }} taxonomy
+ * @returns {string[]}
+ */
+export function flatAreasOf(taxonomy) {
+  const sort = screensSortOf(taxonomy);
+  return sort.filter(
+    (entry, i) => typeof entry === 'string' && Array.isArray(sort[i + 1]) && !sort[i + 1].some((child) => Array.isArray(child)),
+  );
+}
 
-function screenShelfMessage(rel, title, segs, { areas }) {
+function screenShelfMessage(rel, title, segs, { areas, flatAreas }) {
   if (title === 'Screens/Overview') return null;
   if (segs.includes('Docs') || segs.includes('States')) {
     return (
@@ -211,10 +223,17 @@ function screenShelfMessage(rel, title, segs, { areas }) {
       `      -> Title Screen pages as Screens/<Area>/<Screen>, with <Area> in ${areas.join(' · ')}.`
     );
   }
+  const flat = flatAreas.includes(area);
+  if (flat && segs.length > 3) {
+    return (
+      `${rel}  is titled "${title}", a folder inside the ${area} area, which has no tab folders.\n` +
+      `      -> ${area} holds pages only: title it Screens/${area}/${segs[segs.length - 1]}.`
+    );
+  }
+  if (flat && segs.length === 3) return null;
   if (segs.length === 4 && segs[2] === 'Shared parts') return null;
-  if (FLAT_AREAS.has(area) && segs.length === 3) return null;
-  if (TABBED_AREAS.has(area) && segs.length === 4) return null;
-  if (TABBED_AREAS.has(area) && title === `Screens/${area}/Overview`) {
+  if (segs.length === 4) return null;
+  if (title === `Screens/${area}/Overview`) {
     return (
       `${rel}  is titled "${title}", an area Overview.\n` +
       `      -> One Screens/Overview lists every area. A tab's first page is its Overview.`
@@ -554,7 +573,7 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
   }
 
   // (9) Shelf title shapes for Flows and Screens.
-  const names = shelfNames(taxonomy);
+  const names = { ...shelfNames(taxonomy), flatAreas: flatAreasOf(taxonomy) };
   for (const { rel, title } of pages) {
     if (!title) continue;
     const segs = title.split('/');

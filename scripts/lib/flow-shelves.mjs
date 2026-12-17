@@ -128,7 +128,7 @@ export function flowRecordsOf(src, file = null) {
 /**
  * Reads the three shelves from repoRoot:
  * - screens: map of `${area}/${name}` -> screen details
- * - parts: list of { name, area, screenName, file, shared }
+ * - parts: list of { name, area, screenName, file, shared, title }
  * - flows: list of { name, phase, phaseFolder, file, title, sourceFile, steps: [...], walk }
  * - loadFailures: list of { file, message } for files that could not be parsed
  */
@@ -270,14 +270,15 @@ export function readShelves(repoRoot = REPO_ROOT) {
       if (owner) attachStates(owner, file, src, title);
     }
 
-    for (const { file, title } of titled) {
+    for (const { file, src, title } of titled) {
       if (/Screen\.stories\.jsx$/.test(file) || title === 'Screens/Overview' || title.endsWith('/States')) continue;
       if ([...screens.values()].some((s) => title === s.title || title === `${s.title}/States`)) continue;
       const segs = title.split('/');
       if (segs.length < 3) continue;
       const area = segs[1];
       const name = segs[segs.length - 1];
-      const shared = segs.includes('Shared parts');
+      // A Part is shared by its folder, or by the `shared` flag its page declares (Home and Login keep pages only, no folder).
+      const shared = segs.includes('Shared parts') || /<PartPage\b[^>]*\bshared\b/s.test(src);
       const parent = segs.slice(0, -1).join('/');
       const candidates = [...screens.values()].filter((s) => {
         const screenParent = s.title.split('/').slice(0, -1).join('/');
@@ -287,7 +288,7 @@ export function readShelves(repoRoot = REPO_ROOT) {
         ? null
         : (candidates.length === 1 ? candidates[0] : candidates.find((s) => s.ownedPartNames.has(name)) ?? null);
       const screenName = shared ? 'Shared parts' : (owner ? owner.name : (segs.length >= 4 ? segs[2] : name));
-      parts.push({ name, area, screenName, shared, file });
+      parts.push({ name, area, screenName, shared, file, title });
     }
 
     for (const part of parts) {

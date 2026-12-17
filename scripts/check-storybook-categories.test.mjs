@@ -17,6 +17,7 @@ import {
   run,
   visibleStoryExports,
   screenShelfOrderFindings,
+  flatAreasOf,
   shelfNames,
 } from './check-storybook-categories.mjs';
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -77,7 +78,7 @@ function fixture(files) {
   return root;
 }
 
-const SCREEN_SORT = ['Overview', 'Home', [], 'Login', [], 'Training', [], 'Toolkit', [], 'Admin', []];
+const SCREEN_SORT = ['Overview', 'Home', ['*'], 'Login', ['*'], 'Training', ['Lessons', ['*']], 'Toolkit', ['Reflections', ['*']], 'Admin', ['Tutors', ['*']]];
 const story = (title) => `export default {\n    title: '${title}',\n};\n`;
 const messages = (root) => run({ repoRoot: root }).map((f) => f.message);
 
@@ -491,13 +492,33 @@ test('valid Screen shelf titles are green', () => {
   const root = fixture({
     'design-system/src/screens/toolkit/reflection/Reflection.mdx': screenPage,
     'design-system/src/screens/toolkit/reflection/AiQuestionBlock.mdx': '<Meta title="Screens/Toolkit/Reflections/AI question block" />\n',
-    'design-system/src/screens/login/log-in/LoginPage.mdx': '<Meta title="Screens/Login/Shared parts/Login page" />\n',
+    'design-system/src/screens/login/log-in/LoginPage.mdx': '<Meta title="Screens/Login/Login page" />\n',
+    'design-system/src/screens/toolkit/reflection/SharedBanner.mdx': '<Meta title="Screens/Toolkit/Shared parts/Banner" />\n',
   });
   editTaxonomy(root, (t) => {
     t.rootSources.Screens = ['design-system/src/screens/'];
     t.storySortOrder.splice(t.storySortOrder.indexOf('Flows') + 2, 0, 'Screens', SCREEN_SORT);
   });
   assert.deepEqual(messages(root), []);
+});
+
+test('an area with no tab folders holds pages only, never a subfolder', () => {
+  const root = fixture({
+    'design-system/src/screens/login/log-in/LoginPage.mdx': '<Meta title="Screens/Login/Shared parts/Login page" />\n',
+    'design-system/src/screens/home/Banner.mdx': '<Meta title="Screens/Home/Banners/Notice" />\n',
+  });
+  editTaxonomy(root, (t) => {
+    t.rootSources.Screens = ['design-system/src/screens/'];
+    t.storySortOrder.splice(t.storySortOrder.indexOf('Flows') + 2, 0, 'Screens', SCREEN_SORT);
+  });
+  const found = messages(root);
+  assert.ok(found.some((m) => m.includes('LoginPage.mdx') && m.includes('holds pages only')), 'Login subfolder');
+  assert.ok(found.some((m) => m.includes('Banner.mdx') && m.includes('holds pages only')), 'Home subfolder');
+});
+
+test('the flat areas come from the sort, not a fixed list', () => {
+  assert.deepEqual(flatAreasOf({ storySortOrder: ['Screens', SCREEN_SORT] }), ['Home', 'Login']);
+  assert.deepEqual(flatAreasOf({ storySortOrder: ['Screens', ['Home', ['Tab', ['*']], 'Login', ['*']]] }), ['Login']);
 });
 
 test('the shelf order check fails a repeated parent, a tab that does not open on Overview, and a Part listed before a Screen', () => {

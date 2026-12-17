@@ -454,7 +454,7 @@ export function renderScreenView(screen) {
 export function renderPartView(part) {
   let d = `${FLOW_VIEWS_HEADER}\n\n# ${part.name}\n\n`;
   d += `${part.description || ''}\n\n`;
-  d += `- **Screen:** ${part.screenName}\n`;
+  d += part.folderless ? `- **Screen:** shared by the Screens of ${part.area}\n` : `- **Screen:** ${part.screenName}\n`;
   d += `- **Story file:** \`${part.storyFile}\`\n`;
   d += `- **Source:** \`${part.source}\`\n\n`;
 
@@ -600,6 +600,7 @@ export function buildShelfData(root = REPO_ROOT) {
       description: partData?.description || '',
       source: partData?.source || rawPart.file.replace(/\.stories\.jsx$/, '.jsx'),
       storyFile: rawPart.file,
+      folderless: rawPart.shared && rawPart.title?.split('/').length === 3,
       builtFrom: partData?.builtFrom || { templates: [], components: [], patterns: [] },
       whereUsed: partData?.whereUsed || [rawPart.screenName],
       states: partData?.states || [],
@@ -685,9 +686,13 @@ export function renderFlowsIndex(flowsOrData) {
       const sharedParts = shelfParts
         .filter((p) => p.area === area && p.screenName === 'Shared parts')
         .sort((a, b) => a.name.localeCompare(b.name));
-      if (sharedParts.length) {
+      const foldered = sharedParts.filter((p) => !p.folderless);
+      for (const p of sharedParts.filter((part) => part.folderless)) {
+        d += `- [${p.name}](Screens/${area}/${p.name}.md) — shared part\n`;
+      }
+      if (foldered.length) {
         d += `- Shared parts\n`;
-        for (const p of sharedParts) {
+        for (const p of foldered) {
           d += `  - [${p.name}](Screens/${area}/Shared parts/${p.name}.md)\n`;
         }
       }
@@ -845,7 +850,9 @@ export const flowArtifactsOf = (flows, { repoRoot = REPO_ROOT } = {}) => {
   // Shelf parts
   for (const part of shelfParts) {
     artifacts.push({
-      file: `${FLOW_VIEWS}/Screens/${part.area}/${part.screenName}/${part.name}.md`,
+      file: part.folderless
+        ? `${FLOW_VIEWS}/Screens/${part.area}/${part.name}.md`
+        : `${FLOW_VIEWS}/Screens/${part.area}/${part.screenName}/${part.name}.md`,
       content: renderPartView(part),
     });
   }

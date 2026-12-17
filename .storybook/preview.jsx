@@ -705,7 +705,7 @@ const preview = {
               "Before you start",
               "Try a demo",
               "Login card",
-              "Shared parts",
+              "Login page",
               "*"
             ],
             "Training",
