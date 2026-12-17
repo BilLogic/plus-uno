@@ -12,12 +12,12 @@ As a tutor, I want to switch sessions from the session switcher in the Sidebar s
 ## Steps
 
 1. Open the Switch session switcher in the Sidebar to list the sessions you signed up for today in time order.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `SessionSwitcherTutor`
    - **Parts:** Student table
 
 2. Select another session to open it where you left it (such as Get ready).
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `GetReady`
    - **Parts:** Checklist row
 
@@ -27,5 +27,5 @@ Done when the selected session loads in Session view.
 
 ## Walk
 
-- **Screen:** Session view
+- **Screen:** Toolkit/Sessions/Detail
 - **State:** `TestSwitchSessions`

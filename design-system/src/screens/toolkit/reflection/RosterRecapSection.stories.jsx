@@ -39,7 +39,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Toolkit/Reflection/Roster recap section',
+    title: 'Screens/Toolkit/Reflections/Roster recap section',
     component: RosterRecapSection,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],

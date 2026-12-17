@@ -12,17 +12,17 @@ As a logged-in user, I want to open the Profile menu from the Sidebar footer so 
 ## Steps
 
 1. Select the account row at the foot of the Sidebar to open the account menu.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `TutorMenu`
    - **Parts:** Profile menu
 
 2. Confirm your name and role in the header, then select Profile to open your profile or Log out to end the session.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `TutorMenu`
    - **Parts:** Profile menu
 
 3. Logging out returns to Log in.
-   - **Screen:** Log in
+   - **Screen:** Login/Overview
    - **State:** `LoggedOut`
    - **Parts:** Login card
 

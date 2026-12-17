@@ -41,7 +41,7 @@ export const SESSIONS_PARTS = [
 ];
 
 /** The Toolkit flows that cross the Sessions screen */
-export const SESSIONS_FLOWS = flowsForScreen('Toolkit/Sessions', TOOLKIT_FLOW_MODULES);
+export const SESSIONS_FLOWS = flowsForScreen('Toolkit/Sessions/Overview', TOOLKIT_FLOW_MODULES);
 
 /** The Storybook story prefix for Sessions state stories */
-export const SESSIONS_STATES_PREFIX = 'screens-toolkit-sessions-states';
+export const SESSIONS_STATES_PREFIX = 'screens-toolkit-sessions-overview';

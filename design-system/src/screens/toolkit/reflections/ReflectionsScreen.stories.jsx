@@ -11,7 +11,7 @@ import {
     REFLECTIONS_STATES_PREFIX,
 } from './reflectionsScreen.js';
 
-const REFLECTIONS_FLOWS = flowsForScreen('Reflections');
+const REFLECTIONS_FLOWS = flowsForScreen('Toolkit/Reflections/Overview');
 
 const renderScreenDocs = () => (
     <ScreenPage
@@ -30,7 +30,7 @@ const renderScreenDocs = () => (
  * Toolkit › Reflections: the tutor's own reflections on one page.
  */
 export default {
-    title: 'Screens/Toolkit/Reflections',
+    title: 'Screens/Toolkit/Reflections/Overview',
     component: ReflectionsPage,
     tags: ['autodocs'],
     parameters: {
@@ -55,12 +55,12 @@ export const Reflections = {
 
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-reflections-states--owed');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-reflections-overview--owed');
 
         await userEvent.click(combobox);
         const option = await within(document.body).findByRole('option', { name: /^Submitted$/ });
         await userEvent.click(option);
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-reflections-states--submitted');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-reflections-overview--submitted');
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();
         for (const part of REFLECTIONS_PARTS) {

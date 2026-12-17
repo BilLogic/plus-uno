@@ -13,12 +13,12 @@ As a tutor, I want to sign up for a weekly slot so that I can add sessions that 
 ## Steps
 
 1. Scan Open to you (or Schedule set to All sessions) for an open weekly slot.
-   - **Screen:** Toolkit/Sessions
+   - **Screen:** Toolkit/Sessions/Overview
    - **State:** `OpenToYouSchedule`
    - **Parts:** Sessions table
 
 2. For a weekly slot, click Sign up. One Modal shows when, the dates, who is on it and whether it fits the week; click Sign up for Tuesdays. If the last spot filled meanwhile, the same Modal says so and See other slots returns to Open to you. After sign-up a Flag confirms, the slot leaves Open to you and its Tuesdays show in the Schedule tagged New.
-   - **Screen:** Toolkit/Sessions
+   - **Screen:** Toolkit/Sessions/Overview
    - **State:** `SignedUp`
    - **Parts:** Sign-up modal
 
@@ -28,5 +28,5 @@ Done when the confirmation Flag appears ("You're signed up for Tuesdays") and th
 
 ## Walk
 
-- **Screen:** Toolkit/Sessions
+- **Screen:** Toolkit/Sessions/Overview
 - **State:** `ViewInSchedule`

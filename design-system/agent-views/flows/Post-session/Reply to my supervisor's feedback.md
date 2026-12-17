@@ -13,12 +13,12 @@ As a tutor, I want to reply to my supervisor's feedback item so that my response
 ## Steps
 
 1. On Toolkit › Feedback, find a supervisor item in Doing well or Try next and open it.
-   - **Screen:** Feedback
+   - **Screen:** Toolkit/Feedback/Overview
    - **State:** `Current`
    - **Parts:** Feedback item
 
 2. Read the supervisor's note, click Reply, write your reply in "Reply to Sam R.", and click Send reply so it joins the thread under their note.
-   - **Screen:** Feedback
+   - **Screen:** Toolkit/Feedback/Overview
    - **State:** `NoRecordings`
    - **Parts:** Feedback item
 
@@ -28,5 +28,5 @@ Done when Send reply adds the tutor's reply to the thread under the supervisor's
 
 ## Walk
 
-- **Screen:** Feedback
+- **Screen:** Toolkit/Feedback/Overview
 - **State:** `ReplyToSupervisor`

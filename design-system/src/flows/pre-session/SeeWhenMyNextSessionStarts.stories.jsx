@@ -46,8 +46,8 @@ export const SeeWhenMyNextSessionStarts = {
         const rows = SEE_WHEN_MY_NEXT_SESSION_STARTS.steps.map((step) => canvas.getByTestId(`step-row-${step.number}`));
         const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-home-home-states--tutor',
-            'screens-home-home-states--tutor',
+            'screens-home-overview--tutor',
+            'screens-home-overview--tutor',
         ]);
 
         // 3. Done when text

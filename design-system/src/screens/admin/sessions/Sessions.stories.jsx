@@ -30,7 +30,7 @@ const panelOf = (canvasElement) => within(canvasElement.ownerDocument.body)
  * the sidebar via `TEST`. State lives in memory.
  */
 export default {
-    title: 'Screens/Admin/Sessions/States',
+    title: 'Screens/Admin/Sessions/Overview',
     component: SessionsPage,
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },

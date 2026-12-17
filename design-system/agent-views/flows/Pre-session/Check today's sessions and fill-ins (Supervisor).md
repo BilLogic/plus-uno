@@ -12,7 +12,7 @@ As a supervisor, I want to check today's sessions and open fill-ins so that I ca
 ## Steps
 
 1. Open Home to check the session hero (Open schedule or Needs a fix) and Fill-ins needed today.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `Supervisor`
    - **Parts:** To do section (Supervisor)
 
@@ -22,5 +22,5 @@ Done when today's sessions and fill-in counts are reviewed on Home.
 
 ## Walk
 
-- **Screen:** Home
+- **Screen:** Home/Overview
 - **State:** `Supervisor`

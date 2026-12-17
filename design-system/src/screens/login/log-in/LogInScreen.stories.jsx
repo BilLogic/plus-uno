@@ -30,7 +30,7 @@ const renderScreenDocs = () => (
  * in-flight loading spinners.
  */
 export default {
-    title: 'Screens/Login/Log in',
+    title: 'Screens/Login/Overview',
     component: LoginView,
     tags: ['autodocs'],
     parameters: {
@@ -42,8 +42,8 @@ export default {
 };
 
 /** The full Screen page showing purpose, one-canvas state picker, owned parts, and passing flows. */
-export const LogIn = {
-    name: 'Log in',
+export const ScreenPageStory = {
+    name: 'Screen page',
     // The docs page is the entry a reader opens; this story is how the page is tested.
     tags: ['!dev'],
     render: renderScreenDocs,
@@ -62,13 +62,13 @@ export const LogIn = {
         // Check the default state frame is rendered
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-login-log-in-states--login');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-login-overview--login');
 
         // Pick another state via the combobox
         await userEvent.click(combobox);
         const failedOption = await within(document.body).findByRole('option', { name: /^Login did not complete$/ });
         await userEvent.click(failedOption);
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-login-log-in-states--login-failed');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-login-overview--login-failed');
 
         // 3. Parts table lists owned parts
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();

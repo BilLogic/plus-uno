@@ -12,17 +12,17 @@ As a tutor, I want to browse session clips so that I can find clips by competenc
 ## Steps
 
 1. Browse clips grouped by competency: up to four clips a group, a count, a link to its lessons, and See all past four.
-   - **Screen:** Clips
+   - **Screen:** Training/Clips/Overview
    - **State:** `Library`
    - **Parts:** Clip library section
 
 2. Choose See all on one competency to view that competency alone, with the filter on, its count, and Reset filters.
-   - **Screen:** Clips
+   - **Screen:** Training/Clips/Overview
    - **State:** `SeeAll`
    - **Parts:** Clip library section
 
 3. If a search and competency have no match, the empty state says why and Reset filters brings the groups back.
-   - **Screen:** Clips
+   - **Screen:** Training/Clips/Overview
    - **State:** `Filtered`
    - **Parts:** Clip library section
 

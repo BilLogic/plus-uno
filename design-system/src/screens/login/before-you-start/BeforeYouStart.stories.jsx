@@ -8,7 +8,7 @@ import { LOGIN_USER } from '@/flows/login/fixtures.js';
  * Covers the one required box, its validation, and the saving states.
  */
 export default {
-    title: 'Screens/Login/Before you start/States',
+    title: 'Screens/Login/Before you start',
     component: BeforeYouStartPage,
     tags: ['!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },

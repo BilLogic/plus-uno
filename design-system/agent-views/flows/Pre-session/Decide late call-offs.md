@@ -13,17 +13,17 @@ As a supervisor, I want to decide call-offs under 12 hours as Excused or Unexcus
 ## Steps
 
 1. Open Sessions to see call-offs under 12 hours and weekly changes waiting for a decision.
-   - **Screen:** Admin/Sessions
+   - **Screen:** Admin/Sessions/Overview
    - **State:** `CallOffsToDecide`
    - **Parts:** Approvals table
 
 2. Click Decide on a row to open the floating Panel, then choose Excuse, next (landing as a Flag with Undo) or Unexcused.
-   - **Screen:** Admin/Sessions
+   - **Screen:** Admin/Sessions/Overview
    - **State:** `DecideInThePanel`
    - **Parts:** Approvals table
 
 3. Or select multiple rows in the table and use the bulk bar to excuse them at once or mark them Unexcused after one confirming Modal.
-   - **Screen:** Admin/Sessions
+   - **Screen:** Admin/Sessions/Overview
    - **State:** `CountSeveralAsUnexcused`
    - **Parts:** Approvals table
 

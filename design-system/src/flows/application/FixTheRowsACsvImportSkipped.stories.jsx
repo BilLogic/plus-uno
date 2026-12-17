@@ -11,7 +11,7 @@ const renderFlowDocs = () => (
         flow={FIX_THE_ROWS_A_CSV_IMPORT_SKIPPED}
         screenStories={tutorsStates}
         partLinks={{}}
-        screenLinks={{ Tutors: 'screens-admin-tutors--docs' }}
+        screenLinks={{ Tutors: 'screens-admin-tutors-overview--docs' }}
         statesPrefixes={{ Tutors: TUTORS_STATES_PREFIX }}
         area="Application"
     />
@@ -36,11 +36,11 @@ export const FixTheRowsACsvImportSkipped = {
         await expect(canvas.getByRole('heading', { level: 1, name: 'Fix the rows a CSV import skipped' })).toBeInTheDocument();
         const shown = [1, 2, 3].map((n) => canvas.getByTestId(`step-row-${n}`).querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-admin-tutors-states--choose-acsv',
-            'screens-admin-tutors-states--rows-need-attention',
-            'screens-admin-tutors-states--done',
+            'screens-admin-tutors-overview--choose-acsv',
+            'screens-admin-tutors-overview--rows-need-attention',
+            'screens-admin-tutors-overview--done',
         ]);
         await expect(canvas.getByText(FIX_THE_ROWS_A_CSV_IMPORT_SKIPPED.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Tutors' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutors--docs');
+        await expect(canvas.getByRole('link', { name: 'Tutors' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutors-overview--docs');
     },
 };

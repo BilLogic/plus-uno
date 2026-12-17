@@ -63,7 +63,7 @@ import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from '@/flow
  * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/session-view/SessionView.stories.jsx
  */
 export default {
-    title: 'Screens/Toolkit/Session view/States',
+    title: 'Screens/Toolkit/Sessions/Detail',
     component: SessionFlow,
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },

@@ -31,6 +31,7 @@ describe('PartPage template', () => {
                 }}
                 anatomy={[{ label: 'Main container', selector: '[data-testid="mock-container"]', component: 'Card', description: 'Holds content' }]}
                 rules={['A rule for testing.']}
+                shared
             />,
         );
 
@@ -160,7 +161,7 @@ describe('PartPage template', () => {
             />,
         );
 
-        expect(screen.getByRole('combobox', { name: 'State' })).toBeInTheDocument();
+        expect(screen.queryByRole('combobox', { name: 'State' })).toBeNull();
         expect(screen.getAllByText('Default').length).toBeGreaterThan(0);
         expect(screen.getByText('Live Default Render')).toBeInTheDocument();
         expect(screen.queryByText('Live Custom State Render')).toBeNull();
@@ -199,6 +200,7 @@ describe('PartPage template', () => {
                     whereUsed: [],
                     states: [],
                 }}
+                shared
             />,
         );
 

@@ -21,7 +21,7 @@ import StudentsPage from '@/flows/toolkit/students/StudentsPage.jsx';
  * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/students/Students.stories.jsx
  */
 export default {
-    title: 'Screens/Toolkit/Students/States',
+    title: 'Screens/Toolkit/Students/Overview',
     component: StudentsPage,
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },

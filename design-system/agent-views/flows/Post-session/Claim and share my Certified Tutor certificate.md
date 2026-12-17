@@ -13,7 +13,7 @@ As a tutor, I want to copy the link, download a copy, or add my earned Certified
 ## Steps
 
 1. When the Certified Tutor certificate is earned, copy the link, download a copy, or add it to LinkedIn from the modal.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `CertificateEarned`
    - **Parts:** To do section
 
@@ -23,5 +23,5 @@ Done when the earned certificate is shared on Certificate earned.
 
 ## Walk
 
-- **Screen:** Home
+- **Screen:** Home/Overview
 - **State:** `CertificateEarned`

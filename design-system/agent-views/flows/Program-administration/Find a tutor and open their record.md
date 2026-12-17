@@ -13,12 +13,12 @@ As a supervisor, I want to find a tutor in the roster and open their record so t
 ## Steps
 
 1. On Tutors, switch View between My tutors, Onboarding, and All tutors, or search and filter the roster.
-   - **Screen:** Tutors
+   - **Screen:** Admin/Tutors/Overview
    - **State:** `MyTutors`
    - **Parts:** none
 
 2. Click a tutor name to open their Tutor record with contact facts, university affiliation, role, and term attendance overview.
-   - **Screen:** Tutor record
+   - **Screen:** Admin/Tutors/Detail
    - **State:** `Record`
    - **Parts:** none
 

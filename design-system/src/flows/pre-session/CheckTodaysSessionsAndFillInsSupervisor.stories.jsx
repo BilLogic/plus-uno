@@ -46,7 +46,7 @@ export const CheckTodaysSessionsAndFillInsSupervisor = {
         const rows = CHECK_TODAYS_SESSIONS_AND_FILL_INS.steps.map((step) => canvas.getByTestId(`step-row-${step.number}`));
         const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-home-home-states--supervisor',
+            'screens-home-overview--supervisor',
         ]);
 
         // 3. Done when text

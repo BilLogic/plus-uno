@@ -5,6 +5,7 @@ import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as logInStates from '@/screens/login/log-in/LogIn.stories.jsx';
 import * as homeStates from '@/screens/home/home/Home.stories.jsx';
 import LoginView from '@/flows/login/LoginView.jsx';
+import { HOME_DOCS_ID } from '@/screens/home/home/homeScreen.js';
 import {
     LOG_OUT,
     LOGIN_PART_LINKS,
@@ -19,7 +20,7 @@ const renderFlowDocs = () => (
         flow={LOG_OUT}
         screenStories={allScreenStories}
         partLinks={LOGIN_PART_LINKS}
-        screenLinks={{ ...LOGIN_SCREEN_LINKS, Home: 'screens-home-home--docs' }}
+        screenLinks={{ ...LOGIN_SCREEN_LINKS, Home: HOME_DOCS_ID }}
         statesPrefixes={ONBOARDING_STATES_PREFIXES}
         area="Onboarding"
     />
@@ -52,12 +53,12 @@ export const LogOut = {
         const step3 = canvas.getByTestId('step-row-3');
         const shown = [step1, step2, step3].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-home-home-states--tutor-menu',
-            'screens-home-home-states--tutor-menu',
-            'screens-login-log-in-states--logged-out',
+            'screens-home-overview--tutor-menu',
+            'screens-home-overview--tutor-menu',
+            'screens-login-overview--logged-out',
         ]);
 
         await expect(canvas.getByText(LOG_OUT.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Home' })).toHaveAttribute('href', './?path=/docs/screens-home-home--docs');
+        await expect(within(step3).getByRole('link', { name: 'Open the Log in screen' })).toHaveAttribute('href', './?path=/docs/screens-login-overview--docs');
     },
 };

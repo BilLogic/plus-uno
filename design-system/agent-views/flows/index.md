@@ -2,7 +2,7 @@
 
 # Flows
 
-A Flow is one user story as a series of Screens built from Core, with a Storybook face: Flows by phase (`Flows/<Phase>/<Scenario>/<Flow>`) and Screens by area (`Screens/<Area>/<Screen>`) with Parts nested. This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow's Screens and what each is built from.
+A Flow is one user story as a series of Screens built from Core, with a Storybook face: Flows by phase and scenario (`Flows/<Phase>/<Scenario>/<Flow>`) and Screens by area and tab (`Screens/<Area>/<Tab>/<Page>`). This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow's Screens and what each is built from.
 
 ## Application
 
@@ -191,80 +191,80 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Admin
 
-- [Coaching](Screens/Admin/Coaching.md) — Admin; 1 part
-  - [Flags table](Screens/Admin/Coaching/Flags table.md)
-- [Sessions](Screens/Admin/Sessions.md) — Admin; 1 part
-  - [Approvals table](Screens/Admin/Sessions/Approvals table.md)
-- [Tutor record](Screens/Admin/Tutor record.md) — Admin; 1 part
-  - [Attendance strip](Screens/Admin/Tutor record/Attendance strip.md)
-- [Tutors](Screens/Admin/Tutors.md) — Admin; 0 parts
+- [Coaching/Overview](Screens/Admin/Coaching/Overview.md) — Admin; 1 part
+  - [Flags table](Screens/Admin/Coaching/Overview/Flags table.md)
+- [Sessions/Overview](Screens/Admin/Sessions/Overview.md) — Admin; 1 part
+  - [Approvals table](Screens/Admin/Sessions/Overview/Approvals table.md)
+- [Tutors/Detail](Screens/Admin/Tutors/Detail.md) — Admin; 1 part
+  - [Attendance strip](Screens/Admin/Tutors/Detail/Attendance strip.md)
+- [Tutors/Overview](Screens/Admin/Tutors/Overview.md) — Admin; 0 parts
 
 ### Home
 
-- [Home](Screens/Home/Home.md) — Home; 8 parts
-  - [Inbox panel](Screens/Home/Home/Inbox panel.md)
-  - [Notice message](Screens/Home/Home/Notice message.md)
-  - [Profile menu](Screens/Home/Home/Profile menu.md)
-  - [Students card](Screens/Home/Home/Students card.md)
-  - [To do section](Screens/Home/Home/To do section.md)
-  - [To do section (Supervisor)](Screens/Home/Home/To do section (Supervisor).md)
-  - [Today card](Screens/Home/Home/Today card.md)
-  - [Today card (Lead tutor)](Screens/Home/Home/Today card (Lead tutor).md)
+- [Overview](Screens/Home/Overview.md) — Home; 8 parts
+  - [Inbox panel](Screens/Home/Overview/Inbox panel.md)
+  - [Notice message](Screens/Home/Overview/Notice message.md)
+  - [Profile menu](Screens/Home/Overview/Profile menu.md)
+  - [Students card](Screens/Home/Overview/Students card.md)
+  - [To do section](Screens/Home/Overview/To do section.md)
+  - [To do section (Supervisor)](Screens/Home/Overview/To do section (Supervisor).md)
+  - [Today card](Screens/Home/Overview/Today card.md)
+  - [Today card (Lead tutor)](Screens/Home/Overview/Today card (Lead tutor).md)
 
 ### Login
 
 - [Before you start](Screens/Login/Before you start.md) — Login; 0 parts
-- [Log in](Screens/Login/Log in.md) — Login; 2 parts
-  - [Login card](Screens/Login/Log in/Login card.md)
+- [Overview](Screens/Login/Overview.md) — Login; 2 parts
+  - [Login card](Screens/Login/Overview/Login card.md)
 - [Try a demo](Screens/Login/Try a demo.md) — Login; 0 parts
 - Shared parts
   - [Login page](Screens/Login/Shared parts/Login page.md)
 
 ### Toolkit
 
-- [Feedback](Screens/Toolkit/Feedback.md) — Toolkit; 2 parts
-  - [Feedback item](Screens/Toolkit/Feedback/Feedback item.md)
-  - [Feedback streak](Screens/Toolkit/Feedback/Feedback streak.md)
-- [No-show](Screens/Toolkit/No-show.md) — Toolkit; 1 part
-  - [No-show modal](Screens/Toolkit/No-show/No-show modal.md)
-- [Reflection](Screens/Toolkit/Reflection.md) — Toolkit; 9 parts
-  - [AI note cleanup](Screens/Toolkit/Reflection/AI note cleanup.md)
-  - [AI question block](Screens/Toolkit/Reflection/AI question block.md)
-  - [Form feedback section](Screens/Toolkit/Reflection/Form feedback section.md)
-  - [Recording upload section](Screens/Toolkit/Reflection/Recording upload section.md)
-  - [Roster recap section](Screens/Toolkit/Reflection/Roster recap section.md)
-  - [Session info card](Screens/Toolkit/Reflection/Session info card.md)
-  - [Student questions section](Screens/Toolkit/Reflection/Student questions section.md)
-  - [Submitted modal](Screens/Toolkit/Reflection/Submitted modal.md)
-  - [Whole session section](Screens/Toolkit/Reflection/Whole session section.md)
-- [Reflections](Screens/Toolkit/Reflections.md) — Toolkit; 3 parts
-  - [Reflection charts card](Screens/Toolkit/Reflections/Reflection charts card.md)
-  - [Reflection due card](Screens/Toolkit/Reflections/Reflection due card.md)
-  - [Reflections table](Screens/Toolkit/Reflections/Reflections table.md)
-- [Report what happened](Screens/Toolkit/Report what happened.md) — Toolkit; 1 part
-  - [Report card](Screens/Toolkit/Report what happened/Report card.md)
-- [Session view](Screens/Toolkit/Session view.md) — Toolkit; 5 parts
-  - [Checklist row](Screens/Toolkit/Session view/Checklist row.md)
-  - [Goal check-in section](Screens/Toolkit/Session view/Goal check-in section.md)
-  - [Roster changes section](Screens/Toolkit/Session view/Roster changes section.md)
-  - [Student modal](Screens/Toolkit/Session view/Student modal.md)
-  - [Student table](Screens/Toolkit/Session view/Student table.md)
-- [Sessions](Screens/Toolkit/Sessions.md) — Toolkit; 5 parts
-  - [Calendar sync modal](Screens/Toolkit/Sessions/Calendar sync modal.md)
-  - [Call-off modal](Screens/Toolkit/Sessions/Call-off modal.md)
-  - [Fill-in flag](Screens/Toolkit/Sessions/Fill-in flag.md)
-  - [Sessions table](Screens/Toolkit/Sessions/Sessions table.md)
-  - [Sign-up modal](Screens/Toolkit/Sessions/Sign-up modal.md)
-- [Students](Screens/Toolkit/Students.md) — Toolkit; 1 part
-  - [Students table](Screens/Toolkit/Students/Students table.md)
+- [Feedback/Overview](Screens/Toolkit/Feedback/Overview.md) — Toolkit; 2 parts
+  - [Feedback item](Screens/Toolkit/Feedback/Overview/Feedback item.md)
+  - [Feedback streak](Screens/Toolkit/Feedback/Overview/Feedback streak.md)
+- [Reflections/Detail](Screens/Toolkit/Reflections/Detail.md) — Toolkit; 9 parts
+  - [AI note cleanup](Screens/Toolkit/Reflections/Detail/AI note cleanup.md)
+  - [AI question block](Screens/Toolkit/Reflections/Detail/AI question block.md)
+  - [Form feedback section](Screens/Toolkit/Reflections/Detail/Form feedback section.md)
+  - [Recording upload section](Screens/Toolkit/Reflections/Detail/Recording upload section.md)
+  - [Roster recap section](Screens/Toolkit/Reflections/Detail/Roster recap section.md)
+  - [Session info card](Screens/Toolkit/Reflections/Detail/Session info card.md)
+  - [Student questions section](Screens/Toolkit/Reflections/Detail/Student questions section.md)
+  - [Submitted modal](Screens/Toolkit/Reflections/Detail/Submitted modal.md)
+  - [Whole session section](Screens/Toolkit/Reflections/Detail/Whole session section.md)
+- [Reflections/No-show](Screens/Toolkit/Reflections/No-show.md) — Toolkit; 1 part
+  - [No-show modal](Screens/Toolkit/Reflections/No-show/No-show modal.md)
+- [Reflections/Overview](Screens/Toolkit/Reflections/Overview.md) — Toolkit; 3 parts
+  - [Reflection charts card](Screens/Toolkit/Reflections/Overview/Reflection charts card.md)
+  - [Reflection due card](Screens/Toolkit/Reflections/Overview/Reflection due card.md)
+  - [Reflections table](Screens/Toolkit/Reflections/Overview/Reflections table.md)
+- [Reflections/Report what happened](Screens/Toolkit/Reflections/Report what happened.md) — Toolkit; 1 part
+  - [Report card](Screens/Toolkit/Reflections/Report what happened/Report card.md)
+- [Sessions/Detail](Screens/Toolkit/Sessions/Detail.md) — Toolkit; 5 parts
+  - [Checklist row](Screens/Toolkit/Sessions/Detail/Checklist row.md)
+  - [Goal check-in section](Screens/Toolkit/Sessions/Detail/Goal check-in section.md)
+  - [Roster changes section](Screens/Toolkit/Sessions/Detail/Roster changes section.md)
+  - [Student modal](Screens/Toolkit/Sessions/Detail/Student modal.md)
+  - [Student table](Screens/Toolkit/Sessions/Detail/Student table.md)
+- [Sessions/Overview](Screens/Toolkit/Sessions/Overview.md) — Toolkit; 5 parts
+  - [Calendar sync modal](Screens/Toolkit/Sessions/Overview/Calendar sync modal.md)
+  - [Call-off modal](Screens/Toolkit/Sessions/Overview/Call-off modal.md)
+  - [Fill-in flag](Screens/Toolkit/Sessions/Overview/Fill-in flag.md)
+  - [Sessions table](Screens/Toolkit/Sessions/Overview/Sessions table.md)
+  - [Sign-up modal](Screens/Toolkit/Sessions/Overview/Sign-up modal.md)
+- [Students/Overview](Screens/Toolkit/Students/Overview.md) — Toolkit; 1 part
+  - [Students table](Screens/Toolkit/Students/Overview/Students table.md)
 
 ### Training
 
-- [Clips](Screens/Training/Clips.md) — Training; 1 part
-  - [Clip library section](Screens/Training/Clips/Clip library section.md)
-- [Lesson](Screens/Training/Lesson.md) — Training; 0 parts
-- [Lessons](Screens/Training/Lessons.md) — Training; 0 parts
-- [Onboarding](Screens/Training/Onboarding.md) — Training; 3 parts
-  - [Certificate card](Screens/Training/Onboarding/Certificate card.md)
-  - [Onboarding module card (Lead tutor)](Screens/Training/Onboarding/Onboarding module card (Lead tutor).md)
-  - [Onboarding steps table](Screens/Training/Onboarding/Onboarding steps table.md)
+- [Clips/Overview](Screens/Training/Clips/Overview.md) — Training; 1 part
+  - [Clip library section](Screens/Training/Clips/Overview/Clip library section.md)
+- [Lessons/Detail](Screens/Training/Lessons/Detail.md) — Training; 0 parts
+- [Lessons/Overview](Screens/Training/Lessons/Overview.md) — Training; 0 parts
+- [Onboarding/Overview](Screens/Training/Onboarding/Overview.md) — Training; 3 parts
+  - [Certificate card](Screens/Training/Onboarding/Overview/Certificate card.md)
+  - [Onboarding module card (Lead tutor)](Screens/Training/Onboarding/Overview/Onboarding module card (Lead tutor).md)
+  - [Onboarding steps table](Screens/Training/Onboarding/Overview/Onboarding steps table.md)

@@ -14,4 +14,4 @@ export const STUDENTS_PARTS = [
     },
 ];
 
-export const STUDENTS_STATES_PREFIX = 'screens-toolkit-students-states';
+export const STUDENTS_STATES_PREFIX = 'screens-toolkit-students-overview';

@@ -38,7 +38,7 @@ import {
  * The Lead stories draw the same page for a lead tutor.
  */
 export default {
-    title: 'Screens/Home/Home/States',
+    title: 'Screens/Home/Overview',
     component: HomePage,
     tags: ['!dev', '!autodocs'],
     parameters: {

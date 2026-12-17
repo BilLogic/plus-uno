@@ -12,7 +12,7 @@ const renderFlowDocs = () => (
         flow={REVIEW_FLAGGED_RECORDINGS}
         screenStories={coachingStates}
         partLinks={COACHING_PART_LINKS}
-        screenLinks={{ Coaching: 'screens-admin-coaching--docs' }}
+        screenLinks={{ Coaching: 'screens-admin-coaching-overview--docs' }}
         statesPrefixes={{ Coaching: COACHING_STATES_PREFIX }}
         area="Post-session"
     />
@@ -37,10 +37,10 @@ export const ReviewFlaggedRecordings = {
         await expect(canvas.getByRole('heading', { level: 1, name: 'Review flagged recordings' })).toBeInTheDocument();
         const shown = [1, 2].map((n) => canvas.getByTestId(`step-row-${n}`).querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-admin-coaching-states--mine',
-            'screens-admin-coaching-states--recording-open',
+            'screens-admin-coaching-overview--mine',
+            'screens-admin-coaching-overview--recording-open',
         ]);
         await expect(canvas.getByText(REVIEW_FLAGGED_RECORDINGS.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Coaching' })).toHaveAttribute('href', './?path=/docs/screens-admin-coaching--docs');
+        await expect(canvas.getByRole('link', { name: 'Coaching' })).toHaveAttribute('href', './?path=/docs/screens-admin-coaching-overview--docs');
     },
 };

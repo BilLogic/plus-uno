@@ -31,7 +31,7 @@ const renderScreenDocs = () => (
  * clips they saved under Saved.
  */
 export default {
-    title: 'Screens/Training/Clips',
+    title: 'Screens/Training/Clips/Overview',
     component: ClipsPage,
     tags: ['autodocs'],
     parameters: {
@@ -43,8 +43,8 @@ export default {
 };
 
 /** The full Screen page showing purpose, one-canvas state picker, owned parts, and passing flows. */
-export const Clips = {
-    name: 'Clips',
+export const ScreenPageStory = {
+    name: 'Screen page',
     tags: ['!dev'],
     render: renderScreenDocs,
     play: async ({ canvasElement }) => {
@@ -59,12 +59,12 @@ export const Clips = {
 
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-training-clips-states--library');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-training-clips-overview--library');
 
         await userEvent.click(combobox);
         const savedOption = await within(document.body).findByRole('option', { name: /^Saved clips$/ });
         await userEvent.click(savedOption);
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-training-clips-states--saved');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-training-clips-overview--saved');
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();
         const table = canvas.getByRole('table');

@@ -14,6 +14,7 @@ import {
   folderOf,
   isSentenceCase,
   run,
+  screenShelfOrderFindings,
   shelfNames,
 } from './check-storybook-categories.mjs';
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -74,7 +75,7 @@ function fixture(files) {
   return root;
 }
 
-const SCREEN_SORT = ['Overview', 'Login', [], 'Home', [], 'Training', [], 'Toolkit', [], 'Admin', []];
+const SCREEN_SORT = ['Overview', 'Home', [], 'Login', [], 'Training', [], 'Toolkit', [], 'Admin', []];
 const story = (title) => `export default {\n    title: '${title}',\n};\n`;
 const messages = (root) => run({ repoRoot: root }).map((f) => f.message);
 
@@ -382,14 +383,14 @@ test('a same-name single-child wrapper folder goes red even when !dev sub-storie
   assert.ok(!messages(flat).some((m) => m.includes('wrapper')));
 });
 
-test('a Screen named for its area (Screens/Home/Home) is not a same-name wrapper, a component folder still is', () => {
+test('a Screen folder that repeats its parent goes red, a component folder still is a wrapper', () => {
   const screen = fixture({
     'design-system/src/screens/home/home/HomeScreen.stories.jsx':
       "export default {\n    title: 'Screens/Home/Home',\n    tags: ['autodocs'],\n};\n",
     'design-system/src/screens/home/home/TodayCard.stories.jsx':
-      "export default {\n    title: 'Screens/Home/Home/Today card',\n    tags: ['autodocs'],\n};\n",
+      "export default {\n    title: 'Screens/Home/Today card',\n    tags: ['autodocs'],\n};\n",
   });
-  assert.ok(!messages(screen).some((m) => m.includes('wrapper')));
+  assert.ok(messages(screen).some((m) => m.includes('repeats its parent')));
 
   const componentWrapper = fixture({
     'design-system/src/components/forms-and-inputs/Button/Button.mdx':
@@ -429,7 +430,7 @@ function editTaxonomy(root, edit) {
   fs.writeFileSync(file, JSON.stringify(taxonomy));
 }
 const phaseFlowPage = '<Meta title="Flows/Pre-session/Standard Scheduling/Check my schedule" />\n';
-const screenPage = '<Meta title="Screens/Toolkit/Reflection" />\n';
+const screenPage = '<Meta title="Screens/Toolkit/Reflections/Detail" />\n';
 
 test('a page under Flows, from the flows source folder, is green', () => {
   const root = fixture({ 'design-system/src/flows/pre-session/check-my-schedule/CheckMySchedule.mdx': phaseFlowPage });
@@ -487,8 +488,7 @@ test('a Screen title outside the five app areas goes red', () => {
 test('valid Screen shelf titles are green', () => {
   const root = fixture({
     'design-system/src/screens/toolkit/reflection/Reflection.mdx': screenPage,
-    'design-system/src/screens/toolkit/reflection/States.mdx': '<Meta title="Screens/Toolkit/Reflection/States" />\n',
-    'design-system/src/screens/toolkit/reflection/AiQuestionBlock.mdx': '<Meta title="Screens/Toolkit/Reflection/AI question block" />\n',
+    'design-system/src/screens/toolkit/reflection/AiQuestionBlock.mdx': '<Meta title="Screens/Toolkit/Reflections/AI question block" />\n',
     'design-system/src/screens/login/log-in/LoginPage.mdx': '<Meta title="Screens/Login/Shared parts/Login page" />\n',
   });
   editTaxonomy(root, (t) => {
@@ -496,6 +496,28 @@ test('valid Screen shelf titles are green', () => {
     t.storySortOrder.splice(t.storySortOrder.indexOf('Flows') + 2, 0, 'Screens', SCREEN_SORT);
   });
   assert.deepEqual(messages(root), []);
+});
+
+test('the shelf order check fails a repeated parent, a tab that does not open on Overview, and a Part listed before a Screen', () => {
+  const pages = [
+    { rel: 'design-system/src/screens/home/HomeScreen.stories.jsx', title: 'Screens/Home/Home' },
+    { rel: 'design-system/src/screens/toolkit/sessions/SessionsScreen.stories.jsx', title: 'Screens/Toolkit/Sessions/Detail' },
+    { rel: 'design-system/src/screens/toolkit/sessions/Table.stories.jsx', title: 'Screens/Toolkit/Sessions/Sessions table' },
+  ];
+  const sort = [
+    'Home', ['Home'],
+    'Toolkit', ['Sessions', ['Sessions table', 'Detail']],
+  ];
+  const found = screenShelfOrderFindings(pages, sort);
+  assert.ok(found.some((m) => m.includes('repeats its parent')), 'repeated parent');
+  assert.ok(found.some((m) => m.includes('not Overview')), 'tab opens on Overview');
+  assert.ok(found.some((m) => m.includes('before the Screen')), 'part before screen');
+});
+
+test('the real Screen shelf passes the order check', () => {
+  const found = run({ repoRoot: REPO_ROOT }).map((f) => f.message)
+    .filter((m) => m.includes('repeats its parent') || m.includes('not Overview') || m.includes('before the Screen') || m.includes('a Docs or States entry') || m.includes('an area Overview'));
+  assert.deepEqual(found, []);
 });
 
 test('every current Flow and Screen title passes the shelf-title checks', () => {
@@ -516,7 +538,7 @@ test('the real taxonomy lists the Flows root, its source folder, and no Specs ro
 test('shelf names come from the taxonomy: Screen areas, and Flow phases without the legacy area names', () => {
   const tax = JSON.parse(fs.readFileSync(new URL('../storybook.taxonomy.json', import.meta.url), 'utf8'));
   const { phases, areas } = shelfNames(tax);
-  assert.deepEqual(areas, ['Login', 'Home', 'Training', 'Toolkit', 'Admin']);
+  assert.deepEqual(areas, ['Home', 'Login', 'Training', 'Toolkit', 'Admin']);
   assert.deepEqual(phases, ['Application', 'Onboarding', 'Pre-session', 'In-session', 'Post-session', 'Program Administration']);
 });
 

@@ -4,7 +4,7 @@
  * states, and parts.
  */
 
-export const TUTORS_STATES_PREFIX = 'screens-admin-tutors-states';
+export const TUTORS_STATES_PREFIX = 'screens-admin-tutors-overview';
 
 export const ADD_TUTORS = {
     id: 'application-add-tutors',
@@ -19,21 +19,21 @@ export const ADD_TUTORS = {
         {
             number: 1,
             text: 'Open Tutors and click Add tutors.',
-            screen: 'Tutors',
+            screen: 'Admin/Tutors/Overview',
             state: 'MyTutors',
             parts: [],
         },
         {
             number: 2,
             text: 'Add one tutor (or switch to Multiple tutors and choose a CSV file); duplicate email or field errors keep entries.',
-            screen: 'Tutors',
+            screen: 'Admin/Tutors/Overview',
             state: 'AddOneTutor',
             parts: [],
         },
         {
             number: 3,
             text: 'Confirm Add tutor (or Import) to add the Pending row and show the confirmation Flag.',
-            screen: 'Tutors',
+            screen: 'Admin/Tutors/Overview',
             state: 'Done',
             parts: [],
         },
@@ -54,21 +54,21 @@ export const FIX_THE_ROWS_A_CSV_IMPORT_SKIPPED = {
         {
             number: 1,
             text: 'Open Add tutors, switch to Multiple tutors, and choose a CSV file.',
-            screen: 'Tutors',
+            screen: 'Admin/Tutors/Overview',
             state: 'ChooseACSV',
             parts: [],
         },
         {
             number: 2,
             text: 'When rows need attention, fix each row or click Skip duplicate, then click Import.',
-            screen: 'Tutors',
+            screen: 'Admin/Tutors/Overview',
             state: 'RowsNeedAttention',
             parts: [],
         },
         {
             number: 3,
             text: 'Read the Done Flag and use Download skipped rows for any skipped entries.',
-            screen: 'Tutors',
+            screen: 'Admin/Tutors/Overview',
             state: 'Done',
             parts: [],
         },

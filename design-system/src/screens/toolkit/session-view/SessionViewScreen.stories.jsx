@@ -11,7 +11,7 @@ import {
     SESSION_VIEW_STATES_PREFIX,
 } from './sessionViewScreen.js';
 
-const SESSION_VIEW_FLOWS = flowsForScreen('Session view');
+const SESSION_VIEW_FLOWS = flowsForScreen('Toolkit/Sessions/Detail');
 
 const renderScreenDocs = () => (
     <ScreenPage
@@ -30,7 +30,7 @@ const renderScreenDocs = () => (
  * Toolkit › Session view: the tutor's view of one session, from Get ready to Reflect.
  */
 export default {
-    title: 'Screens/Toolkit/Session view',
+    title: 'Screens/Toolkit/Sessions/Detail',
     component: SessionFlow,
     tags: ['autodocs'],
     parameters: {
@@ -55,12 +55,12 @@ export const SessionView = {
 
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-session-view-states--whole-flow');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-sessions-detail--whole-flow');
 
         await userEvent.click(combobox);
         const option = await within(document.body).findByRole('option', { name: /^Get ready$/ });
         await userEvent.click(option);
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-session-view-states--get-ready');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-sessions-detail--get-ready');
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();
         for (const part of SESSION_VIEW_PARTS) {

@@ -61,13 +61,13 @@ export const TryADemo = {
         // Check the default state frame is rendered
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-login-try-a-demo-states--demo');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-login-try-a-demo--demo');
 
         // Pick another state via the combobox
         await userEvent.click(combobox);
         const nothingPickedOption = await within(document.body).findByRole('option', { name: /^Nothing picked$/ });
         await userEvent.click(nothingPickedOption);
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-login-try-a-demo-states--nothing-picked');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-login-try-a-demo--nothing-picked');
 
         // 3. Parts section
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();

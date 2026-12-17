@@ -28,7 +28,7 @@ const renderScreenDocs = () => (
  * Admin › Sessions, its Approvals slice: where a supervisor decides late call-offs and weekly changes.
  */
 export default {
-    title: 'Screens/Admin/Sessions',
+    title: 'Screens/Admin/Sessions/Overview',
     component: SessionsPage,
     tags: ['autodocs'],
     parameters: {
@@ -56,12 +56,12 @@ export const Sessions = {
 
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-admin-sessions-states--call-offs-to-decide');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-admin-sessions-overview--call-offs-to-decide');
 
         await userEvent.click(combobox);
         const decidedOption = await within(document.body).findByRole('option', { name: /^Decided$/ });
         await userEvent.click(decidedOption);
-        await waitFor(() => expect(frame.getAttribute('data-story-id')).toBe('screens-admin-sessions-states--decided'));
+        await waitFor(() => expect(frame.getAttribute('data-story-id')).toBe('screens-admin-sessions-overview--decided'));
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();
         const table = canvas.getByRole('table');

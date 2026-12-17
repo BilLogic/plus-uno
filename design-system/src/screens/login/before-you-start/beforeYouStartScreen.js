@@ -12,7 +12,7 @@ export const BEFORE_YOU_START_PURPOSE = purposeOf(screenStoriesRaw);
 export const BEFORE_YOU_START_PARTS = [];
 
 /** The Onboarding flows that cross the Before you start screen */
-export const BEFORE_YOU_START_FLOWS = flowsForScreen('Before you start', onboardingFlowsRecords);
+export const BEFORE_YOU_START_FLOWS = flowsForScreen('Login/Before you start', onboardingFlowsRecords);
 
 /** The Storybook story prefix for Before you start state stories */
-export const BEFORE_YOU_START_STATES_PREFIX = 'screens-login-before-you-start-states';
+export const BEFORE_YOU_START_STATES_PREFIX = 'screens-login-before-you-start';

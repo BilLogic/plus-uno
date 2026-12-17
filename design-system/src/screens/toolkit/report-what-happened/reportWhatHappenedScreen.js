@@ -10,8 +10,8 @@ export const REPORT_WHAT_HAPPENED_PARTS = [
     {
         name: FLOW_PARTS_DATA.Toolkit.ReportCard.name,
         purpose: FLOW_PARTS_DATA.Toolkit.ReportCard.description,
-        docsId: 'screens-toolkit-report-what-happened-report-card--docs',
+        docsId: 'screens-toolkit-reflections-report-card--docs',
     },
 ];
 
-export const REPORT_WHAT_HAPPENED_STATES_PREFIX = 'screens-toolkit-report-what-happened-states';
+export const REPORT_WHAT_HAPPENED_STATES_PREFIX = 'screens-toolkit-reflections-report-what-happened';

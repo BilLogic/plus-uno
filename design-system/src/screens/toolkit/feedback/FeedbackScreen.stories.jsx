@@ -11,7 +11,7 @@ import {
     FEEDBACK_STATES_PREFIX,
 } from './feedbackScreen.js';
 
-const FEEDBACK_FLOWS = flowsForScreen('Feedback');
+const FEEDBACK_FLOWS = flowsForScreen('Toolkit/Feedback/Overview');
 
 const renderScreenDocs = () => (
     <ScreenPage
@@ -30,7 +30,7 @@ const renderScreenDocs = () => (
  * Toolkit › Feedback: the tutor's two-week wrap.
  */
 export default {
-    title: 'Screens/Toolkit/Feedback',
+    title: 'Screens/Toolkit/Feedback/Overview',
     component: FeedbackPage,
     tags: ['autodocs'],
     parameters: {
@@ -55,12 +55,12 @@ export const Feedback = {
 
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-feedback-states--current');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-feedback-overview--current');
 
         await userEvent.click(combobox);
         const option = await within(document.body).findByRole('option', { name: /^An earlier period, from the period select$/ });
         await userEvent.click(option);
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-feedback-states--earlier');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-feedback-overview--earlier');
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();
         const partsSection = canvasElement.querySelector('section[aria-labelledby="heading-parts"]');

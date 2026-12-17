@@ -122,7 +122,7 @@ export function checkFlowDrift(repoRoot = REPO_ROOT) {
     if (!screen.statesFile) {
       findings.push({
         file: screen.file,
-        message: `Screen "${screen.name}" has no matching States story file under Screens/${screen.area}/${screen.name}/States.`,
+        message: `Screen "${screen.name}" has no states story sharing its page title "${screen.title}".`,
       });
       continue;
     }

@@ -23,10 +23,10 @@ const stateKeysOf = (mod) => new Set(
 );
 
 const SCREEN_STATE_KEYS = {
-    Coaching: stateKeysOf(coachingStories),
-    Tutors: stateKeysOf(tutorsStories),
-    'Tutor record': stateKeysOf(tutorRecordStories),
-    'Admin/Sessions': stateKeysOf(sessionsStories),
+    'Admin/Coaching/Overview': stateKeysOf(coachingStories),
+    'Admin/Tutors/Overview': stateKeysOf(tutorsStories),
+    'Admin/Tutors/Detail': stateKeysOf(tutorRecordStories),
+    'Admin/Sessions/Overview': stateKeysOf(sessionsStories),
 };
 
 const ALL_PART_LINKS = {

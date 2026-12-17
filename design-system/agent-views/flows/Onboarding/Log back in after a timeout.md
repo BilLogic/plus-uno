@@ -12,12 +12,12 @@ As a tutor whose session ended, I want to see the session-ended notice and log b
 ## Steps
 
 1. Log in opens with the session-ended notice ("Your session ended. Log in again.") on the Log in card.
-   - **Screen:** Log in
+   - **Screen:** Login/Overview
    - **State:** `SessionEnded`
    - **Parts:** Login card
 
 2. Continue with Google routes to Before you start if agreements are not yet accepted, or directly to Home if already accepted.
-   - **Screen:** Before you start
+   - **Screen:** Login/Before you start
    - **State:** `BeforeYouStart`
    - **Parts:** none
 

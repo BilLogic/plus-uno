@@ -61,7 +61,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Toolkit/Reflection/Submitted modal',
+    title: 'Screens/Toolkit/Reflections/Submitted modal',
     component: SubmittedModal,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],

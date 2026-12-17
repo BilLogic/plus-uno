@@ -12,12 +12,12 @@ As a tutor, I want to try again when my answer did not save so that I stay on th
 ## Steps
 
 1. Choose Save and exit from the lesson footer while working on an answer.
-   - **Screen:** Lesson
+   - **Screen:** Training/Lessons/Detail
    - **State:** `Lesson`
    - **Parts:** none
 
 2. When saving fails, a warning SectionMessage says Couldn't save your answer, Saved status is hidden, the typed answer is kept, and the tutor stays on the lesson to choose Save and exit again.
-   - **Screen:** Lesson
+   - **Screen:** Training/Lessons/Detail
    - **State:** `SaveAndExitDidntSave`
    - **Parts:** none
 

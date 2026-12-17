@@ -13,12 +13,12 @@ As a supervisor, I want to see a tutor's term attendance, status, and schedule o
 ## Steps
 
 1. Open a tutor record to see Attended this term with the ten-week Attendance strip.
-   - **Screen:** Tutor record
+   - **Screen:** Admin/Tutors/Detail
    - **State:** `Record`
    - **Parts:** Attendance strip
 
 2. Switch to the Status tab for clearance and onboarding details, or Schedule for upcoming weekly sessions.
-   - **Screen:** Tutor record
+   - **Screen:** Admin/Tutors/Detail
    - **State:** `Status`
    - **Parts:** none
 

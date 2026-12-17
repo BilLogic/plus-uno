@@ -70,7 +70,7 @@ const tag = (canvas, field, name) => (field === 'Attendance' ? attendanceOf : en
  * goal status and the Notes and goals button that opens the student.
  */
 export default {
-    title: 'Screens/Toolkit/Session view/Student table',
+    title: 'Screens/Toolkit/Sessions/Student table',
     component: StudentTable,
     tags: ['autodocs'],
     parameters: {

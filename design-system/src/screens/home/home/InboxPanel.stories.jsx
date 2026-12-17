@@ -55,7 +55,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Home/Home/Inbox panel',
+    title: 'Screens/Home/Inbox panel',
     component: InboxPanel,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],

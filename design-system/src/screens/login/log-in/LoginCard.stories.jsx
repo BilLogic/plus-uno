@@ -38,7 +38,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Login/Log in/Login card',
+    title: 'Screens/Login/Login card',
     component: LoginCard,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],

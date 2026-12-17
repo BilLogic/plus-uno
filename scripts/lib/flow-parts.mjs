@@ -264,28 +264,41 @@ export function buildFlowParts(repoRoot) {
   ];
 
   const data = {};
+  const screenTitles = new Set();
+  for (const storyFile of storyFiles) {
+    if (!/Screen\.stories\.jsx$/.test(storyFile)) continue;
+    const screenTitle = titleOf(text(storyFile, { root: repoRoot }));
+    if (screenTitle) screenTitles.add(screenTitle);
+  }
 
   for (const storyFile of storyFiles) {
     const src = text(storyFile, { root: repoRoot });
     const title = titleOf(src);
     if (!title) continue;
 
-    // A Part is a story file whose title is Flows/<Area>/Parts/<Part>, Flows/<Area>/Parts/<Screen>/<Part>, Flows/<Area>/<Flow>/Parts/<Part>,
-    // or Screens/<Area>/<Screen>/<Part>
+    // A Part is a story file whose title is Flows/<Area>/Parts/<Part>, or a Screens
+    // title that is not a screen page. Flat areas put the Part beside the screen
+    // (`Screens/Home/Today card`); a tab nests it under the tab.
+    if (/Screen\.stories\.jsx$/.test(storyFile) || title === 'Screens/Overview' || title.endsWith('/States')) continue;
     let flowArea, partTitle, partScreen;
     const flowsMatch = title.match(/^Flows\/(.+)\/Parts\/(.+)$/);
-    const screensMatch = title.match(/^Screens\/([^/]+)\/([^/]+)\/(.+)$/);
+    const screensDeep = title.match(/^Screens\/([^/]+)\/(.+)\/([^/]+)$/);
+    const screensFlat = title.match(/^Screens\/([^/]+)\/([^/]+)$/);
     if (flowsMatch) {
       flowArea = flowsMatch[1];
       const rawPartTitle = flowsMatch[2];
       const partTitleSegments = rawPartTitle.split('/');
       partTitle = partTitleSegments[partTitleSegments.length - 1];
       partScreen = partTitleSegments.length > 1 ? partTitleSegments[0] : null;
-    } else if (screensMatch) {
-      flowArea = screensMatch[1];
-      partScreen = screensMatch[2];
-      partTitle = screensMatch[3];
-      if (partTitle === 'States') continue;
+    } else if (screensDeep && !screenTitles.has(title)) {
+      flowArea = screensDeep[1];
+      partScreen = screensDeep[2];
+      partTitle = screensDeep[3];
+      if (partTitle === 'States' || partScreen === 'States') continue;
+    } else if (screensFlat && !screenTitles.has(title)) {
+      flowArea = screensFlat[1];
+      partTitle = screensFlat[2];
+      partScreen = null;
     } else {
       continue;
     }

@@ -13,7 +13,7 @@ As a lead tutor, I want to complete lead tutor onboarding so that I finish Modul
 ## Steps
 
 1. Open Onboarding to see Lead Tutor Onboarding (Module 11), which gates nothing, above the flat record of the onboarding finished first, and choose Start module. Not built yet: opening Module 11 itself has no screen and the story stops at the card.
-   - **Screen:** Onboarding
+   - **Screen:** Training/Onboarding/Overview
    - **State:** `LeadTutor`
    - **Parts:** Onboarding module card (Lead tutor)
 

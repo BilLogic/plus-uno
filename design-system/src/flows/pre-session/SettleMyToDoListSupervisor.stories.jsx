@@ -46,9 +46,9 @@ export const SettleMyToDoListSupervisor = {
         const rows = SETTLE_MY_TO_DO_LIST.steps.map((step) => canvas.getByTestId(`step-row-${step.number}`));
         const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-home-home-states--supervisor',
-            'screens-home-home-states--supervisor-filter',
-            'screens-home-home-states--supervisor-filter',
+            'screens-home-overview--supervisor',
+            'screens-home-overview--supervisor-filter',
+            'screens-home-overview--supervisor-filter',
         ]);
 
         // 3. Done when text

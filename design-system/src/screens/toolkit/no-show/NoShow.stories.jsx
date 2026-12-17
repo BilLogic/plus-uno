@@ -6,7 +6,7 @@ import { chooseReason, reasonField } from "@/flows/toolkit/no-show/NoShowFlow.pl
 import { renderNoShow } from "@/flows/toolkit/no-show/renderNoShow.jsx";
 
 export default {
-    title: "Screens/Toolkit/No-show/States",
+    title: "Screens/Toolkit/Reflections/No-show",
     component: NoShowFlow,
     tags: ["!dev", "!autodocs"],
     parameters: { layout: "fullscreen", fullPage: true },

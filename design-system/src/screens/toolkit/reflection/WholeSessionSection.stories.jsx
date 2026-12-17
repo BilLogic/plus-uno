@@ -52,7 +52,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Toolkit/Reflection/Whole session section',
+    title: 'Screens/Toolkit/Reflections/Whole session section',
     component: WholeSessionSection,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],

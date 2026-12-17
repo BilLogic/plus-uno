@@ -686,68 +686,79 @@ const preview = {
           "Screens",
           [
             "Overview",
-            "Login",
-            [
-              "Overview",
-              "*",
-              "Shared parts"
-            ],
             "Home",
             [
               "Overview",
-              "Home",
-              [
-                "Today card",
-                "Today card (Lead tutor)",
-                "Notice message",
-                "To do section",
-                "To do section (Supervisor)",
-                "Students card",
-                "Inbox panel",
-                "Profile menu"
-              ],
-              "*",
-              "Shared parts"
+              "Today card",
+              "Today card (Lead tutor)",
+              "Notice message",
+              "To do section",
+              "To do section (Supervisor)",
+              "Students card",
+              "Inbox panel",
+              "Profile menu",
+              "*"
+            ],
+            "Login",
+            [
+              "Overview",
+              "Before you start",
+              "Try a demo",
+              "Login card",
+              "Shared parts",
+              "*"
             ],
             "Training",
             [
-              "Overview",
               "Lessons",
-              "Lesson",
-              "Onboarding",
               [
-                "Onboarding steps table",
-                "Certificate card",
-                "Onboarding module card (Lead tutor)"
+                "Overview",
+                "Detail",
+                "*"
               ],
               "Clips",
               [
-                "Clip library section"
+                "Overview",
+                "Clip library section",
+                "*"
               ],
-              "*",
-              "Shared parts"
+              "Onboarding",
+              [
+                "Overview",
+                "Onboarding steps table",
+                "Certificate card",
+                "Onboarding module card (Lead tutor)",
+                "*"
+              ],
+              "*"
             ],
             "Toolkit",
             [
-              "Overview",
               "Sessions",
               [
+                "Overview",
+                "Detail",
                 "Sessions table",
                 "Sign-up modal",
                 "Call-off modal",
                 "Fill-in flag",
-                "Calendar sync modal"
-              ],
-              "Session view",
-              [
+                "Calendar sync modal",
                 "Student table",
                 "Student modal",
                 "Checklist row",
                 "Goal check-in section",
-                "Roster changes section"
+                "Roster changes section",
+                "*"
               ],
-              "Reflection",
+              "Reflections",
               [
+                "Overview",
+                "Detail",
+                "No-show",
+                "Report what happened",
+                "Reflections table",
+                "Reflection charts card",
+                "Reflection due card",
                 "Session info card",
                 "Student questions section",
                 "Whole session section",
@@ -756,54 +767,50 @@ const preview = {
                 "Recording upload section",
                 "Submitted modal",
                 "AI question block",
-                "AI note cleanup"
-              ],
-              "No-show",
-              [
-                "No-show modal"
-              ],
-              "Report what happened",
-              [
-                "Report card"
-              ],
-              "Reflections",
-              [
-                "Reflections table",
-                "Reflection charts card",
-                "Reflection due card"
+                "AI note cleanup",
+                "No-show modal",
+                "Report card",
+                "*"
               ],
               "Students",
               [
-                "Students table"
+                "Overview",
+                "Students table",
+                "*"
               ],
               "Feedback",
               [
+                "Overview",
                 "Feedback item",
-                "Feedback streak"
+                "Feedback streak",
+                "*"
               ],
-              "*",
-              "Shared parts"
+              "Shared parts",
+              "*"
             ],
             "Admin",
             [
-              "Overview",
-              "Coaching",
-              [
-                "Flags table"
-              ],
               "Tutors",
-              "Tutor record",
               [
-                "Attendance strip"
+                "Overview",
+                "Detail",
+                "Attendance strip",
+                "*"
               ],
               "Sessions",
               [
-                "Approvals table"
+                "Overview",
+                "Approvals table",
+                "*"
               ],
-              "*",
-              "Shared parts"
-            ],
-            "*"
+              "Coaching",
+              [
+                "Overview",
+                "Flags table",
+                "*"
+              ],
+              "*"
+            ]
           ],
           "Data visualizations",
           [

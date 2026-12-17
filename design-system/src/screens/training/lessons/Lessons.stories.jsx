@@ -41,7 +41,7 @@ const TEST = ['!dev'];
  * Run: npx vitest run --project=storybook design-system/src/screens/training/lessons/Lessons.stories.jsx
  */
 export default {
-    title: 'Screens/Training/Lessons/States',
+    title: 'Screens/Training/Lessons/Overview',
     component: LessonsPage,
     tags: ['!dev', '!autodocs'],
     parameters: {

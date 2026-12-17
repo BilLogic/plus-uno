@@ -11,7 +11,7 @@ const renderFlowDocs = () => (
         flow={MOVE_A_TUTOR_TO_ANOTHER_SUPERVISOR}
         screenStories={tutorRecordStates}
         partLinks={{}}
-        screenLinks={{ 'Tutor record': 'screens-admin-tutor-record--docs' }}
+        screenLinks={{ 'Tutor record': 'screens-admin-tutors-detail--docs' }}
         statesPrefixes={{ 'Tutor record': TUTOR_RECORD_STATES_PREFIX }}
         area="Program Administration"
     />
@@ -36,9 +36,9 @@ export const MoveATutorToAnotherSupervisor = {
         await expect(canvas.getByRole('heading', { level: 1, name: 'Move a tutor to another supervisor' })).toBeInTheDocument();
         const shown = [1].map((n) => canvas.getByTestId(`step-row-${n}`).querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-admin-tutor-record-states--record',
+            'screens-admin-tutors-detail--record',
         ]);
         await expect(canvas.getByText(MOVE_A_TUTOR_TO_ANOTHER_SUPERVISOR.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Tutor record' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutor-record--docs');
+        await expect(canvas.getByRole('link', { name: 'Tutor record' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutors-detail--docs');
     },
 };

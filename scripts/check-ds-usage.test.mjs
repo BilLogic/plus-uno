@@ -88,8 +88,8 @@ test('Flow and Screen shelf stories are held to full rules; docs demos stay Fram
     fs.writeFileSync(path.join(root, flowStory), "export default { title: 'Flows/Toolkit/Reflection' };\nexport const Bad = { render: () => <div style={{ color: '#ff0000' }} /> };\n");
     fs.mkdirSync(path.dirname(path.join(root, badStory)), { recursive: true });
     fs.mkdirSync(path.dirname(path.join(root, docsStory)), { recursive: true });
-    fs.writeFileSync(path.join(root, badStory), "export default { title: 'Screens/Toolkit/Reflection/States' };\nexport const Bad = { render: () => <div style={{ color: '#ff0000' }} /> };\n");
-    fs.writeFileSync(path.join(root, goodStory), "export default { title: 'Screens/Toolkit/Reflection/States' };\nexport const Clean = { render: () => <div style={{ color: 'var(--ds-text)' }} /> };\n");
+    fs.writeFileSync(path.join(root, badStory), "export default { title: 'Screens/Toolkit/Reflections/Detail' };\nexport const Bad = { render: () => <div style={{ color: '#ff0000' }} /> };\n");
+    fs.writeFileSync(path.join(root, goodStory), "export default { title: 'Screens/Toolkit/Reflections/Detail' };\nexport const Clean = { render: () => <div style={{ color: 'var(--ds-text)' }} /> };\n");
     fs.writeFileSync(path.join(root, docsStory), "export default { title: 'Patterns/Filtering' };\nexport const Demo = { render: () => <div style={{ color: '#ff0000' }} /> };\n");
     const findings = escapes(root, [badStory, goodStory, docsStory, flowStory], ROOT);
     assert.ok(findings.some((f) => f.file === badStory && f.rule === 'ds/no-raw-literal'));

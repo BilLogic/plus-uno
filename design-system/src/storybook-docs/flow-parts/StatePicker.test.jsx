@@ -19,7 +19,7 @@ describe('groupAndLabel', () => {
         expect(groupAndLabel('Default')).toEqual({ group: 'Default', label: 'Default' });
         expect(groupAndLabel('empty')).toEqual({ group: 'Empty', label: 'empty' });
         expect(groupAndLabel('Loading')).toEqual({ group: 'Loading', label: 'Loading' });
-        expect(groupAndLabel('error')).toEqual({ group: 'Error', label: 'error' });
+        expect(groupAndLabel('error')).toEqual({ group: 'Errors', label: 'error' });
     });
 
     it('places names without colon under Other group when not a priority group', () => {
@@ -80,15 +80,15 @@ describe('buildGroupedOptions', () => {
 
 describe('Storybook CSF story IDs', () => {
     it('generates CSF-compliant story ids where TestTablesFitAt1280 ends in …at-1280', () => {
-        const prefix = 'screens-toolkit-sessions-states';
+        const prefix = 'screens-toolkit-sessions-overview';
         const id = getScreenStoryId(prefix, 'TestTablesFitAt1280');
-        expect(id).toBe('screens-toolkit-sessions-states--test-tables-fit-at-1280');
+        expect(id).toBe('screens-toolkit-sessions-overview--test-tables-fit-at-1280');
         expect(id.endsWith('--test-tables-fit-at-1280')).toBe(true);
     });
 
     it('makes the id from the export, whatever name the story shows', () => {
-        const prefix = 'screens-toolkit-sessions-states';
+        const prefix = 'screens-toolkit-sessions-overview';
         const id = getScreenStoryId(prefix, 'ScheduleCalendar');
-        expect(id).toBe('screens-toolkit-sessions-states--schedule-calendar');
+        expect(id).toBe('screens-toolkit-sessions-overview--schedule-calendar');
     });
 });

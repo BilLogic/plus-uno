@@ -12,12 +12,12 @@ As a tutor, I want to withdraw a call-off from More actions so that my session r
 ## Steps
 
 1. Locate the called-off session row, where only Withdraw call-off remains in More actions (⋯).
-   - **Screen:** Toolkit/Sessions
+   - **Screen:** Toolkit/Sessions/Overview
    - **State:** `CallOffSent`
    - **Parts:** Sessions table, Call-off modal
 
 2. Open More actions (⋯) and choose Withdraw call-off to take back the call-off.
-   - **Screen:** Toolkit/Sessions
+   - **Screen:** Toolkit/Sessions/Overview
    - **State:** `CallOffWithdraw`
    - **Parts:** Sessions table
 
@@ -27,5 +27,5 @@ Done when Withdraw call-off restores the session to the tutor's schedule.
 
 ## Walk
 
-- **Screen:** Toolkit/Sessions
+- **Screen:** Toolkit/Sessions/Overview
 - **State:** `CallOffThenWithdraw`

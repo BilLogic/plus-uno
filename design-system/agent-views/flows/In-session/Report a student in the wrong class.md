@@ -13,22 +13,22 @@ As a tutor, I want to report a student who moved or is in the wrong class from t
 ## Steps
 
 1. Open the More menu inside the Student modal.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `RosterPopupMore`
    - **Parts:** Student modal, Roster changes section
 
 2. Choose Report a roster change, select Moved to another class under "What changed?", fill in "Which class now?" (and optional "Anything to add?"), and click Send to Sam R.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `RosterReportMoved`
    - **Parts:** Student modal, Roster changes section
 
 3. Read the "Sent to Sam R." Flag and see the student's row stay on the roster tagged Move pending until Sam R. approves.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `RosterSent`
    - **Parts:** Roster changes section
 
 4. At the next session, read the approved or declined outcome banners above Students (each with Dismiss); an approved move removes the student from the roster.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `RosterOutcome`
    - **Parts:** Roster changes section
 

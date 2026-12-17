@@ -2193,7 +2193,7 @@ test('templates-flows: the template docs, the reference screens and the Flows st
   const scan = danglingPointers(c['templates-flows'], c['with-flows']);
   assert.deepEqual(scan.left, [], 'nothing in the copy points at a page that is not there');
   assert.ok(scan.goneTopics.includes('patterns') && scan.goneTopics.includes('forms') && !scan.goneTopics.includes('templates') && !scan.goneTopics.includes('frame'));
-  const flowView = copyFile(c['templates-flows'], 'design-system/agent-views/flows/Screens/Admin/Tutors.md');
+  const flowView = copyFile(c['templates-flows'], 'design-system/agent-views/flows/Screens/Admin/Tutors/Overview.md');
   assert.match(flowView, /main template `Frame`; \d+ states; \d+ parts\./);
   assert.doesNotMatch(flowView, /[Pp]atterns/);
 

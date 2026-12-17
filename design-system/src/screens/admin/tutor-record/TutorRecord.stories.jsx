@@ -17,7 +17,7 @@ const TEST = ['!dev'];
  * Interactive walkthroughs are `Test: …` stories kept out of the sidebar via `TEST`.
  */
 export default {
-    title: 'Screens/Admin/Tutor record/States',
+    title: 'Screens/Admin/Tutors/Detail',
     component: TutorRecordPage,
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },

@@ -9,25 +9,25 @@ import { flowsForScreen as flowsForScreenIn } from './flowsForScreen.js';
  * Shared across Toolkit Flow pages, Screen pages, and Toolkit Overview so links stay in sync.
  */
 export const TOOLKIT_SCREEN_LINKS = {
-    'Toolkit/Sessions': 'screens-toolkit-sessions--docs',
-    'Session view': 'screens-toolkit-session-view--docs',
-    Reflection: 'screens-toolkit-reflection--docs',
-    'No-show': 'screens-toolkit-no-show--docs',
-    'Report what happened': 'screens-toolkit-report-what-happened--docs',
-    Reflections: 'screens-toolkit-reflections--docs',
-    Students: 'screens-toolkit-students--docs',
-    Feedback: 'screens-toolkit-feedback--docs',
+    'Toolkit/Sessions/Overview': 'screens-toolkit-sessions-overview--docs',
+    'Toolkit/Sessions/Detail': 'screens-toolkit-sessions-detail--docs',
+    'Toolkit/Reflections/Detail': 'screens-toolkit-reflections-detail--docs',
+    'Toolkit/Reflections/No-show': 'screens-toolkit-reflections-no-show--docs',
+    'Toolkit/Reflections/Report what happened': 'screens-toolkit-reflections-report-what-happened--docs',
+    'Toolkit/Reflections/Overview': 'screens-toolkit-reflections-overview--docs',
+    'Toolkit/Students/Overview': 'screens-toolkit-students-overview--docs',
+    'Toolkit/Feedback/Overview': 'screens-toolkit-feedback-overview--docs',
 };
 
 export const TOOLKIT_STATES_PREFIXES = {
-    'Toolkit/Sessions': 'screens-toolkit-sessions-states',
-    'Session view': 'screens-toolkit-session-view-states',
-    Reflection: 'screens-toolkit-reflection-states',
-    'No-show': 'screens-toolkit-no-show-states',
-    'Report what happened': 'screens-toolkit-report-what-happened-states',
-    Reflections: 'screens-toolkit-reflections-states',
-    Students: 'screens-toolkit-students-states',
-    Feedback: 'screens-toolkit-feedback-states',
+    'Toolkit/Sessions/Overview': 'screens-toolkit-sessions-overview',
+    'Toolkit/Sessions/Detail': 'screens-toolkit-sessions-detail',
+    'Toolkit/Reflections/Detail': 'screens-toolkit-reflections-detail',
+    'Toolkit/Reflections/No-show': 'screens-toolkit-reflections-no-show',
+    'Toolkit/Reflections/Report what happened': 'screens-toolkit-reflections-report-what-happened',
+    'Toolkit/Reflections/Overview': 'screens-toolkit-reflections-overview',
+    'Toolkit/Students/Overview': 'screens-toolkit-students-overview',
+    'Toolkit/Feedback/Overview': 'screens-toolkit-feedback-overview',
 };
 
 /** Ordered list of Toolkit Screens for overview tables. */

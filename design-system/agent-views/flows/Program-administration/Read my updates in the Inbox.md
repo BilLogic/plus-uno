@@ -12,17 +12,17 @@ As a logged-in user, I want to open my Inbox, review or open updates by day, and
 ## Steps
 
 1. Select the bell beside the account name in the Sidebar to slide the panel open over Home without reflowing the page.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `TutorInbox`
    - **Parts:** Inbox panel
 
 2. Switch between Unread and All, select an update row to jump to where it lives, select Mark all as read, or open Notification settings.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `TutorInbox`
    - **Parts:** Inbox panel
 
 3. Close the panel using the close button, Escape, or a click outside.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `TutorInbox`
    - **Parts:** Inbox panel
 

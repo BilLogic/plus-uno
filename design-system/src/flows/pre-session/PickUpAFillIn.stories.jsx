@@ -11,7 +11,7 @@ const renderFlowDocs = () => (
     <FlowPage
         flow={PICK_UP_A_FILL_IN}
         screenStories={sessionsStates}
-        screenLinks={{ Sessions: 'screens-toolkit-sessions--docs' }}
+        screenLinks={{ Sessions: 'screens-toolkit-sessions-overview--docs' }}
         statesPrefixes={{ Sessions: SESSIONS_STATES_PREFIX }}
         area="Pre-session"
     />
@@ -50,8 +50,8 @@ export const PickUpAFillIn = {
         // 3. Each row holds the screen in the state the step reaches, as that state's own story
         const shown = [step1, step2].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-toolkit-sessions-states--open-to-you-schedule',
-            'screens-toolkit-sessions-states--taken',
+            'screens-toolkit-sessions-overview--open-to-you-schedule',
+            'screens-toolkit-sessions-overview--taken',
         ]);
 
         // Done when text
@@ -59,6 +59,6 @@ export const PickUpAFillIn = {
 
         // Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Sessions' });
-        await expect(screenLink).toHaveAttribute('href', './?path=/docs/screens-toolkit-sessions--docs');
+        await expect(screenLink).toHaveAttribute('href', './?path=/docs/screens-toolkit-sessions-overview--docs');
     },
 };
