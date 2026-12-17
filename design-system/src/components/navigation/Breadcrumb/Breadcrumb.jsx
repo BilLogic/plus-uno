@@ -9,6 +9,16 @@ import './Breadcrumb.scss';
 const FOLD_AT = 5;
 
 /**
+ * Extracts only `data-*` attributes from extra component props so non-data
+ * props are never widened onto the underlying `<nav>` element.
+ *
+ * @param {Record<string, unknown>} props Extra props passed to Breadcrumb.
+ * @returns {Record<string, unknown>} Subset containing only `data-*` entries.
+ */
+const pickDataProps = (props) =>
+    Object.fromEntries(Object.entries(props).filter(([key]) => key.startsWith('data-')));
+
+/**
  * Breadcrumb component for PLUS design system.
  * Universal element component for navigation breadcrumbs.
  */
@@ -23,16 +33,6 @@ const FOLD_AT = 5;
  * `separator` is what first rendered a Breadcrumb with no items, and the crash
  * had been reachable by any caller all along.
  */
-/**
- * Extracts only `data-*` attributes from extra component props so non-data
- * props are never widened onto the underlying `<nav>` element.
- *
- * @param {Record<string, unknown>} props Extra props passed to Breadcrumb.
- * @returns {Record<string, unknown>} Subset containing only `data-*` entries.
- */
-const pickDataProps = (props) =>
-    Object.fromEntries(Object.entries(props).filter(([key]) => key.startsWith('data-')));
-
 const Breadcrumb = ({ items = [], id, separator = '/', label = 'breadcrumb', className = '', style, ...rest }) => {
     const dataProps = pickDataProps(rest);
     // Five or more levels keep the root and the last two; the rest fold behind "…".
