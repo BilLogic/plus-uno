@@ -46,6 +46,24 @@ test('the package leaves out the Figma color spec, which the lookup never reads'
   assert.ok(!bakedFiles().includes('design-system/src/tokens/color/figma-spec.json'));
 });
 
+test('the packaged lookup answers a Screen guide with its text, though the package leaves the view files out', async () => {
+  const { build } = await import('./build-cli-package.mjs');
+  const { createLookup } = await import('./lib/ds-lookup.mjs');
+  const dist = fs.mkdtempSync(path.join(os.tmpdir(), 'plus-uno-cli-dist-'));
+  try {
+    build(REPO_ROOT, dist);
+    assert.ok(!fs.existsSync(path.join(dist, 'design-system/agent-views/flows')), 'the view files stay out of the package');
+    const lookup = createLookup(dist, { readPaths: false });
+    const screen = lookup.guide('screen toolkit/sessions');
+    assert.notEqual(screen.status, 'unknown');
+    assert.match(screen.text ?? '', /^# /m, 'a Screen answers with its view');
+    const flow = lookup.guide('flow write a reflection');
+    assert.match(flow.text ?? '', /^# /m, 'a phase Flow answers with its view');
+  } finally {
+    fs.rmSync(dist, { recursive: true, force: true });
+  }
+});
+
 test('npm pack, install in a scratch project, `npx ds find Button` answers from the snapshot', { timeout: 300_000 }, () => {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'plus-uno-cli-'));
   try {

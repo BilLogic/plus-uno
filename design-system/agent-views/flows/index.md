@@ -127,6 +127,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
   - [Inbox panel](Screens/Home/Home/Inbox panel.md)
   - [Notice message](Screens/Home/Home/Notice message.md)
   - [Profile menu](Screens/Home/Home/Profile menu.md)
+  - [Students card](Screens/Home/Home/Students card.md)
   - [To do section](Screens/Home/Home/To do section.md)
   - [To do section (Supervisor)](Screens/Home/Home/To do section (Supervisor).md)
   - [Today card](Screens/Home/Home/Today card.md)

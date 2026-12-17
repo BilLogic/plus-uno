@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { REPO_ROOT } from './corpus.mjs';
 import {
   buildFlows,
   buildShelfData,
@@ -17,7 +18,10 @@ import {
   flowIndexEntries,
   flowProblems,
   nearestFlow,
+  PHASE_FIT,
+  phaseFlowFits,
   purposeOf,
+  RETIRED_JOURNEYS,
   renderFlowsIndex,
   renderFlowView,
   renderPartView,
@@ -624,3 +628,71 @@ test('titleOf reads double-quoted story and Meta titles containing an apostrophe
 
 
 
+
+// ── The phase Flow reading: a bounded score, not a rank ────────────────────
+
+const phaseEntry = (name, story, screens = [], area = 'Post-session') => ({ type: 'flow', name, phase: area, area, story, purpose: story, parts: [], patterns: [], screens: screens.map(([n, state]) => ({ name: n, state, parts: [], patterns: [] })) });
+const PHASE_FLOWS = [
+  phaseEntry('Write a reflection', 'As a tutor, I want to complete the three-step session reflection so that my supervisor sees how the session went.', [['Reflection', 'Step one']]),
+  phaseEntry('Export the tutor list', 'As a supervisor, I want to export the current tutor view as a CSV so that I can share it.', [['Tutors', 'Selected']], 'Program Administration'),
+  phaseEntry('See how the students in my groups are doing', 'As a lead tutor, I want to view and filter students across the groups I lead so that I can spot who needs help.', [['Students', 'Loaded']], 'Pre-session'),
+  phaseEntry('Fix a student\'s preferred name', 'As a tutor, I want to edit a student\'s preferred name so that the roster is right.', [['Student modal', 'Editing']], 'In-session'),
+  phaseEntry('Log in', 'As a tutor, I want to log in with Google so that I can reach Home.', [['Login', 'Default']], 'Onboarding'),
+  phaseEntry('Log out', 'As a logged-in user, I want to open the Profile menu so that I can log out.', [['Profile menu', 'Open']], 'Onboarding'),
+];
+
+test('a phase Flow reads as a score from 0 to 1, whatever the length of the brief', () => {
+  const long = `${'write a reflection '.repeat(40)} and export the tutor list for students in my groups to log in`;
+  for (const brief of ['write a reflection after a session', long, '', 'zzz', 'log in log in log in']) {
+    for (const fit of phaseFlowFits(brief, PHASE_FLOWS)) assert.ok(fit.fit >= 0 && fit.fit <= 1, `"${brief.slice(0, 30)}" read ${fit.fit} for ${fit.flow.name}`);
+  }
+  assert.ok(PHASE_FIT > 0 && PHASE_FIT < 1);
+});
+
+test('a plain goal reaches the phase Flow whose name or story it says, and a brief about the same things reaches none', () => {
+  const pick = (brief) => {
+    const [top] = phaseFlowFits(brief, PHASE_FLOWS);
+    return top && top.fit >= PHASE_FIT ? top.flow.name : null;
+  };
+  assert.equal(pick('write a reflection after a session'), 'Write a reflection');
+  assert.equal(pick('log in to the app'), 'Log in');
+  assert.equal(pick('I want to export the current tutor view as a CSV'), 'Export the tutor list', 'the story reaches a Flow the name does not');
+  assert.equal(pick('a page listing students in my groups with their status'), null, 'shares words with a Flow, not its goal');
+  assert.equal(pick('build a roster page of students'), null);
+  assert.equal(pick('design a students list with each student\'s site and tutor, plus a table of the tutors and an export button for the list'), null, 'a long brief that happens to hold a short name\'s words');
+});
+
+test('the retired journeys are one set, which names only journeys that exist', () => {
+  assert.deepEqual([...RETIRED_JOURNEYS].sort(), ['App journey', 'Journey', 'Tutors journey']);
+  const partsSource = fs.readFileSync(path.join(REPO_ROOT, 'scripts/lib/flow-parts.mjs'), 'utf8');
+  assert.doesNotMatch(partsSource, /Tutors journey/, 'flow-parts reads the shared set, not a copy');
+});
+
+test('nearestFlow keeps two Flows of one name apart by area', () => {
+  const same = (area, purpose, parts) => ({ name: 'Sessions', area, purpose, parts, patterns: [], screens: [] });
+  const flows = [
+    same('Admin', 'A supervisor reviews every tutor session in a table.', ['Frame', 'Table', 'FilterButton']),
+    same('Toolkit', 'A tutor reads the fill-ins open to them in a calendar.', ['Frame', 'Calendar', 'StatusTag']),
+  ];
+  const toolkit = nearestFlow({ brief: 'build a calendar of fill-ins open to a tutor', parts: ['Frame', 'Calendar', 'StatusTag'], patterns: [] }, flows);
+  assert.equal(toolkit?.flow.area, 'Toolkit');
+  const admin = nearestFlow({ brief: 'build a table where a supervisor reviews every tutor session', parts: ['Frame', 'Table', 'FilterButton'], patterns: [] }, flows);
+  assert.equal(admin?.flow.area, 'Admin');
+});
+
+test('a phase Flow whose folder is not its phase name finds its story through the folder', (t) => {
+  const root = fixture(t, {
+    'design-system/src/screens/toolkit/sessions/SessionsScreen.stories.jsx': "export default { title: 'Screens/Toolkit/Sessions', component: () => null };\nexport const Sessions = {};\n",
+    'design-system/src/screens/toolkit/sessions/Sessions.stories.jsx': "export default { title: 'Screens/Toolkit/Sessions/States', component: () => null };\nexport const Open = { name: 'Open' };\n",
+    'design-system/src/screens/toolkit/sessions/sessionsScreen.js': "export const SESSIONS_STATES_PREFIX = 'screens-toolkit-sessions-states';\n",
+    'design-system/src/flows/ops/opsFlows.js': "export const PICK_UP = { name: 'Pick up a fill-in', story: 'As a tutor, I want to pick up a fill-in so that I can add sessions.', steps: [{ number: 1, screen: 'Sessions', state: 'Open', parts: [] }] };\n",
+    // The phase is named by this story (a FlowPage), which the folder name "ops" does not say.
+    'design-system/src/flows/ops/Other.stories.jsx': "import FlowPage from '@/storybook-docs/FlowPage.jsx';\nexport default { title: 'Flows/Program Administration/Other', component: FlowPage };\n",
+    // A story whose title only the Flow reader can read, written as a template literal.
+    'design-system/src/flows/ops/PickUp.stories.jsx': "export default { title: `Flows/Program Administration/Pick up a fill-in`, component: () => null };\n",
+  });
+  const { phaseFlows } = buildShelfData(root);
+  const flow = phaseFlows.find((f) => f.name === 'Pick up a fill-in');
+  assert.equal(flow?.phase, 'Program Administration');
+  assert.equal(flow?.sourceFile, 'design-system/src/flows/ops/PickUp.stories.jsx');
+});

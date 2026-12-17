@@ -87,8 +87,13 @@ export function build(root = REPO_ROOT, dist = DIST) {
       const index = parseDsIndex(source);
       const pruned = {
         ...index,
-        // The packaged lookup can render a flow view from metadata when asked.
-        flows: (index.flows ?? []).map(({ text, ...flow }) => flow),
+        // The packaged lookup renders a phase Flow's view from its record. A Screen has no renderer in the lookup,
+        // so its record keeps the view text the package leaves out as a file.
+        flows: (index.flows ?? []).map((record) => {
+          if (record.type === 'screen') return record;
+          const { text, ...flow } = record;
+          return flow;
+        }),
       };
       fs.writeFileSync(target, serializeDsIndex(pruned));
       continue;

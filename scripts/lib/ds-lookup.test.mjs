@@ -13,7 +13,7 @@ import path from 'node:path';
 import { REPO_ROOT } from './corpus.mjs';
 import ORIENTATION_FIXTURE from './__fixtures__/ds-orientation.mjs';
 import { INSTRUCTIONS, TOOLS, instructionsFor, toolsFor } from './ds-mcp-server.mjs';
-import { DS_INDEX, ORIENTATION, PATHS_REFUSAL, PathsRefused, createLookup, parseDsIndex, render, serializeDsIndex } from './ds-lookup.mjs';
+import { DS_INDEX, ORIENTATION, PATHS_REFUSAL, PathsRefused, createLookup, featuresOf, parseDsIndex, render, serializeDsIndex } from './ds-lookup.mjs';
 
 const lookup = createLookup(REPO_ROOT);
 
@@ -732,4 +732,68 @@ test('the server still starts when its lookup cannot load, and sends the whole t
   const { createServer } = await import('./ds-mcp-server.mjs');
   const server = createServer(undefined, { lookup: () => { throw new Error('no index'); } });
   assert.ok(server, 'a broken lookup is reported per call, not at start');
+});
+
+// ── Phase Flows, found by goal ──────────────────────────────────────────────
+
+const GOAL_BRIEFS = [
+  ['write a reflection after a session', 'Write a reflection'],
+  ['sign up for a weekly slot', 'Sign up for a weekly slot'],
+  ['log in to the app', 'Log in'],
+  ['retry a failed recording upload', 'Retry a recording upload that failed'],
+  ['export the tutor list as a CSV', 'Export the tutor list'],
+  ['take back a call-off', 'Take back a call-off'],
+  ['remind tutors who owe reflections', 'Remind tutors who owe work'],
+];
+
+test('ds_find with a plain goal names the phase Flow it states, local and hosted alike', () => {
+  const hosted = createLookup(REPO_ROOT, { readPaths: false });
+  for (const [goal, name] of GOAL_BRIEFS) {
+    for (const l of [lookup, hosted]) {
+      const found = l.find(goal);
+      assert.equal(found.flow?.name, name, `"${goal}"`);
+      assert.match(found.flow.next, /^ds_guide\("flow /);
+      assert.match(render('find', found), new RegExp(`Flow: ${name.replace(/[()]/g, '\\$&')}`));
+    }
+  }
+});
+
+test('ds_find names a phase Flow from its story line too', () => {
+  const found = lookup.find('As a tutor, I want to take back a call-off so that my session returns to the calendar');
+  assert.equal(found.flow?.name, 'Take back a call-off');
+});
+
+test('ds_find gives no Flow to a brief that only shares words with one', () => {
+  for (const brief of ['a page listing students in my groups with their status', 'build a roster page of students']) {
+    const found = lookup.find(brief);
+    assert.equal(found.flow, undefined, `"${brief}" got the ${found.flow?.name} Flow`);
+    assert.equal(found.kit?.flow, undefined, `"${brief}" got the ${found.kit?.flow?.name} worked example`);
+  }
+  assert.equal(lookup.find('Button').flow, undefined);
+});
+
+test('featuresOf counts phase Flows, not Screens, as the index having Flows', () => {
+  assert.equal(featuresOf({ flows: [{ type: 'screen', name: 'Sessions' }] }).flows, false);
+  assert.equal(featuresOf({ flows: [{ type: 'screen', name: 'Sessions' }, { type: 'flow', name: 'Log in' }] }).flows, true);
+  assert.equal(featuresOf({}).flows, false);
+});
+
+test('a lookup built not to read paths answers a Flow from its record, never from disk', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-lookup-hosted-'));
+  try {
+    const index = parseDsIndex(fs.readFileSync(path.join(REPO_ROOT, DS_INDEX), 'utf8'));
+    const flow = index.flows.find((record) => record.type === 'flow' && record.name === 'Log in');
+    const { text, ...bare } = flow;
+    index.flows = index.flows.map((record) => (record === flow ? bare : record));
+    fs.mkdirSync(path.join(root, path.dirname(DS_INDEX)), { recursive: true });
+    fs.writeFileSync(path.join(root, DS_INDEX), serializeDsIndex(index));
+    fs.mkdirSync(path.join(root, path.dirname(flow.view)), { recursive: true });
+    fs.writeFileSync(path.join(root, flow.view), 'ON DISK\n');
+    assert.match(createLookup(root).guide('flow log in').text, /ON DISK/, 'a local lookup reads the view');
+    const hosted = createLookup(root, { readPaths: false }).guide('flow log in').text;
+    assert.doesNotMatch(hosted, /ON DISK/);
+    assert.match(hosted, /^# /m);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

@@ -61,7 +61,7 @@ import { tokenMatchers } from './inventions.mjs';
 import { RULES, RULES_DOC, docLink, escapesIn, nearest } from './ds-usage.mjs';
 import { SECTION_ALIASES, SECTION_TITLES, componentFacts, docPathOf, governedByOf, governedNamesOf, renderComponent, sectionsOf } from './component-render.mjs';
 import { retiredRenames } from './tokens/plan.mjs';
-import { buildFlows, flowIndexEntries, nearestFlow, renderPhaseFlowView, screenIndexEntries } from './flows.mjs';
+import { buildFlows, flowForGoal, flowIndexEntries, nearestFlow, renderPhaseFlowView, screenIndexEntries } from './flows.mjs';
 
 export const DS_INDEX = 'design-system/agent-views/ds-index.json';
 
@@ -1091,7 +1091,10 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       const edges = contexts().edges[name];
       return [r.name, { usedIn: contextList(edges.usedIn.map((p) => p.name), 48), governedBy: contextList(governedNamesOf(name, edges, { filtering: patternPageByName.has('Filtering') }), 48) }];
     }));
-    return { query: q, results, backEdges, ...(kit ? { kit } : {}), ...(near.length ? { near } : {}), next };
+    // A goal stated in plain words names the phase Flow it says, by the Flow's name or story, when the kit has not named one.
+    const goal = kit?.flow ? null : flowForGoal(q, flows);
+    const goalFlow = goal ? { name: goal.name, phase: goal.phase, title: goal.title, view: goal.view, next: flowGuideCall(goal) } : null;
+    return { query: q, results, backEdges, ...(kit ? { kit } : {}), ...(goalFlow ? { flow: goalFlow } : {}), ...(near.length ? { near } : {}), next };
   }
 
   // ── get ─────────────────────────────────────────────────────────────────
@@ -1226,7 +1229,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const flow = flows.find((f) => flowSlug(f) === guideSlug(name) || f.name.toLowerCase() === name);
     if (!flow) return { topic: `flow ${name}`, path: null, text: null, status: 'unknown', next: `"${name}" is not a PLUS flow. The flows that exist: ${listed}.` };
     const text = flow.text
-      ?? (flow.view && fs.existsSync(path.join(root, flow.view))
+      ?? (readPaths && flow.view && fs.existsSync(path.join(root, flow.view))
         ? fs.readFileSync(path.join(root, flow.view), 'utf8')
         : renderPhaseFlowView(flow));
     return { topic: `flow ${flowSlug(flow)}`, path: flow.view, brief: false, text, next: 'A worked example, not a template: start from the template it names, and ds_get the components you take from it.' };
@@ -1418,7 +1421,8 @@ function renderFind(r) {
     `Token roles: ${r.kit.tokenRoles.map((t) => `${t.role} → ${t.next}`).join('; ')}`,
   ] : [];
   const wrap = (line) => line.match(/.{1,160}(?:\s|$)|.{1,160}/g)?.map((part) => part.trimEnd()) ?? [];
-  return [...kit.flatMap(wrap), ...lines, ...(add.length ? [`Add to a project: ds add ${add.slice(0, 5).join(' ')}`] : []), r.next].join('\n');
+  const goalFlow = r.flow ? [`Flow: ${r.flow.name} (${r.flow.phase}), the goal this states → ${r.flow.next}`] : [];
+  return [...goalFlow.flatMap(wrap), ...kit.flatMap(wrap), ...lines, ...(add.length ? [`Add to a project: ds add ${add.slice(0, 5).join(' ')}`] : []), r.next].join('\n');
 }
 
 function renderGet(r) {

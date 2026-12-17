@@ -18,6 +18,7 @@ import {
   declared,
   FLOWS_ROOT,
   NOT_SCREEN_SOURCE,
+  RETIRED_JOURNEYS,
   purposeOf,
   resolveLocal,
   STEP_PATTERNS,
@@ -140,7 +141,6 @@ export function screenImportsComponent(root, screenSource, compName, flowDir) {
 export function partWhereUsed(root, flow, partComponentFile, allFlows = [], compName = null) {
   if (!partComponentFile) return [];
   const used = [];
-  const RETIRED_JOURNEYS = new Set(['Journey', 'App journey', 'Lessons journey', 'Tutors journey']);
 
   const isCoreComponent = partComponentFile.startsWith('design-system/src/components/');
   const reaches = (screenSrc, fSource) => {
@@ -164,7 +164,7 @@ export function partWhereUsed(root, flow, partComponentFile, allFlows = [], comp
   if (dir) {
     const siblingFlows = allFlows.filter((f) => f.source === dir);
     for (const sib of siblingFlows) {
-      if (RETIRED_JOURNEYS.has(sib.name) || /(?:^|\/)(?:Journey|App journey|Lessons journey|Tutors journey)$/.test(sib.title)) continue;
+      if (RETIRED_JOURNEYS.has(sib.name) || RETIRED_JOURNEYS.has(String(sib.title).split('/').at(-1))) continue;
       if (sib.screens.length === 0 && sib.frame?.file) {
         if (reaches(sib.frame.file, sib.source)) {
           if (!used.includes(sib.name)) used.push(sib.name);
