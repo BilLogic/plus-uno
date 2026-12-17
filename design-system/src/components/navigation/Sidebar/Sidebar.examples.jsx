@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 
 import { Sidebar } from '@/components';
-
-/** The account row the app shell draws, so a framed example shows the avatar and name. */
-const ACCOUNT = { id: 'john-doe', name: 'John Doe', role: 'Lead' };
+import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';
 
 /**
  * The do and don't examples on the Sidebar docs page: the real, live Sidebar,

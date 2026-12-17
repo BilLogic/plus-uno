@@ -10920,11 +10920,11 @@
       "TEXT_FILL"
      ],
      "hiddenFromPublishing": false,
-     "description": "Critical text, such as input field error messaging",
+     "description": "Critical text, such as input field error messaging PLUS: One step further from the pressed fill than Atlassian, so a tinted tag label keeps 4.5:1 (7:1 in increased contrast) while the tag is pressed or open.",
      "values": {
       "Light": {
        "alias": "color / primitives",
-       "name": "red/800"
+       "name": "red/850"
       },
       "Dark": {
        "alias": "color / primitives",
@@ -10932,11 +10932,11 @@
       },
       "Light IC": {
        "alias": "color / primitives",
-       "name": "red/900"
+       "name": "red/1000"
       },
       "Dark IC": {
        "alias": "color / primitives",
-       "name": "red/200"
+       "name": "red/100"
       }
      }
     },
@@ -10978,11 +10978,11 @@
       "TEXT_FILL"
      ],
      "hiddenFromPublishing": false,
-     "description": "Text to emphasize caution, such as in moved lozenges",
+     "description": "Text to emphasize caution, such as in moved lozenges PLUS: One step further from the pressed fill than Atlassian, so a tinted tag label keeps 4.5:1 (7:1 in increased contrast) while the tag is pressed or open.",
      "values": {
       "Light": {
        "alias": "color / primitives",
-       "name": "yellow/800"
+       "name": "yellow/850"
       },
       "Dark": {
        "alias": "color / primitives",
@@ -10990,11 +10990,11 @@
       },
       "Light IC": {
        "alias": "color / primitives",
-       "name": "yellow/900"
+       "name": "yellow/1000"
       },
       "Dark IC": {
        "alias": "color / primitives",
-       "name": "yellow/200"
+       "name": "yellow/100"
       }
      }
     },
@@ -11065,11 +11065,11 @@
       "TEXT_FILL"
      ],
      "hiddenFromPublishing": false,
-     "description": "Text to communicate a favorable outcome, such as input field success messaging",
+     "description": "Text to communicate a favorable outcome, such as input field success messaging PLUS: One step further from the pressed fill than Atlassian, so a tinted tag label keeps 4.5:1 (7:1 in increased contrast) while the tag is pressed or open.",
      "values": {
       "Light": {
        "alias": "color / primitives",
-       "name": "green/800"
+       "name": "green/850"
       },
       "Dark": {
        "alias": "color / primitives",
@@ -11077,11 +11077,11 @@
       },
       "Light IC": {
        "alias": "color / primitives",
-       "name": "green/900"
+       "name": "green/1000"
       },
       "Dark IC": {
        "alias": "color / primitives",
-       "name": "green/200"
+       "name": "green/100"
       }
      }
     },
@@ -11123,11 +11123,11 @@
       "TEXT_FILL"
      ],
      "hiddenFromPublishing": false,
-     "description": "Text to emphasize change or something new, such as in new lozenges",
+     "description": "Text to emphasize change or something new, such as in new lozenges PLUS: One step further from the pressed fill than Atlassian, so a tinted tag label keeps 4.5:1 (7:1 in increased contrast) while the tag is pressed or open.",
      "values": {
       "Light": {
        "alias": "color / primitives",
-       "name": "purple/800"
+       "name": "purple/850"
       },
       "Dark": {
        "alias": "color / primitives",
@@ -11135,11 +11135,11 @@
       },
       "Light IC": {
        "alias": "color / primitives",
-       "name": "purple/900"
+       "name": "purple/1000"
       },
       "Dark IC": {
        "alias": "color / primitives",
-       "name": "purple/200"
+       "name": "purple/100"
       }
      }
     },
@@ -11181,11 +11181,11 @@
       "TEXT_FILL"
      ],
      "hiddenFromPublishing": false,
-     "description": "Informative text or to communicate something is in progress, such as in-progress lozenges",
+     "description": "Informative text or to communicate something is in progress, such as in-progress lozenges PLUS: One step further from the pressed fill than Atlassian, so a tinted tag label keeps 4.5:1 (7:1 in increased contrast) while the tag is pressed or open.",
      "values": {
       "Light": {
        "alias": "color / primitives",
-       "name": "blue/800"
+       "name": "blue/850"
       },
       "Dark": {
        "alias": "color / primitives",
@@ -11193,11 +11193,11 @@
       },
       "Light IC": {
        "alias": "color / primitives",
-       "name": "blue/900"
+       "name": "blue/1000"
       },
       "Dark IC": {
        "alias": "color / primitives",
-       "name": "blue/200"
+       "name": "blue/100"
       }
      }
     },

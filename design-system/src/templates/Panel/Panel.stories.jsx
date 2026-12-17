@@ -293,6 +293,36 @@ export const Width = {
     },
 };
 
+/** The title's level follows what the Panel is: beside the page it is an h2, under the page's h1. */
+export const TitleBesidePageIsH2 = {
+    parameters: { fullPage: true },
+    name: 'Heading: beside the page',
+    args: { width: 1440 },
+    render: WidthStage,
+    play: async ({ canvasElement }) => {
+        setStageWidth(canvasElement, 1440); // docs-literal
+        await expectOverlay(canvasElement);
+        const { panel } = frameParts(canvasElement);
+        await expect(panel(), 'a Panel beside the page is not a dialog').toHaveAttribute('role', 'complementary');
+        await expect(within(panel()).getByRole('heading', { level: 2, name: /Ben Okafor/ })).toBeVisible();
+        await expect(within(panel()).queryByRole('heading', { level: 1 }), 'the page keeps the only h1').toBeNull();
+    },
+};
+
+/** A Panel that blocks the page is a dialog of its own, so its title is the h1. Under 768 it takes the whole width and does. */
+export const TitleBlockingIsH1 = {
+    parameters: { fullPage: true },
+    name: 'Heading: blocking the page',
+    args: { width: 1440 },
+    render: WidthStage,
+    play: async ({ canvasElement }) => {
+        setStageWidth(canvasElement, FRAME_LAYOUT.fullWidthBelow - 128);
+        await waitFor(() => expect(frameParts(canvasElement).panel(), 'a blocking Panel is a dialog').toHaveAttribute('role', 'dialog'));
+        const { panel } = frameParts(canvasElement);
+        await expect(within(panel()).getByRole('heading', { level: 1, name: /Ben Okafor/ })).toBeVisible();
+    },
+};
+
 /* ------------------------------------------------------------- key states */
 
 /** Editing: the same Panel with the form open and its 4-track footer; Save returns to reading with no footer. */

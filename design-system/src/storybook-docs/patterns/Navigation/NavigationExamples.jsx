@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import { Breadcrumb, DynamicTable, PageHeader, PopupSelect, SearchField, Sidebar, Tabs } from '@/components';
 import { Card, Page, Section } from '@/templates';
-
-/** The account row the app shell draws, so a framed example shows the avatar and name. */
-const ACCOUNT = { id: 'john-doe', name: 'John Doe', role: 'Lead' };
+import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';
 
 /**
  * The Navigation page's do and don't examples, as PLUS parts only.
