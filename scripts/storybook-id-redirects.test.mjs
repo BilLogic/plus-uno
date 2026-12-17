@@ -113,7 +113,8 @@ const MOVED_FLOW_PARTS = {
 
 /** Home's docs ids that moved with the area, by the page each now opens (the flat Parts list became Parts under the Home Screen; Key flows folded into the Overview). */
 const MOVED_HOME_DOCS = {
-  'flows-home-key-flows': 'Flows/Home/Overview',
+  'flows-home-overview': 'Flows/Overview',
+  'flows-home-key-flows': 'Flows/Overview',
   'flows-home-parts-inbox': 'Screens/Home/Home/Inbox panel',
   'flows-home-parts-notice': 'Screens/Home/Home/Notice message',
   'flows-home-parts-profile-menu': 'Screens/Home/Home/Profile menu',
@@ -176,11 +177,13 @@ const MOVED_TOOLKIT_DOCS = {
   'flows-toolkit-feedback': 'Screens/Toolkit/Feedback',
   'flows-toolkit-parts-feedback-item': 'Screens/Toolkit/Feedback/Feedback item',
   'flows-toolkit-parts-feedback-streak': 'Screens/Toolkit/Feedback/Feedback streak',
-  'flows-toolkit-key-flows': 'Flows/Toolkit/Overview',
+  'flows-toolkit-overview': 'Flows/Overview',
+  'flows-toolkit-key-flows': 'Flows/Overview',
 };
 
 const MOVED_LOGIN_APP_DOCS = {
-  'flows-login-key-flows': 'Flows/Login/Overview',
+  'flows-login-overview': 'Flows/Overview',
+  'flows-login-key-flows': 'Flows/Overview',
   'flows-login-journey': 'Flows/Onboarding/Log in',
   'flows-login-log-in': 'Screens/Login/Log in',
   'flows-login-before-you-start': 'Screens/Login/Before you start',
@@ -205,6 +208,7 @@ const MOVED_TRAINING_DOCS = {
 };
 
 const MOVED_ADMIN_DOCS = {
+  'flows-admin-overview': 'Flows/Overview',
   'flows-admin-parts-flags-table': 'Screens/Admin/Coaching/Flags table',
   'flows-admin-parts-approvals': 'Screens/Admin/Sessions/Approvals table',
 };
@@ -216,7 +220,7 @@ const storyRules = [
 ].map((m) => ({ from: m[1], to: m[2] }));
 
 test('the renamed and folded docs ids each redirect to a live page', () => {
-  assert.equal(rules.length, 147);
+  assert.equal(rules.length, 151);
   for (const r of rules) {
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
     if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS || r.from in MOVED_TRAINING_DOCS || r.from in MOVED_LOGIN_APP_DOCS || r.from in MOVED_ADMIN_DOCS) continue;
@@ -622,11 +626,13 @@ const RETIRED_HOME = {
       'flows-home-supervisor--supervisor-menu',
     ],
   },
-  'flows-home-overview--docs': {
+  'flows-overview--docs': {
     docs: [
+      'flows-home-overview--docs',
       'flows-home-key-flows--docs',
     ],
     stories: [
+      'flows-home-overview--overview',
       'flows-home-key-flows--key-flows-page',
     ],
   },
@@ -778,7 +784,7 @@ test('every retired Home id opens the docs page that now holds it, and that page
       rules += 1;
     }
   }
-  assert.equal(rules, 89);
+  assert.equal(rules, 91);
 });
 
 test('netlify.toml keeps one from and one to per redirect and the Storybook catch-all after every Storybook id rule', () => {
@@ -885,7 +891,8 @@ const RETIRED_TOOLKIT_MOVE_STORIES = {
   'screens-toolkit-reflections-reflection-due-card--docs': [
     'flows-toolkit-parts-due-banner--part-page-story',
   ],
-  'flows-toolkit-overview--docs': [
+  'flows-overview--docs': [
+    'flows-toolkit-overview--overview',
     'flows-toolkit-key-flows--key-flows-page',
   ],
 };
@@ -929,7 +936,10 @@ test('every retired Login and App docs and story id redirects to its new shelf p
   }
 
   const loginAppStories = {
-    'flows-login-overview--docs': ['flows-login-key-flows--key-flows-page'],
+    'flows-overview--docs': [
+      'flows-login-overview--overview',
+      'flows-login-key-flows--key-flows-page',
+    ],
     'flows-onboarding-log-in--docs': [
       'flows-login-journey--whole-flow',
       'flows-login-journey--test-logging-back-in-when-already-accepted',
@@ -1020,7 +1030,7 @@ test('every retired Login and App docs and story id redirects to its new shelf p
   }
   assert.equal(
     redirectMap.get('/story/flows-app-app-journey--test-supervisor-record-journey'),
-    '/story/flows-admin-tutors-journey--whole-flow',
+    '/story/flows-program-administration-tutors-journey--whole-flow',
   );
 });
 
@@ -1308,7 +1318,7 @@ const RETIRED_ADMIN_SOURCES = [
   },
   {
     title: 'Flows/Admin/Tutors journey',
-    targetDocs: 'flows-admin-overview--docs',
+    targetDocs: 'flows-overview--docs',
     hasAutodocs: false,
     exports: [
       'WholeFlow',
@@ -1335,8 +1345,9 @@ test('every retired Admin id opens the live docs page that now holds it', () => 
       if (entry.isDirectory()) walk(full);
       else if (/\.(stories\.[jt]sx?|mdx)$/.test(entry.name)) {
         const src = fs.readFileSync(full, 'utf8');
-        const m = src.match(/\btitle:\s*(['"])((?:(?!\1)[^\n])+)\1/);
-        if (m) live.add(`${storybookId(m[2])}--docs`);
+        const title = src.match(/<Meta\b[^>]*?\btitle=['"]([^'"]+)['"]/)?.[1]
+          ?? src.match(/\btitle:\s*(['"])((?:(?!\1)[^\n])+)\1/)?.[2];
+        if (title) live.add(`${storybookId(title)}--docs`);
       }
     }
   };
@@ -1360,4 +1371,6 @@ test('every retired Admin id opens the live docs page that now holds it', () => 
   assert.equal(docsRules, 2);
   assert.equal(storyRulesCount, 110);
   assert.equal(docsRules + storyRulesCount, 112);
+  assert.equal(redirectMap.get('/docs/flows-admin-overview--docs'), '/docs/flows-overview--docs');
+  assert.equal(redirectMap.get('/story/flows-admin-overview--overview'), '/docs/flows-overview--docs');
 });

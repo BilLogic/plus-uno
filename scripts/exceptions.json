@@ -414,36 +414,6 @@
           "reason": "History keeps the folder names it was written with."
         }
       ],
-      "legacy-flow-titles": [
-        {
-          "at": "Flows/Admin/Overview",
-          "reason": "the Admin area's overview page, titled by area before the phase shelves; it moves when that area's Flows are retitled."
-        },
-        {
-          "at": "Flows/Admin/Tutors journey",
-          "reason": "the Admin tutors journey, titled by area before the phase shelves; it moves when that Flow takes a phase."
-        },
-        {
-          "at": "Flows/App/App journey",
-          "reason": "the app-wide journey, titled by area before the phase shelves; it moves when that Flow takes a phase."
-        },
-        {
-          "at": "Flows/Home/Overview",
-          "reason": "the Home area's overview page, titled by area before the phase shelves; it moves when that area's Flows are retitled."
-        },
-        {
-          "at": "Flows/Login/Journey",
-          "reason": "the Login journey, titled by area before the phase shelves; it moves when that Flow takes a phase."
-        },
-        {
-          "at": "Flows/Login/Overview",
-          "reason": "the Login area's overview page, titled by area before the phase shelves; it moves when that area's Flows are retitled."
-        },
-        {
-          "at": "Flows/Toolkit/Overview",
-          "reason": "the Toolkit area's overview page, titled by area before the phase shelves; it moves when that area's Flows are retitled."
-        }
-      ],
       "self": [
         {
           "at": "scripts/check-storybook-categories.mjs",
