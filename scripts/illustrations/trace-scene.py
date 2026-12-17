@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Trace one approved raster illustration into a flat-color SVG.
+
+How the scene SVGs in design-system/src/assets/images/illustrations/scenes/
+were made, so a changed drawing can be traced again instead of hand-edited.
+
+    python3 scripts/illustrations/trace-scene.py <source.png> <out.svg> [K THR MODE INK]
+
+Used for every scene: K=18 THR=20 MODE=15 INK=2. couldnt-load-object also
+sets SEEDS=tl,bl, because its laptop screen reaches the top-right corner.
+
+Steps: a median filter folds the paper grain; the image is quantized to at most
+K colors (near-whites kept apart so paper, blob and cream stay distinct); a
+mode filter cleans what grain is left, keeping the INK darkest colors exact;
+each color becomes one potrace layer, stacked light to dark with no seams.
+
+On white-paper scenes the paper outside the drawing (flood-filled from the
+corners named in SEEDS) is left transparent, and the soft blob behind the
+drawing takes --ds-surface-sunken, so a scene sits on any surface and follows
+dark mode. Every other color is the drawing's own (skin, clothes, objects)
+and stays fixed. Full-bleed covers keep all their colors.
+
+Needs Pillow and potrace on the machine running it; neither is a repo
+dependency, since this runs once per drawing, not in CI.
+"""
+import sys, subprocess, re, os
+from PIL import Image, ImageFilter
+src, out, K = sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv)>3 else 10
+THR=int(sys.argv[4]) if len(sys.argv)>4 else 28
+MODE=int(sys.argv[5]) if len(sys.argv)>5 else 11
+INK=int(sys.argv[6]) if len(sys.argv)>6 else 1
+im = Image.open(src).convert('RGB')
+W,H = im.size
+sm = im.filter(ImageFilter.MedianFilter(7))  # kill paper grain before quantizing
+q0 = sm.quantize(colors=48, method=Image.Quantize.MEDIANCUT, kmeans=6, dither=Image.Dither.NONE)
+pal0 = q0.getpalette()[:48*3]; c0=[tuple(pal0[i*3:i*3+3]) for i in range(48)]
+idx0=list(q0.get_flattened_data()); n0=[0]*48
+for v in idx0: n0[v]+=1
+# greedy merge: keep heavy colors, fold close ones in
+keep=[]
+d2=lambda a,b: sum((x-y)**2 for x,y in zip(a,b))
+for i in sorted(range(48), key=lambda i:-n0[i]):
+    if n0[i]==0: continue
+    if all(d2(c0[i],c0[j])>(6 if min(c0[i])>228 and min(c0[j])>228 else THR)**2 for j in keep) and len(keep)<K: keep.append(i)
+remap={i:min(range(len(keep)),key=lambda k:d2(c0[i],c0[keep[k]])) for i in range(48)}
+cols=[c0[i] for i in keep]; K=len(cols)
+idx=[remap[v] for v in idx0]
+# pin the lightest color to paper white so backgrounds stay white
+li=max(range(K),key=lambda k:sum(cols[k])); 
+if min(cols[li])>235: cols[li]=(255,255,255)
+# fold paper grain: mode-filter the index map, keep the ink (darkest) exact
+pim=Image.new('L',(W,H)); pim.putdata(idx)
+for _ in range(2): pim=pim.filter(ImageFilter.ModeFilter(MODE))
+ink=set(sorted(range(K),key=lambda k:sum(cols[k]))[:INK])
+idx=[o if o in ink else f for o,f in zip(idx,pim.get_flattened_data())]
+B=6
+paper=li if cols[li]==(255,255,255) else None
+blobs=set(k for k in range(K) if k!=paper and min(cols[k])>232) if paper is not None else set()
+ext=bytearray(W*H)
+if paper is not None:
+    from collections import deque
+    ok=set([paper])|blobs
+    dq=deque()
+    B=6
+    C={'tl':(B+2,B+2),'tr':(W-B-3,B+2),'bl':(B+2,H-B-3),'br':(W-B-3,H-B-3)}
+    for k in os.environ.get('SEEDS','tl,tr,bl,br').split(','): x,y=C[k]; dq.append(y*W+x)
+    while dq:
+        p=dq.pop()
+        if ext[p] or idx[p] not in ok: continue
+        x=p%W; y=p//W
+        if x<B or x>=W-B or y<B or y>=H-B: continue
+        ext[p]=1
+        if x>0: dq.append(p-1)
+        if x<W-1: dq.append(p+1)
+        if p>=W: dq.append(p-W)
+        if p<W*(H-1): dq.append(p+W)
+counts = [0]*K
+for v in idx: counts[v]+=1
+lum = lambda c: 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]
+cnt2=[0]*K
+for v in idx: cnt2[v]+=1
+counts_ok=lambda i: cnt2[i]>0
+order = sorted([i for i in range(K) if counts_ok(i)], key=lambda i: -lum(cols[i]))
+tmp = out+'.tmp'
+def trace(maskfn):
+    m = Image.new('1',(W,H)); m.putdata([0 if maskfn(p) else 1 for p in range(W*H)])
+    m.save(tmp+'.pbm')
+    subprocess.run(['potrace','-b','svg','-t','40','-a','1.0','-O','0.4','-o',tmp+'.svg',tmp+'.pbm'],check=True)
+    sv=open(tmp+'.svg').read()
+    g=re.search(r'<g transform="([^"]+)"[^>]*>(.*?)</g>',sv,re.S)
+    return g.group(1),' '.join(re.findall(r'd="([^"]+)"',g.group(2)))
+if paper is not None:
+    for y in range(H):
+        for x in range(W):
+            if x<B or x>=W-B or y<B or y>=H-B:
+                cx=min(max(x,B),W-B-1); cy=min(max(y,B),H-B-1)
+                if ext[cy*W+cx]: ext[y*W+x]=1
+layers=[]
+hexc=lambda c:'#%02x%02x%02x'%c
+if paper is None:
+    bgfill=f' fill="{hexc(cols[order[0]])}"'; start=1; base=None
+else:
+    bgfill=None; start=0
+for n,ci in enumerate(order[start:],start):
+    later=set(order[n:])
+    if paper is not None:
+        if ci in blobs:
+            fn=lambda p,ci=ci: idx[p]==ci and ext[p]
+            attr=f' class="blob"'; fb=hexc(cols[ci])
+        else:
+            fn=lambda p,later=later: (not ext[p]) and idx[p] in later
+            attr=None
+    else:
+        fn=lambda p,later=later: idx[p] in later; attr=None
+    if not any(fn(p) for p in range(0,W*H,97)): continue
+    t,d=trace(fn)
+    layers.append((attr if attr else f' fill="{hexc(cols[ci])}"',t,d, ci in blobs))
+with open(out,'w') as f:
+    f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">\n')
+    if blobs: f.write('<style>.blob{fill:var(--ds-surface-sunken,%s)}</style>\n'%hexc(cols[sorted(blobs)[0]]))
+    if bgfill: f.write(f'<rect width="{W}" height="{H}"{bgfill}/>\n')
+    # blobs first (they sit behind the drawing), then the drawing
+    for a2,t,d,isb in sorted(layers,key=lambda L: not L[3]):
+        f.write(f'<path transform="{t}"{a2} d="{d}"/>\n')
+    f.write('</svg>\n')
+print(out, os.path.getsize(out)//1024,'KB', 'paper' if paper is not None else 'full-bleed', 'blobs',[hexc(cols[b]) for b in blobs])
+for e in ('.pbm','.svg'):
+    try: os.remove(tmp+e)
+    except: pass
+
