@@ -1,8 +1,5 @@
-import React from 'react';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-
-import HomeOverview from './HomeOverview.jsx';
 
 import * as homeStories from '@/screens/home/home/Home.stories.jsx';
 import * as todayCardStories from '@/screens/home/home/TodayCard.stories.jsx';
@@ -54,38 +51,6 @@ const homeStepsOf = (flow) => [
 
 /** Shipped docs name stories and Parts, never a board file or a ruling date. */
 const BOARD_WORDS = /\.dc\.html|HM-[A-Z]|Final, \d|\b\d{1,2} (Nov|Dec)\b/;
-
-describe('Screens › Home › Overview', () => {
-    it('renders the purpose, roles, scenarios, Flows and Screens, in the shape every area Overview shares', () => {
-        render(<HomeOverview />);
-
-        expect(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
-        expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent))
-            .toEqual(['Roles', 'Blueprint scenarios', 'Flows', 'Screens']);
-        expect(screen.getByText(/^Home holds each role's start page/)).toBeInTheDocument();
-        expect(screen.queryByText(/^Home is the landing page after logging in/)).toBeNull();
-
-        expect(document.body.textContent).not.toMatch(BOARD_WORDS);
-    });
-
-    it('lists every Home Flow with its phase and kind, and the Home Screen', () => {
-        render(<HomeOverview />);
-        const flows = document.querySelector('section[aria-labelledby="heading-flows"]');
-
-        for (const { phase, flows: phaseFlows } of HOME_FLOWS_BY_PHASE) {
-            for (const flow of phaseFlows) {
-                const row = within(flows).getByText(flow.name).closest('tr');
-                expect(within(row).getByText(phase)).toBeInTheDocument();
-                expect(within(row).getByText(flow.kind)).toBeInTheDocument();
-                expect(within(row).getByRole('link', { name: `Open ${flow.name}` })).toHaveAttribute('href', `./?path=/docs/${flow.docsId}`);
-            }
-        }
-
-        const screens = document.querySelector('section[aria-labelledby="heading-screens"]');
-        expect(within(screens).getByText('Home')).toBeInTheDocument();
-        expect(within(screens).getByRole('link', { name: 'Open Home' })).toHaveAttribute('href', './?path=/docs/screens-home-home--docs');
-    });
-});
 
 describe('Flows › Home › Flow records', () => {
     it('gives each Flow a story, steps and a Done when line', () => {
