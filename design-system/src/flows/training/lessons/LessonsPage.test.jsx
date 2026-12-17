@@ -458,6 +458,32 @@ describe('Training › LessonsPage', () => {
                     'Understand Math Content': '1 of 1 done',
                 });
             });
+
+            it('keeps full skill group done/total counts when filtered to To do or Done', () => {
+                const { unmount } = render(
+                    <LessonsPage
+                        lessons={FIRST_VISIT_LESSONS}
+                        assigned={FIRST_VISIT_ASSIGNED}
+                        filter="todo"
+                    />
+                );
+                assertSkillCounts({
+                    'Build Relationships': '2 of 4 done',
+                });
+                unmount();
+
+                render(
+                    <LessonsPage
+                        lessons={RETURNING_LESSONS}
+                        assigned={RETURNING_ASSIGNED}
+                        filter="done"
+                    />
+                );
+                assertSkillCounts({
+                    'Motivation to Learn': '5 of 6 done',
+                    'Understand Content': '2 of 7 done',
+                });
+            });
         });
 
         it('calls onOpenLesson when a lesson card is clicked', () => {

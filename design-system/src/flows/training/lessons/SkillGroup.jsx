@@ -9,11 +9,25 @@ import LessonCard from './LessonCard';
 /**
  * One skill group in the catalog: heading with "N of M done", tagline,
  * "Clips of this skill" link, and the grid of lesson cards.
+ *
+ * @param {object} props
+ * @param {object} props.group
+ * @param {Array} [props.lessons]
+ * @param {number} [props.doneCount]
+ * @param {number} [props.totalCount]
+ * @param {Function} [props.onOpenLesson]
  */
-export const SkillGroup = ({ group, lessons = [], onOpenLesson }) => {
+export const SkillGroup = ({
+    group,
+    lessons = [],
+    doneCount: doneCountProp,
+    totalCount: totalCountProp,
+    onOpenLesson,
+}) => {
     if (!lessons || lessons.length === 0) return null;
 
-    const doneCount = lessons.filter((l) => l.status === 'done').length;
+    const doneCount = doneCountProp ?? lessons.filter((l) => l.status === 'done').length;
+    const totalCount = totalCountProp ?? lessons.length;
 
     const titleNode = (
         <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 'var(--inline-sm)' }}>
@@ -26,7 +40,7 @@ export const SkillGroup = ({ group, lessons = [], onOpenLesson }) => {
                     fontWeight: 'var(--type-weight-regular)',
                 }}
             >
-                {`${doneCount} of ${lessons.length} done`}
+                {`${doneCount} of ${totalCount} done`}
             </span>
         </span>
     );
@@ -84,6 +98,8 @@ SkillGroup.propTypes = {
         title: PropTypes.string.isRequired,
         status: PropTypes.string,
     })),
+    doneCount: PropTypes.number,
+    totalCount: PropTypes.number,
     onOpenLesson: PropTypes.func,
 };
 

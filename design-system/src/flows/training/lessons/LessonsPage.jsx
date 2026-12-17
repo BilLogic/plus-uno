@@ -132,6 +132,18 @@ export const LessonsPageBody = ({
         }
     }
 
+    // Full per-group counts before status filtering so "N of M done" stays accurate on To do / Done tabs
+    const groupCountsMap = {};
+    for (const lesson of lessons) {
+        if (!groupCountsMap[lesson.groupId]) {
+            groupCountsMap[lesson.groupId] = { done: 0, total: 0 };
+        }
+        groupCountsMap[lesson.groupId].total += 1;
+        if (lesson.status === 'done') {
+            groupCountsMap[lesson.groupId].done += 1;
+        }
+    }
+
     // Filter catalog
     const filteredLessons = lessons.filter((lesson) => {
         if (currentFilter === 'done') return lesson.status === 'done';
@@ -271,6 +283,8 @@ export const LessonsPageBody = ({
                                         key={group.id}
                                         group={group}
                                         lessons={groupLessonsMap[group.id]}
+                                        doneCount={groupCountsMap[group.id]?.done}
+                                        totalCount={groupCountsMap[group.id]?.total}
                                         onOpenLesson={onOpenLesson}
                                     />
                                 ))}
