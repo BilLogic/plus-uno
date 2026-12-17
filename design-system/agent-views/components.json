@@ -8305,12 +8305,21 @@
           "deprecated": null
         },
         {
+          "name": "scene",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A scene instead of a character: a drawn moment of online tutoring, for a full view met once. Takes precedence over `character`.",
+          "deprecated": null
+        },
+        {
           "name": "size",
           "type": "number",
           "required": false,
           "default": "96",
           "values": null,
-          "description": "The frame's width and height in pixels: 48, 96, 160 or 240, or any number. Limbs reach past it.",
+          "description": "The frame's width and height in pixels: 48, 96, 160 or 240, or any number. Limbs reach past it. A scene takes this width and its own height; use 160 or 240.",
           "deprecated": null
         },
         {
@@ -8343,6 +8352,8 @@
       ],
       "stories": [
         "Gallery",
+        "Scenes",
+        "TitledScene",
         "CompetencyAreaCharacters",
         "MathCharacters",
         "Sizes",

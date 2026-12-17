@@ -19,24 +19,53 @@ import { typeStyle } from '@/storybook-docs/lib/type-style.js';
     page="foundations-brand-illustrations"
     eyebrow="Foundation"
     title="Illustrations"
-    purpose="Hand-drawn characters for moments with room to breathe."
+    purpose="Drawn moments of online tutoring for the views a person meets once."
     links={{
         items: [
-            { title: 'Color mapping', href: '#foundation-color-and-competency-area-mapping' },
-            { title: 'Characters', href: '#foundation-characters' },
+            { title: 'Scenes', href: '#foundation-scenes' },
+            { title: 'Legacy characters', href: '#foundation-legacy-characters' },
         ],
     }}
 />
 
 <FoundationSection title="Overview">
 
-PLUS illustrations are 12 hand-drawn spot characters: five for the competency areas and seven math symbols. Each character's body takes its area or accent token, so it adapts to Light and Dark. See <DocsLink id="components-images-and-icons-illustration">Illustration</DocsLink> for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the <DocsLink id="get-started-illustration-kit">Illustration kit</DocsLink>. Decide first that an illustration is needed.
+PLUS illustrations are scenes: a tutor and a student in an online session, or the objects of one, drawn with a bold ink line in a few flat colors. A scene goes where there is room for it, on a full view a person meets once. The 12 older characters stay for small slots, where a scene stops reading, until spot drawings replace them. See <DocsLink id="components-images-and-icons-illustration">Illustration</DocsLink> for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the <DocsLink id="get-started-illustration-kit">Illustration kit</DocsLink>. Decide first that an illustration is needed.
 
 </FoundationSection>
 
-<FoundationSection title="Characters">
+<FoundationSection title="Scenes">
 
-The five competency area characters each stand for an area; the seven math characters stand for general moments and take an accent hue.
+Each scene is one picture with its own colors: skin, clothes and objects never change with the theme. On a white-paper scene the paper outside the drawing is transparent and the soft shape behind it takes `--ds-surface-sunken`. Use 240 on a full view and 160 where space is tight; below 160 a scene stops reading.
+
+<RefTable
+    head={['Moment', 'Scene']}
+    rows={[
+        ['A view or panel failed to load', <><C>couldnt-load</C>, or <C>couldnt-load-object</C> where people are too much.</>],
+        ['Nothing here yet, and something is on its way', <><C>no-students-yet</C>, or <C>no-students-yet-object</C>.</>],
+        ['Everything is done for now', <C>all-caught-up</C>],
+        ['A lesson cover, for the lesson it was drawn for', <><C>generating-trust</C>, <C>determining-what-students-know</C>, <C>prompting-students-to-explain</C>.</>],
+        ['The Continue card on Lessons', <C>continue-banner</C>],
+    ]}
+/>
+
+<FoundationSubsection title="Covers">
+
+<Canvas of={IllustrationsStories.CoverScenes} />
+
+</FoundationSubsection>
+
+<FoundationSubsection title="Empty and error states">
+
+<Canvas of={IllustrationsStories.StateScenes} />
+
+</FoundationSubsection>
+
+</FoundationSection>
+
+<FoundationSection title="Legacy characters">
+
+The characters remain for slots under 160: choice tiles, the role picker and lesson cards. Use a scene anywhere a scene fits. The five competency area characters each stand for an area; the seven math characters stand for general moments and take an accent hue.
 
 <RefTable
     head={['Moment', 'Character']}
@@ -58,9 +87,7 @@ The five competency area characters each stand for an area; the seven math chara
 
 </FoundationSubsection>
 
-</FoundationSection>
-
-<FoundationSection title="Color and competency area mapping">
+<FoundationSubsection title="Color and competency area mapping">
 
 All 12 bodies sit at one mid strength so the set reads equally light in Light and Dark. Competency area characters take `color/background/competency/<area>/subtle`. Math characters take `color/background/accent/<hue>/subtle` (red, blue, green or purple) and never a competency area hue. Line work takes `color/icon/subtle`.
 
@@ -80,6 +107,8 @@ All 12 bodies sit at one mid strength so the set reads equally light in Light an
     ]}
 />
 
+</FoundationSubsection>
+
 </FoundationSection>
 
 <FoundationSection title="Usage">
@@ -87,10 +116,10 @@ All 12 bodies sit at one mid strength so the set reads equally light in Light an
 <RefTable
     head={['Where', 'Illustration', 'Guidance']}
     rows={[
-        ['Empty state', 'Yes', 'One character above the message: 96 on a card, 160 on a page.'],
-        ['Onboarding and tours', 'Yes', 'One character per step: 160 or 240.'],
-        ['Completion and encouragement', 'Yes', 'A finished session or met goal: 160 or 240.'],
-        ['Competency area header', 'Yes', 'The area’s own character, at 48 or 96.'],
+        ['Full-view empty or error state', 'Yes', 'One scene above the message, at 240.'],
+        ['Empty state on a card that repeats', 'No', 'An icon, or nothing: a picture on every card turns into noise.'],
+        ['Lesson cover', 'Yes', 'The scene drawn for that lesson.'],
+        ['Choice tiles and competency area headers', 'Yes', 'A legacy character, at 48 or 96.'],
         ['Tables, forms and toolbars', 'No', 'Working surfaces. Use icons or copy instead.'],
         ['Inline errors and buttons', 'No', 'These need words, not mood. Use a Banner.'],
     ]}
@@ -98,7 +127,7 @@ All 12 bodies sit at one mid strength so the set reads equally light in Light an
 
 - Use the `Illustration` component; never detach or recolor its parts.
 - Pick a size from the scale and scale uniformly.
-- Reuse existing characters first. Adding a new character requires design lead approval.
+- Reuse an existing scene first. A new scene, or a new character, needs design lead approval.
 - An illustration works with the copy and never replaces it.
 - Other visuals have their own components: `Avatar` for people, `Icon` for actions, `Logo` for brand, `Image` for photos.
 

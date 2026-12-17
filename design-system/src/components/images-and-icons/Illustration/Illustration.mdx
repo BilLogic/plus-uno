@@ -39,8 +39,9 @@ export const figmaMeta = {
 <Meta of={IllustrationStories} />
 
 <Title />
-Draws one PLUS character at a size: a textured body with a face, arms and legs
-in line work, every color from a token. Which character to use, and when, is on
+Draws one PLUS illustration at a size: a scene (a drawn moment of online
+tutoring, in its own colors) or one of the legacy characters (a textured body
+with line work, every color from a token). Which one to use, and when, is on
 <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
 
 <DocsTabs of={IllustrationStories}>
@@ -111,14 +112,15 @@ in line work, every color from a token. Which character to use, and when, is on
 
 ## Usage
 
-Use `Illustration` in empty states, onboarding and feature moments where a PLUS
-character sets the tone. In an empty state, the header and action do the work; the illustration is decorative and hidden from assistive technology. Pass a `title` only when the character sits alone with no heading beside it. Which character pairs with which competency area or math
-moment is on <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
+Use `Illustration` with `scene` on a full view a person meets once: a full-view
+empty or error state, or a lesson cover, at 240 (160 where space is tight).
+Below 160 a scene stops reading, so small slots such as choice tiles keep a
+legacy `character`. In an empty state, the header and action do the work; the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene or character fits which moment is on <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
 
 ```jsx
 import { Illustration } from '@/components';
 
-<Illustration character="technology" size={160} />
+<Illustration scene="couldnt-load" size={240} />
 <Illustration character="advocacy" size={96} title="Advocacy" />
 ```
 

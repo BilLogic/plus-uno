@@ -2,7 +2,7 @@
 
 # Illustrations
 
-Hand-drawn characters for moments with room to breathe.
+Drawn moments of online tutoring for the views a person meets once.
 
 **Kind:** Foundation
 
@@ -10,11 +10,27 @@ Hand-drawn characters for moments with room to breathe.
 
 ## Overview
 
-PLUS illustrations are 12 hand-drawn spot characters: five for the competency areas and seven math symbols. Each character's body takes its area or accent token, so it adapts to Light and Dark. See Illustration for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the Illustration kit. Decide first that an illustration is needed.
+PLUS illustrations are scenes: a tutor and a student in an online session, or the objects of one, drawn with a bold ink line in a few flat colors. A scene goes where there is room for it, on a full view a person meets once. The 12 older characters stay for small slots, where a scene stops reading, until spot drawings replace them. See Illustration for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the Illustration kit. Decide first that an illustration is needed.
 
-## Characters
+## Scenes
 
-The five competency area characters each stand for an area; the seven math characters stand for general moments and take an accent hue.
+Each scene is one picture with its own colors: skin, clothes and objects never change with the theme. On a white-paper scene the paper outside the drawing is transparent and the soft shape behind it takes `--ds-surface-sunken`. Use 240 on a full view and 160 where space is tight; below 160 a scene stops reading.
+
+| Moment | Scene |
+| --- | --- |
+| A view or panel failed to load | `couldnt-load`, or `couldnt-load-object` where people are too much. |
+| Nothing here yet, and something is on its way | `no-students-yet`, or `no-students-yet-object`. |
+| Everything is done for now | `all-caught-up` |
+| A lesson cover, for the lesson it was drawn for | `generating-trust`, `determining-what-students-know`, `prompting-students-to-explain`. |
+| The Continue card on Lessons | `continue-banner` |
+
+### Covers
+
+### Empty and error states
+
+## Legacy characters
+
+The characters remain for slots under 160: choice tiles, the role picker and lesson cards. Use a scene anywhere a scene fits. The five competency area characters each stand for an area; the seven math characters stand for general moments and take an accent hue.
 
 | Moment | Character |
 | --- | --- |
@@ -25,7 +41,7 @@ The five competency area characters each stand for an area; the seven math chara
 
 ### Math characters
 
-## Color and competency area mapping
+### Color and competency area mapping
 
 All 12 bodies sit at one mid strength so the set reads equally light in Light and Dark. Competency area characters take `color/background/competency/<area>/subtle`. Math characters take `color/background/accent/<hue>/subtle` (red, blue, green or purple) and never a competency area hue. Line work takes `color/icon/subtle`.
 
@@ -46,16 +62,16 @@ All 12 bodies sit at one mid strength so the set reads equally light in Light an
 
 | Where | Illustration | Guidance |
 | --- | --- | --- |
-| Empty state | Yes | One character above the message: 96 on a card, 160 on a page. |
-| Onboarding and tours | Yes | One character per step: 160 or 240. |
-| Completion and encouragement | Yes | A finished session or met goal: 160 or 240. |
-| Competency area header | Yes | The area’s own character, at 48 or 96. |
+| Full-view empty or error state | Yes | One scene above the message, at 240. |
+| Empty state on a card that repeats | No | An icon, or nothing: a picture on every card turns into noise. |
+| Lesson cover | Yes | The scene drawn for that lesson. |
+| Choice tiles and competency area headers | Yes | A legacy character, at 48 or 96. |
 | Tables, forms and toolbars | No | Working surfaces. Use icons or copy instead. |
 | Inline errors and buttons | No | These need words, not mood. Use a Banner. |
 
 - Use the `Illustration` component; never detach or recolor its parts.
 - Pick a size from the scale and scale uniformly.
-- Reuse existing characters first. Adding a new character requires design lead approval.
+- Reuse an existing scene first. A new scene, or a new character, needs design lead approval.
 - An illustration works with the copy and never replaces it.
 - Other visuals have their own components: `Avatar` for people, `Icon` for actions, `Logo` for brand, `Image` for photos.
 
