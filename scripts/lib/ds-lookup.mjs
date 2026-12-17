@@ -106,7 +106,7 @@ export const ALL_FEATURES = Object.freeze({ templates: true, frame: true, patter
 /** The features an index has, read from its guide topics and its flows. */
 export function featuresOf(index) {
   const topics = index.topics ?? {};
-  return { templates: !!topics.templates, frame: !!topics.frame, patterns: !!topics.patterns, motion: !!topics.motion, flows: (index.flows ?? []).length > 0 };
+  return { templates: !!topics.templates, frame: !!topics.frame, patterns: !!topics.patterns, motion: !!topics.motion, flows: (index.flows ?? []).some((record) => record.type !== 'screen') };
 }
 
 export const joinAnd = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0]);
@@ -578,9 +578,9 @@ export function buildDsIndex(root) {
     contextPages: context.pages,
     backEdges,
     referenceScreens: JSON.parse(readIf(path.join(root, REFERENCE_SCREENS)) ?? '[]'),
-    // Flows and Screens exist as components do: a record the index does not list is not one.
-    flows: flowIndexEntries(buildFlows(root), { repoRoot: root, phaseOnly: true }),
-    screens: screenIndexEntries({ repoRoot: root }),
+    // Flows and Screens exist as components do: a record the index does not list is not one. Both shelves
+    // live in one list, told apart by `type`, so a copy that drops the Flows drops the Screens with them.
+    flows: [...flowIndexEntries(buildFlows(root), { repoRoot: root, phaseOnly: true }), ...screenIndexEntries({ repoRoot: root })],
     barrels: Object.fromEntries(BARRELS.map((spec) => [spec, [...facts.barrels[spec]].sort()])),
     inventions,
     // The lookup answers what a token is for; the dark value is the docs' and stays out of the index.
@@ -613,8 +613,8 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
   /** Whether a word an example call uses ("filter", "layout") resolves to a guide topic the index has. */
   const hasTopic = (word) => !!index.topics?.[TOPIC_ALIASES[word] ?? word];
   const records = index.entries;
-  const flows = index.flows ?? [];
-  const screens = index.screens ?? [];
+  const flows = (index.flows ?? []).filter((record) => record.type !== 'screen');
+  const screens = (index.flows ?? []).filter((record) => record.type === 'screen');
   const screensById = new Map(screens.map((screen) => [screen.id?.toLowerCase(), screen]));
   const screensByName = new Map();
   for (const screen of screens) {

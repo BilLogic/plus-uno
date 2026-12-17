@@ -116,8 +116,11 @@ test('a file in the views folder that is not generated is left alone', (t) => {
 test('the lookup index lists the flows, each pointing at a view that exists', async () => {
   const { buildDsIndex } = await import('./lib/ds-lookup.mjs');
   const { REPO_ROOT } = await import('./lib/corpus.mjs');
-  const { flows } = buildDsIndex(REPO_ROOT);
-  assert.ok(Array.isArray(flows) && flows.length > 0, 'flows is in the index');
+  const { flows: records } = buildDsIndex(REPO_ROOT);
+  assert.ok(Array.isArray(records) && records.length > 0, 'flows is in the index');
+  // The list also holds the Screens, told apart by `type`.
+  const flows = records.filter((record) => record.type !== 'screen');
+  assert.ok(flows.length > 0 && flows.length < records.length, 'the list holds Flows and Screens');
   for (const flow of flows) {
     assert.ok(fs.existsSync(path.join(REPO_ROOT, flow.view)), `${flow.view} exists`);
     // A one-page flow has no Screens; its templates are the flow's own.

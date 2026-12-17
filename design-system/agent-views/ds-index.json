@@ -63411,9 +63411,7 @@
 					"- **State:** `TestTutorWalksTheWholeApp`\n"
 				]
 			}
-		}
-	],
-	"screens": [
+		},
 		{
 			"type": "screen",
 			"id": "Admin/Coaching",

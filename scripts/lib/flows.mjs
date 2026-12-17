@@ -877,6 +877,14 @@ const FLOW_WORDS_NEAR = 0.9;
  * that reached `FLOW_FIT` this way (0) and the fewest of any right pick (2), as measured with 23 flows.
  */
 const FLOW_WORDS_OWN = 1;
+/**
+ * The words reading a phase Flow must reach to be a worked example. A phase Flow is named by a whole sentence
+ * ("Catch up goals for a student who missed last session"), so a brief about a roster page shares "student"
+ * and "session" with it and clears every other bar. Set on the same briefs, between the best words reading
+ * of a brief labeled for no flow (0.90) and the lowest pick it must keep (0.95), as measured with
+ * 87 flows. A pick that falls under it is a missed example, never a wrong one.
+ */
+const FLOW_WORDS_NAMED = 0.92;
 
 /**
  * The flow nearest a brief, as a worked example, or null when none is near
@@ -953,5 +961,5 @@ export function nearestFlow(kit, flows) {
   const about = text(near[0].flow);
   const itself = new Set(tokenize([about.name, about.summary, ...near[0].flow.screens.map((s) => s.name)].join(' ')));
   const own = briefWords.filter((word) => itself.has(word)).length;
-  return (near[0].score >= FLOW_FIT || (near[0].wordShare >= FLOW_WORDS_ALONE && near[0].answered >= FLOW_WORDS_ALONE_COUNT)) && share >= FLOW_WORDS_SHARE && own >= FLOW_WORDS_OWN ? near[0] : null;
+  return (near[0].score >= FLOW_FIT || (near[0].wordShare >= FLOW_WORDS_ALONE && near[0].answered >= FLOW_WORDS_ALONE_COUNT)) && share >= FLOW_WORDS_SHARE && own >= FLOW_WORDS_OWN && (!near[0].flow.phase || near[0].wordShare >= FLOW_WORDS_NAMED) ? near[0] : null;
 }

@@ -689,6 +689,13 @@ test('guide returns a phase Flow and a Screen by name, lists both, and disambigu
   assert.match(ambiguous.next, /ambiguous.*Admin\/Sessions.*Toolkit\/Sessions/i);
 });
 
+test('Screens live in the index\'s flows list, so a copy that empties the list drops both shelves', () => {
+  const index = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'design-system/agent-views/ds-index.json'), 'utf8'));
+  assert.equal('screens' in index, false);
+  assert.ok(index.flows.some((record) => record.type === 'screen'));
+  assert.ok(index.flows.some((record) => record.type === 'flow'));
+});
+
 test('the hosted lookup, which opens no files, answers flows from the index', () => {
   const hosted = createLookup(REPO_ROOT, { readPaths: false });
   assert.match(hosted.guide('flow call-off-a-session').text, /^# Call off a session$/m);
